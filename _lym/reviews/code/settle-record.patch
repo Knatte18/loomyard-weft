@@ -1,0 +1,2061 @@
+diff --git a/cmd/lym/main.go b/cmd/lym/main.go
+index d63efb897..0ad90ce78 100644
+--- a/cmd/lym/main.go
++++ b/cmd/lym/main.go
+@@ -227,11 +227,15 @@ func installAreaSeams() {
+ 	if !inside {
+ 		return
+ 	}
+-	configDir, found, err := standalonestate.AbsoluteUserConfigDir()
+-	if err != nil || !found {
+-		logger.Warn("lym: the user's lym config directory does not resolve, so the area's GitHub token is out of reach", "err", err)
+-	} else {
+-		githubclient.InstallAreaToken(areaengine.TokenFile(configDir, hubKey))
++	credentialDir, err := githubclient.CredentialDir()
++	switch {
++	case credentialDir == "":
++		logger.Warn("lym: lym's credential directory does not resolve, so the area's GitHub token is out of reach", "err", err)
++	case err != nil:
++		logger.Warn("lym: a token file an older lym left in lym's config directory did not move to the credential directory", "err", err)
++	}
++	if credentialDir != "" {
++		githubclient.InstallAreaToken(areaengine.TokenFile(credentialDir, hubKey))
+ 	}
+ 	userStateDir, err := standalonestate.UserStateDir()
+ 	if err != nil {
+diff --git a/docs/slack-app.md b/docs/slack-app.md
+index 681dffdc9..02a8d56fe 100644
+--- a/docs/slack-app.md
++++ b/docs/slack-app.md
+@@ -47,6 +47,10 @@ The app-level token's scope is not part of a manifest; it is chosen when the tok
+    On a terminal it prompts for each token with echo off; otherwise it reads both from standard input, split at white space.
+ 6. Run `lym slack setup --operator <user-id>` in each hub with the operator's Slack member id.
+ 
++`lym slack login` stores both tokens in `slack.json` in lym's credential directory, `lym-credentials` under lym's per-user state directory:
++`~/.local/state/lym/lym-credentials`, or `$XDG_STATE_HOME/lym/lym-credentials`, or `%LOCALAPPDATA%\lym\lym-credentials` on Windows.
++No agent session's tent may read that directory, and an agent's start is refused while its policy grants it.
++A `slack.json` an older lym left in lym's config directory moves there the next time lym resolves the directory outside a tent.
+ `lym slack login` refuses a token of any other prefix, and tokens of two different apps.
+ Replacing a stored token ends the relay of each live hub of the machine; run `lym slack start` in each to bring it back.
+ 
+diff --git a/internal/areacli/area_test.go b/internal/areacli/area_test.go
+index f4dd71c3e..ebf67c3f4 100644
+--- a/internal/areacli/area_test.go
++++ b/internal/areacli/area_test.go
+@@ -38,6 +38,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/reedengine"
+ 	"github.com/Knatte18/loomyard/internal/runproc"
+ 	"github.com/Knatte18/loomyard/internal/slackengine"
++	"github.com/Knatte18/loomyard/internal/tenting"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+@@ -1162,7 +1163,7 @@ func TestArea(t *testing.T) {
+ 		writeFile(t, filepath.Join(rig.home, ".gitconfig"), gitIdentity+
+ 			"[credential]\n\thelper = \"!f() { echo asked >> '"+asked+"'; echo username=host; echo password=host-secret; }; f\"\n")
+ 		rig.mustRun(t, prime, "area", "start")
+-		writeFile(t, areaengine.TokenFile(filepath.Join(rig.configDir, "lym"), rig.key), token+"\n")
++		writeFile(t, areaengine.TokenFile(filepath.Join(rig.userStateDir(), lymdirs.CredentialDirName), rig.key), token+"\n")
+ 
+ 		fill := `printf 'protocol=https\nhost=github.com\n\n' | GIT_TERMINAL_PROMPT=0 git credential fill`
+ 		wantToken := func(caller, answer string) {
+@@ -1176,6 +1177,12 @@ func TestArea(t *testing.T) {
+ 		answer, _ := rig.pane(t, fill)
+ 		wantToken("a pane", answer)
+ 
++		// A process inside a tent reads no token.
++		tentedFill := `printf 'protocol=https\nhost=github.com\n\n' | ` + tenting.InsideEnv + `=1 GIT_TERMINAL_PROMPT=0 git credential fill`
++		if answer, _ := rig.pane(t, tentedFill); strings.Contains(answer, "password=") {
++			t.Errorf("git credential fill inside a tent answered %q; want no password", answer)
++		}
++
+ 		stem := filepath.Join(hub, "probe", "fill")
+ 		writeFile(t, stem+".sh", fill+" > '"+stem+".tmp' 2>&1\nmv '"+stem+".tmp' '"+stem+".out'\n")
+ 		rig.detachFromPane(t, "sh '"+stem+".sh'")
+@@ -1595,7 +1602,7 @@ func TestArea(t *testing.T) {
+ 	// It restarts the area so that its supervisor reaches no network.
+ 	storeSlackLogin := func(t *testing.T) {
+ 		t.Helper()
+-		credentialDir := filepath.Join(rig.configDir, "lym")
++		credentialDir := filepath.Join(rig.userStateDir(), lymdirs.CredentialDirName)
+ 		login := slackengine.Credentials{BotToken: "xoxb-area-test", AppToken: "xapp-area-test", AppID: "A1"}
+ 		if err := slackengine.WriteCredentials(filepath.Join(credentialDir, slackengine.TokenFileName), login); err != nil {
+ 			t.Fatal(err)
+diff --git a/internal/areacli/doc.go b/internal/areacli/doc.go
+index 97c1f66cd..c328b1233 100644
+--- a/internal/areacli/doc.go
++++ b/internal/areacli/doc.go
+@@ -74,6 +74,7 @@
+ //
+ // git-credential is the git credential helper of an area, and runs only inside one.
+ // It answers git's get for GitHub over HTTPS with the token in the area's token file, and answers nothing else.
++// The area's token directory lies in lym's per-user credential directory, which no tent may read.
+ //
+ // While a hub is an area hub, lym refuses over it from outside its area.
+ // RootCheck is the check of the working directory ahead of every other step of an invocation.
+diff --git a/internal/areacli/gitcredential.go b/internal/areacli/gitcredential.go
+index 0c7f24dc0..a995dac44 100644
+--- a/internal/areacli/gitcredential.go
++++ b/internal/areacli/gitcredential.go
+@@ -16,6 +16,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/clihelp"
+ 	"github.com/Knatte18/loomyard/internal/githubclient"
+ 	"github.com/Knatte18/loomyard/internal/output"
++	"github.com/Knatte18/loomyard/internal/tenting"
+ )
+ 
+ const (
+@@ -35,8 +36,8 @@ func gitCredentialCmd() *cobra.Command {
+ 		Use:   gitCredentialVerb + " <operation>",
+ 		Short: "answer git's credential requests from the area's token file",
+ 		Long: `Is the git credential helper of an area. For get over HTTPS to GitHub it prints
+-the token in the area's token file. It answers no other host, and store and
+-erase do nothing. It runs only inside an area.`,
++the token in the area's token file. It answers no other host, answers nothing
++inside a tent, and store and erase do nothing. It runs only inside an area.`,
+ 		Args: cobra.ExactArgs(1),
+ 	}
+ 	return verb(cmd, clihelp.AudienceInternal, func(_ context.Context, out io.Writer, args []string) int {
+@@ -72,11 +73,15 @@ func answerGitCredential(operation string, request io.Reader, out io.Writer) err
+ 	if attributes["protocol"] != credentialProtocol || attributes["host"] != gitHost {
+ 		return nil
+ 	}
+-	configDir, err := lymConfigDir()
++	// A process inside a tent reads no token: the tent's start made sure the token file is out of its reach.
++	if tenting.Inside() {
++		return nil
++	}
++	credentialDir, err := lymCredentialDir()
+ 	if err != nil {
+ 		return err
+ 	}
+-	token, err := githubclient.ReadAreaToken(areaengine.TokenFile(configDir, hubKey))
++	token, err := githubclient.ReadAreaToken(areaengine.TokenFile(credentialDir, hubKey))
+ 	if err != nil {
+ 		return err
+ 	}
+diff --git a/internal/areacli/hub.go b/internal/areacli/hub.go
+index 31e5f2269..6301d62f4 100644
+--- a/internal/areacli/hub.go
++++ b/internal/areacli/hub.go
+@@ -9,6 +9,8 @@ import (
+ 	"strings"
+ 
+ 	"github.com/Knatte18/loomyard/internal/areaengine"
++	"github.com/Knatte18/loomyard/internal/githubclient"
++	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/standalonestate"
+ )
+@@ -19,6 +21,8 @@ type places struct {
+ 	hubKey string
+ 	// configDir is the user's lym config directory, which holds the area file and the grant list file.
+ 	configDir string
++	// credentialDir is lym's per-user credential directory, which holds the area's token directory.
++	credentialDir string
+ 	// userStateDir is the per-user lym state directory.
+ 	userStateDir string
+ 	// stateDir is the area state directory.
+@@ -37,7 +41,7 @@ func (p places) grantsFile() string {
+ 
+ // tokenDir is the area's token directory.
+ func (p places) tokenDir() string {
+-	return filepath.Dir(areaengine.TokenFile(p.configDir, p.hubKey))
++	return filepath.Dir(areaengine.TokenFile(p.credentialDir, p.hubKey))
+ }
+ 
+ // placesOf answers the places of the area of the hub at hubPath, a canonical path.
+@@ -46,12 +50,30 @@ func placesOf(hubPath string) (places, error) {
+ 	if err != nil {
+ 		return places{}, err
+ 	}
++	credentialDir, err := lymCredentialDir()
++	if err != nil {
++		return places{}, err
++	}
+ 	userStateDir, err := standalonestate.UserStateDir()
+ 	if err != nil {
+ 		return places{}, fmt.Errorf("area: the per-user lym state directory does not resolve: %w; way forward: set HOME or XDG_STATE_HOME to an absolute path", err)
+ 	}
+ 	hubKey := areaengine.HubKey(hubPath)
+-	return places{hubKey: hubKey, configDir: configDir, userStateDir: userStateDir, stateDir: areaengine.StateDir(userStateDir, hubKey)}, nil
++	return places{hubKey: hubKey, configDir: configDir, credentialDir: credentialDir, userStateDir: userStateDir, stateDir: areaengine.StateDir(userStateDir, hubKey)}, nil
++}
++
++// lymCredentialDir answers lym's per-user credential directory, which holds each area's token directory.
++// A failed move of an older token file into it is logged, and the directory comes back all the same:
++// a token left at the old place is out of the area's reach, and the area's GitHub calls name the token file to write.
++func lymCredentialDir() (string, error) {
++	dir, err := githubclient.CredentialDir()
++	if dir == "" {
++		return "", fmt.Errorf("area: %w", err)
++	}
++	if err != nil {
++		logger.Warn("area: a token file an older lym left in lym's config directory did not move to the credential directory", "error", err)
++	}
++	return dir, nil
+ }
+ 
+ // lymConfigDir answers the user's lym config directory as an absolute path.
+diff --git a/internal/areaengine/file.go b/internal/areaengine/file.go
+index 9299dc676..3f79834e8 100644
+--- a/internal/areaengine/file.go
++++ b/internal/areaengine/file.go
+@@ -40,8 +40,6 @@ const defaultWindowPlacement = beamsetting.WindowPlacementSame
+ // Names of the files and directories the area keeps outside the hub.
+ const (
+ 	supervisorSocketName = "supervisor.sock"
+-	tokenDirPrefix       = "area-token-"
+-	tokenFileName        = "token"
+ 	areaFileMode         = 0o600
+ )
+ 
+@@ -200,10 +198,11 @@ func SupervisorSocket(stateDir string) string {
+ 	return filepath.Join(stateDir, supervisorSocketName)
+ }
+ 
+-// TokenFile answers the path of the area's GitHub token file of the hub keyed hubKey, under lymConfigDir.
++// TokenFile answers the path of the area's GitHub token file of the hub keyed hubKey under credentialDir.
++// credentialDir is lym's per-user credential directory, which no tent may read.
+ // The token's directory holds that file alone.
+-func TokenFile(lymConfigDir, hubKey string) string {
+-	return filepath.Join(lymConfigDir, tokenDirPrefix+hubKey, tokenFileName)
++func TokenFile(credentialDir, hubKey string) string {
++	return filepath.Join(credentialDir, lymdirs.AreaTokenDirPrefix+hubKey, lymdirs.AreaTokenFileName)
+ }
+ 
+ // HubAreaDir answers the directory under the hub at hubPath that holds the area's own files.
+diff --git a/internal/githubclient/areatoken.go b/internal/githubclient/areatoken.go
+index 706f38e19..31e35dafb 100644
+--- a/internal/githubclient/areatoken.go
++++ b/internal/githubclient/areatoken.go
+@@ -18,6 +18,12 @@ func InstallAreaToken(path string) {
+ 	areaTokenFile = path
+ }
+ 
++// AreaTokenFile returns the path of the closed area's token file this process takes its GitHub token from.
++// Outside an area it returns an empty path.
++func AreaTokenFile() string {
++	return areaTokenFile
++}
++
+ // areaTokenError reports an area token file that yields no token.
+ // It matches ErrTokenUnresolvable, whose own text names sources an area does not have.
+ type areaTokenError struct {
+diff --git a/internal/githubclient/cache.go b/internal/githubclient/cache.go
+index 5074d4b5e..f86c8faf5 100644
+--- a/internal/githubclient/cache.go
++++ b/internal/githubclient/cache.go
+@@ -1,5 +1,6 @@
+ // cache.go implements the cross-platform half of githubclient's machine-global token cache.
+ // It resolves the cache directory, defines the on-disk schema, and computes freshness.
++// The cache directory is lym's per-user credential directory.
+ // It writes the file by atomic replace.
+ // File hardening, which keeps the cache file readable only by its owner, is delegated to the hardenCacheFile hook.
+ // The hook is implemented per platform in cache_windows.go and cache_other.go.
+@@ -12,8 +13,6 @@ import (
+ 	"path/filepath"
+ 	"sync"
+ 	"time"
+-
+-	"github.com/Knatte18/loomyard/internal/standalonestate"
+ )
+ 
+ // cacheFreshness is how long a cached token is trusted before falling back to `gh auth token`.
+@@ -35,18 +34,13 @@ type cachedCredentials struct {
+ // An atomic rename on write keeps concurrent processes safe.
+ var cacheMu sync.Mutex
+ 
+-// cacheDir resolves the cache directory, the per-user lym config directory.
+-// On Windows it is %LOCALAPPDATA%\lym; elsewhere it is $XDG_CONFIG_HOME/lym or $HOME/.config/lym.
+-// It returns ("", false) when no usable environment variable is set.
++// cacheDir resolves the cache directory, lym's per-user credential directory.
++// A failed move of older token files into it leaves the cache to start afresh there.
++// The cache is never a source of truth.
++// It returns ("", false) when the directory does not resolve.
+ func cacheDir() (string, bool) {
+-	return standalonestate.UserConfigDir()
+-}
+-
+-// CredentialDir returns the per-user lym config directory the GitHub token cache lives in.
+-// The Slack token file sits beside it.
+-// It returns ("", false) when no usable environment variable is set.
+-func CredentialDir() (string, bool) {
+-	return cacheDir()
++	dir, _ := CredentialDir()
++	return dir, dir != ""
+ }
+ 
+ // credentialFilePath resolves the full path to the cache file.
+diff --git a/internal/githubclient/credentialdir.go b/internal/githubclient/credentialdir.go
+new file mode 100644
+index 000000000..f5ac1aaaf
+--- /dev/null
++++ b/internal/githubclient/credentialdir.go
+@@ -0,0 +1,230 @@
++// credentialdir.go resolves lym's per-user credential directory, which no tent may read.
++// It moves into it the token files an older lym kept in the per-user config directory, the old place.
++// It also names the token files left at the old place and gh's hosts file, which a tent must not read either.
++
++package githubclient
++
++import (
++	"errors"
++	"fmt"
++	"io/fs"
++	"os"
++	"path/filepath"
++	"strings"
++	"syscall"
++
++	"github.com/Knatte18/loomyard/internal/lock"
++	"github.com/Knatte18/loomyard/internal/lymdirs"
++	"github.com/Knatte18/loomyard/internal/standalonestate"
++	"github.com/Knatte18/loomyard/internal/tenting"
++)
++
++// ghConfigDirEnv names the variable gh takes its config directory from ahead of every other.
++const ghConfigDirEnv = "GH_CONFIG_DIR"
++
++// ghConfigDirName is gh's config directory under the user's config base.
++const ghConfigDirName = "gh"
++
++// ghHostsFileName is the file in gh's config directory that holds the token of each host gh is logged in to.
++const ghHostsFileName = "hosts.yml"
++
++// ErrNoCredentialDir is returned when no environment variable resolves lym's per-user credential directory.
++var ErrNoCredentialDir = errors.New("githubclient: no per-user directory for lym's credentials; way forward: set HOME, XDG_STATE_HOME or LOCALAPPDATA to an absolute path")
++
++// ErrCredentialMigration marks a failed move of token files from lym's config directory into its credential directory.
++// Each file it did not move stays where it was.
++var ErrCredentialMigration = errors.New("githubclient: the token files in lym's per-user config directory did not all move to its credential directory")
++
++// CredentialDir returns lym's per-user credential directory, under its per-user state directory.
++// The GitHub token cache, the Slack token file and each closed area's token directory live there.
++// No tent may read it.
++// Outside a tent it first moves each token file it finds at the old place, the config directory, under a lock:
++// one the credential directory lacks moves, a newer one replaces the credential directory's, and an older one is removed.
++// Inside a tent it reads neither place and creates nothing.
++// A directory that does not resolve is an error matching ErrNoCredentialDir, with no directory.
++// A move that fails is an error matching ErrCredentialMigration that comes with the directory,
++// so a caller that can go on while a token file stays at the old place still has it.
++func CredentialDir() (string, error) {
++	stateDir, err := standalonestate.UserStateDir()
++	if err != nil {
++		return "", fmt.Errorf("%w: %w", ErrNoCredentialDir, err)
++	}
++	dir := filepath.Join(stateDir, lymdirs.CredentialDirName)
++	if tenting.Inside() {
++		return dir, nil
++	}
++	if err := migrateCredentials(dir); err != nil {
++		return dir, fmt.Errorf("%w: %w", ErrCredentialMigration, err)
++	}
++	return dir, nil
++}
++
++// OldPlaceTokenFiles returns the path of each token file at the old place that exists now.
++// The old place is lym's per-user config directory, where a lym older than the credential directory writes them.
++// Inside a tent it reads nothing and returns none.
++// A config directory that does not resolve holds none.
++// A closed area denies listing that directory.
++// There it returns the paths of the GitHub token cache and the Slack token file, whether or not they exist.
++// Outside an area an unlistable directory is an error, since it can hide an area token directory that opens by name.
++func OldPlaceTokenFiles() ([]string, error) {
++	if tenting.Inside() {
++		return nil, nil
++	}
++	oldDir, ok := standalonestate.UserConfigDir()
++	if !ok {
++		return nil, nil
++	}
++	names, err := oldPlaceTokenNames(oldDir)
++	if errors.Is(err, fs.ErrPermission) && AreaTokenFile() != "" {
++		names, err = []string{credentialFileName, lymdirs.SlackTokenFileName}, nil
++	}
++	if err != nil {
++		return nil, err
++	}
++	paths := make([]string, 0, len(names))
++	for _, name := range names {
++		paths = append(paths, filepath.Join(oldDir, name))
++	}
++	return paths, nil
++}
++
++// GHHostsFile returns the path of gh's hosts file, which holds the token of each host gh is logged in to.
++// It resolves gh's config directory as gh does on Linux:
++// GH_CONFIG_DIR, else gh under XDG_CONFIG_HOME, else `~/.config/gh`.
++// It returns ("", false) when none of those variables is set.
++func GHHostsFile() (string, bool) {
++	if dir := os.Getenv(ghConfigDirEnv); dir != "" {
++		return filepath.Join(dir, ghHostsFileName), true
++	}
++	if base := os.Getenv("XDG_CONFIG_HOME"); base != "" {
++		return filepath.Join(base, ghConfigDirName, ghHostsFileName), true
++	}
++	if home := os.Getenv("HOME"); home != "" {
++		return filepath.Join(home, ".config", ghConfigDirName, ghHostsFileName), true
++	}
++	return "", false
++}
++
++// migrateCredentials moves each token file at the old place into dir, under the migration lock in dir.
++// A file that does not move stays at the old place, and the others still move.
++// With no token file at the old place it creates nothing and takes no lock.
++// An old place this process may not list, as inside a closed area, is left as it is and is no error.
++func migrateCredentials(dir string) error {
++	oldDir, ok := standalonestate.UserConfigDir()
++	if !ok {
++		return nil
++	}
++	pending, err := oldPlaceTokenNames(oldDir)
++	if errors.Is(err, fs.ErrPermission) {
++		return nil
++	}
++	if err != nil || len(pending) == 0 {
++		return err
++	}
++	if err := os.MkdirAll(dir, 0o700); err != nil {
++		return err
++	}
++	held, err := lock.AcquireWriteLock(filepath.Join(dir, lymdirs.CredentialMigrationLockName))
++	if err != nil {
++		return err
++	}
++	// Listed again under the lock: another process may have moved some meanwhile.
++	names, err := oldPlaceTokenNames(oldDir)
++	errs := []error{err}
++	for _, name := range names {
++		if err := migrateTokenFile(filepath.Join(oldDir, name), filepath.Join(dir, name)); err != nil {
++			errs = append(errs, err)
++			continue
++		}
++		if sub := filepath.Dir(name); sub != "." {
++			// An area's token directory holds its token alone; one that still holds another file stays, holding no token.
++			_ = os.Remove(filepath.Join(oldDir, sub))
++		}
++	}
++	return errors.Join(append(errs, held.Release())...)
++}
++
++// oldPlaceTokenNames answers, relative to oldDir, each token file oldDir holds:
++// the GitHub token cache, the Slack token file and the token file of each area token directory.
++// A link named as an area token directory is taken as one, so the token behind it is moved or probed too.
++// A token whose presence cannot be read is listed.
++// An oldDir that does not exist holds none.
++func oldPlaceTokenNames(oldDir string) ([]string, error) {
++	entries, err := os.ReadDir(oldDir)
++	if errors.Is(err, fs.ErrNotExist) {
++		return nil, nil
++	}
++	if err != nil {
++		return nil, err
++	}
++	var names []string
++	for _, entry := range entries {
++		name := entry.Name()
++		switch {
++		case name == credentialFileName || name == lymdirs.SlackTokenFileName:
++			names = append(names, name)
++		case (entry.IsDir() || entry.Type()&fs.ModeSymlink != 0) && strings.HasPrefix(name, lymdirs.AreaTokenDirPrefix):
++			token := filepath.Join(name, lymdirs.AreaTokenFileName)
++			if _, err := os.Lstat(filepath.Join(oldDir, token)); errors.Is(err, fs.ErrNotExist) || errors.Is(err, syscall.ENOTDIR) {
++				// A link to a file is no directory and holds no token.
++				continue
++			}
++			// A token that cannot be judged is listed too, so its move reports it and a tent check probes it.
++			names = append(names, token)
++		}
++	}
++	return names, nil
++}
++
++// migrateTokenFile moves the token file at oldPath to newPath when newPath holds none or an older one;
++// otherwise it removes the file at oldPath.
++// A file at oldPath that is not a regular file is an error and stays:
++// a link would move as a link and leave the token at its target, where no tent check looks.
++// Across filesystems the file is copied, then removed.
++func migrateTokenFile(oldPath, newPath string) error {
++	oldInfo, err := os.Lstat(oldPath)
++	if errors.Is(err, fs.ErrNotExist) {
++		return nil
++	}
++	if err != nil {
++		return err
++	}
++	if !oldInfo.Mode().IsRegular() {
++		return fmt.Errorf("%s is not a regular file, so it stays where a tent check probes it; way forward: replace it with the file it stands for", oldPath)
++	}
++	newInfo, err := os.Lstat(newPath)
++	if err != nil && !errors.Is(err, fs.ErrNotExist) {
++		return err
++	}
++	if err == nil && !oldInfo.ModTime().After(newInfo.ModTime()) {
++		return os.Remove(oldPath)
++	}
++	if err := os.MkdirAll(filepath.Dir(newPath), 0o700); err != nil {
++		return err
++	}
++	if err := os.Rename(oldPath, newPath); !errors.Is(err, syscall.EXDEV) {
++		return err
++	}
++	return copyTokenFile(oldPath, newPath)
++}
++
++// copyTokenFile moves the token file at oldPath to newPath on another filesystem, which a rename cannot reach.
++// It writes a temp file readable by its owner alone beside newPath, renames it onto newPath, then removes oldPath.
++func copyTokenFile(oldPath, newPath string) error {
++	data, err := os.ReadFile(oldPath)
++	if err != nil {
++		return err
++	}
++	temp, err := os.CreateTemp(filepath.Dir(newPath), filepath.Base(newPath)+".*.tmp")
++	if err != nil {
++		return err
++	}
++	_, writeErr := temp.Write(data)
++	if err := errors.Join(writeErr, temp.Close()); err != nil {
++		return errors.Join(err, os.Remove(temp.Name()))
++	}
++	if err := os.Rename(temp.Name(), newPath); err != nil {
++		return errors.Join(err, os.Remove(temp.Name()))
++	}
++	return os.Remove(oldPath)
++}
+diff --git a/internal/githubclient/credentialdir_test.go b/internal/githubclient/credentialdir_test.go
+new file mode 100644
+index 000000000..26a79c8d7
+--- /dev/null
++++ b/internal/githubclient/credentialdir_test.go
+@@ -0,0 +1,195 @@
++// credentialdir_test.go covers the credential directory's resolution and the move of token files into it.
++// The files move from the per-user config directory, the old place, outside a tent, and nothing moves inside one.
++// No test here calls t.Parallel, since t.Setenv edits the process-global environment.
++
++package githubclient
++
++import (
++	"errors"
++	"io/fs"
++	"os"
++	"path/filepath"
++	"runtime"
++	"slices"
++	"testing"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/tenting"
++	"github.com/Knatte18/loomyard/internal/testkit/permkit"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// setCredentialPlaces points the variables of the per-user config and state directories into a fresh temp directory.
++// It returns the old place and the credential directory they resolve to.
++// Off Windows the config base is the temp directory and the state base its `state` directory;
++// on Windows both resolve under LOCALAPPDATA, so the credential directory lies inside the old place.
++func setCredentialPlaces(t *testing.T) (oldDir, newDir string) {
++	t.Helper()
++	root := t.TempDir()
++	t.Setenv("XDG_CONFIG_HOME", root)
++	t.Setenv("XDG_STATE_HOME", filepath.Join(root, "state"))
++	t.Setenv("HOME", root)
++	t.Setenv("LOCALAPPDATA", root)
++	oldDir = filepath.Join(root, "lym")
++	if runtime.GOOS == "windows" {
++		return oldDir, filepath.Join(oldDir, "lym-credentials")
++	}
++	return oldDir, filepath.Join(root, "state", "lym", "lym-credentials")
++}
++
++// writeFileAt writes content to path, creating its directory, and sets the file's modification time to modTime.
++func writeFileAt(t *testing.T, path, content string, modTime time.Time) {
++	t.Helper()
++	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
++		t.Fatalf("MkdirAll(%s): %v", filepath.Dir(path), err)
++	}
++	if err := os.WriteFile(path, []byte(content), 0o600); err != nil {
++		t.Fatalf("WriteFile(%s): %v", path, err)
++	}
++	if err := os.Chtimes(path, modTime, modTime); err != nil {
++		t.Fatalf("Chtimes(%s): %v", path, err)
++	}
++}
++
++// assertFileContent fails the test unless path holds exactly want.
++func assertFileContent(t *testing.T, path, want string) {
++	t.Helper()
++	got, err := os.ReadFile(path)
++	if err != nil {
++		t.Errorf("ReadFile(%s): %v; want content %q", path, err, want)
++		return
++	}
++	if string(got) != want {
++		t.Errorf("content of %s = %q; want %q", path, got, want)
++	}
++}
++
++// assertAbsent fails the test when path exists.
++func assertAbsent(t *testing.T, path string) {
++	t.Helper()
++	if _, err := os.Lstat(path); !errors.Is(err, fs.ErrNotExist) {
++		t.Errorf("Lstat(%s) error = %v; want it to be absent", path, err)
++	}
++}
++
++// TestCredentialDir_MovesOldPlaceTokens pins the move of token files from the old place into the credential directory.
++// A file the credential directory lacks moves with its content intact.
++// A newer old-place file replaces the credential directory's.
++// An old-place file not newer than the credential directory's is removed, and an emptied area token directory with it.
++func TestCredentialDir_MovesOldPlaceTokens(t *testing.T) {
++	tiergate.Require(t, 0)
++	oldDir, newDir := setCredentialPlaces(t)
++	t.Setenv(tenting.InsideEnv, "")
++	older := time.Date(2020, 1, 1, 0, 0, 0, 0, time.UTC)
++	newer := older.Add(time.Hour)
++
++	writeFileAt(t, filepath.Join(oldDir, "credentials.json"), "old-credentials", older)
++	writeFileAt(t, filepath.Join(oldDir, "slack.json"), "old-slack", newer)
++	writeFileAt(t, filepath.Join(newDir, "slack.json"), "new-slack", older)
++	writeFileAt(t, filepath.Join(oldDir, "area-token-k", "token"), "old-area", older)
++	writeFileAt(t, filepath.Join(newDir, "area-token-k", "token"), "new-area", newer)
++
++	got, err := CredentialDir()
++	if err != nil || got != newDir {
++		t.Fatalf("CredentialDir() = (%q, %v); want (%q, nil)", got, err, newDir)
++	}
++
++	assertFileContent(t, filepath.Join(newDir, "credentials.json"), "old-credentials")
++	assertAbsent(t, filepath.Join(oldDir, "credentials.json"))
++	assertFileContent(t, filepath.Join(newDir, "slack.json"), "old-slack")
++	assertAbsent(t, filepath.Join(oldDir, "slack.json"))
++	assertFileContent(t, filepath.Join(newDir, "area-token-k", "token"), "new-area")
++	assertAbsent(t, filepath.Join(oldDir, "area-token-k", "token"))
++	assertAbsent(t, filepath.Join(oldDir, "area-token-k"))
++
++	files, err := OldPlaceTokenFiles()
++	if err != nil || len(files) != 0 {
++		t.Errorf("OldPlaceTokenFiles() = (%q, %v) after the move; want none", files, err)
++	}
++}
++
++// TestCredentialDir_UnreadableOldPlace pins what an old place that cannot be read does.
++// Inside a tent CredentialDir touches neither place.
++// It returns the directory with no error, creates nothing, and OldPlaceTokenFiles lists none.
++// Outside a tent CredentialDir moves nothing from it and returns no error.
++// OldPlaceTokenFiles then fails outside a closed area, and inside one lists the two token files of fixed name.
++func TestCredentialDir_UnreadableOldPlace(t *testing.T) {
++	tiergate.Require(t, 0)
++	if runtime.GOOS == "windows" || os.Geteuid() == 0 {
++		t.Skip("a directory with mode 0o000 stays readable on Windows and to root")
++	}
++	oldDir, newDir := setCredentialPlaces(t)
++	writeFileAt(t, filepath.Join(oldDir, "credentials.json"), "old-credentials", time.Now())
++	permkit.Chmod(t, oldDir, 0o000)
++
++	t.Setenv(tenting.InsideEnv, "1")
++	got, err := CredentialDir()
++	if err != nil || got != newDir {
++		t.Fatalf("CredentialDir() inside a tent = (%q, %v); want (%q, nil)", got, err, newDir)
++	}
++	assertAbsent(t, newDir)
++	files, err := OldPlaceTokenFiles()
++	if err != nil || len(files) != 0 {
++		t.Errorf("OldPlaceTokenFiles() inside a tent = (%q, %v); want none", files, err)
++	}
++
++	t.Setenv(tenting.InsideEnv, "")
++	got, err = CredentialDir()
++	if err != nil || got != newDir {
++		t.Errorf("CredentialDir() outside a tent = (%q, %v); want (%q, nil)", got, err, newDir)
++	}
++	files, err = OldPlaceTokenFiles()
++	if !errors.Is(err, fs.ErrPermission) {
++		t.Errorf("OldPlaceTokenFiles() outside an area = (%q, %v); want an error matching fs.ErrPermission", files, err)
++	}
++
++	InstallAreaToken(filepath.Join(newDir, "area-token-k", "token"))
++	t.Cleanup(func() { InstallAreaToken("") })
++	files, err = OldPlaceTokenFiles()
++	want := []string{filepath.Join(oldDir, "credentials.json"), filepath.Join(oldDir, "slack.json")}
++	if err != nil || !slices.Equal(files, want) {
++		t.Errorf("OldPlaceTokenFiles() inside an area = (%q, %v); want (%q, nil)", files, err, want)
++	}
++}
++
++// TestCredentialDir_LinkedOldPlaceTokens pins what links at the old place do.
++// A link named as an area token directory is taken as one, and the token beneath it moves.
++// A token file that is a link stays, listed among the old-place files, and the move reports ErrCredentialMigration;
++// the other token files still move.
++func TestCredentialDir_LinkedOldPlaceTokens(t *testing.T) {
++	tiergate.Require(t, 0)
++	if runtime.GOOS == "windows" {
++		t.Skip("making a link on Windows needs a privilege a test user may lack")
++	}
++	oldDir, newDir := setCredentialPlaces(t)
++	t.Setenv(tenting.InsideEnv, "")
++	elsewhere := t.TempDir()
++	now := time.Now()
++	writeFileAt(t, filepath.Join(elsewhere, "area", "token"), "linked-area", now)
++	writeFileAt(t, filepath.Join(elsewhere, "credentials.json"), "linked-credentials", now)
++	writeFileAt(t, filepath.Join(oldDir, "slack.json"), "old-slack", now)
++	linkedArea := filepath.Join(oldDir, "area-token-l")
++	linkedCredentials := filepath.Join(oldDir, "credentials.json")
++	for link, target := range map[string]string{
++		linkedArea:        filepath.Join(elsewhere, "area"),
++		linkedCredentials: filepath.Join(elsewhere, "credentials.json"),
++	} {
++		if err := os.Symlink(target, link); err != nil {
++			t.Fatalf("link %s: %v", link, err)
++		}
++	}
++
++	got, err := CredentialDir()
++	if !errors.Is(err, ErrCredentialMigration) || got != newDir {
++		t.Errorf("CredentialDir() = (%q, %v); want (%q, an error matching ErrCredentialMigration)", got, err, newDir)
++	}
++
++	assertFileContent(t, filepath.Join(newDir, "area-token-l", "token"), "linked-area")
++	assertAbsent(t, linkedArea)
++	assertFileContent(t, filepath.Join(newDir, "slack.json"), "old-slack")
++	assertAbsent(t, filepath.Join(newDir, "credentials.json"))
++	files, err := OldPlaceTokenFiles()
++	if want := []string{linkedCredentials}; err != nil || !slices.Equal(files, want) {
++		t.Errorf("OldPlaceTokenFiles() = (%q, %v); want (%q, nil)", files, err, want)
++	}
++}
+diff --git a/internal/githubclient/doc.go b/internal/githubclient/doc.go
+index 29d282874..f71420d3b 100644
+--- a/internal/githubclient/doc.go
++++ b/internal/githubclient/doc.go
+@@ -17,7 +17,24 @@
+ //
+ // The cache file lives at a machine-global location outside every repository, so a token never sits in a checkout.
+ // It holds the token in plaintext, readable only by its owner; that is the accepted cost of never blocking.
+-// CredentialDir names that directory for the Slack credential file, which `internal/slackengine` alone reads and writes.
++//
++// # The credential directory
++//
++// CredentialDir names lym's per-user credential directory, under its per-user state directory.
++// It holds the cache file, the Slack token file and each closed area's token directory, and no tent may read it.
++// An older lym kept those token files in the per-user config directory.
++// A tent's policy grants that directory for reading, since a tented lym reads the machine record there;
++// a read grant cannot leave out a file inside it.
++// A process outside a tent moves them on each resolve, under a lock, a newer file winning over an older one.
++// A process inside a tent never reads the old place.
++// OldPlaceTokenFiles and GHHostsFile name the token files a tent check probes besides the directory.
++//
++// # Inside a tent
++//
++// A process marked as running inside a tent sends GitHub API calls to the base URL LYM_GITHUB_API_URL names.
++// That URL is the policy's GitHub API route, which adds the operator's credential.
++// It sets no Authorization header, resolves no token and never runs gh.
++// With the variable unset every call is refused with ErrNoTentRoute.
+ //
+ // # Inside a closed area
+ //
+diff --git a/internal/githubclient/githubclient.go b/internal/githubclient/githubclient.go
+index 1ca386f9b..262cac4e6 100644
+--- a/internal/githubclient/githubclient.go
++++ b/internal/githubclient/githubclient.go
+@@ -11,10 +11,13 @@ import (
+ 	"fmt"
+ 	"net/http"
+ 	"net/url"
++	"os"
+ 	"strings"
+ 	"time"
+ 
+ 	"github.com/google/go-github/v75/github"
++
++	"github.com/Knatte18/loomyard/internal/tenting"
+ )
+ 
+ // clientTimeout bounds the whole HTTP round trip, the original attempt and the 401 replay together.
+@@ -31,7 +34,12 @@ func New() (*github.Client, error) {
+ // An empty baseURL keeps the real GitHub API.
+ // Its inner transport is httpClient's Transport, or the default when httpClient is nil.
+ // Tests use this to target httptest servers.
++// Inside a tent the base URL is the one LYM_GITHUB_API_URL names, whatever baseURL holds.
++// With that variable unset every call the client makes is refused.
+ func NewWithBaseURL(baseURL string, httpClient *http.Client) (*github.Client, error) {
++	if tenting.Inside() {
++		baseURL = os.Getenv(APIURLEnv)
++	}
+ 	var inner http.RoundTripper
+ 	if httpClient != nil {
+ 		inner = httpClient.Transport
+diff --git a/internal/githubclient/githubclient_test.go b/internal/githubclient/githubclient_test.go
+index 5c896ccd4..0ce2a95f3 100644
+--- a/internal/githubclient/githubclient_test.go
++++ b/internal/githubclient/githubclient_test.go
+@@ -1,6 +1,7 @@
+ // githubclient_test.go is the hermetic, table-driven test suite for the package:
+-// the token chain, the on-disk cache, and the authenticating RoundTripper.
+-// Every case redirects the cache to a t.TempDir() through t.Setenv and reaches `gh` only through its injected seam.
++// the token chain, the on-disk cache, the authenticating RoundTripper, and the client's route inside a tent.
++// Every case redirects the cache, which lives in the credential directory, to a t.TempDir() through t.Setenv.
++// Every case reaches `gh` only through its injected seam.
+ // The Windows-only permissions test lives in githubclient_windows_test.go.
+ // No test here calls t.Parallel, since t.Setenv edits the process-global environment.
+ // Both files share the helpers declared below:
+@@ -19,6 +20,7 @@ import (
+ 	"net/http/httptest"
+ 	"os"
+ 	"path/filepath"
++	"runtime"
+ 	"strings"
+ 	"sync"
+ 	"sync/atomic"
+@@ -27,7 +29,7 @@ import (
+ 	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/pauserecord"
+-	"github.com/Knatte18/loomyard/internal/standalonestate"
++	"github.com/Knatte18/loomyard/internal/tenting"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+@@ -40,6 +42,7 @@ func setCacheDir(t *testing.T, dir string) {
+ 	t.Helper()
+ 	t.Setenv("LOCALAPPDATA", dir)
+ 	t.Setenv("XDG_CONFIG_HOME", dir)
++	t.Setenv("XDG_STATE_HOME", dir)
+ }
+ 
+ // seedCacheFile writes a cache file with the given token and resolved-at time directly.
+@@ -253,8 +256,10 @@ func TestResolveToken_Chain(t *testing.T) {
+ }
+ 
+ // TestCacheDirRedirection_HonoursOverride asserts that the redirection works rather than assuming it.
+-// Pointing the environment at an empty temp dir must resolve cacheDir under that temp dir and report a cache miss there.
++// Pointing the environment at an empty temp dir must resolve cacheDir to the credential directory under that temp dir.
++// That is the directory CredentialDir returns, and the cache misses there.
+ // It must never silently fall back to a real user path.
++// A relative XDG_STATE_HOME is ignored in favour of the credential directory under HOME.
+ //
+ //testtiming:keep pins that the cache redirection resolves under the temp dir rather than a real user path, which no other test asserts directly
+ func TestCacheDirRedirection_HonoursOverride(t *testing.T) {
+@@ -274,17 +279,24 @@ func TestCacheDirRedirection_HonoursOverride(t *testing.T) {
+ 		t.Errorf("readCachedToken() = (%q, true) for an empty redirected cache dir; want a miss", tok)
+ 	}
+ 
+-	credDir, credOK := CredentialDir()
+-	if credDir != gotDir || credOK != ok {
+-		t.Errorf("CredentialDir() = (%q, %v); want the cache directory (%q, %v)", credDir, credOK, gotDir, ok)
++	credDir, err := CredentialDir()
++	if err != nil || credDir != gotDir {
++		t.Errorf("CredentialDir() = (%q, %v); want the cache directory (%q, nil)", credDir, err, gotDir)
++	}
++	if want := filepath.Join(dir, "lym", "lym-credentials"); gotDir != want {
++		t.Errorf("cacheDir() = %q; want %q", gotDir, want)
+ 	}
+ 
+-	// A relative XDG_CONFIG_HOME keeps the credential files under it, as the per-user config rule takes it as given.
+-	t.Setenv("XDG_CONFIG_HOME", "relative-config")
+-	credDir, credOK = CredentialDir()
+-	wantDir, wantOK := standalonestate.UserConfigDir()
+-	if credDir != wantDir || credOK != wantOK {
+-		t.Errorf("CredentialDir() under a relative XDG_CONFIG_HOME = (%q, %v); want UserConfigDir's (%q, %v)", credDir, credOK, wantDir, wantOK)
++	if runtime.GOOS == "windows" {
++		t.Skip("Windows resolves the credential directory from LOCALAPPDATA alone")
++	}
++	// A relative XDG_STATE_HOME is ignored, as the XDG Base Directory specification requires.
++	home := t.TempDir()
++	t.Setenv("HOME", home)
++	t.Setenv("XDG_STATE_HOME", "relative-state")
++	credDir, err = CredentialDir()
++	if want := filepath.Join(home, ".local", "state", "lym", "lym-credentials"); err != nil || credDir != want {
++		t.Errorf("CredentialDir() under a relative XDG_STATE_HOME = (%q, %v); want (%q, nil)", credDir, err, want)
+ 	}
+ }
+ 
+@@ -297,6 +309,62 @@ func isUnder(base, candidate string) bool {
+ 	return rel == "." || !strings.HasPrefix(rel, "..")
+ }
+ 
++// TestNew_InsideATentUsesThePolicyRoute pins the client's route inside a tent.
++// Requests go to the base URL LYM_GITHUB_API_URL names with no Authorization header and with no gh run.
++// That holds whatever token variable is set.
++// With that variable unset every call fails with ErrNoTentRoute and sends nothing.
++func TestNew_InsideATentUsesThePolicyRoute(t *testing.T) {
++	tiergate.Require(t, 0)
++	setCacheDir(t, t.TempDir())
++	t.Setenv(tenting.InsideEnv, "1")
++	t.Setenv("GH_TOKEN", "env-token")
++	t.Setenv("GITHUB_TOKEN", "")
++	withFakeGHAuthToken(t, func(context.Context) (string, error) {
++		t.Error("gh ran inside a tent")
++		return "gh-cli-token", nil
++	})
++
++	var mu sync.Mutex
++	var paths, authHeaders []string
++	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
++		mu.Lock()
++		paths = append(paths, r.URL.Path)
++		authHeaders = append(authHeaders, r.Header.Get("Authorization"))
++		mu.Unlock()
++		_, _ = io.WriteString(w, `{"login":"octo"}`)
++	}))
++	t.Cleanup(server.Close)
++
++	t.Setenv(APIURLEnv, server.URL+"/route/")
++	client, err := New()
++	if err != nil {
++		t.Fatalf("New() error = %v", err)
++	}
++	login, err := Login(t.Context(), client)
++	if err != nil || login != "octo" {
++		t.Fatalf("Login() = (%q, %v); want (%q, nil)", login, err, "octo")
++	}
++	mu.Lock()
++	if len(paths) != 1 || paths[0] != "/route/user" || authHeaders[0] != "" {
++		t.Errorf("server saw paths %q with Authorization %q; want one request to /route/user with no Authorization", paths, authHeaders)
++	}
++	mu.Unlock()
++
++	t.Setenv(APIURLEnv, "")
++	client, err = New()
++	if err != nil {
++		t.Fatalf("New() with %s unset: error = %v", APIURLEnv, err)
++	}
++	if login, err := Login(t.Context(), client); !errors.Is(err, ErrNoTentRoute) {
++		t.Errorf("Login() with %s unset = (%q, %v); want an error matching ErrNoTentRoute", APIURLEnv, login, err)
++	}
++	mu.Lock()
++	if len(paths) != 1 {
++		t.Errorf("server saw %d requests in all; want the one before %s was unset", len(paths), APIURLEnv)
++	}
++	mu.Unlock()
++}
++
+ // TestReadCachedToken_MalformedFileIsMiss covers every way the on-disk file can break the two-field schema.
+ // Each such file is a cache miss, never a fatal error.
+ // A foreign or worn-out file therefore never blocks resolution.
+@@ -352,7 +420,7 @@ func TestWriteCachedToken_UnwritableDirDegradesToInProcessResolution(t *testing.
+ 		t.Fatalf("seed blocking file: %v", err)
+ 	}
+ 
+-	// LOCALAPPDATA points at a regular file, so cacheDir's "lym" subdirectory can never be created underneath it.
++	// LOCALAPPDATA points at a regular file, so the credential directory can never be created underneath it.
+ 	setCacheDir(t, blockingFile)
+ 	t.Setenv("GH_TOKEN", "")
+ 	t.Setenv("GITHUB_TOKEN", "")
+diff --git a/internal/githubclient/leaf_enforcement_test.go b/internal/githubclient/leaf_enforcement_test.go
+index d3fe6d0ae..2038b5989 100644
+--- a/internal/githubclient/leaf_enforcement_test.go
++++ b/internal/githubclient/leaf_enforcement_test.go
+@@ -1,6 +1,8 @@
+ // leaf_enforcement_test.go enforces the GitHub Auth Invariant's leaf half.
+ // Production code in internal/githubclient imports only the standard library and these dependencies:
+ // go-github, golang.org/x/sys, internal/proc, internal/pauserecord and internal/standalonestate.
++// Production code may also import internal/lymdirs and internal/lock for the credential directory.
++// It may import internal/tenting for a tent's mark.
+ // It never imports internal/output, cobra, internal/gitexec, internal/gitrepo, or golang.org/x/oauth2.
+ // The check is an allowlist: any import outside the allowed set fails the test,
+ // so a future stray dependency is caught with no list maintenance required.
+@@ -21,6 +23,9 @@ var allowedImports = []string{
+ 	"github.com/Knatte18/loomyard/internal/proc",
+ 	"github.com/Knatte18/loomyard/internal/pauserecord",
+ 	"github.com/Knatte18/loomyard/internal/standalonestate",
++	"github.com/Knatte18/loomyard/internal/lymdirs",
++	"github.com/Knatte18/loomyard/internal/lock",
++	"github.com/Knatte18/loomyard/internal/tenting",
+ }
+ 
+ func TestLeafInvariant_AllowlistOnly(t *testing.T) {
+diff --git a/internal/githubclient/transport.go b/internal/githubclient/transport.go
+index 778360c2d..c00d08ee6 100644
+--- a/internal/githubclient/transport.go
++++ b/internal/githubclient/transport.go
+@@ -2,6 +2,7 @@
+ // authRT is the sole owner of the Authorization header.
+ // On every outbound request it sets that header.
+ // On a 401 response it invalidates the token cache, resolves a token once more, and replays the request once.
++// Inside a tent it sets no header and resolves no token, and the policy's GitHub API route adds the credential.
+ 
+ package githubclient
+ 
+@@ -11,11 +12,25 @@ import (
+ 	"fmt"
+ 	"io"
+ 	"net/http"
++	"os"
+ 	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/pauserecord"
++	"github.com/Knatte18/loomyard/internal/tenting"
+ )
+ 
++// APIURLEnv names the variable a process inside a tent takes the base URL of GitHub's API from:
++// the policy's GitHub API route, which adds the credential on the way.
++const APIURLEnv = "LYM_GITHUB_API_URL"
++
++// tenterNetworkDoc is the repository document that describes the policy's network routes, GitHub's API route among them.
++const tenterNetworkDoc = "docs/tenter-network.md"
++
++// ErrNoTentRoute is returned for a GitHub call from inside a tent while APIURLEnv is unset.
++// A process there holds no GitHub token, so the call has no way to GitHub.
++var ErrNoTentRoute = errors.New("githubclient: this process runs inside a tent, which holds no GitHub token, and " + APIURLEnv +
++	" is unset; way forward: set " + APIURLEnv + " to the policy's GitHub API route, as " + tenterNetworkDoc + " describes")
++
+ // authRT owns the Authorization header on every request.
+ // It resolves a token per request and replays once with a fresh token on a 401 response.
+ type authRT struct {
+@@ -40,6 +55,7 @@ func (rt *authRT) base() http.RoundTripper {
+ // It sends req with a resolved token.
+ // On a 401 it invalidates the cache and replays once with a fresh token;
+ // an environment-sourced token instead yields an error.
++// Inside a tent it sends req with no Authorization header and resolves no token.
+ //
+ // It first waits while a pause covers the process.
+ // The hold sits outside the replay, so a replay is not held twice.
+@@ -52,7 +68,11 @@ func (rt *authRT) RoundTrip(req *http.Request) (*http.Response, error) {
+ 	if err != nil {
+ 		return nil, err
+ 	}
+-	resp, err := rt.authenticate(req.WithContext(ctx))
++	send := rt.authenticate
++	if tenting.Inside() {
++		send = rt.sendThroughTentRoute
++	}
++	resp, err := send(req.WithContext(ctx))
+ 	if err != nil {
+ 		cancel()
+ 		return nil, err
+@@ -151,6 +171,17 @@ func (rt *authRT) authenticate(req *http.Request) (*http.Response, error) {
+ 	return rt.send(req, newTok)
+ }
+ 
++// sendThroughTentRoute sends req with no Authorization header, for the policy's GitHub API route to add the credential.
++// It refuses with ErrNoTentRoute while APIURLEnv is unset, since the call would then reach GitHub with no credential.
++func (rt *authRT) sendThroughTentRoute(req *http.Request) (*http.Response, error) {
++	if os.Getenv(APIURLEnv) == "" {
++		return nil, ErrNoTentRoute
++	}
++	clone := req.Clone(req.Context())
++	clone.Header.Del("Authorization")
++	return rt.base().RoundTrip(clone)
++}
++
+ // send clones req and sets its Authorization header to tok.
+ // It rewinds the body via GetBody and issues the clone through the underlying transport.
+ func (rt *authRT) send(req *http.Request, tok string) (*http.Response, error) {
+diff --git a/internal/hubgeom/hubgeom_test.go b/internal/hubgeom/hubgeom_test.go
+index a24239200..d7dbf3f53 100644
+--- a/internal/hubgeom/hubgeom_test.go
++++ b/internal/hubgeom/hubgeom_test.go
+@@ -499,7 +499,7 @@ func TestCreelGeometry(t *testing.T) {
+ // A hub with no shortname record is refused.
+ // An area hub's setup, maps and relay files lie in its area state directory, its forwarding file in the hub,
+ // and its shortname is the area registry's.
+-// A machine with no credential directory is refused, naming the environment variables that decide it.
++// A machine with no per-user config directory is refused, naming the environment variables that decide it.
+ // The test redirects the credential directory through t.Setenv, which is process-global state,
+ // so it does not run in parallel.
+ func TestSlackGeometry(t *testing.T) {
+@@ -508,6 +508,7 @@ func TestSlackGeometry(t *testing.T) {
+ 	for _, name := range []string{"HOME", "XDG_CONFIG_HOME", "LOCALAPPDATA"} {
+ 		t.Setenv(name, credentialRoot)
+ 	}
++	t.Setenv("XDG_STATE_HOME", credentialRoot)
+ 	newHub := func(name, shortname string) string {
+ 		hub := filepath.Join(t.TempDir(), name)
+ 		mkdir(t, fabriclayout.BoardDir(hub))
+@@ -536,7 +537,7 @@ func TestSlackGeometry(t *testing.T) {
+ 		Shortname:      "abc",
+ 		Machine:        machine,
+ 		Dir:            dir,
+-		TokenPath:      filepath.Join(credentialRoot, "lym", slackengine.TokenFileName),
++		TokenPath:      filepath.Join(credentialRoot, "lym", lymdirs.CredentialDirName, slackengine.TokenFileName),
+ 		ChannelMapPath: filepath.Join(dir, slackengine.ChannelMapFileName),
+ 		InboxDir:       filepath.Join(dir, slackengine.InboxDirName),
+ 		SocketLockPath: filepath.Join(credentialRoot, "lym", slackengine.SocketLockFileName),
+@@ -566,7 +567,8 @@ func TestSlackGeometry(t *testing.T) {
+ 	}
+ 
+ 	if runtime.GOOS == "linux" {
+-		t.Setenv("XDG_STATE_HOME", t.TempDir())
++		areaStateHome := t.TempDir()
++		t.Setenv("XDG_STATE_HOME", areaStateHome)
+ 		areaHub := newHub("c-LYMHUB", "abc")
+ 		hubKey := areaengine.HubKey(areaHub)
+ 		configDir, ok, err := standalonestate.AbsoluteUserConfigDir()
+@@ -596,6 +598,7 @@ func TestSlackGeometry(t *testing.T) {
+ 		wantArea := want
+ 		wantArea.HubPath, wantArea.AreaHub, wantArea.Shortname = areaHub, true, "xyz"
+ 		wantArea.Dir = relayDir
++		wantArea.TokenPath = filepath.Join(areaStateHome, "lym", lymdirs.CredentialDirName, slackengine.TokenFileName)
+ 		wantArea.ForwardingPath = filepath.Join(fabriclayout.HubScratchDir(areaHub), lymdirs.SlackDirName, slackengine.ForwardingFileName)
+ 		wantArea.RunProcDir = fabriclayout.RunProcDir(areaHub)
+ 		wantArea.SetupPath = filepath.Join(setupDir, slackengine.SetupFileName)
+@@ -618,16 +621,17 @@ func TestSlackGeometry(t *testing.T) {
+ 	}
+ 	_, err = SlackGeometry(hub)
+ 	if err == nil {
+-		t.Fatal("SlackGeometry with no credential directory = nil error; want a refusal")
++		t.Fatal("SlackGeometry with no per-user config directory = nil error; want a refusal")
+ 	}
+ 	for _, name := range []string{"HOME", "XDG_CONFIG_HOME", "LOCALAPPDATA"} {
+ 		if !strings.Contains(err.Error(), name) {
+-			t.Errorf("SlackGeometry with no credential directory error = %v; want it to name %s", err, name)
++			t.Errorf("SlackGeometry with no per-user config directory error = %v; want it to name %s", err, name)
+ 		}
+ 	}
+ }
+ 
+ // TestSlackMachine pins the machine-wide Slack file paths and the refusal on a machine with no per-user directory.
++// The token file lies in lym's credential directory, and the other files in its config directory.
+ // It sets the environment with t.Setenv, which is process-global state, so it does not run in parallel.
+ //
+ //testtiming:keep pins the literal slack-presence.json file name of SlackMachine, which TestSlackGeometry reads only through slackengine.PresenceFileName
+@@ -637,17 +641,18 @@ func TestSlackMachine(t *testing.T) {
+ 	for _, name := range []string{"HOME", "XDG_CONFIG_HOME", "LOCALAPPDATA"} {
+ 		t.Setenv(name, credentialRoot)
+ 	}
++	t.Setenv("XDG_STATE_HOME", credentialRoot)
+ 
+ 	got, err := SlackMachine()
+ 	if err != nil {
+ 		t.Fatalf("SlackMachine() = %v", err)
+ 	}
+-	credentialDir := filepath.Join(credentialRoot, "lym")
++	configDir := filepath.Join(credentialRoot, "lym")
+ 	want := slackengine.MachinePaths{
+-		TokenPath:      filepath.Join(credentialDir, slackengine.TokenFileName),
+-		SocketLockPath: filepath.Join(credentialDir, slackengine.SocketLockFileName),
+-		PresencePath:   filepath.Join(credentialDir, "slack-presence.json"),
+-		PeersPath:      filepath.Join(credentialDir, slackengine.PeersFileName),
++		TokenPath:      filepath.Join(credentialRoot, "lym", "lym-credentials", "slack.json"),
++		SocketLockPath: filepath.Join(configDir, slackengine.SocketLockFileName),
++		PresencePath:   filepath.Join(configDir, "slack-presence.json"),
++		PeersPath:      filepath.Join(configDir, slackengine.PeersFileName),
+ 	}
+ 	if got != want {
+ 		t.Errorf("SlackMachine() = %+v; want %+v", got, want)
+@@ -657,11 +662,11 @@ func TestSlackMachine(t *testing.T) {
+ 		t.Setenv(name, "")
+ 	}
+ 	if _, err := SlackMachine(); err == nil {
+-		t.Fatal("SlackMachine() with no credential directory = nil error; want a refusal")
++		t.Fatal("SlackMachine() with no per-user config directory = nil error; want a refusal")
+ 	} else {
+ 		for _, name := range []string{"HOME", "XDG_CONFIG_HOME", "LOCALAPPDATA"} {
+ 			if !strings.Contains(err.Error(), name) {
+-				t.Errorf("SlackMachine() with no credential directory error = %v; want it to name %s", err, name)
++				t.Errorf("SlackMachine() with no per-user config directory error = %v; want it to name %s", err, name)
+ 			}
+ 		}
+ 	}
+diff --git a/internal/hubgeom/slackgeom.go b/internal/hubgeom/slackgeom.go
+index 0ae2fbfe5..0a41cfab9 100644
+--- a/internal/hubgeom/slackgeom.go
++++ b/internal/hubgeom/slackgeom.go
+@@ -12,24 +12,36 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
+ 	"github.com/Knatte18/loomyard/internal/githubclient"
+ 	"github.com/Knatte18/loomyard/internal/hubregistry"
++	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/lymdirs"
+ 	"github.com/Knatte18/loomyard/internal/machinename"
+ 	"github.com/Knatte18/loomyard/internal/slackengine"
+ 	"github.com/Knatte18/loomyard/internal/standalonestate"
+ )
+ 
+-// SlackMachine returns the paths of the machine's own Slack files, which lie in the per-user credential directory.
+-// A machine where that directory does not resolve is an error naming the environment variables that decide it.
++// SlackMachine returns the paths of the machine's own Slack files.
++// The token file lies in lym's per-user credential directory, which no tent may read.
++// The socket lock, the presence and the peers files lie in the per-user config directory.
++// An orch's turn hooks inside a tent read and write the presence there.
++// A machine where either directory does not resolve is an error naming the environment variables that decide it.
++// A failed move of an older token file into the credential directory is logged, and the paths come back all the same.
+ func SlackMachine() (slackengine.MachinePaths, error) {
+-	credentialDir, ok := githubclient.CredentialDir()
++	configDir, ok := standalonestate.UserConfigDir()
+ 	if !ok {
+ 		return slackengine.MachinePaths{}, errors.New("slack: no per-user directory for the machine's Slack files; way forward: set HOME, XDG_CONFIG_HOME or LOCALAPPDATA")
+ 	}
++	credentialDir, err := githubclient.CredentialDir()
++	if credentialDir == "" {
++		return slackengine.MachinePaths{}, fmt.Errorf("slack: %w", err)
++	}
++	if err != nil {
++		logger.Warn("slack: the Slack token file an older lym left in lym's config directory did not move to the credential directory", "error", err)
++	}
+ 	return slackengine.MachinePaths{
+ 		TokenPath:      filepath.Join(credentialDir, slackengine.TokenFileName),
+-		SocketLockPath: filepath.Join(credentialDir, slackengine.SocketLockFileName),
+-		PresencePath:   filepath.Join(credentialDir, slackengine.PresenceFileName),
+-		PeersPath:      filepath.Join(credentialDir, slackengine.PeersFileName),
++		SocketLockPath: filepath.Join(configDir, slackengine.SocketLockFileName),
++		PresencePath:   filepath.Join(configDir, slackengine.PresenceFileName),
++		PeersPath:      filepath.Join(configDir, slackengine.PeersFileName),
+ 	}, nil
+ }
+ 
+diff --git a/internal/lymdirs/dirs.go b/internal/lymdirs/dirs.go
+index 6eee8a70a..13cdce77f 100644
+--- a/internal/lymdirs/dirs.go
++++ b/internal/lymdirs/dirs.go
+@@ -23,6 +23,25 @@ const BoltDirName = "_bolt"
+ // The operator writes it from outside tenter; lym and its agents only read it.
+ const TenterConfigDirName = "_tenter"
+ 
++// CredentialDirName is the directory under the per-user lym state directory that holds lym's token files:
++// GitHub's token cache, the Slack token file and each closed area's token directory.
++// No tent may read it.
++const CredentialDirName = "lym-credentials"
++
++// CredentialMigrationLockName is the lock file in the credential directory that a move of token files into it holds.
++const CredentialMigrationLockName = "migration.lock"
++
++// SlackTokenFileName is the Slack token file in the credential directory.
++// It holds the bot token, the app-level token and the app id.
++const SlackTokenFileName = "slack.json"
++
++// AreaTokenDirPrefix opens the name of a closed area's token directory in the credential directory;
++// the area's hub key ends it.
++const AreaTokenDirPrefix = "area-token-"
++
++// AreaTokenFileName is the file in a closed area's token directory that holds the area's GitHub token.
++const AreaTokenFileName = "token"
++
+ // OldLayoutBoardDirName is the board directory a hub of an earlier layout holds beside its pairs, with no Bolt checkout.
+ // No lym reads such a hub; the name serves to tell one apart and name its way forward.
+ const OldLayoutBoardDirName = "_board"
+diff --git a/internal/lymdirs/doc.go b/internal/lymdirs/doc.go
+index 727a4a558..32845de67 100644
+--- a/internal/lymdirs/doc.go
++++ b/internal/lymdirs/doc.go
+@@ -9,6 +9,7 @@
+ // The other constants name the directories modules keep under a worktree's or the hub's never-tracked directory.
+ // HandOverDirName sits beside the other hub-level names and holds a machine's hand-over marks.
+ // HubsDirName and ClaudeRegistryDirName sit under the per-user lym state directory, outside every hub.
++// CredentialDirName sits there too and holds lym's token files, which no tent may read.
+ // ClaudeRegistryDirName is the machine-wide Claude account directory:
+ // the account registry, the usage records, the session ledger, the sample logs and the cached status lines.
+ // Every hub of the machine shares it.
+diff --git a/internal/shuttleengine/accountrelaunch_test.go b/internal/shuttleengine/accountrelaunch_test.go
+index ebcd3f31f..4908e16e3 100644
+--- a/internal/shuttleengine/accountrelaunch_test.go
++++ b/internal/shuttleengine/accountrelaunch_test.go
+@@ -480,7 +480,7 @@ func TestWait_UsageLimitSwitchRelaunchesInTheRun(t *testing.T) {
+ 				h.reed.Screen = "IDLE"
+ 				h.fx.Runner.cfg.Tenting = true
+ 				h.fx.Runner.tenter.find = func() string { return "/opt/bin/lym" }
+-				h.fx.Runner.tenter.check = func(tenting.Confinement, string, []string) (tenting.Check, error) {
++				h.fx.Runner.tenter.check = func(tenting.Confinement, string, []string, []string) (tenting.Check, error) {
+ 					return tenting.Check{NotEnforced: "namespaces (user namespaces are restricted)"}, nil
+ 				}
+ 				h.engine.PrepareLaunch.GuardedPaths = []string{"/home/u/.claude/settings.json"}
+@@ -513,7 +513,7 @@ func TestWait_UsageLimitSwitchRelaunchesInTheRun(t *testing.T) {
+ 				h.run.state.GuardedPaths = []string{"/home/u/.claude/settings.json"}
+ 				h.fx.Runner.cfg.Tenting = true
+ 				h.fx.Runner.tenter.find = func() string { return "/opt/bin/lym" }
+-				h.fx.Runner.tenter.check = func(_ tenting.Confinement, _ string, paths []string) (tenting.Check, error) {
++				h.fx.Runner.tenter.check = func(_ tenting.Confinement, _ string, paths, _ []string) (tenting.Check, error) {
+ 					if slices.Contains(paths, "/home/u/.claude/settings.json") {
+ 						return tenting.Check{Writable: []string{"/home/u/.claude/settings.json"}}, nil
+ 					}
+@@ -533,7 +533,7 @@ func TestWait_UsageLimitSwitchRelaunchesInTheRun(t *testing.T) {
+ 				h.reed.Screen = "IDLE"
+ 				h.fx.Runner.cfg.Tenting = true
+ 				h.fx.Runner.tenter.find = func() string { return "/opt/bin/lym" }
+-				h.fx.Runner.tenter.check = func(tenting.Confinement, string, []string) (tenting.Check, error) {
++				h.fx.Runner.tenter.check = func(tenting.Confinement, string, []string, []string) (tenting.Check, error) {
+ 					return tenting.Check{}, fmt.Errorf("%w: config directory not approved", tenting.ErrRefused)
+ 				}
+ 			},
+@@ -575,7 +575,7 @@ func TestWait_UsageLimitSwitchRelaunchesInTheRun(t *testing.T) {
+ 				// The tenting switch stays on, so the restart launches inside tenter again and its failed login is renewed too.
+ 				h.fx.Runner.cfg.Tenting = true
+ 				h.fx.Runner.tenter.find = func() string { return "/opt/bin/lym" }
+-				h.fx.Runner.tenter.check = func(tenting.Confinement, string, []string) (tenting.Check, error) {
++				h.fx.Runner.tenter.check = func(tenting.Confinement, string, []string, []string) (tenting.Check, error) {
+ 					return tenting.Check{}, nil
+ 				}
+ 				relaunches := 0
+@@ -613,7 +613,7 @@ func TestWait_UsageLimitSwitchRelaunchesInTheRun(t *testing.T) {
+ 				// The tenting switch stays on, so no restart for a change of the switch ends the session during the retries.
+ 				h.fx.Runner.cfg.Tenting = true
+ 				h.fx.Runner.tenter.find = func() string { return "/opt/bin/lym" }
+-				h.fx.Runner.tenter.check = func(tenting.Confinement, string, []string) (tenting.Check, error) {
++				h.fx.Runner.tenter.check = func(tenting.Confinement, string, []string, []string) (tenting.Check, error) {
+ 					return tenting.Check{}, nil
+ 				}
+ 				h.engine.renewErr = errors.New("the login was not renewed; way forward: log the account in again with `lym claude login 2`")
+diff --git a/internal/shuttleengine/fixture_test.go b/internal/shuttleengine/fixture_test.go
+index 478faac53..357f5ab75 100644
+--- a/internal/shuttleengine/fixture_test.go
++++ b/internal/shuttleengine/fixture_test.go
+@@ -124,7 +124,7 @@ func newFixture(t *testing.T, reed ReedOps, engine Engine, opts ...fixtureOpt) *
+ 	fx.Runner.SetClock(s.clk)
+ 	fx.Runner.tenter = tenterSeams{
+ 		find: func() string { return s.tenter },
+-		check: func(tenting.Confinement, string, []string) (tenting.Check, error) {
++		check: func(tenting.Confinement, string, []string, []string) (tenting.Check, error) {
+ 			return s.tenterCheck, s.tenterCheckErr
+ 		},
+ 		lymBinary: func() (string, error) { return fixtureLymBinary, nil },
+diff --git a/internal/shuttleengine/tentcredentials.go b/internal/shuttleengine/tentcredentials.go
+new file mode 100644
+index 000000000..78256665c
+--- /dev/null
++++ b/internal/shuttleengine/tentcredentials.go
+@@ -0,0 +1,118 @@
++// tentcredentials.go resolves the paths of lym's and gh's credentials, which no tent may read.
++// It also words the refusal of a start whose tent could read one.
++
++package shuttleengine
++
++import (
++	"fmt"
++	"io/fs"
++	"os"
++	"path/filepath"
++	"slices"
++	"strings"
++
++	"github.com/Knatte18/loomyard/internal/githubclient"
++	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/tenting"
++)
++
++// tentCredentials are the paths of the credentials a check start probes for reading.
++type tentCredentials struct {
++	// dir is lym's per-user credential directory.
++	dir string
++	// oldPlace holds each token file an older lym left in lym's per-user config directory.
++	// Inside a closed area, which cannot list that directory, it holds the paths of fixed name, present or not.
++	oldPlace []string
++	// areaToken is the token file of the closed area this process runs in; empty outside an area.
++	// Inside an area the credential directory cannot be listed, so no walk beneath it finds the file.
++	areaToken string
++	// ghHosts is gh's hosts file; empty when it does not resolve.
++	ghHosts string
++}
++
++// resolveTentCredentials answers the credential paths a check start probes for reading.
++// Resolving the credential directory first moves into it the token files an older lym left in the config directory.
++// A move that fails is logged, and a file it left there is probed with the rest.
++// The credential directory is created when absent, so a grant that would reach it once made is found now.
++// Every path comes back absolute, the form a check start probes.
++// It fails when the credential directory does not resolve or cannot be created.
++// Outside a closed area it also fails when the old place cannot be listed.
++func resolveTentCredentials() (tentCredentials, error) {
++	dir, err := githubclient.CredentialDir()
++	if dir == "" {
++		return tentCredentials{}, fmt.Errorf("shuttle: resolve lym's credential directory, which no tent may read: %w", err)
++	}
++	if err != nil {
++		logger.Warn("shuttle: a token file an older lym left in lym's config directory did not move to the credential directory, so the check probes it there", "error", err)
++	}
++	if err := os.MkdirAll(dir, 0o700); err != nil {
++		return tentCredentials{}, fmt.Errorf("shuttle: create %s, which no tent may read: %w; way forward: make its parent directory writable for this user", dir, err)
++	}
++	oldPlace, err := githubclient.OldPlaceTokenFiles()
++	if err != nil {
++		return tentCredentials{}, fmt.Errorf("shuttle: list the token files an older lym left in lym's config directory, which no tent may read: %w; way forward: make that directory readable for this user", err)
++	}
++	for i, path := range oldPlace {
++		if oldPlace[i], err = absoluteCredentialPath(path); err != nil {
++			return tentCredentials{}, err
++		}
++	}
++	credentials := tentCredentials{dir: dir, oldPlace: oldPlace, areaToken: githubclient.AreaTokenFile()}
++	if hosts, ok := githubclient.GHHostsFile(); ok {
++		if credentials.ghHosts, err = absoluteCredentialPath(hosts); err != nil {
++			return tentCredentials{}, err
++		}
++	}
++	return credentials, nil
++}
++
++// absoluteCredentialPath answers path, a credential no tent may read, as an absolute path.
++// A relative path comes from a relative XDG_CONFIG_HOME or GH_CONFIG_DIR and resolves against the working directory.
++func absoluteCredentialPath(path string) (string, error) {
++	absolute, err := filepath.Abs(path)
++	if err != nil {
++		return "", fmt.Errorf("shuttle: resolve %s, which no tent may read, to an absolute path: %w; way forward: set XDG_CONFIG_HOME and GH_CONFIG_DIR to absolute paths", path, err)
++	}
++	return absolute, nil
++}
++
++// paths answers the paths to probe for reading:
++// the credential directory, each old-place token file, inside an area its token directory and file, and gh's hosts file.
++func (c tentCredentials) paths() []string {
++	paths := append([]string{c.dir}, c.oldPlace...)
++	if c.areaToken != "" {
++		paths = append(paths, filepath.Dir(c.areaToken), c.areaToken)
++	}
++	if c.ghHosts != "" {
++		paths = append(paths, c.ghHosts)
++	}
++	return paths
++}
++
++// refusal answers the error that refuses a start whose tent under confinement can read each path of readable.
++// stopped names what the refusal stops.
++// A token file at the old place has an older lym on the machine to blame, and the rest a grant of the policy.
++// A token file at the old place that is a link stays there, since lym moves no link, until it is replaced by the file.
++func (c tentCredentials) refusal(confinement tenting.Confinement, readable []string, stopped string) error {
++	var oldPlace, linked, granted []string
++	for _, path := range readable {
++		if !slices.Contains(c.oldPlace, path) {
++			granted = append(granted, path)
++		} else if info, err := os.Lstat(path); err == nil && info.Mode()&fs.ModeSymlink != 0 {
++			linked = append(linked, path)
++		} else {
++			oldPlace = append(oldPlace, path)
++		}
++	}
++	var ways []string
++	if len(oldPlace) > 0 {
++		ways = append(ways, fmt.Sprintf("for %s, left in lym's config directory by an older lym, deploy the current lym to every hub of the machine and start again", strings.Join(oldPlace, ", ")))
++	}
++	if len(linked) > 0 {
++		ways = append(ways, fmt.Sprintf("for %s, a link in lym's config directory that lym does not move, replace it with the file it links to and start again", strings.Join(linked, ", ")))
++	}
++	if len(granted) > 0 {
++		ways = append(ways, fmt.Sprintf("for %s, grant no path that covers it in %s, then approve the policy with %s from your own terminal, outside %s", strings.Join(granted, ", "), confinement.GrantsFile(), confinement.ApproveLine(), tenting.Program))
++	}
++	return fmt.Errorf("shuttle: the %s policy lets the tent read %s, where lym or gh keeps GitHub, Slack or area tokens, so %s; way forward: %s", tenting.Program, strings.Join(readable, ", "), stopped, strings.Join(ways, "; "))
++}
+diff --git a/internal/shuttleengine/tentcredentials_test.go b/internal/shuttleengine/tentcredentials_test.go
+new file mode 100644
+index 000000000..9e5ca22de
+--- /dev/null
++++ b/internal/shuttleengine/tentcredentials_test.go
+@@ -0,0 +1,186 @@
++// tentcredentials_test.go covers the refusal of a start whose tent could read lym's or gh's credentials.
++
++package shuttleengine
++
++import (
++	"os"
++	"path/filepath"
++	"runtime"
++	"strings"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/githubclient"
++	"github.com/Knatte18/loomyard/internal/lymdirs"
++	"github.com/Knatte18/loomyard/internal/reedengine"
++	"github.com/Knatte18/loomyard/internal/shell"
++	"github.com/Knatte18/loomyard/internal/tenting"
++	"github.com/Knatte18/loomyard/internal/testkit/permkit"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// TestCheckStart_RefusesATentThatCanReadCredentials pins which starts a session launch and a revival refuse.
++// They refuse a start whose tent could read lym's credential directory.
++// They refuse one whose tent could read a token file an older lym left in lym's config directory too.
++// An old-place file's way forward is deploying the current lym, and any other path's is granting no path that covers it.
++// Inside a closed area they refuse one whose tent could read the area's token, which no listing of the directory finds.
++// A credential directory the tent cannot read, with no old-place file, starts the session.
++// The check runs the real probe outside tenter with this user's own reach, so file modes decide what is readable.
++func TestCheckStart_RefusesATentThatCanReadCredentials(t *testing.T) {
++	tiergate.Require(t, 1)
++	// Not parallel: every case sets the environment variables that place the credential paths, through t.Setenv.
++	if runtime.GOOS != "linux" || os.Geteuid() == 0 {
++		t.Skip("file modes decide readability only for a non-root user on Linux, where tenter runs")
++	}
++	const tenter = "/opt/bin/lym"
++	tentingCfg := fastConfig
++	tentingCfg.Tenting = true
++	probeWithOwnReach := func(_ tenting.Confinement, dir string, _, readGuarded []string) (tenting.Check, error) {
++		return tenting.Confinement{}.Check(dir, nil, readGuarded)
++	}
++	const oldPlaceName = "lym"
++	// credentialName is the credential directory under the state base the cases set, root/state.
++	credentialName := filepath.Join("state", "lym", lymdirs.CredentialDirName)
++	leaveOldPlaceTokens := func(t *testing.T, root string) {
++		t.Helper()
++		areaDir := filepath.Join(root, oldPlaceName, lymdirs.AreaTokenDirPrefix+"k")
++		if err := os.MkdirAll(areaDir, 0o755); err != nil {
++			t.Fatalf("create %s: %v", areaDir, err)
++		}
++		for _, path := range []string{filepath.Join(root, oldPlaceName, "credentials.json"), filepath.Join(areaDir, lymdirs.AreaTokenFileName)} {
++			if err := os.WriteFile(path, []byte("token"), 0o600); err != nil {
++				t.Fatalf("write %s: %v", path, err)
++			}
++		}
++	}
++	makeCredentialDirUnreadable := func(t *testing.T, root string) {
++		t.Helper()
++		dir := filepath.Join(root, credentialName)
++		if err := os.MkdirAll(dir, 0o700); err != nil {
++			t.Fatalf("create %s: %v", dir, err)
++		}
++		permkit.Chmod(t, dir, 0o000)
++	}
++
++	tests := []struct {
++		name string
++		// setup prepares the credential places under root.
++		setup func(t *testing.T, root string)
++		// revive drives a revival of a stored line instead of a session launch.
++		revive bool
++		// wantErrPaths holds the paths a refusal names, relative to the root.
++		wantErrPaths []string
++		// wantErrText holds the other texts a refusal names; with no path either, the start goes on.
++		wantErrText []string
++	}{
++		{
++			// The credential directory cannot be locked, so the check's own migration leaves the old-place files.
++			name: "OldPlaceTokenFilesLeftReadableRefuseTheLaunch",
++			setup: func(t *testing.T, root string) {
++				leaveOldPlaceTokens(t, root)
++				makeCredentialDirUnreadable(t, root)
++			},
++			wantErrPaths: []string{
++				filepath.Join(oldPlaceName, "credentials.json"),
++				filepath.Join(oldPlaceName, lymdirs.AreaTokenDirPrefix+"k", lymdirs.AreaTokenFileName),
++			},
++			wantErrText: []string{"deploy the current lym to every hub of the machine"},
++		},
++		{
++			name:         "AReadableCredentialDirectoryRefusesTheLaunch",
++			setup:        func(*testing.T, string) {},
++			wantErrPaths: []string{credentialName},
++			wantErrText:  []string{"grant no path that covers it"},
++		},
++		{
++			// The credential directory and the old place can be passed through but not listed, as inside a closed area.
++			name: "AReadableAreaTokenRefusesTheLaunch",
++			setup: func(t *testing.T, root string) {
++				dir := filepath.Join(root, credentialName)
++				tokenFile := filepath.Join(dir, lymdirs.AreaTokenDirPrefix+"k", lymdirs.AreaTokenFileName)
++				if err := os.MkdirAll(filepath.Dir(tokenFile), 0o700); err != nil {
++					t.Fatalf("create %s: %v", filepath.Dir(tokenFile), err)
++				}
++				if err := os.WriteFile(tokenFile, []byte("token"), 0o600); err != nil {
++					t.Fatalf("write %s: %v", tokenFile, err)
++				}
++				githubclient.InstallAreaToken(tokenFile)
++				t.Cleanup(func() { githubclient.InstallAreaToken("") })
++				permkit.Chmod(t, dir, 0o100)
++				oldPlace := filepath.Join(root, oldPlaceName)
++				if err := os.MkdirAll(oldPlace, 0o700); err != nil {
++					t.Fatalf("create %s: %v", oldPlace, err)
++				}
++				permkit.Chmod(t, oldPlace, 0o100)
++			},
++			wantErrPaths: []string{
++				filepath.Join(credentialName, lymdirs.AreaTokenDirPrefix+"k"),
++				filepath.Join(credentialName, lymdirs.AreaTokenDirPrefix+"k", lymdirs.AreaTokenFileName),
++			},
++			wantErrText: []string{"grant no path that covers it"},
++		},
++		{
++			name:  "AnUnreadableCredentialDirectoryAndNoOldPlaceFileStartsTheSession",
++			setup: makeCredentialDirUnreadable,
++		},
++		{
++			name:         "AReadableCredentialDirectoryRefusesTheRevivalAndReplaysNothing",
++			setup:        func(*testing.T, string) {},
++			revive:       true,
++			wantErrPaths: []string{credentialName},
++			wantErrText:  []string{"grant no path that covers it"},
++		},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			root := t.TempDir()
++			t.Setenv("XDG_CONFIG_HOME", root)
++			t.Setenv("XDG_STATE_HOME", filepath.Join(root, "state"))
++			t.Setenv("HOME", root)
++			t.Setenv("GH_CONFIG_DIR", filepath.Join(root, "gh-missing"))
++			tt.setup(t, root)
++
++			var err error
++			var line string
++			reed := &fakeReed{AddStrandResult: reedengine.Strand{GUID: "strand-1"}}
++			if tt.revive {
++				paneDir := t.TempDir()
++				seams := tenterSeams{find: func() string { return tenter }, check: probeWithOwnReach}
++				line, err = revivalLine(shell.Posix(), Config{Tenting: true}, paneDir, paneDir, "claude --resume s1", nil, nil, nil, seams)
++			} else {
++				engine := &fakeEngine{PrepareLaunch: Launch{Cmd: "launch-cmd", ResumeCmd: "resume-cmd", SessionID: "s1"}}
++				fx := newFixture(t, reed, engine, withConfig(tentingCfg), withTenter(tenter))
++				fx.Runner.tenter.check = probeWithOwnReach
++				readyStart(reed, engine)
++				_, err = fx.Runner.Start(Spec{Prompt: "x", Role: "writer", OutputFiles: []string{"out.md"}})
++			}
++
++			if len(tt.wantErrText) == 0 && len(tt.wantErrPaths) == 0 {
++				if err != nil {
++					t.Fatalf("Start() error = %v; want the session to start", err)
++				}
++				if len(reed.AddStrandCalls) != 1 {
++					t.Errorf("AddStrand calls = %d; want 1", len(reed.AddStrandCalls))
++				}
++				return
++			}
++			if err == nil {
++				t.Fatalf("start error = nil; want a refusal naming %q and %q", tt.wantErrPaths, tt.wantErrText)
++			}
++			wanted := append([]string{}, tt.wantErrText...)
++			for _, path := range tt.wantErrPaths {
++				wanted = append(wanted, filepath.Join(root, path))
++			}
++			for _, want := range wanted {
++				if !strings.Contains(err.Error(), want) {
++					t.Errorf("start error = %q; want it to name %q", err, want)
++				}
++			}
++			if line != "" {
++				t.Errorf("revival line = %q; want nothing replayed", line)
++			}
++			if len(reed.AddStrandCalls) != 0 {
++				t.Errorf("AddStrand calls = %d; want 0", len(reed.AddStrandCalls))
++			}
++		})
++	}
++}
+diff --git a/internal/shuttleengine/tenter.go b/internal/shuttleengine/tenter.go
+index 939c7cdc5..a87fe7115 100644
+--- a/internal/shuttleengine/tenter.go
++++ b/internal/shuttleengine/tenter.go
+@@ -1,5 +1,6 @@
+ // tenter.go starts every session a runner launches inside tenter, which the lym binary runs as its `lym tenter` verb.
+ // It refuses a launch whose tent could write or redirect a path lym runs or trusts outside every tent.
++// It refuses a launch, a code run or a revival whose tent could read lym's or gh's credentials.
+ // It also resolves the tenter lym's own programs run a worktree's code inside.
+ // Every start creates the hub directories a policy names read-only before tenter reads the policy.
+ // The shuttle config's tenting switch turns the sessions' tenter and the code's tenter on alike.
+@@ -145,30 +146,47 @@ func codeRunConfinement(cfg Config, worktreeRoot string, reader TentAccountReade
+ 
+ // checkStart makes a check start of tenter under confinement from dir through check, nil meaning the real one.
+ // The start probes guarded from inside, and its report names each of them it could write or redirect.
++// It also probes lym's credential directory and everything under it for reading.
++// It probes each token file an older lym left in lym's config directory, and gh's hosts file, the same way.
++// Inside a closed area it also probes the area's token directory and file.
++// No listing of the credential directory reaches them there.
++// Resolving the credential directory first moves those token files into it.
+ // A start tenter refuses is an error matching tenting.ErrRefused that names the operator's approval as the way forward;
+ // stopped names what the refusal stops.
+-// A check that cannot start tenter is an error too.
+-func checkStart(confinement tenting.Confinement, dir string, guarded []string, check func(tenting.Confinement, string, []string) (tenting.Check, error), stopped string) (tenting.Check, error) {
++// A start whose tent could read a credential path is an error naming each such path and its way forward.
++// A check that cannot start tenter, or cannot resolve the credential paths, is an error too.
++func checkStart(confinement tenting.Confinement, dir string, guarded []string, check checkFunc, stopped string) (tenting.Check, error) {
+ 	if check == nil {
+ 		check = tenting.Confinement.Check
+ 	}
+-	report, err := check(confinement, dir, guarded)
++	credentials, err := resolveTentCredentials()
++	if err != nil {
++		return tenting.Check{}, err
++	}
++	report, err := check(confinement, dir, guarded, credentials.paths())
+ 	if errors.Is(err, tenting.ErrRefused) {
+ 		return tenting.Check{}, fmt.Errorf("shuttle: %w, so %s; way forward: for a config not approved or a layer missing since its approval, review and approve it with %s from your own terminal, outside tenter; for any other refusal, fix what tenter names", err, stopped, confinement.ApproveLine())
+ 	}
+ 	if err != nil {
+ 		return tenting.Check{}, fmt.Errorf("shuttle: check the tenter start: %w; way forward: make the lym binary %s runnable", err, confinement.Tenter)
+ 	}
++	if len(report.Readable) > 0 {
++		return tenting.Check{}, credentials.refusal(confinement, report.Readable, stopped)
++	}
+ 	return report, nil
+ }
+ 
++// checkFunc makes a check start of tenter under a confinement from a directory.
++// It probes guarded for writing and readGuarded for reading.
++type checkFunc func(confinement tenting.Confinement, dir string, guarded, readGuarded []string) (tenting.Check, error)
++
+ // tenterSeams replaces how a runner finds the binary that runs tenter, checks a start in it and finds lym's own binary;
+ // a nil field keeps the real one.
+ type tenterSeams struct {
+ 	// find answers the path of the binary that runs tenter, "" for none.
+ 	find func() string
+ 	// check makes a check start of tenter under a confinement from a directory, probing the guarded paths.
+-	check func(tenting.Confinement, string, []string) (tenting.Check, error)
++	check checkFunc
+ 	// lymBinary answers the path of the running lym binary, whose directory is lym's install directory.
+ 	lymBinary func() (string, error)
+ }
+diff --git a/internal/shuttleengine/tenter_test.go b/internal/shuttleengine/tenter_test.go
+index 8552b63e3..4acc65dc2 100644
+--- a/internal/shuttleengine/tenter_test.go
++++ b/internal/shuttleengine/tenter_test.go
+@@ -174,7 +174,7 @@ func TestRunner_StartsSessionsInTenter(t *testing.T) {
+ 				t.Fatalf("create the worktree's git directory: %v", err)
+ 			}
+ 			var guarded []string
+-			fx.Runner.tenter.check = func(_ tenting.Confinement, _ string, paths []string) (tenting.Check, error) {
++			fx.Runner.tenter.check = func(_ tenting.Confinement, _ string, paths, _ []string) (tenting.Check, error) {
+ 				guarded = paths
+ 				return tt.check, tt.checkErr
+ 			}
+@@ -290,7 +290,7 @@ func TestCodeRunConfinement(t *testing.T) {
+ 			checkedFrom := ""
+ 			seams := tenterSeams{
+ 				find: func() string { return tt.tenter },
+-				check: func(_ tenting.Confinement, dir string, _ []string) (tenting.Check, error) {
++				check: func(_ tenting.Confinement, dir string, _, _ []string) (tenting.Check, error) {
+ 					checkedFrom = dir
+ 					return tenting.Check{}, tt.checkErr
+ 				},
+@@ -392,7 +392,7 @@ func TestRevivalLine(t *testing.T) {
+ 			checkedFrom := ""
+ 			seams := tenterSeams{
+ 				find: func() string { return tt.tenter },
+-				check: func(_ tenting.Confinement, dir string, _ []string) (tenting.Check, error) {
++				check: func(_ tenting.Confinement, dir string, _, _ []string) (tenting.Check, error) {
+ 					checkedFrom = dir
+ 					return tenting.Check{}, tt.checkErr
+ 				},
+@@ -609,8 +609,10 @@ func TestTentAccount(t *testing.T) {
+ 				reader = *tt.accounts
+ 			}
+ 			seams := tenterSeams{
+-				find:  func() string { return tenter },
+-				check: func(tenting.Confinement, string, []string) (tenting.Check, error) { return tenting.Check{}, nil },
++				find: func() string { return tenter },
++				check: func(tenting.Confinement, string, []string, []string) (tenting.Check, error) {
++					return tenting.Check{}, nil
++				},
+ 			}
+ 
+ 			var got string
+@@ -668,7 +670,9 @@ func startTentSession(t *testing.T, cfg Config, tenter string, accounts *scripte
+ 		engine = &tentAccountsEngine{fakeEngine: fake, scriptedTentAccounts: *accounts}
+ 	}
+ 	fx := newFixture(t, reed, engine, withConfig(runnerCfg), withTenter(tenter))
+-	fx.Runner.tenter.check = func(tenting.Confinement, string, []string) (tenting.Check, error) { return tenting.Check{}, nil }
++	fx.Runner.tenter.check = func(tenting.Confinement, string, []string, []string) (tenting.Check, error) {
++		return tenting.Check{}, nil
++	}
+ 	readyStart(reed, fake)
+ 	if _, err := fx.Runner.Start(Spec{Prompt: "x", Role: "writer", OutputFiles: []string{"out.md"}}); err != nil {
+ 		return "", err
+diff --git a/internal/shuttleengine/tentingrestart_test.go b/internal/shuttleengine/tentingrestart_test.go
+index 55340c84c..0faa45061 100644
+--- a/internal/shuttleengine/tentingrestart_test.go
++++ b/internal/shuttleengine/tentingrestart_test.go
+@@ -68,7 +68,7 @@ func TestRunner_TentingChanged(t *testing.T) {
+ 				if err := saveRunState(filepath.Join(fx.RunRoot, "run-1"), state); err != nil {
+ 					t.Fatalf("saveRunState: %v", err)
+ 				}
+-				fx.Runner.tenter.check = func(_ tenting.Confinement, _ string, paths []string) (tenting.Check, error) {
++				fx.Runner.tenter.check = func(_ tenting.Confinement, _ string, paths, _ []string) (tenting.Check, error) {
+ 					if slices.Contains(paths, tt.writablePath) {
+ 						return tenting.Check{Writable: []string{tt.writablePath}}, nil
+ 					}
+diff --git a/internal/slackengine/geometry.go b/internal/slackengine/geometry.go
+index 4b587b3a1..7cca1bb5e 100644
+--- a/internal/slackengine/geometry.go
++++ b/internal/slackengine/geometry.go
+@@ -9,14 +9,15 @@ import (
+ )
+ 
+ // The names of the files the engine holds.
+-// The token, the socket lock and the presence live in the per-user credential directory.
++// The token lives in lym's per-user credential directory, which no tent may read.
++// The socket lock and the presence live in the per-user config directory.
+ // Every hub of the machine shares them.
+ // The rest live in the hub's Slack directory.
+ // A hub that runs in a closed area keeps only the forwarding file there,
+ // and its other files in directories of its area state directory.
+ const (
+ 	// TokenFileName is the machine's credential file: the bot token, the app-level token and the app id.
+-	TokenFileName = "slack.json"
++	TokenFileName = lymdirs.SlackTokenFileName
+ 	// SocketLockFileName is the lock the holder of the machine's one Socket Mode connection holds.
+ 	SocketLockFileName = "slack-socket.lock"
+ 	// PresenceFileName is the machine's presence record.
+diff --git a/internal/standalonestate/doc.go b/internal/standalonestate/doc.go
+index ca0c2ca34..1812e2805 100644
+--- a/internal/standalonestate/doc.go
++++ b/internal/standalonestate/doc.go
+@@ -11,13 +11,14 @@
+ // UserStateDir returns the per-user `lym` directory that every state directory sits under.
+ // It reads the same environment as Derive and creates nothing.
+ // A record that belongs to the machine and to no target, such as the list of hubs, lives there.
++// So does state no confined session may reach, such as lym's credential directory.
+ // On every platform but Windows both sit under a state base:
+ // an absolute LYM_STATE_HOME, else an absolute XDG_STATE_HOME, else `~/.local/state`.
+ // UserStateHome answers that base, which a closed area hands its processes as LYM_STATE_HOME,
+ // so a program there that moves XDG_STATE_HOME for itself moves no lym state.
+ //
+ // UserConfigDir and AbsoluteUserConfigDir resolve the per-user `lym` config directory.
+-// The machine's credential files and its name file live there.
++// The machine's name file lives there.
+ // UserConfigDir takes a relative XDG_CONFIG_HOME as given.
+ // AbsoluteUserConfigDir ignores it and refuses a relative HOME or LOCALAPPDATA,
+ // so its answer never depends on a working directory.
+diff --git a/internal/tenting/probe_test.go b/internal/tenting/probe_test.go
+index 74c76c688..af32e24fc 100644
+--- a/internal/tenting/probe_test.go
++++ b/internal/tenting/probe_test.go
+@@ -1,6 +1,6 @@
+ //go:build !windows
+ 
+-// probe_test.go covers the write probe of a check start, run outside tenter by the zero Confinement.
++// probe_test.go covers the write and read probes of a check start, run outside tenter by the zero Confinement.
+ 
+ package tenting_test
+ 
+@@ -116,7 +116,7 @@ func TestConfinement_CheckProbesWrites(t *testing.T) {
+ 		want = append(want, linkInProc)
+ 	}
+ 
+-	got, err := tenting.Confinement{}.Check(base, guarded)
++	got, err := tenting.Confinement{}.Check(base, guarded, nil)
+ 	if err != nil {
+ 		t.Fatalf("Check() error = %v", err)
+ 	}
+@@ -151,3 +151,49 @@ func TestConfinement_CheckProbesWrites(t *testing.T) {
+ 		}
+ 	}
+ }
++
++// TestConfinement_CheckProbesReads pins which paths a check reports readable, beside the writable ones of the same start.
++// A directory counts when it can be listed and a file when it opens for reading, and a missing path never counts.
++// Each file and directory beneath a directory probed for reading is probed too.
++// A link to a directory is probed beneath at its target, each path named under the link.
++func TestConfinement_CheckProbesReads(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++	if os.Geteuid() == 0 {
++		t.Skip("root reads every path the probe reads as unreadable, so the probe needs a non-root user")
++	}
++	base := t.TempDir()
++	openDir := filepath.Join(base, "open")
++	closedDir := filepath.Join(base, "closed")
++	for _, dir := range []string{openDir, closedDir} {
++		if err := os.Mkdir(dir, 0o700); err != nil {
++			t.Fatalf("create %s: %v", dir, err)
++		}
++	}
++	openFile := filepath.Join(openDir, "token")
++	sealedFile := filepath.Join(openDir, "sealed")
++	for _, file := range []string{openFile, sealedFile} {
++		if err := os.WriteFile(file, []byte("kept"), 0o600); err != nil {
++			t.Fatalf("write %s: %v", file, err)
++		}
++	}
++	permkit.Chmod(t, sealedFile, 0o000)
++	permkit.Chmod(t, closedDir, 0o000)
++	missing := filepath.Join(base, "absent")
++	linkToOpen := filepath.Join(base, "link-open")
++	if err := os.Symlink(openDir, linkToOpen); err != nil {
++		t.Fatalf("link %s: %v", linkToOpen, err)
++	}
++
++	got, err := tenting.Confinement{}.Check(base, []string{openDir}, []string{openDir, closedDir, missing, linkToOpen})
++	if err != nil {
++		t.Fatalf("Check() error = %v", err)
++	}
++
++	if want := []string{openDir, openFile, linkToOpen, filepath.Join(linkToOpen, "token")}; !slices.Equal(got.Readable, want) {
++		t.Errorf("Check().Readable = %q; want %q", got.Readable, want)
++	}
++	if want := []string{openDir}; !slices.Equal(got.Writable, want) {
++		t.Errorf("Check().Writable = %q; want %q", got.Writable, want)
++	}
++}
+diff --git a/internal/tenting/readprobe.go b/internal/tenting/readprobe.go
+new file mode 100644
+index 000000000..31cae0ce2
+--- /dev/null
++++ b/internal/tenting/readprobe.go
+@@ -0,0 +1,60 @@
++// readprobe.go gathers the paths a check probes for reading and reads back which of them the started program can read.
++
++package tenting
++
++import (
++	"io/fs"
++	"os"
++	"path/filepath"
++	"strings"
++)
++
++// readLinePrefix opens each line on which the probe script names a read path the started program can read.
++const readLinePrefix = "read "
++
++// readTargets answers each path of readGuarded, and after a directory every file and directory beneath it.
++// A path that is a link to a directory is walked at its target, and each path beneath it is named under the link.
++// The walk beneath follows no further link, and what lies under a directory this process cannot list is left out.
++func readTargets(readGuarded []string) []string {
++	var targets []string
++	for _, root := range readGuarded {
++		targets = append(targets, root)
++		if info, err := os.Stat(root); err != nil || !info.IsDir() {
++			continue
++		}
++		resolved, err := filepath.EvalSymlinks(root)
++		if err != nil {
++			continue
++		}
++		_ = filepath.WalkDir(resolved, func(path string, entry fs.DirEntry, err error) error {
++			if err != nil {
++				// A directory that cannot be listed was already taken itself, and nothing beneath it is.
++				return fs.SkipDir
++			}
++			if path != resolved {
++				targets = append(targets, filepath.Join(root, strings.TrimPrefix(path, resolved)))
++			}
++			return nil
++		})
++	}
++	return targets
++}
++
++// readableOf answers each path of reads that the probe's output names after readLinePrefix on a line of its own.
++// The paths come in reads' order.
++func readableOf(output string, reads []string) []string {
++	named := map[string]bool{}
++	for line := range strings.Lines(output) {
++		if path, found := strings.CutPrefix(strings.TrimSuffix(line, "\n"), readLinePrefix); found {
++			named[path] = true
++		}
++	}
++	var readable []string
++	for _, path := range reads {
++		if named[path] {
++			readable = append(readable, path)
++			delete(named, path)
++		}
++	}
++	return readable
++}
+diff --git a/internal/tenting/tenting.go b/internal/tenting/tenting.go
+index ceaed69d7..aaf067261 100644
+--- a/internal/tenting/tenting.go
++++ b/internal/tenting/tenting.go
+@@ -5,7 +5,7 @@
+ // Among those values is the config directory of the account the agent runs on.
+ // It creates each directory under lym's temp root that a declared placeholder names, the agent's TMPDIR among them.
+ // It checks a start before it is made, so a refusal or a missing layer is known before the session starts.
+-// The check also probes, from inside tenter, which of the paths it is given the started program can write.
++// The check also probes, from inside tenter, which of the paths it is given the started program can write or read.
+ // It marks an agent session's start, so a lym verb the session runs can tell it runs inside the tent.
+ // It fingerprints a config directory's content, so a change to the policy can be told from the last one seen.
+ // It decides nothing about when to confine: each caller reads its own switch and hands a Confinement on.
+@@ -27,6 +27,7 @@ import (
+ 	"regexp"
+ 	"runtime"
+ 	"slices"
++	"strconv"
+ 	"strings"
+ 	"testing"
+ 	"time"
+@@ -119,8 +120,11 @@ var shellName = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_]*$`)
+ const setFlag = "--set"
+ 
+ // probeScript is the POSIX shell script a check runs inside tenter.
+-// Its first argument is a nonce, and each further one a path; a relative path starts at the shell's working directory.
+-// It prints each path the shell can write or redirect, one per line.
++// Its first argument is a nonce, its second the count of read paths, and each further one a path, the read paths last;
++// a relative path starts at the shell's working directory.
++// It prints each read path the shell can list, for a directory, or open for reading, for a file.
++// Each goes on a line of its own after readLinePrefix; a missing read path is not printed.
++// It prints each other path the shell can write or redirect, one per line.
+ // A directory is writable when a new file can be made in it, and a regular file when it opens for appending.
+ // A directory is also writable when a directory or regular file at any depth beneath it is,
+ // so a grant on one plugin's install directory or on `hooks/pre-commit` is found.
+@@ -138,7 +142,8 @@ const setFlag = "--set"
+ // A mode it changes is restored once its test ends, so a check killed in between can leave an owner bit added.
+ // The nonce names the made file, since every check in its own PID namespace sees the same shell pid.
+ const probeScript = `nonce=$1
+-shift
++reads=$2
++shift 2
+ probe='writes() {
+   if [ -d "$1" ]; then
+     f=$1/.tenter-probe-$nonce
+@@ -176,7 +181,7 @@ for e do
+   "$check" "$e" && { echo found; exit; }
+ done'
+ uid=$(id -u)
+-[ $# -eq 0 ] || find / -prune -user "$uid" >/dev/null 2>&1 || {
++[ $# -eq "$reads" ] || find / -prune -user "$uid" >/dev/null 2>&1 || {
+   echo "tenter probe: find or id cannot run, so what lies beneath a guarded directory cannot be judged" >&2
+   exit 1
+ }
+@@ -185,7 +190,17 @@ beneath() {
+     -user "$uid" \( -type d ! -perm -300 -o -type f ! -perm -200 \) -exec sh -c "$walk" sh "$nonce" opens {} + \
+     -o -exec sh -c "$walk" sh "$nonce" writes {} + \) 2>/dev/null)" ]
+ }
++left=$(($# - reads))
+ for p do
++  if [ "$left" -eq 0 ]; then
++    if [ -d "$p" ]; then
++      ls -A "$p" >/dev/null 2>&1 && printf 'read %s\n' "$p"
++    elif [ -e "$p" ]; then
++      { true <"$p"; } 2>/dev/null && printf 'read %s\n' "$p"
++    fi
++    continue
++  fi
++  left=$((left - 1))
+   t=/
+   case $p in /*) rest=$p ;; *) rest=$PWD/$p ;; esac
+   links=0
+@@ -265,7 +280,7 @@ func Inside() bool {
+ 	return os.Getenv(InsideEnv) != ""
+ }
+ 
+-// Check is what tenter reports of a start it lets go on, and what the started program could write.
++// Check is what tenter reports of a start it lets go on, and what the started program could write or read.
+ type Check struct {
+ 	// NotEnforced names each layer the machine lacks, as tenter lists them, such as `namespaces (...)`;
+ 	// empty when every layer is enforced.
+@@ -273,6 +288,10 @@ type Check struct {
+ 	// Writable holds each probed path the started program can write or redirect, in the order the paths were given;
+ 	// empty when there is none.
+ 	Writable []string
++	// Readable holds each probed read path the started program can list, for a directory, or open for reading.
++	// The paths come in the order they were probed; empty when there is none.
++	// A path beneath a directory given to probe for reading is probed too.
++	Readable []string
+ }
+ 
+ // Look answers the path of the running lym binary, which runs tenter as its Program verb.
+@@ -737,10 +756,14 @@ func (c Confinement) GrantsFile() string {
+ 	return filepath.Join(c.ConfigDir, grantsFileName)
+ }
+ 
+-// Check starts tenter under c once from dir, as a session's start from dir would, and probes guarded from inside it.
+-// A relative path of guarded starts at dir.
++// Check starts tenter under c once from dir, as a session's start from dir would.
++// It probes guarded and readGuarded from inside it.
++// A relative path of guarded starts at dir, and each path of readGuarded is absolute.
+ // It answers the layers tenter reports it does not enforce,
+ // and each path of guarded the started program can write or redirect.
++// It also answers each path of readGuarded the started program can list, for a directory, or open for reading.
++// Beneath a directory of readGuarded it probes each file and directory this process finds there, following no link;
++// what lies under a directory this process cannot list is not judged.
+ // A directory counts as writable when a new file can be made in it, and a regular file when it opens for appending.
+ // A directory also counts when a directory or regular file at any depth beneath it does,
+ // so a grant on one plugin's install directory or on `hooks/pre-commit` is found.
+@@ -761,7 +784,7 @@ func (c Confinement) GrantsFile() string {
+ // The check runs in the caller's namespaces and environment, less any inherited ConfigDirEnv,
+ // so it predicts a pane's start only when the caller runs outside tenter and the pane inherits no ConfigDirEnv.
+ // The zero Confinement probes guarded outside tenter.
+-func (c Confinement) Check(dir string, guarded []string) (Check, error) {
++func (c Confinement) Check(dir string, guarded, readGuarded []string) (Check, error) {
+ 	if len(guarded) > 0 {
+ 		root, err := lymtemp.ProcessRoot()
+ 		if err != nil {
+@@ -781,11 +804,14 @@ func (c Confinement) Check(dir string, guarded []string) (Check, error) {
+ 			}
+ 		}()
+ 	}
+-	report, stdout, err := c.runShellCheck(dir, append([]string{innerFlag, probeScript, innerShell, rand.Text()}, guarded...))
++	reads := readTargets(readGuarded)
++	args := append([]string{innerFlag, probeScript, innerShell, rand.Text(), strconv.Itoa(len(reads))}, guarded...)
++	report, stdout, err := c.runShellCheck(dir, append(args, reads...))
+ 	if err != nil {
+ 		return Check{}, err
+ 	}
+ 	report.Writable = writableOf(stdout, guarded)
++	report.Readable = readableOf(stdout, reads)
+ 	return report, nil
+ }
+ 
