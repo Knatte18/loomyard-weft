@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T21:53:50Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T22:00:29Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T2 farm-socket-peer-checks
@@ -1622,6 +1622,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-11 22:00 board-write by operator: changed T7 bolt-squash-daily: ahead_of, depends_on; changed T1 piecer-verdict-yaml-unread: depends_on; removed T6 autonomy-cells-overrides
 - 12-11 21:40 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-11 21:23 board-write by operator: changed R2 area-trial-lyt: depends_on; removed T19 creel-sender-spoof-check
 - 12-11 21:02 settle by ly:AUTONOMY: dropped ly:orch's reply #7651, because its forward has no entry in the relay record
