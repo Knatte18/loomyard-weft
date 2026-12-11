@@ -5431,3 +5431,4 @@
 {"time":"2026-12-11T16:44:57.72807278Z","id":"48064c55ae78d3d0","machine":"neve","actor":"ly:orch","handle":"T4","slug":"gate-tier-refusal-pointer","kind":"board-write","what":"changed T4 gate-tier-refusal-pointer: profile none → speed","why":""}
 {"time":"2026-12-11T16:45:00.667685446Z","id":"454736e72bd5dbdd","machine":"neve","actor":"ly:orch","handle":"T5","slug":"session-title-strand-name","kind":"board-write","what":"changed T5 session-title-strand-name: profile none → light","why":""}
 {"time":"2026-12-11T16:45:03.945650328Z","id":"28eaa41a9557e31d","machine":"neve","actor":"ly:orch","handle":"T4","slug":"gate-tier-refusal-pointer","kind":"board-write","what":"changed T4 gate-tier-refusal-pointer: released, status draft → none","why":""}
+{"time":"2026-12-11T16:45:05.072783068Z","id":"185231e54141b172","machine":"neve","actor":"ly:DOBBY","slug":"gate-tier-refusal-pointer","kind":"run-start","what":"started the run's first pass","why":""}
