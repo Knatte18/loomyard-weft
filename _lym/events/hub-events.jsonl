@@ -4444,3 +4444,4 @@
 {"time":"2026-12-11T07:07:01.429402783Z","id":"bcf8282b5ea59379","machine":"neve","actor":"ly:AUTONOMY","slug":"tent-gate-family","kind":"settle","what":"mailed ly:orch the run-watch item with its info instruction","why":"the info verdict of the item's row","class":"lym-settle"}
 {"time":"2026-12-11T07:10:08.687701585Z","id":"3d3678e82d12192f","machine":"neve","actor":"ly:orch","kind":"config-change","what":"claude.pacing.weights.weekly_spend 5 → 1 in the default layer","why":""}
 {"time":"2026-12-11T07:10:08.687701586Z","id":"76651e4638b29d6f","machine":"neve","actor":"ly:orch","kind":"config-change","what":"claude.pacing.weights.window_room absent → 0 in the default layer","why":""}
+{"time":"2026-12-11T07:13:26.566975543Z","id":"a51275583958d6f8","machine":"neve","actor":"ly:DOBBY","slug":"tent-policy-probe","kind":"run-start","what":"started the run's first pass","why":""}

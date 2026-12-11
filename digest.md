@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T07:10:08Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T07:13:26Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## tent-policy-probe
+
+- 12-11 07:13 run-start by ly:DOBBY: started the run's first pass
+- 12-10 20:16 board-write by ly:orch: changed T6 tent-policy-probe: body
+- 12-10 19:27 board-write by ly:orch: changed T6 tent-policy-probe: released, status draft → none
+- 12-10 19:27 board-write by ly:orch: changed T6 tent-policy-probe: depends_on
+- 12-10 19:27 board-write by ly:orch: created T6 tent-policy-probe (task)
 
 ## tent-gate-family
 
@@ -123,13 +131,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## B1 reed-replay-rewrap
 
 - 12-10 20:16 board-write by ly:orch: created B1 reed-replay-rewrap (note)
-
-## T6 tent-policy-probe
-
-- 12-10 20:16 board-write by ly:orch: changed T6 tent-policy-probe: body
-- 12-10 19:27 board-write by ly:orch: changed T6 tent-policy-probe: released, status draft → none
-- 12-10 19:27 board-write by ly:orch: changed T6 tent-policy-probe: depends_on
-- 12-10 19:27 board-write by ly:orch: created T6 tent-policy-probe (task)
 
 ## E4 tenter-config-di-followup-606710
 
