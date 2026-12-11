@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T10:22:29Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T10:22:36Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T6 dobby-tidy-notice-stalls-tick
+
+- 12-11 10:22 board-write by ly:triage: changed T6 dobby-tidy-notice-stalls-tick: body, handle B1 → T6, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft; merged B4 dobby-land-notice-ends-episode into dobby-tidy-notice-stalls-tick; merged B11 dobby-watch-drop-hides-stop into dobby-tidy-notice-stalls-tick, because triage: notes B1, B4, B11 all change internal/dobbyengine, so one group becomes one darn task, profile solid for a bundle
 
 ## E3 ts-farm-node-toolchain
 
