@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T12:24:15Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T12:27:30Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E8 ts-language-skills-missing
+
+- 12-11 12:27 board-write by ly:orch: changed E8 ts-language-skills-missing: body, triage_skip
+- 12-11 11:29 board-write by ly:orch: changed E8 ts-language-skills-missing: body
+- 12-11 09:07 board-write by ly:orch: changed E8 ts-language-skills-missing: project none → typescript-hubs, because operator 2026-12-11: every TypeScript entry goes in its own project
+- 12-11 07:58 board-write by ly:triage: changed E8 ts-language-skills-missing: triage_skip, because triage: ts-language-skills-missing (E8) waits on work outside this repository, so the skip rule applies
 
 ## arbiter-attempt-torn-record
 
@@ -213,12 +220,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 10:15 board-write by ly:orch: changed T3 tender-resume-hold-unlocked: released, status draft → none
 - 12-11 10:14 board-write by ly:orch: changed T3 tender-resume-hold-unlocked: profile none → light
 - 12-11 10:14 board-write by ly:orch: changed T3 tender-resume-hold-unlocked: handle B9 → T3, kind note → task, status none → draft
-
-## E8 ts-language-skills-missing
-
-- 12-11 11:29 board-write by ly:orch: changed E8 ts-language-skills-missing: body
-- 12-11 09:07 board-write by ly:orch: changed E8 ts-language-skills-missing: project none → typescript-hubs, because operator 2026-12-11: every TypeScript entry goes in its own project
-- 12-11 07:58 board-write by ly:triage: changed E8 ts-language-skills-missing: triage_skip, because triage: ts-language-skills-missing (E8) waits on work outside this repository, so the skip rule applies
 
 ## B1 teardown-readonly-scratch
 
