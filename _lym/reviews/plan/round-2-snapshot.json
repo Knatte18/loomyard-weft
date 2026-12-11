@@ -13,5 +13,6 @@
       "title": "Brokered attach joins only running runs",
       "digest": "c62772f3a55638c5c19d4d3a16233944f1e60fe14ece13880b8699ce8116e4b2"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
