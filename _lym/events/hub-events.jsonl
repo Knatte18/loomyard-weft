@@ -5247,3 +5247,4 @@
 {"time":"2026-12-11T14:47:23.957715462Z","id":"370847bee85eaab6","machine":"neve","actor":"ly:DOBBY","slug":"end-session-kills-shared-server","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-11T14:48:55.980335482Z","id":"12679188d469cb8f","machine":"neve","actor":"ly:orch","handle":"E1","slug":"tented-codex-route","kind":"board-write","what":"changed E1 tented-codex-route: parked","why":""}
 {"time":"2026-12-11T14:48:57.936160518Z","id":"445b9138e152716f","machine":"neve","actor":"ly:orch","handle":"T11","slug":"language-format-lint","kind":"board-write","what":"changed T11 language-format-lint: body, brief, labels, profile none → solid, recipe motif → darn, title","why":""}
+{"time":"2026-12-11T14:49:15.412042695Z","id":"5b4c8bc3acdfa29a","machine":"neve","actor":"operator","handle":"T16","slug":"ts-farm-node-too-followup-f07ee1","kind":"board-write","what":"removed T16 ts-farm-node-too-followup-f07ee1","why":""}
