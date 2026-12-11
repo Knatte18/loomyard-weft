@@ -159,7 +159,10 @@
       "outcome": "awaiting",
       "output": "/home/knatte/Code/loomyard-LYMHUB/tent-credentials-out/_lym/reviews/code/round-1-bouncer-ledger.md",
       "at": "2026-12-11T16:08:54Z",
-      "started_at": "2026-12-11T16:08:21Z"
+      "started_at": "2026-12-11T16:08:21Z",
+      "class": "stale-build",
+      "settle": "orch",
+      "halt": "Code-Bouncer/20261211T160854.870354634Z-1"
     }
   ],
   "product": {
