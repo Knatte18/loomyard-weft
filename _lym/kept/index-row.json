@@ -1,0 +1,17 @@
+{
+  "slug": "orch-exit-resume-followup-299ff4",
+  "handle": "T3",
+  "title": "Exit note on the fresh restart after a late resume refusal",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "1cf9aa12ff34662810896c08957bd3ae607f1738",
+  "landing_time": "2026-12-11T09:44:26Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
