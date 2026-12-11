@@ -1,0 +1,11 @@
+{
+  "verdict": "resume",
+  "reason": "The run's status file names current_producer \"Friction-Reflect\", which is no longer in the producer list (valid producers: Preflight, Record-Write, Drift-Baseline, Drift-Await, Drift-Expect, Darn-Write, Drift-Verify, Code-Bouncer, Code-Burler-Review, Code-Burler-Fix, Drift-Recheck, Describe, PR-Review, Finalize). The step was refused with kind=producer before any row ran (trace bd24ca14e7e72daa, steps/bd24ca14e7e72daa.stderr.log line 1; drive-envelope-20261211-201222-f05b.json, \"error\"). The envelope records friction as \"skipped\" and history length 15 with no prior attempts. A plain re-launch would fail identically because the status still names the missing row, so the cause is the stale row name, and the engine's stated way forward is to move the run onto an existing row. Friction-Reflect cannot be the goto target since it no longer exists, so the goto is Finalize, the run's last row, which is allowed for a goto. Recorded risk: Finalize skips any friction reflection that would have run before it; the run's parent may want to confirm that friction reflection is intentionally dropped from the producer list.",
+  "question": "",
+  "goto": "Finalize",
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/tenter-policy-drift-check/_lym/shed/tenter-policy-drift-check/tackler/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/tenter-policy-drift-check/_lym/shed/tenter-policy-drift-check/tackler/attempt-1/verdict.yaml",
+  "case_brief_path": ""
+}

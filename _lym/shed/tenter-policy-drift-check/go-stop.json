@@ -1,0 +1,14 @@
+{
+  "stop": {
+    "id": "20261211T191222.876174809Z-1",
+    "stop_key": {
+      "current_producer": "Friction-Reflect",
+      "history_length": 15,
+      "state": "failed"
+    },
+    "class": "unnamed",
+    "facts": {}
+  },
+  "open": false,
+  "opened": 1
+}

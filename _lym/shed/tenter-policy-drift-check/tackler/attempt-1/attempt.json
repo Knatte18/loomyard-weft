@@ -1,0 +1,20 @@
+{
+  "number": 1,
+  "stop_key": {
+    "current_producer": "Friction-Reflect",
+    "history_length": 15,
+    "state": "failed"
+  },
+  "pause_before": "",
+  "pause_after": "",
+  "snapshot": {
+    "head": "8d38684cf1f5d89dccd23ce69595c7908c1504e6",
+    "branch": "tenter-policy-drift-check",
+    "dirty": {}
+  },
+  "spawned_at": "2026-12-11T20:12:22.92371146+01:00",
+  "deadline": "2026-12-11T20:22:22.92371146+01:00",
+  "envelope_path": "/home/knatte/Code/loomyard-LYMHUB/tenter-policy-drift-check/_lym/shed/tenter-policy-drift-check/drive-reports/drive-envelope-20261211-201222-f05b.json",
+  "report_path": "/home/knatte/Code/loomyard-LYMHUB/tenter-policy-drift-check/_lym/shed/tenter-policy-drift-check/drive-reports/drive-report-20261211-201222-72b8.md",
+  "strand_guid": "f55ce4f5cc6f6617f259ca3c6c4d8cd2"
+}
