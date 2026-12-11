@@ -40,6 +40,12 @@ The writer commits its report under `docs/research/`, naming what it ran, what i
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-11): The orch wires and starts the ts hub
+
+Decision: The orch ran the clone, the config and the task filing and start from ts-hub-commands.md, since the task session may not clone a hub outside its sandbox. Their output is in .scratch/ts-step1.log, ts-step2.log and ts-step3.log. The writer watches the ts run read-only, runs npm and vitest in its worktrees, and writes the report and notes.
+
+Rationale: lym refuses lym fabric clone, hub config writes and task creation on another board from a task session; the trial's aim is unchanged.
+
 ## Constraints
 
 ## Auto-mode assumptions
