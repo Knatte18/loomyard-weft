@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T14:31:40Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T14:31:59Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## board-raddle-wait-render-warn
 
+- 12-11 14:31 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-11 14:31 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling F3: the stderr logger.Warn on a saved write whose render failed meets the goal's 'saved write's result with a render warning'; carrying the warning in every write report and the CLI JSON warning key widens scope and is filed as follow-up. Continue, not accept: F1 (design-wrong) and F2, F4-F7 were fixed in round 1 by seven commits that no fresh review has read, and the judge's own verdict was CONTINUE.
 - 12-11 14:10 run-start by ly:DOBBY: started the run's first pass
 - 12-11 14:10 board-write by ly:orch: changed T2 board-raddle-wait-render-warn: released, status draft → none
