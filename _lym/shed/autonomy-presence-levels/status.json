@@ -1,11 +1,11 @@
 {
-  "current_producer": "Raddle-Write",
+  "current_producer": "Raddle-File",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Raddle-Write",
-    "last": "Record-Write → done",
+    "now": "Raddle-File",
+    "last": "Raddle-Write → done",
     "wait": ""
   },
   "history": [
@@ -15,6 +15,22 @@
       "output": "/home/knatte/Code/loomyard-LYMHUB/autonomy-presence-levels/_lym/discussion/decision-record.md",
       "at": "2026-12-11T17:26:26Z",
       "started_at": "2026-12-11T17:26:26Z"
+    },
+    {
+      "producer": "Raddle-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/autonomy-presence-levels/_lym/raddle/approval.json",
+      "at": "2026-12-11T17:39:12Z",
+      "started_at": "2026-12-11T17:26:27Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "raddle",
+          "kind": "gate",
+          "start": "2026-12-11T17:39:11.310955332Z",
+          "end": "2026-12-11T17:39:11.487655396Z"
+        }
+      ]
     }
   ],
   "product": {
