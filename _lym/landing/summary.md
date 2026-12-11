@@ -1,34 +1,41 @@
-# Ship the agent tenter policy and hold it to tenter's lym-agent test data
+# Ship lym's agent tenter policy and test it against tenter's test data
 
-tenter's escape tests run against its copy of the agent policy, `cli/testdata/lym-agent/grants.yaml`.
-Until now that copy had nothing on this side to match:
-the policy a task session runs under is the hand-written `_tenter/grants.yaml` in a hub's Bolt checkout, which the repository did not hold.
-So a change to the agent policy could leave tenter's tests proving a different policy.
+tenter's escape tests run against a copy of lym's agent grants, `cli/testdata/lym-agent/grants.yaml` in the tenter repository.
+lym held no policy of its own, so a change to the policy an operator runs lym under could not be told from a drift in that copy.
+tenter's tests could then prove a policy lym does not ship.
+
+This change tracks lym's agent policy in the repository and fails a test when it differs from tenter's copy.
 
 ## What changes
 
-- `internal/tenting/agentpolicy/grants.yaml` is the agent policy for a task session.
-  An operator copies it into a hub's `_tenter/` and approves it with `lym tenter approve`.
-  No code writes `_tenter/`.
-- `internal/tenting/agentpolicy_test.go` (tier1) finds tenter's module directory with `go list -m` and parses both files with `tenter.ParsePolicy`.
-  The version is whatever the build resolves, which is the `go.mod` version unless a replace directive overrides it.
-  The test compares the parsed policies section by section and fails on any difference.
-  A change to the agent policy therefore has to come with the same change in tenter, and a tenter bump that changes its copy has to come with the same change here.
-- The `tenting` package doc and `docs/overview.md` name the shipped policy and the test.
+- `internal/tenting/agentpolicy/grants.yaml` is new.
+  It is the policy for an agent session in a hub: placeholders, path grants, `read_only` entries, `env` and the proxy `network` section.
+  The operator copies it into `_tenter/` in the hub's Bolt checkout and approves it with `lym tenter approve`.
+  Its header comment lists what a session can still reach beyond what each grant says.
+- `TestAgentPolicy_MatchesTenterLymAgentTestData` in `internal/tenting/agentpolicy_test.go` parses the shipped file and tenter's `cli/testdata/lym-agent/grants.yaml` with `tenter.ParsePolicy`, and fails when the two policies differ.
+  Comments and layout do not count.
+  It finds tenter's file through `go list -m -f {{.Dir}} github.com/Knatte18/tenter`, so it reads the tenter version `go.mod` requires from the module cache.
+  On a difference it reports each differing section (`required`, `placeholders`, `grants`, `read_only`, `env`, `network`) as indented JSON of both sides.
+  A change to the shipped policy then goes with the same change in tenter's copy.
+- `internal/tenting/export_test.go` exports `GrantsFileName` for the test.
+- The package comment of `internal/tenting` and `docs/overview.md` name the shipped policy.
+- `docs/tenter-network.md` now says to merge the network block's `env` and `network` entries into the shipped policy once it is in `_tenter/`, and to skip the block's `placeholders` key, since the shipped policy declares `account_dir`.
 
 ## Design decisions
 
-- **The repository ships the policy, and no code writes `_tenter/`.**
-  lym had no generated grants to compare. The only policy tenter's tests can vouch for is one the repository ships.
-  The operator still owns and approves a hub's `_tenter/`.
-- **The files are compared as parsed policies, not as bytes.**
-  Comments are ignored, so the header can describe lym's use of the file and differ from tenter's.
-  The two `env` comments that differ:
-  - tenter's copy says its caller sets `CLAUDE_CONFIG_DIR` in its copy of the file.
-  - lym's copy says lym passes that variable to the started program itself, so the file sets none.
-- **The test is tier1.** It runs `go list` to locate the module directory.
-  tier0 tests spawn no processes.
-  The tiers build with `-trimpath`, so the path can't be recovered from the source paths of compiled tenter functions.
+- lym ships the policy as a template and writes nothing into `_tenter/`.
+  Only the operator writes that directory, so a writer would cross that rule.
+  Shipping the file is the only way tenter's escape tests can prove something about lym.
+- The comparison is semantic, over the parsed `tenter.Policy`, so a comment edit or a reordered key does not fail it.
+  The whole-policy `reflect.DeepEqual` decides, and the section list only names where the policies differ.
+
+## To check
+
+- `go test` for `internal/tenting` was not run by hand here.
+  It needs the tenter module in the module cache at the version `go.mod` requires, else it fails with the hint `go mod download github.com/Knatte18/tenter`.
+- The test's section list in `internal/tenting/agentpolicy_test.go` is hand-listed.
+  A field added to `tenter.Policy` is still caught by the whole-policy comparison, but the failure then reports only that a field the list does not name differs, until the list gets the new section.
+  Whether to derive the list instead is open.
 
 ## Merge danger
 
