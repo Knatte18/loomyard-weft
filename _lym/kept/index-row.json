@@ -1,0 +1,17 @@
+{
+  "slug": "drop-friction-reflect-row",
+  "handle": "T11",
+  "title": "Drop the stub Friction-Reflect row once no run can stand at it",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "4636f98efe98592d77bfa08d8800c06eea4bc2db",
+  "landing_time": "2026-12-11T19:01:05Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
