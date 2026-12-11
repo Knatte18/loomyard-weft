@@ -1,0 +1,10 @@
+_lym/plan/00-overview.md
+_lym/plan/01-chain-committer-identity.md
+_lym/plan/02-squash-fold-rule.md
+_lym/plan/03-history-rewrite-writes.md
+_lym/plan/04-realign-reflog-expiry.md
+_lym/plan/05-bolt-squash-verb.md
+_lym/plan/06-squash-event-kind.md
+_lym/plan/07-dobby-daily-squash.md
+_lym/plan/08-squash-switch-wiring.md
+_lym/plan/09-pattern-docs-note.md
