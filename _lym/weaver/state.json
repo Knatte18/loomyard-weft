@@ -469,7 +469,7 @@
         "11-circling-ways-forward"
       ],
       "profile": "dag",
-      "estimate": 177354,
+      "estimate": 177426,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -485,13 +485,13 @@
         },
         "position": 9,
         "startup": 78600,
-        "read_union": 19320,
+        "read_union": 19392,
         "cards": [
           {
             "card": 10,
             "card_text": 576,
             "reads": {
-              "file:internal/stopclass/doc.go": 408,
+              "file:internal/stopclass/doc.go": 480,
               "package:internal/stopclass": 2000,
               "tests:internal/stopclass": 2000
             },
@@ -520,7 +520,7 @@
         "13-resolved-autonomy-table"
       ],
       "profile": "dag",
-      "estimate": 203008,
+      "estimate": 203080,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -536,7 +536,7 @@
         },
         "position": 10,
         "startup": 78600,
-        "read_union": 56548,
+        "read_union": 56620,
         "cards": [
           {
             "card": 13,
@@ -545,7 +545,7 @@
               "file:docs/overview.md": 33432,
               "file:internal/beamcli/doc.go": 4152,
               "file:internal/hubgeom/doc.go": 1764,
-              "file:internal/stopclass/doc.go": 408,
+              "file:internal/stopclass/doc.go": 480,
               "package:docs": 2000,
               "package:internal/beamcli": 2000,
               "package:internal/hubgeom": 2000,
@@ -784,6 +784,33 @@
       "cardShas": [
         "185425e4940d1c169ce66e92298d033f3f3829c8"
       ]
+    },
+    "5": {
+      "slug": "drop-slack-operator-only",
+      "cards": [
+        "05-drop-slack-operator-only"
+      ],
+      "cardHashes": {
+        "05-drop-slack-operator-only": "2fea2d4175653c52da5b635800e32132a0846421c3fd7a21c223b3e3f2854f7b"
+      },
+      "startSha": "185425e4940d1c169ce66e92298d033f3f3829c8",
+      "kind": "strand",
+      "spawnedAt": "2026-12-11T20:30:25Z",
+      "begunAt": "2026-12-11T20:30:25Z",
+      "endedAt": "2026-12-11T20:33:56Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "05-drop-slack-operator-only",
+        "status": "done",
+        "head_sha": "3d54ffbd704a2ab829045095b9e8364adc446020",
+        "deviations": [
+          "internal/slackcli/hook.go"
+        ]
+      },
+      "cardShas": [
+        "3d54ffbd704a2ab829045095b9e8364adc446020"
+      ]
     }
   },
   "attempts": [
@@ -816,12 +843,23 @@
       "strandName": "ly:autonomy-cells-overrides:weaver",
       "outcome": "done",
       "beganAt": "2026-12-11T20:22:21Z"
+    },
+    {
+      "batch": 5,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/autonomy-cells-overrides/_lym/weaver/reports/05-drop-slack-operator-only-a1.yaml",
+      "strandGuid": "2b2d38eadc36d266386a10ac694fcecf",
+      "strandName": "ly:autonomy-cells-overrides:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-11T20:30:25Z"
     }
   ],
   "batchEnds": {
     "1": "eb7fc9c7b17f10e70132960e9660ee9f1274ebc5",
     "3": "f61a170b33d11ca26f3f5a067f49a8c5d00b89b6",
-    "4": "185425e4940d1c169ce66e92298d033f3f3829c8"
+    "4": "185425e4940d1c169ce66e92298d033f3f3829c8",
+    "5": "3d54ffbd704a2ab829045095b9e8364adc446020"
   },
-  "lastEnd": "185425e4940d1c169ce66e92298d033f3f3829c8"
+  "lastEnd": "3d54ffbd704a2ab829045095b9e8364adc446020"
 }

@@ -1,0 +1,17 @@
+status: OK
+head_sha: 3d54ffbd704a2ab829045095b9e8364adc446020
+journal: |
+  Card 5 passed its gate on the first run, with no fixer.
+  The row, the hook's pending-answer read, the relay's refusal and the turn-end file are gone; replyHook posts every reply as at off.
+  creelengine's reply mark (PostTags.TurnReply) stays as the record of a hook reply.
+  eventRead in internal/creelengine stays, since RecordsRead was its only reader but the journal still writes it.
+  Keep comment lines under 120 characters.
+reads:
+  - path: internal/slackcli/hook.go
+    holds: "replyHook, endTurn and answerPending, the hook's reads of the autonomy and the pending answer"
+  - path: internal/slackengine/outbound.go
+    lines: 179-270
+    holds: "postMessages and its orchPostRefused and noticeRefusedPost branch"
+  - path: internal/slackcli/wiring.go
+    lines: 124-174
+    holds: "wireProduction, where orchAutonomous was filled; runRelay at 492-542 set Hub.OrchAutonomous"

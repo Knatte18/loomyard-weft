@@ -37,3 +37,16 @@ Reads:
 - `internal/stopclass/cells.go`: Cell, ParseCell, Override, RefusedOverride, UnreadPlace, Reading and AllowedOverrides
 - `internal/stopclass/stopclass_test.go` lines 120-260: TestDecide_ActionRows, the table of every row's verdicts, allowed override sets and unread verdict
 - `internal/loomcli/wiring.go` lines 928-950: the verdictFailingClosed closure and the shedrecipe.Env literal where the two Bouncer hooks are set
+
+## Batch 05-drop-slack-operator-only, attempt 1
+
+Card 5 passed its gate on the first run, with no fixer.
+The row, the hook's pending-answer read, the relay's refusal and the turn-end file are gone; replyHook posts every reply as at off.
+creelengine's reply mark (PostTags.TurnReply) stays as the record of a hook reply.
+eventRead in internal/creelengine stays, since RecordsRead was its only reader but the journal still writes it.
+Keep comment lines under 120 characters.
+
+Reads:
+- `internal/slackcli/hook.go`: replyHook, endTurn and answerPending, the hook's reads of the autonomy and the pending answer
+- `internal/slackengine/outbound.go` lines 179-270: postMessages and its orchPostRefused and noticeRefusedPost branch
+- `internal/slackcli/wiring.go` lines 124-174: wireProduction, where orchAutonomous was filled; runRelay at 492-542 set Hub.OrchAutonomous
