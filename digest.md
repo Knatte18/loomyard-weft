@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T08:52:11Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T08:56:15Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T1 tenter-config-di-followup-606710
@@ -696,7 +696,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 08:57 settle by ly:AUTONOMY: relayed the answerer's answer to question #7030 to ly:ts-gatecli-task-gate:darn, because the answerer answered within the run's records
 - 12-10 08:57 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-10 08:56 settle by ly:AUTONOMY: started an answerer for question #7030 from ly:ts-gatecli-task-gate:darn, because the answerer-start row gives lym the start at the run's level
-- 12-10 08:54 run-start by ly:DOBBY: started the run's first pass
 
 ## weaver-default-implementer
 
@@ -704,8 +703,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 09:27 board-write by operator: removed T10 weaver-default-implementer
 - 12-10 09:01 run-start by ly:DOBBY: started the run's first pass
 - 12-10 08:56 board-write by ly:orch: changed T10 weaver-default-implementer: released
-- 12-10 08:56 board-write by ly:orch: changed T10 weaver-default-implementer: released, status draft → none
-- 12-10 08:56 board-write by ly:orch: created T10 weaver-default-implementer (task)
 
 ## heddle-files-per-target
 
@@ -722,6 +719,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-11 08:56 board-write by operator: removed T4 prebuilt-prune-live; removed T11 sandbox-doc-wiki-stale
 - 12-11 08:52 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-11 08:44 board-write by operator: removed T3 tenting-read-fails-closed; removed T10 halt-note-repeat-history
 - 12-11 08:40 settle by ly:AUTONOMY: dropped ly:sandbox-doc-wiki-stale:darn's reply #7273, because its forward has no entry in the relay record
