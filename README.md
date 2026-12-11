@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-11 19:21 UTC; every age below is as of then.
+Rendered 2026-12-11 19:26 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -29,33 +29,33 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; next the sessions config dir in Bolt, restarts on a switch change, the network policy and the lyt trial.
 
-### Running (3)
+### Running (4)
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **Start every git child with safe.bareRepository, submodule.recurse and diff.ignoreSubmodules set**<br>• Three more fixed -c overrides in gitexec that narrow tenter route B1. | [`gitexec-submodule-bare-guards`](design-gitexec-submodule-bare-guards.md) | darn · light | Code-Burler-Review | neve | `A [1]` | 17m<br>17m | git |
-| T8 | **Serve the strand broker from creel's daemon with detached host runners, and keep the daemon up while tenting is on** | [`strand-broker-daemon`](design-strand-broker-daemon.md)<br>[Sketch](decision-strand-broker-daemon.md) | arras · solid | Plan-Burler-Review | neve | `A [1]` | 5h<br>5h | creel, reed, loom, webster, process, dobby, shuttle |
+| T4 | **Start every git child with safe.bareRepository, submodule.recurse and diff.ignoreSubmodules set**<br>• Three more fixed -c overrides in gitexec that narrow tenter route B1. | [`gitexec-submodule-bare-guards`](design-gitexec-submodule-bare-guards.md) | darn · light | Code-Burler-Fix | neve | `B [2]` | 22m<br>22m | git |
+| T8 | **Serve the strand broker from creel's daemon with detached host runners, and keep the daemon up while tenting is on** | [`strand-broker-daemon`](design-strand-broker-daemon.md)<br>[Sketch](decision-strand-broker-daemon.md) | arras · solid | Weave · Weaver | neve | `A [1]` | 5h<br>5h | creel, reed, loom, webster, process, dobby, shuttle |
+| T9 | **Route every reed call a tented lym verb makes through creel's strand broker** | [`tented-verbs-via-broker`](design-tented-verbs-via-broker.md)<br>[Sketch](decision-tented-verbs-via-broker.md) | arras · solid | starting · Worktree-Create | neve |  | 5h<br>5h | shuttle, creel, loom, webster, shed, arbiter, burler, gate, weaver, batten, reed, orch, docs, pattern |
 | T20 | **Test what the gate farm listener accepts from a tented session** | [`farm-listener-tent-test`](design-farm-listener-tent-test.md) | darn · light | Describe | neve | `A [1]` | 2h<br>1h | farm, gate |
 
-### Layer A (2)
+### Layer A (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T9 | **Route every reed call a tented lym verb makes through creel's strand broker** | [`tented-verbs-via-broker`](design-tented-verbs-via-broker.md)<br>[Sketch](decision-tented-verbs-via-broker.md) | arras · solid | T8 |  |  | 5h<br>5h | shuttle, creel, loom, webster, shed, arbiter, burler, gate, weaver, batten, reed, orch, docs, pattern |
 | T19 | **Refuse a creel post whose claimed sender does not match its peer** | [`creel-sender-spoof-check`](design-creel-sender-spoof-check.md) | darn · solid | T8 |  |  | 2h<br>1h | creel |
 
 ### Research (1)
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| R2 |  | `parked` **Trial agents under tenter on the sandbox hub lyt before any real hub**<br>• **Parked**: Operator 2026-12-11: runs once everything for tenter and the area in lym is in place<br>• Step-by-step trial of the Landlock area on lyt, way out first | [`area-trial-lyt`](design-area-trial-lyt.md) | T8<br>T9<br>T19<br>T20 |  | 5d<br>38m | shed, creel, slack, farm |
+| R2 |  | `parked` **Trial agents under tenter on the sandbox hub lyt before any real hub**<br>• **Parked**: Operator 2026-12-11: runs once everything for tenter and the area in lym is in place<br>• Step-by-step trial of the Landlock area on lyt, way out first | [`area-trial-lyt`](design-area-trial-lyt.md) | T8<br>T9<br>T19<br>T20 |  | 5d<br>43m | shed, creel, slack, farm |
 
 ### Enhancements (2)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | E1 |  | `parked` **Give a tented Codex session a chatgpt trusted route**<br>• **Parked**: Codex is disabled; not now (operator, 2026-12-11)<br>• chatgpt route, base URL on the command line, pinned token file under a placeholder lym fills | [`tented-codex-route`](design-tented-codex-route.md) |  | 5h<br>5h | codex, shuttle |
-| E3 |  | **Check the farm socket peer's worktree and render its tier commands in the listener**<br>• the listener trusts a lease request's worktree label and relays the caller's own command lines | [`farm-socket-peer-checks`](design-farm-socket-peer-checks.md) |  | 16m<br>16m |  |
+| E3 |  | **Check the farm socket peer's worktree and render its tier commands in the listener**<br>• the listener trusts a lease request's worktree label and relays the caller's own command lines | [`farm-socket-peer-checks`](design-farm-socket-peer-checks.md) |  | 21m<br>21m |  |
 
 ## [P0 Root: entries under no project](project-root.md) (7)
 
@@ -65,15 +65,15 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Run Finalize over the whole tree again**<br>• Revert 5199821a0: Finalize gates the whole tree at every landing. | [`finalize-whole-tree-again`](design-finalize-whole-tree-again.md) | darn · light | starting · Worktree-Create | neve |  | 37m<br>37m | landing, gate |
-| T5 | **Realign every Bolt onto a squashed board branch from its last-held tip** | [`bolt-squash-realign`](design-bolt-squash-realign.md)<br>[Sketch](decision-bolt-squash-realign.md) | darn · solid | Darn-Write | neve | `A [1]` | 9m<br>9m | fabric, git |
+| T1 | **Run Finalize over the whole tree again**<br>• Revert 5199821a0: Finalize gates the whole tree at every landing. | [`finalize-whole-tree-again`](design-finalize-whole-tree-again.md) | darn · light | Darn-Write | neve | `B [2]` | 43m<br>42m | landing, gate |
+| T5 | **Realign every Bolt onto a squashed board branch from its last-held tip** | [`bolt-squash-realign`](design-bolt-squash-realign.md)<br>[Sketch](decision-bolt-squash-realign.md) | darn · solid | Darn-Write | neve | `A [1]` | 14m<br>14m | fabric, git |
 | T6 | **Move the halts and full cells, add cell overrides every Decide caller resolves, and show the resolved table** | [`autonomy-cells-overrides`](design-autonomy-cells-overrides.md)<br>[Sketch](decision-autonomy-cells-overrides.md) | arras · solid | Plan-Burler-Review | neve | `B [2]` | 1h<br>1h | orch, config, dobby, loom, shed, arbiter, board, landing, drift, cwd, slack, heddle, stencil, pattern, docs |
 
 ### Layer A (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T7 | **Fold the board branch's history daily from the prime dobby, verified and pushed leased** | [`bolt-squash-daily`](design-bolt-squash-daily.md)<br>[Sketch](decision-bolt-squash-daily.md) | arras · solid | T5<br>T6<br>T8 |  |  | 9m<br>9m | fabric, git, dobby, pattern, docs |
+| T7 | **Fold the board branch's history daily from the prime dobby, verified and pushed leased** | [`bolt-squash-daily`](design-bolt-squash-daily.md)<br>[Sketch](decision-bolt-squash-daily.md) | arras · solid | T5<br>T6<br>T8 |  |  | 14m<br>14m | fabric, git, dobby, pattern, docs |
 
 ### Research (1)
 
@@ -85,16 +85,10 @@ Owner `neve`
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| B2 |  | **Finalize gate reruns every time the parent branch moves, docs-only moves included** | [`finalize-gate-reruns-on-move`](design-finalize-gate-reruns-on-move.md) |  | 57m<br>57m | landing, gate |
+| B2 |  | **Finalize gate reruns every time the parent branch moves, docs-only moves included** | [`finalize-gate-reruns-on-move`](design-finalize-gate-reruns-on-move.md) |  | 1h<br>1h | landing, gate |
 
 ### Enhancements (1)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E2 |  | **Prove the kwinplace session-bus back channel live** | [`kwinplace-no-use-followup-7ae50c`](design-kwinplace-no-use-followup-7ae50c.md) |  | 23m<br>23m | reed |
-
-### Done (1)
-
-| # | Entry | Slug | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- |
-| T15 | **Run the whole-repository guards after the writer, fixed by a gate fixer**<br>• 79 of 334 darn runs failed Finalize only on cmd/lym and internal/pattern guards the darn-write key never runs; about 1.8 min a run | [`writer-gate-runs-guards`](design-writer-gate-runs-guards.md) |  | 1h<br>1h | gate, darn, landing |
+| E2 |  | **Prove the kwinplace session-bus back channel live** | [`kwinplace-no-use-followup-7ae50c`](design-kwinplace-no-use-followup-7ae50c.md) |  | 28m<br>28m | reed |
