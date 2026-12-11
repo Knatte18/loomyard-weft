@@ -1,0 +1,16 @@
+---
+round: 1
+focus:
+  - "Anchor resume (internal/fabricengine/anchorchange.go resume, anchortarget.go refuseUnaccountedMoveChanges, fabriccore/anchor.go UnaccountedMoveChanges): a kill can land mid-move, before the renames are staged or with the marker half written. Settle whether every state a real killed move can leave (worktree-side deletions, untracked files under the new anchor, unstaged renames, the marker at its anchor-relative path rather than the bare markerName) counts as the move's own, or whether the refusal now blocks every resume of such a kill."
+  - "Anchor resume: refuseUnsettledMoveSource no longer runs after recoverUnlanded on the resume path. Settle whether the post-restore check guarded anything the new pre-restore refusal does not cover, and whether movePathspecs output may safely take the added :(literal) prefix."
+  - "Anchor resume: the only new test is the pure UnaccountedMoveChanges table. Settle whether any test drives BeginAnchorChange/resume over a killed move with a file written after the kill, the case the bug names, and over a plain killed move that must still finish."
+  - "DropLocal (destroy.go act loop, originreconcilemoves.go requireTipStands): a HEAD re-read before ResetKeep leaves a window between the read and the reset. Settle whether this meets the record's fix (reset with an expected old value, or re-read under the lock) and whether a lock is held there; also whether the test-only hook variable and moving untrackedOnPaths into originreconcilemoves.go belong in this change."
+  - "Records pull (pull.go weftEndedCandidates): the board-tip read now runs only after slugs are found, and its error is returned. Settle that both callers (pull.go push and pull paths) stop without replaying or pushing, and that the broadsync test's hidden .git produces a non-ErrNoUpstream error rather than passing for another reason."
+  - "Prune (fabriccore/prune.go judgePruneCandidate, fabricengine/prune.go): settle that a protected candidate with DirtyErr never reaches pruneGroups' Force/Fallback removal, and that the ordering against Unowned and force matches the doc comments."
+  - "fabric remove (fabriccli/remove.go, removeorigin_test.go): the test makes the read fail via a missing records repository. Settle whether a missing records repo or a gone task worktree is a case the doc still promises reads as unreachable, so the change turns a legitimate local removal into a failure, and whether the test name matches the case it builds."
+  - "PruneLedger (runpusher/targetreads.go): settle that the re-check inside Update returns the right keep/delete boolean on each branch, that an error from worktreeGone under the lock leaves the entry, and that ledgerEntryOwesWork names every field the record lists."
+  - "Commit messages, the filelength ratchet change and the doc.go comments: settle that each matches what its commit does, and that comment wording follows the repository's comment convention."
+---
+
+Seven one-line fixes from the decision record's goal, landed in six commits (DropLocal and keepArchiveTag share one).
+The anchor resume and DropLocal fixes carry the most design risk; the others are narrow, so they are checked for callers and for whether the tests prove what their names claim.
