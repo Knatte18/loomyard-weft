@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T08:50:02Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T08:50:07Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## reed-replay-rewrap
 
+- 12-11 08:50 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-11 08:50 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-11 08:50 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-11 08:49 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F3: keep every revived line inside tenter, since the board entry's goal says a wrap read from reed.json is never trusted and no stored field can exempt a strand; the fixer corrects the landing summary's sentence that the status and runs strands stay tented until their owners replace them, to say they stay tented until the lym build changes (statuspane.StrandCurrent keeps a live strand whose GUID and build match), and states that an opened session's end steps run inside tenter after a revival. Round 1's fixes to F1, F2, F4-F7 are unreviewed, so another round verifies them.
