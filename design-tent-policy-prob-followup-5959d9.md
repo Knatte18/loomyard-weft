@@ -2,7 +2,7 @@
 
 `tent-policy-prob-followup-5959d9` · Task · enhancement, shuttle
 
-Depends on: [`tenter-config-di-followup-606710`](design-tenter-config-di-followup-606710.md), [`reed-replay-rewrap`](design-reed-replay-rewrap.md), [`ts-worktree-no-node-modules`](design-ts-worktree-no-node-modules.md)
+Depends on: [`tenter-config-di-followup-606710`](design-tenter-config-di-followup-606710.md), [`ts-worktree-no-node-modules`](design-ts-worktree-no-node-modules.md)
 
 The launch write probe tests a guarded directory at its own path only, so a tent policy that grants write on a subdirectory or file beneath the Claude plugin tree, a repository's hooks directory, lym's install directory or Bolt's config directories goes undetected. The tent-policy-probe run accepted this gap and documented it. Closing it means walking every directory beneath a guarded directory and append-testing every regular file there. Before that lands, measure the walk's time on a real account's plugin tree cache against the check's timeout.
 

@@ -1,6 +1,6 @@
 # A new TypeScript hub needs its gate, lens and farm config typed by hand
 
-`hub-language-setup-by-hand` · Task · enhancement, config, gate · draft
+`hub-language-setup-by-hand` · Task · enhancement, config, gate
 
 Depends on: [`ts-worktree-no-node-modules`](design-ts-worktree-no-node-modules.md), [`fresh-hub-reconcile-notice`](design-fresh-hub-reconcile-notice.md), [`tenter-config-di-followup-606710`](design-tenter-config-di-followup-606710.md)
 

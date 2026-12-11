@@ -10,11 +10,11 @@ lym supports hubs whose repository is Node and TypeScript: gate, farm, worktrees
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
 
-## Draft (1)
+## Layer B (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T9 | `draft` **A new TypeScript hub needs its gate, lens and farm config typed by hand** | [`hub-language-setup-by-hand`](design-hub-language-setup-by-hand.md) | darn · solid | T12<br>T13<br>T1 |  |  | 1h<br>0m | config, gate |
+| T9 | **A new TypeScript hub needs its gate, lens and farm config typed by hand** | [`hub-language-setup-by-hand`](design-hub-language-setup-by-hand.md) | darn · solid | T12<br>T13<br>T1 |  |  | 1h<br>0m | config, gate |
 
 ## Enhancements (2)
 

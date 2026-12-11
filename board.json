@@ -165,7 +165,6 @@
       "recipe": "darn",
       "depends_on": [
         "tenter-config-di-followup-606710",
-        "reed-replay-rewrap",
         "ts-worktree-no-node-modules",
         "tent-policy-prob-followup-5959d9",
         "reed-replay-rewr-followup-f23a98"
@@ -213,7 +212,6 @@
       "issues": [],
       "recipe": "darn",
       "depends_on": [
-        "reed-replay-rewrap",
         "ts-worktree-no-node-modules",
         "fresh-hub-reconcile-notice"
       ],
@@ -223,30 +221,6 @@
       "created": "2026-12-10T20:00:13Z",
       "revised": "2026-12-11T08:50:15Z",
       "released": "2026-12-11T08:50:17Z",
-      "profile": "solid",
-      "project": "closed-area"
-    },
-    {
-      "id": 2605,
-      "handle": "T5",
-      "slug": "reed-replay-rewrap",
-      "title": "Reed rebuilds the tenter wrap at every strand revival instead of replaying reed.json",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "reed",
-        "shuttle"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## What was seen\n\n`\u003cwt\u003e/.lym/reed.json` stores each strand's `cmd` and `resumeCmd`,\nand reed replays them in a pane shell outside every tent on resume or relaunch\n(`reedengine/state.go`, `reedengine/lock.go`).\nA tented agent can edit the file and drop the tenter wrap at the strand's next revival.\nThe file cannot be read-only to the agent, since lym verbs the agent calls write it.\n\n## Idea\n\nAt every revival or relaunch, reed rebuilds the tenter wrap from `shuttle.tenting` and the hub's `_tenter/`,\nnever trusting a wrap read from `reed.json`;\nor reed stores the unwrapped line and always wraps it at start.\n",
-      "status": "done",
-      "created": "2026-12-10T20:16:09Z",
-      "revised": "2026-12-11T08:00:46Z",
-      "released": "2026-12-11T08:00:57Z",
       "profile": "solid",
       "project": "closed-area"
     },
@@ -264,7 +238,6 @@
       "recipe": "darn",
       "depends_on": [
         "tenter-config-di-followup-606710",
-        "reed-replay-rewrap",
         "ts-worktree-no-node-modules"
       ],
       "isolated": false,
@@ -361,9 +334,9 @@
       "isolated": false,
       "brief": "",
       "body": "Seen in the TypeScript sandbox hub trial (docs/research/typescript-hub-trial.md), 2026-12-11.\n\n`lym fabric clone` of a repository holding package.json, package-lock.json and vitest tests leaves gate.scoper none and no tiers. The operator then sets, from docs/typescript-hub.md, the scoper, the build command, a whole tier0 block, inert paths, refuse_raw, the farm keys and lenses.lens_set. A preset per language row, applied on request, would replace the copying.",
-      "status": "draft",
       "created": "2026-12-11T07:57:01Z",
       "revised": "2026-12-11T09:10:46Z",
+      "released": "2026-12-11T09:11:04Z",
       "profile": "solid",
       "project": "typescript-hubs"
     },
@@ -464,9 +437,7 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "reed-replay-rewrap"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "reedengine's stageLaunchScript writes each launched or revived strand's composed line, tenter wrap included, to \u003canchor\u003e/.lym/reed/launch/\u003cguid\u003e.sh. The pane's shell runs outside every tent and sources that file only after its login shell boots. A tented process of the worktree that can write the anchor's .lym can replace the script in that window and run code outside tenter. Run reed-replay-rewrap accepted this gap because it predates that change and its goal named reed.json alone. To close it, write launch scripts under a directory that tenter's policy does not grant to sessions (named through internal/lymdirs), or type the whole wrapped line instead of a source statement. Either fix first needs a check of which directories the hub's _tenter policy grants.\n\nThe arbiter of run reed-replay-rewrap left this work outside the run when it ruled finding F9 of round 2 at Code-Bouncer: Accept the gap for this task and change no code. The fixer adds a statement to _lym/landing/summary.md under ## Design decisions: a revived or launched line runs from a launch script at \u003canchor\u003e/.lym/reed/launch/\u003cguid\u003e.sh, and a tented process of the worktree may still rewrite it between reed writing it and the pane's shell sourcing it. The statement adds that closing this is left to a later change.\n",
@@ -492,6 +463,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\nOn 2026-12-11 the dobby's run watch posted three stop lines for runs that were running, each at Code-Bouncer:\n\n- `[run watch] orch-exit-resumes: halted; batten running at Run-Shed; child running at Code-Bouncer; since 2026-12-11T08:15:11Z`\n- `[run watch] reed-replay-rewrap: halted; batten running at Run-Shed; child running at Code-Bouncer; since 2026-12-11T08:50:03Z`\n- the same for `reed-replay-rewrap` again, since 08:58:31Z.\n\nA `lym batten status` read right after each showed `state: running`, an empty `error` and no pause reason.\nThe line's derived state (`runfsm.State(reading.Run)`) reads `halted` while batten and the child both read running,\nand `watchStop` in `internal/dobbyengine/runwatch.go` takes a derived `Halted` as a stop on its own.\nEach such line wakes the orch through the autonomy module for a stop that is not there.\n\n## Idea\n\nFind why the derived state reads halted around a Code-Bouncer step while batten and the child run,\nand make the run watch post a stop only for a run that stopped.\n",
+      "status": "starting · Worktree-Create",
       "created": "2026-12-11T08:59:54Z",
       "revised": "2026-12-11T09:10:30Z",
       "released": "2026-12-11T09:10:49Z",
