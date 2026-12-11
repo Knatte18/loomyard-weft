@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T20:03:20Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T20:05:31Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## tented-verbs-via-broker
+
+- 12-11 20:05 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-11 19:25 run-start by ly:DOBBY: started the run's first pass
+- 12-11 14:10 board-write by ly:orch: changed T9 tented-verbs-via-broker: released, status draft → none
 
 ## finalize-gate-reruns-on-move
 
@@ -94,11 +100,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 18:07 board-write by ly:orch: changed T20 farm-listener-tent-test: profile none → light, recipe none → darn
 - 12-11 18:07 board-write by ly:orch: changed T20 farm-listener-tent-test: depends_on, handle F2 → T20, kind note → task, status none → draft
 - 12-11 17:15 board-write by ly:orch: created F2 farm-listener-tent-test (note)
-
-## tented-verbs-via-broker
-
-- 12-11 19:25 run-start by ly:DOBBY: started the run's first pass
-- 12-11 14:10 board-write by ly:orch: changed T9 tented-verbs-via-broker: released, status draft → none
 
 ## tenter-policy-drift-check
 
