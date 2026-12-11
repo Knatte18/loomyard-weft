@@ -1,0 +1,150 @@
+{
+  "sketch": "close-window-after-run-shed",
+  "shape": "tasks",
+  "board_checked": [
+    {"slug": "language-format-lint", "revised": "2026-12-11T14:48:57Z"},
+    {"slug": "raddle-files-released", "revised": "2026-12-11T15:07:53Z"},
+    {"slug": "dag-batcher-run-followup-963d71", "revised": "2026-12-11T13:39:39Z"},
+    {"slug": "autonomy-levels-matrix", "revised": "2026-12-11T15:07:49Z"},
+    {"slug": "tented-token-renew-ahead", "revised": "2026-12-11T14:50:37Z"},
+    {"slug": "tent-credentials-out", "revised": "2026-12-11T13:53:53Z"},
+    {"slug": "farm-node-carrie-followup-8a4e8d", "revised": "2026-12-11T15:08:13Z"},
+    {"slug": "board-raddle-wai-followup-38217f", "revised": "2026-12-11T15:08:26Z"},
+    {"slug": "tent-creel-dobby", "revised": "2026-12-11T14:10:48Z"},
+    {"slug": "tent-github-writ-followup-63b137", "revised": "2026-12-11T15:06:05Z"},
+    {"slug": "strand-identity-tent-check", "revised": "2026-12-11T14:11:04Z"},
+    {"slug": "strand-broker-daemon", "revised": "2026-12-11T14:08:32Z"},
+    {"slug": "tented-verbs-via-broker", "revised": "2026-12-11T14:08:32Z"},
+    {"slug": "farm-over-ssh-only", "revised": "2026-12-11T15:14:10Z"},
+    {"slug": "closed-area", "revised": "2026-12-11T13:56:49Z"}
+  ],
+  "parts": [
+    {
+      "slug": "friction-handoff-close-window",
+      "title": "Hand a run's friction notes on at Land, and close the task window after Run-Shed",
+      "type": "feature",
+      "labels": ["batten", "friction", "cwd", "reed", "termwindow", "docs"],
+      "recipe": "darn",
+      "profile": "light",
+      "decisions": ["D2", "D3", "D6", "D7"],
+      "packages": [
+        {"path": "internal/friction", "size": 140},
+        {"path": "internal/lymdirs", "size": 5},
+        {"path": "internal/battenshed", "size": 310},
+        {"path": "internal/battencli", "size": 180},
+        {"path": "internal/battenrecipe", "size": 30},
+        {"path": "contracts/recipes", "size": 12},
+        {"path": "internal/reedcli", "size": 110},
+        {"path": "internal/reedengine", "size": 120},
+        {"path": "internal/termwindow", "size": 3},
+        {"path": "docs", "size": 15}
+      ],
+      "contract": {
+        "takes": "D2, D3, D6 and D7 whole. D3: one `internal/lymdirs` constant names the hub friction directory under the hub's board-level `.lym`, with its `runs/<slug>/` subdirectories and the hub friction lock beside them; the covered-notes record and retry state that sit beside them are named by the part that builds the dobby step (dobby-friction-reflection). D2: the copy function in `internal/friction` (inside its closed import set: standard library, `internal/logger`, `internal/stencil`, `internal/stencilstore`) copies every `*.md` note of a source directory but the reflection report name and the names to skip into a destination run subdirectory its caller names; it first removes leftover temp-named files there, writes each note under a temp name the scan ignores, renames it into place and reports each renamed name to an optional callback; it exports the temp-name test so the dobby part's scan can skip temp names. `Land` (internal/battenshed/land.go) runs the hand-off first in `Call`, before `acquireLandLock`, only when the pair's `loom.friction.model` is set; it polls the hub friction lock with `acquireLandLock`'s doubling interval and pause check, gives up after 10 minutes with a warning, and a failed copy only warns. A new per-row mark named in `runMarkerSuffixes` (rownotice.go) lists the names handed on. battencli wires the seam on `LandDeps`, handing it the live friction directory (`loomengine.LoomFrictionDir`) and the hub friction directory path (PATTERN-cwd-resolution). D6: a `Close-Window` Command row between `Run-Shed` and `Land` in contracts/recipes/batten-recipe.yaml and internal/battenrecipe/names.go; keys `batten.close_window` (true) and `batten.close_window_command` (`{lym} reed detach {task_dir}`, template and board default layer only, as `open_window_command`) in internal/battenshed's ConfigSpec and template.yaml; `lym reed detach` in internal/reedcli over a reedengine detach of every client of the worktree's session, ending no session or server and taking no server lock; `detach-client` joins `optionalSubcommands` in internal/reedengine/probe.go; the window-closed predicate beside `pastOpenWindow` in internal/battencli/arm.go, read by `reopenWindow`. D7: no Close-IDE row and no run place change, stated in the docs. internal/termwindow's claim that a detached attach exits 0 is reworded to what the tmux-tier test records.",
+        "delivers": "Every run that reaches `Land` copies its live friction notes into the hub friction directory's `runs/<slug>/` once per note; every task window closes after `Run-Shed` and is not reopened at `Close-Window` or a later row; `lym reed detach`; internal/battenshed/doc.go, `lym batten run`'s help and docs/overview.md's batten section describing `Close-Window`, `Land`'s hand-off and why no `Close-IDE` row exists.",
+        "exports": "The `internal/friction` copy function and its temp-name test: production callers battencli's `Land` seam in this part, and the dobby reflection step in dobby-friction-reflection. The hub friction directory constant in `internal/lymdirs`: production callers battencli in this part and the dobby geometry in dobby-friction-reflection. The `LandDeps` hand-off seam: production caller battencli in this part. `batten.close_window` and `batten.close_window_command`: read by the `Close-Window` row and the window-closed predicate in this part. `lym reed detach` and the reedengine detach method: production caller the default `batten.close_window_command` in this part."
+      },
+      "depends_on": ["raddle-files-released", "language-format-lint"],
+      "open_risks": [],
+      "criteria": [
+        "A tier 0 `battenshed` test runs `Land` over a task worktree with notes, an archive sibling and a report file: the notes alone land under the slug's run subdirectory, the task worktree's notes stay, a resume copies only notes the mark lacks, and a failed copy warns and leaves the row Done (D2, D3).",
+        "A tier 0 `battencli` test of the window-closed predicate: a status past `Close-Window` with `batten.close_window` on gets no reopen, one at `Close-Window` gets none, one between `Open-Window` and `Close-Window` still does, one past it with the key off still does, and one whose history holds `Close-Window` and whose current row is `Run-Shed` after a goto still does (D6).",
+        "A tmux-tier `reedengine` test: detaching a session with an attached client leaves the session and its strands standing, no client attached, and the attach exited 0 (D6).",
+        "Review: `internal/battenshed/doc.go` and `lym batten run`'s help describe `Close-Window`, the hand-off step of `Land` and why no `Close-IDE` row exists; `lym reed detach`'s help states it ends no process and detaches the operator's terminals too (D2, D6, D7)."
+      ],
+      "pattern_changes": [],
+      "expected_cost_usd": 13.64,
+      "cost_line": "darn light with a stored record, $10.19 fixed plus $0.37 per 100 lines over 20 runs; 925 changed lines. The hand-off (D2, D3) and Close-Window (D6, D7) both edit internal/battenshed and internal/battencli, so they run in series anyway and merge into one run; its ten paths include a comment in internal/termwindow and a docs/overview.md paragraph. It goes first: the stub part needs the hand-off live so no note goes unhanded, and the dobby part calls its copy function and directory constant. Edges left out, each overlap a few lines in other files that merge by hand: tented-token-renew-ahead and tent-credentials-out (one internal/lymdirs constant, docs/overview.md), strand-identity-tent-check (internal/lymdirs, internal/reedcli, internal/reedengine: identity records and a hidden probe verb beside this part's detach verb and probe list entry), strand-broker-daemon (internal/reedengine reconcile and lifecycle), tented-verbs-via-broker (internal/battencli drive.go and cancelcmd.go, internal/reedcli, docs), autonomy-levels-matrix, farm-node-carrie-followup-8a4e8d, tent-creel-dobby and farm-over-ssh-only (other docs files or other overview sections); the closed-area tasks queue behind tent-credentials-out, and waiting on them would hold this split for that whole chain."
+    },
+    {
+      "slug": "friction-reflect-stub",
+      "title": "Turn loom's Friction-Reflect row into a stub that reflects nothing",
+      "type": "enhancement",
+      "labels": ["loom", "friction", "shed", "docs"],
+      "recipe": "darn",
+      "profile": "light",
+      "decisions": ["D1"],
+      "packages": [
+        {"path": "internal/loomshed", "size": 30},
+        {"path": "internal/loomcli", "size": 10},
+        {"path": "internal/loomengine", "size": 2},
+        {"path": "internal/frictionengine", "size": 10},
+        {"path": "internal/loomrecipe", "size": 60},
+        {"path": "internal/shedrecipe", "size": 5},
+        {"path": "internal/shuttleparity", "size": 5},
+        {"path": "cmd/lym", "size": 2},
+        {"path": "contracts/recipes", "size": 8},
+        {"path": "docs", "size": 10}
+      ],
+      "contract": {
+        "takes": "D1 whole. The `Friction-Reflect` row keeps its name and engine name `FrictionReflect` in every loom recipe (contracts/recipes arras, tapestry, darn, hardener, sampler), the sole terminal after `Finalize`, with its recipe comments reworded. `loomshed.NewFrictionReflect` (internal/loomshed/frictionreflect.go) returns Done at once and spawns no agent, taking no closure; `ReflectFriction` leaves shedrecipe's Env. loomcli's reflection closure (internal/loomcli/run.go), its `reflectionShuttle` and `rowFrictionStatus` fields and wiring, the call of `frictionengine.Reflect`, `frictionengine.Reflect` and `archiveCovered` with the `Deps` only they read, `loomengine.LoomFrictionLock` and `LoomFrictionArchivePrefix` go, with their tests (loomcli/friction_test.go but `TestEnsureFrictionDirAfterSeed`, loomengine/friction_test.go, cmd/lym/pathrules_test.go's lock entry). frictionengine keeps its status constants, `buildReflectionSpec`, `RenderReflectionPrompt` and the stencil for the dobby part. The step envelope's `friction` key reports `skipped` for every run (internal/loomcli/arm.go `loomPostRun`, halt.go). The run files the board note asking to drop the stub row once no run whose status names `Friction-Reflect` can remain in any hub. docs/overview.md's lines on the per-run reflection that this change makes stale are reworded to the stub.",
+        "delivers": "A loom run whose agent work ends at `Finalize`, walking `Friction-Reflect` as a stub with no agent, and a status standing at `Friction-Reflect` resuming to its end through the stub; the board note on dropping the stub row.",
+        "exports": "No new symbol, field or flag: the stub producer replaces the reflecting one under the same constructor, called by shedrecipe's engine builder in this part."
+      },
+      "depends_on": ["friction-handoff-close-window", "dag-batcher-run-followup-963d71"],
+      "open_risks": [
+        "A run whose old-binary reflection was live or killed after filing when the new binary landed can have the same notes copied by its `Land` and filed twice, once.",
+        "An old-binary batten pass that walks into `Land` after its child ran the stub hands no notes on; they stay only in the run's records archive."
+      ],
+      "criteria": [
+        "A tier 0 test drives a loom recipe run from `Finalize` Done through `Friction-Reflect` to its end with no agent spawned, and resumes a status whose current row is `Friction-Reflect` to its end (D1).",
+        "Review: a board note asks to drop the stub `Friction-Reflect` row (D1)."
+      ],
+      "pattern_changes": [],
+      "expected_cost_usd": 10.72,
+      "cost_line": "darn light with a stored record, $10.19 fixed plus $0.37 per 100 lines over 20 runs; 142 changed lines and about 2,100 deleted. It stands apart from dobby-friction-reflection because the two together edit 16 paths, past the bound of about eight, and the seam holds: the stub only removes, and the notes it stops reflecting reach the hub directory through friction-handoff-close-window and wait there for the dobby part. It waits on friction-handoff-close-window, so no run's notes are left unhanded, and on dag-batcher-run-followup-963d71 (internal/loomshed gates_test.go and plancontext.go, cmd/lym). Edges left out, each overlap a few lines in other files that merge by hand: autonomy-levels-matrix and tent-credentials-out (cmd/lym tests and main.go, docs), tented-token-renew-ahead, farm-node-carrie-followup-8a4e8d, tent-creel-dobby and farm-over-ssh-only (other docs files or overview sections), strand-broker-daemon and tented-verbs-via-broker (internal/loomcli looparm.go and the host runner verb, docs), which queue behind the closed-area chain."
+    },
+    {
+      "slug": "dobby-friction-reflection",
+      "title": "Reflect friction notes of several runs in one dobby agent",
+      "type": "enhancement",
+      "labels": ["dobby", "friction", "loom", "cwd", "stencil", "pattern", "docs"],
+      "recipe": "darn",
+      "profile": "light",
+      "decisions": ["D4", "D5"],
+      "packages": [
+        {"path": "internal/dobbyengine", "size": 750},
+        {"path": "internal/beamcli", "size": 100},
+        {"path": "internal/frictionengine", "size": 270},
+        {"path": "internal/loomengine", "size": 55},
+        {"path": "internal/hubgeom", "size": 25},
+        {"path": "internal/lymdirs", "size": 5},
+        {"path": "contracts/stencils/friction", "size": 60},
+        {"path": "pattern", "size": 15},
+        {"path": "docs", "size": 20}
+      ],
+      "contract": {
+        "takes": "D4 and D5 whole, the PATTERN background wording of the record's Constraints, and the docs on the split's work as a whole. From friction-handoff-close-window: the hub friction directory constant, its `runs/<slug>/` layout and lock, and the `internal/friction` copy function (source directory, destination run subdirectory, names to skip, rename callback) with its temp-name test. D4: a reflection step in internal/dobbyengine beside `tidyStep` (tidy.go), called from the tick in loop.go; it takes the hub friction lock without waiting, keeps the covered-notes record (starter worktree, covered note paths, attempt directory, report path, deadline, strand GUID) and the retry state (failed-attempt count, next start) beside `runs/` through `internal/state`, settles in the starter's own dobby as `settleTidy` does with `agentDeadline`'s usage-limit extension, stops the strand on a failed record update as `spawnTidy` does, clears a record whose starter worktree is gone or whose deadline passed more than 24 hours ago keeping every note, and stops its agent from `exitWorktreeGone` beside `keptTidy` and `keptDescribe`. The attempt directory under the dobby worktree's `.lym` beside the tidy's comes from new internal/hubgeom geometry fields, named in internal/lymdirs; the hub friction directory path reaches the engine through geometry too, and seam_enforcement_test.go's allowlist gains each new import. internal/beamcli wires the step with `runnerAgentShuttle` and the dobby worktree's `loom.friction.model`, `loom.friction.timeout_min` and the new `loom.friction.reflect_every` (internal/loomengine template.yaml and `FrictionConfig`, a positive integer, 5 by default). frictionengine gains the `runs/<slug>/` scan returning each note with its slug (skipping temp names), which the count, the covered-notes list and the prompt's grouped note list all read; its spec drops the single-run fields (row name, task slug) and starts with `agentconfig.RoleFriction`, its parent directive naming the nearest live orch as the board tidy's does. D5: contracts/stencils/friction/friction-template-reflection.md groups notes by slug, gives each issue a provenance line naming every slug and note file, keeps the tent board-note path `tent-github-writes` landed, and quotes from the notes in place of evidence from a run directory. pattern/PATTERN-run-records.md says no friction note is deleted before a reflection covers it and names the `internal/friction` copy function as the writer of the hub copies and the attempt copies; pattern/PATTERN-lym-files.md lists the hub friction directory, its record and retry state, and the attempt directories among `.lym` caches. docs/overview.md's frictionengine line and reflection paragraphs describe the hub-level reflection.",
+        "delivers": "One dobby agent per hub and machine reflecting the handed-on notes of at least `loom.friction.reflect_every` runs, filing each distinct lym problem once, deleting only the covered notes after its report, and backing off after a failed attempt; the reworded stencil, PATTERN backgrounds and overview.",
+        "exports": "frictionengine's `runs/<slug>/` scan: production caller the dobby reflection step in this part. `loom.friction.reflect_every` and its `FrictionConfig` field: read by beamcli's dobby wiring in this part. The new geometry fields and lymdirs names: read by the dobby reflection step in this part. The dobby step's Deps fields: wired by beamcli in this part."
+      },
+      "depends_on": ["friction-reflect-stub", "autonomy-levels-matrix", "tented-token-renew-ahead"],
+      "open_risks": [
+        "A dobby whose `loom.friction.model` is empty while a pair's is set leaves that pair's handed-on notes in the directory until the model is set.",
+        "A machine whose dobbies are all down keeps its notes until one comes up.",
+        "A beam whose worktree is removed may leave its reflection agent running:\n`exitWorktreeGone`'s stop through the prime's runner may not reach it, and whether the beam's teardown ends its reed session is unverified.\nThe agent's attempt directory goes with the worktree, so it writes no report, and the record is cleared with every note kept.",
+        "A starter dobby that stays down while its worktree stands holds the machine's reflection until its record's deadline has passed by 24 hours."
+      ],
+      "criteria": [
+        "A tier 0 `dobbyengine` test of the reflection step: below the threshold nothing starts; at it one agent starts over copies in an attempt directory; two dobbies sharing the directory start one; a report stops the strand and deletes only the covered notes, leaving a note that arrived later; a deadline stops the strand, keeps every note and delays the next start; an empty model starts nothing and still settles one in flight; a dobby that is not the starter, with the starter's worktree present, leaves the record alone (D3, D4).",
+        "Review: the reflection stencil groups notes by slug, names every slug in the provenance line, keeps the tent board-note path, and no longer asks for evidence from a run directory (D5).",
+        "Review: `pattern/PATTERN-run-records.md` says no friction note is deleted before a reflection covers it, and `pattern/PATTERN-lym-files.md` lists the hub friction directory and the attempt directories among `.lym` caches (D3, D4)."
+      ],
+      "pattern_changes": [],
+      "expected_cost_usd": 15.04,
+      "cost_line": "darn light with a stored record, $10.19 fixed plus $0.37 per 100 lines over 20 runs; 1,300 changed lines, under the 2,000-line darn bound. It goes last: it calls friction-handoff-close-window's copy function and directory constant, and it shares internal/frictionengine and internal/loomengine with friction-reflect-stub, whose removal of `Reflect` frees the single-run spec fields it drops. It waits on autonomy-levels-matrix (internal/beamcli, pattern, docs) and tented-token-renew-ahead (internal/dobbyengine loop.go and state.go, internal/beamcli dobbydeps.go, internal/hubgeom, internal/lymdirs), whose edits sit in the files this step changes. Edges left out, each overlap a few lines in other files that merge by hand, all queued behind the closed-area chain or in other files: tent-creel-dobby (internal/dobbyengine tenterpolicy.go and its beamcli wiring line, pattern, docs), tent-github-writ-followup-63b137 and strand-broker-daemon (internal/beamcli beam pr verbs and dobbyprime's daemon start), strand-identity-tent-check (one internal/lymdirs name), tent-credentials-out (internal/hubgeom slackgeom.go, internal/lymdirs, docs), tented-verbs-via-broker (pattern, docs), farm-node-carrie-followup-8a4e8d and farm-over-ssh-only (other docs files)."
+    }
+  ],
+  "cost": {
+    "expected_usd": 39.4,
+    "line": "3 runs, one darn light part each, in one chain; each pays the darn light stored-record cell's fixed $10.19 and about 1.5 hours whatever its size (20 runs), plus $0.37 per 100 changed lines.",
+    "next_best": {
+      "split": "two parts: friction-handoff-close-window, then the stub and the dobby step as one darn of 1,442 changed lines over 16 paths",
+      "expected_usd": 29.21,
+      "line": "the same darn light stored-record cell: $13.64 plus $15.57; it saves one fixed run, $10.19 and about 1.5 hours, but its second part edits 16 paths, past the bound of about eight where the stub-then-dobby seam holds."
+    },
+    "cells": [
+      {"recipe": "darn", "profile": "light", "stored_record": true}
+    ]
+  }
+}
