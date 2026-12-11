@@ -30,6 +30,7 @@ Three exploration subagents and one follow-up answered:
 
 The pack-size figures in the record's Constraints came from piping `git pack-objects --stdout --revs` to `wc -c`, so nothing was written.
 They moved the design.
+`git count-objects -vH` showed a 316.39 MiB pack and 225.16 MiB loose.
 The board branch holds 104.5 of 302.8 MiB, and tags alone hold 181.3 MiB.
 The board branch's commits are 36,321 `board sync` and 5,475 `hub events` commits, out of 45,527.
 Of the 537 board commits since the 14:54 compaction, 433 rewrote the 1.6 MiB `_lym/events/hub-events.jsonl`.
