@@ -80,10 +80,8 @@
       ],
       "issues": [],
       "depends_on": [
-        "tented-tmpdir-per-session",
         "strand-broker-daemon",
         "tented-verbs-via-broker",
-        "tenter-policy-drift-check",
         "creel-sender-spoof-check",
         "farm-listener-tent-test"
       ],
@@ -95,28 +93,6 @@
       "project": "closed-area",
       "parked": "Operator 2026-12-11: runs once everything for tenter and the area in lym is in place",
       "triage_skip": "triage agent 2026-12-07: the orch drives this trial on the sandbox hub lyt step by step with the operator, stopping at the first red step, and it waits on area-claude-login-print and area-shell-bashrc; it is no darn run"
-    },
-    {
-      "id": 2690,
-      "handle": "T3",
-      "slug": "tented-tmpdir-per-session",
-      "title": "Key a tented session TMPDIR per session and clean it up",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "shuttle"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "the tented TMPDIR is per worktree and never swept; key it per session with cleanup",
-      "body": "## Seen\n\nRun `tenter-placeholders-state-probe` (2026-12-11) gives each tented start the TMPDIR placeholder as a session directory under lym's temp root.\nThat directory is keyed on the worktree root, so every start from one worktree shares it, and no sweep removes it.\nA revival rebuilds its tenter line from a stored line and knows no session identity, so it could not key on a session.\nThe run's parent accepted the per-worktree directory as a ruling.\n\n## Idea\n\nKey the directory per session once a revival can reach a session key, such as the strand GUID a run start records.\nRemove the directory when its session ends or its worktree is torn down.\n",
-      "status": "done",
-      "created": "2026-12-11T12:35:38Z",
-      "revised": "2026-12-11T15:06:08Z",
-      "released": "2026-12-11T15:06:33Z",
-      "profile": "light",
-      "project": "closed-area"
     },
     {
       "id": 2703,
@@ -259,29 +235,6 @@
       "project": "closed-area"
     },
     {
-      "id": 2728,
-      "handle": "T14",
-      "slug": "tenter-policy-drift-check",
-      "title": "Check that the tenter config lym writes matches tenter's lym-agent test data",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "shuttle"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## Seen\n\ntenter tests escapes against a copy of lym's agent grants, `cli/testdata/lym-agent/grants.yaml` in Knatte18/tenter.\nIf lym's `_tenter/` config changes and that copy does not, tenter's tests prove the wrong policy.\n\n## Idea\n\nA lym test compares the grants lym writes for an agent with tenter's lym-agent test data at the tenter version in `go.mod`, and fails on any difference.\nA change to lym's grants then goes with a matching change in tenter.",
-      "status": "done",
-      "created": "2026-12-11T17:21:01Z",
-      "revised": "2026-12-11T18:07:23Z",
-      "released": "2026-12-11T18:07:54Z",
-      "profile": "light",
-      "project": "closed-area"
-    },
-    {
       "id": 2729,
       "handle": "T15",
       "slug": "writer-gate-runs-guards",
@@ -299,35 +252,11 @@
       "isolated": false,
       "brief": "79 of 334 darn runs failed Finalize only on cmd/lym and internal/pattern guards the darn-write key never runs; about 1.8 min a run",
       "body": "From `docs/research/run-time-savings-study.md`, rank 1.\n\nIn the week of 2026-12-05 to 2026-12-11, 79 of 334 landed darn runs had Finalize tier 2 failures only in `cmd/lym` and `internal/pattern`, and 99 had one there.\nThe most frequent: `TestFileLength_ProductionFilesKeepToTheCapAndTheRatchet` (67 runs), `TestCLIForm_EveryCommand` (21), `TestOverview_RealFilePassesCheck` (15).\nThe repository-wide guards carry `//lym:only parent-align finalize` (for example `cmd/lym/filelength_test.go:106`), and the `darn-write` and `code-burler-fix` keys run scope `own`, so neither package runs before Finalize unless the diff changes it.\nEach such failure costs a landing fixer session (median 359 s), a fix review and a second whole-tree call (median 181 s), about 9.5 minutes.\n\n## Change\n\nRun the `cmd/lym` and `internal/pattern` guard tests once the writer is done, before Code-Review, whatever the diff,\nand hand a failure to a gate fixer session, never back to the writer:\nthe guards fail as often there as in Finalize, and a writer turn is the dearest turn a run has.\nThe guards cost about 9 s a call.\nThe saving is Finalize's landing fixer and its second whole-tree call, moved earlier to a cheaper fixer on a smaller tree.\n\nFinalize keeps running every tier on the whole tree; this change adds the early guard pass, it narrows nothing.\nSize: small to medium; find where a gate fixer already runs in darn and reuse it.\n",
-      "status": "landing · Finalize",
+      "status": "done",
       "created": "2026-12-11T17:26:15Z",
       "revised": "2026-12-11T18:19:24Z",
       "released": "2026-12-11T18:07:57Z",
       "profile": "light"
-    },
-    {
-      "id": 2733,
-      "handle": "T18",
-      "slug": "finalize-recurring-flakes",
-      "title": "Fix the tier 2 tests that fail Finalize again and again",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "gate",
-        "landing",
-        "testkit"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "106 darn runs had a Finalize tier 2 failure outside the guards, led by TestArea and TestRunnerMode; 0.5 to 1 min a run, rough",
-      "body": "From `docs/research/run-time-savings-study.md`, rank 5.\n\nIn the week of 2026-12-05 to 2026-12-11, 106 landed darn runs had a failing Finalize tier 2 test outside `cmd/lym` and `internal/pattern`, and 45 of 296 landings carry a `## Flaky test failures` section.\nRecurring by distinct run: `internal/areacli` `TestArea` (14, timeouts on a live tmux server or a supervisor record), `internal/farmserve` `TestRunnerMode` (11, killed by its memory cap), `internal/autonomyengine` `TestModule_RelaysAQuestionThroughTheOrch` (8), `internal/gatecli` `TestGateTest_DetachedRun_FrontLifeCycle` and `TestFarmFlowsOnOneLiveFarm` (6 each), `internal/loomcli` `TestSmokeProviderlessHubFlows` (6).\nA failure that passes on its re-run costs that re-run; one that fails twice costs a landing fixer session and a second whole-tree call.\n\nChange: fix those tests one by one, `TestArea` and `TestRunnerMode` first.\nSaving: rough, 0.5 to 1 minute a run.\nSize: small per test.\n",
-      "status": "done",
-      "created": "2026-12-11T17:26:15Z",
-      "revised": "2026-12-11T18:07:36Z",
-      "released": "2026-12-11T18:08:06Z",
-      "profile": "solid"
     },
     {
       "id": 2736,
@@ -359,38 +288,13 @@
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `autonomy-presence-levels`.\n\nTakes: The record's D1, D2, D3, D7, D8, D9, D11 and D12 whole, and D10 but for the \"Reaching Slack\" step, which `autonomy-slack-knockoffs` built. It finds the `slack-operator-only` row's text already changed by that part and gives the row its D7 enforcement, `text` naming `contracts/orchrole/orch-role.md`, while `internal/slackcli/wiring.go` moves to the resolved cell like every other caller. Of D3 it builds the `reports` flags and the orch-role report rule; the rule that a report line reaches Slack only inside a reply rests on the hook and relay the earlier part built.\nDelivers: The moved cells, the `blocking-escalate` row, the `reports` flags, a per-row unread verdict and enforcement field in `internal/stopclass`; per-cell overrides under `beam.autonomy_cells`, resolved per cell over the beam chain and the prime's Bolt file, refused outside each row's allowed verdicts and from a task strand's worktree-layer write; `stopclass.Decide` answering the resolved cell for every caller; the Bouncer's one `FullAutonomy` hook split into the spent-budget escalation asking `blocking-escalate` and the hard-cap operator-alone mark asking `accept-held`, with `ExtraRoundOpen` no longer reading the mark; the circling refusal naming an override, an unread place or an unread level, never a change of level; the resolved table in `lym beam autonomy` and its JSON, in the `docs/overview.md` block and in the Bolt page `AUTONOMY.md` the board render writes and the README links; orch role, board-policy and autonomy-stencil prose that names rows and drops every step where the orch changes the level; D12's glossary lines; and `PATTERN-autonomy-table`'s new text and background.\nExports: The one interface the plan fixes is the reading `stopclass.Decide` takes: the level, whether it read, the overrides read with it and whether an override place was unread; its production callers are every current `Decide` site in `internal/sheddriver`, `internal/arbiterstop`, `internal/slackcli`, `internal/loomcli`, `internal/driftengine`, `internal/dobbyengine`, `internal/shedarbiter`, `internal/orchroute`, `internal/autonomyengine`, `internal/loomengine` and `internal/boardengine`, all moved in this part. The per-cell resolver in `internal/dobbyengine` beside `LookupAutonomy`: production caller the `hubgeom.Autonomy*` readers, this part. The `beamsetting` key constant for `autonomy_cells`: production callers `dobbyengine.ConfigSpec`, `configChangeNotice` in `internal/landingshed` and `hubgeom.BoardSettingKeys`, this part. The `blocking-escalate` action and the two Bouncer hooks: set by the wiring in `internal/loomcli` and read by `internal/shedadapters`, this part. `stopclass.RenderActions` over resolved cells and the enforcement: production callers `internal/beamcli/autonomytable.go` and the `AUTONOMY.md` render in `internal/boardengine`, this part.\n\nThe part changes these packages:\n\n- internal/stopclass (about 450 changed lines)\n- internal/beamsetting (about 40 changed lines)\n- internal/dobbyengine (about 380 changed lines)\n- internal/hubgeom (about 60 changed lines)\n- internal/configcli (about 160 changed lines)\n- internal/configreg (about 20 changed lines)\n- internal/landingshed (about 20 changed lines)\n- internal/boardengine (about 260 changed lines)\n- internal/beamcli (about 220 changed lines)\n- internal/sheddriver (about 40 changed lines)\n- internal/arbiterstop (about 50 changed lines)\n- internal/slackcli (about 15 changed lines)\n- internal/loomcli (about 200 changed lines)\n- internal/driftengine (about 15 changed lines)\n- internal/shedarbiter (about 15 changed lines)\n- internal/orchroute (about 10 changed lines)\n- internal/autonomyengine (about 60 changed lines)\n- internal/loomengine (about 20 changed lines)\n- internal/shedadapters (about 150 changed lines)\n- internal/shedrecipe (about 15 changed lines)\n- internal/testkit/envkit (about 5 changed lines)\n- contracts/orchrole (about 90 changed lines)\n- internal/heddleengine (about 25 changed lines)\n- contracts/stencils/autonomy (about 25 changed lines)\n- docs (about 80 changed lines)\n- pattern (about 15 changed lines)\n",
-      "status": "running · Plan-Write",
+      "status": "running · Plan-Burler-Review",
       "created": "2026-12-11T17:39:13Z",
       "revised": "2026-12-11T17:39:13Z",
       "released": "2026-12-11T17:39:13Z",
       "profile": "solid",
       "discussed": true,
       "record_body_sha256": "a389ccb5eb814dbd19bf6b786dce6ee618300aa3bc22267126dc26293256e6e2"
-    },
-    {
-      "id": 2740,
-      "handle": "T13",
-      "slug": "kwinplace-no-user-journal",
-      "title": "kwinplace never sees its script markers when the user has no per-user journal",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "reed"
-      ],
-      "issues": [
-        445
-      ],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Imported from [issue #445](https://github.com/Knatte18/loomyard/issues/445).\n\n## What happens\n\nOn one Plasma 6 Wayland machine, window placement and `lym reed retile` never place windows into tiles.\nThe same lym places them correctly on another machine.\n\n## Cause\n\n`internal/kwinplace` reads its KWin script's marker lines only from the user journal of `plasma-kwin_wayland.service`.\nOn the failing machine the user has no user journal at all:\n\n- `journalctl --user -u plasma-kwin_wayland.service` prints `No journal files were opened due to insufficient permissions.`\n- `/var/log/journal/\u003cmachine-id\u003e/` holds only `system*.journal` files, no `user-\u003cuid\u003e.journal`.\n- `system.journal` is readable only by root and group `adm` (ACL `group:adm:r-x`), and the user is in neither `adm` nor `systemd-journal`.\n\nThe user is a domain (AD/SSSD) account with UID 1856216086 (0x6EA39C16).\nsystemd's `uid_for_system_journal()` (src/basic/uid-classification.c) returns true for `uid_is_container(uid)`,\nand the upstream build defaults put the container range at 0x00080000..0x6FFFFFFF (`container-uid-base-min` 0x00080000,\n`container-uid-base-max` 0x6FFF0000, plus 0xFFFF).\nSo journald files every message of this user, KWin's script output included, in the system journal,\nand the user can never read it back. systemd here is 259 (Ubuntu 259.9-0ubuntu0.1).\n\nDomain UIDs in that range are common with SSSD/AD ID mapping, so any such user hits this.\nThe user has no root and cannot change journald's config or join `adm`.\n\n## Constraint\n\nThe fix lies in lym, never in the machine's setup.\nOn the failing machine the user's sudo covers only package tools, power, firmware and puppet:\nnot `journalctl`, not group changes and not journald's config.\n\n## Idea\n\nGive kwinplace a back channel that does not go through the journal, for example:\n\n- the script calls `callDBus` on a session-bus name the running lym process owns for that run, carrying the marker lines;\n- or detect that the user journal cannot be read before loading a script, and log one clear reason instead of retrying and timing out.\n\nThe second is worth doing either way, so the failure names its cause.\n",
-      "status": "done",
-      "created": "2026-12-11T18:22:57Z",
-      "revised": "2026-12-11T18:24:20Z",
-      "released": "2026-12-11T18:23:38Z",
-      "profile": "light",
-      "outsider_text": true
     },
     {
       "id": 2741,
@@ -428,8 +332,7 @@
       "issues": [],
       "recipe": "darn",
       "depends_on": [
-        "writer-gate-runs-guards",
-        "finalize-recurring-flakes"
+        "writer-gate-runs-guards"
       ],
       "isolated": false,
       "brief": "Revert 5199821a0: Finalize gates the whole tree at every landing.",

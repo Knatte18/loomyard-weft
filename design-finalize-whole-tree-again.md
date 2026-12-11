@@ -2,7 +2,7 @@
 
 `finalize-whole-tree-again` · Task · enhancement, landing, gate
 
-Depends on: [`writer-gate-runs-guards`](design-writer-gate-runs-guards.md), [`finalize-recurring-flakes`](design-finalize-recurring-flakes.md)
+Depends on: [`writer-gate-runs-guards`](design-writer-gate-runs-guards.md)
 
 ## Seen
 
