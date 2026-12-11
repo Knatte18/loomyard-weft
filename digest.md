@@ -1,7 +1,24 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T18:24:26Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T18:24:51Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## pr-record-committer-doc
+
+- 12-11 18:24 landing by ly:DOBBY: pr-record-committer-doc: landed as bd389de86312
+- 12-11 18:13 settle by ly:AUTONOMY: relayed ly:orch's answer to question #7496 to ly:pr-record-committer-doc:darn, because the orch answered the forward of the question
+- 12-11 18:12 settle by ly:orch: decision add: No test seam: the fix only rewrites a doc comment, because A comment changes no behaviour, so no test can fail on it; the gate's comment lint and line-length checks cover the edit.
+- 12-11 18:12 settle by ly:AUTONOMY: handed question #7496 on to ly:orch, because the answerer escalated: The records do not answer this. The entry's body (Seen, Idea) and the decision record only restate the doc-comment rewrite; the record's Scope, Decisions, Constraints and Acceptance criteria sections are empty. Neither says that the bug label may go without a test, nor names a 'No test seam' decision to record. Recording a decision is something an answerer never does, and granting the exemption is a call the record leaves open. The case is a design choice the record leaves open, and I am in doubt.
+- 12-11 18:12 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
+- 12-11 18:12 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-11 18:12 settle by ly:AUTONOMY: batched the held-turn notice #7497 of ly:pr-record-committer-doc:darn, because an answerer works on its question #7496
+- 12-11 18:11 settle by ly:AUTONOMY: started an answerer for question #7496 from ly:pr-record-committer-doc:darn, because the answerer-start row gives lym the start at the run's level
+- 12-11 18:09 run-start by ly:DOBBY: started the run's first pass
+- 12-11 18:07 run-start by ly:DOBBY: started the run's first pass
+- 12-11 18:07 board-write by ly:orch: changed T10 pr-record-committer-doc: released, status draft → none
+- 12-11 18:07 board-write by ly:orch: changed T10 pr-record-committer-doc: profile none → speed, recipe none → darn
+- 12-11 18:06 board-write by ly:orch: changed T10 pr-record-committer-doc: handle B1 → T10, kind note → task, status none → draft
+- 12-11 17:35 board-write by ly:orch: created B1 pr-record-committer-doc (note)
 
 ## code-round2-verify-fix
 
@@ -54,22 +71,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 18:07 board-write by ly:orch: changed T15 writer-gate-runs-guards: released, status draft → none
 - 12-11 18:07 board-write by ly:orch: changed T15 writer-gate-runs-guards: profile none → light, recipe none → darn
 - 12-11 18:07 board-write by ly:orch: changed T15 writer-gate-runs-guards: depends_on, handle E5 → T15, kind note → task, status none → draft
-
-## pr-record-committer-doc
-
-- 12-11 18:13 settle by ly:AUTONOMY: relayed ly:orch's answer to question #7496 to ly:pr-record-committer-doc:darn, because the orch answered the forward of the question
-- 12-11 18:12 settle by ly:orch: decision add: No test seam: the fix only rewrites a doc comment, because A comment changes no behaviour, so no test can fail on it; the gate's comment lint and line-length checks cover the edit.
-- 12-11 18:12 settle by ly:AUTONOMY: handed question #7496 on to ly:orch, because the answerer escalated: The records do not answer this. The entry's body (Seen, Idea) and the decision record only restate the doc-comment rewrite; the record's Scope, Decisions, Constraints and Acceptance criteria sections are empty. Neither says that the bug label may go without a test, nor names a 'No test seam' decision to record. Recording a decision is something an answerer never does, and granting the exemption is a call the record leaves open. The case is a design choice the record leaves open, and I am in doubt.
-- 12-11 18:12 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-11 18:12 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-11 18:12 settle by ly:AUTONOMY: batched the held-turn notice #7497 of ly:pr-record-committer-doc:darn, because an answerer works on its question #7496
-- 12-11 18:11 settle by ly:AUTONOMY: started an answerer for question #7496 from ly:pr-record-committer-doc:darn, because the answerer-start row gives lym the start at the run's level
-- 12-11 18:09 run-start by ly:DOBBY: started the run's first pass
-- 12-11 18:07 run-start by ly:DOBBY: started the run's first pass
-- 12-11 18:07 board-write by ly:orch: changed T10 pr-record-committer-doc: released, status draft → none
-- 12-11 18:07 board-write by ly:orch: changed T10 pr-record-committer-doc: profile none → speed, recipe none → darn
-- 12-11 18:06 board-write by ly:orch: changed T10 pr-record-committer-doc: handle B1 → T10, kind note → task, status none → draft
-- 12-11 17:35 board-write by ly:orch: created B1 pr-record-committer-doc (note)
 
 ## raddle-files-rel-followup-51b9b4
 
@@ -953,7 +954,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 09:10 board-write by ly:orch: changed T8 tenter-in-lym-binary: depends_on, because operator 2026-12-11 triage go-ahead on items 1-7; wait on running or queued tasks in the same packages
 - 12-11 09:10 board-write by ly:orch: changed T8 tenter-in-lym-binary: profile none → solid, recipe none → darn, triage_skip, because operator 2026-12-11 triage go-ahead on items 1-7
 - 12-11 09:10 board-write by ly:orch: changed T8 tenter-in-lym-binary: handle E3 → T8, kind note → task, priority, status none → draft, because operator 2026-12-11 triage go-ahead on items 1-7
-- 12-10 18:24 board-write by ly:orch: changed E3 tenter-in-lym-binary: triage_skip, because Triage of E3 tenter-in-lym-binary: the operator already ruled it low priority and later, so it is no task now; E4 waits for T1
 
 ## anchor-resume-drops-edits
 
