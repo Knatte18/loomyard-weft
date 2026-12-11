@@ -1,7 +1,19 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T15:09:19Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T15:09:58Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## autonomy-levels-matrix
+
+- 12-11 15:09 run-start by ly:DOBBY: started the run's first pass
+- 12-11 15:08 run-start by ly:DOBBY: started the run's first pass
+- 12-11 15:08 board-write by ly:orch: changed T16 autonomy-levels-matrix: released, status draft → none
+- 12-11 15:08 board-write by ly:orch: changed T16 autonomy-levels-matrix: profile none → solid
+- 12-11 15:08 board-write by ly:orch: changed T16 autonomy-levels-matrix: handle E3 → T16, kind note → task, status none → draft
+- 12-11 15:07 board-write by ly:orch: changed E3 autonomy-levels-matrix: body
+- 12-11 14:12 board-write by ly:orch: changed E3 autonomy-levels-matrix: body
+- 12-11 11:59 board-write by ly:orch: changed E3 autonomy-levels-matrix: body
+- 12-11 11:59 board-write by ly:orch: created E3 autonomy-levels-matrix (note)
 
 ## dag-batcher-run-followup-963d71
 
@@ -34,17 +46,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 10:24 board-write by ly:orch: changed E4 close-window-after-run-shed: body
 - 12-11 10:18 board-write by ly:orch: changed E4 close-window-after-run-shed: body, title
 - 12-11 10:13 board-write by ly:orch: created E4 close-window-after-run-shed (note)
-
-## autonomy-levels-matrix
-
-- 12-11 15:08 run-start by ly:DOBBY: started the run's first pass
-- 12-11 15:08 board-write by ly:orch: changed T16 autonomy-levels-matrix: released, status draft → none
-- 12-11 15:08 board-write by ly:orch: changed T16 autonomy-levels-matrix: profile none → solid
-- 12-11 15:08 board-write by ly:orch: changed T16 autonomy-levels-matrix: handle E3 → T16, kind note → task, status none → draft
-- 12-11 15:07 board-write by ly:orch: changed E3 autonomy-levels-matrix: body
-- 12-11 14:12 board-write by ly:orch: changed E3 autonomy-levels-matrix: body
-- 12-11 11:59 board-write by ly:orch: changed E3 autonomy-levels-matrix: body
-- 12-11 11:59 board-write by ly:orch: created E3 autonomy-levels-matrix (note)
 
 ## T18 creel-cross-hub-followup-1d10bf
 
@@ -1255,10 +1256,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-10 15:10 landing by ly:DOBBY: cache-ttl-audit: landed as 4aaf41f5b41f
 - 12-10 15:10 board-write by operator: removed T6 cache-ttl-audit
-
-## orch-skill-load-after-compact
-
-- 12-10 15:09 landing by ly:DOBBY: orch-skill-load-after-compact: landed as 47587b52ebe1
 
 ## Events with no entry
 
