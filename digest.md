@@ -1,7 +1,22 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T19:12:16Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T19:12:40Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## tenter-policy-drift-check
+
+- 12-11 19:12 settle by tackler: driver spawn at failed of Friction-Reflect: tackler spawned, to attempt-1
+- 12-11 18:40 settle by ly:AUTONOMY: relayed ly:orch's answer to question #7530 to ly:tenter-policy-drift-check:darn, because the orch answered the forward of the question
+- 12-11 18:40 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-11 18:39 settle by ly:orch: decision add: Ship the lym-agent policy in the repo and test it against tenter's testdata, because lym writes no grants today, so the only thing tenter's escape tests can prove for lym is a policy lym ships; a writer of _tenter/ would cross the rule that only the operator writes it.
+- 12-11 18:39 settle by ly:AUTONOMY: handed question #7530 on to ly:orch, because the answerer escalated: The records do not answer it, and two of the hand-on cases hold. The decision record's Scope, Decisions, Constraints and Acceptance criteria sections are empty; the entry's Idea line says only that a lym test compares "the grants lym writes for an agent" with tenter's lym-agent test data. The asker reports that lym writes no such grants, so the entry's premise is in question, and the records say nothing on what to do then. Option 1 adds a tracked lym-agent policy file beside internal/tenting, and option 2 adds a writer of _tenter/ on top. Both are a design choice the record leaves open and would widen the run's scope past a comparison test. Option 3 drops the task, which is the orch's call. The run has no plan under _lym/plan.
+- 12-11 18:39 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
+- 12-11 18:39 settle by ly:AUTONOMY: started an answerer for question #7530 from ly:tenter-policy-drift-check:darn, because the answerer-start row gives lym the start at the run's level
+- 12-11 18:35 run-start by ly:DOBBY: started the run's first pass
+- 12-11 18:07 board-write by ly:orch: changed T14 tenter-policy-drift-check: released, status draft → none
+- 12-11 18:07 board-write by ly:orch: changed T14 tenter-policy-drift-check: profile none → light, recipe none → darn
+- 12-11 18:07 board-write by ly:orch: changed T14 tenter-policy-drift-check: depends_on, handle E4 → T14, kind note → task, status none → draft
+- 12-11 17:21 board-write by ly:orch: created E4 tenter-policy-drift-check (note)
 
 ## weft-history-squash
 
@@ -136,20 +151,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-11 18:43 board-write by ly:orch: changed R2 area-trial-lyt: parked
 - 12-11 18:43 board-write by ly:orch: changed R2 area-trial-lyt: depends_on
-
-## tenter-policy-drift-check
-
-- 12-11 18:40 settle by ly:AUTONOMY: relayed ly:orch's answer to question #7530 to ly:tenter-policy-drift-check:darn, because the orch answered the forward of the question
-- 12-11 18:40 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-11 18:39 settle by ly:orch: decision add: Ship the lym-agent policy in the repo and test it against tenter's testdata, because lym writes no grants today, so the only thing tenter's escape tests can prove for lym is a policy lym ships; a writer of _tenter/ would cross the rule that only the operator writes it.
-- 12-11 18:39 settle by ly:AUTONOMY: handed question #7530 on to ly:orch, because the answerer escalated: The records do not answer it, and two of the hand-on cases hold. The decision record's Scope, Decisions, Constraints and Acceptance criteria sections are empty; the entry's Idea line says only that a lym test compares "the grants lym writes for an agent" with tenter's lym-agent test data. The asker reports that lym writes no such grants, so the entry's premise is in question, and the records say nothing on what to do then. Option 1 adds a tracked lym-agent policy file beside internal/tenting, and option 2 adds a writer of _tenter/ on top. Both are a design choice the record leaves open and would widen the run's scope past a comparison test. Option 3 drops the task, which is the orch's call. The run has no plan under _lym/plan.
-- 12-11 18:39 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-11 18:39 settle by ly:AUTONOMY: started an answerer for question #7530 from ly:tenter-policy-drift-check:darn, because the answerer-start row gives lym the start at the run's level
-- 12-11 18:35 run-start by ly:DOBBY: started the run's first pass
-- 12-11 18:07 board-write by ly:orch: changed T14 tenter-policy-drift-check: released, status draft → none
-- 12-11 18:07 board-write by ly:orch: changed T14 tenter-policy-drift-check: profile none → light, recipe none → darn
-- 12-11 18:07 board-write by ly:orch: changed T14 tenter-policy-drift-check: depends_on, handle E4 → T14, kind note → task, status none → draft
-- 12-11 17:21 board-write by ly:orch: created E4 tenter-policy-drift-check (note)
 
 ## writer-gate-runs-guards
 
