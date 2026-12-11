@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T20:39:49Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T20:39:51Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## strand-broker-daemon
 
+- 12-11 20:39 settle by ly:AUTONOMY: dropped the run-watch item of strand-broker-daemon, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
 - 12-11 20:39 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-11 20:39 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
 - 12-11 20:39 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter ruling at round 2 (hard cap, cause decision): N3 accepts the Pattern-Departure trailers on 80e9816a and 628974f1 as harmless, as arbiter-r1-2178dd ruled; the record's PATTERN-lym-files constraint asked for them and removing them needs a history rewrite, so no work. N1 and N2 were fixed by the round-2 fixer in 3877e77e1 and b3f758f43; no BLOCKING finding is open and the live gate is not red.
