@@ -1,11 +1,11 @@
 {
-  "current_producer": "Record-Seed",
+  "current_producer": "Ahead-Check",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Record-Seed",
-    "last": "Preflight → done",
+    "now": "Ahead-Check",
+    "last": "Record-Seed → done",
     "wait": ""
   },
   "history": [
@@ -15,6 +15,13 @@
       "output": "",
       "at": "2026-12-11T18:48:46Z",
       "started_at": "2026-12-11T18:48:45Z"
+    },
+    {
+      "producer": "Record-Seed",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/autonomy-cells-overrides/_lym/discussion/decision-record.md",
+      "at": "2026-12-11T18:48:47Z",
+      "started_at": "2026-12-11T18:48:47Z"
     }
   ],
   "product": {
