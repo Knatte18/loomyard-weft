@@ -423,6 +423,7 @@
       "isolated": false,
       "brief": "",
       "body": "lym verbs a session runs reach reed's tmux server directly, through `$TMUX_TMPDIR` or `/tmp/tmux-\u003cuid\u003e` (`internal/reedengine/socketfile.go`):\n`lym shuttle await-forks`, `shuttle run`, `agent` and `open`, loom's agent steps, burler, webster,\nand `lym gate test` handing a red verdict to a fixer (`internal/gatecli/detachfixer.go`).\nA tented session that reaches the tmux socket can send keys to any pane, whose shells run outside every tent,\nand so run any command unconfined.\nGranting the socket to a tent hands it every pane; withholding it breaks those verbs.\n\n## Idea\n\nA tented session gets no tmux socket.\nEach verb that needs reed's tmux server asks a lym daemon outside the tent,\nwhich takes a narrow set of requests, such as start this strand, list these strands or wait on these forks,\nchecks each against the asking session's run and role, and never types arbitrary text into a pane.\nThe Discussion settles which daemon carries it, the request set, and how a request names its caller.\n",
+      "status": "starting · Worktree-Create",
       "created": "2026-12-11T09:55:38Z",
       "revised": "2026-12-11T09:55:38Z",
       "released": "2026-12-11T09:56:27Z",
