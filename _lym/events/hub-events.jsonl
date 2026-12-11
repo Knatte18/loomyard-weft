@@ -5173,3 +5173,4 @@
 {"time":"2026-12-11T14:10:53.344388398Z","id":"8e758821a66247b3","machine":"neve","actor":"ly:orch","handle":"T12","slug":"teardown-readonly-scratch","kind":"board-write","what":"changed T12 teardown-readonly-scratch: released, status draft → none","why":""}
 {"time":"2026-12-11T14:10:54.527190362Z","id":"4c90a2f8e62e56d0","machine":"neve","actor":"ly:orch","handle":"T13","slug":"edit-loop-notice-fires-on-fixers","kind":"board-write","what":"changed T13 edit-loop-notice-fires-on-fixers: released, status draft → none","why":""}
 {"time":"2026-12-11T14:10:55.043792673Z","id":"ad81682956854078","machine":"neve","actor":"ly:DOBBY","slug":"farm-node-carried-without-lock","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-11T14:10:55.428249141Z","id":"ec2182c05b51fcde","machine":"neve","actor":"ly:DOBBY","slug":"teardown-readonly-scratch","kind":"run-start","what":"started the run's first pass","why":""}

@@ -3,6 +3,15 @@
 The important events of the 24 hours up to 2026-12-11T14:10:55Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
+## teardown-readonly-scratch
+
+- 12-11 14:10 run-start by ly:DOBBY: started the run's first pass
+- 12-11 14:10 board-write by ly:orch: changed T12 teardown-readonly-scratch: released, status draft → none
+- 12-11 14:10 board-write by ly:orch: changed T12 teardown-readonly-scratch: profile none → speed, recipe none → darn
+- 12-11 14:10 board-write by ly:orch: changed T12 teardown-readonly-scratch: handle B1 → T12, kind note → task, status none → draft
+- 12-11 11:20 board-write by ly:orch: changed B1 teardown-readonly-scratch: body
+- 12-11 11:10 board-write by ly:orch: created B1 teardown-readonly-scratch (note)
+
 ## farm-node-carried-without-lock
 
 - 12-11 14:10 run-start by ly:DOBBY: started the run's first pass
@@ -18,14 +27,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 14:10 board-write by ly:orch: changed T13 edit-loop-notice-fires-on-fixers: handle B4 → T13, kind note → task, status none → draft
 - 12-11 13:35 board-write by ly:orch: changed B4 edit-loop-notice-fires-on-fixers: body
 - 12-11 13:30 board-write by ly:orch: created B4 edit-loop-notice-fires-on-fixers (note)
-
-## T12 teardown-readonly-scratch
-
-- 12-11 14:10 board-write by ly:orch: changed T12 teardown-readonly-scratch: released, status draft → none
-- 12-11 14:10 board-write by ly:orch: changed T12 teardown-readonly-scratch: profile none → speed, recipe none → darn
-- 12-11 14:10 board-write by ly:orch: changed T12 teardown-readonly-scratch: handle B1 → T12, kind note → task, status none → draft
-- 12-11 11:20 board-write by ly:orch: changed B1 teardown-readonly-scratch: body
-- 12-11 11:10 board-write by ly:orch: created B1 teardown-readonly-scratch (note)
 
 ## T10 end-session-kills-shared-server
 
