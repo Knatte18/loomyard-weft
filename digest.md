@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T20:51:20Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T20:51:51Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## creel-sender-spoof-check
+
+- 12-11 20:51 run-start by ly:DOBBY: started the run's first pass
+- 12-11 18:08 board-write by ly:orch: changed T19 creel-sender-spoof-check: released, status draft → none
+- 12-11 18:07 board-write by ly:orch: changed T19 creel-sender-spoof-check: profile none → solid, recipe none → darn
+- 12-11 18:07 board-write by ly:orch: changed T19 creel-sender-spoof-check: handle F1 → T19, kind note → task, status none → draft
+- 12-11 17:15 board-write by ly:orch: changed F1 creel-sender-spoof-check: depends_on
+- 12-11 17:15 board-write by ly:orch: created F1 creel-sender-spoof-check (note)
 
 ## T1 piecer-verdict-yaml-unread
 
@@ -392,14 +401,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 18:07 board-write by ly:orch: changed T16 describe-beside-finalize: profile none → solid, recipe none → darn
 - 12-11 18:07 board-write by ly:orch: changed T16 describe-beside-finalize: depends_on, handle E6 → T16, kind note → task, status none → draft
 - 12-11 17:42 board-write by ly:orch: created E6 describe-beside-finalize (note)
-
-## T19 creel-sender-spoof-check
-
-- 12-11 18:08 board-write by ly:orch: changed T19 creel-sender-spoof-check: released, status draft → none
-- 12-11 18:07 board-write by ly:orch: changed T19 creel-sender-spoof-check: profile none → solid, recipe none → darn
-- 12-11 18:07 board-write by ly:orch: changed T19 creel-sender-spoof-check: handle F1 → T19, kind note → task, status none → draft
-- 12-11 17:15 board-write by ly:orch: changed F1 creel-sender-spoof-check: depends_on
-- 12-11 17:15 board-write by ly:orch: created F1 creel-sender-spoof-check (note)
 
 ## creel-cross-hub-followup-1d10bf
 
