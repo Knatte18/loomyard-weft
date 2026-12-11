@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-11 20:36 UTC; every age below is as of then.
+Rendered 2026-12-11 20:51 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -18,35 +18,34 @@ As read on `neve`.
 | Intake | every `60` min, triage wait `24` h; automatic, since the root's autonomy is full |
 | Default recipe | `darn` |
 | Default profiles | arras `solid`, darn `light`, motif `solid`, raddle `light`, tapestry `solid` |
-| Re-login | `A [1]` 18d 23h left, until Dec 30 19:48 UTC; `B [2]` 16d 13h left, until Dec 28 09:40 UTC |
+| Re-login | `A [1]` 18d 22h left, until Dec 30 19:48 UTC; `B [2]` 16d 12h left, until Dec 28 09:40 UTC |
 
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
 
-## [P7 Bring tenter into lym: the agents lym spawns run confined by tenter](project-closed-area.md) (7)
+## [P7 Bring tenter into lym: the agents lym spawns run confined by tenter](project-closed-area.md) (6)
 
 [`closed-area`](design-closed-area.md) · Age 2w · Owner `neve`
 
 tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; next the sessions config dir in Bolt, restarts on a switch change, the network policy and the lyt trial.
 
-### Running (2)
+### Running (1)
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T8 | **Serve the strand broker from creel's daemon with detached host runners, and keep the daemon up while tenting is on** | [`strand-broker-daemon`](design-strand-broker-daemon.md)<br>[Sketch](decision-strand-broker-daemon.md) | arras · solid | Code-Burler-Review | neve | `A [1]` | 6h<br>6h | creel, reed, loom, webster, process, dobby, shuttle |
 | T9 | **Route every reed call a tented lym verb makes through creel's strand broker** | [`tented-verbs-via-broker`](design-tented-verbs-via-broker.md)<br>[Sketch](decision-tented-verbs-via-broker.md) | arras · solid | Dependency-Await · parked ahead of strand-broker-daemon | neve | `B [2]` | 6h<br>6h | shuttle, creel, loom, webster, shed, arbiter, burler, gate, weaver, batten, reed, orch, docs, pattern |
 
-### Layer A (1)
+### Ready (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T19 | **Refuse a creel post whose claimed sender does not match its peer** | [`creel-sender-spoof-check`](design-creel-sender-spoof-check.md) | darn · solid | T8 |  |  | 3h<br>2h | creel |
+| T19 | **Refuse a creel post whose claimed sender does not match its peer** | [`creel-sender-spoof-check`](design-creel-sender-spoof-check.md) | darn · solid |  | 1 |  | 3h<br>2h | creel |
 
 ### Research (1)
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| R2 |  | `parked` **Trial agents under tenter on the sandbox hub lyt before any real hub**<br>• **Parked**: Operator 2026-12-11: runs once everything for tenter and the area in lym is in place<br>• Step-by-step trial of the Landlock area on lyt, way out first | [`area-trial-lyt`](design-area-trial-lyt.md) | T8<br>T9<br>T19 |  | 5d<br>1h | shed, creel, slack, farm |
+| R2 |  | `parked` **Trial agents under tenter on the sandbox hub lyt before any real hub**<br>• **Parked**: Operator 2026-12-11: runs once everything for tenter and the area in lym is in place<br>• Step-by-step trial of the Landlock area on lyt, way out first | [`area-trial-lyt`](design-area-trial-lyt.md) | T9<br>T19 |  | 5d<br>2h | shed, creel, slack, farm |
 
 ### Enhancements (3)
 
@@ -54,9 +53,15 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 | --- | --- | --- | --- | --- | --- | --- |
 | E1 |  | `parked` **Give a tented Codex session a chatgpt trusted route**<br>• **Parked**: Codex is disabled; not now (operator, 2026-12-11)<br>• chatgpt route, base URL on the command line, pinned token file under a placeholder lym fills | [`tented-codex-route`](design-tented-codex-route.md) |  | 6h<br>6h | codex, shuttle |
 | E3 |  | **Check the farm socket peer's worktree and render its tier commands in the listener**<br>• the listener trusts a lease request's worktree label and relays the caller's own command lines | [`farm-socket-peer-checks`](design-farm-socket-peer-checks.md) |  | 1h<br>1h |  |
-| E5 |  | **Place creel mail senders through the strand identity record**<br>• creel places a mail sender through reed.json, which a tented session can rewrite. | [`creel-mail-sender-identity`](design-creel-mail-sender-identity.md) |  | 37m<br>37m | creel |
+| E5 |  | **Place creel mail senders through the strand identity record**<br>• creel places a mail sender through reed.json, which a tented session can rewrite. | [`creel-mail-sender-identity`](design-creel-mail-sender-identity.md) |  | 52m<br>52m | creel |
 
-## [P0 Root: entries under no project](project-root.md) (6)
+### Done (1)
+
+| # | Entry | Slug | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- |
+| T8 | **Serve the strand broker from creel's daemon with detached host runners, and keep the daemon up while tenting is on** | [`strand-broker-daemon`](design-strand-broker-daemon.md)<br>[Sketch](decision-strand-broker-daemon.md) |  | 6h<br>6h | creel, reed, loom, webster, process, dobby, shuttle |
+
+## [P0 Root: entries under no project](project-root.md) (7)
 
 Owner `neve`
 
@@ -65,8 +70,14 @@ Owner `neve`
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T3 | **Prove the kwinplace session-bus back channel live** | [`kwinplace-no-use-followup-7ae50c`](design-kwinplace-no-use-followup-7ae50c.md) | darn · driver | Darn-Write | neve | `A [1]` | 1h<br>1h | reed |
-| T6 | **Move the halts and full cells, add cell overrides every Decide caller resolves, and show the resolved table** | [`autonomy-cells-overrides`](design-autonomy-cells-overrides.md)<br>[Sketch](decision-autonomy-cells-overrides.md) | arras · solid | Weave · Weaver | neve | `A [1]` | 2h<br>2h | orch, config, dobby, loom, shed, arbiter, board, landing, drift, cwd, slack, heddle, stencil, pattern, docs |
-| T7 | **Fold the board branch's history daily from the prime dobby, verified and pushed leased** | [`bolt-squash-daily`](design-bolt-squash-daily.md)<br>[Sketch](decision-bolt-squash-daily.md) | arras · solid | Plan-Burler-Review · plans ahead of autonomy-cells-overrides, strand-broker-daemon | neve | `B [2]` | 1h<br>1h | fabric, git, dobby, pattern, docs |
+| T6 | **Move the halts and full cells, add cell overrides every Decide caller resolves, and show the resolved table** | [`autonomy-cells-overrides`](design-autonomy-cells-overrides.md)<br>[Sketch](decision-autonomy-cells-overrides.md) | arras · solid | Weave · Weaver | neve | `A [1]` | 3h<br>3h | orch, config, dobby, loom, shed, arbiter, board, landing, drift, cwd, slack, heddle, stencil, pattern, docs |
+| T7 | **Fold the board branch's history daily from the prime dobby, verified and pushed leased** | [`bolt-squash-daily`](design-bolt-squash-daily.md)<br>[Sketch](decision-bolt-squash-daily.md) | arras · solid | Plan-Burler-Fix · plans ahead of autonomy-cells-overrides, strand-broker-daemon | neve | `A [1]` | 1h<br>1h | fabric, git, dobby, pattern, docs |
+
+### Layer A (1)
+
+| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T1 | **The piecer writes a verdict its reader cannot parse as YAML** | [`piecer-verdict-yaml-unread`](design-piecer-verdict-yaml-unread.md) | darn · solid | T9<br>T6<br>T7 |  |  | 14m<br>0m | dobby, batten |
 
 ### Research (1)
 
@@ -78,11 +89,5 @@ Owner `neve`
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E2 |  | **Cap the farm's CPU use on demand while the farm machine is in use** | [`farm-cpu-cap`](design-farm-cpu-cap.md) |  | 56m<br>55m | farm, gate |
-| E4 |  | **Run lym's host git in a worktree only while tenter has frozen the tented start** | [`git-under-tent-freeze`](design-git-under-tent-freeze.md) |  | 37m<br>37m | git, shuttle |
-
-### Done (1)
-
-| # | Entry | Slug | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- |
-| T1 | **Delegate the pane scopes and refuse git_check tents without one** | [`pane-scope-delegate`](design-pane-scope-delegate.md) |  | 45m<br>37m | reed, shuttle |
+| E2 |  | **Cap the farm's CPU use on demand while the farm machine is in use** | [`farm-cpu-cap`](design-farm-cpu-cap.md) |  | 1h<br>1h | farm, gate |
+| E4 |  | **Run lym's host git in a worktree only while tenter has frozen the tented start** | [`git-under-tent-freeze`](design-git-under-tent-freeze.md) |  | 52m<br>14m | git, shuttle |

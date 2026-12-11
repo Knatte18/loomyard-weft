@@ -115,7 +115,7 @@
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `tmux-verbs-outside-tent`.\n\nTakes: the identity records and directory names strand-identity-tent-check lands. D1 but the tented verb's retry: `internal/strandbroker` (new) mounted through `internal/creelcli`'s `daemonOptions` (daemon.go:93-109) the way `Delivery` is (seam.go:32-59), its verbs added to creel's protocol (protocol.go:15-118) and `dispatch` (server.go:389-558), `creelengine` still importing neither reedengine nor shuttleengine (seam_enforcement_test.go); the peer from `readPeer` (peer_linux.go:26) handed across the seam; each dobby tick in `primeTick` (beamcli/dobbyprime.go:54-63) starting creel's daemon through `creelcli.StartHubDaemon` (goclient.go:74-80) when none answers while `shuttle.tenting` is on. D2's placement steps: the caller's pane from peer credentials and pidfd and the pane pids the daemon reads from reed's server, the record found by a scan under the server's socket key matching pane id and live pid, fields parsed through `internal/agentname`, every refusal D2 names. D3 but the client: the closed request set, `end` and `relaunch` resolved from the target's record, reed handed the record's binding as the pane an end kills and the previous pane a relaunch replaces (spawn.go:94-101); reed's reconcile counting a live record-bound pane as tracked (reconcile.go:96-103); reed's resume restoring `paneId` from a live record binding before `planResumeLaunches` (lifecycle.go:195, 814-818); the switch-off and no-tenter refusals. D4 whole. D5 but the tented verb's join: the typed ungated spec and its refusals, the gated kinds `webster`, `loom-step`, `loom-arbiter` and `loom-driver`, the joined running run, the broker run directory with prompt and result, and a hidden detached host runner verb in loomcli resolved through `selfexec.LymBinary`, reaped with `proc.Reap` and registered with `runproc.ChildRecord` under a new runproc role, which runs `websterengine.Run` under webstercli's exported deps, `shedverbs.RunUntilStop` as `driverStep` does (drivewiring.go:420-428), the arbiter's start (shedarbiter/call.go:376), `startLLMDriverArm` (start.go:82), an ungated start after shuttle's attach probe (attach.go:97-241), and the relaunch kinds `replay` through `RevivalWrap`, `account` through shuttleengine's account move (accountrelaunch.go) and `loom-resume` through `resumeParkedDriver` (driverresume.go:103). D8's step here: `start` and `relaunch` refused with the switch off, naming the restart or the host shell. D9: the run files the note.\nDelivers: creel's daemon serving `start`, `list`, `end` and `relaunch` to callers placed by kernel and identity record within D4's scope; host runners that hold brokered runs outside every tent and record their outcome, verdict and envelope in the broker run directory; reed's reap and resume sparing and restoring record-bound panes; the dobby restarting creel's daemon while tenting is on; the package docs of creelengine, creelcli and strandbroker; the D9 note in `closed-area`.\nExports: creelengine's broker verbs and broker seam, whose production caller is the daemon's `dispatch` and whose filler is creelcli's `daemonOptions` in this part; strandbroker's handler, whose production caller is creelcli in this part; reedengine's record scan and its end and relaunch given a pane, whose production caller is strandbroker in this part, and the reap and resume record reads, called by reedengine itself in this part; the hidden host runner verb and the runproc role, whose production caller is strandbroker's spawn in this part; webstercli's exported run deps, whose production caller is the host runner in this part; the tenting-gated creel start, whose production caller is beamcli's `primeTick` in this part.\n\nThe part changes these packages:\n\n- internal/strandbroker (about 1600 changed lines)\n- internal/creelengine (about 550 changed lines)\n- internal/creelcli (about 220 changed lines)\n- internal/reedengine (about 300 changed lines)\n- internal/loomcli (about 350 changed lines)\n- internal/webstercli (about 60 changed lines)\n- internal/shuttleengine (about 60 changed lines)\n- internal/runproc (about 20 changed lines)\n- internal/beamcli (about 120 changed lines)\n",
-      "status": "running · Code-Burler-Review",
+      "status": "done",
       "created": "2026-12-11T14:08:32Z",
       "revised": "2026-12-11T14:08:32Z",
       "released": "2026-12-11T14:10:58Z",
@@ -314,7 +314,7 @@
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `weft-history-squash`.\n\nTakes: From bolt-squash-realign: the realign verdict and mover (D6), which D5 step 5 runs on the squashing machine and the flow test's second clone meets through the origin reconcile, and the fabriccore effective-day and `Lym-Bolt-Squash` trailer functions, which D2's fold rule builds on. The chat decision added after Discussion: the daily squash runs at the dobby's first action on a new day, with D4's retries later that day.\nDelivers: D1: only Bolt's board branch is rewritten, through the layout's namespace. D2's remaining steps in `fabriccore`: the cutoff at 00:00 UTC seven days back, the fold of commits whose effective day lies before it, one baseline when no folded commit exists, one commit per missed day otherwise, each group's commit taking its last commit's tree, author and committer with dates and a message naming the group and its count, and nothing to do inside the window. D3: one `git fast-import` stream through `gitrepo` reusing trees, then the tip, group and post-cutoff checks, aborting on any mismatch. D5 steps 1 to 5 in a new `internal/fabricengine/boltsquash.go`, holding no board lock across the network, pushing through `gitrepo.Repo.UpdateRemoteBranchLeased` on the read tip, with `boltsquash.go` added to `cmd/lym/destructiveguard_test.go`'s allowlist since it holds that banned token. D7 and D6's last step: after a realign succeeds, `housekeeping.go` expires the reflog entries of the board branch, its tracking ref, the Bolt worktree's HEAD and, in the two-repository layout, `refs/remotes/origin/HEAD`, with `--expire=never --expire-unreachable=now`, and runs no prune. D4: the hub-wide `fabric.bolt_squash` key, default false, in `internal/fabricengine/config.go` and its `template.yaml` comment; the prime dobby's daily job beside the cache trim in `internal/dobbyengine`, with its stamp, last outcome and day in `dobbyengine.State`, run at the first action of a new UTC day and retried at most hourly that day, only where `boardengine.OwnedElsewhere` does not read the root as owned elsewhere (wired in `internal/beamcli/dobbydeps.go`), not while the hub is paused. D8: one event record line through `Deps.RecordEvents` per change of outcome on a day, with a new kind in `internal/hubevents`. D9: the run files one board note on the archive tags. The PATTERN changes in `PATTERN.md` and `pattern/`, and the stale lines of `docs/overview.md` and the packages' doc.go files on dobby daily work and housekeeping.\nExports: The fabriccore fold rule and its group answer, called by the squash verb in this part; gitrepo's fast-import stream writer, reflog expiry and full commit identity read, called by `boltsquash.go` and `housekeeping.go` in this part; the fabricengine squash verb and its result facts (outcome, folded groups with commit counts, old and new tips), called by the dobby's job through a new `dobbyengine.Deps` field that `internal/beamcli/dobbydeps.go` wires in this part; the `fabric.bolt_squash` key, read by the beamcli wiring in this part; the new hubevents kind, written by the dobby's job in this part.\n\nThe part changes these packages:\n\n- internal/fabriccore (about 380 changed lines)\n- internal/gitrepo (about 260 changed lines)\n- internal/fabricengine (about 900 changed lines)\n- cmd/lym (about 5 changed lines)\n- internal/dobbyengine (about 400 changed lines)\n- internal/beamcli (about 50 changed lines)\n- internal/hubevents (about 10 changed lines)\n- pattern (about 40 changed lines)\n- . (about 4 changed lines)\n- docs (about 10 changed lines)\n",
-      "status": "running · Plan-Burler-Review",
+      "status": "running · Plan-Burler-Fix",
       "created": "2026-12-11T19:11:41Z",
       "revised": "2026-12-11T19:11:41Z",
       "released": "2026-12-11T19:11:41Z",
@@ -346,29 +346,6 @@
       "revised": "2026-12-11T19:40:32Z"
     },
     {
-      "id": 2749,
-      "handle": "T1",
-      "slug": "pane-scope-delegate",
-      "title": "Delegate the pane scopes and refuse git_check tents without one",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "reed",
-        "shuttle"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## Seen\n\ntenter's git-watch-closures design runs every start that carries a `git_check` section in a cgroup v2 child below tenter's own cgroup,\nand freezes and kills it through `cgroup.freeze` and `cgroup.kill`.\nA tented agent's own cgroup is the transient scope reed starts for its pane before it types the tent line:\n`lym-pane-\u003cshell pid\u003e.scope`, or `lym-area-\u003chub\u003e-pane-\u003cpid\u003e.scope` in a closed area,\nboth started over D-Bus `StartTransientUnit` on the systemd user manager (`internal/proc/processscope_linux.go`).\nlym sets no `Delegate=` on them, and systemd says a process must not make child cgroups in a scope without it.\nWhen the scope start fails, the pane launches uncapped and stays in the tmux server's cgroup (`internal/reedengine/panememory.go`),\nwhich can be a login session scope that the user cannot write.\n\n## Idea\n\n- Set `Delegate=yes` on the `lym-pane-*.scope` and `lym-area-*-pane-*.scope` units lym starts.\n- Refuse to tent a start that carries `git_check` when its scope start fails, rather than launch it uncapped.\n- Nested tenter starts, which carry no `git_check`, stay as they are:\n  they are frozen and killed with the outer start's cgroup.\n\nAsked for by tenter's orch for its git-watch-closures run; lym's side of the freeze waits on the operator's word on that design.\n",
-      "status": "done",
-      "created": "2026-12-11T19:51:12Z",
-      "revised": "2026-12-11T19:59:00Z",
-      "released": "2026-12-11T19:59:01Z",
-      "profile": "light"
-    },
-    {
       "id": 2750,
       "handle": "E4",
       "slug": "git-under-tent-freeze",
@@ -380,14 +357,13 @@
         "shuttle"
       ],
       "issues": [],
-      "depends_on": [
-        "pane-scope-delegate"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
-      "body": "## Aim\n\nBetween tenter's clean git check of a worktree and lym's own git run there, a tented agent can still plant a hook or a program-running config key, which lym's host git would then run outside the tent.\nThe operator accepted tenter's freeze design on 2026-12-11: lym runs every host git child in a worktree with a tented start, the pusher and the gate's fingerprint included, only while tenter has frozen that start's cgroup after a clean git check, and thaws it after.\n\n## Conditions (operator decision 2026-12-11)\n\n- The freeze has a hard timeout; on timeout tenter thaws and lym's git does not run.\n- tenter refuses rather than freezes while a process of the start holds a git lock (index.lock or a ref lock) in the worktree.\n\n## Waits on\n\ntenter's freeze verb (tenter's git-watch-closures work) landing in the tenter version lym pins; plan this note into a task once it has.",
+      "body": "## Aim\n\nBetween tenter's clean git check of a worktree and lym's own git run there, a tented agent can still plant a hook or a program-running config key, which lym's host git would then run outside the tent.\nThe operator accepted tenter's freeze design on 2026-12-11: lym runs every host git child in a worktree with a tented start, the pusher and the gate's fingerprint included, only while tenter has frozen that start's cgroup after a clean git check, and thaws it after.\n\n## Built already\n\nlym's side of tenter's `git_check` design is in place (7eea2dd20):\nthe pane scopes lym starts are delegated, so tenter can make a child cgroup in them,\nand a strand whose policy holds a `git_check` section is refused when its pane scope does not start.\nNothing of tenter's own freeze is built.\n\n## Conditions (operator decision 2026-12-11)\n\n- The freeze has a hard timeout; on timeout tenter thaws and lym's git does not run.\n- tenter refuses rather than freezes while a process of the start holds a git lock (index.lock or a ref lock) in the worktree.\n\n## Waits on\n\ntenter's freeze verb (tenter's git-watch-closures work) landing in the tenter version lym pins; plan this note into a task once it has.\n",
       "created": "2026-12-11T19:59:08Z",
-      "revised": "2026-12-11T19:59:08Z"
+      "revised": "2026-12-11T20:37:08Z",
+      "triage_skip": "triage agent 2026-12-11: waits on tenter landing its freeze verb in the pinned version, outside this machine's agents; plan it once it has."
     },
     {
       "id": 2751,
@@ -407,6 +383,33 @@
       "created": "2026-12-11T19:59:09Z",
       "revised": "2026-12-11T19:59:09Z",
       "project": "closed-area"
+    },
+    {
+      "id": 2753,
+      "handle": "T1",
+      "slug": "piecer-verdict-yaml-unread",
+      "title": "The piecer writes a verdict its reader cannot parse as YAML",
+      "kind": "task",
+      "labels": [
+        "bug",
+        "dobby",
+        "batten"
+      ],
+      "issues": [],
+      "recipe": "darn",
+      "depends_on": [
+        "strand-broker-daemon",
+        "tented-verbs-via-broker",
+        "autonomy-cells-overrides",
+        "bolt-squash-daily"
+      ],
+      "isolated": false,
+      "brief": "",
+      "body": "## Seen\n\nOn 2026-12-11 tented-verbs-via-broker finished its plan and parked at Dependency-Await, waiting on strand-broker-daemon, which was still running.\n\n- Batten failed at Run-Shed with `settle: orch` and asked the orch to wait, resume elsewhere or cancel.\n  The orch answered wait on the stop mail, yet after 10 minutes the dobby chased it with \"nothing settled it\", since no verb records a wait.\n- The dobby then noticed the run parked at Dependency-Await with its driver strand dead, and handed on the piecer stop with:\n  `the piecer's verdict does not read: yaml: line 3: mapping values are not allowed in this context`.\n  The message comes from `handOnPiecerStop` in `internal/dobbyengine/piecer.go`.\n\n## Fixes\n\n- A park at Dependency-Await is the expected state of a run whose dependencies are in flight, which the dobby resumes on its own.\n  Batten yields on it rather than failing, and the dobby neither raises it as a halt nor chases it.\n- The piecer's verdict file carries an unquoted value with a colon on its third line.\n  Quote or block-scalar the free-text fields the piecer writes, or have its reader say which field failed,\n  so a verdict never falls through to the orch on a format slip.\n",
+      "created": "2026-12-11T20:37:20Z",
+      "revised": "2026-12-11T20:51:19Z",
+      "released": "2026-12-11T20:51:20Z",
+      "profile": "solid"
     }
   ],
   "prime_owner": "neve",

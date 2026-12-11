@@ -1,6 +1,6 @@
 # Fold the board branch's history daily from the prime dobby, verified and pushed leased
 
-`bolt-squash-daily` · Task · feature, fabric, git, dobby, pattern, docs · running · Plan-Burler-Review · plans ahead of autonomy-cells-overrides, strand-broker-daemon
+`bolt-squash-daily` · Task · feature, fabric, git, dobby, pattern, docs · running · Plan-Burler-Fix · plans ahead of autonomy-cells-overrides, strand-broker-daemon
 
 Decision record: [Sketch](decision-bolt-squash-daily.md)
 
