@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T10:50:14Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T10:50:48Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T15 weaver-stops-after-parent-step
+
+- 12-11 10:50 board-write by ly:orch: changed T15 weaver-stops-after-parent-step: body, issues, labels, title; merged B1 intended-drift-reprompts-halt into weaver-stops-after-parent-step
+- 12-11 10:44 board-write by ly:orch: changed T15 weaver-stops-after-parent-step: released, status draft → none
+- 12-11 10:43 board-write by ly:orch: created T15 weaver-stops-after-parent-step (task); merged B1 weaver-reset-no-run-transition into weaver-stops-after-parent-step; merged B3 weaver-reentry-skips-parent-step into weaver-stops-after-parent-step
 
 ## E6 farm-uv-go-tiers-followup-1e9e5f
 
@@ -74,11 +80,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 10:44 board-write by ly:orch: changed T23 shuttle-run-record-stale-save: released, status draft → none
 - 12-11 10:43 board-write by ly:orch: changed T23 shuttle-run-record-stale-save: profile none → light
 - 12-11 10:43 board-write by ly:orch: changed T23 shuttle-run-record-stale-save: handle B2 → T23, kind note → task, status none → draft
-
-## T15 weaver-stops-after-parent-step
-
-- 12-11 10:44 board-write by ly:orch: changed T15 weaver-stops-after-parent-step: released, status draft → none
-- 12-11 10:43 board-write by ly:orch: created T15 weaver-stops-after-parent-step (task); merged B1 weaver-reset-no-run-transition into weaver-stops-after-parent-step; merged B3 weaver-reentry-skips-parent-step into weaver-stops-after-parent-step
 
 ## T22 farm-tree-store-wipe-sibling
 
