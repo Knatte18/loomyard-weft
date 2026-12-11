@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T09:10:09Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T09:10:11Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T3 orch-exit-resume-followup-299ff4
+
+- 12-11 09:10 board-write by ly:orch: changed T3 orch-exit-resume-followup-299ff4: handle E13 → T3, kind note → task, status none → draft, because operator 2026-12-11 triage go-ahead on items 1-7
+- 12-11 08:16 board-write by operator: created E13 orch-exit-resume-followup-299ff4 (note)
 
 ## T2 run-watch-halted-while-running
 
@@ -174,10 +179,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 08:00 board-write by ly:orch: changed T8 orch-exit-resumes: profile none → light, recipe none → darn
 - 12-11 08:00 board-write by ly:orch: changed T8 orch-exit-resumes: handle B3 → T8, kind note → task, status none → draft
 - 12-11 07:59 board-write by ly:orch: created B3 orch-exit-resumes (note)
-
-## E13 orch-exit-resume-followup-299ff4
-
-- 12-11 08:16 board-write by operator: created E13 orch-exit-resume-followup-299ff4 (note)
 
 ## typescript-hub-trial
 
