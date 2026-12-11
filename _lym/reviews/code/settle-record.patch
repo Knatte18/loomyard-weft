@@ -1,0 +1,1924 @@
+diff --git a/internal/areacli/inside.go b/internal/areacli/inside.go
+index 89aea8d1b..afd3fac76 100644
+--- a/internal/areacli/inside.go
++++ b/internal/areacli/inside.go
+@@ -270,7 +270,7 @@ func bootSession(worktree string) error {
+ 	}
+ 	engine := reedengine.New(cfg, geom, shuttleengines.EnvScrub())
+ 	dirs := fabricengine.ConfigDirs(location)
+-	engine.SetRevival(shuttleengine.RevivalWrap(dirs, geom.WorktreeRoot, geom.AnchorPath, orchengine.RevivalFilter(dirs)))
++	engine.SetRevival(shuttleengine.RevivalWrap(dirs, geom.WorktreeRoot, geom.AnchorPath, orchengine.RevivalFilter(dirs), hubgeom.TentAccounts(location)))
+ 	if _, err := engine.EnsureSession(); err != nil {
+ 		return err
+ 	}
+diff --git a/internal/battencli/wire.go b/internal/battencli/wire.go
+index 013cdcf37..950bd3eb5 100644
+--- a/internal/battencli/wire.go
++++ b/internal/battencli/wire.go
+@@ -1373,7 +1373,7 @@ func (c *battenCLI) wire(location *lymcwd.Location, slug string) error {
+ 					return err
+ 				}
+ 				reedEngine := reedengine.New(reedCfg, reedGeom, shuttleengines.EnvScrub())
+-				reedEngine.SetRevival(shuttleengine.RevivalWrap(fabricengine.ConfigDirs(taskLocation), reedGeom.WorktreeRoot, reedGeom.AnchorPath, orchengine.RevivalFilter(fabricengine.ConfigDirs(taskLocation))))
++				reedEngine.SetRevival(shuttleengine.RevivalWrap(fabricengine.ConfigDirs(taskLocation), reedGeom.WorktreeRoot, reedGeom.AnchorPath, orchengine.RevivalFilter(fabricengine.ConfigDirs(taskLocation)), hubgeom.TentAccounts(taskLocation)))
+ 				rows, err := reedEngine.Directory()
+ 				if err != nil {
+ 					return err
+diff --git a/internal/claudecli/machine.go b/internal/claudecli/machine.go
+index 7b84e4e0c..060ffee61 100644
+--- a/internal/claudecli/machine.go
++++ b/internal/claudecli/machine.go
+@@ -316,6 +316,8 @@ func stdinIsTerminal(in io.Reader) bool {
+ // The switch is read through the worktree's config layers.
+ // A nil location has no layers to turn the switch on, so it keeps its default, off, and launch is returned unchanged.
+ // Inside tenter the launch's variables are set again, since tenter passes on only the variables its policy keeps.
++// The variables the launch names for a start inside tenter are set there too.
++// The launch's account directory fills the policy's account placeholder.
+ // The launch is marked as a session, so a lym verb it runs knows it runs inside the tent.
+ // With the switch on and no tenter to run, it prints a warning to stderr.
+ // It then returns launch unchanged, so the session starts without tenter.
+@@ -343,11 +345,13 @@ func operatorLaunchInTenter(launch shuttleengine.OperatorLaunch, location *lymcw
+ 	if resolved, err := exec.LookPath(binary); err == nil {
+ 		binary = resolved
+ 	}
+-	confinement, err := shuttleengine.AgentConfinement(tenterPath, cfg.BoltDir, location.WorktreePath(), cfg.RecordsDir)
++	accountDir := func() (string, error) { return launch.AccountDir, nil }
++	confinement, err := shuttleengine.AgentConfinement(tenterPath, cfg.BoltDir, location.WorktreePath(), cfg.RecordsDir, accountDir)
+ 	if err != nil {
+ 		return shuttleengine.OperatorLaunch{}, fmt.Errorf("%s is on but the policy the session starts under cannot be resolved, so the session does not start: %w; way forward: fix what it names, or turn %s off", switchName, err, switchName)
+ 	}
+ 	confinement.Session = true
++	confinement.Env = launch.TentEnv
+ 	launch.Binary, launch.Args = confinement.Argv(binary, launch.Args, launch.Env)
+ 	if confinement.ConfigDir != "" {
+ 		// The config directory is tenter's own variable, set on the process the launch starts, which is tenter.
+diff --git a/internal/gatecli/tenting.go b/internal/gatecli/tenting.go
+index c2d4fe9cc..c1df0fd65 100644
+--- a/internal/gatecli/tenting.go
++++ b/internal/gatecli/tenting.go
+@@ -6,6 +6,7 @@ import (
+ 	"fmt"
+ 
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
++	"github.com/Knatte18/loomyard/internal/hubgeom"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine"
+ 	"github.com/Knatte18/loomyard/internal/tenting"
+@@ -35,7 +36,12 @@ func confinedEnv(env, hubEnv, ownEnv []string) []string {
+ }
+ 
+ // codeRunConfinement returns the tenter code in the tree at root runs inside, read through location's config layers.
++// In a hub the code runs on the account the hub's engine reads for location; outside every hub it names none.
+ // Its error names the way forward, and the code must not run.
+ func codeRunConfinement(location *lymcwd.Location, inHub bool, root string) (tenting.Confinement, error) {
+-	return shuttleengine.CodeRunConfinement(configDirs(location, inHub), root)
++	var accounts shuttleengine.TentAccountReader
++	if inHub {
++		accounts = hubgeom.TentAccounts(location)
++	}
++	return shuttleengine.CodeRunConfinement(configDirs(location, inHub), root, location.AnchorPath(), accounts)
+ }
+diff --git a/internal/hubgeom/coderun.go b/internal/hubgeom/coderun.go
+index 0d7fef007..e0afcce9f 100644
+--- a/internal/hubgeom/coderun.go
++++ b/internal/hubgeom/coderun.go
+@@ -1,4 +1,5 @@
+ // coderun.go implements CodeRunConfiner, which tells an engine the tenter a worktree's code runs inside.
++// It also implements TentAccounts, the reader of the account a start inside tenter runs on.
+ 
+ package hubgeom
+ 
+@@ -6,14 +7,28 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine"
++	"github.com/Knatte18/loomyard/internal/shuttleengines"
+ 	"github.com/Knatte18/loomyard/internal/tenting"
+ )
+ 
+ // CodeRunConfiner returns the reader of the tenter that lym's own programs run code of l's worktree inside.
+ // Each call reads the tenting switch through l's config layers and, with it on, makes a check start of tenter.
++// The code runs on the account TentAccounts reads for l.
+ // An error it returns names its way forward, and the code it was read for must not run.
+ func CodeRunConfiner(l *lymcwd.Location) func() (tenting.Confinement, error) {
+ 	return func() (tenting.Confinement, error) {
+-		return shuttleengine.CodeRunConfinement(fabricengine.ConfigDirs(l), l.WorktreePath())
++		return shuttleengine.CodeRunConfinement(fabricengine.ConfigDirs(l), l.WorktreePath(), l.AnchorPath(), TentAccounts(l))
+ 	}
+ }
++
++// TentAccounts returns the reader of the account a start inside tenter from l's worktree runs on.
++// The reader is built over l's config layers and told l's worktree.
++// It returns nil when no registered engine keeps accounts.
++func TentAccounts(l *lymcwd.Location) shuttleengine.TentAccountReader {
++	keeper, ok := shuttleengines.AccountKeeper(fabricengine.ConfigDirs(l), EngineWorktree(l))
++	if !ok {
++		return nil
++	}
++	reader, _ := keeper.(shuttleengine.TentAccountReader)
++	return reader
++}
+diff --git a/internal/hubgeom/doc.go b/internal/hubgeom/doc.go
+index 0894f8fda..7e5b6a9b8 100644
+--- a/internal/hubgeom/doc.go
++++ b/internal/hubgeom/doc.go
+@@ -13,6 +13,7 @@
+ // Its limits are read from the Bolt checkout's gate.yaml and this machine's override at each acquire.
+ // CodeRunConfiner tells an engine the reader of the tenter a worktree's code runs inside;
+ // that reader starts tenter once for a check each time it is called.
++// TentAccounts tells a start inside tenter the reader of the account it runs on, through the engine that keeps accounts.
+ //
+ // ReedGeometry also tells reed the hub's spawn order (spawnorder.go), a lazy closure over the Location.
+ // The closure skips prunable and unresolvable worktrees.
+diff --git a/internal/reedcli/cli.go b/internal/reedcli/cli.go
+index 05b5b1257..b6dbff59f 100644
+--- a/internal/reedcli/cli.go
++++ b/internal/reedcli/cli.go
+@@ -134,7 +134,7 @@ func (c *reedCLI) wireLocation(location *lymcwd.Location) error {
+ 	}
+ 	c.eng = reedengine.New(cfg, reedGeom, shuttleengines.EnvScrub())
+ 	dirs := fabricengine.ConfigDirs(location)
+-	c.eng.SetRevival(shuttleengine.RevivalWrap(dirs, reedGeom.WorktreeRoot, reedGeom.AnchorPath, orchengine.RevivalFilter(dirs)))
++	c.eng.SetRevival(shuttleengine.RevivalWrap(dirs, reedGeom.WorktreeRoot, reedGeom.AnchorPath, orchengine.RevivalFilter(dirs), hubgeom.TentAccounts(location)))
+ 	c.hubPath = location.HubPath
+ 	c.anchorPath = location.AnchorPath()
+ 	return nil
+diff --git a/internal/reedengine/doc.go b/internal/reedengine/doc.go
+index 4b5a7cedd..617b73786 100644
+--- a/internal/reedengine/doc.go
++++ b/internal/reedengine/doc.go
+@@ -116,7 +116,8 @@
+ // An entry whose Revive fails is logged and skipped.
+ //
+ // A resume or an absent-pane relaunch replays a strand's stored resume command, else its command.
+-// The caller's revival rewrite, installed by SetRevival, rewrites that line first, and its error launches nothing.
++// The caller's revival rewrite, installed by SetRevival, rewrites that line first, told the strand's guid,
++// and its error launches nothing.
+ // The stored line lies in a file the strand's own session can edit,
+ // so a caller that confines its sessions rebuilds the confinement in the rewrite instead of replaying it.
+ // A launch writes the composed line to a script and types a statement that sources it.
+diff --git a/internal/reedengine/lock.go b/internal/reedengine/lock.go
+index 044e775f6..911df15a4 100644
+--- a/internal/reedengine/lock.go
++++ b/internal/reedengine/lock.go
+@@ -74,18 +74,19 @@ type Engine struct {
+ 	// executablePath resolves the running lym binary's path.
+ 	// Under go test it refuses the test binary, so a test that wants a pinned line stubs it.
+ 	executablePath func() (string, error)
+-	// reviveRewrite rewrites a stored command line before a resume or a relaunch replays it; nil keeps the line.
+-	reviveRewrite func(line string) (string, error)
++	// reviveRewrite rewrites a stored command line of a strand before a resume or a relaunch replays it; nil keeps the line.
++	reviveRewrite func(strandGUID, line string) (string, error)
+ }
+ 
+ // SetRevival installs the rewrite of each stored command line a resume or an absent-pane relaunch replays.
++// rewrite is told the guid of the strand the line revives, so it can read what that strand's own records name.
+ // An error from rewrite launches nothing.
+ // The state file that stores the line lies within reach of the sessions it starts.
+ // A caller therefore uses rewrite to rebuild around the line what the stored line cannot be trusted to hold.
+ // The rewrite also drops from the line what the current configuration no longer allows.
+ // A nil rewrite replays the line as stored.
+ // It runs on the line chosen for replay, the resume command or its fallback command, and never on a fresh launch.
+-func (e *Engine) SetRevival(rewrite func(line string) (string, error)) {
++func (e *Engine) SetRevival(rewrite func(strandGUID, line string) (string, error)) {
+ 	e.reviveRewrite = rewrite
+ }
+ 
+@@ -99,7 +100,7 @@ func (e *Engine) revivalCmd(strand Strand) (string, error) {
+ 	if e.reviveRewrite == nil {
+ 		return line, nil
+ 	}
+-	rewritten, err := e.reviveRewrite(line)
++	rewritten, err := e.reviveRewrite(strand.GUID, line)
+ 	if err != nil {
+ 		return "", fmt.Errorf("rebuild the replayed line of strand %s: %w", strand.GUID, err)
+ 	}
+diff --git a/internal/reedengine/lock_test.go b/internal/reedengine/lock_test.go
+index 07da1110a..c4271e128 100644
+--- a/internal/reedengine/lock_test.go
++++ b/internal/reedengine/lock_test.go
+@@ -22,18 +22,18 @@ import (
+ func TestRevivalCmd(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+-	wrap := func(line string) (string, error) { return "wrap[" + line + "]", nil }
+-	refuse := func(string) (string, error) { return "", errors.New("start refused") }
++	wrap := func(strandGUID, line string) (string, error) { return "wrap[" + strandGUID + " " + line + "]", nil }
++	refuse := func(string, string) (string, error) { return "", errors.New("start refused") }
+ 	tests := []struct {
+ 		name    string
+ 		strand  Strand
+-		rewrite func(string) (string, error)
++		rewrite func(string, string) (string, error)
+ 		want    string
+ 		wantErr string
+ 	}{
+ 		{name: "ResumeCommandAsStored", strand: Strand{Cmd: "c", ResumeCmd: "r"}, want: "r"},
+ 		{name: "CommandWithNoResumeCommand", strand: Strand{Cmd: "c"}, want: "c"},
+-		{name: "Rewritten", strand: Strand{Cmd: "c", ResumeCmd: "r"}, rewrite: wrap, want: "wrap[r]"},
++		{name: "RewrittenToldTheStrandsGUID", strand: Strand{GUID: "g1", Cmd: "c", ResumeCmd: "r"}, rewrite: wrap, want: "wrap[g1 r]"},
+ 		{name: "ARewriteErrorReplaysNothing", strand: Strand{GUID: "g1", Cmd: "c"}, rewrite: refuse, wantErr: "rebuild the replayed line of strand g1: start refused"},
+ 	}
+ 	for _, tt := range tests {
+diff --git a/internal/reedengine/strand_integration_test.go b/internal/reedengine/strand_integration_test.go
+index 49d5c7e92..672f71e2f 100644
+--- a/internal/reedengine/strand_integration_test.go
++++ b/internal/reedengine/strand_integration_test.go
+@@ -179,7 +179,7 @@ func TestAddStrand_IfAbsent_RelaunchesAShellOnlyPane(t *testing.T) {
+ 		t.Fatalf("SaveState: %v", err)
+ 	}
+ 
+-	e.SetRevival(func(string) (string, error) { return ": revived", nil })
++	e.SetRevival(func(string, string) (string, error) { return ": revived", nil })
+ 	got, err := e.AddStrand(AddSpec{IfAbsent: true, NameOverride: "claude", Cmd: "sleep 600", Display: render.Display{Anchor: render.AnchorOwnWindow}})
+ 	if err != nil {
+ 		t.Fatalf("AddStrand(--if-absent): %v", err)
+diff --git a/internal/reedengine/strandops_integration_test.go b/internal/reedengine/strandops_integration_test.go
+index 4af4c2af8..51399228c 100644
+--- a/internal/reedengine/strandops_integration_test.go
++++ b/internal/reedengine/strandops_integration_test.go
+@@ -193,7 +193,7 @@ func TestStrandOps_RealTmux(t *testing.T) {
+ 			}
+ 		}
+ 
+-		e.SetRevival(func(string) (string, error) { return ": revived", nil })
++		e.SetRevival(func(string, string) (string, error) { return ": revived", nil })
+ 		t.Cleanup(func() { e.SetRevival(nil) })
+ 		result, err := e.Resume()
+ 		if err != nil {
+diff --git a/internal/shuttleengine/accountkeeper.go b/internal/shuttleengine/accountkeeper.go
+index cda8a386a..05718b785 100644
+--- a/internal/shuttleengine/accountkeeper.go
++++ b/internal/shuttleengine/accountkeeper.go
+@@ -208,6 +208,10 @@ type OperatorLaunch struct {
+ 	Args []string
+ 	// Env maps each environment variable the session needs to its value; an empty value unsets the variable.
+ 	Env map[string]string
++	// AccountDir is the config directory of the account the session runs on.
++	AccountDir string
++	// TentEnv maps each variable the session gets inside tenter, beside Env, to its value.
++	TentEnv map[string]string
+ }
+ 
+ // AccountOverview is the accounts an engine keeps for a hub on one machine, as a view outside the engine shows them.
+diff --git a/internal/shuttleengine/claudeengine/accountconfig.go b/internal/shuttleengine/claudeengine/accountconfig.go
+index 1e8950ee8..02c467259 100644
+--- a/internal/shuttleengine/claudeengine/accountconfig.go
++++ b/internal/shuttleengine/claudeengine/accountconfig.go
+@@ -224,6 +224,6 @@ func retiredAccountKeysText(held []string) string {
+ 		names = append(names, keyName(key))
+ 		command += " --unset " + key
+ 	}
+-	return fmt.Sprintf("the retired keys %s, which read as absent; the accounts are registered with `lym claude account register <n>`; way forward: %s",
++	return fmt.Sprintf("the retired keys %s, which read as absent; the accounts are registered with `"+accountRegisterAnyCommand+"`; way forward: %s",
+ 		strings.Join(names, ", "), command)
+ }
+diff --git a/internal/shuttleengine/claudeengine/accountenv.go b/internal/shuttleengine/claudeengine/accountenv.go
+index 08019fa99..87f473083 100644
+--- a/internal/shuttleengine/claudeengine/accountenv.go
++++ b/internal/shuttleengine/claudeengine/accountenv.go
+@@ -164,7 +164,7 @@ func (c *Claude) resolveLaunchAccount(launch launchRequest) (accountEnv, launche
+ 		launch.session = activeLaunch{}
+ 	}
+ 	if c.worktree.Name == "" || c.worktree.AccountDir == "" {
+-		account, picked, err := c.unboundAccount(launch.session)
++		account, picked, err := c.unboundAccount(launch.session, true)
+ 		if err != nil {
+ 			return accountEnv{}, launchedAccount{}, "", err
+ 		}
+@@ -231,13 +231,18 @@ func (c *Claude) recordedAccountLaunch(dir string) (accountEnv, launchedAccount,
+ // unboundAccount returns the account a launch with no worktree row runs under, auto over every registered account.
+ // It also returns the record of that pick for session, without writing it.
+ // The pick judges the machine-wide usage records, sample logs and session ledger.
++// takeReadings first takes the stale usage readings of the accounts; without it the stored ones are judged.
+ // With no registered account holding a login it refuses, naming the verbs that register and log in one.
+-func (c *Claude) unboundAccount(session activeLaunch) (numberedAccount, pickRecord, error) {
++func (c *Claude) unboundAccount(session activeLaunch, takeReadings bool) (numberedAccount, pickRecord, error) {
+ 	accounts, err := c.registeredAccounts()
+ 	if err != nil {
+ 		return numberedAccount{}, pickRecord{}, err
+ 	}
+-	forecasts, pacing, err := c.judgeAccounts(accounts)
++	judge := c.judgeStoredAccounts
++	if takeReadings {
++		judge = c.judgeAccounts
++	}
++	forecasts, pacing, err := judge(accounts)
+ 	if err != nil {
+ 		return numberedAccount{}, pickRecord{}, err
+ 	}
+@@ -250,7 +255,7 @@ func (c *Claude) unboundAccount(session activeLaunch) (numberedAccount, pickReco
+ 		now:        now,
+ 	})
+ 	if !ok {
+-		return numberedAccount{}, pickRecord{}, fmt.Errorf("claudeengine: a launch with no worktree account runs on %s over every registered account, but no account registered on this machine holds a login; %s; way forward: register one with `lym claude account register <n>` and log in to it with %s",
++		return numberedAccount{}, pickRecord{}, fmt.Errorf("claudeengine: a launch with no worktree account runs on %s over every registered account, but no account registered on this machine holds a login; %s; way forward: register one with `"+accountRegisterAnyCommand+"` and log in to it with %s",
+ 			beamsetting.AccountAuto, registeredNumbersText(accounts), c.loginStep("<n>"))
+ 	}
+ 	return chosen.account, newPickRecord(order, chosen.account.number, session, now), nil
+@@ -415,15 +420,15 @@ func (c *Claude) rowConfigDir() (string, error) {
+ 
+ // launchConfigDir returns the config directory the told worktree's next launch runs under.
+ // It writes no account file.
+-// It first takes the stale usage readings of the hub's accounts, which writes the usage records.
++// takeReadings first takes the stale usage readings of the hub's accounts, which sends requests and writes records.
+ // It decides the row the launch would settle from the account file and the account setting.
+ // An engine told no worktree decides the account a launch with no row would take.
+ // A launch that would refuse reads as the row as it stands, since the launch refuses itself.
+ // So does a registry or a config that does not read.
+-// An auto pick may differ at the launch when the usage records change in between.
+-func (c *Claude) launchConfigDir() (string, error) {
++// An auto pick may differ at the launch when the usage records change in between, or the launch takes a reading anew.
++func (c *Claude) launchConfigDir(takeReadings bool) (string, error) {
+ 	if c.worktree.Name == "" || c.worktree.AccountDir == "" {
+-		account, _, err := c.unboundAccount(activeLaunch{})
++		account, _, err := c.unboundAccount(activeLaunch{}, takeReadings)
+ 		if err != nil {
+ 			return c.rowConfigDir()
+ 		}
+@@ -437,8 +442,10 @@ func (c *Claude) launchConfigDir() (string, error) {
+ 	if err != nil {
+ 		return c.rowConfigDir()
+ 	}
+-	candidates, _ := letters.hubCandidates(accounts)
+-	c.refreshStaleReadings(candidates)
++	if takeReadings {
++		candidates, _ := letters.hubCandidates(accounts)
++		c.refreshStaleReadings(candidates)
++	}
+ 	file, err := readAccountFile(c.worktree.AccountDir)
+ 	if err != nil {
+ 		return "", fmt.Errorf("read the Claude account file: %w", err)
+diff --git a/internal/shuttleengine/claudeengine/accountregistry.go b/internal/shuttleengine/claudeengine/accountregistry.go
+index e4eecea4f..2620dd013 100644
+--- a/internal/shuttleengine/claudeengine/accountregistry.go
++++ b/internal/shuttleengine/claudeengine/accountregistry.go
+@@ -38,6 +38,9 @@ var sharedAccountEntries = []string{accountSettingsFileName, pluginsDirName, ins
+ // accountRegisterCommand is the verb that registers an account number, with `%d` standing for the number.
+ const accountRegisterCommand = "lym claude account register %d"
+ 
++// accountRegisterAnyCommand is the verb that registers an account number, for a refusal that names no number.
++const accountRegisterAnyCommand = "lym claude account register <n>"
++
+ // userStateDir returns the per-user lym state directory.
+ func (c *Claude) userStateDir() (string, error) {
+ 	if c.stateDir != "" {
+@@ -289,6 +292,7 @@ func (c *Claude) RegisteredAccounts() ([]shuttleengine.RegisteredAccount, error)
+ // OperatorLaunch implements shuttleengine.AccountKeeper.
+ // It refuses a number this machine does not register, naming the verb that registers it.
+ // The session exports the account's directory as CLAUDE_CONFIG_DIR.
++// The launch names that directory, and the variables the session gets inside tenter, as every start there does.
+ // Its arguments open with the settings that run lym's status line as an `operator` session, ahead of args.
+ // The executable is claude.binary when the engine is told a hub's directories, and `claude` on PATH otherwise.
+ func (c *Claude) OperatorLaunch(number int, requireLogin bool, args []string) (shuttleengine.OperatorLaunch, error) {
+@@ -310,7 +314,7 @@ func (c *Claude) OperatorLaunch(number int, requireLogin bool, args []string) (s
+ 	if err != nil {
+ 		return shuttleengine.OperatorLaunch{}, err
+ 	}
+-	env, _, err := c.accountLaunch(number)
++	env, launched, err := c.accountLaunch(number)
+ 	if err != nil {
+ 		return shuttleengine.OperatorLaunch{}, err
+ 	}
+@@ -322,5 +326,8 @@ func (c *Claude) OperatorLaunch(number int, requireLogin bool, args []string) (s
+ 	if err != nil {
+ 		return shuttleengine.OperatorLaunch{}, err
+ 	}
+-	return shuttleengine.OperatorLaunch{Binary: binary, Args: append(launchArgs, args...), Env: map[string]string{claudeConfigDirEnv: env.dir}}, nil
++	return shuttleengine.OperatorLaunch{
++		Binary: binary, Args: append(launchArgs, args...), Env: map[string]string{claudeConfigDirEnv: env.dir},
++		AccountDir: launched.ConfigDir, TentEnv: c.TentEnv(),
++	}, nil
+ }
+diff --git a/internal/shuttleengine/claudeengine/accountrow.go b/internal/shuttleengine/claudeengine/accountrow.go
+index 67f64df1c..70df6f2f4 100644
+--- a/internal/shuttleengine/claudeengine/accountrow.go
++++ b/internal/shuttleengine/claudeengine/accountrow.go
+@@ -294,7 +294,7 @@ func (c *Claude) pickRow(accounts []numberedAccount, letters letterMap, session
+ 
+ // noLoginRefusal refuses the told worktree's auto setting, since no account the hub's letters map to holds a login.
+ func (c *Claude) noLoginRefusal(accounts []numberedAccount, letters letterMap) error {
+-	return fmt.Errorf("claudeengine: worktree %q runs on %s, but no account the hub's letters map to holds a login on this machine; %s; way forward: log in to a registered account with %s, or register one with `lym claude account register <n>`",
++	return fmt.Errorf("claudeengine: worktree %q runs on %s, but no account the hub's letters map to holds a login on this machine; %s; way forward: log in to a registered account with %s, or register one with `"+accountRegisterAnyCommand+"`",
+ 		c.worktree.Name, beamsetting.AccountAuto, letters.hubLettersText(accounts), c.loginStep("<letter>"))
+ }
+ 
+diff --git a/internal/shuttleengine/claudeengine/accountverbs.go b/internal/shuttleengine/claudeengine/accountverbs.go
+index 38cf4a923..0292ba218 100644
+--- a/internal/shuttleengine/claudeengine/accountverbs.go
++++ b/internal/shuttleengine/claudeengine/accountverbs.go
+@@ -118,7 +118,7 @@ func (c *Claude) ResolveAccount(value string) (shuttleengine.AccountPick, error)
+ 	now := c.now()
+ 	chosen, _, ok := nextAutoPick(orderCandidates(forecasts, activeLaunch{}, pacing, now), now)
+ 	if !ok {
+-		return shuttleengine.AccountPick{}, fmt.Errorf("claudeengine: %s resolves to no account, since no account the hub's letters map to holds a login on this machine; %s; way forward: log in to a registered account with %s, or register one with `lym claude account register <n>`",
++		return shuttleengine.AccountPick{}, fmt.Errorf("claudeengine: %s resolves to no account, since no account the hub's letters map to holds a login on this machine; %s; way forward: log in to a registered account with %s, or register one with `"+accountRegisterAnyCommand+"`",
+ 			beamsetting.AccountAuto, letters.hubLettersText(accounts), c.loginStep("<letter>"))
+ 	}
+ 	return shuttleengine.AccountPick{Letter: letterOf[chosen.account.number], Number: chosen.account.number}, nil
+@@ -310,7 +310,7 @@ func (c *Claude) AccountOverview() (shuttleengine.AccountOverview, error) {
+ 	}
+ 	if len(accounts) == 0 {
+ 		overview.Warnings = append(overview.Warnings, fmt.Sprintf(
+-			"no account is registered on this machine, so a worktree on %s is refused; way forward: register one with `lym claude account register <n>`",
++			"no account is registered on this machine, so a worktree on %s is refused; way forward: register one with `"+accountRegisterAnyCommand+"`",
+ 			beamsetting.AccountAuto))
+ 	} else {
+ 		candidates, _ := letters.hubCandidates(accounts)
+@@ -321,7 +321,7 @@ func (c *Claude) AccountOverview() (shuttleengine.AccountOverview, error) {
+ 		overview.NextReason = reason
+ 		if letters.listed != nil && len(overview.Accounts) == 0 {
+ 			overview.Warnings = append(overview.Warnings, fmt.Sprintf(
+-				"no registered account is the hub's: %s; way forward: register a mapped number with `lym claude account register <n>`, or %s",
++				"no registered account is the hub's: %s; way forward: register a mapped number with `"+accountRegisterAnyCommand+"`, or %s",
+ 				letters.hubLettersText(accounts), mapWayForward(hub[0])))
+ 		}
+ 	}
+diff --git a/internal/shuttleengine/claudeengine/doc.go b/internal/shuttleengine/claudeengine/doc.go
+index 02b774313..b1f564e9e 100644
+--- a/internal/shuttleengine/claudeengine/doc.go
++++ b/internal/shuttleengine/claudeengine/doc.go
+@@ -130,6 +130,11 @@
+ // It also names `lym claude account register`, `lym claude login` and `claude.account_numbers`.
+ // A number whose directory holds no login refuses the launch naming the directory, and `auto` with no candidate refuses;
+ // no path falls back to `~/.claude` or to another number.
++// TentEnv, LaunchedTentAccount and NextTentAccount implement shuttleengine.TentAccountReader.
++// A start inside tenter runs with Claude Code's nonessential traffic off.
++// It runs on the account a launch record names, or the one a fresh launch takes now.
++// Asking for the latter judges the stored usage readings and takes none.
++// It refuses an account number the machine does not register.
+ // CheckAccount, ReserveAccount, HeldAccount and DropAccount implement shuttleengine.AccountKeeper.
+ // SwitchAccount implements shuttleengine.AccountSwitcher.
+ // CheckAccount refuses a new or taken-over worktree whose setting resolves to no account this machine can run on.
+@@ -159,7 +164,8 @@
+ // The cap lifts once the account's five-hour reading has reset since it was taken.
+ // That window then starts afresh at 0% used.
+ // A window whose reading has reset reads fresh, and a window an account with readings never reported never binds.
+-// Every judgment of the accounts first takes a usage reading itself of each account whose reading is stale.
++// A judgment of the accounts takes a usage reading itself of each account whose reading is stale.
++// The question of the account a start inside tenter would take takes none.
+ // A reading is stale when none of its windows was read in the last ten minutes and no such reading was tried in them.
+ // A running session's status line reads its account each minute, so only an account with no session goes stale.
+ // The reading comes from Claude's account usage endpoint, with the access token of the account's own login.
+diff --git a/internal/shuttleengine/claudeengine/resume.go b/internal/shuttleengine/claudeengine/resume.go
+index 5a4c3d5f5..89114c55a 100644
+--- a/internal/shuttleengine/claudeengine/resume.go
++++ b/internal/shuttleengine/claudeengine/resume.go
+@@ -71,7 +71,7 @@ func (c *Claude) resumeConfigDir(runDir string) (string, error) {
+ 		}
+ 		return fresh.ConfigDir, nil
+ 	}
+-	dir, err := c.launchConfigDir()
++	dir, err := c.launchConfigDir(true)
+ 	if err != nil {
+ 		return "", fmt.Errorf("claudeengine: resolve the account the resumed session runs under: %w", err)
+ 	}
+diff --git a/internal/shuttleengine/claudeengine/tentaccount.go b/internal/shuttleengine/claudeengine/tentaccount.go
+new file mode 100644
+index 000000000..e611e688c
+--- /dev/null
++++ b/internal/shuttleengine/claudeengine/tentaccount.go
+@@ -0,0 +1,115 @@
++// tentaccount.go tells a start inside tenter the Claude account it runs on, and the variables Claude Code gets there.
++
++package claudeengine
++
++import (
++	"fmt"
++	"path/filepath"
++
++	"github.com/Knatte18/loomyard/internal/beamsetting"
++	"github.com/Knatte18/loomyard/internal/shuttleengine"
++)
++
++// nonessentialTrafficEnv names the variable that turns off Claude Code's nonessential traffic, its telemetry among it.
++const nonessentialTrafficEnv = "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC"
++
++// TentEnv implements shuttleengine.TentAccountReader.
++// Every Claude Code lym starts inside tenter runs with its nonessential traffic off,
++// so a policy that grants no telemetry host still lets it run, whatever that policy passes on.
++func (c *Claude) TentEnv() map[string]string {
++	return map[string]string{nonessentialTrafficEnv: "1"}
++}
++
++// LaunchedTentAccount implements shuttleengine.TentAccountReader.
++// It reads the account the record in dir names, and resolves its config directory as a launch on it would now.
++// A record on an older build's `default` names the default account.
++// found is false when dir holds no record, or a record that names no account.
++// It refuses an account number this machine does not register, naming the verb that registers it.
++func (c *Claude) LaunchedTentAccount(dir string) (shuttleengine.TentAccount, bool, error) {
++	recorded, found, err := readLaunchedAccount(dir)
++	if err != nil {
++		return shuttleengine.TentAccount{}, false, fmt.Errorf("claudeengine: read the account the launch in %s ran on: %w", dir, err)
++	}
++	if !found {
++		return shuttleengine.TentAccount{}, false, nil
++	}
++	if recorded.Account == beamsetting.AccountLegacyDefault {
++		account, err := c.defaultTentAccount()
++		return account, err == nil, err
++	}
++	number, numbered := parseAccountNumber(recorded.Account)
++	if !numbered {
++		return shuttleengine.TentAccount{}, false, nil
++	}
++	accounts, err := c.registeredAccounts()
++	if err != nil {
++		return shuttleengine.TentAccount{}, false, err
++	}
++	if _, registered := findAccount(accounts, number); !registered {
++		return shuttleengine.TentAccount{}, false, fmt.Errorf("claudeengine: the launch in %s ran on account %d, which is not registered on this machine; %s; way forward: register it with `"+accountRegisterCommand+"`",
++			dir, number, registeredNumbersText(accounts), number)
++	}
++	account, err := c.numberedTentAccount(number)
++	return account, err == nil, err
++}
++
++// NextTentAccount implements shuttleengine.TentAccountReader.
++// It answers the account the told worktree's next launch runs on, decided by that launch's rules.
++// It writes no account file.
++// It judges the stored usage readings and takes none, so asking sends no request.
++// It refuses a config directory that is neither the default one nor a registered account's.
++// The refusal names the verb that registers an account.
++func (c *Claude) NextTentAccount() (shuttleengine.TentAccount, error) {
++	dir, err := c.launchConfigDir(false)
++	if err != nil {
++		return shuttleengine.TentAccount{}, fmt.Errorf("claudeengine: resolve the account a launch of the worktree runs on: %w", err)
++	}
++	defaultAccount, err := c.defaultTentAccount()
++	if err != nil {
++		return shuttleengine.TentAccount{}, err
++	}
++	if canonicalConfigDir(dir) == canonicalConfigDir(defaultAccount.Dir) {
++		return defaultAccount, nil
++	}
++	accounts, err := c.registeredAccounts()
++	if err != nil {
++		return shuttleengine.TentAccount{}, err
++	}
++	for _, account := range accounts {
++		if canonicalConfigDir(account.configDir) == canonicalConfigDir(dir) {
++			return c.numberedTentAccount(account.number)
++		}
++	}
++	return shuttleengine.TentAccount{}, fmt.Errorf("claudeengine: a launch of the worktree runs on the config directory %s, which is no account's registered on this machine; %s; way forward: register its account with `"+accountRegisterAnyCommand+"`",
++		dir, registeredNumbersText(accounts))
++}
++
++// numberedTentAccount returns the account number as a start inside tenter runs on it, the way a launch on it does.
++// CLAUDE_CONFIG_DIR is set to the account's directory.
++// It is removed for an account on the default directory outside every area.
++// Setting it there would move Claude Code's `.claude.json`.
++func (c *Claude) numberedTentAccount(number int) (shuttleengine.TentAccount, error) {
++	env, launched, err := c.accountLaunch(number)
++	if err != nil {
++		return shuttleengine.TentAccount{}, err
++	}
++	return shuttleengine.TentAccount{Dir: launched.ConfigDir, Env: map[string]string{claudeConfigDirEnv: env.dir}}, nil
++}
++
++// defaultTentAccount returns the default account as a start inside tenter runs on it.
++// Inside a closed area that is the area's default config directory, which CLAUDE_CONFIG_DIR is set to;
++// outside every area it is `~/.claude`, and CLAUDE_CONFIG_DIR is removed.
++func (c *Claude) defaultTentAccount() (shuttleengine.TentAccount, error) {
++	dir, inside, err := c.areaConfigDir(defaultAreaAccount)
++	if err != nil {
++		return shuttleengine.TentAccount{}, err
++	}
++	if inside {
++		return shuttleengine.TentAccount{Dir: dir, Env: map[string]string{claudeConfigDirEnv: dir}}, nil
++	}
++	home, err := c.homeDir()
++	if err != nil {
++		return shuttleengine.TentAccount{}, fmt.Errorf("resolve the home directory for the Claude config directory: %w", err)
++	}
++	return shuttleengine.TentAccount{Dir: filepath.Join(home, claudeConfigDirName), Env: map[string]string{claudeConfigDirEnv: ""}}, nil
++}
+diff --git a/internal/shuttleengine/claudeengine/tentaccount_test.go b/internal/shuttleengine/claudeengine/tentaccount_test.go
+new file mode 100644
+index 000000000..a4240fc28
+--- /dev/null
++++ b/internal/shuttleengine/claudeengine/tentaccount_test.go
+@@ -0,0 +1,104 @@
++// tentaccount_test.go tests the account a start inside tenter runs on, and the variables Claude Code gets there.
++
++package claudeengine
++
++import (
++	"maps"
++	"os"
++	"path/filepath"
++	"strings"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/beamsetting"
++	"github.com/Knatte18/loomyard/internal/shuttleengine"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// TestTentAccountReader pins the account a start inside tenter names:
++// the account a launch record names or a fresh launch takes now, with CLAUDE_CONFIG_DIR set or removed for it,
++// and the refusal of an account number the machine does not register.
++// Every start there runs with Claude Code's nonessential traffic off.
++func TestTentAccountReader(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	if got, want := (&Claude{}).TentEnv(), map[string]string{"CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1"}; !maps.Equal(got, want) {
++		t.Errorf("TentEnv() = %v; want %v", got, want)
++	}
++	tests := []struct {
++		name string
++		// record is the launch record the account is read from; nil reads the account a fresh launch takes.
++		record *launchedAccount
++		// oneOnDefault makes account 1's directory a symlink to the default directory.
++		oneOnDefault bool
++		// inArea makes the engine run inside a closed area whose directory is AREA, a temp directory.
++		inArea bool
++		// wantDir is the account's directory and wantVar its CLAUDE_CONFIG_DIR, empty for a removal;
++		// HOME and AREA stand for the engine's home and the area's directory.
++		wantDir, wantVar string
++		// wantNotFound wants a record that names no account.
++		wantNotFound bool
++		// wantErr is a text the refusal holds; empty means the account resolves.
++		wantErr string
++	}{
++		{name: "ANumberedAccountSetsItsDirectory", record: &launchedAccount{Account: "2"}, wantDir: "HOME/.claude-account2", wantVar: "HOME/.claude-account2"},
++		{name: "ANumberedAccountOnTheDefaultDirectoryRemovesTheVariable", record: &launchedAccount{Account: "1"}, oneOnDefault: true, wantDir: "HOME/.claude"},
++		{name: "AnOlderBuildsDefaultIsTheDefaultAccount", record: &launchedAccount{Account: beamsetting.AccountLegacyDefault}, wantDir: "HOME/.claude"},
++		{name: "InsideAnAreaTheAccountsAreaDirectoryIsSet", record: &launchedAccount{Account: "2"}, inArea: true, wantDir: "AREA/claude-2", wantVar: "AREA/claude-2"},
++		{name: "AnUnregisteredNumberRefusesNamingTheRegisterVerb", record: &launchedAccount{Account: "5"}, wantErr: "lym claude account register 5"},
++		{name: "ARecordNamingNoAccountNamesNone", record: &launchedAccount{Account: "b"}, wantNotFound: true},
++		{name: "AFreshLaunchTakesTheAccountItsPickTakesNow", wantDir: "HOME/.claude-account1", wantVar: "HOME/.claude-account1"},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			engine, _ := engineWithAccounts(t, "", shuttleengine.Worktree{}, registeredOneTwo...)
++			home, areaRoot := engine.home, t.TempDir()
++			if tt.inArea {
++				engine.areaDir = func(name string) (string, bool, error) { return filepath.Join(areaRoot, name), true, nil }
++			}
++			if tt.oneOnDefault {
++				if err := os.MkdirAll(filepath.Join(home, claudeConfigDirName), 0o700); err != nil {
++					t.Fatalf("create the default directory: %v", err)
++				}
++				if err := os.Symlink(filepath.Join(home, claudeConfigDirName), numberedConfigDir(home, 1)); err != nil {
++					t.Fatalf("link account 1 to the default directory: %v", err)
++				}
++			}
++			loginAccounts(t, home, 1, 2)
++
++			var got shuttleengine.TentAccount
++			found := true
++			var err error
++			if tt.record != nil {
++				runDir := t.TempDir()
++				if err := writeLaunchedAccount(runDir, *tt.record); err != nil {
++					t.Fatalf("write account.json: %v", err)
++				}
++				got, found, err = engine.LaunchedTentAccount(runDir)
++			} else {
++				got, err = engine.NextTentAccount()
++			}
++
++			if tt.wantErr != "" {
++				if err == nil || !strings.Contains(err.Error(), tt.wantErr) {
++					t.Errorf("account = %+v, %v; want a refusal holding %q", got, err, tt.wantErr)
++				}
++				return
++			}
++			if err != nil {
++				t.Fatalf("account error = %v", err)
++			}
++			if tt.wantNotFound {
++				if found {
++					t.Errorf("LaunchedTentAccount() = %+v, found; want no account", got)
++				}
++				return
++			}
++			under := strings.NewReplacer("HOME", home, "AREA", areaRoot)
++			want := shuttleengine.TentAccount{Dir: under.Replace(tt.wantDir), Env: map[string]string{claudeConfigDirEnv: under.Replace(tt.wantVar)}}
++			if !found || got.Dir != want.Dir || !maps.Equal(got.Env, want.Env) {
++				t.Errorf("account = %+v, found %v; want %+v", got, found, want)
++			}
++		})
++	}
++}
+diff --git a/internal/shuttleengine/doc.go b/internal/shuttleengine/doc.go
+index 38b03dee4..ce1b9ad83 100644
+--- a/internal/shuttleengine/doc.go
++++ b/internal/shuttleengine/doc.go
+@@ -56,7 +56,8 @@
+ // `git_dir` and `records_git_dir`, the git directories of the worktree and the records worktree;
+ // `git_common_dir` and `bolt_git_common_dir`; `lym_bin_dir` and `tenter_bin_dir`, both the lym binary's directory;
+ // `lym_temp`, lym's per-user temp root; `creel_dir`, creel's socket root under it;
+-// and `tmpdir`, the worktree's session directory under it, which the session takes as `TMPDIR`.
++// `tmpdir`, the worktree's session directory under it, which the session takes as `TMPDIR`;
++// and `account_dir`, the config directory of the account the start runs on.
+ // Each directory under the temp root is created when absent.
+ // So are Bolt's `.lym/config/`, the gate's prebuilt binaries and the farm listener's directory.
+ // A policy names those read-only, and tenter refuses a start without them.
+@@ -115,6 +116,18 @@
+ // That includes the lines that end an opened session's strand; only a trailing exit of the pane's shell stays outside.
+ // A shuttle config that does not load, or a check start tenter refuses, replays nothing.
+ //
++// A policy may declare the `account_dir` placeholder.
++// A start inside tenter then fills it with the config directory of the account it runs on.
++// An engine's TentAccountReader reads that account.
++// A launch runs on the account its own launch record names.
++// A revival runs on the account of the shuttle run its strand's guid finds.
++// A code run runs on the account of the run of the strand that its session's name finds in reed's state.
++// With no run, a revival or code run of an opened session runs on the account that session launched on.
++// An open records its strand's guid beside the session's launch files, which is how it is found.
++// A strand or code run shuttle neither ran nor opened runs on the account a fresh launch takes now.
++// A start that needs the account and names none, or names one the machine does not register, refuses.
++// The program inside tenter gets the variables the engine gives every start there, and the account's own.
++//
+ // CodeRunConfinement answers the tenter that lym's own programs run a worktree's code inside, under the same switch.
+ // That code is an LLM's even when a program outside every tent starts it.
+ // The code reads the same `_tenter/` policy with the same placeholder values, after a check start from the worktree root.
+diff --git a/internal/shuttleengine/open.go b/internal/shuttleengine/open.go
+index 79fa1f391..37140f665 100644
+--- a/internal/shuttleengine/open.go
++++ b/internal/shuttleengine/open.go
+@@ -17,6 +17,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/reedengine"
+ 	"github.com/Knatte18/loomyard/internal/reedengine/render"
+ 	"github.com/Knatte18/loomyard/internal/shell"
++	"github.com/Knatte18/loomyard/internal/state"
+ )
+ 
+ // openMarkerDirName is the directory under the anchor's ephemeral lym directory that holds the exit markers of opened sessions.
+@@ -48,6 +49,56 @@ func openSessionDir(anchorPath, token string) string {
+ 	return filepath.Join(anchorPath, lymdirs.DotLymDirName, openMarkerDirName, token)
+ }
+ 
++// openRecordFileName is the record of an opened session's strand inside the session's directory.
++const openRecordFileName = "strand.json"
++
++// openRecord names the strand of an opened session, so a later start finds the session's directory by it.
++type openRecord struct {
++	StrandGUID string `json:"strandGuid"`
++}
++
++// saveOpenRecord writes record into sessionDir atomically, creating the directory when it is absent.
++func saveOpenRecord(sessionDir string, record openRecord) error {
++	path := filepath.Join(sessionDir, openRecordFileName)
++	return state.WriteJSON(path, path+".lock", record)
++}
++
++// findOpenSession returns the directory of the opened session under anchorPath whose record names the strand strandGUID.
++// A directory with no record is skipped.
++// It returns an error wrapping ErrNoRunRecord when no record names the strand.
++// When none does and a record could not be read, the error instead names how many, since the session may be among them.
++func findOpenSession(anchorPath, strandGUID string) (string, error) {
++	root := filepath.Join(anchorPath, lymdirs.DotLymDirName, openMarkerDirName)
++	entries, err := os.ReadDir(root)
++	if err != nil {
++		if os.IsNotExist(err) {
++			return "", ErrNoRunRecord
++		}
++		return "", fmt.Errorf("read the opened sessions' directory: %w", err)
++	}
++	unreadable := 0
++	for _, entry := range entries {
++		if !entry.IsDir() {
++			continue
++		}
++		sessionDir := openSessionDir(anchorPath, entry.Name())
++		path := filepath.Join(sessionDir, openRecordFileName)
++		record, ok, err := state.ReadJSON[openRecord](path, path+".lock")
++		if err != nil {
++			unreadable++
++			continue
++		}
++		if ok && record.StrandGUID == strandGUID {
++			return sessionDir, nil
++		}
++	}
++	if unreadable > 0 {
++		return "", fmt.Errorf("shuttle: no opened session found, but %d session director%s under %s could not be read; way forward: inspect those directories, and repair or remove each damaged %s",
++			unreadable, pluralDirectorySuffix(unreadable), root, openRecordFileName)
++	}
++	return "", ErrNoRunRecord
++}
++
+ // sessionExitMarkerPath returns the exit marker a run whose spec sets EndsWithSession touches when its provider ends.
+ func sessionExitMarkerPath(runDir string) string {
+ 	return filepath.Join(runDir, "session.exited")
+@@ -108,6 +159,8 @@ func (r *Runner) RefuseCovered(wayForward string) error {
+ // a resume drops it through the marker instead of relaunching it.
+ // It writes no run directory, run record or output file;
+ // the engine may write its launch files into the session's own directory beside the marker.
++// Once the strand is added, its guid and name are recorded in that directory;
++// a record that cannot be written is logged, and the session stays open.
+ // spec.Engine names the engine; empty selects the set's default.
+ // An open refuses before creating anything if the engine name is unregistered or the pause geometry is covered.
+ // It also refuses an engine without SessionOpener, and a non-empty spec.Skills for an engine without SkillLoader.
+@@ -145,7 +198,7 @@ func (r *Runner) Open(spec OpenSpec) (OpenResult, error) {
+ 	if err != nil {
+ 		return OpenResult{}, err
+ 	}
+-	launch, err = r.launchWithTenter(spec.Role, launch)
++	launch, err = r.launchWithTenter(spec.Role, launch, engine, sessionDir)
+ 	if err != nil {
+ 		return OpenResult{}, err
+ 	}
+@@ -171,6 +224,10 @@ func (r *Runner) Open(spec OpenSpec) (OpenResult, error) {
+ 		_ = os.RemoveAll(sessionDir)
+ 		return OpenResult{}, fmt.Errorf("shuttle: open: add the strand: %w", err)
+ 	}
++	record := openRecord{StrandGUID: strand.GUID}
++	if err := saveOpenRecord(sessionDir, record); err != nil {
++		logger.Warn("shuttle: the opened session's strand was not recorded, so its revival and code runs take the account a fresh launch takes", "strandGUID", strand.GUID, "dir", sessionDir, "error", err)
++	}
+ 
+ 	logger.Info("shuttle: opened session", "strandGUID", strand.GUID, "strandName", strand.Name, "role", spec.Role, "sessionID", launch.SessionID, "marker", marker, "engine", engineName, "permissionMode", spec.PermissionMode, "skills", spec.Skills, "creelHooks", launch.CreelHooks)
+ 	return OpenResult{StrandGUID: strand.GUID, StrandName: strand.Name, SessionID: launch.SessionID, Engine: engineName}, nil
+diff --git a/internal/shuttleengine/relaunch.go b/internal/shuttleengine/relaunch.go
+index 131ba4c16..60b47ed72 100644
+--- a/internal/shuttleengine/relaunch.go
++++ b/internal/shuttleengine/relaunch.go
+@@ -65,7 +65,7 @@ func (run *Run) relaunchForReprompt(text string) (result Result, finished bool,
+ 	if err != nil {
+ 		return Result{}, false, fmt.Errorf("prepare the resumed session: %w", err)
+ 	}
+-	launch, err = runner.launchWithTenter(spec.Role, launch)
++	launch, err = runner.launchWithTenter(spec.Role, launch, run.engine, run.runDir)
+ 	if err != nil {
+ 		return Result{}, false, err
+ 	}
+diff --git a/internal/shuttleengine/tentaccount.go b/internal/shuttleengine/tentaccount.go
+new file mode 100644
+index 000000000..2c884be3c
+--- /dev/null
++++ b/internal/shuttleengine/tentaccount.go
+@@ -0,0 +1,179 @@
++// tentaccount.go resolves the account a start inside tenter runs on, which fills the policy's account placeholder.
++// It also resolves the variables the started program gets inside tenter for its engine and that account.
++
++package shuttleengine
++
++import (
++	"errors"
++	"fmt"
++	"maps"
++	"path/filepath"
++
++	"github.com/Knatte18/loomyard/internal/lymdirs"
++	"github.com/Knatte18/loomyard/internal/reedengine"
++	"github.com/Knatte18/loomyard/internal/tenting"
++)
++
++// TentAccount is the account a start inside tenter runs on.
++type TentAccount struct {
++	// Dir is the account's config directory, the value of the policy's account placeholder.
++	Dir string
++	// Env holds the variables a program inside tenter gets for the account, by name;
++	// an empty value removes its variable.
++	Env map[string]string
++}
++
++// TentAccountReader is the optional capability of an engine whose sessions run on accounts.
++// It tells a start inside tenter the account it runs on and the variables the engine's program gets there.
++type TentAccountReader interface {
++	// TentEnv returns the variables, by name, that every program of the engine lym starts inside tenter gets.
++	TentEnv() map[string]string
++	// LaunchedTentAccount returns the account the launch whose record lies in dir ran on.
++	// found is false when dir holds no record of an account.
++	// It refuses an account that is neither the default one nor registered on this machine, naming the way forward.
++	LaunchedTentAccount(dir string) (account TentAccount, found bool, err error)
++	// NextTentAccount returns the account a fresh launch of the told worktree runs on now.
++	// It judges what the machine has stored and sends no request, so a launch that reads anew may pick another.
++	// It refuses as LaunchedTentAccount does.
++	NextTentAccount() (TentAccount, error)
++}
++
++// tentAccountReaderOf returns engine's TentAccountReader, nil when engine has none.
++func tentAccountReaderOf(engine Engine) TentAccountReader {
++	reader, _ := engine.(TentAccountReader)
++	return reader
++}
++
++// launchedTentAccount returns the resolver of the account the launch recorded in dir ran on, as reader reads it.
++// A nil reader names no account, and so does the nil resolver it returns.
++// A dir whose record names no account is an error naming the way forward.
++func launchedTentAccount(reader TentAccountReader, dir string) func() (TentAccount, error) {
++	if reader == nil {
++		return nil
++	}
++	return func() (TentAccount, error) {
++		account, found, err := reader.LaunchedTentAccount(dir)
++		if err != nil {
++			return TentAccount{}, err
++		}
++		if !found {
++			return TentAccount{}, fmt.Errorf("shuttle: the launch recorded in %s names no account; way forward: start the session afresh, so its launch records the account it runs on", dir)
++		}
++		return account, nil
++	}
++}
++
++// openedTentAccount returns the account the session opened under anchorPath for the strand strandGUID launched on.
++// With no such session, or one whose launch recorded no account, it returns the account a fresh launch takes now.
++// An engine that keeps no accounts records none for a session it opens.
++func openedTentAccount(reader TentAccountReader, anchorPath, strandGUID string) (TentAccount, error) {
++	sessionDir, err := findOpenSession(anchorPath, strandGUID)
++	if errors.Is(err, ErrNoRunRecord) {
++		return reader.NextTentAccount()
++	}
++	if err != nil {
++		return TentAccount{}, fmt.Errorf("shuttle: find the opened session whose account the start runs on: %w", err)
++	}
++	account, found, err := reader.LaunchedTentAccount(sessionDir)
++	if err != nil {
++		return TentAccount{}, err
++	}
++	if !found {
++		return reader.NextTentAccount()
++	}
++	return account, nil
++}
++
++// strandTentAccount returns the account the session of the strand strandGUID runs on, as reader reads it.
++// It is the account the shuttle run of that strand launched on, found among the run records under root.
++// With no such run it is the account the session opened under anchorPath for that strand launched on.
++// A strand shuttle neither ran nor opened runs on the account a fresh launch takes now.
++// A lookup that meets an unreadable record is an error, as is a run that names no account.
++func strandTentAccount(reader TentAccountReader, root, anchorPath, strandGUID string) (TentAccount, error) {
++	_, runDir, err := findRunByStrand(root, strandGUID)
++	if errors.Is(err, ErrNoRunRecord) {
++		return openedTentAccount(reader, anchorPath, strandGUID)
++	}
++	if err != nil {
++		return TentAccount{}, fmt.Errorf("shuttle: find the run of strand %s, whose account its session runs on: %w", strandGUID, err)
++	}
++	return launchedTentAccount(reader, runDir)()
++}
++
++// revivalTentAccount returns the resolver of the account a revived strand's session runs on, as reader reads it.
++// The strand strandGUID runs on the account its shuttle run launched on, found among the run records under root.
++// With no such run it is the account the session opened under anchorPath for that strand launched on.
++// A strand shuttle neither ran nor opened runs on the account a fresh launch takes now.
++// A lookup that meets an unreadable record is an error, as is a run that names no account.
++// A nil reader names no account.
++func revivalTentAccount(reader TentAccountReader, root, anchorPath, strandGUID string) func() (TentAccount, error) {
++	if reader == nil {
++		return nil
++	}
++	return func() (TentAccount, error) {
++		return strandTentAccount(reader, root, anchorPath, strandGUID)
++	}
++}
++
++// codeRunTentAccount returns the resolver of the account the code lym runs runs on, as reader reads it.
++// Code started from the session of the strand named strandName runs on the account that strand's session runs on.
++// The strand is the one of that name in the reed state under anchorPath,
++// so a record that a dead strand of the same name left behind is never read.
++// Its session's account is the one its shuttle run launched on, found among the run records under root.
++// With no such run it is the one its session opened under anchorPath launched on.
++// Code started outside every session, with strandName empty, runs on the account a fresh launch takes now.
++// So does code started from a strand reed does not hold, or from one shuttle neither ran nor opened.
++// An unreadable reed state or record is an error, as is a run that names no account.
++// A nil reader names no account.
++func codeRunTentAccount(reader TentAccountReader, root, anchorPath, strandName string) func() (TentAccount, error) {
++	if reader == nil {
++		return nil
++	}
++	return func() (TentAccount, error) {
++		if strandName == "" {
++			return reader.NextTentAccount()
++		}
++		reedState, err := reedengine.LoadState(filepath.Join(anchorPath, lymdirs.DotLymDirName))
++		if err != nil {
++			return TentAccount{}, err
++		}
++		if reedState == nil {
++			return reader.NextTentAccount()
++		}
++		for _, strand := range reedState.Strands {
++			if strand.Name == strandName {
++				return strandTentAccount(reader, root, anchorPath, strand.GUID)
++			}
++		}
++		return reader.NextTentAccount()
++	}
++}
++
++// tentConfinement returns AgentConfinement's answer under tenterPath for a start from worktreeRoot in cfg's hub.
++// The start runs on the account resolve names, nil for none; resolve is called only when the policy declares the account.
++// The program inside tenter gets the variables reader's engine gives every start, then those of the account resolved;
++// a nil reader adds none of the engine's.
++func tentConfinement(tenterPath string, cfg Config, worktreeRoot string, reader TentAccountReader, resolve func() (TentAccount, error)) (tenting.Confinement, error) {
++	var account TentAccount
++	var accountDir func() (string, error)
++	if resolve != nil {
++		accountDir = func() (string, error) {
++			var err error
++			account, err = resolve()
++			return account.Dir, err
++		}
++	}
++	confinement, err := AgentConfinement(tenterPath, cfg.BoltDir, worktreeRoot, cfg.RecordsDir, accountDir)
++	if err != nil {
++		return tenting.Confinement{}, err
++	}
++	env := map[string]string{}
++	if reader != nil {
++		maps.Copy(env, reader.TentEnv())
++	}
++	maps.Copy(env, account.Env)
++	if len(env) > 0 {
++		confinement.Env = env
++	}
++	return confinement, nil
++}
+diff --git a/internal/shuttleengine/tenter.go b/internal/shuttleengine/tenter.go
+index ab5446e84..939c7cdc5 100644
+--- a/internal/shuttleengine/tenter.go
++++ b/internal/shuttleengine/tenter.go
+@@ -15,6 +15,7 @@ import (
+ 	"slices"
+ 	"strings"
+ 
++	"github.com/Knatte18/loomyard/internal/agentname"
+ 	"github.com/Knatte18/loomyard/internal/configengine"
+ 	"github.com/Knatte18/loomyard/internal/dotgit"
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
+@@ -37,23 +38,30 @@ const codeRunRefused = "lym runs no code of the worktree under it"
+ 
+ // CodeRunConfinement returns the tenter that code an LLM may have written runs inside when lym's own program starts it.
+ // Such code runs in the worktree at worktreeRoot, as a gate's tier commands do.
+-// dirs names the records worktree paired with it.
++// dirs names the records worktree paired with it, and anchorPath is the anchor whose run directory root holds its runs.
+ // The tenting switch is read through the config layers under dirs.
+ // With it off the zero Confinement comes back, and the code runs outside tenter.
+ // With it on the code reads the policy every session of the hub reads, in the Bolt checkout dirs names,
+ // and a check start of tenter from worktreeRoot comes first.
++// accounts reads the account the code runs on, nil when no engine keeps accounts.
++// Code started from a session runs on the account that session runs on, whatever account variables it inherits.
++// agentname.StrandNameEnv names that session's strand, and the reed state under anchorPath gives that strand's guid.
++// The account is the one the strand's shuttle run launched on, or else the one its opened session launched on.
++// Code started outside every session, or from one shuttle neither ran nor opened, takes a fresh launch's account.
++// The code gets that account's variables inside tenter, beside those the accounts' engine gives every start.
+ // With it on and no tenter to run, or a check start tenter refuses, it fails with the way forward;
+ // the code then does not run, and never runs outside tenter in its place.
+-// A switch that cannot be read fails the same way.
++// A switch that cannot be read fails the same way, as does an account the policy needs that does not resolve.
+ // A start tenter lets go on without some layers is logged at Warn.
+ // Without tenter's namespaces layer, tenter starts the program in a process group of its own,
+ // so a timeout or cancel that kills the caller's shell leaves that group running.
+-func CodeRunConfinement(dirs configengine.Dirs, worktreeRoot string) (tenting.Confinement, error) {
++func CodeRunConfinement(dirs configengine.Dirs, worktreeRoot, anchorPath string, accounts TentAccountReader) (tenting.Confinement, error) {
+ 	cfg, err := loadTentingConfig(dirs)
+ 	if err != nil {
+ 		return tenting.Confinement{}, err
+ 	}
+-	return codeRunConfinement(cfg, worktreeRoot, tenterSeams{})
++	account := codeRunTentAccount(accounts, runDirRoot(cfg, anchorPath), anchorPath, os.Getenv(agentname.StrandNameEnv))
++	return codeRunConfinement(cfg, worktreeRoot, accounts, account, tenterSeams{})
+ }
+ 
+ // AgentConfinement returns the Confinement an agent of a hub, or code lym runs for it, starts in under tenterPath.
+@@ -63,8 +71,10 @@ func CodeRunConfinement(dirs configengine.Dirs, worktreeRoot string) (tenting.Co
+ // In a hub it first creates, when absent, the directories under Bolt's never-tracked tree that a policy names read-only:
+ // the scratch config, the gate's prebuilt binaries and the farm listener's directory.
+ // tenter refuses a start whose read-only path is missing, so no such start fails on a hub that has not made one yet.
++// accountDir answers the config directory of the account the start runs on, called only when the policy declares it;
++// nil names no account.
+ // It fails when a directory cannot be created, or the policy or a placeholder's value cannot be resolved.
+-func AgentConfinement(tenterPath, boltDir, worktreeRoot, recordsRoot string) (tenting.Confinement, error) {
++func AgentConfinement(tenterPath, boltDir, worktreeRoot, recordsRoot string, accountDir func() (string, error)) (tenting.Confinement, error) {
+ 	if boltDir != "" {
+ 		gatePool := gateslot.Pool{Dir: gateslot.Dir(boltDir)}
+ 		hubDirs := []struct {
+@@ -82,7 +92,7 @@ func AgentConfinement(tenterPath, boltDir, worktreeRoot, recordsRoot string) (te
+ 			}
+ 		}
+ 	}
+-	return tenting.ForAgent(tenterPath, boltDir, worktreeRoot, recordsRoot)
++	return tenting.ForAgent(tenterPath, boltDir, worktreeRoot, recordsRoot, accountDir)
+ }
+ 
+ // loadTentingConfig loads the shuttle config under dirs for a read of the tenting switch.
+@@ -109,8 +119,9 @@ func TentingUnreadable(err error) error {
+ }
+ 
+ // codeRunConfinement resolves CodeRunConfinement's answer from cfg: its switch, Bolt checkout and records worktree.
++// The code runs on the account account names, nil for none, with the variables reader's engine gives every start.
+ // seams replace how tenter is found and a start checked; a nil field keeps the real one.
+-func codeRunConfinement(cfg Config, worktreeRoot string, seams tenterSeams) (tenting.Confinement, error) {
++func codeRunConfinement(cfg Config, worktreeRoot string, reader TentAccountReader, account func() (TentAccount, error), seams tenterSeams) (tenting.Confinement, error) {
+ 	if !cfg.Tenting {
+ 		return tenting.Confinement{}, nil
+ 	}
+@@ -118,7 +129,7 @@ func codeRunConfinement(cfg Config, worktreeRoot string, seams tenterSeams) (ten
+ 	if tenterPath == "" {
+ 		return tenting.Confinement{}, fmt.Errorf("shuttle: %s is on but %s, so lym runs no code of the worktree; way forward: run lym from its installed binary on Linux, or turn %s off", keyName(TentingKey), tenting.Absence(), keyName(TentingKey))
+ 	}
+-	confinement, err := AgentConfinement(tenterPath, cfg.BoltDir, worktreeRoot, cfg.RecordsDir)
++	confinement, err := tentConfinement(tenterPath, cfg, worktreeRoot, reader, account)
+ 	if err != nil {
+ 		return tenting.Confinement{}, fmt.Errorf("shuttle: resolve the tenter a worktree's code runs in: %w", err)
+ 	}
+@@ -171,9 +182,16 @@ func (s tenterSeams) look() string {
+ 	return tenting.Look()
+ }
+ 
+-// RevivalWrap returns the rewrite of a stored pane line that a resume or relaunch replays.
+-// The line is of the worktree at worktreeRoot, whose panes start from paneDir.
++// RevivalWrap returns the rewrite of a stored pane line that a resume or relaunch of the strand strandGUID replays.
++// The line is of the worktree at worktreeRoot, whose panes start from paneDir, its anchor.
+ // dirs names the records worktree paired with it.
++// accounts reads the account the revived session runs on, nil when no engine keeps accounts.
++// That is the account the shuttle run of the strand launched on.
++// The run is found among the run records of paneDir's run directory root.
++// A strand of an opened session runs on the account that session launched on.
++// A strand shuttle neither ran nor opened runs on the account a fresh launch takes now.
++// Where the policy needs the account, a lookup that meets an unreadable record refuses.
++// So does a run that names no account.
+ // A stored line lies where the session it starts can edit it, so a tenter wrap read from it is never trusted:
+ // a wrap it opens with is removed, and the line is wrapped again from the tenting switch and the hub's policy.
+ // filter drops from the line, once its wrap is removed, what the caller's current configuration no longer allows;
+@@ -185,20 +203,22 @@ func (s tenterSeams) look() string {
+ // A check start of tenter from paneDir comes first, and a start tenter lets go on without some layers is logged at Warn.
+ // With the switch off, or on with no lym binary to run tenter, the line runs without tenter, as a fresh launch's does.
+ // A config that does not load, or a start tenter refuses, is an error with the way forward, and nothing is replayed.
+-func RevivalWrap(dirs configengine.Dirs, worktreeRoot, paneDir string, filter func(line string) string) func(line string) (string, error) {
+-	return func(line string) (string, error) {
++func RevivalWrap(dirs configengine.Dirs, worktreeRoot, paneDir string, filter func(line string) string, accounts TentAccountReader) func(strandGUID, line string) (string, error) {
++	return func(strandGUID, line string) (string, error) {
+ 		cfg, err := loadTentingConfig(dirs)
+ 		if err != nil {
+ 			return "", err
+ 		}
+-		return revivalLine(shell.ForGOOS(), cfg, worktreeRoot, paneDir, line, filter, tenterSeams{})
++		account := revivalTentAccount(accounts, runDirRoot(cfg, paneDir), paneDir, strandGUID)
++		return revivalLine(shell.ForGOOS(), cfg, worktreeRoot, paneDir, line, filter, accounts, account, tenterSeams{})
+ 	}
+ }
+ 
+ // revivalLine answers RevivalWrap's rewrite of line in sh's dialect.
+ // cfg holds the switch's value, the Bolt checkout that holds the policy and the records worktree.
++// The session runs on the account account names, nil for none, with the variables reader's engine gives every start.
+ // seams replace how tenter is found and a start checked; a nil field keeps the real one.
+-func revivalLine(sh shell.Shell, cfg Config, worktreeRoot, paneDir, line string, filter func(string) string, seams tenterSeams) (string, error) {
++func revivalLine(sh shell.Shell, cfg Config, worktreeRoot, paneDir, line string, filter func(string) string, reader TentAccountReader, account func() (TentAccount, error), seams tenterSeams) (string, error) {
+ 	unwrapped, _ := tenting.Unwrap(line)
+ 	// The filter reads the unwrapped line: inside a wrap the line is quoted, and an edit there can break the quoting.
+ 	if filter != nil {
+@@ -212,7 +232,7 @@ func revivalLine(sh shell.Shell, cfg Config, worktreeRoot, paneDir, line string,
+ 		logger.Warn("shuttle: "+keyName(TentingKey)+" is on but "+tenting.Absence()+", so the revived session starts without tenter", "key", TentingKey, "program", tenting.Program)
+ 		return unwrapped, nil
+ 	}
+-	confinement, err := AgentConfinement(tenterPath, cfg.BoltDir, worktreeRoot, cfg.RecordsDir)
++	confinement, err := tentConfinement(tenterPath, cfg, worktreeRoot, reader, account)
+ 	if err != nil {
+ 		return "", fmt.Errorf("shuttle: resolve the tenter a revived session starts in: %w", err)
+ 	}
+@@ -233,7 +253,7 @@ func (r *Runner) prepareLaunch(engine Engine, runDir string, spec Spec) (Launch,
+ 	if err != nil {
+ 		return Launch{}, fmt.Errorf("shuttle: prepare run: %w", err)
+ 	}
+-	launch, err = r.launchWithTenter(spec.Role, launch)
++	launch, err = r.launchWithTenter(spec.Role, launch, engine, runDir)
+ 	if err != nil {
+ 		return Launch{}, err
+ 	}
+@@ -243,6 +263,8 @@ func (r *Runner) prepareLaunch(engine Engine, runDir string, spec Spec) (Launch,
+ // launchWithTenter returns launch with its pane lines run inside tenter while the tenting switch is on.
+ // role names the session in the notice of layers tenter does not enforce.
+ // The session reads the policy in the hub's Bolt checkout, with this machine's paths as its placeholders' values.
++// It runs on the account engine's launch recorded in recordDir.
++// It gets the variables engine gives every start inside tenter, and that account's own.
+ // A check start of tenter comes first.
+ // A start it refuses, such as one on a config not approved, is an error naming the operator's approval.
+ // So is a start whose program could write or redirect a path lym runs or trusts outside every tent.
+@@ -254,7 +276,7 @@ func (r *Runner) prepareLaunch(engine Engine, runDir string, spec Spec) (Launch,
+ // a read that fails keeps the value the runner loaded and logs a warning.
+ // With the switch on and no lym binary to run tenter, it logs a warning and returns launch unchanged.
+ // With the switch off, it returns launch unchanged.
+-func (r *Runner) launchWithTenter(role string, launch Launch) (Launch, error) {
++func (r *Runner) launchWithTenter(role string, launch Launch, engine Engine, recordDir string) (Launch, error) {
+ 	on, err := r.cfg.tentingNow()
+ 	if err != nil {
+ 		logger.Warn("shuttle: "+keyName(TentingKey)+" could not be read again, so the launch keeps the value the runner loaded", "error", err)
+@@ -268,7 +290,7 @@ func (r *Runner) launchWithTenter(role string, launch Launch) (Launch, error) {
+ 		logger.Warn("shuttle: "+keyName(TentingKey)+" is on but "+tenting.Absence()+", so the session starts without tenter", "key", TentingKey, "program", tenting.Program)
+ 		return launch, nil
+ 	}
+-	confinement, report, err := r.checkSessionStart(tenterPath, launch)
++	confinement, report, err := r.checkSessionStart(tenterPath, launch, engine, recordDir)
+ 	if err != nil {
+ 		return Launch{}, err
+ 	}
+@@ -282,15 +304,16 @@ func (r *Runner) launchWithTenter(role string, launch Launch) (Launch, error) {
+ }
+ 
+ // checkSessionStart makes the check start of tenter at tenterPath for the session of launch.
++// The session runs on the account engine's launch recorded in recordDir.
+ // It probes the paths that session must not write, and answers the confinement and what the check reported.
+ // A path the session could write or redirect is an error, as is every error of checkTenterStart.
+ // The former names each such path, the grants file to change and the operator's approval.
+-func (r *Runner) checkSessionStart(tenterPath string, launch Launch) (tenting.Confinement, tenting.Check, error) {
++func (r *Runner) checkSessionStart(tenterPath string, launch Launch, engine Engine, recordDir string) (tenting.Confinement, tenting.Check, error) {
+ 	guarded, err := r.guardedPaths(launch)
+ 	if err != nil {
+ 		return tenting.Confinement{}, tenting.Check{}, err
+ 	}
+-	confinement, report, err := r.checkTenterStart(tenterPath, guarded)
++	confinement, report, err := r.checkTenterStart(tenterPath, guarded, engine, recordDir)
+ 	if err != nil {
+ 		return tenting.Confinement{}, tenting.Check{}, err
+ 	}
+@@ -356,14 +379,16 @@ func (r *Runner) guardedPaths(launch Launch) ([]string, error) {
+ }
+ 
+ // checkTenterStart resolves the confinement a session started now runs in under the tenter at tenterPath.
++// The session runs on the account engine's launch recorded in recordDir.
+ // The confinement marks the session, so a lym verb it runs knows it runs inside the tent.
+ // It then makes a check start of tenter under it from the pane's working directory, probing guarded from inside.
+ // It answers the confinement and what the check reported.
+ // A start tenter refuses, such as one on a config not approved, is an error matching tenting.ErrRefused.
+ // That error names the operator's approval as the way forward.
+ // A confinement that cannot be resolved, or a check that cannot start tenter, is an error too.
+-func (r *Runner) checkTenterStart(tenterPath string, guarded []string) (tenting.Confinement, tenting.Check, error) {
+-	confinement, err := AgentConfinement(tenterPath, r.cfg.BoltDir, r.worktreeRoot, r.cfg.RecordsDir)
++func (r *Runner) checkTenterStart(tenterPath string, guarded []string, engine Engine, recordDir string) (tenting.Confinement, tenting.Check, error) {
++	reader := tentAccountReaderOf(engine)
++	confinement, err := tentConfinement(tenterPath, r.cfg, r.worktreeRoot, reader, launchedTentAccount(reader, recordDir))
+ 	if err != nil {
+ 		return tenting.Confinement{}, tenting.Check{}, fmt.Errorf("shuttle: resolve the tenter the session starts in: %w", err)
+ 	}
+diff --git a/internal/shuttleengine/tenter_test.go b/internal/shuttleengine/tenter_test.go
+index d52477f9a..8552b63e3 100644
+--- a/internal/shuttleengine/tenter_test.go
++++ b/internal/shuttleengine/tenter_test.go
+@@ -253,6 +253,11 @@ func TestRunner_StartsSessionsInTenter(t *testing.T) {
+ 		if !strings.HasPrefix(got.Cmd, wrappedCmd+"; ") || !strings.HasPrefix(got.ResumeCmd, wrappedResumeCmd+"; ") {
+ 			t.Errorf("AddStrand Cmd = %q and ResumeCmd = %q; want them to open with %q and %q and end the strand after", got.Cmd, got.ResumeCmd, wrappedCmd, wrappedResumeCmd)
+ 		}
++		accounts := scriptedTentAccounts{launched: map[string]TentAccount{"": {Dir: "/h/opened"}}, next: TentAccount{Dir: "/h/next"}}
++		account, err := revivalTentAccount(accounts, runDirRoot(fx.Runner.cfg, fx.Anchor), fx.Anchor, "guid-1")()
++		if err != nil || account.Dir != "/h/opened" {
++			t.Errorf("revival account of the opened strand = %q, %v; want the one its session launched on", account.Dir, err)
++		}
+ 	})
+ }
+ 
+@@ -291,7 +296,7 @@ func TestCodeRunConfinement(t *testing.T) {
+ 				},
+ 			}
+ 
+-			got, err := codeRunConfinement(Config{Tenting: tt.on, BoltDir: bolt, RecordsDir: records}, worktree, seams)
++			got, err := codeRunConfinement(Config{Tenting: tt.on, BoltDir: bolt, RecordsDir: records}, worktree, nil, nil, seams)
+ 
+ 			if tt.wantErr != "" {
+ 				if err == nil || !strings.Contains(err.Error(), tt.wantErr) || got.Tenter != "" {
+@@ -397,7 +402,7 @@ func TestRevivalLine(t *testing.T) {
+ 			if tt.inHub {
+ 				cfg.BoltDir, cfg.RecordsDir = bolt, records
+ 			}
+-			got, err := revivalLine(shell.Posix(), cfg, paneDir, paneDir, tt.line, tt.filter, seams)
++			got, err := revivalLine(shell.Posix(), cfg, paneDir, paneDir, tt.line, tt.filter, nil, nil, seams)
+ 
+ 			if tt.wantErr != "" {
+ 				if err == nil || !strings.Contains(err.Error(), tt.wantErr) || got != "" {
+@@ -418,15 +423,314 @@ func TestRevivalLine(t *testing.T) {
+ 	}
+ }
+ 
++// TestTentAccount pins the account a start inside tenter runs on, for a session's launch, a revival and a code run.
++// Under a policy that declares account_dir its config directory fills the placeholder,
++// and the program gets the account's variables and the engine's own inside tenter.
++func TestTentAccount(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	if runtime.GOOS == "windows" {
++		t.Skip("tenter runs on Linux alone, and the pane lines here are the POSIX dialect's")
++	}
++	const (
++		tenter   = "/opt/bin/lym"
++		declares = "placeholders:\n  account_dir: {kind: dir}\n"
++		session  = "session"
++		revival  = "revival"
++		codeRun  = "code run"
++	)
++	numbered := TentAccount{Dir: "/h/.claude-account2", Env: map[string]string{"ACCOUNT_HOME": "/h/.claude-account2"}}
++	onDefault := TentAccount{Dir: "/h/.claude", Env: map[string]string{"ACCOUNT_HOME": ""}}
++	notRegistered := errors.New("account 5 is not registered on this machine; way forward: register it with `lym claude account register 5`")
++	inner := map[string]string{session: "launch-cmd", revival: "claude --resume s1", codeRun: "go test ./x"}
++	tests := []struct {
++		name string
++		// start is the start under test: session, revival or code run.
++		start  string
++		grants string
++		off    bool
++		// accounts is the engine's account reader; nil gives the engine none.
++		accounts *scriptedTentAccounts
++		// runs are the run records under the run directory root, by directory name.
++		runs map[string]RunState
++		// damaged names a run directory whose record does not parse.
++		damaged string
++		// opened are the records of opened sessions, by session token.
++		opened map[string]openRecord
++		// strands are the live strands in reed's state under the anchor; nil writes no state.
++		strands []reedengine.Strand
++		// damagedReed writes a reed state that does not parse.
++		damagedReed bool
++		// strand is the guid a revival names, or the name of the session a code run starts from.
++		strand string
++		// wantSet is the value of account_dir; empty wants no --set.
++		wantSet string
++		// wantEnv is the words that set the program's environment inside tenter; empty wants the line itself.
++		wantEnv string
++		// wantErr lists the texts a refusal names; empty means the start goes on.
++		wantErr []string
++	}{
++		{
++			name: "ASessionOnANumberedAccountPassesItsDirectory", start: session, grants: declares,
++			accounts: &scriptedTentAccounts{launched: map[string]TentAccount{"": numbered}},
++			wantSet:  numbered.Dir, wantEnv: `'env' 'LYM_TENTED=1' 'ACCOUNT_HOME=/h/.claude-account2' 'ENGINE_QUIET=1'`,
++		},
++		{
++			name: "ASessionOnTheDefaultAccountPassesItsDirectoryAndRemovesItsVariable", start: session, grants: declares,
++			accounts: &scriptedTentAccounts{launched: map[string]TentAccount{"": onDefault}},
++			wantSet:  onDefault.Dir, wantEnv: `'env' '-u' 'ACCOUNT_HOME' 'LYM_TENTED=1' 'ENGINE_QUIET=1'`,
++		},
++		{
++			name: "AnUntentedSessionKeepsItsLine", start: session, grants: declares, off: true,
++			accounts: &scriptedTentAccounts{launched: map[string]TentAccount{"": numbered}},
++		},
++		{
++			name: "APolicyThatDeclaresNoAccountGetsNoSetAndResolvesNoAccount", start: session, grants: "grants: {}\n",
++			accounts: &scriptedTentAccounts{launchedErr: notRegistered},
++			wantEnv:  `'env' 'LYM_TENTED=1' 'ENGINE_QUIET=1'`,
++		},
++		{name: "AnEngineThatKeepsNoAccountsRefusesNamingThePlaceholder", start: session, grants: declares, wantErr: []string{"account_dir", "way forward"}},
++		{
++			name: "AnAccountTheEngineRefusesStartsNothing", start: session, grants: declares,
++			accounts: &scriptedTentAccounts{launchedErr: notRegistered}, wantErr: []string{"lym claude account register 5"},
++		},
++		{
++			// A dead strand of the same name left a newer record at running.
++			name: "ACodeRunFromASessionRunsOnTheAccountOfItsLiveStrandsRunNotANewerStaleOne", start: codeRun, grants: declares,
++			accounts: &scriptedTentAccounts{launched: map[string]TentAccount{"run-a": onDefault, "run-b": numbered}, next: onDefault},
++			runs: map[string]RunState{
++				"run-a": {StrandGUID: "g-dead", StrandName: "ly:writer", Outcome: runOutcomeRunning, CreatedAt: "2026-01-02T00:00:00Z"},
++				"run-b": {StrandGUID: "g1", StrandName: "ly:writer", Outcome: runOutcomeRunning, CreatedAt: "2026-01-01T00:00:00Z"},
++			},
++			strands: []reedengine.Strand{{GUID: "g1", Name: "ly:writer"}},
++			strand:  "ly:writer",
++			wantSet: numbered.Dir, wantEnv: `'env' 'ACCOUNT_HOME=/h/.claude-account2' 'ENGINE_QUIET=1'`,
++		},
++		{
++			name: "ACodeRunWhoseStrandsCannotBeReadRefuses", start: codeRun, grants: declares,
++			accounts: &scriptedTentAccounts{next: onDefault}, damagedReed: true, strand: "ly:writer",
++			wantErr: []string{"reed state file", "lym reed down"},
++		},
++		{
++			name: "ACodeRunOutsideEverySessionOnTheDefaultAccountRemovesItsVariable", start: codeRun, grants: declares,
++			accounts: &scriptedTentAccounts{next: onDefault},
++			wantSet:  onDefault.Dir, wantEnv: `'env' '-u' 'ACCOUNT_HOME' 'ENGINE_QUIET=1'`,
++		},
++		{
++			name: "ARevivalRunsOnTheAccountOfTheRunItsStrandsGUIDFinds", start: revival, grants: declares,
++			accounts: &scriptedTentAccounts{launched: map[string]TentAccount{"run-a": numbered}, next: onDefault},
++			runs:     map[string]RunState{"run-a": {StrandGUID: "g1"}}, strand: "g1",
++			wantSet: numbered.Dir, wantEnv: `'env' 'ACCOUNT_HOME=/h/.claude-account2' 'ENGINE_QUIET=1'`,
++		},
++		{
++			name: "ARevivalOfAStrandNoRunStartedRunsOnTheAccountALaunchTakesNow", start: revival, grants: declares,
++			accounts: &scriptedTentAccounts{next: numbered}, runs: map[string]RunState{"run-a": {StrandGUID: "g1"}}, strand: "g2",
++			wantSet: numbered.Dir, wantEnv: `'env' 'ACCOUNT_HOME=/h/.claude-account2' 'ENGINE_QUIET=1'`,
++		},
++		{
++			name: "ARevivalWhoseLookupMeetsAnUnreadableRunRecordRefuses", start: revival, grants: declares,
++			accounts: &scriptedTentAccounts{next: numbered}, damaged: "run-b", strand: "g2", wantErr: []string{"could not be read"},
++		},
++		{
++			name: "ARevivalOfARunThatNamesNoAccountRefuses", start: revival, grants: declares,
++			accounts: &scriptedTentAccounts{next: numbered}, runs: map[string]RunState{"run-a": {StrandGUID: "g1"}}, strand: "g1",
++			wantErr: []string{"names no account"},
++		},
++		{
++			name: "ARevivalOfAnOpenedSessionRunsOnTheAccountItOpenedOn", start: revival, grants: declares,
++			accounts: &scriptedTentAccounts{launched: map[string]TentAccount{"tok": numbered}, next: onDefault},
++			opened:   map[string]openRecord{"tok": {StrandGUID: "g2"}}, strand: "g2",
++			wantSet: numbered.Dir, wantEnv: `'env' 'ACCOUNT_HOME=/h/.claude-account2' 'ENGINE_QUIET=1'`,
++		},
++		{
++			name: "ARevivalOfAnOpenedSessionThatRecordedNoAccountRunsOnTheAccountALaunchTakesNow", start: revival, grants: declares,
++			accounts: &scriptedTentAccounts{next: numbered},
++			opened:   map[string]openRecord{"tok": {StrandGUID: "g2"}}, strand: "g2",
++			wantSet: numbered.Dir, wantEnv: `'env' 'ACCOUNT_HOME=/h/.claude-account2' 'ENGINE_QUIET=1'`,
++		},
++		{
++			// Dead strands of the same name left a session record and a run record at running.
++			name: "ACodeRunFromAnOpenedSessionRunsOnTheAccountItsLiveStrandOpenedOn", start: codeRun, grants: declares,
++			accounts: &scriptedTentAccounts{launched: map[string]TentAccount{"run-a": onDefault, "tok-a": onDefault, "tok-b": numbered}, next: onDefault},
++			runs: map[string]RunState{
++				"run-a": {StrandGUID: "g-old", StrandName: "ly:explore", Outcome: runOutcomeRunning, CreatedAt: "2026-01-02T00:00:00Z"},
++			},
++			opened:  map[string]openRecord{"tok-a": {StrandGUID: "g-dead"}, "tok-b": {StrandGUID: "g2"}},
++			strands: []reedengine.Strand{{GUID: "g2", Name: "ly:explore"}},
++			strand:  "ly:explore",
++			wantSet: numbered.Dir, wantEnv: `'env' 'ACCOUNT_HOME=/h/.claude-account2' 'ENGINE_QUIET=1'`,
++		},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			bolt := boltWithPolicy(t, tt.grants)
++			cfg := Config{Tenting: !tt.off, BoltDir: bolt, RecordsDir: t.TempDir()}
++			root := t.TempDir()
++			for name, rs := range tt.runs {
++				runDir := filepath.Join(root, name)
++				if err := os.Mkdir(runDir, 0o755); err != nil {
++					t.Fatalf("create %s: %v", runDir, err)
++				}
++				if err := saveRunState(runDir, rs); err != nil {
++					t.Fatalf("save the run record in %s: %v", runDir, err)
++				}
++			}
++			if tt.damaged != "" {
++				if err := os.Mkdir(filepath.Join(root, tt.damaged), 0o755); err != nil {
++					t.Fatalf("create the damaged run directory: %v", err)
++				}
++				if err := os.WriteFile(filepath.Join(root, tt.damaged, runStateFileName), []byte("{"), 0o644); err != nil {
++					t.Fatalf("write the damaged run record: %v", err)
++				}
++			}
++			anchor := t.TempDir()
++			for token, record := range tt.opened {
++				if err := saveOpenRecord(openSessionDir(anchor, token), record); err != nil {
++					t.Fatalf("save the record of the opened session %s: %v", token, err)
++				}
++			}
++			dotLym := filepath.Join(anchor, lymdirs.DotLymDirName)
++			if tt.strands != nil {
++				if err := reedengine.SaveState(dotLym, &reedengine.ReedState{Strands: tt.strands}); err != nil {
++					t.Fatalf("save the reed state: %v", err)
++				}
++			}
++			if tt.damagedReed {
++				if err := os.MkdirAll(dotLym, 0o755); err != nil {
++					t.Fatalf("create %s: %v", dotLym, err)
++				}
++				if err := os.WriteFile(filepath.Join(dotLym, "reed.json"), []byte("{"), 0o644); err != nil {
++					t.Fatalf("write the damaged reed state: %v", err)
++				}
++			}
++			var reader TentAccountReader
++			if tt.accounts != nil {
++				reader = *tt.accounts
++			}
++			seams := tenterSeams{
++				find:  func() string { return tenter },
++				check: func(tenting.Confinement, string, []string) (tenting.Check, error) { return tenting.Check{}, nil },
++			}
++
++			var got string
++			var err error
++			switch tt.start {
++			case session:
++				got, err = startTentSession(t, cfg, tenter, tt.accounts)
++			case revival:
++				got, err = revivalLine(shell.Posix(), cfg, root, root, inner[revival], nil, reader, revivalTentAccount(reader, root, anchor, tt.strand), seams)
++			case codeRun:
++				var confinement tenting.Confinement
++				confinement, err = codeRunConfinement(cfg, root, reader, codeRunTentAccount(reader, root, anchor, tt.strand), seams)
++				got = confinement.Line(shell.Posix(), inner[codeRun])
++			}
++
++			if len(tt.wantErr) > 0 {
++				if err == nil {
++					t.Fatalf("%s start = %q; want a refusal naming %q", tt.start, got, tt.wantErr)
++				}
++				for _, want := range tt.wantErr {
++					if !strings.Contains(err.Error(), want) {
++						t.Errorf("%s start error = %q; want it to name %q", tt.start, err, want)
++					}
++				}
++				return
++			}
++			if err != nil {
++				t.Fatalf("%s start error = %v", tt.start, err)
++			}
++			want := inner[tt.start]
++			if tt.wantEnv != "" {
++				set := ""
++				if tt.wantSet != "" {
++					set = " --set 'account_dir=" + tt.wantSet + "'"
++				}
++				want = "TENTER_CONFIG_DIR='" + filepath.Join(bolt, lymdirs.TenterConfigDirName) + "' '/opt/bin/lym' tenter run" + set + " -- " + tt.wantEnv + " 'sh' -c '" + inner[tt.start] + "'"
++			}
++			if got != want {
++				t.Errorf("%s start line = %q; want %q", tt.start, got, want)
++			}
++		})
++	}
++}
++
++// startTentSession starts a session through a Runner under cfg and answers the pane line its strand runs.
++// The session's engine reads accounts through accounts, and reads none while accounts is nil.
++func startTentSession(t *testing.T, cfg Config, tenter string, accounts *scriptedTentAccounts) (string, error) {
++	t.Helper()
++	runnerCfg := fastConfig
++	runnerCfg.Tenting, runnerCfg.BoltDir, runnerCfg.RecordsDir = cfg.Tenting, cfg.BoltDir, cfg.RecordsDir
++	reed := &fakeReed{AddStrandResult: reedengine.Strand{GUID: "strand-1"}}
++	fake := &fakeEngine{PrepareLaunch: Launch{Cmd: "launch-cmd", ResumeCmd: "resume-cmd", SessionID: "s1"}}
++	var engine Engine = fake
++	if accounts != nil {
++		engine = &tentAccountsEngine{fakeEngine: fake, scriptedTentAccounts: *accounts}
++	}
++	fx := newFixture(t, reed, engine, withConfig(runnerCfg), withTenter(tenter))
++	fx.Runner.tenter.check = func(tenting.Confinement, string, []string) (tenting.Check, error) { return tenting.Check{}, nil }
++	readyStart(reed, fake)
++	if _, err := fx.Runner.Start(Spec{Prompt: "x", Role: "writer", OutputFiles: []string{"out.md"}}); err != nil {
++		return "", err
++	}
++	if len(reed.AddStrandCalls) != 1 {
++		t.Fatalf("AddStrand calls = %d; want 1", len(reed.AddStrandCalls))
++	}
++	return reed.AddStrandCalls[0].Cmd, nil
++}
++
++// tentAccountsEngine is a fakeEngine with the opt-in TentAccountReader capability.
++type tentAccountsEngine struct {
++	*fakeEngine
++	scriptedTentAccounts
++}
++
++// scriptedTentAccounts answers a TentAccountReader's calls from fixed accounts.
++// Every start of its engine inside tenter gets ENGINE_QUIET=1.
++type scriptedTentAccounts struct {
++	// launched maps a record directory's base name to the account its launch ran on; "" answers any other directory.
++	// A directory with neither names no account.
++	launched map[string]TentAccount
++	// launchedErr refuses every launched account.
++	launchedErr error
++	// next is the account a fresh launch takes.
++	next TentAccount
++}
++
++func (s scriptedTentAccounts) TentEnv() map[string]string {
++	return map[string]string{"ENGINE_QUIET": "1"}
++}
++
++func (s scriptedTentAccounts) LaunchedTentAccount(dir string) (TentAccount, bool, error) {
++	if s.launchedErr != nil {
++		return TentAccount{}, false, s.launchedErr
++	}
++	if account, found := s.launched[filepath.Base(dir)]; found {
++		return account, true, nil
++	}
++	account, found := s.launched[""]
++	return account, found, nil
++}
++
++func (s scriptedTentAccounts) NextTentAccount() (TentAccount, error) {
++	return s.next, nil
++}
++
+ // boltDeclaringRecords returns a Bolt checkout whose policy declares the records placeholder alone.
+ func boltDeclaringRecords(t *testing.T) string {
++	t.Helper()
++	return boltWithPolicy(t, "placeholders:\n  records: {kind: dir}\n")
++}
++
++// boltWithPolicy returns a Bolt checkout whose policy's grants file holds grants.
++func boltWithPolicy(t *testing.T, grants string) string {
+ 	t.Helper()
+ 	bolt := t.TempDir()
+ 	configDir := filepath.Join(bolt, lymdirs.TenterConfigDirName)
+ 	if err := os.Mkdir(configDir, 0o755); err != nil {
+ 		t.Fatalf("create the config directory: %v", err)
+ 	}
+-	if err := os.WriteFile(filepath.Join(configDir, "grants.yaml"), []byte("placeholders:\n  records: {kind: dir}\n"), 0o644); err != nil {
++	if err := os.WriteFile(filepath.Join(configDir, "grants.yaml"), []byte(grants), 0o644); err != nil {
+ 		t.Fatalf("write the grants file: %v", err)
+ 	}
+ 	return bolt
+diff --git a/internal/shuttleengine/tentingrestart.go b/internal/shuttleengine/tentingrestart.go
+index f69298b22..1339fe81b 100644
+--- a/internal/shuttleengine/tentingrestart.go
++++ b/internal/shuttleengine/tentingrestart.go
+@@ -59,7 +59,7 @@ func (r *Runner) TentingChanged(guid string) (bool, error) {
+ 	if r.toldErr != nil {
+ 		return false, r.toldErr
+ 	}
+-	state, _, err := FindRun(r.cfg, r.anchorPath, guid)
++	state, runDir, err := FindRun(r.cfg, r.anchorPath, guid)
+ 	if err != nil {
+ 		return false, fmt.Errorf("shuttle: %q is not a shuttle strand: %w", guid, err)
+ 	}
+@@ -72,7 +72,11 @@ func (r *Runner) TentingChanged(guid string) (bool, error) {
+ 		return false, nil
+ 	}
+ 	if want {
+-		if _, _, err := r.checkSessionStart(tenterPath, Launch{GuardedPaths: state.GuardedPaths}); err != nil {
++		engine, _, err := r.engineFor(state)
++		if err != nil {
++			return false, fmt.Errorf("shuttle: resolve the engine of strand %q for its tenter check: %w", guid, err)
++		}
++		if _, _, err := r.checkSessionStart(tenterPath, Launch{GuardedPaths: state.GuardedPaths}, engine, runDir); err != nil {
+ 			return false, err
+ 		}
+ 	}
+@@ -158,7 +162,7 @@ func (run *Run) tenterAcceptsRestart(tenterPath string) bool {
+ 	run.recordMu.Lock()
+ 	guarded := run.state.GuardedPaths
+ 	run.recordMu.Unlock()
+-	_, _, err := run.runner.checkSessionStart(tenterPath, Launch{GuardedPaths: guarded})
++	_, _, err := run.runner.checkSessionStart(tenterPath, Launch{GuardedPaths: guarded}, run.engine, run.runDir)
+ 	if err == nil {
+ 		watch.refusals.Recover("shuttle: tenter accepts the restart of the session again", "strandGUID", run.state.StrandGUID)
+ 		watch.refusalNoticed = false
+diff --git a/internal/tenting/export_test.go b/internal/tenting/export_test.go
+index bf25371cd..8bffab844 100644
+--- a/internal/tenting/export_test.go
++++ b/internal/tenting/export_test.go
+@@ -7,6 +7,6 @@ package tenting
+ var CheckOf = checkOf
+ 
+ // ForAgentUnder answers ForAgent's Confinement with lym's per-user temp root at tempRoot.
+-func ForAgentUnder(tenterPath, boltDir, worktreeRoot, recordsRoot, tempRoot string) (Confinement, error) {
+-	return forAgent(tenterPath, boltDir, worktreeRoot, recordsRoot, func() (string, error) { return tempRoot, nil })
++func ForAgentUnder(tenterPath, boltDir, worktreeRoot, recordsRoot string, accountDir func() (string, error), tempRoot string) (Confinement, error) {
++	return forAgent(tenterPath, boltDir, worktreeRoot, recordsRoot, accountDir, func() (string, error) { return tempRoot, nil })
+ }
+diff --git a/internal/tenting/tenting.go b/internal/tenting/tenting.go
+index 2f4329f82..ceaed69d7 100644
+--- a/internal/tenting/tenting.go
++++ b/internal/tenting/tenting.go
+@@ -2,6 +2,7 @@
+ // It finds that binary and renders the shell line or the argument list that runs a program under `lym tenter run`.
+ // It reads such a shell line back to the line it runs, so a stored line can be wrapped again.
+ // It resolves the config directory and placeholder values an agent of a hub starts with.
++// Among those values is the config directory of the account the agent runs on.
+ // It creates each directory under lym's temp root that a declared placeholder names, the agent's TMPDIR among them.
+ // It checks a start before it is made, so a refusal or a missing layer is known before the session starts.
+ // The check also probes, from inside tenter, which of the paths it is given the started program can write.
+@@ -89,6 +90,8 @@ const (
+ 	PlaceholderCreelDir = "creel_dir"
+ 	// PlaceholderTmpdir is the agent's session directory under the temp root, which it takes as TMPDIR.
+ 	PlaceholderTmpdir = "tmpdir"
++	// PlaceholderAccountDir is the config directory of the account the agent's provider runs on.
++	PlaceholderAccountDir = "account_dir"
+ )
+ 
+ // tempDirEnv is the environment variable that names a program's temp directory.
+@@ -100,6 +103,9 @@ const hostOS = "linux"
+ // envProgram is the program that sets a started program's environment inside the confinement.
+ const envProgram = "env"
+ 
++// unsetFlag is envProgram's option that removes the variable named after it.
++const unsetFlag = "-u"
++
+ // innerShell and innerFlag are the POSIX shell tenter starts, and its flag, to run a shell line inside the confinement.
+ const (
+ 	innerShell = "sh"
+@@ -248,6 +254,9 @@ type Confinement struct {
+ 	// TempDir is the directory the program inside the confinement takes as TMPDIR;
+ 	// empty leaves TMPDIR as tenter's policy passes it on.
+ 	TempDir string
++	// Env holds the variables the program inside the confinement gets, by name, whatever tenter's policy passes on;
++	// an empty value removes its variable.
++	Env map[string]string
+ }
+ 
+ // Inside reports whether this process runs inside a tent an agent session was started in.
+@@ -352,12 +361,16 @@ func PolicyFingerprint(configDir string) (string, error) {
+ // The session directory is one per worktree root, shared by every start from that worktree,
+ // and the program inside the confinement takes it as TMPDIR.
+ // Each directory under the temp root is created when absent, so no grant names a missing path.
++// The account placeholder takes the config directory accountDir answers, called only when the policy declares it;
++// a nil accountDir names no account.
+ // An empty boltDir, for a start outside a hub, leaves tenter to find its own config directory.
+ // It fails when the grants file cannot be read or parsed, or when a declared git directory cannot be found.
+ // It fails when a records placeholder is declared and recordsRoot is empty.
++// It fails when the account placeholder is declared and the start names no account, or names one that does not resolve.
++// tenter refuses a declared placeholder with no value.
+ // It also fails when a declared directory under the temp root cannot be created or is not the user's private one.
+-func ForAgent(tenterPath, boltDir, worktreeRoot, recordsRoot string) (Confinement, error) {
+-	return forAgent(tenterPath, boltDir, worktreeRoot, recordsRoot, processTempRoot)
++func ForAgent(tenterPath, boltDir, worktreeRoot, recordsRoot string, accountDir func() (string, error)) (Confinement, error) {
++	return forAgent(tenterPath, boltDir, worktreeRoot, recordsRoot, accountDir, processTempRoot)
+ }
+ 
+ // processTempRoot answers the path of lym's per-user temp root, creating it when absent.
+@@ -370,7 +383,7 @@ func processTempRoot() (string, error) {
+ }
+ 
+ // forAgent answers ForAgent's Confinement, reading lym's per-user temp root through tempRoot.
+-func forAgent(tenterPath, boltDir, worktreeRoot, recordsRoot string, tempRoot func() (string, error)) (Confinement, error) {
++func forAgent(tenterPath, boltDir, worktreeRoot, recordsRoot string, accountDir, tempRoot func() (string, error)) (Confinement, error) {
+ 	confinement := Confinement{Tenter: tenterPath}
+ 	if boltDir == "" {
+ 		return confinement, nil
+@@ -398,6 +411,13 @@ func forAgent(tenterPath, boltDir, worktreeRoot, recordsRoot string, tempRoot fu
+ 			values[name] = path
+ 		}
+ 	}
++	if declared[PlaceholderAccountDir] {
++		dir, err := declaredAccountDir(accountDir, confinement.GrantsFile(), confinement.ApproveLine())
++		if err != nil {
++			return Confinement{}, err
++		}
++		values[PlaceholderAccountDir] = dir
++	}
+ 	gitDirs := []struct {
+ 		placeholder, checkout string
+ 		// common takes the checkout's git common directory, where false takes its own git directory.
+@@ -451,6 +471,23 @@ func forAgent(tenterPath, boltDir, worktreeRoot, recordsRoot string, tempRoot fu
+ 	return confinement, nil
+ }
+ 
++// declaredAccountDir answers the config directory accountDir names for the account placeholder a policy declares.
++// grantsFile and approveLine name the policy and its approval in the refusal of a start that names no account.
++func declaredAccountDir(accountDir func() (string, error), grantsFile, approveLine string) (string, error) {
++	dir := ""
++	if accountDir != nil {
++		var err error
++		dir, err = accountDir()
++		if err != nil {
++			return "", fmt.Errorf("tenting: resolve the account whose config directory fills the placeholder %s: %w", PlaceholderAccountDir, err)
++		}
++	}
++	if dir == "" {
++		return "", fmt.Errorf("tenting: the policy declares the placeholder %s, and this start runs on no account whose config directory fills it; way forward: start it on an engine that keeps accounts, or drop %s from the placeholders in %s and approve it with %s", PlaceholderAccountDir, PlaceholderAccountDir, grantsFile, approveLine)
++	}
++	return dir, nil
++}
++
+ // DeclaredPlaceholders answers the names of the placeholders the grants file in configDir declares.
+ // It reads the `placeholders` section alone and leaves every other check of the file to tenter.
+ // A missing config directory or grants file declares none, and tenter refuses the start that names it.
+@@ -490,6 +527,7 @@ func (c Confinement) Line(sh shell.Shell, line string) string {
+ // the value is the one the outer shell holds, which the caller sets in that shell's environment.
+ // A name the shell cannot expand is left out.
+ // A Session start also sets InsideEnv inside the confinement, and a non-empty TempDir sets TMPDIR there.
++// c's Env is applied there with its values, each removal ahead of every assignment.
+ // A non-empty ConfigDir is set for tenter alone.
+ // The zero Confinement returns line unchanged.
+ func (c Confinement) LineWithEnv(sh shell.Shell, line string, env []string) string {
+@@ -501,14 +539,26 @@ func (c Confinement) LineWithEnv(sh shell.Shell, line string, env []string) stri
+ 		words = append(words, setFlag, sh.Quote(name+"="+c.Values[name]))
+ 	}
+ 	words = append(words, "--")
+-	if len(env) > 0 || c.Session || c.TempDir != "" {
++	if len(env) > 0 || c.Session || c.TempDir != "" || len(c.Env) > 0 {
+ 		words = append(words, sh.Quote(envProgram))
++		names := slices.Sorted(maps.Keys(c.Env))
++		// env reads its options before its assignments, so every removal comes first.
++		for _, name := range names {
++			if c.Env[name] == "" {
++				words = append(words, sh.Quote(unsetFlag), sh.Quote(name))
++			}
++		}
+ 		if c.Session {
+ 			words = append(words, sh.Quote(InsideEnv+"="+insideValue))
+ 		}
+ 		if c.TempDir != "" {
+ 			words = append(words, sh.Quote(tempDirEnv+"="+c.TempDir))
+ 		}
++		for _, name := range names {
++			if c.Env[name] != "" {
++				words = append(words, sh.Quote(name+"="+c.Env[name]))
++			}
++		}
+ 		for _, entry := range env {
+ 			// The name is checked before it goes into the line unquoted.
+ 			if name, _, _ := strings.Cut(entry, "="); shellName.MatchString(name) {
+@@ -528,7 +578,8 @@ func (c Confinement) LineWithEnv(sh shell.Shell, line string, env []string) stri
+ // It also reports whether line opens with a tenter start.
+ // It reads the start in the shape Line writes in the POSIX dialect.
+ // It also reads that shape without the Program verb, as a line stored when tenter was a program of its own holds it.
+-// Any binary path, config directory, placeholders and quoted variables set inside the confinement are read past.
++// Any binary path, config directory and placeholders are read past.
++// So are the quoted variables set or removed inside the confinement.
+ // A line that does not open with either shape comes back unchanged, with false.
+ // The answer starts no tenter: a caller that must keep it confined wraps it again.
+ func Unwrap(line string) (string, bool) {
+@@ -627,6 +678,7 @@ func Absence() string {
+ // so a non-empty env is set inside the confinement by starting program through env:
+ // an empty value removes its variable, and any other sets it.
+ // A Session start also sets InsideEnv inside the confinement, and a non-empty TempDir sets TMPDIR there.
++// c's Env is applied there too, and an entry of env for the same variable takes its place.
+ // The zero Confinement returns program and args unchanged and leaves env to the caller.
+ // A ConfigDir is not set, since an argument list sets the program's environment, not tenter's:
+ // the caller sets ConfigDirEnv in tenter's own environment.
+@@ -634,11 +686,13 @@ func (c Confinement) Argv(program string, args []string, env map[string]string)
+ 	if c.Tenter == "" {
+ 		return program, args
+ 	}
+-	if c.Session || c.TempDir != "" {
+-		env = maps.Clone(env)
+-		if env == nil {
+-			env = map[string]string{}
++	if c.Session || c.TempDir != "" || len(c.Env) > 0 {
++		merged := maps.Clone(c.Env)
++		if merged == nil {
++			merged = map[string]string{}
+ 		}
++		maps.Copy(merged, env)
++		env = merged
+ 		if c.Session {
+ 			env[InsideEnv] = insideValue
+ 		}
+@@ -653,7 +707,7 @@ func (c Confinement) Argv(program string, args []string, env map[string]string)
+ 		// env reads its options before its assignments, so every removal comes first.
+ 		for _, name := range names {
+ 			if env[name] == "" {
+-				argv = append(argv, "-u", name)
++				argv = append(argv, unsetFlag, name)
+ 			}
+ 		}
+ 		for _, name := range names {
+diff --git a/internal/tenting/tenting_test.go b/internal/tenting/tenting_test.go
+index a68b59d86..eb3e4272e 100644
+--- a/internal/tenting/tenting_test.go
++++ b/internal/tenting/tenting_test.go
+@@ -143,6 +143,13 @@ func TestConfinement_Line(t *testing.T) {
+ 			[]string{"FEED_TOKEN=secret"},
+ 			`'/opt/bin/lym' tenter run -- 'env' 'LYM_TENTED=1' FEED_TOKEN="$FEED_TOKEN" 'sh' -c 'claude'`,
+ 		},
++		{
++			"SetsItsOwnVariablesWithTheirValuesAndRemovesEmptyOnesFirst",
++			tenting.Confinement{Tenter: "/opt/bin/lym", Session: true, Env: map[string]string{"QUIET": "1", "HOME_DIR": ""}},
++			"claude",
++			[]string{"FEED_TOKEN=secret"},
++			`'/opt/bin/lym' tenter run -- 'env' '-u' 'HOME_DIR' 'LYM_TENTED=1' 'QUIET=1' FEED_TOKEN="$FEED_TOKEN" 'sh' -c 'claude'`,
++		},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+@@ -184,6 +191,12 @@ func TestUnwrap(t *testing.T) {
+ 			"claude",
+ 			true,
+ 		},
++		{
++			"ReadsPastTheVariablesRemovedInside",
++			`'/opt/bin/lym' tenter run --set 'account_dir=/h/.claude' -- 'env' '-u' 'HOME_DIR' 'LYM_TENTED=1' 'QUIET=1' 'sh' -c 'claude'`,
++			"claude",
++			true,
++		},
+ 		{
+ 			"KeepsWhatRunsAfterTenter",
+ 			`'/opt/bin/lym' tenter run -- 'sh' -c 'claude'; : > '/r/m'; 'lym' reed remove --name "$LYM_STRAND_NAME" --detach; exit`,
+@@ -255,6 +268,13 @@ func TestConfinement_Argv(t *testing.T) {
+ 			"/opt/bin/lym",
+ 			[]string{"tenter", "run", "--", "env", "TMPDIR=/t/s1", "/usr/bin/claude", "--continue"},
+ 		},
++		{
++			"SetsItsOwnVariablesUnderTheCallersEntries",
++			tenting.Confinement{Tenter: "/opt/bin/lym", Env: map[string]string{"CLAUDE_CONFIG_DIR": "/a", "QUIET": "1"}},
++			map[string]string{"CLAUDE_CONFIG_DIR": ""},
++			"/opt/bin/lym",
++			[]string{"tenter", "run", "--", "env", "-u", "CLAUDE_CONFIG_DIR", "QUIET=1", "/usr/bin/claude", "--continue"},
++		},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+@@ -300,6 +320,10 @@ func TestForAgent(t *testing.T) {
+ 		boltLinked bool
+ 		// noRecords starts an agent whose worktree has no records worktree.
+ 		noRecords bool
++		// account is the config directory of the account the start runs on; empty with no accountErr names no account.
++		account string
++		// accountErr is the error the account's resolution answers.
++		accountErr error
+ 		// wantValues maps each placeholder to its value.
+ 		// "bolt", "worktree", "records", "temp" and the paths under each stand for the start's paths;
+ 		// "temp/session" stands for the session directory, and any other value is the path itself.
+@@ -334,6 +358,16 @@ func TestForAgent(t *testing.T) {
+ 			grants:     "placeholders:\n  lym_temp: {kind: dir}\n  creel_dir: {kind: dir}\n  tmpdir: {kind: dir}\n",
+ 			wantValues: map[string]string{"lym_temp": "temp", "creel_dir": "temp/creel", "tmpdir": "temp/session"},
+ 		},
++		{
++			name: "SetsTheAccountsConfigDir", grants: "placeholders:\n  account_dir: {kind: dir}\n", account: "/home/u/.claude-account2",
++			wantValues: map[string]string{"account_dir": "/home/u/.claude-account2"},
++		},
++		{
++			name: "AnUndeclaredAccountIsNeverResolved", grants: "placeholders:\n  worktree: {kind: dir}\n", accountErr: errors.New("account 5 is not registered"),
++			wantValues: map[string]string{"worktree": "worktree"},
++		},
++		{name: "ADeclaredAccountWithNoAccountToNameFails", grants: "placeholders:\n  account_dir: {kind: dir}\n", wantErr: true},
++		{name: "ADeclaredAccountThatDoesNotResolveFails", grants: "placeholders:\n  account_dir: {kind: dir}\n", accountErr: errors.New("account 5 is not registered"), wantErr: true},
+ 		{name: "ADeclaredRecordsWorktreeThatIsMissingFails", grants: "placeholders:\n  records: {kind: dir}\n", noRecords: true, wantErr: true},
+ 		{name: "AnUnparsableGrantsFileFails", grants: "placeholders: [\n", wantErr: true},
+ 	}
+@@ -353,7 +387,11 @@ func TestForAgent(t *testing.T) {
+ 				recordsRoot = ""
+ 			}
+ 			tempRoot := t.TempDir()
+-			got, err := tenting.ForAgentUnder("/opt/bin/lym", bolt, worktree, recordsRoot, tempRoot)
++			var accountDir func() (string, error)
++			if tt.account != "" || tt.accountErr != nil {
++				accountDir = func() (string, error) { return tt.account, tt.accountErr }
++			}
++			got, err := tenting.ForAgentUnder("/opt/bin/lym", bolt, worktree, recordsRoot, accountDir, tempRoot)
+ 			if tt.wantErr {
+ 				if err == nil {
+ 					t.Errorf("ForAgent() = %+v; want an error", got)
