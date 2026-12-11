@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T20:25:26Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T06:41:05Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## tenter-config-dir-in-bolt
@@ -644,6 +644,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-11 06:41 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-10 20:25 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `tenter-config-di-followup-9cd3e7`, `tenter-config-di-followup-606710`, `reed-replay-rewrap`, `daemon-in-tent`, `tenting-read-fails-closed`; notes gone: none, because Each note touches a different package (E2 the closed area's areaengine and needs a Discussion, E4 fabricengine's Bolt pull, B1 reedengine, B2 proc and the daemon starters, B3 gatecli and claudecli config loading), so each is a group of one, and none is marked due, so all wait for a later line.
 - 12-10 20:24 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-10 20:17 board-write by operator: changed P7 closed-area: order; changed R2 area-trial-lyt: depends_on; changed E1 area-network-policy: depends_on; changed T3 tent-gate-family: depends_on; changed T5 worktree-config-no-exec: depends_on; changed T6 tent-policy-probe: depends_on; changed B1 reed-replay-rewrap: depends_on; changed B2 daemon-in-tent: depends_on; removed T2 tenter-config-dir-in-bolt
