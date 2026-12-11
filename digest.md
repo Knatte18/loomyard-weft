@@ -1,7 +1,25 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T10:10:07Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T10:10:21Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## tenter-config-di-followup-606710
+
+- 12-11 10:10 landing by ly:DOBBY: tenter-config-di-followup-606710: landed as 8ba2f25e9927
+- 12-11 09:48 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-11 09:48 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-11 09:48 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-11 09:48 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F3: option (a). The decision posts when the content differs from the state the dobby last saw; a first read has nothing to differ from, so it sets the baseline silently. The fixer adds one sentence to watchTenterPolicy's doc comment and to the tenter policy watch section of internal/dobbyengine/doc.go saying a change made before a machine's first read shows only at the next launch's or restart's refusal. F1 is resolved; F2, F4 and F5 fixes still need the next round's review.
+- 12-11 09:31 settle by ly:AUTONOMY: relayed ly:orch's answer to question #7279 to ly:tenter-config-di-followup-606710:darn, because the orch answered the forward of the question
+- 12-11 09:30 settle by ly:orch: decision add: Detect a _tenter/ change in the dobby tick, not in every Bolt pull caller, because One check in one place sees a _tenter/ change whichever pull brought it, board writes included, without threading a result through every caller or crossing the fabric and orchroute boundaries; this is the narrowest cut that still covers every real case.
+- 12-11 09:30 settle by ly:AUTONOMY: handed question #7279 on to ly:orch, because the answerer escalated: The question asks a design choice the record leaves open. The entry's body says "Each pull caller reads it above fabric and, when the `_tenter/` directory changed, tells the orch the tenter approve line", which points at every caller, as plan (a) does. It does not say how callers below creelcli/orchroute (boardengine, hubreconcile) or inside the fabric boundary (fabriccli) reach the orch: the notice seam, the PulledPaths field in the Bolt pull rule, and the tenting helper are new design. Cut (b) would drop callers the body names as in scope, a scope call only the orch can make. The decision record's Scope, Decisions and Constraints sections are empty, and the run has no plan, so nothing settles either option. Part (1), the fabricengine test for SpawnDetachedPush under tenting.Inside, follows the body's "the test fits a fabric broad flow test" and needs no call.
+- 12-11 09:30 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
+- 12-11 09:30 settle by ly:AUTONOMY: started an answerer for question #7279 from ly:tenter-config-di-followup-606710:darn, because the answerer-start row gives lym the start at the run's level
+- 12-11 09:26 run-start by ly:DOBBY: started the run's first pass
+- 12-11 08:50 board-write by ly:orch: changed T1 tenter-config-di-followup-606710: released, status draft → none, because autonomy draft offer #7274: no operator hold found in the entry or closed-area body
+- 12-11 08:50 board-write by ly:orch: changed T1 tenter-config-di-followup-606710: depends_on, because autonomy draft offer #7274: no operator hold in the entry or project; wait on the tasks sharing a module label
+- 12-11 08:39 board-write by ly:triage: changed T1 tenter-config-di-followup-606710: body, handle E4 → T1, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft; merged E12 fabric-push-in-tent into tenter-config-di-followup-606710, because triage agent: E4 and E12 both change internal/fabricengine (Bolt pull paths and SpawnDetachedPush), so the same-package rule bundles them into one darn task with profile solid
+- 12-10 20:00 board-write by operator: created E4 tenter-config-di-followup-606710 (note)
 
 ## tent-policy-prob-followup-5959d9
 
@@ -101,23 +119,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 09:10 board-write by ly:orch: changed T2 run-watch-halted-while-running: profile none → light, recipe none → darn, because operator 2026-12-11 triage go-ahead on items 1-7
 - 12-11 09:10 board-write by ly:orch: changed T2 run-watch-halted-while-running: handle B1 → T2, kind note → task, status none → draft, because operator 2026-12-11 triage go-ahead on items 1-7
 - 12-11 08:59 board-write by ly:orch: created B1 run-watch-halted-while-running (note), because three false run-watch stop lines on 2026-12-11 for runs that batten status read as running
-
-## tenter-config-di-followup-606710
-
-- 12-11 09:48 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-11 09:48 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-11 09:48 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-11 09:48 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F3: option (a). The decision posts when the content differs from the state the dobby last saw; a first read has nothing to differ from, so it sets the baseline silently. The fixer adds one sentence to watchTenterPolicy's doc comment and to the tenter policy watch section of internal/dobbyengine/doc.go saying a change made before a machine's first read shows only at the next launch's or restart's refusal. F1 is resolved; F2, F4 and F5 fixes still need the next round's review.
-- 12-11 09:31 settle by ly:AUTONOMY: relayed ly:orch's answer to question #7279 to ly:tenter-config-di-followup-606710:darn, because the orch answered the forward of the question
-- 12-11 09:30 settle by ly:orch: decision add: Detect a _tenter/ change in the dobby tick, not in every Bolt pull caller, because One check in one place sees a _tenter/ change whichever pull brought it, board writes included, without threading a result through every caller or crossing the fabric and orchroute boundaries; this is the narrowest cut that still covers every real case.
-- 12-11 09:30 settle by ly:AUTONOMY: handed question #7279 on to ly:orch, because the answerer escalated: The question asks a design choice the record leaves open. The entry's body says "Each pull caller reads it above fabric and, when the `_tenter/` directory changed, tells the orch the tenter approve line", which points at every caller, as plan (a) does. It does not say how callers below creelcli/orchroute (boardengine, hubreconcile) or inside the fabric boundary (fabriccli) reach the orch: the notice seam, the PulledPaths field in the Bolt pull rule, and the tenting helper are new design. Cut (b) would drop callers the body names as in scope, a scope call only the orch can make. The decision record's Scope, Decisions and Constraints sections are empty, and the run has no plan, so nothing settles either option. Part (1), the fabricengine test for SpawnDetachedPush under tenting.Inside, follows the body's "the test fits a fabric broad flow test" and needs no call.
-- 12-11 09:30 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-11 09:30 settle by ly:AUTONOMY: started an answerer for question #7279 from ly:tenter-config-di-followup-606710:darn, because the answerer-start row gives lym the start at the run's level
-- 12-11 09:26 run-start by ly:DOBBY: started the run's first pass
-- 12-11 08:50 board-write by ly:orch: changed T1 tenter-config-di-followup-606710: released, status draft → none, because autonomy draft offer #7274: no operator hold found in the entry or closed-area body
-- 12-11 08:50 board-write by ly:orch: changed T1 tenter-config-di-followup-606710: depends_on, because autonomy draft offer #7274: no operator hold in the entry or project; wait on the tasks sharing a module label
-- 12-11 08:39 board-write by ly:triage: changed T1 tenter-config-di-followup-606710: body, handle E4 → T1, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft; merged E12 fabric-push-in-tent into tenter-config-di-followup-606710, because triage agent: E4 and E12 both change internal/fabricengine (Bolt pull paths and SpawnDetachedPush), so the same-package rule bundles them into one darn task with profile solid
-- 12-10 20:00 board-write by operator: created E4 tenter-config-di-followup-606710 (note)
 
 ## reed-replay-rewr-followup-f23a98
 
