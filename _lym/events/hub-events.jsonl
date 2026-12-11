@@ -4478,3 +4478,4 @@
 {"time":"2026-12-11T07:44:50.167120446Z","id":"94301965df0f7159","machine":"neve","actor":"ly:DOBBY","slug":"typescript-hub-trial","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-11T07:44:51.187935534Z","id":"efe795a6c8eef987","machine":"neve","actor":"ly:orch","handle":"B8","slug":"sandbox-doc-wiki-stale","kind":"board-write","what":"created B8 sandbox-doc-wiki-stale (note)","why":""}
 {"time":"2026-12-11T07:45:34.328818673Z","id":"a692b14a8031b91f","machine":"neve","actor":"ly:orch","handle":"E5","slug":"heddle-ignore-vs-exclude","kind":"board-write","what":"removed E5 heddle-ignore-vs-exclude","why":""}
+{"time":"2026-12-11T07:47:37.137534234Z","id":"40389185ceec3007","machine":"neve","actor":"ly:AUTONOMY","slug":"typescript-hub-trial","kind":"settle","what":"started an answerer for question #7243 from ly:typescript-hub-trial:darn","why":"the answerer-start row gives lym the start at the run's level","class":"lym-settle"}

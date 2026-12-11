@@ -1,7 +1,19 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T07:45:34Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T07:47:37Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## typescript-hub-trial
+
+- 12-11 07:47 settle by ly:AUTONOMY: started an answerer for question #7243 from ly:typescript-hub-trial:darn, because the answerer-start row gives lym the start at the run's level
+- 12-11 07:44 run-start by ly:DOBBY: started the run's first pass
+- 12-11 07:44 board-write by ly:orch: changed T2 typescript-hub-trial: released, status draft → none
+- 12-11 07:44 board-write by ly:orch: changed T2 typescript-hub-trial: body
+- 12-11 07:41 board-write by ly:orch: changed T2 typescript-hub-trial: profile none → driver, recipe none → darn
+- 12-11 07:41 board-write by ly:orch: changed T2 typescript-hub-trial: handle F2 → T2, kind note → task, status none → draft
+- 12-11 07:41 board-write by ly:orch: changed F2 typescript-hub-trial: body
+- 12-11 07:34 board-write by ly:orch: changed F2 typescript-hub-trial: body
+- 12-11 07:30 board-write by ly:orch: created F2 typescript-hub-trial (note)
 
 ## E5 heddle-ignore-vs-exclude
 
@@ -11,17 +23,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## B8 sandbox-doc-wiki-stale
 
 - 12-11 07:44 board-write by ly:orch: created B8 sandbox-doc-wiki-stale (note)
-
-## typescript-hub-trial
-
-- 12-11 07:44 run-start by ly:DOBBY: started the run's first pass
-- 12-11 07:44 board-write by ly:orch: changed T2 typescript-hub-trial: released, status draft → none
-- 12-11 07:44 board-write by ly:orch: changed T2 typescript-hub-trial: body
-- 12-11 07:41 board-write by ly:orch: changed T2 typescript-hub-trial: profile none → driver, recipe none → darn
-- 12-11 07:41 board-write by ly:orch: changed T2 typescript-hub-trial: handle F2 → T2, kind note → task, status none → draft
-- 12-11 07:41 board-write by ly:orch: changed F2 typescript-hub-trial: body
-- 12-11 07:34 board-write by ly:orch: changed F2 typescript-hub-trial: body
-- 12-11 07:30 board-write by ly:orch: created F2 typescript-hub-trial (note)
 
 ## window-home-follows-move
 
@@ -620,8 +621,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 08:25 board-write by ly:orch: changed T1 heddle-files-per-target: profile none → light
 - 12-10 08:25 board-write by ly:orch: changed T1 heddle-files-per-target: handle E7 → T1, kind note → task, status none → draft
 - 12-10 07:50 board-write by ly:orch: changed E7 heddle-files-per-target: body
-- 12-10 07:47 board-write by ly:orch: changed E7 heddle-files-per-target: depends_on
-- 12-10 07:47 board-write by ly:orch: created E7 heddle-files-per-target (note)
 
 ## raddle-store-prune
 
@@ -654,7 +653,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 07:48 settle by ly:AUTONOMY: relayed ly:orch's answer to question #7009 to ly:test-speed-deep-analysis:darn, because the orch answered the forward of the question
 - 12-10 07:48 settle by ly:AUTONOMY: handed question #7009 on to ly:orch, because the answerer escalated: The core plan fits the entry's Limits and could be allowed on their own: the entry's Limits line allows "At most 24 gate calls in total, `lym gate test --wait --no-carry --host local --tier <n> ./<pkg> -- -count=1 -v`, from this worktree, one at a time in the foreground: per package at most two tier1 calls and two tier2 calls, plus at most 12 calls that run one test or one group with `-run`". The asker's (A) stays within two tier1 and two tier2 calls per package, and (B) stays within 12 `-run` calls, for 24 at most. The asker also asks to allow or refuse two additions, and neither the entry nor the decision record mentions either: (1) the bash `time` keyword in front of each call, and (2) GIT_TRACE2_EVENT and GIT_TRACE2_ENV_VARS set in the environment of the (B) calls, writing git trace files under .scratch. The record's Decisions and Constraints sections are empty, and the run has no plan. The Limits line fixes the call shape, and the git trace adds work to each git process, which could skew the very timings the report measures. Whether to allow either addition is a design choice the record leaves open, so it goes to the orch.
 - 12-10 07:48 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-10 07:47 settle by ly:AUTONOMY: started an answerer for question #7009 from ly:test-speed-deep-analysis:darn, because the answerer-start row gives lym the start at the run's level
 
 ## purity-guard-matches-runget
 
@@ -666,9 +664,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 07:56 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-10 07:55 settle by ly:AUTONOMY: started an answerer for question #7013 from ly:purity-guard-matches-runget:darn, because the answerer-start row gives lym the start at the run's level
 - 12-10 07:49 run-start by ly:DOBBY: started the run's first pass
-- 12-10 07:46 board-write by ly:orch: changed T5 purity-guard-matches-runget: released, status draft → none
-- 12-10 07:46 board-write by ly:orch: changed T5 purity-guard-matches-runget: profile none → light
-- 12-10 07:46 board-write by ly:orch: changed T5 purity-guard-matches-runget: handle B1 → T5, kind note → task, status none → draft
 
 ## orch-prompt-in-bolt
 
@@ -676,18 +671,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 07:49 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-10 07:49 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
 - 12-10 07:49 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter ruling F1: option (a), keep ORCH.md as built. The board entry's change lists the file's contents as the role, the glossary and every orch-prompt heddle entry; ORCH.md holds all three and its intro points to HEDDLE.md for the entries every session of the orch's engine gets. Option (b) would go past that list and add open design work. The ruling leaves no fixer work; round 2 holds no BLOCKING finding and no red live gate, and F2-F4 are resolved.
-- 12-10 07:46 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-10 07:46 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-10 07:46 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-10 07:46 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling F1: keep ORCH.md as built. The board entry's 'What was seen' defines the orch's system prompt as the role, the glossary (the shipped lym-glossary orch-prompt entry) and the orch-prompt entries, and its second bullet lists exactly those; the intro already names the claude-prompt/agents-prompt entries HEDDLE.md shows. The ruling leaves no fixer work. Continue because the judge's CONTINUE verdict stands apart from F1: F2 (design, MEDIUM, gating) and F3/F4 have fixes committed that no fresh reviewer has read, and round 2's focus checks them.
 
 ## setup-context-cuts
 
 - 12-10 07:49 landing by ly:DOBBY: setup-context-cuts: landed as 7606aaea27ea
-
-## E4 setup-context-cu-followup-3e965b
-
-- 12-10 07:46 board-write by ly:orch: changed E4 setup-context-cu-followup-3e965b: status none → done
 
 ## Events with no entry
 
