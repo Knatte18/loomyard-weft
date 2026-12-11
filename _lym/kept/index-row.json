@@ -1,0 +1,16 @@
+{
+  "slug": "gate-tier-refusal-pointer",
+  "handle": "T4",
+  "title": "gate test: --tier refusal for tier3 and for a package target gives no pointer",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "8d54ca18f562caa583eb1fb17ba5c6dc8d9fda78",
+  "landing_time": "2026-12-11T16:54:51Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
