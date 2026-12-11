@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T08:16:03Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T08:16:04Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## orch-exit-resumes
 
+- 12-11 08:16 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-11 08:16 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-11 08:16 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-11 08:15 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling F1: accept the gap. The board entry's fresh fallback is the one launchOrch already has, so the exit note joins the exit relaunch's own launch, resumed or fresh. The watcher's later restart after a refusal seen at the first turn end is the existing fresh restart that every resume shares, and it stays as before. No BLOCKING finding is open, the live gate is not red, and the fixer already fixed F2.
