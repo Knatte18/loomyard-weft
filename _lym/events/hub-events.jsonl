@@ -5443,3 +5443,4 @@
 {"time":"2026-12-11T16:46:21.150931236Z","id":"d6e3f56ff0275972","machine":"neve","actor":"ly:DOBBY","slug":"raddle-files-rel-followup-772b50","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-11T16:46:21.97808844Z","id":"520aac9563f69fde","machine":"neve","actor":"ly:orch","handle":"T14","slug":"tented-token-ren-followup-53dc8a","kind":"board-write","what":"changed T14 tented-token-ren-followup-53dc8a: released, status draft → none","why":""}
 {"time":"2026-12-11T16:46:23.87809825Z","id":"81e00eb7064c4a02","machine":"neve","actor":"ly:DOBBY","slug":"tented-token-ren-followup-53dc8a","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-11T16:47:56.708600853Z","id":"a9713cffbf711850","machine":"neve","actor":"operator","handle":"T22","slug":"farm-over-ssh-only","kind":"board-write","what":"removed T22 farm-over-ssh-only","why":""}
