@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T12:53:46Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T12:53:53Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E6 tented-token-renew-ahead
+
+- 12-11 12:53 board-write by ly:orch: created E6 tented-token-renew-ahead (note)
 
 ## beam-ready-skips-owner-check
 
