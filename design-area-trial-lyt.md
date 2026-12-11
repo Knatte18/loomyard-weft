@@ -2,7 +2,7 @@
 
 `area-trial-lyt` · Note · research, shed, creel, slack, farm
 
-Depends on: [`tenter-config-dir-in-bolt`](design-tenter-config-dir-in-bolt.md), [`area-network-policy`](design-area-network-policy.md)
+Depends on: [`area-network-policy`](design-area-network-policy.md)
 
 ## Why
 

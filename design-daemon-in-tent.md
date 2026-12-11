@@ -2,8 +2,6 @@
 
 `daemon-in-tent` · Note · bug, shuttle, creel, farm
 
-Depends on: [`tenter-config-dir-in-bolt`](design-tenter-config-dir-in-bolt.md)
-
 ## What was seen
 
 A lym verb a tented agent calls starts a detached daemon when none answers:

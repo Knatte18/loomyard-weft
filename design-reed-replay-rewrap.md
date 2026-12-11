@@ -2,8 +2,6 @@
 
 `reed-replay-rewrap` · Note · bug, reed, shuttle
 
-Depends on: [`tenter-config-dir-in-bolt`](design-tenter-config-dir-in-bolt.md)
-
 ## What was seen
 
 `<wt>/.lym/reed.json` stores each strand's `cmd` and `resumeCmd`,

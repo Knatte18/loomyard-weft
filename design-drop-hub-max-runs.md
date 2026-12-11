@@ -1,6 +1,6 @@
 # Merge the hub config layer and P0's config into one
 
-`drop-hub-max-runs` · Task · enhancement, dobby, config, reconcile · landing · Finalize
+`drop-hub-max-runs` · Task · enhancement, dobby, config, reconcile · done
 
 ## The problem
 

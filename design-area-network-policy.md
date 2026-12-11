@@ -2,8 +2,6 @@
 
 `area-network-policy` · Note · enhancement, shuttle, claude
 
-Depends on: [`tenter-config-dir-in-bolt`](design-tenter-config-dir-in-bolt.md)
-
 ## What was decided (operator, 2026-12-08)
 
 Agents must never be able to send the local source code anywhere in bulk.

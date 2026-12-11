@@ -2,7 +2,7 @@
 
 `tent-policy-probe` · Task · enhancement, shuttle, claude
 
-Depends on: [`tenter-config-dir-in-bolt`](design-tenter-config-dir-in-bolt.md), [`worktree-config-no-exec`](design-worktree-config-no-exec.md)
+Depends on: [`worktree-config-no-exec`](design-worktree-config-no-exec.md)
 
 ## Why
 

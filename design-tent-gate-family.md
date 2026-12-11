@@ -2,8 +2,6 @@
 
 `tent-gate-family` · Task · bug, gate, drift, webster, profiles · running · Darn-Write
 
-Depends on: [`tenter-config-dir-in-bolt`](design-tenter-config-dir-in-bolt.md)
-
 ## Why
 
 The study `docs/research/llm-code-run-unconfined.md` (paths 1, 3, 4, 5 and 6) maps where a run's driver,
