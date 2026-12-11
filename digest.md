@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T09:56:27Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T09:56:29Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T2 tmux-verbs-outside-tent
+## tmux-verbs-outside-tent
 
+- 12-11 09:56 run-start by ly:DOBBY: started the run's first pass
 - 12-11 09:56 board-write by ly:orch: changed T2 tmux-verbs-outside-tent: released, status draft → none, because operator 2026-12-11 go-ahead on items 1, 3, 4, 5 and 6
 - 12-11 09:55 board-write by ly:orch: created T2 tmux-verbs-outside-tent (task), because operator 2026-12-11 go-ahead item 1 (tenter answers): design open, motif
 
