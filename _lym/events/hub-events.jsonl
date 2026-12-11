@@ -4540,3 +4540,4 @@
 {"time":"2026-12-11T08:01:13.531523073Z","id":"e7cbf995dd934ace","machine":"neve","actor":"ly:AUTONOMY","kind":"settle","what":"mailed ly:orch the notice item with its info instruction","why":"the info verdict of the item's row","class":"lym-settle"}
 {"time":"2026-12-11T08:01:13.80491447Z","id":"66105c69f92038ca","machine":"neve","actor":"ly:DOBBY","slug":"orch-exit-resumes","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-11T08:02:22.408731513Z","id":"b1a9a70a5181b20b","machine":"neve","actor":"ly:orch","handle":"T9","slug":"sync-field-never-clears","kind":"board-write","what":"changed T9 sync-field-never-clears: released","why":""}
+{"time":"2026-12-11T08:06:34.217813894Z","id":"6c0be4bf6e19f000","machine":"neve","actor":"ly:DOBBY","slug":"sync-field-never-clears","kind":"run-start","what":"started the run's first pass","why":""}

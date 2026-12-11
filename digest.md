@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T08:02:22Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T08:06:34Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T9 sync-field-never-clears
+## sync-field-never-clears
 
+- 12-11 08:06 run-start by ly:DOBBY: started the run's first pass
 - 12-11 08:02 board-write by ly:orch: changed T9 sync-field-never-clears: released
 - 12-11 08:01 board-write by ly:orch: changed T9 sync-field-never-clears: released, status draft → none
 - 12-11 08:00 board-write by ly:orch: changed T9 sync-field-never-clears: profile none → solid, recipe none → darn
