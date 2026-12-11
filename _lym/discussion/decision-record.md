@@ -10,6 +10,12 @@ Seen: in a hub's prime orch session, Claude Code's session title showed the firs
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-11): No test seam: launch lines already name every session; the reported title is not reproducible from lym's launch or transcript
+
+Decision: Change no code. Every lym launch and resume passes --name with the strand name, every transcript on this machine carries it, and reed's name watchdog repairs a drift. The title the operator saw most likely came from Claude Code's own display, such as the Remote Control session list, which lym does not set. The run lands its findings in the change description and stops.
+
+Rationale: The run found no defect in lym and no transcript with the skill-load text as its title; a change without a reproducible fault would be guesswork.
+
 ## Constraints
 
 ## Auto-mode assumptions
