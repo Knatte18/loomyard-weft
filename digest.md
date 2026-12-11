@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## pr-record-committer-doc
 
+- 12-11 18:12 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-11 18:12 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-11 18:12 settle by ly:AUTONOMY: batched the held-turn notice #7497 of ly:pr-record-committer-doc:darn, because an answerer works on its question #7496
 - 12-11 18:11 settle by ly:AUTONOMY: started an answerer for question #7496 from ly:pr-record-committer-doc:darn, because the answerer-start row gives lym the start at the run's level
