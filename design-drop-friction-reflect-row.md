@@ -1,6 +1,6 @@
 # Drop the stub Friction-Reflect row once no run can stand at it
 
-`drop-friction-reflect-row` · Task · enhancement, loom, shed, friction
+`drop-friction-reflect-row` · Task · enhancement, loom, shed, friction · starting · Worktree-Create
 
 Depends on: [`finalize-narrow-tiers`](design-finalize-narrow-tiers.md)
 
