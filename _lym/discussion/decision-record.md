@@ -34,3 +34,14 @@ The autonomy module then forwards a draft offer for each filed task, and the orc
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-34b548 -->
+- Ruled by arbiter on 2026-12-11, on finding F2, at round 1 at Code-Bouncer of run raddle-files-released: Option (b). Keep releasing filed tasks in the filing write, per the operator decision that raddle never files drafts. The fixer rewrites the comment at internal/loomcli/raddlewiring.go:249-250 so it says a filed task may already have started when the parent reads the steps warning, and no longer says the parent is told before the runs start.
+<!-- /lym:ruling arbiter-r1-34b548 -->
+
+<!-- lym:ruling arbiter-r1-772b50 -->
+- Ruled by arbiter on 2026-12-11, on finding F3, at round 1 at Code-Bouncer of run raddle-files-released: Option (a). Accept the gap: a part under a park is filed draft, because the board refuses to release a parked task. After the park lifts it stays draft until someone releases it by hand, and the autonomy module never offers it. The code and the docs that already state this stay as they are.
+  Follow-up work outside the run, filed as the board note raddle-files-rel-followup-772b50 (Release raddle-filed parts once their park lifts).
+<!-- /lym:ruling arbiter-r1-772b50 -->
