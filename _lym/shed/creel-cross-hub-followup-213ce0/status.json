@@ -1,12 +1,11 @@
 {
-  "current_producer": "Code-Bouncer",
+  "current_producer": "Code-Burler-Review",
   "state": "running",
   "error": "",
-  "pending_by": "shed",
   "pause_requested": false,
   "activity": {
-    "now": "Code-Bouncer",
-    "last": "Code-Bouncer → awaiting",
+    "now": "Code-Burler-Review",
+    "last": "Code-Bouncer → bounced to Code-Burler-Review",
     "wait": ""
   },
   "history": [
@@ -160,6 +159,16 @@
       "output": "/home/knatte/Code/loomyard-LYMHUB/creel-cross-hub-followup-213ce0/_lym/reviews/code/round-1-bouncer-ledger.md",
       "at": "2026-12-11T14:40:11Z",
       "started_at": "2026-12-11T14:39:44Z"
+    },
+    {
+      "producer": "Code-Bouncer",
+      "outcome": "stuck",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/creel-cross-hub-followup-213ce0/_lym/reviews/code/round-1-bouncer-ledger.md",
+      "at": "2026-12-11T14:41:02Z",
+      "started_at": "2026-12-11T14:41:02Z",
+      "budget_exempt": true,
+      "routed_to": "Code-Burler-Review",
+      "by": "shed"
     }
   ],
   "product": {
