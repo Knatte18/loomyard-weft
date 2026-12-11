@@ -1,0 +1,33 @@
+{
+  "verdict": "resume",
+  "reason": "Code review round 1 escalated with cause decision and two decision findings, F2 and F3.\nIt has no BLOCKING finding and no refusal, and the round is below the hard cap.\nThe task's scope closed at this first Code-Review round, so I ruled both findings, since rulings are open at autonomy full.\nF2 (the steps warning reaches the parent after the filed task is released): the board entry's operator decision (2026-12-11) says raddle files its tasks released, never as drafts.\nHolding such a task draft (option a) would go against that decision. With F1's guard, a held task would also never be offered.\nSo the release stays in the filing write (option b).\nA run that starts anyway meets the refusal of the step its session is refused, so the case fails safe.\nThe comment at internal/loomcli/raddlewiring.go:249-250 wrongly says the parent is told before the runs start.\nCorrecting it is fixer work, so F2 is ruled in scope on the continue.\nF3 (a part under a park is filed draft): the board refuses any write that releases a task under a park (checkParkedReleases), so filing it released is impossible inside this entry's goal.\nThe FileRaddle doc and the change description already state that a parked part stays draft until it is released by hand, so this leaves no fixer work.\nA release that follows the lifting of the park is new work outside this entry, so it is filed as a follow-up.\nF1, F4 and F5 were fixed in round 1 and are re-reviewed in round 2.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling continue raddle-files-released --in-scope F2 --why \"Arbiter rulings: F2 keeps the release in the filing write, as the operator decision says raddle files tasks released and never draft; the fixer rewrites the comment at internal/loomcli/raddlewiring.go:249-250 to say a filed task may already have started when the parent reads the steps warning. F3 accepts the gap: a part under a park stays draft, since the board refuses to release a parked task; the docs already state this; a release after the park lifts goes to a follow-up board note.\""
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/raddle-files-released/_lym/shed/raddle-files-released/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/raddle-files-released/_lym/shed/raddle-files-released/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step raddle-files-released --until-stop --arbiter-attempt 1",
+  "rulings": [
+    {
+      "finding": "F2",
+      "call": "Option (b). Keep releasing filed tasks in the filing write, per the operator decision that raddle never files drafts. The fixer rewrites the comment at internal/loomcli/raddlewiring.go:249-250 so it says a filed task may already have started when the parent reads the steps warning, and no longer says the parent is told before the runs start."
+    },
+    {
+      "finding": "F3",
+      "call": "Option (a). Accept the gap: a part under a park is filed draft, because the board refuses to release a parked task. After the park lifts it stays draft until someone releases it by hand, and the autonomy module never offers it. The code and the docs that already state this stay as they are.",
+      "follow_up": {
+        "title": "Release raddle-filed parts once their park lifts",
+        "body": "Raddle files its tasks released, but a part that stands under a park is filed draft, since the board refuses to release a parked task.\nWhen the park is lifted, that part stays draft until someone releases it by hand, and the autonomy module never offers a draft the raddle store lists as filed.\nRelease such parts automatically when their park lifts, so that every raddle-filed task reaches the queue as the operator decision of 2026-12-11 intends.\nTask raddle-files-released left this out because its entry does not ask for it.",
+        "labels": [
+          "board",
+          "loom",
+          "shed"
+        ]
+      }
+    }
+  ]
+}
