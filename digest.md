@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T17:39:25Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T17:39:26Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## friction-reflect-stub
+
+- 12-11 17:39 landing by ly:DOBBY: friction-reflect-stub: landed as 12af0938e685
+- 12-11 16:55 run-start by ly:DOBBY: started the run's first pass
+- 12-11 15:55 board-write by ly:orch: changed T10 friction-reflect-stub: released, status draft → none
 
 ## autonomy-presence-levels
 
@@ -163,11 +169,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 16:56 landing by ly:DOBBY: friction-handoff-close-window: landed as ca5e33f6a16c
 - 12-11 16:08 run-start by ly:DOBBY: started the run's first pass
 - 12-11 15:55 board-write by ly:orch: changed T6 friction-handoff-close-window: released, status draft → none
-
-## friction-reflect-stub
-
-- 12-11 16:55 run-start by ly:DOBBY: started the run's first pass
-- 12-11 15:55 board-write by ly:orch: changed T10 friction-reflect-stub: released, status draft → none
 
 ## farm-over-ssh-only
 
