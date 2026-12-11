@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T08:34:50Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T08:35:07Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## tenting-read-fails-closed
 
+- 12-11 08:35 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-11 08:34 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling F1: keep operatorLaunchInTenter's refusal on any failed shuttle config load; the board entry's goal says lym claude stays confined when the shuttle config fails to load, the gate's CodeRunConfinement already refuses on any failed load, and the default layer cannot be told on from off once the stack fails. F2 and F3 were fixed by the round's fixer; no BLOCKING finding, live gate not red, so the ruling leaves no fixer work.
 - 12-11 08:11 run-start by ly:DOBBY: started the run's first pass
 - 12-11 08:00 run-start by ly:DOBBY: started the run's first pass
@@ -610,7 +611,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 10:06 run-start by ly:DOBBY: started the run's first pass
 - 12-10 08:35 board-write by ly:orch: changed T6 ts-loomcli-collapse: released, status draft → none
 - 12-10 08:35 board-write by ly:orch: changed T6 ts-loomcli-collapse: depends_on
-- 12-10 08:35 board-write by ly:orch: created T6 ts-loomcli-collapse (task)
 
 ## held-notice-during-answerer
 
@@ -647,7 +647,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 09:09 settle by ly:AUTONOMY: started an answerer for question #7034 from ly:ts-loomcli-pusher:darn, because the answerer-start row gives lym the start at the run's level
 - 12-10 09:07 run-start by ly:DOBBY: started the run's first pass
 - 12-10 08:35 board-write by ly:orch: changed T5 ts-loomcli-pusher: released, status draft → none
-- 12-10 08:35 board-write by ly:orch: created T5 ts-loomcli-pusher (task)
 
 ## setup-context-cu-followup-303c9b
 
@@ -687,7 +686,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 08:56 settle by ly:AUTONOMY: started an answerer for question #7030 from ly:ts-gatecli-task-gate:darn, because the answerer-start row gives lym the start at the run's level
 - 12-10 08:54 run-start by ly:DOBBY: started the run's first pass
 - 12-10 08:35 board-write by ly:orch: changed T4 ts-gatecli-task-gate: released, status draft → none
-- 12-10 08:35 board-write by ly:orch: created T4 ts-gatecli-task-gate (task); merged B1 runbuild-test-200ms-bound into ts-gatecli-task-gate
 
 ## weaver-default-implementer
 
