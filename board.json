@@ -243,7 +243,7 @@
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `autonomy-presence-levels`.\n\nTakes: The record's D1, D2, D3, D7, D8, D9, D11 and D12 whole, and D10 but for the \"Reaching Slack\" step, which `autonomy-slack-knockoffs` built. It finds the `slack-operator-only` row's text already changed by that part and gives the row its D7 enforcement, `text` naming `contracts/orchrole/orch-role.md`, while `internal/slackcli/wiring.go` moves to the resolved cell like every other caller. Of D3 it builds the `reports` flags and the orch-role report rule; the rule that a report line reaches Slack only inside a reply rests on the hook and relay the earlier part built.\nDelivers: The moved cells, the `blocking-escalate` row, the `reports` flags, a per-row unread verdict and enforcement field in `internal/stopclass`; per-cell overrides under `beam.autonomy_cells`, resolved per cell over the beam chain and the prime's Bolt file, refused outside each row's allowed verdicts and from a task strand's worktree-layer write; `stopclass.Decide` answering the resolved cell for every caller; the Bouncer's one `FullAutonomy` hook split into the spent-budget escalation asking `blocking-escalate` and the hard-cap operator-alone mark asking `accept-held`, with `ExtraRoundOpen` no longer reading the mark; the circling refusal naming an override, an unread place or an unread level, never a change of level; the resolved table in `lym beam autonomy` and its JSON, in the `docs/overview.md` block and in the Bolt page `AUTONOMY.md` the board render writes and the README links; orch role, board-policy and autonomy-stencil prose that names rows and drops every step where the orch changes the level; D12's glossary lines; and `PATTERN-autonomy-table`'s new text and background.\nExports: The one interface the plan fixes is the reading `stopclass.Decide` takes: the level, whether it read, the overrides read with it and whether an override place was unread; its production callers are every current `Decide` site in `internal/sheddriver`, `internal/arbiterstop`, `internal/slackcli`, `internal/loomcli`, `internal/driftengine`, `internal/dobbyengine`, `internal/shedarbiter`, `internal/orchroute`, `internal/autonomyengine`, `internal/loomengine` and `internal/boardengine`, all moved in this part. The per-cell resolver in `internal/dobbyengine` beside `LookupAutonomy`: production caller the `hubgeom.Autonomy*` readers, this part. The `beamsetting` key constant for `autonomy_cells`: production callers `dobbyengine.ConfigSpec`, `configChangeNotice` in `internal/landingshed` and `hubgeom.BoardSettingKeys`, this part. The `blocking-escalate` action and the two Bouncer hooks: set by the wiring in `internal/loomcli` and read by `internal/shedadapters`, this part. `stopclass.RenderActions` over resolved cells and the enforcement: production callers `internal/beamcli/autonomytable.go` and the `AUTONOMY.md` render in `internal/boardengine`, this part.\n\nThe part changes these packages:\n\n- internal/stopclass (about 450 changed lines)\n- internal/beamsetting (about 40 changed lines)\n- internal/dobbyengine (about 380 changed lines)\n- internal/hubgeom (about 60 changed lines)\n- internal/configcli (about 160 changed lines)\n- internal/configreg (about 20 changed lines)\n- internal/landingshed (about 20 changed lines)\n- internal/boardengine (about 260 changed lines)\n- internal/beamcli (about 220 changed lines)\n- internal/sheddriver (about 40 changed lines)\n- internal/arbiterstop (about 50 changed lines)\n- internal/slackcli (about 15 changed lines)\n- internal/loomcli (about 200 changed lines)\n- internal/driftengine (about 15 changed lines)\n- internal/shedarbiter (about 15 changed lines)\n- internal/orchroute (about 10 changed lines)\n- internal/autonomyengine (about 60 changed lines)\n- internal/loomengine (about 20 changed lines)\n- internal/shedadapters (about 150 changed lines)\n- internal/shedrecipe (about 15 changed lines)\n- internal/testkit/envkit (about 5 changed lines)\n- contracts/orchrole (about 90 changed lines)\n- internal/heddleengine (about 25 changed lines)\n- contracts/stencils/autonomy (about 25 changed lines)\n- docs (about 80 changed lines)\n- pattern (about 15 changed lines)\n",
-      "status": "running · Plan-Burler-Fix",
+      "status": "running · Plan-Write",
       "created": "2026-12-11T17:39:13Z",
       "revised": "2026-12-11T17:39:13Z",
       "released": "2026-12-11T17:39:13Z",
@@ -266,40 +266,16 @@
         444
       ],
       "recipe": "darn",
-      "depends_on": [
-        "finalize-whole-tree-again"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "Imported from [issue #444](https://github.com/Knatte18/loomyard/issues/444).\n\n## Seen\n\nA beam task's Finalize row ran its gate (tier 0 and tier 1, scope all) three times in a row,\nabout 23 minutes of test wall time in total, before the task could land.\nIts parent branch moved twice while it waited:\n\n- 17:54 a sibling task landed a code change on the beam branch;\n- 18:26 another sibling landed a change touching only `*.md` files under `doc/`.\n\nThe finalize gate calls started at 18:14, 18:28 and 18:39.\nThe 18:28 call started two minutes after the docs-only landing,\nalthough the hub's gate config lists `inert_paths: [\"*.md\", \"doc/*\"]`.\n`lym gate report` shows `tier_runs: 5` and `wall_seconds: 1404.6` for finalize.\n\nIn a .NET hub, tier 1 alone takes about ten minutes, so every move of the parent costs a full rerun,\nand with several siblings landing close together a task can wait on gate reruns longer than its own work took.\n\n## Expected\n\n1. While a task's Finalize gate runs, the parent branch holds still for it:\n   a landing queue, or a hold that lets a sibling land only after the running finalize lands or fails.\n2. A parent move that touches only inert paths does not restart the gate.\n",
+      "status": "starting · Worktree-Create",
       "created": "2026-12-11T18:23:06Z",
       "revised": "2026-12-11T19:26:37Z",
       "released": "2026-12-11T19:26:52Z",
       "profile": "solid",
       "outsider_text": true
-    },
-    {
-      "id": 2742,
-      "handle": "T1",
-      "slug": "finalize-whole-tree-again",
-      "title": "Run Finalize over the whole tree again",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "landing",
-        "gate"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "Revert 5199821a0: Finalize gates the whole tree at every landing.",
-      "body": "## Seen\n\nCommit 5199821a0 narrowed Finalize's landing gate to the packages the change reaches from its merge base and their dependents, at every tier,\nand moved the whole-tree run to the periodic board-tidy upkeep.\n\n## Operator decision (2026-12-11)\n\nFinalize runs every tier over the whole tree at each landing, as before 5199821a0.\nWhat a change impacts is hard to know, so the last step runs everything;\na failure the reach analysis misses must stop the landing, not surface later on main.\n\n## Change\n\nRevert the narrowing of 5199821a0 in `internal/landingshed`, `internal/gatecli`, `internal/gatecore`, `internal/gateslot`, `internal/verifytree` and the patterns it changed,\nso Finalize's tiers 1 and 2 run over the whole tree again, with tier 0's narrowing as it stood before.\nKeep the board-tidy run's upkeep step only where it does not stand in for the landing gate; drop what was added as that stand-in.\nWork done on top of 5199821a0 since it landed stays; resolve each conflict in favour of it.\n",
-      "status": "done",
-      "created": "2026-12-11T18:43:10Z",
-      "revised": "2026-12-11T18:43:14Z",
-      "released": "2026-12-11T18:43:17Z",
-      "profile": "light"
     },
     {
       "id": 2743,
@@ -358,7 +334,7 @@
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `weft-history-squash`.\n\nTakes: Nothing from another part. It hooks the three judges that meet the board branch's origin today: the Bolt pull rule (`internal/fabriccore/boltpull.go`, run from `fabricengine.Bolt.Pull`), `fabriccore.JudgeBranch` in the origin reconcile (`internal/fabricengine/originreconcile.go`), and the rejected-push retry `retryBoltPush` in `internal/fabricengine/pushclassified.go`. `cmd/lym/filelength_test.go` caps `pushclassified.go` at its current length, so the retry's new consult and the mover live in a new file of `internal/fabricengine`.\nDelivers: D6 in every step but the reflog expiry after a realign: one fabriccore verdict for an origin tip that does not descend from the last-held tip, consulted by the three judges; the engine reads every value of the tracking ref's reflog through `gitrepo.Repo.Reflog` (not through `fabriccore.TrackingValues`), takes the newest value the local head descends from as the last-held tip, fills the snapshot with that tip's effective day and whether origin's chain holds its twin or has folded its day, and moves or replays under the board write lock and the push lock, judging again under them; every other case keeps today's `BoltSkipDiverged` path. Because D6 reads the last-held tip's effective day and origin's folded days by D2's rule, this part builds D2's effective-day step (a commit's UTC committer day, raised to its predecessor's effective day and capped at today, the chain read oldest first) and the read of the `Lym-Bolt-Squash: \u003cyyyy-mm-dd\u003e` and `Lym-Bolt-Squash: baseline` trailers, as pure fabriccore functions with their own tier0 rows; bolt-squash-daily builds the rest of D2 on them. D6's step that expires the reflog entries once a realign succeeds is built by bolt-squash-daily with D7.\nExports: The fabriccore realign verdict and its snapshot fields (all reflog values, the last-held tip, its effective day, twin and folded-day facts), called by the Bolt pull rule, `JudgeBranch` and the push retry in this part; the fabriccore effective-day and squash-trailer functions, called by this part's snapshot fill and later also by bolt-squash-daily's fold rule; a gitrepo first-parent read that returns each commit's committer date and message, called by this part's snapshot fill; the realign mover in `internal/fabricengine`, called by the three judges' paths in this part.\n\nThe part changes these packages:\n\n- internal/fabriccore (about 750 changed lines)\n- internal/fabricengine (about 450 changed lines)\n- internal/gitrepo (about 150 changed lines)\n",
-      "status": "running · Describe",
+      "status": "running · PR-Review",
       "created": "2026-12-11T19:11:41Z",
       "revised": "2026-12-11T19:11:41Z",
       "released": "2026-12-11T19:11:41Z",

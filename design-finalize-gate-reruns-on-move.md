@@ -1,8 +1,6 @@
 # Finalize gate reruns every time the parent branch moves, docs-only moves included
 
-`finalize-gate-reruns-on-move` · Task · bug, landing, gate
-
-Depends on: [`finalize-whole-tree-again`](design-finalize-whole-tree-again.md)
+`finalize-gate-reruns-on-move` · Task · bug, landing, gate · starting · Worktree-Create
 
 Imported from [issue #444](https://github.com/Knatte18/loomyard/issues/444).
 
