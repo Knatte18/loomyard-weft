@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T19:26:42Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T19:26:49Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## E2 kwinplace-no-use-followup-7ae50c
+## T3 kwinplace-no-use-followup-7ae50c
 
+- 12-11 19:26 board-write by ly:orch: changed T3 kwinplace-no-use-followup-7ae50c: handle E2 → T3, kind note → task, status none → draft
 - 12-11 19:26 board-write by ly:orch: changed E2 kwinplace-no-use-followup-7ae50c: body, profile none → driver, recipe none → darn
 - 12-11 18:57 board-write by operator: created E2 kwinplace-no-use-followup-7ae50c (note)
 
