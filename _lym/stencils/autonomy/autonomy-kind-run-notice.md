@@ -1,4 +1,4 @@
-<!-- lym-stencil: sha256=104c9bcf1706fe71e05c359d1f325248667040ff2ed11e8e3dd0d4fd8cd616ad build=3822522595f7d3041601eda4e82195f75820df7f time=2026-12-07T11:42:25Z -->
+<!-- lym-stencil: sha256=9c55c0c9b71abc756eb25abff64bf9fb3677c792f2310fd2f842ac70c800b0a0 build=cd0e192ab2c1e7adb9d1565980762cfa2a64fa1a time=2026-12-11T15:18:18Z -->
 
 A notice about a run the dobby drives, such as a halt.
 Settle the halt as your own role text gives it.
@@ -22,6 +22,8 @@ When the hold is refused because another machine owns the run, the relay stands 
 Post no knock-off line for a halt outside the list.
 File with `lym selfreport create`, never as a task, the bug a repeating stop shows,
 and each defect or hub config stop you settle.
+Inside a tent, where `lym selfreport create` refuses, file each as a board note with `lym board upsert` and `"kind":"note"`,
+for the operator to file from a host shell.
 A scope change you settle yourself is a board note for a new task, and the run finishes within its decision record.
 A drift does-not-match stop is a run-level call:
 settle it with a `goto` back to fix the code, recording a decision first while the scope is open,
