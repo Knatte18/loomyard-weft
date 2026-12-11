@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T19:18:03Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T19:18:14Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## finalize-recurring-flakes
+
+- 12-11 19:18 landing by ly:DOBBY: finalize-recurring-flakes: landed as 819484ffbd30
+- 12-11 18:28 run-start by ly:DOBBY: started the run's first pass
+- 12-11 18:08 board-write by ly:orch: changed T18 finalize-recurring-flakes: released, status draft → none
+- 12-11 18:07 board-write by ly:orch: changed T18 finalize-recurring-flakes: profile none → solid, recipe none → darn
+- 12-11 18:07 board-write by ly:orch: changed T18 finalize-recurring-flakes: depends_on, handle E9 → T18, kind note → task, status none → draft
 
 ## bolt-squash-realign
 
@@ -201,13 +209,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 17:37 board-write by ly:orch: changed T5 finalize-narrow-tiers: depends_on
 - 12-11 17:36 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 - 12-11 17:26 board-write by ly:triage: changed T5 finalize-narrow-tiers: body, handle E6 → T5, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft; merged E8 describe-beside-finalize into finalize-narrow-tiers, because triage: E6 finalize-narrow-tiers and E8 describe-beside-finalize both change internal/landingshed Finalize, one package group, so one bundled darn task
-
-## finalize-recurring-flakes
-
-- 12-11 18:28 run-start by ly:DOBBY: started the run's first pass
-- 12-11 18:08 board-write by ly:orch: changed T18 finalize-recurring-flakes: released, status draft → none
-- 12-11 18:07 board-write by ly:orch: changed T18 finalize-recurring-flakes: profile none → solid, recipe none → darn
-- 12-11 18:07 board-write by ly:orch: changed T18 finalize-recurring-flakes: depends_on, handle E9 → T18, kind note → task, status none → draft
 
 ## pr-record-committer-doc
 
