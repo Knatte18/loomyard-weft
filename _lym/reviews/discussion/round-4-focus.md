@@ -1,0 +1,8 @@
+---
+round: 4
+focus:
+  - "D4 in _lym/discussion/decision-record.md (the credential read check): does the check now run at every tent start, including a revival through `RevivalWrap`? Today `revivalLine` in internal/shuttleengine/tenter.go calls `checkStart` with no guarded paths, and only `Runner.checkSessionStart` passes `guardedPaths`. Settle three things. Does a revived tent whose grant reaches the new credential directory, the old-place token files or gh's hosts.yml refuse to start? Does D4's Bound quote the declared PATTERN-tent-exits text whole, 'no lym credential readable in a tent but one an older lym writes mid-session', and treat the old-place window as the case its carve-out names? Does the tier1 launch-check acceptance criterion hold a revival row?"
+  - "D1's landing bullet and Bound in _lym/discussion/decision-record.md, and its Open risks section: a tented run halts at Finalize, and the operator runs `lym loom step` from a host shell. Does the record now state, with the code it rests on, what that step does to a run halted at Finalize? Relevant code: the run lock is taken around each Run and Step through `Spec.LockPath` in internal/shedverbs/spec.go and probed in internal/loomcli/arm.go, the halt states are in internal/runfsm/state.go, and the step verb is in internal/shedverbs/step.go. Does the step rerun Finalize directly, or does it first need the halt cleared, and if so, by which verb? Is the Open risks line about the run lock gone, rather than leaving the fact for Plan to find out?"
+---
+
+These are the two open BLOCKING keys after round 3: the revival path skips the credential read check, and the host-shell landing step rests on an unread fact.
