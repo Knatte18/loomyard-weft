@@ -1,0 +1,18 @@
+{
+  "slug": "tent-gate-family",
+  "handle": "T3",
+  "title": "Run gate tiers, raw Verify lines, Drift, the hardener deploy and rename checks under the hub _tenter",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "54b780b015f8aaa3a46b49ffd997a6d1b3cb2495",
+  "landing_time": "2026-12-11T07:35:47Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
