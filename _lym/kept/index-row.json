@@ -1,0 +1,17 @@
+{
+  "slug": "orch-exit-resumes",
+  "handle": "T8",
+  "title": "An orch left with Ctrl+C comes back as the same session",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "5bd72d861662b945503be16c472de994b713fc0d",
+  "landing_time": "2026-12-11T08:17:12Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
