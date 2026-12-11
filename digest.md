@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T12:11:04Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T12:11:06Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## B2 farm-node-carried-without-lock
+
+- 12-11 12:11 board-write by ly:orch: created B2 farm-node-carried-without-lock (note)
 
 ## board-note-slug-path-escape
 
