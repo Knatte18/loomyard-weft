@@ -1,0 +1,16 @@
+docs/overview.md
+docs/reference/claude-accounts.md
+internal/beamcli/doc.go
+internal/boardengine/beammodes.go
+internal/boardengine/doc.go
+internal/dobbyengine/doc.go
+internal/dobbyengine/logins.go
+internal/dobbyengine/logins_test.go
+internal/lymdirs/dirs.go
+internal/lymdirs/doc.go
+internal/shuttleengine/accountkeeper.go
+internal/shuttleengine/claudeengine/accountregistry.go
+internal/shuttleengine/claudeengine/doc.go
+internal/shuttleengine/claudeengine/loginrenew.go
+internal/shuttleengine/claudeengine/loginrenew_test.go
+internal/shuttleengine/loginrestart.go
