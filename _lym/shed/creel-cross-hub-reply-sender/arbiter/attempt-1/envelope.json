@@ -1,0 +1,27 @@
+{
+  "verdict": "resume",
+  "reason": "Cause decision at round 1, below the hard cap, with no open BLOCKING ledger entry (F1 was verified closed by ebec156c9).\nThe one decision finding, F2, is a gap the board entry leaves unaddressed: its goal prescribes exactly `sent.To != mail.Sender`\nso a cross-hub reply is accepted only from the strand asked, and the machine path (machineinbound.go) already refuses a reply\nfrom any strand but sent.To, a forwardee included. Option (b) adds a new HubMail field and a vouching protocol, which widens\nthe task past its one-line fix, so I ruled option (a): keep the check, state the refusal in the Deliver doc comment and\ndoc.go's cross-hub reply line, and pin it with a crosshub_test.go row that forwards the inbound message before the reply.\nThat leaves fixer work, so the segment continues with F2 in scope; round 2's focus already carries the same question.\nThe forward-aware reply goes out as follow-up work.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling continue creel-cross-hub-reply-sender --in-scope F2 --why \"Arbiter ruling on F2: keep the board entry's sent.To check, which the machine path already applies to forwarded machine mail; document in the Deliver doc comment and doc.go's cross-hub reply line that a reply from a strand the message was forwarded to is refused, and add a crosshub_test.go row that forwards the inbound message and pins that refusal. A forward-aware cross-hub reply is filed as follow-up work. No BLOCKING finding is open; the round is below the hard cap.\""
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/creel-cross-hub-reply-sender/_lym/shed/creel-cross-hub-reply-sender/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/creel-cross-hub-reply-sender/_lym/shed/creel-cross-hub-reply-sender/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step creel-cross-hub-reply-sender --until-stop --arbiter-attempt 1",
+  "rulings": [
+    {
+      "finding": "F2",
+      "call": "Keep the sent.To check the board entry prescribes; state in the Deliver doc comment and doc.go's cross-hub reply line that a reply from a strand the receiving hub forwarded the message to is refused, so that strand answers by posting anew, and add a crosshub_test.go row that forwards the inbound message and pins the refusal.",
+      "follow_up": {
+        "title": "Accept a cross-hub reply from the strand a message was forwarded to",
+        "body": "A cross-hub reply is now accepted only from the strand the asking hub sent the message to (sent.To). When the receiving hub forwards that message to another of its strands, only the forwardee holds it and may reply, and the asking hub refuses that reply, so its wait never resolves with the answer. Closing the gap needs the reply to carry the strand the answered message was delivered to (HubMail has no such field; ReplyWith in verbs.go and the deliver request would carry DeliveredTo), and Deliver to compare sent.To with it while the replying hub vouches for the holder. The machine path has the same limit. This was left out because it adds a wire field and a trust rule beyond the one-line sender check the fix asked for.",
+        "labels": [
+          "creel"
+        ]
+      }
+    }
+  ]
+}
