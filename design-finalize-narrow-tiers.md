@@ -1,6 +1,6 @@
 # Narrow Finalize's tier 1 and tier 2 to the task diff and its dependents
 
-`finalize-narrow-tiers` · Task · enhancement, landing, gate, loom, shed
+`finalize-narrow-tiers` · Task · enhancement, landing, gate, loom, shed · starting · Worktree-Create
 
 Depends on: [`friction-reflect-stub`](design-friction-reflect-stub.md)
 
