@@ -1,6 +1,6 @@
 # A note slug with / or .. reaches files outside the board directory
 
-`board-note-slug-path-escape` · Task · bug, board · draft
+`board-note-slug-path-escape` · Task · bug, board
 
 Five board bugs, each found in review of the code, each with a one-line fix.
 The first opens a path escape through note slugs; the second is the render failure that escape reaches on demand.

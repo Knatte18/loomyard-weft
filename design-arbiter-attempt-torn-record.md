@@ -1,6 +1,8 @@
 # A torn arbiter attempt record fails every arbiter read of the run
 
-`arbiter-attempt-torn-record` · Task · bug, loom, arbiter · draft
+`arbiter-attempt-torn-record` · Task · bug, loom, arbiter
+
+Depends on: [`circling-decision-torn-wedge`](design-circling-decision-torn-wedge.md)
 
 Two loom records written with a truncating `os.WriteFile`, which a kill or a full disk leaves empty or partial.
 Both fixes write through `fsx.AtomicWriteBytes`.

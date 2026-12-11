@@ -1,6 +1,6 @@
 # A torn circling decision file wedges the review round
 
-`circling-decision-torn-wedge` · Task · bug, shed, burler, landing, arbiter · draft
+`circling-decision-torn-wedge` · Task · bug, shed, burler, landing, arbiter
 
 Six findings in the shed packages, each with a one-line fix.
 Most are records written with a truncating `os.WriteFile`, which a kill or a full disk leaves empty or partial.
