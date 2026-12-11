@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T11:52:41Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T11:58:12Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## arbiter-attempt-torn-record
+
+- 12-11 11:58 run-start by ly:DOBBY: started the run's first pass
+- 12-11 10:15 board-write by ly:orch: changed T17 arbiter-attempt-torn-record: released, status draft → none
+- 12-11 10:14 board-write by ly:orch: changed T17 arbiter-attempt-torn-record: depends_on
+- 12-11 10:05 board-write by ly:triage: changed T17 arbiter-attempt-torn-record: body, handle B2 → T17, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft; merged B6 decision-record-inplace-write into arbiter-attempt-torn-record, because triage: B2 and B6 both change the loom packages (loom label), so they bundle into one darn task, profile solid for a bundle
 
 ## circling-decision-torn-wedge
 
@@ -315,12 +322,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 10:15 board-write by ly:orch: changed T13 seedchild-override-record-torn: released, status draft → none
 - 12-11 10:14 board-write by ly:orch: changed T13 seedchild-override-record-torn: profile none → light
 - 12-11 10:14 board-write by ly:orch: changed T13 seedchild-override-record-torn: handle B10 → T13, kind note → task, status none → draft
-
-## T17 arbiter-attempt-torn-record
-
-- 12-11 10:15 board-write by ly:orch: changed T17 arbiter-attempt-torn-record: released, status draft → none
-- 12-11 10:14 board-write by ly:orch: changed T17 arbiter-attempt-torn-record: depends_on
-- 12-11 10:05 board-write by ly:triage: changed T17 arbiter-attempt-torn-record: body, handle B2 → T17, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft; merged B6 decision-record-inplace-write into arbiter-attempt-torn-record, because triage: B2 and B6 both change the loom packages (loom label), so they bundle into one darn task, profile solid for a bundle
 
 ## review-spend-after-cuts
 
