@@ -1,14 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T17:35:58Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T17:36:03Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## B1 pr-record-committer-doc
-
-- 12-11 17:35 board-write by ly:orch: created B1 pr-record-committer-doc (note)
 
 ## autonomy-presence-levels
 
+- 12-11 17:36 settle by ly:AUTONOMY: started an answerer for question #7462 from ly:autonomy-presence-levels:raddle, because the answerer-start row gives lym the start at the run's level
 - 12-11 17:35 settle by ly:AUTONOMY: batched the held-turn notice #7458 of ly:autonomy-presence-levels:raddle, because its last question was answered at 2026-12-11T17:35:04Z and it has posted nothing since
 - 12-11 17:35 settle by ly:AUTONOMY: relayed ly:orch's answer to question #7454 to ly:autonomy-presence-levels:raddle, because the orch answered the forward of the question
 - 12-11 17:34 settle by ly:AUTONOMY: handed question #7454 on to ly:orch, because the answerer escalated: The question asks to approve the raddle proposal at /home/knatte/Code/loomyard-LYMHUB/autonomy-presence-levels/_lym/raddle/proposal.yaml or to name what to change in it. A raddle split's approval is the orch's alone, so the answerer hands it on.
@@ -24,6 +21,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 16:26 run-start by ly:DOBBY: started the run's first pass
 - 12-11 16:26 board-write by ly:orch: changed T11 autonomy-presence-levels: released, status draft → none
 - 12-11 16:26 board-write by ly:orch: created T11 autonomy-presence-levels (task); merged E3 autonomy-levels-followup-952e81 into autonomy-presence-levels
+
+## B1 pr-record-committer-doc
+
+- 12-11 17:35 board-write by ly:orch: created B1 pr-record-committer-doc (note)
 
 ## tent-creel-dobby
 
