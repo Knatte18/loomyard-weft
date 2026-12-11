@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T07:13:26Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T07:13:55Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## tent-policy-probe
@@ -678,6 +678,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-11 07:13 board-write by operator: changed T6 tent-policy-probe: depends_on; changed B3 tenting-read-fails-closed: depends_on; removed T5 worktree-config-no-exec
 - 12-11 06:43 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-11 06:41 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-10 20:25 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `tenter-config-di-followup-9cd3e7`, `tenter-config-di-followup-606710`, `reed-replay-rewrap`, `daemon-in-tent`, `tenting-read-fails-closed`; notes gone: none, because Each note touches a different package (E2 the closed area's areaengine and needs a Discussion, E4 fabricengine's Bolt pull, B1 reedengine, B2 proc and the daemon starters, B3 gatecli and claudecli config loading), so each is a group of one, and none is marked due, so all wait for a later line.
