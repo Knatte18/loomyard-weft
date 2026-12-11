@@ -1,6 +1,6 @@
 # Start every git child with safe.bareRepository, submodule.recurse and diff.ignoreSubmodules set
 
-`gitexec-submodule-bare-guards` · Task · enhancement, git · running · Code-Burler-Fix
+`gitexec-submodule-bare-guards` · Task · enhancement, git · done
 
 ## Seen
 
