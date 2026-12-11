@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T19:56:13Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T19:56:18Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## bolt-squash-realign
+
+- 12-11 19:56 landing by ly:DOBBY: bolt-squash-realign: landed as c6d2abb3f9d0
+- 12-11 19:12 run-start by ly:DOBBY: started the run's first pass
 
 ## E4 pane-scope-delegate
 
@@ -154,10 +159,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 18:08 board-write by ly:orch: changed T18 finalize-recurring-flakes: released, status draft → none
 - 12-11 18:07 board-write by ly:orch: changed T18 finalize-recurring-flakes: profile none → solid, recipe none → darn
 - 12-11 18:07 board-write by ly:orch: changed T18 finalize-recurring-flakes: depends_on, handle E9 → T18, kind note → task, status none → draft
-
-## bolt-squash-realign
-
-- 12-11 19:12 run-start by ly:DOBBY: started the run's first pass
 
 ## weft-history-squash
 
