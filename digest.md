@@ -3,6 +3,15 @@
 The important events of the 24 hours up to 2026-12-11T18:35:34Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
+## tented-tmpdir-per-session
+
+- 12-11 18:35 run-start by ly:DOBBY: started the run's first pass
+- 12-11 15:06 board-write by ly:orch: changed T3 tented-tmpdir-per-session: released, status draft → none
+- 12-11 15:06 board-write by ly:orch: changed T3 tented-tmpdir-per-session: profile none → light
+- 12-11 15:06 board-write by ly:orch: changed T3 tented-tmpdir-per-session: depends_on, handle E11 → T3, kind note → task, status none → draft
+- 12-11 12:35 board-write by ly:orch: changed E11 tented-tmpdir-per-session: depends_on
+- 12-11 12:35 board-write by ly:orch: created E11 tented-tmpdir-per-session (note)
+
 ## strand-broker-daemon
 
 - 12-11 18:35 run-start by ly:DOBBY: started the run's first pass
@@ -526,14 +535,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-11 15:07 board-write by ly:orch: removed F1 autonomy-follows-presence
 - 12-11 11:59 board-write by ly:orch: created F1 autonomy-follows-presence (note)
-
-## T3 tented-tmpdir-per-session
-
-- 12-11 15:06 board-write by ly:orch: changed T3 tented-tmpdir-per-session: released, status draft → none
-- 12-11 15:06 board-write by ly:orch: changed T3 tented-tmpdir-per-session: profile none → light
-- 12-11 15:06 board-write by ly:orch: changed T3 tented-tmpdir-per-session: depends_on, handle E11 → T3, kind note → task, status none → draft
-- 12-11 12:35 board-write by ly:orch: changed E11 tented-tmpdir-per-session: depends_on
-- 12-11 12:35 board-write by ly:orch: created E11 tented-tmpdir-per-session (note)
 
 ## creel-cross-hub-followup-213ce0
 
