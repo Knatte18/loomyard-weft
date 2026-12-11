@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T09:20:40Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T09:21:02Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## E3 ts-farm-node-toolchain
@@ -747,7 +747,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 09:23 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-10 09:23 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
 - 12-10 09:23 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter ruling on F1 (decision, carries round 1's F3): accept the gap, as ruling arbiter-r1-10b2e5 already did. Ranks 1 and 4 are built as the board entry asks and the after figures are reported in the change description; the re-measure at a quiet load is board note ts-gatecli-task-followup-10b2e5. The ruling leaves no fixer work, the round holds no open BLOCKING finding, the judge verdict is CONVERGED and the live gate is green, so accept rather than continue.
-- 12-10 09:20 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 
 ## weaver-default-implementer
 
@@ -756,6 +755,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-11 09:21 board-write by operator: changed T1 tenter-config-di-followup-606710: depends_on; changed T9 hub-language-setup-by-hand: depends_on; removed T4 new-board-no-feature-type; removed T13 fresh-hub-reconcile-notice
 - 12-11 09:20 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `tenter-config-di-followup-9cd3e7`, `trial-writer-cannot-wire-hub`, `ts-farm-node-toolchain`; notes gone: none, because The three notes touch different packages (config for the closed area, the gate farm, fabric and loom), so each is a group of one, and none is marked due, so each waits for a later line; no write was made.
 - 12-11 09:20 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `tenter-config-di-followup-9cd3e7`, `trial-writer-cannot-wire-hub`, `ts-gui-testing`; notes gone: none, because The three notes touch different packages (config for the closed area, gate tiers, fabric and loom), so each is a group of one, and none is marked due, so each waits for a later line. F1 also reads as work that may need a project, and E2 and E11 each pose a choice that would need a Discussion.
 - 12-11 09:11 board-write by operator: changed T8 tenter-in-lym-binary: depends_on; changed T1 tenter-config-di-followup-606710: depends_on; changed T7 tent-policy-prob-followup-5959d9: depends_on; changed T6 reed-replay-rewr-followup-f23a98: depends_on; removed T5 reed-replay-rewrap
