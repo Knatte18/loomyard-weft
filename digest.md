@@ -1,7 +1,21 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T17:03:32Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T17:03:48Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## session-title-strand-name
+
+- 12-11 17:03 landing by ly:DOBBY: session-title-strand-name: landed as 8d54ca18f562
+- 12-11 16:53 settle by ly:AUTONOMY: relayed ly:orch's answer to question #7435 to ly:session-title-strand-name:darn, because the orch answered the forward of the question
+- 12-11 16:53 settle by ly:orch: decision add: No test seam: launch lines already name every session; the reported title is not reproducible from lym's launch or transcript, because The run found no defect in lym and no transcript with the skill-load text as its title; a change without a reproducible fault would be guesswork.
+- 12-11 16:53 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-11 16:53 settle by ly:AUTONOMY: handed question #7435 on to ly:orch, because the answerer escalated: The records do not answer it. The decision record's Scope, Decisions, Constraints and Acceptance criteria sections are empty, and the run has no plan. The entry's body says only what the operator saw and what is expected; it does not name the hub, machine or time of the sighting that option (a) asks for. Option (b) asks for a decision to be recorded that the launch lines need no change, and for what, if anything, should still change. Recording that decision, or narrowing the run to no change, is a design choice the record leaves open, and the sighting details need a view across hubs and accounts that only the orch or the operator has.
+- 12-11 16:53 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
+- 12-11 16:52 settle by ly:AUTONOMY: started an answerer for question #7435 from ly:session-title-strand-name:darn, because the answerer-start row gives lym the start at the run's level
+- 12-11 16:45 run-start by ly:DOBBY: started the run's first pass
+- 12-11 16:45 board-write by ly:orch: changed T5 session-title-strand-name: released, status draft → none
+- 12-11 16:45 board-write by ly:orch: changed T5 session-title-strand-name: profile none → light
+- 12-11 16:44 board-write by ly:orch: changed T5 session-title-strand-name: handle B1 → T5, kind note → task, status none → draft
 
 ## tented-token-ren-followup-53dc8a
 
@@ -25,19 +39,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-11 16:55 run-start by ly:DOBBY: started the run's first pass
 - 12-11 15:55 board-write by ly:orch: changed T10 friction-reflect-stub: released, status draft → none
-
-## session-title-strand-name
-
-- 12-11 16:53 settle by ly:AUTONOMY: relayed ly:orch's answer to question #7435 to ly:session-title-strand-name:darn, because the orch answered the forward of the question
-- 12-11 16:53 settle by ly:orch: decision add: No test seam: launch lines already name every session; the reported title is not reproducible from lym's launch or transcript, because The run found no defect in lym and no transcript with the skill-load text as its title; a change without a reproducible fault would be guesswork.
-- 12-11 16:53 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-11 16:53 settle by ly:AUTONOMY: handed question #7435 on to ly:orch, because the answerer escalated: The records do not answer it. The decision record's Scope, Decisions, Constraints and Acceptance criteria sections are empty, and the run has no plan. The entry's body says only what the operator saw and what is expected; it does not name the hub, machine or time of the sighting that option (a) asks for. Option (b) asks for a decision to be recorded that the launch lines need no change, and for what, if anything, should still change. Recording that decision, or narrowing the run to no change, is a design choice the record leaves open, and the sighting details need a view across hubs and accounts that only the orch or the operator has.
-- 12-11 16:53 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-11 16:52 settle by ly:AUTONOMY: started an answerer for question #7435 from ly:session-title-strand-name:darn, because the answerer-start row gives lym the start at the run's level
-- 12-11 16:45 run-start by ly:DOBBY: started the run's first pass
-- 12-11 16:45 board-write by ly:orch: changed T5 session-title-strand-name: released, status draft → none
-- 12-11 16:45 board-write by ly:orch: changed T5 session-title-strand-name: profile none → light
-- 12-11 16:44 board-write by ly:orch: changed T5 session-title-strand-name: handle B1 → T5, kind note → task, status none → draft
 
 ## farm-over-ssh-only
 
