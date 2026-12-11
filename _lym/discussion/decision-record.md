@@ -42,3 +42,10 @@ so the operator logs in before it runs out.
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-53dc8a -->
+- Ruled by arbiter on 2026-12-11, on finding F2, at round 1 at Code-Bouncer of run tented-token-renew-ahead: Keep loginRenewAhead at the 15 minutes the board entry names, and accept that Claude Code's refresh margin for \`claude auth status\` is unverified; the summary keeps it under To check by hand, and the fixer changes no code for it.
+  Follow-up work outside the run, filed as the board note tented-token-ren-followup-53dc8a (Verify claude auth status renews a token 15 minutes before expiry).
+<!-- /lym:ruling arbiter-r1-53dc8a -->
