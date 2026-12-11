@@ -1,6 +1,6 @@
 # Prune the autonomy module's forward files and answerer directories
 
-`autonomy-forwards-prune` · Task · enhancement, dobby, cleanup · running · Code-Burler-Review
+`autonomy-forwards-prune` · Task · enhancement, dobby, cleanup · landing · Finalize
 
 ## Seen
 

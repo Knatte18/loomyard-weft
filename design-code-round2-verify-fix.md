@@ -1,6 +1,6 @@
 # Check a continued BLOCKING fix with the Bouncer's verify, not a full second round
 
-`code-round2-verify-fix` · Task · enhancement, burler, loom, arbiter · starting · Worktree-Create
+`code-round2-verify-fix` · Task · enhancement, burler, loom, arbiter · running · Drift-Recheck
 
 From `docs/research/run-time-savings-study.md`, rank 3.
 

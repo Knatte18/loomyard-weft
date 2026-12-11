@@ -1,6 +1,6 @@
 # Release raddle-filed drafts when a park lift meets their filing in the board replay
 
-`raddle-files-rel-followup-51b9b4` · Task · enhancement, board · running · Darn-Write
+`raddle-files-rel-followup-51b9b4` · Task · enhancement, board · running · Code-Burler-Fix
 
 A park lift and a raddle filing made on different machines' boards meet only in the board replay (internal/boardengine/replay.go, the save near line 613). The replay merges the park as a field and runs no release, so a part filed draft under that park stays draft. It is never offered (internal/autonomyengine/release.go offerDrafts skips filed drafts) until someone releases it by hand. Run raddle-files-rel-followup-772b50 accepted and documented this gap (finding F3), since closing it changes the replay's merge contract: the replay runs the park and raddle store rules only on a direct write. Closing it means calling releaseUnparkedRaddleParts in the replay against origin's pre-replay task list and the store after it, with the raddle store read after the store files are applied, then stamping the releases.
 
