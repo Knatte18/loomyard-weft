@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T14:35:51Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T14:36:05Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## board-raddle-wait-render-warn
 
+- 12-11 14:36 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
 - 12-11 14:35 settle by arbiter: circling accept: Code-Bouncer round 2, because Round 2 at the hard cap holds no BLOCKING finding and no red live gate; its one finding F1 (LOW, decision, carried F3: post-save render warning only on stderr) is already settled by the decision record's ruling arbiter-r1-38217f, which keeps the code as it stands and filed the follow-up board note board-raddle-wai-followup-38217f. The judge's verdict is CONVERGED and every other round-1 key is resolved.
 - 12-11 14:32 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-11 14:31 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
