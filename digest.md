@@ -1071,6 +1071,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-11 13:39 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-11 13:30 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-11 13:28 board-write by operator: changed T1 area-network-policy: depends_on; changed T2 tmux-verbs-outside-tent: depends_on; changed T3 reed-status-bar-two-rows: depends_on; removed T24 reed-down-kills-shared-server
 - 12-11 13:21 board-write by operator: removed T25 autonomy-mailbox-head-blocks; removed T28 drift-active-skips-slot-wait
