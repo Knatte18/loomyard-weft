@@ -1,11 +1,11 @@
 {
-  "current_producer": "Run-Shed",
+  "current_producer": "Close-Window",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Run-Shed",
-    "last": "Run-Shed → bounced to Run-Shed",
+    "now": "Close-Window",
+    "last": "Run-Shed → done",
     "wait": ""
   },
   "history": [
@@ -91,6 +91,25 @@
       "budget_exempt": true,
       "routed_to": "Run-Shed",
       "reason": "child awaiting → running at Code-Bouncer",
+      "machine": "neve"
+    },
+    {
+      "producer": "Run-Shed",
+      "outcome": "stuck",
+      "output": "child running → done at Finalize",
+      "at": "2026-12-11T19:20:52Z",
+      "started_at": "2026-12-11T19:20:52Z",
+      "budget_exempt": true,
+      "routed_to": "Run-Shed",
+      "reason": "child running → done at Finalize",
+      "machine": "neve"
+    },
+    {
+      "producer": "Run-Shed",
+      "outcome": "done",
+      "output": "",
+      "at": "2026-12-11T19:22:11Z",
+      "started_at": "2026-12-11T19:22:11Z",
       "machine": "neve"
     }
   ]
