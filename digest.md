@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T18:12:19Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T18:12:29Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## pr-record-committer-doc
 
+- 12-11 18:12 settle by ly:orch: decision add: No test seam: the fix only rewrites a doc comment, because A comment changes no behaviour, so no test can fail on it; the gate's comment lint and line-length checks cover the edit.
 - 12-11 18:12 settle by ly:AUTONOMY: handed question #7496 on to ly:orch, because the answerer escalated: The records do not answer this. The entry's body (Seen, Idea) and the decision record only restate the doc-comment rewrite; the record's Scope, Decisions, Constraints and Acceptance criteria sections are empty. Neither says that the bug label may go without a test, nor names a 'No test seam' decision to record. Recording a decision is something an answerer never does, and granting the exemption is a call the record leaves open. The case is a design choice the record leaves open, and I am in doubt.
 - 12-11 18:12 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-11 18:12 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
