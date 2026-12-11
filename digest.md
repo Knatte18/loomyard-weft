@@ -1,15 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T15:47:26Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T15:47:33Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## E5 tented-token-ren-followup-53dc8a
-
-- 12-11 15:47 board-write by ly:orch: changed E5 tented-token-ren-followup-53dc8a: depends_on; merged E6 verify-auth-status-renew-lead into tented-token-ren-followup-53dc8a
-- 12-11 15:42 board-write by operator: created E5 tented-token-ren-followup-53dc8a (note)
 
 ## autonomy-levels-matrix
 
+- 12-11 15:47 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
 - 12-11 15:47 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter ruling F14 (carries F12): keep ActionAcceptHeld's full cell held, as the record's ruling arbiter-r1-952e81 already rules, with follow-up note autonomy-levels-followup-952e81 tracking it; no fixer work. F13, the round's one BLOCKING finding, is fixed in 1c67c359f and 3781ec0ba and closed by the verifier; no BLOCKING entry open, live gate not red, round at the hard cap.
 - 12-11 15:36 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-11 15:36 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
@@ -23,6 +19,11 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 14:12 board-write by ly:orch: changed E3 autonomy-levels-matrix: body
 - 12-11 11:59 board-write by ly:orch: changed E3 autonomy-levels-matrix: body
 - 12-11 11:59 board-write by ly:orch: created E3 autonomy-levels-matrix (note)
+
+## E5 tented-token-ren-followup-53dc8a
+
+- 12-11 15:47 board-write by ly:orch: changed E5 tented-token-ren-followup-53dc8a: depends_on; merged E6 verify-auth-status-renew-lead into tented-token-ren-followup-53dc8a
+- 12-11 15:42 board-write by operator: created E5 tented-token-ren-followup-53dc8a (note)
 
 ## close-window-after-run-shed
 
