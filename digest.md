@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T18:20:06Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T18:20:10Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## dobby-friction-reflection
+
+- 12-11 18:20 landing by ly:DOBBY: dobby-friction-reflection: landed as 712e51340ddb
+- 12-11 17:38 run-start by ly:DOBBY: started the run's first pass
+- 12-11 15:55 board-write by ly:orch: changed T13 dobby-friction-reflection: released, status draft → none
 
 ## T16 describe-beside-finalize
 
@@ -174,11 +180,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 17:39 landing by ly:DOBBY: friction-reflect-stub: landed as 12af0938e685
 - 12-11 16:55 run-start by ly:DOBBY: started the run's first pass
 - 12-11 15:55 board-write by ly:orch: changed T10 friction-reflect-stub: released, status draft → none
-
-## dobby-friction-reflection
-
-- 12-11 17:38 run-start by ly:DOBBY: started the run's first pass
-- 12-11 15:55 board-write by ly:orch: changed T13 dobby-friction-reflection: released, status draft → none
 
 ## tent-creel-dobby
 

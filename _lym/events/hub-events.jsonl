@@ -5608,3 +5608,4 @@
 {"time":"2026-12-11T18:19:25.060178801Z","id":"ca075c0197883fb7","machine":"neve","actor":"ly:orch","handle":"T15","slug":"writer-gate-runs-guards","kind":"board-write","what":"changed T15 writer-gate-runs-guards: body, title","why":""}
 {"time":"2026-12-11T18:19:26.359858438Z","id":"5caf0090e6ad6f20","machine":"neve","actor":"ly:orch","handle":"T16","slug":"describe-beside-finalize","kind":"board-write","what":"removed T16 describe-beside-finalize","why":""}
 {"time":"2026-12-11T18:20:06.213588419Z","id":"a4ac41feb6d626d3","machine":"neve","actor":"operator","kind":"board-write","what":"changed T11 drop-friction-reflect-row: depends_on; removed T13 dobby-friction-reflection","why":""}
+{"time":"2026-12-11T18:20:10.880456375Z","id":"a87c34f6cede7253","machine":"neve","actor":"ly:DOBBY","slug":"dobby-friction-reflection","kind":"landing","what":"dobby-friction-reflection: landed as 712e51340ddb","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
