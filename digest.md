@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T09:10:13Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T09:10:15Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T6 reed-replay-rewr-followup-f23a98
+
+- 12-11 09:10 board-write by ly:orch: changed T6 reed-replay-rewr-followup-f23a98: handle E4 → T6, kind note → task, status none → draft, because operator 2026-12-11 triage go-ahead on items 1-7
+- 12-11 08:59 board-write by operator: created E4 reed-replay-rewr-followup-f23a98 (note)
 
 ## T4 new-board-no-feature-type
 
@@ -61,10 +66,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 08:00 board-write by ly:orch: changed T5 reed-replay-rewrap: profile none → solid, recipe none → darn
 - 12-11 08:00 board-write by ly:orch: changed T5 reed-replay-rewrap: handle B1 → T5, kind note → task, status none → draft
 - 12-10 20:16 board-write by ly:orch: created B1 reed-replay-rewrap (note)
-
-## E4 reed-replay-rewr-followup-f23a98
-
-- 12-11 08:59 board-write by operator: created E4 reed-replay-rewr-followup-f23a98 (note)
 
 ## sandbox-doc-wiki-stale
 
