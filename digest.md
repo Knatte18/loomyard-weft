@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T16:48:01Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T16:52:20Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## session-title-strand-name
+
+- 12-11 16:52 settle by ly:AUTONOMY: started an answerer for question #7435 from ly:session-title-strand-name:darn, because the answerer-start row gives lym the start at the run's level
+- 12-11 16:45 run-start by ly:DOBBY: started the run's first pass
+- 12-11 16:45 board-write by ly:orch: changed T5 session-title-strand-name: released, status draft → none
+- 12-11 16:45 board-write by ly:orch: changed T5 session-title-strand-name: profile none → light
+- 12-11 16:44 board-write by ly:orch: changed T5 session-title-strand-name: handle B1 → T5, kind note → task, status none → draft
 
 ## farm-over-ssh-only
 
@@ -32,13 +40,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 16:46 board-write by ly:orch: changed T12 raddle-files-rel-followup-772b50: profile none → light
 - 12-11 16:46 board-write by ly:orch: changed T12 raddle-files-rel-followup-772b50: handle E4 → T12, kind note → task, status none → draft
 - 12-11 15:38 board-write by operator: created E4 raddle-files-rel-followup-772b50 (note)
-
-## session-title-strand-name
-
-- 12-11 16:45 run-start by ly:DOBBY: started the run's first pass
-- 12-11 16:45 board-write by ly:orch: changed T5 session-title-strand-name: released, status draft → none
-- 12-11 16:45 board-write by ly:orch: changed T5 session-title-strand-name: profile none → light
-- 12-11 16:44 board-write by ly:orch: changed T5 session-title-strand-name: handle B1 → T5, kind note → task, status none → draft
 
 ## gate-tier-refusal-pointer
 
@@ -1292,7 +1293,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 17:40 settle by arbiter: circling continue: Code-Bouncer round 1, because Budget escalation at round 1, below the hard cap: the one open BLOCKING finding F9 (lym-shuttle-claude-literal-beside-constant) is not deferred, so the accept is closed and the continue is open. The fixer's commit 5f4045785 already builds binaryValue from verbsStubClaudeEnv; round 2 checks it.
 - 12-10 17:05 settle by ly:AUTONOMY: relayed the answerer's answer to question #7153 to ly:ts-loomcli-families:darn, because the answerer answered within the run's records
 - 12-10 17:04 settle by ly:AUTONOMY: started an answerer for question #7153 from ly:ts-loomcli-families:darn, because the answerer-start row gives lym the start at the run's level
-- 12-10 16:51 run-start by ly:DOBBY: started the run's first pass
 
 ## hub-events-commits-unpushed
 
@@ -1329,10 +1329,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 17:02 board-write by ly:orch: changed T2 ts-gatecli-task-followup-10b2e5: released, status draft → none
 - 12-10 17:02 board-write by ly:orch: changed T2 ts-gatecli-task-followup-10b2e5: profile none → research, recipe none → darn
 - 12-10 17:02 board-write by ly:orch: changed T2 ts-gatecli-task-followup-10b2e5: handle E3 → T2, kind note → task, status none → draft
-
-## ts-loomcli-parent-push
-
-- 12-10 16:51 landing by ly:DOBBY: ts-loomcli-parent-push: landed as 3e7486a84433
 
 ## Events with no entry
 
@@ -1455,5 +1451,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 18:23 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-10 17:23 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `tenter-in-lym-binary`; notes gone: none, because The line lists one note, tenter-in-lym-binary, marked new and not due, so it forms a group of one and waits for a later line; it also depends on tenter-wraps-each-agent, which the orch keeps.
 - 12-10 17:23 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
-- 12-10 16:51 board-write by operator: changed T4 ts-loomcli-families: depends_on; removed T3 ts-loomcli-parent-push
 
