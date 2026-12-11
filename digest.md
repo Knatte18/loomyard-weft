@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T17:40:13Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T17:40:18Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## E2 drop-friction-reflect-row
@@ -1365,7 +1365,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 17:40 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-10 17:40 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-10 17:40 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-10 17:40 settle by arbiter: circling continue: Code-Bouncer round 1, because Budget escalation at round 1, below the hard cap: the one open BLOCKING finding F9 (lym-shuttle-claude-literal-beside-constant) is not deferred, so the accept is closed and the continue is open. The fixer's commit 5f4045785 already builds binaryValue from verbsStubClaudeEnv; round 2 checks it.
 
 ## hub-events-commits-unpushed
 
@@ -1374,6 +1373,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-11 17:40 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `drop-friction-reflect-row`; notes waiting: `raddle-files-rel-followup-51b9b4`, `creel-sender-spoof-check`, `farm-listener-tent-test`, `tenter-policy-drift-check`, `writer-gate-runs-guards`, `code-round2-verify-fix`, `finalize-recurring-flakes`, `pr-record-committer-doc`; notes gone: none, because Every note touches a package no other listed note touches and none is marked due, so each is a group of one that waits; E2 got triage_skip because it waits until no hub on any machine holds a run at Friction-Reflect.
 - 12-11 17:39 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-11 17:39 board-write by operator: changed T13 dobby-friction-reflection: depends_on; changed T5 finalize-narrow-tiers: depends_on; removed T10 friction-reflect-stub; removed T2 autonomy-presence-levels
 - 12-11 17:39 board-write by operator: created T4 autonomy-slack-knockoffs (task); created T6 autonomy-cells-overrides (task)
