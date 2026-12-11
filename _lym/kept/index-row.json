@@ -1,0 +1,16 @@
+{
+  "slug": "drift-active-skips-slot-wait",
+  "handle": "T28",
+  "title": "A drift capture waiting for a gate slot reads as idle, so its step can be killed",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "213617f6c35e19ee84d8b0b37bed157842a3f0fe",
+  "landing_time": "2026-12-11T13:18:01Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
