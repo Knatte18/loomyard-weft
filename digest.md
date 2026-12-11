@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T17:07:03Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T17:08:22Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T2 tent-github-writ-followup-63b137
+
+- 12-11 17:08 board-write by operator: removed T2 tent-github-writ-followup-63b137
+- 12-11 16:27 run-start by ly:DOBBY: started the run's first pass
+- 12-11 15:06 board-write by ly:orch: changed T2 tent-github-writ-followup-63b137: released, status draft → none
+- 12-11 15:06 board-write by ly:orch: changed T2 tent-github-writ-followup-63b137: profile none → light
+- 12-11 15:06 board-write by ly:orch: changed T2 tent-github-writ-followup-63b137: depends_on, handle E9 → T2, kind note → task, status none → draft
+- 12-11 14:32 board-write by operator: created E9 tent-github-writ-followup-63b137 (note)
 
 ## run-time-savings-study
 
@@ -96,14 +105,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 16:09 settle by arbiter: circling continue: Code-Bouncer round 1
 - 12-11 15:18 run-start by ly:DOBBY: started the run's first pass
 - 12-11 14:07 board-write by ly:orch: changed T5 tent-credentials-out: released, status draft → none
-
-## tent-github-writ-followup-63b137
-
-- 12-11 16:27 run-start by ly:DOBBY: started the run's first pass
-- 12-11 15:06 board-write by ly:orch: changed T2 tent-github-writ-followup-63b137: released, status draft → none
-- 12-11 15:06 board-write by ly:orch: changed T2 tent-github-writ-followup-63b137: profile none → light
-- 12-11 15:06 board-write by ly:orch: changed T2 tent-github-writ-followup-63b137: depends_on, handle E9 → T2, kind note → task, status none → draft
-- 12-11 14:32 board-write by operator: created E9 tent-github-writ-followup-63b137 (note)
 
 ## tent-creel-dobby
 
@@ -1327,11 +1328,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 17:28 board-write by ly:orch: changed R2 area-trial-lyt: depends_on
 - 12-10 17:26 board-write by ly:orch: changed R2 area-trial-lyt: depends_on
 - 12-10 17:26 board-write by ly:orch: changed R2 area-trial-lyt: body, title
-
-## ts-gatecli-task-followup-10b2e5
-
-- 12-10 17:07 landing by ly:DOBBY: ts-gatecli-task-followup-10b2e5: landed as 5d260dfc8a75
-- 12-10 17:07 board-write by operator: removed T2 ts-gatecli-task-followup-10b2e5
 
 ## Events with no entry
 
