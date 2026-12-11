@@ -1,0 +1,16 @@
+# Drop the stub Friction-Reflect row once no run can stand at it
+
+`drop-friction-reflect-row` · Note · enhancement, loom, shed, friction
+
+loom's `Friction-Reflect` row is a stub: its producer returns Done at once and spawns no agent.
+It stays in every loom recipe (arras, tapestry through arras, darn, hardener, sampler) as the sole terminal after `Finalize`,
+only because row names are durable on-disk identities and shed maps no renamed or removed row:
+a status that names `Friction-Reflect`, or `Finalize` with it next, must still resume to the run's end.
+
+Once no run whose status names `Friction-Reflect` can remain in any hub, drop the row:
+
+- make `Finalize` the sole terminal with an empty `on_done` in each loom recipe, and drop the row from `terminals`;
+- drop `loomshed.NameFrictionReflect`, `loomshed.NewFrictionReflect` and its `InterruptPolicies` entry, and shedrecipe's `FrictionReflect` registry row;
+- drop the row from reportengine's timing-span maps and from the recipe, shape, progress and checklist tests that name it.
+
+First check that no hub holds a run whose status names `Friction-Reflect`, or names `Finalize` with it next.

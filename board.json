@@ -334,28 +334,6 @@
       "profile": "light"
     },
     {
-      "id": 2718,
-      "handle": "T14",
-      "slug": "tented-token-ren-followup-53dc8a",
-      "title": "Verify claude auth status renews a token 15 minutes before expiry",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "shuttle",
-        "claude"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## Seen\n\nThe renewal ahead of expiry, in `internal/shuttleengine/loginrestart.go` and `internal/dobbyengine/logins.go` (`loginRenewAhead`, 15 minutes),\nruns `claude auth status` on the account's config directory and judges by the credentials file afterwards.\nNothing shows that Claude Code replaces an access token that is still valid but expires within 15 minutes.\nIf it refreshes only inside a shorter margin of its own, the renewers spawn the command every 30 to 60 s until that margin.\n\n## The study\n\nNo run agent can use a live account, so the study reads Claude Code's installed program instead of running it.\n\n- Read the installed Claude Code under `~/.local/share/claude/versions/` (the newest version) as data, with `strings` and `grep`:\n  find the margin before `expiresAt` inside which it refreshes the OAuth access token,\n  and whether `claude auth status` goes through that refresh.\n- Never run `claude` itself, and never read or print any file under a Claude config directory, such as `.credentials.json`.\n- One input: the newest installed version. No other programs run.\n- The writer commits a report under `docs/` naming the margin found, the evidence lines and how sure the reading is.\n- When the margin is found and is shorter than 15 minutes, set `loginRenewAhead` in both files to fit inside it, with a comment naming the report;\n  when it cannot be found, change no code and say so in the report.\n",
-      "status": "done",
-      "created": "2026-12-11T15:42:33Z",
-      "revised": "2026-12-11T16:46:13Z",
-      "released": "2026-12-11T16:46:21Z",
-      "profile": "research"
-    },
-    {
       "id": 2720,
       "handle": "T10",
       "slug": "friction-reflect-stub",
@@ -433,60 +411,56 @@
       "isolated": false,
       "brief": "halts for the operator at the machine, full for away with Slack knock-offs that wait; one resolved table with config overrides",
       "body": "## Seen\n\n`lym beam autonomy` prints what each level lets the orch decide.\n`halts` and `full` both let the orch settle every run-level call;\nthey differ mostly in board work, hub config and deploy, which is not what the operator feels at the screen.\nUnder `halts` the operator still releases raddle's tasks, removes or merges notes and makes tasks.\nUnder `full` four cells stay with the operator:\nsetting `beam.autonomy`, ending a pull request's review or landing a beam,\ngiving an entry a profile or project whose chain sets `beam.autonomy`,\nand accepting a review round over an open BLOCKING finding, a red gate or an unreadable input, which holds the run as a knock-off.\nThe Slack relay posts the orch's replies that open with `[operator]`, and in practice those carry far more than what needs the operator.\n\n## Operator decisions (2026-12-11)\n\n- The levels mean presence.\n  `halts` is the level for when the operator sits at the machine, and it must be enough there.\n  `full` is only for when the operator is away.\n- Only the operator sets the level, by hand; lym never changes it.\n- At `halts` the orch settles every run-level call, accepting a review round over an open BLOCKING finding included, and reports it in short afterwards.\n  It also does routine board work by standing rules: releasing the tasks raddle filed, filing follow-up notes,\n  and making tasks of notes the operator approved.\n  The operator is asked, in chat, only about scope, new directions, hub config, heddle and deploy.\n- At `full` the orch decides everything it can.\n  What neither lym nor the orch can decide goes to Slack, and that item waits for the operator's answer, however many hours that takes;\n  everything else goes on meanwhile.\n  A Slack post at `full` therefore means the item is urgent.\n- At `full` the operator can talk with the orch over Slack or Remote Control, and the level stays `full`;\n  a message from the operator is never read as presence.\n  Slack carries the operator's messages in to the orch and the orch's replies to them out.\n- Slack gets only what needs the operator: the knock-offs and the orch's direct replies to the operator's own messages.\n  Today's `[operator]` replies carry much more than that; the change narrows what reaches Slack to those two kinds.\n\n## One overview, and rules the operator can change\n\nThe table already has one source: `internal/stopclass/actions.go`.\nCode that enforces a cell reads it through `stopclass.Decide`, and `lym beam autonomy` prints it.\nNot every cell is enforced in code: some live only as text in the orch's role and the stencils, so the table and the behaviour can drift apart.\n\n- Every cell the table lists is enforced in code through `stopclass.Decide`, or the table says it is enforced by text only and names that text.\n- The operator changes a cell through config, never by editing code or text:\n  a per-cell override in `beam.yaml`, for example `beam.autonomy_cells.\u003caction\u003e.\u003clevel\u003e: orch`.\n  The code marks which cells may be overridden and to which deciders; an override outside that is refused.\n  The orch's role and stencils render their autonomy lines from the resolved table, so an override reaches them too.\n- The overview shows the resolved table, with each overridden cell and the layer it comes from:\n  in `lym beam autonomy` and as a readable page the operator can open, such as a section in the Bolt README.\n\n## Open for Discussion\n\n- Which cells of the table move from the operator to the orch at `halts`, cell by cell.\n- How much the orch reports of what it settles itself, at `halts` in chat and at `full` afterwards.\n- Whether an item waiting on the operator at `full` holds only itself or also the run it concerns.\n- How Slack tells a knock-off apart from a reply, and how an operator answer on Slack reaches the waiting item.\n- Which cells may be overridden, the shape of the override key, and where the readable overview lives.\n\nThe accept over an open BLOCKING finding at `full`, held today, moves to the orch at both `halts` and `full`.\n",
-      "status": "running · Discussion-Burler-Review",
+      "status": "running · Discussion-Burler-Fix",
       "created": "2026-12-11T15:36:59Z",
       "revised": "2026-12-11T16:26:01Z",
       "released": "2026-12-11T16:26:02Z"
     },
     {
       "id": 2723,
-      "handle": "T4",
-      "slug": "gate-tier-refusal-pointer",
-      "title": "gate test: --tier refusal for tier3 and for a package target gives no pointer",
-      "kind": "task",
+      "handle": "E2",
+      "slug": "drop-friction-reflect-row",
+      "title": "Drop the stub Friction-Reflect row once no run can stand at it",
+      "kind": "note",
       "labels": [
         "enhancement",
-        "gate"
+        "loom",
+        "shed",
+        "friction"
       ],
-      "issues": [
-        443
-      ],
+      "issues": [],
       "depends_on": [],
       "isolated": false,
-      "brief": "",
-      "body": "Imported from [issue #443](https://github.com/Knatte18/loomyard/issues/443).\n\nAn agent running the gate's tier 3 passed `--tier tier3` and a package target, and met two refusals.\n`--tier` takes a number (`3`), not `tier3`, and a tier whose command takes no targets refuses a package target.\nThe agent had to find out by trial that the test filter goes after `--` and replaces the tier's own.\n\nWhy abnormal: each refusal should name the accepted form (a tier number; the filter after `--`) so one retry succeeds.\nWhat to do: make the `lym gate test` refusals for a non-numeric `--tier` and for a target on a no-target tier name the accepted form.\n\nProvenance: task evaluation-frosk-parity-wave-1, note Darn-Write.md.",
-      "status": "done",
-      "created": "2026-12-11T16:44:26Z",
-      "revised": "2026-12-11T16:44:26Z",
-      "released": "2026-12-11T16:45:03Z",
-      "profile": "speed",
-      "outsider_text": true
+      "brief": "the stub row stays only so a status naming it resumes; drop it once no hub holds such a run",
+      "body": "loom's `Friction-Reflect` row is a stub: its producer returns Done at once and spawns no agent.\nIt stays in every loom recipe (arras, tapestry through arras, darn, hardener, sampler) as the sole terminal after `Finalize`,\nonly because row names are durable on-disk identities and shed maps no renamed or removed row:\na status that names `Friction-Reflect`, or `Finalize` with it next, must still resume to the run's end.\n\nOnce no run whose status names `Friction-Reflect` can remain in any hub, drop the row:\n\n- make `Finalize` the sole terminal with an empty `on_done` in each loom recipe, and drop the row from `terminals`;\n- drop `loomshed.NameFrictionReflect`, `loomshed.NewFrictionReflect` and its `InterruptPolicies` entry, and shedrecipe's `FrictionReflect` registry row;\n- drop the row from reportengine's timing-span maps and from the recipe, shape, progress and checklist tests that name it.\n\nFirst check that no hub holds a run whose status names `Friction-Reflect`, or names `Finalize` with it next.\n",
+      "created": "2026-12-11T17:05:26Z",
+      "revised": "2026-12-11T17:05:26Z"
     },
     {
       "id": 2724,
-      "handle": "T5",
-      "slug": "session-title-strand-name",
-      "title": "Orch session title is lym's skill-load launch prompt, not the strand name",
+      "handle": "T4",
+      "slug": "run-time-savings-study",
+      "title": "Find where arras and darn runs can save more time",
       "kind": "task",
       "labels": [
-        "bug",
-        "shuttle",
-        "claude",
-        "orch"
+        "research",
+        "loom",
+        "shed",
+        "landing",
+        "gate",
+        "report"
       ],
-      "issues": [
-        442
-      ],
+      "issues": [],
+      "recipe": "darn",
       "depends_on": [],
       "isolated": false,
-      "brief": "",
-      "body": "Imported from [issue #442](https://github.com/Knatte18/loomyard/issues/442).\n\nSeen: in a hub's prime orch session, Claude Code's session title showed the first line of lym's launch prompt, 'Load these skills now, all in this one turn, with one Skill tool call each, in this order: scribe:pr...', instead of the strand name '\u003cshortname\u003e:orch'. The operator noticed it after the orch had relaunched itself through 'lym claude account set \u003cletter\u003e' in the prime, which resumes the session on the new account; the first launch prompt was the same text, so the title may have come from either launch. Workaround: the operator typed '/rename \u003cshortname\u003e:orch' in the session. Expected: lym names every session it launches by its strand name (orch, beam orch, run agents), at the first launch and on every relaunch or resume, so the operator never sees the launch prompt as the title.",
-      "status": "done",
-      "created": "2026-12-11T16:44:32Z",
-      "revised": "2026-12-11T16:44:32Z",
-      "released": "2026-12-11T16:45:06Z",
-      "profile": "light",
-      "outsider_text": true
+      "brief": "Research: read timing, cost and fixer reports plus row code, rank the places a run still loses time, file each worthwhile proposal as a note",
+      "body": "## Goal\n\nFind where an arras run and a darn run still spend time they need not, and how much each place would save.\nDarn active time per landed run is down to about 30 to 40 minutes, mostly from a shorter Write and the gate farm.\nThis study looks for the next savings.\n\n## What to read\n\n- `lym report timing --since \u003cdate\u003e --format markdown` and `--format json`, from the hub's prime worktree,\n  over the last 14 days: time per phase, per row and per run, with sleep and waits apart.\n- `lym report cost --since \u003cdate\u003e --format markdown` for hours per recipe and profile.\n- `lym report fixers` for how long gate fixers take and how often the gate hands work back.\n- `lym report landed` and the kept records of a few landed runs of each recipe, chosen among the slowest and the median.\n- The code of the rows that take the most time, to see why:\n  the recipes and drivers under `internal/shed*`, `internal/landingshed`, `internal/darnengine`, the parent lock and the gate.\n\n## Where to look\n\n- Idle time between rows: a row done while the next waits on a poll, a spawn or a lock.\n- Finalize and the parent lock: what they wait on, and what could run before the lock is taken.\n- Gate runs: repeated tiers over the same tree, tiers run in sequence that could overlap, queueing on the farm.\n- Review rounds: rounds that changed nothing, and reviewers started one after another that could run side by side.\n- Agent start-up: the time from spawn to first useful output, and context loaded that the row never uses.\n- Arras alone: Plan and its review, and the cost of each card or batch beyond its work.\n\n## Caps\n\n- No runs, trials or benches: the writer only reads reports, records and code.\n- No change to code or config; the run lands one report.\n- The writer runs every `lym report` verb from its own pane, against the hub's prime worktree through `env -C`.\n\n## Output\n\nA report under `docs/` that lists each place found, ranked by minutes saved per run across a typical day's landings.\nEach place carries the evidence (report figures, record or code location), the proposed change, and a rough size of that change.\nEach proposal the report ranks worth doing is also filed as a note on the board, one finding per note.\n",
+      "status": "starting · Worktree-Create",
+      "created": "2026-12-11T17:05:49Z",
+      "revised": "2026-12-11T17:05:49Z",
+      "released": "2026-12-11T17:05:51Z",
+      "profile": "research"
     }
   ],
   "prime_owner": "neve",
