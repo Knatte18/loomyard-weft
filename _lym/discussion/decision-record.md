@@ -298,3 +298,7 @@ D1, D4, D5 (its gate kinds and its broker run directory included) and D7's canar
 <!-- lym:ruling arbiter-r1-2178dd -->
 - Ruled by arbiter on 2026-12-11, on finding F8, at round 1 at Code-Bouncer of run strand-broker-daemon: Accept the Pattern-Departure trailers on 80e9816a and 628974f1 as harmless. The record's Constraints asked for them, and removing them would mean rewriting history. No fixer work.
 <!-- /lym:ruling arbiter-r1-2178dd -->
+
+<!-- lym:ruling arbiter-r2-7ab4be -->
+- Ruled by arbiter on 2026-12-11, on finding N3, at round 2 at Code-Bouncer of run strand-broker-daemon: Accept the Pattern-Departure trailers on 80e9816a and 628974f1 as harmless, as ruling arbiter-r1-2178dd did. The record's PATTERN-lym-files constraint asked for them, and removing them would need a history rewrite, so they stay and leave no work.
+<!-- /lym:ruling arbiter-r2-7ab4be -->
