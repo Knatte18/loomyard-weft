@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T16:17:08Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T16:18:30Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## tent-credentials-out
+
+- 12-11 16:18 settle by arbiter: circling accept: Code-Bouncer round 2, because Round 2 at the hard cap; F11 closed by the verifier, no open BLOCKING finding, gate green. Arbiter rulings: F12 accepted, docs/tenter-network.md is on main (c9dc0a4cc) and names LYM_GITHUB_API_URL and the github-api route, so the reference resolves when this branch lands; F13 accepted, revivalLine is the tested seam since RevivalWrap only loads config and the account and calls it with tenterSeams{}.
+- 12-11 16:09 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-11 16:09 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-11 16:09 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-11 16:09 settle by arbiter: circling continue: Code-Bouncer round 1
+- 12-11 15:18 run-start by ly:DOBBY: started the run's first pass
+- 12-11 14:07 board-write by ly:orch: changed T5 tent-credentials-out: released, status draft → none
 
 ## board-raddle-wai-followup-38217f
 
@@ -21,15 +31,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 16:13 board-write by ly:orch: changed T4 escalation-forward-settled: released, status draft → none
 - 12-11 16:13 board-write by ly:orch: changed T4 escalation-forward-settled: profile none → light
 - 12-11 16:13 board-write by ly:orch: changed T4 escalation-forward-settled: handle E2 → T4, kind note → task, status none → draft
-
-## tent-credentials-out
-
-- 12-11 16:09 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-11 16:09 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-11 16:09 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-11 16:09 settle by arbiter: circling continue: Code-Bouncer round 1
-- 12-11 15:18 run-start by ly:DOBBY: started the run's first pass
-- 12-11 14:07 board-write by ly:orch: changed T5 tent-credentials-out: released, status draft → none
 
 ## language-format-lint
 
@@ -1295,14 +1296,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 16:29 settle by ly:AUTONOMY: relayed the answerer's answer to question #7150 to ly:ts-loomcli-parent-push:darn, because the answerer answered within the run's records
 - 12-10 16:28 settle by ly:AUTONOMY: started an answerer for question #7150 from ly:ts-loomcli-parent-push:darn, because the answerer-start row gives lym the start at the run's level
 
-## review-spend-remeasure
-
-- 12-10 16:17 landing by ly:DOBBY: review-spend-remeasure: landed as 33f8dbaa3219
-
-## ts-loomcli-queue-flows
-
-- 12-10 16:17 landing by ly:DOBBY: ts-loomcli-queue-flows: landed as 314b09edfede
-
 ## Events with no entry
 
 - 12-11 16:08 board-write by operator: changed T6 friction-handoff-close-window: depends_on; removed T11 language-format-lint
@@ -1424,5 +1417,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 16:23 settle by ly:AUTONOMY: mailed ly:orch the intake item with its info instruction, because the info verdict of the item's row
 - 12-10 16:22 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-10 16:19 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
-- 12-10 16:17 board-write by operator: changed T3 ts-loomcli-parent-push: depends_on; changed R3 review-spend-after-cuts: depends_on; removed T2 ts-loomcli-queue-flows; removed T7 review-spend-remeasure
 
