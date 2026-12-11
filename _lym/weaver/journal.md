@@ -100,3 +100,17 @@ Reads:
 - `internal/loomcli/cli.go` lines 283-320: resolvePersistentPreRun, where the tented step branch sits before arm
 - `internal/loomcli/start.go` lines 628-730: startCmd RunE, where the tented start branch follows the bootstrap lock
 - `internal/shedarbiter/call_test.go` lines 400-700: TestCall_SpawnPath table and loop, and callFixture.deps
+
+## Batch 09-creel-parent-from-daemon, attempt 1
+
+orchroute.ParentOf is in runpost.go; Live's tented branch (holdsOrchStrand) is in live.go.
+creelengine: Request.ToParent, Response.Receiver, Options.ParentReceiver; dispatch's post resolves through it.
+A waiting post carries the receiver in postStamp, so its pending and final responses name it.
+creelcli: parentPostRouting and daemonParentReceiver are in parentreceiver.go; postCmd makes one call of the former.
+The tented subtest is in TestCreelCLI, with rig.parentLive read by the daemon's ParentReceiver.
+The lint-comments cold fixer splits long comment lines, so keep each line short.
+
+Reads:
+- `internal/creelcli/cli.go` lines 331-470: postCmd, where the parent routing and the ToParent request are built
+- `internal/creelengine/server.go` lines 408-430: daemon.dispatch's post case
+- `internal/creelcli/cli_test.go` lines 310-440: the rig struct and rig.startDaemon

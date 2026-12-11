@@ -1,0 +1,19 @@
+status: OK
+head_sha: e2dba8865b3f732c0316b21b8a9ddb18555a5a96
+journal: |
+  orchroute.ParentOf is in runpost.go; Live's tented branch (holdsOrchStrand) is in live.go.
+  creelengine: Request.ToParent, Response.Receiver, Options.ParentReceiver; dispatch's post resolves through it.
+  A waiting post carries the receiver in postStamp, so its pending and final responses name it.
+  creelcli: parentPostRouting and daemonParentReceiver are in parentreceiver.go; postCmd makes one call of the former.
+  The tented subtest is in TestCreelCLI, with rig.parentLive read by the daemon's ParentReceiver.
+  The lint-comments cold fixer splits long comment lines, so keep each line short.
+reads:
+  - path: internal/creelcli/cli.go
+    lines: 331-470
+    holds: "postCmd, where the parent routing and the ToParent request are built"
+  - path: internal/creelengine/server.go
+    lines: 408-430
+    holds: "daemon.dispatch's post case"
+  - path: internal/creelcli/cli_test.go
+    lines: 310-440
+    holds: "the rig struct and rig.startDaemon"

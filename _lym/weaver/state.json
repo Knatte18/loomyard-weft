@@ -1,7 +1,7 @@
 {
   "runGuid": "9d867e07bd1d5dac475a0cb970ff655b",
   "planRecordsCommit": "54e9e2c58814ee72a305936aebde730ce87d6c7c",
-  "planFingerprint": "7e30d2cc5e669bc05d71e273a47e04e16cf1e17dc656e30b1629a88f98873536",
+  "planFingerprint": "72dc39043c49f32713983a90cdc2de1b2b3c5d0d10232245322e19750cf55d67",
   "planFileHashes": {
     "00-overview.md": "141857034f7bdabd854442262d449fc2b7a60bd3dd89c1599e30f90e9b72c2b6",
     "01-creel-broker-call.md": "4f9a088e6c8d80bb7aa2a11f25a9d3beb3823020838a43f64e17c04e59b9d792",
@@ -12,7 +12,7 @@
     "06-batten-burler-weaver-through-seam.md": "d96d43f25b0046b50e233718484d603a64f45efd899b257c673c968406d04119",
     "07-webster-through-broker.md": "4303dd67a68ad55d2981bc2f8254cbd74cfed09a0c1e83e35a9ebc6248ab472c",
     "08-loom-through-broker.md": "b93f64209f62958e321dc1816dfaedb831d49774e708f6f9341fd3d4e97a80e9",
-    "09-creel-parent-from-daemon.md": "a30f97cc757920b47a90693d75ecc439607d8e5d91f6f6489ed5a382a678bb8d",
+    "09-creel-parent-from-daemon.md": "6be6402b21120c1e60934b95be61dab82af82107a1d8e4517d4da382686ea522",
     "10-tented-reed-orch-verbs.md": "f57e9d10fc94a846e57183c1865bf20260aa988ae37ac627da53a69ad51df2b1",
     "11-broker-docs-pattern-tmux.md": "5612f9a6e1dfe26de2a5d94a0b770f39a8c3a6442ec6bd776e8e4ebf527eb3c1"
   },
@@ -622,6 +622,33 @@
       "cardShas": [
         "d8a75241ea54f3564b6bd0f15a044b031024b6ec"
       ]
+    },
+    "9": {
+      "slug": "creel-parent-from-daemon",
+      "cards": [
+        "09-creel-parent-from-daemon"
+      ],
+      "cardHashes": {
+        "09-creel-parent-from-daemon": "6be6402b21120c1e60934b95be61dab82af82107a1d8e4517d4da382686ea522"
+      },
+      "startSha": "d8a75241ea54f3564b6bd0f15a044b031024b6ec",
+      "kind": "strand",
+      "spawnedAt": "2026-12-11T21:34:48Z",
+      "begunAt": "2026-12-11T21:34:48Z",
+      "endedAt": "2026-12-11T21:44:31Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "09-creel-parent-from-daemon",
+        "status": "done",
+        "head_sha": "e2dba8865b3f732c0316b21b8a9ddb18555a5a96",
+        "deviations": [
+          "internal/creelengine/server.go"
+        ]
+      },
+      "cardShas": [
+        "e2dba8865b3f732c0316b21b8a9ddb18555a5a96"
+      ]
     }
   },
   "attempts": [
@@ -684,6 +711,16 @@
       "strandName": "ly:tented-verbs-via-broker:weaver",
       "outcome": "done",
       "beganAt": "2026-12-11T21:29:30Z"
+    },
+    {
+      "batch": 9,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/tented-verbs-via-broker/_lym/weaver/reports/09-creel-parent-from-daemon-a1.yaml",
+      "strandGuid": "25adcdf4c47ad62958530dcb59dde732",
+      "strandName": "ly:tented-verbs-via-broker:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-11T21:34:48Z"
     }
   ],
   "batchEnds": {
@@ -692,7 +729,8 @@
     "3": "e8ed9e278e3fc44322886fa1276a44d3e3fbaf26",
     "4": "bd44a3af8d0df52eb1c0b9e4f8ea0350cf37472b",
     "6": "9a93c016e3baa6f6c36e87f3ff147e848fdc4512",
-    "8": "d8a75241ea54f3564b6bd0f15a044b031024b6ec"
+    "8": "d8a75241ea54f3564b6bd0f15a044b031024b6ec",
+    "9": "e2dba8865b3f732c0316b21b8a9ddb18555a5a96"
   },
-  "lastEnd": "d8a75241ea54f3564b6bd0f15a044b031024b6ec"
+  "lastEnd": "e2dba8865b3f732c0316b21b8a9ddb18555a5a96"
 }

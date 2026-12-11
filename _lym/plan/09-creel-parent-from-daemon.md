@@ -1,9 +1,9 @@
 # Card 9 — Creel's daemon resolves a tented post's parent, so the client reads no reed
 
 **Create:**
-- `plan:internal/orchroute#ParentOf` -> `func ParentOf(location *lymcwd.Location, strand string, live func(worktree *lymcwd.Location) (bool, error), now time.Time) (Receiver, error)`
-- `plan:internal/creelcli#parentPostRouting` -> `func parentPostRouting(ctx context.Context) (receiver, fallback string, daemonResolves bool, err error)`
-- `plan:internal/creelcli#daemonParentReceiver` -> `func daemonParentReceiver(hubPath string, live func(worktree *lymcwd.Location) (bool, error)) func(sender creelengine.Sender) (string, string, error)`
+- `internal/orchroute#ParentOf`
+- `internal/creelcli#parentPostRouting`
+- `internal/creelcli#daemonParentReceiver`
 
 **Edit:**
 - `internal/orchroute#Live`
