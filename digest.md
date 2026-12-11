@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T09:11:23Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T09:19:27Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## F1 ts-gui-testing
+
+- 12-11 09:19 board-write by ly:orch: created F1 ts-gui-testing (note); merged E7 ts-farm-node-toolchain into ts-gui-testing, because operator 2026-12-11: farm support for TS is not important; take GUI testing in instead
 
 ## reed-replay-rewr-followup-f23a98
 
@@ -349,7 +353,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 18:30 board-write by ly:orch: changed E2 tenter-config-dir-in-bolt: triage_skip, because E2 no longer waits on lym-tenter-verb or a tenter release; tenter-wraps-each-agent landed
 - 12-10 17:26 board-write by ly:orch: changed E2 tenter-config-dir-in-bolt: depends_on
 - 12-10 17:26 board-write by ly:orch: changed E2 tenter-config-dir-in-bolt: body
-- 12-10 09:19 board-write by ly:triage: changed E2 tenter-config-dir-in-bolt: triage_skip, because E2 is due but depends on lym-tenter-verb, itself waiting on the tenter hub: the triage_skip rule for work waiting outside this machine's agents.
 
 ## E2 tenter-config-di-followup-9cd3e7
 
@@ -832,5 +835,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 09:26 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `heddle-shared-operator-layer`, `ts-gatecli-task-followup-10b2e5`, `hub-events-commits-unpushed`; notes gone: none, because The three notes touch different packages (heddle; gatecli and testkit; dobby, board and fabric), so each is a group of one, and none is marked due, so all three wait for a later line and no write was made.
 - 12-10 09:26 settle by ly:AUTONOMY: mailed ly:orch the intake item with its info instruction, because the info verdict of the item's row
 - 12-10 09:25 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
-- 12-10 09:19 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `tenter-config-dir-in-bolt`; notes waiting: `heddle-shared-operator-layer`; notes gone: none, because tenter-config-dir-in-bolt depends on lym-tenter-verb, which waits on a tenter release from the tenter hub, so it got a triage_skip; heddle-shared-operator-layer is a group of one not yet due, so it waits for a later line.
 

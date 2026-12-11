@@ -4645,3 +4645,4 @@
 {"time":"2026-12-11T09:11:22.922043567Z","id":"9783732610017e72","machine":"neve","actor":"ly:DOBBY","slug":"orch-exit-resume-followup-299ff4","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-11T09:11:23.440314159Z","id":"d687368185544434","machine":"neve","actor":"ly:DOBBY","slug":"new-board-no-feature-type","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-11T09:11:23.936658782Z","id":"ec68b3eb7dab6bbe","machine":"neve","actor":"ly:DOBBY","slug":"reed-replay-rewr-followup-f23a98","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-11T09:19:27.992198467Z","id":"5ebf84e87a94f63e","machine":"neve","actor":"ly:orch","handle":"F1","slug":"ts-gui-testing","kind":"board-write","what":"created F1 ts-gui-testing (note); merged E7 ts-farm-node-toolchain into ts-gui-testing","why":"operator 2026-12-11: farm support for TS is not important; take GUI testing in instead"}
