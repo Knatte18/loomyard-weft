@@ -1,0 +1,16 @@
+{
+  "slug": "ts-worktree-no-node-modules",
+  "handle": "T12",
+  "title": "A fresh TypeScript task worktree has no node_modules, so npx fetches strangers",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "6ee09880622104bda7cfb2b2cbec266ae4425a7f",
+  "landing_time": "2026-12-11T09:26:36Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
