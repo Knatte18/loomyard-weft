@@ -4530,3 +4530,4 @@
 {"time":"2026-12-11T08:00:58.190563942Z","id":"209728fdb091ade2","machine":"neve","actor":"ly:DOBBY","slug":"reed-replay-rewrap","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-11T08:00:58.784952756Z","id":"ba10a7946aa51523","machine":"neve","actor":"ly:orch","handle":"T7","slug":"daemon-in-tent","kind":"board-write","what":"changed T7 daemon-in-tent: released, status draft → none","why":""}
 {"time":"2026-12-11T08:00:59.814430508Z","id":"bc7f7a3a7ab8b8e4","machine":"neve","actor":"ly:orch","handle":"T8","slug":"orch-exit-resumes","kind":"board-write","what":"changed T8 orch-exit-resumes: released, status draft → none","why":""}
+{"time":"2026-12-11T08:01:00.856755528Z","id":"434fcf6e15694739","machine":"neve","actor":"ly:orch","handle":"T9","slug":"sync-field-never-clears","kind":"board-write","what":"changed T9 sync-field-never-clears: released, status draft → none","why":""}

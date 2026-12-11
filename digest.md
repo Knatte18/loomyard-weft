@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T08:00:59Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T08:01:00Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T9 sync-field-never-clears
+
+- 12-11 08:01 board-write by ly:orch: changed T9 sync-field-never-clears: released, status draft → none
+- 12-11 08:00 board-write by ly:orch: changed T9 sync-field-never-clears: profile none → solid, recipe none → darn
+- 12-11 08:00 board-write by ly:orch: changed T9 sync-field-never-clears: handle B5 → T9, kind note → task, status none → draft
+- 12-11 07:22 board-write by ly:orch: created B5 sync-field-never-clears (note)
 
 ## T8 orch-exit-resumes
 
@@ -60,12 +67,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-11 08:00 board-write by ly:orch: changed T10 halt-note-repeat-history: profile none → light, recipe none → darn
 - 12-11 08:00 board-write by ly:orch: changed T10 halt-note-repeat-history: handle B7 → T10, kind note → task, status none → draft
-
-## T9 sync-field-never-clears
-
-- 12-11 08:00 board-write by ly:orch: changed T9 sync-field-never-clears: profile none → solid, recipe none → darn
-- 12-11 08:00 board-write by ly:orch: changed T9 sync-field-never-clears: handle B5 → T9, kind note → task, status none → draft
-- 12-11 07:22 board-write by ly:orch: created B5 sync-field-never-clears (note)
 
 ## E8 ts-language-skills-missing
 
