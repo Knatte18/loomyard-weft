@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T19:36:36Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T19:37:12Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## finalize-whole-tree-again
+
+- 12-11 19:37 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F1: choice (b). The board entry's dated operator decision says Finalize runs every tier over the whole tree at each landing, because a failure the reach analysis misses must stop the landing; its Change excepts tier 0's narrowing alone. The up-to-date --diff branch narrows tiers 1 and 2 on the strength of another verify's pass, which can be the scope-own darn-write call, so the decision reaches it and the branch goes. F2 is fixed and verified; F3 needs no change under (b).
+- 12-11 19:20 run-start by ly:DOBBY: started the run's first pass
+- 12-11 18:43 board-write by ly:orch: changed T1 finalize-whole-tree-again: released, status draft → none
+- 12-11 18:43 board-write by ly:orch: changed T1 finalize-whole-tree-again: depends_on
+- 12-11 18:43 board-write by ly:orch: created T1 finalize-whole-tree-again (task)
 
 ## gitexec-submodule-bare-guards
 
@@ -114,13 +122,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 18:07 board-write by ly:orch: changed T15 writer-gate-runs-guards: released, status draft → none
 - 12-11 18:07 board-write by ly:orch: changed T15 writer-gate-runs-guards: profile none → light, recipe none → darn
 - 12-11 18:07 board-write by ly:orch: changed T15 writer-gate-runs-guards: depends_on, handle E5 → T15, kind note → task, status none → draft
-
-## finalize-whole-tree-again
-
-- 12-11 19:20 run-start by ly:DOBBY: started the run's first pass
-- 12-11 18:43 board-write by ly:orch: changed T1 finalize-whole-tree-again: released, status draft → none
-- 12-11 18:43 board-write by ly:orch: changed T1 finalize-whole-tree-again: depends_on
-- 12-11 18:43 board-write by ly:orch: created T1 finalize-whole-tree-again (task)
 
 ## finalize-recurring-flakes
 
