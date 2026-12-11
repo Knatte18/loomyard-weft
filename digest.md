@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## weft-history-squash
 
+- 12-11 18:45 settle by ly:orch: circling continue: Discussion-Bouncer round 1
 - 12-11 18:45 settle by ly:orch: decision add: Operator confirms the design: squash at the first dobby action of a new day, because The entry asked for the operator on this data-risk design; the operator gave it in chat and named when the daily run fires.
 - 12-11 18:44 settle by ly:AUTONOMY: mailed ly:orch the chase item with its orch instruction, because the orch verdict of the item's row
 - 12-11 18:33 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
