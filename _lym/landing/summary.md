@@ -1,39 +1,35 @@
-# Carry the exit note into the orch's fresh restart after a resume refusal
+# Keep the exit note on an orch's restart after a late resume refusal
 
-When the operator leaves the orch session in its pane, the watcher relaunches it and joins a note telling the operator how to end the beam and the whole hub.
-The relaunch resumes the recorded session.
-When the session refuses that resume only at its first turn end, the watcher restarts it fresh,
-and until now that fresh restart carried no note, so the orch came back without it.
+An orch whose session ends in its pane is relaunched with a note that tells the operator how to end the beam and the hub.
+When that relaunch's resume was refused only at the session's first turn end,
+the watcher's fresh restart dropped the note, so the orch came back without it.
+The fresh restart now carries the note.
 
-## What changes
+## Design
 
-- `orchengine.State` gains `ExitRelaunch` (`exit_relaunch`).
-  It is true when the session the state records was launched with the exit note.
-  Because it lives in the persisted state, it survives the watcher's re-exec onto a new binary, which a variable in the watcher process would not.
-- `ResetForFreshLaunch` keeps the field, as it keeps `SessionID`, and the caller sets it for the session it launched or bound.
-  Keeping it matters for the watcher's own reset onto the same strand, which must not drop the mark of the session it still watches.
-- `relaunchStrand` records the mark from the launch note,
-  so the exit relaunch sets it, and every other launch, a `lym beam start` relaunch included, clears it.
-  Adopting a strand another run launched clears it too.
-- The watcher's `Resume` and `Fresh` restarts check the mark.
-  For a marked session they render the exit note through the new `restartExitRelaunched`:
-  a fresh launch joins it to its prompt, a resume's prompt carries none since the resumed conversation already holds it,
-  and either keeps the mark on the new session.
-  An unmarked session restarts exactly as before.
+- `orchengine.State` gains `ExitRelaunch` (`exit_relaunch`), which marks a session that came from an exit relaunch.
+  It is persisted so that it survives the watcher's re-exec onto a new binary.
+  A state file without the key reads as unmarked.
+- An `OrchRestart.Resume` or `OrchRestart.Fresh` restart of a marked session keeps the mark.
+  A fresh launch joins the note to its prompt.
+  A resume's prompt does not, since the resumed conversation normally holds it already.
+  The exit relaunch itself still puts the note in either prompt.
+  A conversation that began on a restart which could not make the note does not get it on resume.
+- The mark is cleared by any other launch or bind, and when the watcher reads a new session id on the same strand,
+  as after a `/clear`.
+  The first id recorded for a launch keeps the mark.
+- On these later restarts, a failure to read the beam slug or render the note is logged and the restart goes on
+  without the note.
+  The exit relaunch itself still fails when the note cannot be rendered.
+- `ResetForFreshLaunch` preserves the field, and a caller that launches or binds a session sets it for that session.
 
-## Design decisions
+## To check by hand
 
-- The mark carries through every watcher restart of a marked session, not only the fresh one after a refused resume.
-  A usage-limit or tenting resume of such a session keeps it,
-  so a later refusal of that resume still brings the orch back with the note.
-- Reading the beam slug fails the restart, as it already does for the exit relaunch itself; the beam slug is read only for a marked session.
-
-## Tests
-
-- `TestRelaunchAfterExit_ResumesTheSessionWithTheExitNote` checks that the exit relaunch records the mark,
-  and gains a row where a fresh restart of the relaunched session carries the note and keeps the mark.
-- `TestRelaunchOrch_RestartsOverTheLiveLimitedStrand` seeds a marked state and checks that a launch without the exit note clears the mark.
-- `TestResetForFreshLaunch` checks that the mark survives the reset.
+- `recordSessionID` (`internal/orchengine/watcher.go`) drops the mark when a recorded session id is replaced.
+  This relies on a resumed session keeping its id; otherwise the first reading after a resume would drop the mark.
+- No test covers the `watchCmd` closure (`internal/orchcli/watch.go`) that passes the watcher's restarts to
+  `restartWatchedOrch`.
+- A refused resume was not reproduced against a live session.
 
 ## Merge danger
 
