@@ -1,0 +1,16 @@
+{
+  "slug": "tented-token-ren-followup-53dc8a",
+  "handle": "T14",
+  "title": "Verify claude auth status renews a token 15 minutes before expiry",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "1ccd04f4a41e2f457f3fab79d4341748dc299c9e",
+  "landing_time": "2026-12-11T16:54:51Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
