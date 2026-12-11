@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T10:44:04Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T10:44:12Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T6 dobby-tidy-notice-stalls-tick
+
+- 12-11 10:44 board-write by ly:orch: changed T6 dobby-tidy-notice-stalls-tick: released, status draft → none
+- 12-11 10:32 settle by ly:AUTONOMY: offered the draft offer of dobby-tidy-notice-stalls-tick in one batched draft-offer item, because its entries stood unchanged for the quiet window
+- 12-11 10:22 board-write by ly:triage: changed T6 dobby-tidy-notice-stalls-tick: body, handle B1 → T6, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft; merged B4 dobby-land-notice-ends-episode into dobby-tidy-notice-stalls-tick; merged B11 dobby-watch-drop-hides-stop into dobby-tidy-notice-stalls-tick, because triage: notes B1, B4, B11 all change internal/dobbyengine, so one group becomes one darn task, profile solid for a bundle
 
 ## T12 beam-ready-skips-owner-check
 
@@ -76,11 +82,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## T14 gate-slot-inherit-any-holder
 
 - 12-11 10:34 board-write by ly:triage: changed T14 gate-slot-inherit-any-holder: body, handle B10 → T14, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft; merged B4 card-line-kill-reused-pgid into gate-slot-inherit-any-holder; merged B16 gate-run-record-name-collision into gate-slot-inherit-any-holder; merged B17 gate-slot-hold-bound-doc into gate-slot-inherit-any-holder; merged B18 card-verify-plan-edit-doc into gate-slot-inherit-any-holder, because triage: B10, B4, B16, B17 and B18 all touch internal/gatecli and internal/gateslot (label gate), so they bundle into one darn task
-
-## dobby-tidy-notice-stalls-tick
-
-- 12-11 10:32 settle by ly:AUTONOMY: offered the draft offer of dobby-tidy-notice-stalls-tick in one batched draft-offer item, because its entries stood unchanged for the quiet window
-- 12-11 10:22 board-write by ly:triage: changed T6 dobby-tidy-notice-stalls-tick: body, handle B1 → T6, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft; merged B4 dobby-land-notice-ends-episode into dobby-tidy-notice-stalls-tick; merged B11 dobby-watch-drop-hides-stop into dobby-tidy-notice-stalls-tick, because triage: notes B1, B4, B11 all change internal/dobbyengine, so one group becomes one darn task, profile solid for a bundle
 
 ## circling-decision-torn-wedge
 
