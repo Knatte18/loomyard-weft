@@ -1,0 +1,145 @@
+{
+  "sketch": "autonomy-presence-levels",
+  "shape": "tasks",
+  "board_checked": [
+    {"slug": "run-time-savings-study", "revised": "2026-12-11T17:05:49Z"},
+    {"slug": "tent-creel-dobby", "revised": "2026-12-11T14:10:48Z"},
+    {"slug": "friction-reflect-stub", "revised": "2026-12-11T15:55:35Z"},
+    {"slug": "strand-identity-tent-check", "revised": "2026-12-11T14:11:04Z"},
+    {"slug": "dobby-friction-reflection", "revised": "2026-12-11T15:55:35Z"},
+    {"slug": "creel-cross-hub-followup-1d10bf", "revised": "2026-12-11T15:08:10Z"},
+    {"slug": "tented-tmpdir-per-session", "revised": "2026-12-11T15:06:08Z"},
+    {"slug": "strand-broker-daemon", "revised": "2026-12-11T14:08:32Z"},
+    {"slug": "tented-verbs-via-broker", "revised": "2026-12-11T14:08:32Z"},
+    {"slug": "closed-area", "revised": "2026-12-11T13:56:49Z"},
+    {"slug": "tented-codex-route", "revised": "2026-12-11T14:15:48Z"},
+    {"slug": "drop-friction-reflect-row", "revised": "2026-12-11T17:05:26Z"},
+    {"slug": "raddle-files-rel-followup-51b9b4", "revised": "2026-12-11T17:09:47Z"},
+    {"slug": "tenter-policy-drift-check", "revised": "2026-12-11T17:21:01Z"},
+    {"slug": "writer-gate-runs-guards", "revised": "2026-12-11T17:26:15Z"},
+    {"slug": "finalize-narrow-tiers", "revised": "2026-12-11T17:26:15Z"},
+    {"slug": "code-round2-verify-fix", "revised": "2026-12-11T17:26:15Z"},
+    {"slug": "describe-beside-finalize", "revised": "2026-12-11T17:26:15Z"},
+    {"slug": "finalize-recurring-flakes", "revised": "2026-12-11T17:26:15Z"},
+    {"slug": "creel-sender-spoof-check", "revised": "2026-12-11T17:15:15Z"},
+    {"slug": "farm-listener-tent-test", "revised": "2026-12-11T17:15:17Z"},
+    {"slug": "codex-web-hook-probe", "revised": "2026-12-07T15:55:42Z"},
+    {"slug": "area-trial-lyt", "revised": "2026-12-11T13:53:53Z"}
+  ],
+  "parts": [
+    {
+      "slug": "autonomy-slack-knockoffs",
+      "title": "Send Slack only knock-offs, their reminders and replies to the operator's messages, and tie a thread answer to its knock-off",
+      "type": "feature",
+      "labels": ["slack", "creel", "dobby", "report", "orch", "stencil", "docs"],
+      "recipe": "darn",
+      "profile": "light",
+      "decisions": ["D4", "D5", "D6"],
+      "packages": [
+        {"path": "internal/creelengine", "size": 160},
+        {"path": "internal/slackengine", "size": 500},
+        {"path": "internal/slackcli", "size": 280},
+        {"path": "internal/dobbyengine", "size": 280},
+        {"path": "internal/reportengine", "size": 60},
+        {"path": "internal/stopclass", "size": 5},
+        {"path": "contracts/orchrole", "size": 30},
+        {"path": "contracts/stencils/autonomy", "size": 15},
+        {"path": "docs", "size": 50}
+      ],
+      "contract": {
+        "takes": "The record's D4, D5 and D6 whole. Of D5 it builds every step, the `slack-operator-only` row's new text in `internal/stopclass/actions.go` included; that row's enforcement field and every other table change are the later part `autonomy-cells-overrides`'s. Of D10 it builds the one step D5 rests on: the \"Reaching Slack\" section of `contracts/orchrole/orch-role.md` drops \"open that turn's reply with it\" and keeps the `lym creel post`, so the role never asks for a marker the hook no longer reads. The hook and the relay read the level the way `internal/slackcli/wiring.go:155` reads it today, through `stopclass.Decide` with the level alone; the later part moves that call to the resolved cell. The reply mark is a creel message field set only through the Go client's post tags (`creelengine.PostTags`), never by `lym creel post`. The relay reads the open knock-off set from the dobby's record through a seam its wiring injects, since `internal/dobbyengine` imports `internal/slackengine`.",
+        "delivers": "At `halts` and `full` the turn-end hook posts a turn's final text only when creel's log holds a `read` event by the orch strand of a `<shortname>:SLACK` message whose subject does not open with the relay notice prefix since the last recorded turn end, marked as the hook's reply; the relay refuses an orch strand's post that is neither a knock-off nor a marked reply, with a `[slack relay]` notice naming the way forward. A thread reply under a knock-off or a dobby reminder line reaches the orch with that header or line quoted first, and the threads of open knock-offs are read past `threadRetention` until their end event. The dobby records and reminds of every knock-off posted to `<shortname>:SLACK`, keyed by its header and ended at the event that settles it. The orch role and autonomy stencils say a knock-off at `full` holds only its item and waits with no time-out, and that the orch posts to the relay only knock-offs.",
+        "exports": "The exported knock-off header parser in `internal/creelengine`: production callers `creelengine.openingSlug`, `slackengine.knockOffHeader`, the digest in `internal/reportengine` and the dobby's creel-log scan, all in this part. `slackengine.RelayNoticePrefix`: production caller the turn-end hook in `internal/slackcli`, this part. The reminder-line formatter and parser in `internal/slackengine`: production callers `internal/dobbyengine/waitreminder.go` and `readThread`, this part. The reply-mark message field: set by the `internal/slackcli` turn-end hook and read by the relay in `internal/slackengine/outbound.go`, this part. The open-knock-off seam: read by `scanThreads`, wired from the dobby's record in this part."
+      },
+      "depends_on": ["tent-creel-dobby", "friction-reflect-stub"],
+      "open_risks": [],
+      "criteria": [
+        "D5: one tier0 test of the hooks in `internal/slackcli` at `full` with the presence at slack.\nIt expects the reply of a turn that ends after the relay's operator mail was delivered mid-turn to be posted.\nIt expects the next turn, started by other mail and opening with `[operator]`, to post nothing.\nIt expects a turn that ends after a `[slack relay]` notice was read, with no operator mail read, to post nothing.",
+        "D6: a test in `internal/slackengine`, at the tier of the existing inbound tests, expects a thread reply under an `[operator] held` post to reach the orch with the parent's header line quoted first.\nIt expects the same of a parent that opens with a mention of the operator.\nIt expects a thread reply under a knock-off reminder line, and one under a wait reminder line, to reach the orch with that line quoted first.\nIt expects a thread reply under an open knock-off posted more than `threadRetention` earlier to reach the orch, and one under a knock-off that has ended not to.",
+        "D5: a test in `internal/slackengine`, at the tier of the existing outbound tests, expects the relay at `full` to refuse an orch strand's status line with a `[slack relay]` notice naming the way forward,\nand to post an orch strand's knock-off, a marked hook reply and a dobby reminder line.",
+        "D4: a test in `internal/dobbyengine`, at the tier of the existing knock-off tests, expects an `[operator] held` line the orch posted to be recorded and reminded of while the presence is slack,\nand the reminders to stop at its end event.",
+        "D4: Review: `contracts/orchrole/orch-role.md` and the autonomy stencils say a knock-off at `full` holds only its item and waits with no time-out.",
+        "D5: Review: `contracts/orchrole/orch-role.md` says the orch posts to the relay only knock-offs, and that the relay refuses anything else."
+      ],
+      "pattern_changes": [],
+      "expected_cost_usd": 15.2,
+      "cost_line": "darn light with a stored record over 21 runs: $10.02 fixed plus $0.375 per 100 lines, 1.43 h fixed; 1380 changed lines over the Slack relay, its hook, creel's header parser and the dobby's knock-off record, which share no plan-level interface with the table part, so it runs as a darn of its own; it goes first because it shares `internal/slackcli`, `internal/dobbyengine` and `contracts/orchrole` with `autonomy-cells-overrides`, and landing it first lets that part drop the reply opener with the hook already narrowed. Edges left out: `strand-broker-daemon` and `tented-verbs-via-broker` also change `internal/creelengine` (the strand broker and its routing, other files than the header parser and the message field), and `dobby-friction-reflection` also changes `internal/dobbyengine` and `docs` (the friction reflection agent, other files than knockoff.go and waitreminder.go); each overlap merges by hand, and an edge would hold this part behind two or three more runs of the closed-area and friction chains."
+    },
+    {
+      "slug": "autonomy-cells-overrides",
+      "title": "Move the halts and full cells, add cell overrides every Decide caller resolves, and show the resolved table",
+      "type": "feature",
+      "labels": ["orch", "config", "dobby", "loom", "shed", "arbiter", "board", "landing", "drift", "cwd", "slack", "heddle", "stencil", "pattern", "docs"],
+      "recipe": "arras",
+      "profile": "light",
+      "decisions": ["D1", "D2", "D3", "D7", "D8", "D9", "D10", "D11", "D12"],
+      "packages": [
+        {"path": "internal/stopclass", "size": 450},
+        {"path": "internal/beamsetting", "size": 40},
+        {"path": "internal/dobbyengine", "size": 380},
+        {"path": "internal/hubgeom", "size": 60},
+        {"path": "internal/configcli", "size": 160},
+        {"path": "internal/configreg", "size": 20},
+        {"path": "internal/landingshed", "size": 20},
+        {"path": "internal/boardengine", "size": 260},
+        {"path": "internal/beamcli", "size": 220},
+        {"path": "internal/sheddriver", "size": 40},
+        {"path": "internal/arbiterstop", "size": 50},
+        {"path": "internal/slackcli", "size": 15},
+        {"path": "internal/loomcli", "size": 200},
+        {"path": "internal/driftengine", "size": 15},
+        {"path": "internal/shedarbiter", "size": 15},
+        {"path": "internal/orchroute", "size": 10},
+        {"path": "internal/autonomyengine", "size": 60},
+        {"path": "internal/loomengine", "size": 20},
+        {"path": "internal/shedadapters", "size": 150},
+        {"path": "internal/shedrecipe", "size": 15},
+        {"path": "internal/testkit/envkit", "size": 5},
+        {"path": "contracts/orchrole", "size": 90},
+        {"path": "internal/heddleengine", "size": 25},
+        {"path": "contracts/stencils/autonomy", "size": 25},
+        {"path": "docs", "size": 80},
+        {"path": "pattern", "size": 15}
+      ],
+      "contract": {
+        "takes": "The record's D1, D2, D3, D7, D8, D9, D11 and D12 whole, and D10 but for the \"Reaching Slack\" step, which `autonomy-slack-knockoffs` built. It finds the `slack-operator-only` row's text already changed by that part and gives the row its D7 enforcement, `text` naming `contracts/orchrole/orch-role.md`, while `internal/slackcli/wiring.go` moves to the resolved cell like every other caller. Of D3 it builds the `reports` flags and the orch-role report rule; the rule that a report line reaches Slack only inside a reply rests on the hook and relay the earlier part built.",
+        "delivers": "The moved cells, the `blocking-escalate` row, the `reports` flags, a per-row unread verdict and enforcement field in `internal/stopclass`; per-cell overrides under `beam.autonomy_cells`, resolved per cell over the beam chain and the prime's Bolt file, refused outside each row's allowed verdicts and from a task strand's worktree-layer write; `stopclass.Decide` answering the resolved cell for every caller; the Bouncer's one `FullAutonomy` hook split into the spent-budget escalation asking `blocking-escalate` and the hard-cap operator-alone mark asking `accept-held`, with `ExtraRoundOpen` no longer reading the mark; the circling refusal naming an override, an unread place or an unread level, never a change of level; the resolved table in `lym beam autonomy` and its JSON, in the `docs/overview.md` block and in the Bolt page `AUTONOMY.md` the board render writes and the README links; orch role, board-policy and autonomy-stencil prose that names rows and drops every step where the orch changes the level; D12's glossary lines; and `PATTERN-autonomy-table`'s new text and background.",
+        "exports": "The one interface the plan fixes is the reading `stopclass.Decide` takes: the level, whether it read, the overrides read with it and whether an override place was unread; its production callers are every current `Decide` site in `internal/sheddriver`, `internal/arbiterstop`, `internal/slackcli`, `internal/loomcli`, `internal/driftengine`, `internal/dobbyengine`, `internal/shedarbiter`, `internal/orchroute`, `internal/autonomyengine`, `internal/loomengine` and `internal/boardengine`, all moved in this part. The per-cell resolver in `internal/dobbyengine` beside `LookupAutonomy`: production caller the `hubgeom.Autonomy*` readers, this part. The `beamsetting` key constant for `autonomy_cells`: production callers `dobbyengine.ConfigSpec`, `configChangeNotice` in `internal/landingshed` and `hubgeom.BoardSettingKeys`, this part. The `blocking-escalate` action and the two Bouncer hooks: set by the wiring in `internal/loomcli` and read by `internal/shedadapters`, this part. `stopclass.RenderActions` over resolved cells and the enforcement: production callers `internal/beamcli/autonomytable.go` and the `AUTONOMY.md` render in `internal/boardengine`, this part."
+      },
+      "depends_on": ["autonomy-slack-knockoffs", "friction-reflect-stub"],
+      "open_risks": [
+        "Commit b9333ae2c on main edits `internal/loomcli/circling.go` and `contracts/orchrole/role-run-calls.md`, which D1 and D2 change.\nThe run's merge of its parent meets it; there is no conflict of design."
+      ],
+      "criteria": [
+        "D1, D10: Review: `contracts/orchrole/`, `internal/heddleengine/board-policy.md` and `contracts/stencils/autonomy/` hold no step where the orch sets beam.autonomy, and no rule that names `off`, `halts` or `full` for a step the table covers.\nEach such rule names its row id.",
+        "D1: Review: no production Go picks a level from presence or changes a level's meaning.\nThe reinterpretation renames that keep a level's meaning stay.",
+        "D2, D3, D8, D9: one broad tier0 table test in `internal/stopclass` pins:\n- the moved cells, the `blocking-escalate` row and the `reports` flags of D2 and D3;\n- each row's unread verdict, `accept-held`'s being `held`;\n- that an allowed override changes the answer of `stopclass.Decide`, and that a disallowed one is refused and leaves the shipped cell;\n- that `accept-held` takes `held` at `full`, and that a `held` override at `halts` is refused and leaves the shipped cell;\n- that a row closed to overrides refuses every override, and that an unread level ignores overrides;\n- that a level that reads with an unread override place answers each overridable cell's narrowest allowed verdict.",
+        "D7: a tier0 test in `internal/stopclass` fails on a row with no enforcement and on a `code` row whose constant no production Go outside the package and the renderer references.\nIt also fails on a `text` row whose named file does not exist.",
+        "D8: a tier0 test in `internal/dobbyengine`, beside `internal/dobbyengine/tasksetting_test.go`, resolves a cell set in a beam's beam.yaml and another in the prime's Bolt beam.yaml; it runs at tier1 only if it needs a real hub.\nIt expects the nearest place to win per cell, with its source named.\nIt expects a task worktree's file to be ignored, and a `run_settings` value and a local-layer value of the key to be refused.\nIt expects a beam absent from this machine, and a place whose file does not parse, to be reported unread.",
+        "D8: one broad test in `internal/configcli`, at the tier of its existing refusal tests, reaches both refusals of an override outside a row's allowed verdicts:\nthe `lym config beam --set` and the config check of a file holding one.\nIt expects each to name the allowed verdicts as its way forward.\nIt also expects a worktree-layer set of the key from a task strand refused, naming the operator or the beam's orch as the way forward, and the same set from a beam's orch taken.",
+        "D2, D9: the existing circling accept flow test, tier1 in `internal/loomcli`, expects an accept over an open BLOCKING finding at `full` to pass.\nIt expects the accept refused under an override setting `accept-held` to `held` at `full`, with a way forward naming the override.\nIt expects the accept refused when the level did not read, with a way forward naming the cause of the failed read and the fix of the beam.autonomy value.\nIt expects the accept refused at `full` under an override place that does not parse, with a way forward naming that place and its fix.",
+        "D2: the Bouncer's flow test at the tier it has today expects a round past its spent budget with an open BLOCKING finding at `full` to escalate, not be accepted by lym.\nIt expects a hard-cap round with an open BLOCKING finding at `full` not to be marked as the operator's alone, and the arbiter's extra round still to open for it.",
+        "D11: `TestOverviewAutonomyTable_MatchesTheRenderer` in `internal/beamcli` holds the shipped block with its new columns.\nA tier0 test of `lym beam autonomy`'s JSON expects an overridden cell to carry its verdict, its shipped verdict and its source.",
+        "D11: a board render test in `internal/boardengine` expects `AUTONOMY.md` with an overridden cell and its source, and the README's link to it.\nIt expects a `lym config beam` write of `autonomy_cells` in the prime to re-render `AUTONOMY.md`.",
+        "D12: Review: `internal/heddleengine/glossary.md` and `internal/heddleengine/glossary-core.md` carry D12's lines.",
+        "D11: Review: `docs/overview.md`'s Autonomy section describes overrides, the enforcement column and the Bolt page."
+      ],
+      "pattern_changes": ["PATTERN-autonomy-table"],
+      "expected_cost_usd": null,
+      "cost_line": "the arras light cell with a stored record reads too few runs, so no figure; 2440 changed lines in one arras part because every `stopclass.Decide` caller across eleven packages must take the one resolved reading (level, read, overrides, unread place) whose shape a single plan fixes, and the Bouncer split, the override resolver and the overviews all meet in that interface; it sits under the arras cut of about 4,000 lines and past the darn bounds of 2,000 lines and about eight packages. It depends on `friction-reflect-stub` for `internal/loomcli`, `internal/loomengine` and `docs`, and reaches `tent-creel-dobby` through `autonomy-slack-knockoffs`. Edges left out: `strand-broker-daemon` (`internal/loomcli`, `internal/beamcli`), `tented-verbs-via-broker` (`internal/orchroute`, `internal/loomcli`, `internal/shedarbiter`, `internal/sheddriver`, `internal/shedadapters`, `docs`, `pattern`) and `dobby-friction-reflection` (`internal/dobbyengine`, `internal/beamcli`, `internal/loomengine`, `internal/hubgeom`, `docs`) touch other files of those packages, broker routing and friction reflection, where this part changes `Decide` call sites and config reads of a few lines each; the overlaps merge by hand, and an edge would hold this part behind the closed-area and friction chains."
+    }
+  ],
+  "cost": {
+    "expected_usd": null,
+    "line": "2 runs, each paying the fixed cost of a run with a stored record whatever its size: darn light $10.02 and 1.43 h fixed over 21 runs; the arras light cell with a stored record reads too few runs, so the total has no figure; the darn part alone comes to about $15.20",
+    "next_best": {
+      "split": "three chained darns: the Slack part as here, then the table cells, Bouncer split and prose (D1, D2, D3, D7, D10, D12), then the overrides, resolution and overviews (D8, D9, D11)",
+      "expected_usd": 44.4,
+      "line": "3 runs of darn light with a stored record over 21 runs: 3 x $10.02 fixed plus 3,820 lines at $0.375 per 100 lines; set aside because the second and third darns both change every `stopclass.Decide` caller, so the third reworks call sites the second wrote and each runs past eight packages, while the arras plan fixes the reading interface once"
+    },
+    "cells": [
+      {"recipe": "darn", "profile": "light", "stored_record": true},
+      {"recipe": "arras", "profile": "light", "stored_record": true}
+    ]
+  }
+}

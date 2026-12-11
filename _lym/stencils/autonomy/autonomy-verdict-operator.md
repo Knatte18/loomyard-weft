@@ -2,11 +2,12 @@
      It is filled via internal/stencil.FillOptional by internal/autonomyengine.
      {{.kind_rules}} is the item kind's fragment and is required non-empty.
      {{.slug}} is the item's run, optional, blank for an item about no run.
-lym-stencil: sha256=776001ec7b520e40cc479c2958585a65836d6d182f533fc3bec5385d25c5dd10 build=035f9901d12ed0682283c526289c19fb6b2f1c4a time=2026-12-06T18:01:09Z -->
+lym-stencil: sha256=a720ef58e353198419d259ebeb1b4f1a92a5915ca6f4dd65b93b04e3ede2a802 build=e7648c29b3d90ba117469d65ffa7cea328db10df time=2026-12-11T18:35:34Z -->
 
 # Relay this item to the operator
 
 This item waits for the operator's word.{{if .slug}} It concerns run `{{.slug}}`.{{end}}
+It waits with no time-out and holds only itself: every other run, entry and item goes on.
 Relay it to the operator with what you know of it, and take none of its steps yourself.
 Where the rules below say to hold a run, hold it and leave the rest to the operator.
 

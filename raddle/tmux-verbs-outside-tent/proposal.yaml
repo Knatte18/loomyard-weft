@@ -1,0 +1,162 @@
+{
+  "sketch": "tmux-verbs-outside-tent",
+  "shape": "tasks",
+  "board_checked": [
+    {"slug": "closed-area", "revised": "2026-12-11T13:56:49Z"},
+    {"slug": "typescript-hubs", "revised": "2026-12-11T09:07:42Z"},
+    {"slug": "reed-status-bar-two-rows", "revised": "2026-12-11T14:07:41Z"},
+    {"slug": "tent-account-dir", "revised": "2026-12-11T13:53:53Z"},
+    {"slug": "tent-credentials-out", "revised": "2026-12-11T13:53:53Z"},
+    {"slug": "tent-github-writes", "revised": "2026-12-11T13:53:53Z"},
+    {"slug": "tent-creel-dobby", "revised": "2026-12-11T13:53:53Z"},
+    {"slug": "area-trial-lyt", "revised": "2026-12-11T13:53:53Z"},
+    {"slug": "end-session-kills-shared-server", "revised": "2026-12-11T13:28:33Z"},
+    {"slug": "tented-tmpdir-per-session", "revised": "2026-12-11T13:56:00Z"},
+    {"slug": "tented-renew-host-route", "revised": "2026-12-11T13:24:49Z"},
+    {"slug": "tented-token-renew-ahead", "revised": "2026-12-11T12:53:54Z"},
+    {"slug": "edit-loop-notice-fires-on-fixers", "revised": "2026-12-11T13:35:17Z"},
+    {"slug": "creel-cross-hub-followup-213ce0", "revised": "2026-12-11T12:33:02Z"}
+  ],
+  "parts": [
+    {
+      "slug": "strand-identity-tent-check",
+      "title": "Write reed's strand identity records and refuse a tent that can reach a tmux socket or lym's guarded state",
+      "type": "feature",
+      "labels": ["reed", "shuttle", "cwd"],
+      "recipe": "darn",
+      "profile": "light",
+      "decisions": ["D2", "D5", "D7", "D8"],
+      "packages": [
+        {"path": "internal/reedengine", "size": 520},
+        {"path": "internal/lymdirs", "size": 20},
+        {"path": "internal/shuttleengine", "size": 230},
+        {"path": "internal/tenting", "size": 140},
+        {"path": "internal/reedcli", "size": 130}
+      ],
+      "contract": {
+        "takes": "D7 whole; D2's record steps: reed writes the record at add (`addStrandLocked`, strand.go:383), creates none at resume, replay or relaunch, and removes it with the strand beside `removeLaunchScripts` (`removeStrandLocked`, strand.go:472-507, and the dead-name reclaim at strand.go:427), filed as `<socket key>/<guid>` under a new `internal/lymdirs` directory beside `ReedLaunchDirName` under `standalonestate.UserStateDir()`, written by atomic rename under `withOpLock` (lock.go:222); it sets the binding in `launchStrandLocked` (spawn.go:84-100), which every add, resume, replay and relaunch reaches, only on a record whose worktree is its engine's anchor and whose socket is its own server; it clears the binding where reconcile clears a gone pane (reconcile.go:274-280), in `killStrandPanes` (strand.go:811), at a hold (`EndStrandProcess`, hold.go:53) and at a server rebirth (`clearAllPaneBindings`, reconcile.go:161), and `clearConflictingPaneBindings` (reconcile.go:188) leaves the record as it is; `panebin_enforcement_test.go` names a new bind site if one is added. D5's one step here: the broker run directory, a new `internal/lymdirs` name under the per-user lym state directory. D8's step here: with `shuttle.tenting` off no D7 check runs. shuttleengine must not import hubgeom (hubgeom imports shuttleengine), so creel's hub socket directory is composed from `creelengine.SocketDirName` and `lymdirs.CreelSocketRootName`; the tmux socket directories come from exported helpers over `internal/reedengine/socketfile.go`; the connect and bind probe is a hidden `lym` verb in reedcli, run under the same confinement through tenting's check beside `probeScript`; `RevivalWrap`'s signature stays, so reedcli, battencli and areacli need no edit. `pattern-lym-files-confined-state` landed in 71a086ae8, so the record's constraint that the change carries a Pattern-Departure trailer no longer applies.",
+        "delivers": "a strand identity record per strand added from now on, with its pane binding kept by reed; the identity and broker run directories named in `internal/lymdirs` with its package doc naming both; `guardedPaths` holding both, the two tmux socket directories, reed's socket directory and creel's hub socket directory; the canary sockets, the socket listing and the hidden connect and bind probe at every launch, revival and code-run confinement resolved outside a tent, with revival and code-run checks passing the guarded paths they compute; the refusal naming the path or socket and the `_tenter/` grant to narrow; no canary for a confinement resolved inside a tent.",
+        "exports": "the identity record writer and binding setter, whose production callers are reedengine's add, launch, reconcile, hold and remove paths in this part; the identity and broker run directory names in `internal/lymdirs`, whose production caller is shuttleengine's `guardedPaths` in this part and reedengine's record writer for the first; exported tmux socket directory resolvers in reedengine, whose production caller is shuttleengine's check start in this part; the hidden probe verb, whose production caller is the check start through tenting in this part."
+      },
+      "depends_on": ["tent-account-dir", "tent-credentials-out", "tent-creel-dobby", "reed-status-bar-two-rows"],
+      "open_risks": [],
+      "criteria": [
+        "A test in the tier the existing tenter check-start tests run in holds D7:\na policy granting `tmux-<uid>` under a test `TMUX_TMPDIR` is refused naming that directory, for a launch, a replayed line and a code-run confinement resolved outside a tent alike, and the same policy without that grant starts;\na replayed line under a policy with a write grant over D2's identity directory is refused;\na policy granting one existing socket file in the test `tmux-<uid>` is refused naming it;\nwith the tent mark set, the code-run confinement makes no canary;\na policy with a write grant over D2's identity directory or D5's broker run directory is refused naming it.",
+        "An existing test outside a tent still passes unchanged, holding D8: no change is made to the in-process reed path a verb takes with `LYM_TENTED` unset."
+      ],
+      "pattern_changes": [],
+      "expected_cost_usd": 13.89,
+      "cost_line": "darn light stored-record cell, 18 runs: $9.94 fixed plus $0.38 per 100 lines, about 1.8 hours; 1,040 changed lines over five packages; first in the chain, since the broker reads the records it writes and its check guards the directories the broker writes; cut from strand-broker-daemon by size, since their merge passes 4,000 lines; depends on tent-account-dir, tent-credentials-out and tent-creel-dobby, which change internal/reedengine, internal/lymdirs, internal/tenting and the same check paths in internal/shuttleengine/tenter.go; depends on reed-status-bar-two-rows, a released task that no longer waits on this Sketch and changes reed's status bar in internal/reedengine and internal/reedcli, which parts 1 and 3 also change, and which is ready while the network-policy drafts hold this chain anyway; both open risks are settled since tenter-placeholders-state-probe landed (109f4bdaf), yet once this lands a hub whose `_tenter/` grants `/tmp` or a tmux socket directory has its tented launches refused until the operator narrows it"
+    },
+    {
+      "slug": "strand-broker-daemon",
+      "title": "Serve the strand broker from creel's daemon with detached host runners, and keep the daemon up while tenting is on",
+      "type": "feature",
+      "labels": ["creel", "reed", "loom", "webster", "process", "dobby", "shuttle"],
+      "recipe": "arras",
+      "profile": "solid",
+      "decisions": ["D1", "D2", "D3", "D4", "D5", "D8", "D9"],
+      "packages": [
+        {"path": "internal/strandbroker", "size": 1600},
+        {"path": "internal/creelengine", "size": 550},
+        {"path": "internal/creelcli", "size": 220},
+        {"path": "internal/reedengine", "size": 300},
+        {"path": "internal/loomcli", "size": 350},
+        {"path": "internal/webstercli", "size": 60},
+        {"path": "internal/shuttleengine", "size": 60},
+        {"path": "internal/runproc", "size": 20},
+        {"path": "internal/beamcli", "size": 120}
+      ],
+      "contract": {
+        "takes": "the identity records and directory names strand-identity-tent-check lands. D1 but the tented verb's retry: `internal/strandbroker` (new) mounted through `internal/creelcli`'s `daemonOptions` (daemon.go:93-109) the way `Delivery` is (seam.go:32-59), its verbs added to creel's protocol (protocol.go:15-118) and `dispatch` (server.go:389-558), `creelengine` still importing neither reedengine nor shuttleengine (seam_enforcement_test.go); the peer from `readPeer` (peer_linux.go:26) handed across the seam; each dobby tick in `primeTick` (beamcli/dobbyprime.go:54-63) starting creel's daemon through `creelcli.StartHubDaemon` (goclient.go:74-80) when none answers while `shuttle.tenting` is on. D2's placement steps: the caller's pane from peer credentials and pidfd and the pane pids the daemon reads from reed's server, the record found by a scan under the server's socket key matching pane id and live pid, fields parsed through `internal/agentname`, every refusal D2 names. D3 but the client: the closed request set, `end` and `relaunch` resolved from the target's record, reed handed the record's binding as the pane an end kills and the previous pane a relaunch replaces (spawn.go:94-101); reed's reconcile counting a live record-bound pane as tracked (reconcile.go:96-103); reed's resume restoring `paneId` from a live record binding before `planResumeLaunches` (lifecycle.go:195, 814-818); the switch-off and no-tenter refusals. D4 whole. D5 but the tented verb's join: the typed ungated spec and its refusals, the gated kinds `webster`, `loom-step`, `loom-arbiter` and `loom-driver`, the joined running run, the broker run directory with prompt and result, and a hidden detached host runner verb in loomcli resolved through `selfexec.LymBinary`, reaped with `proc.Reap` and registered with `runproc.ChildRecord` under a new runproc role, which runs `websterengine.Run` under webstercli's exported deps, `shedverbs.RunUntilStop` as `driverStep` does (drivewiring.go:420-428), the arbiter's start (shedarbiter/call.go:376), `startLLMDriverArm` (start.go:82), an ungated start after shuttle's attach probe (attach.go:97-241), and the relaunch kinds `replay` through `RevivalWrap`, `account` through shuttleengine's account move (accountrelaunch.go) and `loom-resume` through `resumeParkedDriver` (driverresume.go:103). D8's step here: `start` and `relaunch` refused with the switch off, naming the restart or the host shell. D9: the run files the note.",
+        "delivers": "creel's daemon serving `start`, `list`, `end` and `relaunch` to callers placed by kernel and identity record within D4's scope; host runners that hold brokered runs outside every tent and record their outcome, verdict and envelope in the broker run directory; reed's reap and resume sparing and restoring record-bound panes; the dobby restarting creel's daemon while tenting is on; the package docs of creelengine, creelcli and strandbroker; the D9 note in `closed-area`.",
+        "exports": "creelengine's broker verbs and broker seam, whose production caller is the daemon's `dispatch` and whose filler is creelcli's `daemonOptions` in this part; strandbroker's handler, whose production caller is creelcli in this part; reedengine's record scan and its end and relaunch given a pane, whose production caller is strandbroker in this part, and the reap and resume record reads, called by reedengine itself in this part; the hidden host runner verb and the runproc role, whose production caller is strandbroker's spawn in this part; webstercli's exported run deps, whose production caller is the host runner in this part; the tenting-gated creel start, whose production caller is beamcli's `primeTick` in this part."
+      },
+      "depends_on": ["strand-identity-tent-check"],
+      "open_risks": [],
+      "criteria": [
+        "A broad test of `internal/strandbroker` (new), at the lowest tier with no tmux, holds the rules of D3, D4 and D5 over a table of callers and requests:\na task strand starts, lists, ends and relaunches within its slug and the strands it started, and is refused another slug's strand, a strand it did not start and a worktree outside its pair;\nan orch acts on the strands of a run it parents and is refused one it does not;\na start in the orch role, a caller with no identity record, a program sender, a start spec with an output file outside the target pair or no provider session, and a `start` or `relaunch` with the switch off are refused;\na `start` that sets `NameOverride`, `Parent` or `ResumeRunDir`, and a gated start of a kind D5 does not name, are refused;\na gated `loom-driver` start of a run an orch parents is served, and the same start from a task strand of another slug is refused;\na `start` and a `replay` with the switch on and no tenter found are refused;\na `relaunch` of each kind, `replay`, `account` and `loom-resume`, of a held strand is served within scope;\nan `end` whose target's `reed.json` `paneId` differs from its identity record's binding acts on the record's pane.",
+        "A test of the dobby tick, at the lowest tier that holds the dobby's tests, holds D1's restart: with tenting on and no creel daemon answering, a tick starts one.",
+        "An existing test outside a tent still passes unchanged, holding D8: no change is made to the in-process reed path a verb takes with `LYM_TENTED` unset.",
+        "Review: the package docs of `internal/creelengine`, `internal/creelcli` and `internal/strandbroker` (new) state the broker verbs, the caller placement and the scope rules of D1 to D4, and `internal/lymdirs` names D2's identity directory and D5's broker run directory.",
+        "Review: the board holds a note in the `closed-area` project naming creel's mail placement through `reed.json` (D9)."
+      ],
+      "pattern_changes": [],
+      "expected_cost_usd": null,
+      "cost_line": "the arras solid stored-record cell reads too few runs (2), so no figure; 3,280 changed lines over nine packages; arras because the broker's request and result shapes, creelengine's broker seam and the host runner's argv and result record are one interface a single plan must fix, and the runner's only production caller is the broker's spawn, so no seam holds for a darn cut; solid because it changes reed's reap and resume pane plan and its `end` kills panes, so a fault kills live agent sessions of other runs; chained after strand-identity-tent-check on internal/reedengine and internal/shuttleengine, and through it after tent-creel-dobby on internal/creelengine, internal/creelcli and internal/beamcli and after tent-github-writes on internal/loomcli"
+    },
+    {
+      "slug": "tented-verbs-via-broker",
+      "title": "Route every reed call a tented lym verb makes through creel's strand broker",
+      "type": "feature",
+      "labels": ["shuttle", "creel", "loom", "webster", "shed", "arbiter", "burler", "gate", "weaver", "batten", "reed", "orch", "docs", "pattern"],
+      "recipe": "arras",
+      "profile": "solid",
+      "decisions": ["D1", "D3", "D5", "D6", "D8"],
+      "packages": [
+        {"path": "internal/shuttleengine", "size": 520},
+        {"path": "internal/shuttleengines", "size": 100},
+        {"path": "internal/creelengine", "size": 150},
+        {"path": "internal/creelcli", "size": 60},
+        {"path": "internal/orchroute", "size": 40},
+        {"path": "internal/shuttlecli", "size": 110},
+        {"path": "internal/webstercli", "size": 60},
+        {"path": "internal/loomcli", "size": 140},
+        {"path": "internal/shedarbiter", "size": 40},
+        {"path": "internal/sheddriver", "size": 40},
+        {"path": "internal/shedadapters", "size": 40},
+        {"path": "internal/seatengine", "size": 50},
+        {"path": "internal/burlercli", "size": 50},
+        {"path": "internal/weavercli", "size": 40},
+        {"path": "internal/weaverengine", "size": 30},
+        {"path": "internal/gatecli", "size": 60},
+        {"path": "internal/battencli", "size": 90},
+        {"path": "internal/reedcli", "size": 50},
+        {"path": "internal/areacli", "size": 25},
+        {"path": "internal/orchcli", "size": 30},
+        {"path": "internal/strandbroker", "size": 450},
+        {"path": "docs", "size": 50},
+        {"path": "pattern", "size": 60}
+      ],
+      "contract": {
+        "takes": "the broker verbs, request and result shapes, and host runner strand-broker-daemon lands. D6 whole: one reed-access seam, built in shuttleengines where callers now build `reedengine.New` and `shuttleengine.NewRunner` inline (shuttlecli/cli.go:144, gatecli/cardfixer.go:143, burlercli/wiring.go:143 and 210, weavercli/wiring.go:47, webstercli/wiring.go:201 and 336, loomcli/looparm.go:212, battencli/drive.go:569 and cancelcmd.go:595), choosing the broker client inside a tent (`tenting.Inside`, tenting.go:255) and today's engine outside; `Attach`, `AttachIfLive`, `AttachIfLiveGated`, `AttachGated` and `ProbeGated` (attach.go:42-80) becoming D5's join inside a tent; the Scope's verbs served: `lym shuttle await-forks` (its one reed call answered by `list`), `run`, `agent` and `open` and loom's tackler by ungated `start`, webster's run, loom's steps, arbiter and LLM driver start by their gated kinds, burler inside a loom step by `loom-step`, and `lym gate test`'s fixer handoff (gatecli/detachfixer.go); refusals naming the host shell for seat's, weaver's and the dobby's agents' gated starts, a standalone `lym burler run`, and reedcli's, areacli's and orchcli's attach, window and follow verbs; creel's client making no reed read inside a tent, `post --parent`'s `orchroute.Live` read included. D1's step here: a tented verb retries an absent or old daemon under its keep-warm cap, then fails naming the dobby and the host shell's creel start. D3's step here: the broker client in creelengine's client. D5's steps here: the tented verb joins by run id or output-file set from `list`, takes a run as finished only on its recorded result, exits at its keep-warm cap naming the run, and fails naming a run `list` answers as ended with no result. D8's step here: outside a tent every verb reaches reed in-process as today. The tmux-tier test runs under `tmuxkit.Main`; the docs and PATTERN-strand-broker on the whole split land here.",
+        "delivers": "every lym verb a tented session runs reaching reed only through creel's broker or refusing with the host shell as the way forward; the tented join and its keep-warm waits; the tmux-tier test; the creel and reed rows of `docs/overview.md`; PATTERN-strand-broker in PATTERN.md with its background file.",
+        "exports": "the shuttleengines reed-access seam, whose production callers are every caller package listed in this part; creelengine's broker client calls, whose production caller is that seam in this part; the tented join, whose production callers are shuttleengine's attach entry points in this part."
+      },
+      "depends_on": ["strand-broker-daemon"],
+      "open_risks": [],
+      "criteria": [
+        "A tmux-tier test over a hermetic reed server and creel daemon (`tmuxkit.Main`) holds D1, D2, D3's relaunch, D5 and D6 end to end.\nThe daemon and the runner it spawns see the hermetic server's `TMUX_TMPDIR`;\nthe caller, a process in a task strand's pane tree with `LYM_TENTED` set, sees `TMUX_TMPDIR` pointing at an empty directory.\nThe caller starts a run through the broker with its prompt as text;\nthe strand appears with the caller as its starter and its run's parent unchanged, its runner is a host process registered under the run's slug, and the caller's own `list` sees it.\nThe caller's wait passes its cap, and a later call joins the run by its id.\nA gated run whose output files exist while its gate fails is not taken as done by the tented caller, which reads the failed verdict from `list`.\nThe caller edits its child's stored `cmd` in `reed.json` and asks for a `replay`; the replayed pane line opens with the tenter wrap.\nA process in another slug's pane tree whose `reed.json` record and `LYM_STRAND_NAME` both name the first strand neither lists nor ends it;\nit also rewrites its own child's `paneId` to another strand's pane, and the brokered end of its child leaves that other pane alive.\nA process in a task's pane tree rewrites a strand GUID in its `reed.json` to another worktree's strand's GUID, a resume runs, and the process is still not placed as that strand.\nIt clears a sibling strand's `paneId` in `reed.json`, a resume and a brokered start run, and the sibling's pane stays alive and bound.\nA gated run whose runner is killed before it records a result is answered by `list` as ended with no result, and the tented join fails naming it.\nCreel's client, posting from the caller, makes no reed read.",
+        "An existing test outside a tent still passes unchanged, holding D8: no change is made to the in-process reed path a verb takes with `LYM_TENTED` unset.",
+        "Review: a verb with no broker request refuses inside a tent, naming the host shell (D6).",
+        "Review: the creel and reed rows of `docs/overview.md` state that a tented verb reaches reed only through creel's daemon (D6), and that a tent that can reach the user's tmux sockets or reed's socket is refused (D7)."
+      ],
+      "pattern_changes": ["PATTERN-strand-broker"],
+      "expected_cost_usd": null,
+      "cost_line": "the arras solid stored-record cell reads too few runs (2), so no figure; 2,285 changed lines over 23 paths; arras because every verb takes its reed access through one seam, shuttleengines' broker-or-engine constructor and shuttleengine's join, which a single plan must fix across twenty caller packages, and a darn cut by verb would part the seam from its callers while each half still passes eight packages; last code part, so it carries the docs and PATTERN-strand-broker; chained after strand-broker-daemon on internal/creelengine, internal/creelcli, internal/loomcli, internal/webstercli, internal/shuttleengine and internal/strandbroker, and through the chain after tent-account-dir on internal/gatecli and tent-github-writes and tent-creel-dobby on docs and pattern"
+    }
+  ],
+  "settled_risks": [
+    {
+      "risk": "A hub whose `_tenter/` grants a tmux socket directory, such as a policy granting `/tmp` while `TMUX_TMPDIR` is unset, has every tented launch, every replay at the next reed start and every confined gate run refused once D7 lands, until the operator narrows the policy from a host shell;\nso has a policy whose write grant reaches D2's identity directory or D5's broker run directory under the per-user lym state directory.\n`tenter-placeholders-state-probe` gives each session its own `TMPDIR`, which lets a policy drop `/tmp`.",
+      "landed": ["tenter-placeholders-state-probe"]
+    },
+    {
+      "risk": "D1 needs no grant beyond creel's mail socket, but whether a hub's policy grants that socket is the hub's; `tenter-placeholders-state-probe` adds the `lym_temp` and `creel_dir` placeholders that let a policy name it.\nA policy that grants a write or socket access over creel's hub socket directory to reach that socket is refused by D7;\na `connect` grant over that directory reaches the socket, survives the daemon making its socket anew, and passes D7.",
+      "landed": ["tenter-placeholders-state-probe"]
+    }
+  ],
+  "cost": {
+    "expected_usd": null,
+    "line": "3 runs, one per part; the darn light run pays $9.94 fixed and about 1.8 hours whatever its size (darn light stored-record cell, 18 runs, plus $0.38 per 100 lines); each arras solid run's fixed cost has no figure, since the arras solid stored-record cell reads too few runs (2); the three parts run in series, after the area-network-policy chain of tent-account-dir, tent-credentials-out, tent-github-writes and tent-creel-dobby",
+    "next_best": {
+      "split": "4 parts: the same first two, and tented-verbs-via-broker cut into a darn of the shuttleengine seam, join, broker client and shuttle verbs and a darn of the loom, webster, burler and gate routing, the refusals, the tmux-tier test and the docs",
+      "expected_usd": null,
+      "line": "saves one arras plan but adds a fourth run's $9.94 darn light fixed cost; each darn still passes eight packages and the second waits on the first's seam, so it runs no sooner; the arras solid stored-record cell under the first two parts reads too few runs (2), so no figure"
+    },
+    "cells": [
+      {"recipe": "darn", "profile": "light", "stored_record": true},
+      {"recipe": "arras", "profile": "solid", "stored_record": true}
+    ]
+  }
+}

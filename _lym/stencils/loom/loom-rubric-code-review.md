@@ -1,11 +1,12 @@
 <!-- This is the Code-Review rubric.
-     The Bouncer row and the review row of the Code-Review perch read it, in the tapestry, darn and sampler recipes alike.
-     The Code-Bouncer row interpolates it as the rubric marker value of bouncer-template-seed.md and bouncer-template-judge.md,
-     and the Code-Burler-Review row interpolates it the same way into internal/burlerengine's review prompt.
+     The review row of the Code-Review perch reads it, in every recipe with one.
+     The Code-Burler-Review row interpolates it as the rubric marker value of internal/burlerengine's review prompt.
+     The Code-Bouncer row's seed and judge read loom-rubric-code-review-brief instead, which keeps this rubric's dimension names,
+     the heads of its Do not flag list and its finding classes: a change to any of those changes the brief form with it.
      Each recipe sets the perch's answer key through the rows' artifact_paths and fasit, never through this rubric.
      It is a marker VALUE, never a template: it carries no top-level stencil markers,
      and internal/stencil's StripLeadingComment removes this comment before either consumer sees it.
-lym-stencil: sha256=97d5f5c161011b004d0299e42592e619855bea30d1eecebf138893a674f66294 build=a35c0681caa8ac6dd610bb1434646834e2ff80ef time=2026-12-06T18:58:44Z -->
+lym-stencil: sha256=98ea1ba3f3672e9055ea5101949c6c58a3966b9cb99b34ef694255715b63142e build=5bb4178ecb56363608cdcd13b70630c05313dcf3 time=2026-12-11T15:49:06Z -->
 
 # Code-Review rubric
 
@@ -58,7 +59,7 @@ Do not flag any of the following as a finding:
 - **Findings raised against the answer key itself.**
   The answer key is the measuring stick and never the subject.
   A finding about what the plan, the decision record or the board entry should have said cannot be satisfied by changing the diff, which is the only thing this segment can fix.
-- **A missing `ImpactSummary` on any card, or an incomplete `DependsOn`/`Produces` list.**
+- **A missing `ImpactSummary` on any card, or an incomplete `After` list.**
   Both belong to `Plan-Review`, which has already passed.
 - **A fix that needs a whole run of the tmux tier.**
   On a hub under the `go` scoper, `lym gate test` refuses a run agent's `--tier` or `--upto` call of the tier that holds the tmux tests when it names no package, on the farm too.

@@ -4,7 +4,7 @@
      It is a marker VALUE, never a template: its only markers are the ones ReadRubric fills.
      ReadRubric fills gate_tiers from the hub's gate.yaml tiers and gate lists, or with none.
      internal/stencil's StripLeadingComment removes this leading comment before either consumer sees it.
-lym-stencil: sha256=360ffc3e2ea3b8063ca7f9dfd8e4bae7687ed288363b74ba98fe65b00c95d538 build=7fed718b6887c314771dc4e595e0a58f793221c4 time=2026-12-02T07:41:35Z -->
+lym-stencil: sha256=8cc503ce1e6ee30f031d438a6aef8817e049c1a28c86088867f337283cd0b7cd build=5bb4178ecb56363608cdcd13b70630c05313dcf3 time=2026-12-11T15:49:06Z -->
 
 # Plan-Review rubric
 
@@ -42,9 +42,9 @@ Do not flag any of the following as a finding:
   Every check ID `{{.specs_dir}}/loom/loom-plan-checks-spec.md` lists is enforced deterministically by this round's own gate over this round's own output, except `plan-unapproved`, which is enforced at no row at all, resting on the review segment's own approve seam failing loudly if ever wired nil, and `delete-target-gone`.
   `delete-target-gone` fires only at Webster's dispatch, after this round, so no plan this round reviews can carry it.
   Re-deriving any of them here is duplicated work whose only possible outcome is disagreement with the gate.
-- **A missing `DependsOn`/`Produces` field, or an incomplete dependency list.**
-  Dependency edges are derived, never authored — a card's `Uses` intersected against every other card's target list.
-  Plan-time completeness of that intersection is explicitly not provable;
+- **A missing `Produces` field, or an incomplete `Uses` list read as a dependency list.**
+  Dependency edges are derived from a card's `Uses` intersected against every other card's target list, and declared by its `**After:**` field.
+  Plan-time completeness of the derived edges is explicitly not provable;
   the real gate is the post-merge build and test.
 - **A `Rename`, `Move`, `Prosa`, or `Custom` card carrying no `ImpactSummary`.**
   It is required for `Edit`, `Extends` and `Delete` only, per the per-type table in `{{.specs_dir}}/loom/loom-plan-spec.md`.
@@ -153,6 +153,7 @@ Do not flag any of the following as a finding:
   Its fix files the follow-up as a note.
 - **Card order.**
   A card that depends on something a later card does breaks the rule in `{{.specs_dir}}/loom/loom-plan-spec.md`'s "Plan vs. schedule" section; the finding names the card and the later card it depends on.
+  A card that relies on an earlier card's result that no ref of either card shows, such as figures it measures, and does not list that card under `**After:**`, is a finding naming both cards.
 - **Verify lines.**
   A card's `**Verify:**` line naming a raw test command is a finding, because the gates run the hub's tier lists over scopes lym computes and a line that tests is one `lym gate test --wait` call with a tier list and a scope form.
   The hub's tiers and gate lists, as the plan writer was given them:

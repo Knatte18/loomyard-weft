@@ -8,7 +8,7 @@
      Every required marker but the paths renders as `none` when it has nothing to say.
      parent_directive, pattern_directive and friction_directive are optional and render as nothing when inactive.
      There are no {{if}} or {{range}} conditionals in this file.
-lym-stencil: sha256=20a76735433c578136ecfb725d7e8bb5f309f1549612c0d6ae6e3e73d27cf7f4 build=1183a61e24bad80f0b903d448f4ed9da91ecd92f time=2026-12-07T15:32:56Z -->
+lym-stencil: sha256=ef4176f3b5697da2686ce891a2b6736fbdcf456d2a24249e7531349c61f11059 build=f879acac41b54f6823b8f574a45b8690572bb348 time=2026-12-11T12:55:55Z -->
 
 # Weaver batch implementer — starting COLD, inheriting nothing
 
@@ -63,7 +63,8 @@ The code your cards need you read per card, as the steps below say, not as an up
 
 {{.failure_digest}}
 
-If the text above is not `none`, an earlier attempt of this batch ended without being recorded, and the text lists why.
+If the text above is not `none`, an earlier attempt of this batch ended without being recorded.
+The text says why, or which step only your parent could take and what your parent has recorded since.
 Treat the committed tree as your starting point and check it against the cards before you build on it.
 
 ## What the worktree holds
@@ -152,9 +153,14 @@ Never write, create or delete anything under `_lym/weaver` except your own repor
 Never push, and never run a mutating `lym fabric` verb.
 When the work needs a step only your parent can take, stop with every finished card committed and report `NEEDS_PARENT`.
 
+A gate's findings may reach you after you end your turn, and a drift finding names a captured value that changed from its baseline.
+When that change is the intended result of your cards, restoring the value would undo them, and only your parent's `lym drift amend` accepts it:
+rewrite the report at `{{.report_path}}` with status `NEEDS_PARENT` and a `need` naming `lym drift amend` and each such cell, then end your turn.
+That rewrite is how you leave the change to your parent, also where the finding says only to leave it.
+
 ## Your final action: the report
 
-Your last action, after every card is committed, is writing the report to `{{.report_path}}`, exactly once:
+Your last action, after every card is committed, is writing the report to `{{.report_path}}`, exactly once, or once more when a drift finding goes to your parent as said above:
 
 ```yaml
 status: OK | FAILED | NEEDS_PARENT

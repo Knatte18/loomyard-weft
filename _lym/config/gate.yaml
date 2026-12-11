@@ -25,6 +25,7 @@ tiers:
         timeout_min: 30
         prebuilt_lym: true
         covers: [0]
+        farm: true
     tier2:
         about: tmux tests
         command: go vet {targets} && go test -json {test_targets} {args}
@@ -78,8 +79,16 @@ gates:
         reports: []
         tiers: [0]
         scope: diff
+    darn-guards:
+        tiers: [0]
+        scope: marked
 memory_quit_mb: 4096
 package_budget_exempt: [{package: github.com/Knatte18/loomyard/internal/fabricengine, budget_sec: 345}, {package: github.com/Knatte18/loomyard/internal/gatecli, budget_sec: 110}, {package: github.com/Knatte18/loomyard/internal/loomcli, budget_sec: 150}, {package: github.com/Knatte18/loomyard/internal/fabriccli, budget_sec: 80}]
 farm:
     enabled: true
-    toolchains: [dotnet, python, typescript]
+    toolchains: [dotnet, python]
+    slots: 1
+    tier_parallel:
+        septim:
+            tier1: 2
+            tier2: 2

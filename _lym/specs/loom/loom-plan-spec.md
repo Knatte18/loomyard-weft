@@ -1,4 +1,4 @@
-<!-- lym-stencil: sha256=3994c79a8c51fd9ed7153c5a88e08dd4033932fad042e0266a1e3b4398d6325e build=a6e3e38ab14393dbd1c4c642da208b1e4892a60f time=2026-12-07T11:20:51Z -->
+<!-- lym-stencil: sha256=9d02dc8ac74fe8cfe4ec35929c9621f54ad4d2f3a040ac48760993a955433871 build=5bb4178ecb56363608cdcd13b70630c05313dcf3 time=2026-12-11T15:49:06Z -->
 
 # Loom plan-spec — flat card list
 
@@ -96,11 +96,12 @@ A card file holds, in this order:
    ```
 
 3. Optionally **`**Uses:**`** — what the card reads but does not change, in the same bullet shape.
-4. A required, multi-line **`**Intent:**`** — what, and why.
-5. **`**ImpactSummary:**`**, required when any group is `Edit`, `Extends` or `Delete`.
+4. Optionally **`**After:**`** — the ids, `N-<slug>`, of earlier cards whose result the card needs, in the same bullet shape.
+5. A required, multi-line **`**Intent:**`** — what, and why.
+6. **`**ImpactSummary:**`**, required when any group is `Edit`, `Extends` or `Delete`.
    Its value is inline on the label line: a one-line blast-radius conclusion, never a restatement of `Intent`.
    An example is "3 callers, all local to the billing package, no cross-module effects".
-6. Optionally **`**Commit:**`** and **`**Verify:**`**:
+7. Optionally **`**Commit:**`** and **`**Verify:**`**:
    see [Numbering and commit subject](#numbering-and-commit-subject) and [verify model](#verify-model).
 
 A field with no content is omitted; the format has no `none` sentinel.
@@ -135,10 +136,18 @@ Rules on targets:
 One entry in both a card's targets and its `Uses:` is `card-field-overlap`.
 The rule is per card: one card's `Create` of a target and a later card's `Edit` of it is ordinary sequencing.
 
-There is no `DependsOn` or `Produces` field.
+There is no `Produces` field: what a card produces is its targets.
 Dependency edges are derived: a card's `Uses:` against every other card's targets.
 Two `Extends` on one ref make no edge unless both cards fence a verbatim `PATTERN.md` line for one entry ID;
 an `Extends` against any other label, and a `Uses` against an `Extends` target, make one.
+
+A dependency no ref shows, such as one card relying on figures an earlier card measures, is declared.
+The card lists the earlier card's id under `**After:**`, as in `` - `3-measure-baseline` ``,
+and a batcher never runs it ahead of that card.
+An entry names a card before the card holding it (`after-card-unknown`, `after-card-not-earlier`).
+A card whose `Intent:` names an earlier card, by its id or as `card N`, lists that card under `**After:**` (`dependency-undeclared`).
+`lym loom insert-card` and `remove-card` rewrite the ids under `**After:**` as they rewrite every card id.
+An entry naming the card `remove-card` drops stays as written, and `after-card-unknown` refuses it until the entry is dropped.
 
 ## Card types
 

@@ -2,7 +2,7 @@
      It is filled via internal/stencil.FillOptional by internal/autonomyengine.
      {{.kind_rules}} is the item kind's fragment and is required non-empty.
      {{.slug}} is the item's run, optional, blank for an item about no run.
-lym-stencil: sha256=af21d0207359d52aca6a2a4f78a716872248acd104056bdf260287d6837761ec build=035f9901d12ed0682283c526289c19fb6b2f1c4a time=2026-12-06T18:01:09Z -->
+lym-stencil: sha256=8815805e88de7d52e50d4bbadc8bb4890afb471f3101e8529e82c753fac8c836 build=e7648c29b3d90ba117469d65ffa7cea328db10df time=2026-12-11T18:35:34Z -->
 
 # Hold the run
 
@@ -10,7 +10,7 @@ Nobody takes this item's step, and a verb run on it refuses.{{if .slug}} It conc
 Hold the run with `lym tender pause {{if .slug}}{{.slug}}{{else}}<slug>{{end}} --hold "<note>"`, the note saying why.
 Name in the note the findings, or the unread input, that the quoted message carries.
 Then post one line opening `[operator] held {{if .slug}}{{.slug}}{{else}}<slug>{{end}}:` with the note, unless you relayed the run's halt as a knock-off.
-Other runs go on, and the hold stays until the operator's word.
+Other runs go on, and the hold stays until the operator's word, with no time-out.
 
 Rules for this kind of item, which apply only to the steps this instruction gives you:
 

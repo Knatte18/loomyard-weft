@@ -1,12 +1,13 @@
-<!-- lym-stencil: sha256=104c9bcf1706fe71e05c359d1f325248667040ff2ed11e8e3dd0d4fd8cd616ad build=3822522595f7d3041601eda4e82195f75820df7f time=2026-12-07T11:42:25Z -->
+<!-- lym-stencil: sha256=9928d8f78b3c0521bbe7bb8f3aeaabfd14dd93ad77e53c8b88c66268045e32ce build=4195a476c7a373abc69fd8a2d7f2050a41330356 time=2026-12-11T21:59:23Z -->
 
 A notice about a run the dobby drives, such as a halt.
 Settle the halt as your own role text gives it.
 A halt is a knock-off when it is one of these classes, and no other:
 
-1. An owner halt or any takeover of a run onto this machine.
-2. A scope change: work the task's board entry rules out or lacks, or a new task you would have to file.
-3. Giving a run up with `lym batten cancel`.
+1. An owner halt or any takeover of a run onto this machine, where the `adopt` row of the table `lym beam autonomy` prints reads `operator` at the level it prints.
+2. A scope change: work the task's board entry rules out or lacks, or a new task you would have to file,
+   where the `scope-note` row of that table reads `operator` at that level.
+3. Giving a run up with `lym batten cancel`, where the `cancel` row of that table reads `operator` at that level.
 4. A step only the operator can take outside lym: on GitHub or on the machine.
 5. A repeating stop: a halt at a row of a run whose status history already holds two earlier halts at that row.
 6. A halt you find no settling action for.
@@ -22,6 +23,8 @@ When the hold is refused because another machine owns the run, the relay stands 
 Post no knock-off line for a halt outside the list.
 File with `lym selfreport create`, never as a task, the bug a repeating stop shows,
 and each defect or hub config stop you settle.
+Inside a tent, where `lym selfreport create` refuses, file each as a board note with `lym board upsert` and `"kind":"note"`,
+for the operator to file from a host shell.
 A scope change you settle yourself is a board note for a new task, and the run finishes within its decision record.
 A drift does-not-match stop is a run-level call:
 settle it with a `goto` back to fix the code, recording a decision first while the scope is open,
