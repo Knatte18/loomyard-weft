@@ -6219,3 +6219,4 @@
 {"time":"2026-12-13T16:21:32.158057019Z","id":"8453793a701cef3f","machine":"neve","actor":"ly:DOBBY","slug":"triage-lone-note-at-once","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-13T16:21:41.553341371Z","id":"ae673ffc3c8c6b4b","machine":"neve","actor":"ly:orch","kind":"config-change","what":"beam.triage_cadence absent → immediate in the default layer","why":""}
 {"time":"2026-12-13T16:21:50.854294582Z","id":"28ec81f584bb7ef3","machine":"neve","actor":"ly:AUTONOMY","kind":"settle","what":"mailed ly:orch the notice item with its info instruction","why":"the info verdict of the item's row","class":"lym-settle"}
+{"time":"2026-12-13T16:22:34.28151293Z","id":"b04e106a6261a5df","machine":"neve","actor":"ly:orch","kind":"config-change","what":"beam.triage_cadence immediate → absent in the default layer","why":""}
