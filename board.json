@@ -380,6 +380,26 @@
       "body": "The operator wants the hub view that `gui-sketches` designs to show what reed's status bar shows of the farm: whether a farm is connected, the `beam.gate_host` mode, and an active throttle with its end time, with the same throttle toggle, running the same verb as `lym gate farm throttle`.\nThe sketches should leave room for it, and for other hub-wide switches of the same kind.",
       "created": "2026-12-13T19:51:41Z",
       "revised": "2026-12-13T19:52:27Z"
+    },
+    {
+      "id": 2804,
+      "handle": "F2",
+      "slug": "tenting-na-without-landlock",
+      "title": "Run untented with tenting n/a on a machine without Landlock, and switch tenting in Reed",
+      "kind": "note",
+      "labels": [
+        "feature",
+        "shuttle",
+        "reed"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "## What was seen\n\nOn a machine whose kernel lacks Landlock ABI 9 (Linux older than 7.1), such as OSL46,\na tented start goes on with tenter's `not enforced` line, and the file grants are not enforced.\nThe session looks tented but is not.\n\n## What lym does instead (operator, 2026-12-13)\n\nlym runs on such a machine as it does anywhere else, with no refusal, warning or extra step.\nTenting has three states, shown where the operator sees a session's state, such as Reed's status bar:\n\n- `on`: tenting is set and the kernel enforces it.\n- `off`: tenting is not set.\n- `n/a`: the kernel cannot enforce it; sessions start untented, whatever `shuttle.tenting` says.\n\nlym probes Landlock once per start and never starts tenter where it would not enforce.\nNo guard refuses a start for a missing Landlock: `tentGuards` and the prime refusal apply only in state `on`.\n\n## Reed switch\n\nOn a machine where tenting can be `on`, Reed has a switch between `on` and `off`,\nwhich writes `shuttle.tenting` at the layer the operator picks;\non a machine in state `n/a` the switch shows `n/a` and does nothing.\n",
+      "created": "2026-12-13T20:02:09Z",
+      "revised": "2026-12-13T20:02:09Z",
+      "project": "closed-area"
     }
   ],
   "prime_owner": "neve",
