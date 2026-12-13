@@ -1,0 +1,16 @@
+{
+  "slug": "account-links-tent-guard",
+  "handle": "T4",
+  "title": "Guard the shared account links around tented sessions",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "e524d51a757ebf4d5982f74c4f886d9922262fe3",
+  "landing_time": "2026-12-13T15:56:07Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
