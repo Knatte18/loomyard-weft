@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T16:45:43Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T16:45:49Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## tent-git-writes-via-broker
+## T2 tent-git-writes-via-broker
 
+- 12-13 16:45 board-write by ly:orch: changed T2 tent-git-writes-via-broker: handle S1 → T2, kind note → task, recipe none → raddle, released
 - 12-13 16:45 landing by ly:DOBBY: tent-git-writes-via-broker: the motif run landed and left its entry a Sketch, which runs only once promoted; lym board get tent-git-writes-via-broker shows it
 - 12-13 16:45 board-write by operator: changed S1 tent-git-writes-via-broker: handle T2 → S1, kind task → note, labels, recipe motif → none, status running · Discussion-Bouncer → none
 - 12-13 16:45 board-write by operator: changed T2 tent-git-writes-via-broker: discussed, record_body_sha256
