@@ -1,0 +1,28 @@
+status: OK
+head_sha: 4454332cadd9c4275d89a2dc38921218c90ecbf4
+journal: |
+  - No main reaches OpenHostGit, the HostGit verbs, PairOwnBranch, SweepHostStageDirs, ReadTentFile or WriteTentFile until cards 8, 12 and 16 call them.
+    TestTestOnlyCode was skipped by the card and batch gates.
+  - The farm machine lacks the Landlock ABI, so the tier1 host-git test skips there and the gate re-runs it locally, where every subtest passed.
+    A test that needs an approved tenter policy behaves the same way (lymbin.InstallTenter, then lymbin.ApproveTenter).
+  - destroy.go's ratchet entry is 2837; it may only shrink.
+  - cmd/lym/uncontainedwrite_test.go gained an allowlist entry for hostgit.go.
+  - fabricengine tests have a builder call cap, so the new test calls the package's syncGit helper rather than gitkit.
+  - ResetInPlace writes a detached HEAD in soft mode too, as D7 says; Stage with no pathspecs does nothing.
+  - Beyond the card: fsx.SetModTime, so the index copy and the replaced index keep the source's mtime for git's racy-entry check.
+    removeStageDir also removes the stage directory's lock file.
+    pairBranchReader now reads FieldPairOwnNames.
+  - The SetHostStageHook hook runs after the add, so it sees the index copy and not git's lock file.
+  - ResetMoving's push skip is EnvSyncOptions().SkipPush.
+reads:
+  - path: "internal/fabricengine/hostgit.go"
+    holds: "OwnBranch, PairOwnBranch, ResetMode, HostGit with Open, Close, Wrap, Commit, ResetMoving, ResetInPlace and Stage"
+  - path: "internal/fabricengine/tentfile.go"
+    holds: "ReadTentFile and refuseLinkedGitFiles"
+  - path: "internal/fabricengine/destroy.go"
+    lines: "1610-1830"
+    holds: "moveOwnRef, the merge state removal, removeTentFile, WriteTentFile, replaceIndex, SweepHostStageDirs, pushOwnBranchLeased (approximate span; search for moveOwnRef)"
+  - path: "internal/fsx/below_linux.go"
+    holds: "OpenBelow, RenameBelow, RemoveBelow, SetModTime"
+  - path: "internal/testkit/lymbin/tenter_linux.go"
+    holds: "InstallTenter and ApproveTenter"

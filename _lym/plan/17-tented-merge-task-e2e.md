@@ -12,7 +12,7 @@
 - `internal/creelcli#brokerHub.tented`
 - `internal/creelcli#brokerHub.addPairStrand`
 - `internal/creelcli#TestSmokeTentedCallerReachesReedOnlyThroughTheBroker`
-- `plan:internal/testkit/lymbin#ApproveTenter`
+- `internal/testkit/lymbin#ApproveTenter`
 - `plan:internal/strandbroker#KindFabricMerge`
 - `plan:internal/strandbroker#KindWebsterReset`
 - `plan:internal/tenting#CodeStoreEnv`

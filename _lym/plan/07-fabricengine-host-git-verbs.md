@@ -14,44 +14,44 @@
 - `internal/fabricengine#Fabric.describeCommits`
 
 **Create:**
-- `plan:internal/fsx#OpenBelow` -> `func OpenBelow(dir, rel string, flag int, perm fs.FileMode) (*os.File, error)`
-- `plan:internal/fsx#RenameBelow` -> `func RenameBelow(dir, from, to string) error`
-- `plan:internal/fsx#RemoveBelow` -> `func RemoveBelow(dir, name string) error`
-- `plan:internal/lock#AcquireWriteLockNoFollow` -> `func AcquireWriteLockNoFollow(dir, rel string) (*FileLock, error)`
-- `plan:internal/lock#TryAcquireWriteLockNoFollow` -> `func TryAcquireWriteLockNoFollow(dir, rel string) (*FileLock, bool, error)`
-- `plan:internal/fabricengine#OwnBranch` -> `type OwnBranch struct`
-- `plan:internal/fabricengine#Topology.PairOwnBranch` -> `func (t *Topology) PairOwnBranch(l *lymcwd.Location, slug string) (OwnBranch, error)`
-- `plan:internal/fabricengine#ResetMode` -> `type ResetMode string`
-- `plan:internal/fabricengine#ResetModeSoft` -> `const ResetModeSoft ResetMode = "soft"`
-- `plan:internal/fabricengine#ResetModeMixed` -> `const ResetModeMixed ResetMode = "mixed"`
-- `plan:internal/fabricengine#ResetModeHard` -> `const ResetModeHard ResetMode = "hard"`
-- `plan:internal/fabricengine#HostGit` -> `type HostGit struct`
-- `plan:internal/fabricengine#OpenHostGit` -> `func OpenHostGit(l *lymcwd.Location) (*HostGit, error)`
-- `plan:internal/fabricengine#HostGit.Close` -> `func (h *HostGit) Close() error`
-- `plan:internal/fabricengine#HostGit.Wrap` -> `func (h *HostGit) Wrap() gitexec.Wrap`
-- `plan:internal/fabricengine#HostGit.Commit` -> `func (h *HostGit) Commit(rec *Mutations, own OwnBranch, extraParents []string, message string) (string, error)`
-- `plan:internal/fabricengine#ResetMoveOptions` -> `type ResetMoveOptions struct`
-- `plan:internal/fabricengine#HostGit.ResetMoving` -> `func (h *HostGit) ResetMoving(rec *Mutations, own OwnBranch, target string, mode ResetMode, opts ResetMoveOptions) error`
-- `plan:internal/fabricengine#HostGit.ResetInPlace` -> `func (h *HostGit) ResetInPlace(rec *Mutations, target string, mode ResetMode) error`
-- `plan:internal/fabricengine#HostGit.Stage` -> `func (h *HostGit) Stage(rec *Mutations, pathspecs []string) error`
-- `plan:internal/fabricengine#ReadTentFile` -> `func ReadTentFile(dir, name string) ([]byte, error)`
-- `plan:internal/fabricengine#WriteTentFile` -> `func WriteTentFile(dir, name string, data []byte) error`
-- `plan:internal/fabricengine#removeTentFile` -> `func removeTentFile(rec *Mutations, dir, name string) error`
-- `plan:internal/fabricengine#SweepHostStageDirs` -> `func SweepHostStageDirs(hubPath string) error`
-- `plan:internal/fabricengine#hostStageHook` -> `var hostStageHook atomic.Pointer[func(stageDir string)]`
-- `plan:internal/fabricengine#SetHostStageHook` -> `func SetHostStageHook(hook func(stageDir string))`
-- `plan:internal/fabricengine#moveOwnRef` -> `func moveOwnRef(rec *Mutations, store *gitrepo.Repo, own OwnBranch, target, reason string) error`
-- `plan:internal/fabricengine#resetIndexAndWorktree` -> `func resetIndexAndWorktree(rec *Mutations, confined *gitrepo.Repo, worktreePath, tree string, worktree bool) error`
-- `plan:internal/fabricengine#removeMergeState` -> `func removeMergeState(rec *Mutations, gitDir string) error`
-- `plan:internal/fabricengine#writeDetachedHead` -> `func writeDetachedHead(rec *Mutations, gitDir, sha string) error`
-- `plan:internal/fabricengine#replaceIndex` -> `func replaceIndex(rec *Mutations, gitDir string, lock *os.File, copyPath string) error`
-- `plan:internal/fabricengine#releaseIndexLock` -> `func releaseIndexLock(gitDir string, lock *os.File) error`
-- `plan:internal/fabricengine#removeStageDir` -> `func removeStageDir(rec *Mutations, dir string) error`
-- `plan:internal/fabricengine#pushOwnBranchLeased` -> `func pushOwnBranchLeased(rec *Mutations, store *gitrepo.Repo, own OwnBranch, target, leaseSHA string) error`
-- `plan:internal/fabricengine#refuseLinkedGitFiles` -> `func refuseLinkedGitFiles(gitDir string, rels ...string) error`
-- `plan:internal/testkit/lymbin#InstallTenter` -> `func InstallTenter(t *testing.T) string`
-- `plan:internal/testkit/lymbin#ApproveTenter` -> `func ApproveTenter(t *testing.T, tenter, configDir string)`
-- `plan:internal/fabricengine_test#TestHostGit_RunsEachOperationOnTheOwnBranchUnderThePolicy` -> `func TestHostGit_RunsEachOperationOnTheOwnBranchUnderThePolicy(t *testing.T)`
+- `internal/fsx#OpenBelow`
+- `internal/fsx#RenameBelow`
+- `internal/fsx#RemoveBelow`
+- `internal/lock#AcquireWriteLockNoFollow`
+- `internal/lock#TryAcquireWriteLockNoFollow`
+- `internal/fabricengine#OwnBranch`
+- `internal/fabricengine#Topology.PairOwnBranch`
+- `internal/fabricengine#ResetMode`
+- `internal/fabricengine#ResetModeSoft`
+- `internal/fabricengine#ResetModeMixed`
+- `internal/fabricengine#ResetModeHard`
+- `internal/fabricengine#HostGit`
+- `internal/fabricengine#OpenHostGit`
+- `internal/fabricengine#HostGit.Close`
+- `internal/fabricengine#HostGit.Wrap`
+- `internal/fabricengine#HostGit.Commit`
+- `internal/fabricengine#ResetMoveOptions`
+- `internal/fabricengine#HostGit.ResetMoving`
+- `internal/fabricengine#HostGit.ResetInPlace`
+- `internal/fabricengine#HostGit.Stage`
+- `internal/fabricengine#ReadTentFile`
+- `internal/fabricengine#WriteTentFile`
+- `internal/fabricengine#removeTentFile`
+- `internal/fabricengine#SweepHostStageDirs`
+- `internal/fabricengine#hostStageHook`
+- `internal/fabricengine#SetHostStageHook`
+- `internal/fabricengine#moveOwnRef`
+- `internal/fabricengine#resetIndexAndWorktree`
+- `internal/fabricengine#removeMergeState`
+- `internal/fabricengine#writeDetachedHead`
+- `internal/fabricengine#replaceIndex`
+- `internal/fabricengine#releaseIndexLock`
+- `internal/fabricengine#removeStageDir`
+- `internal/fabricengine#pushOwnBranchLeased`
+- `internal/fabricengine#refuseLinkedGitFiles`
+- `internal/testkit/lymbin#InstallTenter`
+- `internal/testkit/lymbin#ApproveTenter`
+- `internal/fabricengine_test#TestHostGit_RunsEachOperationOnTheOwnBranchUnderThePolicy`
 
 **Edit:**
 - `cmd/lym#fileLengthRatchet`

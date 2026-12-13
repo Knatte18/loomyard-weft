@@ -46,3 +46,26 @@ Reads:
 - `internal/fabriccore/hostrun.go`: merge-record, conclude, reset-floor, stage, parent, HEAD, reset, records-push, fast-forward, message and linked-file rules
 - `internal/fabriccore/pairbranch.go`: pair branch modes, fields, facts, PairBranchRule, OwnBranchVerdict and PairBranchVerdict
 - `internal/fabricengine/pairbranch.go` lines 60-130: runPairBranch and the pair-branch snapshot reader
+
+## Batch 07-fabricengine-host-git-verbs, attempt 1
+
+- No main reaches OpenHostGit, the HostGit verbs, PairOwnBranch, SweepHostStageDirs, ReadTentFile or WriteTentFile until cards 8, 12 and 16 call them.
+  TestTestOnlyCode was skipped by the card and batch gates.
+- The farm machine lacks the Landlock ABI, so the tier1 host-git test skips there and the gate re-runs it locally, where every subtest passed.
+  A test that needs an approved tenter policy behaves the same way (lymbin.InstallTenter, then lymbin.ApproveTenter).
+- destroy.go's ratchet entry is 2837; it may only shrink.
+- cmd/lym/uncontainedwrite_test.go gained an allowlist entry for hostgit.go.
+- fabricengine tests have a builder call cap, so the new test calls the package's syncGit helper rather than gitkit.
+- ResetInPlace writes a detached HEAD in soft mode too, as D7 says; Stage with no pathspecs does nothing.
+- Beyond the card: fsx.SetModTime, so the index copy and the replaced index keep the source's mtime for git's racy-entry check.
+  removeStageDir also removes the stage directory's lock file.
+  pairBranchReader now reads FieldPairOwnNames.
+- The SetHostStageHook hook runs after the add, so it sees the index copy and not git's lock file.
+- ResetMoving's push skip is EnvSyncOptions().SkipPush.
+
+Reads:
+- `internal/fabricengine/hostgit.go`: OwnBranch, PairOwnBranch, ResetMode, HostGit with Open, Close, Wrap, Commit, ResetMoving, ResetInPlace and Stage
+- `internal/fabricengine/tentfile.go`: ReadTentFile and refuseLinkedGitFiles
+- `internal/fabricengine/destroy.go` lines 1610-1830: moveOwnRef, the merge state removal, removeTentFile, WriteTentFile, replaceIndex, SweepHostStageDirs, pushOwnBranchLeased (approximate span; search for moveOwnRef)
+- `internal/fsx/below_linux.go`: OpenBelow, RenameBelow, RemoveBelow, SetModTime
+- `internal/testkit/lymbin/tenter_linux.go`: InstallTenter and ApproveTenter

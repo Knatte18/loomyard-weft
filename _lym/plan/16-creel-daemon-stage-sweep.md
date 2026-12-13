@@ -7,7 +7,7 @@
 - `pattern/PATTERN-lym-files.md`
 
 **Uses:**
-- `plan:internal/fabricengine#SweepHostStageDirs`
+- `internal/fabricengine#SweepHostStageDirs`
 - `internal/creelcli/doc.go`
 
 **After:**
