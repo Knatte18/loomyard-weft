@@ -1,6 +1,6 @@
 # Expire the records store's archive tags on origin past a hub-wide retention, daily from the prime dobby
 
-`archive-tag-origin-expiry` · Task · feature, fabric, git, dobby, report, pattern · running · Darn-Write
+`archive-tag-origin-expiry` · Task · feature, fabric, git, dobby, report, pattern · running · Code-Bouncer
 
 Decision record: [Sketch](decision-archive-tag-origin-expiry.md)
 
