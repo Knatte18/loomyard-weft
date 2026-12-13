@@ -6460,3 +6460,4 @@
 {"time":"2026-12-13T19:50:28.871022409Z","id":"03512810b4f439b0","machine":"neve","actor":"ly:orch","handle":"T1","slug":"farm-tier2-after-throttle","kind":"board-write","what":"created T1 farm-tier2-after-throttle (task)","why":""}
 {"time":"2026-12-13T19:50:30.356599396Z","id":"40d1f2982ca87118","machine":"neve","actor":"ly:orch","handle":"T1","slug":"farm-tier2-after-throttle","kind":"board-write","what":"changed T1 farm-tier2-after-throttle: released, status draft → none","why":""}
 {"time":"2026-12-13T19:50:30.76707259Z","id":"442ff8991fa59505","machine":"neve","actor":"ly:DOBBY","slug":"farm-tier2-after-throttle","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-13T19:51:28.805093325Z","id":"8b2a2d05913fa624","machine":"neve","actor":"ly:orch","handle":"T3","slug":"farm-throttle-switch","kind":"board-write","what":"created T3 farm-throttle-switch (task)","why":""}
