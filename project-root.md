@@ -14,7 +14,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Send a triage line after a quiet period and after the filing run ends**<br>• Batch triage by quiet period and run end, not by a fixed wait from each note | [`triage-quiet-period`](design-triage-quiet-period.md) | darn · light | Code-Bouncer | neve | `B [2]` | 1h<br>1h | orch |
+| T1 | **Send a triage line after a quiet period and after the filing run ends**<br>• Batch triage by quiet period and run end, not by a fixed wait from each note | [`triage-quiet-period`](design-triage-quiet-period.md) | darn · light | halted · Code-Bouncer | neve | `B [2]` | 1h<br>1h | orch |
 | T9 | **Fork audit misses a push-redirect key held in a shell variable**<br>• An unexpanded git config key passes the push-redirect check. | [`burler-push-redirect-var-key`](design-burler-push-redirect-var-key.md) | darn · light | Describe | neve | `B [2]` | 25m<br>25m | burler |
 
 ## Layer A (1)
