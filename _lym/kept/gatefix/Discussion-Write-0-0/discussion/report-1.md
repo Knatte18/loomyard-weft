@@ -1,0 +1,1 @@
+pattern-change-over-cap: `PATTERN-pair-remote` changes a rule text of 297 characters, over the 280 cap of a PATTERN.md entry's rule text; way forward: shorten the text or move its detail to the entry's background file
