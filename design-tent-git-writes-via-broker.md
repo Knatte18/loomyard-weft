@@ -1,6 +1,6 @@
 # Route tented git writes through a git shim and the broker
 
-`tent-git-writes-via-broker` · Task · sketch, shuttle, creel, fabric, git · starting · Seed-IDE
+`tent-git-writes-via-broker` · Task · sketch, shuttle, creel, fabric, git · running · Raddle-Write
 
 Decision record: [Sketch](decision-tent-git-writes-via-broker.md)
 
