@@ -1,0 +1,11 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "78a3d2d44c843a6901cc989340936fdd351b9a06",
+  "added_decisions": [
+    {
+      "title": "Build the list and the landing refusal now; the read_only entries follow tenter",
+      "digest": "2e22bf46ed16dff05ea9be9ca97acebc4a57f0cb8ed8f93619667e07b787c8a8"
+    }
+  ]
+}
