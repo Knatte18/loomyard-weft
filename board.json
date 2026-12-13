@@ -111,28 +111,6 @@
       "triage_skip": "triage agent 2026-12-11: waits on the operator hold on Codex (codex-web-hook-probe); no hub runs Codex under tenter yet."
     },
     {
-      "id": 2768,
-      "handle": "T10",
-      "slug": "autorun-files-read-only-policy",
-      "title": "Mirror the tenter v0.4.0 lym-agent policy into the agent policy",
-      "kind": "task",
-      "labels": [
-        "enhancement"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## Seen\n\n`internal/autorunfiles` lists the files an editor or direnv runs on open: `.vscode/tasks.json`, `.vscode/settings.json`, `.envrc` and `.idea/`.\nFinalize halts a change that adds or changes one until the operator runs `lym loom autorun-approve` from a host shell (agents-never-write-autorun-files).\nA tented session can still write them in its worktree, where they run when the operator opens or enters the worktree before any landing.\n\nA tented agent also shares the host's Go build and module caches (`~/.cache/go-build`, `~/go/pkg/mod`) with write access,\nso it can plant a cache entry or an extracted module that a host build, such as lym's production build, then links.\n\nThe shipped policy's `lym-state` grant reads all of `~/.local/state/lym`, `lym-credentials` included,\nand lym refuses every start whose tent can read that directory, so under the shipped policy no tented session starts (found in lyt's tented trial).\n\nlym's shipped policy `internal/tenting/agentpolicy/grants.yaml` must parse to the same policy as tenter's `cli/testdata/lym-agent/grants.yaml` at the tenter version go.mod requires (`TestAgentPolicy_MatchesTenterLymAgentTestData`),\nso lym mirrors tenter's test data after a bump.\n\n## Idea\n\nBump the tenter requirement in go.mod to tenter's tag `v0.4.0`, and copy its lym-agent test data into `grants.yaml`.\nThe test data then holds:\n\n- Autorun files: `read_only` entries under `${worktree}` for `.vscode/tasks.json`, `.vscode/settings.json`, `.envrc` and `.idea`, each with `missing: forbid`.\n  A test holds `read_only` to cover every `internal/autorunfiles` pattern, so a new list entry fails until the policy covers it.\n- Agent-own Go caches: grants on `~/.cache/lym-agent/go-build` and `~/.cache/lym-agent/go-mod` in place of the host caches,\n  with `GOCACHE`, `GOMODCACHE` and a `GOPROXY` of `file://` over the host's module download cache, then proxy.golang.org, in `env.set`.\n  tenter gives a grant on a missing path no rule, so lym creates both directories (`mkdir -p`) before every tented start, gate tier commands included,\n  or go inside the session cannot open its cache.\n- `commondir` read-only entries with `missing: forbid`, since a main checkout has none.\n- The `lym-state` grant replaced by read grants on each entry of `~/.local/state/lym` but `lym-credentials`.\n- A `read_only` entry for `${bolt}/_tenter`, which tenter's standing approval requires of a standing-approved config directory.\n\nA test checks that no grant of the shipped policy reaches lym's credential directory, so the launch guard's refusal is caught before a start.\n\nNo start guard is added for the autorun paths: under the shipped policy a guard refusing a start whose tent can write them would stop every tented start until the entries land (decision of agents-never-write-autorun-files, 2026-12-13).\n\nWaits on tenter's tag `v0.4.0`; ten:orch mails it.\nThat is no entry of this board.\n",
-      "status": "done",
-      "created": "2026-12-13T13:21:34Z",
-      "revised": "2026-12-13T17:52:38Z",
-      "released": "2026-12-13T17:52:40Z",
-      "profile": "solid",
-      "project": "closed-area"
-    },
-    {
       "id": 2772,
       "handle": "T5",
       "slug": "gui-sketches",
@@ -277,8 +255,7 @@
       "recipe": "darn",
       "depends_on": [
         "tent-git-host-runs",
-        "tent-git-shim-broker",
-        "autorun-files-read-only-policy"
+        "tent-git-shim-broker"
       ],
       "isolated": false,
       "brief": "",
