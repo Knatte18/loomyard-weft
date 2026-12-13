@@ -1,6 +1,6 @@
 # Agents never write files that editors or direnv run on open
 
-`agents-never-write-autorun-files` · Task · enhancement, shuttle, batten, ide · draft
+`agents-never-write-autorun-files` · Task · enhancement, shuttle, batten, ide
 
 Depends on: [`git-under-tent-freeze`](design-git-under-tent-freeze.md)
 
