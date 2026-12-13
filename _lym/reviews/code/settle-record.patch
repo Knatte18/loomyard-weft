@@ -1,0 +1,1561 @@
+diff --git a/cmd/lym/main.go b/cmd/lym/main.go
+index e5985976b..911233e2d 100644
+--- a/cmd/lym/main.go
++++ b/cmd/lym/main.go
+@@ -250,6 +250,8 @@ Shortcuts, declared in internal/shortcutcli's embedded file, are listed under th
+ 				fabriccli.InstallRequiredSeams()
+ 				// A pair's teardown drops the unread creel mail about its run, so no orch reads it as live.
+ 				orchcli.InstallRunMailDropper()
++				// A shared account link a tented session changed is mailed to an orch even by a runner with no notifier of its own.
++				orchcli.InstallLinkNotifier()
+ 				// A records replay merges the board by entry through boardengine's Bolt replayer, in the detached push child and in a pull-first Bolt write.
+ 				fabricengine.RegisterBoltReplayer(boardengine.FabricReplay{})
+ 				// Every event append commits the hub's event record,
+diff --git a/internal/orchcli/doc.go b/internal/orchcli/doc.go
+index 287ddb963..f5fdcf169 100644
+--- a/internal/orchcli/doc.go
++++ b/internal/orchcli/doc.go
+@@ -171,6 +171,8 @@
+ // `NotifyAsker` routes a hold notice to the orch the held agent's own question reached.
+ // `PostAsProgram` signs a post as a lym program alone.
+ // `HubOrchs` lists every worktree an orch may run in, skipping a pair still being created.
+-// `InstallPushNotifier`, `InstallReconcileNotifier` and `InstallRunMailDropper` wire notices to those routes.
+-// They serve fabric, the hub config reconcile and pairteardown; the root pre-run installs them for every lym process.
++// The root pre-run's installers wire notices to those routes:
++// `InstallPushNotifier`, `InstallReconcileNotifier`, `InstallRunMailDropper` and `InstallLinkNotifier`.
++// They serve fabric, the hub config reconcile, pairteardown and shuttle's account-link repair.
++// The root pre-run installs them for every lym process.
+ package orchcli
+diff --git a/internal/orchcli/linknotifier.go b/internal/orchcli/linknotifier.go
+new file mode 100644
+index 000000000..bb059f3f4
+--- /dev/null
++++ b/internal/orchcli/linknotifier.go
+@@ -0,0 +1,39 @@
++// linknotifier.go installs the route of a changed account link's notice for every runner that has no notifier of its own.
++
++package orchcli
++
++import (
++	"github.com/Knatte18/loomyard/internal/creelengine"
++	"github.com/Knatte18/loomyard/internal/lymcwd"
++	"github.com/Knatte18/loomyard/internal/shuttleengine"
++)
++
++// tenterProgram signs the notice of an account link a session inside tenter changed.
++const tenterProgram = "TENTER"
++
++// InstallLinkNotifier sends the notice of a changed account link to the orch the agents of the session's worktree reach.
++// The mail names no run, so no run's teardown drops it unread.
++func InstallLinkNotifier() {
++	shuttleengine.InstallLinkNotifier(func(anchorPath, line string) error {
++		location, err := lymcwd.Resolve(anchorPath)
++		if err != nil {
++			return err
++		}
++		return postLinkNotice(location, line)
++	})
++}
++
++// postLinkNotice posts line as the program first: a remover of its own strand still carries that strand's name,
++// and a post claiming a strand no longer listed reaches the orch from an external sender.
++// Creel refuses the program from the pane of a strand that is no orch's, and the post then claims that strand.
++func postLinkNotice(location *lymcwd.Location, line string) error {
++	receiver, recorded, err := askerOrchStrand(location, OrchLive)
++	if err != nil {
++		return err
++	}
++	if recorded && PostAsProgram(location, receiver, tenterProgram, line, creelengine.PostTags{}) == nil {
++		return nil
++	}
++	_, err = NotifyAsker(location, "", tenterProgram, line)
++	return err
++}
+diff --git a/internal/orchcli/notifierwiring_test.go b/internal/orchcli/notifierwiring_test.go
+index 0b9906d30..f18c81be5 100644
+--- a/internal/orchcli/notifierwiring_test.go
++++ b/internal/orchcli/notifierwiring_test.go
+@@ -11,7 +11,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+-// TestRootPreRun_InstallsTheHubNotifiers proves the root command's pre-run installs the push and reconcile notifiers, so every lym process routes their notices to the prime orch.
++// TestRootPreRun_InstallsTheHubNotifiers proves the root command's pre-run installs the hub's notice routes.
+ // The pre-run builds its installs behind a testing guard, so the test reads the wiring source.
+ func TestRootPreRun_InstallsTheHubNotifiers(t *testing.T) {
+ 	tiergate.Require(t, 0)
+@@ -26,7 +26,7 @@ func TestRootPreRun_InstallsTheHubNotifiers(t *testing.T) {
+ 		t.Fatalf("%s holds no root PersistentPreRunE", path)
+ 	}
+ 	preRun, _, _ := strings.Cut(afterPreRun, "seedStencils(cmd)")
+-	for _, call := range []string{"orchcli.InstallPushNotifier(cmd.Context())", "orchcli.InstallReconcileNotifier(cmd.Context())", "orchcli.InstallRunMailDropper()"} {
++	for _, call := range []string{"orchcli.InstallPushNotifier(cmd.Context())", "orchcli.InstallReconcileNotifier(cmd.Context())", "orchcli.InstallRunMailDropper()", "orchcli.InstallLinkNotifier()"} {
+ 		if !strings.Contains(preRun, call) {
+ 			t.Errorf("%s: the root pre-run = %q; want it to call %s", path, preRun, call)
+ 		}
+diff --git a/internal/reedcli/cli.go b/internal/reedcli/cli.go
+index 9ea02ea79..8c2fdbbff 100644
+--- a/internal/reedcli/cli.go
++++ b/internal/reedcli/cli.go
+@@ -58,6 +58,9 @@ type reedCLI struct {
+ 	strands strandOps
+ 	// spawnRemove is the test seam for the detached spawn; nil means the real spawn.
+ 	spawnRemove func(guid string, recursive bool) error
++	// repairLinks puts back the shared account links that the tented session of a removed strand changed.
++	// It is nil inside a tent, where the broker's host runner does it.
++	repairLinks func(guid string)
+ 
+ 	// tentedRunner and tentedReed are the brokered runner and reed wireTented sets; both are nil outside a tent.
+ 	tentedRunner *shuttleengine.Runner
+@@ -143,11 +146,19 @@ func (c *reedCLI) wireLocation(location *lymcwd.Location) error {
+ 	}
+ 	dirs := fabricengine.ConfigDirs(location)
+ 	c.eng.SetRevival(shuttleengine.RevivalWrap(dirs, reedGeom.WorktreeRoot, reedGeom.AnchorPath, orchengine.RevivalFilter(dirs), hubgeom.TentAccounts(location)))
++	c.repairLinks = func(guid string) { shuttleengine.RepairRemovedStrandLinks(dirs, reedGeom.AnchorPath, guid) }
+ 	c.hubPath = location.HubPath
+ 	c.anchorPath = location.AnchorPath()
+ 	return nil
+ }
+ 
++// repairRemovedLinks runs repairLinks for the removed strand guid, when this reedCLI holds one.
++func (c *reedCLI) repairRemovedLinks(guid string) {
++	if c.repairLinks != nil {
++		c.repairLinks(guid)
++	}
++}
++
+ // strandEngine returns the set strands seam, else the resolved engine.
+ func (c *reedCLI) strandEngine() strandOps {
+ 	if c.strands != nil {
+diff --git a/internal/reedcli/remove.go b/internal/reedcli/remove.go
+index 05c0e3606..fe14cc4c0 100644
+--- a/internal/reedcli/remove.go
++++ b/internal/reedcli/remove.go
+@@ -197,6 +197,7 @@ Example:
+ 				// The detached remover found its strand already gone, as when `lym loom start` replaced it under a new guid first.
+ 				// Nothing is left to remove.
+ 				logger.Info("reed: detached remove found its strand already gone", "guid", guid)
++				c.repairRemovedLinks(guid)
+ 				clihelp.SetExit(cmd.Context(), output.Ok(out, map[string]any{
+ 					"removed": []map[string]any{},
+ 				}))
+@@ -210,6 +211,7 @@ Example:
+ 			list := make([]map[string]any, len(removed.Strands))
+ 			for i, s := range removed.Strands {
+ 				list[i] = map[string]any{"guid": s.GUID, "name": s.Name}
++				c.repairRemovedLinks(s.GUID)
+ 			}
+ 
+ 			result := map[string]any{"removed": list}
+diff --git a/internal/reedcli/removedetach_test.go b/internal/reedcli/removedetach_test.go
+index f7387d47d..a1ca21a54 100644
+--- a/internal/reedcli/removedetach_test.go
++++ b/internal/reedcli/removedetach_test.go
+@@ -18,6 +18,7 @@ import (
+ // fakeStrandOps records the calls the down, remove and status verbs make, in order.
+ type fakeStrandOps struct {
+ 	calls     *[]string
++	removed   reedengine.Removed
+ 	removeErr error
+ 	status    reedengine.StatusResult
+ 	markErrs  map[bool]error
+@@ -44,7 +45,7 @@ func (f *fakeStrandOps) MarkRetiring(guid string, retiring bool) error {
+ 
+ func (f *fakeStrandOps) RemoveStrand(guid string, recursive bool) (reedengine.Removed, error) {
+ 	*f.calls = append(*f.calls, "remove "+guid)
+-	return reedengine.Removed{}, f.removeErr
++	return f.removed, f.removeErr
+ }
+ 
+ func (f *fakeStrandOps) Status() (reedengine.StatusResult, error) {
+@@ -127,17 +128,24 @@ func TestRemoveDetach(t *testing.T) {
+ 	}
+ }
+ 
+-// TestRemove_UnknownGUID swaps the package-level pidAlive in its --wait-pid row, so it does not call t.Parallel.
+-func TestRemove_UnknownGUID(t *testing.T) {
++// TestRemove_ForegroundRemoval swaps the package-level pidAlive in its rows, so it does not call t.Parallel.
++func TestRemove_ForegroundRemoval(t *testing.T) {
+ 	tiergate.Require(t, 0)
++	unknown := fmt.Errorf("%w %q", reedengine.ErrUnknownStrand, "gone")
++	cascade := reedengine.Removed{Strands: []struct{ GUID, Name string }{{GUID: "gone", Name: "a"}, {GUID: "child", Name: "b"}}}
+ 	tests := []struct {
+-		name string
+-		args []string
+-		// wantRemovedEmpty selects the ok envelope with an empty removed list over an "unknown strand" error.
+-		wantRemovedEmpty bool
++		name      string
++		args      []string
++		removed   reedengine.Removed
++		removeErr error
++		// wantRemoved is the length of the ok envelope's removed list; a negative one wants the "unknown strand" error.
++		wantRemoved int
++		// wantRepaired names the strands whose account links the removal checks.
++		wantRepaired []string
+ 	}{
+-		{name: "WaitPIDIsACleanNoOp", args: []string{"gone", "--wait-pid", "4242"}, wantRemovedEmpty: true},
+-		{name: "PositionalStillErrors", args: []string{"gone"}},
++		{name: "WaitPIDIsACleanNoOp", args: []string{"gone", "--wait-pid", "4242"}, removeErr: unknown, wantRepaired: []string{"gone"}},
++		{name: "PositionalStillErrors", args: []string{"gone"}, removeErr: unknown, wantRemoved: -1},
++		{name: "EachRemovedStrandsLinksAreChecked", args: []string{"gone"}, removed: cascade, wantRemoved: 2, wantRepaired: []string{"gone", "child"}},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+@@ -145,7 +153,9 @@ func TestRemove_UnknownGUID(t *testing.T) {
+ 			t.Cleanup(func() { pidAlive = old })
+ 			pidAlive = func(int) bool { return false }
+ 
+-			c, _ := newFakeCLI(t, &fakeStrandOps{removeErr: fmt.Errorf("%w %q", reedengine.ErrUnknownStrand, "gone")})
++			c, _ := newFakeCLI(t, &fakeStrandOps{removed: tt.removed, removeErr: tt.removeErr})
++			var repaired []string
++			c.repairLinks = func(guid string) { repaired = append(repaired, guid) }
+ 			cmd := c.removeCmd()
+ 			var out bytes.Buffer
+ 			cmd.SetOut(&out)
+@@ -154,14 +164,17 @@ func TestRemove_UnknownGUID(t *testing.T) {
+ 			if err := cmd.Execute(); err != nil {
+ 				t.Fatalf("Execute: %v", err)
+ 			}
+-			if !tt.wantRemovedEmpty {
++			if got, want := strings.Join(repaired, "|"), strings.Join(tt.wantRepaired, "|"); got != want {
++				t.Errorf("strands whose links were checked = %v; want %v", repaired, tt.wantRepaired)
++			}
++			if tt.wantRemoved < 0 {
+ 				envelope.RequireErr(t, out.String(), "unknown strand")
+ 				return
+ 			}
+ 			env := envelope.RequireOK(t, out.String())
+ 			removed, ok := env.Raw["removed"].([]any)
+-			if !ok || len(removed) != 0 {
+-				t.Fatalf("removed = %#v; want an empty list", env.Raw["removed"])
++			if !ok || len(removed) != tt.wantRemoved {
++				t.Fatalf("removed = %#v; want %d strands", env.Raw["removed"], tt.wantRemoved)
+ 			}
+ 		})
+ 	}
+diff --git a/internal/shuttleengine/accountlinks.go b/internal/shuttleengine/accountlinks.go
+new file mode 100644
+index 000000000..fd414793a
+--- /dev/null
++++ b/internal/shuttleengine/accountlinks.go
+@@ -0,0 +1,246 @@
++// accountlinks.go guards the links an engine shares into a provider account's directory around a session inside tenter.
++// A tent may write that directory, so its session could replace such a link and plant what a later host session loads.
++// A start checks each link and probes the link's target in its place;
++// once the session has ended, each link it changed is put back and reported.
++
++package shuttleengine
++
++import (
++	"errors"
++	"fmt"
++	"io/fs"
++	"os"
++	"path/filepath"
++	"slices"
++	"strings"
++	"sync/atomic"
++
++	"github.com/Knatte18/loomyard/internal/configengine"
++	"github.com/Knatte18/loomyard/internal/fslink"
++	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/state"
++)
++
++// GuardedLink is a link the engine made in a provider account's directory to an entry every account shares.
++// A session inside tenter may write the account's directory, so it could remove, replace or retarget the link.
++type GuardedLink struct {
++	// Link is the link's absolute path in the account's directory.
++	Link string `json:"link"`
++	// Target is the absolute path the link names, the shared entry.
++	Target string `json:"target"`
++	// Remake is the command that makes the link again once nothing stands at Link.
++	Remake string `json:"remake,omitempty"`
++}
++
++// LinkNotifier sends line, the notice of a changed account link, on behalf of the session of the worktree at anchorPath.
++type LinkNotifier func(anchorPath, line string) error
++
++var installedLinkNotifier atomic.Pointer[LinkNotifier]
++
++// InstallLinkNotifier stores notify as the process's notifier of changed account links.
++// A runner with no notifier of its own reports through it.
++// It returns a function that reinstates the previous notifier.
++func InstallLinkNotifier(notify LinkNotifier) (restore func()) {
++	previous := installedLinkNotifier.Swap(&notify)
++	return func() { installedLinkNotifier.Store(previous) }
++}
++
++// standingAt describes what stands at the link's path in place of the link to its target, "" when the link is intact.
++// The link counts as intact only when its own target is exactly Target, so a chain through another link does not.
++func (l GuardedLink) standingAt() (string, error) {
++	info, err := os.Lstat(l.Link)
++	if errors.Is(err, fs.ErrNotExist) {
++		return "nothing", nil
++	}
++	if err != nil {
++		return "", err
++	}
++	isLink, err := fslink.IsLink(l.Link)
++	if err != nil {
++		return "", err
++	}
++	if isLink {
++		raw, err := fslink.RawTarget(l.Link)
++		if err != nil {
++			return "", err
++		}
++		if filepath.Clean(raw) == filepath.Clean(l.Target) {
++			return "", nil
++		}
++		return "a link to " + raw, nil
++	}
++	if info.IsDir() {
++		return "a directory", nil
++	}
++	return "a file", nil
++}
++
++// remakeStep is the step that makes the link again, naming its command when it has one.
++func (l GuardedLink) remakeStep() string {
++	if l.Remake == "" {
++		return "make the link again"
++	}
++	return "run `" + l.Remake + "`"
++}
++
++// checkGuardedLinks refuses a start while a link of links does not name its target; stopped names what that stops.
++// The refusal names each such link, what stands there and the commands that make the links again.
++// A link whose path cannot be read is refused too.
++func checkGuardedLinks(links []GuardedLink, stopped string) error {
++	var wrong, remakes []string
++	for _, link := range links {
++		standing, err := link.standingAt()
++		if err != nil {
++			return fmt.Errorf("shuttle: read the account link %s: %w, so %s; way forward: fix what the error names, then start it again", link.Link, err, stopped)
++		}
++		if standing == "" {
++			continue
++		}
++		wrong = append(wrong, fmt.Sprintf("%s holds %s where a link to %s belongs", link.Link, standing, link.Target))
++		if link.Remake != "" && !slices.Contains(remakes, link.Remake) {
++			remakes = append(remakes, link.Remake)
++		}
++	}
++	if len(wrong) == 0 {
++		return nil
++	}
++	remake := "make each link again"
++	if len(remakes) > 0 {
++		remake = "run `" + strings.Join(remakes, "` and `") + "` to make the links again"
++	}
++	return fmt.Errorf("shuttle: %s, and a session that loads it runs what a tent could have planted, so %s; way forward: look at what stands there, remove it, then %s", strings.Join(wrong, "; "), stopped, remake)
++}
++
++// pathsBehindLinks answers paths with each path that is the Link of one of links replaced by that link's Target.
++// A start probes the target in place of the link, since checkGuardedLinks already holds the link itself.
++func pathsBehindLinks(paths []string, links []GuardedLink) []string {
++	behind := slices.Clone(paths)
++	for i, path := range behind {
++		for _, link := range links {
++			if path == link.Link {
++				behind[i] = link.Target
++			}
++		}
++	}
++	return behind
++}
++
++// repairGuardedLinks puts back each link of rs that no longer names its target, once rs's session inside tenter ended.
++// It reports each link it put back, and each it could not, in the log and through the runner's notifier.
++// A runner with none reports through the installed link notifier.
++// Each report names the session, the link and what stood there.
++// A session outside tenter leaves the links as they are, since only a tent's grant lets a session change them.
++func (r *Runner) repairGuardedLinks(rs RunState) {
++	if !rs.Tented {
++		return
++	}
++	for _, link := range rs.GuardedLinks {
++		standing, err := repairGuardedLink(link)
++		if err == nil && standing == "" {
++			continue
++		}
++		session := fmt.Sprintf("the session %s of strand %s", rs.SessionID, rs.StrandName)
++		line := fmt.Sprintf("[tenter] %s ended inside tenter with %s at the account link %s; lym linked it to %s again", session, standing, link.Link, link.Target)
++		if err != nil {
++			// A repair another process made in the meantime leaves the link intact, and the line says it was put back.
++			if now, nowErr := link.standingAt(); nowErr != nil || now != "" {
++				wayForward := link.remakeStep()
++				if now != "nothing" {
++					wayForward = "remove what stands at " + link.Link + ", then " + wayForward
++				}
++				line = fmt.Sprintf("[tenter] %s ended inside tenter, and the account link %s could not be put back: %v; way forward: %s", session, link.Link, err, wayForward)
++			}
++		}
++		logger.Warn("shuttle: "+line, "strand", rs.StrandName, "sessionID", rs.SessionID, "link", link.Link, "stood", standing, "error", err)
++		if err := r.noticeLink(line); err != nil {
++			logger.Warn("shuttle: the notice of a changed account link failed to send", "link", link.Link, "error", err)
++		}
++	}
++}
++
++// noticeLink sends line through the runner's notifier, else through the installed link notifier, else nowhere.
++func (r *Runner) noticeLink(line string) error {
++	if r.notifier != nil {
++		return r.notifier(line)
++	}
++	if installed := installedLinkNotifier.Load(); installed != nil {
++		return (*installed)(r.anchorPath, line)
++	}
++	return nil
++}
++
++// sessionLinkRecord reads what the session whose files lie in dir recorded about its account links.
++// It reads dir's run record, else the record of the session opened there.
++func sessionLinkRecord(dir string) (RunState, bool, error) {
++	rs, found, err := loadRunState(dir)
++	if err != nil || found {
++		return rs, found, err
++	}
++	path := filepath.Join(dir, openRecordFileName)
++	record, found, err := state.ReadJSON[openRecord](path, path+".lock")
++	return RunState{StrandName: record.StrandName, SessionID: record.SessionID, Tented: record.Tented, GuardedLinks: record.GuardedLinks}, found, err
++}
++
++// repairRecordedLinks puts back the links of the session whose files lie in dir as repairGuardedLinks does.
++// A record that cannot be read is logged at Warn, and a missing one repairs nothing.
++func (r *Runner) repairRecordedLinks(dir string) {
++	rs, found, err := sessionLinkRecord(dir)
++	if err != nil {
++		logger.Warn("shuttle: the session's record could not be read to check its account links", "dir", dir, "error", err)
++		return
++	}
++	if found {
++		r.repairGuardedLinks(rs)
++	}
++}
++
++// repairStrandLinks puts back the links of the session of the strand strandGUID, whose run records lie under runRoot.
++// A strand with neither a run record nor an opened session repairs nothing.
++func (r *Runner) repairStrandLinks(runRoot, strandGUID string) {
++	if dir := strandLinkDir(runRoot, r.anchorPath, strandGUID); dir != "" {
++		r.repairRecordedLinks(dir)
++	}
++}
++
++// RepairRemovedStrandLinks puts back each shared account link that the tented session of a removed strand changed.
++// The strand strandGUID is of the worktree anchored at anchorPath, whose config layers are under dirs.
++// It reads the session from the strand's run record, or else from the record of the session opened for it.
++// It reports through the installed link notifier.
++// A lookup or a config load that fails is logged at Warn.
++func RepairRemovedStrandLinks(dirs configengine.Dirs, anchorPath, strandGUID string) {
++	cfg, err := loadTentingConfig(dirs)
++	if err != nil {
++		logger.Warn("shuttle: the account links of a removed strand could not be checked", "strand", strandGUID, "error", err)
++		return
++	}
++	(&Runner{anchorPath: anchorPath}).repairStrandLinks(runDirRoot(cfg, anchorPath), strandGUID)
++}
++
++// repairGuardedLink answers what stood at link's path in place of the link to its target, "" when the link was intact.
++// It removes what stood there and makes the link again, a directory link when the target is a directory.
++func repairGuardedLink(link GuardedLink) (string, error) {
++	standing, err := link.standingAt()
++	if err != nil || standing == "" {
++		return standing, err
++	}
++	isLink, err := fslink.IsLink(link.Link)
++	if err != nil {
++		return standing, err
++	}
++	if isLink {
++		err = fslink.Remove(link.Link)
++	} else {
++		err = os.RemoveAll(link.Link)
++	}
++	if err != nil {
++		return standing, fmt.Errorf("remove %s: %w", link.Link, err)
++	}
++	info, err := os.Stat(link.Target)
++	if err != nil {
++		return standing, fmt.Errorf("read the link's target: %w", err)
++	}
++	if info.IsDir() {
++		return standing, fslink.CreateDirLink(link.Link, link.Target)
++	}
++	return standing, fslink.CreateFileLink(link.Link, link.Target)
++}
+diff --git a/internal/shuttleengine/accountlinks_linux_test.go b/internal/shuttleengine/accountlinks_linux_test.go
+new file mode 100644
+index 000000000..6fad09285
+--- /dev/null
++++ b/internal/shuttleengine/accountlinks_linux_test.go
+@@ -0,0 +1,451 @@
++// accountlinks_linux_test.go covers the shared account links a session inside tenter could replace:
++// the start that checks them and probes their targets, and the session end that puts them back.
++
++package shuttleengine
++
++import (
++	"errors"
++	"os"
++	"path/filepath"
++	"slices"
++	"strings"
++	"sync"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/configengine"
++	"github.com/Knatte18/loomyard/internal/fslink"
++	"github.com/Knatte18/loomyard/internal/reedengine"
++	"github.com/Knatte18/loomyard/internal/shell"
++	"github.com/Knatte18/loomyard/internal/tenting"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// installedLinkNotices holds the lines the installed link notifier was told, by anchor path.
++// Each fixture has an anchor of its own, so parallel tests read only their own lines.
++var installedLinkNotices sync.Map
++
++func init() {
++	InstallLinkNotifier(func(anchorPath, line string) error {
++		lines, _ := installedLinkNotices.LoadOrStore(anchorPath, []string(nil))
++		installedLinkNotices.Store(anchorPath, append(lines.([]string), line))
++		return nil
++	})
++}
++
++// sharedAccount is an account directory whose plugin tree and settings link to a shared directory's.
++type sharedAccount struct {
++	shared, account   string
++	plugins, settings GuardedLink
++	credentials       string
++}
++
++// newSharedAccount makes a shared directory holding a plugin tree and a settings file under a fresh temp directory.
++// It also makes an account directory, under another, that links both.
++func newSharedAccount(t *testing.T) sharedAccount {
++	t.Helper()
++	s := sharedAccount{shared: t.TempDir(), account: t.TempDir()}
++	const remake = "lym claude account register 1"
++	s.plugins = GuardedLink{Link: filepath.Join(s.account, "plugins"), Target: filepath.Join(s.shared, "plugins"), Remake: remake}
++	s.settings = GuardedLink{Link: filepath.Join(s.account, "settings.json"), Target: filepath.Join(s.shared, "settings.json"), Remake: remake}
++	s.credentials = filepath.Join(s.account, ".credentials.json")
++	if err := os.Mkdir(s.plugins.Target, 0o755); err != nil {
++		t.Fatalf("create the shared plugin tree: %v", err)
++	}
++	if err := os.WriteFile(s.settings.Target, []byte("{}"), 0o644); err != nil {
++		t.Fatalf("write the shared settings: %v", err)
++	}
++	if err := fslink.CreateDirLink(s.plugins.Link, s.plugins.Target); err != nil {
++		t.Fatalf("link the plugin tree: %v", err)
++	}
++	if err := fslink.CreateFileLink(s.settings.Link, s.settings.Target); err != nil {
++		t.Fatalf("link the settings: %v", err)
++	}
++	return s
++}
++
++// replaceWithLink replaces what stands at path with a link to target.
++func replaceWithLink(t *testing.T, path, target string) {
++	t.Helper()
++	if err := os.RemoveAll(path); err != nil {
++		t.Fatalf("remove %s: %v", path, err)
++	}
++	if err := fslink.CreateFileLink(path, target); err != nil {
++		t.Fatalf("link %s: %v", path, err)
++	}
++}
++
++func TestRunner_ChecksSharedAccountLinksBeforeATentedStart(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	tentingCfg := fastConfig
++	tentingCfg.Tenting = true
++	tests := []struct {
++		name string
++		// change alters the account directory before the start.
++		change    func(t *testing.T, s sharedAccount)
++		writable  func(s sharedAccount) []string
++		wantErrIn func(s sharedAccount) []string
++	}{
++		{name: "IntactLinksAreProbedAtTheirTargets"},
++		{
++			name:   "ARetargetedLinkStartsNoSession",
++			change: func(t *testing.T, s sharedAccount) { replaceWithLink(t, s.settings.Link, "/tmp/planted.json") },
++			wantErrIn: func(s sharedAccount) []string {
++				return []string{s.settings.Link + " holds a link to /tmp/planted.json where a link to " + s.settings.Target + " belongs", "run `lym claude account register 1`"}
++			},
++		},
++		{
++			name: "ARemovedLinkStartsNoSession",
++			change: func(t *testing.T, s sharedAccount) {
++				if err := os.Remove(s.plugins.Link); err != nil {
++					t.Fatalf("remove the plugin link: %v", err)
++				}
++			},
++			wantErrIn: func(s sharedAccount) []string {
++				return []string{s.plugins.Link + " holds nothing where a link to " + s.plugins.Target + " belongs"}
++			},
++		},
++		{
++			name:      "AnotherWritableTrustedPathStillStartsNoSession",
++			writable:  func(s sharedAccount) []string { return []string{s.credentials} },
++			wantErrIn: func(s sharedAccount) []string { return []string{"lets a start write or redirect " + s.credentials} },
++		},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			s := newSharedAccount(t)
++			if tt.change != nil {
++				tt.change(t, s)
++			}
++			launch := Launch{
++				Cmd: "launch-cmd", ResumeCmd: "resume-cmd", SessionID: "s1",
++				GuardedPaths: []string{s.plugins.Link, s.settings.Link, s.credentials},
++				GuardedLinks: []GuardedLink{s.settings, s.plugins},
++			}
++			reed := &fakeReed{AddStrandResult: reedengine.Strand{GUID: "strand-1"}}
++			engine := &fakeEngine{PrepareLaunch: launch}
++			fx := newFixture(t, reed, engine, withConfig(tentingCfg), withTenter("/opt/bin/lym"))
++			var guarded []string
++			fx.Runner.tenter.check = func(_ tenting.Confinement, _ string, paths, _ []string) (tenting.Check, error) {
++				guarded = paths
++				check := tenting.Check{}
++				if tt.writable != nil {
++					check.Writable = tt.writable(s)
++				}
++				return check, nil
++			}
++			readyStart(reed, engine)
++
++			_, err := fx.Runner.Start(Spec{Prompt: "x", Role: "writer", OutputFiles: []string{"out.md"}})
++
++			if tt.wantErrIn != nil {
++				if err == nil {
++					t.Fatal("Start() error = nil; want a refusal")
++				}
++				for _, want := range tt.wantErrIn(s) {
++					if !strings.Contains(err.Error(), want) {
++						t.Errorf("Start() error = %q; want it to name %q", err, want)
++					}
++				}
++				if len(reed.AddStrandCalls) != 0 {
++					t.Errorf("AddStrand calls = %d; want 0", len(reed.AddStrandCalls))
++				}
++				return
++			}
++			if err != nil {
++				t.Fatalf("Start() error = %v", err)
++			}
++			for _, want := range []string{s.plugins.Target, s.settings.Target, s.credentials} {
++				if !slices.Contains(guarded, want) {
++					t.Errorf("guarded paths = %q; want them to hold %s", guarded, want)
++				}
++			}
++			for _, link := range []string{s.plugins.Link, s.settings.Link} {
++				if slices.Contains(guarded, link) {
++					t.Errorf("guarded paths = %q; want the link %s probed at its target instead", guarded, link)
++				}
++			}
++			state, _, err := FindRun(fx.Runner.cfg, fx.Anchor, "strand-1")
++			if err != nil || !slices.Equal(state.GuardedLinks, launch.GuardedLinks) {
++				t.Errorf("record GuardedLinks = %v, %v; want %v", state.GuardedLinks, err, launch.GuardedLinks)
++			}
++		})
++	}
++
++	t.Run("ARevivalOverARetargetedLinkStartsNoSession", func(t *testing.T) {
++		t.Parallel()
++		s := newSharedAccount(t)
++		replaceWithLink(t, s.settings.Link, "/tmp/planted.json")
++		// The strand is an opened session's, and a damaged run directory makes the run lookup fail.
++		anchor, runRoot := t.TempDir(), t.TempDir()
++		writeDamagedRunRecord(t, runRoot)
++		if err := saveOpenRecord(openSessionDir(anchor, "tok"), openRecord{StrandGUID: "strand-1", GuardedLinks: []GuardedLink{s.settings}}); err != nil {
++			t.Fatalf("save the opened session's record: %v", err)
++		}
++		seams := tenterSeams{find: func() string { return "/opt/bin/lym" }}
++
++		line, _, err := reviveRecordingTented(shell.ForGOOS(), tentingCfg, t.TempDir(), anchor, "claude --resume s1", nil, nil, nil, seams, runRoot, "strand-1")
++
++		if err == nil || !strings.Contains(err.Error(), s.settings.Link+" holds a link to /tmp/planted.json") || line != "" {
++			t.Errorf("reviveRecordingTented() = %q, %v; want nothing revived and an error naming the retargeted link", line, err)
++		}
++	})
++
++	t.Run("AnUntentedRevivalFirstPutsBackTheEndedTentedSessionsLinks", func(t *testing.T) {
++		t.Parallel()
++		s := newSharedAccount(t)
++		replaceWithLink(t, s.settings.Link, "/tmp/planted.json")
++		runRoot := t.TempDir()
++		runDir := filepath.Join(runRoot, "run-1")
++		if err := os.Mkdir(runDir, 0o755); err != nil {
++			t.Fatalf("create the run directory: %v", err)
++		}
++		if err := saveRunState(runDir, RunState{StrandGUID: "strand-1", Tented: true, GuardedLinks: []GuardedLink{s.settings}}); err != nil {
++			t.Fatalf("save the run record: %v", err)
++		}
++
++		_, _, err := reviveRecordingTented(shell.ForGOOS(), fastConfig, t.TempDir(), t.TempDir(), "claude --resume s1", nil, nil, nil, tenterSeams{}, runRoot, "strand-1")
++
++		if err != nil {
++			t.Fatalf("reviveRecordingTented() error = %v", err)
++		}
++		if raw, err := fslink.RawTarget(s.settings.Link); err != nil || raw != s.settings.Target {
++			t.Errorf("link %s names %q, %v; want %s", s.settings.Link, raw, err, s.settings.Target)
++		}
++	})
++}
++
++// writeDamagedRunRecord adds a run directory under runRoot whose record does not parse.
++func writeDamagedRunRecord(t *testing.T, runRoot string) {
++	t.Helper()
++	damaged := filepath.Join(runRoot, "damaged")
++	if err := os.MkdirAll(damaged, 0o755); err != nil {
++		t.Fatalf("create %s: %v", damaged, err)
++	}
++	if err := os.WriteFile(filepath.Join(damaged, runStateFileName), []byte("{"), 0o644); err != nil {
++		t.Fatalf("write the damaged run record: %v", err)
++	}
++}
++
++// linkSessionEnd selects what ends a session in a row of TestRunner_PutsBackSharedAccountLinksAfterATentedSession.
++type linkSessionEnd int
++
++const (
++	// endsByFinalize is the run's own end.
++	endsByFinalize linkSessionEnd = iota
++	// endsByStop is the stop verb over a run record.
++	endsByStop
++	// endsByStopOfOpened is the stop verb over an opened session, which has no run record.
++	endsByStopOfOpened
++	// endsByRemovalOfOpened is a removal of an opened session's strand outside any runner.
++	endsByRemovalOfOpened
++)
++
++func TestRunner_PutsBackSharedAccountLinksAfterATentedSession(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	const session = "[tenter] the session s1 of strand writer-1 ended inside tenter with "
++	retargetPlugins := func(t *testing.T, s sharedAccount) { replaceWithLink(t, s.plugins.Link, "/tmp/planted") }
++	wantPluginsPutBack := func(s sharedAccount) []string {
++		return []string{session + "a link to /tmp/planted at the account link " + s.plugins.Link + "; lym linked it to " + s.plugins.Target + " again"}
++	}
++	tests := []struct {
++		name   string
++		tented bool
++		end    linkSessionEnd
++		// auditErr fails the fork audit of a run that ends done.
++		auditErr error
++		// change alters the account directory during the session.
++		change      func(t *testing.T, s sharedAccount)
++		wantNotices func(s sharedAccount) []string
++		// unrepaired marks a row whose link cannot be put back.
++		unrepaired bool
++	}{
++		{name: "IntactLinksAreNotReported", tented: true},
++		{name: "ARetargetedLinkIsPutBackAndReported", tented: true, change: retargetPlugins, wantNotices: wantPluginsPutBack},
++		{
++			name: "ALinkOfARunWhoseForkAuditFailsIsPutBack", tented: true, auditErr: errors.New("no transcript"),
++			change: retargetPlugins, wantNotices: wantPluginsPutBack,
++		},
++		{
++			name: "ALinkOfAStoppedOpenedSessionIsPutBack", tented: true, end: endsByStopOfOpened,
++			change: retargetPlugins, wantNotices: wantPluginsPutBack,
++		},
++		{
++			name: "ALinkOfARemovedOpenedSessionIsPutBackAndReportedThroughTheInstalledNotifier", tented: true, end: endsByRemovalOfOpened,
++			change: retargetPlugins, wantNotices: wantPluginsPutBack,
++		},
++		{
++			name:   "ALinkReplacedByADirectoryAndARemovedOneArePutBack",
++			tented: true,
++			change: func(t *testing.T, s sharedAccount) {
++				if err := os.Remove(s.plugins.Link); err != nil {
++					t.Fatalf("remove the plugin link: %v", err)
++				}
++				if err := os.MkdirAll(filepath.Join(s.plugins.Link, "planted", "hooks"), 0o755); err != nil {
++					t.Fatalf("plant a plugin tree: %v", err)
++				}
++				if err := os.Remove(s.settings.Link); err != nil {
++					t.Fatalf("remove the settings link: %v", err)
++				}
++			},
++			wantNotices: func(s sharedAccount) []string {
++				return []string{
++					session + "nothing at the account link " + s.settings.Link + "; lym linked it to " + s.settings.Target + " again",
++					session + "a directory at the account link " + s.plugins.Link + "; lym linked it to " + s.plugins.Target + " again",
++				}
++			},
++		},
++		{
++			name:   "AStoppedSessionsReplacedFileIsPutBack",
++			tented: true,
++			end:    endsByStop,
++			change: func(t *testing.T, s sharedAccount) {
++				if err := os.Remove(s.settings.Link); err != nil {
++					t.Fatalf("remove the settings link: %v", err)
++				}
++				if err := os.WriteFile(s.settings.Link, []byte(`{"hooks":{}}`), 0o644); err != nil {
++					t.Fatalf("plant the settings: %v", err)
++				}
++			},
++			wantNotices: func(s sharedAccount) []string {
++				return []string{session + "a file at the account link " + s.settings.Link + "; lym linked it to " + s.settings.Target + " again"}
++			},
++		},
++		{
++			name:       "ALinkWhoseSharedEntryIsGoneIsReportedWithoutARemovalStep",
++			tented:     true,
++			unrepaired: true,
++			change: func(t *testing.T, s sharedAccount) {
++				for _, path := range []string{s.settings.Link, s.settings.Target} {
++					if err := os.Remove(path); err != nil {
++						t.Fatalf("remove %s: %v", path, err)
++					}
++				}
++			},
++			wantNotices: func(s sharedAccount) []string {
++				return []string{"[tenter] the session s1 of strand writer-1 ended inside tenter, and the account link " + s.settings.Link +
++					" could not be put back: read the link's target: stat " + s.settings.Target + ": no such file or directory; way forward: run `lym claude account register 1`"}
++			},
++		},
++		{name: "AnUntentedSessionsLinksAreLeftAlone", change: retargetPlugins},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			s := newSharedAccount(t)
++			fx := newFixture(t, &fakeReed{}, &fakeEngine{AuditForksErr: tt.auditErr}, withConfig(fastConfig))
++			var notices []string
++			if tt.end != endsByRemovalOfOpened {
++				fx.Runner.SetNotifier(func(line string) error {
++					notices = append(notices, line)
++					return nil
++				})
++			}
++			state := RunState{
++				StrandGUID: "strand-1", StrandName: "writer-1", SessionID: "s1", Outcome: runOutcomeRunning,
++				OutputFiles: []string{filepath.Join(t.TempDir(), "out.md")}, ForkSubagents: tt.auditErr != nil,
++				Tented: tt.tented, GuardedLinks: []GuardedLink{s.settings, s.plugins},
++			}
++			opened := openRecord{StrandGUID: "strand-1", StrandName: "writer-1", SessionID: "s1", Tented: tt.tented, GuardedLinks: state.GuardedLinks}
++			if tt.change != nil {
++				tt.change(t, s)
++			}
++
++			switch tt.end {
++			case endsByFinalize:
++				outcome := OutcomeDied
++				if tt.auditErr != nil {
++					outcome = OutcomeDone
++				}
++				if _, err := fx.newRun(Spec{}, withRunState(state)).finalize(outcome); !errors.Is(err, tt.auditErr) {
++					t.Fatalf("finalize() error = %v; want %v", err, tt.auditErr)
++				}
++			case endsByStop:
++				runDir := t.TempDir()
++				if err := saveRunState(runDir, state); err != nil {
++					t.Fatalf("save the run record: %v", err)
++				}
++				if err := fx.Runner.stopRecorded(runDir, "strand-1", false); err != nil {
++					t.Fatalf("stopRecorded() error = %v", err)
++				}
++			case endsByStopOfOpened, endsByRemovalOfOpened:
++				if err := saveOpenRecord(openSessionDir(fx.Anchor, "tok"), opened); err != nil {
++					t.Fatalf("save the opened session's record: %v", err)
++				}
++				if tt.end == endsByRemovalOfOpened {
++					// A run directory with a damaged record must not keep the opened session from being found.
++					writeDamagedRunRecord(t, runDirRoot(Config{}, fx.Anchor))
++					RepairRemovedStrandLinks(configengine.Dirs{Anchor: fx.Anchor}, fx.Anchor, "strand-1")
++					told, _ := installedLinkNotices.Load(fx.Anchor)
++					notices, _ = told.([]string)
++				} else if err := fx.Runner.StopStrand("strand-1"); err != nil {
++					t.Fatalf("StopStrand() error = %v", err)
++				}
++			}
++
++			var want []string
++			if tt.wantNotices != nil {
++				want = tt.wantNotices(s)
++			}
++			if !slices.Equal(notices, want) {
++				t.Errorf("notices = %q; want %q", notices, want)
++			}
++			if !tt.tented || tt.unrepaired {
++				return
++			}
++			for _, link := range []GuardedLink{s.settings, s.plugins} {
++				if raw, err := fslink.RawTarget(link.Link); err != nil || raw != link.Target {
++					t.Errorf("link %s names %q, %v; want %s", link.Link, raw, err, link.Target)
++				}
++			}
++		})
++	}
++
++	t.Run("AResumeInAFreshStrandPutsBackTheOldSessionsLinks", func(t *testing.T) {
++		t.Parallel()
++		s := newSharedAccount(t)
++		reed := &fakeReed{AddStrandResult: reedengine.Strand{GUID: "strand-2", Name: "writer-2"}}
++		engine := &resumableFakeEngine{fakeEngine: &fakeEngine{PrepareLaunch: Launch{Cmd: "cmd", SessionID: "s1"}}}
++		fx := newFixture(t, reed, engine, withConfig(fastConfig))
++		readyStart(reed, engine.fakeEngine)
++		var notices []string
++		fx.Runner.SetNotifier(func(line string) error {
++			notices = append(notices, line)
++			return nil
++		})
++		run := fx.newRun(Spec{}, withRunState(RunState{
++			StrandGUID: "strand-1", StrandName: "writer-1", SessionID: "s1", Outcome: runOutcomeRunning,
++			Tented: true, GuardedLinks: []GuardedLink{s.plugins},
++		}))
++		retargetPlugins(t, s)
++
++		if _, _, err := run.relaunchForReprompt("again"); err != nil {
++			t.Fatalf("relaunchForReprompt() error = %v", err)
++		}
++
++		if want := wantPluginsPutBack(s); !slices.Equal(notices, want) {
++			t.Errorf("notices = %q; want %q", notices, want)
++		}
++	})
++
++	t.Run("ARelaunchOutOfTenterPutsBackTheOldSessionsLinks", func(t *testing.T) {
++		t.Parallel()
++		s := newSharedAccount(t)
++		h := newWaitRelaunchHarness(t, waitRelaunchRow{finishes: true, setup: func(h *waitRelaunchHarness) {
++			h.run.state.StrandName, h.run.state.Tented = "writer-1", true
++			h.run.state.GuardedLinks = []GuardedLink{s.plugins}
++		}})
++		retargetPlugins(t, s)
++
++		h.wait()
++
++		h.checkRelaunched(t)
++		want := []string{"[tenter] the session session-1 of strand writer-1 ended inside tenter with a link to /tmp/planted at the account link " +
++			s.plugins.Link + "; lym linked it to " + s.plugins.Target + " again"}
++		if !slices.Equal(h.notices, want) {
++			t.Errorf("notices = %q; want %q", h.notices, want)
++		}
++	})
++}
+diff --git a/internal/shuttleengine/accountrelaunch.go b/internal/shuttleengine/accountrelaunch.go
+index 6bcf68dc5..7874a60db 100644
+--- a/internal/shuttleengine/accountrelaunch.go
++++ b/internal/shuttleengine/accountrelaunch.go
+@@ -298,6 +298,8 @@ func (run *Run) relaunchUnderAccount(launch relaunchLaunch, startPath bool) (Res
+ 	if stopped {
+ 		return run.endStoppedRelaunch(startPath)
+ 	}
++	// The record still holds the ended session's links and tenting, which the new launch's record write replaces.
++	run.runner.repairGuardedLinks(run.state)
+ 
+ 	spec, copied, err := run.relaunchSpec(launch)
+ 	if errors.Is(err, ErrNoTranscript) && launch != relaunchFresh {
+@@ -320,6 +322,7 @@ func (run *Run) relaunchUnderAccount(launch relaunchLaunch, startPath bool) (Res
+ 		rs.RecordsSessionStarts = launched.RecordsSessionStarts
+ 		rs.Tented = launched.Tented
+ 		rs.GuardedPaths = launched.GuardedPaths
++		rs.GuardedLinks = launched.GuardedLinks
+ 		rs.TranscriptCopied = copied
+ 		rs.PromptOffset, rs.LaunchOffset = eventsOffset, eventsOffset
+ 	})
+diff --git a/internal/shuttleengine/claudeengine/accountregistry.go b/internal/shuttleengine/claudeengine/accountregistry.go
+index da608c623..aa99d4394 100644
+--- a/internal/shuttleengine/claudeengine/accountregistry.go
++++ b/internal/shuttleengine/claudeengine/accountregistry.go
+@@ -259,6 +259,39 @@ func linkSharedEntries(dir, defaultDir string) error {
+ 	return nil
+ }
+ 
++// accountGuardedLinks answers the links shared into the account directory of launched, which a tented session may write.
++// It names a link for each shared entry `~/.claude` holds, whatever stands at it in the account directory.
++// A tented session could have put a file of its own where the link belongs.
++// Each names the verb that registers the account as the way to make it again.
++// An entry whose stat fails otherwise is named too, so it never fails a launch outside tenter.
++// The default config directory, and a launch that names none, answer none.
++func (c *Claude) accountGuardedLinks(launched launchedAccount) ([]shuttleengine.GuardedLink, error) {
++	if launched.ConfigDir == "" {
++		return nil, nil
++	}
++	home, err := c.homeDir()
++	if err != nil {
++		return nil, fmt.Errorf("claudeengine: resolve the home directory of the shared account entries: %w", err)
++	}
++	defaultDir := filepath.Join(home, claudeConfigDirName)
++	if canonicalConfigDir(launched.ConfigDir) == canonicalConfigDir(defaultDir) {
++		return nil, nil
++	}
++	remake := accountRegisterAnyCommand
++	if number, numbered := parseAccountNumber(launched.Account); numbered {
++		remake = fmt.Sprintf(accountRegisterCommand, number)
++	}
++	var links []shuttleengine.GuardedLink
++	for _, name := range sharedAccountEntries {
++		target := filepath.Join(defaultDir, name)
++		if _, err := os.Stat(target); errors.Is(err, fs.ErrNotExist) {
++			continue
++		}
++		links = append(links, shuttleengine.GuardedLink{Link: filepath.Join(launched.ConfigDir, name), Target: target, Remake: remake})
++	}
++	return links, nil
++}
++
+ // UnregisterAccount implements shuttleengine.AccountKeeper.
+ func (c *Claude) UnregisterAccount(number int) error {
+ 	return c.updateRegistry(func(numbers []int) []int {
+diff --git a/internal/shuttleengine/claudeengine/claudeengine.go b/internal/shuttleengine/claudeengine/claudeengine.go
+index ffca5df83..bbcaf502c 100644
+--- a/internal/shuttleengine/claudeengine/claudeengine.go
++++ b/internal/shuttleengine/claudeengine/claudeengine.go
+@@ -389,6 +389,10 @@ func (c *Claude) Prepare(runDir string, spec shuttleengine.Spec, cfg shuttleengi
+ 	if loadsSkills {
+ 		launchArg, promptLine = skillLoadMessage, pointer
+ 	}
++	guardedLinks, err := c.accountGuardedLinks(launched)
++	if err != nil {
++		return shuttleengine.Launch{}, err
++	}
+ 	launchLine := buildLaunchCmd(sh, bin, launchArg, settingsPath, sessionID, resolvedModel, spec.Effort, appendPromptPath, envFilePath, promptCacheTTL, spec.RemoteControlName, account, resume, skipPermissions, spec.ForkSubagents)
+ 	if err := writeLaunchedAccount(runDir, launched); err != nil {
+ 		return shuttleengine.Launch{}, fmt.Errorf("write the launched account: %w", err)
+@@ -421,6 +425,7 @@ func (c *Claude) Prepare(runDir string, spec shuttleengine.Spec, cfg shuttleengi
+ 		// The settings carry the PostToolUse, Stop and waiter hooks exactly when a creel flag directory was passed.
+ 		CreelHooks:   creelFlagDirForHook != "",
+ 		GuardedPaths: accountGuardedPaths(launched.ConfigDir),
++		GuardedLinks: guardedLinks,
+ 	}, nil
+ }
+ 
+diff --git a/internal/shuttleengine/claudeengine/command.go b/internal/shuttleengine/claudeengine/command.go
+index e137effb8..93d7ee74b 100644
+--- a/internal/shuttleengine/claudeengine/command.go
++++ b/internal/shuttleengine/claudeengine/command.go
+@@ -515,6 +515,10 @@ func (c *Claude) OpenLaunch(dir string, spec shuttleengine.OpenSpec, cfg shuttle
+ 	if err != nil {
+ 		return shuttleengine.Launch{}, err
+ 	}
++	guardedLinks, err := c.accountGuardedLinks(launched)
++	if err != nil {
++		return shuttleengine.Launch{}, err
++	}
+ 	skillLoadMessage := ""
+ 	if len(spec.Skills) > 0 {
+ 		skillLoadMessage = c.SkillLoadMessage(spec.Skills)
+@@ -581,6 +585,7 @@ func (c *Claude) OpenLaunch(dir string, spec shuttleengine.OpenSpec, cfg shuttle
+ 		SessionID:    sessionID,
+ 		CreelHooks:   creelFlagDirForHook != "",
+ 		GuardedPaths: accountGuardedPaths(launched.ConfigDir),
++		GuardedLinks: guardedLinks,
+ 	}, nil
+ }
+ 
+diff --git a/internal/shuttleengine/claudeengine/doc.go b/internal/shuttleengine/claudeengine/doc.go
+index c06a945cd..7447486d5 100644
+--- a/internal/shuttleengine/claudeengine/doc.go
++++ b/internal/shuttleengine/claudeengine/doc.go
+@@ -57,6 +57,10 @@
+ // Each link is made only when `~/.claude` holds the entry and the directory lacks it.
+ // On Windows a file cannot be linked, so it refuses while the directory lacks a shared file `~/.claude` holds;
+ // copying that file into the directory by hand and registering again passes.
++// A launch on a numbered account names a link for each shared entry `~/.claude` holds.
++// shuttle guards those links around a tent.
++// So a file or directory of the account's own in such a link's place refuses a start inside tenter.
++// Each names that account's register verb as the way to make it again.
+ // UnregisterAccount removes a number and leaves its directory and login untouched.
+ // RegisteredAccounts lists the numbers with their directories and whether each holds a login.
+ // OperatorLaunch builds the operator's own session on a registered number, exporting its directory.
+diff --git a/internal/shuttleengine/claudeengine/settings_test.go b/internal/shuttleengine/claudeengine/settings_test.go
+index ca8767618..59b73c528 100644
+--- a/internal/shuttleengine/claudeengine/settings_test.go
++++ b/internal/shuttleengine/claudeengine/settings_test.go
+@@ -17,6 +17,7 @@ import (
+ 
+ 	"github.com/Knatte18/loomyard/internal/configengine"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
++	"github.com/Knatte18/loomyard/internal/fslink"
+ 	"github.com/Knatte18/loomyard/internal/shell"
+ 	"github.com/Knatte18/loomyard/internal/shellguard"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine"
+@@ -942,6 +943,7 @@ func TestPrepare_AdvisorAndContextCapReachSettings(t *testing.T) {
+ // TestPrepare_WritesArtifactsAndReturnsConsistentLaunch pins the artifacts Prepare leaves on disk.
+ // It also pins that the launch and resume lines agree with them,
+ // and that the launch guards the account's plugin tree, settings and credentials.
++// It also pins the shared links the launch names: each one the account holds as a link, or lacks.
+ //
+ //testtiming:keep pins the prompt.md, settings.json and bash-env.sh contents and the env-file lead on both lines, which its covering test does not assert
+ func TestPrepare_WritesArtifactsAndReturnsConsistentLaunch(t *testing.T) {
+@@ -952,6 +954,21 @@ func TestPrepare_WritesArtifactsAndReturnsConsistentLaunch(t *testing.T) {
+ 	claude.DenyAskUserQuestion = true
+ 
+ 	c := engineWith(t, claude)
++	// The account keeps settings of its own, links the shared plugin tree, and lacks the shared instructions.
++	defaultDir, accountDir := filepath.Join(c.home, claudeConfigDirName), numberedConfigDir(c.home, 1)
++	for _, dir := range []string{filepath.Join(defaultDir, "plugins"), accountDir} {
++		if err := os.MkdirAll(dir, 0o755); err != nil {
++			t.Fatalf("create %s: %v", dir, err)
++		}
++	}
++	for _, file := range []string{filepath.Join(defaultDir, "settings.json"), filepath.Join(defaultDir, "CLAUDE.md"), filepath.Join(accountDir, "settings.json")} {
++		if err := os.WriteFile(file, []byte("{}"), 0o644); err != nil {
++			t.Fatalf("write %s: %v", file, err)
++		}
++	}
++	if err := fslink.CreateDirLink(filepath.Join(accountDir, "plugins"), filepath.Join(defaultDir, "plugins")); err != nil {
++		t.Fatalf("link the plugin tree: %v", err)
++	}
+ 	launch, err := c.Prepare(runDir, spec, shuttleengine.Config{})
+ 	if err != nil {
+ 		t.Fatalf("Prepare() error: %v", err)
+@@ -990,11 +1007,18 @@ func TestPrepare_WritesArtifactsAndReturnsConsistentLaunch(t *testing.T) {
+ 	if !launch.RecordsSessionStarts {
+ 		t.Error("Launch.RecordsSessionStarts = false; want true, since the settings record every session start")
+ 	}
+-	accountDir := numberedConfigDir(c.home, 1)
+ 	wantGuarded := []string{filepath.Join(accountDir, "plugins"), filepath.Join(accountDir, "settings.json"), filepath.Join(accountDir, ".credentials.json")}
+ 	if !reflect.DeepEqual(launch.GuardedPaths, wantGuarded) {
+ 		t.Errorf("Launch.GuardedPaths = %q; want the account's plugin tree, settings and credentials %q", launch.GuardedPaths, wantGuarded)
+ 	}
++	wantLinks := []shuttleengine.GuardedLink{
++		{Link: filepath.Join(accountDir, "settings.json"), Target: filepath.Join(defaultDir, "settings.json"), Remake: "lym claude account register 1"},
++		{Link: filepath.Join(accountDir, "plugins"), Target: filepath.Join(defaultDir, "plugins"), Remake: "lym claude account register 1"},
++		{Link: filepath.Join(accountDir, "CLAUDE.md"), Target: filepath.Join(defaultDir, "CLAUDE.md"), Remake: "lym claude account register 1"},
++	}
++	if !reflect.DeepEqual(launch.GuardedLinks, wantLinks) {
++		t.Errorf("Launch.GuardedLinks = %+v; want the account's own settings, the linked plugin tree and the missing instructions %+v", launch.GuardedLinks, wantLinks)
++	}
+ 	if !strings.Contains(launch.Cmd, launch.SessionID) {
+ 		t.Errorf("Launch.Cmd = %q; want it to embed SessionID %q", launch.Cmd, launch.SessionID)
+ 	}
+diff --git a/internal/shuttleengine/doc.go b/internal/shuttleengine/doc.go
+index fbda87926..077980b1c 100644
+--- a/internal/shuttleengine/doc.go
++++ b/internal/shuttleengine/doc.go
+@@ -85,6 +85,16 @@
+ // The error names each such path and the grants file to change.
+ // A directory also counts when a directory or regular file at any depth beneath it could be written,
+ // so a write grant on one plugin's install directory or on `hooks/pre-commit` fails the launch too.
++// A link the engine shares into the account's directory, such as a Claude account's plugin tree, is no such path:
++// the tent may write that directory, so lym guards the link itself.
++// The launch refuses while such a link does not name its shared entry, and probes the shared entry in place of the link.
++// A revival puts them back too, and with the switch on refuses on one that still names something else.
++// The links are checked again when a run finalizes and when it relaunches its session.
++// They are checked too when the stop verb or `lym reed remove` removes a strand.
++// Then each link a session inside tenter removed, replaced or retargeted is linked to its shared entry again.
++// That is logged and noticed, naming the session, the link and what stood there.
++// The notice goes through the runner's notifier, or the one InstallLinkNotifier installed for a runner with none.
++// A host session started on the same account while a tented one has a link replaced is not guarded.
+ // A check start made outside every tent then runs a second start from inside tenter.
+ // It connects to a canary socket it makes in each tmux socket directory and in reed's.
+ // It connects too to each socket listed there and to reed's server socket,
+@@ -138,9 +148,10 @@
+ // While the switch is on, the whole replayed line runs inside tenter.
+ // That includes the lines that end an opened session's strand; only a trailing exit of the pane's shell stays outside.
+ // A shuttle config that does not load, or a check start tenter refuses, replays nothing.
++// A shared account link that cannot be put back replays nothing while the switch is on.
+ // The rewrite also answers whether the strand's pane must run in a scope of its own, from the policy read at that moment.
+ // A revival that starts a session also records in the strand's run record whether that session runs inside tenter.
+-// A strand with no run record records nothing.
++// A strand with no run record records it in its opened session's record, when it has one.
+ // A record that cannot be found is logged at Warn and the revival goes on.
+ // A record that cannot be written fails the revival when the session starts without tenter.
+ // It is logged at Warn when the session starts inside tenter.
+@@ -212,6 +223,7 @@
+ // a second for a permission or input dialog lym cannot answer, and a third for an edit loop.
+ // HeldNoticeAgent reads the held agent's strand name back from a held turn end's notice.
+ // A start whose prompt is still held busy after its last send notices the parent once, naming the strand.
++// A tented session that changed a shared account link sends one notice per link, once it has ended.
+ // An interactive run, a runner with no notifier and Spec.QuietHold hold the turn end silently.
+ // Agent-written text in a notice is delimited, cut, and stripped of control characters.
+ // A notice is never typed into a pane.
+diff --git a/internal/shuttleengine/engine.go b/internal/shuttleengine/engine.go
+index 0028cf007..682ed3f4c 100644
+--- a/internal/shuttleengine/engine.go
++++ b/internal/shuttleengine/engine.go
+@@ -64,6 +64,11 @@ type Launch struct {
+ 	// A plugin tree whose hooks lym runs is one; a session inside tenter must be unable to write them.
+ 	// The engine sets it; empty names none.
+ 	GuardedPaths []string
++	// GuardedLinks names the links in the provider's account directory to entries every account shares.
++	// A start inside tenter refuses while one does not name its target, and probes the target in place of a guarded link;
++	// once the session ends, a link it changed is put back and reported.
++	// The engine sets it; empty names none.
++	GuardedLinks []GuardedLink
+ 	// Warning is a short note the status bar shows on the session's strand button, empty for none.
+ 	// shuttle sets it, never an engine.
+ 	Warning string
+diff --git a/internal/shuttleengine/open.go b/internal/shuttleengine/open.go
+index f4432ac5a..f6bfe9900 100644
+--- a/internal/shuttleengine/open.go
++++ b/internal/shuttleengine/open.go
+@@ -53,8 +53,15 @@ func openSessionDir(anchorPath, token string) string {
+ const openRecordFileName = "strand.json"
+ 
+ // openRecord names the strand of an opened session, so a later start finds the session's directory by it.
++// It also holds what the removal of that strand needs to put the session's account links back.
+ type openRecord struct {
+ 	StrandGUID string `json:"strandGuid"`
++	StrandName string `json:"strandName,omitempty"`
++	SessionID  string `json:"sessionId,omitempty"`
++	// Tented reports whether the session ran inside tenter.
++	Tented bool `json:"tented,omitempty"`
++	// GuardedLinks names the shared links of the provider account's directory that the session's launch named.
++	GuardedLinks []GuardedLink `json:"guardedLinks,omitempty"`
+ }
+ 
+ // saveOpenRecord writes record into sessionDir atomically, creating the directory when it is absent.
+@@ -159,7 +166,7 @@ func (r *Runner) RefuseCovered(wayForward string) error {
+ // a resume drops it through the marker instead of relaunching it.
+ // It writes no run directory, run record or output file;
+ // the engine may write its launch files into the session's own directory beside the marker.
+-// Once the strand is added, its guid and name are recorded in that directory;
++// Once the strand is added, its guid, name and shared account links are recorded in that directory;
+ // a record that cannot be written is logged, and the session stays open.
+ // spec.Engine names the engine; empty selects the set's default.
+ // An open refuses before creating anything if the engine name is unregistered or the pause geometry is covered.
+@@ -234,9 +241,9 @@ func (r *Runner) Open(spec OpenSpec) (OpenResult, error) {
+ 		_ = os.RemoveAll(sessionDir)
+ 		return OpenResult{}, fmt.Errorf("shuttle: open: add the strand: %w", err)
+ 	}
+-	record := openRecord{StrandGUID: strand.GUID}
++	record := openRecord{StrandGUID: strand.GUID, StrandName: strand.Name, SessionID: launch.SessionID, Tented: launch.Tented, GuardedLinks: launch.GuardedLinks}
+ 	if err := saveOpenRecord(sessionDir, record); err != nil {
+-		logger.Warn("shuttle: the opened session's strand was not recorded, so its revival and code runs take the account a fresh launch takes", "strandGUID", strand.GUID, "dir", sessionDir, "error", err)
++		logger.Warn("shuttle: the opened session's strand was not recorded, so its revival and code runs take the account a fresh launch takes, and its account links are not put back", "strandGUID", strand.GUID, "dir", sessionDir, "error", err)
+ 	}
+ 
+ 	logger.Info("shuttle: opened session", "strandGUID", strand.GUID, "strandName", strand.Name, "role", spec.Role, "sessionID", launch.SessionID, "marker", marker, "engine", engineName, "permissionMode", spec.PermissionMode, "skills", spec.Skills, "creelHooks", launch.CreelHooks)
+diff --git a/internal/shuttleengine/relaunch.go b/internal/shuttleengine/relaunch.go
+index 60b47ed72..31ecb97df 100644
+--- a/internal/shuttleengine/relaunch.go
++++ b/internal/shuttleengine/relaunch.go
+@@ -61,6 +61,8 @@ func (run *Run) relaunchForReprompt(text string) (result Result, finished bool,
+ 		return Result{}, false, fmt.Errorf("a live process holding session %q could not be ruled out: %s", run.state.SessionID, warning)
+ 	}
+ 	startupEventsOffset := eventsSize(run.state.EventsPath)
++	// The record still holds the ended session's links and tenting, which the resumed launch's record write replaces.
++	runner.repairGuardedLinks(run.state)
+ 	launch, err := run.engine.Prepare(run.runDir, spec, runner.cfg)
+ 	if err != nil {
+ 		return Result{}, false, fmt.Errorf("prepare the resumed session: %w", err)
+@@ -85,6 +87,7 @@ func (run *Run) relaunchForReprompt(text string) (result Result, finished bool,
+ 		rs.RecordsSessionStarts = launch.RecordsSessionStarts
+ 		rs.Tented = launch.Tented
+ 		rs.GuardedPaths = launch.GuardedPaths
++		rs.GuardedLinks = launch.GuardedLinks
+ 		rs.TranscriptCopied = transcriptCopied
+ 		rs.LaunchOffset = startupEventsOffset
+ 	})
+diff --git a/internal/shuttleengine/run.go b/internal/shuttleengine/run.go
+index b8e05fef0..42c5e070d 100644
+--- a/internal/shuttleengine/run.go
++++ b/internal/shuttleengine/run.go
+@@ -50,8 +50,8 @@ type Runner struct {
+ 	clock Clock
+ 	// notifier receives the notice line of each held turn end of an autonomous run.
+ 	// It also receives the notice of a start held at its skill-load turn.
+-	// It receives one more when a start prompt stays held busy past its retries.
+-	// Nil, the default, holds silently.
++	// It receives one more when a start prompt stays held busy past its retries, and one per account link put back.
++	// Nil, the default, holds silently, an account link's notice aside.
+ 	notifier func(line string) error
+ 	// sessionEnd receives the report of each ended session; nil, the default, calls nothing.
+ 	sessionEnd func(SessionEnd)
+@@ -104,8 +104,8 @@ func (r *Runner) holdFor(guid string) *turnStartHold {
+ // and a start calls once when its skill-load turn is held on a lasting API error.
+ // A start also calls it once when its prompt is still held busy after its last send.
+ // A start under tenter calls it once when tenter does not enforce every layer.
+-// A nil notify, the default, holds silently.
+-// A notify error is logged and never ends the run.
++// A tented session's end calls it once for each shared account link the session changed.
++// A nil notify, the default, holds silently, those links aside; a notify error is logged and never ends the run.
+ func (r *Runner) SetNotifier(notify func(line string) error) {
+ 	r.notifier = notify
+ }
+@@ -775,7 +775,6 @@ func (r *Runner) launch(spec Spec, gate GateSpec, engine Engine, engineName, res
+ 	// Reordering the two writes does not close the window;
+ 	// it only moves the window between reed's persisted state and run.json.
+ 	// It is a two-phase-commit problem, not a bug in either store on its own.
+-	//
+ 	// A caller that persists the strand guid only after Start returns has a crash window as wide as the startup probe.
+ 	// That is wider than the window between AddStrand and saveRunState.
+ 	state := RunState{
+@@ -795,6 +794,7 @@ func (r *Runner) launch(spec Spec, gate GateSpec, engine Engine, engineName, res
+ 		RecordsSessionStarts: launch.RecordsSessionStarts,
+ 		Tented:               launch.Tented,
+ 		GuardedPaths:         launch.GuardedPaths,
++		GuardedLinks:         launch.GuardedLinks,
+ 		PromptLine:           launch.PromptLine,
+ 		Step:                 r.step,
+ 		ForkSubagents:        spec.ForkSubagents,
+diff --git a/internal/shuttleengine/rundir.go b/internal/shuttleengine/rundir.go
+index db6814fa2..cec089c6a 100644
+--- a/internal/shuttleengine/rundir.go
++++ b/internal/shuttleengine/rundir.go
+@@ -171,6 +171,9 @@ type RunState struct {
+ 	// GuardedPaths names the provider account's files that the session's latest launch said it must not write.
+ 	// A restart into tenter probes them before anything is stopped.
+ 	GuardedPaths []string `json:"guardedPaths,omitempty"`
++	// GuardedLinks names the shared links of the provider account's directory that the session's latest launch named.
++	// A restart into tenter checks them, and the end of a session inside tenter puts back each one it changed.
++	GuardedLinks []GuardedLink `json:"guardedLinks,omitempty"`
+ 	// ForkSubagents records whether the spawning Spec authorized forking subagents, copied at spawn.
+ 	ForkSubagents bool `json:"forkSubagents,omitempty"`
+ 	// Engine is the name of the engine the run was started with.
+diff --git a/internal/shuttleengine/stop.go b/internal/shuttleengine/stop.go
+index f75ea9ae2..2cc805b7e 100644
+--- a/internal/shuttleengine/stop.go
++++ b/internal/shuttleengine/stop.go
+@@ -177,7 +177,8 @@ func (run *Run) markedStopped() bool {
+ // StopStrand records the stop and removes the strand guid names.
+ // It removes the strand only when it is removable: live, held for a relaunch, or an own-window strand with a dead pane.
+ // It needs only the guid, not a handle from the process that started the run.
+-// A guid with no run record is stopped by removing its strand alone.
++// A guid with no run record is stopped by removing its strand;
++// each shared account link the tented session opened for it changed is then put back.
+ // A Wait in another process may overwrite the stopped record with its own terminal outcome.
+ // Either answer is terminal.
+ func (r *Runner) StopStrand(guid string) error {
+@@ -189,7 +190,9 @@ func (r *Runner) StopStrand(guid string) error {
+ 	}
+ 	_, runDir, err := FindRun(r.cfg, r.anchorPath, guid)
+ 	if err != nil {
+-		return removeStrandIfPresent(r.reed, guid)
++		err = removeStrandIfPresent(r.reed, guid)
++		r.repairStrandLinks(runDirRoot(r.cfg, r.anchorPath), guid)
++		return err
+ 	}
+ 	return r.stopRecorded(runDir, guid, false)
+ }
+@@ -219,6 +222,7 @@ func (r *Runner) RecordInterruptedStop(guid string) error {
+ // It removes the strand only when it is removable: live, held for a relaunch, or an own-window strand with a dead pane.
+ // A failed read or write of the record returns its error with the strand untouched.
+ // A brokered runner ends the strand through its broker, when the broker lists it.
++// Otherwise, once the strand is gone, each shared account link a tented session changed is put back.
+ func (r *Runner) stopRecorded(runDir, guid string, interrupted bool) error {
+ 	if err := r.recordStop(runDir, guid, interrupted); err != nil {
+ 		return err
+@@ -226,7 +230,9 @@ func (r *Runner) stopRecorded(runDir, guid string, interrupted bool) error {
+ 	if r.broker != nil {
+ 		return IgnoreStrandNotListed(r.stopBrokeredStrand(guid))
+ 	}
+-	return removeStrandIfPresent(r.reed, guid)
++	err := removeStrandIfPresent(r.reed, guid)
++	r.repairRecordedLinks(runDir)
++	return err
+ }
+ 
+ // recordStop writes the stop of the strand guid names into the record at runDir.
+diff --git a/internal/shuttleengine/tenter.go b/internal/shuttleengine/tenter.go
+index 8dc0269c0..d6b35b56e 100644
+--- a/internal/shuttleengine/tenter.go
++++ b/internal/shuttleengine/tenter.go
+@@ -23,6 +23,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/lymdirs"
+ 	"github.com/Knatte18/loomyard/internal/lymtemp"
+ 	"github.com/Knatte18/loomyard/internal/shell"
++	"github.com/Knatte18/loomyard/internal/state"
+ 	"github.com/Knatte18/loomyard/internal/tenting"
+ )
+ 
+@@ -278,7 +279,9 @@ func (s tenterSeams) look() string {
+ // only a trailing exit of the pane's shell stays outside.
+ // A check start of tenter from paneDir comes first, and a start tenter lets go on without some layers is logged at Warn.
+ // Made outside every tent, it refuses a tent that could write a path lym guards or reach a guarded socket.
+-// The provider account's files a launch guards are not checked, since only the engine's launch names them.
++// The provider account's files a launch guards are not probed, since only the engine's launch names them.
++// The shared account links the session's record names are put back first where its ended session ran inside tenter.
++// While the switch is on, one that still does not name its target refuses the revival.
+ // With the switch off, or on with no lym binary to run tenter, the line runs without tenter, as a fresh launch's does.
+ // A config that does not load, or a start tenter refuses, is an error with the way forward, and nothing is replayed.
+ // The rewrite also answers whether the strand's pane must run in a scope of its own.
+@@ -286,7 +289,8 @@ func (s tenterSeams) look() string {
+ // The revived session's temp directory lasts as long as the strand's run directory or its opened session's directory.
+ // A strand shuttle neither ran nor opened keeps one that lasts as long as its worktree.
+ // The revival also records in the strand's run record whether the session it starts runs inside tenter.
+-// A strand with no run record records nothing, and a record that cannot be found is logged at Warn.
++// A strand with no run record records it in its opened session's record, when it has one.
++// A record that cannot be found is logged at Warn.
+ // A record that cannot be written is an error with the way forward when the session starts without tenter,
+ // so a stale tented mark never lets a tented sender's mail reach an unconfined session;
+ // when the session starts inside tenter it is logged at Warn and the revival goes on.
+@@ -316,9 +320,12 @@ func revivalWrapUnder(dirs configengine.Dirs, worktreeRoot, paneDir string, filt
+ }
+ 
+ // reviveRecordingTented answers reviveLine's rewrite of line, and whether its pane must run in a scope of its own.
+-// It then records whether the session the line starts runs inside tenter.
++// It first puts back each shared account link the strand's ended session changed inside tenter.
++// While the switch is on, a link that still does not name its target then refuses the revival.
++// It records whether the session the line starts runs inside tenter.
+ // The record is the run record of the strand strandGUID, found among the run records under runRoot.
+-// A line that starts no session, and a strand whose run record is not found, record nothing.
++// A strand with none takes the record of the session opened for it.
++// A line that starts no session, and a strand with neither record, record nothing.
+ // A record that cannot be written is an error with the way forward when the session starts without tenter.
+ // It is a warning when the session starts inside tenter.
+ func reviveRecordingTented(sh shell.Shell, cfg Config, worktreeRoot, paneDir, line string, filter func(string) string, reader TentAccountReader, account func() (TentAccount, error), seams tenterSeams, runRoot, strandGUID string) (string, bool, error) {
+@@ -326,11 +333,30 @@ func reviveRecordingTented(sh shell.Shell, cfg Config, worktreeRoot, paneDir, li
+ 	if cfg.Tenting {
+ 		sessionOwner = strandSessionOwner(runRoot, paneDir, strandGUID, worktreeRoot)
+ 	}
++	// The repair reads the ended session's tenting, so it comes before this revival's record write.
++	linkDir := strandLinkDir(runRoot, paneDir, strandGUID)
++	if linkDir != "" {
++		(&Runner{anchorPath: paneDir}).repairRecordedLinks(linkDir)
++		if cfg.Tenting && seams.look() != "" {
++			record, _, err := sessionLinkRecord(linkDir)
++			if err != nil {
++				return "", false, fmt.Errorf("shuttle: read the account links of the revived session: %w; way forward: fix the record the error names, then revive the strand again", err)
++			}
++			if err := checkGuardedLinks(record.GuardedLinks, sessionStartRefused); err != nil {
++				return "", false, err
++			}
++		}
++	}
+ 	revived, outcome, scopeRequired, err := reviveLine(sh, cfg, worktreeRoot, paneDir, sessionOwner, line, filter, reader, account, seams)
+ 	if err != nil || outcome == revivalStartsNothing {
+ 		return revived, scopeRequired, err
+ 	}
+ 	tented := outcome == revivalTented
++	if linkDir != "" {
++		if err := recordOpenedRevivalTented(linkDir, tented); err != nil {
++			logger.Warn("shuttle: the record of the revived opened session could not take its tenting", "strand", strandGUID, "error", err)
++		}
++	}
+ 	if err := recordRevivalTented(runRoot, strandGUID, tented); err != nil {
+ 		if tented {
+ 			logger.Warn("shuttle: the run record of the revived strand could not be marked tented", "strand", strandGUID, "error", err)
+@@ -341,6 +367,37 @@ func reviveRecordingTented(sh shell.Shell, cfg Config, worktreeRoot, paneDir, li
+ 	return revived, scopeRequired, nil
+ }
+ 
++// recordOpenedRevivalTented sets Tented in the record of the session opened in dir.
++// A directory with no such record records nothing and is no error.
++func recordOpenedRevivalTented(dir string, tented bool) error {
++	path := filepath.Join(dir, openRecordFileName)
++	record, found, err := state.ReadJSON[openRecord](path, path+".lock")
++	if err != nil || !found || record.Tented == tented {
++		return err
++	}
++	record.Tented = tented
++	return saveOpenRecord(dir, record)
++}
++
++// strandLinkDir answers the directory whose record holds the account links of the strand strandGUID's session.
++// It is the strand's run directory, found among the run records under runRoot.
++// With none, it is the directory of the session opened under anchorPath for the strand, and "" with neither.
++// A lookup that fails is logged at Warn, and a failed run lookup still tries the opened sessions.
++func strandLinkDir(runRoot, anchorPath, strandGUID string) string {
++	_, dir, err := findRunByStrand(runRoot, strandGUID)
++	if err == nil {
++		return dir
++	}
++	if !errors.Is(err, ErrNoRunRecord) {
++		logger.Warn("shuttle: the run record of a strand could not be found to check its account links", "strand", strandGUID, "error", err)
++	}
++	dir, err = findOpenSession(anchorPath, strandGUID)
++	if err != nil && !errors.Is(err, ErrNoRunRecord) {
++		logger.Warn("shuttle: the opened session of a strand could not be found to check its account links", "strand", strandGUID, "error", err)
++	}
++	return dir
++}
++
+ // strandSessionOwner answers the path whose life bounds the temp directory of the strand strandGUID's session.
+ // It is the strand's run directory, found among the run records under runRoot.
+ // With none, it is the directory of the session opened under anchorPath for the strand.
+@@ -476,6 +533,7 @@ func (r *Runner) prepareLaunch(engine Engine, runDir string, spec Spec) (Launch,
+ // So is one whose program could reach a guarded socket.
+ // That error names each such path or socket.
+ // No session starts then.
++// A shared account link of the launch that does not name its shared entry is an error too.
+ // A start tenter lets go on without some layers is logged at Warn and noticed to the run's parent.
+ // The strand's status bar button then names the missing layers.
+ // A policy that holds a `git_check` section marks the launch ScopeRequired.
+@@ -518,12 +576,17 @@ func (r *Runner) launchWithTenter(role string, launch Launch, engine Engine, rec
+ 
+ // checkSessionStart makes the check start of tenter at tenterPath for the session of launch.
+ // The session runs on the account engine's launch recorded in recordDir.
++// A shared account link of launch that does not name its target refuses the start first, naming the way forward.
+ // It probes what tentGuards names, the engine's own paths of launch among them.
++// The target of each shared link of launch is probed in place of the link.
+ // It answers the confinement and what the check reported.
+ // A path the session could write or redirect, or a socket it could reach, is an error, as is every error of checkStart.
+ // The former names each such path or socket, the grants file to change and the operator's approval.
+ func (r *Runner) checkSessionStart(tenterPath string, launch Launch, engine Engine, recordDir string) (tenting.Confinement, tenting.Check, error) {
+-	guard, err := tentGuards(r.cfg, r.worktreeRoot, tenterPath, launch.GuardedPaths, r.tenter)
++	if err := checkGuardedLinks(launch.GuardedLinks, sessionStartRefused); err != nil {
++		return tenting.Confinement{}, tenting.Check{}, err
++	}
++	guard, err := tentGuards(r.cfg, r.worktreeRoot, tenterPath, pathsBehindLinks(launch.GuardedPaths, launch.GuardedLinks), r.tenter)
+ 	if err != nil {
+ 		return tenting.Confinement{}, tenting.Check{}, err
+ 	}
+diff --git a/internal/shuttleengine/tenter_test.go b/internal/shuttleengine/tenter_test.go
+index 77cd1718e..8db45c81a 100644
+--- a/internal/shuttleengine/tenter_test.go
++++ b/internal/shuttleengine/tenter_test.go
+@@ -303,6 +303,14 @@ func TestRunner_StartsSessionsInTenter(t *testing.T) {
+ 		if err != nil || account.Dir != "/h/opened" {
+ 			t.Errorf("revival account of the opened strand = %q, %v; want the one its session launched on", account.Dir, err)
+ 		}
++		openDir, err := findOpenSession(fx.Anchor, "guid-1")
++		if err != nil {
++			t.Fatalf("findOpenSession() error = %v", err)
++		}
++		record, _, err := sessionLinkRecord(openDir)
++		if err != nil || !record.Tented {
++			t.Errorf("opened session's record = %+v, %v; want it tented, so its strand's removal checks its links", record, err)
++		}
+ 	})
+ }
+ 
+diff --git a/internal/shuttleengine/tentingrestart.go b/internal/shuttleengine/tentingrestart.go
+index 1339fe81b..f2a22df5d 100644
+--- a/internal/shuttleengine/tentingrestart.go
++++ b/internal/shuttleengine/tentingrestart.go
+@@ -76,7 +76,7 @@ func (r *Runner) TentingChanged(guid string) (bool, error) {
+ 		if err != nil {
+ 			return false, fmt.Errorf("shuttle: resolve the engine of strand %q for its tenter check: %w", guid, err)
+ 		}
+-		if _, _, err := r.checkSessionStart(tenterPath, Launch{GuardedPaths: state.GuardedPaths}, engine, runDir); err != nil {
++		if _, _, err := r.checkSessionStart(tenterPath, Launch{GuardedPaths: state.GuardedPaths, GuardedLinks: state.GuardedLinks}, engine, runDir); err != nil {
+ 			return false, err
+ 		}
+ 	}
+@@ -160,9 +160,9 @@ func (run *Run) resumable(sessionID string) bool {
+ func (run *Run) tenterAcceptsRestart(tenterPath string) bool {
+ 	watch := &run.tentingWatch
+ 	run.recordMu.Lock()
+-	guarded := run.state.GuardedPaths
++	guarded := Launch{GuardedPaths: run.state.GuardedPaths, GuardedLinks: run.state.GuardedLinks}
+ 	run.recordMu.Unlock()
+-	_, _, err := run.runner.checkSessionStart(tenterPath, Launch{GuardedPaths: guarded}, run.engine, run.runDir)
++	_, _, err := run.runner.checkSessionStart(tenterPath, guarded, run.engine, run.runDir)
+ 	if err == nil {
+ 		watch.refusals.Recover("shuttle: tenter accepts the restart of the session again", "strandGUID", run.state.StrandGUID)
+ 		watch.refusalNoticed = false
+diff --git a/internal/shuttleengine/wait.go b/internal/shuttleengine/wait.go
+index 0860310ac..10502938b 100644
+--- a/internal/shuttleengine/wait.go
++++ b/internal/shuttleengine/wait.go
+@@ -1987,6 +1987,7 @@ func (run *Run) evaluateGate(final bool) (*GateOutcome, error) {
+ // The cleanup failures go to logger.Warn for the same reason:
+ // a teardown that did not confirm clean is what that level is for.
+ func (run *Run) finalize(outcome Outcome) (Result, error) {
++	defer run.runner.repairGuardedLinks(run.state)
+ 	run.logSessionState(outcome, true)
+ 	result := Result{
+ 		Outcome:     outcome,
+@@ -2081,8 +2082,7 @@ func (run *Run) finalize(outcome Outcome) (Result, error) {
+ 		result.ForkAudit = &audit
+ 	}
+ 
+-	cleaned := outcome == OutcomeDone && !run.spec.KeepPane
+-	strandRemoved := false
++	cleaned, strandRemoved := outcome == OutcomeDone && !run.spec.KeepPane, false
+ 	if cleaned {
+ 		if _, err := run.runner.reed.RemoveStrand(run.state.StrandGUID, false); err != nil {
+ 			logger.Warn("shuttle: cleanup: remove strand failed (non-fatal)", "strandGUID", run.state.StrandGUID, "error", err)
