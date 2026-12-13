@@ -4,7 +4,7 @@
      It is a marker VALUE, never a template: its only markers are the ones ReadRubric fills.
      ReadRubric fills gate_tiers from the hub's gate.yaml tiers and gate lists, or with none.
      internal/stencil's StripLeadingComment removes this leading comment before either consumer sees it.
-lym-stencil: sha256=1fb1e202618b8094ae588028876e8af181a810c5b0afd3e3134520b3e0cac7e6 build=7506da0d26ebb3f79dcb96f0f41d7266f653e9c3 time=2026-12-13T16:37:22Z -->
+lym-stencil: sha256=64bc4bcae78109ce6f116dd58b1465fb65cdf160cbde55843173377db32f6334 build=ee5f1a9ab08233c13348e5f92acf157f992359bf time=2026-12-13T17:41:04Z -->
 
 # Plan-Review rubric
 
@@ -86,6 +86,14 @@ Do not flag any of the following as a finding:
   a task session's write there is refused, so the fix names the setting and its value for the hub orch or the operator to apply from the prime worktree.
   A hub so listed takes the write from the run in that hub's prime worktree.
   That hub still refuses the run a write of its `creel` config, so a card that writes it is such a finding too.
+- **A config value against its key's limits.**
+  A card that sets a config key to a value, in a hub's config or in a test's fixture, is read against the key's limits:
+  its format, its floor and ceiling, and the values it accepts.
+  The reviewer reads them in the code that validates that key,
+  or, for a key of lym's own config where that code is not in the repository,
+  in the key's template comment where the reviewer can read it.
+  A value outside them is a finding naming the key, the value and the check or stated limit that refuses it;
+  its fix is a value inside them, or a test seam the code offers for that key, such as a linker-stamped floor.
 - **A repository-wide intent.**
   A card whose `**Intent:**` covers every instance of one kind across the repository needs a search that proves its targets complete.
   It is a finding when its Intent names no repository search that found its targets.
