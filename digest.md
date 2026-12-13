@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T18:45:30Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T19:02:33Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## triage-release-at-full
+
+- 12-13 19:02 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F1: in scope. The board entry's Seen case, the four drafts of 2026-12-13, were all made by the triage agent (its reports 20261213T171246Z and 20261213T171410Z), and its Idea keeps the draft offer only for drafts made outside triage, so the triage agent's drafts at full get the same-step release ask. F2-F8 were fixed in round 1 and need round 2's review.
+- 12-13 18:39 run-start by ly:DOBBY: started the run's first pass
+- 12-13 17:25 board-write by ly:orch: changed T3 triage-release-at-full: released, status draft → none
+- 12-13 17:25 board-write by ly:orch: changed T3 triage-release-at-full: profile none → light, recipe none → darn
+- 12-13 17:25 board-write by ly:orch: changed T3 triage-release-at-full: depends_on, handle E3 → T3, kind note → task, status none → draft
+- 12-13 17:24 board-write by ly:orch: created E3 triage-release-at-full (note)
 
 ## tent-git-shim-broker
 
@@ -67,14 +76,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 17:23 settle by ly:AUTONOMY: offered the draft offer of triage-quiet-period in one batched draft-offer item, because its entries stood unchanged for the quiet window
 - 12-13 17:13 board-write by ly:triage: changed T1 triage-quiet-period: handle E3 → T1, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage of E3 triage-quiet-period: a group of one note (orch) becomes a draft darn task with profile light.
 - 12-13 16:23 board-write by ly:orch: created E3 triage-quiet-period (note)
-
-## triage-release-at-full
-
-- 12-13 18:39 run-start by ly:DOBBY: started the run's first pass
-- 12-13 17:25 board-write by ly:orch: changed T3 triage-release-at-full: released, status draft → none
-- 12-13 17:25 board-write by ly:orch: changed T3 triage-release-at-full: profile none → light, recipe none → darn
-- 12-13 17:25 board-write by ly:orch: changed T3 triage-release-at-full: depends_on, handle E3 → T3, kind note → task, status none → draft
-- 12-13 17:24 board-write by ly:orch: created E3 triage-release-at-full (note)
 
 ## autorun-files-read-only-policy
 
