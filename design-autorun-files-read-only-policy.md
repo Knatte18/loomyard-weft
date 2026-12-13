@@ -1,6 +1,6 @@
 # Mirror the tenter v0.4.0 lym-agent policy into the agent policy
 
-`autorun-files-read-only-policy` · Task · enhancement · starting · Worktree-Create
+`autorun-files-read-only-policy` · Task · enhancement · starting · Seed-Child
 
 ## Seen
 
