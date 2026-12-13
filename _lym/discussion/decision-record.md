@@ -242,3 +242,14 @@ Rationale: The entry asked for the operator on this data-risk design; the operat
 
 - `PATTERN-fabric-boundary` — changes: Running git on warp or weft: only `internal/fabricengine`, in-process; destroying only in its `destroy.go`, hub writes via a hub `os.Root`, store gc, repack, reflog and archive-tag expiry only in `housekeeping.go`, the board branch's history rewrite only in `boltsquash.go`.
 - `PATTERN-bolt-squash` — adds: Rewriting Bolt's board branch: only fabric's daily squash, where the root is not owned elsewhere and the squash switch is on; trees kept and checked, pushed leased on the tip it read; a Bolt realigns onto a rewrite only from its last-held tip's twin or a folded day. (test)
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-fedcc1 -->
+- Ruled by arbiter on 2026-12-13, on finding F3, at round 1 at Code-Bouncer of run bolt-squash-daily: Accept that a squash removes the board history lym report reads (removed raddle stores, older done labels). The fixer states the limit in docs/overview.md's sentence on lym report raddle and in internal/reportengine/doc.go's Raddle section. Once fabric.bolt_squash has folded the days, a store added and removed within one folded group, or removed before the baseline, is no longer read, and surviving commit times move to the folded group's commit.
+  Follow-up work outside the run, filed as the board note bolt-squash-dail-followup-fedcc1 (Weigh lym report's loss of folded board history before turning on fabric.bolt_squash).
+<!-- /lym:ruling arbiter-r1-fedcc1 -->
+
+<!-- lym:ruling arbiter-r1-88ef06 -->
+- Ruled by arbiter on 2026-12-13, on finding F8, at round 1 at Code-Bouncer of run bolt-squash-daily: Accept the gap and keep D2's cutoff rule. When the read tip itself falls in a folded group, a board commit made before the closing pull has no twin, so the board keeps D6's ordinary handling of a diverged board, which drops no commit. The fixer records this case in the Squash doc comment in internal/fabricengine/boltsquash.go, noting it needs a board with no commit for over seven days and a board write during the attempt.
+<!-- /lym:ruling arbiter-r1-88ef06 -->
