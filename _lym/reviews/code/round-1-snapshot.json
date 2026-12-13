@@ -7,5 +7,6 @@
       "title": "Split by session role only",
       "digest": "a1f5abe42e300440291a85284f986543beab827300a401edbdb2c2ec12d77d5d"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
