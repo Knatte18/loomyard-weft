@@ -3,6 +3,10 @@
 The important events of the 24 hours up to 2026-12-13T12:24:06Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
+## farm-socket-peer-checks
+
+- 12-13 12:24 run-start by ly:DOBBY: started the run's first pass
+
 ## piecer-verdict-yaml-unread
 
 - 12-13 12:24 run-start by ly:DOBBY: started the run's first pass

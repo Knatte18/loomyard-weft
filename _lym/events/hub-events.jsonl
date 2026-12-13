@@ -5993,3 +5993,4 @@
 {"time":"2026-12-13T12:23:02.181351511Z","id":"e1ca380915108bfd","machine":"neve","actor":"ly:orch","handle":"E4","slug":"tent-git-writes-via-broker","kind":"board-write","what":"created E4 tent-git-writes-via-broker (note)","why":""}
 {"time":"2026-12-13T12:23:03.717909733Z","id":"c83e2d9921daaa88","machine":"neve","actor":"ly:orch","handle":"E4","slug":"tent-git-writes-via-broker","kind":"board-write","what":"changed E4 tent-git-writes-via-broker: depends_on","why":""}
 {"time":"2026-12-13T12:24:06.585090935Z","id":"d75d48f4f2601dd8","machine":"neve","actor":"ly:DOBBY","slug":"piecer-verdict-yaml-unread","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-13T12:24:06.772028198Z","id":"8e65a300fcd5e655","machine":"neve","actor":"ly:DOBBY","slug":"farm-socket-peer-checks","kind":"run-start","what":"started the run's first pass","why":""}
