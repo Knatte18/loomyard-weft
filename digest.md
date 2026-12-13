@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T11:37:41Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T11:37:43Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T10 tented-reed-builders-unrouted
 
+- 12-13 11:37 board-write by ly:orch: changed T10 tented-reed-builders-unrouted: released, status draft → none
 - 12-13 11:37 board-write by ly:orch: changed T10 tented-reed-builders-unrouted: labels, profile none → solid, recipe none → darn, triage_skip
 - 12-13 11:37 board-write by ly:orch: changed T10 tented-reed-builders-unrouted: depends_on, handle E2 → T10, kind note → task, status none → draft
 - 12-13 11:12 board-write by ly:orch: changed E2 tented-reed-builders-unrouted: triage_skip
