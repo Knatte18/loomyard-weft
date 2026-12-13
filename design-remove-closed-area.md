@@ -1,6 +1,6 @@
 # Remove the closed area and the lym area verb from the code
 
-`remove-closed-area` · Task · enhancement, config, slack, shuttle, claude, docs, pattern · starting · Worktree-Create
+`remove-closed-area` · Task · enhancement, config, slack, shuttle, claude, docs, pattern · starting · Seed-Child
 
 Depends on: [`tented-reed-builders-unrouted`](design-tented-reed-builders-unrouted.md)
 
