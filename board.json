@@ -286,7 +286,7 @@
       "isolated": false,
       "brief": "Skip the draft offer round trip for triage drafts at full autonomy.",
       "body": "## Seen\n\nAt autonomy `full` a triage line asks the orch to bundle notes into draft tasks and release none,\nsince each comes back as the autonomy module's draft offer (`internal/dobbyengine/triage.go`).\nThe offer goes out only once no waiting offer has changed for `offerQuietWindow` (10 minutes), capped at three windows\n(`internal/autonomyengine/release.go`).\nAt `full` the `release-draft` row gives the release to the orch anyway, so the second step only delays it:\non 2026-12-13 four triaged drafts sat unreleased until the operator asked why.\n\n## Idea\n\nWhere the `release-draft` row gives the orch the release at the worktree's level,\nthe triage line asks the orch to release each task it makes in the same step,\nafter setting the waits the draft offer would name: each open task that shares a module label with it and runs or stands released,\nand each other draft from the same line that shares one.\nThe line names those waits, as the draft offer does today, so the orch need not work them out.\nThe draft offer still covers drafts made outside triage, and every level where the row reads `operator`.\n",
-      "status": "running · Code-Burler-Fix",
+      "status": "running · Code-Bouncer",
       "created": "2026-12-13T17:24:01Z",
       "revised": "2026-12-13T17:25:24Z",
       "released": "2026-12-13T17:25:26Z",
