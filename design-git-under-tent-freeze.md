@@ -2,7 +2,7 @@
 
 `git-under-tent-freeze` · Task · enhancement, git, shuttle
 
-Depends on: [`tented-verbs-via-broker`](design-tented-verbs-via-broker.md), [`bolt-squash-daily`](design-bolt-squash-daily.md)
+Depends on: [`tented-verbs-via-broker`](design-tented-verbs-via-broker.md)
 
 ## Aim
 

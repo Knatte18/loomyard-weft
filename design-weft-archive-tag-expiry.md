@@ -2,7 +2,7 @@
 
 `weft-archive-tag-expiry` · Task · enhancement, fabric, pattern
 
-Depends on: [`tented-verbs-via-broker`](design-tented-verbs-via-broker.md), [`bolt-squash-daily`](design-bolt-squash-daily.md)
+Depends on: [`tented-verbs-via-broker`](design-tented-verbs-via-broker.md)
 
 The `archive/` tags hold 181.3 MiB of weft history no branch reaches, measured on 2026-12-11 against weft's origin.
 

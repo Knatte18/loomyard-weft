@@ -1,8 +1,6 @@
 # Getting started omits the plugin install and two setup refusals
 
-`getting-started-setup-gaps` · Task · enhancement, docs · starting · Open-Window
-
-Depends on: [`readme-current`](design-readme-current.md)
+`getting-started-setup-gaps` · Task · enhancement, docs · running · Darn-Write
 
 The getting-started guide omits three things a new setup meets:
 
