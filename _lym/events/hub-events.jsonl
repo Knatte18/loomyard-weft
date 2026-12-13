@@ -6452,3 +6452,4 @@
 {"time":"2026-12-13T19:46:21.133911017Z","id":"afdeac2f6df058c8","machine":"neve","actor":"operator","kind":"board-write","what":"changed T13 triage-agent-bundle-title: depends_on; removed T12 dobby-start-board-lock-retry","why":""}
 {"time":"2026-12-13T19:46:22.314489117Z","id":"d1f0556118f5b220","machine":"neve","actor":"ly:DOBBY","slug":"dobby-start-board-lock-retry","kind":"landing","what":"dobby-start-board-lock-retry: landed as cc4adf16d7e7","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
 {"time":"2026-12-13T19:46:33.145381183Z","id":"67ea56493f851bc7","machine":"neve","actor":"ly:DOBBY","slug":"triage-agent-bundle-title","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-13T19:46:47.996142305Z","id":"c4b8f5120f39ff65","machine":"neve","actor":"operator","kind":"board-write","what":"changed F1 harness-gap-survey-decisions: depends_on; removed T1 harness-gap-survey","why":""}

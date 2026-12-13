@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T19:46:33Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T19:46:47Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## triage-agent-bundle-title
@@ -582,6 +582,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-13 19:46 board-write by operator: changed F1 harness-gap-survey-decisions: depends_on; removed T1 harness-gap-survey
 - 12-13 19:46 board-write by operator: changed T13 triage-agent-bundle-title: depends_on; removed T12 dobby-start-board-lock-retry
 - 12-13 19:21 board-write by operator: changed T12 dobby-start-board-lock-retry: depends_on; removed T3 triage-release-at-full
 - 12-13 19:13 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
