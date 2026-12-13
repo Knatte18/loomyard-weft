@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T17:15:02Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T17:15:03Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T9 keep-warm-cap-test-seam
+
+- 12-13 17:15 board-write by ly:triage: changed T9 keep-warm-cap-test-seam: handle E6 → T9, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage of note E6: a group of one, its work in the claude engine keep-warm cap and plan review, so a darn task with profile light
 
 ## T8 broker-test-tenter-store
 
