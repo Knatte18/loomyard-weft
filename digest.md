@@ -1,7 +1,23 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T18:39:43Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T18:39:44Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## triage-quiet-period
+
+- 12-13 18:39 landing by ly:DOBBY: triage-quiet-period: landed as 7fbb265ffc22
+- 12-13 18:18 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-13 18:18 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-13 18:18 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
+- 12-13 18:18 settle by arbiter: circling continue: Code-Bouncer round 2, its segment's extra round past the hard cap granted, because Budget escalation at the round-2 hard cap: the one open BLOCKING entry triage-batch-min-meaning-change-no-reinterpretation is one fixer round short of closing. The board run_settings half is built (1eba45e7b) and F2 is closed; the verifier's remaining defect is a single parse bug in FlagProfileTriageBatchCap (internal/dobbyengine/reinterpret.go), which unmarshals profiles.yaml into a four-level map, so the template's defaults block of scalar strings (defaults: {tapestry: solid}) fails the parse and applyReinterpretations fails the reconcile walk. The fix is to skip the defaults key or non-map values and pin a test row with a defaults block. Live gate green, inputs read.
+- 12-13 17:57 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-13 17:57 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-13 17:56 settle by arbiter: circling continue: Code-Bouncer round 1, because Budget escalation at round 1: the BLOCKING finding triage-batch-min-meaning-change-no-reinterpretation is open and not deferred; the round-1 fixer answered it with a flag-only reinterpretation (fixed-differently), which only a next review round can verify. Inputs read, live gate green, accept closed, continue open.
+- 12-13 17:23 run-start by ly:DOBBY: started the run's first pass
+- 12-13 17:23 board-write by ly:orch: changed T1 triage-quiet-period: released, status draft → none
+- 12-13 17:23 settle by ly:AUTONOMY: offered the draft offer of triage-quiet-period in one batched draft-offer item, because its entries stood unchanged for the quiet window
+- 12-13 17:13 board-write by ly:triage: changed T1 triage-quiet-period: handle E3 → T1, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage of E3 triage-quiet-period: a group of one note (orch) becomes a draft darn task with profile light.
+- 12-13 16:23 board-write by ly:orch: created E3 triage-quiet-period (note)
 
 ## tent-git-shim-broker
 
@@ -82,21 +98,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 17:03 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-13 17:02 settle by ly:AUTONOMY: started an answerer for question #7816 from ly:tent-git-host-runs:plan, because the answerer-start row gives lym the start at the run's level
 - 12-13 16:58 run-start by ly:DOBBY: started the run's first pass
-
-## triage-quiet-period
-
-- 12-13 18:18 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-13 18:18 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-13 18:18 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
-- 12-13 18:18 settle by arbiter: circling continue: Code-Bouncer round 2, its segment's extra round past the hard cap granted, because Budget escalation at the round-2 hard cap: the one open BLOCKING entry triage-batch-min-meaning-change-no-reinterpretation is one fixer round short of closing. The board run_settings half is built (1eba45e7b) and F2 is closed; the verifier's remaining defect is a single parse bug in FlagProfileTriageBatchCap (internal/dobbyengine/reinterpret.go), which unmarshals profiles.yaml into a four-level map, so the template's defaults block of scalar strings (defaults: {tapestry: solid}) fails the parse and applyReinterpretations fails the reconcile walk. The fix is to skip the defaults key or non-map values and pin a test row with a defaults block. Live gate green, inputs read.
-- 12-13 17:57 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-13 17:57 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-13 17:56 settle by arbiter: circling continue: Code-Bouncer round 1, because Budget escalation at round 1: the BLOCKING finding triage-batch-min-meaning-change-no-reinterpretation is open and not deferred; the round-1 fixer answered it with a flag-only reinterpretation (fixed-differently), which only a next review round can verify. Inputs read, live gate green, accept closed, continue open.
-- 12-13 17:23 run-start by ly:DOBBY: started the run's first pass
-- 12-13 17:23 board-write by ly:orch: changed T1 triage-quiet-period: released, status draft → none
-- 12-13 17:23 settle by ly:AUTONOMY: offered the draft offer of triage-quiet-period in one batched draft-offer item, because its entries stood unchanged for the quiet window
-- 12-13 17:13 board-write by ly:triage: changed T1 triage-quiet-period: handle E3 → T1, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage of E3 triage-quiet-period: a group of one note (orch) becomes a draft darn task with profile light.
-- 12-13 16:23 board-write by ly:orch: created E3 triage-quiet-period (note)
 
 ## broker-test-tenter-store
 
