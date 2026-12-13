@@ -306,6 +306,12 @@ Decision: Option (a): the mirror test stays an exact equality. ly:orch has asked
 
 Rationale: The narrower reading: the equality is what lets tenter's escape tests prove lym's policy, and the design already routes D8's policy changes through tenter's test data. A lym-only exception list would loosen that proof for every later change.
 
+### Added after Discussion (parent, 2026-12-13): The tenter tag for the shim grant is v0.5.0
+
+Decision: tenter v0.5.0 (commit 3eff60d) adds placeholder git_shim_dir and grant git-shim-dir with access [read, exec] to cli/testdata/lym-agent/grants.yaml; git-objects, git-refs and git-logs are unchanged. The card that bumps go.mod uses v0.5.0.
+
+Rationale: Names the tag the earlier decision 'The shim grant comes through tenter's lym-agent test data' left open.
+
 ## Constraints
 
 - `PATTERN-strand-broker`: the broker places the caller by credentials and identity record, never by a name it sends; D5's git request and D10's `fabric-merge` kind carry caller text, which the entry's change in `## PATTERN changes` states.
