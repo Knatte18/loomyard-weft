@@ -3,17 +3,18 @@
 The important events of the 24 hours up to 2026-12-13T17:20:44Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
+## burler-audit-shell-var-dir
+
+- 12-13 17:20 run-start by ly:DOBBY: started the run's first pass
+- 12-13 17:20 board-write by ly:orch: changed T11 burler-audit-shell-var-dir: released, status draft → none
+- 12-13 17:20 board-write by ly:orch: changed T11 burler-audit-shell-var-dir: profile none → light, recipe none → darn
+- 12-13 17:15 board-write by ly:orch: changed T11 burler-audit-shell-var-dir: handle B3 → T11, kind note → task, status none → draft
+
 ## fixer-commit-staged-sweep
 
 - 12-13 17:20 run-start by ly:DOBBY: started the run's first pass
 - 12-13 17:20 board-write by ly:orch: changed T10 fixer-commit-staged-sweep: released, status draft → none
 - 12-13 17:15 board-write by ly:orch: changed T10 fixer-commit-staged-sweep: body, handle B1 → T10, issues, kind note → task, labels, profile none → light, recipe none → darn, status none → draft, title; merged B2 fixer-gate-repo-guards into fixer-commit-staged-sweep
-
-## T11 burler-audit-shell-var-dir
-
-- 12-13 17:20 board-write by ly:orch: changed T11 burler-audit-shell-var-dir: released, status draft → none
-- 12-13 17:20 board-write by ly:orch: changed T11 burler-audit-shell-var-dir: profile none → light, recipe none → darn
-- 12-13 17:15 board-write by ly:orch: changed T11 burler-audit-shell-var-dir: handle B3 → T11, kind note → task, status none → draft
 
 ## keep-warm-cap-test-seam
 
