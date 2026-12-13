@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## tent-git-writes-via-broker
 
+- 12-13 16:53 settle by ly:AUTONOMY: handed question #7802 on to ly:orch, because the answerer escalated: The message asks for approval of the raddle proposal of run tent-git-writes-via-broker, or for what to change in it. A raddle split's approval is the orch's alone, so the run's records cannot answer it. The proposal is at /home/knatte/Code/loomyard-LYMHUB/tent-git-writes-via-broker/_lym/raddle/proposal.yaml. The message also flags an order departure from D6's Bound (D6 lands before D8), an ask to the tenter hub's orch before tent-git-grants-drop starts, and the timing of an edge to the note area-trial-lyt. The orch should weigh these with the approval. I did not check the proposal against the decision record.
 - 12-13 16:53 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-13 16:53 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-13 16:53 settle by ly:AUTONOMY: batched the held-turn notice #7803 of ly:tent-git-writes-via-broker:raddle, because an answerer works on its question #7802
