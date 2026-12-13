@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## git-under-tent-freeze
 
+- 12-13 13:02 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-13 13:02 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
 - 12-13 13:02 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter ruling F10 (carries F3): accept the gap that quarry's delta read (planglyph.Delta) spawns its own git outside gitexec and so runs unfrozen, as the rulings arbiter-r1-1aebb4 and parent-de0420 already do; the Bound line in internal/gitexec/doc.go and the summary's bullet stand, and the fix in quarry is already filed as a board note. Round 2 is at the hard cap with F1, F2 and F4-F9 resolved, no open BLOCKING finding and no red gate, so the segment is accepted.
 - 12-13 12:57 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
