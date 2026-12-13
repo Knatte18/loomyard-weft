@@ -5,58 +5,51 @@ Two separate defects caused it.
 
 ## Batten's Run-Shed failed on a parked child
 
-While a run is parked at a dependency wait row (Dependency-Await or Ahead-Await), it stays `running` but has no driver.
-Batten's InnerRun row therefore tried to respawn the driver.
-The child's `lym loom start` refused the parked run, as the act rule says it should, but the refusal had no `kind`.
-So `childSpawnError` passed it through as a plain error, and the row failed the spawn.
-Batten then stopped at Run-Shed with a stop for the orch.
-The dobby chased that stop as unsettled, even though the dobby resumes a parked run itself once its dependencies land.
+A run parked at a dependency wait row (Dependency-Await or Ahead-Await) stays `running` but has no driver,
+so batten's Inner-Run tried to respawn one.
+The child's `lym loom start` refused the parked run with no refusal `kind`.
+Batten read that as a failed spawn, and the run's stop went to the orch and was then chased,
+although the dobby resumes a parked run itself once its dependencies land.
 
-- `shedrun.StartParkedKind` (`parked`) is a new refusal kind.
-  `refuseByAct` in `internal/loomcli/ownercheck.go` writes it for a parked run.
-  This covers `lym loom start` and `lym loom resume` unless the dobby's `--resume-parked` pass starts the run.
+- `lym loom start` and `lym loom resume` now refuse a parked run with the kind `parked` (`shedrun.StartParkedKind`),
+  unless the dobby's `--resume-parked` pass starts it.
 - `childSpawnError` maps that kind to the new sentinel `battenshed.ErrChildParked`.
-- The InnerRun row yields on `ErrChildParked` and records no spawn, the same way it already handled `ErrChildDriverStarting`.
-  It also writes the park as the wait reason in the row's reason file.
-  Both waiting refusals are now read in one place, `spawnWaits` in `innerrun_spawnconfirm.go`.
-  As a result `innerrun.go` shrinks, and its file-length ratchet entry drops with it.
-- Refused spawns still count toward the respawn cap, so a long park costs at most the capped number of `lym loom start` calls.
-  The dobby's resume pass resets that count, as it did before.
+- Inner-Run yields on `ErrChildParked` and records no spawn, as it does for `ErrChildDriverStarting`,
+  and names the park as its wait reason.
+  `spawnWaits` in `innerrun_spawnconfirm.go` handles both refusals.
+- Refused spawns count toward the respawn cap, which bounds the start attempts of a long park.
+  Past the cap, the wait reason is the generic running one and no longer names the park.
 
-The dobby already skips parked runs in its run notices and knock-off chases, so its code is unchanged.
-Once batten no longer fails on the park, there is no halt for the dobby to raise or chase.
+The dobby's code for parked runs is unchanged: once batten no longer fails on the park, it has no halt to raise or chase.
 
 ## The piecer's verdict did not parse
 
 The piecer writes its `why` and `question` as unquoted free text.
-A colon followed by a space in either value made `verdict.yaml` invalid YAML (`mapping values are not allowed in this context`).
-The stop then went on to the orch as "the piecer's verdict does not read", even when the piecer had settled it.
+A colon followed by a space in either made the verdict file invalid YAML,
+and the stop was handed to the orch as "the piecer's verdict does not read", whatever the piecer had decided.
 
-`readPiecerVerdict` now goes through `parsePiecerVerdict`.
-That function tries YAML first.
-If the file is not valid YAML, it reads the file line by line:
-- a line that starts with `verdict:`, `verb:`, `why:` or `question:` sets that field to the rest of the line;
-- any other non-blank line continues the field above it.
+`readPiecerVerdict` now parses through `parsePiecerVerdict`, which tries YAML first.
+A file that is not valid YAML is read line by line:
 
-The checks on the result are unchanged, so a bad verdict or verb still waits for the deadline and is then handed on with a reason naming the field.
-The YAML error is returned only when no line starts with a key.
+- the first line opening with `verdict:`, `verb:`, `why:` or `question:` sets that field to the rest of the line;
+- any other non-blank line continues the field above it;
+- `verdict` and `verb` are still decoded as YAML, so quotes and a comment drop off them.
 
-## Design decisions
+The checks on the parsed verdict are unchanged.
+The YAML error is returned when no line opens with a key.
 
-- The fix is on the reading side, not in the piecer's prompt.
-  Asking for block scalars would add a new way for the writer to slip, and the reader would still have to cope with it.
-- Batten waits on a park by yielding, not by halting.
-  A halt would still reach the orch and be chased.
-  A yield leaves the resume to the dobby, which already owns it.
+The fix is on the reading side, so it does not depend on the piecer quoting its text correctly.
 
-## Tests
+## To check by hand
 
-- `TestPiecer_RunNotice` gets a row: a settled verdict whose unquoted `why` contains a colon is now settled.
-- `TestInnerRun_SpawnsUntilASpawnIsConfirmed` gets a row: a spawn refused as parked yields and records no spawn.
-- `TestChildSpawnError` gets a row: the `parked` kind wraps `ErrChildParked` and no other sentinel.
-- The parked-run integration test checks that a start without `--resume-parked` is refused with the `parked` kind.
+- In `parsePiecerVerdict` (`internal/dobbyengine/piecer.go`), the line-by-line reader keeps YAML syntax in a value
+  as literal text.
+  `verdict` and `verb` are decoded, but `why` and `question` keep any quotes, trailing comment
+  or block indicator such as `|-` in the text.
+  Decoding them would cut unquoted text at a ` #`, such as before a pull request number.
+  Check that this is acceptable in the recorded reason and in the question passed on with an escalation.
 
 ## Merge danger
 
 **Door:** two-way
-**Blast radius:** batten
+**Blast radius:** runs
