@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T18:25:27Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T18:25:28Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## burler-push-redirect-var-key
+
+- 12-13 18:25 landing by ly:DOBBY: burler-push-redirect-var-key: landed as bbd918bc89c4
+- 12-13 17:52 run-start by ly:DOBBY: started the run's first pass
+- 12-13 17:52 board-write by ly:orch: changed T9 burler-push-redirect-var-key: released, status draft → none
+- 12-13 17:52 board-write by ly:orch: changed T9 burler-push-redirect-var-key: profile none → light, recipe none → darn
+- 12-13 17:52 board-write by ly:orch: changed T9 burler-push-redirect-var-key: handle B1 → T9, kind note → task, status none → draft
+- 12-13 17:52 board-write by ly:orch: created B1 burler-push-redirect-var-key (note)
 
 ## tent-git-host-runs
 
@@ -93,14 +102,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 16:19 board-write by ly:triage: changed E5 autorun-files-read-only-policy: triage_skip, because E5 is due but rule 8 applies: it bumps tenter to v0.4.0, which is not tagged yet
 - 12-13 15:19 board-write by ly:orch: changed E5 autorun-files-read-only-policy: body, title
 - 12-13 14:58 board-write by ly:orch: changed E5 autorun-files-read-only-policy: body, title
-
-## burler-push-redirect-var-key
-
-- 12-13 17:52 run-start by ly:DOBBY: started the run's first pass
-- 12-13 17:52 board-write by ly:orch: changed T9 burler-push-redirect-var-key: released, status draft → none
-- 12-13 17:52 board-write by ly:orch: changed T9 burler-push-redirect-var-key: profile none → light, recipe none → darn
-- 12-13 17:52 board-write by ly:orch: changed T9 burler-push-redirect-var-key: handle B1 → T9, kind note → task, status none → draft
-- 12-13 17:52 board-write by ly:orch: created B1 burler-push-redirect-var-key (note)
 
 ## burler-audit-shell-var-dir
 
