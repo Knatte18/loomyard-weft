@@ -1,0 +1,17 @@
+{
+  "slug": "cross-hub-depends-on",
+  "handle": "T1",
+  "title": "Wait on another hub entry or an operator step through depends_on",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "029e760bb15f2b2b6dca2c7e184c609dd47bd184",
+  "landing_time": "2026-12-13T16:58:20Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
