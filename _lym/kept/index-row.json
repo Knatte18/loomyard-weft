@@ -1,0 +1,16 @@
+{
+  "slug": "fixer-commit-staged-sweep",
+  "handle": "T10",
+  "title": "Burler fixer: commit only its own paths and gate the repository-wide guards",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "861c44fffc5c46c08b51edd74e4d491016599a5f",
+  "landing_time": "2026-12-13T17:41:04Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
