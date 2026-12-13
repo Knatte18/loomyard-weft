@@ -242,6 +242,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\nOn 2026-12-11 tented-verbs-via-broker finished its plan and parked at Dependency-Await, waiting on strand-broker-daemon, which was still running.\n\n- Batten failed at Run-Shed with `settle: orch` and asked the orch to wait, resume elsewhere or cancel.\n  The orch answered wait on the stop mail, yet after 10 minutes the dobby chased it with \"nothing settled it\", since no verb records a wait.\n- The dobby then noticed the run parked at Dependency-Await with its driver strand dead, and handed on the piecer stop with:\n  `the piecer's verdict does not read: yaml: line 3: mapping values are not allowed in this context`.\n  The message comes from `handOnPiecerStop` in `internal/dobbyengine/piecer.go`.\n\n## Fixes\n\n- A park at Dependency-Await is the expected state of a run whose dependencies are in flight, which the dobby resumes on its own.\n  Batten yields on it rather than failing, and the dobby neither raises it as a halt nor chases it.\n- The piecer's verdict file carries an unquoted value with a colon on its third line.\n  Quote or block-scalar the free-text fields the piecer writes, or have its reader say which field failed,\n  so a verdict never falls through to the orch on a format slip.\n",
+      "status": "starting · Worktree-Create",
       "created": "2026-12-11T20:37:20Z",
       "revised": "2026-12-11T20:51:19Z",
       "released": "2026-12-11T20:51:20Z",
