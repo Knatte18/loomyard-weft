@@ -1,7 +1,19 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T15:39:52Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T15:41:21Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## sandbox-hub-writes-from-runs
+
+- 12-13 15:41 landing by ly:DOBBY: sandbox-hub-writes-from-runs: landed as 42697e5dbd2d
+- 12-13 15:25 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-13 15:25 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-13 15:24 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter rulings: F3 accepted as (a), the _tenter/ policy stays operator-edited and operator-approved as docs/overview.md already states, so no lym guard is left to lift; F4 accepted as (a), the sandbox permit guards a mistaken write, not a determined agent, as internal/sandboxhub's package doc states. No BLOCKING finding open, live gate green, judge verdict CONVERGED, fixer closed F1, F2, F5, F6, F7.
+- 12-13 15:00 run-start by ly:DOBBY: started the run's first pass
+- 12-13 15:00 board-write by ly:orch: changed T6 sandbox-hub-writes-from-runs: released, status draft → none
+- 12-13 15:00 board-write by ly:orch: changed T6 sandbox-hub-writes-from-runs: profile none → light, recipe none → darn
+- 12-13 15:00 board-write by ly:orch: changed T6 sandbox-hub-writes-from-runs: handle F1 → T6, kind note → task, status none → draft
+- 12-13 14:57 board-write by ly:orch: created F1 sandbox-hub-writes-from-runs (note)
 
 ## usage-records-per-fork
 
@@ -30,17 +42,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 15:25 run-start by ly:DOBBY: started the run's first pass
 - 12-13 15:25 board-write by ly:orch: changed T4 account-links-tent-guard: released, status draft → none
 - 12-13 15:25 board-write by ly:orch: created T4 account-links-tent-guard (task)
-
-## sandbox-hub-writes-from-runs
-
-- 12-13 15:25 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-13 15:25 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-13 15:24 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter rulings: F3 accepted as (a), the _tenter/ policy stays operator-edited and operator-approved as docs/overview.md already states, so no lym guard is left to lift; F4 accepted as (a), the sandbox permit guards a mistaken write, not a determined agent, as internal/sandboxhub's package doc states. No BLOCKING finding open, live gate green, judge verdict CONVERGED, fixer closed F1, F2, F5, F6, F7.
-- 12-13 15:00 run-start by ly:DOBBY: started the run's first pass
-- 12-13 15:00 board-write by ly:orch: changed T6 sandbox-hub-writes-from-runs: released, status draft → none
-- 12-13 15:00 board-write by ly:orch: changed T6 sandbox-hub-writes-from-runs: profile none → light, recipe none → darn
-- 12-13 15:00 board-write by ly:orch: changed T6 sandbox-hub-writes-from-runs: handle F1 → T6, kind note → task, status none → draft
-- 12-13 14:57 board-write by ly:orch: created F1 sandbox-hub-writes-from-runs (note)
 
 ## E6 sandbox-hub-writ-followup-f53f3c
 
