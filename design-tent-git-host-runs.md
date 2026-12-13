@@ -1,6 +1,6 @@
 # Run tented merge steps and Master's reset on the host on the own branch
 
-`tent-git-host-runs` · Task · feature, fabric, git, creel, loom, webster, shuttle, cwd, pattern, stencil · starting · Worktree-Create
+`tent-git-host-runs` · Task · feature, fabric, git, creel, loom, webster, shuttle, cwd, pattern, stencil · starting · Seed-Child
 
 Decision record: [Sketch](decision-tent-git-host-runs.md)
 
