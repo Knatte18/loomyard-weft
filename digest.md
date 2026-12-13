@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T17:51:39Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T17:52:10Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## B1 burler-push-redirect-var-key
+
+- 12-13 17:52 board-write by ly:orch: created B1 burler-push-redirect-var-key (note)
 
 ## burler-audit-shell-var-dir
 
