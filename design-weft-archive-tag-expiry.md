@@ -1,6 +1,8 @@
 # Expire the archive/ tags of weft on origin
 
-`weft-archive-tag-expiry` · Task · enhancement, fabric, pattern · running · Discussion-Bouncer
+`weft-archive-tag-expiry` · Note · sketch, fabric, pattern
+
+Decision record: [Sketch](decision-weft-archive-tag-expiry.md)
 
 The `archive/` tags hold 181.3 MiB of weft history no branch reaches, measured on 2026-12-11 against weft's origin.
 
