@@ -1,30 +1,43 @@
-# Run quarry's git through gitexec
+# planglyph: run quarry's git through gitexec and the tent freeze
 
-`planglyph` reads glyph deltas and enclosing symbols through quarry's `DeltaGit` and `EncloseAt`.
-Until now quarry ran those reads with its own `exec.Command("git", ...)`.
-That git skipped every protection `gitexec` gives a git child:
-lym's own hooks directory, the override of each program-running config key a repository scope sets, and tenter's freeze while a tented start is registered.
-A tented program can write its worktree's git admin directory, so a key it planted there, such as `core.fsmonitor`, ran on the host the next time a delta was read.
-`internal/gitexec/doc.go` named this as a Bound.
+`planglyph`'s delta and enclose reads run git inside quarry, which spawned it on its own.
+That git ran without the hooks and config overrides `gitexec` applies, and outside tenter's freeze.
+A tented agent can write its worktree's git admin dir,
+so a plant such as `core.fsmonitor` there could run a program on the host.
 
-## Change
+quarry is bumped to v0.7.0, which takes an injectable git runner.
+Every quarry repository `planglyph` opens now runs its git through `gitexec.Run`,
+so that git takes the same overrides as other `gitexec` calls and runs frozen while a tented start is registered.
+The `Bound:` line in `internal/gitexec/doc.go` that recorded the unfrozen delta read is removed.
 
-- quarry goes from v0.6.0 to v0.7.0, which lets a caller pass a git runner to `quarry.Open`.
-- `planglyph.openRepo`, the one `quarry.Open` call in the repository, passes `runQuarryGit`.
-  That runner calls `gitexec.Run` in the repository root, so every git call quarry makes takes the overrides and the freeze.
-- `Delta` still checks git's version floor itself before `DeltaGit`.
-  When the runner fails quarry's repository check, quarry reports the repository as not a repository and drops the runner's error.
-  Without the explicit check, a git below the floor would read as a quarry outage.
-- The Bound line in `internal/gitexec/doc.go` is gone.
-  The `CheckFloor` sentence there now describes the caller it still serves.
-  The `planglyph` package doc and its entry in `docs/overview.md` say that quarry's git runs through `gitexec`.
+## Design decisions
 
-## Tests
+- **A git that gives no answer is not a quarry outage.**
+  `gitexec` can fail a call for reasons other than git rejecting it, such as a refused freeze,
+  a git below the minimum version, a git that cannot be started or one ended by a signal.
+  quarry drops such an error or reports it as a verdict of its own,
+  and on a per-file read it skips the file and still answers successfully.
+  The per-open runner keeps the first such error,
+  and `Delta` and `EncloseAt` return it, outside `ErrQuarryUnavailable`, ahead of quarry's answer.
+- **A signal is read from the exit code.**
+  A negative code, or one above 128 (the form under tenter's freeze verb), counts as no answer.
+  git's ordinary rejections stay wrapped in `ErrQuarryUnavailable`.
+- **`CheckFloor` is now unexported as `checkFloor`.**
+  `Delta` no longer needs its own floor check, since the runner's error carries it.
+- **quarry's git now sees the overridden config.**
+  A working-tree delta in a repository that relies on a repository-scope clean filter can answer differently than before.
 
-`TestRealGitDelta` gains a step that plants a `core.fsmonitor` script and a clean filter in a fixture repository's own config.
-It then reads a working-tree delta and checks that neither program ran.
-With quarry's default runner the step fails, with `["clean" "fsmonitor"]` reported as run.
-With the `gitexec` runner neither runs.
+## To check
+
+- quarry drops a runner failure that is not git's own rejection, or turns it into its own verdict
+  (`internal/planglyph/repo.go`).
+  Left to quarry, `Delta` could succeed with a file's changes missing,
+  and a refused or below-minimum git could read as a quarry outage.
+  `quarryGit` keeps the first such error for `Delta` and `EncloseAt`; confirm that handling covers it.
+- No test reaches a freeze refusal or a frozen git through `Delta` or `EncloseAt`,
+  or the above-128 exit code of a signal-ended git.
+  The seam that enables the freeze under `go test` is in `gitexec`'s `export_test.go`,
+  out of reach of `planglyph`'s tests.
 
 ## Merge danger
 
