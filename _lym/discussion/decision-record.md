@@ -31,3 +31,9 @@ The draft offer still covers drafts made outside triage, and every level where t
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-6f8c54 -->
+- Ruled by arbiter on 2026-12-13, on finding F1, at round 1 at Code-Bouncer of run triage-release-at-full: In scope, choice (b): where orchReleases answers true for the agent's listing, settleTriageAgent sends its \`[dobby triage-agent]\` line to the orch at once, never batched. The line names each task the agent made with its waits, computed as a triage line's are, and asks the orch to release each one in the same step under role-triage.md's same-step rules. An escalated agent's hand-on line carries the same ask for the tasks the agent made. Change step 5 of contracts/stencils/beam/beam-template-triage-agent.md, and role-triage.md's sentence that the agent's drafts come back as the draft offer, to match. Wherever orchReleases answers false, the agent's drafts keep the draft offer.
+<!-- /lym:ruling arbiter-r1-6f8c54 -->
