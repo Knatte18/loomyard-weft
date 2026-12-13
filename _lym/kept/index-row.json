@@ -1,0 +1,16 @@
+{
+  "slug": "harness-gap-survey",
+  "handle": "T1",
+  "title": "Compare lym with five other coding-agent harnesses and rank what lym lacks",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "00a3da6d1988d79f8676f89a59b1627bd46d55cf",
+  "landing_time": "2026-12-13T19:42:14Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
