@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-13 18:35 UTC; every age below is as of then.
+Rendered 2026-12-13 18:37 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -33,7 +33,7 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **Run tented merge steps and Master's reset on the host on the own branch** | [`tent-git-host-runs`](design-tent-git-host-runs.md)<br>[Sketch](decision-tent-git-host-runs.md) | arras · solid | Plan-Burler-Fix | neve | `B [2]` | 1h<br>1h | fabric, git, creel, loom, webster, shuttle, cwd, pattern, stencil |
+| T4 | **Run tented merge steps and Master's reset on the host on the own branch** | [`tent-git-host-runs`](design-tent-git-host-runs.md)<br>[Sketch](decision-tent-git-host-runs.md) | arras · solid | Plan-Bouncer | neve | `B [2]` | 1h<br>1h | fabric, git, creel, loom, webster, shuttle, cwd, pattern, stencil |
 
 ### Layer A (1)
 
@@ -51,7 +51,7 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| R2 |  | **Trial agents under tenter on the sandbox hub lyt before any real hub**<br>• Step-by-step trial of agents under tenter on lyt, way out first | [`area-trial-lyt`](design-area-trial-lyt.md) |  | 7d<br>0m | shed, creel, slack, farm |
+| R2 |  | **Trial agents under tenter on the sandbox hub lyt before any real hub**<br>• Step-by-step trial of agents under tenter on lyt, way out first | [`area-trial-lyt`](design-area-trial-lyt.md) |  | 7d<br>1m | shed, creel, slack, farm |
 
 ### Enhancements (1)
 
