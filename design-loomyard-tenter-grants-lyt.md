@@ -2,6 +2,8 @@
 
 `loomyard-tenter-grants-lyt` · Note · enhancement, shuttle
 
+Depends on: [`area-trial-lyt`](design-area-trial-lyt.md)
+
 ## Seen
 
 loomyard owns its sandbox hub `lyt` (`/home/knatte/Code/lym-test-LYMHUB`), and its agents should change `lyt`'s code, config and `_tenter/` policy without the operator (operator, 2026-12-13).
