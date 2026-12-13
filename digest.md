@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T13:11:16Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T13:11:30Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## E3 bolt-squash-dail-followup-fedcc1
@@ -187,6 +187,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-13 13:11 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `bolt-squash-dail-followup-fedcc1`; notes waiting: `pusher-stall-stack-capture`, `tent-git-writes-via-broker`, `git-under-tent-f-followup-1aebb4`; notes gone: none, because No task made, since no two listed notes share a package and none is marked due. The bolt-squash note is skipped because it needs an operator decision before any work.
 - 12-13 13:10 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-13 13:10 board-write by operator: changed T7 agents-never-write-autorun-files: depends_on; removed T6 git-under-tent-freeze
 - 12-13 13:02 board-write by operator: removed T2 farm-socket-peer-checks; removed T8 gate-format-switch
