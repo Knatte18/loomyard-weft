@@ -33,7 +33,7 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Route tented git writes through a git shim and the broker** | [`tent-git-writes-via-broker`](design-tent-git-writes-via-broker.md)<br>[Sketch](decision-tent-git-writes-via-broker.md) | raddle | starting · Seed-Child | neve |  | 4h<br>0m | shuttle, creel, fabric, git |
+| T2 | **Route tented git writes through a git shim and the broker** | [`tent-git-writes-via-broker`](design-tent-git-writes-via-broker.md)<br>[Sketch](decision-tent-git-writes-via-broker.md) | raddle | starting · Seed-IDE | neve |  | 4h<br>0m | shuttle, creel, fabric, git |
 
 ### Research (1)
 
