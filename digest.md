@@ -3,6 +3,10 @@
 The important events of the 24 hours up to 2026-12-13T12:25:27Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
+## tented-verbs-via-broker
+
+- 12-13 12:25 landing by ly:DOBBY: tented-verbs-via-broker: landed as 3cad2e90179a
+
 ## git-under-tent-freeze
 
 - 12-13 12:24 run-start by ly:DOBBY: started the run's first pass
