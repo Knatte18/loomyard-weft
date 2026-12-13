@@ -1,4 +1,4 @@
-# Card 10 — tented-git-e2e
+# Card 11 — tented-git-e2e
 
 **Create:**
 - `plan:internal/creelcli#TestSmokeTentedGitReachesTheHostThroughTheShim` -> `func TestSmokeTentedGitReachesTheHostThroughTheShim(t *testing.T)`
@@ -23,9 +23,9 @@
 - `internal/creelcli/doc.go`
 
 **After:**
-- `5-broker-git-verb`
-- `7-gitshim-run`
-- `8-tenter-shim-grant`
+- `6-broker-git-verb`
+- `8-gitshim-run`
+- `9-tenter-shim-grant`
 
 **Intent:**
 The tier-2 end-to-end criterion (D1, D3, D4, D5, D7) and the latency figure, on the built binary, a real reed server, the creel daemon and a real tenter.
@@ -51,4 +51,4 @@ It skips off Linux, without tmux and without Landlock, as its neighbour does, an
 
 **ImpactSummary:** One new tier-2 test; the daemon helper's stderr now goes to the log path the existing test already reads.
 
-**Commit:** 10: Hold a tented session's git through the shim and the broker end to end
+**Commit:** 11: Hold a tented session's git through the shim and the broker end to end

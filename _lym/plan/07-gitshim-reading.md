@@ -1,4 +1,4 @@
-# Card 6 — gitshim-reading
+# Card 7 — gitshim-reading
 
 **Create:**
 - `internal/gitshim/doc.go`
@@ -20,28 +20,36 @@
 - `internal/strandbroker#GitRequest`
 
 **After:**
-- `4-strandbroker-git-rules`
+- `5-strandbroker-git-rules`
 
 **Intent:**
 The shim's reading of D3 and D4 as a pure core: argv, the environment and three lookups in, a decision out, with no I/O of its own, so every corner is a tier0 row.
-The package `internal/gitshim` (new) holds it in `read.go`; card 7 adds the shell that runs git, the hooks and the broker.
+The package `internal/gitshim` (new) holds it in `read.go`; card 8 adds the shell that runs git, the hooks and the broker.
 `doc.go` opens the package: the shim is lym's `git` inside a tented session, it reads each call and passes, forwards or refuses it, and the convenience bound of D1 (a session that calls the real git by path skips it, and D8's grants then refuse a write).
 
 **Inputs.**
 - `Env` holds the effective directory before `-C` (`Cwd`), the variables `GIT_DIR`, `GIT_WORK_TREE`, `GIT_INDEX_FILE`, `GIT_OBJECT_DIRECTORY` and `GIT_COMMON_DIR` as set (a set empty value counts as set), `CodeStore` (`LYM_CODE_STORE`), `Worktree` (`LYM_WORKTREE`) and `AdminDir`, the worktree's admin dir, which the shell reads with `dotgit.Read(Worktree)`.
-- `Lookups` holds three functions the shell fills with real-git reads and the test with literals:
-  `Alias(name) (expansion string, found bool, err error)`, the `alias.<name>` config read;
-  `Repo(at RepoAt) (Repo, error)`, one read giving `Repo`'s `CommonDir`, `Toplevel` and `Prefix`, with `RealPath` applied, where `RepoAt` holds the effective directory and the call's `--git-dir` and `--work-tree` values, which the read hands on, so a call that names another repository by those options is routed by the repository it names;
-  `IsCommit(rev) bool`, whether rev names a commit, for `reset`'s commit-or-path choice;
+- `Lookups` holds the functions the shell fills and the test fakes with literals; `dir` is the effective directory after `-C`:
+  `Alias(dir, name) (expansion string, found bool, err error)`, the `alias.<name>` config read;
+  `Repo(at RepoAt) (Repo, error)`, one read giving `Repo`'s `CommonDir`, `Toplevel` and `Prefix`, with `RealPath` applied to `CommonDir` and `Toplevel`, never to the relative `Prefix`, any of the three empty where git gives none, where `RepoAt` holds the effective directory and the call's `--git-dir` and `--work-tree` values, which the read hands on, so a call that names another repository by those options is routed by the repository it names;
+  `IsCommit(dir, rev) bool`, whether rev names a commit, for `reset`'s commit-or-path choice;
   and `RealPath(path) string`, which the shell fills with `filepath.EvalSymlinks` falling back to the cleaned path.
 - `builtins` is the set of git 2.53.0's builtin subcommand names (`git --list-cmds=builtins` at that version, written as a literal), so a builtin costs no config read.
 
-**Reading (D3).** `Read` reads git's global options: `-C <dir>` (repeatable, each joined onto the effective directory), `-c <k=v>`, `--git-dir`, `--work-tree`, `--namespace` (each with `=` or a separate value), the pager and replace options, which it skips, and the pathspec options `--literal-pathspecs`, `--glob-pathspecs`, `--noglob-pathspecs` and `--icase-pathspecs`; then the subcommand.
+**Reading (D3).** `Read` reads the global options git 2.53.0 takes ahead of the subcommand, then the subcommand:
+- `-C <dir>`, repeatable, each joined onto the effective directory;
+- `-c <k=v>`, and `--config-env`, `--git-dir`, `--work-tree`, `--namespace`, `--attr-source` (each with `=` or a separate value), `--shallow-file` (with a separate value only), `--bare` and `--exec-path=<path>`, each recorded and refused on a forwarded subcommand (below);
+- the pathspec options `--literal-pathspecs`, `--glob-pathspecs`, `--noglob-pathspecs` and `--icase-pathspecs`;
+- the neutral options, which it skips: `-p`, `--paginate`, `-P`, `--no-pager`, `--no-replace-objects`, `--no-lazy-fetch`, `--no-optional-locks`, `--no-advice` and `--no-literal-pathspecs`;
+- the options that make git print and run no subcommand, `--html-path`, `--man-path`, `--info-path`, `--exec-path` with no value and `--list-cmds=<group>`, whose call passes, as `--version` and `--help` do;
+- any other option, whose call passes whole, for git to take or reject.
+
 No subcommand (`git --version`, `git` alone) passes.
 A builtin outside D4's table passes with no lookup called.
 A name that is not a builtin calls `Alias` once: a found expansion that opens `!` passes, since its shell command reaches the shim again; another expansion is split into words with git's quoting and read again in its place, up to git's alias depth; not found passes, as `git lfs` and other external commands do.
 A subcommand in the table calls `Repo` once from the effective directory, with the call's `--git-dir` and `--work-tree`, except a hook's `add` (below).
-Only the code store routes: a `CodeStore` unset, or a `CommonDir` whose real path is not `CodeStore`'s, passes untouched (`.scratch/` repositories, test repositories under TMPDIR, the records worktree, Bolt, another checkout).
+Only the code store routes: with `CodeStore` unset every call passes with no lookup called,
+and a call whose `CommonDir` is empty, or whose real path is not `CodeStore`'s, passes untouched (`.scratch/` repositories, test repositories under TMPDIR, bare ones included, the records worktree, Bolt, another checkout).
 So `git --git-dir=<code store> commit -m x` from `/tmp` routes as the code store's and is refused for its `--git-dir`, never passed.
 
 **The table (D4)**, in the code store:
@@ -53,8 +61,9 @@ So `git --git-dir=<code store> commit -m x` from `/tmp` routes as the code store
 - Refused, with `Refusal` naming the form, the reason and the way forward that progresses from the call:
   - `commit --amend` (way forward: make a new commit, as lym's shell guard says); a commit with neither `-m` nor `-F`, or with both (way forward: give the message with `-m` or `-F` alone); a commit with pathspecs (way forward: `git add` the paths, then commit); `add -f` (way forward: lym never force-adds, keep the file out of `.gitignore` or leave it untracked); `add -p`, `-i`, `-e`, `-N` (way forward: stage whole files by path); any other flag on a forwarded subcommand, `reset --merge` and `--keep` among them (way forward: the forms D4 lists);
   - a pathspec opening `:` (git's magic), or a pathspec option among the global options (way forward: name the path plainly, relative to the current directory);
-  - a forwarded subcommand given `-c`, `--git-dir`, `--work-tree` or `--namespace`, or run with any of the five location variables set, but for the hook's `add` below (way forward: run it again without the option, or with the variable unset);
+  - a forwarded subcommand given `-c`, `--config-env`, `--git-dir`, `--work-tree`, `--namespace`, `--attr-source`, `--shallow-file`, `--bare` or `--exec-path=<path>`, or run with any of the five location variables set, but for the hook's `add` below (way forward: run it again without the option, or with the variable unset);
   - a forwarded subcommand whose `Toplevel` is not `Worktree`'s real path, naming that checkout as outside the session's worktree;
+    an empty `Toplevel`, as from inside the code store's own git directory, is refused by the same rule, naming the effective directory;
   - the write forms of `branch` (a delete, move, copy, force, upstream or description option, or a positional with no list option), `tag` (a delete, annotate, sign, force or message option, or a positional with no list option), `stash` (every form but `list` and `show`), `worktree` (every form but `list`), `notes` (every form but `list` and `show`), `reflog` (`expire`, `delete`), `symbolic-ref` (a delete or two positionals), and `checkout` and `switch` given `-b`, `-B`, `-c`, `-C` or `--orphan`;
   - `update-ref`, `merge`, `rebase`, `cherry-pick`, `revert`, `am`, `fetch`, `pull`, `push`, `gc`, `repack`, `prune`, `pack-refs`, `maintenance`, `replace`, `filter-branch`, `commit-tree`, `write-tree`, `mktree`, `mktag`, `hash-object -w`, and `apply` with `--index` or `--cached`.
   The ways forward: a commit in place of a stash, and, for a stash a commit hook runs, the commit again with `--no-verify`, which skips that hook; `lym fabric merge-in` for a merge in a merge task and lym's run for other merges, fetches and pulls and pushes; the host shell for the rest (D4).
@@ -76,12 +85,15 @@ a pathspec given from a subdirectory rewritten relative to the root;
 an effective directory through a symlink into another checkout of the store refused, naming it;
 an alias expanding to `commit -m`, forwarded, and a `!` alias passing;
 a repository other than the code store passing, with `Repo` called and nothing forwarded;
+an `update-ref` where `Repo` answers no `CommonDir` passing;
+a call with `CodeStore` unset passing with no lookup called;
 a builtin outside the table passing with no lookup called;
 the path form of `reset` passing;
 a refused write form of each refused family (`branch -D`, `tag -d`, `stash`, `update-ref`, `merge`, `push`, `hash-object -w`, `apply --index`), each naming its way forward;
 `--amend`, a commit with pathspecs, a commit with no message, `add -f`, a `:` pathspec;
 `-c`, `--git-dir` and a location variable on a forwarded subcommand refused;
+`--no-optional-locks commit -m x` forwarded, and `--config-env=k=V commit -m x` refused, naming `--config-env`;
 and an `add` with `GIT_DIR` and `GIT_INDEX_FILE` naming the caller's own admin dir and index forwarded from a subdirectory with its pathspec rewritten relative to `Worktree`, while the same `add` from outside the worktree refuses.
 It starts no process and adds about 0.2 seconds to a tier0 run.
 
-**Commit:** 6: Read a tented git call into pass, forward or refuse
+**Commit:** 7: Read a tented git call into pass, forward or refuse
