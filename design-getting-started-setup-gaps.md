@@ -1,6 +1,6 @@
 # Getting started omits the plugin install and two setup refusals
 
-`getting-started-setup-gaps` · Task · enhancement, docs
+`getting-started-setup-gaps` · Task · enhancement, docs · starting · Worktree-Create
 
 Depends on: [`readme-current`](design-readme-current.md)
 
