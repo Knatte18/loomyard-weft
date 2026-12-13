@@ -10,14 +10,13 @@ Autonomy **full** · Triage cadence _batch_ (default) · Triage types **bug,enha
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
 
-## Running (5)
+## Running (4)
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | **Prove the kwinplace session-bus back channel live** | [`kwinplace-no-use-followup-7ae50c`](design-kwinplace-no-use-followup-7ae50c.md) | darn · driver | landing · Finalize | neve | `B [2]` | 1d<br>1d | reed |
 | T8 | **Tented broker test writes an approval entry into the user's real tenter store** | [`broker-test-tenter-store`](design-broker-test-tenter-store.md) | darn · light | Darn-Write | neve | `B [2]` | 9m<br>7m | creel, shuttle |
 | T9 | **claude.keep_warm_cap 60s floor leaves no test seam and passes plan review as a shorter value** | [`keep-warm-cap-test-seam`](design-keep-warm-cap-test-seam.md) | darn · light | Darn-Write | neve | `B [2]` | 9m<br>7m | claude, creel, config, stencil |
-| T10 | **Burler fixer: commit only its own paths and gate the repository-wide guards** | [`fixer-commit-staged-sweep`](design-fixer-commit-staged-sweep.md) | darn · light | Darn-Write | neve |  | 8m<br>6m | burler, gate, stencil |
+| T10 | **Burler fixer: commit only its own paths and gate the repository-wide guards** | [`fixer-commit-staged-sweep`](design-fixer-commit-staged-sweep.md) | darn · light | Darn-Write | neve | `B [2]` | 9m<br>6m | burler, gate, stencil |
 | T11 | **Burler fork audit halts a run on git writes in a throwaway repo the fork created under .scratch** | [`burler-audit-shell-var-dir`](design-burler-audit-shell-var-dir.md) | darn · light | Darn-Write | neve | `B [2]` | 8m<br>1m | burler, stencil |
 
 ## Draft (3)
@@ -25,7 +24,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T1 | `draft` **Send a triage line after a quiet period and after the filing run ends**<br>• Batch triage by quiet period and run end, not by a fixed wait from each note | [`triage-quiet-period`](design-triage-quiet-period.md) | darn · light |  |  |  | 58m<br>9m | orch |
-| T2 | `draft` **Name the creel exception in the hub-write refusal and the overview**<br>• Two text gaps 7506da0d2 left | [`sandbox-creel-exception-text`](design-sandbox-creel-exception-text.md) | darn · light |  |  |  | 24m<br>9m | config, docs |
+| T2 | `draft` **Name the creel exception in the hub-write refusal and the overview**<br>• Two text gaps 7506da0d2 left | [`sandbox-creel-exception-text`](design-sandbox-creel-exception-text.md) | darn · light |  |  |  | 25m<br>9m | config, docs |
 | T5 | `draft` **Sketch the hub view as static SVGs with the operator** | [`gui-sketches`](design-gui-sketches.md) | sampler |  |  |  | 2h<br>2h | board, docs |
 
 ## Operator steps (1)
@@ -45,3 +44,9 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | E4 |  | **Grant loomyard tented agents its sandbox hubs** | [`loomyard-tenter-grants-lyt`](design-loomyard-tenter-grants-lyt.md) | R2 |  | 2h<br>1h | shuttle |
+
+## Done (1)
+
+| # | Entry | Slug | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- |
+| T3 | **Prove the kwinplace session-bus back channel live** | [`kwinplace-no-use-followup-7ae50c`](design-kwinplace-no-use-followup-7ae50c.md) |  | 1d<br>1d | reed |
