@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-13 13:08 UTC; every age below is as of then.
+Rendered 2026-12-13 13:10 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -40,8 +40,8 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T5 | **Remove the closed area and the lym area verb from the code** | [`remove-closed-area`](design-remove-closed-area.md) | darn · solid | T10 |  |  | 1h<br>59m | config, slack, shuttle, claude, docs, pattern |
-| T7 | **Agents never write files that editors or direnv run on open** | [`agents-never-write-autorun-files`](design-agents-never-write-autorun-files.md) | darn · light | T6 |  |  | 1h<br>42m | shuttle, batten, ide |
+| T5 | **Remove the closed area and the lym area verb from the code** | [`remove-closed-area`](design-remove-closed-area.md) | darn · solid | T10 |  |  | 1h<br>1h | config, slack, shuttle, claude, docs, pattern |
+| T7 | **Agents never write files that editors or direnv run on open** | [`agents-never-write-autorun-files`](design-agents-never-write-autorun-files.md) | darn · light | T6 |  |  | 1h<br>43m | shuttle, batten, ide |
 
 ### Research (1)
 
@@ -54,8 +54,8 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | E1 |  | `parked` **Give a tented Codex session a chatgpt trusted route**<br>• **Parked**: Codex is disabled; not now (operator, 2026-12-11)<br>• chatgpt route, base URL on the command line, pinned token file under a placeholder lym fills | [`tented-codex-route`](design-tented-codex-route.md) |  |  | 1d<br>1d | codex, shuttle |
-| E2 |  | **Run quarry delta git through gitexec and the tent freeze** | [`git-under-tent-f-followup-1aebb4`](design-git-under-tent-f-followup-1aebb4.md) |  |  | 11m<br>8m | git, quarry |
-| E4 |  | **Route tented git writes through a git shim and the broker** | [`tent-git-writes-via-broker`](design-tent-git-writes-via-broker.md) | R2 |  | 45m<br>45m | shuttle, creel, fabric, git |
+| E2 |  | **Run quarry delta git through gitexec and the tent freeze** | [`git-under-tent-f-followup-1aebb4`](design-git-under-tent-f-followup-1aebb4.md) |  |  | 12m<br>9m | git, quarry |
+| E4 |  | **Route tented git writes through a git shim and the broker** | [`tent-git-writes-via-broker`](design-tent-git-writes-via-broker.md) | R2 |  | 47m<br>47m | shuttle, creel, fabric, git |
 
 ## [P0 Root: entries under no project](project-root.md) (6)
 
@@ -65,9 +65,9 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Expire the records store's archive tags on origin past a hub-wide retention, daily from the prime dobby** | [`archive-tag-origin-expiry`](design-archive-tag-origin-expiry.md)<br>[Sketch](decision-archive-tag-origin-expiry.md) | darn · solid | Darn-Write | neve | `B [2]` | 4m<br>4m | fabric, git, dobby, report, pattern |
+| T2 | **Expire the records store's archive tags on origin past a hub-wide retention, daily from the prime dobby** | [`archive-tag-origin-expiry`](design-archive-tag-origin-expiry.md)<br>[Sketch](decision-archive-tag-origin-expiry.md) | darn · solid | Darn-Write | neve | `B [2]` | 5m<br>5m | fabric, git, dobby, report, pattern |
 | T3 | **Prove the kwinplace session-bus back channel live** | [`kwinplace-no-use-followup-7ae50c`](design-kwinplace-no-use-followup-7ae50c.md) | darn · driver | Darn-Write | neve | `A [1]` | 1d<br>1d | reed |
-| T9 | **A queued session command is resent and runs twice**<br>• Shuttle reads a /compact queued behind a running turn as taken for a prompt, and creel resends it | [`queued-compact-resent`](design-queued-compact-resent.md) | darn · light | Describe | neve | `A [1]` | 25m<br>23m | shuttle, creel, claude |
+| T9 | **A queued session command is resent and runs twice**<br>• Shuttle reads a /compact queued behind a running turn as taken for a prompt, and creel resends it | [`queued-compact-resent`](design-queued-compact-resent.md) | darn · light | landing · Finalize | neve | `A [1]` | 26m<br>25m | shuttle, creel, claude |
 
 ### Research (1)
 
@@ -79,7 +79,7 @@ Owner `neve`
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| B1 |  | **Capture the goroutine stacks of a stalled pusher before the takeover ends it** | [`pusher-stall-stack-capture`](design-pusher-stall-stack-capture.md) |  | 55m<br>9m | board, fabric |
+| B1 |  | **Capture the goroutine stacks of a stalled pusher before the takeover ends it** | [`pusher-stall-stack-capture`](design-pusher-stall-stack-capture.md) |  | 56m<br>10m | board, fabric |
 
 ### Enhancements (1)
 

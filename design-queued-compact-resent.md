@@ -1,6 +1,6 @@
 # A queued session command is resent and runs twice
 
-`queued-compact-resent` · Task · bug, shuttle, creel, claude · running · Describe
+`queued-compact-resent` · Task · bug, shuttle, creel, claude · landing · Finalize
 
 ## Seen
 
