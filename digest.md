@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T17:13:22Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T17:13:26Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## U1 kwinplace-retile-trial
 
+- 12-13 17:13 board-write by ly:triage: changed U1 kwinplace-retile-trial: triage_skip, because U1 kwinplace-retile-trial skipped: its work waits on something outside this machine's agents (rule 8).
 - 12-13 17:13 board-write by ly:orch: created U1 kwinplace-retile-trial (note)
 
 ## T2 sandbox-creel-exception-text
