@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T13:24:52Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T13:24:53Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## tented-reed-builders-unrouted
+
+- 12-13 13:24 landing by ly:DOBBY: tented-reed-builders-unrouted: landed as b2ce647679bd
+- 12-13 12:49 run-start by ly:DOBBY: started the run's first pass
+- 12-13 11:37 board-write by ly:orch: changed T10 tented-reed-builders-unrouted: released, status draft → none
+- 12-13 11:37 board-write by ly:orch: changed T10 tented-reed-builders-unrouted: labels, profile none → solid, recipe none → darn, triage_skip
+- 12-13 11:37 board-write by ly:orch: changed T10 tented-reed-builders-unrouted: depends_on, handle E2 → T10, kind note → task, status none → draft
+- 12-13 11:12 board-write by ly:orch: changed E2 tented-reed-builders-unrouted: triage_skip
 
 ## remove-closed-area
 
@@ -123,14 +132,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-13 12:50 landing by ly:DOBBY: piecer-verdict-yaml-unread: landed as 03c507f52a0f
 - 12-13 12:24 run-start by ly:DOBBY: started the run's first pass
-
-## tented-reed-builders-unrouted
-
-- 12-13 12:49 run-start by ly:DOBBY: started the run's first pass
-- 12-13 11:37 board-write by ly:orch: changed T10 tented-reed-builders-unrouted: released, status draft → none
-- 12-13 11:37 board-write by ly:orch: changed T10 tented-reed-builders-unrouted: labels, profile none → solid, recipe none → darn, triage_skip
-- 12-13 11:37 board-write by ly:orch: changed T10 tented-reed-builders-unrouted: depends_on, handle E2 → T10, kind note → task, status none → draft
-- 12-13 11:12 board-write by ly:orch: changed E2 tented-reed-builders-unrouted: triage_skip
 
 ## pusher-hangs-after-wake
 
