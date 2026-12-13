@@ -1,0 +1,40 @@
+{
+  "verdict": "resume",
+  "reason": "Code-Review round 1 escalated with cause decision on two decision findings, F3 and F4. The task's scope is closed, my rulings are open at full autonomy, and the round is below its hard cap. The round holds no BLOCKING finding, its live gate is not red (live_red false), the judge's verdict is CONVERGED, and the fixer closed F1, F2, F5, F6 and F7 in commits 185dbefb3 through 9c3af069d. Neither ruling leaves fixer work, so I closed the segment with accept rather than spend a review round on a continue.\nF3: the board entry's Goal lists `_tenter/` policy beside config and board. docs/overview.md (around line 784) already states that the one `_tenter/` policy is edited, committed and approved by the operator with `lym tenter approve` from outside tenter, and that no lym program writes it. No lym guard refuses a run that edits those files, so the change has nothing to lift there. Tented runs reaching the sandbox hubs' paths is a grant the operator adds to the owning hub's policy, which no run agent can do. I filed that as a follow-up note.\nF4: the sandboxhub package doc states that the decision guards a mistaken write, not a determined agent, like the refusals it lifts. Routing around the refusal through a sandbox takes several deliberate steps: an owner run writes the sandbox's creel.sandbox_hubs, files a sandbox task, and that task's run writes the owner. I accepted the gap, and filed the creel-module hardening as a follow-up note for the operator to weigh.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling accept sandbox-hub-writes-from-runs --why \"Arbiter rulings: F3 accepted as (a), the _tenter/ policy stays operator-edited and operator-approved as docs/overview.md already states, so no lym guard is left to lift; F4 accepted as (a), the sandbox permit guards a mistaken write, not a determined agent, as internal/sandboxhub's package doc states. No BLOCKING finding open, live gate green, judge verdict CONVERGED, fixer closed F1, F2, F5, F6, F7.\""
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/sandbox-hub-writes-from-runs/_lym/shed/sandbox-hub-writes-from-runs/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/sandbox-hub-writes-from-runs/_lym/shed/sandbox-hub-writes-from-runs/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step sandbox-hub-writes-from-runs --until-stop --arbiter-attempt 1",
+  "rulings": [
+    {
+      "finding": "F3",
+      "call": "Option (a): `_tenter/` policy and tent grants stay operator-side, as docs/overview.md already says the policy is operator-edited and operator-approved and no lym program writes it; the change lifts no guard there and adds no text.",
+      "follow_up": {
+        "title": "Grant the owning hub's tented runs its sandbox hubs' paths",
+        "body": "With shuttle.tenting on, a run of a hub that lists sandbox hubs in creel.sandbox_hubs gets the new config and board permits only once the hub's `_tenter/` policy grants that run each listed sandbox hub's Bolt checkout and the per-user machine record of hubs that internal/sandboxhub reads. The operator then approves the policy with `lym tenter approve`. The sandbox-hub-writes-from-runs ruling on F3 left this operator-side, because no run agent can edit and approve the policy. Add the grants for the sandboxes loomyard owns, lyt, cs and sbone, or record that tented runs stay without them.",
+        "labels": [
+          "shuttle",
+          "config"
+        ]
+      }
+    },
+    {
+      "finding": "F4",
+      "call": "Option (a): accept that an owner run can list its own hub in a sandbox's creel.sandbox_hubs and so reach its own hub through the sandbox's runs; the permit guards a mistaken write, not a determined agent, as the sandboxhub package doc states.",
+      "follow_up": {
+        "title": "Refuse sandbox-permitted writes to a hub's creel module",
+        "body": "A run that writes a sandbox hub only through the sandbox permit may still write that hub's creel.yaml. That includes creel.sandbox_hubs and creel.trusted_hubs, so an owner run can list its own hub there and gain, through the sandbox's runs, the hub-wide config and task-creation writes it is refused on its own hub. The ruling on F4 accepted this gap for the run. Closing it means passing the module name into configcli's hub-write guard from configDirs.refuseHubWrite's callers, and refusing the creel module when the write passes only through the sandbox permit.",
+        "labels": [
+          "config",
+          "creel"
+        ]
+      }
+    }
+  ]
+}
