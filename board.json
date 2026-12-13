@@ -174,7 +174,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\nA tented agent holds write grants on the shared git directory's `objects/`, `refs/` and `logs/`,\nsince it commits with plain `git commit`.\nBy mistake or on purpose it can therefore delete the object store, or move or delete any branch, `main` included,\nbreaking git for the prime and every worktree of the hub until a fresh clone.\nAsking agents to commit through a lym verb does not hold: they run `git commit` by habit (operator, 2026-12-13).\n\n## Idea (operator, 2026-12-13)\n\nThe agent notices nothing:\n\n- A `git` shim stands first on PATH in every tent.\n  Read commands pass through to the real git.\n  Write commands, such as `commit`, `branch`, `reset`, `tag` and `update-ref`, go through creel's strand broker\n  to lym outside the tent, which runs them through lym's own commit paths, the ones its runs use daily,\n  and refuses what the run may not do, such as another branch's refs, a deletion or a rewrite of pushed history.\n- The tent drops the write grants on the shared git directory, so the real git called by its full path fails;\n  that is the backstop against going around the shim, never the agents' daily path.\n- Programs that call git themselves, such as Go, npm and pre-commit hooks, reach the shim too,\n  so it passes through every form they use.\n\nA plan lists the git commands agents run in recent runs before choosing which the shim forwards.\n",
-      "status": "starting · Worktree-Create",
+      "status": "running · Discussion-Write",
       "created": "2026-12-13T12:23:02Z",
       "revised": "2026-12-13T14:55:42Z",
       "released": "2026-12-13T14:55:44Z",
@@ -257,6 +257,82 @@
       "body": "## Seen\n\n`RecordSessionUsage` (`internal/shedadapters/sessionusage.go`) tallies every fork transcript into its parent session's one usage record, so no record names a fork.\nLens and check forks run as Claude Code Agent forks inside the reviewer or writer session and carry no lym role,\nso `lym report cost` cannot show what the lens and check forks cost apart from the reviewer's main session.\n\n## Idea\n\nThe session record gains a `forks` list, one entry per subagent transcript with its model, tokens and `cost_usd`,\nand a role such as `\u003csession role\u003e-fork` for a fork and `\u003csession role\u003e-subagent` for a fresh subagent.\nThe session's top-level totals stay forks-included, so existing reports keep their figures,\nand `lym report cost` moves the forks' cost from the main session's role to their own; a record without `forks` counts wholly under its role.\n",
       "created": "2026-12-13T14:54:38Z",
       "revised": "2026-12-13T14:54:40Z"
+    },
+    {
+      "id": 2772,
+      "handle": "T5",
+      "slug": "gui-sketches",
+      "title": "Sketch the hub view as static SVGs with the operator",
+      "kind": "task",
+      "labels": [
+        "feature",
+        "board",
+        "docs"
+      ],
+      "issues": [],
+      "recipe": "sampler",
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "## Aim\n\nDraw static SVG sketches of the hub view that `docs/research/gui-contents-research.md` lists, together with the operator, one view at a time.\nThe sketches are the template for the later build: layout, hierarchy, and which figures sit where.\n\n## How\n\n- One SVG per view of the report, starting with its must items: header, attention inbox, runs in flight with run detail, board, cost.\n- Dummy data that looks like a real hub's, never read from a live hub.\n- The operator opens each SVG in a browser or VS Code and says what to change; the agent draws it again.\n- Interaction the SVG cannot show, such as filters, drill-downs and writes, goes as short notes in a spec beside the sketches.\n\nThe stack is decided and shapes what the sketches may assume:\nthe view is part of lym, served by lym's Go server, with Go templates, htmx and SVG charts drawn in Go,\nwith no hand-written JavaScript, no TypeScript and no Node.\n\n## Lands\n\nThe SVGs and the spec under `docs/design/gui/`. No code.\n",
+      "status": "draft",
+      "created": "2026-12-13T14:56:27Z",
+      "revised": "2026-12-13T14:56:42Z"
+    },
+    {
+      "id": 2773,
+      "handle": "B1",
+      "slug": "state-home-after-area",
+      "title": "Confirm LYM_STATE_HOME is still read now the area is gone",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "cwd"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "## Seen\n\n`remove-closed-area` (3f489b06d) removed the closed area, which set `LYM_STATE_HOME`, but `internal/standalonestate` still reads it.\nIts commit asks to confirm by hand whether that read should stay.\n\n## Idea\n\nCheck who else sets `LYM_STATE_HOME`; drop the read and its docs if nothing does, or name the remaining setter in its doc comment.\n",
+      "created": "2026-12-13T14:56:28Z",
+      "revised": "2026-12-13T14:56:39Z"
+    },
+    {
+      "id": 2774,
+      "handle": "B2",
+      "slug": "deploy-cell-silent-accept",
+      "title": "Refuse a newly written deploy@ autonomy cell instead of accepting it silently",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "dobby",
+        "config"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "## Seen\n\nThe skip in `internal/dobbyengine/autonomycells.go` that keeps a leftover `deploy` override from refusing config writes\nalso accepts a newly written `deploy@…` entry without a word (3f489b06d, under To check by hand).\n\n## Idea\n\nLet the skip cover only an entry already on disk before the change, and refuse or warn on a new `deploy@…` cell.\n",
+      "created": "2026-12-13T14:56:29Z",
+      "revised": "2026-12-13T14:56:40Z"
+    },
+    {
+      "id": 2775,
+      "handle": "B3",
+      "slug": "child-processes-bullet",
+      "title": "Split the EndProcess bullet in PATTERN-child-processes.md",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "pattern"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "## Seen\n\nIn `pattern/PATTERN-child-processes.md`, under Run process owner, the `EndProcess` bullet runs into the end of the `EndSubject` line,\nso it does not render as its own bullet (3f489b06d, under To check by hand).\n\n## Idea\n\nPut the `EndProcess` bullet on its own line.\n",
+      "created": "2026-12-13T14:56:37Z",
+      "revised": "2026-12-13T14:56:37Z"
     }
   ],
   "prime_owner": "neve",
