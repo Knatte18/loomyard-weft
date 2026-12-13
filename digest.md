@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T19:42:58Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T19:43:05Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T2 tent-prime-claude-settings-read
+
+- 12-13 19:43 board-write by ly:orch: changed T2 tent-prime-claude-settings-read: body
+- 12-13 19:42 board-write by ly:orch: changed T2 tent-prime-claude-settings-read: released, status draft → none
+- 12-13 19:42 board-write by ly:orch: created T2 tent-prime-claude-settings-read (task)
 
 ## T6 tent-git-shim-broker
 
@@ -21,11 +27,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 18:44 settle by ly:AUTONOMY: started an answerer for question #7874 from ly:tent-git-shim-broker:plan, because the answerer-start row gives lym the start at the run's level
 - 12-13 18:39 run-start by ly:DOBBY: started the run's first pass
 - 12-13 18:39 run-start by ly:DOBBY: started the run's first pass
-
-## T2 tent-prime-claude-settings-read
-
-- 12-13 19:42 board-write by ly:orch: changed T2 tent-prime-claude-settings-read: released, status draft → none
-- 12-13 19:42 board-write by ly:orch: created T2 tent-prime-claude-settings-read (task)
 
 ## harness-gap-survey
 
