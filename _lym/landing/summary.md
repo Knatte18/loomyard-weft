@@ -1,6 +1,7 @@
-# Burler fixer: commit by own paths and gate with the guard tests
+# Burler fixer: commit by own paths and run the guard tests
 
-A source-scope burler fixer commits once per finding, but its fix-scope rules said only to commit once green.
+A source-scope burler fixer commits once per finding, or once per group of findings that share a file,
+but its fix-scope rules said only to commit once green.
 That caused two defects.
 
 - **A commit swept in another finding's staged files.**
@@ -8,36 +9,39 @@ That caused two defects.
   and the next finding's `git add <paths> && git commit` committed it too.
   That commit mixed two findings and did not build alone, and the fixer cannot amend it.
 - **Green missed the repository-wide guards.**
-  The fixer gated only the packages it changed,
+  The fixer tested only the packages it changed,
   so a guard test outside them, such as the file-length guard in `cmd/lym`, never ran, and a broken tree passed.
-
-## Change
 
 `fixScopeRules` in `internal/burlerengine/prompt.go` now tells a source-scope fixer:
 
-- Green means a `lym gate test --guards` call over the packages the fix changed passes.
-  `--guards` runs every `//lym:guard` test of the module outside those packages,
-  and a call without `--gate` holds none of them back.
+- Green means a `lym gate test --guards` call passes.
+  It names as targets the Go packages the fix changed,
+  or no target when the fix changed no Go package or the hub's scoper is not `go`.
   Under a scoper that refuses `--guards`, the fixer runs the call without it.
-- Each commit takes only the paths its findings changed:
-  a new file is staged with `git add -- <path>`,
+- Each commit takes only the paths its findings changed.
+  A new file is staged with `git add -- <path>`,
   and the commit is `git commit -m <message> -- <paths>`, naming every changed path, a removed one included.
   A bare `git commit`, `git commit -a` and `git add -A` are ruled out.
-  A pathspec commit leaves every other staged entry, such as another finding's `git rm`, staged and out of the commit.
 
 The package doc's FixScope section states both rules.
-`TestComposePrompt_FixScope` asserts that the rendered source-scope rules carry the pathspec commit form and the `--guards` gate call.
+
+Closes #448
+Closes #447
 
 ## Design decisions
 
-- The guard tests are reached through the existing `--guards` flag rather than a hard-coded package list such as `cmd/lym`:
-  the flag scans the module for marked guard tests, so a guard added in another package is covered too.
-  The gate itself is unchanged, since every other caller's scope would change with it.
-- The pathspec commit was chosen over a `git diff --cached --stat` check before each commit.
-  The pathspec excludes unrelated staged entries mechanically, and a check would need the fixer to act on what it read.
-  In a throwaway repository, a pathspec commit of a new file left a staged `git rm` out,
-  and a later pathspec commit of the removed path recorded the deletion.
-- The overlay scope is unchanged: its fixer runs no git and edits no code packages.
+- The guard tests are reached through the existing `--guards` flag rather than a hard-coded package such as `cmd/lym`.
+  The flag finds tests marked `//lym:guard`, so a marked test added in another package is covered too.
+- `lym gate test` itself is unchanged, since changing what it runs by default would affect every other caller.
+- A pathspec commit was chosen over a `git diff --cached --stat` check before each commit.
+  It leaves unrelated staged entries out mechanically, while a check would need the fixer to act on what it read.
+- The overlay-scope rules are unchanged: that fixer runs no git.
+
+## To check by hand
+
+- For a fix that changed no Go package, or under a scoper other than `go`,
+  the green rule in `fixScopeRules` in `internal/burlerengine/prompt.go` names no target.
+  Check that the call this yields covers such a fix, in particular under the `python`, `dotnet` and `typescript` scopers.
 
 ## Merge danger
 
