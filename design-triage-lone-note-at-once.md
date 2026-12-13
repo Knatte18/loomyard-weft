@@ -1,6 +1,6 @@
 # Make a lone triaged note a task on its first line
 
-`triage-lone-note-at-once` · Task · enhancement, orch, stencil · landing · Finalize
+`triage-lone-note-at-once` · Task · enhancement, orch, stencil · done
 
 ## Seen
 
