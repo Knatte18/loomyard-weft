@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-13 12:08 UTC; every age below is as of then.
+Rendered 2026-12-13 12:09 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -48,11 +48,11 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T10 | **Inline reed builders a tented verb may still reach** | [`tented-reed-builders-unrouted`](design-tented-reed-builders-unrouted.md) | darn · solid | T9<br>T1 |  |  | 1d<br>31m | reed, shuttle, loom, orch, batten, tender, slack, cwd |
 
-### Draft (1)
+### Layer C (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T5 | `draft` **Remove the closed area and the lym area verb from the code** | [`remove-closed-area`](design-remove-closed-area.md) | darn · solid |  |  |  | 0m<br>0m | config, slack, shuttle, claude, docs, pattern |
+| T5 | **Remove the closed area and the lym area verb from the code** | [`remove-closed-area`](design-remove-closed-area.md) | darn · solid | T9<br>T10 |  |  | 0m<br>0m | config, slack, shuttle, claude, docs, pattern |
 
 ### Research (1)
 
