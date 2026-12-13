@@ -6191,3 +6191,4 @@
 {"time":"2026-12-13T15:49:33.748235642Z","id":"693845d66edae275","machine":"neve","actor":"ly:DOBBY","slug":"cross-hub-depends-on","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-13T16:05:24.777748784Z","id":"92ee85e1a1abae3a","machine":"neve","actor":"operator","kind":"board-write","what":"changed R2 area-trial-lyt: depends_on; removed T4 account-links-tent-guard","why":""}
 {"time":"2026-12-13T16:05:26.175103733Z","id":"d086cade4fab8b19","machine":"neve","actor":"ly:DOBBY","slug":"account-links-tent-guard","kind":"landing","what":"account-links-tent-guard: landed as e524d51a757e","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
+{"time":"2026-12-13T16:07:29.137816207Z","id":"fbc4ea500e0fb582","machine":"neve","actor":"ly:AUTONOMY","kind":"settle","what":"mailed ly:orch the notice item with its info instruction","why":"the info verdict of the item's row","class":"lym-settle"}
