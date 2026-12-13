@@ -6440,3 +6440,4 @@
 {"time":"2026-12-13T19:34:12.458937541Z","id":"6f6c7465c11107ea","machine":"neve","actor":"ly:orch","handle":"T1","slug":"harness-gap-survey","kind":"board-write","what":"created T1 harness-gap-survey (task)","why":""}
 {"time":"2026-12-13T19:34:13.871446812Z","id":"9e70019cea2077ba","machine":"neve","actor":"ly:orch","handle":"T1","slug":"harness-gap-survey","kind":"board-write","what":"changed T1 harness-gap-survey: released, status draft → none","why":""}
 {"time":"2026-12-13T19:34:14.294924454Z","id":"762732d6b3cdf7ec","machine":"neve","actor":"ly:DOBBY","slug":"harness-gap-survey","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-13T19:41:27.54301313Z","id":"b7eefb61ddc6d5f9","machine":"neve","actor":"ly:harness-gap-survey:darn","handle":"F1","slug":"harness-gap-survey-decisions","kind":"board-write","what":"created F1 harness-gap-survey-decisions (note)","why":"follow-up of the harness-gap-survey research report"}
