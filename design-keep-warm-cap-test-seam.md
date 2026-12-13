@@ -1,6 +1,6 @@
 # claude.keep_warm_cap 60s floor leaves no test seam and passes plan review as a shorter value
 
-`keep-warm-cap-test-seam` · Task · enhancement, claude, creel, config, stencil · starting · Worktree-Create
+`keep-warm-cap-test-seam` · Task · enhancement, claude, creel, config, stencil · running · Darn-Write
 
 Imported from [issue #449](https://github.com/Knatte18/loomyard/issues/449).
 

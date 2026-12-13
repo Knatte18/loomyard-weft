@@ -1,6 +1,6 @@
 # Burler fork audit halts a run on git writes in a throwaway repo the fork created under .scratch
 
-`burler-audit-shell-var-dir` · Task · bug, burler, stencil · starting · Worktree-Create
+`burler-audit-shell-var-dir` · Task · bug, burler, stencil · running · Darn-Write
 
 Imported from [issue #446](https://github.com/Knatte18/loomyard/issues/446).
 
