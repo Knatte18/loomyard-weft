@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T17:25:24Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T17:25:26Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T3 triage-release-at-full
 
+- 12-13 17:25 board-write by ly:orch: changed T3 triage-release-at-full: released, status draft → none
 - 12-13 17:25 board-write by ly:orch: changed T3 triage-release-at-full: profile none → light, recipe none → darn
 - 12-13 17:25 board-write by ly:orch: changed T3 triage-release-at-full: depends_on, handle E3 → T3, kind note → task, status none → draft
 - 12-13 17:24 board-write by ly:orch: created E3 triage-release-at-full (note)
