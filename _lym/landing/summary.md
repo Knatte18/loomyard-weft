@@ -1,46 +1,39 @@
-# Send a triage batch after a quiet period and after the filing run ends
+# Send triage batches after a quiet period and after the filing run ends
 
-Under `beam.triage_cadence: batch`, a covered note waited `beam.triage_batch_min` from its own creation before a line listed it.
-So a burst of notes spread over forty minutes split across several lines, and a lone note still waited the full hour.
-This change makes a batch line wait for the burst to end instead.
+Under `beam.triage_cadence: batch`, a line went when the oldest fresh note had waited `beam.triage_batch_min`,
+or when the count of fresh notes was reached, whether or not a burst of notes had ended.
+A lone note waited the whole window.
+A batch can now go as soon as a burst ends, and a run's follow-up notes are held while the run is in flight.
 
 ## What changes
 
-- **Quiet period.** The new per-task key `beam.triage_quiet_min` (default 5, at least 1) sends a batch line
-  once every fresh covered note has waited that long since its creation, so none was filed within the quiet period.
-  It is read up the board chain like the other triage keys, checked by the same per-task check,
-  and listed in the settlement table's `profile-triage-keys` and `set-triage-keys` rows.
-- **A run's notes wait for the run.** The board now stamps `filed_by` on a note that a run agent's session adds,
-  holding the slug the session name carries (`boardengine.stampFiledBy`, run in the write critical section).
-  Only that write sets it, no write changes it, a payload naming it is refused as an unknown field,
-  and a replay carries it with the added note as it carries `created`.
-  `beamcli.triageNotes` sets `NoteView.FilingRunInFlight` when that slug names a task whose board status is a run status.
-  Under `batch`, such a note stays out of every line and counts toward no quiet period until the run lands or is cancelled,
-  so the run's follow-ups reach triage on one line.
-- **`beam.triage_batch_min` becomes a cap** on a note's total wait, the wait for its run included.
-  It still sends a line when a fresh note has waited it, as before, but the quiet period now usually sends the line first.
-  Its default rises from 60 to 240 minutes, so the cap fits a typical run's length.
-- `beam.triage_batch_count` still sends a line at once.
-  Notes the operator or an orch files carry no `filed_by` and follow the quiet period alone.
+- A `batch` line goes once every fresh `batch` note is at least `beam.triage_quiet_min` old, a new per-task key, default 5.
+  A lone note therefore goes after 5 quiet minutes, where the default wait was 60.
+- Under `batch`, a note that an agent of a run files waits until that run lands, halts, pauses or is cancelled.
+  Meanwhile no line lists it, a sweep line included, and it does not count toward the quiet period or `beam.triage_batch_count`.
+- A note the operator or an orch files follows the quiet period alone.
+- `beam.triage_batch_min` is now a cap on a note's total wait, the wait for its run included, and its default rises from 60 to 240.
+- `beam.triage_batch_count` still sends a line at once, and `immediate` and `off` behave as before.
 
 ## Design decisions
 
-- **Cap, not removal, for `beam.triage_batch_min`.** A stuck or long-halted run would otherwise hold its notes forever,
-  and so would a stream of notes that never goes quiet.
-  The key still sends a line once a fresh note has waited it, as before, so no hub value needs a reinterpretation or a key move.
-- **"In flight" reads the board's run status** (`boardengine.IsRunStatus` on the filer's entry), which any machine can read for any run.
-  A run that halts keeps its run status, so its notes wait until the run resumes and ends, or until the cap.
-  A filer slug that names no task, such as a beam worktree's agent, holds nothing.
-- **Only `batch` notes wait for their run;** `immediate` keeps listing a covered note as soon as it is filed.
-
-## Tests
-
-- `TestTaskCreationGuard` checks that a run agent's new note carries `filed_by`,
-  and that an orch thread's note and an edited existing note carry none.
-- `TestTriageStep_ListsCoveredNotesByCadenceAndLevel` gains cases for the quiet period, the cap on a burst that never goes quiet,
-  and a run's note that waits for its run or for the cap.
-- `TestHubIntakeDeps_ReadsTheBoard` covers a follow-up note that a run agent filed while its task holds a run status.
-- The per-task lookup tables cover the new key's template value, a value set in a place, and a refused 0.
+- **`filed_by` on board entries.**
+  The write that adds a note stamps the slug from the session's name, when that session is a non-orch agent of a run of the board's own hub.
+  No write changes it afterwards, a payload naming it is refused, and the replay does not merge it as a field.
+  Notes that already exist carry none, so they never wait for a run.
+- **When a run counts as in flight** (`filingRunsInFlight` in `internal/beamcli`).
+  The filer's entry must be a task with a run status, and its run records must read none of landed, cancelled, halted or paused.
+  Records that read no run count as in flight, since another machine may drive the run;
+  the cap bounds that wait.
+  Records that fail to read are logged and do not hold the note.
+- **The quiet period is measured from a note's creation, not from its release.**
+  A released note can go on the next tick if no fresh `batch` note is younger than its own quiet period.
+- **Hubs that set a short cap are told, not rewritten.**
+  Two config reinterpretations flag a `beam.triage_batch_min` below 240, each with the command that raises it.
+  They read `beam.yaml` files, run profiles, and the `run_settings` of open notes and of projects that are not beams;
+  other board entries are not judged.
+  `configreg.Reinterpretation` gains `FlagEntries` for the board-entry case.
+- The autonomy table's two triage-key rows name `beam.triage_quiet_min` too.
 
 ## Merge danger
 
