@@ -316,29 +316,6 @@
       "record_body_sha256": "085a130f56e22726b1c8ba82923cc85534ddf1555150f95539a675cb3f148599"
     },
     {
-      "id": 2788,
-      "handle": "T2",
-      "slug": "sandbox-creel-exception-text",
-      "title": "Name the creel exception in the hub-write refusal and the overview",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "config",
-        "docs"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "Two text gaps 7506da0d2 left",
-      "body": "## Seen\n\nSince 7506da0d2 a write that passes only through the sandbox permit is refused for a hub's `creel` module.\n`hubWriteRefusal` in `internal/configcli/hubwide.go` still suggests listing the hub in `creel.sandbox_hubs` when the module written is `creel`,\nwhere listing it would not permit the write.\nThe `internal/sandboxhub/` row of the source tree in `docs/overview.md` describes the permit without the `creel` exception.\n\n## Idea\n\nLeave the sandbox suggestion out of the refusal when the module is `creel`, and name the exception in the overview's row.\n",
-      "status": "done",
-      "created": "2026-12-13T16:57:30Z",
-      "revised": "2026-12-13T17:23:50Z",
-      "released": "2026-12-13T17:23:52Z",
-      "profile": "light"
-    },
-    {
       "id": 2789,
       "handle": "U1",
       "slug": "kwinplace-retile-trial",
@@ -356,31 +333,6 @@
       "created": "2026-12-13T17:13:15Z",
       "revised": "2026-12-13T17:14:10Z",
       "triage_skip": "triage agent 2026-12-13: a user step the operator takes on the domain-user machine; it waits on another machine and never runs as a task."
-    },
-    {
-      "id": 2790,
-      "handle": "T8",
-      "slug": "broker-test-tenter-store",
-      "title": "Tented broker test writes an approval entry into the user's real tenter store",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "creel",
-        "shuttle"
-      ],
-      "issues": [
-        450
-      ],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Imported from [issue #450](https://github.com/Knatte18/loomyard/issues/450).\n\n## What happened\n\nA tmux-tier test of the tented broker path has to write into the approval store of the user who runs it.\nThe friction note:\n\n\u003e Tenter's approval store lies under the password database's home, so the test writes one approval entry there per run, and skips where that directory is read-only or the kernel lacks Landlock ABI 9.\n\n## Why it is abnormal\n\nEach test run leaves an entry in the real approval store, outside the test's temporary directories.\nWhere that directory is read-only the test skips, so the path goes unverified there.\n\n## What to do\n\nProvide a test seam that points tenter's approval store at a temporary directory without letting a sandboxed process redirect it in production.\nFailing that, have the test remove the entry it wrote.\n\nProvenance: tented-verbs-via-broker/weaver-11-broker-docs-pattern-tmux-a1.md\n",
-      "status": "done",
-      "created": "2026-12-13T17:13:22Z",
-      "revised": "2026-12-13T17:15:02Z",
-      "released": "2026-12-13T17:20:39Z",
-      "profile": "light"
     },
     {
       "id": 2795,
