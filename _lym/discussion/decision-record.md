@@ -260,6 +260,12 @@ Decision: ResetMoving takes the floor from its caller. webster-reset passes none
 
 Rationale: Recorded from the parent's earlier answer to Plan-Write (#7821): webster-reset rewinds Master's own branch, where no floor exists, and refusing it would break the reset (F10.1).
 
+### Added after Discussion (parent, 2026-12-13): The host runner logs each operation
+
+Decision: lym loom broker-run, the host runner, writes the one log line per operation served, in place of the daemon.
+
+Rationale: The runner is where each operation's outcome is known; the daemon only routes the request, so a line there would miss the result (F10.2).
+
 ## Constraints
 
 - `PATTERN-strand-broker`: the broker places the caller by credentials and identity record, never by a name it sends; D5's git request and D10's `fabric-merge` kind carry caller text, which the entry's change in `## PATTERN changes` states.
