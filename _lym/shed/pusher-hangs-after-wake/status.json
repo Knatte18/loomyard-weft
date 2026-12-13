@@ -159,7 +159,11 @@
       "outcome": "awaiting",
       "output": "/home/knatte/Code/loomyard-LYMHUB/pusher-hangs-after-wake/_lym/reviews/code/round-1-bouncer-ledger.md",
       "at": "2026-12-13T12:12:35Z",
-      "started_at": "2026-12-13T12:12:01Z"
+      "started_at": "2026-12-13T12:12:01Z",
+      "class": "budget-escalation",
+      "settle": "orch",
+      "halts_at_row": 1,
+      "halt": "Code-Bouncer/20261213T121235.919964319Z-1"
     }
   ],
   "product": {

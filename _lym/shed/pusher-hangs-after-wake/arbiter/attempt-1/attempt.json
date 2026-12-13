@@ -1,0 +1,20 @@
+{
+  "number": 1,
+  "stop_key": {
+    "current_producer": "Code-Bouncer",
+    "history_length": 11,
+    "state": "awaiting"
+  },
+  "pause_before": "",
+  "pause_after": "",
+  "spawned_at": "2026-12-13T13:12:36.151928664+01:00",
+  "deadline": "2026-12-13T13:42:36.151928664+01:00",
+  "strand_guid": "fa05e4ac6f575869a8fce83be7a748a3",
+  "envelope_path": "/home/knatte/Code/loomyard-LYMHUB/pusher-hangs-after-wake/_lym/shed/pusher-hangs-after-wake/drive-reports/drive-envelope-20261213-131235-4a2f.json",
+  "report_path": "/home/knatte/Code/loomyard-LYMHUB/pusher-hangs-after-wake/_lym/shed/pusher-hangs-after-wake/drive-reports/drive-report-20261213-131235-70d1.md",
+  "snapshot": {
+    "head": "1064cd1b1da88505e6f2b6648f5554b830d0977c",
+    "branch": "pusher-hangs-after-wake",
+    "dirty": {}
+  }
+}
