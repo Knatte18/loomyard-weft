@@ -6413,3 +6413,4 @@
 {"time":"2026-12-13T18:39:54.863766339Z","id":"a007a287a32c3812","machine":"neve","actor":"ly:DOBBY","slug":"tent-git-shim-broker","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-13T18:40:01.26835369Z","id":"65443459bb768126","machine":"neve","actor":"go-rule","slug":"tent-git-host-runs","kind":"settle","what":"driver hand-over at failed of Dependency-Await: handed over to a fresh driver","why":""}
 {"time":"2026-12-13T18:40:05.594083762Z","id":"b49c92446ec8b723","machine":"neve","actor":"ly:orch","kind":"config-change","what":"beam.triage_batch_min 15 → 240 in the default layer","why":""}
+{"time":"2026-12-13T18:40:26.450097155Z","id":"0487c67623d7c7ba","machine":"neve","actor":"ly:AUTONOMY","slug":"tent-git-host-runs","kind":"settle","what":"mailed ly:orch the run-watch item with its info instruction","why":"the info verdict of the item's row","class":"lym-settle"}
