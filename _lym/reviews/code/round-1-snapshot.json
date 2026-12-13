@@ -1,0 +1,11 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "adada53ecac98cd01351bc822cbbc71fc7797ccf",
+  "added_decisions": [
+    {
+      "title": "Operator confirms the design: squash at the first dobby action of a new day",
+      "digest": "ceeb18e29914609d9de89c1e6e45d60891823337dd3fe003371c947fec52c351"
+    }
+  ]
+}
