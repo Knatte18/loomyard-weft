@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T12:40:08Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T12:43:37Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## B2 queued-compact-resent
+
+- 12-13 12:43 board-write by ly:orch: created B2 queued-compact-resent (note)
 
 ## gate-format-switch
 
