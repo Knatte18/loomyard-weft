@@ -14,6 +14,12 @@ Read the peer by SO_PEERCRED and refuse a LeaseRequest whose worktree is not the
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-13): Worktree check only for tented peers, placed by the strand broker
+
+Decision: Check a LeaseRequest's worktree only for a tented peer (another network namespace than the listener's, as creel judges). Place the peer through strandbroker.Place over the hub's reed panes and identity records, and refuse a tented peer that places nowhere or names another worktree. Untented peers stay as today. farmlisten takes the placement through an Options seam so its tests fake it.
+
+Rationale: The peer's cwd from SO_PEERCRED is the peer's own choice and proves nothing; the identity record bound to its pane is outside every tent. An untented process of the user can already do anything, so checking it bounds nothing.
+
 ## Constraints
 
 ## Auto-mode assumptions
