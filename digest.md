@@ -1,7 +1,21 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T16:41:38Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T16:45:32Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T2 tent-git-writes-via-broker
+
+- 12-13 16:45 board-write by operator: changed T2 tent-git-writes-via-broker: discussed, record_body_sha256
+- 12-13 16:26 settle by arbiter: driver restep at awaiting of Discussion-Bouncer: arbiter resume
+- 12-13 16:26 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-1
+- 12-13 16:25 settle by arbiter: circling continue: Discussion-Bouncer round 3, its segment's extra round past the hard cap granted
+- 12-13 15:18 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-13 14:55 run-start by ly:DOBBY: started the run's first pass
+- 12-13 14:55 board-write by ly:orch: changed T2 tent-git-writes-via-broker: released, status draft → none
+- 12-13 14:55 board-write by ly:orch: changed T2 tent-git-writes-via-broker: recipe none → motif
+- 12-13 14:55 board-write by ly:orch: changed T2 tent-git-writes-via-broker: depends_on, handle E4 → T2, kind note → task, status none → draft
+- 12-13 12:23 board-write by ly:orch: changed E4 tent-git-writes-via-broker: depends_on
+- 12-13 12:23 board-write by ly:orch: created E4 tent-git-writes-via-broker (note)
 
 ## triage-lone-note-at-once
 
@@ -34,19 +48,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 16:16 board-write by ly:orch: changed T4 sandbox-hub-writ-followup-f53f3c: profile none → light
 - 12-13 16:16 board-write by ly:orch: changed T4 sandbox-hub-writ-followup-f53f3c: handle E6 → T4, kind note → task, status none → draft
 - 12-13 15:25 board-write by operator: created E6 sandbox-hub-writ-followup-f53f3c (note)
-
-## tent-git-writes-via-broker
-
-- 12-13 16:26 settle by arbiter: driver restep at awaiting of Discussion-Bouncer: arbiter resume
-- 12-13 16:26 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-1
-- 12-13 16:25 settle by arbiter: circling continue: Discussion-Bouncer round 3, its segment's extra round past the hard cap granted
-- 12-13 15:18 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-13 14:55 run-start by ly:DOBBY: started the run's first pass
-- 12-13 14:55 board-write by ly:orch: changed T2 tent-git-writes-via-broker: released, status draft → none
-- 12-13 14:55 board-write by ly:orch: changed T2 tent-git-writes-via-broker: recipe none → motif
-- 12-13 14:55 board-write by ly:orch: changed T2 tent-git-writes-via-broker: depends_on, handle E4 → T2, kind note → task, status none → draft
-- 12-13 12:23 board-write by ly:orch: changed E4 tent-git-writes-via-broker: depends_on
-- 12-13 12:23 board-write by ly:orch: created E4 tent-git-writes-via-broker (note)
 
 ## E3 triage-quiet-period
 
