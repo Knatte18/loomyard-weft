@@ -1,0 +1,460 @@
+diff --git a/cmd/lym/filelength_test.go b/cmd/lym/filelength_test.go
+index 84d259582..d64452ce3 100644
+--- a/cmd/lym/filelength_test.go
++++ b/cmd/lym/filelength_test.go
+@@ -27,7 +27,7 @@ var fileLengthRoots = []string{"internal", "cmd"}
+ var fileLengthRatchet = map[string]int{
+ 	"internal/battencli/arm.go":               1157,
+ 	"internal/battencli/wire.go":              1778,
+-	"internal/battenshed/innerrun.go":         1275,
++	"internal/battenshed/innerrun.go":         1273,
+ 	"internal/beamcli/dobbydeps.go":           1305,
+ 	"internal/boardcli/cli.go":                1529,
+ 	"internal/boardengine/render.go":          1110,
+diff --git a/docs/overview.md b/docs/overview.md
+index f9e5d03e7..d2f345c8b 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -1559,6 +1559,9 @@ User-facing modules each get one `lym <module>` namespace:
+   A run awaiting at a review segment's Bouncer row with a pending circling decision takes that branch too:
+   its driver's step re-calls the Bouncer, which acts on the decision.
+   `lym loom resume` never spawns an LLM driver.
++  `start` and `resume` refuse a run parked at a dependency wait row with the retryable kind `parked`,
++  unless the dobby's `--resume-parked` pass starts it.
++  Batten's Inner-Run yields on that refusal, and the dobby resumes the run once its dependencies land.
+   It spawns a Go driver for a halted go-seeded run that has none.
+   Before it spawns or wakes a driver it brings reed up and restores the run's status strand, as `start` does.
+   It reads the driver strand from reed's sessionless directory.
+diff --git a/internal/battencli/childspawnerror.go b/internal/battencli/childspawnerror.go
+index 4a7d9a568..dca60853b 100644
+--- a/internal/battencli/childspawnerror.go
++++ b/internal/battencli/childspawnerror.go
+@@ -27,6 +27,8 @@ const maxChildOutputInError = 2000
+ // The late-driver refusal is the one of kind shedrun.StartDriverStartingKind.
+ // An output carrying it also wraps battenshed.ErrChildDriverStarting.
+ // The caller then waits for that driver rather than failing.
++// The park refusal (kind shedrun.StartParkedKind) also wraps battenshed.ErrChildParked,
++// so the caller waits for the dobby's resume rather than failing.
+ // An output carrying a held-run-lock refusal (kind shedengine.ShedBusyKind) also wraps battenshed.ErrChildRunBusy.
+ // The owned-elsewhere refusal (kind shedrun.StartOwnedElsewhereKind) also wraps a *battenshed.ChildOwnedElsewhereError.
+ // The error names the owner the refusal carries, so the caller pauses rather than failing the spawn.
+@@ -54,6 +56,8 @@ func childSpawnError(runErr error, childOutput string) error {
+ 		return fmt.Errorf("%w: %w: %s", battenshed.ErrChildDriverBusy, runErr, trimmed)
+ 	case shedrun.StartDriverStartingKind:
+ 		return fmt.Errorf("%w: %w: %s", battenshed.ErrChildDriverStarting, runErr, trimmed)
++	case shedrun.StartParkedKind:
++		return fmt.Errorf("%w: %w: %s", battenshed.ErrChildParked, runErr, trimmed)
+ 	case shedengine.ShedBusyKind:
+ 		return fmt.Errorf("%w: %w: %s", battenshed.ErrChildRunBusy, runErr, trimmed)
+ 	case shedrun.StartOwnedElsewhereKind:
+diff --git a/internal/battencli/wire_test.go b/internal/battencli/wire_test.go
+index e0a5ee4cf..9ff70ed9a 100644
+--- a/internal/battencli/wire_test.go
++++ b/internal/battencli/wire_test.go
+@@ -579,6 +579,7 @@ func TestChildStartArgs(t *testing.T) {
+ // Only one of kind shedrun.StartDriverBusyKind reaches it as battenshed.ErrChildDriverBusy;
+ // wherever it sits in the output.
+ // Only one of kind shedrun.StartDriverStartingKind reaches it as battenshed.ErrChildDriverStarting.
++// Only one of kind shedrun.StartParkedKind reaches it as battenshed.ErrChildParked.
+ // Only one of kind shedrun.StartPausedKind carries the refusal mark shedengine.RefusalPause.
+ func TestChildSpawnError(t *testing.T) {
+ 	tiergate.Require(t, 0)
+@@ -598,6 +599,7 @@ func TestChildSpawnError(t *testing.T) {
+ 		wantNotParked bool
+ 		wantBusy      bool
+ 		wantStarting  bool
++		wantParked    bool
+ 		wantRunBusy   bool
+ 		wantOwner     string
+ 		wantRefusal   shedengine.RefusalKind
+@@ -631,6 +633,13 @@ func TestChildSpawnError(t *testing.T) {
+ 			wantStarting: true,
+ 			wantSubstr:   []string{"exit status 1", "driver lock"},
+ 		},
++		{
++			name:        "parked_refusal_wraps_its_own_sentinel",
++			runErr:      runErr,
++			childOutput: `{"error":"loom: the run is parked at Dependency-Await until its dependencies land","kind":"` + shedrun.StartParkedKind + `","ok":false}`,
++			wantParked:  true,
++			wantSubstr:  []string{"exit status 1", "parked at Dependency-Await"},
++		},
+ 		{
+ 			name:        "shed_busy_refusal_wraps_the_run_busy_sentinel",
+ 			runErr:      runErr,
+@@ -734,6 +743,9 @@ func TestChildSpawnError(t *testing.T) {
+ 			if errors.Is(got, battenshed.ErrChildDriverStarting) != tt.wantStarting {
+ 				t.Errorf("childSpawnError(...) = %v; errors.Is(ErrChildDriverStarting) = %v, want %v", got, !tt.wantStarting, tt.wantStarting)
+ 			}
++			if errors.Is(got, battenshed.ErrChildParked) != tt.wantParked {
++				t.Errorf("childSpawnError(...) = %v; errors.Is(ErrChildParked) = %v, want %v", got, !tt.wantParked, tt.wantParked)
++			}
+ 			if errors.Is(got, battenshed.ErrChildRunBusy) != tt.wantRunBusy {
+ 				t.Errorf("childSpawnError(...) = %v; errors.Is(ErrChildRunBusy) = %v, want %v", got, !tt.wantRunBusy, tt.wantRunBusy)
+ 			}
+diff --git a/internal/battenshed/deps.go b/internal/battenshed/deps.go
+index 371c40bd5..6e4e3be5c 100644
+--- a/internal/battenshed/deps.go
++++ b/internal/battenshed/deps.go
+@@ -69,6 +69,11 @@ var ErrChildDriverBusy = errors.New("battenshed: the task worktree's driver pane
+ // The inner run records no spawn and yields; a later pass adopts the driver once it holds its lock.
+ var ErrChildDriverStarting = errors.New("battenshed: the task worktree's driver is still starting")
+ 
++// ErrChildParked is the sentinel a spawn closure wraps when the child's bootstrap is refused.
++// The refusal means the run is parked at a dependency wait row while its dependencies are pending.
++// The inner run records no spawn and yields: the dobby that drives the run resumes it once the dependencies land.
++var ErrChildParked = errors.New("battenshed: the task worktree's run is parked until its dependencies land")
++
+ // ErrChildRunBusy is the sentinel a refusal of the child's run wraps when it was refused because the child's run lock is held.
+ var ErrChildRunBusy = errors.New("battenshed: the child's run lock is held")
+ 
+@@ -178,6 +183,7 @@ type InnerRunDeps struct {
+ 	// A bootstrap refused because the parked driver's pane is busy returns an error wrapping ErrChildDriverBusy.
+ 	// A bootstrap may be refused because its driver is alive but has not taken its driver lock.
+ 	// That refusal returns an error wrapping ErrChildDriverStarting.
++	// A bootstrap refused because the run is parked at a dependency wait row returns an error wrapping ErrChildParked.
+ 	Spawn func(ctx context.Context) error
+ 	// ResolveStatus resolves the absolute status-file path and its companion lock path for the task worktree.
+ 	// It is evaluated on each check, never at wiring time.
+diff --git a/internal/battenshed/doc.go b/internal/battenshed/doc.go
+index 8bb8a5ad5..c6c83e1ec 100644
+--- a/internal/battenshed/doc.go
++++ b/internal/battenshed/doc.go
+@@ -115,6 +115,13 @@
+ // FinalizePastMerge is that decision, for a caller outside the wait.
+ // A spawn on an existing run reads a ChildOwnedElsewhereError as that verdict.
+ //
++// A running child parked at a dependency wait row has no driver, so the row tries to spawn one,
++// and the child's bootstrap refuses the parked run with ErrChildParked.
++// The row yields on that refusal, as on a driver still starting: the park is no failure of the row,
++// and the dobby that drives the run resumes it once its dependencies land.
++// The refused spawns count toward the respawn cap, so a long park spawns no more than the cap allows.
++// Past the cap, the row's wait reason no longer names the park.
++//
+ // A driver that finishes normally leaves its strand and its run directory behind, by design.
+ // Only the whole-worktree teardown row cleans up, by removing the worktree they live in.
+ // The done arm waits for the driver strand up to the driver-exit grace window;
+diff --git a/internal/battenshed/innerrun.go b/internal/battenshed/innerrun.go
+index 299a89a12..7c04620cb 100644
+--- a/internal/battenshed/innerrun.go
++++ b/internal/battenshed/innerrun.go
+@@ -332,9 +332,9 @@ func NewInnerRun(name, slug string, deps InnerRunDeps, pollInterval time.Duratio
+ // so a bootstrap that failed or was killed after seeding leaves a running status with no driver behind it.
+ // The confirmation is a marker under scratchDir (SpawnConfirmedFile) holding the pid of the process that wrote it.
+ // The marker is cleared before every spawn attempt and written only once deps.Spawn returns success.
+-// A spawn refused with ErrChildDriverStarting left a live driver that has not taken its driver lock yet:
+-// it writes no marker and the Call yields, counted as a respawn like a successful one,
+-// so a later Call adopts that driver once it holds its lock.
++// A spawn refused with ErrChildDriverStarting or ErrChildParked writes no marker and yields, counted as a respawn.
++// The former left a live driver that has not taken its driver lock yet, which a later Call adopts once it holds it.
++// The latter found the run parked at a dependency wait row, and reports the park as the wait reason.
+ // A marker naming another pid reads as unconfirmed.
+ // Batten's own run lock means a pid other than this process's belongs to an earlier, dead batten process.
+ // An unconfirmed running child is adopted, not spawned, when deps.DriverStrand reports a live or retiring driver.
+@@ -358,7 +358,7 @@ func NewInnerRun(name, slug string, deps InnerRunDeps, pollInterval time.Duratio
+ //
+ // The full disposition table is evaluated top to bottom.
+ // A spawn as above logs two lines around deps.Spawn, then reads the status once more.
+-// An error from deps.Spawn other than ErrChildDriverStarting is a hard error, not Stuck:
++// An error from deps.Spawn other than ErrChildDriverStarting or ErrChildParked is a hard error, not Stuck:
+ // a failed spawn is a mechanism failure, not an ordinary wait.
+ // The next Call retries it.
+ // A successful spawn that leaves no status file is a hard error: the spawn returned success without producing one.
+@@ -510,8 +510,8 @@ func (p *innerRunProducer) Call(ctx context.Context) (shedengine.Outcome, sheden
+ 		logger.Info("battenshed: spawning inner shed run", "producer", p.name, "slug", p.slug, "status_found", found)
+ 		spawnErr := p.deps.Spawn(ctx)
+ 		logger.Info("battenshed: inner shed run wait complete", "producer", p.name, "slug", p.slug)
+-		driverStarting := errors.Is(spawnErr, ErrChildDriverStarting)
+-		if spawnErr != nil && !driverStarting {
++		spawnWaits := p.spawnWaits(spawnErr)
++		if spawnErr != nil && !spawnWaits {
+ 			if cerr := cancelErr(ctx, p.name); cerr != nil {
+ 				return "", shedengine.OutputPointer{}, cerr
+ 			}
+@@ -523,9 +523,7 @@ func (p *innerRunProducer) Call(ctx context.Context) (shedengine.Outcome, sheden
+ 			}
+ 			return "", shedengine.OutputPointer{}, fmt.Errorf("battenshed: %s: spawn inner shed run (resuming this run retries the spawn): %w", p.name, spawnErr)
+ 		}
+-		if driverStarting {
+-			logger.Info("battenshed: the inner shed run's driver is still starting; a later pass adopts it once it holds its driver lock", "producer", p.name, "slug", p.slug, "error", spawnErr)
+-		} else {
++		if !spawnWaits {
+ 			recordSpawnConfirmed(p.name, p.slug, p.scratchDir, confirmedPath)
+ 		}
+ 
+@@ -537,7 +535,7 @@ func (p *innerRunProducer) Call(ctx context.Context) (shedengine.Outcome, sheden
+ 				p.respawnStatusTime = recordBefore
+ 			}
+ 		}
+-		if driverStarting {
++		if spawnWaits {
+ 			if cerr := cancelErr(ctx, p.name); cerr != nil {
+ 				return "", shedengine.OutputPointer{}, cerr
+ 			}
+diff --git a/internal/battenshed/innerrun_spawnconfirm.go b/internal/battenshed/innerrun_spawnconfirm.go
+index 892774980..2cf8ccfc8 100644
+--- a/internal/battenshed/innerrun_spawnconfirm.go
++++ b/internal/battenshed/innerrun_spawnconfirm.go
+@@ -1,9 +1,11 @@
+ // innerrun_spawnconfirm.go holds InnerRun's spawn-confirmation marker:
+ // the per-process record that this batten's own spawn of the inner shed run returned success.
++// It also reads the spawn refusals the row waits on with no confirmation recorded.
+ 
+ package battenshed
+ 
+ import (
++	"errors"
+ 	"os"
+ 	"path/filepath"
+ 	"strconv"
+@@ -35,6 +37,24 @@ func spawnConfirmed(path string) bool {
+ 	return err == nil && pid == os.Getpid()
+ }
+ 
++// spawnWaits reports whether spawnErr is a refusal the row yields on, recording no spawn, rather than a failed spawn.
++// A driver still starting is adopted by a later pass once it holds its driver lock.
++// A run parked at a dependency wait row is resumed by the dobby that drives it once the dependencies land;
++// its wait reason goes to the reason file on each refused spawn.
++// Once the respawn cap is spent, the row spawns no more and reports the generic running wait.
++// It logs the wait.
++func (p *innerRunProducer) spawnWaits(spawnErr error) bool {
++	switch {
++	case errors.Is(spawnErr, ErrChildDriverStarting):
++		logger.Info("battenshed: the inner shed run's driver is still starting; a later pass adopts it once it holds its driver lock", "producer", p.name, "slug", p.slug, "error", spawnErr)
++		return true
++	case errors.Is(spawnErr, ErrChildParked):
++		reportWait(p.name, "the child's run is parked at a dependency wait row until its dependencies land; its dobby resumes it then", p.scratchDir, "slug", p.slug)
++		return true
++	}
++	return false
++}
++
+ // recordSpawnConfirmed writes the spawn-confirmation marker at path, holding this process's pid.
+ // A write failure is logged rather than escalated, since the spawn itself succeeded.
+ // A missing marker costs only one idempotent re-spawn or adoption check on the next Call.
+diff --git a/internal/battenshed/innerrun_test.go b/internal/battenshed/innerrun_test.go
+index 1e72a4321..99d4287fd 100644
+--- a/internal/battenshed/innerrun_test.go
++++ b/internal/battenshed/innerrun_test.go
+@@ -588,6 +588,7 @@ func TestInnerRun_SpawnsUntilASpawnIsConfirmed(t *testing.T) {
+ 	}{
+ 		{name: "RunningUnconfirmedSpawns", status: running, wantSpawns: 1, wantConfirmed: true},
+ 		{name: "RunningUnconfirmedLateDriverYieldsUnconfirmed", status: running, spawnErr: fmt.Errorf("%w: exit status 1", ErrChildDriverStarting), wantSpawns: 1, wantConfirmed: false, wantYield: true},
++		{name: "RunningUnconfirmedParkedChildYieldsUnconfirmed", status: running, spawnErr: fmt.Errorf("%w: exit status 1", ErrChildParked), wantSpawns: 1, wantConfirmed: false, wantYield: true},
+ 		{name: "RunningConfirmedByThisProcessDoesNotSpawn", status: running, marker: pidMarker(os.Getpid()), wantSpawns: 0, wantConfirmed: true},
+ 		{name: "RunningConfirmedByAnEarlierPidSpawns", status: running, marker: pidMarker(os.Getpid() + 1), wantSpawns: 1, wantConfirmed: true},
+ 		{name: "RunningConfirmedInTheOldLayoutSpawns", status: running, marker: []byte("spawned\n"), wantSpawns: 1, wantConfirmed: true},
+diff --git a/internal/dobbyengine/doc.go b/internal/dobbyengine/doc.go
+index 46fe0fcca..a7c6f9afa 100644
+--- a/internal/dobbyengine/doc.go
++++ b/internal/dobbyengine/doc.go
+@@ -275,6 +275,8 @@
+ //   - A stop whose child has moved on is dropped before its piecer starts, and again before the stop goes on.
+ //   - The state record keeps each piecer in flight, so a re-exec settles it.
+ //     A chased stall gets no knock-off post while its piecer works.
++//   - A verdict file that is no YAML, such as one whose unquoted why holds a colon, is read line by line by its keys,
++//     so a format slip in the piecer's free text never hands its stop on.
+ //   - A settled verdict records a lym-settle event with the piecer as actor and its why,
+ //     batched as the batched report below decides, or else posted as a `[dobby piecer]` line.
+ //   - An escalate, a verdict that does not read and a piecer past its deadline, moved out by its waits at a usage limit,
+diff --git a/internal/dobbyengine/piecer.go b/internal/dobbyengine/piecer.go
+index 66d2c126c..c41b85478 100644
+--- a/internal/dobbyengine/piecer.go
++++ b/internal/dobbyengine/piecer.go
+@@ -464,8 +464,8 @@ func readPiecerVerdict(path string, verbs []string) (PiecerVerdict, bool, error)
+ 	if err != nil {
+ 		return PiecerVerdict{}, true, err
+ 	}
+-	var verdict PiecerVerdict
+-	if err := yaml.Unmarshal(raw, &verdict); err != nil {
++	verdict, err := parsePiecerVerdict(raw)
++	if err != nil {
+ 		return PiecerVerdict{}, true, err
+ 	}
+ 	switch verdict.Verdict {
+@@ -486,6 +486,48 @@ func readPiecerVerdict(path string, verbs []string) (PiecerVerdict, bool, error)
+ 	return verdict, true, nil
+ }
+ 
++// parsePiecerVerdict parses raw, a piecer's verdict file, as YAML.
++// A piecer writes its free text unquoted, where a colon followed by a space or a leading quote breaks the YAML,
++// so a verdict that is no YAML is read line by line instead:
++// the first line that opens with one of the verdict's keys and a colon sets that field to the rest of the line,
++// and any other non-blank line continues the field above it.
++// The verdict and the verb, being single words, are still decoded as YAML, so quotes and a comment drop off them;
++// the free text is kept as written.
++// It returns the YAML error when no line opens with a key.
++func parsePiecerVerdict(raw []byte) (PiecerVerdict, error) {
++	var parsed PiecerVerdict
++	yamlErr := yaml.Unmarshal(raw, &parsed)
++	if yamlErr == nil {
++		return parsed, nil
++	}
++	var verdict PiecerVerdict
++	fields := map[string]*string{
++		"verdict": &verdict.Verdict, "verb": &verdict.Verb, "why": &verdict.Why, "question": &verdict.Question,
++	}
++	var current *string
++	seen := map[string]bool{}
++	for line := range strings.Lines(string(raw)) {
++		key, value, found := strings.Cut(line, ":")
++		if field, known := fields[key]; found && known && !seen[key] {
++			seen[key] = true
++			current = field
++			*field = strings.TrimSpace(value)
++			var decoded string
++			if (key == "verdict" || key == "verb") && yaml.Unmarshal([]byte(*field), &decoded) == nil {
++				*field = decoded
++			}
++			continue
++		}
++		if current != nil && strings.TrimSpace(line) != "" {
++			*current = strings.TrimSpace(*current + " " + strings.TrimSpace(line))
++		}
++	}
++	if current == nil {
++		return PiecerVerdict{}, yamlErr
++	}
++	return verdict, nil
++}
++
+ // recordPiecerSettle records the piecer's call as a lym-settle event with the piecer as actor.
+ // The event goes to the batched report when the dobby's beam.orch_wake_batched lists lym-settle at the run's level.
+ // Otherwise, or when the batched append fails, a line names the call to the orch at once.
+diff --git a/internal/dobbyengine/piecer_test.go b/internal/dobbyengine/piecer_test.go
+index 022f344ba..bad53aa2f 100644
+--- a/internal/dobbyengine/piecer_test.go
++++ b/internal/dobbyengine/piecer_test.go
+@@ -270,6 +270,16 @@ func TestPiecer_RunNotice(t *testing.T) {
+ 			verdict: "verdict: settled\nverb: respawn\nwhy: the driver strand had died; lym loom start brought it back\n",
+ 			started: 1, events: []string{"settle/piecer/lym-settle/batched"},
+ 		},
++		{
++			name: "AVerdictWhoseUnquotedWhyHoldsAColonIsRead", level: AutonomyFull,
++			verdict: "verdict: settled\nverb: respawn\nwhy: the driver strand had died: lym loom start brought it back\n",
++			started: 1, events: []string{"settle/piecer/lym-settle/batched"},
++		},
++		{
++			name: "ABrokenVerdictsYAMLWordsAreDecodedAndALaterKeyLineKeepsTheFirst", level: AutonomyFull,
++			verdict: "verdict: \"settled\" # done\nverb: |-\n  respawn\nwhy: the driver strand had died: lym loom start brought it back\nverb: was dead\n",
++			started: 1, events: []string{"settle/piecer/lym-settle/batched"},
++		},
+ 		{
+ 			name: "AnEscalateSendsTheNoticeOnWithItsQuestion", level: AutonomyFull,
+ 			verdict: "verdict: escalate\nwhy: the driver dies at once\nquestion: Hold the run or file a selfreport? I recommend the hold.\n",
+diff --git a/internal/loomcli/doc.go b/internal/loomcli/doc.go
+index d692cc760..b471f4069 100644
+--- a/internal/loomcli/doc.go
++++ b/internal/loomcli/doc.go
+@@ -104,6 +104,7 @@
+ // the kind is `owned_elsewhere` and the message names `lym adopt <subject>`.
+ // A run a live pause covers is refused with the retryable kind `paused`, and the message names `lym tender resume`.
+ // So is a resume line that a pause keeps out of a parked driver's pane.
++// A run parked at a dependency wait row is refused with the kind `parked`, unless the dobby's resume pass starts it.
+ // Before spawning or resuming a driver they refuse an unfinished merge with `merge_in_progress`.
+ // A run at Parent-Align or Finalize is the exception, since it redoes its own parent merge-in.
+ // A live loom driver parked at a hand-back is resumed by typing one line into its pane.
+diff --git a/internal/loomcli/ownercheck.go b/internal/loomcli/ownercheck.go
+index 688527ae3..ba079ef4b 100644
+--- a/internal/loomcli/ownercheck.go
++++ b/internal/loomcli/ownercheck.go
+@@ -199,6 +199,7 @@ func (c *loomCLI) refuseUndrivenResume(ctx context.Context, out io.Writer) bool
+ // It asks only for a run whose status file exists.
+ // A spawn with no status file is the fresh bootstrap that a start batten already judged.
+ // A hand-over is the kind shedrun.StartOwnedElsewhereKind with the owner's name, as the owner refusal writes it.
++// A park is the kind shedrun.StartParkedKind, so a caller that would start the driver waits for the dobby's resume.
+ // Any other wait carries the rule's refusal, with retry as the quoted command to run again.
+ // A read error names its cause and retry, except a record that does not decode, which goes on for the driver to diagnose.
+ // A receiver with no runVerdict checks nothing.
+@@ -229,6 +230,10 @@ func (c *loomCLI) refuseByAct(ctx context.Context, out io.Writer, retry string)
+ 	if refusal == nil {
+ 		return false
+ 	}
++	if verdict.Reason == runfsm.ReasonParked {
++		clihelp.SetExit(ctx, output.ErrFields(out, refusal.Error(), map[string]any{"kind": shedrun.StartParkedKind}))
++		return true
++	}
+ 	clihelp.SetExit(ctx, output.Err(out, refusal.Error()))
+ 	return true
+ }
+diff --git a/internal/loomcli/parkedrun_integration_test.go b/internal/loomcli/parkedrun_integration_test.go
+index 30171aebc..ac3bb7ce8 100644
+--- a/internal/loomcli/parkedrun_integration_test.go
++++ b/internal/loomcli/parkedrun_integration_test.go
+@@ -9,6 +9,7 @@ package loomcli
+ import (
+ 	"bytes"
+ 	"context"
++	"encoding/json"
+ 	"fmt"
+ 	"os"
+ 	"path/filepath"
+@@ -115,7 +116,7 @@ func (a *awaitHub) callThroughMerge(producer shedengine.ShedProducer) {
+ }
+ 
+ // resumeParkedPass drives the dobby's resume pass over a run parked at row, whose dependency then lands.
+-// Without the flag the act rule makes the parked run wait.
++// Without the flag the act rule makes the parked run wait, and the start refuses it with the parked kind.
+ // With it the start's checks admit the run, and the row's next call merges the parent's upstream tip and clears the mark.
+ // The start's later steps spawn a driver and are not driven; the row is called in this process in their place.
+ func (a *awaitHub) resumeParkedPass(row, phase string, wantSettled bool) {
+@@ -144,6 +145,15 @@ func (a *awaitHub) resumeParkedPass(row, phase string, wantSettled bool) {
+ 		a.t.Fatalf("verdict without the flag = %+v, %v; want a wait, parked at %q", waiting, err, row)
+ 	}
+ 
++	parkedCtx, _ := clihelp.NewExitContext(context.Background())
++	var parked bytes.Buffer
++	var envelope struct {
++		Kind string `json:"kind"`
++	}
++	if !c.refuseByAct(parkedCtx, &parked, `"`+retryStart+`"`) || json.Unmarshal(parked.Bytes(), &envelope) != nil || envelope.Kind != shedrun.StartParkedKind {
++		a.t.Fatalf("start without --%s refused with %q; want a refusal of kind %q", shedrun.ResumeParkedFlag, parked.String(), shedrun.StartParkedKind)
++	}
++
+ 	ctx, _ := clihelp.NewExitContext(context.Background())
+ 	var out bytes.Buffer
+ 	refusedUndriven := c.refuseUndrivenResume(ctx, &out)
+diff --git a/internal/loomcli/resume.go b/internal/loomcli/resume.go
+index b600637ef..00a1f987e 100644
+--- a/internal/loomcli/resume.go
++++ b/internal/loomcli/resume.go
+@@ -325,7 +325,8 @@ worktree is refused with the kind "merge_in_progress", and a run another
+ machine owns with the kind "owned_elsewhere".
+ While a pause covers this task it refuses with the kind "paused" and names
+ "lym tender resume".
+-A run the act rule waits on, such as a cancelling or cancelled one, is refused with its way forward.
++A run the act rule waits on is refused with its way forward, such as a run
++parked at a dependency wait row (kind "parked").
+ 
+ Example:
+   lym loom resume
+diff --git a/internal/loomcli/start.go b/internal/loomcli/start.go
+index 90bc59015..0bd1cbeb5 100644
+--- a/internal/loomcli/start.go
++++ b/internal/loomcli/start.go
+@@ -620,7 +620,8 @@ It refuses with the kind "owned_elsewhere" over a run another machine owns,
+ naming the owner and "lym adopt".
+ While a pause covers this task it refuses with the kind "paused" and names
+ "lym tender resume".
+-A run the act rule waits on, such as a cancelling or cancelled one, is refused with its way forward.
++A run the act rule waits on is refused with its way forward, such as a run
++parked at a dependency wait row (kind "parked").
+ 
+ Example:
+   lym loom start
+diff --git a/internal/shedrun/paths.go b/internal/shedrun/paths.go
+index 3e59c1df5..3c5ef4217 100644
+--- a/internal/shedrun/paths.go
++++ b/internal/shedrun/paths.go
+@@ -159,6 +159,12 @@ const StartOwnedElsewhereKind = "owned_elsewhere"
+ // It is exported so batten's InnerRun row marks the refusal by this one declared value, not by its message text.
+ const StartPausedKind = "paused"
+ 
++// StartParkedKind is the envelope "kind" of the `lym loom start` and `lym loom resume` refusal.
++// It is for a run parked at a dependency wait row while its dependencies are pending.
++// That refusal is no failure: the parent worktree's dobby resumes the run once the dependencies land.
++// It is exported so batten's InnerRun row recognises the refusal by this one declared value, not by its message text.
++const StartParkedKind = "parked"
++
+ // ResumeReportFileName is the filename of the resume-report file, whose path ResumeReport returns.
+ // The file holds the park marker's content on its first line.
+ // On its second line it holds the stop-report path the resume branch picked for that park.
