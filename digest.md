@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T17:57:01Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T17:57:02Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## triage-quiet-period
 
+- 12-13 17:57 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-13 17:57 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-13 17:56 settle by arbiter: circling continue: Code-Bouncer round 1, because Budget escalation at round 1: the BLOCKING finding triage-batch-min-meaning-change-no-reinterpretation is open and not deferred; the round-1 fixer answered it with a flag-only reinterpretation (fixed-differently), which only a next review round can verify. Inputs read, live gate green, accept closed, continue open.
 - 12-13 17:23 run-start by ly:DOBBY: started the run's first pass
