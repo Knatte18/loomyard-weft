@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T12:59:06Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T12:59:10Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T1 weft-archive-tag-expiry
+## weft-archive-tag-expiry
 
+- 12-13 12:59 run-start by ly:DOBBY: started the run's first pass
 - 12-13 12:59 board-write by ly:orch: changed T1 weft-archive-tag-expiry: handle S1 → T1, kind note → task, recipe none → raddle, released
 - 12-13 12:58 landing by ly:DOBBY: weft-archive-tag-expiry: the motif run landed and left its entry a Sketch, which runs only once promoted; lym board get weft-archive-tag-expiry shows it
 - 12-13 12:58 board-write by operator: changed S1 weft-archive-tag-expiry: handle T4 → S1, kind task → note, labels, profile light → none, recipe motif → none, status running · Discussion-Bouncer → none
