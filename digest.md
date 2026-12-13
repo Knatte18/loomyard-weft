@@ -1,17 +1,18 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T14:52:31Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T14:54:11Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## cost-report-role-model
+
+- 12-13 14:54 settle by ly:AUTONOMY: started an answerer for question #7759 from ly:cost-report-role-model:darn, because the answerer-start row gives lym the start at the run's level
+- 12-13 14:52 run-start by ly:DOBBY: started the run's first pass
+- 12-13 14:52 board-write by ly:orch: changed T4 cost-report-role-model: released, status draft → none
+- 12-13 14:52 board-write by ly:orch: created T4 cost-report-role-model (task)
 
 ## R2 area-trial-lyt
 
 - 12-13 14:52 board-write by ly:orch: changed R2 area-trial-lyt: body, parked
-
-## cost-report-role-model
-
-- 12-13 14:52 run-start by ly:DOBBY: started the run's first pass
-- 12-13 14:52 board-write by ly:orch: changed T4 cost-report-role-model: released, status draft → none
-- 12-13 14:52 board-write by ly:orch: created T4 cost-report-role-model (task)
 
 ## gui-contents-research
 
