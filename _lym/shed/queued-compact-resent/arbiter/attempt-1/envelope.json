@@ -1,0 +1,32 @@
+{
+  "verdict": "resume",
+  "reason": "Cause decision at round 1, below the hard cap, with no BLOCKING finding and no red live gate. The four decision findings (F2, F3, F7, F8) are not settled by the board entry or the decision record. The record holds no decisions, and the Idea is a suggestion, not a ruling. The scope is closed and rulings are open at full, so I ruled each one. Each ruling accepts a gap within the board entry's goal, which is that a queued command is not failed and resent, and that a compact, clear or skill load never runs twice. None of them leaves fixer work.\nI recorded a plain continue, not an accept. The judge's CONTINUE verdict rests on F1, a gating design finding, and it stands on its own. Round 1's fixer rewrote the queued reading in a way that differs from the review's proposal: it reads the hint line under the command's own message line, based on the incident capture. The fixer also changed confirmPasted for F9. Round 2's fresh reviewers should check both before the segment ends.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling continue queued-compact-resent --why \"Arbiter rulings: F2, F3, F7, F8 accepted as stated gaps, no fixer work. Continue because the judge's CONTINUE on F1 stands: round 1's fixer rewrote the queued reading differently from the review's proposal, and round 2 reviews that and the F9 change.\""
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/queued-compact-resent/_lym/shed/queued-compact-resent/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/queued-compact-resent/_lym/shed/queued-compact-resent/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step queued-compact-resent --until-stop --arbiter-attempt 1",
+  "rulings": [
+    {
+      "finding": "F2",
+      "call": "Accept: a command seen queued confirms with nil instead of waiting for it to run. This meets the goal, since the delivery no longer fails and creel does not resend. A wait would need a bound no record sets, because the turn it waits behind can outlast any submit window. A compact still returns early on its compact session start inside the window. The pending-send retry check backs up the case where the queued reading misses. The change description states why CompactedSince is not used."
+    },
+    {
+      "finding": "F3",
+      "call": "Accept the gap: it needs the queued reading to miss first. That reading is now tied to the command's own message line. The hold the finding proposes would add a new bound setting that no record names."
+    },
+    {
+      "finding": "F7",
+      "call": "Accept: if a session of the landing source restarts past the record's offset, that session was cleared or compacted anyway, so the retry typing nothing still leaves the effect the command asked for. The next send to the strand clears the record, and no signal the code reads ties a session start to the paste that caused it."
+    },
+    {
+      "finding": "F8",
+      "call": "Accept the gap the change description states. The goal names compact, clear and skill load. Reload-plugins and remote-control write no session start, and they keep their former retry, which now applies only when the queued reading misses."
+    }
+  ]
+}
