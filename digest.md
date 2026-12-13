@@ -1,7 +1,19 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T17:31:42Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T17:40:14Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## tent-git-host-runs
+
+- 12-13 17:40 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-13 17:04 settle by ly:AUTONOMY: relayed ly:orch's answer to question #7816 to ly:tent-git-host-runs:plan, because the orch answered the forward of the question
+- 12-13 17:03 board-write by operator: replaced the decision record of T4 tent-git-host-runs
+- 12-13 17:03 settle by ly:orch: decision add: This part makes the strand-broker pattern change for fabric-merge, because The pattern must hold at every landing; this part's landing is the first that breaks the old line.
+- 12-13 17:03 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-13 17:03 settle by ly:AUTONOMY: handed question #7816 on to ly:orch, because the answerer escalated: Question (1) needs the orch. Question (2) follows from the record, and is given below so the orch can relay it. (1) PATTERN-strand-broker: the record does not say which part makes the change. Its Constraints line (decision-record.md line 247) says the broker places the caller by credentials and identity record, "D5's git request and D10's `fabric-merge` kind carry caller text, which the entry's change in `## PATTERN changes` states". This part's `## PATTERN changes` (lines 301-304) lists only PATTERN-tent-exits and PATTERN-lym-files, and Delivers (line 6, and the board entry) names only those two. pattern/PATTERN-strand-broker.md line 22 still says "No request carries caller text". Declaring the change here would add to the run's scope and needs a new pattern line that no record of this run states. Whether it rides on tent-git-shim-broker (D5) and lands first needs that run's state and the landing order, a view across runs. The asker also asks for the line to be recorded, which an answerer may not do. (2) The record supports the plan's behaviour: webster-reset takes no D6 floor. Line 229 says of webster-reset: "It is the one host run that may rewind below the pushed tip, as `lym webster reset` does outside a tent today". Line 238 bounds it to any ancestor of its own branch's tip, "below the pushed tip and on origin too". Lines 66-71 (D7) put the floor and origin-tip containment check on the ref-moving reset of the broker's handler, and line 34 makes the fabricengine verbs general ones on the own branch. So a floor supplied by the caller fits, provided that with no floor the origin-tip containment check of lines 69-70 does not refuse the rewind either. webster-reset keeps its own checks: the refusal when origin holds commits the own tip lacks and the leased push (lines 213-216), and the ancestor check against the own tip (lines 225-227). The parameter's shape is not stated by the record and is the plan's to choose.
+- 12-13 17:03 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
+- 12-13 17:02 settle by ly:AUTONOMY: started an answerer for question #7816 from ly:tent-git-host-runs:plan, because the answerer-start row gives lym the start at the run's level
+- 12-13 16:58 run-start by ly:DOBBY: started the run's first pass
 
 ## T13 triage-agent-bundle-title
 
@@ -80,17 +92,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 17:14 board-write by ly:orch: changed U1 kwinplace-retile-trial: body, title
 - 12-13 17:13 board-write by ly:triage: changed U1 kwinplace-retile-trial: triage_skip, because U1 kwinplace-retile-trial skipped: its work waits on something outside this machine's agents (rule 8).
 - 12-13 17:13 board-write by ly:orch: created U1 kwinplace-retile-trial (note)
-
-## tent-git-host-runs
-
-- 12-13 17:04 settle by ly:AUTONOMY: relayed ly:orch's answer to question #7816 to ly:tent-git-host-runs:plan, because the orch answered the forward of the question
-- 12-13 17:03 board-write by operator: replaced the decision record of T4 tent-git-host-runs
-- 12-13 17:03 settle by ly:orch: decision add: This part makes the strand-broker pattern change for fabric-merge, because The pattern must hold at every landing; this part's landing is the first that breaks the old line.
-- 12-13 17:03 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-13 17:03 settle by ly:AUTONOMY: handed question #7816 on to ly:orch, because the answerer escalated: Question (1) needs the orch. Question (2) follows from the record, and is given below so the orch can relay it. (1) PATTERN-strand-broker: the record does not say which part makes the change. Its Constraints line (decision-record.md line 247) says the broker places the caller by credentials and identity record, "D5's git request and D10's `fabric-merge` kind carry caller text, which the entry's change in `## PATTERN changes` states". This part's `## PATTERN changes` (lines 301-304) lists only PATTERN-tent-exits and PATTERN-lym-files, and Delivers (line 6, and the board entry) names only those two. pattern/PATTERN-strand-broker.md line 22 still says "No request carries caller text". Declaring the change here would add to the run's scope and needs a new pattern line that no record of this run states. Whether it rides on tent-git-shim-broker (D5) and lands first needs that run's state and the landing order, a view across runs. The asker also asks for the line to be recorded, which an answerer may not do. (2) The record supports the plan's behaviour: webster-reset takes no D6 floor. Line 229 says of webster-reset: "It is the one host run that may rewind below the pushed tip, as `lym webster reset` does outside a tent today". Line 238 bounds it to any ancestor of its own branch's tip, "below the pushed tip and on origin too". Lines 66-71 (D7) put the floor and origin-tip containment check on the ref-moving reset of the broker's handler, and line 34 makes the fabricengine verbs general ones on the own branch. So a floor supplied by the caller fits, provided that with no floor the origin-tip containment check of lines 69-70 does not refuse the rewind either. webster-reset keeps its own checks: the refusal when origin holds commits the own tip lacks and the leased push (lines 213-216), and the ancestor check against the own tip (lines 225-227). The parameter's shape is not stated by the record and is the plan's to choose.
-- 12-13 17:03 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-13 17:02 settle by ly:AUTONOMY: started an answerer for question #7816 from ly:tent-git-host-runs:plan, because the answerer-start row gives lym the start at the run's level
-- 12-13 16:58 run-start by ly:DOBBY: started the run's first pass
 
 ## cross-hub-depends-on
 
