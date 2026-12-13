@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T17:45:18Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T17:46:04Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## fixer-commit-staged-sweep
+
+- 12-13 17:46 landing by ly:DOBBY: fixer-commit-staged-sweep: landed as 861c44fffc5c
+- 12-13 17:21 run-start by ly:DOBBY: started the run's first pass
+- 12-13 17:20 run-start by ly:DOBBY: started the run's first pass
+- 12-13 17:20 board-write by ly:orch: changed T10 fixer-commit-staged-sweep: released, status draft → none
+- 12-13 17:15 board-write by ly:orch: changed T10 fixer-commit-staged-sweep: body, handle B1 → T10, issues, kind note → task, labels, profile none → light, recipe none → darn, status none → draft, title; merged B2 fixer-gate-repo-guards into fixer-commit-staged-sweep
 
 ## sandbox-creel-exception-text
 
@@ -74,13 +82,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 17:15 settle by ly:orch: decision add: Trial 2 is out of this run, because The run waited 44 hours on trial 2, which needs a machine the operator is not at; the operator chose to close the run on trial 1 (operator, 2026-12-13).
 - 12-13 17:15 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-13 17:14 settle by ly:orch: hold lift
-
-## fixer-commit-staged-sweep
-
-- 12-13 17:21 run-start by ly:DOBBY: started the run's first pass
-- 12-13 17:20 run-start by ly:DOBBY: started the run's first pass
-- 12-13 17:20 board-write by ly:orch: changed T10 fixer-commit-staged-sweep: released, status draft → none
-- 12-13 17:15 board-write by ly:orch: changed T10 fixer-commit-staged-sweep: body, handle B1 → T10, issues, kind note → task, labels, profile none → light, recipe none → darn, status none → draft, title; merged B2 fixer-gate-repo-guards into fixer-commit-staged-sweep
 
 ## broker-test-tenter-store
 
