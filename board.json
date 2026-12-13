@@ -356,7 +356,7 @@
       "id": 2789,
       "handle": "U1",
       "slug": "kwinplace-retile-trial",
-      "title": "Run lym reed retile on the domain-user machine and check the panes tile",
+      "title": "Run lym reed retile on osl46 and check the panes tile",
       "kind": "note",
       "labels": [
         "user",
@@ -366,9 +366,9 @@
       "depends_on": [],
       "isolated": false,
       "brief": "Trial 2 of the kwinplace session-bus proof, left out of its run.",
-      "body": "## Step\n\nOn the domain-user machine whose UID sends KWin script markers to the system journal (issue #445), after updating lym there:\nrun `lym reed retile` in a hub with live panes, and see whether the panes tile.\n\n## When it fails\n\nFile a bug note naming the output.\nClose this note done once the step is taken.\n",
+      "body": "## Step\n\nOn osl46 (OSL-1046), the domain-user machine whose UID sends KWin script markers to the system journal (issue #445), after updating lym there:\nrun `lym reed retile` in a hub with live panes, and see whether the panes tile.\n\n## When it fails\n\nFile a bug note naming the output.\nClose this note done once the step is taken.\n",
       "created": "2026-12-13T17:13:15Z",
-      "revised": "2026-12-13T17:13:15Z",
+      "revised": "2026-12-13T17:14:10Z",
       "triage_skip": "triage agent 2026-12-13: a user step the operator takes on the domain-user machine; it waits on another machine and never runs as a task."
     },
     {
