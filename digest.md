@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T14:54:25Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T14:54:35Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## cost-report-role-model
 
+- 12-13 14:54 settle by ly:orch: decision add: Split by session role only, because The records hold no fork identity, so the fork split needs a change to the usage writer and new role names, which widens the run; the narrower reading keeps the run to the report. A fork split in the usage records is filed as its own note.
 - 12-13 14:54 settle by ly:AUTONOMY: handed question #7759 on to ly:orch, because the answerer escalated: The run's records leave this design choice open, and either option changes what the run delivers, so it is the orch's to decide. The decision record's Aim says "A fork session counts under its own role, so lens and check forks show apart from the reviewer's main session." and its Seen says "Those records already hold what a split needs", while its Decisions, Scope, Constraints and Auto-mode assumptions sections are all empty. It has no "Added after Discussion" entry, the run has no plan, and the board entry's body says the same as the record. The asker's finding holds in the code: internal/shedadapters/sessionusage.go (tallyTranscripts) sums every fork transcript into the parent session's by-model tallies, and RecordSessionUsage writes one record per session under the session's role. The proposed settlement changes the usage record writer and picks fork role names that no line of the record states, which would widen the scope. The alternative drops a clause of the Aim. The answerer also records no decision, so the asked-for `lym loom decision add` needs someone else's confirmation.
 - 12-13 14:54 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-13 14:54 settle by ly:AUTONOMY: started an answerer for question #7759 from ly:cost-report-role-model:darn, because the answerer-start row gives lym the start at the run's level
