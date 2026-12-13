@@ -1,6 +1,6 @@
 # Check the farm socket peer's worktree and render its tier commands in the listener
 
-`farm-socket-peer-checks` · Task · enhancement, farm, gate · landing · Finalize
+`farm-socket-peer-checks` · Task · enhancement, farm, gate · done
 
 ## Seen
 
