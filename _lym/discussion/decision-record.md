@@ -23,6 +23,16 @@ still refusing them on every other hub.
 
 ## Open risks
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 1: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-1-review.md; fixer report: _lym/reviews/code/round-1-fixer-report.md.
+  - F3 (class decision, severity MEDIUM, open in rounds 1)
+  - F4 (class decision, severity LOW, open in rounds 1)
+  - stencils-hubwide-refusal-lacks-sandbox-exception (class consistency, severity MEDIUM, open in rounds 1)
+  - steps-warning-states-old-refusal (class consistency, severity MEDIUM, open in rounds 1)
+  - tenter-policy-left-operator-side-unrecorded (class decision, severity MEDIUM, open in rounds 1)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
 
 ## Rulings
