@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T15:00:21Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T15:00:22Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## B2 deploy-cell-silent-accept
+
+- 12-13 15:00 board-write by ly:orch: removed B2 deploy-cell-silent-accept
+- 12-13 14:56 board-write by ly:orch: changed B2 deploy-cell-silent-accept: labels
+- 12-13 14:56 board-write by ly:orch: created B2 deploy-cell-silent-accept (note)
 
 ## B1 state-home-after-area
 
@@ -31,11 +37,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-13 14:56 board-write by ly:orch: changed T5 gui-sketches: labels
 - 12-13 14:56 board-write by ly:orch: created T5 gui-sketches (task)
-
-## B2 deploy-cell-silent-accept
-
-- 12-13 14:56 board-write by ly:orch: changed B2 deploy-cell-silent-accept: labels
-- 12-13 14:56 board-write by ly:orch: created B2 deploy-cell-silent-accept (note)
 
 ## tent-git-writes-via-broker
 
