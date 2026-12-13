@@ -350,7 +350,7 @@
       "isolated": false,
       "brief": "",
       "body": "The repository README has fallen behind lym as it stands.\n\nRead the README against the code and the docs under `docs/`, and rewrite every passage that no longer matches: verbs, modules, recipes, setup and the layout it describes.\nCheck each claim against the code, never against other docs alone.\nKeep the README an entry point that points into `docs/` rather than restating it.",
-      "status": "landing · Finalize",
+      "status": "done",
       "created": "2026-12-13T11:26:37Z",
       "revised": "2026-12-13T11:26:37Z",
       "released": "2026-12-13T11:26:44Z",
