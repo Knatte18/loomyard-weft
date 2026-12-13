@@ -356,6 +356,31 @@
       "created": "2026-12-13T19:41:27Z",
       "revised": "2026-12-13T19:41:30Z",
       "filed_by": "harness-gap-survey"
+    },
+    {
+      "id": 2800,
+      "handle": "T2",
+      "slug": "tent-prime-claude-settings-read",
+      "title": "Let a tented Claude session read the main checkout's .claude settings",
+      "kind": "task",
+      "labels": [
+        "bug",
+        "shuttle",
+        "claude"
+      ],
+      "issues": [],
+      "recipe": "darn",
+      "depends_on": [
+        "tent-git-shim-broker"
+      ],
+      "isolated": false,
+      "brief": "",
+      "body": "## What was seen\n\nOn the sandbox hub `lyt`, the darn writer of `dummy-r2-greet` never started under `lym tenter`.\nClaude Code stopped at its \"Settings Error\" menu:\n`/home/knatte/Code/lym-test-LYMHUB/lym-test/.claude/settings.local.json` could not be read, `EACCES`.\nThat path is the prime's, the main checkout of the repository the task worktree is linked from.\nClaude Code started in a linked worktree reads the main checkout's `.claude/settings.local.json` as well as the worktree's own,\nand the shipped agent policy grants nothing on the main checkout's `.claude`.\nThe file holds the settings lym writes there: plugins, permissions and effort, no secret.\n\n## Change\n\n- The shipped agent policy, `internal/tenting/agentpolicy/grants.yaml`, grants read alone on the main checkout's\n  `.claude/settings.local.json` and `.claude/settings.json`, with `missing: refuse` or the form tenter names for a file that may be absent.\n  It grants nothing else under the main checkout.\n- The policy must stay equal to tenter's `cli/testdata/lym-agent/grants.yaml` at the version `go.mod` requires.\n  ly:orch asks ten:orch for a tenter tag that adds the same grant, after v0.5.0; this task bumps `go.mod` to that tag.\n  The tag is named on this task, through a decision ly:orch records, before Plan-Write.\n- A test checks that a tented Claude start from a linked worktree has read on the main checkout's settings files\n  and no write there.\n\n## Out of scope\n\nThe tent's other grants, and `lyt`'s own `_tenter`, which ly:orch updates after the landing.\n",
+      "created": "2026-12-13T19:42:15Z",
+      "revised": "2026-12-13T19:42:15Z",
+      "released": "2026-12-13T19:42:16Z",
+      "profile": "light",
+      "project": "closed-area"
     }
   ],
   "prime_owner": "neve",

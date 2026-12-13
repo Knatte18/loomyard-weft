@@ -23,7 +23,7 @@ As read on `neve`.
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
 
-## [P7 Bring tenter into lym: the agents lym spawns run confined by tenter](project-closed-area.md) (5)
+## [P7 Bring tenter into lym: the agents lym spawns run confined by tenter](project-closed-area.md) (6)
 
 [`closed-area`](design-closed-area.md) · Age 2w · Owner `neve`
 
@@ -36,10 +36,11 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 | T4 | **Run tented merge steps and Master's reset on the host on the own branch** | [`tent-git-host-runs`](design-tent-git-host-runs.md)<br>[Sketch](decision-tent-git-host-runs.md) | arras · solid | Weave · Weaver | neve | `A [1]` | 2h<br>2h | fabric, git, creel, loom, webster, shuttle, cwd, pattern, stencil |
 | T6 | **Send a tented session's git writes through a git shim and a typed broker request** | [`tent-git-shim-broker`](design-tent-git-shim-broker.md)<br>[Sketch](decision-tent-git-shim-broker.md) | arras · solid | Dependency-Await · parked ahead of tent-git-host-runs | neve | `A [1]` | 2h<br>2h | shuttle, claude, creel, git, fabric, cwd, cli, pattern |
 
-### Layer A (1)
+### Layer A (2)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T2 | **Let a tented Claude session read the main checkout's .claude settings** | [`tent-prime-claude-settings-read`](design-tent-prime-claude-settings-read.md) | darn · light | T6 |  |  | 0m<br>0m | shuttle, claude |
 | T7 | **Drop the tent's code-store write grants and refuse a tent that can still write it** | [`tent-git-grants-drop`](design-tent-git-grants-drop.md)<br>[Sketch](decision-tent-git-grants-drop.md) | darn · light | T4<br>T6 |  |  | 2h<br>2h | shuttle, pattern |
 
 ### Research (1)
@@ -62,7 +63,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Compare lym with five other coding-agent harnesses and rank what lym lacks** | [`harness-gap-survey`](design-harness-gap-survey.md) | darn · research | landing · Finalize | neve | `A [1]` | 7m<br>7m | docs |
+| T1 | **Compare lym with five other coding-agent harnesses and rank what lym lacks** | [`harness-gap-survey`](design-harness-gap-survey.md) | darn · research | landing · Finalize | neve | `A [1]` | 8m<br>8m | docs |
 | T12 | **Dobby retries a start that failed on a held board lock instead of mailing the orch**<br>• A transient board-lock failure at task start needs no orch step. | [`dobby-start-board-lock-retry`](design-dobby-start-board-lock-retry.md) | darn · light | landing · Finalize | neve | `A [1]` | 2h<br>2h | dobby, board |
 
 ### Layer A (1)
