@@ -154,34 +154,6 @@
       "triage_skip": "triage agent 2026-12-13: an operator decision, whether the lym report history loss is acceptable before turning fabric.bolt_squash on; no code to build until the operator decides."
     },
     {
-      "id": 2761,
-      "handle": "T5",
-      "slug": "remove-closed-area",
-      "title": "Remove the closed area and the lym area verb from the code",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "config",
-        "slack",
-        "shuttle",
-        "claude",
-        "docs",
-        "pattern"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Remove the closed area, `lym area`, and every trace of it.\nThe area was one confinement around a hub's tmux server and every process under it, lym included,\nwith a supervisor outside answering a fixed set of requests.\nThe operator dropped it for confining each LLM session and the code lym runs through `shuttle.tenting` (`internal/tenting`),\nand it is no longer to exist in the code (operator, 2026-12-13).\n\n## Scope\n\n- Delete `internal/areacli` and `internal/areaengine`, and the `lym area` verb.\n- Every other package that imports them keeps working without them.\n  A helper still needed outside the area, such as `areaengine.HostProc` or `areaengine.EngineConfigDir`,\n  moves to the package that uses it, or to a shared package that fits, under a name that does not say area.\n  Code paths that exist only for a process inside an area, such as `areacli.AreaSupervisedFlag` and `areacli.BeamStartFromHost`,\n  go with it.\n- Remove the `area` config module, its keys such as `area.enabled`, and the per-machine area file and grant list,\n  with their loading and registration.\n- Remove `docs/area-contract.md`, the README's area paragraph, and every mention in `docs/`, `PATTERN.md`, its background files,\n  skills and prompt templates that describes the area as a live feature.\n  Research reports under `docs/research/` stay as dated records.\n- `shuttle.tenting` and `lym tenter` keep working unchanged.\n\n## Done when\n\nNo Go package, verb, config key, skill or doc page names the closed area as something lym has,\nand the build and gate pass.\n",
-      "status": "done",
-      "created": "2026-12-13T12:08:58Z",
-      "revised": "2026-12-13T12:09:02Z",
-      "released": "2026-12-13T12:09:03Z",
-      "profile": "solid",
-      "project": "closed-area"
-    },
-    {
       "id": 2762,
       "handle": "B1",
       "slug": "pusher-stall-stack-capture",
