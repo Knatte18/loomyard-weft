@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T18:18:42Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T18:18:43Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## tent-git-host-runs
 
+- 12-13 18:18 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-13 18:18 settle by arbiter: driver spawn at awaiting of Plan-Bouncer: arbiter spawned, to attempt-1
 - 12-13 17:40 board-write by operator: replaced the decision record of T4 tent-git-host-runs
 - 12-13 17:40 settle by ly:orch: decision add: The host runner logs each operation, because The runner is where each operation's outcome is known; the daemon only routes the request, so a line there would miss the result (F10.2).
