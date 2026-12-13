@@ -1,6 +1,6 @@
 # A long-lived pusher keeps its lock but stops pushing after the machine wakes
 
-`pusher-hangs-after-wake` · Task · bug, landing, fabric, board · starting · Worktree-Create
+`pusher-hangs-after-wake` · Task · bug, landing, fabric, board · running · Darn-Write
 
 ## Seen (operator, 2026-12-13)
 

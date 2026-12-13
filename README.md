@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-13 11:42 UTC; every age below is as of then.
+Rendered 2026-12-13 11:43 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -46,7 +46,7 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T10 | **Inline reed builders a tented verb may still reach** | [`tented-reed-builders-unrouted`](design-tented-reed-builders-unrouted.md) | darn · solid | T9<br>T1 |  |  | 1d<br>4m | reed, shuttle, loom, orch, batten, tender, slack, cwd |
+| T10 | **Inline reed builders a tented verb may still reach** | [`tented-reed-builders-unrouted`](design-tented-reed-builders-unrouted.md) | darn · solid | T9<br>T1 |  |  | 1d<br>5m | reed, shuttle, loom, orch, batten, tender, slack, cwd |
 
 ### Research (1)
 
@@ -71,7 +71,7 @@ Owner `neve`
 | T3 | **Prove the kwinplace session-bus back channel live** | [`kwinplace-no-use-followup-7ae50c`](design-kwinplace-no-use-followup-7ae50c.md) | darn · driver | Darn-Write | neve | `A [1]` | 1d<br>1d | reed |
 | T5 | **Bring the README up to the tool as it stands** | [`readme-current`](design-readme-current.md) | darn · docs | landing · Finalize | neve | `A [1]` | 16m<br>16m | docs |
 | T7 | **Fold the board branch's history daily from the prime dobby, verified and pushed leased** | [`bolt-squash-daily`](design-bolt-squash-daily.md)<br>[Sketch](decision-bolt-squash-daily.md) | arras · solid | landing · Finalize | neve | `A [1]` | 1d<br>1d | fabric, git, dobby, pattern, docs |
-| T11 | **A long-lived pusher keeps its lock but stops pushing after the machine wakes** | [`pusher-hangs-after-wake`](design-pusher-hangs-after-wake.md) | darn · solid | starting · Worktree-Create | neve |  | 0m<br>0m | landing, fabric, board |
+| T11 | **A long-lived pusher keeps its lock but stops pushing after the machine wakes** | [`pusher-hangs-after-wake`](design-pusher-hangs-after-wake.md) | darn · solid | Darn-Write | neve |  | 0m<br>0m | landing, fabric, board |
 
 ### Layer A (3)
 
@@ -79,7 +79,7 @@ Owner `neve`
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T1 | **The piecer writes a verdict its reader cannot parse as YAML** | [`piecer-verdict-yaml-unread`](design-piecer-verdict-yaml-unread.md) | darn · solid | T9<br>T7 |  |  | 1d<br>1d | dobby, batten |
 | T4 | **Expire the archive/ tags of weft on origin** | [`weft-archive-tag-expiry`](design-weft-archive-tag-expiry.md) | motif · light | T9<br>T7 |  |  | 1d<br>20m | fabric, pattern |
-| T8 | **Getting started omits the plugin install and two setup refusals**<br>• update-plugins.sh only refreshes installed plugins and also refuses a HEAD not on origin/main; a non-empty records repository needs --force-bootstrap | [`getting-started-setup-gaps`](design-getting-started-setup-gaps.md) | darn · docs | T5 |  |  | 9m<br>5m | docs |
+| T8 | **Getting started omits the plugin install and two setup refusals**<br>• update-plugins.sh only refreshes installed plugins and also refuses a HEAD not on origin/main; a non-empty records repository needs --force-bootstrap | [`getting-started-setup-gaps`](design-getting-started-setup-gaps.md) | darn · docs | T5 |  |  | 10m<br>5m | docs |
 
 ### Research (1)
 
@@ -91,4 +91,4 @@ Owner `neve`
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E3 |  | **Weigh lym report's loss of folded board history before turning on fabric.bolt_squash** | [`bolt-squash-dail-followup-fedcc1`](design-bolt-squash-dail-followup-fedcc1.md) |  | 11m<br>11m | fabric, docs |
+| E3 |  | **Weigh lym report's loss of folded board history before turning on fabric.bolt_squash** | [`bolt-squash-dail-followup-fedcc1`](design-bolt-squash-dail-followup-fedcc1.md) |  | 12m<br>12m | fabric, docs |
