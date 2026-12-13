@@ -1,0 +1,16 @@
+---
+round: 2
+focus:
+  - "Cards 7 and 8 (_lym/plan/07-fabricengine-host-git-verbs.md, 08-fabricengine-host-merge-steps.md): trace every path a host merge run opens, writes, locks or deletes that the tent can write, through the whole call chain (saveMergeState via state.WriteJSON, deleteMergeState via os.Remove, runCorrespondenceWrite via state.UpdateJSON on the corr index, mergeRun.lock via ensureWeftLockDir and mutateGitExclude, and any other). Is each opened as decision D7 requires, and does the card say how its list of sites was found?"
+  - "Card 12 (_lym/plan/12-webster-reset-host-run.md): trace every git child and file open that PlanReset and the steps after the reset make on the host (dirtyTrackedPaths calling gitexec.Run, the geom.git() reads, the run.lock probe under ScratchDir, the run plan evidence files, the transcripts, state lease locks). Is each confined or opened without following a symlink as D7 requires?"
+  - "Card 12: which branches and repositories can each push after the host reset move (pushResetRecords to pairteardown.PushRun to fabricengine.PushPairAnchored, which reads the code head from HEAD), and does that stay within D10's own-branch bound?"
+  - "Card 2 (_lym/plan/02-gitexec-wrapped-run.md): does the wrapped host-git child satisfy PATTERN-gitrepo-client-boundary's freeze rule, as stated in its pattern/ background file and in internal/gitexec/doc.go's Tented starts section, or does the plan hold a declared change for it?"
+  - "Cards 7, 8, 12 and 17, the shared tenter test support: can the package that holds it import what it needs under kitDeniedImports in internal/testkit/enforcement_test.go, and do all four cards name the same refs?"
+  - "Card 10 (_lym/plan/10-strandbroker-host-kinds.md): can a fabric-merge or webster-reset start join a live run of another step, other paths or another batch? Read liveRunToJoin, brokeredRuns and BrokeredRun in internal/strandbroker."
+  - "Card 8, host answers: does every ask that readRecordedMergeAnswer and the conclude path make have a stated host source (MergeAskMergeHeads, MergeAskHead, MergeAskSourceInHead, MergeAskTrackedDirty), is the own tip re-read after a ref move before the correspondence is written, and where does the conclude commit message come from when the action carries none?"
+  - "Cards 8, 13 and 14: does every field card 14 prints, the merged parent branch included, have a producer in the host answer? Does any doc, such as contracts/orchrole/role-benches.md, still prescribe inside a tent a verb card 14 refuses, and is each verb card 14 admits in the code store shown to write no objects, refs or logs?"
+  - "_lym/plan/00-overview.md Shared Decisions against _lym/discussion/decision-record.md: is each departure from D7 (the floor ResetMoving takes from its caller, and which process logs each served operation) covered by an Added after Discussion entry?"
+  - "Card order: for each pair of cards that write the same file (internal/tenting/hostgit.go in cards 5 and 11, PATTERN.md in cards 7 and 10, and any other), does an After edge order them?"
+---
+
+The entries follow where the plan's host-side runs reach tent-writable files, git children and refs, then the PATTERN fit of the new run wrapper and test support, then the contracts between cards.
