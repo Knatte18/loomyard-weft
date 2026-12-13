@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T17:20:42Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T17:20:43Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T11 burler-audit-shell-var-dir
+
+- 12-13 17:20 board-write by ly:orch: changed T11 burler-audit-shell-var-dir: released, status draft → none
+- 12-13 17:20 board-write by ly:orch: changed T11 burler-audit-shell-var-dir: profile none → light, recipe none → darn
+- 12-13 17:15 board-write by ly:orch: changed T11 burler-audit-shell-var-dir: handle B3 → T11, kind note → task, status none → draft
 
 ## keep-warm-cap-test-seam
 
@@ -19,11 +25,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 17:20 run-start by ly:DOBBY: started the run's first pass
 - 12-13 17:20 board-write by ly:orch: changed T8 broker-test-tenter-store: released, status draft → none
 - 12-13 17:15 board-write by ly:triage: changed T8 broker-test-tenter-store: handle E3 → T8, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage of note E3: a group of one, its work in the tented broker test, so a darn task with profile light
-
-## T11 burler-audit-shell-var-dir
-
-- 12-13 17:20 board-write by ly:orch: changed T11 burler-audit-shell-var-dir: profile none → light, recipe none → darn
-- 12-13 17:15 board-write by ly:orch: changed T11 burler-audit-shell-var-dir: handle B3 → T11, kind note → task, status none → draft
 
 ## kwinplace-no-use-followup-7ae50c
 

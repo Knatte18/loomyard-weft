@@ -6303,3 +6303,4 @@
 {"time":"2026-12-13T17:20:40.575560004Z","id":"5a65414149c54a96","machine":"neve","actor":"ly:orch","handle":"T9","slug":"keep-warm-cap-test-seam","kind":"board-write","what":"changed T9 keep-warm-cap-test-seam: released, status draft → none","why":""}
 {"time":"2026-12-13T17:20:42.105135205Z","id":"bdf659c3a880513a","machine":"neve","actor":"ly:orch","handle":"T10","slug":"fixer-commit-staged-sweep","kind":"board-write","what":"changed T10 fixer-commit-staged-sweep: released, status draft → none","why":""}
 {"time":"2026-12-13T17:20:42.35059551Z","id":"86656db9cfc5f5ba","machine":"neve","actor":"ly:DOBBY","slug":"keep-warm-cap-test-seam","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-13T17:20:43.625477876Z","id":"22be6e7c11760966","machine":"neve","actor":"ly:orch","handle":"T11","slug":"burler-audit-shell-var-dir","kind":"board-write","what":"changed T11 burler-audit-shell-var-dir: released, status draft → none","why":""}
