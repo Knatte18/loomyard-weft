@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-13 14:52 UTC; every age below is as of then.
+Rendered 2026-12-13 14:53 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -15,9 +15,9 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T1 | **Capture the goroutine stacks of a stalled pusher before the takeover ends it** | [`pusher-stall-stack-capture`](design-pusher-stall-stack-capture.md) | darn · light | Code-Burler-Fix | neve | `B [2]` | 2h<br>18m | board, fabric |
-| T2 | **Report what an interactive hub view should hold** | [`gui-contents-research`](design-gui-contents-research.md) | darn · research | Darn-Write | neve | `B [2]` | 6m<br>6m | board |
+| T2 | **Report what an interactive hub view should hold** | [`gui-contents-research`](design-gui-contents-research.md) | darn · research | PR-Review | neve | `B [2]` | 6m<br>6m | board |
 | T3 | **Prove the kwinplace session-bus back channel live** | [`kwinplace-no-use-followup-7ae50c`](design-kwinplace-no-use-followup-7ae50c.md) | darn · driver | Darn-Write | neve | `A [1]` | 1d<br>1d | reed |
-| T4 | **Split lym report cost by role and model** | [`cost-report-role-model`](design-cost-report-role-model.md) | darn · light | Darn-Write | neve |  | 0m<br>0m |  |
+| T4 | **Split lym report cost by role and model** | [`cost-report-role-model`](design-cost-report-role-model.md) | darn · light | Darn-Write | neve | `B [2]` | 0m<br>0m |  |
 
 ## Research (1)
 

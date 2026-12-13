@@ -1,6 +1,6 @@
 # Report what an interactive hub view should hold
 
-`gui-contents-research` · Task · research, board · running · Darn-Write
+`gui-contents-research` · Task · research, board · running · PR-Review
 
 ## Aim
 
