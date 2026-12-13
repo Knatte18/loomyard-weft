@@ -6309,3 +6309,4 @@
 {"time":"2026-12-13T17:20:59.933763044Z","id":"8edd366516beae7d","machine":"neve","actor":"ly:AUTONOMY","kind":"settle","what":"mailed ly:orch the notice item with its info instruction","why":"the info verdict of the item's row","class":"lym-settle"}
 {"time":"2026-12-13T17:21:09.301178288Z","id":"3fe7d0a5099ad17c","machine":"neve","actor":"ly:AUTONOMY","kind":"settle","what":"mailed ly:orch the notice item with its info instruction","why":"the info verdict of the item's row","class":"lym-settle"}
 {"time":"2026-12-13T17:21:30.253166975Z","id":"fd3a0ed2826f606f","machine":"neve","actor":"ly:DOBBY","slug":"broker-test-tenter-store","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-13T17:21:40.631776655Z","id":"f30c1e92f9dc6408","machine":"neve","actor":"ly:DOBBY","slug":"fixer-commit-staged-sweep","kind":"run-start","what":"started the run's first pass","why":""}
