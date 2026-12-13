@@ -6,3 +6,6 @@ account: A
 hub_max_runs: 9
 gate_host: farm-first
 task_account: auto
+triage_types: bug,enhancement,research
+triage_wait_h: 1
+triage_batch_min: 15
