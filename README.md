@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-13 19:25 UTC; every age below is as of then.
+Rendered 2026-12-13 19:30 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -34,7 +34,7 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T4 | **Run tented merge steps and Master's reset on the host on the own branch** | [`tent-git-host-runs`](design-tent-git-host-runs.md)<br>[Sketch](decision-tent-git-host-runs.md) | arras · solid | Weave · Weaver | neve | `B [2]` | 2h<br>2h | fabric, git, creel, loom, webster, shuttle, cwd, pattern, stencil |
-| T6 | **Send a tented session's git writes through a git shim and a typed broker request** | [`tent-git-shim-broker`](design-tent-git-shim-broker.md)<br>[Sketch](decision-tent-git-shim-broker.md) | arras · solid | Plan-Burler-Review · plans ahead of tent-git-host-runs | neve | `B [2]` | 2h<br>2h | shuttle, claude, creel, git, fabric, cwd, cli, pattern |
+| T6 | **Send a tented session's git writes through a git shim and a typed broker request** | [`tent-git-shim-broker`](design-tent-git-shim-broker.md)<br>[Sketch](decision-tent-git-shim-broker.md) | arras · solid | Plan-Burler-Fix · plans ahead of tent-git-host-runs | neve | `A [1]` | 2h<br>2h | shuttle, claude, creel, git, fabric, cwd, cli, pattern |
 
 ### Layer A (1)
 
@@ -46,7 +46,7 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| R2 |  | **Trial agents under tenter on the sandbox hub lyt before any real hub**<br>• Step-by-step trial of agents under tenter on lyt, way out first | [`area-trial-lyt`](design-area-trial-lyt.md) |  | 7d<br>49m | shed, creel, slack, farm |
+| R2 |  | **Trial agents under tenter on the sandbox hub lyt before any real hub**<br>• Step-by-step trial of agents under tenter on lyt, way out first | [`area-trial-lyt`](design-area-trial-lyt.md) |  | 7d<br>54m | shed, creel, slack, farm |
 
 ### Enhancements (1)
 
@@ -62,7 +62,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T12 | **Dobby retries a start that failed on a held board lock instead of mailing the orch**<br>• A transient board-lock failure at task start needs no orch step. | [`dobby-start-board-lock-retry`](design-dobby-start-board-lock-retry.md) | darn · light | Darn-Write | neve | `B [2]` | 1h<br>1h | dobby, board |
+| T12 | **Dobby retries a start that failed on a held board lock instead of mailing the orch**<br>• A transient board-lock failure at task start needs no orch step. | [`dobby-start-board-lock-retry`](design-dobby-start-board-lock-retry.md) | darn · light | Code-Bouncer | neve | `A [1]` | 2h<br>2h | dobby, board |
 
 ### Layer A (1)
 
