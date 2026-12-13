@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T16:05:24Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T16:05:26Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## account-links-tent-guard
+
+- 12-13 16:05 landing by ly:DOBBY: account-links-tent-guard: landed as e524d51a757e
+- 12-13 15:25 run-start by ly:DOBBY: started the run's first pass
+- 12-13 15:25 board-write by ly:orch: changed T4 account-links-tent-guard: released, status draft → none
+- 12-13 15:25 board-write by ly:orch: created T4 account-links-tent-guard (task)
 
 ## cross-hub-depends-on
 
@@ -48,12 +55,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 15:28 board-write by ly:orch: changed T7 full-autonomy-orch-choice: body
 - 12-13 15:28 board-write by ly:orch: changed T7 full-autonomy-orch-choice: released, status draft → none
 - 12-13 15:28 board-write by ly:orch: created T7 full-autonomy-orch-choice (task)
-
-## account-links-tent-guard
-
-- 12-13 15:25 run-start by ly:DOBBY: started the run's first pass
-- 12-13 15:25 board-write by ly:orch: changed T4 account-links-tent-guard: released, status draft → none
-- 12-13 15:25 board-write by ly:orch: created T4 account-links-tent-guard (task)
 
 ## E6 sandbox-hub-writ-followup-f53f3c
 
