@@ -82,6 +82,8 @@ Add a settled term it lacks to `internal/heddleengine/glossary.md` in lym's repo
 - Push `main` by hand only from the worktree on `main`, after `lym gate test --upto 2` is green there;
   a docs-only commit needs no test run.
 - Sandbox hubs, PR review off, the orch drives them: `lyt` general trials, `cs` C# only, `sbone` one-repository trials.
+  loomyard owns them: the orch and loomyard's runs write their config, `_tenter/` policy and board themselves, unasked;
+  only `lym tenter approve`, which needs the operator's terminal, stays the operator's (operator, 2026-12-13).
 - Work for the scribe plugin, such as a new language's skills, goes to `scr:orch` by creel mail;
   never create or release an entry on the scribe board yourself (operator, 2026-12-11).
 ```
