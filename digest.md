@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## tent-git-host-runs
 
+- 12-13 18:41 settle by arbiter: driver restep at failed of Dependency-Await: arbiter resume of the tackler's hand-back, to Dependency-Await
 - 12-13 18:41 settle by arbiter: driver spawn at failed of Dependency-Await: arbiter spawned, to attempt-2
 - 12-13 18:40 settle by tackler: driver spawn at failed of Dependency-Await: tackler spawned, to attempt-1
 - 12-13 18:40 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
