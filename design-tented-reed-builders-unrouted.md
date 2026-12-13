@@ -1,6 +1,6 @@
 # Inline reed builders a tented verb may still reach
 
-`tented-reed-builders-unrouted` · Task · enhancement, reed, shuttle, loom, orch, batten, tender, slack, cwd
+`tented-reed-builders-unrouted` · Task · enhancement, reed, shuttle, loom, orch, batten, tender, slack, cwd · starting · Worktree-Create
 
 Depends on: [`piecer-verdict-yaml-unread`](design-piecer-verdict-yaml-unread.md)
 
