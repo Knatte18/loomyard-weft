@@ -1,0 +1,16 @@
+[
+  {
+    "strandGuid": "37a0b894bd3d9fcb2043fd300dd67d59",
+    "sessionId": "fd2cb67a-e007-4a8f-9da4-75ceb88ce2cf",
+    "engine": "claude",
+    "spawnedAt": "2026-12-13T19:49:24Z",
+    "shuttleRunDir": "/home/knatte/Code/loomyard-LYMHUB/triage-agent-bundle-title/.lym/shuttle/fb9f5c07e9216f365732753b0ed55b4b",
+    "eventsPath": "/home/knatte/Code/loomyard-LYMHUB/triage-agent-bundle-title/.lym/shuttle/fb9f5c07e9216f365732753b0ed55b4b/events.jsonl",
+    "eventsOffset": 2228,
+    "reportPath": "/home/knatte/Code/loomyard-LYMHUB/triage-agent-bundle-title/_lym/kept/gatefix/Darn-Write-5-0/verify/report-1.md",
+    "replyPath": "/home/knatte/Code/loomyard-LYMHUB/triage-agent-bundle-title/_lym/kept/gatefix/Darn-Write-5-0/verify/reply-1.md",
+    "status": "done",
+    "endedAt": "2026-12-13T19:50:46Z",
+    "verdict": "passed"
+  }
+]
