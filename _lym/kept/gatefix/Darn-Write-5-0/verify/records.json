@@ -1,0 +1,16 @@
+[
+  {
+    "strandGuid": "0b0faf0e8faa1883042b769fce45dd1f",
+    "sessionId": "70517fef-0fa1-404f-8f8d-f858d71b555f",
+    "engine": "claude",
+    "spawnedAt": "2026-12-13T17:37:25Z",
+    "shuttleRunDir": "/home/knatte/Code/loomyard-LYMHUB/triage-quiet-period/.lym/shuttle/5230ca9e95d614d0025300c7612e6166",
+    "eventsPath": "/home/knatte/Code/loomyard-LYMHUB/triage-quiet-period/.lym/shuttle/5230ca9e95d614d0025300c7612e6166/events.jsonl",
+    "eventsOffset": 2180,
+    "reportPath": "/home/knatte/Code/loomyard-LYMHUB/triage-quiet-period/_lym/kept/gatefix/Darn-Write-5-0/verify/report-1.md",
+    "replyPath": "/home/knatte/Code/loomyard-LYMHUB/triage-quiet-period/_lym/kept/gatefix/Darn-Write-5-0/verify/reply-1.md",
+    "status": "done",
+    "endedAt": "2026-12-13T17:38:55Z",
+    "verdict": "passed"
+  }
+]
