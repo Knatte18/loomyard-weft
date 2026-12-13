@@ -1,0 +1,17 @@
+{
+  "slug": "git-under-tent-freeze",
+  "handle": "T6",
+  "title": "Run lym's host git in a worktree only while tenter has frozen the tented start",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "991d27bdb1477b36589a13713a21bb73fa79351d",
+  "landing_time": "2026-12-13T13:10:09Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
