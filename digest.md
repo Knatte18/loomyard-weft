@@ -1,21 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T13:02:44Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T13:02:48Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## farm-socket-peer-checks
-
-- 12-13 13:02 landing by ly:DOBBY: farm-socket-peer-checks: landed as f30a9882e197
-- 12-13 12:28 settle by ly:AUTONOMY: relayed ly:orch's answer to question #7702 to ly:farm-socket-peer-checks:darn, because the orch answered the forward of the question
-- 12-13 12:27 settle by ly:orch: decision add: Do not render tier commands in the listener, because The entry asks to weigh the command check against the farm sandbox first. Rendering in the listener bounds nothing the sandbox does not: the peer's own tree's tests run any code there anyway.
-- 12-13 12:27 settle by ly:orch: decision add: Worktree check only for tented peers, placed by the strand broker, because The peer's cwd from SO_PEERCRED is the peer's own choice and proves nothing; the identity record bound to its pane is outside every tent. An untented process of the user can already do anything, so checking it bounds nothing.
-- 12-13 12:27 settle by ly:AUTONOMY: handed question #7702 on to ly:orch, because the answerer escalated: The question asks design choices the record leaves open, and the answerer is not allowed to record a decision. The decision record's Scope, Decisions, Constraints and Acceptance criteria sections are empty, and the support log says it "was written from the board entry, with no interview". The run has no plan. 1) Worktree check. The entry says "Read the peer by SO_PEERCRED and refuse a LeaseRequest whose worktree is not the peer's own". It does not say how to find the peer's own worktree. The strand-broker placement, the new reed dependencies in farmlisten, and leaving untented peers unchecked are all open. Exempting untented peers also narrows the entry's refusal. 2) Command rendering. The entry asks the run to "weigh what the command check bounds against the farm sandbox before taking it on". It asks for the weighing but does not say who settles the outcome or what it should be. Declining drops half of the entry's idea and of its title ("render its tier commands in the listener"), so it is a scope decision for the orch. The asker's alternative (decline both and only document the bound) would drop the whole idea.
-- 12-13 12:27 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-13 12:27 settle by ly:AUTONOMY: started an answerer for question #7702 from ly:farm-socket-peer-checks:darn, because the answerer-start row gives lym the start at the run's level
-- 12-13 12:24 run-start by ly:DOBBY: started the run's first pass
 
 ## git-under-tent-freeze
 
+- 12-13 13:02 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
 - 12-13 13:02 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter ruling F10 (carries F3): accept the gap that quarry's delta read (planglyph.Delta) spawns its own git outside gitexec and so runs unfrozen, as the rulings arbiter-r1-1aebb4 and parent-de0420 already do; the Bound line in internal/gitexec/doc.go and the summary's bullet stand, and the fix in quarry is already filed as a board note. Round 2 is at the hard cap with F1, F2 and F4-F9 resolved, no open BLOCKING finding and no red gate, so the segment is accepted.
 - 12-13 12:57 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-13 12:57 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
@@ -27,6 +17,17 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 11:32 board-write by ly:orch: changed T6 git-under-tent-freeze: profile none → solid, project none → closed-area, recipe none → darn
 - 12-13 11:32 board-write by ly:orch: changed T6 git-under-tent-freeze: handle E4 → T6, kind note → task, status none → draft
 - 12-13 11:32 board-write by ly:orch: changed E4 git-under-tent-freeze: body, triage_skip
+
+## farm-socket-peer-checks
+
+- 12-13 13:02 landing by ly:DOBBY: farm-socket-peer-checks: landed as f30a9882e197
+- 12-13 12:28 settle by ly:AUTONOMY: relayed ly:orch's answer to question #7702 to ly:farm-socket-peer-checks:darn, because the orch answered the forward of the question
+- 12-13 12:27 settle by ly:orch: decision add: Do not render tier commands in the listener, because The entry asks to weigh the command check against the farm sandbox first. Rendering in the listener bounds nothing the sandbox does not: the peer's own tree's tests run any code there anyway.
+- 12-13 12:27 settle by ly:orch: decision add: Worktree check only for tented peers, placed by the strand broker, because The peer's cwd from SO_PEERCRED is the peer's own choice and proves nothing; the identity record bound to its pane is outside every tent. An untented process of the user can already do anything, so checking it bounds nothing.
+- 12-13 12:27 settle by ly:AUTONOMY: handed question #7702 on to ly:orch, because the answerer escalated: The question asks design choices the record leaves open, and the answerer is not allowed to record a decision. The decision record's Scope, Decisions, Constraints and Acceptance criteria sections are empty, and the support log says it "was written from the board entry, with no interview". The run has no plan. 1) Worktree check. The entry says "Read the peer by SO_PEERCRED and refuse a LeaseRequest whose worktree is not the peer's own". It does not say how to find the peer's own worktree. The strand-broker placement, the new reed dependencies in farmlisten, and leaving untented peers unchecked are all open. Exempting untented peers also narrows the entry's refusal. 2) Command rendering. The entry asks the run to "weigh what the command check bounds against the farm sandbox before taking it on". It asks for the weighing but does not say who settles the outcome or what it should be. Declining drops half of the entry's idea and of its title ("render its tier commands in the listener"), so it is a scope decision for the orch. The asker's alternative (decline both and only document the bound) would drop the whole idea.
+- 12-13 12:27 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
+- 12-13 12:27 settle by ly:AUTONOMY: started an answerer for question #7702 from ly:farm-socket-peer-checks:darn, because the answerer-start row gives lym the start at the run's level
+- 12-13 12:24 run-start by ly:DOBBY: started the run's first pass
 
 ## E2 git-under-tent-f-followup-1aebb4
 
