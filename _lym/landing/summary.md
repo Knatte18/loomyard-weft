@@ -1,43 +1,35 @@
-# Retry a task start whose board push a held board lock deferred
+# Retry a task start deferred by a held board lock
 
-When the dobby starts a released task, the first pass's catch-up registers this machine on the board.
-If another board write holds the board lock through both of that write's push attempts,
-the write fails with "a held board lock deferred the push of the commit, and the board is still ahead of origin".
-The dobby read that as a refused start and posted a notice, after which someone had to run `lym board sync` and start the task again by hand.
-The failure is transient and its fix is mechanical, so the dobby now does both steps itself.
+A task start could fail because another write held the board lock while the start's catch-up pushed its own board write.
+The dobby treated this as a refused start and mailed the orch, although a board sync and a second start clear it.
+The dobby now does both itself:
+it starts the board's background pusher and starts the task again on its next tick, with no notice.
+A retry that fails another way is handled as any failing first pass is,
+and a second deferred push in a row is a refused start, with the usual notice.
 
-## What changes
+## How it works
 
-- `boardengine` declares `ErrPushDeferred`.
-  A board write other than a claim whose push stays deferred after its retry returns an error wrapping it, with unchanged text.
-- `battencli`'s `passExitCode` maps a catch-up refusal wrapping `ErrPushDeferred` to a new exit code,
-  `dobbyengine.PassExitBoardPushDeferred` (83).
-  Before this change the exit was `PassExitCatchUpRefused` (81).
-- `dobbyengine` answers the first such exit of a first pass for a board entry by calling a new seam, `Deps.SyncBoard`,
-  which the hub wiring sets to `boardengine.SpawnSync`.
-  It then records `StartState.BoardSynced` with no backoff and logs one line.
-  The next tick starts the task again, and no notice goes out.
-- A second such exit for the same entry is a refused start, with the usual notice and backoff.
-  So is one on a dobby with no `SyncBoard`.
-  A pass that claims the task clears the start record, `BoardSynced` included.
-  An entry change resets it too.
-- For a continue pass of a run, the new code counts as no failing pass and owes the catch-up, as `PassExitCatchUpRefused` does.
+- `boardengine.ErrPushDeferred` is a new sentinel for an owner write whose push stays deferred after its retry.
+  A run claim never returns it.
+  The message still names the way forward (run `lym board sync`, then re-run the verb).
+- A `lym batten run` pass whose catch-up hits that error exits with the new `PassExitBoardPushDeferred` (83)
+  instead of the general `PassExitCatchUpRefused` (81).
+  The dobby counts it as no failing pass.
+  On any pass of a claimed run it also owes the catch-up from origin, as the other catch-up exits do.
+- A first pass that left no status file is answered through the new `Deps.SyncBoard`, wired to `boardengine.SpawnSync`.
+  It does not owe the dobby's catch-up.
+  The sync is started, not awaited.
+- `StartState.BoardSynced` (`board_synced`) limits this to one retry:
+  a first pass of the entry that exits any other way clears it, and a changed entry gets its own retry.
+- A nil `SyncBoard`, a sync that does not start, or a start record that cannot be read or written
+  leaves the exit a refused start.
 
-## Design decisions
+The beam-worktree-gone code moves unchanged from `internal/dobbyengine/loop.go` to the new `worktreegone.go`.
 
-- The sync is spawned rather than run in the tick.
-  `boardengine.Sync` waits on the push lock with no bound, which would stall every other step of the dobby's tick.
-  The retry's own catch-up pulls and pushes the board as well, so the retry still goes through if the spawned sync has not finished.
-- `BoardSynced` lives in the persisted start record rather than in memory.
-  This way a dobby restart between the two exits does not grant a second silent retry.
+## To check
 
-## Tests
-
-- `TestStartReady_RefusalsAndBackoff` gains a case where a deferred-push first pass syncs once and starts again with no notice.
-  In the same case, a second deferred-push exit sends one notice and leaves a backoff.
-  It also gains a row where a deferred-push exit with no `SyncBoard` is a refused start.
-- `TestPassExitCode` gains a row mapping a wrapped `ErrPushDeferred` catch-up refusal to 83.
-- The `afterOwnerPush` table checks that the refused owner write wraps `ErrPushDeferred`.
+The new tests drive the retry with fake passes and a fake board sync;
+none of them holds a real board lock.
 
 ## Merge danger
 
