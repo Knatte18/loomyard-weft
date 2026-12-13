@@ -1,6 +1,6 @@
 # Tented broker test writes an approval entry into the user's real tenter store
 
-`broker-test-tenter-store` · Task · enhancement, creel, shuttle · running · Code-Burler-Fix
+`broker-test-tenter-store` · Task · enhancement, creel, shuttle · running · Code-Bouncer
 
 Imported from [issue #450](https://github.com/Knatte18/loomyard/issues/450).
 
