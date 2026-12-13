@@ -280,43 +280,6 @@
       "revised": "2026-12-13T14:56:42Z"
     },
     {
-      "id": 2773,
-      "handle": "B1",
-      "slug": "state-home-after-area",
-      "title": "Confirm LYM_STATE_HOME is still read now the area is gone",
-      "kind": "note",
-      "labels": [
-        "bug",
-        "cwd"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## Seen\n\n`remove-closed-area` (3f489b06d) removed the closed area, which set `LYM_STATE_HOME`, but `internal/standalonestate` still reads it.\nIts commit asks to confirm by hand whether that read should stay.\n\n## Idea\n\nCheck who else sets `LYM_STATE_HOME`; drop the read and its docs if nothing does, or name the remaining setter in its doc comment.\n",
-      "created": "2026-12-13T14:56:28Z",
-      "revised": "2026-12-13T14:56:39Z"
-    },
-    {
-      "id": 2774,
-      "handle": "B2",
-      "slug": "deploy-cell-silent-accept",
-      "title": "Refuse a newly written deploy@ autonomy cell instead of accepting it silently",
-      "kind": "note",
-      "labels": [
-        "bug",
-        "dobby",
-        "config"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## Seen\n\nThe skip in `internal/dobbyengine/autonomycells.go` that keeps a leftover `deploy` override from refusing config writes\nalso accepts a newly written `deploy@…` entry without a word (3f489b06d, under To check by hand).\n\n## Idea\n\nLet the skip cover only an entry already on disk before the change, and refuse or warn on a new `deploy@…` cell.\n",
-      "created": "2026-12-13T14:56:29Z",
-      "revised": "2026-12-13T14:56:40Z"
-    },
-    {
       "id": 2776,
       "handle": "E4",
       "slug": "loomyard-tenter-grants-lyt",
@@ -338,22 +301,25 @@
     },
     {
       "id": 2777,
-      "handle": "F1",
+      "handle": "T6",
       "slug": "sandbox-hub-writes-from-runs",
       "title": "Let a hub's runs write its own sandbox hubs' config and board",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "feature",
         "board",
         "config"
       ],
       "issues": [],
+      "recipe": "darn",
       "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\nlym refuses a run session writing hub-wide config or creating tasks on another hub.\nloomyard owns its sandbox hubs `lyt`, `cs` and `sbone`, and its runs should change their config, `_tenter/` policy and board themselves (operator, 2026-12-13);\ntoday only the orch can.\n\n## Idea\n\nA hub names the sandbox hubs it owns in its config, and lym lets that hub's run sessions make those writes on them,\nstill refusing them on every other hub.\n",
       "created": "2026-12-13T14:57:50Z",
-      "revised": "2026-12-13T14:57:50Z"
+      "revised": "2026-12-13T15:00:24Z",
+      "released": "2026-12-13T15:00:25Z",
+      "profile": "light"
     }
   ],
   "prime_owner": "neve",
