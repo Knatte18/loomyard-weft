@@ -1,6 +1,6 @@
 # Getting started omits the plugin install and two setup refusals
 
-`getting-started-setup-gaps` · Task · enhancement, docs · landing · Finalize
+`getting-started-setup-gaps` · Task · enhancement, docs · done
 
 The getting-started guide omits three things a new setup meets:
 
