@@ -30,6 +30,12 @@ The list of paths lives in one place in lym, so a newly found trigger file is on
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-13): Build the list and the landing refusal now; the read_only entries follow tenter
+
+Decision: Option (a) without the check-start guard. This run makes the one Go list of autorun paths and the Finalize refusal of a diff adding or changing a listed path, with an operator approval verb that refuses inside a tent. It adds no check-start guard that refuses a tented start. The grants.yaml read_only entries wait for tenter's lym-agent test data to change; file them as a board note naming that wait.
+
+Rationale: Under the shipped policy a refusing start guard would stop every tented start until the grants change lands. The landing refusal already keeps a planted autorun file off main, and the run cannot change the tenter hub, whose orch the parent asks for the test data change.
+
 ## Constraints
 
 ## Auto-mode assumptions
