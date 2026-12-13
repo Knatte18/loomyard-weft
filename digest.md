@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T16:58:33Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T16:58:56Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## tent-git-host-runs
@@ -399,6 +399,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-13 16:58 board-write by operator: changed T4 tent-git-host-runs: depends_on; removed T1 cross-hub-depends-on
 - 12-13 16:57 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-13 16:54 board-write by operator: created T4 tent-git-host-runs (task); created T6 tent-git-shim-broker (task); created T7 tent-git-grants-drop (task)
 - 12-13 16:45 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
