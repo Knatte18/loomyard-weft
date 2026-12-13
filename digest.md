@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T15:39:50Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T15:39:52Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## usage-records-per-fork
+
+- 12-13 15:39 landing by ly:DOBBY: usage-records-per-fork: landed as ee76369b3356
+- 12-13 15:15 run-start by ly:DOBBY: started the run's first pass
+- 12-13 15:15 board-write by ly:orch: changed T1 usage-records-per-fork: released, status draft → none
+- 12-13 15:15 board-write by ly:orch: changed T1 usage-records-per-fork: profile none → light, recipe none → darn
+- 12-13 15:15 board-write by ly:orch: changed T1 usage-records-per-fork: handle E3 → T1, kind note → task, status none → draft
+- 12-13 14:54 board-write by ly:orch: changed E3 usage-records-per-fork: depends_on
+- 12-13 14:54 board-write by ly:orch: created E3 usage-records-per-fork (note)
 
 ## F1 cross-hub-depends-on
 
@@ -54,15 +64,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 14:55 board-write by ly:orch: changed T2 tent-git-writes-via-broker: depends_on, handle E4 → T2, kind note → task, status none → draft
 - 12-13 12:23 board-write by ly:orch: changed E4 tent-git-writes-via-broker: depends_on
 - 12-13 12:23 board-write by ly:orch: created E4 tent-git-writes-via-broker (note)
-
-## usage-records-per-fork
-
-- 12-13 15:15 run-start by ly:DOBBY: started the run's first pass
-- 12-13 15:15 board-write by ly:orch: changed T1 usage-records-per-fork: released, status draft → none
-- 12-13 15:15 board-write by ly:orch: changed T1 usage-records-per-fork: profile none → light, recipe none → darn
-- 12-13 15:15 board-write by ly:orch: changed T1 usage-records-per-fork: handle E3 → T1, kind note → task, status none → draft
-- 12-13 14:54 board-write by ly:orch: changed E3 usage-records-per-fork: depends_on
-- 12-13 14:54 board-write by ly:orch: created E3 usage-records-per-fork (note)
 
 ## pusher-stall-stack-capture
 
