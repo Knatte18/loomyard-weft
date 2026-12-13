@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T12:11:34Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T12:13:11Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## pusher-hangs-after-wake
+
+- 12-13 12:13 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-13 11:42 run-start by ly:DOBBY: started the run's first pass
+- 12-13 11:42 board-write by ly:orch: changed T11 pusher-hangs-after-wake: released
+- 12-13 11:42 board-write by ly:orch: changed T11 pusher-hangs-after-wake: released, status draft → none
+- 12-13 11:42 board-write by ly:orch: created T11 pusher-hangs-after-wake (task)
 
 ## T5 remove-closed-area
 
@@ -45,13 +53,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 11:30 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-13 11:30 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-13 11:30 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter rulings at the decision escalation of round 1, whose one BLOCKING finding F1 the verifier closed. F3: accept the loss of folded board history to lym report, which folding the board branch (D1, D2, confirmed by the operator) implies, and make docs/overview.md and the # Raddle section of internal/reportengine/doc.go state that limit; the operator weighs it before turning fabric.bolt_squash on. F8: accept the gap of a read tip that itself folds, which keeps D6's ordinary replay, and record it in the Squash doc comment in internal/fabricengine/boltsquash.go; D2's cutoff rule stays unchanged.
-
-## pusher-hangs-after-wake
-
-- 12-13 11:42 run-start by ly:DOBBY: started the run's first pass
-- 12-13 11:42 board-write by ly:orch: changed T11 pusher-hangs-after-wake: released
-- 12-13 11:42 board-write by ly:orch: changed T11 pusher-hangs-after-wake: released, status draft → none
-- 12-13 11:42 board-write by ly:orch: created T11 pusher-hangs-after-wake (task)
 
 ## T10 tented-reed-builders-unrouted
 
