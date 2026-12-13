@@ -380,6 +380,27 @@
       "revised": "2026-12-13T19:51:28Z",
       "released": "2026-12-13T19:51:30Z",
       "profile": "solid"
+    },
+    {
+      "id": 2803,
+      "handle": "E2",
+      "slug": "board-page-farm-state",
+      "title": "Show the farm state and its throttle toggle on the board page",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "board",
+        "farm"
+      ],
+      "issues": [],
+      "depends_on": [
+        "farm-throttle-switch"
+      ],
+      "isolated": false,
+      "brief": "",
+      "body": "The operator wants the board page that `internal/boardserve` serves (the interactive README) to show what reed's status bar shows of the farm: whether a farm is connected, the `beam.gate_host` mode, and an active throttle with its end time, with the same throttle toggle, running the same verb as `lym gate farm throttle`.\nThe page's writes are board writes today, so this adds the first write that is not one.",
+      "created": "2026-12-13T19:51:41Z",
+      "revised": "2026-12-13T19:51:41Z"
     }
   ],
   "prime_owner": "neve",
