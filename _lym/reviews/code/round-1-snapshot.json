@@ -1,0 +1,15 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "b0b57eca1d7a0fa66e0ec8767d55eeab9d5cde9c",
+  "added_decisions": [
+    {
+      "title": "Worktree check only for tented peers, placed by the strand broker",
+      "digest": "d1384d39fa224d6565d593c59a47f0766fcad2099c352ef313a955d219f65a23"
+    },
+    {
+      "title": "Do not render tier commands in the listener",
+      "digest": "dd8b6d409548c3c386cdf19331346880fec8b3951a56d8768655424af418e583"
+    }
+  ]
+}
