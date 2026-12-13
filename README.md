@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-13 15:45 UTC; every age below is as of then.
+Rendered 2026-12-13 15:48 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -33,13 +33,13 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Route tented git writes through a git shim and the broker** | [`tent-git-writes-via-broker`](design-tent-git-writes-via-broker.md) | motif | Discussion-Burler-Review | neve | `A [1]` | 3h<br>49m | shuttle, creel, fabric, git |
+| T2 | **Route tented git writes through a git shim and the broker** | [`tent-git-writes-via-broker`](design-tent-git-writes-via-broker.md) | motif | Discussion-Burler-Review | neve | `A [1]` | 3h<br>52m | shuttle, creel, fabric, git |
 
 ### Research (1)
 
-| # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- |
-| R2 |  | **Trial agents under tenter on the sandbox hub lyt before any real hub**<br>• Step-by-step trial of agents under tenter on lyt, way out first | [`area-trial-lyt`](design-area-trial-lyt.md) |  | 6d<br>50m | shed, creel, slack, farm |
+| # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| R2 |  | **Trial agents under tenter on the sandbox hub lyt before any real hub**<br>• Step-by-step trial of agents under tenter on lyt, way out first | [`area-trial-lyt`](design-area-trial-lyt.md) | T4 |  | 6d<br>2m | shed, creel, slack, farm |
 
 ### Enhancements (3)
 
@@ -47,7 +47,7 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 | --- | --- | --- | --- | --- | --- | --- |
 | E1 |  | `parked` **Give a tented Codex session a chatgpt trusted route**<br>• **Parked**: Codex is disabled; not now (operator, 2026-12-11)<br>• chatgpt route, base URL on the command line, pinned token file under a placeholder lym fills | [`tented-codex-route`](design-tented-codex-route.md) |  | 2d<br>2d | codex, shuttle |
 | E2 |  | **Run quarry delta git through gitexec and the tent freeze** | [`git-under-tent-f-followup-1aebb4`](design-git-under-tent-f-followup-1aebb4.md) |  | 2h<br>1h | git, quarry |
-| E5 |  | **Mirror the tenter v0.4.0 lym-agent policy into the agent policy** | [`autorun-files-read-only-policy`](design-autorun-files-read-only-policy.md) |  | 2h<br>26m |  |
+| E5 |  | **Mirror the tenter v0.4.0 lym-agent policy into the agent policy** | [`autorun-files-read-only-policy`](design-autorun-files-read-only-policy.md) |  | 2h<br>28m |  |
 
 ## [P0 Root: entries under no project](project-root.md) (9)
 
@@ -58,14 +58,20 @@ Owner `neve`
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T3 | **Prove the kwinplace session-bus back channel live** | [`kwinplace-no-use-followup-7ae50c`](design-kwinplace-no-use-followup-7ae50c.md) | darn · driver | Darn-Write | neve | `A [1]` | 1d<br>1d | reed |
-| T4 | **Guard the shared account links around tented sessions** | [`account-links-tent-guard`](design-account-links-tent-guard.md) | darn · light | Code-Burler-Fix | neve | `A [1]` | 20m<br>20m | shuttle, claude |
-| T7 | **Let the orch take its own recommended option under full autonomy** | [`full-autonomy-orch-choice`](design-full-autonomy-orch-choice.md) | darn · solid | Code-Burler-Review | neve | `A [1]` | 17m<br>14m | orch |
+| T4 | **Guard the shared account links around tented sessions** | [`account-links-tent-guard`](design-account-links-tent-guard.md) | darn · light | Code-Burler-Fix | neve | `A [1]` | 22m<br>22m | shuttle, claude |
+| T7 | **Let the orch take its own recommended option under full autonomy** | [`full-autonomy-orch-choice`](design-full-autonomy-orch-choice.md) | darn · solid | Code-Burler-Fix | neve | `A [1]` | 19m<br>17m | orch |
+
+### Ready (1)
+
+| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T1 | **Wait on another hub entry or an operator step through depends_on** | [`cross-hub-depends-on`](design-cross-hub-depends-on.md) | darn · solid |  | 1 |  | 9m<br>0m | board, dobby |
 
 ### Draft (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T5 | `draft` **Sketch the hub view as static SVGs with the operator** | [`gui-sketches`](design-gui-sketches.md) | sampler |  |  |  | 49m<br>48m | board, docs |
+| T5 | `draft` **Sketch the hub view as static SVGs with the operator** | [`gui-sketches`](design-gui-sketches.md) | sampler |  |  |  | 51m<br>51m | board, docs |
 
 ### Research (1)
 
@@ -77,12 +83,6 @@ Owner `neve`
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| E3 |  | **Grant the owning hub's tented runs its sandbox hubs' paths** | [`sandbox-hub-writ-followup-5fdd82`](design-sandbox-hub-writ-followup-5fdd82.md) |  |  | 20m<br>20m | shuttle, config |
-| E4 |  | **Grant loomyard's tented agents the whole lyt hub** | [`loomyard-tenter-grants-lyt`](design-loomyard-tenter-grants-lyt.md) | R2 |  | 47m<br>47m | shuttle |
-| E6 |  | **Refuse sandbox-permitted writes to a hub's creel module** | [`sandbox-hub-writ-followup-f53f3c`](design-sandbox-hub-writ-followup-f53f3c.md) |  |  | 20m<br>20m | config, creel |
-
-### Features (1)
-
-| # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- |
-| F1 |  | **Let depends_on name another hub entry** | [`cross-hub-depends-on`](design-cross-hub-depends-on.md) |  | 6m<br>0m | board |
+| E3 |  | **Grant the owning hub's tented runs its sandbox hubs' paths** | [`sandbox-hub-writ-followup-5fdd82`](design-sandbox-hub-writ-followup-5fdd82.md) |  |  | 23m<br>23m | shuttle, config |
+| E4 |  | **Grant loomyard's tented agents the whole lyt hub** | [`loomyard-tenter-grants-lyt`](design-loomyard-tenter-grants-lyt.md) | R2 |  | 50m<br>50m | shuttle |
+| E6 |  | **Refuse sandbox-permitted writes to a hub's creel module** | [`sandbox-hub-writ-followup-f53f3c`](design-sandbox-hub-writ-followup-f53f3c.md) |  |  | 22m<br>22m | config, creel |
