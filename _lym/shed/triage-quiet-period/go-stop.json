@@ -10,6 +10,6 @@
     "class": "budget-escalation",
     "facts": {}
   },
-  "open": true,
+  "open": false,
   "opened": 2
 }
