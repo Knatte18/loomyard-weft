@@ -1,0 +1,16 @@
+{
+  "slug": "readme-current",
+  "handle": "T5",
+  "title": "Bring the README up to the tool as it stands",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "a07fa870a232e634000d75a9ace6e1a3785c6bf0",
+  "landing_time": "2026-12-13T11:39:24Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
