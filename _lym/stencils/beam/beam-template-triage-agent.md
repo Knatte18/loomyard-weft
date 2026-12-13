@@ -8,7 +8,7 @@
      {{.date}} the start's date, which opens a skip reason, {{.report_path}} the one file the agent writes,
      {{.parent_directive}} the hand-back variant of the shared parent directive rendered by internal/parentdirective,
      and {{.edit_directive}} the edit directive of the engine the prompt launches on, rendered by internal/editdirective.
-lym-stencil: sha256=3be1159d83d3a242f66e92a71ff5e3c3dc75757d64f1977037ac5d99f3aa14e4 build=8f1c87456132c4326827108a3cb70eb71d686608 time=2026-12-13T16:41:14Z -->
+lym-stencil: sha256=9a69dc30470496af5206b6322ca8c5602f712a7bf16d6aa9a957c72107ed2ff2 build=5f8ba2750f1aedb6a8f8a5b507028032e6427ce0 time=2026-12-13T19:20:33Z -->
 
 # Triage agent
 
@@ -43,7 +43,8 @@ Bug and enhancement notes are covered whatever the hub's triage types name, and 
 4. For a bundle, after the merges and before the promote, read the kept entry again.
    When it now carries `outsider_text`, leave the bundle a note and report it `waits`.
 5. Set no `depends_on` and release nothing: every task you make stays draft,
-   and the orch sets its `depends_on` and judges its release.
+   and the orch sets its `depends_on` and judges its release,
+   from the dobby's line about your report where that line asks for the release, and otherwise from the draft offer.
 6. Keep the task in its note's project, for a bundle the kept note's or a merged note's project,
    or in the project `board.bundled_fixes_project` names for bundled fixes, which `lym config board --print` shows.
 7. Give every write a `"why"` naming the notes and the rule that made it.
