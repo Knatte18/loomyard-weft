@@ -6306,3 +6306,4 @@
 {"time":"2026-12-13T17:20:43.625477876Z","id":"22be6e7c11760966","machine":"neve","actor":"ly:orch","handle":"T11","slug":"burler-audit-shell-var-dir","kind":"board-write","what":"changed T11 burler-audit-shell-var-dir: released, status draft → none","why":""}
 {"time":"2026-12-13T17:20:44.019493865Z","id":"ca99cc771ce72691","machine":"neve","actor":"ly:DOBBY","slug":"fixer-commit-staged-sweep","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-13T17:20:44.341532431Z","id":"bb63c66f11d49285","machine":"neve","actor":"ly:DOBBY","slug":"burler-audit-shell-var-dir","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-13T17:20:59.933763044Z","id":"8edd366516beae7d","machine":"neve","actor":"ly:AUTONOMY","kind":"settle","what":"mailed ly:orch the notice item with its info instruction","why":"the info verdict of the item's row","class":"lym-settle"}
