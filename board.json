@@ -210,7 +210,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\n`RecordSessionUsage` (`internal/shedadapters/sessionusage.go`) tallies every fork transcript into its parent session's one usage record, so no record names a fork.\nLens and check forks run as Claude Code Agent forks inside the reviewer or writer session and carry no lym role,\nso `lym report cost` cannot show what the lens and check forks cost apart from the reviewer's main session.\n\n## Idea\n\nThe session record gains a `forks` list, one entry per subagent transcript with its model, tokens and `cost_usd`,\nand a role such as `\u003csession role\u003e-fork` for a fork and `\u003csession role\u003e-subagent` for a fresh subagent.\nThe session's top-level totals stay forks-included, so existing reports keep their figures,\nand `lym report cost` moves the forks' cost from the main session's role to their own; a record without `forks` counts wholly under its role.\n",
-      "status": "landing · Finalize",
+      "status": "done",
       "created": "2026-12-13T14:54:38Z",
       "revised": "2026-12-13T15:15:10Z",
       "released": "2026-12-13T15:15:12Z",

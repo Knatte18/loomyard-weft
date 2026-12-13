@@ -1,6 +1,6 @@
 # Record each fork transcript apart in the session usage record
 
-`usage-records-per-fork` · Task · enhancement · landing · Finalize
+`usage-records-per-fork` · Task · enhancement · done
 
 ## Seen
 
