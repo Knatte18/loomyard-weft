@@ -1,6 +1,6 @@
 # Dobby retries a start that failed on a held board lock instead of mailing the orch
 
-`dobby-start-board-lock-retry` · Task · bug, dobby, board · starting · Seed-IDE
+`dobby-start-board-lock-retry` · Task · bug, dobby, board · running · Drift-Await
 
 ## Seen
 
