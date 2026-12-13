@@ -1,0 +1,643 @@
+diff --git a/cmd/lym/filelength_test.go b/cmd/lym/filelength_test.go
+index 84d259582..f4b704a06 100644
+--- a/cmd/lym/filelength_test.go
++++ b/cmd/lym/filelength_test.go
+@@ -52,7 +52,7 @@ var fileLengthRatchet = map[string]int{
+ 	"internal/shedadapters/bouncer.go":        2412,
+ 	"internal/sheddriver/drive.go":            1148,
+ 	"internal/shuttleengine/run.go":           1852,
+-	"internal/shuttleengine/send.go":          1088,
++	"internal/shuttleengine/send.go":          1037,
+ 	"internal/shuttleengine/wait.go":          2155,
+ 	"internal/websterengine/recoverbatch.go":  1037,
+ 	"internal/websterengine/runlevel.go":      1494,
+diff --git a/internal/creelcli/delivery.go b/internal/creelcli/delivery.go
+index cb9643443..d9401352d 100644
+--- a/internal/creelcli/delivery.go
++++ b/internal/creelcli/delivery.go
+@@ -536,8 +536,8 @@ func (d *hubDelivery) Interrupt(strand creelengine.Strand) error {
+ // A send that failed after the paste maps onto creelengine.ErrNotLanded instead.
+ // Its text sits in the operator's draft or among foreign text in the input box.
+ // Requeueing such an inject would type it again, whereas ErrBusy means nothing was typed.
+-// A command the provider took as a prompt passes through as a failed send:
+-// it never ran, so creel requeues it and types it again once the session is idle.
++// A command the provider took as a prompt passes through as a failed send, so creel requeues it.
++// Its retry types it again once the session is idle, unless the session has restarted for the command since.
+ func mapDeliveryError(err error) error {
+ 	switch {
+ 	case errors.Is(err, shuttleengine.ErrSentTextInDraft), errors.Is(err, shuttleengine.ErrForeignBoxText):
+diff --git a/internal/shuttleengine/claudeengine/doc.go b/internal/shuttleengine/claudeengine/doc.go
+index f44fc0ca9..6f09ffecf 100644
+--- a/internal/shuttleengine/claudeengine/doc.go
++++ b/internal/shuttleengine/claudeengine/doc.go
+@@ -513,6 +513,7 @@
+ // Anything else reads as a draft, so the reading fails closed.
+ // IdleSession, StrayInput and RunningTurn share one running-turn reading:
+ // the "esc to interrupt" hint matched over the whole capture.
++// QueuedInput reads a queued command from the "Queued · ctrl+x ctrl+s to send now" line under its message.
+ // RewindPicker and DismissiblePicker read a picker as shown only when its phrases are on screen and no input box is,
+ // so a transcript quoting a picker's text above a live box is not a picker.
+ //
+diff --git a/internal/shuttleengine/claudeengine/session.go b/internal/shuttleengine/claudeengine/session.go
+index 45d80e52b..e54ef2e6e 100644
+--- a/internal/shuttleengine/claudeengine/session.go
++++ b/internal/shuttleengine/claudeengine/session.go
+@@ -26,6 +26,7 @@ var (
+ 	_ shuttleengine.TextPaster       = (*Claude)(nil)
+ 
+ 	_ shuttleengine.InterruptGuard          = (*Claude)(nil)
++	_ shuttleengine.QueuedInputReader       = (*Claude)(nil)
+ 	_ shuttleengine.RewindPickerReader      = (*Claude)(nil)
+ 	_ shuttleengine.DismissiblePickerReader = (*Claude)(nil)
+ )
+@@ -38,6 +39,10 @@ var pastePlaceholderShape = regexp.MustCompile(`^\[Pasted text #\d+(?: \+(\d+) l
+ // runningTurnNeedle is the lowercase, whitespace-free form of Claude's running-turn hint.
+ const runningTurnNeedle = "esctointerrupt"
+ 
++// queuedInputNeedle is the lowercase, whitespace-free form of the line Claude Code draws under a message it queued:
++// `⎿  Queued · ctrl+x ctrl+s to send now`.
++const queuedInputNeedle = "⎿queued·ctrl+xctrl+stosendnow"
++
+ // rewindPickerNeedle is the lowercase, whitespace-free form of the subtitle of Claude's rewind picker.
+ const rewindPickerNeedle = "restorethecodeand/orconversationtothepointbefore"
+ 
+@@ -165,6 +170,28 @@ func (c *Claude) RunningTurn(capture string) bool {
+ 	return strings.Contains(normalizeCapture(capture), runningTurnNeedle)
+ }
+ 
++// QueuedInput reports whether capture shows command queued by Claude Code behind a running turn:
++// the queued hint's own line sits under a message that opens with the command's name.
++// Claude Code runs such input once the turn ends.
++// Only the name is compared, since Claude Code draws the message as markdown and wraps it.
++// Bound: a transcript quoting both the message line and the hint line reads as queued.
++func (c *Claude) QueuedInput(capture, command string) bool {
++	name, _, _ := strings.Cut(strings.TrimSpace(command), " ")
++	message := normalizeCapture(gateCaretMarker + name)
++	lines := strings.Split(capture, "\n")
++	underCommand := false
++	for i, line := range lines {
++		if normalized := normalizeCapture(line); strings.HasPrefix(normalized, gateCaretMarker) {
++			underCommand = strings.HasPrefix(normalized, message)
++		}
++		// The rest of the capture is matched, so a hint a narrow pane wraps still reads.
++		if underCommand && strings.HasPrefix(normalizeCapture(strings.Join(lines[i:], "\n")), queuedInputNeedle) {
++			return true
++		}
++	}
++	return false
++}
++
+ // RewindPicker reports whether capture shows Claude's rewind picker: its subtitle is on screen and the input box is not.
+ // The no-box condition keeps a transcript that quotes the subtitle above a live input box from reading as the picker.
+ // Bound: a release that rewords the subtitle leaves the picker undetected.
+diff --git a/internal/shuttleengine/claudeengine/session_test.go b/internal/shuttleengine/claudeengine/session_test.go
+index 25749ec64..522c5e2ec 100644
+--- a/internal/shuttleengine/claudeengine/session_test.go
++++ b/internal/shuttleengine/claudeengine/session_test.go
+@@ -143,6 +143,49 @@ func TestInterruptGuardReadings(t *testing.T) {
+ 	}
+ }
+ 
++func TestQueuedInput(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	rule := "────────────────────────────────"
++	tests := []struct {
++		name    string
++		capture string
++		want    bool
++	}{
++		{
++			name:    "the command queued behind a running turn, drawn as markdown and wrapped",
++			capture: "● Command completed\n❯ /compact Keep the lym reed attach command and all work\n  half done.\n  ⎿  Queued · ctrl+x ctrl+s to send now\n✽ Ionizing… (11s)\n" + rule + "\n❯ Press up to edit queued messages\n" + rule + "\n  esc to interrupt\n",
++			want:    true,
++		},
++		{
++			name:    "a hint a narrow pane wraps",
++			capture: "❯ /compact keep the plan\n  ⎿  Queued · ctrl+x ctrl+s to\n     send now\n" + rule + "\n❯ \n" + rule + "\n",
++			want:    true,
++		},
++		{
++			name:    "another message queued",
++			capture: "❯ check the log\n  ⎿  Queued · ctrl+x ctrl+s to send now\n" + rule + "\n❯ \n" + rule + "\n",
++		},
++		{
++			name:    "a transcript line quoting the hint under an earlier command",
++			capture: "❯ /compact keep the plan\n● The pane shows Queued · ctrl+x ctrl+s to send now\n" + rule + "\n❯ \n" + rule + "\n  ? for shortcuts\n",
++		},
++		{"turn running with nothing queued", readPaneFixture(t, "pane-turn-running.txt"), false},
++		{"idle empty box", readPaneFixture(t, "pane-idle-empty.txt"), false},
++	}
++	c := New()
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++
++			if got := c.QueuedInput(tt.capture, "/compact Keep the `lym reed attach` command and all work half done."); got != tt.want {
++				t.Errorf("QueuedInput = %v; want %v", got, tt.want)
++			}
++		})
++	}
++}
++
+ func TestDismissiblePicker(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+diff --git a/internal/shuttleengine/doc.go b/internal/shuttleengine/doc.go
+index 706e9d7c4..fbda87926 100644
+--- a/internal/shuttleengine/doc.go
++++ b/internal/shuttleengine/doc.go
+@@ -362,6 +362,9 @@
+ // Runner.TurnOnRemoteControl and Runner.AwaitRemoteControl report a connection only once the provider records one,
+ // so a connection the provider refuses, such as by an organization's policy, reads as none.
+ // A command taken as a prompt fails with ErrCommandTakenAsPrompt instead of confirming.
++// A command the pane shows queued behind a running turn is not taken as a prompt;
++// the provider runs it once that turn ends.
++// A retried clear or compact types nothing when the session has restarted for it since the earlier paste.
+ // Every interrupt goes through a pane guard that sends the key only to a running turn;
+ // a pane with no running turn gets no key and ErrNoRunningTurn, and an open rewind picker fails with ErrRewindPickerOpen.
+ //
+diff --git a/internal/shuttleengine/engine.go b/internal/shuttleengine/engine.go
+index 83a363ed5..0028cf007 100644
+--- a/internal/shuttleengine/engine.go
++++ b/internal/shuttleengine/engine.go
+@@ -590,6 +590,13 @@ type InterruptGuard interface {
+ 	InterruptSettle() time.Duration
+ }
+ 
++// QueuedInputReader is an optional capability an engine may implement:
++// the provider's reading of whether a pane shows input it queued behind a running turn, to run once that turn ends.
++type QueuedInputReader interface {
++	// QueuedInput reports whether capture shows command queued behind a running turn.
++	QueuedInput(capture, command string) bool
++}
++
+ // RewindPickerReader is an optional capability an engine may implement:
+ // the provider's reading of whether a pane shows its rewind picker in place of its input box.
+ type RewindPickerReader interface {
+diff --git a/internal/shuttleengine/run.go b/internal/shuttleengine/run.go
+index 1c37e1409..b8e05fef0 100644
+--- a/internal/shuttleengine/run.go
++++ b/internal/shuttleengine/run.go
+@@ -1729,7 +1729,7 @@ func sendVerified(sc sendContext, text string) error {
+ // A send that does not land fails with ErrSubmissionNotLanded, after clearUnlandedText has emptied a box holding exactly this send's own text where the engine can.
+ // An engine that also implements TextPaster and SessionCycler is written to through pasteVerified instead: one paste through reed, then confirmPasted, with no Escape and no typed keys.
+ // A send into a run with a record first appends text to the run's sent-texts file, so the run's turn starts that no send typed read as operator instructions.
+-// A paste that may have left its text in the box is recorded in the run's pending-send file, and the retry of the same text types nothing when a turn has started since.
++// A send left in the box or taken as a prompt is recorded as pending; its retry types nothing once seen to take effect.
+ // An engine without the capability plays ComposeSend and keeps the appearance-only check with no window,
+ // so a text that collapses into a paste placeholder is never confirmed there and relies on the engine's own pacing.
+ //
+diff --git a/internal/shuttleengine/rundir.go b/internal/shuttleengine/rundir.go
+index fdb5e3b13..db6814fa2 100644
+--- a/internal/shuttleengine/rundir.go
++++ b/internal/shuttleengine/rundir.go
+@@ -298,9 +298,11 @@ func loadRunState(runDir string) (RunState, bool, error) {
+ // It is a file of its own so its writes never race run.json's writers.
+ const pendingSendFileName = "pending-send.json"
+ 
+-// pendingSend records a send that may have left its text in the strand's input box.
++// pendingSend records a send that may have left its text in the strand's input box,
++// or a command the provider took as a prompt.
+ // EventsOffset is the events-file size just before the text was written,
+-// so a later turn start past it reads as the text going out.
++// so a later turn start past it reads as the text having taken effect;
++// for a command, a session start of its landing source past it does.
+ type pendingSend struct {
+ 	Text         string `json:"text"`
+ 	EventsOffset int64  `json:"eventsOffset"`
+diff --git a/internal/shuttleengine/send.go b/internal/shuttleengine/send.go
+index 3f409eda0..cdc9aec2f 100644
+--- a/internal/shuttleengine/send.go
++++ b/internal/shuttleengine/send.go
+@@ -597,6 +597,7 @@ var ErrForeignBoxText = fmt.Errorf("%w: the input box holds text that is not thi
+ // That turn start has no instruction, or the command's text as one.
+ // The provider took the text as a prompt, so the command never ran.
+ // A provider does this to a slash command behind leading whitespace.
++// A command the pane shows queued behind a running turn is not one, since the provider runs it once that turn ends.
+ // The agent got the text as an instruction and nothing else was typed;
+ // the caller may send the command again once the session is idle.
+ var ErrCommandTakenAsPrompt = errors.New("shuttle: the command reached the agent as a prompt and did not run")
+@@ -606,7 +607,8 @@ var ErrCommandTakenAsPrompt = errors.New("shuttle: the command reached the agent
+ // otherwise the box is settled first, so the guarded Enter lands on a redrawn box.
+ // The send's window opens before the paste and is cut to the send's deadline.
+ // A send that starts no turn clears the box right before its paste.
+-// A send into a strand with no run record keeps no pending-send record, since it has no run directory.
++// A send whose text may sit in the box, or a command taken as a prompt, keeps a pending-send record for its retry.
++// A send into a strand with no run record keeps none, since it has no run directory.
+ func pasteVerified(sc sendContext, paster TextPaster, reader InputBoxReader, text string) error {
+ 	closeAt := sc.clock.Now().Add(submitConfirmTimeout(sc.cfg))
+ 	if !sc.deadline.IsZero() && sc.deadline.Before(closeAt) {
+@@ -628,7 +630,7 @@ func pasteVerified(sc sendContext, paster TextPaster, reader InputBoxReader, tex
+ 		return fmt.Errorf("shuttle: paste text: %w", err)
+ 	}
+ 	err := settleAndConfirmPasted(sc, paster, reader, text, sentAt, closeAt)
+-	if !sc.recordless && (errors.Is(err, ErrSentTextInDraft) || errors.Is(err, ErrSubmissionNotLanded)) {
++	if !sc.recordless && (errors.Is(err, ErrSentTextInDraft) || errors.Is(err, ErrSubmissionNotLanded) || errors.Is(err, ErrCommandTakenAsPrompt)) {
+ 		if saveErr := savePendingSend(sc.runDir, pendingSend{Text: text, EventsOffset: sentAt}); saveErr != nil {
+ 			logger.Warn("shuttle: pending send not recorded, a retry may type the text twice", "strandGUID", sc.guid, "error", saveErr)
+ 		}
+@@ -711,9 +713,11 @@ func sendSequence(sc sendContext, inputs []PaneInput) error {
+ // retryLanded reports whether the pending-send record of an earlier failed send shows that its text went out,
+ // so the retry types nothing.
+ // The record is cleared whatever it says.
+-// It reads as landed when the events file holds a turn start past the recorded offset;
++// A text that starts a turn reads as landed when the events file holds a turn start past the recorded offset;
+ // that turn start is the text going out with the draft or with an Enter the operator pressed.
+-// A text that starts no turn never reads as landed, since a turn start past the offset is some other turn.
++// A text that starts no turn reads as landed only when a session start of the send's landing source lies past the offset:
++// the command took effect, so a clear or a compact never runs twice.
++// Without a landing source it never reads as landed, since a turn start past the offset is some other turn.
+ // A record for another text, an unreadable record and one that cannot be cleared read as not landed;
+ // the last two are logged at Warn, so a broken file never wedges a strand.
+ func retryLanded(sc sendContext, text string) bool {
+@@ -732,7 +736,13 @@ func retryLanded(sc sendContext, text string) bool {
+ 		logger.Warn("shuttle: pending send not cleared, sending as usual", "strandGUID", sc.guid, "error", err)
+ 		return false
+ 	}
+-	return pending.Text == text && !sc.startsNoTurn && turnStartedSince(sc.engine, sc.eventsPath, pending.EventsOffset)
++	if pending.Text != text {
++		return false
++	}
++	if sc.startsNoTurn {
++		return sc.landingStart != "" && sessionStartedSince(sc.engine, sc.eventsPath, pending.EventsOffset, sc.landingStart)
++	}
++	return turnStartedSince(sc.engine, sc.eventsPath, pending.EventsOffset)
+ }
+ 
+ // confirmPasted returns nil once the paste is seen to land, and an error when it is not.
+@@ -742,8 +752,9 @@ func retryLanded(sc sendContext, text string) bool {
+ // For a send that starts no turn, only a turn start whose instruction is empty or the pasted text counts:
+ // a provider records no instruction for a slash command it took as a prompt,
+ // and the send fails with ErrCommandTakenAsPrompt.
+-// A turn start with another instruction, such as an operator's prompt, is no signal for such a send;
+-// the checks below decide it.
++// When the pane then shows the command queued behind a running turn, the send does not fail:
++// the provider runs it once that turn ends, and no later turn start, box reading or window close fails the send.
++// A turn start with another instruction, such as an operator's prompt, is no signal; the checks below decide it.
+ // When landingStart is set and the engine parses session signals, a session start of that source past sentAt does too.
+ // For such a send, an empty box does not end the reads: the Enter is taken as sent, and later reads send no key.
+ // The reads go on until a landing shows, or the window or read cap runs out; then the send returns nil.
+@@ -759,13 +770,15 @@ func confirmPasted(sc sendContext, paster TextPaster, reader InputBoxReader, tex
+ 	settle := reader.SubmitSettle()
+ 	interval := settle
+ 	maxReads := windowPollCap(submitConfirmTimeout(sc.cfg), idlePollInitial)
+-	submitted := false
++	submitted, queued := false, false
+ 	for read := 1; ; read++ {
+ 		wait := min(interval, closeAt.Sub(sc.clock.Now()))
+ 		sc.clock.Sleep(max(wait, settle))
+ 		if sc.startsNoTurn {
+-			if commandTurnStartedSince(sc.engine, sc.eventsPath, sentAt, text) {
+-				return withPaneTail(fmt.Errorf("%w: a turn started after the paste of %q", ErrCommandTakenAsPrompt, text), "", sc)
++			if !queued && commandTurnStartedSince(sc.engine, sc.eventsPath, sentAt, text) {
++				if queued = commandQueued(sc, text); !queued {
++					return withPaneTail(fmt.Errorf("%w: a turn started after the paste of %q", ErrCommandTakenAsPrompt, text), "", sc)
++				}
+ 			}
+ 		} else if turnStartedSince(sc.engine, sc.eventsPath, sentAt) {
+ 			return nil
+@@ -786,6 +799,7 @@ func confirmPasted(sc sendContext, paster TextPaster, reader InputBoxReader, tex
+ 				if _, err := guardedEnter(sc); err != nil {
+ 					return err
+ 				}
++			case queued:
+ 			case strings.Contains(box, normalized):
+ 				return withPaneTail(fmt.Errorf("%w: the input box holds %q", ErrSentTextInDraft, strings.TrimSpace(boxText)), "", sc)
+ 			default:
+@@ -793,7 +807,7 @@ func confirmPasted(sc sendContext, paster TextPaster, reader InputBoxReader, tex
+ 			}
+ 		}
+ 		if windowClosed(sc.clock, closeAt) || read >= maxReads {
+-			if submitted {
++			if submitted || queued {
+ 				return nil
+ 			}
+ 			reason := fmt.Errorf("%w: the pasted text is still pending, or its box unreadable, after %d read(s) within the %s submit window", ErrSubmissionNotLanded, read, submitConfirmTimeout(sc.cfg))
+@@ -959,71 +973,6 @@ func eventsSize(path string) int64 {
+ 	return info.Size()
+ }
+ 
+-// turnStartedSince reports whether the events file holds a turn_start past byte offset.
+-// An engine that cannot parse session signals, or an unreadable events file, reports false.
+-func turnStartedSince(engine Engine, eventsPath string, offset int64) bool {
+-	return turnStartMatchedSince(engine, eventsPath, offset, func(SessionSignal) bool { return true })
+-}
+-
+-// promptTurnStartedSince reports whether the events file holds a turn start past byte offset.
+-// Its instruction is promptLine, trimmed; a turn the operator or another send started never counts as the prompt's.
+-// An engine that cannot parse session signals, or an unreadable events file, reports false.
+-func promptTurnStartedSince(engine Engine, eventsPath string, offset int64, promptLine string) bool {
+-	instruction := strings.TrimSpace(promptLine)
+-	return turnStartMatchedSince(engine, eventsPath, offset, func(signal SessionSignal) bool { return signal.Instruction == instruction })
+-}
+-
+-// commandTurnStartedSince reports whether the events file holds a turn start past byte offset.
+-// Its instruction must be empty or command, trimmed.
+-// A provider records no instruction for a slash command it took as a prompt, and a turn an operator typed carries one.
+-// An engine that cannot parse session signals, or an unreadable events file, reports false.
+-func commandTurnStartedSince(engine Engine, eventsPath string, offset int64, command string) bool {
+-	instruction := strings.TrimSpace(command)
+-	return turnStartMatchedSince(engine, eventsPath, offset, func(signal SessionSignal) bool {
+-		return signal.Instruction == "" || signal.Instruction == instruction
+-	})
+-}
+-
+-// turnStartMatchedSince reports whether the events file holds a turn start past byte offset that match accepts.
+-// An engine that cannot parse session signals, or an unreadable events file, reports false.
+-func turnStartMatchedSince(engine Engine, eventsPath string, offset int64, match func(SessionSignal) bool) bool {
+-	parser, ok := engine.(SessionSignalParser)
+-	if !ok {
+-		return false
+-	}
+-	data, err := os.ReadFile(eventsPath)
+-	if err != nil || offset > int64(len(data)) {
+-		return false
+-	}
+-	signals, _ := parser.ParseSessionSignals(data[offset:])
+-	for _, signal := range signals {
+-		if signal.Kind == SessionSignalTurnStart && match(signal) {
+-			return true
+-		}
+-	}
+-	return false
+-}
+-
+-// sessionStartedSince reports whether the events file holds a session-start signal of source past byte offset.
+-// An engine that cannot parse session signals, or an unreadable events file, reports false.
+-func sessionStartedSince(engine Engine, eventsPath string, offset int64, source SessionStartSource) bool {
+-	parser, ok := engine.(SessionSignalParser)
+-	if !ok {
+-		return false
+-	}
+-	data, err := os.ReadFile(eventsPath)
+-	if err != nil || offset > int64(len(data)) {
+-		return false
+-	}
+-	signals, _ := parser.ParseSessionSignals(data[offset:])
+-	for _, signal := range signals {
+-		if signal.Kind == SessionSignalSessionStart && signal.Source == source {
+-			return true
+-		}
+-	}
+-	return false
+-}
+-
+ // sendWithin sends text for the gated wait loop, validating it and holding sendMu for the send.
+ // The send's deadline is the run's, so the idle wait and the submit window both end by the run deadline.
+ // The idle wait shares the loop's turn-start hold,
+diff --git a/internal/shuttleengine/sendsignals.go b/internal/shuttleengine/sendsignals.go
+new file mode 100644
+index 000000000..8e1a15800
+--- /dev/null
++++ b/internal/shuttleengine/sendsignals.go
+@@ -0,0 +1,94 @@
++// sendsignals.go holds the readings a verified send takes after its text goes out:
++// the turn starts and session starts the events file holds past the send's offset,
++// and the pane's reading of a command queued behind a running turn.
++
++package shuttleengine
++
++import (
++	"os"
++	"strings"
++
++	"github.com/Knatte18/loomyard/internal/logger"
++)
++
++// turnStartedSince reports whether the events file holds a turn_start past byte offset.
++// An engine that cannot parse session signals, or an unreadable events file, reports false.
++func turnStartedSince(engine Engine, eventsPath string, offset int64) bool {
++	return turnStartMatchedSince(engine, eventsPath, offset, func(SessionSignal) bool { return true })
++}
++
++// promptTurnStartedSince reports whether the events file holds a turn start past byte offset.
++// Its instruction is promptLine, trimmed; a turn the operator or another send started never counts as the prompt's.
++// An engine that cannot parse session signals, or an unreadable events file, reports false.
++func promptTurnStartedSince(engine Engine, eventsPath string, offset int64, promptLine string) bool {
++	instruction := strings.TrimSpace(promptLine)
++	return turnStartMatchedSince(engine, eventsPath, offset, func(signal SessionSignal) bool { return signal.Instruction == instruction })
++}
++
++// commandTurnStartedSince reports whether the events file holds a turn start past byte offset.
++// Its instruction must be empty or command, trimmed.
++// A provider records no instruction for a slash command it took as a prompt, and a turn an operator typed carries one.
++// An engine that cannot parse session signals, or an unreadable events file, reports false.
++func commandTurnStartedSince(engine Engine, eventsPath string, offset int64, command string) bool {
++	instruction := strings.TrimSpace(command)
++	return turnStartMatchedSince(engine, eventsPath, offset, func(signal SessionSignal) bool {
++		return signal.Instruction == "" || signal.Instruction == instruction
++	})
++}
++
++// turnStartMatchedSince reports whether the events file holds a turn start past byte offset that match accepts.
++// An engine that cannot parse session signals, or an unreadable events file, reports false.
++func turnStartMatchedSince(engine Engine, eventsPath string, offset int64, match func(SessionSignal) bool) bool {
++	parser, ok := engine.(SessionSignalParser)
++	if !ok {
++		return false
++	}
++	data, err := os.ReadFile(eventsPath)
++	if err != nil || offset > int64(len(data)) {
++		return false
++	}
++	signals, _ := parser.ParseSessionSignals(data[offset:])
++	for _, signal := range signals {
++		if signal.Kind == SessionSignalTurnStart && match(signal) {
++			return true
++		}
++	}
++	return false
++}
++
++// sessionStartedSince reports whether the events file holds a session-start signal of source past byte offset.
++// An engine that cannot parse session signals, or an unreadable events file, reports false.
++func sessionStartedSince(engine Engine, eventsPath string, offset int64, source SessionStartSource) bool {
++	parser, ok := engine.(SessionSignalParser)
++	if !ok {
++		return false
++	}
++	data, err := os.ReadFile(eventsPath)
++	if err != nil || offset > int64(len(data)) {
++		return false
++	}
++	signals, _ := parser.ParseSessionSignals(data[offset:])
++	for _, signal := range signals {
++		if signal.Kind == SessionSignalSessionStart && signal.Source == source {
++			return true
++		}
++	}
++	return false
++}
++
++// commandQueued reports whether sc's pane shows command queued by the provider behind a running turn.
++// Only an engine with QueuedInputReader reads it.
++// A pasted command read so has not failed: the provider runs it once that turn ends.
++// An engine without the reading, and a pane that cannot be captured, read as nothing queued.
++func commandQueued(sc sendContext, command string) bool {
++	reader, ok := sc.engine.(QueuedInputReader)
++	if !ok {
++		return false
++	}
++	capture, err := sc.reed.CapturePane(sc.guid)
++	if err != nil || !reader.QueuedInput(capture, command) {
++		return false
++	}
++	logger.Info("shuttle: the pasted command is queued behind a running turn, so the turn start past the paste is not its own", "strandGUID", sc.guid, "command", command)
++	return true
++}
+diff --git a/internal/shuttleengine/session_test.go b/internal/shuttleengine/session_test.go
+index 83172300d..1deb8a5c1 100644
+--- a/internal/shuttleengine/session_test.go
++++ b/internal/shuttleengine/session_test.go
+@@ -545,6 +545,11 @@ func (e *slashPasteEngine) ParseSessionSignals(data []byte) ([]SessionSignal, in
+ 	return signals, end
+ }
+ 
++// QueuedInput reads a capture ending "QUEUED <command>" as a pane showing command queued behind a running turn.
++func (e *slashPasteEngine) QueuedInput(capture, command string) bool {
++	return strings.HasSuffix(capture, "QUEUED "+command)
++}
++
+ // pasteLineReed is a fakeReed that appends line to the events file after every paste.
+ // The provider's hook appends such a line when a pasted command restarts the session.
+ // An empty line appends nothing.
+@@ -681,6 +686,8 @@ func newSlashPasteRunnerAppending(t *testing.T, box string, active bool, pasteLi
+ // A session-start line of landing appended by the paste confirms the send at its first read.
+ // A line of other, or none, leaves the send waiting out the whole submit window before the empty box confirms it.
+ // A line of landing already in the events file before the send is older than the pre-send offset and is waited out too.
++// A pending record of the command with a line of landing past its offset shows the command took effect:
++// the retry types nothing and confirms at once.
+ // An engine that parses no session signals confirms on the empty box at once.
+ // A box that reads empty after the paste stays confirmed when it then holds other text.
+ // The same holds when an operator types during a compaction, when the box holds sentText, or when it cannot be read.
+@@ -690,18 +697,21 @@ func checkLandingStartConfirmation(t *testing.T, landing, other SessionStartSour
+ 	t.Helper()
+ 	window := submitConfirmTimeout(Config{SubmitConfirmTimeoutS: 30})
+ 	tests := []struct {
+-		name       string
+-		priorLine  string
+-		pasteLine  string
+-		parserless bool
+-		afterPaste []inputBoxAnswer
+-		wantWait   bool
+-		wantErr    error
++		name        string
++		priorLine   string
++		pasteLine   string
++		parserless  bool
++		pending     bool
++		afterPaste  []inputBoxAnswer
++		wantWait    bool
++		wantUntyped bool
++		wantErr     error
+ 	}{
+ 		{name: "a session start of the matching source confirms the send at once", pasteLine: "SESSIONSTART:" + string(landing)},
+ 		{name: "a session start of the other source is waited out", pasteLine: "SESSIONSTART:" + string(other), wantWait: true},
+ 		{name: "no session start confirms on the empty box once the window closes", wantWait: true},
+ 		{name: "a session start of the matching source before the send is waited out", priorLine: "SESSIONSTART:" + string(landing), wantWait: true},
++		{name: "a pending record of the command with a session start of the matching source since types nothing", priorLine: "SESSIONSTART:" + string(landing), pending: true, wantUntyped: true},
+ 		{name: "an engine that parses no session signals confirms on the empty box at once", parserless: true},
+ 		{name: "a box that read empty and then holds the operator's draft confirms once the window closes", afterPaste: []inputBoxAnswer{{"", true}, {"the operator's draft", true}}, wantWait: true},
+ 		{name: "a box holding the operator's draft before any empty read fails as foreign text", afterPaste: []inputBoxAnswer{{"the operator's draft", true}}, wantErr: ErrForeignBoxText},
+@@ -716,11 +726,23 @@ func checkLandingStartConfirmation(t *testing.T, landing, other SessionStartSour
+ 				shape = parserlessPasteShape
+ 			}
+ 			runner, reed, runDir, clock := newSlashPasteRunnerAppending(t, "", false, tt.pasteLine, shape, tt.afterPaste)
++			eventsPath := filepath.Join(runDir, eventsFileName)
++			if tt.pending {
++				if err := savePendingSend(runDir, pendingSend{Text: sentText, EventsOffset: eventsSize(eventsPath)}); err != nil {
++					t.Fatalf("savePendingSend: %v", err)
++				}
++			}
+ 			if tt.priorLine != "" {
+-				appendEventsLine(t, filepath.Join(runDir, eventsFileName), tt.priorLine)
++				appendEventsLine(t, eventsPath, tt.priorLine)
+ 			}
+ 			start := clock.Now()
+ 			err := call(runner)
++			if tt.wantUntyped {
++				if err != nil || len(reed.PasteSubmitCalls) != 0 || len(sentCalls(reed)) != 0 {
++					t.Errorf("error = %v, PasteSubmit calls = %+v, sent calls = %v; want nil and nothing typed", err, reed.PasteSubmitCalls, sentCalls(reed))
++				}
++				return
++			}
+ 			checkClearBeforePaste(t, reed)
+ 			if tt.wantErr != nil {
+ 				if !errors.Is(err, tt.wantErr) {
+@@ -752,8 +774,10 @@ func checkLandingStartConfirmation(t *testing.T, landing, other SessionStartSour
+ // An engine with no input-box clear pastes the command once and sends no key.
+ // A pending record of the command with a turn started since is another turn, so the command is still pasted.
+ // A turn start the paste writes with no instruction fails the send with ErrCommandTakenAsPrompt.
+-// That is how a slash command read as a prompt is recorded.
++// That is how a slash command read as a prompt is recorded, and the failure leaves a pending record of the command.
+ // A turn start with another instruction is no signal, and the empty box confirms the command.
++// Nor is a turn start with no instruction while the pane shows the command queued behind a running turn.
++// A command seen queued stays confirmed when the box then holds other text.
+ func checkPastedSessionCommand(t *testing.T, wantText string, call func(*Runner) error) {
+ 	t.Helper()
+ 	otherTurn := "START:an unrelated prompt"
+@@ -769,8 +793,10 @@ func checkPastedSessionCommand(t *testing.T, wantText string, call func(*Runner)
+ 		shape         pasteEngineShape
+ 		pending       bool
+ 		pasteLine     string
++		pane          string
+ 		wantHeld      bool
+ 		wantErr       error
++		wantPending   bool
+ 	}{
+ 		{name: "an empty box pastes the command once"},
+ 		{name: "a drafted box holds the command", box: "a half-written draft", wantHeld: true},
+@@ -781,13 +807,18 @@ func checkPastedSessionCommand(t *testing.T, wantText string, call func(*Runner)
+ 		{name: "a failed clear key pastes nothing", keyErr: keyErr, wantErr: keyErr},
+ 		{name: "an engine with no input-box clear pastes the command once with no key", shape: clearlessPasteShape},
+ 		{name: "a pending record of the command with a turn started since pastes it afresh", pending: true},
+-		{name: "a turn the paste started with no instruction fails the command as taken for a prompt", pasteLine: "START", wantErr: ErrCommandTakenAsPrompt},
++		{name: "a turn the paste started with no instruction fails the command as taken for a prompt", pasteLine: "START", wantErr: ErrCommandTakenAsPrompt, wantPending: true},
+ 		{name: "a turn the paste started with another instruction leaves the command confirmed", pasteLine: otherTurn},
++		{name: "a turn start with no instruction beside the command shown queued leaves the command confirmed", pasteLine: "START", pane: "IDLE QUEUED"},
++		{name: "a command shown queued stays confirmed over an operator's text in the box", pasteLine: "START", pane: "IDLE QUEUED", afterPaste: []inputBoxAnswer{{"the operator's draft", true}}},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+ 			runner, reed, runDir, _ := newSlashPasteRunnerAppending(t, tt.box, tt.active, tt.pasteLine, tt.shape, tt.afterPaste, tt.boxAtClear...)
++			if tt.pane != "" {
++				reed.CaptureQueue = []string{tt.pane + " " + wantText}
++			}
+ 			if tt.activeAtClear {
+ 				reed.ActiveQueue = []bool{false, true}
+ 			}
+@@ -833,6 +864,9 @@ func checkPastedSessionCommand(t *testing.T, wantText string, call func(*Runner)
+ 				if !errors.Is(err, tt.wantErr) {
+ 					t.Errorf("error = %v, want one wrapping %v", err, tt.wantErr)
+ 				}
++				if pending, found, loadErr := loadPendingSend(runDir); tt.wantPending && (loadErr != nil || !found || pending.Text != wantText) {
++					t.Errorf("pending send = %+v, %v, %v; want a record of %q", pending, found, loadErr, wantText)
++				}
+ 				return
+ 			}
+ 			if err != nil {
+diff --git a/pattern/PATTERN-reed-panes.md b/pattern/PATTERN-reed-panes.md
+index 294ad78fe..623e112e2 100644
+--- a/pattern/PATTERN-reed-panes.md
++++ b/pattern/PATTERN-reed-panes.md
+@@ -73,10 +73,13 @@ A character that survives is submitted at the head of the message.
+   it stands behind reed's own activity check and goes out as the same paste-submit.
+ - lym sends its own Enter only into a box that holds exactly the sent text or the provider's placeholder for it.
+   A box holding anything else, the sent text beside a draft included, gets no key.
+-- A send that may leave its text in the box records `{text, events offset}` in the run directory's `pending-send.json`.
+-  The next send to the strand reads it:
+-  the same text with a turn start past the offset went out already and types nothing;
+-  otherwise the send types as usual.
++- A send that may leave its text in the box, and a command the provider took as a prompt,
++  record `{text, events offset}` in the run directory's `pending-send.json`.
++  The next send to the strand reads it.
++  The same text types nothing when its effect lies past the offset:
++  a turn start for a text that starts a turn,
++  and a session start of the command's landing source for a command that has one (clear, compact).
++  Otherwise the send types as usual.
+ - A send to a strand with no run record takes the pane-only readiness reading and keeps no pending-send record.
+   It never clears its unlanded text, so the next send holds on the non-empty box.
+ - `Runner.InterruptRestoring` is a second bounded clear.
