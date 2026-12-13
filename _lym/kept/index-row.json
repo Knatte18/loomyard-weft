@@ -1,0 +1,18 @@
+{
+  "slug": "bolt-squash-daily",
+  "handle": "T7",
+  "title": "Fold the board branch's history daily from the prime dobby, verified and pushed leased",
+  "recipe": "arras",
+  "parent_branch": "main",
+  "landing_commit": "1620e59267d34e0e970869b210159becc4414f68",
+  "landing_time": "2026-12-13T11:39:24Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
