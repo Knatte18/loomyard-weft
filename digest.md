@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T19:57:07Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T19:57:42Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T5 gui-sketches
@@ -614,6 +614,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-13 19:57 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `hub-view-farm-state`; notes gone: none, because hub-view-farm-state carries depends_on (farm-throttle-switch, gui-sketches), so it joins no group; no task was made and nothing on the board changed.
 - 12-13 19:46 board-write by operator: changed F1 harness-gap-survey-decisions: depends_on; removed T1 harness-gap-survey
 - 12-13 19:46 board-write by operator: changed T13 triage-agent-bundle-title: depends_on; removed T12 dobby-start-board-lock-retry
 - 12-13 19:21 board-write by operator: changed T12 dobby-start-board-lock-retry: depends_on; removed T3 triage-release-at-full
