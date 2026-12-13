@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T15:19:25Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T15:24:52Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## sandbox-hub-writes-from-runs
+
+- 12-13 15:24 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter rulings: F3 accepted as (a), the _tenter/ policy stays operator-edited and operator-approved as docs/overview.md already states, so no lym guard is left to lift; F4 accepted as (a), the sandbox permit guards a mistaken write, not a determined agent, as internal/sandboxhub's package doc states. No BLOCKING finding open, live gate green, judge verdict CONVERGED, fixer closed F1, F2, F5, F6, F7.
+- 12-13 15:00 run-start by ly:DOBBY: started the run's first pass
+- 12-13 15:00 board-write by ly:orch: changed T6 sandbox-hub-writes-from-runs: released, status draft → none
+- 12-13 15:00 board-write by ly:orch: changed T6 sandbox-hub-writes-from-runs: profile none → light, recipe none → darn
+- 12-13 15:00 board-write by ly:orch: changed T6 sandbox-hub-writes-from-runs: handle F1 → T6, kind note → task, status none → draft
+- 12-13 14:57 board-write by ly:orch: created F1 sandbox-hub-writes-from-runs (note)
 
 ## E5 autorun-files-read-only-policy
 
@@ -55,14 +64,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 15:06 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 - 12-13 14:56 board-write by ly:orch: changed T5 gui-sketches: labels
 - 12-13 14:56 board-write by ly:orch: created T5 gui-sketches (task)
-
-## sandbox-hub-writes-from-runs
-
-- 12-13 15:00 run-start by ly:DOBBY: started the run's first pass
-- 12-13 15:00 board-write by ly:orch: changed T6 sandbox-hub-writes-from-runs: released, status draft → none
-- 12-13 15:00 board-write by ly:orch: changed T6 sandbox-hub-writes-from-runs: profile none → light, recipe none → darn
-- 12-13 15:00 board-write by ly:orch: changed T6 sandbox-hub-writes-from-runs: handle F1 → T6, kind note → task, status none → draft
-- 12-13 14:57 board-write by ly:orch: created F1 sandbox-hub-writes-from-runs (note)
 
 ## B2 deploy-cell-silent-accept
 
