@@ -7,5 +7,6 @@
       "title": "Remove the lym loom fmt verb",
       "digest": "22dd6b1bb95a2ec27ee875dc20d95dcbd98dd55e5cffc7824dc4c036b0cd8335"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
