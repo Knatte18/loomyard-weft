@@ -6311,3 +6311,4 @@
 {"time":"2026-12-13T17:21:30.253166975Z","id":"fd3a0ed2826f606f","machine":"neve","actor":"ly:DOBBY","slug":"broker-test-tenter-store","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-13T17:21:40.631776655Z","id":"f30c1e92f9dc6408","machine":"neve","actor":"ly:DOBBY","slug":"fixer-commit-staged-sweep","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-13T17:22:37.376498644Z","id":"505b207fb9fc3900","machine":"neve","actor":"operator","handle":"T3","slug":"kwinplace-no-use-followup-7ae50c","kind":"board-write","what":"removed T3 kwinplace-no-use-followup-7ae50c","why":""}
+{"time":"2026-12-13T17:22:41.135265733Z","id":"88d54b4723542335","machine":"neve","actor":"ly:DOBBY","slug":"kwinplace-no-use-followup-7ae50c","kind":"landing","what":"kwinplace-no-use-followup-7ae50c: landed as e245245ee361","why":"","class":"landing","beam":"loomyard","delivery":"batched"}

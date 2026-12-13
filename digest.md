@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T17:22:37Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T17:22:41Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T3 kwinplace-no-use-followup-7ae50c
+## kwinplace-no-use-followup-7ae50c
 
+- 12-13 17:22 landing by ly:DOBBY: kwinplace-no-use-followup-7ae50c: landed as e245245ee361
 - 12-13 17:22 board-write by operator: removed T3 kwinplace-no-use-followup-7ae50c
 - 12-13 17:15 settle by ly:orch: decision add: Trial 2 is out of this run, because The run waited 44 hours on trial 2, which needs a machine the operator is not at; the operator chose to close the run on trial 1 (operator, 2026-12-13).
 - 12-13 17:15 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
