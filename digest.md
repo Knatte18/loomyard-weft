@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## queued-compact-resent
 
+- 12-13 13:08 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-13 13:08 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
 - 12-13 13:08 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter rulings at round 2 (hard cap, cause decision, no BLOCKING finding, gate green): F1, F2, F3, F4 accepted as the record's rulings arbiter-r1-c3c9ea, arbiter-r1-adf42d, arbiter-r1-740799 and arbiter-r1-e217a5 already accept them; no fixer work left.
 - 12-13 13:05 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
