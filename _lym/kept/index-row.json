@@ -1,0 +1,18 @@
+{
+  "slug": "agents-never-write-autorun-files",
+  "handle": "T7",
+  "title": "Agents never write files that editors or direnv run on open",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "5fb00eee6e38f1644cedf62882a4860bca847eed",
+  "landing_time": "2026-12-13T14:04:47Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
