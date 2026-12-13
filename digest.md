@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T19:46:21Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T19:46:22Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## dobby-start-board-lock-retry
+
+- 12-13 19:46 landing by ly:DOBBY: dobby-start-board-lock-retry: landed as cc4adf16d7e7
+- 12-13 19:20 run-start by ly:DOBBY: started the run's first pass
+- 12-13 17:25 board-write by ly:orch: changed T12 dobby-start-board-lock-retry: released, status draft → none
+- 12-13 17:25 board-write by ly:orch: changed T12 dobby-start-board-lock-retry: profile none → light, recipe none → darn
+- 12-13 17:25 board-write by ly:orch: changed T12 dobby-start-board-lock-retry: depends_on, handle B1 → T12, kind note → task, status none → draft
+- 12-13 17:25 board-write by ly:orch: created B1 dobby-start-board-lock-retry (note)
 
 ## triage-agent-bundle-title
 
@@ -54,14 +63,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 17:25 board-write by ly:orch: changed T3 triage-release-at-full: profile none → light, recipe none → darn
 - 12-13 17:25 board-write by ly:orch: changed T3 triage-release-at-full: depends_on, handle E3 → T3, kind note → task, status none → draft
 - 12-13 17:24 board-write by ly:orch: created E3 triage-release-at-full (note)
-
-## dobby-start-board-lock-retry
-
-- 12-13 19:20 run-start by ly:DOBBY: started the run's first pass
-- 12-13 17:25 board-write by ly:orch: changed T12 dobby-start-board-lock-retry: released, status draft → none
-- 12-13 17:25 board-write by ly:orch: changed T12 dobby-start-board-lock-retry: profile none → light, recipe none → darn
-- 12-13 17:25 board-write by ly:orch: changed T12 dobby-start-board-lock-retry: depends_on, handle B1 → T12, kind note → task, status none → draft
-- 12-13 17:25 board-write by ly:orch: created B1 dobby-start-board-lock-retry (note)
 
 ## tent-git-host-runs
 
