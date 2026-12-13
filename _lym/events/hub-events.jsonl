@@ -6206,3 +6206,6 @@
 {"time":"2026-12-13T16:16:22.720557441Z","id":"c20e6d01994eca8e","machine":"neve","actor":"ly:DOBBY","slug":"sandbox-hub-writ-followup-f53f3c","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-13T16:17:35.670469748Z","id":"4361507528342c98","machine":"neve","actor":"operator","handle":"T7","slug":"full-autonomy-orch-choice","kind":"board-write","what":"removed T7 full-autonomy-orch-choice","why":""}
 {"time":"2026-12-13T16:17:38.033461731Z","id":"495f6953798b2e99","machine":"neve","actor":"ly:DOBBY","slug":"full-autonomy-orch-choice","kind":"landing","what":"full-autonomy-orch-choice: landed as 16bb18d2fe48","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
+{"time":"2026-12-13T16:19:16.775642199Z","id":"cd6c7368ce0aa530","machine":"neve","actor":"ly:orch","kind":"config-change","what":"beam.triage_batch_min absent → 15 in the default layer","why":""}
+{"time":"2026-12-13T16:19:16.7756422Z","id":"c39a2980fbc21419","machine":"neve","actor":"ly:orch","kind":"config-change","what":"beam.triage_types absent → bug,enhancement,research in the default layer","why":""}
+{"time":"2026-12-13T16:19:16.775642201Z","id":"6e5a186984b38ccf","machine":"neve","actor":"ly:orch","kind":"config-change","what":"beam.triage_wait_h absent → 1 in the default layer","why":""}
