@@ -133,29 +133,6 @@
       "profile": "driver"
     },
     {
-      "id": 2762,
-      "handle": "T1",
-      "slug": "pusher-stall-stack-capture",
-      "title": "Capture the goroutine stacks of a stalled pusher before the takeover ends it",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "board",
-        "fabric"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## Seen\n\nA pusher can keep its lock and stop attempting its push, so nothing reaches origin until the holder dies.\npusher-hangs-after-wake (91921b365) added a liveness takeover: a new pusher takes over a holder that took the lock over an hour ago\nand whose owed attempt has been due for over an hour.\nThe stall's cause is still unknown, and it does not need a suspend:\non 2026-12-09 in the loomyard hub, 16 board pushers found the lock held before that day's hibernate.\nA silent holder writes no trace of where it blocks, so code reading cannot settle the cause.\n\n## Aim\n\nBefore the takeover ends a stalled holder, capture the holder's goroutine stacks, for example by SIGQUIT with the holder's\nstderr routed to a file kept under the hub's `.lym/`, and name that file in the takeover's log line.\nThe next stall then shows the wait the holder blocked in, and a follow-up fixes that cause.\n",
-      "status": "done",
-      "created": "2026-12-13T12:13:39Z",
-      "revised": "2026-12-13T14:34:38Z",
-      "released": "2026-12-13T14:34:40Z",
-      "profile": "light"
-    },
-    {
       "id": 2763,
       "handle": "T2",
       "slug": "tent-git-writes-via-broker",
@@ -174,7 +151,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\nA tented agent holds write grants on the shared git directory's `objects/`, `refs/` and `logs/`,\nsince it commits with plain `git commit`.\nBy mistake or on purpose it can therefore delete the object store, or move or delete any branch, `main` included,\nbreaking git for the prime and every worktree of the hub until a fresh clone.\nAsking agents to commit through a lym verb does not hold: they run `git commit` by habit (operator, 2026-12-13).\n\n## Idea (operator, 2026-12-13)\n\nThe agent notices nothing:\n\n- A `git` shim stands first on PATH in every tent.\n  Read commands pass through to the real git.\n  Write commands, such as `commit`, `branch`, `reset`, `tag` and `update-ref`, go through creel's strand broker\n  to lym outside the tent, which runs them through lym's own commit paths, the ones its runs use daily,\n  and refuses what the run may not do, such as another branch's refs, a deletion or a rewrite of pushed history.\n- The tent drops the write grants on the shared git directory, so the real git called by its full path fails;\n  that is the backstop against going around the shim, never the agents' daily path.\n- Programs that call git themselves, such as Go, npm and pre-commit hooks, reach the shim too,\n  so it passes through every form they use.\n\nA plan lists the git commands agents run in recent runs before choosing which the shim forwards.\n",
-      "status": "running · Discussion-Bouncer",
+      "status": "running · Discussion-Burler-Review",
       "created": "2026-12-13T12:23:02Z",
       "revised": "2026-12-13T14:55:42Z",
       "released": "2026-12-13T14:55:44Z",
@@ -293,7 +270,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\nlym refuses a run session writing hub-wide config or creating tasks on another hub.\nloomyard owns its sandbox hubs `lyt`, `cs` and `sbone`, and its runs should change their config, `_tenter/` policy and board themselves (operator, 2026-12-13);\ntoday only the orch can.\n\n## Idea\n\nA hub names the sandbox hubs it owns in its config, and lym lets that hub's run sessions make those writes on them,\nstill refusing them on every other hub.\n",
-      "status": "running · Darn-Write",
+      "status": "running · Code-Bouncer",
       "created": "2026-12-13T14:57:50Z",
       "revised": "2026-12-13T15:00:24Z",
       "released": "2026-12-13T15:00:25Z",
