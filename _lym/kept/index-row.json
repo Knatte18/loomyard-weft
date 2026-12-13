@@ -1,0 +1,17 @@
+{
+  "slug": "triage-agent-bundle-title",
+  "handle": "T13",
+  "title": "Let the triage agent title a bundle it merges",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "3b248e4651315efd0a907d1a35261791caee6ef4",
+  "landing_time": "2026-12-13T19:58:58Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
