@@ -1,6 +1,6 @@
 # Make a lone triaged note a task on its first line
 
-`triage-lone-note-at-once` · Task · enhancement, orch, stencil · starting · Worktree-Create
+`triage-lone-note-at-once` · Task · enhancement, orch, stencil · starting · Open-Window
 
 ## Seen
 
