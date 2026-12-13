@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## agents-never-write-autorun-files
 
+- 12-13 13:43 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-13 13:43 settle by tackler: driver restep at failed of Code-Burler-Fix: tackler resume, to Code-Burler-Fix
 - 12-13 13:43 settle by tackler: driver spawn at failed of Code-Burler-Fix: tackler spawned, to attempt-1
 - 12-13 13:42 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
