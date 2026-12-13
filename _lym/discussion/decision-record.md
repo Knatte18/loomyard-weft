@@ -28,6 +28,12 @@ a failure becomes a bug note naming the output.
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-13): Trial 2 is out of this run
+
+Decision: Trial 2, lym reed retile on the domain-user machine osl46, is out of this run and deferred to user note kwinplace-retile-trial. The report covers trial 1 on this machine only.
+
+Rationale: The run waited 44 hours on trial 2, which needs a machine the operator is not at; the operator chose to close the run on trial 1 (operator, 2026-12-13).
+
 ## Constraints
 
 ## Auto-mode assumptions
