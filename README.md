@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-13 16:26 UTC; every age below is as of then.
+Rendered 2026-12-13 16:29 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -39,7 +39,7 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| R2 |  | **Trial agents under tenter on the sandbox hub lyt before any real hub**<br>• Step-by-step trial of agents under tenter on lyt, way out first | [`area-trial-lyt`](design-area-trial-lyt.md) |  | 7d<br>40m | shed, creel, slack, farm |
+| R2 |  | **Trial agents under tenter on the sandbox hub lyt before any real hub**<br>• Step-by-step trial of agents under tenter on lyt, way out first | [`area-trial-lyt`](design-area-trial-lyt.md) |  | 7d<br>43m | shed, creel, slack, farm |
 
 ### Enhancements (3)
 
@@ -57,10 +57,10 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Wait on another hub entry or an operator step through depends_on** | [`cross-hub-depends-on`](design-cross-hub-depends-on.md) | darn · solid | Code-Burler-Fix | neve | `A [1]` | 47m<br>38m | board, dobby |
+| T1 | **Wait on another hub entry or an operator step through depends_on** | [`cross-hub-depends-on`](design-cross-hub-depends-on.md) | darn · solid | Code-Burler-Fix | neve | `A [1]` | 50m<br>41m | board, dobby |
 | T3 | **Prove the kwinplace session-bus back channel live** | [`kwinplace-no-use-followup-7ae50c`](design-kwinplace-no-use-followup-7ae50c.md) | darn · driver | Darn-Write | neve | `A [1]` | 1d<br>1d | reed |
 | T4 | **Refuse sandbox-permitted writes to a hub's creel module** | [`sandbox-hub-writ-followup-f53f3c`](design-sandbox-hub-writ-followup-f53f3c.md) | darn · light | Code-Burler-Fix | neve | `A [1]` | 1h<br>1h | config, creel |
-| T6 | **Make a lone triaged note a task on its first line** | [`triage-lone-note-at-once`](design-triage-lone-note-at-once.md) | darn · light | Code-Burler-Review | neve | `A [1]` | 5m<br>5m | orch, stencil |
+| T6 | **Make a lone triaged note a task on its first line** | [`triage-lone-note-at-once`](design-triage-lone-note-at-once.md) | darn · light | Code-Burler-Fix | neve | `A [1]` | 8m<br>8m | orch, stencil |
 
 ### Draft (1)
 
@@ -78,5 +78,5 @@ Owner `neve`
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| E3 |  | **Send a triage line after a quiet period and after the filing run ends**<br>• Batch triage by quiet period and run end, not by a fixed wait from each note | [`triage-quiet-period`](design-triage-quiet-period.md) | T6 |  | 2m<br>2m | orch |
-| E4 |  | **Grant loomyard tented agents its sandbox hubs** | [`loomyard-tenter-grants-lyt`](design-loomyard-tenter-grants-lyt.md) | R2 |  | 1h<br>10m | shuttle |
+| E3 |  | **Send a triage line after a quiet period and after the filing run ends**<br>• Batch triage by quiet period and run end, not by a fixed wait from each note | [`triage-quiet-period`](design-triage-quiet-period.md) | T6 |  | 5m<br>5m | orch |
+| E4 |  | **Grant loomyard tented agents its sandbox hubs** | [`loomyard-tenter-grants-lyt`](design-loomyard-tenter-grants-lyt.md) | R2 |  | 1h<br>13m | shuttle |
