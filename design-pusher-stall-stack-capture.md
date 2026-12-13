@@ -1,6 +1,6 @@
 # Capture the goroutine stacks of a stalled pusher before the takeover ends it
 
-`pusher-stall-stack-capture` · Task · bug, board, fabric · starting · Worktree-Create
+`pusher-stall-stack-capture` · Task · bug, board, fabric · starting · Seed-Child
 
 ## Seen
 
