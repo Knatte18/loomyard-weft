@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T13:08:55Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T13:10:24Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## agents-never-write-autorun-files
+
+- 12-13 13:10 run-start by ly:DOBBY: started the run's first pass
+- 12-13 12:26 board-write by ly:orch: changed T7 agents-never-write-autorun-files: released, status draft → none
+- 12-13 12:26 board-write by ly:orch: changed T7 agents-never-write-autorun-files: depends_on, handle E2 → T7, kind note → task, status none → draft
+- 12-13 12:26 board-write by ly:orch: changed E2 agents-never-write-autorun-files: profile none → light, recipe none → darn
+- 12-13 11:55 board-write by ly:orch: created E2 agents-never-write-autorun-files (note)
 
 ## queued-compact-resent
 
@@ -116,13 +124,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 11:42 board-write by ly:orch: changed T11 pusher-hangs-after-wake: released
 - 12-13 11:42 board-write by ly:orch: changed T11 pusher-hangs-after-wake: released, status draft → none
 - 12-13 11:42 board-write by ly:orch: created T11 pusher-hangs-after-wake (task)
-
-## T7 agents-never-write-autorun-files
-
-- 12-13 12:26 board-write by ly:orch: changed T7 agents-never-write-autorun-files: released, status draft → none
-- 12-13 12:26 board-write by ly:orch: changed T7 agents-never-write-autorun-files: depends_on, handle E2 → T7, kind note → task, status none → draft
-- 12-13 12:26 board-write by ly:orch: changed E2 agents-never-write-autorun-files: profile none → light, recipe none → darn
-- 12-13 11:55 board-write by ly:orch: created E2 agents-never-write-autorun-files (note)
 
 ## tented-verbs-via-broker
 
