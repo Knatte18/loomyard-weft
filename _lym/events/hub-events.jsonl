@@ -5990,3 +5990,4 @@
 {"time":"2026-12-13T12:13:29.117565913Z","id":"27eb3fff4eeb3ce5","machine":"neve","actor":"ly:orch","slug":"pusher-hangs-after-wake","kind":"settle","what":"resume","why":""}
 {"time":"2026-12-13T12:13:39.604377747Z","id":"5e9ca5b9a89b08c2","machine":"neve","actor":"ly:orch","handle":"B1","slug":"pusher-stall-stack-capture","kind":"board-write","what":"created B1 pusher-stall-stack-capture (note)","why":""}
 {"time":"2026-12-13T12:13:40.893167262Z","id":"c9cde95ec72e82ee","machine":"neve","actor":"ly:orch","handle":"B1","slug":"pusher-stall-stack-capture","kind":"board-write","what":"changed B1 pusher-stall-stack-capture: depends_on","why":""}
+{"time":"2026-12-13T12:23:02.181351511Z","id":"e1ca380915108bfd","machine":"neve","actor":"ly:orch","handle":"E4","slug":"tent-git-writes-via-broker","kind":"board-write","what":"created E4 tent-git-writes-via-broker (note)","why":""}

@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T12:13:40Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T12:23:02Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E4 tent-git-writes-via-broker
+
+- 12-13 12:23 board-write by ly:orch: created E4 tent-git-writes-via-broker (note)
 
 ## B1 pusher-stall-stack-capture
 
