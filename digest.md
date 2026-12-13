@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T11:30:45Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T11:32:14Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E4 git-under-tent-freeze
+
+- 12-13 11:32 board-write by ly:orch: changed E4 git-under-tent-freeze: body, triage_skip
 
 ## bolt-squash-daily
 
