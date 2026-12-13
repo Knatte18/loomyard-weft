@@ -36,7 +36,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | E3 |  | **Grant the owning hub's tented runs its sandbox hubs' paths** | [`sandbox-hub-writ-followup-5fdd82`](design-sandbox-hub-writ-followup-5fdd82.md) |  |  | 47m<br>47m | shuttle, config |
 | E4 |  | **Grant loomyard's tented agents the whole lyt hub** | [`loomyard-tenter-grants-lyt`](design-loomyard-tenter-grants-lyt.md) | R2 |  | 1h<br>1h | shuttle |
 | E6 |  | **Refuse sandbox-permitted writes to a hub's creel module** | [`sandbox-hub-writ-followup-f53f3c`](design-sandbox-hub-writ-followup-f53f3c.md) |  |  | 47m<br>47m | config, creel |
-| E7 |  | **Read a hub of another machine from its Bolt origin for cross-hub waits**<br>• Cross-hub waits read only this machine's Bolt checkouts; fetch the other hub's origin instead | [`foreign-wait-origin-read`](design-foreign-wait-origin-read.md) | T1 |  | 0m<br>0m | board, dobby |
+| E7 |  | **Read a hub of another machine from its Bolt origin for cross-hub waits**<br>• Cross-hub waits read only this machine's Bolt checkouts; fetch the other hub's origin instead | [`foreign-wait-origin-read`](design-foreign-wait-origin-read.md) | T1 |  | 1m<br>0m | board, dobby |
 
 ## Done (1)
 
