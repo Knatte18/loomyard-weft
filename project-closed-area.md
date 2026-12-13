@@ -63,7 +63,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T5 | **Remove the closed area and the lym area verb from the code** | [`remove-closed-area`](design-remove-closed-area.md) | darn · solid | T10 |  |  | 51m<br>51m | config, slack, shuttle, claude, docs, pattern |
-| T7 | **Agents never write files that editors or direnv run on open** | [`agents-never-write-autorun-files`](design-agents-never-write-autorun-files.md) | darn · light | T6 |  |  | 1h<br>33m | shuttle, batten, ide |
+| T7 | **Agents never write files that editors or direnv run on open** | [`agents-never-write-autorun-files`](design-agents-never-write-autorun-files.md) | darn · light | T6 |  |  | 1h<br>34m | shuttle, batten, ide |
 
 ## Research (1)
 
@@ -71,11 +71,10 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- | --- |
 | R2 |  | `parked` **Trial agents under tenter on the sandbox hub lyt before any real hub**<br>• **Parked**: Operator 2026-12-11: runs once everything for tenter and the area in lym is in place<br>• Step-by-step trial of the Landlock area on lyt, way out first | [`area-trial-lyt`](design-area-trial-lyt.md) |  | 6d<br>1d | shed, creel, slack, farm |
 
-## Enhancements (4)
+## Enhancements (3)
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | E1 |  | `parked` **Give a tented Codex session a chatgpt trusted route**<br>• **Parked**: Codex is disabled; not now (operator, 2026-12-11)<br>• chatgpt route, base URL on the command line, pinned token file under a placeholder lym fills | [`tented-codex-route`](design-tented-codex-route.md) |  |  | 1d<br>1d | codex, shuttle |
-| E2 |  | **Run quarry's delta git through lym's git exec core** | [`git-under-tent-f-followup-1aebb4`](design-git-under-tent-f-followup-1aebb4.md) |  |  | 2m<br>2m | git |
+| E2 |  | **Run quarry delta git through gitexec and the tent freeze** | [`git-under-tent-f-followup-1aebb4`](design-git-under-tent-f-followup-1aebb4.md) |  |  | 3m<br>0m | git, quarry |
 | E4 |  | **Route tented git writes through a git shim and the broker** | [`tent-git-writes-via-broker`](design-tent-git-writes-via-broker.md) | R2 |  | 37m<br>37m | shuttle, creel, fabric, git |
-| E5 |  | **Run quarry delta git under the tent freeze**<br>• quarry runs its own git for the plan delta outside gitexec, so it is not frozen | [`quarry-delta-git-frozen`](design-quarry-delta-git-frozen.md) |  |  | 2m<br>2m | quarry, git |
