@@ -1,0 +1,13 @@
+---
+round: 1
+focus:
+  - "`gate.format` through the layered config: trace `formatStepOf` and `switchedByGateFormat` (internal/loomcli/formatstep.go) with `gateslot.LoadConfig` and `ConfigSpec`. Settle whether the key is read through the same layers as every other `gate` key, whether its `CategoryCrossPair` placement and the stated reason for it hold, and what each load outcome (absent, refused, false) does at a verify gate and after a build row."
+  - "Off means off and nothing else: follow every caller of the format step (internal/loomcli/wiring.go, internal/loomshed/formatgate.go, internal/shedrecipe). Settle whether any path still formats or commits with the key false, and whether anything else about the gates changes, including the formatted-trees carry of a green pass."
+  - "Test coverage of the switch: compare internal/loomcli/formatstep_test.go with the record's design bullets. Settle whether the tests would fail if the wrapper were not wired into `formatStepOf`, and whether each case checks what its name says."
+  - "Removal of `lym loom fmt` (the record's later decision, which replaces the design bullet that kept the verb): settle whether any code, test, doc, help text, PATTERN file, stencil, template or config comment outside historical research records still names or serves the verb, and whether shared code the format step or other verbs need survived."
+  - "Tests deleted or rewritten with the verb (internal/loomcli/fmtverb_test.go, wiringfamily_pairhub_test.go, arm_seed_test.go, wiring_test.go): settle whether any removed case was the only cover of behaviour that remains, such as `ResolveWithin` arming below the anchor for `lint-comments` or the in-process Go formatter."
+  - "Docs and wording against the behaviour: check the text in docs/languages.md, docs/overview.md, internal/loomcli/doc.go, internal/gateslot/doc.go and template.yaml, pattern/PATTERN-cwd-resolution.md, and places that describe the format step without this diff touching them (internal/gatecli/doc.go, internal/sourceformat/doc.go, contracts/specs/implementer-spec.md). Settle whether each stays true with the key false and with the verb gone."
+  - "Commit messages and departures across the three commits, including the trailing formatting-only commit: settle whether each message matches its diff."
+---
+
+Seed pass only; nothing here is a verdict. The run has a decision record and no plan, so the per-card check has no cards to run against. The record's Design section still says `lym loom fmt` works whatever the key says; the dated decision under Decisions removes the verb and is the later ruling.
