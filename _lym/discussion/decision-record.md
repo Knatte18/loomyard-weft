@@ -1,0 +1,46 @@
+## Goal
+
+```markdown
+## Aim
+
+Between tenter's clean git check of a worktree and lym's own git run there, a tented agent can still plant a hook or a program-running config key, which lym's host git would then run outside the tent.
+The operator accepted tenter's freeze design on 2026-12-11: lym runs every host git child in a worktree with a tented start, the pusher and the gate's fingerprint included, only while tenter has frozen that start's cgroup after a clean git check, and thaws it after.
+
+## Built already
+
+lym's side of tenter's `git_check` design is in place (7eea2dd20):
+the pane scopes lym starts are delegated, so tenter can make a child cgroup in them,
+and a strand whose policy holds a `git_check` section is refused when its pane scope does not start.
+
+tenter's freeze is on tenter's main as 8d88a7b, with f8f7dfc (a cgroup per `git_check` start) and 2342cfe (index and places checks).
+lym pins tenter by commit, so bump `go.mod` to 8d88a7b or a later main commit, or to the tag v0.4.0 if tenter has cut it by then.
+
+## tenter's freeze contract
+
+`tenter freeze [-C <dir>] [--] <command> [<args>]`:
+
+- It matches the registered `git_check` starts (registration under the user's runtime dir `tenter/`) by trees, write grants, git and common dir, redirect paths and index gitlinks.
+- It freezes each match's cgroup, refuses while a git lock is held, runs the full check, runs the command in its own cgroup outside every start, then thaws.
+- It exits with the command's status, 125 on a refusal or an unsettled path, and runs the command directly when no start matches.
+- The hold times out after 10 s.
+- Every `git_check` start needs a writable own cgroup, clone3 (Delegate=yes on a systemd scope) and the Landlock layer; a nested `git_check` start refuses.
+
+tenter's README states the contract; check the code at the pinned commit before relying on it.
+
+## Conditions (operator decision 2026-12-11)
+
+- The freeze has a hard timeout; on timeout tenter thaws and lym's git does not run.
+- tenter refuses rather than freezes while a process of the start holds a git lock (index.lock or a ref lock) in the worktree.
+```
+
+## Scope
+
+## Decisions
+
+## Constraints
+
+## Auto-mode assumptions
+
+## Open risks
+
+## Acceptance criteria
