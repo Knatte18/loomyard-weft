@@ -415,6 +415,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-13 17:14 settle by ly:AUTONOMY: mailed ly:orch the intake item with its info instruction, because the info verdict of the item's row
 - 12-13 17:13 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `kwinplace-retile-trial`; notes waiting: none; notes gone: none, because U1 is a user step that needs a run on the domain-user machine, so I made no task and set triage_skip on it.
 - 12-13 17:13 settle by ly:triage: the triage agent settled its line: tasks made: `triage-quiet-period` (`triage-quiet-period`), `sandbox-creel-exception-text` (`sandbox-creel-exception-text`); notes skipped: none; notes waiting: none; notes gone: none, because Both notes touch different packages and need no Discussion or project, so each became its own draft darn task with profile light; no depends_on set and nothing released.
 - 12-13 17:12 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
