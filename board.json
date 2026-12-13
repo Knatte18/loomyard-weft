@@ -479,10 +479,5 @@
       "name": "neve"
     }
   },
-  "foreign_waits": {
-    "qry:git-runner": {
-      "state": "gone"
-    }
-  },
   "draft_status": true
 }
