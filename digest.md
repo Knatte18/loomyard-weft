@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T13:16:27Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T13:16:32Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T9 queued-compact-resent
+## queued-compact-resent
 
+- 12-13 13:16 landing by ly:DOBBY: queued-compact-resent: landed as c2bc1d18df31
 - 12-13 13:16 board-write by operator: removed T9 queued-compact-resent
 - 12-13 13:08 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-13 13:08 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
