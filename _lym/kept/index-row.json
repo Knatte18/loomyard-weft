@@ -1,0 +1,16 @@
+{
+  "slug": "triage-release-at-full",
+  "handle": "T3",
+  "title": "Release triaged tasks in the triage step where the orch holds the release",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "5f8ba2750f1aedb6a8f8a5b507028032e6427ce0",
+  "landing_time": "2026-12-13T19:20:33Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
