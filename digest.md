@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T12:25:27Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T12:26:25Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E2 agents-never-write-autorun-files
+
+- 12-13 12:26 board-write by ly:orch: changed E2 agents-never-write-autorun-files: profile none → light, recipe none → darn
+- 12-13 11:55 board-write by ly:orch: created E2 agents-never-write-autorun-files (note)
 
 ## tented-verbs-via-broker
 
@@ -66,10 +71,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-13 12:07 board-write by ly:orch: removed F1 whole-lym-in-tent
 - 12-13 12:06 board-write by ly:orch: created F1 whole-lym-in-tent (note)
-
-## E2 agents-never-write-autorun-files
-
-- 12-13 11:55 board-write by ly:orch: created E2 agents-never-write-autorun-files (note)
 
 ## P7 closed-area
 
