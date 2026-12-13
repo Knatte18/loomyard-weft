@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T16:38:28Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T16:38:29Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T4 sandbox-hub-writ-followup-f53f3c
+## sandbox-hub-writ-followup-f53f3c
 
+- 12-13 16:38 landing by ly:DOBBY: sandbox-hub-writ-followup-f53f3c: landed as 7506da0d26eb
 - 12-13 16:38 board-write by operator: removed T4 sandbox-hub-writ-followup-f53f3c
 - 12-13 16:16 run-start by ly:DOBBY: started the run's first pass
 - 12-13 16:16 board-write by ly:orch: changed T4 sandbox-hub-writ-followup-f53f3c: released, status draft → none
