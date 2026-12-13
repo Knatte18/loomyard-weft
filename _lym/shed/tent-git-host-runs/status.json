@@ -70,6 +70,28 @@
       "routed_to": "Run-Shed",
       "reason": "child awaiting → running at Plan-Burler-Review",
       "machine": "neve"
+    },
+    {
+      "producer": "Run-Shed",
+      "outcome": "stuck",
+      "output": "child running → failed at Dependency-Await",
+      "at": "2026-12-13T18:40:27Z",
+      "started_at": "2026-12-13T18:40:27Z",
+      "budget_exempt": true,
+      "routed_to": "Run-Shed",
+      "reason": "child running → failed at Dependency-Await",
+      "machine": "neve"
+    },
+    {
+      "producer": "Run-Shed",
+      "outcome": "stuck",
+      "output": "child failed → running at Dependency-Await",
+      "at": "2026-12-13T18:41:18Z",
+      "started_at": "2026-12-13T18:41:18Z",
+      "budget_exempt": true,
+      "routed_to": "Run-Shed",
+      "reason": "child failed → running at Dependency-Await",
+      "machine": "neve"
     }
   ]
 }
