@@ -1,0 +1,16 @@
+{
+  "slug": "burler-audit-shell-var-dir",
+  "handle": "T11",
+  "title": "Burler fork audit halts a run on git writes in a throwaway repo the fork created under .scratch",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "9128f0e55bb73ba921833af1fd8d10efa3b31f8e",
+  "landing_time": "2026-12-13T17:49:31Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
