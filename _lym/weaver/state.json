@@ -1,7 +1,7 @@
 {
   "runGuid": "58a2a8b206a57d2ebc23adb5d55eca77",
   "planRecordsCommit": "c63821468b6aeffe991e4d324cc6a22775c30dfa",
-  "planFingerprint": "8bf11f70c3ae06ac074e1d3af6eea2e3c7ec120512f5ccbdc2c4d06051d333ec",
+  "planFingerprint": "a6e1195e3205b30b216a8f84dc0a732c7bb34fa692b5a24c60742f77833e7392",
   "planFileHashes": {
     "00-overview.md": "726d74a8ab3d0455f2bd37a334d6d91618cd7466eff0cc2e817a29871a192d83",
     "01-lymdirs-host-dirs.md": "a43e92de287c76a2f205ddce8a274ad0b91070811a4d15a66ab2bd4feda6ed1f",
@@ -11,12 +11,12 @@
     "05-tenting-host-git-policy.md": "47e43d6f76ffab201382c8a5633ca27ff598815c99fd76d75c7e19133c69b644",
     "06-fabriccore-own-branch-rules.md": "c33a8aa2016b4cd2ea2216c263b09973ab15330919c579d815737bda1358dc1d",
     "07-fabricengine-host-git-verbs.md": "be68c3f508d67c7f01a4f212c9dcf22a50fbfddb6815087439caff2a676bda9d",
-    "08-fabricengine-host-merge-steps.md": "e765998ce268c45bf0900050d3a01286a8d0ec30bd7393dc352c0862bc7c16bb",
+    "08-fabricengine-host-merge-steps.md": "0db8a92edfda42daaa2cef9487c6ddc636c8e2dc3dea14d04d7b1b8a611ed8fe",
     "09-broker-gated-args.md": "cbbe9fa041c0803bba52f8bd197bb90ca977fa43dbd92242cd94152f4b6197d7",
     "10-strandbroker-host-kinds.md": "3791bacfddc815b3980f5fe40df1835be469321019785f7e259fb53fedf1763a",
     "11-tent-code-store-env.md": "7239a41e7b2ccd35ac54f9c09dd751f6d5d1fa010dbac00adf4dc90df66305e7",
-    "12-webster-reset-host-run.md": "ef36b512976c0da00ca5a8dc3dba7b4ee80a1bb77b29dc7d18e49512aeb96c5e",
-    "13-broker-run-host-kinds.md": "95f984170a50321e0135d9d00e24e3ad318ebb053886e4c91aedcd8bca32d852",
+    "12-webster-reset-host-run.md": "6009f22b9008deb0f696268a77093774645e7e0fbfb35dadb270e7d3e2f26f12",
+    "13-broker-run-host-kinds.md": "d63859ecfa3bc6d077f2566ed5423c0bfb0324ef93adf234a6324175a858683c",
     "14-fabriccli-in-tent-code-store.md": "a3db73b17bbb52c7b9a9c619a3a4821e4d10b12cbaf299d3a70c0ebf2a0cb160",
     "15-beam-parent-tips-in-tent.md": "ca52b1cc8175cf6e8f114c1ba5354aa37aeea35a0cf7267e66814f1ab31876c5",
     "16-creel-daemon-stage-sweep.md": "ef9590250b16e1b2db18deb11cb6cda54a96d06523945074fd30e25e9a27bded",
@@ -243,7 +243,7 @@
         "08-fabricengine-host-merge-steps"
       ],
       "profile": "dag",
-      "estimate": 211006,
+      "estimate": 211114,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -259,13 +259,13 @@
         },
         "position": 5,
         "startup": 78600,
-        "read_union": 7396,
+        "read_union": 7504,
         "cards": [
           {
             "card": 8,
             "card_text": 2052,
             "reads": {
-              "file:internal/fabricengine/doc.go": 1344,
+              "file:internal/fabricengine/doc.go": 1452,
               "package:internal/fabricengine": 2000,
               "tests:internal/fabricengine": 2000
             },
@@ -282,7 +282,7 @@
         "16-creel-daemon-stage-sweep"
       ],
       "profile": "dag",
-      "estimate": 188690,
+      "estimate": 188786,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -298,7 +298,7 @@
         },
         "position": 6,
         "startup": 78600,
-        "read_union": 30596,
+        "read_union": 30692,
         "cards": [
           {
             "card": 9,
@@ -331,7 +331,7 @@
             "card_text": 324,
             "reads": {
               "file:internal/creelcli/doc.go": 1356,
-              "file:pattern/PATTERN-lym-files.md": 2376,
+              "file:pattern/PATTERN-lym-files.md": 2472,
               "package:internal/creelcli": 2000,
               "package:pattern": 2000,
               "tests:internal/creelcli": 2000,
@@ -391,7 +391,7 @@
         "12-webster-reset-host-run"
       ],
       "profile": "dag",
-      "estimate": 276582,
+      "estimate": 276690,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -407,14 +407,14 @@
         },
         "position": 8,
         "startup": 78600,
-        "read_union": 57744,
+        "read_union": 57852,
         "cards": [
           {
             "card": 12,
             "card_text": 2376,
             "reads": {
               "file:PATTERN.md": 900,
-              "file:internal/fabricengine/doc.go": 1344,
+              "file:internal/fabricengine/doc.go": 1452,
               "file:internal/fabriclayout/doc.go": 144,
               "file:internal/pairteardown/doc.go": 3120,
               "file:internal/runplan/doc.go": 300,
@@ -648,6 +648,40 @@
       "cardShas": [
         "4454332cadd9c4275d89a2dc38921218c90ecbf4"
       ]
+    },
+    "8": {
+      "slug": "fabricengine-host-merge-steps",
+      "cards": [
+        "08-fabricengine-host-merge-steps"
+      ],
+      "cardHashes": {
+        "08-fabricengine-host-merge-steps": "0db8a92edfda42daaa2cef9487c6ddc636c8e2dc3dea14d04d7b1b8a611ed8fe"
+      },
+      "startSha": "4454332cadd9c4275d89a2dc38921218c90ecbf4",
+      "kind": "strand",
+      "spawnedAt": "2026-12-13T19:16:41Z",
+      "begunAt": "2026-12-13T19:16:41Z",
+      "endedAt": "2026-12-13T19:30:00Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "08-fabricengine-host-merge-steps",
+        "status": "done",
+        "head_sha": "d5026c30cac8305dcef0a1e600c9ea7e08a319e6",
+        "deviations": [
+          "internal/fabricengine/broadhostgit_linux_test.go",
+          "internal/fabricengine/broadhostmerge_linux_test.go",
+          "internal/fabricengine/broadrig_test.go",
+          "internal/fabricengine/hostmerge.go",
+          "internal/state/state.go"
+        ],
+        "departures": [
+          "8: Run the merge steps on the own branch through host-git plumbing: PATTERN-tolerant-records — the card has a host run keep no undeclared key of the merge record or the correspondence index it replaces; both keep them, encoded by internal/state and written without following a link"
+        ]
+      },
+      "cardShas": [
+        "d5026c30cac8305dcef0a1e600c9ea7e08a319e6"
+      ]
     }
   },
   "attempts": [
@@ -690,13 +724,24 @@
       "strandName": "ly:tent-git-host-runs:weaver",
       "outcome": "done",
       "beganAt": "2026-12-13T19:02:58Z"
+    },
+    {
+      "batch": 8,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/tent-git-host-runs/_lym/weaver/reports/08-fabricengine-host-merge-steps-a1.yaml",
+      "strandGuid": "125aa5dd35b6f851704412a5ff094396",
+      "strandName": "ly:tent-git-host-runs:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-13T19:16:41Z"
     }
   ],
   "batchEnds": {
     "1": "9bd005e56ecf743d6a40ce84a7ddae05ee4e0230",
     "3": "fb203d34baf63ac0fa496a06554127a5c50f738f",
     "6": "0f0ee5644bea7e1c6a374a11a3e684e80c0b3b63",
-    "7": "4454332cadd9c4275d89a2dc38921218c90ecbf4"
+    "7": "4454332cadd9c4275d89a2dc38921218c90ecbf4",
+    "8": "d5026c30cac8305dcef0a1e600c9ea7e08a319e6"
   },
-  "lastEnd": "4454332cadd9c4275d89a2dc38921218c90ecbf4"
+  "lastEnd": "d5026c30cac8305dcef0a1e600c9ea7e08a319e6"
 }

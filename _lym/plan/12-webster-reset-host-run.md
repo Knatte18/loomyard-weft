@@ -57,9 +57,9 @@
 - `internal/fabricengine#HostGit.Wrap`
 - `internal/fabricengine#HostGit.ResetMoving`
 - `internal/fabricengine#ResetMoveOptions`
-- `plan:internal/fabricengine#Fabric.UseHostRecords`
+- `internal/fabricengine#Fabric.UseHostRecords`
 - `internal/fabricengine#refuseLinkedGitFiles`
-- `plan:internal/fabricengine#refuseLinkedRecordsGitFiles`
+- `internal/fabricengine#refuseLinkedRecordsGitFiles`
 - `internal/gitrepo#CommonDirLockFiles`
 - `internal/fabricengine#ReadTentFile`
 - `internal/fabricengine#WriteTentFile`

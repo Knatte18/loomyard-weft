@@ -69,3 +69,22 @@ Reads:
 - `internal/fabricengine/destroy.go` lines 1610-1830: moveOwnRef, the merge state removal, removeTentFile, WriteTentFile, replaceIndex, SweepHostStageDirs, pushOwnBranchLeased (approximate span; search for moveOwnRef)
 - `internal/fsx/below_linux.go`: OpenBelow, RenameBelow, RemoveBelow, SetModTime
 - `internal/testkit/lymbin/tenter_linux.go`: InstallTenter and ApproveTenter
+
+## Batch 08-fabricengine-host-merge-steps, attempt 1
+
+- No main reaches HostMergeIn, HostMergeStage, HostMergeContinue, HostMergeAbort or UseHostRecords until card 13 calls them.
+  TestTestOnlyCode was skipped by the card and batch gates.
+- Departure from card 8 (trailer on the commit): host rewrites of fabric-merge.json and the correspondence index
+  keep undeclared keys, per PATTERN-tolerant-records. New state.EncodeOver encodes over the old bytes;
+  a later card writing a tent-writable JSON record should use it (hostmerge.go has readTentJSON and writeTentJSON).
+- A merge task's "parent branch" is the beam's parent (the prime's branch in the tests), not the beam's own branch.
+- UseHostRecords makes Fabric.commit start no detached push and take the records lock through lockHostRecords,
+  which refuses linked records git files. MergeStageResolved takes no lock, so it runs no such check.
+- fabricengine's builder call cap is nearly full: add pairs through addBroadPairWith.
+  installTenterInFreshHome (broadhostgit_linux_test.go) sets up tenter for a host-git test.
+
+Reads:
+- `internal/fabricengine/hostmerge.go`: HostMerge* entries, UseHostRecords, records-side no-follow helpers, lockHostRecords, the host runners
+- `internal/fabricengine/merge.go` lines 90-230: runMerge, mergeRun.lock and mergeRun.reader with their host branches
+- `internal/fabricengine/commit.go` lines 83-300: Fabric.commit, commitRead.lock and readWarpHead with their host branches
+- `internal/fabricengine/broadhostmerge_linux_test.go`: host merge flow test, policy approval and plantLink

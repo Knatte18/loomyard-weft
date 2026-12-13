@@ -13,10 +13,10 @@
 - `plan:internal/strandbroker#KindFabricMerge`
 - `plan:internal/strandbroker#KindWebsterReset`
 - `plan:internal/strandbroker#MergeStepIn`
-- `plan:internal/fabricengine#HostMergeIn`
-- `plan:internal/fabricengine#HostMergeStage`
-- `plan:internal/fabricengine#HostMergeContinue`
-- `plan:internal/fabricengine#HostMergeAbort`
+- `internal/fabricengine#HostMergeIn`
+- `internal/fabricengine#HostMergeStage`
+- `internal/fabricengine#HostMergeContinue`
+- `internal/fabricengine#HostMergeAbort`
 - `plan:internal/webstercli#ResetForTent`
 - `internal/gitexec#StopReflogs`
 - `internal/loomcli/doc.go`

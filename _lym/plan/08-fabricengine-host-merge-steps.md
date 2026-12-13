@@ -1,16 +1,16 @@
 # Card 8 — fabricengine-host-merge-steps
 
 **Create:**
-- `plan:internal/fabricengine#HostMergeIn` -> `func HostMergeIn(l *lymcwd.Location) (fabriclayout.MergeResult, error)`
-- `plan:internal/fabricengine#HostMergeStage` -> `func HostMergeStage(l *lymcwd.Location, paths []string) (fabriclayout.StageResult, error)`
-- `plan:internal/fabricengine#HostMergeContinue` -> `func HostMergeContinue(l *lymcwd.Location) (fabriclayout.MergeResult, error)`
-- `plan:internal/fabricengine#HostMergeAbort` -> `func HostMergeAbort(l *lymcwd.Location) (fabriclayout.MergeResult, error)`
-- `plan:internal/fabricengine#Fabric.UseHostRecords` -> `func (f *Fabric) UseHostRecords(host *HostGit, own OwnBranch)`
-- `plan:internal/fabricengine#runMergeResetFor` -> `func runMergeResetFor(env *runEnv, action fabriccore.Action) (fabriccore.Produced, error)`
-- `plan:internal/fabricengine#mergeRun.hostConcludeAnswer` -> `func (m *mergeRun) hostConcludeAnswer(ask fabriccore.MergeAsk, facts *fabriccore.ConcludeSideFacts) error`
-- `plan:internal/fabricengine#refuseLinkedRecordsGitFiles` -> `func refuseLinkedRecordsGitFiles(recordsPath string) error`
-- `plan:internal/fabricengine_test#addBroadMergeTask` -> `func addBroadMergeTask(t *testing.T, h *hubforge.Hub, beam string) string`
-- `plan:internal/fabricengine_test#TestHostMerge_StepsActOnTheOwnBranchOnly` -> `func TestHostMerge_StepsActOnTheOwnBranchOnly(t *testing.T)`
+- `internal/fabricengine#HostMergeIn`
+- `internal/fabricengine#HostMergeStage`
+- `internal/fabricengine#HostMergeContinue`
+- `internal/fabricengine#HostMergeAbort`
+- `internal/fabricengine#Fabric.UseHostRecords`
+- `internal/fabricengine#runMergeResetFor`
+- `internal/fabricengine#mergeRun.hostConcludeAnswer`
+- `internal/fabricengine#refuseLinkedRecordsGitFiles`
+- `internal/fabricengine_test#addBroadMergeTask`
+- `internal/fabricengine_test#TestHostMerge_StepsActOnTheOwnBranchOnly`
 
 **Edit:**
 - `internal/fabricengine#Fabric`
