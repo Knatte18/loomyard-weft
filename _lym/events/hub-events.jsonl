@@ -6353,3 +6353,4 @@
 {"time":"2026-12-13T17:52:18.772602717Z","id":"c4519fc4c8c09cc5","machine":"neve","actor":"ly:orch","handle":"T9","slug":"burler-push-redirect-var-key","kind":"board-write","what":"changed T9 burler-push-redirect-var-key: released, status draft → none","why":""}
 {"time":"2026-12-13T17:52:19.57537563Z","id":"3d9b6324c239c099","machine":"neve","actor":"ly:DOBBY","slug":"burler-push-redirect-var-key","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-13T17:52:26.45448678Z","id":"dfc49cf8511d429c","machine":"neve","actor":"ly:orch","handle":"E2","slug":"git-under-tent-f-followup-1aebb4","kind":"board-write","what":"changed E2 git-under-tent-f-followup-1aebb4: depends_on","why":""}
+{"time":"2026-12-13T17:52:26.871612055Z","id":"a326c22e384bf840","machine":"neve","actor":"ly:AUTONOMY","kind":"settle","what":"mailed ly:orch the notice item with its info instruction","why":"the info verdict of the item's row","class":"lym-settle"}
