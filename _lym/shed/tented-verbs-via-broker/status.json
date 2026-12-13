@@ -1,12 +1,11 @@
 {
-  "current_producer": "Run-Shed",
+  "current_producer": "Close-Window",
   "state": "running",
   "error": "",
-  "pending_by": "shed",
   "pause_requested": false,
   "activity": {
-    "now": "Run-Shed",
-    "last": "Run-Shed → bounced to Run-Shed",
+    "now": "Close-Window",
+    "last": "Run-Shed → done",
     "wait": ""
   },
   "history": [
@@ -70,6 +69,26 @@
       "budget_exempt": true,
       "routed_to": "Run-Shed",
       "reason": "child paused → running at Plan-Write",
+      "machine": "neve"
+    },
+    {
+      "producer": "Run-Shed",
+      "outcome": "stuck",
+      "output": "child running → done at Finalize",
+      "at": "2026-12-13T12:24:59Z",
+      "started_at": "2026-12-13T12:24:59Z",
+      "budget_exempt": true,
+      "routed_to": "Run-Shed",
+      "by": "shed",
+      "reason": "child running → done at Finalize",
+      "machine": "neve"
+    },
+    {
+      "producer": "Run-Shed",
+      "outcome": "done",
+      "output": "",
+      "at": "2026-12-13T12:25:02Z",
+      "started_at": "2026-12-13T12:25:02Z",
       "machine": "neve"
     }
   ]
