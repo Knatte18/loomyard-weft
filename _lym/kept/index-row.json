@@ -1,0 +1,17 @@
+{
+  "slug": "dobby-start-board-lock-retry",
+  "handle": "T12",
+  "title": "Dobby retries a start that failed on a held board lock instead of mailing the orch",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "cc4adf16d7e797fc69c3867ca19498816702d384",
+  "landing_time": "2026-12-13T19:42:14Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
