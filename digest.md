@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T18:44:02Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T18:44:39Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## tent-git-shim-broker
 
+- 12-13 18:44 settle by ly:AUTONOMY: started an answerer for question #7875 from ly:tent-git-shim-broker:plan, because the answerer-start row gives lym the start at the run's level
 - 12-13 18:44 settle by ly:AUTONOMY: started an answerer for question #7874 from ly:tent-git-shim-broker:plan, because the answerer-start row gives lym the start at the run's level
 - 12-13 18:39 run-start by ly:DOBBY: started the run's first pass
 - 12-13 18:39 run-start by ly:DOBBY: started the run's first pass
