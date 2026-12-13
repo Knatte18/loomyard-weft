@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T12:13:39Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T12:13:40Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## B1 pusher-stall-stack-capture
 
+- 12-13 12:13 board-write by ly:orch: changed B1 pusher-stall-stack-capture: depends_on
 - 12-13 12:13 board-write by ly:orch: created B1 pusher-stall-stack-capture (note)
 
 ## pusher-hangs-after-wake
