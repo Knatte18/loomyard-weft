@@ -1,13 +1,13 @@
 {
   "current_producer": "Dependency-Await",
-  "state": "failed",
-  "error": "loomshed: Dependency-Await: clear the plan-ahead mark: board: a held board lock deferred the push of the commit, and the board is still ahead of origin: run `lym board sync`, then re-run the verb",
-  "pending_by": "shed",
+  "state": "paused",
+  "error": "",
   "pause_requested": false,
+  "pause_reason": "re-launched onto Dependency-Await",
   "activity": {
     "now": "Dependency-Await",
-    "last": "Plan-Bouncer → done",
-    "wait": "loomshed: Dependency-Await: clear the plan-ahead mark: board: a held board lock deferred the push of the commit, and the board is still ahead of origin: run `lym board sync`, then re-run the verb"
+    "last": "Dependency-Await → goto",
+    "wait": ""
   },
   "history": [
     {
@@ -262,6 +262,12 @@
       "output": "/home/knatte/Code/loomyard-LYMHUB/tent-git-host-runs/_lym/reviews/plan/round-3-bouncer-ledger.md",
       "at": "2026-12-13T18:39:41Z",
       "started_at": "2026-12-13T18:37:05Z"
+    },
+    {
+      "producer": "Dependency-Await",
+      "outcome": "goto",
+      "output": "",
+      "at": "2026-12-13T18:41:15Z"
     }
   ],
   "product": {
