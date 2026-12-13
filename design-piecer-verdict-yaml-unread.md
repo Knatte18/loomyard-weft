@@ -1,6 +1,6 @@
 # The piecer writes a verdict its reader cannot parse as YAML
 
-`piecer-verdict-yaml-unread` · Task · bug, dobby, batten · running · Describe
+`piecer-verdict-yaml-unread` · Task · bug, dobby, batten · landing · Finalize
 
 ## Seen
 
