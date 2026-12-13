@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T19:52:24Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T19:52:27Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E2 board-page-farm-state
+
+- 12-13 19:52 board-write by ly:orch: changed E2 board-page-farm-state: body, depends_on, title
+- 12-13 19:51 board-write by ly:orch: created E2 board-page-farm-state (note)
 
 ## farm-tier2-after-throttle
 
@@ -9,10 +14,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 19:50 run-start by ly:DOBBY: started the run's first pass
 - 12-13 19:50 board-write by ly:orch: changed T1 farm-tier2-after-throttle: released, status draft → none
 - 12-13 19:50 board-write by ly:orch: created T1 farm-tier2-after-throttle (task)
-
-## E2 board-page-farm-state
-
-- 12-13 19:51 board-write by ly:orch: created E2 board-page-farm-state (note)
 
 ## farm-throttle-switch
 
