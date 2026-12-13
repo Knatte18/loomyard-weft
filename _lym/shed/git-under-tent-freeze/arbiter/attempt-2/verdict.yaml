@@ -1,0 +1,16 @@
+verdict: resume
+reason: |-
+  Round 2 escalated with cause decision on one decision finding, F10. F10 carries round 1's F3: quarry's delta read (planglyph.Delta) spawns its own git outside gitexec, so that git runs unfrozen.
+  The round's review says F10 stays open only because no added entry of the decision record settles it. It also says the code already keeps the Bound line and the summary's bullet that the ruling names.
+  The scope is closed, so no decision entry can be added. The rulings are open at autonomy full, so I rule F10 the way the recorded rulings arbiter-r1-1aebb4 and parent-de0420 already rule F3: accept the gap.
+  Closing it needs quarry to take an injectable git runner, which is work in another repository. It is already filed as a board note, so this ruling files no new follow-up.
+  Round 2 is at the hard cap. The judge's verdict is CONVERGED: F1, F2 and F4-F9 are resolved, no BLOCKING finding is open and the live gate is not red. I therefore accepted the segment, and the verb took the accept.
+  The review also notes an observation it did not file and could not verify: inside a worktree-code tent with no Session, lym's git may go through the freeze verb and be refused. It is no finding of the round and does not change this ruling.
+  I made no commit.
+verbs:
+  - |-
+    lym loom circling accept git-under-tent-freeze --why "Arbiter ruling F10 (carries F3): accept the gap that quarry's delta read (planglyph.Delta) spawns its own git outside gitexec and so runs unfrozen, as the rulings arbiter-r1-1aebb4 and parent-de0420 already do; the Bound line in internal/gitexec/doc.go and the summary's bullet stand, and the fix in quarry is already filed as a board note. Round 2 is at the hard cap with F1, F2 and F4-F9 resolved, no open BLOCKING finding and no red gate, so the segment is accepted."
+rulings:
+  - finding: F10
+    call: |-
+      Accept the gap, as rulings arbiter-r1-1aebb4 and parent-de0420 on F3 already do: quarry's delta read runs its git unfrozen, as the Bound line in internal/gitexec/doc.go states. Keep that line and the summary's bullet. The quarry fix is already filed as a board note.
