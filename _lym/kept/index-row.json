@@ -1,0 +1,17 @@
+{
+  "slug": "full-autonomy-orch-choice",
+  "handle": "T7",
+  "title": "Let the orch take its own recommended option under full autonomy",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "16bb18d2fe4870327e3f64daf5c9c9294f345856",
+  "landing_time": "2026-12-13T16:12:50Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
