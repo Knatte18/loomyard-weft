@@ -274,11 +274,49 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\nlym refuses a run session writing hub-wide config or creating tasks on another hub.\nloomyard owns its sandbox hubs `lyt`, `cs` and `sbone`, and its runs should change their config, `_tenter/` policy and board themselves (operator, 2026-12-13);\ntoday only the orch can.\n\n## Idea\n\nA hub names the sandbox hubs it owns in its config, and lym lets that hub's run sessions make those writes on them,\nstill refusing them on every other hub.\n",
-      "status": "halted · Code-Bouncer",
+      "status": "running · Code-Bouncer",
       "created": "2026-12-13T14:57:50Z",
       "revised": "2026-12-13T15:00:24Z",
       "released": "2026-12-13T15:00:25Z",
       "profile": "light"
+    },
+    {
+      "id": 2778,
+      "handle": "E3",
+      "slug": "sandbox-hub-writ-followup-5fdd82",
+      "title": "Grant the owning hub's tented runs its sandbox hubs' paths",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "shuttle",
+        "config"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "With shuttle.tenting on, a run of a hub that lists sandbox hubs in creel.sandbox_hubs gets the new config and board permits only once the hub's `_tenter/` policy grants that run each listed sandbox hub's Bolt checkout and the per-user machine record of hubs that internal/sandboxhub reads. The operator then approves the policy with `lym tenter approve`. The sandbox-hub-writes-from-runs ruling on F3 left this operator-side, because no run agent can edit and approve the policy. Add the grants for the sandboxes loomyard owns, lyt, cs and sbone, or record that tented runs stay without them.\n\nThe arbiter of run sandbox-hub-writes-from-runs left this work outside the run when it ruled finding F3 of round 1 at Code-Bouncer: Option (a): `_tenter/` policy and tent grants stay operator-side, as docs/overview.md already says the policy is operator-edited and operator-approved and no lym program writes it; the change lifts no guard there and adds no text.\n",
+      "created": "2026-12-13T15:25:17Z",
+      "revised": "2026-12-13T15:25:17Z"
+    },
+    {
+      "id": 2779,
+      "handle": "E6",
+      "slug": "sandbox-hub-writ-followup-f53f3c",
+      "title": "Refuse sandbox-permitted writes to a hub's creel module",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "config",
+        "creel"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "A run that writes a sandbox hub only through the sandbox permit may still write that hub's creel.yaml. That includes creel.sandbox_hubs and creel.trusted_hubs, so an owner run can list its own hub there and gain, through the sandbox's runs, the hub-wide config and task-creation writes it is refused on its own hub. The ruling on F4 accepted this gap for the run. Closing it means passing the module name into configcli's hub-write guard from configDirs.refuseHubWrite's callers, and refusing the creel module when the write passes only through the sandbox permit.\n\nThe arbiter of run sandbox-hub-writes-from-runs left this work outside the run when it ruled finding F4 of round 1 at Code-Bouncer: Option (a): accept that an owner run can list its own hub in a sandbox's creel.sandbox_hubs and so reach its own hub through the sandbox's runs; the permit guards a mistaken write, not a determined agent, as the sandboxhub package doc states.\n",
+      "created": "2026-12-13T15:25:18Z",
+      "revised": "2026-12-13T15:25:18Z"
     }
   ],
   "prime_owner": "neve",
