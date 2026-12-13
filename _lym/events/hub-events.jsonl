@@ -6457,3 +6457,4 @@
 {"time":"2026-12-13T19:50:03.997609851Z","id":"2503b79faeeae5e3","machine":"neve","actor":"ly:orch","kind":"config-change","what":"gate.farm.slots 1 → absent in the default layer","why":""}
 {"time":"2026-12-13T19:50:03.997609852Z","id":"f14677dee0803def","machine":"neve","actor":"ly:orch","kind":"config-change","what":"gate.farm.tier_parallel.septim.tier1 2 → absent in the default layer","why":""}
 {"time":"2026-12-13T19:50:03.997609853Z","id":"6da8f2749e640e65","machine":"neve","actor":"ly:orch","kind":"config-change","what":"gate.farm.tier_parallel.septim.tier2 2 → absent in the default layer","why":""}
+{"time":"2026-12-13T19:50:28.871022409Z","id":"03512810b4f439b0","machine":"neve","actor":"ly:orch","handle":"T1","slug":"farm-tier2-after-throttle","kind":"board-write","what":"created T1 farm-tier2-after-throttle (task)","why":""}
