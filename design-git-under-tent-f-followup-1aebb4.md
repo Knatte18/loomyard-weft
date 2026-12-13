@@ -1,6 +1,6 @@
 # Run quarry delta git through gitexec and the tent freeze
 
-`git-under-tent-f-followup-1aebb4` · Task · enhancement, git, quarry · running · Describe
+`git-under-tent-f-followup-1aebb4` · Task · enhancement, git, quarry · landing · Finalize
 
 ## Seen
 
