@@ -70,9 +70,3 @@ An entry waits only on the open entries it names under After, so the entries in 
 | E2 |  | **Run quarry delta git through gitexec and the tent freeze** | [`git-under-tent-f-followup-1aebb4`](design-git-under-tent-f-followup-1aebb4.md) |  |  | 1h<br>1h | git, quarry |
 | E4 |  | **Route tented git writes through a git shim and the broker** | [`tent-git-writes-via-broker`](design-tent-git-writes-via-broker.md) | R2 |  | 1h<br>1h | shuttle, creel, fabric, git |
 | E5 |  | **Hold the autorun files read-only in the agent policy once tenter has them** | [`autorun-files-read-only-policy`](design-autorun-files-read-only-policy.md) |  |  | 43m<br>43m |  |
-
-## Done (1)
-
-| # | Entry | Slug | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- |
-| T7 | **Agents never write files that editors or direnv run on open** | [`agents-never-write-autorun-files`](design-agents-never-write-autorun-files.md) |  | 2h<br>1h | shuttle, batten, ide |

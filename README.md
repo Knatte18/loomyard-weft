@@ -50,12 +50,6 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 | E4 |  | **Route tented git writes through a git shim and the broker** | [`tent-git-writes-via-broker`](design-tent-git-writes-via-broker.md) | R2 |  | 1h<br>1h | shuttle, creel, fabric, git |
 | E5 |  | **Hold the autorun files read-only in the agent policy once tenter has them** | [`autorun-files-read-only-policy`](design-autorun-files-read-only-policy.md) |  |  | 43m<br>43m |  |
 
-### Done (1)
-
-| # | Entry | Slug | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- |
-| T7 | **Agents never write files that editors or direnv run on open** | [`agents-never-write-autorun-files`](design-agents-never-write-autorun-files.md) |  | 2h<br>1h | shuttle, batten, ide |
-
 ## [P0 Root: entries under no project](project-root.md) (4)
 
 Owner `neve`

@@ -154,31 +154,6 @@
       "triage_skip": "triage agent 2026-12-13: an operator decision, whether the lym report history loss is acceptable before turning fabric.bolt_squash on; no code to build until the operator decides."
     },
     {
-      "id": 2760,
-      "handle": "T7",
-      "slug": "agents-never-write-autorun-files",
-      "title": "Agents never write files that editors or direnv run on open",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "shuttle",
-        "batten",
-        "ide"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## Seen\n\nA run's agent can write files that tools outside tenter act on when the operator opens or works in the worktree,\nor in the repository after the change lands:\n\n- `.vscode/tasks.json` with `runOn: folderOpen`, and `.vscode/settings.json` keys naming executables,\n  such as the interpreter, terminal profiles and tool paths;\n- `.envrc`, which direnv runs on `cd`;\n- `.idea/` run configurations and similar editor config.\n\nThe operator trusts every folder they open themselves, so VS Code's workspace trust is no barrier,\nand review is no barrier either: a reviewer is an LLM and may be as compromised as the writer (operator, 2026-12-13).\n\n## Idea\n\nThe agents never place such files (operator, 2026-12-13):\n\n- every tented session's policy holds these paths read-only in its worktree;\n- a landing refuses a diff that adds or changes one, naming the paths, unless the operator approves it from a host shell.\n\nThis closes auto-run on open, not code that an editor extension runs by design, such as `eslint.config.js` under ESLint;\nthat stays outside this entry.\nThe list of paths lives in one place in lym, so a newly found trigger file is one line.\n",
-      "status": "done",
-      "created": "2026-12-13T11:55:18Z",
-      "revised": "2026-12-13T12:26:32Z",
-      "released": "2026-12-13T12:26:35Z",
-      "profile": "light",
-      "project": "closed-area"
-    },
-    {
       "id": 2761,
       "handle": "T5",
       "slug": "remove-closed-area",
@@ -279,9 +254,7 @@
         "enhancement"
       ],
       "issues": [],
-      "depends_on": [
-        "agents-never-write-autorun-files"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\n`internal/autorunfiles` lists the files an editor or direnv runs on open: `.vscode/tasks.json`, `.vscode/settings.json`, `.envrc` and `.idea/`.\nFinalize halts a change that adds or changes one until the operator runs `lym loom autorun-approve` from a host shell (agents-never-write-autorun-files).\nA tented session can still write them in its worktree, where they run when the operator opens or enters the worktree before any landing.\n\nlym's shipped policy `internal/tenting/agentpolicy/grants.yaml` must parse to the same policy as tenter's `cli/testdata/lym-agent/grants.yaml` at the tenter version go.mod requires (`TestAgentPolicy_MatchesTenterLymAgentTestData`), so lym cannot add read_only entries alone.\n\n## Idea\n\nOnce tenter's lym-agent test data holds the same entries, bump the tenter requirement in go.mod and add to `grants.yaml`'s `read_only`, one entry per `internal/autorunfiles` pattern under `${worktree}`, each with `missing: forbid`:\na path absent at the start is kept from appearing, and a present one is mounted read-only.\n`.vscode/tasks.json` under forbid with no `.vscode` at the start keeps `.vscode` itself from appearing, which suits a worktree too.\nA test can then hold `read_only` to cover every pattern, so a new list entry fails until the policy covers it.\n\nWaits on: tenter's lym-agent test data change, which the parent asks the tenter hub's orch for; that is no entry of this board.\n\nNo start guard is added here: under the shipped policy a guard refusing a start whose tent can write these paths would stop every tented start until the entries land (decision of agents-never-write-autorun-files, 2026-12-13).\n",
