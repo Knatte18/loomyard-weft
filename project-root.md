@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-13 19:43 UTC; every age below is as of then.
+Rendered 2026-12-13 19:45 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -14,7 +14,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Compare lym with five other coding-agent harnesses and rank what lym lacks** | [`harness-gap-survey`](design-harness-gap-survey.md) | darn · research | landing · Finalize | neve | `A [1]` | 8m<br>8m | docs |
+| T1 | **Compare lym with five other coding-agent harnesses and rank what lym lacks** | [`harness-gap-survey`](design-harness-gap-survey.md) | darn · research | landing · Finalize | neve | `A [1]` | 11m<br>11m | docs |
 | T12 | **Dobby retries a start that failed on a held board lock instead of mailing the orch**<br>• A transient board-lock failure at task start needs no orch step. | [`dobby-start-board-lock-retry`](design-dobby-start-board-lock-retry.md) | darn · light | landing · Finalize | neve | `A [1]` | 2h<br>2h | dobby, board |
 
 ## Layer A (1)
@@ -51,4 +51,4 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| F1 |  | **Pick which harness gaps and which language the survey ranks to act on**<br>• Operator picks from the harness gap survey ranked gaps and language choice | [`harness-gap-survey-decisions`](design-harness-gap-survey-decisions.md) | T1 |  | 1m<br>1m |  |
+| F1 |  | **Pick which harness gaps and which language the survey ranks to act on**<br>• Operator picks from the harness gap survey ranked gaps and language choice | [`harness-gap-survey-decisions`](design-harness-gap-survey-decisions.md) | T1 |  | 3m<br>3m |  |
