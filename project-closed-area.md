@@ -76,4 +76,4 @@ An entry waits only on the open entries it names under After, so the entries in 
 | E1 |  | `parked` **Give a tented Codex session a chatgpt trusted route**<br>• **Parked**: Codex is disabled; not now (operator, 2026-12-11)<br>• chatgpt route, base URL on the command line, pinned token file under a placeholder lym fills | [`tented-codex-route`](design-tented-codex-route.md) |  |  | 1d<br>1d | codex, shuttle |
 | E2 |  | **Run quarry delta git through gitexec and the tent freeze** | [`git-under-tent-f-followup-1aebb4`](design-git-under-tent-f-followup-1aebb4.md) |  |  | 24m<br>20m | git, quarry |
 | E4 |  | **Route tented git writes through a git shim and the broker** | [`tent-git-writes-via-broker`](design-tent-git-writes-via-broker.md) | R2 |  | 58m<br>58m | shuttle, creel, fabric, git |
-| E5 |  | **Hold the autorun files read-only in the agent policy once tenter has them** | [`autorun-files-read-only-policy`](design-autorun-files-read-only-policy.md) |  |  | 0m<br>0m |  |
+| E5 |  | **Hold the autorun files read-only in the agent policy once tenter has them** | [`autorun-files-read-only-policy`](design-autorun-files-read-only-policy.md) | T7 |  | 0m<br>0m |  |

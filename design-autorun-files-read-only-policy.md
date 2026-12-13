@@ -2,6 +2,8 @@
 
 `autorun-files-read-only-policy` · Note · enhancement
 
+Depends on: [`agents-never-write-autorun-files`](design-agents-never-write-autorun-files.md)
+
 ## Seen
 
 `internal/autorunfiles` lists the files an editor or direnv runs on open: `.vscode/tasks.json`, `.vscode/settings.json`, `.envrc` and `.idea/`.
