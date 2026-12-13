@@ -1,6 +1,6 @@
 # Report what an interactive hub view should hold
 
-`gui-contents-research` · Task · research, board · starting · Seed-Child
+`gui-contents-research` · Task · research, board · starting · Seed-IDE
 
 ## Aim
 
