@@ -1,0 +1,16 @@
+{
+  "slug": "burler-push-redirect-var-key",
+  "handle": "T9",
+  "title": "Fork audit misses a push-redirect key held in a shell variable",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "bbd918bc89c4c8372926878b5f33261300e96fdc",
+  "landing_time": "2026-12-13T18:19:31Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
