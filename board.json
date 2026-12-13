@@ -122,15 +122,14 @@
         "quarry"
       ],
       "issues": [],
-      "depends_on": [
-        "qry:git-runner"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\n`planglyph.Delta` calls quarry's `Repo.DeltaGit`.\nquarry's internal `gitsrc` runs `exec.Command(\"git\", ...)` itself,\nso in a task worktree that git runs without lym's config and hooks overrides,\nand without the tenter freeze that `gitexec` applies while a tented start is registered.\nA tented agent can write its worktree's own git admin dir, so a plant such as `core.fsmonitor` that git reads there would run on the host.\nThe run git-under-tent-freeze accepted the gap (finding F3 of round 1 at Code-Bouncer)\nand keeps it named as a Bound line in `internal/gitexec/doc.go`.\n\n## Idea\n\nquarry v0.6.0 offers no entry point that takes a git runner or diff text and still derives units.\nTwo ways to close the gap, the first preferred:\n\n1. quarry accepts an injectable git command runner;\n   lym bumps quarry and passes a runner backed by `gitexec`.\n2. lym computes the diff with `gitexec.Run` and hands quarry the diff text, through an entry point quarry gains for it.\n\nEither way the Bound line in `internal/gitexec/doc.go` goes once the delta read runs through `gitexec`.\n\n## Status\n\nOption 1 is asked of the quarry hub (creel #7750, 2026-12-13).\nThis note becomes a lym task once quarry tags a release with the runner:\nbump quarry, pass a `gitexec`-backed runner, and drop the Bound line.\n",
       "created": "2026-12-13T12:57:33Z",
-      "revised": "2026-12-13T17:52:26Z",
-      "project": "closed-area"
+      "revised": "2026-12-13T17:54:17Z",
+      "project": "closed-area",
+      "triage_skip": "orch 2026-12-13: quarry git-runner landed as 30b2eee; waits on tag v0.7.0, which qry:orch mails. Clear this then."
     },
     {
       "id": 2768,
