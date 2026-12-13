@@ -1,6 +1,6 @@
 # Check the farm socket peer's worktree and render its tier commands in the listener
 
-`farm-socket-peer-checks` · Task · enhancement, farm, gate
+`farm-socket-peer-checks` · Task · enhancement, farm, gate · starting · Worktree-Create
 
 Depends on: [`tented-verbs-via-broker`](design-tented-verbs-via-broker.md)
 
