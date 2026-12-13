@@ -1,6 +1,6 @@
 # Compare lym with five other coding-agent harnesses and rank what lym lacks
 
-`harness-gap-survey` · Task · research, docs · starting · Seed-Child
+`harness-gap-survey` · Task · research, docs · starting · Open-IDE
 
 ## Why
 
