@@ -18,12 +18,17 @@ An entry waits only on the open entries it names under After, so the entries in 
 | T3 | **Prove the kwinplace session-bus back channel live** | [`kwinplace-no-use-followup-7ae50c`](design-kwinplace-no-use-followup-7ae50c.md) | darn · driver | Darn-Write | neve | `A [1]` | 1d<br>1d | reed |
 | T4 | **Refuse sandbox-permitted writes to a hub's creel module** | [`sandbox-hub-writ-followup-f53f3c`](design-sandbox-hub-writ-followup-f53f3c.md) | darn · light | Darn-Write | neve | `A [1]` | 56m<br>56m | config, creel |
 
-## Draft (2)
+## Ready (1)
+
+| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T6 | **Make a lone triaged note a task on its first line** | [`triage-lone-note-at-once`](design-triage-lone-note-at-once.md) | darn · light |  | 1 |  | 0m<br>0m | orch, stencil |
+
+## Draft (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T5 | `draft` **Sketch the hub view as static SVGs with the operator** | [`gui-sketches`](design-gui-sketches.md) | sampler |  |  |  | 1h<br>1h | board, docs |
-| T6 | `draft` **Make a lone triaged note a task on its first line** | [`triage-lone-note-at-once`](design-triage-lone-note-at-once.md) | darn · light |  |  |  | 0m<br>0m | orch, stencil |
 
 ## Research (1)
 
