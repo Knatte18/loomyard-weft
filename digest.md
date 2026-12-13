@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T16:41:37Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T16:41:38Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## triage-lone-note-at-once
+
+- 12-13 16:41 landing by ly:DOBBY: triage-lone-note-at-once: landed as 8f1c87456132
+- 12-13 16:21 run-start by ly:DOBBY: started the run's first pass
+- 12-13 16:21 board-write by ly:orch: changed T6 triage-lone-note-at-once: released, status draft → none
+- 12-13 16:21 board-write by ly:orch: created T6 triage-lone-note-at-once (task), because orch-choice at full: operator found 75 min too slow for E-notes
 
 ## cross-hub-depends-on
 
@@ -44,12 +51,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## E3 triage-quiet-period
 
 - 12-13 16:23 board-write by ly:orch: created E3 triage-quiet-period (note)
-
-## triage-lone-note-at-once
-
-- 12-13 16:21 run-start by ly:DOBBY: started the run's first pass
-- 12-13 16:21 board-write by ly:orch: changed T6 triage-lone-note-at-once: released, status draft → none
-- 12-13 16:21 board-write by ly:orch: created T6 triage-lone-note-at-once (task), because orch-choice at full: operator found 75 min too slow for E-notes
 
 ## E4 loomyard-tenter-grants-lyt
 
