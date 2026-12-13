@@ -153,7 +153,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\nA tented agent holds write grants on the shared git directory's `objects/`, `refs/` and `logs/`,\nsince it commits with plain `git commit`.\nBy mistake or on purpose it can therefore delete the object store, or move or delete any branch, `main` included,\nbreaking git for the prime and every worktree of the hub until a fresh clone.\nAsking agents to commit through a lym verb does not hold: they run `git commit` by habit (operator, 2026-12-13).\n\n## Idea (operator, 2026-12-13)\n\nThe agent notices nothing:\n\n- A `git` shim stands first on PATH in every tent.\n  Read commands pass through to the real git.\n  Write commands, such as `commit`, `branch`, `reset`, `tag` and `update-ref`, go through creel's strand broker\n  to lym outside the tent, which runs them through lym's own commit paths, the ones its runs use daily,\n  and refuses what the run may not do, such as another branch's refs, a deletion or a rewrite of pushed history.\n- The tent drops the write grants on the shared git directory, so the real git called by its full path fails;\n  that is the backstop against going around the shim, never the agents' daily path.\n- Programs that call git themselves, such as Go, npm and pre-commit hooks, reach the shim too,\n  so it passes through every form they use.\n\nA plan lists the git commands agents run in recent runs before choosing which the shim forwards.\n",
-      "status": "running · Discussion-Burler-Review",
+      "status": "running · Discussion-Burler-Fix",
       "created": "2026-12-13T12:23:02Z",
       "revised": "2026-12-13T14:55:42Z",
       "released": "2026-12-13T14:55:44Z",
