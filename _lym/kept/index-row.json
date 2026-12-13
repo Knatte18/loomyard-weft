@@ -1,0 +1,17 @@
+{
+  "slug": "pusher-hangs-after-wake",
+  "handle": "T11",
+  "title": "A long-lived pusher keeps its lock but stops pushing after the machine wakes",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "91921b36553e4fdb989c5c945c8a77390a91effb",
+  "landing_time": "2026-12-13T12:32:14Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
