@@ -1,24 +1,24 @@
 # Card 6 — fabriccore-own-branch-rules
 
 **Create:**
-- `plan:internal/fabriccore#PairBranchOwn` -> `const PairBranchOwn PairBranchMode = "own"`
-- `plan:internal/fabriccore#FieldPairOwnNames` -> `const FieldPairOwnNames Field = "pair_own_names"`
-- `plan:internal/fabriccore#OwnBranchVerdict` -> `func OwnBranchVerdict(snapshot Snapshot) (branch string, refusal string)`
-- `plan:internal/fabriccore#HostMergeFacts` -> `type HostMergeFacts struct`
-- `plan:internal/fabriccore#HostMergeRecordRefusal` -> `func HostMergeRecordRefusal(verb string, record MergeRecord, facts HostMergeFacts) string`
-- `plan:internal/fabriccore#HostConcludeRefusal` -> `func HostConcludeRefusal(record MergeRecord, mergeHeads []string, ownTip string) string`
-- `plan:internal/fabriccore#ResetFloorFacts` -> `type ResetFloorFacts struct`
-- `plan:internal/fabriccore#ResetFloorRefusal` -> `func ResetFloorRefusal(facts ResetFloorFacts) string`
-- `plan:internal/fabriccore#HostStageRefusal` -> `func HostStageRefusal(gitlinks []string) string`
-- `plan:internal/fabriccore#HostParentRefusal` -> `func HostParentRefusal(beam, parentBranch string) string`
-- `plan:internal/fabriccore#HostResetHeadRefusal` -> `func HostResetHeadRefusal(head, ownName string) string`
-- `plan:internal/fabriccore#HostResetFacts` -> `type HostResetFacts struct`
-- `plan:internal/fabriccore#HostResetRefusal` -> `func HostResetRefusal(facts HostResetFacts) string`
-- `plan:internal/fabriccore#HostRecordsPushRefusal` -> `func HostRecordsPushRefusal(head, recordsBranch string) string`
-- `plan:internal/fabriccore#HostMergeFastForwards` -> `func HostMergeFastForwards(noFastForward, sourceDescendsFromTip bool) bool`
-- `plan:internal/fabriccore#HostMergeMessage` -> `func HostMergeMessage(told, recorded, prepared, parent, own string) string`
-- `plan:internal/fabriccore#HostLinkedGitFileRefusal` -> `func HostLinkedGitFileRefusal(links []string) string`
-- `plan:internal/fabriccore_test#TestHostRunRules` -> `func TestHostRunRules(t *testing.T)`
+- `internal/fabriccore#PairBranchOwn`
+- `internal/fabriccore#FieldPairOwnNames`
+- `internal/fabriccore#OwnBranchVerdict`
+- `internal/fabriccore#HostMergeFacts`
+- `internal/fabriccore#HostMergeRecordRefusal`
+- `internal/fabriccore#HostConcludeRefusal`
+- `internal/fabriccore#ResetFloorFacts`
+- `internal/fabriccore#ResetFloorRefusal`
+- `internal/fabriccore#HostStageRefusal`
+- `internal/fabriccore#HostParentRefusal`
+- `internal/fabriccore#HostResetHeadRefusal`
+- `internal/fabriccore#HostResetFacts`
+- `internal/fabriccore#HostResetRefusal`
+- `internal/fabriccore#HostRecordsPushRefusal`
+- `internal/fabriccore#HostMergeFastForwards`
+- `internal/fabriccore#HostMergeMessage`
+- `internal/fabriccore#HostLinkedGitFileRefusal`
+- `internal/fabriccore_test#TestHostRunRules`
 
 **Edit:**
 - `internal/fabriccore#PairBranchFacts`

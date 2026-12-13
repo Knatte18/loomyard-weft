@@ -49,9 +49,9 @@
 - `internal/webstercli#pushPairRecords`
 - `internal/fabricengine#Fabric.moveRemoteTaskBranch`
 - `internal/gitrepo#Repo.PushBranch`
-- `plan:internal/fabriccore#HostResetHeadRefusal`
-- `plan:internal/fabriccore#HostResetRefusal`
-- `plan:internal/fabriccore#HostRecordsPushRefusal`
+- `internal/fabriccore#HostResetHeadRefusal`
+- `internal/fabriccore#HostResetRefusal`
+- `internal/fabriccore#HostRecordsPushRefusal`
 - `plan:internal/fabricengine#OwnBranch`
 - `plan:internal/fabricengine#OpenHostGit`
 - `plan:internal/fabricengine#HostGit.Wrap`

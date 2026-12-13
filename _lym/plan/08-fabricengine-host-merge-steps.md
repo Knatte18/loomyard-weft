@@ -46,11 +46,11 @@
 - `internal/fabricengine#RepoHandles`
 - `internal/fabricengine#Open`
 - `internal/fabriccore#MergeInRule`
-- `plan:internal/fabriccore#HostMergeRecordRefusal`
-- `plan:internal/fabriccore#HostConcludeRefusal`
-- `plan:internal/fabriccore#HostParentRefusal`
-- `plan:internal/fabriccore#HostMergeFastForwards`
-- `plan:internal/fabriccore#HostMergeMessage`
+- `internal/fabriccore#HostMergeRecordRefusal`
+- `internal/fabriccore#HostConcludeRefusal`
+- `internal/fabriccore#HostParentRefusal`
+- `internal/fabriccore#HostMergeFastForwards`
+- `internal/fabriccore#HostMergeMessage`
 - `plan:internal/fabricengine#refuseLinkedGitFiles`
 - `internal/gitrepo#CommonDirLockFiles`
 - `internal/fabricengine#pickMergeSourceSHA`

@@ -75,11 +75,11 @@
 - `internal/fabricengine_test#newBroadHub`
 - `internal/fabricengine_test#addBroadPair`
 - `internal/fabricengine_test#commitFile`
-- `plan:internal/fabriccore#PairBranchOwn`
-- `plan:internal/fabriccore#OwnBranchVerdict`
-- `plan:internal/fabriccore#ResetFloorRefusal`
-- `plan:internal/fabriccore#HostStageRefusal`
-- `plan:internal/fabriccore#HostLinkedGitFileRefusal`
+- `internal/fabriccore#PairBranchOwn`
+- `internal/fabriccore#OwnBranchVerdict`
+- `internal/fabriccore#ResetFloorRefusal`
+- `internal/fabriccore#HostStageRefusal`
+- `internal/fabriccore#HostLinkedGitFileRefusal`
 - `internal/gitrepo#Repo.UpdateRemoteBranchLeasedUnderHeldLocks`
 - `internal/gitrepo#CommonDirLockFiles`
 - `internal/gitrepo#NewConfined`

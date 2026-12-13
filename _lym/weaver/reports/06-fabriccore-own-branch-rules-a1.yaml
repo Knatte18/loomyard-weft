@@ -1,0 +1,15 @@
+status: OK
+head_sha: 0f0ee5644bea7e1c6a374a11a3e684e80c0b3b63
+journal: |
+  - The host-run rules are in internal/fabriccore/hostrun.go; OwnBranchVerdict, PairBranchOwn and FieldPairOwnNames are in pairbranch.go.
+  - fabricengine's pair-branch reader has no case for FieldPairOwnNames yet; whoever runs PairBranchOwn must fill OwnNames with the PairBranchNames that exist locally.
+  - HostResetHeadRefusal takes the raw HEAD file content and trims surrounding whitespace itself.
+  - The gate runs a comment lint whose fixer rewords doc comments that wrap mid-sentence, so re-read a new file after the gate and before committing.
+reads:
+  - path: "internal/fabriccore/hostrun.go"
+    holds: "merge-record, conclude, reset-floor, stage, parent, HEAD, reset, records-push, fast-forward, message and linked-file rules"
+  - path: "internal/fabriccore/pairbranch.go"
+    holds: "pair branch modes, fields, facts, PairBranchRule, OwnBranchVerdict and PairBranchVerdict"
+  - path: "internal/fabricengine/pairbranch.go"
+    lines: 60-130
+    holds: "runPairBranch and the pair-branch snapshot reader"

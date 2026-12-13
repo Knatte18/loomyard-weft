@@ -34,3 +34,15 @@ Reads:
 - `internal/gitrepo/ownbranch.go`: UpdateRefFrom, index and tree plumbing, IndexStage, MergeTreeResult, leased push under held locks, CommonDirLockFiles
 - `internal/gitrepo/gitrepo.go` lines 42-180: Repo fields, NewConfined, NewAtGitDir and the four runners' wrap branches
 - `internal/gitrepo/remoterefslock.go` lines 40-105: HoldRemoteRefs, TryHoldRemoteRefs and the shared try-lock helper
+
+## Batch 06-fabriccore-own-branch-rules, attempt 1
+
+- The host-run rules are in internal/fabriccore/hostrun.go; OwnBranchVerdict, PairBranchOwn and FieldPairOwnNames are in pairbranch.go.
+- fabricengine's pair-branch reader has no case for FieldPairOwnNames yet; whoever runs PairBranchOwn must fill OwnNames with the PairBranchNames that exist locally.
+- HostResetHeadRefusal takes the raw HEAD file content and trims surrounding whitespace itself.
+- The gate runs a comment lint whose fixer rewords doc comments that wrap mid-sentence, so re-read a new file after the gate and before committing.
+
+Reads:
+- `internal/fabriccore/hostrun.go`: merge-record, conclude, reset-floor, stage, parent, HEAD, reset, records-push, fast-forward, message and linked-file rules
+- `internal/fabriccore/pairbranch.go`: pair branch modes, fields, facts, PairBranchRule, OwnBranchVerdict and PairBranchVerdict
+- `internal/fabricengine/pairbranch.go` lines 60-130: runPairBranch and the pair-branch snapshot reader
