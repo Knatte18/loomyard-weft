@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## queued-compact-resent
 
+- 12-13 13:05 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-13 13:05 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-13 13:05 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter rulings: F2, F3, F7, F8 accepted as stated gaps, no fixer work. Continue because the judge's CONTINUE on F1 stands: round 1's fixer rewrote the queued reading differently from the review's proposal, and round 2 reviews that and the F9 change.
 - 12-13 12:45 run-start by ly:DOBBY: started the run's first pass
