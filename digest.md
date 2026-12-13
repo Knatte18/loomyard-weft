@@ -3,6 +3,10 @@
 The important events of the 24 hours up to 2026-12-13T15:25:17Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
+## E3 sandbox-hub-writ-followup-5fdd82
+
+- 12-13 15:25 board-write by operator: created E3 sandbox-hub-writ-followup-5fdd82 (note)
+
 ## sandbox-hub-writes-from-runs
 
 - 12-13 15:25 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
