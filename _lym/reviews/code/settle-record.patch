@@ -1,0 +1,109 @@
+diff --git a/internal/boardengine/doc.go b/internal/boardengine/doc.go
+index e051ee1a6..9b34a45ad 100644
+--- a/internal/boardengine/doc.go
++++ b/internal/boardengine/doc.go
+@@ -432,6 +432,7 @@
+ // A create write makes one note of the listing a draft task of recipe darn and profile light or solid.
+ // That note is not parked and carries no outsider text.
+ // It may change the task's body and labels, clear its priority, and keep its project or take a removed note's.
++// A create write that folds in other notes may also change the task's title, so a bundle's title covers every note in it.
+ // It may remove other notes of the listing without outsider text, folding them in as a merge does:
+ // their issues join the task's, and a project order naming one of them names the task in its place.
+ // A skip write sets triage_skip on a note of the listing that carries none, and changes nothing else.
+diff --git a/internal/boardengine/triageguard.go b/internal/boardengine/triageguard.go
+index 2665f6099..bdcd2d722 100644
+--- a/internal/boardengine/triageguard.go
++++ b/internal/boardengine/triageguard.go
+@@ -70,7 +70,8 @@ var triageRecipes = []string{shedrun.RecipeDarn, shedrun.RecipeMotif}
+ // triageWrites is the way forward of a triage strand's refusal that names no narrower one.
+ const triageWrites = "way forward: make only the triage strand's two writes: " +
+ 	"a create write that makes one note of the listing a draft darn or motif task with profile light or solid, " +
+-	"with `lym board merge` folding in other notes of the listing or with `lym board upsert`, " +
++	"with `lym board merge` folding in other notes of the listing and giving the task a title that covers them all, " +
++	"or with `lym board upsert` keeping the note's title, " +
+ 	"or a skip write that sets \"triage_skip\" on a note of the listing that carries none"
+ 
+ // checkTriageStrand refuses a net change from the triage strand that its record does not allow.
+@@ -191,6 +192,7 @@ func (b *Board) judgeTriageRemove(record TriageRecord, task Task, createdSlug st
+ // It passes a draft darn or motif task of an allowed profile that changes only what a create write may,
+ // and it keeps out a note that already carries depends_on, since the task would carry it on.
+ // Its body, labels, kind, recipe, profile and status may change.
++// Its title may change when the write folds in other notes, so a bundle's title can cover them all.
+ // Its issues may grow by the removed notes' issues, its priority may be cleared,
+ // and its project may stay or take the project of a removed note.
+ func (b *Board) judgeTriageCreate(prior, task Task, removed []Task) error {
+@@ -222,6 +224,7 @@ func (b *Board) judgeTriageCreate(prior, task Task, removed []Task) error {
+ 	for _, field := range changedFields(prior, task) {
+ 		switch {
+ 		case slices.Contains([]string{"kind", "body", "labels", "recipe", "profile", "status"}, field):
++		case field == "title" && len(removed) > 0:
+ 		case field == "issues" && sameIssues(task.Issues, carried):
+ 		case field == "priority" && task.Priority == "":
+ 		case field == "project" && slices.Contains(projects, task.Project):
+diff --git a/internal/boardengine/triageguard_test.go b/internal/boardengine/triageguard_test.go
+index a7bbeba12..452cd2d82 100644
+--- a/internal/boardengine/triageguard_test.go
++++ b/internal/boardengine/triageguard_test.go
+@@ -126,6 +126,13 @@ func TestTriageStrandGuard(t *testing.T) {
+ 					t.Errorf("proj order = %v; want [urgent]", got)
+ 				}
+ 			}},
++		{name: "MergeTitlingTheBundle", act: merge([]string{"plain"}, darn("kept", map[string]any{"title": "Kept and plain"})),
++			want: func(t *testing.T, entries map[string]boardengine.Task) {
++				wantDraftTask(t, entries, "kept", "")
++				if got := entries["kept"].Title; got != "Kept and plain" {
++					t.Errorf("kept title = %q; want %q", got, "Kept and plain")
++				}
++			}},
+ 		{name: "MotifTaskOfAListedNote", act: upsert(darn("kept", map[string]any{"recipe": "motif"})),
+ 			want: func(t *testing.T, entries map[string]boardengine.Task) {
+ 				if task := entries["kept"]; task.Kind != boardengine.KindTask || task.Recipe != "motif" || task.Status == nil || *task.Status != boardengine.StatusDraft {
+@@ -152,6 +159,7 @@ func TestTriageStrandGuard(t *testing.T) {
+ 			_, _, err := b.SetStatusReleasingProject("proj", nil)
+ 			return err
+ 		}, wayForward: "lym board merge"},
++		{name: "TitleOfAGroupOfOne", act: upsert(darn("kept", map[string]any{"title": "Retitled"})), wayForward: "the title of"},
+ 		{name: "ClearedProject", act: upsert(darn("member", map[string]any{"project": ""})), wayForward: "the project of"},
+ 		{name: "RecipeRaddle", act: upsert(darn("kept", map[string]any{"recipe": "raddle"})), wayForward: `recipe "raddle"`},
+ 		{name: "ProfileWide", act: upsert(darn("kept", map[string]any{"profile": "wide"})), wayForward: `profile "wide"`},
+diff --git a/internal/dobbyengine/doc.go b/internal/dobbyengine/doc.go
+index 90c034fd4..08229e7a7 100644
+--- a/internal/dobbyengine/doc.go
++++ b/internal/dobbyengine/doc.go
+@@ -916,8 +916,7 @@
+ //     Otherwise the line asks for draft tasks alone, since each comes back as the autonomy module's draft offer.
+ //     A sweep line, or a line the triage agent hands on, asks the same way.
+ //   - A note enters the seen set, or is recorded as listed due, only once its line posts, and a failed post is retried.
+-//     The owed flag clears at a tick with no fresh note,
+-//     and otherwise once every line holding a fresh note has posted.
++//     The owed flag clears at a tick with no fresh note, and otherwise once every line holding a fresh note has posted.
+ //
+ // The triage agent:
+ //
+@@ -933,7 +932,8 @@
+ //     for beam.triage_agent_timeout_min, with no cap on its context.
+ //     Its prompt names only the board writes whose settlement-table row answers lym at the line's level.
+ //   - Its prompt has each package group of the listing become one task on that line, due or not:
+-//     a group of one note with profile `light`, and a bundle of two or more with profile `solid`.
++//     a group of one note with profile `light`, keeping its title,
++//     and a bundle of two or more with profile `solid`, titled to cover every note in it.
+ //   - The dobby writes the triage record naming the agent's strand and its listing under the record's lock,
+ //     held from before the launch, so the board bounds the strand's writes from its first one.
+ //     The state record keeps the agent, so a restarted dobby concludes it.
+diff --git a/internal/dobbyengine/triageagent.go b/internal/dobbyengine/triageagent.go
+index 36e52a84a..73de78e6e 100644
+--- a/internal/dobbyengine/triageagent.go
++++ b/internal/dobbyengine/triageagent.go
+@@ -72,9 +72,10 @@ var triageAgentWrites = []triageAgentWrite{
+ 	{stopclass.ActionTriageAgentDarn, "A create write turns one group into a draft darn task: " +
+ 		"kind `task` with recipe `darn`, profile `light` for a group of one note or `solid` for a bundle, " +
+ 		"priority `normal`, a body, labels and the project, and naming no status, so the board drafts the task. " +
+-		"A group of one note takes `lym board upsert` of that note with these fields. " +
++		"A group of one note takes `lym board upsert` of that note with these fields, and keeps its title. " +
+ 		"A bundle takes `lym board merge`, which keeps one note and folds the group's other notes into it, " +
+-		"its `upsert` giving the kept note these fields. Run `lym board merge --help` for its payload."},
++		"its `upsert` giving the kept note these fields and a `title` that covers every note in the group. " +
++		"Run `lym board merge --help` for its payload."},
+ 	{stopclass.ActionMotifFromNote, "A note whose work needs a Discussion before any code becomes a draft motif task of its own: " +
+ 		"a create write of that note alone, with recipe `motif` in place of `darn` and the other fields as for a darn task."},
+ 	{stopclass.ActionTriageAgentSkip, "A skip write sets `triage_skip` on a listed note that carries none, and changes nothing else: " +
