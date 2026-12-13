@@ -2,6 +2,8 @@
 
 `git-under-tent-f-followup-1aebb4` · Note · enhancement, git, quarry
 
+Depends on: `qry:git-runner`
+
 ## Seen
 
 `planglyph.Delta` calls quarry's `Repo.DeltaGit`.
