@@ -1,6 +1,6 @@
 # Fork audit misses a push-redirect key held in a shell variable
 
-`burler-push-redirect-var-key` · Task · bug, burler · landing · Finalize
+`burler-push-redirect-var-key` · Task · bug, burler · done
 
 ## Seen
 
