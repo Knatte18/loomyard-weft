@@ -3,12 +3,9 @@
 The important events of the 24 hours up to 2026-12-13T12:57:33Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## E2 git-under-tent-f-followup-1aebb4
-
-- 12-13 12:57 board-write by operator: created E2 git-under-tent-f-followup-1aebb4 (note)
-
 ## git-under-tent-freeze
 
+- 12-13 12:57 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-13 12:57 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-13 12:57 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling F3: accept the gap that quarry's delta read (planglyph.Delta) spawns its own git outside gitexec and so runs unfrozen; the gap predates this task (that spawn already ran without lym's hooks and config overrides), closing it needs quarry to take an injectable git runner, and it is filed as a follow-up; the Bound line in internal/gitexec/doc.go and the summary's bullet stand. Continue so the next round's fixer takes the gating design findings F1 (EAGAIN start retry under the freeze verb) and F2 (freeze hold counted against the stall bound) and the text findings F4-F9.
 - 12-13 12:24 run-start by ly:DOBBY: started the run's first pass
@@ -17,6 +14,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 11:32 board-write by ly:orch: changed T6 git-under-tent-freeze: profile none → solid, project none → closed-area, recipe none → darn
 - 12-13 11:32 board-write by ly:orch: changed T6 git-under-tent-freeze: handle E4 → T6, kind note → task, status none → draft
 - 12-13 11:32 board-write by ly:orch: changed E4 git-under-tent-freeze: body, triage_skip
+
+## E2 git-under-tent-f-followup-1aebb4
+
+- 12-13 12:57 board-write by operator: created E2 git-under-tent-f-followup-1aebb4 (note)
 
 ## piecer-verdict-yaml-unread
 
