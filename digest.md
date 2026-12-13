@@ -1,16 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T17:25:19Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T17:25:21Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T12 dobby-start-board-lock-retry
+
+- 12-13 17:25 board-write by ly:orch: changed T12 dobby-start-board-lock-retry: depends_on, handle B1 → T12, kind note → task, status none → draft
+- 12-13 17:25 board-write by ly:orch: created B1 dobby-start-board-lock-retry (note)
 
 ## T3 triage-release-at-full
 
 - 12-13 17:25 board-write by ly:orch: changed T3 triage-release-at-full: depends_on, handle E3 → T3, kind note → task, status none → draft
 - 12-13 17:24 board-write by ly:orch: created E3 triage-release-at-full (note)
-
-## B1 dobby-start-board-lock-retry
-
-- 12-13 17:25 board-write by ly:orch: created B1 dobby-start-board-lock-retry (note)
 
 ## triage-quiet-period
 
