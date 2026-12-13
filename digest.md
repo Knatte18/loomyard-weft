@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T17:52:32Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T17:52:35Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## E5 autorun-files-read-only-policy
+## T10 autorun-files-read-only-policy
 
+- 12-13 17:52 board-write by ly:orch: changed T10 autorun-files-read-only-policy: handle E5 → T10, kind note → task, status none → draft
 - 12-13 17:52 board-write by ly:orch: changed E5 autorun-files-read-only-policy: triage_skip
 - 12-13 16:19 board-write by ly:triage: changed E5 autorun-files-read-only-policy: triage_skip, because E5 is due but rule 8 applies: it bumps tenter to v0.4.0, which is not tagged yet
 - 12-13 15:19 board-write by ly:orch: changed E5 autorun-files-read-only-policy: body, title
