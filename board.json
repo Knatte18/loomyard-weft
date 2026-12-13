@@ -111,30 +111,6 @@
       "triage_skip": "triage agent 2026-12-11: waits on the operator hold on Codex (codex-web-hook-probe); no hub runs Codex under tenter yet."
     },
     {
-      "id": 2766,
-      "handle": "T11",
-      "slug": "git-under-tent-f-followup-1aebb4",
-      "title": "Run quarry delta git through gitexec and the tent freeze",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "git",
-        "quarry"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## Seen\n\n`planglyph.Delta` calls quarry's `Repo.DeltaGit`.\nquarry's internal `gitsrc` runs `exec.Command(\"git\", ...)` itself,\nso in a task worktree that git runs without lym's config and hooks overrides,\nand without the tenter freeze that `gitexec` applies while a tented start is registered.\nA tented agent can write its worktree's own git admin dir, so a plant such as `core.fsmonitor` that git reads there would run on the host.\nThe run git-under-tent-freeze accepted the gap (finding F3 of round 1 at Code-Bouncer)\nand keeps it named as a Bound line in `internal/gitexec/doc.go`.\n\n## Change\n\nquarry v0.7.0 takes an injectable git runner:\n`quarry.Open(root, quarry.WithGitRunner(run))`, where `GitRunner` is `func(root string, args ...string) ([]byte, error)`.\nThe default stays an exec of `git -C root`; every `gitsrc` call, `DeltaGit` and `EncloseAt` included, goes through the runner.\n\n- Bump quarry to v0.7.0.\n- Open every quarry repository lym opens with a runner backed by `gitexec`, so its git takes lym's overrides and the freeze.\n- Drop the Bound line in `internal/gitexec/doc.go`.\n",
-      "status": "done",
-      "created": "2026-12-13T12:57:33Z",
-      "revised": "2026-12-13T17:54:50Z",
-      "released": "2026-12-13T17:54:40Z",
-      "profile": "light",
-      "project": "closed-area"
-    },
-    {
       "id": 2768,
       "handle": "T10",
       "slug": "autorun-files-read-only-policy",
@@ -403,28 +379,6 @@
       "created": "2026-12-13T17:31:36Z",
       "revised": "2026-12-13T17:31:40Z",
       "released": "2026-12-13T17:31:42Z",
-      "profile": "light"
-    },
-    {
-      "id": 2798,
-      "handle": "T9",
-      "slug": "burler-push-redirect-var-key",
-      "title": "Fork audit misses a push-redirect key held in a shell variable",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "burler"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "An unexpanded git config key passes the push-redirect check.",
-      "body": "## Seen\n\nThe commit that landed burler-audit-shell-var-dir (9128f0e55) notes a gap it leaves open, found by reading the code and not run:\n`namesPushRedirectKey` in `internal/burlerengine/cluster.go` matches literal key prefixes only.\nA config key held in a variable the audit has not expanded, as in `git config $k /srv/target` followed by `git push`\nwhere `$k` is `remote.o.url`, can pass the fork audit's push-redirect check.\n\n## Idea\n\nExpand the key through the same same-command variable resolution the audit now uses for `git -C` directories (`shellVariables.expand`),\nand treat a `git config` whose key stays unresolved as naming a push-redirect key, so the check refuses rather than passes.\n",
-      "status": "done",
-      "created": "2026-12-13T17:52:10Z",
-      "revised": "2026-12-13T17:52:15Z",
-      "released": "2026-12-13T17:52:18Z",
       "profile": "light"
     }
   ],
