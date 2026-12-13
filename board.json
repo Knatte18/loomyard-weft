@@ -417,6 +417,26 @@
       "created": "2026-12-13T12:57:33Z",
       "revised": "2026-12-13T12:57:33Z",
       "project": "closed-area"
+    },
+    {
+      "id": 2767,
+      "handle": "E5",
+      "slug": "quarry-delta-git-frozen",
+      "title": "Run quarry delta git under the tent freeze",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "quarry",
+        "git"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "quarry runs its own git for the plan delta outside gitexec, so it is not frozen",
+      "body": "## Seen\n\nThe run git-under-tent-freeze puts every host git child in a worktree with a tented start behind tenter's freeze, through `gitexec`.\nquarry's delta read, `planglyph.Delta`, is the one host git child left out:\nquarry's `gitsrc` runs `exec.Command(\"git\", ...)` itself (see the comment in `internal/planglyph/delta.go`),\nso its git in a task worktree runs unfrozen.\nThe run accepted the gap and keeps it named as a Bound in `internal/gitexec/doc.go`.\n\n## Idea\n\nCompute the diff with `gitexec.Run` in lym and hand quarry the diff text,\nthrough an entry point quarry gains for it if v0.6.0 has none,\nso the delta read runs under the freeze like every other host git child.\n",
+      "created": "2026-12-13T12:57:57Z",
+      "revised": "2026-12-13T12:57:57Z",
+      "project": "closed-area"
     }
   ],
   "prime_owner": "neve",
