@@ -1,0 +1,14 @@
+{
+  "verdict": "resume",
+  "reason": "Budget escalation at the hard cap of round 3. The live gate is green and every input was read. One BLOCKING ledger entry is still open: brokered-reset-leaves-merge-state (review F7). The fixer report defers none, so the accept is closed.\nThe round's fixer closed nine of the ten findings, and the verifier confirmed each one. F7 is only partly fixed. D7 now clears the merge state on a --mixed or --hard reset, and D6 refuses --soft during a merge. The remaining gap is D10's plumbing `merge --continue` (decision record line 362): it commits with the own tip and the recorded warp_source as parents and never checks that a merge is in progress. So after a brokered `reset --hard`, the conclude can still land HEAD's tree as a two-parent commit. The record's own criterion row (line 458) already forbids that.\nClosing the gap takes one clause: the conclude refuses unless the host's merge-in left a merge in progress (MERGE_HEAD present), and otherwise makes no commit. The finding is one fixer round short of closing, so I granted the segment's extra round with --extra-round. F7 is a design-class finding, not a decision-class one, so no --in-scope flag applies.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling continue tent-git-writes-via-broker --extra-round"
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/tent-git-writes-via-broker/_lym/shed/tent-git-writes-via-broker/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/tent-git-writes-via-broker/_lym/shed/tent-git-writes-via-broker/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step tent-git-writes-via-broker --until-stop --arbiter-attempt 1"
+}
