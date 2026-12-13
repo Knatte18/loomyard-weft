@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T16:16:22Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T16:17:35Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T7 full-autonomy-orch-choice
+
+- 12-13 16:17 board-write by operator: removed T7 full-autonomy-orch-choice
+- 12-13 15:32 run-start by ly:DOBBY: started the run's first pass
+- 12-13 15:30 board-write by ly:orch: changed T7 full-autonomy-orch-choice: body, profile light → solid
+- 12-13 15:28 board-write by ly:orch: changed T7 full-autonomy-orch-choice: body
+- 12-13 15:28 board-write by ly:orch: changed T7 full-autonomy-orch-choice: released, status draft → none
+- 12-13 15:28 board-write by ly:orch: created T7 full-autonomy-orch-choice (task)
 
 ## sandbox-hub-writ-followup-f53f3c
 
@@ -65,14 +74,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 15:15 board-write by ly:orch: changed T1 usage-records-per-fork: handle E3 → T1, kind note → task, status none → draft
 - 12-13 14:54 board-write by ly:orch: changed E3 usage-records-per-fork: depends_on
 - 12-13 14:54 board-write by ly:orch: created E3 usage-records-per-fork (note)
-
-## full-autonomy-orch-choice
-
-- 12-13 15:32 run-start by ly:DOBBY: started the run's first pass
-- 12-13 15:30 board-write by ly:orch: changed T7 full-autonomy-orch-choice: body, profile light → solid
-- 12-13 15:28 board-write by ly:orch: changed T7 full-autonomy-orch-choice: body
-- 12-13 15:28 board-write by ly:orch: changed T7 full-autonomy-orch-choice: released, status draft → none
-- 12-13 15:28 board-write by ly:orch: created T7 full-autonomy-orch-choice (task)
 
 ## E3 sandbox-hub-writ-followup-5fdd82
 
