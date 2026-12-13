@@ -1,6 +1,6 @@
 # Prove the kwinplace session-bus back channel live
 
-`kwinplace-no-use-followup-7ae50c` · Task · enhancement, reed · running · Code-Burler-Review
+`kwinplace-no-use-followup-7ae50c` · Task · enhancement, reed · running · Code-Burler-Fix
 
 ## Aim
 
