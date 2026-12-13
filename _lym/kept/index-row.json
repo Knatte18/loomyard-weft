@@ -1,0 +1,16 @@
+{
+  "slug": "sandbox-creel-exception-text",
+  "handle": "T2",
+  "title": "Name the creel exception in the hub-write refusal and the overview",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "04b6ea8787fc52ed72f7066ff6dc1883c3e7c8df",
+  "landing_time": "2026-12-13T17:54:12Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
