@@ -56,3 +56,7 @@ tenter's README states the contract; check the code at the pinned commit before 
 - Ruled by parent on 2026-12-13, on finding F3: Accept quarry's delta git outside gitexec as a named Bound in internal/gitexec/doc.go; a tented agent cannot write the git config, hooks or attributes drivers that a host git read would run, so the gap is small
   Follow-up work outside the run, filed as the board note quarry-delta-git-frozen Run quarry delta git under the tent freeze.
 <!-- /lym:ruling parent-de0420 -->
+
+<!-- lym:ruling arbiter-r2-fea116 -->
+- Ruled by arbiter on 2026-12-13, on finding F10, at round 2 at Code-Bouncer of run git-under-tent-freeze: Accept the gap, as rulings arbiter-r1-1aebb4 and parent-de0420 on F3 already do: quarry's delta read runs its git unfrozen, as the Bound line in internal/gitexec/doc.go states. Keep that line and the summary's bullet. The quarry fix is already filed as a board note.
+<!-- /lym:ruling arbiter-r2-fea116 -->
