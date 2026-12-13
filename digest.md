@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T17:52:29Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T17:52:32Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E5 autorun-files-read-only-policy
+
+- 12-13 17:52 board-write by ly:orch: changed E5 autorun-files-read-only-policy: triage_skip
+- 12-13 16:19 board-write by ly:triage: changed E5 autorun-files-read-only-policy: triage_skip, because E5 is due but rule 8 applies: it bumps tenter to v0.4.0, which is not tagged yet
+- 12-13 15:19 board-write by ly:orch: changed E5 autorun-files-read-only-policy: body, title
+- 12-13 14:58 board-write by ly:orch: changed E5 autorun-files-read-only-policy: body, title
 
 ## E2 git-under-tent-f-followup-1aebb4
 
@@ -196,12 +203,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 16:16 board-write by ly:orch: changed E4 loomyard-tenter-grants-lyt: body, title; merged E3 sandbox-hub-writ-followup-5fdd82 into loomyard-tenter-grants-lyt
 - 12-13 14:57 board-write by ly:orch: changed E4 loomyard-tenter-grants-lyt: depends_on
 - 12-13 14:57 board-write by ly:orch: created E4 loomyard-tenter-grants-lyt (note)
-
-## E5 autorun-files-read-only-policy
-
-- 12-13 16:19 board-write by ly:triage: changed E5 autorun-files-read-only-policy: triage_skip, because E5 is due but rule 8 applies: it bumps tenter to v0.4.0, which is not tagged yet
-- 12-13 15:19 board-write by ly:orch: changed E5 autorun-files-read-only-policy: body, title
-- 12-13 14:58 board-write by ly:orch: changed E5 autorun-files-read-only-policy: body, title
 
 ## full-autonomy-orch-choice
 
