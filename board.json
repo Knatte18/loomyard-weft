@@ -326,7 +326,7 @@
       "isolated": false,
       "brief": "Two text gaps 7506da0d2 left",
       "body": "## Seen\n\nSince 7506da0d2 a write that passes only through the sandbox permit is refused for a hub's `creel` module.\n`hubWriteRefusal` in `internal/configcli/hubwide.go` still suggests listing the hub in `creel.sandbox_hubs` when the module written is `creel`,\nwhere listing it would not permit the write.\nThe `internal/sandboxhub/` row of the source tree in `docs/overview.md` describes the permit without the `creel` exception.\n\n## Idea\n\nLeave the sandbox suggestion out of the refusal when the module is `creel`, and name the exception in the overview's row.\n",
-      "status": "running · Darn-Write",
+      "status": "running · Code-Bouncer",
       "created": "2026-12-13T16:57:30Z",
       "revised": "2026-12-13T17:23:50Z",
       "released": "2026-12-13T17:23:52Z",
