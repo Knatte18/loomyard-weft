@@ -196,27 +196,6 @@
       "project": "closed-area"
     },
     {
-      "id": 2771,
-      "handle": "T1",
-      "slug": "usage-records-per-fork",
-      "title": "Record each fork transcript apart in the session usage record",
-      "kind": "task",
-      "labels": [
-        "enhancement"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## Seen\n\n`RecordSessionUsage` (`internal/shedadapters/sessionusage.go`) tallies every fork transcript into its parent session's one usage record, so no record names a fork.\nLens and check forks run as Claude Code Agent forks inside the reviewer or writer session and carry no lym role,\nso `lym report cost` cannot show what the lens and check forks cost apart from the reviewer's main session.\n\n## Idea\n\nThe session record gains a `forks` list, one entry per subagent transcript with its model, tokens and `cost_usd`,\nand a role such as `\u003csession role\u003e-fork` for a fork and `\u003csession role\u003e-subagent` for a fresh subagent.\nThe session's top-level totals stay forks-included, so existing reports keep their figures,\nand `lym report cost` moves the forks' cost from the main session's role to their own; a record without `forks` counts wholly under its role.\n",
-      "status": "done",
-      "created": "2026-12-13T14:54:38Z",
-      "revised": "2026-12-13T15:15:10Z",
-      "released": "2026-12-13T15:15:12Z",
-      "profile": "light"
-    },
-    {
       "id": 2772,
       "handle": "T5",
       "slug": "gui-sketches",
@@ -256,29 +235,6 @@
       "body": "## Seen\n\nloomyard owns its sandbox hub `lyt` (`/home/knatte/Code/lym-test-LYMHUB`), and its agents should change `lyt`'s code, config and `_tenter/` policy without the operator (operator, 2026-12-13).\nOnce loomyard turns `shuttle.tenting` on, its agents reach only what loomyard's `_tenter/` policy grants.\n\n## Idea\n\nloomyard's `_tenter/grants.yaml` grants read and write on the whole `lyt` hub directory, `_bolt/_tenter/` included,\nsince a changed `lyt` policy still waits for the operator's `lym tenter approve`.\nThe git common dirs of `lyt`'s repositories keep their `config` and `hooks` read-only, as the agent's own worktree does:\n`lyt`'s dobby runs git there unconfined, so a planted hook would run on the host.\n",
       "created": "2026-12-13T14:57:47Z",
       "revised": "2026-12-13T14:57:49Z"
-    },
-    {
-      "id": 2777,
-      "handle": "T6",
-      "slug": "sandbox-hub-writes-from-runs",
-      "title": "Let a hub's runs write its own sandbox hubs' config and board",
-      "kind": "task",
-      "labels": [
-        "feature",
-        "board",
-        "config"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## Seen\n\nlym refuses a run session writing hub-wide config or creating tasks on another hub.\nloomyard owns its sandbox hubs `lyt`, `cs` and `sbone`, and its runs should change their config, `_tenter/` policy and board themselves (operator, 2026-12-13);\ntoday only the orch can.\n\n## Idea\n\nA hub names the sandbox hubs it owns in its config, and lym lets that hub's run sessions make those writes on them,\nstill refusing them on every other hub.\n",
-      "status": "done",
-      "created": "2026-12-13T14:57:50Z",
-      "revised": "2026-12-13T15:00:24Z",
-      "released": "2026-12-13T15:00:25Z",
-      "profile": "light"
     },
     {
       "id": 2778,
