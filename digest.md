@@ -1,7 +1,19 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T18:13:04Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T18:18:14Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## triage-quiet-period
+
+- 12-13 18:18 settle by arbiter: circling continue: Code-Bouncer round 2, its segment's extra round past the hard cap granted, because Budget escalation at the round-2 hard cap: the one open BLOCKING entry triage-batch-min-meaning-change-no-reinterpretation is one fixer round short of closing. The board run_settings half is built (1eba45e7b) and F2 is closed; the verifier's remaining defect is a single parse bug in FlagProfileTriageBatchCap (internal/dobbyengine/reinterpret.go), which unmarshals profiles.yaml into a four-level map, so the template's defaults block of scalar strings (defaults: {tapestry: solid}) fails the parse and applyReinterpretations fails the reconcile walk. The fix is to skip the defaults key or non-map values and pin a test row with a defaults block. Live gate green, inputs read.
+- 12-13 17:57 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-13 17:57 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-13 17:56 settle by arbiter: circling continue: Code-Bouncer round 1, because Budget escalation at round 1: the BLOCKING finding triage-batch-min-meaning-change-no-reinterpretation is open and not deferred; the round-1 fixer answered it with a flag-only reinterpretation (fixed-differently), which only a next review round can verify. Inputs read, live gate green, accept closed, continue open.
+- 12-13 17:23 run-start by ly:DOBBY: started the run's first pass
+- 12-13 17:23 board-write by ly:orch: changed T1 triage-quiet-period: released, status draft → none
+- 12-13 17:23 settle by ly:AUTONOMY: offered the draft offer of triage-quiet-period in one batched draft-offer item, because its entries stood unchanged for the quiet window
+- 12-13 17:13 board-write by ly:triage: changed T1 triage-quiet-period: handle E3 → T1, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage of E3 triage-quiet-period: a group of one note (orch) becomes a draft darn task with profile light.
+- 12-13 16:23 board-write by ly:orch: created E3 triage-quiet-period (note)
 
 ## broker-test-tenter-store
 
@@ -21,17 +33,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 17:23 settle by ly:AUTONOMY: offered the draft offer of sandbox-creel-exception-text in one batched draft-offer item, because its entries stood unchanged for the quiet window
 - 12-13 17:13 board-write by ly:triage: changed T2 sandbox-creel-exception-text: handle E6 → T2, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage of E6 sandbox-creel-exception-text: a group of one note (config, docs) becomes a draft darn task with profile light.
 - 12-13 16:57 board-write by ly:orch: created E6 sandbox-creel-exception-text (note)
-
-## triage-quiet-period
-
-- 12-13 17:57 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-13 17:57 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-13 17:56 settle by arbiter: circling continue: Code-Bouncer round 1, because Budget escalation at round 1: the BLOCKING finding triage-batch-min-meaning-change-no-reinterpretation is open and not deferred; the round-1 fixer answered it with a flag-only reinterpretation (fixed-differently), which only a next review round can verify. Inputs read, live gate green, accept closed, continue open.
-- 12-13 17:23 run-start by ly:DOBBY: started the run's first pass
-- 12-13 17:23 board-write by ly:orch: changed T1 triage-quiet-period: released, status draft → none
-- 12-13 17:23 settle by ly:AUTONOMY: offered the draft offer of triage-quiet-period in one batched draft-offer item, because its entries stood unchanged for the quiet window
-- 12-13 17:13 board-write by ly:triage: changed T1 triage-quiet-period: handle E3 → T1, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage of E3 triage-quiet-period: a group of one note (orch) becomes a draft darn task with profile light.
-- 12-13 16:23 board-write by ly:orch: created E3 triage-quiet-period (note)
 
 ## git-under-tent-f-followup-1aebb4
 
