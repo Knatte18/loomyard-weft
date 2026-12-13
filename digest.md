@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T13:21:40Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T13:23:49Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## remove-closed-area
+
+- 12-13 13:23 run-start by ly:DOBBY: started the run's first pass
+- 12-13 12:09 board-write by ly:orch: changed T5 remove-closed-area: released, status draft → none
+- 12-13 12:09 board-write by ly:orch: changed T5 remove-closed-area: depends_on
+- 12-13 12:08 board-write by ly:orch: created T5 remove-closed-area (task)
 
 ## queued-compact-resent
 
@@ -153,12 +160,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-13 12:13 board-write by ly:orch: changed B1 pusher-stall-stack-capture: depends_on
 - 12-13 12:13 board-write by ly:orch: created B1 pusher-stall-stack-capture (note)
-
-## T5 remove-closed-area
-
-- 12-13 12:09 board-write by ly:orch: changed T5 remove-closed-area: released, status draft → none
-- 12-13 12:09 board-write by ly:orch: changed T5 remove-closed-area: depends_on
-- 12-13 12:08 board-write by ly:orch: created T5 remove-closed-area (task)
 
 ## F1 whole-lym-in-tent
 
