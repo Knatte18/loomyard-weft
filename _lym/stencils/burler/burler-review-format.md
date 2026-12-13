@@ -5,7 +5,7 @@
      They render it unchanged into each half's instruction directory.
      The reviewer step names its path as the format it writes; the fixer seat names its path as the format it reads.
      It carries no marker, so it names no path of either half.
-lym-stencil: sha256=01f481375229bd7ddc438597cd0462b69ea7ee853fb0a965f9eb242c6b876740 build=6bcf86f08c21f7eff1e67e8e80c3a30226a967a7 time=2026-12-01T19:33:38Z -->
+lym-stencil: sha256=20b1ced1378809a15b84b4077e9a57481d7a71d23bc2940928fcc97d5dcce8e1 build=42697e5dbd2dd3386e4d306149510618c5bfa751 time=2026-12-13T15:33:12Z -->
 
 ## Review-file format
 
@@ -56,8 +56,10 @@ Frontmatter rules, all strict:
   the fixer makes no second checkout, and an installed binary is no build of a known commit.
   A finding that needs such a figure is raised as class `decision`,
   with a `fix` that names the figure, the commit it is taken at and why the target needs it, so the finding reaches the run's parent.
-- A `fix` never asks for a write to a hub-wide config module, one `lym config --help` lists as hub-wide: a task session's write there is refused.
-  A finding that needs one is raised as class `decision`,
+- A `fix` never asks for a write to a hub-wide config module, one `lym config --help` lists as hub-wide, of the run's own hub,
+  or of any hub its own hub does not list in `creel.sandbox_hubs`: a task session's write there is refused.
+  A hub so listed takes the write from the run in that hub's prime worktree.
+  A finding that needs a refused write is raised as class `decision`,
   with a `fix` that names the setting and its value for the hub orch or the operator to apply from the prime worktree.
 - A finding on an aggregate, such as a net count of lines, names in its `fix` the measurable bar that closes it, the count it starts from and the target,
   and the candidates you read and verified to reach it, each by location.

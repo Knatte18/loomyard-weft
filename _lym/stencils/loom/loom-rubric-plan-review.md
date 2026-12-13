@@ -4,7 +4,7 @@
      It is a marker VALUE, never a template: its only markers are the ones ReadRubric fills.
      ReadRubric fills gate_tiers from the hub's gate.yaml tiers and gate lists, or with none.
      internal/stencil's StripLeadingComment removes this leading comment before either consumer sees it.
-lym-stencil: sha256=8cc503ce1e6ee30f031d438a6aef8817e049c1a28c86088867f337283cd0b7cd build=5bb4178ecb56363608cdcd13b70630c05313dcf3 time=2026-12-11T15:49:06Z -->
+lym-stencil: sha256=75a5c99a59816c137d3c164b72fd2087624f1c8e3fc9ff77b9be421101c50565 build=42697e5dbd2dd3386e4d306149510618c5bfa751 time=2026-12-13T15:33:12Z -->
 
 # Plan-Review rubric
 
@@ -81,8 +81,10 @@ Do not flag any of the following as a finding:
   A goal that no card's budget carries is a finding.
   So is a goal the staying tests make unreachable, raised as class `decision` with the goal, the staying tests and the reachable figure named, so the parent rules on the goal.
 - **A step a task session is refused.**
-  A card whose change writes a hub-wide config module, one `lym config --help` lists as hub-wide, is a finding of class `decision`:
+  A card whose change writes a hub-wide config module, one `lym config --help` lists as hub-wide, of the run's own hub,
+  or of any hub its own hub does not list in `creel.sandbox_hubs`, is a finding of class `decision`:
   a task session's write there is refused, so the fix names the setting and its value for the hub orch or the operator to apply from the prime worktree.
+  A hub so listed takes the write from the run in that hub's prime worktree.
 - **A repository-wide intent.**
   A card whose `**Intent:**` covers every instance of one kind across the repository needs a search that proves its targets complete.
   It is a finding when its Intent names no repository search that found its targets.
