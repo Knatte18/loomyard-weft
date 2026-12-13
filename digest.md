@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T13:43:08Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T13:43:09Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## agents-never-write-autorun-files
 
+- 12-13 13:43 settle by tackler: driver restep at failed of Code-Burler-Fix: tackler resume, to Code-Burler-Fix
 - 12-13 13:43 settle by tackler: driver spawn at failed of Code-Burler-Fix: tackler spawned, to attempt-1
 - 12-13 13:42 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-13 13:14 settle by ly:AUTONOMY: relayed ly:orch's answer to question #7733 to ly:agents-never-write-autorun-files:darn, because the orch answered the forward of the question
