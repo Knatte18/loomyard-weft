@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T16:16:05Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T16:16:06Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T4 sandbox-hub-writ-followup-f53f3c
+
+- 12-13 16:16 board-write by ly:orch: changed T4 sandbox-hub-writ-followup-f53f3c: handle E6 → T4, kind note → task, status none → draft
+- 12-13 15:25 board-write by operator: created E6 sandbox-hub-writ-followup-f53f3c (note)
 
 ## E4 loomyard-tenter-grants-lyt
 
@@ -65,10 +70,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 15:28 board-write by ly:orch: changed T7 full-autonomy-orch-choice: body
 - 12-13 15:28 board-write by ly:orch: changed T7 full-autonomy-orch-choice: released, status draft → none
 - 12-13 15:28 board-write by ly:orch: created T7 full-autonomy-orch-choice (task)
-
-## E6 sandbox-hub-writ-followup-f53f3c
-
-- 12-13 15:25 board-write by operator: created E6 sandbox-hub-writ-followup-f53f3c (note)
 
 ## E3 sandbox-hub-writ-followup-5fdd82
 
