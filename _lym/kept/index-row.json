@@ -1,0 +1,16 @@
+{
+  "slug": "keep-warm-cap-test-seam",
+  "handle": "T9",
+  "title": "claude.keep_warm_cap 60s floor leaves no test seam and passes plan review as a shorter value",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "ee5f1a9ab08233c13348e5f92acf157f992359bf",
+  "landing_time": "2026-12-13T17:41:04Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
