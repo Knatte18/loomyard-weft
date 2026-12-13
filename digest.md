@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T15:24:52Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T15:25:17Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## sandbox-hub-writes-from-runs
 
+- 12-13 15:25 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-13 15:24 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter rulings: F3 accepted as (a), the _tenter/ policy stays operator-edited and operator-approved as docs/overview.md already states, so no lym guard is left to lift; F4 accepted as (a), the sandbox permit guards a mistaken write, not a determined agent, as internal/sandboxhub's package doc states. No BLOCKING finding open, live gate green, judge verdict CONVERGED, fixer closed F1, F2, F5, F6, F7.
 - 12-13 15:00 run-start by ly:DOBBY: started the run's first pass
 - 12-13 15:00 board-write by ly:orch: changed T6 sandbox-hub-writes-from-runs: released, status draft → none
