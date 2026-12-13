@@ -1,6 +1,6 @@
 # Prove the kwinplace session-bus back channel live
 
-`kwinplace-no-use-followup-7ae50c` · Task · enhancement, reed · running · PR-Review
+`kwinplace-no-use-followup-7ae50c` · Task · enhancement, reed · landing · Finalize
 
 ## Aim
 
