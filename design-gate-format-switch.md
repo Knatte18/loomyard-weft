@@ -1,6 +1,6 @@
 # Let a hub turn the source format step off with gate.format
 
-`gate-format-switch` · Task · enhancement, gate, config, docs · landing · Finalize
+`gate-format-switch` · Task · enhancement, gate, config, docs · done
 
 lym formats the source files a task branch changed before each verify gate and once a build row is done (`internal/sourceformat`).
 Not every user wants that, so a hub can turn it off (operator, 2026-12-13).
