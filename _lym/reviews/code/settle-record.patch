@@ -1,0 +1,1069 @@
+diff --git a/README.md b/README.md
+index 1374f3169..54602c21a 100644
+--- a/README.md
++++ b/README.md
+@@ -122,6 +122,7 @@ You can ask the orch for most things, and these are the commands for doing them
+ | `lym loom status`, `resume` | See where a task's run stands, and wake a halted one. |
+ | `lym loom circling accept`, `continue` | Settle a review that halted. |
+ | `lym loom pr-continue` | End a pull request's review, so the run merges it. |
++| `lym loom autorun-approve` | From a host shell, let a run land the editor or direnv files that run on open, such as `.vscode/tasks.json` or `.envrc`, as they stand. |
+ | `lym pr review` | Check out a pull request in a worktree of its own with an agent to review it. |
+ | `lym p`, `lym r` | Pause the hub's agent and network work, and resume it. |
+ | `lym config` | Show and change settings. |
+diff --git a/cmd/lym/filelength_test.go b/cmd/lym/filelength_test.go
+index d64452ce3..58490038d 100644
+--- a/cmd/lym/filelength_test.go
++++ b/cmd/lym/filelength_test.go
+@@ -39,7 +39,7 @@ var fileLengthRatchet = map[string]int{
+ 	"internal/fabricengine/destroy.go":        2953,
+ 	"internal/fabricengine/pushclassified.go": 1098,
+ 	"internal/gateslot/runlog.go":             1038,
+-	"internal/landingshed/finalize.go":        1621,
++	"internal/landingshed/finalize.go":        1615,
+ 	"internal/loomcli/checklist.go":           1032,
+ 	"internal/loomcli/decision.go":            2154,
+ 	"internal/loomcli/landingdeps.go":         1294,
+diff --git a/docs/overview.md b/docs/overview.md
+index f4c996866..b1fe6451a 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -1795,6 +1795,8 @@ User-facing modules each get one `lym <module>` namespace:
+   `Finalize` merges the parent's tip into the task in place with no parent lock held.
+   It runs its owner checks before that merge, and again under the lock.
+   It resolves a conflict with the conflict session.
++  After each merge of the parent it halts a change that adds or changes a file an editor or direnv runs on open, as `internal/autorunfiles` lists them,
++  until the operator approves those files as they stand with `lym loom autorun-approve` from a host shell.
+   While another live run holds the parent lock, it then gates its lock-free merge with no lock held,
+   unless that run's batch gates it or its gate is young enough to take it.
+   A failure runs the merge fixer, and a fixer change sends it back to the lock-free merge.
+diff --git a/internal/autorunfiles/autorunfiles.go b/internal/autorunfiles/autorunfiles.go
+new file mode 100644
+index 000000000..b3b7346d0
+--- /dev/null
++++ b/internal/autorunfiles/autorunfiles.go
+@@ -0,0 +1,80 @@
++// autorunfiles.go holds the list of autorun files and the match of a repository path against it.
++
++package autorunfiles
++
++import "strings"
++
++// patterns are the autorun files, each a slash-separated path that matches at any depth of a repository.
++// A pattern ending in a slash names a directory and everything beneath it.
++var patterns = []string{
++	// VS Code runs a task marked `runOn: folderOpen` when the folder opens.
++	".vscode/tasks.json",
++	// VS Code's workspace settings name executables it starts, such as the interpreter, terminal profiles and tool paths.
++	".vscode/settings.json",
++	// direnv runs it on entering the directory.
++	".envrc",
++	// JetBrains IDEs keep run configurations and tool paths here.
++	".idea/",
++}
++
++// Touched returns the paths among paths that are autorun files, in their order.
++// Each path is slash-separated and relative to a repository's root.
++// Names compare without regard to case, since a case-insensitive filesystem opens `.VSCode/tasks.json` as the file.
++func Touched(paths []string) []string {
++	var touched []string
++	for _, path := range paths {
++		if isAutorun(path) {
++			touched = append(touched, path)
++		}
++	}
++	return touched
++}
++
++// isAutorun reports whether the repository-relative path matches a pattern at any depth.
++// A path that ends at a file pattern's directory matches too:
++// git lists a symlinked directory or a nested repository by its own path alone.
++func isAutorun(path string) bool {
++	segments := strings.Split(path, "/")
++	for _, pattern := range patterns {
++		dir, isDir := strings.CutSuffix(pattern, "/")
++		if isDir {
++			if containsRun(segments, strings.Split(dir, "/")) {
++				return true
++			}
++			continue
++		}
++		want := strings.Split(pattern, "/")
++		if endsWith(segments, want) || len(want) > 1 && endsWith(segments, want[:len(want)-1]) {
++			return true
++		}
++	}
++	return false
++}
++
++// endsWith reports whether the last segments of segments are want.
++func endsWith(segments, want []string) bool {
++	return len(segments) >= len(want) && equalFold(segments[len(segments)-len(want):], want)
++}
++
++// containsRun reports whether want appears as consecutive segments of segments.
++func containsRun(segments, want []string) bool {
++	for start := 0; start+len(want) <= len(segments); start++ {
++		if equalFold(segments[start:start+len(want)], want) {
++			return true
++		}
++	}
++	return false
++}
++
++// equalFold reports whether the two segment lists are equal without regard to case.
++func equalFold(a, b []string) bool {
++	if len(a) != len(b) {
++		return false
++	}
++	for i := range a {
++		if !strings.EqualFold(a[i], b[i]) {
++			return false
++		}
++	}
++	return true
++}
+diff --git a/internal/autorunfiles/autorunfiles_test.go b/internal/autorunfiles/autorunfiles_test.go
+new file mode 100644
+index 000000000..991f1e691
+--- /dev/null
++++ b/internal/autorunfiles/autorunfiles_test.go
+@@ -0,0 +1,38 @@
++// autorunfiles_test.go pins the match of repository paths against the autorun file list.
++
++package autorunfiles_test
++
++import (
++	"slices"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/autorunfiles"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// TestTouched pins which repository paths count as autorun files, at the root and nested, and which do not.
++func TestTouched(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	tests := []struct {
++		name  string
++		paths []string
++		want  []string
++	}{
++		{"RootFiles", []string{".vscode/tasks.json", ".vscode/settings.json", ".envrc"}, []string{".vscode/tasks.json", ".vscode/settings.json", ".envrc"}},
++		{"NestedFiles", []string{"web/.vscode/tasks.json", "tools/app/.envrc"}, []string{"web/.vscode/tasks.json", "tools/app/.envrc"}},
++		{"IdeaDirectoryAtAnyDepth", []string{".idea/runConfigurations/app.xml", "svc/.idea/workspace.xml"}, []string{".idea/runConfigurations/app.xml", "svc/.idea/workspace.xml"}},
++		{"CaseInsensitive", []string{".VSCode/Tasks.json", ".EnvRC"}, []string{".VSCode/Tasks.json", ".EnvRC"}},
++		{"DirectoryOfAFilePattern", []string{".vscode", "web/.VSCode"}, []string{".vscode", "web/.VSCode"}},
++		{"OrderKept", []string{"main.go", ".envrc", "README.md", ".vscode/settings.json"}, []string{".envrc", ".vscode/settings.json"}},
++		{"Lookalikes", []string{".vscode/extensions.json", ".vscode/launch.json", "docs/envrc", ".envrc.example", "my.idea/x.xml", "vscode/tasks.json", "tasks.json"}, nil},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			if got := autorunfiles.Touched(tt.paths); !slices.Equal(got, tt.want) {
++				t.Errorf("Touched(%q) = %q; want %q", tt.paths, got, tt.want)
++			}
++		})
++	}
++}
+diff --git a/internal/autorunfiles/doc.go b/internal/autorunfiles/doc.go
+new file mode 100644
+index 000000000..2d013b269
+--- /dev/null
++++ b/internal/autorunfiles/doc.go
+@@ -0,0 +1,6 @@
++// Package autorunfiles names the files an editor or direnv runs on its own when the operator opens or enters a directory.
++// Such a file that an agent writes runs outside every confinement the agent ran in, so agents must not place one.
++// The list is the one place lym names these files: a newly found trigger file is one more entry.
++// It covers files run on open or entry, never code that an editor extension runs by design, such as a linter's config.
++// It imports only the standard library.
++package autorunfiles
+diff --git a/internal/autorunfiles/testmain_test.go b/internal/autorunfiles/testmain_test.go
+new file mode 100644
+index 000000000..75ae6a9c5
+--- /dev/null
++++ b/internal/autorunfiles/testmain_test.go
+@@ -0,0 +1,15 @@
++// testmain_test.go runs the package's tests under tmuxkit.Main,
++// so their temp files live in the process run directory and go with it.
++
++package autorunfiles_test
++
++import (
++	"os"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/testkit/tmuxkit"
++)
++
++func TestMain(m *testing.M) {
++	os.Exit(tmuxkit.Main(m))
++}
+diff --git a/internal/landingshed/autorun.go b/internal/landingshed/autorun.go
+new file mode 100644
+index 000000000..96bff6d2d
+--- /dev/null
++++ b/internal/landingshed/autorun.go
+@@ -0,0 +1,139 @@
++// autorun.go keeps Finalize from landing an unapproved change to a file an editor or direnv runs on open.
++// It also holds the operator's approval record, and its reads and writes, which the approval verb shares.
++
++package landingshed
++
++import (
++	"context"
++	"errors"
++	"fmt"
++	"io/fs"
++	"os"
++	"path/filepath"
++	"slices"
++	"strconv"
++	"strings"
++
++	"github.com/Knatte18/loomyard/internal/autorunfiles"
++	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/state"
++)
++
++// AutorunApproval is the operator's approval of a task's autorun files for landing.
++// It names the task head the operator approved at and the autorun files listed there,
++// so it covers those files alone, as they stood at that head.
++type AutorunApproval struct {
++	// TaskHead is the task head the operator approved at.
++	TaskHead string `json:"task_head"`
++	// Paths are the autorun files the change held at that head, as the operator saw them listed.
++	Paths []string `json:"paths,omitempty"`
++}
++
++// ReadAutorunApproval reads the approval record at path under the lock at lockPath.
++// It reports whether a record was found; an absent record is no approval and no error.
++func ReadAutorunApproval(path, lockPath string) (AutorunApproval, bool, error) {
++	return state.ReadJSON[AutorunApproval](path, lockPath)
++}
++
++// WriteAutorunApproval writes approval to the record at path under the lock at lockPath, replacing any record there.
++func WriteAutorunApproval(path, lockPath string, approval AutorunApproval) error {
++	return state.WriteJSON(path, lockPath, approval)
++}
++
++// AutorunFilesChanged returns the autorun files that the change from base to head adds or changes.
++// changed reads the paths that differ between two commits.
++// worktreeRoot is the worktree checked out at head: a path absent there was deleted, and a deletion runs nothing.
++func AutorunFilesChanged(worktreeRoot, base, head string, changed func(from, to string) ([]string, error)) ([]string, error) {
++	paths, err := changed(base, head)
++	if err != nil {
++		return nil, fmt.Errorf("read the paths that differ from %s to %s: %w", base, head, err)
++	}
++	var present []string
++	for _, path := range autorunfiles.Touched(paths) {
++		_, err := os.Lstat(filepath.Join(worktreeRoot, filepath.FromSlash(path)))
++		switch {
++		case err == nil:
++			present = append(present, path)
++		case !errors.Is(err, fs.ErrNotExist):
++			return nil, fmt.Errorf("read whether %s is in the worktree: %w", path, err)
++		}
++	}
++	return present, nil
++}
++
++// autorunStop halts a landing whose change adds or changes an autorun file the operator has not approved as it stands.
++// The change runs from the task's branch point with its parent to the task head.
++// An approval holds when it lists every autorun file of the change and none differs from its head to the task head.
++// A link or a nested repository runs content that no path comparison sees,
++// so the approval of a change holding one holds at the approved head alone.
++// A parent that already holds the task's work lands nothing new, so it is not checked.
++// The halt names each file and the operator's approval from a host shell as the way forward.
++// A read that fails is an error, so the driver steps the landing again.
++// It returns nil when the landing may go on, and checks nothing while a seam it reads is unwired.
++func (fz *Finalize) autorunStop(ctx context.Context) *ending {
++	deps := fz.deps
++	if deps.AutorunApproval == nil || deps.ChangedPaths == nil || deps.MergeBase == nil || deps.TaskHead == nil {
++		return nil
++	}
++	failed := func(what string, err error) *ending {
++		return fail(ctx, finalizeName, fmt.Errorf("landingshed: %s: %s for the autorun check: %w", finalizeName, what, err))
++	}
++	head, err := deps.TaskHead()
++	if err != nil {
++		return failed("read the task head", err)
++	}
++	base, err := BranchPoint(deps.MergeRecordPath, func() (string, error) { return deps.MergeBase("refs/heads/" + deps.ParentBranch) })
++	if err != nil {
++		return failed("read the task's branch point", err)
++	}
++	touched, err := AutorunFilesChanged(deps.WorktreeRoot, base, head, deps.ChangedPaths)
++	if err != nil {
++		return failed("read the change's autorun files", err)
++	}
++	if len(touched) == 0 {
++		return nil
++	}
++	held, err := fz.parentHoldsWork()
++	if err != nil {
++		return halt(ctx, finalizeName, ownerHoldsReadReason(err))
++	}
++	if held {
++		return nil
++	}
++	approval, found, err := deps.AutorunApproval()
++	if err != nil {
++		return failed("read the operator's approval", err)
++	}
++	var uncompared string
++	if found && approval.TaskHead != "" {
++		since, err := deps.ChangedPaths(approval.TaskHead, head)
++		switch {
++		case err != nil:
++			logger.Warn("landingshed: could not compare the autorun files with the approved head, so the approval does not hold", "producer", finalizeName, "approved_head", approval.TaskHead, "cause", err)
++			uncompared = fmt.Sprintf("; the approval at head %s could not be compared with the task head: %v, so it must be given again with `lym loom autorun-approve`", approval.TaskHead, err)
++		case len(autorunfiles.Touched(since)) == 0 && listsEvery(approval.Paths, touched) && (approval.TaskHead == head || allRegularFiles(deps.WorktreeRoot, touched)):
++			logger.Info("landingshed: the operator approved the change's autorun files as they stand", "producer", finalizeName, "files", touched, "approved_head", approval.TaskHead)
++			return nil
++		}
++	}
++	quoted := make([]string, len(touched))
++	for i, path := range touched {
++		quoted[i] = strconv.Quote(path)
++	}
++	return halt(ctx, finalizeName, fmt.Sprintf("the change adds or changes %s, which an editor or direnv runs on its own when the operator opens or enters the directory, outside every confinement, and the operator has not approved them as they stand%s; way forward: the operator reviews each in the task worktree %s and, to land them, runs `lym loom autorun-approve` there from a host shell, or removes the change to them from the task branch; then `lym loom resume`", strings.Join(quoted, ", "), uncompared, deps.WorktreeRoot))
++}
++
++// listsEvery reports whether listed names every path of paths, without regard to case.
++func listsEvery(listed, paths []string) bool {
++	return !slices.ContainsFunc(paths, func(path string) bool {
++		return !slices.ContainsFunc(listed, func(name string) bool { return strings.EqualFold(name, path) })
++	})
++}
++
++// allRegularFiles reports whether each of paths is a regular file in the worktree at root; an unreadable path is not.
++func allRegularFiles(root string, paths []string) bool {
++	return !slices.ContainsFunc(paths, func(path string) bool {
++		info, err := os.Lstat(filepath.Join(root, filepath.FromSlash(path)))
++		return err != nil || !info.Mode().IsRegular()
++	})
++}
+diff --git a/internal/landingshed/autorun_test.go b/internal/landingshed/autorun_test.go
+new file mode 100644
+index 000000000..49ba36481
+--- /dev/null
++++ b/internal/landingshed/autorun_test.go
+@@ -0,0 +1,148 @@
++// autorun_test.go covers Finalize's halt on a change that adds or changes an autorun file, and the operator's approval.
++
++package landingshed
++
++import (
++	"context"
++	"errors"
++	"os"
++	"path/filepath"
++	"strings"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/fabriclayout"
++	"github.com/Knatte18/loomyard/internal/landingqueue"
++	"github.com/Knatte18/loomyard/internal/mergeresolve"
++	"github.com/Knatte18/loomyard/internal/shedengine"
++	"github.com/Knatte18/loomyard/internal/testkit/shedfake"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// lockedMergeResolver resolves every merge.
++// Its second one, which Finalize makes under the parent lock, calls underLock first when it is set.
++type lockedMergeResolver struct {
++	recordingResolver
++	merges    int
++	underLock func()
++}
++
++func (r *lockedMergeResolver) Resolve(ctx context.Context, source, tip string) (mergeresolve.Result, error) {
++	r.merges++
++	if r.merges == 2 && r.underLock != nil {
++		r.underLock()
++	}
++	return r.recordingResolver.Resolve(ctx, source, tip)
++}
++
++// TestFinalize_AutorunFiles pins when Finalize lands a change touching autorun files and when it halts before landing.
++// The change runs from the merge record's merged tip to the task head.
++// An approval holds while it lists every autorun file and none of them differs between its head and the task head.
++// The approval of a change listing a path that is no regular file holds at the approved head alone.
++func TestFinalize_AutorunFiles(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	const approvedHead = "approved-head"
++	tests := []struct {
++		name string
++		// changed are the paths that differ from the branch point to the task head.
++		changed []string
++		// present are the files the task worktree holds, and directories the paths it holds as directories.
++		present     []string
++		directories []string
++		// mergedUnderLock are paths the merge under the lock adds to the change, moving the task head.
++		mergedUnderLock []string
++		// approvedAt is the head an approval listing listed is recorded at, empty for no approval.
++		// since are the paths that differ from that head to the task head, and compareErr fails that comparison.
++		approvedAt string
++		listed     []string
++		since      []string
++		compareErr error
++		want       shedengine.Outcome
++		// wantReason are what a halt's reason carries beside the way forward.
++		wantReason []string
++	}{
++		{name: "NoAutorunFileLands", changed: []string{"main.go"}, want: shedengine.Done},
++		{name: "UnapprovedAutorunFileHalts", changed: []string{".envrc", "main.go", "web/.vscode/tasks.json"}, present: []string{".envrc", "web/.vscode/tasks.json"}, want: shedengine.Stuck},
++		{name: "DeletedAutorunFileLands", changed: []string{".envrc"}, want: shedengine.Done},
++		{name: "AutorunFileMergedUnderTheLockHalts", changed: []string{"main.go"}, present: []string{".envrc"}, mergedUnderLock: []string{".envrc"}, want: shedengine.Stuck},
++		{name: "ApprovalWithTheFilesUnchangedLands", changed: []string{".envrc"}, present: []string{".envrc"}, approvedAt: approvedHead, listed: []string{".envrc"}, since: []string{"main.go"}, want: shedengine.Done},
++		{name: "ApprovalWithAFileChangedSinceHalts", changed: []string{".envrc"}, present: []string{".envrc"}, approvedAt: approvedHead, listed: []string{".envrc"}, since: []string{".envrc"}, want: shedengine.Stuck},
++		{name: "ApprovalNotListingAFileHalts", changed: []string{".envrc"}, present: []string{".envrc"}, approvedAt: approvedHead, listed: []string{".idea/app.xml"}, want: shedengine.Stuck},
++		{name: "ApprovalOfADirectoryPathHaltsAtALaterHead", changed: []string{".envrc", ".vscode"}, present: []string{".envrc"}, directories: []string{".vscode"}, approvedAt: approvedHead, listed: []string{".envrc", ".vscode"}, since: []string{"evil/tasks.json"}, want: shedengine.Stuck},
++		{name: "ApprovalOfADirectoryPathAtTheTaskHeadLands", changed: []string{".vscode"}, directories: []string{".vscode"}, approvedAt: "task-head", listed: []string{".vscode"}, want: shedengine.Done},
++		{name: "ApprovalThatCannotBeComparedHaltsSayingSo", changed: []string{".envrc"}, present: []string{".envrc"}, approvedAt: approvedHead, listed: []string{".envrc"}, compareErr: errors.New("bad object"), want: shedengine.Stuck, wantReason: []string{approvedHead, "bad object", "could not be compared"}},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			deps := newTestDeps(t)
++			for _, path := range tt.present {
++				full := filepath.Join(deps.WorktreeRoot, filepath.FromSlash(path))
++				if err := os.MkdirAll(filepath.Dir(full), 0o755); err != nil {
++					t.Fatal(err)
++				}
++				if err := os.WriteFile(full, []byte("run\n"), 0o644); err != nil {
++					t.Fatal(err)
++				}
++			}
++			for _, path := range tt.directories {
++				if err := os.MkdirAll(filepath.Join(deps.WorktreeRoot, path), 0o755); err != nil {
++					t.Fatal(err)
++				}
++			}
++			head := "task-head"
++			deps.TaskHead = func() (string, error) { return head, nil }
++			deps.MergeBase = func(string) (string, error) { return "unused-merge-base", nil }
++			deps.ChangedPaths = func(from, to string) ([]string, error) {
++				switch {
++				case from == testParentTip && to == "task-head":
++					return tt.changed, nil
++				case from == testParentTip && to == "merged-head":
++					return append(tt.mergedUnderLock, tt.changed...), nil
++				case from == approvedHead:
++					return tt.since, tt.compareErr
++				}
++				return nil, nil
++			}
++			deps.AutorunApproval = func() (AutorunApproval, bool, error) {
++				return AutorunApproval{TaskHead: tt.approvedAt, Paths: tt.listed}, tt.approvedAt != "", nil
++			}
++			// The queue holds the run's entry, which a halted run must leave out of other leaders' batches.
++			deps.Slug = "me"
++			deps.RecordsHead = func() (string, error) { return "records-head", nil }
++			deps.Queue = &landingqueue.Store{Dir: t.TempDir(), Branch: "main", Alive: func(int, string) bool { return true }}
++			resolver := &lockedMergeResolver{recordingResolver: recordingResolver{result: mergeresolve.Result{Outcome: mergeresolve.OutcomeResolved}}}
++			if tt.mergedUnderLock != nil {
++				resolver.underLock = func() { head = "merged-head" }
++			}
++			merger := &recordingParentMerger{results: []mergeCallResult{{result: fabriclayout.MergeResult{Committed: true}}}, headSHA: "landed1", preMergeHeadSHA: stringPointer("parent0")}
++			fz := &Finalize{deps: deps, resolver: resolver, guard: newParentGuard(deps), parentOpener: func() (parentMerger, error) { return merger, nil }}
++
++			ptr := shedfake.RequireOutcome(t, fz, tt.want)
++			if tt.want != shedengine.Stuck {
++				return
++			}
++			if !ptr.Halt {
++				t.Error("autorun stop Halt = false; want true")
++			}
++			if len(merger.calls) != 0 {
++				t.Errorf("parent-side merge calls = %d; want none", len(merger.calls))
++			}
++			reason := requireFinalizeReason(t, ptr)
++			if tt.mergedUnderLock != nil {
++				entry, found, err := deps.Queue.Read("me")
++				if err != nil || !found || entry.Outcome != landingqueue.OutcomeFailed {
++					t.Errorf("queue entry = %+v (found %v, err %v); want the failed outcome", entry, found, err)
++				}
++			}
++			for _, want := range append([]string{`".envrc"`, "lym loom autorun-approve", "host shell", deps.WorktreeRoot, "lym loom resume"}, tt.wantReason...) {
++				if !strings.Contains(reason, want) {
++					t.Errorf("autorun stop reason %q does not carry %q", reason, want)
++				}
++			}
++			if strings.Contains(reason, "main.go") {
++				t.Errorf("autorun stop reason %q names main.go; want only the autorun files", reason)
++			}
++		})
++	}
++}
+diff --git a/internal/landingshed/deps.go b/internal/landingshed/deps.go
+index 35cf7028c..5eaa58b2d 100644
+--- a/internal/landingshed/deps.go
++++ b/internal/landingshed/deps.go
+@@ -478,6 +478,12 @@ type Deps struct {
+ 	MergeBase func(ref string) (string, error)
+ 	// MergeRecordPath is the told merge record file, in the run's scratch directory.
+ 	MergeRecordPath string
++	// AutorunApproval reads the operator's approval of the task's autorun files, reporting whether one is recorded.
++	// Finalize halts a change that adds or changes an autorun file unless that approval still holds.
++	//
++	// Nil checks no autorun file.
++	// `internal/loomcli`'s `landingDeps` fills it, and its drift guard keeps it filled.
++	AutorunApproval func() (AutorunApproval, bool, error)
+ 
+ 	// FixerSeats is the seat runner the merge fixer session runs on, which `*seatengine.Engine` satisfies.
+ 	// The rows that run the merge fixer run it through this seat runner, and the fixer loop refuses to run without it.
+diff --git a/internal/landingshed/doc.go b/internal/landingshed/doc.go
+index 73c103094..c53008773 100644
+--- a/internal/landingshed/doc.go
++++ b/internal/landingshed/doc.go
+@@ -200,6 +200,16 @@
+ // Inside a tent, PR-Review and Finalize halt with HaltTented before they push the task branch or write a pull request.
+ // Its way forward is the operator's `lym loom step --until-stop` from a host shell.
+ //
++// Finalize checks the change after each merge of the parent, lock-free or under the parent lock.
++// It halts one that adds or changes a file `internal/autorunfiles` lists:
++// a file an editor or direnv runs on its own when the operator opens or enters the directory.
++// The change runs from the task's branch point to the task head, and a deleted file needs nothing.
++// The halt holds until the operator approves the files with `lym loom autorun-approve` from a host shell.
++// The approval names its task head and the files listed there.
++// It holds while it lists every such file of the change and none differs between that head and the current task head.
++// The approval of a change listing a symlink or a nested repository holds at the approved head alone.
++// It sits outside every worktree, so no confined session forges it.
++//
+ // Landing config is hub-wide.
+ // Parent-Align and Finalize read it from the board dir, never from a task worktree's `_lym/config/`.
+ // A task therefore cannot weaken `landing.deploy`.
+diff --git a/internal/landingshed/finalize.go b/internal/landingshed/finalize.go
+index d0c388e09..5967f03cc 100644
+--- a/internal/landingshed/finalize.go
++++ b/internal/landingshed/finalize.go
+@@ -128,13 +128,9 @@ var _ shedengine.ShedProducer = (*Finalize)(nil)
+ // NewFinalize constructs a Finalize from deps.
+ // It rejects a nil OpenFabric, OpenParentFabric, Lock.Store, Lock.Owner or ReadParentTips in deps:
+ // each gets a distinct error, so a mis-wired producer fails at construction rather than nil-panicking at call time.
+-// A nil parent opener is a construction error, not a silent no-op:
+-// This producer never creates a worktree to merge into.
+-// Without a working opener it could never reach the parent pair at all.
++// A nil parent opener is a construction error, since this producer never creates the worktree it merges into.
+ //
+-// It builds its resolver at construction time from the told values and stores it behind the resolver seam.
+-// The resolver's constructor performs no I/O,
+-// so a mis-wired resolver is a construction error rather than a first-call surprise.
++// It builds its resolver at construction, which performs no I/O, so a mis-wired resolver fails there.
+ func NewFinalize(deps Deps) (*Finalize, error) {
+ 	if deps.OpenFabric == nil {
+ 		return nil, fmt.Errorf("landingshed: NewFinalize: Deps.OpenFabric must not be nil")
+@@ -249,6 +245,7 @@ func (fz *Finalize) flakySection() string {
+ // A Done removes the entry.
+ //
+ // A task worktree left detached with uncommitted paths or no detach marker is Stuck before anything moves.
++// After each lock-free merge, a change that adds or changes an autorun file the operator has not approved halts.
+ //
+ // Finalize takes the parent lock before anything that moves the parent, and releases it on every way out.
+ // A paused lock wait or an unreadable lock record is a halting Stuck.
+@@ -359,8 +356,7 @@ func (fz *Finalize) Call(ctx context.Context) (shedengine.Outcome, shedengine.Ou
+ 	// so any earlier commit is already stale by now.
+ 	//
+ 	// A commit failure maps to a returned error, never to Stuck:
+-	// a git fault is infrastructure rather than a merge precondition a human resolves by editing the branch,
+-	// and it is the same disposition loomshed's own commit decorators already give a failing commit seam.
++	// a git fault is infrastructure rather than a merge precondition a human resolves by editing the branch.
+ 	if fz.deps.CommitStatus != nil {
+ 		if err := fz.deps.CommitStatus(); err != nil {
+ 			return "", shedengine.OutputPointer{}, fmt.Errorf("landingshed: %s: commit status file: %w", finalizeName, err)
+@@ -381,6 +377,9 @@ func (fz *Finalize) Call(ctx context.Context) (shedengine.Outcome, shedengine.Ou
+ 		if end := fz.mergeUnlocked(ctx, front); end != nil {
+ 			return end.result()
+ 		}
++		if end := fz.autorunStop(ctx); end != nil {
++			return end.result()
++		}
+ 		if end := fz.joinQueue(ctx, *summary, credit); end != nil {
+ 			return end.result()
+ 		}
+@@ -683,6 +682,14 @@ func (fz *Finalize) landUnderLock(ctx context.Context, front bool, summary summa
+ 		if fz.lockFreed {
+ 			return nil
+ 		}
++		// The merge above can run the conflict session, so the head it left is checked before anything lands it.
++		// A queue entry may already name that head, so a halted run is kept out of other leaders' batches.
++		if end := fz.autorunStop(ctx); end != nil {
++			if kept := fz.keepOutOfBatches(ctx); kept != nil {
++				return kept
++			}
++			return end
++		}
+ 		if fz.join.joined {
+ 			if settled, end := fz.leadQueued(ctx, parentHandle, notice); settled {
+ 				return end
+@@ -759,19 +766,6 @@ func (fz *Finalize) landUnderLock(ctx context.Context, front bool, summary summa
+ 	}
+ }
+ 
+-// parentHoldsWork reports whether the parent branch already holds the task's work; with no seam wired it does not.
+-func (fz *Finalize) parentHoldsWork() (bool, error) {
+-	if fz.deps.ParentHoldsTaskWork == nil {
+-		return false, nil
+-	}
+-	return fz.deps.ParentHoldsTaskWork()
+-}
+-
+-// ownerHoldsReadReason is the owner-check halt reason of a failed read of whether the parent holds the task's work.
+-func ownerHoldsReadReason(err error) string {
+-	return OwnerHaltPrefix + fmt.Sprintf("could not read whether the parent branch already holds the task's work: %v; %s", err, ownerRerun)
+-}
+-
+ // freeLock frees the parent lock before an agent session that works on the task worktree alone.
+ // This lets other runs land on the parent meanwhile.
+ // The run then runs its passes again and takes the lock again at the front of the queue.
+diff --git a/internal/landingshed/finalize_owner.go b/internal/landingshed/finalize_owner.go
+index 700e484bf..9822f9af9 100644
+--- a/internal/landingshed/finalize_owner.go
++++ b/internal/landingshed/finalize_owner.go
+@@ -21,6 +21,19 @@ const OwnerHaltPrefix = "owner check: "
+ // ownerRerun is the way forward of an owner check that could not be judged: the run's re-entry once the cause is gone.
+ const ownerRerun = `re-run "lym loom resume" in the task worktree`
+ 
++// parentHoldsWork reports whether the parent branch already holds the task's work; with no seam wired it does not.
++func (fz *Finalize) parentHoldsWork() (bool, error) {
++	if fz.deps.ParentHoldsTaskWork == nil {
++		return false, nil
++	}
++	return fz.deps.ParentHoldsTaskWork()
++}
++
++// ownerHoldsReadReason is the owner-check halt reason of a failed read of whether the parent holds the task's work.
++func ownerHoldsReadReason(err error) string {
++	return OwnerHaltPrefix + fmt.Sprintf("could not read whether the parent branch already holds the task's work: %v; %s", err, ownerRerun)
++}
++
+ // ownerChecks halts a landing on a machine that does not own the run and its parent.
+ // It returns nil when the landing may go on.
+ // A run whose pair has no batten run record reads as owned here, since the reconcile judges only recorded pairs,
+diff --git a/internal/landingshed/seam_enforcement_test.go b/internal/landingshed/seam_enforcement_test.go
+index d08845676..782e14789 100644
+--- a/internal/landingshed/seam_enforcement_test.go
++++ b/internal/landingshed/seam_enforcement_test.go
+@@ -19,6 +19,8 @@ import (
+ 
+ // landingshedAllowedImports lists the only non-stdlib import paths that production code in this package may use.
+ var landingshedAllowedImports = []string{
++	"github.com/Knatte18/loomyard/internal/autorunfiles",
++	"github.com/Knatte18/loomyard/internal/state",
+ 	"github.com/Knatte18/loomyard/internal/beamsetting",
+ 	"github.com/Knatte18/loomyard/internal/editdirective",
+ 	"github.com/Knatte18/loomyard/internal/parentdirective",
+diff --git a/internal/loomcli/autorunapprove.go b/internal/loomcli/autorunapprove.go
+new file mode 100644
+index 000000000..a11e25112
+--- /dev/null
++++ b/internal/loomcli/autorunapprove.go
+@@ -0,0 +1,196 @@
++// autorunapprove.go implements the `autorun-approve` loom verb, the operator's approval of a task's autorun files.
++// Finalize halts a change that adds or changes a file an editor or direnv runs on open until that approval holds.
++// The verb refuses inside a tent and in a lym agent session,
++// and the record sits under lym's per-user state directory, which no tent writes.
++// The strand name check is a guardrail against a mistaken call, not a barrier.
++// It also builds the reader of the approval record that Finalize's wiring takes.
++
++package loomcli
++
++import (
++	"fmt"
++	"io"
++	"os"
++	"path/filepath"
++	"strings"
++
++	"github.com/Knatte18/loomyard/internal/agentname"
++	"github.com/Knatte18/loomyard/internal/clihelp"
++	"github.com/Knatte18/loomyard/internal/fabricengine"
++	"github.com/Knatte18/loomyard/internal/landingshed"
++	"github.com/Knatte18/loomyard/internal/lymcwd"
++	"github.com/Knatte18/loomyard/internal/lymdirs"
++	"github.com/Knatte18/loomyard/internal/output"
++	"github.com/Knatte18/loomyard/internal/standalonestate"
++	"github.com/Knatte18/loomyard/internal/tenting"
++	"github.com/Knatte18/loomyard/internal/verifytree"
++	"github.com/spf13/cobra"
++)
++
++// autorunApproveOperatorWayForward is the way forward of a caller who is not the operator.
++const autorunApproveOperatorWayForward = "; way forward: tell the operator the run waits on its autorun files, which they review and approve by running lym loom autorun-approve in the task worktree from a host shell"
++
++// autorunApproveRefusedInTent refuses a call made inside a tent.
++const autorunApproveRefusedInTent = "loom: autorun-approve: this call runs inside a tent, and only the operator approves autorun files, from a host shell" + autorunApproveOperatorWayForward
++
++// autorunApproveRefusedInAgentSession refuses a call from the lym agent session it names.
++const autorunApproveRefusedInAgentSession = "loom: autorun-approve: this call runs in the lym agent session %s, and only the operator approves autorun files, from their own host shell" + autorunApproveOperatorWayForward
++
++// autorunApproveWayForward is the way forward of a failed read or write the verb can only retry.
++const autorunApproveWayForward = "; way forward: fix what the error names, then run lym loom autorun-approve again"
++
++// autorunApprovalRecord returns the autorun approval record of the worktree at l and its lock.
++// They sit in the anchor's directory under lym's per-user state directory.
++func autorunApprovalRecord(l *lymcwd.Location) (path, lockPath string, err error) {
++	userStateDir, err := standalonestate.UserStateDir()
++	if err != nil {
++		return "", "", err
++	}
++	anchorHash, err := standalonestate.Hash8(l.AnchorPath())
++	if err != nil {
++		return "", "", err
++	}
++	dir := filepath.Join(userStateDir, lymdirs.AutorunApprovalDirName, anchorHash)
++	return filepath.Join(dir, lymdirs.AutorunApprovalFileName), filepath.Join(dir, lymdirs.AutorunApprovalLockName), nil
++}
++
++// autorunApprovalReader returns the reader of the autorun approval of the worktree at l.
++// It resolves the record at each call.
++func autorunApprovalReader(l *lymcwd.Location) func() (landingshed.AutorunApproval, bool, error) {
++	return func() (landingshed.AutorunApproval, bool, error) {
++		path, lockPath, err := autorunApprovalRecord(l)
++		if err != nil {
++			return landingshed.AutorunApproval{}, false, err
++		}
++		return landingshed.ReadAutorunApproval(path, lockPath)
++	}
++}
++
++// autorunApproveSeams are what the verb reads of its process and of the task worktree.
++type autorunApproveSeams struct {
++	// tented reports that the call runs inside a tent.
++	tented bool
++	// strand is the caller's agent name as reed exported it, empty for a shell reed did not spawn.
++	strand string
++	// worktreeRoot is the task worktree, checked out at the task head.
++	worktreeRoot string
++	// dirty reads the task worktree's uncommitted paths.
++	dirty func() ([]string, error)
++	// taskHead reads the task head, and branchPoint the task's branch point with its parent.
++	taskHead    func() (string, error)
++	branchPoint func() (string, error)
++	// changed reads the paths that differ between two commits.
++	changed func(from, to string) ([]string, error)
++	// record resolves the approval record and its lock.
++	record func() (path, lockPath string, err error)
++}
++
++// autorunApproveVerb records the operator's approval of the autorun files the task's change adds or changes.
++// The approval names the task head, so it holds for the files as they stand there.
++// It reports a JSON envelope naming the head and the files, and returns the exit code.
++// A call inside a tent or in a lym agent session is refused before anything is read.
++// A worktree with uncommitted paths is refused:
++// the operator reviews the working copy, and the approval covers the committed head.
++// A change with no autorun file records nothing.
++// A failed read or write is an error envelope naming its way forward.
++func autorunApproveVerb(out io.Writer, s autorunApproveSeams) int {
++	if s.tented {
++		return output.Err(out, autorunApproveRefusedInTent)
++	}
++	if s.strand != "" {
++		return output.Err(out, fmt.Sprintf(autorunApproveRefusedInAgentSession, s.strand))
++	}
++	dirty, err := s.dirty()
++	if err != nil {
++		return output.Err(out, "loom: autorun-approve: read the task worktree's uncommitted paths: "+err.Error()+autorunApproveWayForward)
++	}
++	if len(dirty) > 0 {
++		return output.Err(out, "loom: autorun-approve: the task worktree has uncommitted paths: "+strings.Join(dirty, ", ")+", and the approval covers the committed head; way forward: commit or discard them in the task worktree, then run lym loom autorun-approve again")
++	}
++	head, err := s.taskHead()
++	if err != nil {
++		return output.Err(out, "loom: autorun-approve: read the task head: "+err.Error()+autorunApproveWayForward)
++	}
++	base, err := s.branchPoint()
++	if err != nil {
++		return output.Err(out, "loom: autorun-approve: read the task's branch point: "+err.Error()+autorunApproveWayForward)
++	}
++	touched, err := landingshed.AutorunFilesChanged(s.worktreeRoot, base, head, s.changed)
++	if err != nil {
++		return output.Err(out, "loom: autorun-approve: "+err.Error()+autorunApproveWayForward)
++	}
++	if len(touched) == 0 {
++		return output.Ok(out, map[string]any{
++			"approved":  false,
++			"task_head": head,
++			"note":      "the task's change adds or changes no autorun file, so there is nothing to approve",
++		})
++	}
++	path, lockPath, err := s.record()
++	if err != nil {
++		return output.Err(out, "loom: autorun-approve: resolve the approval record: "+err.Error()+autorunApproveWayForward)
++	}
++	if err := landingshed.WriteAutorunApproval(path, lockPath, landingshed.AutorunApproval{TaskHead: head, Paths: touched}); err != nil {
++		return output.Err(out, "loom: autorun-approve: write the approval record: "+err.Error()+autorunApproveWayForward)
++	}
++	return output.Ok(out, map[string]any{
++		"approved":      true,
++		"task_head":     head,
++		"autorun_files": touched,
++		"note":          "Finalize lands these files as they stand at this head; a later change to any of them needs a new approval, and an approval of a symlink or a nested repository holds at this head alone",
++	})
++}
++
++// autorunApproveCmd builds the `autorun-approve` subcommand.
++func (c *loomCLI) autorunApproveCmd() *cobra.Command {
++	return &cobra.Command{
++		Use:         "autorun-approve",
++		Short:       "approve, from a host shell, the editor and direnv autorun files the task's change lands",
++		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceOperator},
++		Long: `autorun-approve approves the autorun files the task's change adds or
++changes, as they stand at the task head: files an editor or direnv runs on its
++own when a directory is opened or entered, such as .vscode/tasks.json,
++.vscode/settings.json, .envrc and .idea/. Finalize halts such a change until
++the operator approves it, so review each listed file in the task worktree first.
++
++Run it in the task worktree from a host shell, then lym loom resume. It is
++refused inside a tent, in a lym agent session and while the worktree has
++uncommitted paths. A later change to any autorun file needs a new approval, and
++an approval of a symlink or a nested repository holds at its head alone.
++It takes no arguments.
++
++Example:
++  lym loom autorun-approve`,
++		Args: cobra.NoArgs,
++		RunE: func(cmd *cobra.Command, args []string) error {
++			if clihelp.ShouldAbort(cmd.Context()) {
++				return nil
++			}
++			l := c.location
++			code := autorunApproveVerb(cmd.OutOrStdout(), autorunApproveSeams{
++				tented:       tenting.Inside(),
++				strand:       os.Getenv(agentname.StrandNameEnv),
++				worktreeRoot: l.WorktreePath(),
++				dirty:        func() ([]string, error) { return verifytree.DirtyPaths(l.WorktreePath()) },
++				taskHead: func() (string, error) {
++					f, err := fabricengine.Open(l)
++					if err != nil {
++						return "", err
++					}
++					return f.HeadSHA()
++				},
++				branchPoint: pairMergeBase(l),
++				changed: func(from, to string) ([]string, error) {
++					f, err := fabricengine.Open(l)
++					if err != nil {
++						return nil, err
++					}
++					return f.ChangedPaths(from, to)
++				},
++				record: func() (string, string, error) { return autorunApprovalRecord(l) },
++			})
++			clihelp.SetExit(cmd.Context(), code)
++			return nil
++		},
++	}
++}
+diff --git a/internal/loomcli/autorunapprove_test.go b/internal/loomcli/autorunapprove_test.go
+new file mode 100644
+index 000000000..e625edd0f
+--- /dev/null
++++ b/internal/loomcli/autorunapprove_test.go
+@@ -0,0 +1,92 @@
++// autorunapprove_test.go covers the autorun-approve verb's refusals and the approval record it writes.
++
++package loomcli
++
++import (
++	"bytes"
++	"encoding/json"
++	"fmt"
++	"os"
++	"path/filepath"
++	"reflect"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/landingshed"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// TestAutorunApproveVerb pins the verb's outcomes.
++// It is refused inside a tent, in an agent session and over uncommitted paths.
++// It approves the autorun files the worktree holds at the head, and records nothing for none.
++func TestAutorunApproveVerb(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	tests := []struct {
++		name     string
++		tented   bool
++		strand   string
++		dirty    []string
++		changed  []string
++		wantCode int
++		// wantRecord is the approval the record holds afterwards, nil for no record.
++		wantRecord *landingshed.AutorunApproval
++		wantError  string
++	}{
++		{name: "RefusedInsideATent", tented: true, changed: []string{".envrc"}, wantCode: 1, wantError: autorunApproveRefusedInTent},
++		{name: "RefusedInAnAgentSession", strand: "loom:orch", changed: []string{".envrc"}, wantCode: 1, wantError: fmt.Sprintf(autorunApproveRefusedInAgentSession, "loom:orch")},
++		{name: "RefusedWithUncommittedPaths", dirty: []string{".envrc"}, changed: []string{".envrc"}, wantCode: 1, wantError: "loom: autorun-approve: the task worktree has uncommitted paths: .envrc, and the approval covers the committed head; way forward: commit or discard them in the task worktree, then run lym loom autorun-approve again"},
++		{name: "ApprovesThePresentAutorunFiles", changed: []string{".envrc", ".idea/gone.xml", "main.go"}, wantRecord: &landingshed.AutorunApproval{TaskHead: "head1", Paths: []string{".envrc"}}},
++		{name: "NoAutorunFileRecordsNothing", changed: []string{"main.go"}},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			worktree := t.TempDir()
++			if err := os.WriteFile(filepath.Join(worktree, ".envrc"), []byte("run\n"), 0o644); err != nil {
++				t.Fatal(err)
++			}
++			recordDir := t.TempDir()
++			recordPath, lockPath := filepath.Join(recordDir, "approval.json"), filepath.Join(recordDir, "approval.lock")
++			var out bytes.Buffer
++			code := autorunApproveVerb(&out, autorunApproveSeams{
++				tented:       tt.tented,
++				strand:       tt.strand,
++				worktreeRoot: worktree,
++				dirty:        func() ([]string, error) { return tt.dirty, nil },
++				taskHead:     func() (string, error) { return "head1", nil },
++				branchPoint:  func() (string, error) { return "base1", nil },
++				changed: func(from, to string) ([]string, error) {
++					if from != "base1" || to != "head1" {
++						t.Errorf("changed(%q, %q); want the change from base1 to head1", from, to)
++					}
++					return tt.changed, nil
++				},
++				record: func() (string, string, error) { return recordPath, lockPath, nil },
++			})
++			if code != tt.wantCode {
++				t.Errorf("autorunApproveVerb() = %d; want %d; output %s", code, tt.wantCode, out.String())
++			}
++			if tt.wantError != "" {
++				var envelope struct {
++					Error string `json:"error"`
++				}
++				if err := json.Unmarshal(out.Bytes(), &envelope); err != nil {
++					t.Fatalf("decode %q: %v", out.String(), err)
++				}
++				if envelope.Error != tt.wantError {
++					t.Errorf("error = %q; want %q", envelope.Error, tt.wantError)
++				}
++			}
++			got, found, err := landingshed.ReadAutorunApproval(recordPath, lockPath)
++			if err != nil {
++				t.Fatalf("ReadAutorunApproval: %v", err)
++			}
++			switch {
++			case tt.wantRecord == nil && found:
++				t.Errorf("approval record = %+v; want none", got)
++			case tt.wantRecord != nil && !reflect.DeepEqual(got, *tt.wantRecord):
++				t.Errorf("approval record = %+v (found %v); want %+v", got, found, *tt.wantRecord)
++			}
++		})
++	}
++}
+diff --git a/internal/loomcli/cli.go b/internal/loomcli/cli.go
+index 13974711b..4512bbaca 100644
+--- a/internal/loomcli/cli.go
++++ b/internal/loomcli/cli.go
+@@ -589,7 +589,7 @@ Example:
+ 	gotoVerb.Args = cobra.MaximumNArgs(1)
+ 	c.addGotoWhy(gotoVerb)
+ 
+-	parent.AddCommand(c.startCmd(), c.resumeCmd(), runVerb, stepVerb, statusVerb, pauseVerb, gotoVerb, c.validateDiscussionCmd(), c.validatePlanCmd(), c.validatePartsCmd(), c.joinPartsCmd(), c.insertCardCmd(), c.removeCardCmd(), c.restoreRenumberCmd(), c.validateDescriptionCmd(), c.lintCommentsCmd(), c.lintPatternCmd(), c.lintTiersCmd(), c.stripNotebooksCmd(), c.commitRecordsCmd(), c.prContinueCmd(), c.samplerDoneCmd(), c.raddleProposeCmd(), c.raddleApproveCmd(), c.circlingCmd(), c.decisionCmd(), c.parentReviewCmd(), c.peersCmd(), c.arbiterCmd(), c.checklistCmd(), c.driveCmd(), c.pusherCmd(), c.brokerRunCmd())
++	parent.AddCommand(c.startCmd(), c.resumeCmd(), runVerb, stepVerb, statusVerb, pauseVerb, gotoVerb, c.validateDiscussionCmd(), c.validatePlanCmd(), c.validatePartsCmd(), c.joinPartsCmd(), c.insertCardCmd(), c.removeCardCmd(), c.restoreRenumberCmd(), c.validateDescriptionCmd(), c.lintCommentsCmd(), c.lintPatternCmd(), c.lintTiersCmd(), c.stripNotebooksCmd(), c.commitRecordsCmd(), c.prContinueCmd(), c.autorunApproveCmd(), c.samplerDoneCmd(), c.raddleProposeCmd(), c.raddleApproveCmd(), c.circlingCmd(), c.decisionCmd(), c.parentReviewCmd(), c.peersCmd(), c.arbiterCmd(), c.checklistCmd(), c.driveCmd(), c.pusherCmd(), c.brokerRunCmd())
+ 
+ 	return parent
+ }
+diff --git a/internal/loomcli/doc.go b/internal/loomcli/doc.go
+index 10a313ccd..2a09bf5fa 100644
+--- a/internal/loomcli/doc.go
++++ b/internal/loomcli/doc.go
+@@ -318,6 +318,11 @@
+ // It is refused until the PR-Review row has opened the pull request.
+ // It admits the operator's unnamed shell, the run's PR-Review session and an orch.
+ // It refuses every other lym agent session, one whose LYM_STRAND_NAME names another role.
++// `lym loom autorun-approve` records the operator's approval of the change's editor and direnv autorun files.
++// The approval names the task head and sits under lym's per-user state directory.
++// Finalize halts on such files until it holds.
++// It refuses inside a tent, in a lym agent session and over uncommitted paths,
++// and it records nothing for a change that touches no autorun file.
+ // `lym loom sampler-done` sets the done flag in the Sampler-Session record and nothing else.
+ // It is refused on a recipe with no SamplerSession row and while the run stands at another row.
+ // It is also refused when the record names no session or the task worktree has uncommitted paths.
+diff --git a/internal/loomcli/landingdeps.go b/internal/loomcli/landingdeps.go
+index 53371debc..a06b6e926 100644
+--- a/internal/loomcli/landingdeps.go
++++ b/internal/loomcli/landingdeps.go
+@@ -1,6 +1,5 @@
+ // landingdeps.go declares landingDeps, which builds a landingshed.Deps struct from every value run.go already resolved.
+-// landingDeps performs no I/O, so its drift-guard test in landingdeps_test.go stays at Tier 1.
+-// The test needs no hubforge fixture.
++// landingDeps performs no I/O, so its drift-guard test in landingdeps_test.go needs no hubforge fixture.
+ 
+ package loomcli
+ 
+@@ -373,6 +372,7 @@ func landingDeps(
+ 			return f.MergeBase(ref)
+ 		},
+ 		MergeRecordPath:    landingshed.MergeRecordPath(loomengine.LoomScratchDir(l)),
++		AutorunApproval:    autorunApprovalReader(l),
+ 		DecisionRecordPath: runRecordOf(l, recipe).path,
+ 		PlanDir:            fixerPlanDir(l, recipe),
+ 		LineChange: func(from, to string) (fabriclayout.LineChange, error) {
+diff --git a/internal/loomcli/wiring_seams_test.go b/internal/loomcli/wiring_seams_test.go
+index 80e7d2e99..061971d29 100644
+--- a/internal/loomcli/wiring_seams_test.go
++++ b/internal/loomcli/wiring_seams_test.go
+@@ -31,6 +31,7 @@ var intentionallyNil = map[string]string{
+ 	"Landing.HoldsWork":                   "Env.Landing is assembled in run.go, because its constructors open the fabric pair eagerly",
+ 	"Landing.ChangedPaths":                "Env.Landing is assembled in run.go, because its constructors open the fabric pair eagerly",
+ 	"Landing.MergeBase":                   "Env.Landing is assembled in run.go, because its constructors open the fabric pair eagerly",
++	"Landing.AutorunApproval":             "Env.Landing is assembled in run.go, because its constructors open the fabric pair eagerly",
+ 	"Landing.FixerSeats":                  "Env.Landing is assembled in run.go, because its constructors open the fabric pair eagerly",
+ 	"Landing.LineChange":                  "Env.Landing is assembled in run.go, because its constructors open the fabric pair eagerly",
+ 	"Landing.IsTestFile":                  "Env.Landing is assembled in run.go, because its constructors open the fabric pair eagerly",
+diff --git a/internal/lymdirs/dirs.go b/internal/lymdirs/dirs.go
+index db477663f..5fe16c8f2 100644
+--- a/internal/lymdirs/dirs.go
++++ b/internal/lymdirs/dirs.go
+@@ -245,6 +245,18 @@ const ReedIdentityDirName = "reed-identity"
+ // A confined session must neither swap a prompt nor forge a result, so the runs sit outside every worktree.
+ const BrokerRunDirName = "broker-runs"
+ 
++// AutorunApprovalDirName is the directory under the per-user lym state directory that holds the autorun approvals.
++// It holds one directory per anchor, named by the anchor's hash, and each holds the task's approval record and its lock.
++// A record names the task head whose editor and direnv autorun files the operator approved for landing.
++// A confined session must not forge an approval, so the records sit outside every worktree.
++const AutorunApprovalDirName = "autorun-approval"
++
++// AutorunApprovalFileName is the name of a task's autorun approval record in its anchor's directory.
++const AutorunApprovalFileName = "approval.json"
++
++// AutorunApprovalLockName is the name of the lock beside a task's autorun approval record.
++const AutorunApprovalLockName = "approval.lock"
++
+ // ClaudeRegistryDirName is the machine-wide Claude account directory under the per-user lym state directory.
+ // It is a sibling of the hub directory.
+ // It holds the registry of Claude account numbers, the usage records, the session ledger and the sample logs.
+diff --git a/internal/lymdirs/doc.go b/internal/lymdirs/doc.go
+index c521907c3..1d1a982c9 100644
+--- a/internal/lymdirs/doc.go
++++ b/internal/lymdirs/doc.go
+@@ -18,6 +18,7 @@
+ // ReedLaunchDirName sits there too and holds reed's launch scripts, one directory per anchor.
+ // ReedIdentityDirName sits there too and holds reed's strand identity records, one directory per anchor.
+ // BrokerRunDirName sits there too and holds the strand broker's runs, one directory per run.
++// AutorunApprovalDirName sits there too and holds the operator's autorun approvals, one directory per anchor.
+ // AreaDirName sits there too, and under a hub's `.lym`, and names a closed area's directories.
+ // FarmDirName sits there too and, with the other `Farm` constants, names the gate farm's files:
+ // the listener's side under the hub's directory, and the install, memory and Go directories on the farm machine.
+diff --git a/pattern/PATTERN-lym-files.md b/pattern/PATTERN-lym-files.md
+index 966fd83bf..ef5084ca5 100644
+--- a/pattern/PATTERN-lym-files.md
++++ b/pattern/PATTERN-lym-files.md
+@@ -100,6 +100,10 @@ and its start is refused when a write grant covers the directory that holds that
+ - The broker run directory `lymdirs.BrokerRunDirName` holds one directory per run the strand broker starts:
+   the run's prompt and its recorded result, which a confined session must neither swap nor forge.
+   It is no worktree's state, so it holds no directory per anchor, and `shuttleengine` guards it like the others.
++- The autorun approval directory `lymdirs.AutorunApprovalDirName` holds each anchor's approval record and its lock.
++  The record names the task head whose editor and direnv autorun files the operator approved for landing,
++  so a confined session must not forge it.
++  No teardown deletes it: it approves only files as the operator saw them, so a later task in the same anchor gains nothing.
+ - What lives there is still a cache a fresh machine starts without, and an absent file reads as empty.
+   Each record there is Go-written JSON read and rewritten through `internal/state`, so an unknown key survives a rewrite.
+ - Each record's lock sits beside it, since the directory belongs to no checkout and holds no tracked file.
