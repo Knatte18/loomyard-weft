@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-12-13T17:21:25Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/keep-warm-cap-test-seam/_lym/landing/summary.md",
+      "at": "2026-12-13T17:25:06Z",
+      "started_at": "2026-12-13T17:21:25Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-13T17:24:10.306750361Z",
+          "end": "2026-12-13T17:24:10.320822203Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-13T17:24:10.381887345Z",
+          "end": "2026-12-13T17:25:04.826541471Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-13T17:25:04.879364467Z",
+          "end": "2026-12-13T17:25:04.882328812Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-13T17:25:04.933412955Z",
+          "end": "2026-12-13T17:25:05.067178404Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-13T17:25:05.109758631Z",
+          "end": "2026-12-13T17:25:05.109904093Z"
+        }
+      ]
     }
   ],
   "product": {
