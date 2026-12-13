@@ -1,0 +1,1 @@
+Review segment of task `tent-git-host-runs` needs a decision: review the brief at `/home/knatte/Code/loomyard-LYMHUB/tent-git-host-runs/_lym/reviews/plan/round-2-escalation.md` with a one-shot fork. Way forward: decide with "lym loom circling accept tent-git-host-runs" or "lym loom circling continue tent-git-host-runs".
