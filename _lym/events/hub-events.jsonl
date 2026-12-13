@@ -6129,3 +6129,4 @@
 {"time":"2026-12-13T14:55:42.862278551Z","id":"d431c8b62c0cfa88","machine":"neve","actor":"ly:orch","handle":"T2","slug":"tent-git-writes-via-broker","kind":"board-write","what":"changed T2 tent-git-writes-via-broker: recipe none → motif","why":""}
 {"time":"2026-12-13T14:55:44.507593371Z","id":"6f73dc806c8abf3c","machine":"neve","actor":"ly:orch","handle":"T2","slug":"tent-git-writes-via-broker","kind":"board-write","what":"changed T2 tent-git-writes-via-broker: released, status draft → none","why":""}
 {"time":"2026-12-13T14:55:44.738411544Z","id":"50c6f82121ffbdcc","machine":"neve","actor":"ly:DOBBY","slug":"tent-git-writes-via-broker","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-13T14:55:55.636802122Z","id":"7a4006bea8411b7a","machine":"neve","actor":"ly:AUTONOMY","kind":"settle","what":"mailed ly:orch the notice item with its info instruction","why":"the info verdict of the item's row","class":"lym-settle"}
