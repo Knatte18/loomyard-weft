@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T17:13:15Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T17:13:17Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## U1 kwinplace-retile-trial
@@ -413,6 +413,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-13 17:13 settle by ly:triage: the triage agent settled its line: tasks made: `triage-quiet-period` (`triage-quiet-period`), `sandbox-creel-exception-text` (`sandbox-creel-exception-text`); notes skipped: none; notes waiting: none; notes gone: none, because Both notes touch different packages and need no Discussion or project, so each became its own draft darn task with profile light; no depends_on set and nothing released.
 - 12-13 17:12 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-13 17:04 settle by ly:AUTONOMY: dropped ly:tent-git-host-runs:plan's reply #7823, because its forward has no entry in the relay record
 - 12-13 16:58 board-write by operator: changed T4 tent-git-host-runs: depends_on; removed T1 cross-hub-depends-on
