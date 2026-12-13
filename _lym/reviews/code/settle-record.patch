@@ -1,0 +1,1636 @@
+diff --git a/README.md b/README.md
+index 80b295d29..6e182fe07 100644
+--- a/README.md
++++ b/README.md
+@@ -81,11 +81,13 @@ at `full` a triage agent drafts tasks from them, and the orch decides which to r
+ At `full` each group of notes on one package becomes one task as soon as a line lists it, a lone note included,
+ and below `full` one proposal.
+ The triage agent leaves a note that depends on another entry out of these groups.
+-Four settings decide which notes and when:
++These settings decide which notes and when:
+ `beam.triage_cadence` is `immediate`, `batch` (the default) or `off`,
+ `beam.triage_types` names the type labels triage covers, `bug` by default, with enhancement added at `full`,
+-`beam.triage_batch_min` is the minutes a note waits before a batch lists it,
++`beam.triage_quiet_min` is the minutes with no new note after which a batch goes,
++`beam.triage_batch_min` is the most minutes a note waits before a batch lists it,
+ and `beam.triage_batch_count` is how many fresh notes send a batch at once.
++A note a run files waits until that run lands, halts, pauses or is cancelled, so its follow-ups reach triage together.
+ At `full`, a later sweep also takes up notes these settings left out, so park a note to keep it unbuilt.
+ A feature note waits for you at every level.
+ 
+diff --git a/contracts/orchrole/role-triage.md b/contracts/orchrole/role-triage.md
+index 20d66fd6a..65990fcea 100644
+--- a/contracts/orchrole/role-triage.md
++++ b/contracts/orchrole/role-triage.md
+@@ -4,12 +4,16 @@
+ 
+ Look the row of a step up in `lym beam autonomy` and act on its cell at the level printed.
+ 
+-Four per-task settings decide which notes a `[dobby triage]` line lists and when it goes:
++These per-task settings decide which notes a `[dobby triage]` line lists and when it goes:
+ 
+ - `beam.triage_cadence`: `immediate` lists a covered note at once, `batch` lists covered notes together, `off` lists none.
+ - `beam.triage_types`: the type labels triage covers, comma-separated, such as `bug,enhancement`.
+-- `beam.triage_batch_min`: under `batch`, the minutes a covered note waits from its creation before a line lists it.
+-- `beam.triage_batch_count`: under `batch`, the count of fresh covered notes that sends a line before any has waited its minutes; 0 sets none.
++- `beam.triage_quiet_min`: under `batch`, the minutes with no fresh covered note filed after which a line goes.
++- `beam.triage_batch_min`: under `batch`, the most minutes a covered note waits from its creation before a line lists it.
++- `beam.triage_batch_count`: under `batch`, the count of fresh covered notes that sends a line at once; 0 sets none.
++
++Under `batch`, a note a run's agent filed waits until that run lands, halts, pauses or is cancelled,
++up to `beam.triage_batch_min`, so a run's follow-up notes reach you on one line.
+ 
+ A `[dobby triage]` line lists the covered notes under your own worktree: open notes holding a type label `beam.triage_types` names.
+ Without an instruction from the autonomy module's mail, you make the tasks yourself, by the rules below, and report them,
+diff --git a/docs/overview.md b/docs/overview.md
+index 7aba2a497..2f2a982a7 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -2355,12 +2355,18 @@ A cell whose override reads as refused answers its shipped verdict.
+ A place that may hold overrides but did not read, a file that fails to parse or a beam absent from this machine, makes the cell answer the narrowest verdict.
+ A run's agents cannot set an override: the key is closed to a task worktree's file, the local layer and `run_settings`.
+ 
+-Four per-task settings, read up a note's board chain as `beam.autonomy` is, decide when a beam's dobby sends its orch the notes it triages:
++These per-task settings, read up a note's board chain as `beam.autonomy` is, decide when a beam's dobby sends its orch the notes it triages:
+ 
+ - `beam.triage_cadence` is `immediate`, `batch` or `off`: a covered note is listed at once, with the other fresh notes, or never.
+ - `beam.triage_types` holds the type labels triage covers, comma-separated, such as `bug,enhancement`.
+-- `beam.triage_batch_min` is the minutes a covered note waits from its creation before a `batch` line lists it.
+-- `beam.triage_batch_count` is the count of fresh covered notes that sends a `batch` line before any has waited its minutes; 0 sets none.
++- `beam.triage_quiet_min` is the minutes with no fresh covered note filed after which a `batch` line goes.
++- `beam.triage_batch_min` is the most minutes a covered note waits from its creation before a `batch` line lists it.
++- `beam.triage_batch_count` is the count of fresh covered notes that sends a `batch` line at once; 0 sets none.
++
++The board stamps a note that an agent of one of the hub's own runs files with the run's slug, as `filed_by`.
++Under `batch`, such a note waits while that run is in flight, until the run lands, halts, pauses or is cancelled,
++and no quiet period counts it meanwhile; `beam.triage_batch_min` still bounds its wait.
++A note the operator or an orch files follows the quiet period alone.
+ 
+ At `full` autonomy triage also covers bug and enhancement notes, whatever `beam.triage_types` holds.
+ It leaves out a note whose `triage_skip` holds a reason, a `feature` note while the table's `feature-note` row reads `operator`,
+@@ -2371,6 +2377,7 @@ naming its report and the findings that ask for a decision, and makes the note w
+ so its result reaches the operator instead of drowning among the run lines.
+ 
+ The worktree-wide `beam.triage_wait_h` is the age at which a dobby lists a covered note still a note due, and past which a sweep line takes it.
++Neither happens while the note waits for its run.
+ It never holds back a note a line lists:
+ at `full` each package group on a line, a lone note too, becomes one task on that line,
+ and below `full` one proposal, bar the notes that stay notes.
+@@ -2431,6 +2438,7 @@ a note triage does not cover, and a covered note still a note past `beam.triage_
+ A sweep line skips a Sketch, a note carrying `outsider_text`, a parked note, a note whose `triage_skip` holds a reason,
+ a `feature` note the `feature-note` row keeps for the operator,
+ a `research` note the `research-note` row gives the orch, and a note titled `Decision for <slug>:`.
++It also skips a `batch` note that waits for its run, one triage does not cover included.
+ A note still a note `beam.triage_wait_h` after a sweep line listed it is listed again.
+ The board's guard holds its strand to those two writes over the notes of its record, `.lym/beam/triage.json`,
+ which the dobby writes at the start and removes at the conclusion.
+@@ -2549,9 +2557,9 @@ and each of its rules that leaves a step to the operator names the table row by
+ | `note-remove-merge` | remove a note, or merge notes into one entry | operator | operator | orch, reports | text: internal/heddleengine/board-policy.md |
+ | `project-or-wide` | make a project, or set profile `wide` | operator | operator | orch, reports | text: contracts/orchrole/orch-role.md |
+ | `profile-or-project` | give an entry, when making it or later, a profile or a project, or take it out of a project, whose block or project chain sets beam.autonomy | operator | operator | operator | text: contracts/orchrole/orch-role.md |
+-| `profile-triage-keys` | give an entry, when making it or later, a profile or a project, or take it out of a project, whose block or project chain sets beam.triage_cadence, beam.triage_types, beam.triage_batch_min or beam.triage_batch_count | operator | operator | orch, reports | text: contracts/orchrole/orch-role.md |
++| `profile-triage-keys` | give an entry, when making it or later, a profile or a project, or take it out of a project, whose block or project chain sets beam.triage_cadence, beam.triage_types, beam.triage_quiet_min, beam.triage_batch_min or beam.triage_batch_count | operator | operator | orch, reports | text: contracts/orchrole/orch-role.md |
+ | `set-autonomy` | set beam.autonomy in a worktree's beam.yaml or a task's `run_settings`, or beam.autonomy_cells in a beam's or the prime's beam.yaml | operator | operator | operator | text: contracts/orchrole/orch-role.md |
+-| `set-triage-keys` | set beam.triage_cadence, beam.triage_types, beam.triage_batch_min or beam.triage_batch_count, in a worktree's beam.yaml or a task's `run_settings`, or beam.orch_wake_batched or beam.report_batch_min in a worktree's beam.yaml | operator | operator | orch, reports | text: contracts/orchrole/orch-role.md |
++| `set-triage-keys` | set beam.triage_cadence, beam.triage_types, beam.triage_quiet_min, beam.triage_batch_min or beam.triage_batch_count, in a worktree's beam.yaml or a task's `run_settings`, or beam.orch_wake_batched or beam.report_batch_min in a worktree's beam.yaml | operator | operator | orch, reports | text: contracts/orchrole/orch-role.md |
+ | `set-other-key` | set any other per-worktree config key or `run_settings` key | operator | orch | orch | text: contracts/orchrole/orch-role.md |
+ | `set-capacity` | set a capacity key, such as beam.max_runs or beam.gate_host | operator | orch, reports | orch, reports | text: contracts/orchrole/orch-role.md |
+ | `set-hub-wide-key` | set any other hub-wide config key | operator | operator | orch, reports | text: contracts/orchrole/orch-role.md |
+diff --git a/internal/beamcli/dobbyintake_integration_test.go b/internal/beamcli/dobbyintake_integration_test.go
+index 209891a10..f48a9f659 100644
+--- a/internal/beamcli/dobbyintake_integration_test.go
++++ b/internal/beamcli/dobbyintake_integration_test.go
+@@ -22,6 +22,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/hubforge"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
++	"github.com/Knatte18/loomyard/internal/shedrun"
+ 	"github.com/Knatte18/loomyard/internal/testkit/boardkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ 	"github.com/Knatte18/loomyard/internal/yamlengine"
+@@ -33,6 +34,9 @@ import (
+ // Each comes with its title, the beam it belongs to, its labels, and its chain's level and triage settings.
+ // A setting is inherited from the prime, set on the note, or unread for a value a key does not take.
+ // An imported outsider issue's note carries its outsider mark.
++// A note a run's agent filed while that run's task holds a run status reads as filed by a run in flight.
++// One whose run's records read halted or paused does not, though its board status still reads running.
++// One whose run has no record on this machine does.
+ // EntriesCreated names every entry.
+ // The prime's triage post reaches the prime's orch, and the beam's, whose orch is not recorded, fails and posts nothing,
+ // so the prime's orch receives no line of the beam's dobby.
+@@ -81,6 +85,51 @@ func TestHubIntakeDeps_ReadsTheBoard(t *testing.T) {
+ 	if err := board.SetStatus("fixed-bug", &done); err != nil {
+ 		t.Fatalf("SetStatus(fixed-bug, done) = %v; want nil", err)
+ 	}
++	// Each filer run files one follow-up note.
++	// Every filer's board status reads running, so only its run records tell a halted or paused run apart.
++	const driving = `{"state":"running","current_producer":"Run-Shed"}`
++	filers := []struct{ task, batten, child, note, title string }{
++		{"bug-task", driving, "", "run-followup", "Run follow-up"},
++		{"halted-task", driving, `{"state":"blocked","current_producer":"Darn-Write"}`, "halted-followup", "Halted follow-up"},
++		{"paused-task", `{"state":"running","current_producer":"Run-Shed","pause_intent":{"by":"operator","at":"2026-12-13T10:00:00Z"}}`, "", "paused-followup", "Paused follow-up"},
++		// A run another machine drives, whose batten record this one does not hold.
++		{"remote-task", "", "", "remote-followup", "Remote follow-up"},
++	}
++	for _, filer := range filers {
++		if filer.task != "bug-task" {
++			task := map[string]any{"slug": filer.task, "title": filer.task, "kind": "task", "labels": []string{"bug"}}
++			if _, err := board.UpsertTask(task); err != nil {
++				t.Fatalf("UpsertTask(%s) = %v; want nil", filer.task, err)
++			}
++		}
++		runAgent := cfg
++		runAgent.StrandName, runAgent.HubShortname = "ly:"+filer.task+":webster", "ly"
++		followUp := map[string]any{"slug": filer.note, "title": filer.title, "kind": "note", "labels": []string{"bug"}}
++		if _, err := boardengine.New(runAgent).UpsertTask(followUp); err != nil {
++			t.Fatalf("UpsertTask(%s) from %s = %v; want nil", filer.note, runAgent.StrandName, err)
++		}
++		if err := board.SetRunStatus(filer.task, boardengine.RunStatus("running", "Darn-Write")); err != nil {
++			t.Fatalf("SetRunStatus(%s) = %v; want nil", filer.task, err)
++		}
++		if filer.batten == "" {
++			continue
++		}
++		seedBattenRun(t, prime, filer.task)
++		if err := os.WriteFile(shedrun.StatusFile(prime, filer.task), []byte(filer.batten), 0o644); err != nil {
++			t.Fatalf("write the batten status of %s: %v", filer.task, err)
++		}
++		if filer.child == "" {
++			continue
++		}
++		hubforge.AddPair(t, h, filer.task)
++		childStatus := shedrun.StatusFile(&lymcwd.Location{HubPath: h.Path, WorktreeName: filer.task, AnchorRel: "."}, shedrun.SelfRunID)
++		if err := os.MkdirAll(filepath.Dir(childStatus), 0o755); err != nil {
++			t.Fatalf("mkdir %s: %v", filepath.Dir(childStatus), err)
++		}
++		if err := os.WriteFile(childStatus, []byte(filer.child), 0o644); err != nil {
++			t.Fatalf("write the child status of %s: %v", filer.task, err)
++		}
++	}
+ 	outsider := boardengine.ImportRequest{
+ 		Issue:     boardengine.InboxIssue{Number: 7, Title: "Outsider report", Body: "It breaks.", Open: true, Labels: []string{"bug"}},
+ 		Slug:      "outsider-bug",
+@@ -102,7 +151,8 @@ func TestHubIntakeDeps_ReadsTheBoard(t *testing.T) {
+ 		t.Fatalf("EntriesCreated() = %v; want nil", err)
+ 	}
+ 	wantSlugs := []string{
+-		"bad-level", "beam-note", "bug-task", "fixed-bug", "idea-note", "inherits-full", "on-bug", "outsider-bug", beam,
++		"bad-level", "beam-note", "bug-task", "fixed-bug", "idea-note", "inherits-full", "on-bug", "outsider-bug", "run-followup", beam,
++		"halted-followup", "halted-task", "paused-followup", "paused-task", "remote-followup", "remote-task",
+ 	}
+ 	slices.Sort(wantSlugs)
+ 	if got := slices.Sorted(maps.Keys(created)); !slices.Equal(got, wantSlugs) {
+@@ -115,14 +165,18 @@ func TestHubIntakeDeps_ReadsTheBoard(t *testing.T) {
+ 		t.Fatalf("triageNotes() = %v; want nil", err)
+ 	}
+ 	slices.SortFunc(notes, func(a, b dobbyengine.NoteView) int { return strings.Compare(a.Slug, b.Slug) })
+-	template := dobbyengine.TriageSetting{Cadence: "batch", Types: []string{"bug"}, BatchMin: 60, BatchCount: 10}
++	template := dobbyengine.TriageSetting{Cadence: "batch", Types: []string{"bug"}, QuietMin: 5, BatchMin: 240, BatchCount: 10}
+ 	want := []dobbyengine.NoteView{
+ 		{Slug: "bad-level", Title: "Bad level", Labels: []string{"bug"}, Level: dobbyengine.AutonomyOff, ChainUnread: true},
+ 		{Slug: "beam-note", Title: "Beam note", ParentBeam: beam, Labels: []string{"bug"}, Level: dobbyengine.AutonomyFull, Triage: template},
++		{Slug: "halted-followup", Title: "Halted follow-up", Labels: []string{"bug"}, Level: dobbyengine.AutonomyFull, Triage: template},
+ 		{Slug: "idea-note", Title: "Idea note", Labels: []string{"enhancement"}, Level: dobbyengine.AutonomyFull, Triage: template},
+ 		{Slug: "inherits-full", Title: "Inherits full", Labels: []string{"bug"}, Level: dobbyengine.AutonomyFull, Triage: template},
+ 		{Slug: "on-bug", Title: "On bug", Labels: []string{"bug"}, Level: dobbyengine.AutonomyHalts, Triage: template},
+ 		{Slug: "outsider-bug", Title: "Outsider report", Labels: []string{"bug"}, Level: dobbyengine.AutonomyFull, OutsiderText: true, Triage: template},
++		{Slug: "paused-followup", Title: "Paused follow-up", Labels: []string{"bug"}, Level: dobbyengine.AutonomyFull, Triage: template},
++		{Slug: "remote-followup", Title: "Remote follow-up", Labels: []string{"bug"}, Level: dobbyengine.AutonomyFull, Triage: template, FilingRunInFlight: true},
++		{Slug: "run-followup", Title: "Run follow-up", Labels: []string{"bug"}, Level: dobbyengine.AutonomyFull, Triage: template, FilingRunInFlight: true},
+ 	}
+ 	// The creation time is the board's own, checked against EntriesCreated below;
+ 	// the handle is the board's own and goes unchecked.
+diff --git a/internal/beamcli/dobbytriage.go b/internal/beamcli/dobbytriage.go
+index abe53958e..21afde055 100644
+--- a/internal/beamcli/dobbytriage.go
++++ b/internal/beamcli/dobbytriage.go
+@@ -15,6 +15,8 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/orchcli"
++	"github.com/Knatte18/loomyard/internal/pairteardown"
++	"github.com/Knatte18/loomyard/internal/runfsm"
+ )
+ 
+ // hubTriageDeps fills the triage seams of the dobby of worktree over the hub of prime.
+@@ -24,9 +26,9 @@ import (
+ // so a stopped orch takes none and the notes the line lists stay fresh for a later tick.
+ // Its triage agent runs in worktree.
+ func hubTriageDeps(prime, worktree *lymcwd.Location, beam, boardDir string, dirs configengine.Dirs) dobbyengine.TriageDeps {
+-	var chainReads logger.EpisodeSet
++	var reads logger.EpisodeSet
+ 	return dobbyengine.TriageDeps{
+-		Notes: func() ([]dobbyengine.NoteView, error) { return triageNotes(prime, boardDir, &chainReads) },
++		Notes: func() ([]dobbyengine.NoteView, error) { return triageNotes(prime, boardDir, &reads) },
+ 		Level: autonomyReader(prime, beam),
+ 		Agent: dobbyTriageAgentDeps(worktree, dirs),
+ 		Post: func(_ context.Context, line string, level dobbyengine.AutonomyLevel) error {
+@@ -45,13 +47,16 @@ func hubTriageDeps(prime, worktree *lymcwd.Location, beam, boardDir string, dirs
+ // triageNotes reads every open note on the board at boardDir, whatever its labels.
+ // Each note carries the beam it belongs to and its labels.
+ // It also carries the beam.autonomy, cell overrides and triage settings its board chain resolves to.
+-// A chain that does not read is logged once per episode in chainReads and marks the note ChainUnread.
+-func triageNotes(prime *lymcwd.Location, boardDir string, chainReads *logger.EpisodeSet) ([]dobbyengine.NoteView, error) {
++// It carries whether the run that filed it is still in flight too.
++// A chain that does not read is logged once per episode in reads and marks the note ChainUnread.
++// A filing run that does not read is logged there the same way.
++func triageNotes(prime *lymcwd.Location, boardDir string, reads *logger.EpisodeSet) ([]dobbyengine.NoteView, error) {
+ 	tasks, err := boardengine.ReadTasks(boardDir)
+ 	if err != nil {
+ 		return nil, err
+ 	}
+ 	parks := boardengine.NewParks(tasks)
++	inFlight := filingRunsInFlight(prime, tasks, reads)
+ 	var notes []dobbyengine.NoteView
+ 	for _, task := range tasks {
+ 		if task.Kind != boardengine.KindNote || boardengine.IsDoneStatus(task.Status) {
+@@ -68,9 +73,9 @@ func triageNotes(prime *lymcwd.Location, boardDir string, chainReads *logger.Epi
+ 			}
+ 		}
+ 		if err != nil {
+-			chainReads.Fail(task.Slug, "beamcli: a note's triage settings do not read, so the triage leaves it out", "note", task.Slug, "error", err)
++			reads.Fail(task.Slug, "beamcli: a note's triage settings do not read, so the triage leaves it out", "note", task.Slug, "error", err)
+ 		} else {
+-			chainReads.Recover(task.Slug, "beamcli: a note's triage settings read again", "note", task.Slug)
++			reads.Recover(task.Slug, "beamcli: a note's triage settings read again", "note", task.Slug)
+ 		}
+ 		_, parkedBy := parks.Of(task.Slug)
+ 		notes = append(notes, dobbyengine.NoteView{
+@@ -88,7 +93,53 @@ func triageNotes(prime *lymcwd.Location, boardDir string, chainReads *logger.Epi
+ 			Triage:       triage,
+ 			ChainUnread:  err != nil,
+ 			TriageSkip:   task.TriageSkip,
++
++			FilingRunInFlight: inFlight[task.FiledBy],
+ 		})
+ 	}
+ 	return notes, nil
+ }
++
++// filingRunsInFlight reports whether each run that filed an open note among tasks is still in flight.
++// The map is keyed by the slug the note's FiledBy holds.
++// A run is in flight while its task holds a run status and its records read no released state.
++// The released states are landed, cancelled, halted and paused.
++// Records that read no run keep it in flight, since this machine may lack the record of a run another one drives.
++// A filer's slug that names no task, such as a beam's, holds nothing.
++// A run that does not read is logged once per episode in reads and is not in flight.
++func filingRunsInFlight(prime *lymcwd.Location, tasks []boardengine.Task, reads *logger.EpisodeSet) map[string]bool {
++	entries := make(map[string]boardengine.Task, len(tasks))
++	for _, task := range tasks {
++		entries[task.Slug] = task
++	}
++	parentOf := func(slug string) (string, error) { return hubgeom.ParentOf(prime, slug) }
++	runs := pairteardown.NewRunListing(prime, parentOf, entries)
++	inFlight := make(map[string]bool)
++	for _, note := range tasks {
++		if note.Kind != boardengine.KindNote || boardengine.IsDoneStatus(note.Status) {
++			continue
++		}
++		filer := entries[note.FiledBy]
++		if filer.Kind != boardengine.KindTask || !boardengine.IsRunStatus(filer.Status) {
++			continue
++		}
++		if _, read := inFlight[filer.Slug]; read {
++			continue
++		}
++		records, inputs, err := runs.Read(filer.Slug)
++		if err != nil {
++			reads.Fail(filer.Slug, "beamcli: the run that filed a note does not read, so its notes do not wait for it", "run", filer.Slug, "error", err)
++			inFlight[filer.Slug] = false
++			continue
++		}
++		reads.Recover(filer.Slug, "beamcli: the run that filed a note reads again", "run", filer.Slug)
++		reading, _ := runfsm.Judge(records, inputs, runfsm.Aside{})
++		switch reading.State {
++		case runfsm.Landed, runfsm.Cancelled, runfsm.Halted, runfsm.Paused:
++			inFlight[filer.Slug] = false
++		default:
++			inFlight[filer.Slug] = true
++		}
++	}
++	return inFlight
++}
+diff --git a/internal/beamcli/doc.go b/internal/beamcli/doc.go
+index 6a354b43c..dc5dc56cf 100644
+--- a/internal/beamcli/doc.go
++++ b/internal/beamcli/doc.go
+@@ -20,7 +20,8 @@
+ // The verbs only call each owning module's function in-process, so no module learns another's state.
+ // The daemon's engine is `internal/dobbyengine`, and this package wires its seams over the hub.
+ // Every dobby is wired with the triage seams.
+-// They read the board's open notes, each with its board chain's autonomy level and its four triage settings.
++// They read the board's open notes, each with its board chain's autonomy level and triage settings.
++// Each note also says whether the run that filed it is still in flight.
+ // They also read the self-driven beam whose dobby each note falls to, its labels and the dobby's own level.
+ // A post sends one line to the dobby's own worktree's orch alone.
+ // A covered note is one whose type label `beam.triage_types` names and whose `beam.triage_cadence` is not `off`.
+diff --git a/internal/beamsetting/beamsetting.go b/internal/beamsetting/beamsetting.go
+index 7c1cfac53..21b6763e9 100644
+--- a/internal/beamsetting/beamsetting.go
++++ b/internal/beamsetting/beamsetting.go
+@@ -1,8 +1,8 @@
+ // Package beamsetting names the module, keys and values of beam.yaml's per-task settings.
+ // Those settings are beam.pull_request, beam.land_notice, beam.autonomy and beam.run_watch.
+ // beam.window_placement, beam.plan_ahead, beam.gate_host, beam.account and beam.task_account are per-task settings too.
+-// So are the four triage settings.
+-// They are beam.triage_cadence, beam.triage_types, beam.triage_batch_min and beam.triage_batch_count.
++// So are the triage settings beam.triage_cadence, beam.triage_types and beam.triage_quiet_min.
++// So are beam.triage_batch_min and beam.triage_batch_count.
+ // It also names the two worktree-wide keys of the dobby's batched report.
+ // They are beam.orch_wake_batched and beam.report_batch_min.
+ // It names beam.autonomy_cells too, the key that holds the settlement table's cell overrides.
+@@ -50,9 +50,11 @@ const (
+ 	TriageCadenceKey = "triage_cadence"
+ 	// TriageTypesKey holds the type labels the triage covers, as one comma-separated text such as "bug,enhancement".
+ 	TriageTypesKey = "triage_types"
+-	// TriageBatchMinKey is the minutes a covered note waits from its creation before a batch lists it.
++	// TriageQuietMinKey is the minutes with no fresh covered note filed after which a batch goes.
++	TriageQuietMinKey = "triage_quiet_min"
++	// TriageBatchMinKey is the most minutes a covered note waits from its creation before a batch lists it.
+ 	TriageBatchMinKey = "triage_batch_min"
+-	// TriageBatchCountKey is the count of fresh covered notes that sends a batch before any has waited its minutes.
++	// TriageBatchCountKey is the count of fresh covered notes that sends a batch at once.
+ 	// 0 sets no count.
+ 	TriageBatchCountKey = "triage_batch_count"
+ )
+@@ -104,7 +106,7 @@ const (
+ func TaskKeys() []string {
+ 	return []string{
+ 		PullRequestKey, LandNoticeKey, AutonomyKey, RunWatchKey, WindowPlacementKey, PlanAheadKey, GateHostKey, AccountKey, TaskAccountKey,
+-		TriageCadenceKey, TriageTypesKey, TriageBatchMinKey, TriageBatchCountKey,
++		TriageCadenceKey, TriageTypesKey, TriageQuietMinKey, TriageBatchMinKey, TriageBatchCountKey,
+ 	}
+ }
+ 
+@@ -112,7 +114,9 @@ func TaskKeys() []string {
+ const (
+ 	// TriageCadenceImmediate lists a covered note as soon as it is filed.
+ 	TriageCadenceImmediate = "immediate"
+-	// TriageCadenceBatch lists covered notes together, once one has waited beam.triage_batch_min or enough are fresh.
++	// TriageCadenceBatch lists covered notes together once none was filed for beam.triage_quiet_min.
++	// It also lists them once one has waited beam.triage_batch_min or enough are fresh.
++	// A note a run's agent filed waits while that run is in flight, up to beam.triage_batch_min.
+ 	TriageCadenceBatch = "batch"
+ 	// TriageCadenceOff lists no note of the task's place.
+ 	TriageCadenceOff = "off"
+diff --git a/internal/boardcli/cli.go b/internal/boardcli/cli.go
+index b30745ba6..b8bf2a706 100644
+--- a/internal/boardcli/cli.go
++++ b/internal/boardcli/cli.go
+@@ -178,7 +178,6 @@ requiring a git repo.
+ 				return nil
+ 			}
+ 			location = layout
+-			boardDir := fabriclayout.BoardDir(layout.HubPath)
+ 
+ 			cfg, err = boardengine.LoadConfig(fabricengine.ConfigDirs(layout), "board")
+ 			if err != nil {
+@@ -186,7 +185,8 @@ requiring a git repo.
+ 				clihelp.Abort(ctx, 1)
+ 				return nil
+ 			}
+-			cfg.Path = boardDir
++			cfg.Path = fabriclayout.BoardDir(layout.HubPath)
++			cfg.HubShortname, _ = fabricengine.ReadShortname(fabriclayout.BoltDir(layout.HubPath))
+ 			cfg.ParentOf = func(slug string) (string, error) { return hubgeom.ParentOf(layout, slug) }
+ 			cfg.PairExists = func(slug string) bool { return fabricengine.PairWorktreeStands(layout, slug) }
+ 			cfg.ValidateSlug = func(slug string) error {
+diff --git a/internal/boardcli/verbs_test.go b/internal/boardcli/verbs_test.go
+index 8036bab28..567c97fe1 100644
+--- a/internal/boardcli/verbs_test.go
++++ b/internal/boardcli/verbs_test.go
+@@ -18,6 +18,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/agentname"
+ 	"github.com/Knatte18/loomyard/internal/boardengine"
+ 	"github.com/Knatte18/loomyard/internal/configengine"
++	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
+ )
+ 
+@@ -160,12 +161,28 @@ func stepRaddle(t *testing.T, f *cliFixture) {
+ // stepTaskSessionFilesNotesOnly pins that the verbs carry the caller's strand name to the board: a run agent's new task is refused and its note is accepted.
+ func stepTaskSessionFilesNotesOnly(t *testing.T, f *cliFixture) {
+ 	t.Setenv(agentname.StrandNameEnv, "ly:task-a:loom")
++	// The session's shortname is the hub's own, so the note it files is stamped with its run's slug.
++	boltDir := fabriclayout.BoltDir(filepath.Dir(f.cwd))
++	if err := os.MkdirAll(boltDir, 0o755); err != nil {
++		t.Fatalf("create the Bolt dir: %v", err)
++	}
++	if err := fabricengine.WriteShortname(boltDir, "ly"); err != nil {
++		t.Fatalf("WriteShortname() = %v; want nil", err)
++	}
++	t.Cleanup(func() {
++		if err := os.Remove(filepath.Join(boltDir, fabriclayout.ShortnameFileName)); err != nil {
++			t.Errorf("remove the shortname record: %v", err)
++		}
++	})
+ 
+ 	result := runJSON(t, 1, "upsert", `{"slug":"follow-up","title":"F","kind":"task","labels":["bug"]}`)
+ 	if message, _ := result["error"].(string); !strings.Contains(message, "ly:task-a:loom") || !strings.Contains(message, `"kind":"note"`) {
+ 		t.Errorf("error %q does not name the session and the note way forward", message)
+ 	}
+ 	runJSON(t, 0, "upsert", `{"slug":"follow-up","title":"F","kind":"note","labels":["bug"]}`)
++	if note, _ := runJSON(t, 0, "get", `{"slug":"follow-up"}`)["task"].(map[string]any); note["filed_by"] != "task-a" {
++		t.Errorf("stored note = %v; want filed_by task-a", note)
++	}
+ }
+ 
+ // stepQueue pins the queue verb's payload, its queue envelope and list's queue places.
+diff --git a/internal/boardengine/board.go b/internal/boardengine/board.go
+index b6c87eeb8..5cd049e58 100644
+--- a/internal/boardengine/board.go
++++ b/internal/boardengine/board.go
+@@ -39,6 +39,8 @@ type Board struct {
+ 	validateSlug func(slug string) error
+ 	// strandName is the writing session's agent name, which the write's task-creation check judges.
+ 	strandName string
++	// hubShortname is the shortname of the board's hub, which the stamp of a run agent's note judges strandName against.
++	hubShortname string
+ 	// sandboxOwnerRun lifts the task-creation refusal for a run of a hub that owns this one as a sandbox; nil lifts nothing.
+ 	sandboxOwnerRun func() (bool, error)
+ 	// intakeListing reads the intake agent's record for an intake strand's board, nil for every other board.
+@@ -78,6 +80,7 @@ func New(cfg Config) *Board {
+ 		pairExists:      cfg.PairExists,
+ 		validateSlug:    cfg.ValidateSlug,
+ 		strandName:      cfg.StrandName,
++		hubShortname:    cfg.HubShortname,
+ 		sandboxOwnerRun: cfg.SandboxOwnerRun,
+ 		intakeListing:   cfg.IntakeListing,
+ 		triageListing:   cfg.TriageListing,
+@@ -223,6 +226,7 @@ func (b *Board) boardCriticalSectionRollingBack(fn func(store *Store) (any, erro
+ 	applyDraftRule(loaded, store.tasks, released)
+ 	stampReleases(loaded, store.tasks, now)
+ 	stampDates(loaded, store.tasks, now, promotedSlug)
++	stampFiledBy(b.strandName, b.hubShortname, loaded, store.tasks)
+ 	assignHandles(store.tasks, store.vocab)
+ 	importedIssue := 0
+ 	if r, ok := result.(ImportResult); ok {
+diff --git a/internal/boardengine/config.go b/internal/boardengine/config.go
+index 6e03c1819..bf24320bb 100644
+--- a/internal/boardengine/config.go
++++ b/internal/boardengine/config.go
+@@ -68,6 +68,9 @@ type Config struct {
+ 	// StrandName is the full agent name of the session making the writes, "" for the operator at a terminal;
+ 	// a run agent's name makes every write that creates or promotes a task refused.
+ 	StrandName string `yaml:"-"`
++	// HubShortname is the shortname of the board's hub, "" for none.
++	// A note a run agent adds carries filed_by only when StrandName carries this shortname.
++	HubShortname string `yaml:"-"`
+ 	// SandboxOwnerRun reports whether the session is a run of another hub that owns this board's hub as a sandbox.
+ 	// Such a run may create and promote tasks.
+ 	// It is read only for a write otherwise refused for creating a task, and nil reports false.
+diff --git a/internal/boardengine/doc.go b/internal/boardengine/doc.go
+index 0e939a939..4b5ea1371 100644
+--- a/internal/boardengine/doc.go
++++ b/internal/boardengine/doc.go
+@@ -398,6 +398,12 @@
+ // The guard trusts the name its caller passes, so it stops a mistaken write, not a determined one.
+ // The replay of a local commit never runs it.
+ //
++// A note that an agent of a run of the board's own hub adds carries `filed_by`, the slug the session's name carries,
++// so the triage can tell a run's follow-up notes from the others.
++// Config.HubShortname names that hub; a run of another hub stamps nothing, as its slug names no entry of this board.
++// Only the write that adds the note stamps it, and no write changes it.
++// A payload naming it is refused as an unknown field, and the replay carries it with the added note.
++//
+ // # The intake strand
+ //
+ // The intake agent's strand writes the board only within the four outcomes of its listing.
+diff --git a/internal/boardengine/replay.go b/internal/boardengine/replay.go
+index 21e84d991..fb4088cf4 100644
+--- a/internal/boardengine/replay.go
++++ b/internal/boardengine/replay.go
+@@ -193,8 +193,9 @@ func (FabricReplay) CommitRuns(before, after []byte, paths []string) ([]string,
+ }
+ 
+ // replayFields lists every entry field a replay merges, in the order a change reports them.
+-// Id, handle, created, revised and unknown keys are not merged as fields:
+-// the id and handle are origin's, the dates follow the changes, and an unknown key stays as origin holds it.
++// Id, handle, created, revised, filed_by and unknown keys are not merged as fields:
++// the id and handle are origin's, the dates follow the changes, filed_by is set once with the added note,
++// and an unknown key stays as origin holds it.
+ var replayFields = entrymerge.Table[Task]{
+ 	Key: func(t Task) string { return t.Slug },
+ 	Fields: []entrymerge.Field[Task]{
+diff --git a/internal/boardengine/store.go b/internal/boardengine/store.go
+index cbb93437d..a9930ab8f 100644
+--- a/internal/boardengine/store.go
++++ b/internal/boardengine/store.go
+@@ -424,14 +424,14 @@ type MergeStatusUpdate struct {
+ // the required keys and the optional ones.
+ // "id" and "handle" are assigned by the board and never accepted; "phase" and "group" are retired.
+ // "owner_machine" is accepted only as the entry's effective owner, a no-op, and "beam" only as the entry's stored flag.
+-// "front" and "on_land" are accepted only as the entry's stored values, as "beam" is.
+-// "discussed" is accepted only as the entry's stored value too.
++// "front", "on_land" and "discussed" are accepted only as the entry's stored values, as "beam" is.
+ // "beam_color" and "root_driven" are output only: a beam carries them, and only the owner setter records them.
+ // An upsert naming either is refused as an unknown field.
+ // "record_body_sha256" is output only in the same way: a write that stores the entry's decision record stamps it.
+ // "released" is output only too: a write that releases a task stamps it, and `lym board queue` moves it.
+ // "ahead_of" is output only as well: only SetAheadOf writes it, and an upsert naming it is refused as an unknown field.
+ // "outsider_text" is output only too: an intake import, an intake strand's write and a merge set it.
++// "filed_by" is output only as well: the write that adds a note from one of the hub's own run agents stamps it.
+ // "parked" is accepted; the write critical section lets only the operator's or an orch's session change it.
+ // "triage_skip" is accepted from any session: a note's reason full autonomy's triage leaves it out, "" clearing it.
+ func UpsertPayloadKeys() (required, optional []string) {
+diff --git a/internal/boardengine/task.go b/internal/boardengine/task.go
+index a55084845..39e59a32b 100644
+--- a/internal/boardengine/task.go
++++ b/internal/boardengine/task.go
+@@ -104,6 +104,11 @@ type Task struct {
+ 	// TriageSkip is the reason full autonomy's triage leaves the note out, empty when the note is not skipped.
+ 	// Only a note carries it, and any session may set or clear it.
+ 	TriageSkip string `json:"triage_skip,omitempty"`
++	// FiledBy is the slug in the session name of the agent, of a run of the board's hub, that added the note.
++	// It is empty for a note any other session added.
++	// Only the write that adds the note stamps it, and no write changes it.
++	// A payload naming it is refused as an unknown field.
++	FiledBy string `json:"filed_by,omitempty"`
+ 
+ 	// Unknown holds the decoded entry's keys this binary does not know, each with its raw JSON value, nil when there are none.
+ 	// Encoding writes them back after the known fields in key order, and no step decodes a value into a Go type.
+diff --git a/internal/boardengine/taskguard.go b/internal/boardengine/taskguard.go
+index c9dd9403a..32b5c62bf 100644
+--- a/internal/boardengine/taskguard.go
++++ b/internal/boardengine/taskguard.go
+@@ -1,5 +1,6 @@
+ // taskguard.go — which sessions a board write is judged to come from.
+-// It holds the refusal of a write that creates or promotes a task from a run's agent session.
++// It holds the refusal of a write that creates or promotes a task from a run's agent session,
++// and the stamp a note such a session adds carries.
+ 
+ package boardengine
+ 
+@@ -18,6 +19,25 @@ func IsRunAgentSession(strandName string) bool {
+ 	return err == nil && name.Slug != "" && !agentname.MatchesRole(name.Role, agentname.RoleOrch)
+ }
+ 
++// stampFiledBy stamps the notes a write adds when strandName names a session of a run of the hub hubShortname names.
++// Each note of after whose slug loaded lacks gets the slug strandName carries as its FiledBy.
++// A run of another hub is stamped nothing, since its slug names no entry of this board.
++func stampFiledBy(strandName, hubShortname string, loaded, after []Task) {
++	name, err := agentname.Parse(strandName)
++	if err != nil || name.Shortname != hubShortname || !IsRunAgentSession(strandName) {
++		return
++	}
++	existed := make(map[string]bool, len(loaded))
++	for _, task := range loaded {
++		existed[task.Slug] = true
++	}
++	for i := range after {
++		if after[i].Kind == KindNote && !existed[after[i].Slug] {
++			after[i].FiledBy = agentname.TaskSlug(strandName)
++		}
++	}
++}
++
+ // isOperatorOrOrchSession reports whether strandName is the operator, who has no strand name, or an orch thread.
+ func isOperatorOrOrchSession(strandName string) bool {
+ 	if strandName == "" {
+diff --git a/internal/boardengine/taskguard_test.go b/internal/boardengine/taskguard_test.go
+index 0cd626c36..c96ceca46 100644
+--- a/internal/boardengine/taskguard_test.go
++++ b/internal/boardengine/taskguard_test.go
+@@ -18,6 +18,8 @@ import (
+ // It also pins that the operator, the hub orch and an orch thread may create a task.
+ // So may a run of a hub that owns the board's hub as a sandbox.
+ // A refused row leaves board.json byte-identical.
++// A note an agent of a run of the board's hub adds carries the slug its session name carries as filed_by,
++// and no other note does.
+ func TestTaskCreationGuard(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+@@ -39,6 +41,8 @@ func TestTaskCreationGuard(t *testing.T) {
+ 		act             func(b *boardengine.Board) error
+ 		// refused names the slug the refusal must name; empty means the write passes.
+ 		refused string
++		// filedBy maps the slug of each entry a passed write leaves to the filed_by it must carry.
++		filedBy map[string]string
+ 	}{
+ 		{name: "a run of a hub that does not own this hub upserts a new task", strandName: runAgent, refused: "follow-up",
+ 			sandboxOwnerRun: func() (bool, error) { return false, nil }, act: upsertNewTask},
+@@ -70,7 +74,19 @@ func TestTaskCreationGuard(t *testing.T) {
+ 				return err
+ 			}},
+ 
+-		{name: "a run agent files a note", strandName: runAgent, act: func(b *boardengine.Board) error {
++		{name: "a run agent files a note", strandName: runAgent, filedBy: map[string]string{"finding": "some-task"}, act: func(b *boardengine.Board) error {
++			_, err := b.UpsertTask(map[string]any{"slug": "finding", "title": "Finding", "kind": "note", "labels": []string{"bug"}})
++			return err
++		}},
++		{name: "a run of another hub files a note", strandName: "ab:some-task:webster", filedBy: map[string]string{"finding": ""}, act: func(b *boardengine.Board) error {
++			_, err := b.UpsertTask(map[string]any{"slug": "finding", "title": "Finding", "kind": "note", "labels": []string{"bug"}})
++			return err
++		}},
++		{name: "a run agent edits an existing note", strandName: runAgent, filedBy: map[string]string{"idea": ""}, act: func(b *boardengine.Board) error {
++			_, err := b.UpsertTask(map[string]any{"slug": "idea", "body": "new"})
++			return err
++		}},
++		{name: "an orch thread files a note", strandName: "ly:some-task:orch", filedBy: map[string]string{"finding": ""}, act: func(b *boardengine.Board) error {
+ 			_, err := b.UpsertTask(map[string]any{"slug": "finding", "title": "Finding", "kind": "note", "labels": []string{"bug"}})
+ 			return err
+ 		}},
+@@ -126,7 +142,7 @@ func TestTaskCreationGuard(t *testing.T) {
+ 			if err != nil {
+ 				t.Fatalf("read board.json: %v", err)
+ 			}
+-			config.StrandName = tt.strandName
++			config.StrandName, config.HubShortname = tt.strandName, "ly"
+ 			config.SandboxOwnerRun = tt.sandboxOwnerRun
+ 
+ 			err = tt.act(boardengine.New(config))
+@@ -135,6 +151,15 @@ func TestTaskCreationGuard(t *testing.T) {
+ 				if err != nil {
+ 					t.Fatalf("write refused: %v", err)
+ 				}
++				tasks, err := boardengine.ReadTasks(boardPath)
++				if err != nil {
++					t.Fatalf("ReadTasks() = %v; want nil", err)
++				}
++				for _, task := range tasks {
++					if want, checked := tt.filedBy[task.Slug]; checked && task.FiledBy != want {
++						t.Errorf("%s filed_by = %q; want %q", task.Slug, task.FiledBy, want)
++					}
++				}
+ 				return
+ 			}
+ 			if err == nil {
+diff --git a/internal/configreg/configreg.go b/internal/configreg/configreg.go
+index 82d4b28ce..841709481 100644
+--- a/internal/configreg/configreg.go
++++ b/internal/configreg/configreg.go
+@@ -120,6 +120,10 @@ type Reinterpretation struct {
+ 	// RunsWithoutFile marks a change that also reads the hub beyond its base file, such as the worktrees' own files.
+ 	// The walk then runs Rewrite with no bytes when the base file is absent, instead of writing only the marker.
+ 	RunsWithoutFile bool
++	// FlagEntries, when non-nil, judges what the entries of the board at boardDir hold of the change.
++	// It returns one line per unsettled value, naming a way forward, and writes nothing.
++	// The walk runs it once per hub, behind the same marker as Rewrite, whether or not the base file is present.
++	FlagEntries func(boardDir string) []string
+ }
+ 
+ // withLocalBounds fills the module's LocalKeys or LocalDenied from its Spec, so the registry never restates a key.
+@@ -158,7 +162,7 @@ func Modules() []Module {
+ 		{Name: loomengine.ArrasModule, Template: loomengine.TapestryConfigTemplate, OpenMaps: loomengine.TapestryConfigOpenMaps(), CheckValues: loomengine.ValidateTapestryLocalValues, CheckLoad: checkLoadNamed(loomengine.LoadTapestryConfig, loomengine.ArrasModule), Spec: loomengine.TapestryConfigSpec},
+ 		{Name: "batcher", Template: batcher.ConfigTemplate, PerNameMaps: batcher.ConfigPerNameMaps(), CheckLoad: checkLoad(batcher.LoadProfiles), Reinterpretations: []Reinterpretation{{ID: batcher.RetiredActiveReinterpretationID, Rewrite: batcher.RetireActive}}, Spec: batcher.ConfigSpec},
+ 		{Name: "batten", Template: battenshed.ConfigTemplate, CheckValues: battenshed.ValidateLocalValues, CheckLoad: checkLoad(battenshed.LoadConfig), Spec: battenshed.ConfigSpec},
+-		{Name: beamsetting.Module, Template: dobbyengine.ConfigTemplate, PerNameMaps: dobbyengine.ConfigPerNameMaps(), CheckResult: dobbyengine.CheckAutonomyCells, CheckValues: dobbyengine.CheckLocalValues, CheckLoad: checkLoad(dobbyengine.LoadConfig), Reinterpretations: []Reinterpretation{{ID: dobbyengine.PerTaskSettingsReinterpretationID, Rewrite: dobbyengine.ReinterpretPerTaskSettings, RunsWithoutFile: true}, {ID: dobbyengine.PullRequestModesReinterpretationID, Rewrite: dobbyengine.ReinterpretPullRequestModes, RunsWithoutFile: true}, {ID: dobbyengine.AutonomyFullReinterpretationID, Rewrite: dobbyengine.ReinterpretAutonomyFull, RunsWithoutFile: true}, {ID: dobbyengine.AutonomyLevelsReinterpretationID, Rewrite: dobbyengine.ReinterpretAutonomyLevels, RunsWithoutFile: true}, {ID: dobbyengine.PullRequestMergeInReinterpretationID, Rewrite: dobbyengine.ReinterpretPullRequestMergeIn, RunsWithoutFile: true}}, Spec: dobbyengine.ConfigSpec},
++		{Name: beamsetting.Module, Template: dobbyengine.ConfigTemplate, PerNameMaps: dobbyengine.ConfigPerNameMaps(), CheckResult: dobbyengine.CheckAutonomyCells, CheckValues: dobbyengine.CheckLocalValues, CheckLoad: checkLoad(dobbyengine.LoadConfig), Reinterpretations: []Reinterpretation{{ID: dobbyengine.PerTaskSettingsReinterpretationID, Rewrite: dobbyengine.ReinterpretPerTaskSettings, RunsWithoutFile: true}, {ID: dobbyengine.PullRequestModesReinterpretationID, Rewrite: dobbyengine.ReinterpretPullRequestModes, RunsWithoutFile: true}, {ID: dobbyengine.AutonomyFullReinterpretationID, Rewrite: dobbyengine.ReinterpretAutonomyFull, RunsWithoutFile: true}, {ID: dobbyengine.AutonomyLevelsReinterpretationID, Rewrite: dobbyengine.ReinterpretAutonomyLevels, RunsWithoutFile: true}, {ID: dobbyengine.PullRequestMergeInReinterpretationID, Rewrite: dobbyengine.ReinterpretPullRequestMergeIn, RunsWithoutFile: true}, {ID: dobbyengine.TriageBatchCapReinterpretationID, Rewrite: dobbyengine.FlagTriageBatchCap, RunsWithoutFile: true, FlagEntries: dobbyengine.FlagTriageBatchCapEntries}}, Spec: dobbyengine.ConfigSpec},
+ 		{Name: "board", Template: boardengine.ConfigTemplate, OpenMaps: boardengine.ConfigOpenMaps(), HubWide: true, CheckLoad: checkLoadNamed(boardengine.LoadConfig, "board"), Spec: boardengine.ConfigSpec},
+ 		{Name: "creel", Template: creelconfig.ConfigTemplate, HubWide: true, CheckLoad: checkLoad(creelconfig.LoadConfig), Spec: creelconfig.ConfigSpec},
+ 		{Name: "darn", Template: darnengine.ConfigTemplate, OpenMaps: darnengine.ConfigOpenMaps(), HubWide: true, CheckLoad: checkLoadNamed(darnengine.LoadConfig, "darn"), Spec: darnengine.ConfigSpec},
+@@ -179,7 +183,7 @@ func Modules() []Module {
+ 		{Name: "models", Template: modelspec.ConfigTemplate, SeedOnly: true, CheckLoad: checkLoad(modelspec.LoadRegistry), Spec: modelspec.ConfigSpec},
+ 		{Name: loomengine.MotifModule, Template: loomengine.MotifConfigTemplate, OpenMaps: loomengine.MotifConfigOpenMaps(), CheckValues: loomengine.ValidateMotifLocalValues, CheckLoad: checkLoadNamed(loomengine.LoadMotifConfig, loomengine.MotifModule), Spec: loomengine.MotifConfigSpec},
+ 		{Name: "orch", Template: orchengine.ConfigTemplate, CheckLoad: checkLoadNamed(orchengine.LoadConfig, "orch"), Reinterpretations: []Reinterpretation{{ID: orchengine.RemoteControlOffReinterpretationID, Rewrite: orchengine.FlagRemoteControlDefault}}, Spec: orchengine.ConfigSpec},
+-		{Name: runprofile.ModuleName, Template: runprofile.ConfigTemplate, HubWide: true, SeedOnly: true, RunSettingsBlocks: true, CheckLoad: checkProfiles, CheckWrite: checkProfilesWrite, Reinterpretations: []Reinterpretation{{ID: runprofile.PerRecipeBlocksReinterpretationID, Rewrite: runprofile.ReinterpretFlatProfiles}, {ID: dobbyengine.ProfilePullRequestModesReinterpretationID, Rewrite: dobbyengine.ReinterpretProfilePullRequestModes}, {ID: dobbyengine.ProfileAutonomyFullReinterpretationID, Rewrite: dobbyengine.ReinterpretProfileAutonomyFull}, {ID: dobbyengine.ProfileAutonomyLevelsReinterpretationID, Rewrite: dobbyengine.ReinterpretProfileAutonomyLevels}, {ID: runprofile.ArrasDroppedReinterpretationID, Rewrite: runprofile.ReinterpretArrasDropped}, {ID: runprofile.PawlDefaultReinterpretationID, Rewrite: runprofile.ReinterpretPawlDefault}, {ID: runprofile.ArrasBlocksReinterpretationID, Rewrite: runprofile.ReinterpretArrasBlocks}, {ID: runprofile.JacquardRenamedReinterpretationID, Rewrite: runprofile.ReinterpretJacquardRenamed}}, Spec: runprofile.ConfigSpec},
++		{Name: runprofile.ModuleName, Template: runprofile.ConfigTemplate, HubWide: true, SeedOnly: true, RunSettingsBlocks: true, CheckLoad: checkProfiles, CheckWrite: checkProfilesWrite, Reinterpretations: []Reinterpretation{{ID: runprofile.PerRecipeBlocksReinterpretationID, Rewrite: runprofile.ReinterpretFlatProfiles}, {ID: dobbyengine.ProfilePullRequestModesReinterpretationID, Rewrite: dobbyengine.ReinterpretProfilePullRequestModes}, {ID: dobbyengine.ProfileAutonomyFullReinterpretationID, Rewrite: dobbyengine.ReinterpretProfileAutonomyFull}, {ID: dobbyengine.ProfileAutonomyLevelsReinterpretationID, Rewrite: dobbyengine.ReinterpretProfileAutonomyLevels}, {ID: runprofile.ArrasDroppedReinterpretationID, Rewrite: runprofile.ReinterpretArrasDropped}, {ID: runprofile.PawlDefaultReinterpretationID, Rewrite: runprofile.ReinterpretPawlDefault}, {ID: runprofile.ArrasBlocksReinterpretationID, Rewrite: runprofile.ReinterpretArrasBlocks}, {ID: runprofile.JacquardRenamedReinterpretationID, Rewrite: runprofile.ReinterpretJacquardRenamed}, {ID: dobbyengine.ProfileTriageBatchCapReinterpretationID, Rewrite: dobbyengine.FlagProfileTriageBatchCap}}, Spec: runprofile.ConfigSpec},
+ 		{Name: "reed", Template: reedengine.ConfigTemplate, OpenMaps: reedengine.ConfigOpenMaps(), CheckLoad: checkLoadNamed(reedengine.LoadConfig, "reed"), Reinterpretations: []Reinterpretation{{ID: reedengine.BoardPolicySkillReinterpretationID, Rewrite: reedengine.RenameBoardPolicySkill, RunsWithoutFile: true}}, Spec: reedengine.ConfigSpec},
+ 		{Name: "report", Template: reportconfig.ConfigTemplate, HubWide: true, CheckLoad: checkLoad(reportconfig.LoadConfig), Spec: reportconfig.ConfigSpec},
+ 		{Name: "sampler", Template: samplerengine.ConfigTemplate, HubWide: true, CheckLoad: checkLoadNamed(samplerengine.LoadConfig, "sampler"), Spec: samplerengine.ConfigSpec},
+diff --git a/internal/configreg/configreg_test.go b/internal/configreg/configreg_test.go
+index 0b1b7fef3..8af7c1393 100644
+--- a/internal/configreg/configreg_test.go
++++ b/internal/configreg/configreg_test.go
+@@ -25,6 +25,7 @@ import (
+ // The reinterpretation of beam.pull_request's renamed on and merge comes after the per-task one.
+ // The one of beam.autonomy's renamed unattended comes last.
+ // Dropping either leaves a hub's beam.yaml holding a renamed value unloadable.
++// Only the triage batch cap's change judges the board's entries too.
+ //
+ //testtiming:keep pins the order and shape of the beam module's Reinterpretations entries, which no walk test reads
+ func TestLookup_BeamCarriesThePullRequestModesReinterpretationAfterThePerTaskOne(t *testing.T) {
+@@ -40,8 +41,11 @@ func TestLookup_BeamCarriesThePullRequestModesReinterpretationAfterThePerTaskOne
+ 		if change.Rewrite == nil || !change.RunsWithoutFile {
+ 			t.Errorf("reinterpretation %q has Rewrite nil %t, RunsWithoutFile %t; want a Rewrite and RunsWithoutFile set", change.ID, change.Rewrite == nil, change.RunsWithoutFile)
+ 		}
++		if judges, want := change.FlagEntries != nil, change.ID == "beam-triage-batch-cap"; judges != want {
++			t.Errorf("reinterpretation %q has FlagEntries set %t; want %t", change.ID, judges, want)
++		}
+ 	}
+-	want := []string{"beam-per-task-settings", "beam-pull-request-modes", "beam-autonomy-full", "beam-autonomy-levels", "beam-pull-request-merge-in"}
++	want := []string{"beam-per-task-settings", "beam-pull-request-modes", "beam-autonomy-full", "beam-autonomy-levels", "beam-pull-request-merge-in", "beam-triage-batch-cap"}
+ 	if !slices.Equal(ids, want) {
+ 		t.Errorf("Lookup(beam).Reinterpretations IDs = %q; want %q", ids, want)
+ 	}
+@@ -115,7 +119,7 @@ func TestLookup_ProfilesMovesTheJacquardBlocksLast(t *testing.T) {
+ 		}
+ 	}
+ 	// The per-recipe blocks change runs first, so every later change reads profiles of one block per recipe.
+-	want := []string{"profiles-per-recipe-blocks", "profiles-pull-request-modes", "profiles-autonomy-full", "profiles-autonomy-levels", "profiles-arras-dropped", "profiles-pawl-default-dropped", "profiles-jacquard-blocks", "profiles-jacquard-renamed-arras"}
++	want := []string{"profiles-per-recipe-blocks", "profiles-pull-request-modes", "profiles-autonomy-full", "profiles-autonomy-levels", "profiles-arras-dropped", "profiles-pawl-default-dropped", "profiles-jacquard-blocks", "profiles-jacquard-renamed-arras", "profiles-triage-batch-cap"}
+ 	if !slices.Equal(ids, want) {
+ 		t.Errorf("Lookup(profiles).Reinterpretations IDs = %q; want %q", ids, want)
+ 	}
+diff --git a/internal/configreg/doc.go b/internal/configreg/doc.go
+index ba8faeed8..6c425d979 100644
+--- a/internal/configreg/doc.go
++++ b/internal/configreg/doc.go
+@@ -39,6 +39,7 @@
+ //
+ // A binary that changes what a value in a module's hub base file means declares a Reinterpretation on that module.
+ // It is an ID and a rewrite that keeps what the hub meant, or flags a value it cannot settle with a way forward.
++// A change whose value the board's entries can hold too may also carry FlagEntries, which flags theirs.
+ // A value the hub pinned only by holding a whole per-name entry was never chosen by the hub.
+ // That happens when the hub tuned another key of that entry.
+ // Such a value may instead move forward to the template's new default, and the rewrite reports each such move.
+diff --git a/internal/dobbyengine/config.go b/internal/dobbyengine/config.go
+index 1d09e0a3e..ac2509833 100644
+--- a/internal/dobbyengine/config.go
++++ b/internal/dobbyengine/config.go
+@@ -221,6 +221,7 @@ func ConfigSpec() configengine.Spec {
+ 			beamsetting.AnswererTimeoutMinKey:    configengine.CategoryNone,
+ 			beamsetting.TriageCadenceKey:         configengine.CategoryNone,
+ 			beamsetting.TriageTypesKey:           configengine.CategoryNone,
++			beamsetting.TriageQuietMinKey:        configengine.CategoryNone,
+ 			beamsetting.TriageBatchMinKey:        configengine.CategoryNone,
+ 			beamsetting.TriageBatchCountKey:      configengine.CategoryNone,
+ 		},
+@@ -248,7 +249,8 @@ func ConfigSpec() configengine.Spec {
+ // An older build's account number 1 to 26 reads as the letter at that position.
+ // beam.task_account takes what beam.account takes, or "" to leave the tasks on beam.account.
+ // beam.triage_cadence takes immediate, batch or off, and beam.triage_types takes a text naming at least one label.
+-// beam.triage_batch_min takes a whole number of at least 1, and beam.triage_batch_count one of at least 0.
++// beam.triage_quiet_min and beam.triage_batch_min take a whole number of at least 1.
++// beam.triage_batch_count takes one of at least 0.
+ // beam.autonomy_cells is passed over, so a hand-edited override never stops a load.
+ // CheckAutonomyCells checks it on a write.
+ // A write the per-task lookup would refuse is therefore refused when it is made.
+@@ -376,7 +378,8 @@ func CheckLocalValues(document []byte) error {
+ // beam.task_account takes the same, and "" too, answered as "", which sets nothing.
+ // beam.triage_cadence takes immediate, batch or off.
+ // beam.triage_types takes a text naming at least one label, answered as given.
+-// beam.triage_batch_min and beam.triage_batch_count take a whole number, answered as its decimal text.
++// beam.triage_quiet_min, beam.triage_batch_min and beam.triage_batch_count take a whole number.
++// It is answered as its decimal text.
+ // A whole number is a YAML integer, or a float64 with no fraction as a board entry's JSON run_settings hold one.
+ func checkTaskSetting(key string, value any, where string, local bool) (string, error) {
+ 	if key == TaskAccountKey && value == "" {
+diff --git a/internal/dobbyengine/doc.go b/internal/dobbyengine/doc.go
+index eedd98349..2964b9c63 100644
+--- a/internal/dobbyengine/doc.go
++++ b/internal/dobbyengine/doc.go
+@@ -436,10 +436,10 @@
+ //     never a board entry's place, a local file or a run_settings value.
+ //     A beam not on this machine, a parent the ParentOf walk left out (TaskSettingChain.AbsentParents)
+ //     and a file that does not read are unread places, which AutonomyCells.Reading hands to the settlement table.
+-//   - `beam.triage_cadence`, `beam.triage_types`, `beam.triage_batch_min` and `beam.triage_batch_count` are per-task settings
+-//     read through LookupTriage, or LookupWithSource for one key.
++//   - `beam.triage_cadence`, `beam.triage_types`, `beam.triage_quiet_min`, `beam.triage_batch_min`
++//     and `beam.triage_batch_count` are per-task settings read through LookupTriage, or LookupWithSource for one key.
+ //     The cadence takes immediate, batch or off, and the types a comma-separated text naming at least one label.
+-//     The batch minutes take a whole number of at least 1, and the batch count one of at least 0.
++//     The quiet and batch minutes take a whole number of at least 1, and the batch count one of at least 0.
+ //     `beam.triage_wait_h` stays worktree-wide: each dobby reads its own worktree's value, and the orch its own.
+ //   - `beam.account` and `beam.task_account` are per-task settings read only through LookupAccount,
+ //     LookupTaskAccount, LookupOrchAccount and LookupWithSource.
+@@ -890,8 +890,14 @@
+ //     The gap bound is twice the longer of idleCeiling and the probe interval.
+ //     A held note is never listed and never comes due.
+ //     A note the last recorded tick did not read at all, such as one a fetch brought in, is fresh.
++//   - A `batch` note a run's agent filed waits for that run while the run is in flight:
++//     no line lists it, a sweep line included, and it is no fresh note,
++//     until the run lands, halts, pauses or is cancelled
++//     or the note has waited `beam.triage_batch_min` since its creation.
++//     NoteView.FilingRunInFlight carries what the board says of the run.
+ //   - A fresh note is a covered note outside the held set that no posted line has listed.
+ //     A tick sends lines when a fresh note's cadence is `immediate`,
++//     when every fresh `batch` note has waited `beam.triage_quiet_min` since its creation, so none was filed within it,
+ //     when a fresh `batch` note has waited `beam.triage_batch_min` since its creation,
+ //     when the fresh notes number at least the smallest nonzero `beam.triage_batch_count` among the `batch` ones,
+ //     or when an intake conclusion owes a line and a fresh note stands.
+@@ -946,6 +952,7 @@
+ //     and whose lines a triage agent takes.
+ //     Such a note is one triage does not cover, or a covered note still a note past `beam.triage_wait_h`.
+ //   - A sweep line skips a note whose chain did not read, a Sketch, a note marked `outsider_text` and a parked note.
++//     It skips a note that waits for its run, one triage does not cover included.
+ //     It also skips a note whose `triage_skip` holds a reason, a feature note the feature-note row keeps for the operator,
+ //     a research note the research-note row gives the orch,
+ //     a note titled `Decision for <slug>:`, and a note a sweep line listed less than `beam.triage_wait_h` ago.
+diff --git a/internal/dobbyengine/intake_test.go b/internal/dobbyengine/intake_test.go
+index ef4f563f6..ebb23e24e 100644
+--- a/internal/dobbyengine/intake_test.go
++++ b/internal/dobbyengine/intake_test.go
+@@ -7,6 +7,7 @@ package dobbyengine
+ import (
+ 	"context"
+ 	"errors"
++	"fmt"
+ 	"os"
+ 	"path/filepath"
+ 	"reflect"
+@@ -221,7 +222,7 @@ func (h *intakeHarness) postsWith(prefix string) []intakePost {
+ func bugNoteAt(slug, handle string, at time.Time) NoteView {
+ 	return NoteView{
+ 		Slug: slug, Handle: handle, Created: at, Labels: []string{"bug", "board"}, Level: AutonomyFull,
+-		Triage: TriageSetting{Cadence: beamsetting.TriageCadenceBatch, Types: []string{"bug"}, BatchMin: 60, BatchCount: 10},
++		Triage: TriageSetting{Cadence: beamsetting.TriageCadenceBatch, Types: []string{"bug"}, QuietMin: 5, BatchMin: 60, BatchCount: 10},
+ 	}
+ }
+ 
+@@ -346,6 +347,13 @@ func TestTriageStep_ListsCoveredNotesByCadenceAndLevel(t *testing.T) {
+ 		return h
+ 	}
+ 	lists := func(post intakePost, slug string) bool { return strings.Contains(post.line, "`"+slug+"`") }
++	// tickEachMinute ticks h once a minute from minute from to minute to, both included,
++	// so no tick starts past the gap bound after the last.
++	tickEachMinute := func(h *intakeHarness, from, to int) {
++		for m := from; m <= to; m++ {
++			h.tick(minute(m), false)
++		}
++	}
+ 
+ 	t.Run("OnlyCoveredNotesOfItsOwnBeam", func(t *testing.T) {
+ 		t.Parallel()
+@@ -392,20 +400,72 @@ func TestTriageStep_ListsCoveredNotesByCadenceAndLevel(t *testing.T) {
+ 		}
+ 	})
+ 
+-	t.Run("BatchWaitsItsMinutes", func(t *testing.T) {
++	t.Run("BatchWaitsForAQuietPeriod", func(t *testing.T) {
+ 		t.Parallel()
+ 		h := started(t, AutonomyHalts)
+-		h.notes = []NoteView{bugNoteAt("mine", "B1", minute(0).Add(30*time.Second))}
++		h.notes = []NoteView{bugNoteAt("first", "B1", minute(0).Add(30*time.Second))}
++		tickEachMinute(h, 1, 3)
++		h.notes = append(h.notes, bugNoteAt("second", "B2", minute(3).Add(30*time.Second)))
+ 
+-		h.tick(minute(1), false)
+-		h.tick(minute(30), false)
++		tickEachMinute(h, 4, 8)
+ 		if len(h.posts) != 0 {
+-			t.Fatalf("before its minutes: posts %+v; want none", h.posts)
++			t.Fatalf("within the quiet period after second: posts %+v; want none", h.posts)
+ 		}
+-		h.tick(minute(62), false)
++		h.tick(minute(9), false)
+ 
+-		if lines := h.postsWith(triageLinePrefix); len(lines) != 1 || !lists(lines[0], "mine") {
+-			t.Errorf("after its minutes: triage lines = %+v; want one listing mine", lines)
++		if lines := h.postsWith(triageLinePrefix); len(lines) != 1 || !lists(lines[0], "first") || !lists(lines[0], "second") {
++			t.Errorf("after the quiet period: triage lines = %+v; want one listing first and second", lines)
++		}
++	})
++
++	t.Run("ABurstThatNeverGoesQuietGoesAtItsCap", func(t *testing.T) {
++		t.Parallel()
++		h := started(t, AutonomyHalts)
++		// A note filed every four minutes keeps the five-minute quiet period from passing.
++		for m := 1; m <= 61; m++ {
++			if (m-1)%4 == 0 {
++				note := bugNoteAt(fmt.Sprintf("n%d", (m-1)/4), fmt.Sprintf("B%d", m), minute(m-1).Add(30*time.Second))
++				note.Triage.BatchCount = 0
++				h.notes = append(h.notes, note)
++			}
++			h.tick(minute(m), false)
++			if m < 61 && len(h.posts) != 0 {
++				t.Fatalf("at minute %d: posts %+v; want none before the first note has waited its 60 minutes", m, h.posts)
++			}
++		}
++
++		if lines := h.postsWith(triageLinePrefix); len(lines) != 1 || !lists(lines[0], "n0") || !lists(lines[0], "n15") {
++			t.Errorf("at the cap: triage lines = %+v; want one listing n0 through n15", lines)
++		}
++	})
++
++	t.Run("ANoteOfARunInFlightWaitsForTheRunOrItsCap", func(t *testing.T) {
++		t.Parallel()
++		h := started(t, AutonomyHalts)
++		filed := minute(0).Add(30 * time.Second)
++		ending := bugNoteAt("ending", "B2", filed)
++		ending.FilingRunInFlight = true
++		lasting := bugNoteAt("lasting", "B3", filed)
++		lasting.FilingRunInFlight = true
++		h.notes = []NoteView{bugNoteAt("operators", "B1", filed), ending, lasting}
++
++		tickEachMinute(h, 1, 6)
++		ending.FilingRunInFlight = false
++		h.notes = []NoteView{h.notes[0], ending, lasting}
++		tickEachMinute(h, 7, 61)
++
++		lines := h.postsWith(triageLinePrefix)
++		if len(lines) != 3 {
++			t.Fatalf("triage lines = %+v; want three: the quiet period's, the ended run's and the cap's", lines)
++		}
++		if !lists(lines[0], "operators") || lists(lines[0], "ending") || lists(lines[0], "lasting") {
++			t.Errorf("first line %q; want operators alone, while both runs are in flight", lines[0].line)
++		}
++		if !lists(lines[1], "ending") || lists(lines[1], "lasting") {
++			t.Errorf("second line %q; want ending, once its run ended, and not lasting", lines[1].line)
++		}
++		if !lists(lines[2], "lasting") {
++			t.Errorf("third line %q; want lasting, once it waited its 60 minutes", lines[2].line)
+ 		}
+ 	})
+ 
+diff --git a/internal/dobbyengine/reinterpret.go b/internal/dobbyengine/reinterpret.go
+index d55fcb1c4..6ecd31d16 100644
+--- a/internal/dobbyengine/reinterpret.go
++++ b/internal/dobbyengine/reinterpret.go
+@@ -6,6 +6,8 @@
+ // Each rewrites the hub's beam.yaml and flags each beam.yaml in the hub that still holds a retired value.
+ // The withdrawal of beam.pull_request's merge-in as a settable value flags the worktree files that still set it.
+ // It also drops the value from the run settings of the board's entries.
++// The change of beam.triage_batch_min to a cap flags each beam.yaml in the hub that sets it short of the template's.
++// It flags each board entry whose run_settings do so too, and each such block of the hub's run profiles.
+ // The move also carries the beam settings the board's entries hold into the live worktrees that need them.
+ // The renamings of unattended and of the booleans also rewrite the local beam.yaml of a machine's worktrees.
+ // A renaming also renames the values the board's entries and the hub's run profiles hold in their run settings.
+@@ -16,6 +18,7 @@ package dobbyengine
+ 
+ import (
+ 	"bytes"
++	"encoding/json"
+ 	"fmt"
+ 	"iter"
+ 	"maps"
+@@ -178,6 +181,120 @@ func ReinterpretAutonomyLevels(existing []byte, worktrees []configengine.HubWork
+ 	return rewritten, rewrote, append(flagged, worktreeFlags...), nil
+ }
+ 
++// TriageBatchCapReinterpretationID names the change that made beam.triage_batch_min a cap on a note's total wait.
++const TriageBatchCapReinterpretationID = "beam-triage-batch-cap"
++
++// triageBatchCapMeaning says what a set beam.triage_batch_min now does.
++const triageBatchCapMeaning = "which now caps a note's total wait, the wait for the run that filed it included, " +
++	"so a run's follow-up notes are sent once it passes, whether or not the run has ended"
++
++// triageBatchCapDefault is the template's beam.triage_batch_min.
++const triageBatchCapDefault = 240
++
++// belowTriageBatchCapDefault reports whether a set beam.triage_batch_min is shorter than the template's.
++// Raising such a value to the template's lengthens the wait.
++// A value that is no whole number counts as shorter.
++func belowTriageBatchCapDefault(value any) bool {
++	minutes, err := strconv.Atoi(fmt.Sprint(value))
++	return err != nil || minutes < triageBatchCapDefault
++}
++
++// FlagTriageBatchCap carries a hub's beam config across the change of what beam.triage_batch_min means.
++// It was the wait after which a batch listed a note, and it now also bounds the note's wait for its run.
++// A set value shorter than the template's is flagged with the command that raises it, and every value is kept.
++// The hub's beam.yaml is read, and so are the own files of each worktree it is told.
++// A read of a worktree's files that fails is flagged and never fails the reinterpretation.
++// The hub file's bytes come back unchanged.
++func FlagTriageBatchCap(existing []byte, worktrees []configengine.HubWorktree) (rewritten []byte, rewrote, flagged []string, err error) {
++	var keys map[string]any
++	if err := yaml.Unmarshal(existing, &keys); err != nil {
++		return nil, nil, nil, fmt.Errorf("parse the beam config: %w", err)
++	}
++	raise := fmt.Sprintf(" --set %s=%d", beamsetting.TriageBatchMinKey, triageBatchCapDefault)
++	if value, set := keys[beamsetting.TriageBatchMinKey]; set && belowTriageBatchCapDefault(value) {
++		flagged = append(flagged, fmt.Sprintf("sets %s: %v, %s; way forward: to let them wait longer, run `%s%s` from the prime",
++			keyName(beamsetting.TriageBatchMinKey), value, triageBatchCapMeaning, beamSetCommand(false), raise))
++	}
++	for _, worktree := range worktrees {
++		label := worktreeLabel(worktree)
++		value, path, set, err := ownTaskSetting(configengine.Dirs{Anchor: worktree.Anchor}, beamsetting.TriageBatchMinKey)
++		if err != nil {
++			flagged = append(flagged, fmt.Sprintf("the beam.yaml files of %s could not be read: %v; way forward: fix the file the error names", label, err))
++			continue
++		}
++		if !set || !belowTriageBatchCapDefault(value) {
++			continue
++		}
++		local := path == configengine.LocalFile(worktree.Anchor, beamsetting.Module)
++		flagged = append(flagged, fmt.Sprintf("%s sets %s: %v, %s; way forward: to let them wait longer, run `%s%s` in %s",
++			path, keyName(beamsetting.TriageBatchMinKey), value, triageBatchCapMeaning, beamSetCommand(local), raise, label))
++	}
++	return existing, nil, flagged, nil
++}
++
++// FlagTriageBatchCapEntries flags the board entries at boardDir that set a short beam.triage_batch_min in run_settings.
++// Short is below the template's value.
++// It judges the entries a note's triage reads: a note that is not done, and a plain project.
++// Each line names the command that raises the value, and nothing is written.
++// A board that cannot be read gives one line saying so.
++func FlagTriageBatchCapEntries(boardDir string) []string {
++	tasks, err := boardengine.ReadTasks(boardDir)
++	if err != nil {
++		return []string{fmt.Sprintf("the board's entries could not be read, so no %s in their run_settings is judged: %v; way forward: fix the file the error names",
++			keyName(beamsetting.TriageBatchMinKey), err)}
++	}
++	var flagged []string
++	for _, task := range tasks {
++		openNote := task.Kind == boardengine.KindNote && !boardengine.IsDoneStatus(task.Status)
++		plainProject := task.Kind == boardengine.KindProject && !task.Beam
++		if !openNote && !plainProject {
++			continue
++		}
++		beam, _ := task.RunSettings[beamsetting.Module].(map[string]any)
++		value, set := beam[beamsetting.TriageBatchMinKey]
++		if !set || !belowTriageBatchCapDefault(value) {
++			continue
++		}
++		// An upsert replaces run_settings whole, so the command carries every other key the entry holds.
++		raisedBeam := maps.Clone(beam)
++		raisedBeam[beamsetting.TriageBatchMinKey] = triageBatchCapDefault
++		raised := maps.Clone(task.RunSettings)
++		raised[beamsetting.Module] = raisedBeam
++		// The settings were decoded from JSON, so they always encode.
++		payload, _ := json.Marshal(map[string]any{"slug": task.Slug, "run_settings": raised})
++		flagged = append(flagged, fmt.Sprintf("the board entry %s sets %s: %v in its run_settings, %s; way forward: to let them wait longer, run `lym board upsert '%s'`",
++			task.Slug, keyName(beamsetting.TriageBatchMinKey), value, triageBatchCapMeaning, payload))
++	}
++	return flagged
++}
++
++// ProfileTriageBatchCapReinterpretationID names the change of beam.triage_batch_min to a cap.
++// It applies to the hub's run profiles.
++const ProfileTriageBatchCapReinterpretationID = "profiles-triage-batch-cap"
++
++// FlagProfileTriageBatchCap flags each block of a hub profiles.yaml whose beam.triage_batch_min is short.
++// Short is below the template's value.
++// Each line names its block and the command that raises the value, and the bytes come back unchanged.
++// The worktrees argument is unused, as the judgement reads the file alone.
++func FlagProfileTriageBatchCap(existing []byte, _ []configengine.HubWorktree) (rewritten []byte, rewrote, flagged []string, err error) {
++	var profiles map[string]map[string]map[string]map[string]any
++	if err := yaml.Unmarshal(existing, &profiles); err != nil {
++		return nil, nil, nil, fmt.Errorf("parse the profiles config: %w", err)
++	}
++	for _, profile := range slices.Sorted(maps.Keys(profiles)) {
++		for _, recipe := range slices.Sorted(maps.Keys(profiles[profile])) {
++			value, set := profiles[profile][recipe][beamsetting.Module][beamsetting.TriageBatchMinKey]
++			if !set || !belowTriageBatchCapDefault(value) {
++				continue
++			}
++			flagged = append(flagged, fmt.Sprintf("%s.%s sets %s: %v, %s; way forward: to let them wait longer, run `lym config profiles --set %s.%s.%s.%s=%d` from the prime",
++				profile, recipe, keyName(beamsetting.TriageBatchMinKey), value, triageBatchCapMeaning,
++				profile, recipe, beamsetting.Module, beamsetting.TriageBatchMinKey, triageBatchCapDefault))
++		}
++	}
++	return existing, nil, flagged, nil
++}
++
+ // CarryAutonomyFull renames beam.autonomy's unattended to full in the local beam.yaml files of the told worktrees.
+ // It leaves the prime's local file as it is.
+ // The local layer is untracked, so each machine of a hub holds its own.
+diff --git a/internal/dobbyengine/reinterpret_test.go b/internal/dobbyengine/reinterpret_test.go
+index 8cd531da6..db72b273e 100644
+--- a/internal/dobbyengine/reinterpret_test.go
++++ b/internal/dobbyengine/reinterpret_test.go
+@@ -301,6 +301,140 @@ func TestReinterpretPullRequestMergeIn_UnreadableFileIsFlagged(t *testing.T) {
+ 	}
+ }
+ 
++// TestFlagTriageBatchCap pins that a file setting a short beam.triage_batch_min is flagged with the command raising it.
++// No file is rewritten.
++func TestFlagTriageBatchCap(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	const meaning = "which now caps a note's total wait"
++	tests := []struct {
++		name     string
++		existing string
++		// worktreeFile and localFile are the own files of a worktree called beam-a, written when set.
++		worktreeFile, localFile string
++		// wantFlagged holds one substring list per flagged line, in order.
++		// {worktree} and {local} stand for the paths of the worktree's own file and local file.
++		wantFlagged [][]string
++	}{
++		{
++			name:        "a value the hub file sets is flagged",
++			existing:    "triage_batch_min: 15\n",
++			wantFlagged: [][]string{{"sets beam.triage_batch_min: 15", meaning, "`lym config beam --set triage_batch_min=240` from the prime"}},
++		},
++		{name: "files that set none are not flagged", existing: "max_runs: 3\n", worktreeFile: "max_runs: 1\n"},
++		{name: "values at the template's default or above are not flagged", existing: "triage_batch_min: 240\n", worktreeFile: "triage_batch_min: 600\n"},
++		{
++			name:         "a value in a worktree's own file is flagged with no hub file",
++			worktreeFile: "triage_batch_min: 20\n",
++			wantFlagged:  [][]string{{"{worktree} sets beam.triage_batch_min: 20", meaning, "`lym config beam --set triage_batch_min=240` in the worktree beam-a"}},
++		},
++		{
++			name:        "a value in a worktree's local file is flagged with the local layer's command",
++			localFile:   "triage_batch_min: 30\n",
++			wantFlagged: [][]string{{"{local} sets beam.triage_batch_min: 30", "`lym config beam --layer local --set triage_batch_min=240`"}},
++		},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			anchor := t.TempDir()
++			writeBeamLayer(t, anchor, tt.worktreeFile)
++			if tt.localFile != "" {
++				writeBeamLocalLayer(t, anchor, tt.localFile)
++			}
++			worktrees := []configengine.HubWorktree{{Name: "beam-a", Anchor: anchor}}
++
++			got, rewrote, flagged, err := FlagTriageBatchCap([]byte(tt.existing), worktrees)
++			if err != nil || string(got) != tt.existing || len(rewrote) != 0 {
++				t.Errorf("FlagTriageBatchCap() = %q, rewrote %q, %v; want the hub file back unchanged with nothing rewritten", got, rewrote, err)
++			}
++			if len(flagged) != len(tt.wantFlagged) {
++				t.Fatalf("FlagTriageBatchCap() flagged = %q; want %d lines", flagged, len(tt.wantFlagged))
++			}
++			replacer := strings.NewReplacer("{worktree}", configengine.ConfigFile(anchor, "beam"), "{local}", configengine.LocalFile(anchor, "beam"))
++			for i, wants := range tt.wantFlagged {
++				for _, want := range wants {
++					if want = replacer.Replace(want); !strings.Contains(flagged[i], want) {
++						t.Errorf("flagged[%d] = %q; want it to contain %q", i, flagged[i], want)
++					}
++				}
++			}
++		})
++	}
++}
++
++// TestFlagTriageBatchCapEntries pins which board entries holding a short beam.triage_batch_min are flagged:
++// an open note and a plain project, whose values a note's triage reads.
++// The command of each line keeps the entry's other run settings.
++func TestFlagTriageBatchCapEntries(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	const board = `{"version":1,"entries":[` +
++		`{"id":1,"slug":"short-note","title":"N","kind":"note","labels":["bug"],"run_settings":{"beam":{"triage_batch_min":30},"drift":{"scope":"full"}}},` +
++		`{"id":2,"slug":"short-project","title":"P","kind":"project","run_settings":{"beam":{"triage_batch_min":20}}},` +
++		`{"id":3,"slug":"long-note","title":"L","kind":"note","labels":["bug"],"run_settings":{"beam":{"triage_batch_min":240}}},` +
++		`{"id":4,"slug":"done-note","title":"D","kind":"note","labels":["bug"],"status":"done","run_settings":{"beam":{"triage_batch_min":30}}},` +
++		`{"id":5,"slug":"a-beam","title":"B","kind":"project","beam":true,"run_settings":{"beam":{"triage_batch_min":30}}},` +
++		`{"id":6,"slug":"a-task","title":"T","kind":"task","labels":["bug"],"run_settings":{"beam":{"triage_batch_min":30}}}]}`
++	tests := []struct {
++		name  string
++		board string
++		// wantFlagged holds one substring list per flagged line, in order.
++		wantFlagged [][]string
++	}{
++		{
++			name:  "an open note and a plain project are flagged",
++			board: board,
++			wantFlagged: [][]string{
++				{"the board entry short-note sets beam.triage_batch_min: 30", "which now caps a note's total wait",
++					"`lym board upsert '{\"run_settings\":{\"beam\":{\"triage_batch_min\":240},\"drift\":{\"scope\":\"full\"}},\"slug\":\"short-note\"}'`"},
++				{"the board entry short-project sets beam.triage_batch_min: 20"},
++			},
++		},
++		{name: "a board that does not read is flagged", board: `{not json`, wantFlagged: [][]string{{"the board's entries could not be read"}}},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			boardDir, _ := carryHub(t, nil, tt.board)
++
++			flagged := FlagTriageBatchCapEntries(boardDir)
++
++			if len(flagged) != len(tt.wantFlagged) {
++				t.Fatalf("FlagTriageBatchCapEntries() = %q; want %d lines", flagged, len(tt.wantFlagged))
++			}
++			for i, wants := range tt.wantFlagged {
++				for _, want := range wants {
++					if !strings.Contains(flagged[i], want) {
++						t.Errorf("flagged[%d] = %q; want it to contain %q", i, flagged[i], want)
++					}
++				}
++			}
++		})
++	}
++}
++
++// TestFlagProfileTriageBatchCap pins that a run profile's block holding a short beam.triage_batch_min is flagged.
++// The line names the command raising it, and the file is not rewritten.
++func TestFlagProfileTriageBatchCap(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	const existing = "fast:\n  darn:\n    beam: {triage_batch_min: 30}\n  tapestry:\n    beam: {triage_batch_min: 240}\n"
++
++	got, rewrote, flagged, err := FlagProfileTriageBatchCap([]byte(existing), nil)
++
++	if err != nil || string(got) != existing || len(rewrote) != 0 {
++		t.Errorf("FlagProfileTriageBatchCap() = %q, rewrote %q, %v; want the file back unchanged with nothing rewritten", got, rewrote, err)
++	}
++	wants := []string{"fast.darn sets beam.triage_batch_min: 30", "`lym config profiles --set fast.darn.beam.triage_batch_min=240`"}
++	if len(flagged) != 1 || !containsLineWith(flagged, wants...) {
++		t.Errorf("FlagProfileTriageBatchCap() flagged = %q; want one line containing every one of %q", flagged, wants)
++	}
++}
++
+ func TestReinterpretPullRequestModes(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+diff --git a/internal/dobbyengine/tasksetting_test.go b/internal/dobbyengine/tasksetting_test.go
+index 27f79e5d2..347c19467 100644
+--- a/internal/dobbyengine/tasksetting_test.go
++++ b/internal/dobbyengine/tasksetting_test.go
+@@ -231,12 +231,15 @@ func TestLookupTaskSettings(t *testing.T) {
+ 			{name: "CadenceFromTheEntryOverAPlace", key: beamsetting.TriageCadenceKey, document: "triage_cadence: immediate\n", entry: "off", want: "off"},
+ 			{name: "TypesFromAPlace", key: beamsetting.TriageTypesKey, document: "triage_types: \"bug,enhancement\"\n", want: "bug,enhancement"},
+ 			{name: "TypesFromTheTemplate", key: beamsetting.TriageTypesKey, want: "bug"},
++			{name: "QuietMinFromAPlace", key: beamsetting.TriageQuietMinKey, document: "triage_quiet_min: 2\n", want: "2"},
++			{name: "QuietMinFromTheTemplate", key: beamsetting.TriageQuietMinKey, want: "5"},
+ 			{name: "BatchMinFromAPlace", key: beamsetting.TriageBatchMinKey, document: "triage_batch_min: 30\n", want: "30"},
+-			{name: "BatchMinFromTheTemplate", key: beamsetting.TriageBatchMinKey, want: "60"},
++			{name: "BatchMinFromTheTemplate", key: beamsetting.TriageBatchMinKey, want: "240"},
+ 			{name: "BatchCountFromAPlace", key: beamsetting.TriageBatchCountKey, document: "triage_batch_count: 0\n", want: "0"},
+ 			{name: "BatchCountFromTheTemplate", key: beamsetting.TriageBatchCountKey, want: "10"},
+ 			{name: "CadenceRefused", key: beamsetting.TriageCadenceKey, document: "triage_cadence: sometimes\n", wantErr: "[immediate batch off]"},
+ 			{name: "TypesWithNoLabelRefused", key: beamsetting.TriageTypesKey, document: "triage_types: \" , \"\n", wantErr: "at least one type label"},
++			{name: "QuietMinOfZeroRefused", key: beamsetting.TriageQuietMinKey, document: "triage_quiet_min: 0\n", wantErr: "at least 1"},
+ 			{name: "BatchMinOfZeroRefused", key: beamsetting.TriageBatchMinKey, document: "triage_batch_min: 0\n", wantErr: "at least 1"},
+ 			{name: "BatchMinAsTextRefused", key: beamsetting.TriageBatchMinKey, document: "triage_batch_min: \"30\"\n", wantErr: "a whole number"},
+ 			{name: "BatchCountBelowZeroRefused", key: beamsetting.TriageBatchCountKey, document: "triage_batch_count: -1\n", wantErr: "at least 0"},
+diff --git a/internal/dobbyengine/template.yaml b/internal/dobbyengine/template.yaml
+index 14c2219af..05cbf782f 100644
+--- a/internal/dobbyengine/template.yaml
++++ b/internal/dobbyengine/template.yaml
+@@ -26,8 +26,9 @@ triage_agent: "sonnet"  # the model-spec of the triage agent, the cold agent thi
+ triage_agent_timeout_min: 20  # the minutes one triage agent may run, not counting its waits at a usage limit, before dobby stops it and hands its line on to the orch; at least 1
+ answerer: "sonnet"  # the model-spec of the answerer, the cold agent this worktree's autonomy module starts under beam.autonomy full for each question a run's agent asks its parent, in place of the orch; it reads the run's board entry, decision record, plan and repository and answers only within them, so it runs on sonnet rather than haiku; it must be a Claude model, since a read-only launch runs on Claude alone, and any other leaves each question to the orch; read from this worktree's beam.yaml alone at each start
+ answerer_timeout_min: 15  # the minutes one answerer may run, not counting its waits at a usage limit, before the autonomy module stops it and hands its question on to the orch; at least 1
+-triage_wait_h: 24  # the hours since its creation after which a covered note still a note comes back: this worktree's dobby lists it as due on a triage line, and a sweep line takes it; this never delays the task, or below full the proposal, for a note a line lists, alone or bundled; each dobby reads its own worktree's value, and the orch reads its own worktree's value; at least 1
+-triage_cadence: "batch"  # per task: when the orch is sent a note the triage covers: immediate (as soon as it is filed), batch (together, once a covered note has waited beam.triage_batch_min minutes or beam.triage_batch_count fresh covered notes are waiting) or off (never); decided like beam.pull_request
++triage_wait_h: 24  # the hours since its creation after which a covered note still a note comes back: this worktree's dobby lists it as due on a triage line, and a sweep line takes it, neither while it waits for its run; this never delays the task, or below full the proposal, for a note a line lists, alone or bundled; each dobby reads its own worktree's value, and the orch reads its own worktree's value; at least 1
++triage_cadence: "batch"  # per task: when the orch is sent a note the triage covers: immediate (as soon as it is filed), batch (together, once no fresh covered note has been filed for beam.triage_quiet_min minutes, a covered note has waited beam.triage_batch_min minutes or beam.triage_batch_count fresh covered notes are waiting; a note a run's agent filed waits until that run lands, halts, pauses or is cancelled, up to beam.triage_batch_min) or off (never); decided like beam.pull_request
+ triage_types: "bug"  # per task: the type labels the triage covers, as one comma-separated text such as "bug,enhancement"; decided like beam.pull_request
+-triage_batch_min: 60  # per task: under batch, the minutes a covered note waits since its creation before a line lists it; at least 1; decided like beam.pull_request
+-triage_batch_count: 10  # per task: under batch, the count of fresh covered notes that sends a line before any has waited its minutes; 0 sets no count; decided like beam.pull_request
++triage_quiet_min: 5  # per task: under batch, the minutes since the newest fresh covered note was filed after which a line goes; a note whose run is still in flight counts only once that run lands, halts, pauses or is cancelled; at least 1; decided like beam.pull_request
++triage_batch_min: 240  # per task: under batch, the most minutes a covered note waits since its creation before a line lists it, a note whose run is still in flight included; at least 1; decided like beam.pull_request
++triage_batch_count: 10  # per task: under batch, the count of fresh covered notes that sends a line at once; 0 sets no count; decided like beam.pull_request
+diff --git a/internal/dobbyengine/triage.go b/internal/dobbyengine/triage.go
+index a700d4bd9..b48ba72f9 100644
+--- a/internal/dobbyengine/triage.go
++++ b/internal/dobbyengine/triage.go
+@@ -72,6 +72,17 @@ type NoteView struct {
+ 	ChainUnread bool
+ 	// TriageSkip is the reason full autonomy's triage leaves the note out, empty when the note is not skipped.
+ 	TriageSkip string
++	// FilingRunInFlight reports that a run's agent filed the note and that run is still in flight:
++	// its task holds a run status, and the run's records read it as neither ended, halted nor paused.
++	FilingRunInFlight bool
++}
++
++// waitsForItsRun reports whether note waits for the run that filed it before a line lists it.
++// It does under the batch cadence while that run is in flight.
++// It stops once the note has waited its beam.triage_batch_min since its creation.
++func (note NoteView) waitsForItsRun(now time.Time) bool {
++	return note.Triage.Cadence == beamsetting.TriageCadenceBatch && note.FilingRunInFlight &&
++		now.Sub(note.Created) < time.Duration(note.Triage.BatchMin)*time.Minute
+ }
+ 
+ // covered reports whether the triage covers note.
+@@ -222,7 +233,10 @@ func advanceTriage(memory *TriageState, reading triageReading) {
+ }
+ 
+ // triageLineGoes reports whether a tick sends lines over its fresh notes, the covered notes no posted line has listed.
++// fresh holds no note that waits for its run.
+ // It does when a fresh note's cadence is immediate.
++// It does when every fresh batch note has waited its beam.triage_quiet_min since its creation.
++// None was then filed within that quiet period.
+ // It does when a fresh batch note has waited its beam.triage_batch_min since its creation.
+ // It does when the fresh notes number at least the smallest nonzero beam.triage_batch_count among the batch ones.
+ // It does when an intake conclusion owes a line and a fresh note stands.
+@@ -231,20 +245,24 @@ func triageLineGoes(fresh []NoteView, owed bool, now time.Time) bool {
+ 		return false
+ 	}
+ 	smallestCount := 0
++	batch, quiet := false, true
+ 	for _, note := range fresh {
+ 		switch note.Triage.Cadence {
+ 		case beamsetting.TriageCadenceImmediate:
+ 			return true
+ 		case beamsetting.TriageCadenceBatch:
+-			if now.Sub(note.Created) >= time.Duration(note.Triage.BatchMin)*time.Minute {
++			waited := now.Sub(note.Created)
++			if waited >= time.Duration(note.Triage.BatchMin)*time.Minute {
+ 				return true
+ 			}
++			batch = true
++			quiet = quiet && waited >= time.Duration(note.Triage.QuietMin)*time.Minute
+ 			if count := note.Triage.BatchCount; count > 0 && (smallestCount == 0 || count < smallestCount) {
+ 				smallestCount = count
+ 			}
+ 		}
+ 	}
+-	return owed || (smallestCount > 0 && len(fresh) >= smallestCount)
++	return owed || (batch && quiet) || (smallestCount > 0 && len(fresh) >= smallestCount)
+ }
+ 
+ // triageStep runs one tick of the dobby's triage over the notes under its own beam.
+@@ -333,7 +351,8 @@ func (d *daemon) sweepTakes(level AutonomyLevel) bool {
+ // It must hold no outsider's text and stand under no park.
+ // It must also carry no triage_skip, be no feature note the operator keeps and be no note titled `Decision for <slug>:`.
+ // A research note the orch promotes itself is not taken.
+-// A note triage covers is taken once it has waited wait since its creation, and any other note at once.
++// A note that waits for its run is not taken.
++// Of the others, a note triage covers is taken once it has waited wait since its creation, and any other note at once.
+ func sweepCandidates(notes []NoteView, sweptAt map[string]time.Time, wait time.Duration, now time.Time, takes func(AutonomyLevel) bool) []NoteView {
+ 	var candidates []NoteView
+ 	for _, note := range notes {
+@@ -342,7 +361,7 @@ func sweepCandidates(notes []NoteView, sweptAt map[string]time.Time, wait time.D
+ 		case note.ChainUnread, note.Sketch, note.OutsiderText, note.Parked, note.TriageSkip != "", note.operatorKeepsFeature(),
+ 			note.orchPromotesResearch(), strings.HasPrefix(note.Title, decisionNoteTitlePrefix), listed && now.Sub(swept) < wait, !takes(note.Level):
+ 			continue
+-		case note.covered() && now.Sub(note.Created) < wait:
++		case note.waitsForItsRun(now), note.covered() && now.Sub(note.Created) < wait:
+ 			continue
+ 		}
+ 		candidates = append(candidates, note)
+@@ -390,6 +409,7 @@ func (d *daemon) recordTriageTick(tick TriageTick) error {
+ }
+ 
+ // postTriage posts the `[dobby triage]` lines a tick owes over notes, the open notes under the dobby's own beam.
++// A note that waits for its run is left out of every line and counts as no fresh note.
+ // Lines go when triageLineGoes says so over the fresh notes.
+ // They also go on a probe tick for a listed note that has waited wait since its creation with no line listing it due.
+ // It posts one line per level that holds a fresh or due note among the listed ones.
+@@ -414,7 +434,7 @@ func (d *daemon) postTriage(ctx context.Context, now time.Time, wait time.Durati
+ 	var listed, fresh []NoteView
+ 	var due []string
+ 	for _, note := range notes {
+-		if !note.covered() || slices.Contains(memory.Held, note.Slug) {
++		if !note.covered() || slices.Contains(memory.Held, note.Slug) || note.waitsForItsRun(now) {
+ 			continue
+ 		}
+ 		listed = append(listed, note)
+diff --git a/internal/dobbyengine/triageagent_test.go b/internal/dobbyengine/triageagent_test.go
+index c766a6b40..573fa8290 100644
+--- a/internal/dobbyengine/triageagent_test.go
++++ b/internal/dobbyengine/triageagent_test.go
+@@ -407,7 +407,12 @@ func TestTriageAgent(t *testing.T) {
+ 		research.Slug, research.Handle, research.Labels = "research-note", "R-research", []string{"research", "board"}
+ 		young := immediateNote("young")
+ 		young.Triage.Cadence = beamsetting.TriageCadenceBatch
+-		h.notes = []NoteView{uncovered, decision, parked, feature, research, young}
++		// Past beam.triage_wait_h, and still within the beam.triage_batch_min it may wait for its run.
++		waiting := immediateNote("waiting-for-run")
++		waiting.Triage.Cadence, waiting.Triage.BatchMin = beamsetting.TriageCadenceBatch, 72*60
++		waiting.Created = triageMinute(0).Add(-25 * time.Hour)
++		waiting.FilingRunInFlight = true
++		h.notes = []NoteView{uncovered, decision, parked, feature, research, young, waiting}
+ 
+ 		triageTick(h, triageMinute(1))
+ 
+@@ -415,7 +420,7 @@ func TestTriageAgent(t *testing.T) {
+ 			t.Fatalf("agents started %d, posts %+v; want one sweep agent and no post", len(f.shuttle.started), h.posts)
+ 		}
+ 		if listing := recordListing(t, h); !slices.Equal(listing, []string{"docs-note"}) {
+-			t.Errorf("sweep listing = %v; want [docs-note]: the decision, parked, feature, research and young covered notes stay out", listing)
++			t.Errorf("sweep listing = %v; want [docs-note]: the decision, parked, feature, research, young covered and run-waiting notes stay out", listing)
+ 		}
+ 		if prompt := f.shuttle.started[0].Prompt; !strings.Contains(prompt, "R-docs `docs-note` (docs, board)") ||
+ 			!strings.Contains(prompt, " due") || !strings.Contains(prompt, "recipe `motif`") {
+diff --git a/internal/dobbyengine/triagesetting.go b/internal/dobbyengine/triagesetting.go
+index 9cd1f37c6..f2213cdb8 100644
+--- a/internal/dobbyengine/triagesetting.go
++++ b/internal/dobbyengine/triagesetting.go
+@@ -1,6 +1,7 @@
+-// triagesetting.go reads the four per-task beam settings that decide which notes the triage covers.
++// triagesetting.go reads the per-task beam settings that decide which notes the triage covers.
+ // They also decide when it lists them.
+-// The settings are beam.triage_cadence, beam.triage_types, beam.triage_batch_min and beam.triage_batch_count.
++// The settings are beam.triage_cadence, beam.triage_types and beam.triage_quiet_min.
++// beam.triage_batch_min and beam.triage_batch_count are the others.
+ 
+ package dobbyengine
+ 
+@@ -18,14 +19,16 @@ type TriageSetting struct {
+ 	Cadence string
+ 	// Types is the type labels beam.triage_types names, trimmed, with no empty label.
+ 	Types []string
+-	// BatchMin is beam.triage_batch_min, the minutes a covered note waits before a batch lists it; at least 1.
++	// QuietMin is beam.triage_quiet_min, the minutes with no fresh covered note filed after which a batch goes; at least 1.
++	QuietMin int
++	// BatchMin is beam.triage_batch_min, the most minutes a covered note waits before a batch lists it; at least 1.
+ 	BatchMin int
+ 	// BatchCount is beam.triage_batch_count, the count of fresh covered notes that sends a batch at once; 0 sets none.
+ 	BatchCount int
+ }
+ 
+ // LookupTriage returns the triage settings of the place at the chain's head.
+-// Each of the four keys is read as the per-task lookup reads it.
++// Each key is read as the per-task lookup reads it.
+ // A value a key does not take is refused, naming the place that set it.
+ func LookupTriage(chain TaskSettingChain) (TriageSetting, error) {
+ 	cadence, err := lookupTaskSetting(chain, beamsetting.TriageCadenceKey)
+@@ -36,6 +39,10 @@ func LookupTriage(chain TaskSettingChain) (TriageSetting, error) {
+ 	if err != nil {
+ 		return TriageSetting{}, err
+ 	}
++	quietMin, err := lookupTriageNumber(chain, beamsetting.TriageQuietMinKey)
++	if err != nil {
++		return TriageSetting{}, err
++	}
+ 	batchMin, err := lookupTriageNumber(chain, beamsetting.TriageBatchMinKey)
+ 	if err != nil {
+ 		return TriageSetting{}, err
+@@ -44,7 +51,7 @@ func LookupTriage(chain TaskSettingChain) (TriageSetting, error) {
+ 	if err != nil {
+ 		return TriageSetting{}, err
+ 	}
+-	return TriageSetting{Cadence: cadence, Types: splitCommaList(types), BatchMin: batchMin, BatchCount: batchCount}, nil
++	return TriageSetting{Cadence: cadence, Types: splitCommaList(types), QuietMin: quietMin, BatchMin: batchMin, BatchCount: batchCount}, nil
+ }
+ 
+ // lookupTriageNumber returns the value of a whole-number triage key over chain.
+@@ -70,6 +77,7 @@ func splitCommaList(text string) []string {
+ // triageTakes says what each triage key but the cadence takes, for a refusal.
+ var triageTakes = map[string]string{
+ 	beamsetting.TriageTypesKey:      "a text naming at least one type label, comma-separated",
++	beamsetting.TriageQuietMinKey:   "a whole number of at least 1",
+ 	beamsetting.TriageBatchMinKey:   "a whole number of at least 1",
+ 	beamsetting.TriageBatchCountKey: "a whole number of at least 0",
+ }
+@@ -83,7 +91,7 @@ func checkTriageValue(key string, value any) (string, bool) {
+ 	}
+ 	number, whole := wholeNumber(value)
+ 	least := 0
+-	if key == beamsetting.TriageBatchMinKey {
++	if key == beamsetting.TriageQuietMinKey || key == beamsetting.TriageBatchMinKey {
+ 		least = 1
+ 	}
+ 	return strconv.Itoa(number), whole && number >= least
+diff --git a/internal/dobbyengine/triagesetting_test.go b/internal/dobbyengine/triagesetting_test.go
+index d356e48b6..42d9b4ec4 100644
+--- a/internal/dobbyengine/triagesetting_test.go
++++ b/internal/dobbyengine/triagesetting_test.go
+@@ -23,14 +23,14 @@ func TestLookupTriage(t *testing.T) {
+ 		want        TriageSetting
+ 	}{
+ 		{
+-			name:     "TheFourValuesFillTheStructAndTheTypesParse",
+-			document: "triage_cadence: immediate\ntriage_types: \"bug, enhancement,\"\ntriage_batch_min: 15\ntriage_batch_count: 0\n",
+-			want:     TriageSetting{Cadence: "immediate", Types: []string{"bug", "enhancement"}, BatchMin: 15, BatchCount: 0},
++			name:     "EveryValueFillsTheStructAndTheTypesParse",
++			document: "triage_cadence: immediate\ntriage_types: \"bug, enhancement,\"\ntriage_quiet_min: 3\ntriage_batch_min: 15\ntriage_batch_count: 0\n",
++			want:     TriageSetting{Cadence: "immediate", Types: []string{"bug", "enhancement"}, QuietMin: 3, BatchMin: 15, BatchCount: 0},
+ 		},
+ 		{
+ 			name:        "AnEntrysJSONNumberReadsAsAWholeNumber",
+ 			runSettings: map[string]any{"triage_batch_min": float64(30)},
+-			want:        TriageSetting{Cadence: "batch", Types: []string{"bug"}, BatchMin: 30, BatchCount: 10},
++			want:        TriageSetting{Cadence: "batch", Types: []string{"bug"}, QuietMin: 5, BatchMin: 30, BatchCount: 10},
+ 		},
+ 	}
+ 	for _, tt := range tests {
+diff --git a/internal/hubgeom/autonomytable.go b/internal/hubgeom/autonomytable.go
+index b2c1bd241..62914e35c 100644
+--- a/internal/hubgeom/autonomytable.go
++++ b/internal/hubgeom/autonomytable.go
+@@ -19,6 +19,7 @@ func AutonomyTableKeys() map[stopclass.SettingKey]string {
+ 		stopclass.KeyAutonomyCells:         beamKey(beamsetting.AutonomyCellsKey),
+ 		stopclass.KeyTriageCadence:         beamKey(beamsetting.TriageCadenceKey),
+ 		stopclass.KeyTriageTypes:           beamKey(beamsetting.TriageTypesKey),
++		stopclass.KeyTriageQuietMin:        beamKey(beamsetting.TriageQuietMinKey),
+ 		stopclass.KeyTriageBatchMin:        beamKey(beamsetting.TriageBatchMinKey),
+ 		stopclass.KeyTriageBatchCount:      beamKey(beamsetting.TriageBatchCountKey),
+ 		stopclass.KeyDiscussionInteractive: loomengine.FullKeyName(loomengine.DiscussionInteractiveKey),
+diff --git a/internal/hubreconcile/doc.go b/internal/hubreconcile/doc.go
+index 744797c2e..60f12e3ba 100644
+--- a/internal/hubreconcile/doc.go
++++ b/internal/hubreconcile/doc.go
+@@ -79,6 +79,7 @@
+ //
+ // A binary that changes what a base-file value means registers a configreg.Reinterpretation.
+ // The walk applies each once per hub, guarded by the board marker `_lym/config/reinterpreted-<id>`.
++// One that also judges the board's entries flags them behind the same marker, and rewrites none.
+ // A new hub holds no earlier value whose meaning changed.
+ // `lym fabric clone` therefore calls MarkReinterpretationsOnFirstWrite before it writes any config:
+ // on a board that holds no module's config file it writes every marker, so no change is applied and nothing is mailed.
+diff --git a/internal/hubreconcile/reinterpret.go b/internal/hubreconcile/reinterpret.go
+index e6d987082..32cc56b92 100644
+--- a/internal/hubreconcile/reinterpret.go
++++ b/internal/hubreconcile/reinterpret.go
+@@ -50,7 +50,9 @@ var reinterpretationModules = configreg.Modules
+ // It writes each marker after the file.
+ // An absent base file holds no value to carry across, so only its marker is written.
+ // A change that reads beyond that file runs Rewrite with no bytes instead.
+-// It returns the board-relative paths it wrote and one line per value rewritten or flagged, naming the module's file.
++// A change that judges the board's entries does so whether or not the base file is present.
++// It returns the board-relative paths it wrote and one line per value rewritten or flagged.
++// A line about a base file names the module's file.
+ func applyReinterpretations(modules []configreg.Module, boardDir string, worktrees []configengine.HubWorktree) (written, lines []string, err error) {
+ 	for _, module := range modules {
+ 		for _, change := range module.Reinterpretations {
+@@ -81,6 +83,9 @@ func applyReinterpretations(modules []configreg.Module, boardDir string, worktre
+ 					lines = append(lines, module.Name+".yaml "+line)
+ 				}
+ 			}
++			if change.FlagEntries != nil {
++				lines = append(lines, change.FlagEntries(boardDir)...)
++			}
+ 			markerRel, err := writeReinterpretedMarker(boardDir, change.ID)
+ 			if err != nil {
+ 				return nil, nil, err
+diff --git a/internal/hubreconcile/reinterpret_test.go b/internal/hubreconcile/reinterpret_test.go
+index f22af88ac..54a09683d 100644
+--- a/internal/hubreconcile/reinterpret_test.go
++++ b/internal/hubreconcile/reinterpret_test.go
+@@ -46,18 +46,22 @@ func TestApplyReinterpretations_AppliesEachChangeOnceBehindItsMarker(t *testing.
+ 		absent          bool
+ 		marked          bool
+ 		runsWithoutFile bool
+-		wantFile        string
+-		wantWritten     []string
+-		wantLines       []string
+-		wantErr         bool
++		// entryLines, when set, are what the change's judgement of the board's entries returns.
++		entryLines  []string
++		wantFile    string
++		wantWritten []string
++		wantLines   []string
++		wantErr     bool
+ 	}{
+ 		{name: "RewritesAValue", file: "remind_after_min: 10\n", wantFile: "remind_after_min: 600\n",
+ 			wantWritten: []string{slackRel, markerRel}, wantLines: []string{"slack.yaml remind_after_min 10 rewritten to 600"}},
+ 		{name: "FlagsAValueItLeaves", file: "remind_after_min: 0\n", wantFile: "remind_after_min: 0\n",
+ 			wantWritten: []string{markerRel}, wantLines: []string{"slack.yaml remind_after_min 0 needs a decision"}},
+ 		{name: "LeavesAnotherValueAlone", file: "remind_after_min: 5\n", wantFile: "remind_after_min: 5\n", wantWritten: []string{markerRel}},
+-		{name: "AlreadyMarked", file: "remind_after_min: 10\n", marked: true, wantFile: "remind_after_min: 10\n"},
++		{name: "AlreadyMarked", file: "remind_after_min: 10\n", marked: true, entryLines: []string{"entry a flagged"}, wantFile: "remind_after_min: 10\n"},
+ 		{name: "AnAbsentFileTakesOnlyTheMarker", absent: true, wantWritten: []string{markerRel}},
++		{name: "TheBoardsEntriesAreFlaggedBesideAnAbsentFile", absent: true, entryLines: []string{"entry a flagged"},
++			wantWritten: []string{markerRel}, wantLines: []string{"entry a flagged"}},
+ 		{name: "AnAbsentFileRunsAChangeThatReadsBeyondIt", absent: true, runsWithoutFile: true, wantFile: "remind_after_min: 600\n",
+ 			wantWritten: []string{slackRel, markerRel}, wantLines: []string{"slack.yaml remind_after_min set to 600"}},
+ 		{name: "AFailedRewriteWritesNoMarker", file: "broken", wantFile: "broken", wantErr: true},
+@@ -79,7 +83,11 @@ func TestApplyReinterpretations_AppliesEachChangeOnceBehindItsMarker(t *testing.
+ 			if tt.marked {
+ 				writeConfigFile(t, marker, "")
+ 			}
+-			modules := []configreg.Module{{Name: "slack", Reinterpretations: []configreg.Reinterpretation{{ID: id, Rewrite: reminderRewrite, RunsWithoutFile: tt.runsWithoutFile}}}}
++			change := configreg.Reinterpretation{ID: id, Rewrite: reminderRewrite, RunsWithoutFile: tt.runsWithoutFile}
++			if tt.entryLines != nil {
++				change.FlagEntries = func(string) []string { return tt.entryLines }
++			}
++			modules := []configreg.Module{{Name: "slack", Reinterpretations: []configreg.Reinterpretation{change}}}
+ 
+ 			written, lines, err := applyReinterpretations(modules, board, nil)
+ 
+diff --git a/internal/landingshed/finalize.go b/internal/landingshed/finalize.go
+index 5967f03cc..c46b6244f 100644
+--- a/internal/landingshed/finalize.go
++++ b/internal/landingshed/finalize.go
+@@ -917,7 +917,7 @@ func (fz *Finalize) configChangeNotice() string {
+ 		return strings.Join(strings.Fields(line), " ")
+ 	}
+ 
+-	unnamedBeamKeys := []string{beamsetting.AutonomyKey, beamsetting.TriageCadenceKey, beamsetting.TriageTypesKey, beamsetting.TriageBatchMinKey, beamsetting.TriageBatchCountKey, beamsetting.OrchWakeBatchedKey, beamsetting.ReportBatchMinKey, beamsetting.PiecerKey, beamsetting.PiecerTimeoutMinKey, beamsetting.TriageAgentKey, beamsetting.TriageAgentTimeoutMinKey, beamsetting.AnswererKey, beamsetting.AnswererTimeoutMinKey}
++	unnamedBeamKeys := []string{beamsetting.AutonomyKey, beamsetting.TriageCadenceKey, beamsetting.TriageTypesKey, beamsetting.TriageQuietMinKey, beamsetting.TriageBatchMinKey, beamsetting.TriageBatchCountKey, beamsetting.OrchWakeBatchedKey, beamsetting.ReportBatchMinKey, beamsetting.PiecerKey, beamsetting.PiecerTimeoutMinKey, beamsetting.TriageAgentKey, beamsetting.TriageAgentTimeoutMinKey, beamsetting.AnswererKey, beamsetting.AnswererTimeoutMinKey}
+ 	beamLanding := fz.deps.PullRequest.BeamRecord != nil
+ 	if beamLanding {
+ 		unnamedBeamKeys = append(unnamedBeamKeys, beamsetting.AccountKey, beamsetting.TaskAccountKey)
+diff --git a/internal/retrocli/cli.go b/internal/retrocli/cli.go
+index c8c1031bf..6f600bca2 100644
+--- a/internal/retrocli/cli.go
++++ b/internal/retrocli/cli.go
+@@ -256,6 +256,7 @@ func openBoard(location *lymcwd.Location) (*boardengine.Board, error) {
+ 	cfg.Path = fabriclayout.BoardDir(location.HubPath)
+ 	cfg = boardengine.ApplySkipEnv(cfg)
+ 	cfg.StrandName = os.Getenv(agentname.StrandNameEnv)
++	cfg.HubShortname, _ = fabricengine.ReadShortname(fabriclayout.BoltDir(location.HubPath))
+ 	if intakeagent.IsStrand(cfg.StrandName) {
+ 		recordPath, err := hubgeom.IntakeRecordPath(location)
+ 		if err != nil {
+diff --git a/internal/stopclass/actions.go b/internal/stopclass/actions.go
+index d428f2b00..9cc83f5cb 100644
+--- a/internal/stopclass/actions.go
++++ b/internal/stopclass/actions.go
+@@ -165,7 +165,9 @@ const (
+ 	KeyTriageCadence SettingKey = "triage-cadence"
+ 	// KeyTriageTypes is the key for which note types triage takes.
+ 	KeyTriageTypes SettingKey = "triage-types"
+-	// KeyTriageBatchMin is the key for the least notes a triage batch holds.
++	// KeyTriageQuietMin is the key for the minutes with no new note after which a triage batch goes.
++	KeyTriageQuietMin SettingKey = "triage-quiet-min"
++	// KeyTriageBatchMin is the key for the most minutes a note waits for a triage batch.
+ 	KeyTriageBatchMin SettingKey = "triage-batch-min"
+ 	// KeyTriageBatchCount is the key for how many notes a triage batch holds.
+ 	KeyTriageBatchCount SettingKey = "triage-batch-count"
+@@ -379,8 +381,8 @@ var actionTable = map[Action]actionRow{
+ 	},
+ 	ActionProfileTriageKeys: {
+ 		text: "give an entry, when making it or later, a profile or a project, or take it out of a project, " +
+-			"whose block or project chain sets %s, %s, %s or %s",
+-		keys: []SettingKey{KeyTriageCadence, KeyTriageTypes, KeyTriageBatchMin, KeyTriageBatchCount},
++			"whose block or project chain sets %s, %s, %s, %s or %s",
++		keys: []SettingKey{KeyTriageCadence, KeyTriageTypes, KeyTriageQuietMin, KeyTriageBatchMin, KeyTriageBatchCount},
+ 		off:  VerdictOperator, halts: VerdictOperator, full: VerdictOrch, reports: true, unread: VerdictOperator,
+ 		enforcedBy: enforcedByOrchRole,
+ 	},
+@@ -391,8 +393,8 @@ var actionTable = map[Action]actionRow{
+ 		enforcedBy: enforcedByOrchRole,
+ 	},
+ 	ActionSetTriageKeys: {
+-		text: "set %s, %s, %s or %s, in a worktree's beam.yaml or a task's `run_settings`, or %s or %s in a worktree's beam.yaml",
+-		keys: []SettingKey{KeyTriageCadence, KeyTriageTypes, KeyTriageBatchMin, KeyTriageBatchCount, KeyOrchWakeBatched, KeyReportBatchMin},
++		text: "set %s, %s, %s, %s or %s, in a worktree's beam.yaml or a task's `run_settings`, or %s or %s in a worktree's beam.yaml",
++		keys: []SettingKey{KeyTriageCadence, KeyTriageTypes, KeyTriageQuietMin, KeyTriageBatchMin, KeyTriageBatchCount, KeyOrchWakeBatched, KeyReportBatchMin},
+ 		off:  VerdictOperator, halts: VerdictOperator, full: VerdictOrch, reports: true, unread: VerdictOperator,
+ 		enforcedBy: enforcedByOrchRole,
+ 	},
+diff --git a/pattern/PATTERN-config-layers.md b/pattern/PATTERN-config-layers.md
+index 3997fbd32..8d4dc2ec3 100644
+--- a/pattern/PATTERN-config-layers.md
++++ b/pattern/PATTERN-config-layers.md
+@@ -140,7 +140,7 @@ a caller adopts exactly one, except `runprofile` and the per-task lookup.
+ 
+ ## Per-task beam settings
+ 
+-Rule: Reading a per-task beam setting, `beam.pull_request`, `beam.land_notice`, `beam.autonomy`, `beam.run_watch`, `beam.window_placement`, `beam.plan_ahead`, `beam.gate_host`, `beam.account`, `beam.task_account`, `beam.triage_cadence`, `beam.triage_types`, `beam.triage_batch_min` or `beam.triage_batch_count`: only `dobbyengine`'s one lookup, at call time, over the chain `hubgeom.TaskSettingChain` builds from the board's project links.
++Rule: Reading a per-task beam setting, `beam.pull_request`, `beam.land_notice`, `beam.autonomy`, `beam.run_watch`, `beam.window_placement`, `beam.plan_ahead`, `beam.gate_host`, `beam.account`, `beam.task_account`, `beam.triage_cadence`, `beam.triage_types`, `beam.triage_quiet_min`, `beam.triage_batch_min` or `beam.triage_batch_count`: only `dobbyengine`'s one lookup, at call time, over the chain `hubgeom.TaskSettingChain` builds from the board's project links.
+ 
+ - The chain runs from the entry through its project and on up to the root, then P0, the prime.
+   The nearest place that sets the key decides, in both directions; absence means the next place up.
