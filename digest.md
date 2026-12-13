@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T15:11:51Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T15:12:11Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T1 pusher-stall-stack-capture
+
+- 12-13 15:12 board-write by operator: removed T1 pusher-stall-stack-capture
+- 12-13 14:34 run-start by ly:DOBBY: started the run's first pass
+- 12-13 14:34 board-write by ly:orch: changed T1 pusher-stall-stack-capture: released, status draft → none
+- 12-13 14:34 board-write by ly:orch: changed T1 pusher-stall-stack-capture: profile none → light, recipe none → darn
+- 12-13 14:34 board-write by ly:orch: changed T1 pusher-stall-stack-capture: handle B1 → T1, kind note → task, status none → draft
+- 12-13 12:13 board-write by ly:orch: changed B1 pusher-stall-stack-capture: depends_on
+- 12-13 12:13 board-write by ly:orch: created B1 pusher-stall-stack-capture (note)
 
 ## cost-report-role-model
 
@@ -93,15 +103,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 14:35 board-write by ly:orch: changed E2 git-under-tent-f-followup-1aebb4: body
 - 12-13 13:00 board-write by ly:orch: changed E2 git-under-tent-f-followup-1aebb4: body, labels, title; merged E5 quarry-delta-git-frozen into git-under-tent-f-followup-1aebb4
 - 12-13 12:57 board-write by operator: created E2 git-under-tent-f-followup-1aebb4 (note)
-
-## pusher-stall-stack-capture
-
-- 12-13 14:34 run-start by ly:DOBBY: started the run's first pass
-- 12-13 14:34 board-write by ly:orch: changed T1 pusher-stall-stack-capture: released, status draft → none
-- 12-13 14:34 board-write by ly:orch: changed T1 pusher-stall-stack-capture: profile none → light, recipe none → darn
-- 12-13 14:34 board-write by ly:orch: changed T1 pusher-stall-stack-capture: handle B1 → T1, kind note → task, status none → draft
-- 12-13 12:13 board-write by ly:orch: changed B1 pusher-stall-stack-capture: depends_on
-- 12-13 12:13 board-write by ly:orch: created B1 pusher-stall-stack-capture (note)
 
 ## remove-closed-area
 
