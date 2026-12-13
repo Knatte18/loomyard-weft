@@ -6412,3 +6412,4 @@
 {"time":"2026-12-13T18:39:44.477160395Z","id":"41e2a86f50e013b1","machine":"neve","actor":"ly:DOBBY","slug":"triage-quiet-period","kind":"landing","what":"triage-quiet-period: landed as 7fbb265ffc22","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
 {"time":"2026-12-13T18:39:54.863766339Z","id":"a007a287a32c3812","machine":"neve","actor":"ly:DOBBY","slug":"tent-git-shim-broker","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-13T18:40:01.26835369Z","id":"65443459bb768126","machine":"neve","actor":"go-rule","slug":"tent-git-host-runs","kind":"settle","what":"driver hand-over at failed of Dependency-Await: handed over to a fresh driver","why":""}
+{"time":"2026-12-13T18:40:05.594083762Z","id":"b49c92446ec8b723","machine":"neve","actor":"ly:orch","kind":"config-change","what":"beam.triage_batch_min 15 → 240 in the default layer","why":""}
