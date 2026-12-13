@@ -5959,3 +5959,4 @@
 {"time":"2026-12-13T11:42:19.780668659Z","id":"d109d8ef8cb03430","machine":"neve","actor":"ly:orch","handle":"T11","slug":"pusher-hangs-after-wake","kind":"board-write","what":"created T11 pusher-hangs-after-wake (task)","why":""}
 {"time":"2026-12-13T11:42:21.098056913Z","id":"ee47845f0cee9ce6","machine":"neve","actor":"ly:orch","handle":"T11","slug":"pusher-hangs-after-wake","kind":"board-write","what":"changed T11 pusher-hangs-after-wake: released, status draft → none","why":""}
 {"time":"2026-12-13T11:42:22.300752414Z","id":"2c12ab8278ba3d4e","machine":"neve","actor":"ly:orch","handle":"T11","slug":"pusher-hangs-after-wake","kind":"board-write","what":"changed T11 pusher-hangs-after-wake: released","why":""}
+{"time":"2026-12-13T11:42:24.507024134Z","id":"0288786c41415d7f","machine":"neve","actor":"ly:DOBBY","slug":"pusher-hangs-after-wake","kind":"run-start","what":"started the run's first pass","why":""}
