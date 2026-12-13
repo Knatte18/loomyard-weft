@@ -6178,3 +6178,4 @@
 {"time":"2026-12-13T15:30:49.48632233Z","id":"5de11239fde8ec14","machine":"neve","actor":"ly:orch","handle":"T7","slug":"full-autonomy-orch-choice","kind":"board-write","what":"changed T7 full-autonomy-orch-choice: body, profile light → solid","why":""}
 {"time":"2026-12-13T15:32:48.192474959Z","id":"e688fceb2f792919","machine":"neve","actor":"ly:DOBBY","slug":"full-autonomy-orch-choice","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-13T15:38:54.40976948Z","id":"4990c410a7662928","machine":"neve","actor":"ly:orch","handle":"F1","slug":"cross-hub-depends-on","kind":"board-write","what":"created F1 cross-hub-depends-on (note)","why":""}
+{"time":"2026-12-13T15:39:50.374351084Z","id":"cffb126bafa382ba","machine":"neve","actor":"operator","kind":"board-write","what":"removed T1 usage-records-per-fork; removed T6 sandbox-hub-writes-from-runs","why":""}
