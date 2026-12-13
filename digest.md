@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T14:56:39Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T14:56:40Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## B2 deploy-cell-silent-accept
+
+- 12-13 14:56 board-write by ly:orch: changed B2 deploy-cell-silent-accept: labels
+- 12-13 14:56 board-write by ly:orch: created B2 deploy-cell-silent-accept (note)
 
 ## B1 state-home-after-area
 
@@ -11,10 +16,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## B3 child-processes-bullet
 
 - 12-13 14:56 board-write by ly:orch: created B3 child-processes-bullet (note)
-
-## B2 deploy-cell-silent-accept
-
-- 12-13 14:56 board-write by ly:orch: created B2 deploy-cell-silent-accept (note)
 
 ## T5 gui-sketches
 
