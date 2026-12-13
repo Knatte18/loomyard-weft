@@ -10,26 +10,21 @@ Autonomy **full** · Triage cadence _batch_ (default) · Triage types **bug,enha
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
 
-## Running (4)
+## Running (5)
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T8 | **Tented broker test writes an approval entry into the user's real tenter store** | [`broker-test-tenter-store`](design-broker-test-tenter-store.md) | darn · light | Code-Bouncer | neve | `B [2]` | 10m<br>9m | creel, shuttle |
-| T9 | **claude.keep_warm_cap 60s floor leaves no test seam and passes plan review as a shorter value** | [`keep-warm-cap-test-seam`](design-keep-warm-cap-test-seam.md) | darn · light | Darn-Write | neve | `B [2]` | 10m<br>9m | claude, creel, config, stencil |
-| T10 | **Burler fixer: commit only its own paths and gate the repository-wide guards** | [`fixer-commit-staged-sweep`](design-fixer-commit-staged-sweep.md) | darn · light | Darn-Write | neve | `B [2]` | 10m<br>8m | burler, gate, stencil |
+| T1 | **Send a triage line after a quiet period and after the filing run ends**<br>• Batch triage by quiet period and run end, not by a fixed wait from each note | [`triage-quiet-period`](design-triage-quiet-period.md) | darn · light | starting · Worktree-Create | neve |  | 1h<br>11m | orch |
+| T8 | **Tented broker test writes an approval entry into the user's real tenter store** | [`broker-test-tenter-store`](design-broker-test-tenter-store.md) | darn · light | Code-Burler-Review | neve | `B [2]` | 11m<br>9m | creel, shuttle |
+| T9 | **claude.keep_warm_cap 60s floor leaves no test seam and passes plan review as a shorter value** | [`keep-warm-cap-test-seam`](design-keep-warm-cap-test-seam.md) | darn · light | Darn-Write | neve | `B [2]` | 11m<br>9m | claude, creel, config, stencil |
+| T10 | **Burler fixer: commit only its own paths and gate the repository-wide guards** | [`fixer-commit-staged-sweep`](design-fixer-commit-staged-sweep.md) | darn · light | Darn-Write | neve | `B [2]` | 11m<br>8m | burler, gate, stencil |
 | T11 | **Burler fork audit halts a run on git writes in a throwaway repo the fork created under .scratch** | [`burler-audit-shell-var-dir`](design-burler-audit-shell-var-dir.md) | darn · light | Darn-Write | neve | `B [2]` | 10m<br>3m | burler, stencil |
-
-## Ready (1)
-
-| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Send a triage line after a quiet period and after the filing run ends**<br>• Batch triage by quiet period and run end, not by a fixed wait from each note | [`triage-quiet-period`](design-triage-quiet-period.md) | darn · light |  | 1 |  | 1h<br>11m | orch |
 
 ## Layer A (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Name the creel exception in the hub-write refusal and the overview**<br>• Two text gaps 7506da0d2 left | [`sandbox-creel-exception-text`](design-sandbox-creel-exception-text.md) | darn · light | T9 |  |  | 26m<br>0m | config, docs |
+| T2 | **Name the creel exception in the hub-write refusal and the overview**<br>• Two text gaps 7506da0d2 left | [`sandbox-creel-exception-text`](design-sandbox-creel-exception-text.md) | darn · light | T9 |  |  | 27m<br>0m | config, docs |
 
 ## Draft (1)
 
@@ -41,7 +36,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| U1 |  | **Run lym reed retile on osl46 and check the panes tile**<br>• Trial 2 of the kwinplace session-bus proof, left out of its run. | [`kwinplace-retile-trial`](design-kwinplace-retile-trial.md) |  | 10m<br>10m | reed |
+| U1 |  | **Run lym reed retile on osl46 and check the panes tile**<br>• Trial 2 of the kwinplace session-bus proof, left out of its run. | [`kwinplace-retile-trial`](design-kwinplace-retile-trial.md) |  | 11m<br>10m | reed |
 
 ## Research (1)
 
