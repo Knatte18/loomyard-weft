@@ -208,9 +208,9 @@
       "isolated": false,
       "brief": "Batch triage by quiet period and run end, not by a fixed wait from each note",
       "body": "## Seen\n\nUnder `beam.triage_cadence: batch` a covered note waits `beam.triage_batch_min` from its own creation before a line lists it.\nA driver or run that files ten notes over forty minutes splits them across several lines,\nwhile a lone note still waits the full window.\nCadence `immediate` splits a burst at once, so neither setting waits for a burst to end.\n\n## Idea\n\n- A line goes once no covered note has been filed for a quiet period, a new key such as `beam.triage_quiet_min`, default 5,\n  in place of the wait from each note's creation; `beam.triage_batch_count` still sends a line at once.\n- A note filed by a run that is still in flight waits until that run lands, stops or is cancelled,\n  so a run's follow-up notes reach triage in one line; the run's quiet period does not apply to them.\n- Notes filed outside any run, by the operator or the orch, follow the quiet period alone.\n- `beam.triage_batch_min` goes, or becomes a cap on how long a note waits in total; the run decides which and writes it in the docs.\n",
-      "status": "draft",
       "created": "2026-12-13T16:23:57Z",
       "revised": "2026-12-13T17:13:07Z",
+      "released": "2026-12-13T17:23:51Z",
       "profile": "light"
     },
     {
@@ -321,13 +321,15 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [],
+      "depends_on": [
+        "keep-warm-cap-test-seam"
+      ],
       "isolated": false,
       "brief": "Two text gaps 7506da0d2 left",
       "body": "## Seen\n\nSince 7506da0d2 a write that passes only through the sandbox permit is refused for a hub's `creel` module.\n`hubWriteRefusal` in `internal/configcli/hubwide.go` still suggests listing the hub in `creel.sandbox_hubs` when the module written is `creel`,\nwhere listing it would not permit the write.\nThe `internal/sandboxhub/` row of the source tree in `docs/overview.md` describes the permit without the `creel` exception.\n\n## Idea\n\nLeave the sandbox suggestion out of the refusal when the module is `creel`, and name the exception in the overview's row.\n",
       "status": "draft",
       "created": "2026-12-13T16:57:30Z",
-      "revised": "2026-12-13T17:13:08Z",
+      "revised": "2026-12-13T17:23:50Z",
       "profile": "light"
     },
     {

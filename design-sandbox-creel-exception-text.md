@@ -2,6 +2,8 @@
 
 `sandbox-creel-exception-text` · Task · enhancement, config, docs · draft
 
+Depends on: [`keep-warm-cap-test-seam`](design-keep-warm-cap-test-seam.md)
+
 ## Seen
 
 Since 7506da0d2 a write that passes only through the sandbox permit is refused for a hub's `creel` module.

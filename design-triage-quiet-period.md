@@ -1,6 +1,6 @@
 # Send a triage line after a quiet period and after the filing run ends
 
-`triage-quiet-period` · Task · enhancement, orch · draft
+`triage-quiet-period` · Task · enhancement, orch
 
 ## Seen
 
