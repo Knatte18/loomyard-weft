@@ -55,7 +55,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T7 | **Agents never write files that editors or direnv run on open** | [`agents-never-write-autorun-files`](design-agents-never-write-autorun-files.md) | darn · light | Darn-Write | neve | `A [1]` | 1h<br>49m | shuttle, batten, ide |
-| T10 | **Inline reed builders a tented verb may still reach** | [`tented-reed-builders-unrouted`](design-tented-reed-builders-unrouted.md) | darn · solid | Code-Bouncer | neve | `B [2]` | 1d<br>1h | reed, shuttle, loom, orch, batten, tender, slack, cwd |
+| T10 | **Inline reed builders a tented verb may still reach** | [`tented-reed-builders-unrouted`](design-tented-reed-builders-unrouted.md) | darn · solid | Code-Bouncer | neve | `A [1]` | 1d<br>1h | reed, shuttle, loom, orch, batten, tender, slack, cwd |
 
 ## Layer A (1)
 
