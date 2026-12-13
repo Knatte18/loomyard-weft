@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T12:13:11Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T12:13:12Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## pusher-hangs-after-wake
 
+- 12-13 12:13 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-13 12:13 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-13 11:42 run-start by ly:DOBBY: started the run's first pass
 - 12-13 11:42 board-write by ly:orch: changed T11 pusher-hangs-after-wake: released
