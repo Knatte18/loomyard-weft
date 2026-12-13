@@ -1,0 +1,18 @@
+{
+  "slug": "triage-quiet-period",
+  "handle": "T1",
+  "title": "Send a triage line after a quiet period and after the filing run ends",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "7fbb265ffc228e5cb789413dd643f6c97157d2d3",
+  "landing_time": "2026-12-13T18:39:11Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
