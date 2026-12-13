@@ -192,7 +192,11 @@
       "outcome": "awaiting",
       "output": "/home/knatte/Code/loomyard-LYMHUB/tent-git-host-runs/_lym/reviews/plan/round-2-bouncer-ledger.md",
       "at": "2026-12-13T18:17:46Z",
-      "started_at": "2026-12-13T18:15:40Z"
+      "started_at": "2026-12-13T18:15:40Z",
+      "class": "budget-escalation",
+      "settle": "orch",
+      "halts_at_row": 1,
+      "halt": "Plan-Bouncer/20261213T181746.779424884Z-1"
     }
   ],
   "product": {

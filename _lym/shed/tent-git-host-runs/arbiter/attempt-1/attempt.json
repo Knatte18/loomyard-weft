@@ -1,0 +1,20 @@
+{
+  "number": 1,
+  "stop_key": {
+    "current_producer": "Plan-Bouncer",
+    "history_length": 15,
+    "state": "awaiting"
+  },
+  "pause_before": "",
+  "pause_after": "",
+  "spawned_at": "2026-12-13T19:17:47.016360535+01:00",
+  "deadline": "2026-12-13T19:47:47.016360535+01:00",
+  "strand_guid": "29d03596abf86359255bb815965fec13",
+  "envelope_path": "/home/knatte/Code/loomyard-LYMHUB/tent-git-host-runs/_lym/shed/tent-git-host-runs/drive-reports/drive-envelope-20261213-191746-f3bb.json",
+  "report_path": "/home/knatte/Code/loomyard-LYMHUB/tent-git-host-runs/_lym/shed/tent-git-host-runs/drive-reports/drive-report-20261213-191746-e37e.md",
+  "snapshot": {
+    "head": "029e760bb15f2b2b6dca2c7e184c609dd47bd184",
+    "branch": "tent-git-host-runs",
+    "dirty": {}
+  }
+}
