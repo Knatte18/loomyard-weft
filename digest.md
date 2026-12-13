@@ -1,7 +1,19 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T18:34:57Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T18:35:02Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## autorun-files-read-only-policy
+
+- 12-13 18:35 landing by ly:DOBBY: autorun-files-read-only-policy: landed as eb72fe67a6b1
+- 12-13 17:52 run-start by ly:DOBBY: started the run's first pass
+- 12-13 17:52 board-write by ly:orch: changed T10 autorun-files-read-only-policy: released, status draft → none
+- 12-13 17:52 board-write by ly:orch: changed T10 autorun-files-read-only-policy: profile none → solid, recipe none → darn
+- 12-13 17:52 board-write by ly:orch: changed T10 autorun-files-read-only-policy: handle E5 → T10, kind note → task, status none → draft
+- 12-13 17:52 board-write by ly:orch: changed E5 autorun-files-read-only-policy: triage_skip
+- 12-13 16:19 board-write by ly:triage: changed E5 autorun-files-read-only-policy: triage_skip, because E5 is due but rule 8 applies: it bumps tenter to v0.4.0, which is not tagged yet
+- 12-13 15:19 board-write by ly:orch: changed E5 autorun-files-read-only-policy: body, title
+- 12-13 14:58 board-write by ly:orch: changed E5 autorun-files-read-only-policy: body, title
 
 ## git-under-tent-f-followup-1aebb4
 
@@ -92,17 +104,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 17:23 settle by ly:AUTONOMY: offered the draft offer of sandbox-creel-exception-text in one batched draft-offer item, because its entries stood unchanged for the quiet window
 - 12-13 17:13 board-write by ly:triage: changed T2 sandbox-creel-exception-text: handle E6 → T2, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage of E6 sandbox-creel-exception-text: a group of one note (config, docs) becomes a draft darn task with profile light.
 - 12-13 16:57 board-write by ly:orch: created E6 sandbox-creel-exception-text (note)
-
-## autorun-files-read-only-policy
-
-- 12-13 17:52 run-start by ly:DOBBY: started the run's first pass
-- 12-13 17:52 board-write by ly:orch: changed T10 autorun-files-read-only-policy: released, status draft → none
-- 12-13 17:52 board-write by ly:orch: changed T10 autorun-files-read-only-policy: profile none → solid, recipe none → darn
-- 12-13 17:52 board-write by ly:orch: changed T10 autorun-files-read-only-policy: handle E5 → T10, kind note → task, status none → draft
-- 12-13 17:52 board-write by ly:orch: changed E5 autorun-files-read-only-policy: triage_skip
-- 12-13 16:19 board-write by ly:triage: changed E5 autorun-files-read-only-policy: triage_skip, because E5 is due but rule 8 applies: it bumps tenter to v0.4.0, which is not tagged yet
-- 12-13 15:19 board-write by ly:orch: changed E5 autorun-files-read-only-policy: body, title
-- 12-13 14:58 board-write by ly:orch: changed E5 autorun-files-read-only-policy: body, title
 
 ## burler-audit-shell-var-dir
 
