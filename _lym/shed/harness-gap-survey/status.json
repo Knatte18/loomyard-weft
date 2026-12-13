@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-12-13T19:35:03Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/harness-gap-survey/_lym/landing/summary.md",
+      "at": "2026-12-13T19:42:05Z",
+      "started_at": "2026-12-13T19:35:03Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-13T19:41:51.591595691Z",
+          "end": "2026-12-13T19:41:51.611572929Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-13T19:41:51.664875532Z",
+          "end": "2026-12-13T19:42:04.346899437Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-13T19:42:04.401859701Z",
+          "end": "2026-12-13T19:42:04.405873859Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-13T19:42:04.465489922Z",
+          "end": "2026-12-13T19:42:04.604370551Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-13T19:42:04.654522511Z",
+          "end": "2026-12-13T19:42:04.654704471Z"
+        }
+      ]
     }
   ],
   "product": {
