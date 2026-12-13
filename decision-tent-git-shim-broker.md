@@ -294,6 +294,12 @@ without that layer it makes no TCP connection, while UDP stays open (tenter READ
 A code store that tracks a submodule refuses a tented stage whose pathspecs reach it, `-A`, `-u` and `commit -a` over the whole tree included;
 the way forward is to stage the other paths by name.
 
+### Added after Discussion (parent, 2026-12-13): The git request's caller text is stated in PATTERN-strand-broker
+
+Decision: Record a PATTERN change to PATTERN-strand-broker naming the git request's commit message and pathspecs as the caller text it carries, checked against facts read on the host.
+
+Rationale: The record's Constraints already say the entry's change states this caller text, and D5's Bound names it; the PATTERN changes section omitted the line, which would leave PATTERN.md false once the git verb lands.
+
 ## Constraints
 
 - `PATTERN-strand-broker`: the broker places the caller by credentials and identity record, never by a name it sends; D5's git request and D10's `fabric-merge` kind carry caller text, which the entry's change in `## PATTERN changes` states.
@@ -350,3 +356,4 @@ the way forward is to stage the other paths by name.
 ## PATTERN changes
 
 - `PATTERN-gitrepo-client-boundary` — changes: Running git or writing remote-tracking refs: via gitexec/gitrepo, raw if pinned; lym hooks only, no repo programs (tent shim: agent git, hooks in-tent), freeze while a `git_check` start runs; fabric parses no git output, gitrepo/dotgit do; fetch/pull/push under remote-refs lock. (test)
+- `PATTERN-strand-broker` — changes: No request carries a key, a command line, an argv or an environment, or caller text bar what its kind states: fabric-merge's step and merge-stage's paths, and the git request's commit message and pathspecs, checked against facts read on the host. None starts an orchestrator. (test) — added after Discussion (parent, 2026-12-13)
