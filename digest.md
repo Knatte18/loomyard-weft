@@ -1,16 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T20:02:10Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T20:02:12Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## F2 tenting-na-without-landlock
+
+- 12-13 20:02 board-write by ly:orch: changed F2 tenting-na-without-landlock: depends_on
+- 12-13 20:02 board-write by ly:orch: created F2 tenting-na-without-landlock (note)
 
 ## T7 tent-git-grants-drop
 
 - 12-13 20:02 board-write by ly:orch: changed T7 tent-git-grants-drop: body
 - 12-13 16:57 board-write by ly:orch: changed T7 tent-git-grants-drop: depends_on
-
-## F2 tenting-na-without-landlock
-
-- 12-13 20:02 board-write by ly:orch: created F2 tenting-na-without-landlock (note)
 
 ## triage-agent-bundle-title
 
