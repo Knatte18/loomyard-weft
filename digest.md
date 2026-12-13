@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T11:12:06Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T11:12:09Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E2 tented-reed-builders-unrouted
+
+- 12-13 11:12 board-write by ly:orch: changed E2 tented-reed-builders-unrouted: triage_skip
 
 ## T4 weft-archive-tag-expiry
 
