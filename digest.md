@@ -1,7 +1,24 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T13:10:52Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T13:10:55Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## git-under-tent-freeze
+
+- 12-13 13:10 landing by ly:DOBBY: git-under-tent-freeze: landed as 991d27bdb147
+- 12-13 13:02 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-13 13:02 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
+- 12-13 13:02 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter ruling F10 (carries F3): accept the gap that quarry's delta read (planglyph.Delta) spawns its own git outside gitexec and so runs unfrozen, as the rulings arbiter-r1-1aebb4 and parent-de0420 already do; the Bound line in internal/gitexec/doc.go and the summary's bullet stand, and the fix in quarry is already filed as a board note. Round 2 is at the hard cap with F1, F2 and F4-F9 resolved, no open BLOCKING finding and no red gate, so the segment is accepted.
+- 12-13 12:57 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-13 12:57 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-13 12:57 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-13 12:57 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling F3: accept the gap that quarry's delta read (planglyph.Delta) spawns its own git outside gitexec and so runs unfrozen; the gap predates this task (that spawn already ran without lym's hooks and config overrides), closing it needs quarry to take an injectable git runner, and it is filed as a follow-up; the Bound line in internal/gitexec/doc.go and the summary's bullet stand. Continue so the next round's fixer takes the gating design findings F1 (EAGAIN start retry under the freeze verb) and F2 (freeze hold counted against the stall bound) and the text findings F4-F9.
+- 12-13 12:24 run-start by ly:DOBBY: started the run's first pass
+- 12-13 11:36 board-write by ly:orch: changed T6 git-under-tent-freeze: released, status draft → none
+- 12-13 11:36 board-write by ly:orch: changed T6 git-under-tent-freeze: depends_on
+- 12-13 11:32 board-write by ly:orch: changed T6 git-under-tent-freeze: profile none → solid, project none → closed-area, recipe none → darn
+- 12-13 11:32 board-write by ly:orch: changed T6 git-under-tent-freeze: handle E4 → T6, kind note → task, status none → draft
+- 12-13 11:32 board-write by ly:orch: changed E4 git-under-tent-freeze: body, triage_skip
 
 ## agents-never-write-autorun-files
 
@@ -60,22 +77,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 12:36 run-start by ly:DOBBY: started the run's first pass
 - 12-13 12:36 board-write by ly:orch: changed T8 gate-format-switch: released, status draft → none
 - 12-13 12:36 board-write by ly:orch: created T8 gate-format-switch (task)
-
-## git-under-tent-freeze
-
-- 12-13 13:02 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-13 13:02 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
-- 12-13 13:02 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter ruling F10 (carries F3): accept the gap that quarry's delta read (planglyph.Delta) spawns its own git outside gitexec and so runs unfrozen, as the rulings arbiter-r1-1aebb4 and parent-de0420 already do; the Bound line in internal/gitexec/doc.go and the summary's bullet stand, and the fix in quarry is already filed as a board note. Round 2 is at the hard cap with F1, F2 and F4-F9 resolved, no open BLOCKING finding and no red gate, so the segment is accepted.
-- 12-13 12:57 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-13 12:57 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-13 12:57 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-13 12:57 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling F3: accept the gap that quarry's delta read (planglyph.Delta) spawns its own git outside gitexec and so runs unfrozen; the gap predates this task (that spawn already ran without lym's hooks and config overrides), closing it needs quarry to take an injectable git runner, and it is filed as a follow-up; the Bound line in internal/gitexec/doc.go and the summary's bullet stand. Continue so the next round's fixer takes the gating design findings F1 (EAGAIN start retry under the freeze verb) and F2 (freeze hold counted against the stall bound) and the text findings F4-F9.
-- 12-13 12:24 run-start by ly:DOBBY: started the run's first pass
-- 12-13 11:36 board-write by ly:orch: changed T6 git-under-tent-freeze: released, status draft → none
-- 12-13 11:36 board-write by ly:orch: changed T6 git-under-tent-freeze: depends_on
-- 12-13 11:32 board-write by ly:orch: changed T6 git-under-tent-freeze: profile none → solid, project none → closed-area, recipe none → darn
-- 12-13 11:32 board-write by ly:orch: changed T6 git-under-tent-freeze: handle E4 → T6, kind note → task, status none → draft
-- 12-13 11:32 board-write by ly:orch: changed E4 git-under-tent-freeze: body, triage_skip
 
 ## farm-socket-peer-checks
 
