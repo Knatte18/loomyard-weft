@@ -1,50 +1,64 @@
 # Capture a stalled pusher's goroutine stacks before the takeover ends it
 
-A pusher can keep its target's lock and stop attempting its push.
-The liveness takeover ends such a holder after an hour, but it ended the holder with SIGTERM and then SIGKILL,
+A pusher can keep its target's lock and stop attempting its push, so nothing reaches origin while it holds the lock.
+The liveness takeover ends such a holder, but with SIGTERM and then SIGKILL,
 and a spawned pusher's standard error went to the null device.
 No trace of where the holder blocked survived, so the stall's cause could not be found.
 
-Now the takeover captures the holder's goroutine stacks first, and its log line names the file that keeps them:
+The takeover now captures the holder's goroutine stacks first, and its log line names the file that keeps them.
+The stall itself is not fixed here: the stacks are what a fix for its cause needs.
 
 - A spawned pusher appends its standard error to a file per target beside its lock, `<target>.stderr` under the hub's `.lym/pusher/`.
-  A pusher empties that file when it takes the lock, so the file holds only the current holder's output.
+  A pusher empties that file when it takes the lock,
+  so the file holds only what was written since the current holder took the lock, by it or by another pusher of the target.
 - Before `endHolder` ends a stalled holder, it sends that process SIGQUIT through the new `runproc.QuitRecord`.
-  A Go process prints every goroutine's stack to its standard error on SIGQUIT and then exits.
-  `endHolder` then copies the stderr file to `<target>.stalled.stderr` and ends what is left through `runproc.EndRecord`, as before.
+  A Go process prints its goroutine stacks to its standard error on SIGQUIT and then exits.
+  Once that process has exited, `endHolder` copies the stderr file to `<target>.stalled.stderr`,
+  and `QuitRecord` then ends its group and the processes below it.
+  A holder that outlived the SIGQUIT is ended through `runproc.EndRecord`, as before.
+  When neither the holder record nor a running process identifies the holder,
+  each of the target's pushers old enough to be a stalled one is treated this way.
 - The takeover's log line, `took the lock over`, gains a `stacks` attribute that names the kept file.
+  A takeover that keeps the file and does not get the lock logs a warning that names it.
+- On Windows, which has no SIGQUIT, `QuitRecord` signals nothing.
 
 ## Design decisions
 
 - **The stacks go through the spawn's standard error, not a signal handler in the pusher.**
-  The runtime prints the SIGQUIT dump from its own signal handler.
-  It does so even when every goroutine is blocked, which a handler goroutine that writes a profile could not promise.
+  The runtime prints the SIGQUIT dump itself,
+  so it does not depend on any goroutine of a blocked pusher being scheduled to write a profile.
 - **The holder empties the stderr file when it takes the lock, and a spawn only appends.**
-  A spawn that truncated the file would wipe the output of a live holder.
-  A loser of the lock race is one such spawn.
-  The lock serializes the emptying, so each file holds only one holder's output.
-- **The takeover copies the file before taking the lock.**
-  The new holder empties the stderr file when it takes the lock, so the dump moves to `.stalled.stderr` first.
-  The next stall's copy overwrites it.
-- **The copy is kept only when the stderr file was written after the SIGQUIT, with a one-second allowance for a coarse file-system clock.**
-  A holder whose standard error goes elsewhere leaves an older file: one started by hand, or one an earlier build spawned.
-  Naming that older file as the stall's stacks would mislead, so `stacks` stays empty instead.
+  A spawn that truncated the file, such as a loser of the lock race, would wipe the output of a live holder.
+- **The copy is taken as soon as the holder has exited, before what it left is ended.**
+  The lock is free once the holder is gone, and the next holder empties the stderr file when it takes it.
+  `QuitRecord` takes the copy as an exit hook for this.
+  The next stall's copy overwrites `.stalled.stderr`.
+- **The copy is kept only when the stderr file holds the Go runtime's `SIGQUIT: quit` dump header.**
+  A holder whose standard error goes elsewhere, such as one an earlier build spawned, leaves no dump there.
+  Other pushers of the target write to the same file, so naming it as the stall's stacks without a dump would mislead.
 - **`QuitRecord` lives in `runproc` and signals only a live record of the owner, matched by start time, and that process alone.**
   The caller and its ancestors are never signalled.
   It keeps the rule that a registered process is signalled only through `runproc`,
-  and it gives the takeover's SIGQUIT the same registration check that `EndRecord` applies.
-  It does not signal the group, so a git child the holder waits on keeps running until `EndRecord` ends it.
-  The dump therefore shows the holder still waiting on that child.
-  `PATTERN-child-processes` lists `QuitRecord` beside the end functions.
-- A process that exits on SIGQUIT counts as ended.
-  Without that, a holder that exited on the quit left `EndRecord` nothing to end, and the takeover logged a holder it could not end.
+  which `PATTERN-child-processes` now states with `QuitRecord` in its list.
+  The SIGQUIT does not reach the group, so the dump shows the holder still waiting on a git child it was blocked on.
+  Once the holder has exited, its record no longer leads to that child,
+  so `QuitRecord` itself ends what the holder left.
 
 ## Check by hand
 
-- On the next real stall, check that `.lym/pusher/<target>.stalled.stderr` holds a `SIGQUIT: quit` dump and that the takeover's log line names it.
-  `TestLockOrTakeOver_EndsOnlyAStalledHolderProcess` covers this with a test binary as the holder, never with a real `lym loom pusher`.
-- A pusher an earlier build spawned has its standard error on the null device.
-  A takeover of such a holder keeps no stacks, and only pushers spawned after the next deploy are covered.
+- That `lockOrTakeOver` (`internal/runpusher/holder.go`) names the kept stacks on every return without the lock.
+  A deferred warning does this, and no added test asserts it.
+- That the guards of `QuitRecord` are the right ones before it signals a process by pid:
+  the caller and ancestor skip, the start-time match and the unlisted pid.
+  `internal/runproc/end_test.go` has a row for each, and one for a process that outlives the grace.
+- That the dump header alone is enough for `keepStalledStderr` (`internal/runpusher/holder.go`)
+  to take a file several pushers append to as the holder's stacks.
+- On the next real stall, check that `.lym/pusher/<target>.stalled.stderr` holds a `SIGQUIT: quit` dump
+  and that the takeover's log line names it.
+  `TestLockOrTakeOver_EndsOnlyAStalledHolderProcess` covers the capture with a test binary as the holder,
+  not with a real `lym loom pusher`.
+- A pusher spawned by an earlier build has its standard error on the null device.
+  A takeover of such a holder keeps no stacks.
 
 ## Merge danger
 
