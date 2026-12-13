@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T17:14:16Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T17:14:18Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## kwinplace-no-use-followup-7ae50c
+
+- 12-13 17:14 settle by ly:orch: hold lift
 
 ## U1 kwinplace-retile-trial
 
