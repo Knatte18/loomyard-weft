@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T14:35:56Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T14:35:57Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E3 bolt-squash-dail-followup-fedcc1
+
+- 12-13 14:35 board-write by ly:orch: removed E3 bolt-squash-dail-followup-fedcc1
+- 12-13 13:11 board-write by ly:triage: changed E3 bolt-squash-dail-followup-fedcc1: triage_skip, because Triage of note bolt-squash-dail-followup-fedcc1: rule 8, the note needs the operator's input before any work.
+- 12-13 11:30 board-write by operator: created E3 bolt-squash-dail-followup-fedcc1 (note)
 
 ## E2 git-under-tent-f-followup-1aebb4
 
@@ -79,11 +85,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 12:44 board-write by ly:orch: changed T9 queued-compact-resent: profile none → light, recipe none → darn
 - 12-13 12:44 board-write by ly:orch: changed T9 queued-compact-resent: handle B2 → T9, kind note → task, status none → draft
 - 12-13 12:43 board-write by ly:orch: created B2 queued-compact-resent (note)
-
-## E3 bolt-squash-dail-followup-fedcc1
-
-- 12-13 13:11 board-write by ly:triage: changed E3 bolt-squash-dail-followup-fedcc1: triage_skip, because Triage of note bolt-squash-dail-followup-fedcc1: rule 8, the note needs the operator's input before any work.
-- 12-13 11:30 board-write by operator: created E3 bolt-squash-dail-followup-fedcc1 (note)
 
 ## git-under-tent-freeze
 
