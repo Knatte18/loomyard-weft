@@ -6399,3 +6399,4 @@
 {"time":"2026-12-13T18:19:06.085185627Z","id":"7025f96cd073eac7","machine":"neve","actor":"ly:AUTONOMY","slug":"tent-git-host-runs","kind":"settle","what":"mailed ly:orch the run-post item with its orch instruction","why":"the orch verdict of the item's row","class":"lym-settle"}
 {"time":"2026-12-13T18:19:13.863570873Z","id":"e2158b4e8924bfd4","machine":"neve","actor":"ly:orch","slug":"tent-git-host-runs","kind":"settle","what":"resume","why":""}
 {"time":"2026-12-13T18:19:15.239443399Z","id":"7aa754e3b910dfc8","machine":"neve","actor":"ly:AUTONOMY","slug":"tent-git-host-runs","kind":"settle","what":"mailed ly:orch the run-post item with its orch instruction","why":"the orch verdict of the item's row","class":"lym-settle"}
+{"time":"2026-12-13T18:25:27.385602621Z","id":"19f224290b810e92","machine":"neve","actor":"operator","kind":"board-write","what":"removed T11 git-under-tent-f-followup-1aebb4; removed T9 burler-push-redirect-var-key","why":""}
