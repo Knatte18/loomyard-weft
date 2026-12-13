@@ -116,3 +116,22 @@ Reads:
 - `internal/strandbroker/request.go` lines 22-75: GatedKind constants, merge step constants, Request
 - `internal/strandbroker/decidestart.go`: decideStart, gated body checks, admitGatedCaller, liveRunToJoin
 - `internal/strandbroker/rundir.go` lines 34-60: RunRequest, the request file the host runner reads
+
+## Batch 12-webster-reset-host-run, attempt 1
+
+- `webstercli.ResetForTent` returns the reset's JSON envelope on failure too, beside an error whose text is the
+  envelope's `error`. `resetTented` prints a recorded `Answer` as its own envelope and falls back to `Error`
+  only when `Answer` is empty, so the host runner should record the envelope as the answer on both outcomes.
+- `ResetForTent` does not call `gitexec.StopReflogs`; the host runner has to.
+- No main reaches `ResetForTent` until card 13 calls it. TestTestOnlyCode was skipped by the card and batch gates.
+- Beyond the card: `fsx.OpenDirBelow`, `runplan.ParseReportData`, `fabricengine/hostreset.go`, and
+  `pushCheckout` moved to `fabricengine/pushcheckout.go` (pushclassified.go's ratchet entry is now 1087).
+- websterengine's git helpers that both `Git` forms share now take a `gitRunner`.
+- The farm machine lacks Landlock, so `TestResetForTent_MovesOnlyTheOwnBranch` skips there and the gate
+  re-runs it locally, where every row passed.
+
+Reads:
+- `internal/webstercli/reset.go`: resetCmd, reset, resetTented, hostResetMovedHook, ResetForTent and the records pushes
+- `internal/fabricengine/hostreset.go`: HostHeadOnOwn and HostResetOwnBranch
+- `internal/fabricengine/pushanchored.go` lines 200-420: PushPairAnchored, with the records-only push of PairPush.RecordsBranch
+- `internal/webstercli/hostreset_test.go`: a tier1 flow test of the host reset with tenter approval, origins and a planted transcript

@@ -1,24 +1,24 @@
 # Card 12 — webster-reset-host-run
 
 **Create:**
-- `plan:internal/fabricengine#remoteOnlyCommitsOf` -> `func remoteOnlyCommitsOf(repo *gitrepo.Repo, dir, branch, tip string) (originTip string, commits []string, err error)`
-- `plan:internal/fabricengine#HostHeadOnOwn` -> `func HostHeadOnOwn(l *lymcwd.Location) (OwnBranch, error)`
-- `plan:internal/fabricengine#HostResetOwnBranch` -> `func HostResetOwnBranch(l *lymcwd.Location, rec *Mutations, host *HostGit, own OwnBranch, target string) error`
-- `plan:internal/websterengine#LoadStateNoFollow` -> `func LoadStateNoFollow(websterDir string) (*State, error)`
-- `plan:internal/websterengine#SaveStateNoFollow` -> `func SaveStateNoFollow(websterDir string, st *State) error`
-- `plan:internal/websterengine#NewWrappedGit` -> `func NewWrappedGit(wrap gitexec.Wrap) Git`
-- `plan:internal/websterengine#NoFollowEngines` -> `func NoFollowEngines(engines AuditEngines) AuditEngines`
-- `plan:internal/websterengine#AcquireStateMutationNoFollow` -> `var AcquireStateMutationNoFollow = runplan.AcquireStateMutationNoFollow`
-- `plan:internal/runplan#AcquireStateMutationNoFollow` -> `func AcquireStateMutationNoFollow(scratchDir string) (*lock.FileLock, error)`
-- `plan:internal/shuttleengine/claudeengine#Claude.AuditForksNoFollow` -> `func (c *Claude) AuditForksNoFollow(sessionID, workdir string) (shuttleengine.ForkAudit, error)`
-- `plan:internal/webstercli#hostResetFixture` -> `type hostResetFixture struct`
-- `plan:internal/webstercli#newHostResetFixture` -> `func newHostResetFixture(t *testing.T) *hostResetFixture`
-- `plan:internal/webstercli#hostResetMovedHook` -> `var hostResetMovedHook atomic.Pointer[func()]`
-- `plan:internal/webstercli#pushHostResetRecords` -> `func pushHostResetRecords(loc *lymcwd.Location, runID string) func() error`
-- `plan:internal/webstercli#ResetForTent` -> `func ResetForTent(location *lymcwd.Location, batch int) (json.RawMessage, error)`
-- `plan:internal/webstercli#websterCLI.reset` -> `func (c *websterCLI) reset(cmd *cobra.Command, target websterengine.ResetTarget, batch int) error`
-- `plan:internal/webstercli#websterCLI.resetTented` -> `func (c *websterCLI) resetTented(cmd *cobra.Command, target websterengine.ResetTarget, batch int) error`
-- `plan:internal/webstercli#TestResetForTent_MovesOnlyTheOwnBranch` -> `func TestResetForTent_MovesOnlyTheOwnBranch(t *testing.T)`
+- `internal/fabricengine#remoteOnlyCommitsOf`
+- `internal/fabricengine#HostHeadOnOwn`
+- `internal/fabricengine#HostResetOwnBranch`
+- `internal/websterengine#LoadStateNoFollow`
+- `internal/websterengine#SaveStateNoFollow`
+- `internal/websterengine#NewWrappedGit`
+- `internal/websterengine#NoFollowEngines`
+- `internal/websterengine#AcquireStateMutationNoFollow`
+- `internal/runplan#AcquireStateMutationNoFollow`
+- `internal/shuttleengine/claudeengine#Claude.AuditForksNoFollow`
+- `internal/webstercli#hostResetFixture`
+- `internal/webstercli#newHostResetFixture`
+- `internal/webstercli#hostResetMovedHook`
+- `internal/webstercli#pushHostResetRecords`
+- `internal/webstercli#ResetForTent`
+- `internal/webstercli#websterCLI.reset`
+- `internal/webstercli#websterCLI.resetTented`
+- `internal/webstercli#TestResetForTent_MovesOnlyTheOwnBranch`
 
 **Edit:**
 - `internal/fabricengine#Fabric.RemoteOnlyCommits`

@@ -1,7 +1,7 @@
 {
   "runGuid": "58a2a8b206a57d2ebc23adb5d55eca77",
   "planRecordsCommit": "c63821468b6aeffe991e4d324cc6a22775c30dfa",
-  "planFingerprint": "6999ae38e361bfe9d9c65ee1e41de1b3a3a9764ff2398a4a6791ad11b689f6f8",
+  "planFingerprint": "27fc6633382e11393d68e64b4aff99792fa65c13faed1dded9efead72ea70c9a",
   "planFileHashes": {
     "00-overview.md": "726d74a8ab3d0455f2bd37a334d6d91618cd7466eff0cc2e817a29871a192d83",
     "01-lymdirs-host-dirs.md": "a43e92de287c76a2f205ddce8a274ad0b91070811a4d15a66ab2bd4feda6ed1f",
@@ -15,8 +15,8 @@
     "09-broker-gated-args.md": "7d5e8ad26d31118e0e5e684b5dcf9f35ef93de57903b8a98e096f727a6ca3ae7",
     "10-strandbroker-host-kinds.md": "f9b805a9de47aaa3d323cc637e4523c06aec9bdd989a7bf39cb2020d08a43b90",
     "11-tent-code-store-env.md": "c4c726336a15de656dbdddec7b5cd6728ccae6e5dfe76cc2509bae2e54480ac3",
-    "12-webster-reset-host-run.md": "f0f9b2c595422545d18db6f892569e7e033ae1e564743474caa2b7aadcc89fdc",
-    "13-broker-run-host-kinds.md": "73bdcd1a2164d3626d83f2d4d0ba8d7473f76465082855d7d89d152ac170a9ca",
+    "12-webster-reset-host-run.md": "7cc3d1b9325a8eaba0238ce681206e452c7a42a075e846edbe40e5492c6c7580",
+    "13-broker-run-host-kinds.md": "e535851684c85d81a9c3ca804eb3ecf95a37180352329e296b9fe4d962b7540e",
     "14-fabriccli-in-tent-code-store.md": "e4ac49fd39658e0f2e1a3ec9b0470ed7aad2215b80c13acc493f90e50cfd347e",
     "15-beam-parent-tips-in-tent.md": "ca52b1cc8175cf6e8f114c1ba5354aa37aeea35a0cf7267e66814f1ab31876c5",
     "16-creel-daemon-stage-sweep.md": "ef9590250b16e1b2db18deb11cb6cda54a96d06523945074fd30e25e9a27bded",
@@ -581,6 +581,50 @@
         "17cf379b9d7d9db4dea2981be8f06eead552f115"
       ]
     },
+    "12": {
+      "slug": "webster-reset-host-run",
+      "cards": [
+        "12-webster-reset-host-run"
+      ],
+      "cardHashes": {
+        "12-webster-reset-host-run": "7cc3d1b9325a8eaba0238ce681206e452c7a42a075e846edbe40e5492c6c7580"
+      },
+      "startSha": "17cf379b9d7d9db4dea2981be8f06eead552f115",
+      "kind": "strand",
+      "spawnedAt": "2026-12-13T19:40:03Z",
+      "begunAt": "2026-12-13T19:40:03Z",
+      "endedAt": "2026-12-13T19:55:53Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "12-webster-reset-host-run",
+        "status": "done",
+        "head_sha": "377805af5698a927dc030feda1f559d63177acd4",
+        "deviations": [
+          "cmd/lym/filelength_test.go",
+          "internal/fsx/below_linux.go",
+          "internal/runplan/report.go",
+          "internal/shuttleengine/claudeengine/audit.go",
+          "internal/shuttleengine/claudeengine/audit_spawnboundary_test.go",
+          "internal/shuttleengine/claudeengine/audit_streaming_test.go",
+          "internal/webstercli/hostreset_test.go",
+          "internal/webstercli/reset.go",
+          "internal/websterengine/auditengine.go",
+          "internal/websterengine/git.go",
+          "internal/websterengine/gitfake_test.go",
+          "internal/websterengine/gitwrap.go",
+          "internal/websterengine/gitwrap_test.go",
+          "internal/websterengine/gitwrap_unix_test.go",
+          "internal/websterengine/reset.go",
+          "internal/websterengine/runlevel.go",
+          "internal/websterengine/runplan.go",
+          "internal/websterengine/state.go"
+        ]
+      },
+      "cardShas": [
+        "377805af5698a927dc030feda1f559d63177acd4"
+      ]
+    },
     "3": {
       "slug": "gitrepo-own-branch-plumbing",
       "cards": [
@@ -816,16 +860,27 @@
       "strandName": "ly:tent-git-host-runs:weaver",
       "outcome": "done",
       "beganAt": "2026-12-13T19:36:55Z"
+    },
+    {
+      "batch": 12,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/tent-git-host-runs/_lym/weaver/reports/12-webster-reset-host-run-a1.yaml",
+      "strandGuid": "3d7431df115d83dd087af925211a7065",
+      "strandName": "ly:tent-git-host-runs:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-13T19:40:03Z"
     }
   ],
   "batchEnds": {
     "1": "9bd005e56ecf743d6a40ce84a7ddae05ee4e0230",
     "10": "17cf379b9d7d9db4dea2981be8f06eead552f115",
+    "12": "377805af5698a927dc030feda1f559d63177acd4",
     "3": "fb203d34baf63ac0fa496a06554127a5c50f738f",
     "6": "0f0ee5644bea7e1c6a374a11a3e684e80c0b3b63",
     "7": "4454332cadd9c4275d89a2dc38921218c90ecbf4",
     "8": "d5026c30cac8305dcef0a1e600c9ea7e08a319e6",
     "9": "da2bd561c61f6d94816fc7e74dc57de3d8a12757"
   },
-  "lastEnd": "17cf379b9d7d9db4dea2981be8f06eead552f115"
+  "lastEnd": "377805af5698a927dc030feda1f559d63177acd4"
 }
