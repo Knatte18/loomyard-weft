@@ -1,6 +1,6 @@
 # Expire the archive/ tags of weft on origin
 
-`weft-archive-tag-expiry` · Note · sketch, fabric, pattern
+`weft-archive-tag-expiry` · Task · sketch, fabric, pattern
 
 Decision record: [Sketch](decision-weft-archive-tag-expiry.md)
 
