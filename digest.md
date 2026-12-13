@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T12:36:40Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T12:40:08Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## gate-format-switch
 
+- 12-13 12:40 settle by ly:orch: decision add: Remove the lym loom fmt verb, because Operator, 2026-12-13: the verb is a leftover. Agents were once told to run it before a gate; since 1ab8c53b5 lym formats by itself and no stencil names it, it formats Go alone, and it sits under loom, which is not where formatting belongs.
 - 12-13 12:36 run-start by ly:DOBBY: started the run's first pass
 - 12-13 12:36 board-write by ly:orch: changed T8 gate-format-switch: released, status draft → none
 - 12-13 12:36 board-write by ly:orch: created T8 gate-format-switch (task)
