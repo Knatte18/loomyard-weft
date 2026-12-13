@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T19:54:23Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T19:55:06Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T5 gui-sketches
+
+- 12-13 19:55 board-write by ly:orch: changed T5 gui-sketches: body
+- 12-13 15:06 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
+- 12-13 14:56 board-write by ly:orch: changed T5 gui-sketches: labels
+- 12-13 14:56 board-write by ly:orch: created T5 gui-sketches (task)
 
 ## farm-tier2-after-throttle
 
@@ -389,12 +396,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 14:52 run-start by ly:DOBBY: started the run's first pass
 - 12-13 14:52 board-write by ly:orch: changed T4 cost-report-role-model: released, status draft → none
 - 12-13 14:52 board-write by ly:orch: created T4 cost-report-role-model (task)
-
-## gui-sketches
-
-- 12-13 15:06 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-- 12-13 14:56 board-write by ly:orch: changed T5 gui-sketches: labels
-- 12-13 14:56 board-write by ly:orch: created T5 gui-sketches (task)
 
 ## B2 deploy-cell-silent-accept
 
