@@ -1,6 +1,6 @@
 # Let the orch take its own recommended option under full autonomy
 
-`full-autonomy-orch-choice` · Task · enhancement, orch · starting · Worktree-Create
+`full-autonomy-orch-choice` · Task · enhancement, orch · running · Darn-Write
 
 ## Seen
 
