@@ -4,7 +4,7 @@
 
 Decision record: [Sketch](decision-tent-git-grants-drop.md)
 
-Depends on: [`tent-git-host-runs`](design-tent-git-host-runs.md), [`tent-git-shim-broker`](design-tent-git-shim-broker.md)
+Depends on: [`tent-git-host-runs`](design-tent-git-host-runs.md), [`tent-git-shim-broker`](design-tent-git-shim-broker.md), [`autorun-files-read-only-policy`](design-autorun-files-read-only-policy.md)
 
 Filed from the Sketch `tent-git-writes-via-broker`.
 
