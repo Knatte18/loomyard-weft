@@ -1,0 +1,18 @@
+{
+  "slug": "tented-verbs-via-broker",
+  "handle": "T9",
+  "title": "Route every reed call a tented lym verb makes through creel's strand broker",
+  "recipe": "arras",
+  "parent_branch": "main",
+  "landing_commit": "3cad2e90179a12c41e6313450e7032c3e29ad4ee",
+  "landing_time": "2026-12-13T12:15:21Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
