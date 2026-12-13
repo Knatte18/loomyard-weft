@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T19:46:22Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T19:46:33Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## triage-agent-bundle-title
+
+- 12-13 19:46 run-start by ly:DOBBY: started the run's first pass
+- 12-13 19:46 run-start by ly:DOBBY: started the run's first pass
+- 12-13 17:31 board-write by ly:orch: changed T13 triage-agent-bundle-title: released, status draft → none
+- 12-13 17:31 board-write by ly:orch: changed T13 triage-agent-bundle-title: profile none → light, recipe none → darn
+- 12-13 17:31 board-write by ly:orch: changed T13 triage-agent-bundle-title: depends_on, handle B1 → T13, kind note → task, status none → draft
+- 12-13 17:31 board-write by ly:orch: created B1 triage-agent-bundle-title (note)
 
 ## dobby-start-board-lock-retry
 
@@ -11,14 +20,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 17:25 board-write by ly:orch: changed T12 dobby-start-board-lock-retry: profile none → light, recipe none → darn
 - 12-13 17:25 board-write by ly:orch: changed T12 dobby-start-board-lock-retry: depends_on, handle B1 → T12, kind note → task, status none → draft
 - 12-13 17:25 board-write by ly:orch: created B1 dobby-start-board-lock-retry (note)
-
-## triage-agent-bundle-title
-
-- 12-13 19:46 run-start by ly:DOBBY: started the run's first pass
-- 12-13 17:31 board-write by ly:orch: changed T13 triage-agent-bundle-title: released, status draft → none
-- 12-13 17:31 board-write by ly:orch: changed T13 triage-agent-bundle-title: profile none → light, recipe none → darn
-- 12-13 17:31 board-write by ly:orch: changed T13 triage-agent-bundle-title: depends_on, handle B1 → T13, kind note → task, status none → draft
-- 12-13 17:31 board-write by ly:orch: created B1 triage-agent-bundle-title (note)
 
 ## T2 tent-prime-claude-settings-read
 
