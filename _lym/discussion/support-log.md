@@ -55,19 +55,23 @@ Findings, merged across lenses:
 - **Filter every push of tags origin lacks by the origin retention (instead of D6).** Rejected: a teardown of an idle pair makes a fresh tag dated by an old commit; filtering it would make the child's origin branch delete refuse and strand the branch.
 - **Floor the origin retention at the report window (twelve weeks).** Rejected: the operator picks the value; the template comment states the report effect.
 - **Guard D3 and D5 with the slug's teardown lock taken on one try.** Rejected after lens review: the lock is machine-local, creates a lock file per long-gone slug, and would have to be held across a batched push; read order, the branch rule and the pending-teardown record guard the same cases on every machine.
+  D5 later gained a probe of an existing lock file that holds no lock, for a removal on this machine before its record is written (round 1).
 - **Delete with an unleased push.** Rejected: a tag moved since the read would be lost; the lease costs nothing.
 
 ## Review rounds
 
-_No rounds yet._
+- Round 1: fifteen findings, all fixed in the decision record.
+  F3's branch match is widened from a name ending in `/<slug>` to one ending in `<slug>`, since `fabric.branch_prefix` need not end in a slash.
+  F5's lock keep only probes an existing lock file and holds no lock, so it differs from the rejected teardown-lock guard.
+  F11 is closed by a cap on the refs one push of the round carries.
 
 ## Question ledger
 
 - Q1 (auto-pick): Default of the origin retention? — Off (`0`), operator sets days. Why: irreversible, hub-wide; matches `fabric.bolt_squash`.
 - Q2 (auto-pick): Which repository's tags? — Records store only. Why: the entry's title and measurement name it.
-- Q3 (auto-pick): Who runs it? — The prime dobby on the root owner machine, daily. Why: one deleter per hub; same as the board squash (`PATTERN-owner-machine`).
+- Q3 (auto-pick): Who runs it? — The prime dobby on the root owner machine, daily. Why: one deleter per hub while a root owner is recorded, the lease guarding the rest; same as the board squash (`PATTERN-owner-machine`).
 - Q4 (auto-pick): How is a tag's age read? — Committer date of the named commit. Why: lightweight tags carry none; the local expiry already dates this way.
 - Q5 (auto-pick): Which tags are protected? — A slug with an origin records branch, read after the tags; an undatable tag. Why: keeps `Add`'s replace coverage and in-flight teardowns safe on every machine.
-- Q6 (auto-pick): Lease and batching? — Leased per tag at the read commit, fixed-size batches. Why: no lost tag that moved; the first backlog exceeds a Windows command line.
-- Q7 (auto-pick): Do local copies follow? — Yes, records store only, keeping a slug being removed, one with a pending-teardown record and one with an origin records branch. Why: today's local rule would keep expired copies forever.
+- Q6 (auto-pick): Lease and batching? — Leased per tag at the read commit, fixed-size batches, and a cap on the refs one push of the round carries. Why: no lost tag that moved; the first backlog exceeds a Windows command line, which the round's cap bounds.
+- Q7 (auto-pick): Do local copies follow? — Yes, records store only, keeping a slug being removed, one with a pending-teardown record, one whose teardown lock is held and one with an origin records branch; an unread origin drops nothing. Why: today's local rule would keep expired copies forever.
 - Q8 (auto-pick): Filter pushes that resurrect an expired tag? — No; the next attempt deletes it again. Why: a filter breaks an idle pair's teardown.
