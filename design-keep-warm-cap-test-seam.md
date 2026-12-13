@@ -1,6 +1,6 @@
 # claude.keep_warm_cap 60s floor leaves no test seam and passes plan review as a shorter value
 
-`keep-warm-cap-test-seam` · Note · enhancement, claude, creel, config, stencil
+`keep-warm-cap-test-seam` · Task · enhancement, claude, creel, config, stencil · draft
 
 Imported from [issue #449](https://github.com/Knatte18/loomyard/issues/449).
 
