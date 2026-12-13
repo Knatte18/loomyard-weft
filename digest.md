@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T12:57:57Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T12:58:32Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T4 weft-archive-tag-expiry
+
+- 12-13 12:58 board-write by operator: changed T4 weft-archive-tag-expiry: discussed, record_body_sha256
+- 12-13 12:24 run-start by ly:DOBBY: started the run's first pass
+- 12-13 11:22 board-write by ly:orch: changed T4 weft-archive-tag-expiry: released, status draft → none
+- 12-13 11:22 board-write by ly:orch: changed T4 weft-archive-tag-expiry: depends_on
+- 12-13 11:22 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
+- 12-13 11:10 board-write by ly:triage: changed T4 weft-archive-tag-expiry: handle E3 → T4, kind note → task, labels, profile none → light, recipe none → motif, status none → draft, because triage: E3 is due; expiring tags on origin reverses the Archive tags are kept rule and deletes history for good, so it needs a Discussion first and becomes a draft motif task
 
 ## E5 quarry-delta-git-frozen
 
@@ -87,14 +96,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## tented-verbs-via-broker
 
 - 12-13 12:25 landing by ly:DOBBY: tented-verbs-via-broker: landed as 3cad2e90179a
-
-## weft-archive-tag-expiry
-
-- 12-13 12:24 run-start by ly:DOBBY: started the run's first pass
-- 12-13 11:22 board-write by ly:orch: changed T4 weft-archive-tag-expiry: released, status draft → none
-- 12-13 11:22 board-write by ly:orch: changed T4 weft-archive-tag-expiry: depends_on
-- 12-13 11:22 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-- 12-13 11:10 board-write by ly:triage: changed T4 weft-archive-tag-expiry: handle E3 → T4, kind note → task, labels, profile none → light, recipe none → motif, status none → draft, because triage: E3 is due; expiring tags on origin reverses the Archive tags are kept rule and deletes history for good, so it needs a Discussion first and becomes a draft motif task
 
 ## E4 tent-git-writes-via-broker
 
