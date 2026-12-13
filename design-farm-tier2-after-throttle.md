@@ -1,6 +1,6 @@
 # Bench a whole-tree tier2 call on the farm after the throttle came off
 
-`farm-tier2-after-throttle` · Task · research, gate, farm · starting · Worktree-Create
+`farm-tier2-after-throttle` · Task · research, gate, farm · starting · Open-Window
 
 ## Why
 
