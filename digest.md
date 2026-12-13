@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T11:45:00Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T11:45:02Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## bolt-squash-daily
+
+- 12-13 11:45 landing by ly:DOBBY: bolt-squash-daily: landed as 1620e59267d3
+- 12-13 11:30 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-13 11:30 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-13 11:30 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter rulings at the decision escalation of round 1, whose one BLOCKING finding F1 the verifier closed. F3: accept the loss of folded board history to lym report, which folding the board branch (D1, D2, confirmed by the operator) implies, and make docs/overview.md and the # Raddle section of internal/reportengine/doc.go state that limit; the operator weighs it before turning fabric.bolt_squash on. F8: accept the gap of a read tip that itself folds, which keeps D6's ordinary replay, and record it in the Squash doc comment in internal/fabricengine/boltsquash.go; D2's cutoff rule stays unchanged.
 
 ## getting-started-setup-gaps
 
@@ -31,12 +38,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 11:32 board-write by ly:orch: changed T6 git-under-tent-freeze: profile none → solid, project none → closed-area, recipe none → darn
 - 12-13 11:32 board-write by ly:orch: changed T6 git-under-tent-freeze: handle E4 → T6, kind note → task, status none → draft
 - 12-13 11:32 board-write by ly:orch: changed E4 git-under-tent-freeze: body, triage_skip
-
-## bolt-squash-daily
-
-- 12-13 11:30 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-13 11:30 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-13 11:30 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter rulings at the decision escalation of round 1, whose one BLOCKING finding F1 the verifier closed. F3: accept the loss of folded board history to lym report, which folding the board branch (D1, D2, confirmed by the operator) implies, and make docs/overview.md and the # Raddle section of internal/reportengine/doc.go state that limit; the operator weighs it before turning fabric.bolt_squash on. F8: accept the gap of a read tip that itself folds, which keeps D6's ordinary replay, and record it in the Squash doc comment in internal/fabricengine/boltsquash.go; D2's cutoff rule stays unchanged.
 
 ## E3 bolt-squash-dail-followup-fedcc1
 
