@@ -171,7 +171,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\nA run's agent can write files that tools outside tenter act on when the operator opens or works in the worktree,\nor in the repository after the change lands:\n\n- `.vscode/tasks.json` with `runOn: folderOpen`, and `.vscode/settings.json` keys naming executables,\n  such as the interpreter, terminal profiles and tool paths;\n- `.envrc`, which direnv runs on `cd`;\n- `.idea/` run configurations and similar editor config.\n\nThe operator trusts every folder they open themselves, so VS Code's workspace trust is no barrier,\nand review is no barrier either: a reviewer is an LLM and may be as compromised as the writer (operator, 2026-12-13).\n\n## Idea\n\nThe agents never place such files (operator, 2026-12-13):\n\n- every tented session's policy holds these paths read-only in its worktree;\n- a landing refuses a diff that adds or changes one, naming the paths, unless the operator approves it from a host shell.\n\nThis closes auto-run on open, not code that an editor extension runs by design, such as `eslint.config.js` under ESLint;\nthat stays outside this entry.\nThe list of paths lives in one place in lym, so a newly found trigger file is one line.\n",
-      "status": "running · Code-Bouncer",
+      "status": "running · Code-Burler-Review",
       "created": "2026-12-13T11:55:18Z",
       "revised": "2026-12-13T12:26:32Z",
       "released": "2026-12-13T12:26:35Z",
