@@ -366,6 +366,29 @@
       "created": "2026-12-13T11:55:18Z",
       "revised": "2026-12-13T11:55:18Z",
       "project": "closed-area"
+    },
+    {
+      "id": 2761,
+      "handle": "F1",
+      "slug": "whole-lym-in-tent",
+      "title": "Run the whole of lym inside the hub tent, not only its LLM sessions",
+      "kind": "note",
+      "labels": [
+        "feature",
+        "shuttle",
+        "dobby",
+        "batten",
+        "gate",
+        "git"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "## Decision (operator, 2026-12-13)\n\nThe whole of lym runs inside the tent, not only the LLM sessions it spawns.\nlym started in a hub stays inside that hub: everything it runs, git, gate tiers, builds, Drift, hooks and deploys included,\nruns inside the same confinement, so a plant an agent leaves in a worktree can do nothing outside it.\nThis replaces P7's design line that lym, built from reviewed and landed code, runs unconfined.\n\n## What lym needs beyond the hub's folders\n\nTo be settled in Discussion, each as a grant named in the policy:\n\n- the hub's prime, Bolt and task worktrees, and its `.lym/` state;\n- tmux's socket and creel's daemon socket;\n- `~/.claude` for the sessions and their login, read-only where the login allows;\n- push and fetch to the hub's GitHub remote, and Slack, through the proxy;\n- the farm's socket, and the gate slots.\n\n## What it makes moot\n\nHolding host git, tests and builds apart from agent-written files becomes unneeded wherever lym itself is confined:\n`tenter freeze` around lym's git, most paths of `docs/research/llm-code-run-unconfined.md`,\nand the broker that lets a tented session reach lym's verbs outside.\nDiscussion lists which open P7 tasks this drops or changes.\n\n## What stays outside\n\nThe operator's own shell and editor on a worktree, and whatever pulls the pushed branch, stay unconfined.\n",
+      "created": "2026-12-13T12:06:30Z",
+      "revised": "2026-12-13T12:06:30Z",
+      "project": "closed-area"
     }
   ],
   "prime_owner": "neve",
