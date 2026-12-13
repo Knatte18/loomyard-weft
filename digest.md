@@ -3,8 +3,9 @@
 The important events of the 24 hours up to 2026-12-13T15:15:12Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T1 usage-records-per-fork
+## usage-records-per-fork
 
+- 12-13 15:15 run-start by ly:DOBBY: started the run's first pass
 - 12-13 15:15 board-write by ly:orch: changed T1 usage-records-per-fork: released, status draft → none
 - 12-13 15:15 board-write by ly:orch: changed T1 usage-records-per-fork: profile none → light, recipe none → darn
 - 12-13 15:15 board-write by ly:orch: changed T1 usage-records-per-fork: handle E3 → T1, kind note → task, status none → draft
