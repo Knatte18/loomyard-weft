@@ -1,0 +1,10 @@
+verdict: resume
+reason: |-
+  Cause budget at round 1. Every input read, the live gate is green, the accept is closed and the continue is open.
+  The one open BLOCKING ledger entry, triage-batch-min-meaning-change-no-reinterpretation (review F1), is not deferred:
+  the round-1 fixer answered it fixed-differently with a flag-only reinterpretation (FlagTriageBatchCap on the beam module),
+  which only another review round can verify. By the budget rules the continue applies; it was recorded.
+  The finding is design class, not decision class, so no --in-scope ruling applies, and the closed scope records no decision.
+verbs:
+  - |-
+    lym loom circling continue triage-quiet-period --why "Budget escalation at round 1: the BLOCKING finding triage-batch-min-meaning-change-no-reinterpretation is open and not deferred; the round-1 fixer answered it with a flag-only reinterpretation (fixed-differently), which only a next review round can verify. Inputs read, live gate green, accept closed, continue open."

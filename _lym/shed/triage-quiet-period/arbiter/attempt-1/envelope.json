@@ -1,0 +1,14 @@
+{
+  "verdict": "resume",
+  "reason": "Cause budget at round 1. Every input read, the live gate is green, the accept is closed and the continue is open.\nThe one open BLOCKING ledger entry, triage-batch-min-meaning-change-no-reinterpretation (review F1), is not deferred:\nthe round-1 fixer answered it fixed-differently with a flag-only reinterpretation (FlagTriageBatchCap on the beam module),\nwhich only another review round can verify. By the budget rules the continue applies; it was recorded.\nThe finding is design class, not decision class, so no --in-scope ruling applies, and the closed scope records no decision.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling continue triage-quiet-period --why \"Budget escalation at round 1: the BLOCKING finding triage-batch-min-meaning-change-no-reinterpretation is open and not deferred; the round-1 fixer answered it with a flag-only reinterpretation (fixed-differently), which only a next review round can verify. Inputs read, live gate green, accept closed, continue open.\""
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/triage-quiet-period/_lym/shed/triage-quiet-period/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/triage-quiet-period/_lym/shed/triage-quiet-period/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step triage-quiet-period --until-stop --arbiter-attempt 1"
+}
