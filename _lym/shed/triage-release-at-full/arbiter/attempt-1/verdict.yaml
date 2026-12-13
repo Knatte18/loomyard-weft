@@ -1,0 +1,14 @@
+verdict: resume
+reason: |-
+  The escalation's cause is decision, with one decision finding, F1. The round has no BLOCKING finding and a green live gate, round 1 is below the hard cap, and the scope is closed.
+  The board entry settles F1. Its Seen case is the four triaged drafts of 2026-12-13 that sat unreleased at full: triage-quiet-period, sandbox-creel-exception-text, broker-test-tenter-store and keep-warm-cap-test-seam. The triage agent made all four, as its reports 20261213T171246Z and 20261213T171410Z under loomyard/.lym/beam/triage-agent show, because at full the triage-agent-start row reads lym and the agent takes every line.
+  The entry's Idea keeps the draft offer only for drafts made outside triage, and the agent's drafts are triage drafts. So the change as it stands misses the Goal's own case, and the entry asks for the agent's drafts to be covered.
+  The ruling stays inside the entry's goal. It also extends the agent's existing settle line (settleTriageAgent already posts a `[dobby triage-agent]` line to the orch), so it is one focused fixer change.
+  I ruled F1 in scope with the continue verb. Round 2 also reviews the round-1 fixes of F2 to F8, which the judge's CONTINUE verdict asks for.
+verbs:
+  - |-
+    lym loom circling continue triage-release-at-full --in-scope F1 --why "Arbiter ruling on F1: in scope. The board entry's Seen case, the four drafts of 2026-12-13, were all made by the triage agent (its reports 20261213T171246Z and 20261213T171410Z), and its Idea keeps the draft offer only for drafts made outside triage, so the triage agent's drafts at full get the same-step release ask. F2-F8 were fixed in round 1 and need round 2's review."
+rulings:
+  - finding: F1
+    call: |-
+      In scope, choice (b): where orchReleases answers true for the agent's listing, settleTriageAgent sends its `[dobby triage-agent]` line to the orch at once, never batched. The line names each task the agent made with its waits, computed as a triage line's are, and asks the orch to release each one in the same step under role-triage.md's same-step rules. An escalated agent's hand-on line carries the same ask for the tasks the agent made. Change step 5 of contracts/stencils/beam/beam-template-triage-agent.md, and role-triage.md's sentence that the agent's drafts come back as the draft offer, to match. Wherever orchReleases answers false, the agent's drafts keep the draft offer.
