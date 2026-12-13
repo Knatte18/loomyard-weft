@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T15:00:22Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T15:00:23Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T6 sandbox-hub-writes-from-runs
+
+- 12-13 15:00 board-write by ly:orch: changed T6 sandbox-hub-writes-from-runs: handle F1 → T6, kind note → task, status none → draft
+- 12-13 14:57 board-write by ly:orch: created F1 sandbox-hub-writes-from-runs (note)
 
 ## B2 deploy-cell-silent-accept
 
@@ -23,10 +28,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## E5 autorun-files-read-only-policy
 
 - 12-13 14:58 board-write by ly:orch: changed E5 autorun-files-read-only-policy: body, title
-
-## F1 sandbox-hub-writes-from-runs
-
-- 12-13 14:57 board-write by ly:orch: created F1 sandbox-hub-writes-from-runs (note)
 
 ## E4 loomyard-tenter-grants-lyt
 
