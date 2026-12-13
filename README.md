@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-13 19:35 UTC; every age below is as of then.
+Rendered 2026-12-13 19:39 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -62,8 +62,8 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Compare lym with five other coding-agent harnesses and rank what lym lacks** | [`harness-gap-survey`](design-harness-gap-survey.md) | darn · research | Darn-Write | neve | `A [1]` | 1m<br>1m | docs |
-| T12 | **Dobby retries a start that failed on a held board lock instead of mailing the orch**<br>• A transient board-lock failure at task start needs no orch step. | [`dobby-start-board-lock-retry`](design-dobby-start-board-lock-retry.md) | darn · light | Code-Burler-Fix | neve | `A [1]` | 2h<br>2h | dobby, board |
+| T1 | **Compare lym with five other coding-agent harnesses and rank what lym lacks** | [`harness-gap-survey`](design-harness-gap-survey.md) | darn · research | Darn-Write | neve | `A [1]` | 5m<br>5m | docs |
+| T12 | **Dobby retries a start that failed on a held board lock instead of mailing the orch**<br>• A transient board-lock failure at task start needs no orch step. | [`dobby-start-board-lock-retry`](design-dobby-start-board-lock-retry.md) | darn · light | Code-Bouncer | neve | `A [1]` | 2h<br>2h | dobby, board |
 
 ### Layer A (1)
 
