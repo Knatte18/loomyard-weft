@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T12:09:02Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T12:09:03Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T5 remove-closed-area
 
+- 12-13 12:09 board-write by ly:orch: changed T5 remove-closed-area: released, status draft → none
 - 12-13 12:09 board-write by ly:orch: changed T5 remove-closed-area: depends_on
 - 12-13 12:08 board-write by ly:orch: created T5 remove-closed-area (task)
 

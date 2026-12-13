@@ -5974,3 +5974,4 @@
 {"time":"2026-12-13T12:07:16.307493875Z","id":"f6afb09f392414f3","machine":"neve","actor":"ly:orch","handle":"F1","slug":"whole-lym-in-tent","kind":"board-write","what":"removed F1 whole-lym-in-tent","why":""}
 {"time":"2026-12-13T12:08:58.550912817Z","id":"90f9243726cd1f12","machine":"neve","actor":"ly:orch","handle":"T5","slug":"remove-closed-area","kind":"board-write","what":"created T5 remove-closed-area (task)","why":""}
 {"time":"2026-12-13T12:09:02.520256564Z","id":"a56ba8722b8f31ad","machine":"neve","actor":"ly:orch","handle":"T5","slug":"remove-closed-area","kind":"board-write","what":"changed T5 remove-closed-area: depends_on","why":""}
+{"time":"2026-12-13T12:09:03.833340675Z","id":"dcff7c39149513ec","machine":"neve","actor":"ly:orch","handle":"T5","slug":"remove-closed-area","kind":"board-write","what":"changed T5 remove-closed-area: released, status draft → none","why":""}
