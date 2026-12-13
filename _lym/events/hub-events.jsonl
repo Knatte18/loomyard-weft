@@ -6449,3 +6449,4 @@
 {"time":"2026-12-13T19:43:05.677097376Z","id":"12ba68bde461a31f","machine":"neve","actor":"ly:orch","handle":"T2","slug":"tent-prime-claude-settings-read","kind":"board-write","what":"changed T2 tent-prime-claude-settings-read: body","why":""}
 {"time":"2026-12-13T19:45:19.834060052Z","id":"361aef04daa647af","machine":"neve","actor":"ly:orch","handle":"T2","slug":"tent-prime-claude-settings-read","kind":"board-write","what":"changed T2 tent-prime-claude-settings-read: body, title","why":""}
 {"time":"2026-12-13T19:46:12.002551705Z","id":"fbd3aba212921564","machine":"neve","actor":"ly:DOBBY","slug":"triage-agent-bundle-title","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-13T19:46:21.133911017Z","id":"afdeac2f6df058c8","machine":"neve","actor":"operator","kind":"board-write","what":"changed T13 triage-agent-bundle-title: depends_on; removed T12 dobby-start-board-lock-retry","why":""}
