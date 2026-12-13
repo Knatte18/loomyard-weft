@@ -1,0 +1,998 @@
+diff --git a/contracts/stencils/burler/burler-review-format.md b/contracts/stencils/burler/burler-review-format.md
+index ec1efa2ea..9c879e18e 100644
+--- a/contracts/stencils/burler/burler-review-format.md
++++ b/contracts/stencils/burler/burler-review-format.md
+@@ -55,8 +55,10 @@ Frontmatter rules, all strict:
+   the fixer makes no second checkout, and an installed binary is no build of a known commit.
+   A finding that needs such a figure is raised as class `decision`,
+   with a `fix` that names the figure, the commit it is taken at and why the target needs it, so the finding reaches the run's parent.
+-- A `fix` never asks for a write to a hub-wide config module, one `lym config --help` lists as hub-wide: a task session's write there is refused.
+-  A finding that needs one is raised as class `decision`,
++- A `fix` never asks for a write to a hub-wide config module, one `lym config --help` lists as hub-wide, of the run's own hub,
++  or of any hub its own hub does not list in `creel.sandbox_hubs`: a task session's write there is refused.
++  A hub so listed takes the write from the run in that hub's prime worktree.
++  A finding that needs a refused write is raised as class `decision`,
+   with a `fix` that names the setting and its value for the hub orch or the operator to apply from the prime worktree.
+ - A finding on an aggregate, such as a net count of lines, names in its `fix` the measurable bar that closes it, the count it starts from and the target,
+   and the candidates you read and verified to reach it, each by location.
+diff --git a/contracts/stencils/loom/loom-rubric-discussion-review.md b/contracts/stencils/loom/loom-rubric-discussion-review.md
+index 30c21192f..9daf134b3 100644
+--- a/contracts/stencils/loom/loom-rubric-discussion-review.md
++++ b/contracts/stencils/loom/loom-rubric-discussion-review.md
+@@ -74,8 +74,11 @@ Do not flag any of the following as a finding:
+ - **A Decision that files or promotes a task.**
+   A Decision that files a follow-up as a task, or promotes a note, is a finding, because only the operator decides what becomes a task and the board refuses a run's agent that creates or promotes one.
+   Its fix files the follow-up as a note.
++  A task filed or promoted on the board of a hub the run's own hub lists in `creel.sandbox_hubs` is not flagged.
+ - **A Decision that hands the run a hub-wide config write.**
+-  A Decision that has the run write a hub-wide config module, one `lym config --help` lists as hub-wide, is a finding, because a task session's write there is refused.
++  A Decision that has the run write a hub-wide config module, one `lym config --help` lists as hub-wide, of its own hub,
++  or of any hub its own hub does not list in `creel.sandbox_hubs`, is a finding, because a task session's write there is refused.
++  A hub so listed takes the write from the run in that hub's prime worktree.
+   Its fix names the hub orch or the operator, working from the prime worktree, as the one who applies it.
+ - **The writer/reviewer symmetry note.**
+   The discussion writer's own stencil is `{{.stencils_dir}}/loom/loom-template-discussion.md`, and the record rules it follows are in `{{.specs_dir}}/loom/loom-discussion-spec.md`: read them to learn what the writer was told not to gather.
+diff --git a/contracts/stencils/loom/loom-rubric-plan-review.md b/contracts/stencils/loom/loom-rubric-plan-review.md
+index 8f348ddd8..5a5928e01 100644
+--- a/contracts/stencils/loom/loom-rubric-plan-review.md
++++ b/contracts/stencils/loom/loom-rubric-plan-review.md
+@@ -80,8 +80,10 @@ Do not flag any of the following as a finding:
+   A goal that no card's budget carries is a finding.
+   So is a goal the staying tests make unreachable, raised as class `decision` with the goal, the staying tests and the reachable figure named, so the parent rules on the goal.
+ - **A step a task session is refused.**
+-  A card whose change writes a hub-wide config module, one `lym config --help` lists as hub-wide, is a finding of class `decision`:
++  A card whose change writes a hub-wide config module, one `lym config --help` lists as hub-wide, of the run's own hub,
++  or of any hub its own hub does not list in `creel.sandbox_hubs`, is a finding of class `decision`:
+   a task session's write there is refused, so the fix names the setting and its value for the hub orch or the operator to apply from the prime worktree.
++  A hub so listed takes the write from the run in that hub's prime worktree.
+ - **A repository-wide intent.**
+   A card whose `**Intent:**` covers every instance of one kind across the repository needs a search that proves its targets complete.
+   It is a finding when its Intent names no repository search that found its targets.
+diff --git a/contracts/stencils/loom/loom-template-discussion.md b/contracts/stencils/loom/loom-template-discussion.md
+index 6edfd8117..33b954d87 100644
+--- a/contracts/stencils/loom/loom-template-discussion.md
++++ b/contracts/stencils/loom/loom-template-discussion.md
+@@ -119,10 +119,12 @@ Apply YAGNI: do not design for a hypothetical requirement nobody asked for.
+ **Leave this task's own board entry alone.**
+ No decision asks the run to change this task's own board entry's body or scope, through `lym board` or otherwise, because the run's board lock refuses such a change.
+ The landing's status write, a `run_settings` write, a decision to file or change another board entry and a change to the board module's code are outside this rule.
+-A follow-up a decision files goes on the board as a note, never as a task, and no decision promotes a note: only the operator decides what becomes a task, and the board refuses a run's agent that creates or promotes one.
++A follow-up a decision files goes on the board as a note, never as a task, and no decision promotes a note: only the operator decides what becomes a task, and the board refuses a run's agent that creates or promotes one, except on the board of a hub its own hub lists in `creel.sandbox_hubs`.
+ **Leave hub-wide config to the hub.**
+-A task session's write to a hub-wide config module, one `lym config --help` lists as hub-wide, is refused.
+-A decision that changes such a setting names the hub orch or the operator, working from the prime worktree, as the one who applies it, never the run.
++A task session's write to a hub-wide config module, one `lym config --help` lists as hub-wide, is refused on its own hub,
++and on any hub its own hub does not list in `creel.sandbox_hubs`.
++A hub so listed takes the write from the run in that hub's prime worktree.
++A decision that changes a setting the run is refused names the hub orch or the operator, working from the prime worktree, as the one who applies it, never the run.
+ 
+ ## Step 4 — How to get answers
+ 
+diff --git a/contracts/stencils/loom/loom-template-plan.md b/contracts/stencils/loom/loom-template-plan.md
+index 5f36e1b19..554ddb434 100644
+--- a/contracts/stencils/loom/loom-template-plan.md
++++ b/contracts/stencils/loom/loom-template-plan.md
+@@ -54,8 +54,10 @@ Ask your parent to record the drop with `lym loom decision add` as an `Added aft
+ With no parent recorded, stop and report the step instead of planning on or without it.
+ The route admits a drop of an own-entry step only: no other decided step is dropped through it.
+ 
+-A task session's write to a hub-wide config module, one `lym config --help` lists as hub-wide, is refused.
+-No card makes such a write: a decision that asks the run for one goes to your parent,
++A task session's write to a hub-wide config module, one `lym config --help` lists as hub-wide, is refused on its own hub,
++and on any hub its own hub does not list in `creel.sandbox_hubs`.
++A hub so listed takes the write from the run in that hub's prime worktree.
++No card makes a refused write: a decision that asks the run for one goes to your parent,
+ to record that the hub orch or the operator applies it from the prime worktree.
+ 
+ When the record sets an aggregate goal, such as a net cut of test lines, check it against the tests the record and your cards keep before you write the cards.
+diff --git a/docs/overview.md b/docs/overview.md
+index 014254f19..3ff12df57 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -424,8 +424,9 @@ github.com/Knatte18/loomyard/
+ ├── internal/hibernateconfig/     the hub-wide `hibernate.yaml` config: whether the wake from a `lym hibernate request` lifts the hub pause that request added
+ ├── internal/reportconfig/        the hub-wide `report.yaml` config: the run count a cell of `lym report cost` needs before it shows figures, and the days the hub's event record keeps a line
+ ├── internal/hubregistry/         the machine record of hubs in the hub directory under the per-user state directory, which maps a hub's shortname to its path, creel socket and repository, over `internal/state` and the Bolt shortname record
++├── internal/sandboxhub/          whether a run session of one hub may write another hub's hub-wide config or create tasks on its board, from the owning hub's `creel.sandbox_hubs`, over `internal/hubregistry` and the Bolt shortname record
+ ├── internal/tenting/             finding the lym binary that runs tenter as its `lym tenter` verb, resolving an agent's config directory and placeholder values, checking a start, and rendering the shell line or argument list that runs a program under `lym tenter run`
+-├── internal/creelconfig/         the hub-wide `creel.yaml` config: the shortnames of the hubs whose orch this hub obeys, and the daily Slack byte budget of the hub's tented senders
++├── internal/creelconfig/         the hub-wide `creel.yaml` config: the shortnames of the hubs whose orch this hub obeys, the daily Slack byte budget of the hub's tented senders, and the shortnames of the hubs of the machine this hub owns as sandboxes
+ ├── internal/creelcli/            the `lym creel` commands (`post`, `inject`, `interrupt`, `forward`, `read`, `inbox`, `log`, `hold`, `release`, `hubs` and the hidden `daemon`, `hook-read` and `hook-wait`), their hub wiring, the delivery adapter over reed and shuttle, the seam the daemon's broker verbs go to, the dial through which a tented verb reaches reed only through the daemon's strand broker, and the Go client with its reply probe
+ ├── internal/creelengine/         the per-hub message daemon: the journal-folded pool of mail and queued injects, sender identity, reminders for a strand without hook delivery, the per-strand mail flags, the tool-boundary and Stop claim, the idle waiter and bell, injects, holds, the removed-holder sweep, the refusal of a tented sender's mail to an untented strand, the tented Slack byte budget and the socket protocol, whose broker verbs `broker-start`, `broker-list`, `broker-end` and `broker-relaunch` go to a broker seam with the connecting peer, the client's retry of those verbs under a keep-warm cap while no daemon answers, and the resolve of a tented post's parent, over a delivery seam
+ ├── internal/strandbroker/        the strand broker's rules as functions from plain facts with no I/O, and a handler shell that gathers the facts and carries out the effects: the placement of a tented caller by its pane and identity record, the scope of the four requests (start, list, end, relaunch), the typed start spec with the fields it refuses, and the run directory's request, prompt and result files
+@@ -1154,6 +1155,8 @@ User-facing modules each get one `lym <module>` namespace:
+   The daemon also carries mail from a strand to a strand of another hub on the machine:
+   the sending daemon queues the post, the receiving daemon confirms it with the sending one before any agent sees it,
+   and the orch of a hub `creel.trusted_hubs` lists is obeyed.
++  A hub's run sessions may write the hub-wide config of, and create tasks on the board of, each hub of the machine its `creel.sandbox_hubs` lists,
++  as `internal/sandboxhub` decides, while every other hub refuses them those writes.
+   Every Claude session shuttle launches gets the sentence that tells it to follow `[creel]` mail and how to reply through one `append-system-prompt.txt` file;
+   it names the session's own hub and the stamps of mail from another hub.
+   The first verb of a hub starts its daemon, which folds its pool from an append-only journal, names a sender from the connecting process's ancestry, and delivers through shuttle only into a pane that reads idle.
+diff --git a/internal/boardcli/cli.go b/internal/boardcli/cli.go
+index f4331d9f0..e766f73f4 100644
+--- a/internal/boardcli/cli.go
++++ b/internal/boardcli/cli.go
+@@ -199,7 +199,7 @@ requiring a git repo.
+ 		}
+ 
+ 		cfg = boardengine.ApplySkipEnv(cfg)
+-		cfg.StrandName = strandNameFromEnv()
++		cfg.StrandName, cfg.SandboxOwnerRun = sessionOf(location)
+ 		if intakeagent.IsStrand(cfg.StrandName) {
+ 			cfg.IntakeListing = func() (boardengine.IntakeListing, bool, error) {
+ 				places, err := intakePlaces()
+diff --git a/internal/boardcli/doc.go b/internal/boardcli/doc.go
+index a22984489..f7e5defad 100644
+--- a/internal/boardcli/doc.go
++++ b/internal/boardcli/doc.go
+@@ -48,9 +48,11 @@
+ // `set-status` and `prune` never do.
+ // `rename` refuses to rename a held entry.
+ // A run agent's session cannot create or promote a task through `upsert`, `upsert-batch`, `merge` or `promote`.
++// A session that runs in another hub listing this board's hub in `creel.sandbox_hubs` can, as `sandboxhub` decides.
+ // The same four verbs add a `warning` naming each step a task's body names that a run's session is refused:
+ // cloning a hub, writing hub-wide config or creating tasks on another hub.
+-// Only the operator or the hub orch takes such a step, before the task's run starts.
++// A run may take the last two on a hub its own hub lists in `creel.sandbox_hubs`.
++// Only the operator or the hub orch takes a refused step, before the task's run starts.
+ // A saved write whose board files failed to write adds a `warning`.
+ // Those four verbs, `set-deps`, `set-status`, `remove`, `rename`, `queue`, `intake import` and `prune --apply` add it.
+ // It names the cause and `lym board rerender`.
+diff --git a/internal/boardcli/runsettings.go b/internal/boardcli/runsettings.go
+index 98343e3fc..b74c9e40c 100644
+--- a/internal/boardcli/runsettings.go
++++ b/internal/boardcli/runsettings.go
+@@ -17,8 +17,10 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/beamsetting"
+ 	"github.com/Knatte18/loomyard/internal/boardengine"
+ 	"github.com/Knatte18/loomyard/internal/configreg"
++	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/machinename"
+ 	"github.com/Knatte18/loomyard/internal/runprofile"
++	"github.com/Knatte18/loomyard/internal/sandboxhub"
+ )
+ 
+ // entrySettingsChecks is what the check of an entry's run_settings, profile and account reads beyond the board.
+@@ -262,3 +264,14 @@ func sameRunSettings(stored, requested map[string]any) (bool, error) {
+ func strandNameFromEnv() string {
+ 	return os.Getenv(agentname.StrandNameEnv)
+ }
++
++// sessionOf returns the calling session's strand name,
++// and the check of whether that session is a run of another hub that owns the hub of location as a sandbox.
++// The check reads the machine's hubs only when a write calls it, and it is nil for a nil location.
++func sessionOf(location *lymcwd.Location) (string, func() (bool, error)) {
++	strandName := strandNameFromEnv()
++	if location == nil {
++		return strandName, nil
++	}
++	return strandName, func() (bool, error) { return sandboxhub.RunMayWrite(strandName, location.HubPath) }
++}
+diff --git a/internal/boardengine/board.go b/internal/boardengine/board.go
+index 7a27022d3..eb2a602a5 100644
+--- a/internal/boardengine/board.go
++++ b/internal/boardengine/board.go
+@@ -39,6 +39,8 @@ type Board struct {
+ 	validateSlug func(slug string) error
+ 	// strandName is the writing session's agent name, which the write's task-creation check judges.
+ 	strandName string
++	// sandboxOwnerRun lifts the task-creation refusal for a run of a hub that owns this one as a sandbox; nil lifts nothing.
++	sandboxOwnerRun func() (bool, error)
+ 	// intakeListing reads the intake agent's record for an intake strand's board, nil for every other board.
+ 	intakeListing func() (IntakeListing, bool, error)
+ 	// triageListing reads the triage agent's record for a triage strand's board, nil for every other board.
+@@ -60,20 +62,21 @@ func New(cfg Config) *Board {
+ 		now = time.Now
+ 	}
+ 	return &Board{
+-		boardPath:     cfg.Path,
+-		out:           cfg.Outputs(),
+-		vocab:         cfg.Vocabulary(),
+-		skipGit:       cfg.SkipGit,
+-		skipPush:      cfg.SkipPush,
+-		now:           now,
+-		backoffSleep:  cfg.BackoffSleep,
+-		pushLockWait:  cfg.PushLockWait,
+-		parentOf:      cfg.ParentOf,
+-		pairExists:    cfg.PairExists,
+-		validateSlug:  cfg.ValidateSlug,
+-		strandName:    cfg.StrandName,
+-		intakeListing: cfg.IntakeListing,
+-		triageListing: cfg.TriageListing,
++		boardPath:       cfg.Path,
++		out:             cfg.Outputs(),
++		vocab:           cfg.Vocabulary(),
++		skipGit:         cfg.SkipGit,
++		skipPush:        cfg.SkipPush,
++		now:             now,
++		backoffSleep:    cfg.BackoffSleep,
++		pushLockWait:    cfg.PushLockWait,
++		parentOf:        cfg.ParentOf,
++		pairExists:      cfg.PairExists,
++		validateSlug:    cfg.ValidateSlug,
++		strandName:      cfg.StrandName,
++		sandboxOwnerRun: cfg.SandboxOwnerRun,
++		intakeListing:   cfg.IntakeListing,
++		triageListing:   cfg.TriageListing,
+ 	}
+ }
+ 
+@@ -255,7 +258,7 @@ func (b *Board) boardCriticalSectionRollingBack(fn func(store *Store) (any, erro
+ 	if err := checkNewSlugs(loaded, store.Tasks(), renamedTo, b.validateSlug, raddleStore, raddleStoreErr); err != nil {
+ 		return nil, "", err
+ 	}
+-	if err := checkTaskCreation(b.strandName, triageStrand, loaded, store.Tasks()); err != nil {
++	if err := checkTaskCreation(b.strandName, triageStrand, b.sandboxOwnerRun, loaded, store.Tasks()); err != nil {
+ 		return nil, "", err
+ 	}
+ 	if err := checkParkChanges(b.strandName, loaded, store.Tasks()); err != nil {
+diff --git a/internal/boardengine/config.go b/internal/boardengine/config.go
+index 2180b67ee..74621b364 100644
+--- a/internal/boardengine/config.go
++++ b/internal/boardengine/config.go
+@@ -68,6 +68,11 @@ type Config struct {
+ 	// StrandName is the full agent name of the session making the writes, "" for the operator at a terminal;
+ 	// a run agent's name makes every write that creates or promotes a task refused.
+ 	StrandName string `yaml:"-"`
++	// SandboxOwnerRun reports whether the session is a run of another hub that owns this board's hub as a sandbox.
++	// Such a run may create and promote tasks.
++	// It is read only for a write otherwise refused for creating a task, and nil reports false.
++	// An error refuses the write, naming it.
++	SandboxOwnerRun func() (bool, error) `yaml:"-"`
+ 	// IntakeListing reads the intake agent's record, reporting false when none stands.
+ 	// The caller sets it for a session of the intake agent's role and leaves it nil for every other session.
+ 	// A board with it set judges every write against the strand's listing and refuses what the listing does not allow.
+diff --git a/internal/boardengine/doc.go b/internal/boardengine/doc.go
+index f5a3f8425..ff7b9c95d 100644
+--- a/internal/boardengine/doc.go
++++ b/internal/boardengine/doc.go
+@@ -368,6 +368,7 @@
+ // Config.StrandName names the writing session.
+ // A name carrying a task slug under any role but the orch's is a run agent's; every other name is unrestricted.
+ // The triage strand a triage record names is the one run agent that creates tasks, within its guard below.
++// A run of another hub that owns this board's hub as a sandbox creates tasks too, as Config.SandboxOwnerRun reports.
+ // The write critical section refuses a run agent's net change that leaves a task whose slug held no task before.
+ // The refusal names the session, the entry and the way forward, a note with "kind":"note".
+ // The guard trusts the name its caller passes, so it stops a mistaken write, not a determined one.
+@@ -512,6 +513,8 @@
+ // # Steps outside a run
+ //
+ // A run's session is refused cloning a hub, writing hub-wide config and creating tasks on another hub.
++// The exception is a hub its own hub lists in `creel.sandbox_hubs`:
++// the run may write that hub's hub-wide config and create tasks on its board.
+ // Every write that files a task or changes one reports a steps warning in its result:
+ // the upserts, the batch upsert, the merge, the promote and the raddle filing.
+ // A task warns when a paragraph of its body holds the words of such a step, such as a form of clone beside the word hub,
+diff --git a/internal/boardengine/outsidesteps.go b/internal/boardengine/outsidesteps.go
+index da9d7846d..a7b8ce176 100644
+--- a/internal/boardengine/outsidesteps.go
++++ b/internal/boardengine/outsidesteps.go
+@@ -1,6 +1,7 @@
+ // outsidesteps.go finds the steps a task's body names that a run's session is refused.
+ // Those steps are cloning a hub, writing hub-wide config and creating tasks on another hub;
+ // the operator or the hub orch takes them before the run starts.
++// A run may take the last two on a hub its own hub lists in creel.sandbox_hubs.
+ 
+ package boardengine
+ 
+@@ -10,6 +11,7 @@ import (
+ 	"slices"
+ 	"strings"
+ 
++	"github.com/Knatte18/loomyard/internal/creelconfig"
+ 	"github.com/Knatte18/loomyard/internal/shedrun"
+ )
+ 
+@@ -50,7 +52,8 @@ var outsideRunSteps = []struct {
+ // outsideRunStepsWarning returns the warning for a write that leaves task as it is, when task runs recipe.
+ // It is set when task is an open task whose body names a step a run's session is refused:
+ // cloning a hub, writing hub-wide config or creating tasks on another hub.
+-// It names each step found once and the operator or the hub orch as the one to take it before the run starts.
++// It names each step found once and the operator or the hub orch as the one to take a refused step before the run starts.
++// It also says that a run may write the config and create the tasks of a sandbox hub its own hub lists.
+ // It is empty for a note, a project, a done task and a body that names none of the steps.
+ // It is empty for a task whose run is a hardener run too, since such a run clones hubs inside its own worktree.
+ func outsideRunStepsWarning(task Task, recipe string) string {
+@@ -72,9 +75,10 @@ func outsideRunStepsWarning(task Task, recipe string) string {
+ 	if len(found) == 0 {
+ 		return ""
+ 	}
+-	return fmt.Sprintf("the body of task %q names %s, which a run's session is refused; "+
+-		"if its run is meant to take those steps, move them into the steps the operator or the hub orch takes before the run starts",
+-		task.Slug, strings.Join(found, ", "))
++	return fmt.Sprintf("the body of task %q names %s, which a run's session is refused, "+
++		"except that it may write the hub-wide config and create tasks of a hub its own hub lists in %s; "+
++		"if its run is meant to take a refused step, move it into the steps the operator or the hub orch takes before the run starts",
++		task.Slug, strings.Join(found, ", "), creelconfig.KeyName(creelconfig.SandboxHubsKey))
+ }
+ 
+ // addedStepsWarnings returns the steps warnings of one write, one line per task in after order, joined by newlines.
+diff --git a/internal/boardengine/outsidesteps_test.go b/internal/boardengine/outsidesteps_test.go
+index b37debc37..10b6e7cf9 100644
+--- a/internal/boardengine/outsidesteps_test.go
++++ b/internal/boardengine/outsidesteps_test.go
+@@ -112,8 +112,9 @@ func TestStepsWarningNamesTheStepsATaskBodyAsksOfItsRun(t *testing.T) {
+ 
+ 			want := ""
+ 			if tt.wantSteps != "" {
+-				want = fmt.Sprintf("the body of task \"filed\" names %s, which a run's session is refused; "+
+-					"if its run is meant to take those steps, move them into the steps the operator or the hub orch takes before the run starts", tt.wantSteps)
++				want = fmt.Sprintf("the body of task \"filed\" names %s, which a run's session is refused, "+
++					"except that it may write the hub-wide config and create tasks of a hub its own hub lists in creel.sandbox_hubs; "+
++					"if its run is meant to take a refused step, move it into the steps the operator or the hub orch takes before the run starts", tt.wantSteps)
+ 			}
+ 			if got != want {
+ 				t.Errorf("StepsWarning = %q; want %q", got, want)
+diff --git a/internal/boardengine/raddlefile_test.go b/internal/boardengine/raddlefile_test.go
+index ea85d00a9..a306078cf 100644
+--- a/internal/boardengine/raddlefile_test.go
++++ b/internal/boardengine/raddlefile_test.go
+@@ -181,8 +181,9 @@ func TestFileRaddle(t *testing.T) {
+ 				return part
+ 			}()},
+ 			wantProjectOf: map[string]string{"plan-s": ""},
+-			wantStepsWarning: `the body of task "plan-s" names cloning a hub, which a run's session is refused; ` +
+-				"if its run is meant to take those steps, move them into the steps the operator or the hub orch takes before the run starts",
++			wantStepsWarning: `the body of task "plan-s" names cloning a hub, which a run's session is refused, ` +
++				"except that it may write the hub-wide config and create tasks of a hub its own hub lists in creel.sandbox_hubs; " +
++				"if its run is meant to take a refused step, move it into the steps the operator or the hub orch takes before the run starts",
+ 		},
+ 	}
+ 	for _, tt := range tests {
+diff --git a/internal/boardengine/taskguard.go b/internal/boardengine/taskguard.go
+index a00af6e97..c9dd9403a 100644
+--- a/internal/boardengine/taskguard.go
++++ b/internal/boardengine/taskguard.go
+@@ -4,6 +4,7 @@
+ package boardengine
+ 
+ import (
++	"errors"
+ 	"fmt"
+ 
+ 	"github.com/Knatte18/loomyard/internal/agentname"
+@@ -29,11 +30,13 @@ func isOperatorOrOrchSession(strandName string) bool {
+ // checkTaskCreation refuses a net change that creates a task, for a run agent's strandName.
+ // triageStrand is the triage strand a triage record names and whose write passed its guard, "" for none;
+ // that strand creates tasks as its record allows.
++// sandboxOwnerRun, when set, reports whether the session is a run of another hub that owns this hub as a sandbox.
++// Such a run creates tasks as the operator does, and the check is read only once a task is created.
+ // A task is created when after holds one whose slug loaded holds no task for.
+ // A promote, a note upserted to kind task and a merge upserting a new task count;
+ // a note write and an edit of an existing task do not.
+ // It returns the first refusal in after's order.
+-func checkTaskCreation(strandName, triageStrand string, loaded, after []Task) error {
++func checkTaskCreation(strandName, triageStrand string, sandboxOwnerRun func() (bool, error), loaded, after []Task) error {
+ 	if !IsRunAgentSession(strandName) || (triageStrand != "" && strandName == triageStrand) {
+ 		return nil
+ 	}
+@@ -45,10 +48,29 @@ func checkTaskCreation(strandName, triageStrand string, loaded, after []Task) er
+ 	}
+ 	for _, task := range after {
+ 		if task.Kind == KindTask && !wasTask[task.Slug] {
+-			return fmt.Errorf("the run session %s cannot make %q a task: only the operator decides what becomes a task; "+
+-				"way forward: file the follow-up as a note with `lym board upsert` and \"kind\":\"note\", which the operator may promote",
+-				strandName, task.Slug)
++			return refuseTaskCreation(strandName, task.Slug, sandboxOwnerRun)
+ 		}
+ 	}
+ 	return nil
+ }
++
++// refuseTaskCreation refuses the run session strandName making slug a task.
++// It passes when sandboxOwnerRun reports the session a run of a hub that owns this hub as a sandbox.
++// A sandboxOwnerRun that fails refuses, naming its cause.
++func refuseTaskCreation(strandName, slug string, sandboxOwnerRun func() (bool, error)) error {
++	opening := fmt.Sprintf("the run session %s cannot make %q a task: only the operator decides what becomes a task", strandName, slug)
++	const fileNote = "file the follow-up as a note with `lym board upsert` and \"kind\":\"note\""
++	refusal := opening + "; way forward: " + fileNote + ", which the operator may promote"
++	if sandboxOwnerRun == nil {
++		return errors.New(refusal)
++	}
++	permitted, err := sandboxOwnerRun()
++	if err != nil {
++		return fmt.Errorf("%s; whether the session's hub owns this hub as a sandbox cannot be settled: %w; way forward: resolve the cause above, or %s",
++			opening, err, fileNote)
++	}
++	if permitted {
++		return nil
++	}
++	return errors.New(refusal)
++}
+diff --git a/internal/boardengine/taskguard_test.go b/internal/boardengine/taskguard_test.go
+index aec07dd6d..0cd626c36 100644
+--- a/internal/boardengine/taskguard_test.go
++++ b/internal/boardengine/taskguard_test.go
+@@ -4,6 +4,7 @@
+ package boardengine_test
+ 
+ import (
++	"errors"
+ 	"os"
+ 	"path/filepath"
+ 	"strings"
+@@ -15,6 +16,7 @@ import (
+ 
+ // TestTaskCreationGuard pins which writes a run agent's session may make.
+ // It also pins that the operator, the hub orch and an orch thread may create a task.
++// So may a run of a hub that owns the board's hub as a sandbox.
+ // A refused row leaves board.json byte-identical.
+ func TestTaskCreationGuard(t *testing.T) {
+ 	tiergate.Require(t, 0)
+@@ -24,14 +26,24 @@ func TestTaskCreationGuard(t *testing.T) {
+ 	existingTask := map[string]any{"slug": "existing", "title": "Existing", "kind": "task", "labels": []string{"bug"}}
+ 	existingNote := map[string]any{"slug": "idea", "title": "Idea", "kind": "note", "labels": []string{"bug"}}
+ 	newTask := map[string]any{"slug": "follow-up", "title": "Follow-up", "kind": "task", "labels": []string{"bug"}}
++	upsertNewTask := func(b *boardengine.Board) error {
++		_, err := b.UpsertTask(newTask)
++		return err
++	}
+ 
+ 	tests := []struct {
+ 		name       string
+ 		strandName string
+-		act        func(b *boardengine.Board) error
++		// sandboxOwnerRun is the board's Config.SandboxOwnerRun; nil sets none.
++		sandboxOwnerRun func() (bool, error)
++		act             func(b *boardengine.Board) error
+ 		// refused names the slug the refusal must name; empty means the write passes.
+ 		refused string
+ 	}{
++		{name: "a run of a hub that does not own this hub upserts a new task", strandName: runAgent, refused: "follow-up",
++			sandboxOwnerRun: func() (bool, error) { return false, nil }, act: upsertNewTask},
++		{name: "a run whose hub's sandbox list does not read upserts a new task", strandName: runAgent, refused: "follow-up",
++			sandboxOwnerRun: func() (bool, error) { return false, errors.New("creel.yaml does not read") }, act: upsertNewTask},
+ 		{name: "upsert a new task", strandName: runAgent, refused: "follow-up", act: func(b *boardengine.Board) error {
+ 			_, err := b.UpsertTask(newTask)
+ 			return err
+@@ -70,6 +82,13 @@ func TestTaskCreationGuard(t *testing.T) {
+ 			_, err := b.Rename("existing", "renamed")
+ 			return err
+ 		}},
++		{name: "a run of a hub that owns this hub as a sandbox upserts a new task", strandName: runAgent,
++			sandboxOwnerRun: func() (bool, error) { return true, nil }, act: upsertNewTask},
++		{name: "a run of a hub that owns this hub as a sandbox promotes a note", strandName: runAgent,
++			sandboxOwnerRun: func() (bool, error) { return true, nil }, act: func(b *boardengine.Board) error {
++				_, err := b.Promote("idea")
++				return err
++			}},
+ 		{name: "the operator creates a task", act: func(b *boardengine.Board) error {
+ 			_, err := b.UpsertTask(newTask)
+ 			return err
+@@ -108,6 +127,7 @@ func TestTaskCreationGuard(t *testing.T) {
+ 				t.Fatalf("read board.json: %v", err)
+ 			}
+ 			config.StrandName = tt.strandName
++			config.SandboxOwnerRun = tt.sandboxOwnerRun
+ 
+ 			err = tt.act(boardengine.New(config))
+ 
+diff --git a/internal/configcli/configcli.go b/internal/configcli/configcli.go
+index 7408549fe..b2458f150 100644
+--- a/internal/configcli/configcli.go
++++ b/internal/configcli/configcli.go
+@@ -33,6 +33,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/output"
++	"github.com/Knatte18/loomyard/internal/sandboxhub"
+ 	"github.com/Knatte18/loomyard/internal/shellguard"
+ 	"github.com/Knatte18/loomyard/internal/yamlengine"
+ )
+@@ -881,9 +882,10 @@ func touchesBoardSetting(module string, keys []string) bool {
+ }
+ 
+ // realHubWriteGuard returns the guard over l and the calling session's strand name from the environment.
++// It reads the machine's hubs for whether that session's hub owns l's hub as a sandbox.
+ func realHubWriteGuard(l *lymcwd.Location) func() (string, error) {
+ 	return func() (string, error) {
+-		return hubWriteRefusal(l, os.Getenv(agentname.StrandNameEnv))
++		return hubWriteRefusal(l, os.Getenv(agentname.StrandNameEnv), sandboxhub.RunMayWrite)
+ 	}
+ }
+ 
+diff --git a/internal/configcli/configcli_test.go b/internal/configcli/configcli_test.go
+index 294bb6293..1f59b9d3d 100644
+--- a/internal/configcli/configcli_test.go
++++ b/internal/configcli/configcli_test.go
+@@ -1553,6 +1553,10 @@ func TestDispatchLayers(t *testing.T) {
+ 	refusingGuard := func(hubFixture) func() (string, error) {
+ 		return func() (string, error) { return refused, nil }
+ 	}
++	// sandboxOf answers permitted for whether a session's hub owns the written hub as a sandbox.
++	sandboxOf := func(permitted bool) func(string, string) (bool, error) {
++		return func(string, string) (bool, error) { return permitted, nil }
++	}
+ 	// assertFile fails the test unless path holds want, or is absent when absent is true.
+ 	assertFile := func(t *testing.T, path, want string, absent bool) {
+ 		t.Helper()
+@@ -1631,7 +1635,17 @@ func TestDispatchLayers(t *testing.T) {
+ 			name: "default layer is refused from a slug-named session", module: "loom", layer: "default",
+ 			setFlags: []string{"review.max_bounces=2"}, seedBoard: loomTemplate(), wantCode: 1, wantErr: taskSession,
+ 			guard: func(fx hubFixture) func() (string, error) {
+-				return func() (string, error) { return hubWriteRefusal(fx.layout, taskSession) }
++				return func() (string, error) { return hubWriteRefusal(fx.layout, taskSession, sandboxOf(false)) }
++			},
++			check: func(t *testing.T, fx hubFixture, out string) {
++				assertJSONErrContains(t, out, "creel.sandbox_hubs")
++			},
++		},
++		{
++			name: "default layer is written from a run of a hub that owns this hub as a sandbox", module: "loom", layer: "default",
++			setFlags: []string{"review.max_bounces=2"}, seedBoard: loomTemplate(), prime: true, wantCommits: 1,
++			guard: func(fx hubFixture) func() (string, error) {
++				return func() (string, error) { return hubWriteRefusal(fx.layout, taskSession, sandboxOf(true)) }
+ 			},
+ 		},
+ 		{
+@@ -1875,7 +1889,7 @@ func TestDispatchLayers(t *testing.T) {
+ 			name: "machine layer set is refused from a slug-named session and leaves no file", module: "gate", layer: "machine",
+ 			setFlags: []string{"tier_parallel.tier0=8"}, seedBoard: gateTemplate(), wantCode: 1, wantErr: taskSession,
+ 			guard: func(fx hubFixture) func() (string, error) {
+-				return func() (string, error) { return hubWriteRefusal(fx.layout, taskSession) }
++				return func() (string, error) { return hubWriteRefusal(fx.layout, taskSession, sandboxOf(false)) }
+ 			},
+ 			check: func(t *testing.T, fx hubFixture, out string) {
+ 				assertFile(t, configengine.MachineFile(fx.board, "gate"), "", true)
+@@ -2108,7 +2122,14 @@ func TestDispatchLayers(t *testing.T) {
+ 			}
+ 			if row.prime {
+ 				// A `.git` directory marks the main worktree.
+-				if err := os.MkdirAll(filepath.Join(fx.layout.WorktreePath(), ".git"), 0o755); err != nil {
++				// HEAD, objects and refs make it a repository whose worktrees can be listed.
++				gitDir := filepath.Join(fx.layout.WorktreePath(), ".git")
++				for _, dir := range []string{"objects", "refs"} {
++					if err := os.MkdirAll(filepath.Join(gitDir, dir), 0o755); err != nil {
++						t.Fatalf("mark the worktree as the prime: %v", err)
++					}
++				}
++				if err := os.WriteFile(filepath.Join(gitDir, "HEAD"), []byte("ref: refs/heads/main\n"), 0o644); err != nil {
+ 					t.Fatalf("mark the worktree as the prime: %v", err)
+ 				}
+ 			}
+diff --git a/internal/configcli/doc.go b/internal/configcli/doc.go
+index e4bb6447d..be62829f8 100644
+--- a/internal/configcli/doc.go
++++ b/internal/configcli/doc.go
+@@ -37,6 +37,7 @@
+ // Every write path to the default or the machine layer is guarded.
+ // A write is refused from any worktree that is not the hub's prime.
+ // It is also refused from a session whose `LYM_STRAND_NAME` parses as a name carrying a slug.
++// A session that runs in another hub listing the written hub in `creel.sandbox_hubs` passes, as `sandboxhub` decides.
+ // The refusal names the way forward, leaves the file unchanged and opens no editor.
+ // A print, a worktree write and a local write never consult the guard.
+ // The guard stops a mistaken write, not a determined agent.
+diff --git a/internal/configcli/hubwide.go b/internal/configcli/hubwide.go
+index 41002057d..f85376f2c 100644
+--- a/internal/configcli/hubwide.go
++++ b/internal/configcli/hubwide.go
+@@ -21,6 +21,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/configengine"
+ 	"github.com/Knatte18/loomyard/internal/configreg"
+ 	"github.com/Knatte18/loomyard/internal/configsync"
++	"github.com/Knatte18/loomyard/internal/creelconfig"
+ 	"github.com/Knatte18/loomyard/internal/creelengine"
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
+@@ -63,12 +64,21 @@ type configDirs struct {
+ // hubWriteRefusal returns a refusal message when a hub-wide write from l must not go through, and "" when it may.
+ // A write is refused from a worktree that is not the hub's prime.
+ // It is refused from a session whose strandName parses as a name carrying a slug, wherever its worktree resolves.
++// Such a session passes when sandboxWrite reports it a run of another hub that owns l's hub as a sandbox.
++// A sandboxWrite that fails refuses the write, naming its cause.
+ // The hub orch's slug-free name and an empty name pass.
+ // The refusal guards a mistaken write, not a determined agent:
+ // it reads the strand name the caller passes and nothing else about the session.
+-func hubWriteRefusal(l *lymcwd.Location, strandName string) (string, error) {
++func hubWriteRefusal(l *lymcwd.Location, strandName string, sandboxWrite func(strandName, hubPath string) (bool, error)) (string, error) {
+ 	if agentname.TaskSlug(strandName) != "" {
+-		return fmt.Sprintf("a hub-wide config write is refused from the task session %s; way forward: the operator or the hub orch runs the write from the prime worktree", strandName), nil
++		permitted, err := sandboxWrite(strandName, l.HubPath)
++		if err != nil {
++			return fmt.Sprintf("a hub-wide config write is refused from the task session %s, since whether its hub owns this hub as a sandbox cannot be settled: %v; way forward: resolve the cause above and re-run, or have the operator or the hub orch run the write from the prime worktree", strandName, err), nil
++		}
++		if !permitted {
++			return fmt.Sprintf("a hub-wide config write is refused from the task session %s; way forward: the operator or the hub orch runs the write from the prime worktree, or lists this hub in %s of the session's own hub so its runs may write it",
++				strandName, creelconfig.KeyName(creelconfig.SandboxHubsKey)), nil
++		}
+ 	}
+ 	isPrime, err := fabricengine.IsPrimeWorktree(l)
+ 	if err != nil {
+diff --git a/internal/creelconfig/config.go b/internal/creelconfig/config.go
+index b9accefd7..d23c2a268 100644
+--- a/internal/creelconfig/config.go
++++ b/internal/creelconfig/config.go
+@@ -27,6 +27,9 @@ const trustedHubsKey = "trusted_hubs"
+ // TentedSlackDailyBytesKey is the creel.yaml key of the body bytes a hub's tented senders may post to Slack in a UTC day.
+ const TentedSlackDailyBytesKey = "tented_slack_daily_bytes"
+ 
++// SandboxHubsKey is the creel.yaml key listing, by shortname, the hubs of the machine this hub owns as sandboxes.
++const SandboxHubsKey = "sandbox_hubs"
++
+ // KeyName renders key, a key of creel.yaml, in full, as a message names it.
+ func KeyName(key string) string {
+ 	return configengine.KeyName(configModule, key)
+@@ -39,10 +42,13 @@ type Config struct {
+ 	TrustedHubs []string `yaml:"trusted_hubs"`
+ 	// TentedSlackDailyBytes is how many body bytes the hub's tented senders may post to Slack in one UTC day.
+ 	TentedSlackDailyBytes int64 `yaml:"tented_slack_daily_bytes"`
++	// SandboxHubs lists the shortnames of the hubs of the machine this hub owns as sandboxes.
++	// This hub's run sessions may write their hub-wide config and create tasks on their boards.
++	SandboxHubs []string `yaml:"sandbox_hubs"`
+ }
+ 
+ // ConfigSpec returns the creel module's layered-load spec.
+-// The module is hub-wide, and its keys grant authority over this hub's agents, so the local layer refuses it.
++// The module is hub-wide, and its keys set what authority this hub's agents obey or hold, so the local layer refuses it.
+ func ConfigSpec() configengine.Spec {
+ 	return configengine.Spec{
+ 		Name:     configModule,
+@@ -51,6 +57,7 @@ func ConfigSpec() configengine.Spec {
+ 		Categories: map[string]configengine.Category{
+ 			trustedHubsKey:           configengine.CategoryGuard,
+ 			TentedSlackDailyBytesKey: configengine.CategoryConfinement,
++			SandboxHubsKey:           configengine.CategoryGuard,
+ 		},
+ 	}
+ }
+diff --git a/internal/creelconfig/config_test.go b/internal/creelconfig/config_test.go
+index 7609ac464..cdf88807d 100644
+--- a/internal/creelconfig/config_test.go
++++ b/internal/creelconfig/config_test.go
+@@ -12,7 +12,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+-// TestLoadConfig covers the template's empty list, a hub value and malformed YAML returned as an error.
++// TestLoadConfig covers the template's empty lists, a hub's values and malformed YAML returned as an error.
+ func TestLoadConfig(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+@@ -22,10 +22,17 @@ func TestLoadConfig(t *testing.T) {
+ 		hub            string
+ 		want           []string
+ 		wantDailyBytes int64
++		wantSandboxes  []string
+ 		wantErr        bool
+ 	}{
+ 		{name: "TemplateValue", hub: "", want: []string{}, wantDailyBytes: 1048576},
+-		{name: "HubValue", hub: "trusted_hubs:\n  - Knatte18/loomyard\n  - Knatte18/other\ntented_slack_daily_bytes: 4096\n", want: []string{"Knatte18/loomyard", "Knatte18/other"}, wantDailyBytes: 4096},
++		{
++			name:           "HubValue",
++			hub:            "trusted_hubs:\n  - Knatte18/loomyard\n  - Knatte18/other\ntented_slack_daily_bytes: 4096\nsandbox_hubs:\n  - lyt\n  - cs\n",
++			want:           []string{"Knatte18/loomyard", "Knatte18/other"},
++			wantDailyBytes: 4096,
++			wantSandboxes:  []string{"lyt", "cs"},
++		},
+ 		{name: "MalformedYAML", hub: "trusted_hubs: [ly\n", wantErr: true},
+ 	}
+ 	for _, tt := range tests {
+@@ -57,6 +64,9 @@ func TestLoadConfig(t *testing.T) {
+ 			if got.TentedSlackDailyBytes != tt.wantDailyBytes {
+ 				t.Errorf("LoadConfig().TentedSlackDailyBytes = %d; want %d", got.TentedSlackDailyBytes, tt.wantDailyBytes)
+ 			}
++			if len(got.SandboxHubs) != len(tt.wantSandboxes) || (len(tt.wantSandboxes) > 0 && !reflect.DeepEqual(got.SandboxHubs, tt.wantSandboxes)) {
++				t.Errorf("LoadConfig().SandboxHubs = %v; want %v", got.SandboxHubs, tt.wantSandboxes)
++			}
+ 		})
+ 	}
+ }
+diff --git a/internal/creelconfig/doc.go b/internal/creelconfig/doc.go
+index 01f2b711b..9a8461280 100644
+--- a/internal/creelconfig/doc.go
++++ b/internal/creelconfig/doc.go
+@@ -1,7 +1,8 @@
+ // doc.go carries the package godoc for creelconfig.
+ 
+ // Package creelconfig owns the hub-wide creel.yaml.
+-// It names which other hubs' orch this hub obeys, and how many bytes the hub's tented senders may post to Slack a day.
++// It names which other hubs' orch this hub obeys and which hubs it owns as sandboxes.
++// It also bounds how many bytes the hub's tented senders may post to Slack a day.
+ //
+ // creel.trusted_hubs lists the trusted hubs by repository name, owner/repo.
+ // Each name is read from the hub's origin remote.
+@@ -11,6 +12,10 @@
+ // creel.tented_slack_daily_bytes bounds the body bytes the hub's tented senders post to Slack in one UTC day.
+ // It counts their posts through the relay and to another machine.
+ // It is classified confinement, so only the hub's default layer sets it.
++//
++// creel.sandbox_hubs lists, by shortname, the hubs of the machine this hub owns as sandboxes.
++// This hub's run sessions may write their hub-wide config and create tasks on their boards, as on no other hub.
++// The key is classified guard, since it grants this hub's agents authority over those hubs.
+ // KeyName renders a key in full for the messages that name it.
+ //
+ // LoadConfig degrades to the template when the hub holds no creel.yaml, so a hub with no file trusts no hub.
+diff --git a/internal/creelconfig/template.yaml b/internal/creelconfig/template.yaml
+index e32c220be..e89da4709 100644
+--- a/internal/creelconfig/template.yaml
++++ b/internal/creelconfig/template.yaml
+@@ -2,3 +2,5 @@
+ trusted_hubs: []
+ # body bytes the hub's tented senders may post to Slack, through the relay or to another machine, in one UTC day; a post that would pass it is refused
+ tented_slack_daily_bytes: 1048576
++# shortnames of the hubs of this machine this hub owns as sandboxes; this hub's run sessions may write their hub-wide config and create tasks on their boards
++sandbox_hubs: []
+diff --git a/internal/sandboxhub/sandboxhub.go b/internal/sandboxhub/sandboxhub.go
+new file mode 100644
+index 000000000..6d0a6690f
+--- /dev/null
++++ b/internal/sandboxhub/sandboxhub.go
+@@ -0,0 +1,96 @@
++// Package sandboxhub decides whether a run session of one hub may write another hub of the machine as a sandbox.
++// Such a write is one a run session is otherwise refused there:
++// writing its hub-wide config or creating tasks on its board.
++// A hub names the hubs it owns as sandboxes, by shortname, in its creel.sandbox_hubs,
++// and its run sessions make those writes on the hubs listed there alone, never on their own hub.
++// A run session is a session whose strand name carries a task slug; its shortname names the hub it runs in.
++// A shortname resolves per machine, so a sandbox hub is one beside the owning hub on the same machine.
++// The hub written must be the one the machine record holds under its shortname, so another clone of a sandbox is not one.
++// Like the refusals it lifts, the decision guards a mistaken write, not a determined agent:
++// it reads the strand name the caller passes and nothing else about the session.
++package sandboxhub
++
++import (
++	"fmt"
++	"path/filepath"
++	"slices"
++
++	"github.com/Knatte18/loomyard/internal/agentname"
++	"github.com/Knatte18/loomyard/internal/configengine"
++	"github.com/Knatte18/loomyard/internal/creelconfig"
++	"github.com/Knatte18/loomyard/internal/fabricengine"
++	"github.com/Knatte18/loomyard/internal/fabriclayout"
++	"github.com/Knatte18/loomyard/internal/hubregistry"
++	"github.com/Knatte18/loomyard/internal/standalonestate"
++)
++
++// Permits reports whether strandName is a run session of a hub whose sandbox list names target.
++// target is the shortname of the hub written.
++// sandboxesOf answers the sandbox list of the hub of a shortname, and its error is returned.
++// It reports false and reads no list for a name that does not parse or carries no task slug.
++// It does the same for an empty target and for a target that is the session's own hub.
++func Permits(strandName, target string, sandboxesOf func(owner string) ([]string, error)) (bool, error) {
++	name, err := agentname.Parse(strandName)
++	if err != nil || name.Slug == "" || target == "" || name.Shortname == target {
++		return false, nil
++	}
++	sandboxes, err := sandboxesOf(name.Shortname)
++	if err != nil {
++		return false, err
++	}
++	return slices.Contains(sandboxes, target), nil
++}
++
++// RunMayWrite reports Permits for a write into the hub at hubPath.
++// It reads that hub's shortname from its Bolt record; a hub with none is no sandbox.
++// It reads the sandbox list from the creel.yaml of the session's hub.
++// The machine record of hubs under the per-user state directory locates that hub by shortname.
++// A listed shortname permits the write only when that record holds it at hubPath.
++// A state directory, record or config that does not read is an error naming its cause.
++// A listed shortname the record does not hold at hubPath, as its one hub, is an error too.
++func RunMayWrite(strandName, hubPath string) (bool, error) {
++	target, _ := fabricengine.ReadShortname(fabriclayout.BoltDir(hubPath))
++	permitted, err := Permits(strandName, target, recordedSandboxes)
++	if err != nil || !permitted {
++		return false, err
++	}
++	recorded, err := recordedHub(target)
++	if err != nil {
++		return false, err
++	}
++	if filepath.Clean(recorded) != filepath.Clean(hubPath) {
++		return false, fmt.Errorf("the machine record holds the hub %s at %s, not at %s; way forward: write the recorded hub, or remove the extra clone",
++			target, recorded, hubPath)
++	}
++	return true, nil
++}
++
++// recordedHub answers the path of the one hub on this machine that recorded shortname.
++func recordedHub(shortname string) (string, error) {
++	stateDir, err := standalonestate.UserStateDir()
++	if err != nil {
++		return "", fmt.Errorf("read the per-user state directory to find the hub %s: %w", shortname, err)
++	}
++	records, err := hubregistry.Open(stateDir)
++	if err != nil {
++		return "", fmt.Errorf("open the machine record of hubs to find the hub %s: %w", shortname, err)
++	}
++	hubPath, err := records.Lookup(shortname)
++	if err != nil {
++		return "", fmt.Errorf("find the hub %s: %w", shortname, err)
++	}
++	return hubPath, nil
++}
++
++// recordedSandboxes answers creel.sandbox_hubs of the hub on this machine that recorded the shortname owner.
++func recordedSandboxes(owner string) ([]string, error) {
++	hubPath, err := recordedHub(owner)
++	if err != nil {
++		return nil, err
++	}
++	cfg, err := creelconfig.LoadConfig(configengine.Dirs{Board: fabriclayout.BoltDir(hubPath)})
++	if err != nil {
++		return nil, fmt.Errorf("read %s of the hub %s: %w", creelconfig.KeyName(creelconfig.SandboxHubsKey), owner, err)
++	}
++	return cfg.SandboxHubs, nil
++}
+diff --git a/internal/sandboxhub/sandboxhub_test.go b/internal/sandboxhub/sandboxhub_test.go
+new file mode 100644
+index 000000000..1fec215b0
+--- /dev/null
++++ b/internal/sandboxhub/sandboxhub_test.go
+@@ -0,0 +1,139 @@
++// sandboxhub_test.go covers the decision of whether a run session may write another hub, and its reading of hubs on disk.
++
++package sandboxhub_test
++
++import (
++	"errors"
++	"os"
++	"path/filepath"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/configengine"
++	"github.com/Knatte18/loomyard/internal/fabricengine"
++	"github.com/Knatte18/loomyard/internal/fabriclayout"
++	"github.com/Knatte18/loomyard/internal/hubregistry"
++	"github.com/Knatte18/loomyard/internal/sandboxhub"
++	"github.com/Knatte18/loomyard/internal/standalonestate"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// TestPermits pins which sessions may write which hub, given the sandbox list of each owning hub.
++func TestPermits(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	listUnreadable := errors.New("creel.yaml does not read")
++	tests := []struct {
++		name       string
++		strandName string
++		target     string
++		// sandboxes is the list the session's hub answers; listErr fails the read instead.
++		sandboxes []string
++		listErr   error
++		want      bool
++		// wantRead says whether the session hub's list is read at all.
++		wantRead bool
++		wantErr  error
++	}{
++		{name: "RunOfOwnerWritesListedSandbox", strandName: "ly:some-task:darn", target: "lyt", sandboxes: []string{"cs", "lyt"}, want: true, wantRead: true},
++		{name: "OrchThreadOfOwnerWritesListedSandbox", strandName: "ly:some-task:orch", target: "lyt", sandboxes: []string{"lyt"}, want: true, wantRead: true},
++		{name: "RunOfOwnerOnUnlistedHub", strandName: "ly:some-task:darn", target: "other", sandboxes: []string{"lyt"}, wantRead: true},
++		{name: "RunOnItsOwnHubListedAsSandbox", strandName: "ly:some-task:darn", target: "ly", sandboxes: []string{"ly"}},
++		{name: "SlugFreeSession", strandName: "ly:orch", target: "lyt", sandboxes: []string{"lyt"}},
++		{name: "OperatorWithNoStrandName", strandName: "", target: "lyt", sandboxes: []string{"lyt"}},
++		{name: "HubWithNoShortname", strandName: "ly:some-task:darn", target: "", sandboxes: []string{"lyt"}},
++		{name: "ListUnreadable", strandName: "ly:some-task:darn", target: "lyt", listErr: listUnreadable, wantRead: true, wantErr: listUnreadable},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			read := false
++			sandboxesOf := func(owner string) ([]string, error) {
++				read = true
++				if owner != "ly" {
++					t.Errorf("sandboxesOf(%q); want the session's hub ly", owner)
++				}
++				return tt.sandboxes, tt.listErr
++			}
++
++			got, err := sandboxhub.Permits(tt.strandName, tt.target, sandboxesOf)
++
++			if got != tt.want || !errors.Is(err, tt.wantErr) {
++				t.Errorf("Permits(%q, %q) = %v, %v; want %v, %v", tt.strandName, tt.target, got, err, tt.want, tt.wantErr)
++			}
++			if read != tt.wantRead {
++				t.Errorf("Permits(%q, %q) read the list = %v; want %v", tt.strandName, tt.target, read, tt.wantRead)
++			}
++		})
++	}
++}
++
++// TestRunMayWrite drives the decision over hubs on disk.
++// It reads a machine record of hubs, Bolt shortname records and a creel.yaml.
++// It is not parallel: it sets the per-user state directory through the environment.
++func TestRunMayWrite(t *testing.T) {
++	tiergate.Require(t, 0)
++
++	stateDir := t.TempDir()
++	t.Setenv(standalonestate.StateHomeEnv, stateDir)
++	userStateDir, err := standalonestate.UserStateDir()
++	if err != nil {
++		t.Fatalf("UserStateDir() = %v; want nil", err)
++	}
++	// newHub makes a hub whose Bolt record reads shortname and whose creel.yaml holds creel, when it is not empty.
++	newHub := func(shortname, creel string) string {
++		t.Helper()
++		hub := t.TempDir()
++		bolt := fabriclayout.BoltDir(hub)
++		if err := os.MkdirAll(configengine.ConfigDir(bolt), 0o755); err != nil {
++			t.Fatalf("MkdirAll(config dir) = %v; want nil", err)
++		}
++		if err := fabricengine.WriteShortname(bolt, shortname); err != nil {
++			t.Fatalf("WriteShortname(%q) = %v; want nil", shortname, err)
++		}
++		if creel != "" {
++			if err := os.WriteFile(configengine.ConfigFile(bolt, "creel"), []byte(creel), 0o644); err != nil {
++				t.Fatalf("write creel.yaml = %v; want nil", err)
++			}
++		}
++		return hub
++	}
++	owner := newHub("ly", "sandbox_hubs:\n  - lyt\n  - lyu\n")
++	sandbox := newHub("lyt", "")
++	secondClone := newHub("lyt", "")
++	unrecorded := newHub("lyu", "")
++	other := newHub("other", "")
++	records, err := hubregistry.Open(userStateDir)
++	if err != nil {
++		t.Fatalf("hubregistry.Open() = %v; want nil", err)
++	}
++	for _, entry := range []hubregistry.Entry{{HubPath: owner, Shortname: "ly"}, {HubPath: sandbox, Shortname: "lyt"}} {
++		if err := records.Record(entry); err != nil {
++			t.Fatalf("Record(%s) = %v; want nil", entry.Shortname, err)
++		}
++	}
++
++	tests := []struct {
++		name       string
++		strandName string
++		hubPath    string
++		want       bool
++		wantErr    bool
++	}{
++		{name: "RunOfOwnerWritesListedSandbox", strandName: "ly:some-task:darn", hubPath: sandbox, want: true},
++		{name: "RunOfOwnerOnUnlistedHub", strandName: "ly:some-task:darn", hubPath: other},
++		{name: "SecondCloneOfAListedSandbox", strandName: "ly:some-task:darn", hubPath: secondClone, wantErr: true},
++		{name: "ListedSandboxTheRecordLacks", strandName: "ly:some-task:darn", hubPath: unrecorded, wantErr: true},
++		{name: "HubWithNoShortnameRecord", strandName: "ly:some-task:darn", hubPath: filepath.Join(t.TempDir(), "bare")},
++		{name: "RunOfHubTheRecordLacks", strandName: "zz:some-task:darn", hubPath: sandbox, wantErr: true},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			got, err := sandboxhub.RunMayWrite(tt.strandName, tt.hubPath)
++
++			if got != tt.want || (err != nil) != tt.wantErr {
++				t.Errorf("RunMayWrite(%q, %s) = %v, %v; want %v and an error %v", tt.strandName, tt.hubPath, got, err, tt.want, tt.wantErr)
++			}
++		})
++	}
++}
+diff --git a/internal/sandboxhub/testmain_test.go b/internal/sandboxhub/testmain_test.go
+new file mode 100644
+index 000000000..71e732dde
+--- /dev/null
++++ b/internal/sandboxhub/testmain_test.go
+@@ -0,0 +1,15 @@
++// testmain_test.go runs the package's tests under tmuxkit.Main,
++// so their temp files live in the process run directory and go with it.
++
++package sandboxhub_test
++
++import (
++	"os"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/testkit/tmuxkit"
++)
++
++func TestMain(m *testing.M) {
++	os.Exit(tmuxkit.Main(m))
++}
+diff --git a/plugins/ly/skills/board/SKILL.md b/plugins/ly/skills/board/SKILL.md
+index 6a698b4ed..0802c59e9 100644
+--- a/plugins/ly/skills/board/SKILL.md
++++ b/plugins/ly/skills/board/SKILL.md
+@@ -149,7 +149,9 @@ An upsert, `upsert-batch`, `merge` or promote adds a `warning` key when it leave
+ writing hub-wide config or creating tasks on another hub, and the task is new, its body changed or it did not warn before,
+ as a note made a task, a task an upsert reopens or a task moved off the `hardener` recipe does not.
+ A reopen through `set-status` adds no warning.
+-A run's session is refused those steps, so move them into the steps the operator or the hub orch takes before the run starts.
++A run's session is refused those steps,
++except that it may write the hub-wide config and create tasks of a hub its own hub lists in `creel.sandbox_hubs`.
++Move a refused step into the steps the operator or the hub orch takes before the run starts.
+ 
+ Rename an entry, keeping every other field and rewriting the old slug in every other entry's `depends_on`:
+ 
