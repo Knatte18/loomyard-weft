@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T19:57:42Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T19:58:29Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## F1 harness-gap-survey-decisions
+
+- 12-13 19:58 board-write by ly:orch: changed F1 harness-gap-survey-decisions: body
 
 ## T5 gui-sketches
 
