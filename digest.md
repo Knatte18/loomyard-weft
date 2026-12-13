@@ -3,8 +3,9 @@
 The important events of the 24 hours up to 2026-12-13T17:40:30Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## tent-git-host-runs
+## T4 tent-git-host-runs
 
+- 12-13 17:40 board-write by operator: replaced the decision record of T4 tent-git-host-runs
 - 12-13 17:40 settle by ly:orch: decision add: ResetMoving takes its floor from the caller, because Recorded from the parent's earlier answer to Plan-Write (#7821): webster-reset rewinds Master's own branch, where no floor exists, and refusing it would break the reset (F10.1).
 - 12-13 17:40 board-write by operator: replaced the decision record of T4 tent-git-host-runs
 - 12-13 17:40 settle by ly:orch: decision add: Wrapped host-git runs stay under the freeze, because The host runner runs git on behalf of a tented agent, the case the freeze guards: an exemption would let a tampered hook run on the host. Keeping the entry also keeps this part's pattern changes to the declared ones (F5).
