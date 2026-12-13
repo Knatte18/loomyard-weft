@@ -6171,3 +6171,4 @@
 {"time":"2026-12-13T15:25:18.246880273Z","id":"1e8a4c5685f3d60a","machine":"neve","actor":"arbiter","slug":"sandbox-hub-writes-from-runs","kind":"settle","what":"driver restep at awaiting of Code-Bouncer: arbiter resume","why":"","class":"lym-settle"}
 {"time":"2026-12-13T15:25:22.121422992Z","id":"6f6f1bf203f4e84a","machine":"neve","actor":"ly:orch","handle":"T4","slug":"account-links-tent-guard","kind":"board-write","what":"created T4 account-links-tent-guard (task)","why":""}
 {"time":"2026-12-13T15:25:23.667513868Z","id":"e5cd5ba259c66cdf","machine":"neve","actor":"ly:orch","handle":"T4","slug":"account-links-tent-guard","kind":"board-write","what":"changed T4 account-links-tent-guard: released, status draft → none","why":""}
+{"time":"2026-12-13T15:25:23.866740847Z","id":"62b6259570dcd1da","machine":"neve","actor":"ly:DOBBY","slug":"account-links-tent-guard","kind":"run-start","what":"started the run's first pass","why":""}
