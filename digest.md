@@ -1,21 +1,22 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T13:11:30Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T13:13:08Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## E3 bolt-squash-dail-followup-fedcc1
-
-- 12-13 13:11 board-write by ly:triage: changed E3 bolt-squash-dail-followup-fedcc1: triage_skip, because Triage of note bolt-squash-dail-followup-fedcc1: rule 8, the note needs the operator's input before any work.
-- 12-13 11:30 board-write by operator: created E3 bolt-squash-dail-followup-fedcc1 (note)
 
 ## agents-never-write-autorun-files
 
+- 12-13 13:13 settle by ly:AUTONOMY: started an answerer for question #7733 from ly:agents-never-write-autorun-files:darn, because the answerer-start row gives lym the start at the run's level
 - 12-13 13:11 run-start by ly:DOBBY: started the run's first pass
 - 12-13 13:10 run-start by ly:DOBBY: started the run's first pass
 - 12-13 12:26 board-write by ly:orch: changed T7 agents-never-write-autorun-files: released, status draft → none
 - 12-13 12:26 board-write by ly:orch: changed T7 agents-never-write-autorun-files: depends_on, handle E2 → T7, kind note → task, status none → draft
 - 12-13 12:26 board-write by ly:orch: changed E2 agents-never-write-autorun-files: profile none → light, recipe none → darn
 - 12-13 11:55 board-write by ly:orch: created E2 agents-never-write-autorun-files (note)
+
+## E3 bolt-squash-dail-followup-fedcc1
+
+- 12-13 13:11 board-write by ly:triage: changed E3 bolt-squash-dail-followup-fedcc1: triage_skip, because Triage of note bolt-squash-dail-followup-fedcc1: rule 8, the note needs the operator's input before any work.
+- 12-13 11:30 board-write by operator: created E3 bolt-squash-dail-followup-fedcc1 (note)
 
 ## git-under-tent-freeze
 
