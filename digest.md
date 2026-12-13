@@ -1,17 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T14:05:15Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T14:05:17Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## archive-tag-origin-expiry
-
-- 12-13 13:51 landing by ly:DOBBY: archive-tag-origin-expiry: landed as a86320ef3e6c
-- 12-13 13:51 board-write by operator: removed T2 archive-tag-origin-expiry
-- 12-13 13:04 run-start by ly:DOBBY: started the run's first pass
-- 12-13 13:04 board-write by operator: created T2 archive-tag-origin-expiry (task)
 
 ## agents-never-write-autorun-files
 
+- 12-13 14:05 landing by ly:DOBBY: agents-never-write-autorun-files: landed as 5fb00eee6e38
 - 12-13 13:43 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-13 13:43 settle by tackler: driver restep at failed of Code-Burler-Fix: tackler resume, to Code-Burler-Fix
 - 12-13 13:43 settle by tackler: driver spawn at failed of Code-Burler-Fix: tackler spawned, to attempt-1
@@ -28,6 +22,13 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 12:26 board-write by ly:orch: changed T7 agents-never-write-autorun-files: depends_on, handle E2 → T7, kind note → task, status none → draft
 - 12-13 12:26 board-write by ly:orch: changed E2 agents-never-write-autorun-files: profile none → light, recipe none → darn
 - 12-13 11:55 board-write by ly:orch: created E2 agents-never-write-autorun-files (note)
+
+## archive-tag-origin-expiry
+
+- 12-13 13:51 landing by ly:DOBBY: archive-tag-origin-expiry: landed as a86320ef3e6c
+- 12-13 13:51 board-write by operator: removed T2 archive-tag-origin-expiry
+- 12-13 13:04 run-start by ly:DOBBY: started the run's first pass
+- 12-13 13:04 board-write by operator: created T2 archive-tag-origin-expiry (task)
 
 ## tented-reed-builders-unrouted
 
