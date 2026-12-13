@@ -9,7 +9,7 @@
      {{.lens_list}} is the fixer fan's lenses as one bullet per lens in fan order;
      {{.lens_report_path}} is the path each fork's report is saved at;
      and {{.lens_report_spec_path}} is the deployed spec of that report's format.
-lym-stencil: sha256=d07c33656cf3c0c863ce505a01556af5d8df227087eb7d24a068a5ce10d20210 build=9128f0e55bb73ba921833af1fd8d10efa3b31f8e time=2026-12-13T17:49:31Z -->
+lym-stencil: sha256=281d619003a72585c1231c3a6f8f3509df00e9fbf5a7d7847e8d964ba4010b7a build=bbd918bc89c4c8372926878b5f33261300e96fdc time=2026-12-13T18:19:31Z -->
 ## Self-check of your fix by forks (BLOCKING — after every fix, before the fixer-report)
 
 Once every finding has its disposition and every change is made, and before you write the fixer-report, run this procedure once.
@@ -51,7 +51,10 @@ Copy these lines verbatim into every fork's prompt, ahead of its lens text.
   with `git init`, or with `git clone` or `git worktree add` run from such a throwaway repository;
   a push from it may go only to another such repository, by its path or by a remote you pointed there,
   and after any `ln`, any `git remote` change run under `--git-dir` or `--work-tree` or after a bare `cd` or `cd -`,
-  or any git config key starting `remote.`, `url.`, `branch.`, `include.` or `includeif.`, every push breaks this rule.
+  or any git config key starting `remote.`, `url.`, `branch.`, `include.` or `includeif.`,
+  or any `$` or backquote the command does not resolve in a key given to `git config`, `-c`, `--config-env`
+  or git clone `-c` or `--config`, or unquoted in a `git config` option or option value,
+  in a word before git's subcommand or in a git clone setting, every push breaks this rule.
   In every git command name a throwaway repository by its literal path,
   or by a shell variable the same command set to it beforehand in a plain `NAME=value` segment,
   as in `d=.scratch/gitcheck-<lens>; git -C $d commit`;
