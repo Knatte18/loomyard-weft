@@ -21,7 +21,7 @@
      self_check is a required marker, the body of Step 5, filled by internal/loomengine's PlanTable.
      It carries the fragment that has the writer run the validator or, when the row's gate has a cold fixer, the one that has it run none.
      The subagent_model marker is declared by the Claude engine block the stencil includes, and filled from loom.subagent_model.
-lym-stencil: sha256=44258497ba118b4305285ce132869f9c2ecaf8a116e205fdc894076b37730850 build=42697e5dbd2dd3386e4d306149510618c5bfa751 time=2026-12-13T15:33:12Z -->
+lym-stencil: sha256=2b2b5b7a5eb5239f5cec41a8a87f14584e94eddde32fa45a0420e188fe0ef9ef build=7506da0d26ebb3f79dcb96f0f41d7266f653e9c3 time=2026-12-13T16:37:22Z -->
 
 # Plan — read the decision record, write a plan-format flat-card plan
 
@@ -58,6 +58,8 @@ The route admits a drop of an own-entry step only: no other decided step is drop
 A task session's write to a hub-wide config module, one `lym config --help` lists as hub-wide, is refused on its own hub,
 and on any hub its own hub does not list in `creel.sandbox_hubs`.
 A hub so listed takes the write from the run in that hub's prime worktree.
+That hub still refuses the run a write of its `creel` config.
+The hub orch or the operator applies such a write from the prime worktree.
 No card makes a refused write: a decision that asks the run for one goes to your parent,
 to record that the hub orch or the operator applies it from the prime worktree.
 

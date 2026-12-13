@@ -24,7 +24,7 @@
      The subagent_model marker is declared by the Claude engine block the stencil includes, and filled from loom.subagent_model.
      The literal `{` / `}` characters around {{.slug}} in the board-read example below are ordinary JSON punctuation, not template syntax;
      only `{{` begins a template action.
-lym-stencil: sha256=43527bc63c7ab5160adb06bacab31a5cf1585c86edf266ce0980c7d192294c8d build=42697e5dbd2dd3386e4d306149510618c5bfa751 time=2026-12-13T15:33:12Z -->
+lym-stencil: sha256=6fc7a9e935476c7bc90481705b5185b48eccd98545eacc3341cfb127c13d8a6a build=7506da0d26ebb3f79dcb96f0f41d7266f653e9c3 time=2026-12-13T16:37:22Z -->
 
 # Discussion — interview, then write the decision record
 
@@ -125,6 +125,8 @@ A follow-up a decision files goes on the board as a note, never as a task, and n
 A task session's write to a hub-wide config module, one `lym config --help` lists as hub-wide, is refused on its own hub,
 and on any hub its own hub does not list in `creel.sandbox_hubs`.
 A hub so listed takes the write from the run in that hub's prime worktree.
+That hub still refuses the run a write of its `creel` config.
+The hub orch or the operator applies such a write from the prime worktree.
 A decision that changes a setting the run is refused names the hub orch or the operator, working from the prime worktree, as the one who applies it, never the run.
 
 ## Step 4 — How to get answers

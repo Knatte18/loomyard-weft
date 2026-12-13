@@ -5,7 +5,7 @@
      They render it unchanged into each half's instruction directory.
      The reviewer step names its path as the format it writes; the fixer seat names its path as the format it reads.
      It carries no marker, so it names no path of either half.
-lym-stencil: sha256=20b1ced1378809a15b84b4077e9a57481d7a71d23bc2940928fcc97d5dcce8e1 build=42697e5dbd2dd3386e4d306149510618c5bfa751 time=2026-12-13T15:33:12Z -->
+lym-stencil: sha256=3a99568d46c082d1d7a3096549e69ae2c3125a6a5669f6a64fd3fb5621ef05e5 build=7506da0d26ebb3f79dcb96f0f41d7266f653e9c3 time=2026-12-13T16:37:22Z -->
 
 ## Review-file format
 
@@ -59,6 +59,8 @@ Frontmatter rules, all strict:
 - A `fix` never asks for a write to a hub-wide config module, one `lym config --help` lists as hub-wide, of the run's own hub,
   or of any hub its own hub does not list in `creel.sandbox_hubs`: a task session's write there is refused.
   A hub so listed takes the write from the run in that hub's prime worktree.
+  That hub still refuses the run a write of its `creel` config.
+  The hub orch or the operator applies such a write from the prime worktree.
   A finding that needs a refused write is raised as class `decision`,
   with a `fix` that names the setting and its value for the hub orch or the operator to apply from the prime worktree.
 - A finding on an aggregate, such as a net count of lines, names in its `fix` the measurable bar that closes it, the count it starts from and the target,

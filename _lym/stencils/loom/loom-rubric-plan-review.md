@@ -4,7 +4,7 @@
      It is a marker VALUE, never a template: its only markers are the ones ReadRubric fills.
      ReadRubric fills gate_tiers from the hub's gate.yaml tiers and gate lists, or with none.
      internal/stencil's StripLeadingComment removes this leading comment before either consumer sees it.
-lym-stencil: sha256=75a5c99a59816c137d3c164b72fd2087624f1c8e3fc9ff77b9be421101c50565 build=42697e5dbd2dd3386e4d306149510618c5bfa751 time=2026-12-13T15:33:12Z -->
+lym-stencil: sha256=1fb1e202618b8094ae588028876e8af181a810c5b0afd3e3134520b3e0cac7e6 build=7506da0d26ebb3f79dcb96f0f41d7266f653e9c3 time=2026-12-13T16:37:22Z -->
 
 # Plan-Review rubric
 
@@ -85,6 +85,7 @@ Do not flag any of the following as a finding:
   or of any hub its own hub does not list in `creel.sandbox_hubs`, is a finding of class `decision`:
   a task session's write there is refused, so the fix names the setting and its value for the hub orch or the operator to apply from the prime worktree.
   A hub so listed takes the write from the run in that hub's prime worktree.
+  That hub still refuses the run a write of its `creel` config, so a card that writes it is such a finding too.
 - **A repository-wide intent.**
   A card whose `**Intent:**` covers every instance of one kind across the repository needs a search that proves its targets complete.
   It is a finding when its Intent names no repository search that found its targets.
