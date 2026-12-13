@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T18:18:14Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T18:18:27Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## triage-quiet-period
 
+- 12-13 18:18 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
 - 12-13 18:18 settle by arbiter: circling continue: Code-Bouncer round 2, its segment's extra round past the hard cap granted, because Budget escalation at the round-2 hard cap: the one open BLOCKING entry triage-batch-min-meaning-change-no-reinterpretation is one fixer round short of closing. The board run_settings half is built (1eba45e7b) and F2 is closed; the verifier's remaining defect is a single parse bug in FlagProfileTriageBatchCap (internal/dobbyengine/reinterpret.go), which unmarshals profiles.yaml into a four-level map, so the template's defaults block of scalar strings (defaults: {tapestry: solid}) fails the parse and applyReinterpretations fails the reconcile walk. The fix is to skip the defaults key or non-map values and pin a test row with a defaults block. Live gate green, inputs read.
 - 12-13 17:57 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-13 17:57 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
