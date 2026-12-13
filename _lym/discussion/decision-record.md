@@ -242,6 +242,12 @@ The guide gains the line that inside a tent such a repair escalates, as one no `
 A tented orch cannot run a `lym fabric` verb that writes the code store, and a tented darn writer cannot add or remove bench pairs; the operator does that from a host shell.
 A tented `lym beam ready` or `merge-parent` judges on tracking refs as old as the last fetch outside the tent.
 
+### Added after Discussion (parent, 2026-12-13): This part makes the strand-broker pattern change for fabric-merge
+
+Decision: tent-git-host-runs lands before tent-git-shim-broker and is the first to send caller text through the broker, so it changes PATTERN-strand-broker's line 'No request carries caller text...' to allow caller text only where a request's kind states it: the fabric-merge kind's step and merge-stage's paths, which the handler checks against host-read facts before acting. tent-git-shim-broker extends the same line for the git request.
+
+Rationale: The pattern must hold at every landing; this part's landing is the first that breaks the old line.
+
 ## Constraints
 
 - `PATTERN-strand-broker`: the broker places the caller by credentials and identity record, never by a name it sends; D5's git request and D10's `fabric-merge` kind carry caller text, which the entry's change in `## PATTERN changes` states.
@@ -302,3 +308,4 @@ A tented `lym beam ready` or `merge-parent` judges on tracking refs as old as th
 
 - `PATTERN-tent-exits` — changes: Reaching outside from a tent: network only via tenter's proxy, routes holding credentials; no lym credential readable but one an older lym writes mid-session; Slack within creel's daily budget, no mail to untented strands; no GitHub write but the host's `webster-reset` push. (test)
 - `PATTERN-lym-files` — changes: Placing a file, temp dir, lock or link: tracked under `_lym`; cache under `.lym`; machine-wide and session-unreachable worktree state under the user state dir; named only by `lymdirs`; temp via `lymtemp` bar host stage dirs in `lym-host`; locks via `lock`, links via `fslink`. (test)
+- `PATTERN-strand-broker` — changes: No request carries a key, a command line, an argv or an environment, or caller text bar what its kind states: fabric-merge's step and merge-stage's paths, checked against facts read on the host. None starts an orchestrator. — added after Discussion (parent, 2026-12-13)
