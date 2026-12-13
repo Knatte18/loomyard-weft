@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T17:52:40Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T17:52:41Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T10 autorun-files-read-only-policy
@@ -504,6 +504,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-13 17:52 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-13 17:52 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-13 17:51 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-13 17:45 board-write by operator: changed T2 sandbox-creel-exception-text: depends_on; removed T9 keep-warm-cap-test-seam; removed T10 fixer-commit-staged-sweep
