@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T11:36:11Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T11:36:12Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T6 git-under-tent-freeze
 
+- 12-13 11:36 board-write by ly:orch: changed T6 git-under-tent-freeze: released, status draft → none
 - 12-13 11:36 board-write by ly:orch: changed T6 git-under-tent-freeze: depends_on
 - 12-13 11:32 board-write by ly:orch: changed T6 git-under-tent-freeze: profile none → solid, project none → closed-area, recipe none → darn
 - 12-13 11:32 board-write by ly:orch: changed T6 git-under-tent-freeze: handle E4 → T6, kind note → task, status none → draft
