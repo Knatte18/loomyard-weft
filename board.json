@@ -126,7 +126,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Aim\n\nProve live that KWin's `callDBus` reaches the exported `org.loomyard.KWinPlace.Report` method,\nthe session-bus back channel kwinplace-no-user-journal landed without a live run.\nIts arbiter accepted that gap (finding F3 of round 1 at Code-Bouncer),\nrelying on the journal fallback the decision record keeps.\n\n## Who runs what\n\nThe writer cannot reach the session bus or a live KWin session from its pane, so the operator runs the trials from a host shell:\n\n1. On a Plasma 6 Wayland desktop, from the lym repository checkout on `main` after the landing:\n   `lym gate test --tier 3 ./internal/kwinplace -- -run TestContract_TheRealKWinAnswersAsRecorded`\n2. On the domain-user machine whose UID sends KWin's script markers to the system journal (issue #445),\n   after updating lym there: `lym reed retile` in a hub with live panes, and whether the panes tile.\n\nCap: one run of each, no repeats.\nThe writer asks the operator for each run, waits for the output pasted back,\nand commits a report of what was run, where, and what it answered.\nThe writer runs neither command itself and changes no code;\na failure becomes a bug note naming the output.\n",
-      "status": "running · Darn-Write",
+      "status": "running · Code-Bouncer",
       "created": "2026-12-11T18:57:55Z",
       "revised": "2026-12-11T19:26:42Z",
       "released": "2026-12-11T19:26:54Z",
@@ -423,30 +423,10 @@
     },
     {
       "id": 2792,
-      "handle": "B1",
+      "handle": "T10",
       "slug": "fixer-commit-staged-sweep",
-      "title": "Burler fixer per-finding commit sweeps in files an earlier finding left staged by git rm",
-      "kind": "note",
-      "labels": [
-        "bug",
-        "burler"
-      ],
-      "issues": [
-        448
-      ],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Imported from [issue #448](https://github.com/Knatte18/loomyard/issues/448).\n\n## What happened\n\nA burler code fixer (round 1) commits once per finding.\nThe friction note:\n\n\u003e Files removed with `git rm` for one finding stayed staged, and the next finding's `git add \u003cpaths\u003e \u0026\u0026 git commit` swept them into its commit.\n\u003e The commit does not build alone and cannot be rewritten here.\n\u003e The per-finding commit rule would have held with a `git diff --cached --stat` check before each commit, or with `rm` in place of `git rm`.\n\n## Why it is abnormal\n\nThe branch now holds a commit that mixes two findings and does not build on its own.\nAmending is refused in lym sessions, so the fixer cannot repair it.\n\n## What to do\n\nIn the fixer's commit instructions, require a `git diff --cached --stat` check before each per-finding commit, or a pathspec commit (`git commit -- \u003cpaths\u003e`) that leaves unrelated staged entries out.\n\nProvenance: remove-closed-area/burler-code-r1.md\n",
-      "created": "2026-12-13T17:13:31Z",
-      "revised": "2026-12-13T17:13:31Z"
-    },
-    {
-      "id": 2793,
-      "handle": "B2",
-      "slug": "fixer-gate-repo-guards",
-      "title": "Burler fixer gates only changed packages and misses repository-wide guards",
-      "kind": "note",
+      "title": "Burler fixer: commit only its own paths and gate the repository-wide guards",
+      "kind": "task",
       "labels": [
         "bug",
         "burler",
@@ -454,21 +434,25 @@
         "stencil"
       ],
       "issues": [
+        448,
         447
       ],
+      "recipe": "darn",
       "depends_on": [],
       "isolated": false,
       "brief": "",
-      "body": "Imported from [issue #447](https://github.com/Knatte18/loomyard/issues/447).\n\n## What happened\n\nA burler code fixer (round 1) gated only the packages it changed.\nThe gate runs passed while the tree broke a repository-wide guard that lives in another package.\nThe friction note:\n\n\u003e The gate runs over the changed packages passed while the tree broke the file-length guard, which lives in `cmd/lym`.\n\u003e Only a self-check fork caught it.\n\u003e A fixer that gates the changed packages alone misses the repository-wide guards.\n\n## Why it is abnormal\n\nA green gate is what the fixer relies on before it hands the round back.\nHere only a self-check fork stood between a broken guard and the next step.\n\n## What to do\n\nHave the fixer's gate step include the packages that hold repository-wide guards (here `cmd/lym`) next to the changed packages, either in the fixer's instructions or by having `lym gate test` add them.\n\nProvenance: agents-never-write-autorun-files/burler-code-r1.md\n",
-      "created": "2026-12-13T17:13:35Z",
-      "revised": "2026-12-13T17:13:35Z"
+      "body": "Two defects in the burler code fixer's instructions, from issues #448 and #447.\n\n## Per-finding commits sweep in files left staged\n\nA burler code fixer (round 1) commits once per finding.\nFiles removed with `git rm` for one finding stayed staged,\nand the next finding's `git add \u003cpaths\u003e \u0026\u0026 git commit` swept them into its commit.\nThat commit mixes two findings and does not build alone, and amending is refused in lym sessions.\n\nFix: in the fixer's commit instructions, require a `git diff --cached --stat` check before each per-finding commit,\nor a pathspec commit (`git commit -- \u003cpaths\u003e`) that leaves unrelated staged entries out.\n\nProvenance: remove-closed-area/burler-code-r1.md\n\n## The fixer gates only changed packages and misses repository-wide guards\n\nA burler code fixer (round 1) gated only the packages it changed.\nThose runs passed while the tree broke the file-length guard, which lives in `cmd/lym`;\nonly a self-check fork caught it.\n\nFix: have the fixer's gate step include the packages that hold repository-wide guards (here `cmd/lym`) next to the changed packages,\neither in the fixer's instructions or by having `lym gate test` add them.\n\nProvenance: agents-never-write-autorun-files/burler-code-r1.md\n",
+      "status": "draft",
+      "created": "2026-12-13T17:13:31Z",
+      "revised": "2026-12-13T17:15:55Z",
+      "profile": "light"
     },
     {
       "id": 2794,
-      "handle": "B3",
+      "handle": "T11",
       "slug": "burler-audit-shell-var-dir",
       "title": "Burler fork audit halts a run on git writes in a throwaway repo the fork created under .scratch",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "bug",
         "burler",
@@ -481,6 +465,7 @@
       "isolated": false,
       "brief": "",
       "body": "Imported from [issue #446](https://github.com/Knatte18/loomyard/issues/446).\n\n## What happened\n\nTwo runs halted `failed` with anomaly `producer-hard-failure` because the burler fork audit rejected a fork's git experiment in a throwaway repository that the same command created under `.scratch/`.\n\nAt `Code-Burler-Fix` (round 1, a twill fixer fork), the rejected command was:\n\n```\nd=.scratch/gitcheck-fix-proposal; git init -q .scratch/gitcheck-fix-proposal \u0026\u0026 git -C $d -c user.name=a -c user.email=a@b commit -q --allow-empty -m base \u0026\u0026 sha=$(git -C $d rev-parse HEAD) \u0026\u0026 git -C $d config -f .gitmodules submodule.x.path .vscode \u0026\u0026 ...\n```\n\nAt `Discussion-Burler-Review` (round 1, a review fork), the rejected command opened:\n\n```\nset -u; B=\u003cworktree\u003e/.scratch/gitcheck-bound-breaker; mkdir -p $B \u0026\u0026 git -C $B init -q main \u0026\u0026 git -C $B/main -c user.name=t -c user.email=t@t commit -q --allow-empty -m root \u0026\u0026 git -C $B/main worktree add -q $B/wt -b task 2\u003e\u00261; W=$B/wt; ...\n```\n\nand ended by removing that directory.\n\nBoth were reported as:\n\n```\ncounted as a state-changing git command outside every repository the fork created — a fork must never run a state-mutating git command that may change a repository it did not create; way forward: inspect the target's working tree, HEAD, branches, tags and remotes for what the fork changed, undo it, and resume the run\n```\n\n## Why it is abnormal\n\n`internal/burlerengine/doc.go` says a mutating invocation passes inside a repository the fork created, \"So a fork may experiment on a throwaway repository under `.scratch`.\"\nBoth commands did that, yet each failed the whole round and stopped the run.\nThe likely cause is that the audit does not resolve a directory held in a shell variable (`$d`, `$B`, `$W`), since the same doc says an unresolvable directory never passes; the notes do not confirm this.\n\n## What to do\n\n- Resolve simple same-command variable assignments when the audit maps a `git -C` directory to a created repository.\n- Where that is not possible, tell the fork in its prompt to write literal paths, so the rule is known before it runs a command.\n- Name the unresolved directory in the error, so the halt does not send the operator to inspect a target that was never touched.\n\nProvenance: agents-never-write-autorun-files/loom-halt.md, tent-git-writes-via-broker/loom-halt.md\n",
+      "status": "draft",
       "created": "2026-12-13T17:13:40Z",
       "revised": "2026-12-13T17:13:40Z"
     }

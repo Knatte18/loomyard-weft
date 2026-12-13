@@ -1,25 +1,28 @@
-# Burler fixer per-finding commit sweeps in files an earlier finding left staged by git rm
+# Burler fixer: commit only its own paths and gate the repository-wide guards
 
-`fixer-commit-staged-sweep` · Note · bug, burler
+`fixer-commit-staged-sweep` · Task · bug, burler, gate, stencil · draft
 
-Imported from [issue #448](https://github.com/Knatte18/loomyard/issues/448).
+Two defects in the burler code fixer's instructions, from issues #448 and #447.
 
-## What happened
+## Per-finding commits sweep in files left staged
 
 A burler code fixer (round 1) commits once per finding.
-The friction note:
+Files removed with `git rm` for one finding stayed staged,
+and the next finding's `git add <paths> && git commit` swept them into its commit.
+That commit mixes two findings and does not build alone, and amending is refused in lym sessions.
 
-> Files removed with `git rm` for one finding stayed staged, and the next finding's `git add <paths> && git commit` swept them into its commit.
-> The commit does not build alone and cannot be rewritten here.
-> The per-finding commit rule would have held with a `git diff --cached --stat` check before each commit, or with `rm` in place of `git rm`.
-
-## Why it is abnormal
-
-The branch now holds a commit that mixes two findings and does not build on its own.
-Amending is refused in lym sessions, so the fixer cannot repair it.
-
-## What to do
-
-In the fixer's commit instructions, require a `git diff --cached --stat` check before each per-finding commit, or a pathspec commit (`git commit -- <paths>`) that leaves unrelated staged entries out.
+Fix: in the fixer's commit instructions, require a `git diff --cached --stat` check before each per-finding commit,
+or a pathspec commit (`git commit -- <paths>`) that leaves unrelated staged entries out.
 
 Provenance: remove-closed-area/burler-code-r1.md
+
+## The fixer gates only changed packages and misses repository-wide guards
+
+A burler code fixer (round 1) gated only the packages it changed.
+Those runs passed while the tree broke the file-length guard, which lives in `cmd/lym`;
+only a self-check fork caught it.
+
+Fix: have the fixer's gate step include the packages that hold repository-wide guards (here `cmd/lym`) next to the changed packages,
+either in the fixer's instructions or by having `lym gate test` add them.
+
+Provenance: agents-never-write-autorun-files/burler-code-r1.md
