@@ -1,6 +1,6 @@
 # Wait on another hub entry or an operator step through depends_on
 
-`cross-hub-depends-on` · Task · feature, board, dobby · starting · Open-Window
+`cross-hub-depends-on` · Task · feature, board, dobby · running · Record-Write
 
 ## Seen
 
