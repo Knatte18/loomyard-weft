@@ -286,7 +286,7 @@
       "isolated": false,
       "brief": "A transient board-lock failure at task start needs no orch step.",
       "body": "## Seen\n\nOn 2026-12-13 the dobby failed to start three freshly released tasks (broker-test-tenter-store, fixer-commit-staged-sweep, triage-quiet-period) with:\n\n\u003e batten run: the catch-up failed: board: a held board lock deferred the push of the commit, and the board is still ahead of origin: run `lym board sync`, then re-run the verb\n\nEach came to the orch as a notice, and each start went through once the orch ran `lym board sync` and `lym batten run \u003cslug\u003e`.\nThe lock was held by the orch's own release writes a moment before, so the failure is transient and the way forward is mechanical.\n\n## Idea\n\nWhen a start fails on this cause, the dobby runs the board sync itself and retries the start on its next tick,\nand mails the orch only when the retry fails again.\n",
-      "status": "landing · Finalize",
+      "status": "done",
       "created": "2026-12-13T17:25:11Z",
       "revised": "2026-12-13T17:25:28Z",
       "released": "2026-12-13T17:25:29Z",
