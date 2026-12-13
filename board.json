@@ -127,7 +127,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\n`planglyph.Delta` calls quarry's `Repo.DeltaGit`.\nquarry's internal `gitsrc` runs `exec.Command(\"git\", ...)` itself,\nso in a task worktree that git runs without lym's config and hooks overrides,\nand without the tenter freeze that `gitexec` applies while a tented start is registered.\nA tented agent can write its worktree's own git admin dir, so a plant such as `core.fsmonitor` that git reads there would run on the host.\nThe run git-under-tent-freeze accepted the gap (finding F3 of round 1 at Code-Bouncer)\nand keeps it named as a Bound line in `internal/gitexec/doc.go`.\n\n## Change\n\nquarry v0.7.0 takes an injectable git runner:\n`quarry.Open(root, quarry.WithGitRunner(run))`, where `GitRunner` is `func(root string, args ...string) ([]byte, error)`.\nThe default stays an exec of `git -C root`; every `gitsrc` call, `DeltaGit` and `EncloseAt` included, goes through the runner.\n\n- Bump quarry to v0.7.0.\n- Open every quarry repository lym opens with a runner backed by `gitexec`, so its git takes lym's overrides and the freeze.\n- Drop the Bound line in `internal/gitexec/doc.go`.\n",
-      "status": "starting · Seed-Child",
+      "status": "starting · Seed-IDE",
       "created": "2026-12-13T12:57:33Z",
       "revised": "2026-12-13T17:54:50Z",
       "released": "2026-12-13T17:54:40Z",
