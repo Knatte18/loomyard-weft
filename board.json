@@ -120,7 +120,7 @@
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `tmux-verbs-outside-tent`.\n\nTakes: the broker verbs, request and result shapes, and host runner strand-broker-daemon lands. D6 whole: one reed-access seam, built in shuttleengines where callers now build `reedengine.New` and `shuttleengine.NewRunner` inline (shuttlecli/cli.go:144, gatecli/cardfixer.go:143, burlercli/wiring.go:143 and 210, weavercli/wiring.go:47, webstercli/wiring.go:201 and 336, loomcli/looparm.go:212, battencli/drive.go:569 and cancelcmd.go:595), choosing the broker client inside a tent (`tenting.Inside`, tenting.go:255) and today's engine outside; `Attach`, `AttachIfLive`, `AttachIfLiveGated`, `AttachGated` and `ProbeGated` (attach.go:42-80) becoming D5's join inside a tent; the Scope's verbs served: `lym shuttle await-forks` (its one reed call answered by `list`), `run`, `agent` and `open` and loom's tackler by ungated `start`, webster's run, loom's steps, arbiter and LLM driver start by their gated kinds, burler inside a loom step by `loom-step`, and `lym gate test`'s fixer handoff (gatecli/detachfixer.go); refusals naming the host shell for seat's, weaver's and the dobby's agents' gated starts, a standalone `lym burler run`, and reedcli's, areacli's and orchcli's attach, window and follow verbs; creel's client making no reed read inside a tent, `post --parent`'s `orchroute.Live` read included. D1's step here: a tented verb retries an absent or old daemon under its keep-warm cap, then fails naming the dobby and the host shell's creel start. D3's step here: the broker client in creelengine's client. D5's steps here: the tented verb joins by run id or output-file set from `list`, takes a run as finished only on its recorded result, exits at its keep-warm cap naming the run, and fails naming a run `list` answers as ended with no result. D8's step here: outside a tent every verb reaches reed in-process as today. The tmux-tier test runs under `tmuxkit.Main`; the docs and PATTERN-strand-broker on the whole split land here.\nDelivers: every lym verb a tented session runs reaching reed only through creel's broker or refusing with the host shell as the way forward; the tented join and its keep-warm waits; the tmux-tier test; the creel and reed rows of `docs/overview.md`; PATTERN-strand-broker in PATTERN.md with its background file.\nExports: the shuttleengines reed-access seam, whose production callers are every caller package listed in this part; creelengine's broker client calls, whose production caller is that seam in this part; the tented join, whose production callers are shuttleengine's attach entry points in this part.\n\nThe part changes these packages:\n\n- internal/shuttleengine (about 520 changed lines)\n- internal/shuttleengines (about 100 changed lines)\n- internal/creelengine (about 150 changed lines)\n- internal/creelcli (about 60 changed lines)\n- internal/orchroute (about 40 changed lines)\n- internal/shuttlecli (about 110 changed lines)\n- internal/webstercli (about 60 changed lines)\n- internal/loomcli (about 140 changed lines)\n- internal/shedarbiter (about 40 changed lines)\n- internal/sheddriver (about 40 changed lines)\n- internal/shedadapters (about 40 changed lines)\n- internal/seatengine (about 50 changed lines)\n- internal/burlercli (about 50 changed lines)\n- internal/weavercli (about 40 changed lines)\n- internal/weaverengine (about 30 changed lines)\n- internal/gatecli (about 60 changed lines)\n- internal/battencli (about 90 changed lines)\n- internal/reedcli (about 50 changed lines)\n- internal/areacli (about 25 changed lines)\n- internal/orchcli (about 30 changed lines)\n- internal/strandbroker (about 450 changed lines)\n- docs (about 50 changed lines)\n- pattern (about 60 changed lines)\n",
-      "status": "running · Weave · Weaver",
+      "status": "running · Code-Burler-Fix",
       "created": "2026-12-11T14:08:32Z",
       "revised": "2026-12-11T14:08:32Z",
       "released": "2026-12-11T14:10:59Z",
@@ -150,44 +150,6 @@
       "project": "closed-area",
       "parked": "Codex is disabled; not now (operator, 2026-12-11)",
       "triage_skip": "triage agent 2026-12-11: waits on the operator hold on Codex (codex-web-hook-probe); no hub runs Codex under tenter yet."
-    },
-    {
-      "id": 2736,
-      "handle": "T6",
-      "slug": "autonomy-cells-overrides",
-      "title": "Move the halts and full cells, add cell overrides every Decide caller resolves, and show the resolved table",
-      "kind": "task",
-      "labels": [
-        "feature",
-        "orch",
-        "config",
-        "dobby",
-        "loom",
-        "shed",
-        "arbiter",
-        "board",
-        "landing",
-        "drift",
-        "cwd",
-        "slack",
-        "heddle",
-        "stencil",
-        "pattern",
-        "docs"
-      ],
-      "issues": [],
-      "recipe": "arras",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Filed from the Sketch `autonomy-presence-levels`.\n\nTakes: The record's D1, D2, D3, D7, D8, D9, D11 and D12 whole, and D10 but for the \"Reaching Slack\" step, which `autonomy-slack-knockoffs` built. It finds the `slack-operator-only` row's text already changed by that part and gives the row its D7 enforcement, `text` naming `contracts/orchrole/orch-role.md`, while `internal/slackcli/wiring.go` moves to the resolved cell like every other caller. Of D3 it builds the `reports` flags and the orch-role report rule; the rule that a report line reaches Slack only inside a reply rests on the hook and relay the earlier part built.\nDelivers: The moved cells, the `blocking-escalate` row, the `reports` flags, a per-row unread verdict and enforcement field in `internal/stopclass`; per-cell overrides under `beam.autonomy_cells`, resolved per cell over the beam chain and the prime's Bolt file, refused outside each row's allowed verdicts and from a task strand's worktree-layer write; `stopclass.Decide` answering the resolved cell for every caller; the Bouncer's one `FullAutonomy` hook split into the spent-budget escalation asking `blocking-escalate` and the hard-cap operator-alone mark asking `accept-held`, with `ExtraRoundOpen` no longer reading the mark; the circling refusal naming an override, an unread place or an unread level, never a change of level; the resolved table in `lym beam autonomy` and its JSON, in the `docs/overview.md` block and in the Bolt page `AUTONOMY.md` the board render writes and the README links; orch role, board-policy and autonomy-stencil prose that names rows and drops every step where the orch changes the level; D12's glossary lines; and `PATTERN-autonomy-table`'s new text and background.\nExports: The one interface the plan fixes is the reading `stopclass.Decide` takes: the level, whether it read, the overrides read with it and whether an override place was unread; its production callers are every current `Decide` site in `internal/sheddriver`, `internal/arbiterstop`, `internal/slackcli`, `internal/loomcli`, `internal/driftengine`, `internal/dobbyengine`, `internal/shedarbiter`, `internal/orchroute`, `internal/autonomyengine`, `internal/loomengine` and `internal/boardengine`, all moved in this part. The per-cell resolver in `internal/dobbyengine` beside `LookupAutonomy`: production caller the `hubgeom.Autonomy*` readers, this part. The `beamsetting` key constant for `autonomy_cells`: production callers `dobbyengine.ConfigSpec`, `configChangeNotice` in `internal/landingshed` and `hubgeom.BoardSettingKeys`, this part. The `blocking-escalate` action and the two Bouncer hooks: set by the wiring in `internal/loomcli` and read by `internal/shedadapters`, this part. `stopclass.RenderActions` over resolved cells and the enforcement: production callers `internal/beamcli/autonomytable.go` and the `AUTONOMY.md` render in `internal/boardengine`, this part.\n\nThe part changes these packages:\n\n- internal/stopclass (about 450 changed lines)\n- internal/beamsetting (about 40 changed lines)\n- internal/dobbyengine (about 380 changed lines)\n- internal/hubgeom (about 60 changed lines)\n- internal/configcli (about 160 changed lines)\n- internal/configreg (about 20 changed lines)\n- internal/landingshed (about 20 changed lines)\n- internal/boardengine (about 260 changed lines)\n- internal/beamcli (about 220 changed lines)\n- internal/sheddriver (about 40 changed lines)\n- internal/arbiterstop (about 50 changed lines)\n- internal/slackcli (about 15 changed lines)\n- internal/loomcli (about 200 changed lines)\n- internal/driftengine (about 15 changed lines)\n- internal/shedarbiter (about 15 changed lines)\n- internal/orchroute (about 10 changed lines)\n- internal/autonomyengine (about 60 changed lines)\n- internal/loomengine (about 20 changed lines)\n- internal/shedadapters (about 150 changed lines)\n- internal/shedrecipe (about 15 changed lines)\n- internal/testkit/envkit (about 5 changed lines)\n- contracts/orchrole (about 90 changed lines)\n- internal/heddleengine (about 25 changed lines)\n- contracts/stencils/autonomy (about 25 changed lines)\n- docs (about 80 changed lines)\n- pattern (about 15 changed lines)\n",
-      "status": "done",
-      "created": "2026-12-11T17:39:13Z",
-      "revised": "2026-12-11T17:39:13Z",
-      "released": "2026-12-11T17:39:13Z",
-      "profile": "solid",
-      "discussed": true,
-      "record_body_sha256": "a389ccb5eb814dbd19bf6b786dce6ee618300aa3bc22267126dc26293256e6e2"
     },
     {
       "id": 2743,
@@ -252,19 +214,14 @@
       ],
       "issues": [],
       "recipe": "arras",
-      "depends_on": [
-        "autonomy-cells-overrides"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `weft-history-squash`.\n\nTakes: From bolt-squash-realign: the realign verdict and mover (D6), which D5 step 5 runs on the squashing machine and the flow test's second clone meets through the origin reconcile, and the fabriccore effective-day and `Lym-Bolt-Squash` trailer functions, which D2's fold rule builds on. The chat decision added after Discussion: the daily squash runs at the dobby's first action on a new day, with D4's retries later that day.\nDelivers: D1: only Bolt's board branch is rewritten, through the layout's namespace. D2's remaining steps in `fabriccore`: the cutoff at 00:00 UTC seven days back, the fold of commits whose effective day lies before it, one baseline when no folded commit exists, one commit per missed day otherwise, each group's commit taking its last commit's tree, author and committer with dates and a message naming the group and its count, and nothing to do inside the window. D3: one `git fast-import` stream through `gitrepo` reusing trees, then the tip, group and post-cutoff checks, aborting on any mismatch. D5 steps 1 to 5 in a new `internal/fabricengine/boltsquash.go`, holding no board lock across the network, pushing through `gitrepo.Repo.UpdateRemoteBranchLeased` on the read tip, with `boltsquash.go` added to `cmd/lym/destructiveguard_test.go`'s allowlist since it holds that banned token. D7 and D6's last step: after a realign succeeds, `housekeeping.go` expires the reflog entries of the board branch, its tracking ref, the Bolt worktree's HEAD and, in the two-repository layout, `refs/remotes/origin/HEAD`, with `--expire=never --expire-unreachable=now`, and runs no prune. D4: the hub-wide `fabric.bolt_squash` key, default false, in `internal/fabricengine/config.go` and its `template.yaml` comment; the prime dobby's daily job beside the cache trim in `internal/dobbyengine`, with its stamp, last outcome and day in `dobbyengine.State`, run at the first action of a new UTC day and retried at most hourly that day, only where `boardengine.OwnedElsewhere` does not read the root as owned elsewhere (wired in `internal/beamcli/dobbydeps.go`), not while the hub is paused. D8: one event record line through `Deps.RecordEvents` per change of outcome on a day, with a new kind in `internal/hubevents`. D9: the run files one board note on the archive tags. The PATTERN changes in `PATTERN.md` and `pattern/`, and the stale lines of `docs/overview.md` and the packages' doc.go files on dobby daily work and housekeeping.\nExports: The fabriccore fold rule and its group answer, called by the squash verb in this part; gitrepo's fast-import stream writer, reflog expiry and full commit identity read, called by `boltsquash.go` and `housekeeping.go` in this part; the fabricengine squash verb and its result facts (outcome, folded groups with commit counts, old and new tips), called by the dobby's job through a new `dobbyengine.Deps` field that `internal/beamcli/dobbydeps.go` wires in this part; the `fabric.bolt_squash` key, read by the beamcli wiring in this part; the new hubevents kind, written by the dobby's job in this part.\n\nThe part changes these packages:\n\n- internal/fabriccore (about 380 changed lines)\n- internal/gitrepo (about 260 changed lines)\n- internal/fabricengine (about 900 changed lines)\n- cmd/lym (about 5 changed lines)\n- internal/dobbyengine (about 400 changed lines)\n- internal/beamcli (about 50 changed lines)\n- internal/hubevents (about 10 changed lines)\n- pattern (about 40 changed lines)\n- . (about 4 changed lines)\n- docs (about 10 changed lines)\n",
-      "status": "running · Dependency-Await",
+      "status": "running · Code-Burler-Fix",
       "created": "2026-12-11T19:11:41Z",
       "revised": "2026-12-11T19:11:41Z",
       "released": "2026-12-11T19:11:41Z",
-      "ahead_of": [
-        "autonomy-cells-overrides"
-      ],
       "profile": "solid",
       "discussed": true,
       "record_body_sha256": "0765c9fb9a60904a7e5f51d5e10655035261136d63399814f2511680dfeec85f"
@@ -304,7 +261,6 @@
       "recipe": "darn",
       "depends_on": [
         "tented-verbs-via-broker",
-        "autonomy-cells-overrides",
         "bolt-squash-daily"
       ],
       "isolated": false,
@@ -314,6 +270,74 @@
       "revised": "2026-12-11T20:51:19Z",
       "released": "2026-12-11T20:51:20Z",
       "profile": "solid"
+    },
+    {
+      "id": 2754,
+      "handle": "E2",
+      "slug": "tented-reed-builders-unrouted",
+      "title": "Inline reed builders a tented verb may still reach",
+      "kind": "note",
+      "labels": [
+        "enhancement"
+      ],
+      "issues": [],
+      "depends_on": [
+        "tented-verbs-via-broker"
+      ],
+      "isolated": false,
+      "brief": "",
+      "body": "A tented verb that reaches an inline reed builder no card routed fails there on the refused socket grant of the tent check, instead of refusing with the host shell as the way forward.\nThe sites come from `grep -rn \"reedengine.New(\\|shuttleengine.NewRunner(\\|creelcli.HubStrands(\" internal --include=*.go`, less the sites the tented-verbs-via-broker task routes.\nEach should either build through `shuttleengines.Access` or refuse inside a tent, naming the host shell.\n\nInside the packages that task changes, with no card routing them:\n\n- `internal/areacli/inside.go:271`, `lym area boot-session`.\n- `internal/loomcli/wiring.go:707` and `:712`, loom's `wire`, whose in-process reed and runner serve armed verbs such as `lym loom run`'s `loomPreRun` (`internal/loomcli/arm.go:588`).\n- `orchcli.BeamUp` and `orchcli.BeamDown`, which reach `internal/orchcli/cli.go:273` through `wireCLI` alone; only `commandOf`'s verbs are routed.\n  Their callers are `internal/battencli/cancelcmd.go:433`, `internal/loomcli/pawlwiring.go:131` and `:230`, `internal/beamcli/cli.go:428` and `:533`, `internal/adoptcli/deps.go:143` and `internal/adoptcli/holdcheck.go:342`.\n\nOutside those packages:\n\n- `internal/tendercli/deps.go:422`.\n- `internal/pairteardown/cancel.go:272` and `internal/pairteardown/reedsession.go:76`.\n- `internal/adoptcli/check.go:486`.\n- `internal/hubgeom/spawnorder.go:113`.\n- `internal/slackcli/wiring.go:206`, through `creelcli.HubStrands`.\n- `internal/beamcli/hubstop.go:66`, through `reedcli.DownReport`.\n- Batten's arm in `internal/battencli/wire.go` (`:118`, `:1008`, `:1319`, `:1375-1385`, `:1661`), which the dobby drives on the host.\n",
+      "created": "2026-12-11T23:17:08Z",
+      "revised": "2026-12-11T23:17:10Z",
+      "project": "closed-area",
+      "triage_skip": "orch 2026-12-13: waits on tented-verbs-via-broker, which changes its site list; re-check the sites and triage it once that lands"
+    },
+    {
+      "id": 2755,
+      "handle": "T4",
+      "slug": "weft-archive-tag-expiry",
+      "title": "Expire the archive/ tags of weft on origin",
+      "kind": "task",
+      "labels": [
+        "enhancement",
+        "fabric",
+        "pattern"
+      ],
+      "issues": [],
+      "recipe": "motif",
+      "depends_on": [
+        "tented-verbs-via-broker",
+        "bolt-squash-daily"
+      ],
+      "isolated": false,
+      "brief": "",
+      "body": "The `archive/` tags hold 181.3 MiB of weft history no branch reaches, measured on 2026-12-11 against weft's origin.\n\nPATTERN-pair-remote keeps every `archive/\u003cslug\u003e/*` tag on origin forever, since only housekeeping expires local tags.\n\nAn expiry of those tags on origin is a larger saving than the board branch's squash.",
+      "created": "2026-12-11T23:17:25Z",
+      "revised": "2026-12-13T11:22:33Z",
+      "released": "2026-12-13T11:22:34Z",
+      "profile": "light"
+    },
+    {
+      "id": 2756,
+      "handle": "T5",
+      "slug": "readme-current",
+      "title": "Bring the README up to the tool as it stands",
+      "kind": "task",
+      "labels": [
+        "enhancement",
+        "docs"
+      ],
+      "issues": [],
+      "recipe": "darn",
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "The repository README has fallen behind lym as it stands.\n\nRead the README against the code and the docs under `docs/`, and rewrite every passage that no longer matches: verbs, modules, recipes, setup and the layout it describes.\nCheck each claim against the code, never against other docs alone.\nKeep the README an entry point that points into `docs/` rather than restating it.",
+      "status": "starting · Worktree-Create",
+      "created": "2026-12-13T11:26:37Z",
+      "revised": "2026-12-13T11:26:37Z",
+      "released": "2026-12-13T11:26:44Z",
+      "profile": "docs"
     }
   ],
   "prime_owner": "neve",
