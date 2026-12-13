@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T14:58:06Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T15:00:19Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## B3 child-processes-bullet
+
+- 12-13 15:00 board-write by ly:orch: removed B3 child-processes-bullet
+- 12-13 14:56 board-write by ly:orch: created B3 child-processes-bullet (note)
 
 ## E5 autorun-files-read-only-policy
 
@@ -30,10 +35,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-13 14:56 board-write by ly:orch: changed B1 state-home-after-area: labels
 - 12-13 14:56 board-write by ly:orch: created B1 state-home-after-area (note)
-
-## B3 child-processes-bullet
-
-- 12-13 14:56 board-write by ly:orch: created B3 child-processes-bullet (note)
 
 ## tent-git-writes-via-broker
 

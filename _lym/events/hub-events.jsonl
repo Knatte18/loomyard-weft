@@ -6141,3 +6141,4 @@
 {"time":"2026-12-13T14:57:49.513841526Z","id":"ccc1b4be9afd0780","machine":"neve","actor":"ly:orch","handle":"E4","slug":"loomyard-tenter-grants-lyt","kind":"board-write","what":"changed E4 loomyard-tenter-grants-lyt: depends_on","why":""}
 {"time":"2026-12-13T14:57:51.022642425Z","id":"e93f7c987b9590c8","machine":"neve","actor":"ly:orch","handle":"F1","slug":"sandbox-hub-writes-from-runs","kind":"board-write","what":"created F1 sandbox-hub-writes-from-runs (note)","why":""}
 {"time":"2026-12-13T14:58:06.295872895Z","id":"6dcd11a3e67e630a","machine":"neve","actor":"ly:orch","handle":"E5","slug":"autorun-files-read-only-policy","kind":"board-write","what":"changed E5 autorun-files-read-only-policy: body, title","why":""}
+{"time":"2026-12-13T15:00:19.938296969Z","id":"1d471e6668e0beda","machine":"neve","actor":"ly:orch","handle":"B3","slug":"child-processes-bullet","kind":"board-write","what":"removed B3 child-processes-bullet","why":""}
