@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T19:02:49Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T19:13:16Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## triage-release-at-full
@@ -562,6 +562,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-13 19:13 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-13 18:39 board-write by operator: changed T3 triage-release-at-full: depends_on; removed T1 triage-quiet-period
 - 12-13 18:36 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-13 18:34 board-write by operator: changed T7 tent-git-grants-drop: depends_on; removed T10 autorun-files-read-only-policy
