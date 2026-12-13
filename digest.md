@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T13:42:48Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T13:43:08Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## agents-never-write-autorun-files
 
+- 12-13 13:43 settle by tackler: driver spawn at failed of Code-Burler-Fix: tackler spawned, to attempt-1
 - 12-13 13:42 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-13 13:14 settle by ly:AUTONOMY: relayed ly:orch's answer to question #7733 to ly:agents-never-write-autorun-files:darn, because the orch answered the forward of the question
 - 12-13 13:14 settle by ly:orch: decision add: Build the list and the landing refusal now; the read_only entries follow tenter, because Under the shipped policy a refusing start guard would stop every tented start until the grants change lands. The landing refusal already keeps a planted autorun file off main, and the run cannot change the tenter hub, whose orch the parent asks for the test data change.
