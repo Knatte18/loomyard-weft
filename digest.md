@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T14:34:40Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T14:35:03Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E2 git-under-tent-f-followup-1aebb4
+
+- 12-13 14:35 board-write by ly:orch: changed E2 git-under-tent-f-followup-1aebb4: body
+- 12-13 13:00 board-write by ly:orch: changed E2 git-under-tent-f-followup-1aebb4: body, labels, title; merged E5 quarry-delta-git-frozen into git-under-tent-f-followup-1aebb4
+- 12-13 12:57 board-write by operator: created E2 git-under-tent-f-followup-1aebb4 (note)
 
 ## pusher-stall-stack-capture
 
@@ -137,11 +143,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 12:27 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-13 12:27 settle by ly:AUTONOMY: started an answerer for question #7702 from ly:farm-socket-peer-checks:darn, because the answerer-start row gives lym the start at the run's level
 - 12-13 12:24 run-start by ly:DOBBY: started the run's first pass
-
-## E2 git-under-tent-f-followup-1aebb4
-
-- 12-13 13:00 board-write by ly:orch: changed E2 git-under-tent-f-followup-1aebb4: body, labels, title; merged E5 quarry-delta-git-frozen into git-under-tent-f-followup-1aebb4
-- 12-13 12:57 board-write by operator: created E2 git-under-tent-f-followup-1aebb4 (note)
 
 ## E5 quarry-delta-git-frozen
 
