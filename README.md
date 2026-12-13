@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-13 12:44 UTC; every age below is as of then.
+Rendered 2026-12-13 12:45 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -75,11 +75,11 @@ Owner `neve`
 | T4 | **Expire the archive/ tags of weft on origin** | [`weft-archive-tag-expiry`](design-weft-archive-tag-expiry.md) | motif · light | Discussion-Burler-Fix | neve | `B [2]` | 1d<br>1h | fabric, pattern |
 | T8 | **Let a hub turn the source format step off with gate.format** | [`gate-format-switch`](design-gate-format-switch.md) | darn · light | Code-Burler-Review | neve | `B [2]` | 8m<br>8m | gate, config, docs |
 
-### Draft (1)
+### Ready (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T9 | `draft` **A queued session command is resent and runs twice**<br>• Shuttle reads a /compact queued behind a running turn as taken for a prompt, and creel resends it | [`queued-compact-resent`](design-queued-compact-resent.md) | darn · light |  |  |  | 1m<br>0m | shuttle, creel, claude |
+| T9 | **A queued session command is resent and runs twice**<br>• Shuttle reads a /compact queued behind a running turn as taken for a prompt, and creel resends it | [`queued-compact-resent`](design-queued-compact-resent.md) | darn · light |  | 1 |  | 1m<br>0m | shuttle, creel, claude |
 
 ### Research (1)
 
