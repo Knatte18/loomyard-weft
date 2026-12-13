@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T16:19:57Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T16:20:30Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## E4 loomyard-tenter-grants-lyt
@@ -349,6 +349,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-13 16:20 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `git-under-tent-f-followup-1aebb4`, `autorun-files-read-only-policy`, `loomyard-tenter-grants-lyt`; notes waiting: none; notes gone: none, because All three due notes are not for now, so each got a triage_skip reason under rule 8 and no task was made; E2 and E5 wait on quarry and tenter releases not yet tagged, and E4 waits on the lyt trial and changes hub policy the operator approves. The E2 and E5 skips need clearing once their tags exist.
 - 12-13 16:16 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-13 16:07 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-13 16:05 board-write by operator: changed R2 area-trial-lyt: depends_on; removed T4 account-links-tent-guard
