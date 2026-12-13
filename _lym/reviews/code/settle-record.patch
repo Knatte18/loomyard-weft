@@ -1,0 +1,887 @@
+diff --git a/internal/farmlisten/doc.go b/internal/farmlisten/doc.go
+index 1117e7ea2..cff0dbf36 100644
+--- a/internal/farmlisten/doc.go
++++ b/internal/farmlisten/doc.go
+@@ -146,8 +146,17 @@
+ // A call whose protocol version differs is refused, as is one with no farm that can take it.
+ // A connection whose first message is no lease request is closed with no answer.
+ // So is one whose message after its grant is no run request.
+-// A tented session reaches the socket like any other process of the user,
+-// and the listener neither checks the worktree a lease request names nor renders a run's commands itself.
++// A tented session reaches the socket like any other process of the user.
++// The listener reads the connecting process with SO_PEERCRED and holds it by its SO_PEERPIDFD.
++// Where the kernel hands out that pidfd, a lease request of a process that has exited is refused.
++// A process in another network namespace than the listener's is tented, as is one it cannot read.
++// A tented call's lease request must name the worktree of the strand whose pane holds the process.
++// Options.PeerWorktree places the process by records no tent writes, and a call it places nowhere is refused.
++// Any other call's worktree goes unchecked.
++// A process of the user outside every tent can already do what a lease does.
++// The listener relays a run's commands as the call sent them, checking only the toolchain they name.
++// Rendering them in the listener would bound nothing:
++// the call's own tree's tests run any code on the farm, and the farm's sandbox is what bounds that code.
+ // A call that closes its connection cancels its lease or run.
+ // A socket path past the system's limit leaves the listener holding its farm with no socket.
+ //
+diff --git a/internal/farmlisten/peer_linux.go b/internal/farmlisten/peer_linux.go
+new file mode 100644
+index 000000000..69a43af1c
+--- /dev/null
++++ b/internal/farmlisten/peer_linux.go
+@@ -0,0 +1,95 @@
++// peer_linux.go reads the process at the other end of a gate call's socket connection with SO_PEERCRED.
++// It holds that process by its SO_PEERPIDFD.
++// It also reads whether that process lives in another network namespace than the listener, as a tented session does.
++
++package farmlisten
++
++import (
++	"errors"
++	"fmt"
++	"net"
++	"os"
++	"path/filepath"
++	"strconv"
++
++	"golang.org/x/sys/unix"
++)
++
++// readPeer returns the process that connected to conn, as the kernel recorded it at connect time.
++// The peer is tented when its network namespace is not the listener's.
++// A peer already reaped is tented and has no pid, so no pid of another process stands for it.
++// A kernel that hands out no SO_PEERPIDFD leaves the peer with no pidfd, and its exit cannot be told.
++// An error leaves the peer's tenting unknown; the peer returned with it still holds what was read and must be closed.
++func readPeer(conn net.Conn) (socketPeer, error) {
++	unixConn, ok := conn.(*net.UnixConn)
++	if !ok {
++		return socketPeer{}, errors.New("farmlisten: the gate call's connection is no unix socket connection")
++	}
++	raw, err := unixConn.SyscallConn()
++	if err != nil {
++		return socketPeer{}, fmt.Errorf("farmlisten: read the peer of the gate call: %w", err)
++	}
++	var (
++		cred     *unix.Ucred
++		credErr  error
++		pidfd    int
++		pidfdErr error
++	)
++	if err := raw.Control(func(fd uintptr) {
++		cred, credErr = unix.GetsockoptUcred(int(fd), unix.SOL_SOCKET, unix.SO_PEERCRED)
++		pidfd, pidfdErr = unix.GetsockoptInt(int(fd), unix.SOL_SOCKET, unix.SO_PEERPIDFD)
++	}); err != nil {
++		return socketPeer{}, fmt.Errorf("farmlisten: read the peer of the gate call: %w", err)
++	}
++	if credErr != nil {
++		if pidfdErr == nil {
++			_ = unix.Close(pidfd)
++		}
++		return socketPeer{}, fmt.Errorf("farmlisten: read the peer credentials of the gate call: %w", credErr)
++	}
++	found := socketPeer{pid: int(cred.Pid)}
++	switch {
++	case pidfdErr == nil:
++		found.pidfd = os.NewFile(uintptr(pidfd), "gate-call-pidfd")
++	// Linux 6.5 to 6.8 answer EINVAL for a reaped peer and later kernels ESRCH.
++	case errors.Is(pidfdErr, unix.EINVAL), errors.Is(pidfdErr, unix.ESRCH):
++		return socketPeer{reaped: true, tented: true}, nil
++	case !errors.Is(pidfdErr, unix.ENOPROTOOPT):
++		return socketPeer{}, fmt.Errorf("farmlisten: read the peer pidfd of the gate call: %w", pidfdErr)
++	}
++	own, err := os.Readlink(netNamespaceLink("self"))
++	if err != nil {
++		return found, fmt.Errorf("farmlisten: read the listener's network namespace: %w", err)
++	}
++	peer, err := os.Readlink(netNamespaceLink(strconv.Itoa(found.pid)))
++	if err != nil {
++		return found, fmt.Errorf("farmlisten: read the network namespace of process %d: %w", found.pid, err)
++	}
++	found.tented = peer != own
++	return found, nil
++}
++
++// gone reports whether the peer's process has exited, reaped or not, without waiting for it.
++// A peer with no pidfd is gone only when it was already reaped.
++func (p socketPeer) gone() (bool, error) {
++	if p.pidfd == nil {
++		return p.reaped, nil
++	}
++	// A pidfd polls readable once its process exits and hung up once that process is reaped.
++	fds := []unix.PollFd{{Fd: int32(p.pidfd.Fd()), Events: unix.POLLIN}}
++	for {
++		_, err := unix.Poll(fds, 0)
++		if errors.Is(err, unix.EINTR) {
++			continue
++		}
++		if err != nil {
++			return false, fmt.Errorf("farmlisten: poll the peer pidfd: %w", err)
++		}
++		return fds[0].Revents&(unix.POLLIN|unix.POLLHUP) != 0, nil
++	}
++}
++
++// netNamespaceLink returns the /proc link that names the network namespace of the process process names.
++func netNamespaceLink(process string) string {
++	return filepath.Join("/proc", process, "ns", "net")
++}
+diff --git a/internal/farmlisten/peer_other.go b/internal/farmlisten/peer_other.go
+new file mode 100644
+index 000000000..7a17b3d5d
+--- /dev/null
++++ b/internal/farmlisten/peer_other.go
+@@ -0,0 +1,13 @@
++// peer_other.go: off Linux the listener reads no socket peer, and no gate call is tented.
++
++//go:build !linux
++
++package farmlisten
++
++import "net"
++
++// readPeer returns an untented peer with no pid, since no tent runs off Linux.
++func readPeer(net.Conn) (socketPeer, error) { return socketPeer{}, nil }
++
++// gone answers false, since the platform cannot tell whether the peer's process has exited.
++func (socketPeer) gone() (bool, error) { return false, nil }
+diff --git a/internal/farmlisten/run.go b/internal/farmlisten/run.go
+index 5d1e5d928..242356e29 100644
+--- a/internal/farmlisten/run.go
++++ b/internal/farmlisten/run.go
+@@ -61,6 +61,11 @@ type Options struct {
+ 	// DrainWait, when positive, replaces the drain wait's one-second first period and its eight-second ceiling.
+ 	// One below a second counts as a second.
+ 	DrainWait time.Duration
++	// PeerWorktree returns the root of the worktree of the strand whose pane holds the process pid.
++	// It places the process by records no tented session can write.
++	// An error says why the process places nowhere.
++	// Nil places no process, so every tented gate call is refused.
++	PeerWorktree func(pid int) (string, error)
+ }
+ 
+ // Run serves farms and gate calls until ctx ends, or until a drain has no active run left.
+diff --git a/internal/farmlisten/socket.go b/internal/farmlisten/socket.go
+index 1c8c9652e..d5be6b376 100644
+--- a/internal/farmlisten/socket.go
++++ b/internal/farmlisten/socket.go
+@@ -12,6 +12,7 @@ import (
+ 	"io/fs"
+ 	"net"
+ 	"os"
++	"path/filepath"
+ 	"slices"
+ 	"sync"
+ 
+@@ -134,6 +135,14 @@ func (h *hub) serveClient(ctx context.Context, conn net.Conn) {
+ 	stop := context.AfterFunc(ctx, func() { conn.Close() })
+ 	defer stop()
+ 
++	// The peer is read before anything it sends, so the caller sets no delay between its connect and this read.
++	peer, err := readPeer(conn)
++	if err != nil {
++		logger.Warn("farmlisten: a gate call's peer cannot be read, so it counts as tented", "err", err)
++		peer.tented = true
++	}
++	defer peer.close()
++
+ 	// The socket is read all along, so a call that closes it is noticed whatever its lease waits for.
+ 	messages := make(chan farmwire.SocketMessage)
+ 	reading.Go(func() {
+@@ -168,6 +177,10 @@ func (h *hub) serveClient(ctx context.Context, conn net.Conn) {
+ 			first.Protocol, farmwire.ProtocolVersion))
+ 		return
+ 	}
++	if refusal := h.peerRefusal(ctx, peer, first.LeaseRequest.Worktree); refusal != "" {
++		client.refuse(refusal)
++		return
++	}
+ 	if !h.admit(client) {
+ 		client.refuse(h.drainRefusal())
+ 		return
+@@ -272,6 +285,89 @@ func (h *hub) serveClient(ctx context.Context, conn net.Conn) {
+ 	}
+ }
+ 
++// socketPeer is the process at the other end of a gate call's connection, as it was when it connected.
++type socketPeer struct {
++	pid int
++	// pidfd keeps naming the process that connected once pid may name another; nil when the kernel handed out none.
++	pidfd *os.File
++	// reaped reports that the process was reaped before the kernel could hand out a pidfd for it.
++	reaped bool
++	// tented reports that the process lives in another network namespace than the listener, as a tented session does.
++	tented bool
++}
++
++// close releases the peer's pidfd.
++func (p socketPeer) close() {
++	if p.pidfd != nil {
++		p.pidfd.Close()
++	}
++}
++
++// peerRefusal returns why peer may not lease under the worktree its gate call names, or "" when it may.
++// A peer whose process has exited is refused, since its pid may since name another process.
++// Only a tented peer's worktree is checked, since any other process of the user can already do whatever a lease does.
++// A tented peer must place in a strand whose worktree is the one it names.
++// The call is refused when ctx ends before the peer is placed.
++func (h *hub) peerRefusal(ctx context.Context, peer socketPeer, worktree string) string {
++	if refusal := exitedPeerRefusal(peer); refusal != "" {
++		return refusal
++	}
++	if !peer.tented {
++		return ""
++	}
++	if h.opts.PeerWorktree == nil {
++		return "the gate call runs inside a tent, and this listener places no tented caller; " +
++			"way forward: run the gate call outside the tent"
++	}
++
++	type placement struct {
++		own string
++		err error
++	}
++	placed := make(chan placement, 1)
++	// The placement takes no context and may never return, so it runs aside and nothing waits for it to end.
++	go func() {
++		own, err := h.opts.PeerWorktree(peer.pid)
++		placed <- placement{own, err}
++	}()
++	var found placement
++	select {
++	case found = <-placed:
++	case <-ctx.Done():
++		return "the gate call ended before its worktree was placed"
++	}
++
++	// The placement reads the process by its pid, so a process that exited meanwhile voids it.
++	if refusal := exitedPeerRefusal(peer); refusal != "" {
++		return refusal
++	}
++	if found.err == nil && found.own == "" {
++		found.err = errors.New("the placement names an empty worktree")
++	}
++	if found.err != nil {
++		return fmt.Sprintf("the gate call runs inside a tent, and its worktree cannot be placed: %v; "+
++			"way forward: run the gate call from its strand's own pane, or outside the tent", found.err)
++	}
++	if filepath.Clean(found.own) != filepath.Clean(worktree) {
++		return fmt.Sprintf("the gate call runs inside a tent of the worktree %s, and its lease names the worktree %q; "+
++			"way forward: run the gate call in its own worktree", found.own, worktree)
++	}
++	return ""
++}
++
++// exitedPeerRefusal returns the refusal of a peer whose process has exited, or cannot be told to run, and "" otherwise.
++func exitedPeerRefusal(peer socketPeer) string {
++	gone, err := peer.gone()
++	switch {
++	case err != nil:
++		return fmt.Sprintf("the listener cannot tell whether the gate call's process still runs: %v; "+
++			"way forward: re-run the gate call", err)
++	case gone:
++		return "the gate call's process exited before the listener read it; way forward: re-run the gate call"
++	}
++	return ""
++}
++
+ // relayTree writes to tree the pieces the client sends, until the client ends its tree.
+ // It fails when the client leaves, or when the listener drains before the tree has ended.
+ func (h *hub) relayTree(ctx context.Context, client *socketClient, messages <-chan farmwire.SocketMessage, tree io.Writer) error {
+diff --git a/internal/farmlisten/tentpeer_linux_test.go b/internal/farmlisten/tentpeer_linux_test.go
+index 73365bc14..752ddb294 100644
+--- a/internal/farmlisten/tentpeer_linux_test.go
++++ b/internal/farmlisten/tentpeer_linux_test.go
+@@ -1,6 +1,7 @@
+ // tentpeer_linux_test.go pins what a listener's unix socket answers a peer in a network namespace of its own.
+ // The peer runs in a user and network namespace, the clone tenter makes for the session it confines.
+ // The peer is this test binary, run again: it dials the socket and hands the connection back over descriptor 3.
++// It stays alive until the test closes its end of descriptor 3.
+ 
+ package farmlisten_test
+ 
+@@ -15,12 +16,14 @@ import (
+ 	"os/exec"
+ 	"strconv"
+ 	"strings"
++	"sync"
+ 	"syscall"
+ 	"testing"
+ 	"time"
+ 
+ 	"golang.org/x/sys/unix"
+ 
++	"github.com/Knatte18/loomyard/internal/farmlisten"
+ 	"github.com/Knatte18/loomyard/internal/farmwire"
+ 	"github.com/Knatte18/loomyard/internal/testkit/farmkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+@@ -44,6 +47,8 @@ func runTentPeerWhenAsked() {
+ }
+ 
+ // dialAndHandOver dials the socket at path and sends the connection's descriptor over descriptor 3.
++// It then waits until the other end of descriptor 3 closes.
++// The wait keeps the peer's process, and so its network namespace, alive while the listener reads them.
+ func dialAndHandOver(path string) error {
+ 	conn, err := net.DialUnix("unix", nil, &net.UnixAddr{Name: path, Net: "unix"})
+ 	if err != nil {
+@@ -56,20 +61,28 @@ func dialAndHandOver(path string) error {
+ 	if err := unix.Sendmsg(3, []byte{0}, unix.UnixRights(int(file.Fd())), nil, 0); err != nil {
+ 		return fmt.Errorf("Sendmsg: %w", err)
+ 	}
+-	return nil
++	for {
++		n, err := unix.Read(3, make([]byte, 1))
++		if errors.Is(err, unix.EINTR) {
++			continue
++		}
++		if n == 0 || err != nil {
++			return nil
++		}
++	}
+ }
+ 
+-// dialFromTent returns a connection to the socket at path that a process in a network namespace of its own dialled.
+-// That process runs in a user namespace of its own too, as a tented session does.
++// dialFromTent returns a connection to the socket at path that a process in a network namespace of its own dialled,
++// and that process's pid.
++// That process runs in a user namespace of its own too, as a tented session does, and lives until the test ends.
+ // It skips t on a host that refuses such a namespace.
+-func dialFromTent(t *testing.T, path string) net.Conn {
++func dialFromTent(t *testing.T, path string) (net.Conn, int) {
+ 	t.Helper()
+ 	pair, err := unix.Socketpair(unix.AF_UNIX, unix.SOCK_STREAM|unix.SOCK_CLOEXEC, 0)
+ 	if err != nil {
+ 		t.Fatal(err)
+ 	}
+ 	testEnd := os.NewFile(uintptr(pair[0]), "test-end")
+-	t.Cleanup(func() { testEnd.Close() })
+ 	peerEnd := os.NewFile(uintptr(pair[1]), "peer-end")
+ 	var output bytes.Buffer
+ 	peer := exec.Command(os.Args[0])
+@@ -84,15 +97,19 @@ func dialFromTent(t *testing.T, path string) net.Conn {
+ 	err = peer.Start()
+ 	peerEnd.Close()
+ 	if err != nil {
++		testEnd.Close()
+ 		if errors.Is(err, syscall.EPERM) || errors.Is(err, syscall.EACCES) {
+ 			t.Skipf("this host refuses an unprivileged network namespace, which a tented start needs: %v", err)
+ 		}
+ 		t.Fatalf("start the tent peer: %v", err)
+ 	}
+-	// The peer ends once it has handed the connection over, which then waits in the socket pair.
+-	if err := peer.Wait(); err != nil {
+-		t.Fatalf("the tent peer failed: %v; output: %q", err, output.String())
+-	}
++	// Closing the test's end lets the peer exit, which it does once it has handed the connection over.
++	t.Cleanup(func() {
++		testEnd.Close()
++		if err := peer.Wait(); err != nil {
++			t.Errorf("the tent peer failed: %v; output: %q", err, output.String())
++		}
++	})
+ 
+ 	oob := make([]byte, unix.CmsgSpace(4))
+ 	n, oobn, _, _, err := unix.Recvmsg(int(testEnd.Fd()), make([]byte, 1), oob, unix.MSG_CMSG_CLOEXEC)
+@@ -114,7 +131,7 @@ func dialFromTent(t *testing.T, path string) net.Conn {
+ 		t.Fatalf("FileConn: %v", err)
+ 	}
+ 	t.Cleanup(func() { conn.Close() })
+-	return conn
++	return conn, peer.Process.Pid
+ }
+ 
+ // jsonLine returns message as the JSON line a gate call sends the socket.
+@@ -129,31 +146,73 @@ func jsonLine(message farmwire.SocketMessage) []byte {
+ func TestSocket_TentedPeer(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+-	paths := farmkit.ShortPaths(t)
+-	startOnFreePort(t, paths)
++	const ownWorktree = "/hub/own"
++	// placed holds every pid the placing listener was asked to place.
++	var placed sync.Map
++	placing := farmkit.ShortPaths(t)
++	startOnFreePort(t, placing, func(opts *farmlisten.Options) {
++		opts.PeerWorktree = func(pid int) (string, error) {
++			placed.Store(pid, true)
++			return ownWorktree, nil
++		}
++	})
++	unplaced := farmkit.ShortPaths(t)
++	startOnFreePort(t, unplaced, func(opts *farmlisten.Options) {
++		opts.PeerWorktree = func(int) (string, error) {
++			return "", errors.New("the caller's process is in no pane of the hub's reed server")
++		}
++	})
+ 	tests := []struct {
+-		name string
+-		sent []byte
++		name   string
++		socket string
++		sent   []byte
+ 		// wantRefusal are what the lease answer's refusal names; nil wants the connection closed with no answer.
+ 		wantRefusal []string
++		// wantPlaced says the listener asked to place the peer's own pid.
++		wantPlaced bool
+ 	}{
+ 		{
+-			"ALeaseRequestIsAnswered",
++			"ALeaseRequestOfItsOwnWorktreeIsAnswered",
++			placing.Socket,
+ 			jsonLine(farmwire.SocketMessage{
+ 				Kind: farmwire.FrameLeaseRequest, Protocol: farmwire.ProtocolVersion,
+-				LeaseRequest: &farmwire.LeaseRequest{Slots: 1, Tier: "unit"},
++				LeaseRequest: &farmwire.LeaseRequest{Slots: 1, Tier: "unit", Worktree: ownWorktree},
+ 			}),
+ 			[]string{"no farm is connected"},
++			true,
++		},
++		{
++			"ALeaseRequestOfAnotherWorktreeIsRefused",
++			placing.Socket,
++			jsonLine(farmwire.SocketMessage{
++				Kind: farmwire.FrameLeaseRequest, Protocol: farmwire.ProtocolVersion,
++				LeaseRequest: &farmwire.LeaseRequest{Slots: 1, Tier: "unit", Worktree: "/hub/other"},
++			}),
++			[]string{"inside a tent of the worktree " + ownWorktree, `"/hub/other"`, "way forward"},
++			true,
++		},
++		{
++			"ALeaseRequestOfAPeerPlacedNowhereIsRefused",
++			unplaced.Socket,
++			jsonLine(farmwire.SocketMessage{
++				Kind: farmwire.FrameLeaseRequest, Protocol: farmwire.ProtocolVersion,
++				LeaseRequest: &farmwire.LeaseRequest{Slots: 1, Tier: "unit", Worktree: ownWorktree},
++			}),
++			[]string{"cannot be placed", "no pane of the hub's reed server"},
++			false,
+ 		},
+ 		{
+ 			"ALeaseOfAnotherProtocolIsRefused",
++			placing.Socket,
+ 			jsonLine(farmwire.SocketMessage{
+ 				Kind: farmwire.FrameLeaseRequest, Protocol: 1, LeaseRequest: &farmwire.LeaseRequest{},
+ 			}),
+ 			[]string{"protocol 1", "protocol " + strconv.Itoa(farmwire.ProtocolVersion)},
++			false,
+ 		},
+ 		{
+ 			"ARunRequestWithNoLeaseIsClosed",
++			placing.Socket,
+ 			jsonLine(farmwire.SocketMessage{
+ 				Kind: farmwire.FrameRunStart, Protocol: farmwire.ProtocolVersion,
+ 				RunRequest: &farmwire.RunRequest{
+@@ -161,37 +220,48 @@ func TestSocket_TentedPeer(t *testing.T) {
+ 				},
+ 			}),
+ 			nil,
++			false,
+ 		},
+ 		{
+ 			"AProvisionIsClosed",
++			placing.Socket,
+ 			jsonLine(farmwire.SocketMessage{Kind: farmwire.FrameProvision, Protocol: farmwire.ProtocolVersion}),
+ 			nil,
++			false,
+ 		},
+ 		{
+ 			"AnUpdateRequestIsClosed",
++			placing.Socket,
+ 			jsonLine(farmwire.SocketMessage{Kind: farmwire.FrameUpdateRequest, Protocol: farmwire.ProtocolVersion}),
+ 			nil,
++			false,
+ 		},
+ 		{
+ 			"ALeaseRequestWithNoRequestIsClosed",
++			placing.Socket,
+ 			jsonLine(farmwire.SocketMessage{Kind: farmwire.FrameLeaseRequest, Protocol: farmwire.ProtocolVersion}),
+ 			nil,
++			false,
+ 		},
+ 		{
+ 			"AnUnknownKindIsClosed",
++			placing.Socket,
+ 			jsonLine(farmwire.SocketMessage{Kind: farmwire.FrameType(99), Protocol: farmwire.ProtocolVersion}),
+ 			nil,
++			false,
+ 		},
+ 		{
+ 			"ALineThatIsNoJSONIsClosed",
++			placing.Socket,
+ 			[]byte("set gate.farm.listen 0.0.0.0:1\n"),
+ 			nil,
++			false,
+ 		},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+-			conn := dialFromTent(t, paths.Socket)
++			conn, pid := dialFromTent(t, tt.socket)
+ 			if err := conn.SetDeadline(time.Now().Add(time.Minute)); err != nil {
+ 				t.Fatal(err)
+ 			}
+@@ -202,6 +272,9 @@ func TestSocket_TentedPeer(t *testing.T) {
+ 			var message farmwire.SocketMessage
+ 			err := json.NewDecoder(conn).Decode(&message)
+ 
++			if _, asked := placed.Load(pid); asked != tt.wantPlaced {
++				t.Errorf("the listener asked to place the peer's pid %d: %v; want %v", pid, asked, tt.wantPlaced)
++			}
+ 			if tt.wantRefusal == nil {
+ 				if !errors.Is(err, io.EOF) {
+ 					t.Errorf("Decode() = %+v, %v; want the connection closed with no answer", message, err)
+diff --git a/internal/farmwire/runmessages.go b/internal/farmwire/runmessages.go
+index 508bf25a9..0d6f06636 100644
+--- a/internal/farmwire/runmessages.go
++++ b/internal/farmwire/runmessages.go
+@@ -26,7 +26,8 @@ type LeaseRequest struct {
+ 	Priority int `json:"priority"`
+ 	// ExpectedSeconds is how long the run is expected to take; 0 when the caller knows no figure.
+ 	ExpectedSeconds int `json:"expected_seconds"`
+-	// Worktree is the caller's worktree, which the farm's queue report shows.
++	// Worktree is the root of the caller's worktree, which the farm's queue report shows.
++	// The listener refuses a tented caller whose own worktree is another.
+ 	Worktree string `json:"worktree"`
+ 	// Tier is the label of the run's test tier, which the farm's queue report shows.
+ 	Tier string `json:"tier"`
+diff --git a/internal/gatecli/farm.go b/internal/gatecli/farm.go
+index 8ba384a63..33e885167 100644
+--- a/internal/gatecli/farm.go
++++ b/internal/gatecli/farm.go
+@@ -27,6 +27,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/farmlisten"
+ 	"github.com/Knatte18/loomyard/internal/farmwire"
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
++	"github.com/Knatte18/loomyard/internal/hubgeom"
+ 	"github.com/Knatte18/loomyard/internal/langtable"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+@@ -36,6 +37,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/proc"
+ 	"github.com/Knatte18/loomyard/internal/runproc"
+ 	"github.com/Knatte18/loomyard/internal/selfexec"
++	"github.com/Knatte18/loomyard/internal/strandbroker"
+ )
+ 
+ // farmCmd builds the `lym gate farm` group.
+@@ -94,6 +96,10 @@ or a toolchain in the hub's anchor worktree that resolves to another version tha
+ // runFarmListen serves the farm of the hub that contains the seam cwd, and returns the verb's exit code.
+ // A farm is told to dial candidates, or this machine's own addresses when candidates is empty.
+ func runFarmListen(ctx context.Context, out io.Writer, candidates []string) int {
++	// The listener tells a tented caller by a network namespace other than its own, so it never serves from a tent.
++	if err := hubgeom.RefuseHubDaemonFromSession("farm listener", farmStartFromHost); err != nil {
++		return output.Err(out, fmt.Sprintf("gate farm listen: %v", err))
++	}
+ 	cwd, err := lymcwd.CwdFrom(ctx)
+ 	if err != nil {
+ 		return output.Err(out, fmt.Sprintf("gate farm listen: cannot read the working directory: %v; way forward: re-run the same command", err))
+@@ -220,6 +226,8 @@ func runFarmListen(ctx context.Context, out io.Writer, candidates []string) int
+ 		Draining:   draining,
+ 		DrainFiles: append(gateslot.ConfigFiles(dirs), tokenPath),
+ 		DrainWait:  farmlisten.TestWait(),
++		// The listener runs outside every tent, so its reading of the process table is the host's.
++		PeerWorktree: strandbroker.Placer{HubPath: location.HubPath, ParentPID: proc.ParentPID}.Worktree,
+ 	})
+ 	switch {
+ 	case errors.Is(err, farmlisten.ErrRunning):
+diff --git a/internal/gatecli/farmdoc.go b/internal/gatecli/farmdoc.go
+index 88617d384..c5e745e97 100644
+--- a/internal/gatecli/farmdoc.go
++++ b/internal/gatecli/farmdoc.go
+@@ -101,6 +101,7 @@
+ // It holds one farm at a time, which must prove it holds the hub's token.
+ // It refuses a second farm while that one is connected.
+ // It refuses before it binds anything in each of these cases:
++// it starts inside a tent, or from a session narrowed to its own pair;
+ // it runs outside every hub;
+ // `gate.farm.enabled` is false;
+ // `gate.farm.listen` is empty, or the token file is missing or holds no farm token;
+diff --git a/internal/strandbroker/doc.go b/internal/strandbroker/doc.go
+index a06cd8c4f..31fb29260 100644
+--- a/internal/strandbroker/doc.go
++++ b/internal/strandbroker/doc.go
+@@ -23,6 +23,8 @@
+ // Place keeps the identity records of the daemon's own server whose binding names that pane and that pane's live pid.
+ // A caller is never placed by a name, a worktree or an environment value the caller sends.
+ // A peer in no pane, a pane no record binds, a program sender and any platform but Linux are refused.
++// Placer places a process the same way for a host service a tented session reaches outside the broker.
++// It answers the root of the worktree the process's strand belongs to.
+ //
+ // # Scope
+ //
+diff --git a/internal/strandbroker/handler.go b/internal/strandbroker/handler.go
+index 35e4f18fa..322228979 100644
+--- a/internal/strandbroker/handler.go
++++ b/internal/strandbroker/handler.go
+@@ -107,23 +107,7 @@ func (h *Handler) placeCaller(peer creelengine.BrokerPeer, facts Facts) (Record,
+ 	if facts.GOOS != "linux" || facts.Program {
+ 		return Record{}, nil
+ 	}
+-	return Place(h.ancestryOf(peer.PID), facts.Panes, facts.Records, facts.Socket)
+-}
+-
+-// ancestryOf lists pid and its parents, pid first, up to the first process with no readable parent.
+-func (h *Handler) ancestryOf(pid int) []int {
+-	seen := map[int]bool{}
+-	var ancestry []int
+-	for pid > 0 && !seen[pid] {
+-		seen[pid] = true
+-		ancestry = append(ancestry, pid)
+-		parent, ok := h.deps.ParentPID(pid)
+-		if !ok {
+-			break
+-		}
+-		pid = parent
+-	}
+-	return ancestry
++	return Place(ancestryOf(peer.PID, h.deps.ParentPID), facts.Panes, facts.Records, facts.Socket)
+ }
+ 
+ // carryOut runs the effects of an admitted action and answers what the verb answers.
+@@ -189,7 +173,7 @@ func (h *Handler) runDirOf(strand ListedStrand) (string, error) {
+ 	return runDir, nil
+ }
+ 
+-// primeLocation resolves the location of the hub's prime worktree.
+-func (h *Handler) primeLocation() (*lymcwd.Location, error) {
+-	return lymcwd.NamedWorktree(h.deps.HubPath, strings.TrimSuffix(filepath.Base(h.deps.HubPath), fabriclayout.HubSuffix))
++// primeLocation resolves the location of the prime worktree of the hub at hubPath.
++func primeLocation(hubPath string) (*lymcwd.Location, error) {
++	return lymcwd.NamedWorktree(hubPath, strings.TrimSuffix(filepath.Base(hubPath), fabriclayout.HubSuffix))
+ }
+diff --git a/internal/strandbroker/handlerfacts.go b/internal/strandbroker/handlerfacts.go
+index 222c3d31c..1cb76f94b 100644
+--- a/internal/strandbroker/handlerfacts.go
++++ b/internal/strandbroker/handlerfacts.go
+@@ -25,7 +25,7 @@ import (
+ // It reads the prime's reed server and identity records, and the hub's worktrees with their parents.
+ // It also reads the tenting switch and tenter, the registered provider engines and the brokered runs of this hub.
+ func (h *Handler) facts() (Facts, error) {
+-	prime, err := h.primeLocation()
++	prime, err := primeLocation(h.deps.HubPath)
+ 	if err != nil {
+ 		return Facts{}, err
+ 	}
+@@ -33,16 +33,7 @@ func (h *Handler) facts() (Facts, error) {
+ 	if err != nil {
+ 		return Facts{}, fmt.Errorf("strand broker: wire the prime's reed engine: %w", err)
+ 	}
+-	serverPanes, err := engine.ListServerPanes()
+-	if err != nil {
+-		return Facts{}, fmt.Errorf("strand broker: list the panes of reed's server: %w", err)
+-	}
+-	socket := reedengine.ServerSocketPath(engine.Socket())
+-	identities, err := reedengine.ScanStrandIdentities(socket)
+-	if err != nil {
+-		return Facts{}, err
+-	}
+-	worktrees, err := h.hubWorktrees(prime)
++	found, err := gatherPlacement(prime, engine)
+ 	if err != nil {
+ 		return Facts{}, err
+ 	}
+@@ -54,21 +45,18 @@ func (h *Handler) facts() (Facts, error) {
+ 	if err != nil {
+ 		return Facts{}, err
+ 	}
+-	facts := Facts{
++	return Facts{
+ 		Tenting:         cfg.Tenting,
+ 		TenterFound:     tenting.Look() != "",
+ 		TenterAbsence:   tenting.Absence(),
+ 		TentingKeyName:  configengine.KeyName(shuttleengine.ConfigSpec().Name, shuttleengine.TentingKey),
+ 		ProviderEngines: shuttleengines.Names(),
+-		Socket:          socket,
+-		Records:         recordsOf(identities, worktrees),
+-		Worktrees:       worktrees,
++		Socket:          found.socket,
++		Panes:           found.panes,
++		Records:         found.records,
++		Worktrees:       found.worktrees,
+ 		Runs:            runs,
+-	}
+-	for _, binding := range serverPanes.Bindings() {
+-		facts.Panes = append(facts.Panes, Pane{ID: binding.PaneID, PID: binding.PanePID})
+-	}
+-	return facts, nil
++	}, nil
+ }
+ 
+ // shuttleConfig loads the shuttle config of the worktree at location.
+@@ -91,7 +79,7 @@ func (h *Handler) shuttleRunRoot(worktree Worktree) (string, error) {
+ 
+ // hubWorktrees lists the hub's present worktrees, each non-prime one with the parent its origin record names.
+ // A worktree whose origin record cannot be read keeps no parent, so no orchestrator's scope reaches it.
+-func (h *Handler) hubWorktrees(prime *lymcwd.Location) ([]Worktree, error) {
++func hubWorktrees(prime *lymcwd.Location) ([]Worktree, error) {
+ 	entries, err := fabricengine.List(prime.AnchorPath())
+ 	if err != nil {
+ 		return nil, fmt.Errorf("strand broker: list the hub's worktrees: %w", err)
+diff --git a/internal/strandbroker/placer.go b/internal/strandbroker/placer.go
+new file mode 100644
+index 000000000..23449cd1b
+--- /dev/null
++++ b/internal/strandbroker/placer.go
+@@ -0,0 +1,107 @@
++// placer.go places a process of the hub in its strand for a host service other than the broker.
++// It also gathers the panes, identity records and worktrees that placement reads.
++
++package strandbroker
++
++import (
++	"fmt"
++
++	"github.com/Knatte18/loomyard/internal/fabricengine"
++	"github.com/Knatte18/loomyard/internal/hubgeom"
++	"github.com/Knatte18/loomyard/internal/lymcwd"
++	"github.com/Knatte18/loomyard/internal/reedengine"
++	"github.com/Knatte18/loomyard/internal/shuttleengines"
++)
++
++// Placer places a process in the strand whose pane on the hub's reed server holds it.
++// A host service that a tented session reaches uses it to learn whose call it serves.
++type Placer struct {
++	// HubPath is the path of the hub whose reed server and identity records place the process.
++	HubPath string
++	// ParentPID answers the parent of a process, and false when it has none or cannot be read.
++	ParentPID func(pid int) (int, bool)
++}
++
++// Worktree returns the root of the worktree of the strand whose pane holds the process pid.
++// It places the process by its ancestry and the identity records alone, which lie where no tent writes.
++// It never places it by a name, a worktree or an environment value the process holds.
++// An error refuses a process in no pane, or in a pane that no single record binds, with the way forward.
++func (p Placer) Worktree(pid int) (string, error) {
++	prime, err := primeLocation(p.HubPath)
++	if err != nil {
++		return "", err
++	}
++	engine, err := hostReed(prime)
++	if err != nil {
++		return "", fmt.Errorf("strand broker: wire the prime's reed engine: %w", err)
++	}
++	found, err := gatherPlacement(prime, engine)
++	if err != nil {
++		return "", err
++	}
++	record, err := Place(ancestryOf(pid, p.ParentPID), found.panes, found.records, found.socket)
++	if err != nil {
++		return "", err
++	}
++	return record.Worktree, nil
++}
++
++// hostReed builds the reed engine of the worktree at location from its reed config, over the real tmux.
++func hostReed(location *lymcwd.Location) (*reedengine.Engine, error) {
++	cfg, err := reedengine.LoadConfig(fabricengine.ConfigDirs(location), reedengine.ConfigSpec().Name)
++	if err != nil {
++		return nil, err
++	}
++	geom, err := hubgeom.ReedGeometry(location)
++	if err != nil {
++		return nil, err
++	}
++	return reedengine.New(cfg, geom, shuttleengines.EnvScrub()), nil
++}
++
++// placement is what Place reads: the live panes of the reed server at socket, the identity records and the worktrees.
++type placement struct {
++	socket    string
++	panes     []Pane
++	records   []Record
++	worktrees []Worktree
++}
++
++// gatherPlacement reads the live panes and identity records of engine's server, the prime's,
++// and the hub's worktrees, by which each record names its worktree's root.
++func gatherPlacement(prime *lymcwd.Location, engine *reedengine.Engine) (placement, error) {
++	serverPanes, err := engine.ListServerPanes()
++	if err != nil {
++		return placement{}, fmt.Errorf("strand broker: list the panes of reed's server: %w", err)
++	}
++	socket := reedengine.ServerSocketPath(engine.Socket())
++	identities, err := reedengine.ScanStrandIdentities(socket)
++	if err != nil {
++		return placement{}, err
++	}
++	worktrees, err := hubWorktrees(prime)
++	if err != nil {
++		return placement{}, err
++	}
++	found := placement{socket: socket, records: recordsOf(identities, worktrees), worktrees: worktrees}
++	for _, binding := range serverPanes.Bindings() {
++		found.panes = append(found.panes, Pane{ID: binding.PaneID, PID: binding.PanePID})
++	}
++	return found, nil
++}
++
++// ancestryOf lists pid and its parents, pid first, up to the first process with no readable parent.
++func ancestryOf(pid int, parentPID func(int) (int, bool)) []int {
++	seen := map[int]bool{}
++	var ancestry []int
++	for pid > 0 && !seen[pid] {
++		seen[pid] = true
++		ancestry = append(ancestry, pid)
++		parent, ok := parentPID(pid)
++		if !ok {
++			break
++		}
++		pid = parent
++	}
++	return ancestry
++}
+diff --git a/internal/testkit/tmuxkit/tmuxkit.go b/internal/testkit/tmuxkit/tmuxkit.go
+index 04f8cb59e..107792751 100644
+--- a/internal/testkit/tmuxkit/tmuxkit.go
++++ b/internal/testkit/tmuxkit/tmuxkit.go
+@@ -106,6 +106,10 @@ const lymStateHomeEnv = "LYM_STATE_HOME"
+ // Packages its owner imports run their tests through this kit, so the kit cannot import the owner's constant.
+ const tentedEnv = "LYM_TENTED"
+ 
++// areaNarrowedEnv names the mark of an area session narrowed to one task pair.
++// Packages its owner imports run their tests through this kit, so the kit cannot import the owner's constant.
++const areaNarrowedEnv = "LYM_AREA_NARROWED"
++
+ const (
+ 	// maxSocketPath is the longest usable socket path: sockaddr_un's 108-byte sun_path less its terminating NUL.
+ 	maxSocketPath = 107
+@@ -610,6 +614,7 @@ func checkSocketPath(dir string, uid int) error {
+ // a test that sets the variable itself still wins.
+ // It clears lym's own state base variable, which a closed area sets and which would win over `XDG_STATE_HOME`.
+ // It clears the mark of a session inside a tent, under which no daemon or pusher a test expects would start.
++// It clears the mark of a narrowed area session, under which no hub-wide daemon a test expects would start.
+ // `XDG_DESKTOP_DIR` points at dir on every platform.
+ // So no dobby a test starts writes a launcher on the operator's desktop.
+ func setTempEnv(dir string) {
+@@ -618,6 +623,7 @@ func setTempEnv(dir string) {
+ 	os.Setenv("XDG_STATE_HOME", dir)
+ 	os.Unsetenv(lymStateHomeEnv)
+ 	os.Unsetenv(tentedEnv)
++	os.Unsetenv(areaNarrowedEnv)
+ 	os.Setenv("XDG_CONFIG_HOME", dir)
+ 	os.Setenv("XDG_DESKTOP_DIR", dir)
+ 	if runtime.GOOS == "windows" {
+diff --git a/pattern/PATTERN-gate-farm.md b/pattern/PATTERN-gate-farm.md
+index 3cb97da6d..ea8b2b426 100644
+--- a/pattern/PATTERN-gate-farm.md
++++ b/pattern/PATTERN-gate-farm.md
+@@ -27,3 +27,20 @@ Each clause below names what holds it.
+ - Dialling out, and which of the caller's files travel: held by review alone; no test enforces them.
+   Under the SSH transport the farm still dials out, to a port on its own loopback,
+   which the reverse forward of the SSH session the hub's listener keeps carries to the listener.
++
++## Tented gate calls
++
++A tented session reaches the listener's unix socket like any other process of the user.
++
++- A tented call's lease names its own worktree: the listener reads the connecting process with SO_PEERCRED,
++  holds it by its SO_PEERPIDFD, where the kernel hands one out, and then refuses one that has exited,
++  counts one in another network namespace as tented, and places it in its strand through `strandbroker.Placer`.
++  The placement reads the reed server's panes and the strand identity records, which no tent writes.
++  `TestSocket_TentedPeer` in `internal/farmlisten` holds the refusals given a placement.
++  The refusal of an exited process, the placement through `strandbroker.Placer` and the records it reads
++  are held by review alone.
++  An untented call's worktree goes unchecked, since such a process can already do whatever a lease does.
++- The listener relays a run's commands as the call sent them, checking only their toolchain.
++  Rendering them in the listener from the hub's config would bound nothing:
++  the call's own tree's tests run any code on the farm, so the farm's sandbox above is the bound on a run.
++  Held by review alone.
