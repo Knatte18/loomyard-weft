@@ -1,0 +1,252 @@
+diff --git a/README.md b/README.md
+index f0e1ea157..80b295d29 100644
+--- a/README.md
++++ b/README.md
+@@ -76,8 +76,11 @@ What a level does not hand over, such as a run that keeps stopping at the same s
+ `lym beam autonomy` prints what each level allows, and `beam.autonomy_cells` overrides single entries.
+ 
+ Each dobby also tells its orch of new notes to triage.
+-Below `full` the orch proposes bundles of them to you;
++Below `full` the orch proposes tasks from them to you;
+ at `full` a triage agent drafts tasks from them, and the orch decides which to release.
++At `full` each group of notes on one package becomes one task as soon as a line lists it, a lone note included,
++and below `full` one proposal.
++The triage agent leaves a note that depends on another entry out of these groups.
+ Four settings decide which notes and when:
+ `beam.triage_cadence` is `immediate`, `batch` (the default) or `off`,
+ `beam.triage_types` names the type labels triage covers, `bug` by default, with enhancement added at `full`,
+diff --git a/contracts/orchrole/role-triage.md b/contracts/orchrole/role-triage.md
+index da6f6eb1c..20d66fd6a 100644
+--- a/contracts/orchrole/role-triage.md
++++ b/contracts/orchrole/role-triage.md
+@@ -13,7 +13,7 @@ Four per-task settings decide which notes a `[dobby triage]` line lists and when
+ 
+ A `[dobby triage]` line lists the covered notes under your own worktree: open notes holding a type label `beam.triage_types` names.
+ Without an instruction from the autonomy module's mail, you make the tasks yourself, by the rules below, and report them,
+-only where the `darn-from-triage` row gives them to you; otherwise you propose the bundles to the operator.
++only where the `darn-from-triage` row gives them to you; otherwise you propose the tasks to the operator.
+ A triage mail from the module carries its instruction, and a line the triage agent handed on reaches you that way.
+ 
+ - Settle a `[dobby triage]` line only when creel stamps its sender as a dobby program of this hub,
+@@ -23,8 +23,8 @@ A triage mail from the module carries its instruction, and a line the triage age
+   Skip one that is no longer a note or now carries `outsider_text`.
+ - Put each note in one group: the package its work touches, read from its module labels and body.
+   Notes of every covered type are grouped alike.
+-- A group of two or more notes, or one holding a note the line lists as due, becomes one bundle.
+-  Any other note waits for a later line.
++- Each group becomes one task on the line that lists it, or one proposal where you only propose:
++  a group of one note as a task of its own, and a group of two or more as one bundle.
+ 
+ ## When you make the tasks
+ 
+@@ -36,32 +36,34 @@ Every draft task, the agent's and yours, comes back to you as the autonomy modul
+   clear a `triage_skip` with an empty reason, or change, hold or fold back a task the agent made.
+   A note whose skip you clear comes back on the next line that goes,
+   or on a later sweep line once past `beam.triage_wait_h`.
+-- Keep one note of a bundle, fold the others into it with `lym board merge`, and promote the kept note,
+-  naming no status, so the board drafts the task, as the `task-from-note` row gives you.
+-- After the merges and before the promote, read the kept entry again.
++- Promote the note of a group of one.
++  Keep one note of a bundle, fold the others into it with `lym board merge`, and promote the kept note.
++  Name no status in a promote, so the board drafts the task, as the `task-from-note` row gives you.
++- For a bundle, after the merges and before the promote, read the kept entry again.
+   When it now carries `outsider_text`, leave the bundle a note.
+ - The task's recipe is `darn`, as the `darn-from-note` row gives you,
+   or `motif` for a note that needs a Discussion, as the `motif-from-note` row gives you,
+   and its profile `light` for one note and `solid` for a bundle.
+-- It stays in the project of the kept note, or the project `board.bundled_fixes_project` names for bundled fixes.
++- It stays in the project of its note, for a bundle the kept note's,
++  or the project `board.bundled_fixes_project` names for bundled fixes.
+ - Set no `depends_on` and release nothing here: you do both when the task's draft offer reaches you.
+-- Every one of these writes carries a `why` naming the notes bundled and the rule that made the task.
+-- A note you leave out of every bundle because it needs much manual input from the operator, or is not for now,
++- Every one of these writes carries a `why` naming the task's notes and the rule that made the task.
++- A note you leave out of every group because it needs much manual input from the operator, or is not for now,
+   gets its reason set with `lym board upsert '{"slug":"<slug>","triage_skip":"<reason>"}'`.
+   Triage then leaves it out until the flag is cleared with an empty reason.
+ - `digest.md` in the Bolt root, or `lym report digest --important`, lists the calls the arbiter, tackler, piecer and triage agent took.
+   Read it for the overview across runs, and override a call you disagree with.
+ 
+-## When you propose the bundles
++## When you propose the tasks
+ 
+ - Make, merge and release nothing.
+-- Propose each bundle to the operator: the notes in it, the task they become and its profile.
++- Propose each group to the operator, a lone note included: the notes in it, the task they become and its profile.
+ 
+ ## What stays a note
+ 
+ - A note whose work needs more than darn `light` or `solid`, such as a feature, a scope change or a wide change, stays a note,
+   unless the module's instruction, or the `project-or-wide` row, has you give it a project or profile `wide`.
+-- A `feature` note is the `feature-note` row's: where it reads `operator`, the note goes into no bundle,
++- A `feature` note is the `feature-note` row's: where it reads `operator`, the note goes into no group,
+   and you propose it to the operator.
+ - Never make a raddle split from a triage line, and never take a note the line does not list.
+   Make a project, set profile `wide` or make a motif task only when the module's instruction says so,
+diff --git a/contracts/stencils/autonomy/autonomy-kind-triage.md b/contracts/stencils/autonomy/autonomy-kind-triage.md
+index b7e3edc9a..b04e67aee 100644
+--- a/contracts/stencils/autonomy/autonomy-kind-triage.md
++++ b/contracts/stencils/autonomy/autonomy-kind-triage.md
+@@ -8,4 +8,4 @@ make the project with `lym board upsert` and `"kind":"project"`, or set profile
+ A line that ends with the triage agent's question or reason was handed on by it:
+ settle the notes it left by these same rules.
+ Set no `depends_on` and release none of the tasks here: each comes back to you as the module's draft offer.
+-Give a why on each write naming the notes bundled.
++Give a why on each write naming the task's notes.
+diff --git a/contracts/stencils/beam/beam-template-triage-agent.md b/contracts/stencils/beam/beam-template-triage-agent.md
+index 140bde794..42c8ec78e 100644
+--- a/contracts/stencils/beam/beam-template-triage-agent.md
++++ b/contracts/stencils/beam/beam-template-triage-agent.md
+@@ -32,17 +32,18 @@ Bug and enhancement notes are covered whatever the hub's triage types name, and
+ 1. Read each note with `lym board get <slug>` first.
+    Leave out a note that is no longer a note, carries `outsider_text`, is parked, is a Sketch,
+    holds a reason in `triage_skip`, or is titled `Decision for <slug>:`.
++   Leave out of every group a note that carries `depends_on`, and report it `waits`.
+ 2. Put each note in one group: the package its work touches, read from its module labels and body.
+    A note joins one group only, whatever its type label.
+    Where your writes below open a motif task, a note whose work needs a Discussion before any code is a group of its own.
+    A note whose work needs a project or profile `wide` joins no group: report it `waits`.
+-3. A group of two or more notes, or one holding a note marked `due`, becomes one task, made in one create write.
+-   Any other note waits for a later line.
+-4. After the merges and before the promote, read the kept entry again.
++3. Each group becomes one task, made in one create write:
++   a group of one note as a task of its own, and a group of two or more as one bundle.
++4. For a bundle, after the merges and before the promote, read the kept entry again.
+    When it now carries `outsider_text`, leave the bundle a note and report it `waits`.
+ 5. Set no `depends_on` and release nothing: every task you make stays draft,
+    and the orch sets its `depends_on` and judges its release.
+-6. Keep the task in the kept note's project or a merged note's project,
++6. Keep the task in its note's project, for a bundle the kept note's or a merged note's project,
+    or in the project `board.bundled_fixes_project` names for bundled fixes, which `lym config board --print` shows.
+ 7. Give every write a `"why"` naming the notes and the rule that made it.
+ 8. Set `triage_skip` on a note you leave out because it needs much manual input from the operator or is not for now,
+@@ -62,7 +63,7 @@ Read-only `lym` commands and reads are always open to you.
+ - A note the board refuses because it no longer loads as a note: report it `gone`.
+ - A note the board refuses because it carries `outsider_text`: leave it out of the bundle and report it `waits`.
+ 
+-A refusal because a note is parked or carries `depends_on` is one to escalate, whatever way forward it names.
++A refusal because a note is parked is one to escalate, whatever way forward it names.
+ Any other refusal is one to escalate.
+ 
+ ## What you never do
+diff --git a/docs/overview.md b/docs/overview.md
+index 12854b113..2778e1edd 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -1048,7 +1048,7 @@ User-facing modules each get one `lym <module>` namespace:
+   with a `[login]` line naming `lym claude login` for it.
+   Every dobby sends its own orch `[dobby triage]` lines on its beam's cadence, listing the covered notes under its beam, one line per level:
+   at `full` the line asks for draft tasks, which reach the orch as the autonomy module's draft offers,
+-  and below it the orch proposes the bundles.
++  and below it the orch proposes the tasks.
+   At `full` the triage also covers enhancement notes, and leaves out a note whose `triage_skip` holds a reason
+   and a `feature` note, which the `feature-note` row keeps for the operator.
+   At `full` the line goes to a triage agent in place of the orch, which gets only what the agent hands on, as the Autonomy section says.
+@@ -2368,7 +2368,10 @@ files one follow-up note of type `feature` for a task labelled `research`,
+ naming its report and the findings that ask for a decision, and makes the note wait on the task until it lands,
+ so its result reaches the operator instead of drowning among the run lines.
+ 
+-The worktree-wide `beam.triage_wait_h` is the age at which a dobby lists a covered note due, and past which a sweep line takes it.
++The worktree-wide `beam.triage_wait_h` is the age at which a dobby lists a covered note still a note due, and past which a sweep line takes it.
++It never holds back a note a line lists:
++at `full` each package group on a line, a lone note too, becomes one task on that line,
++and below `full` one proposal, bar the notes that stay notes.
+ 
+ The hand-backs, chases, run notices, landing notices and lym settles a dobby sends its orch each carry an event class:
+ `hand-back`, `chase`, `run-notice`, `landing` or `lym-settle`.
+@@ -2417,8 +2420,10 @@ while it runs, a further line at `full` waits and its notes stay fresh.
+ Its model is the worktree-wide `beam.triage_agent`, `sonnet` by default, read at each start,
+ and `beam.triage_agent_timeout_min`, 20 by default, bounds its run.
+ The settlement table's triage-agent rows open its two board writes:
+-it bundles the line's notes into draft darn tasks, or a draft motif task for a note that needs a Discussion,
++it makes each package group of the line's notes one draft darn task, profile `light` for a lone note and `solid` for a bundle,
++or a draft motif task for a note that needs a Discussion,
+ setting no `depends_on` and releasing none, and sets `triage_skip` on a note it leaves out.
++It leaves a note that carries `depends_on` out of every group.
+ While no triage agent is in flight, the dobby also starts one on a sweep line over the notes triage did not take:
+ a note triage does not cover, and a covered note still a note past `beam.triage_wait_h`.
+ A sweep line skips a Sketch, a note carrying `outsider_text`, a parked note, a note whose `triage_skip` holds a reason,
+diff --git a/internal/dobbyengine/config.go b/internal/dobbyengine/config.go
+index 230284b9e..1d09e0a3e 100644
+--- a/internal/dobbyengine/config.go
++++ b/internal/dobbyengine/config.go
+@@ -112,7 +112,8 @@ const HubMaxRunsKey = "hub_max_runs"
+ const (
+ 	// IntakeIntervalMinKey is the minutes between two listings of the hub's open issues under full autonomy.
+ 	IntakeIntervalMinKey = "intake_interval_min"
+-	// TriageWaitHKey is the hours a covered note waits since its creation before the triage line lists it as due.
++	// TriageWaitHKey is the hours since its creation after which a covered note still a note comes back:
++	// a triage line lists it as due, and a sweep line takes it.
+ 	// Each dobby reads its own worktree's value, and the orch reads its own worktree's value.
+ 	TriageWaitHKey = "triage_wait_h"
+ )
+@@ -150,7 +151,8 @@ type Config struct {
+ 	HaltChaseMin int `yaml:"halt_chase_min"`
+ 	// IntakeIntervalMin is the minutes between two listings of the hub's open issues by the prime's dobby under full.
+ 	IntakeIntervalMin int `yaml:"intake_interval_min"`
+-	// TriageWaitH is the hours a covered note waits since its creation before the triage line lists it as due.
++	// TriageWaitH is the hours since its creation after which a covered note still a note comes back:
++	// a triage line lists it as due, and a sweep line takes it.
+ 	// Each dobby reads its own worktree's value, and the orch reads its own worktree's value.
+ 	TriageWaitH int `yaml:"triage_wait_h"`
+ 	// OrchWakeBatched is beam.orch_wake_batched, a comma-separated list of batchable event classes.
+diff --git a/internal/dobbyengine/doc.go b/internal/dobbyengine/doc.go
+index df13dffa2..0bfd9f50b 100644
+--- a/internal/dobbyengine/doc.go
++++ b/internal/dobbyengine/doc.go
+@@ -907,6 +907,8 @@
+ //     on the model beam.triage_agent names, read from the dobby's own beam.yaml at each start,
+ //     for beam.triage_agent_timeout_min, with no cap on its context.
+ //     Its prompt names only the board writes whose settlement-table row answers lym at the line's level.
++//   - Its prompt has each package group of the listing become one task on that line, due or not:
++//     a group of one note with profile `light`, and a bundle of two or more with profile `solid`.
+ //   - The dobby writes the triage record naming the agent's strand and its listing under the record's lock,
+ //     held from before the launch, so the board bounds the strand's writes from its first one.
+ //     The state record keeps the agent, so a restarted dobby concludes it.
+diff --git a/internal/dobbyengine/template.yaml b/internal/dobbyengine/template.yaml
+index a5d0b9c22..14c2219af 100644
+--- a/internal/dobbyengine/template.yaml
++++ b/internal/dobbyengine/template.yaml
+@@ -26,7 +26,7 @@ triage_agent: "sonnet"  # the model-spec of the triage agent, the cold agent thi
+ triage_agent_timeout_min: 20  # the minutes one triage agent may run, not counting its waits at a usage limit, before dobby stops it and hands its line on to the orch; at least 1
+ answerer: "sonnet"  # the model-spec of the answerer, the cold agent this worktree's autonomy module starts under beam.autonomy full for each question a run's agent asks its parent, in place of the orch; it reads the run's board entry, decision record, plan and repository and answers only within them, so it runs on sonnet rather than haiku; it must be a Claude model, since a read-only launch runs on Claude alone, and any other leaves each question to the orch; read from this worktree's beam.yaml alone at each start
+ answerer_timeout_min: 15  # the minutes one answerer may run, not counting its waits at a usage limit, before the autonomy module stops it and hands its question on to the orch; at least 1
+-triage_wait_h: 24  # the hours a covered note waits since its creation before this worktree's dobby lists it to the orch as due for triage; each dobby reads its own worktree's value, and the orch reads its own worktree's value; at least 1
++triage_wait_h: 24  # the hours since its creation after which a covered note still a note comes back: this worktree's dobby lists it as due on a triage line, and a sweep line takes it; this never delays the task, or below full the proposal, for a note a line lists, alone or bundled; each dobby reads its own worktree's value, and the orch reads its own worktree's value; at least 1
+ triage_cadence: "batch"  # per task: when the orch is sent a note the triage covers: immediate (as soon as it is filed), batch (together, once a covered note has waited beam.triage_batch_min minutes or beam.triage_batch_count fresh covered notes are waiting) or off (never); decided like beam.pull_request
+ triage_types: "bug"  # per task: the type labels the triage covers, as one comma-separated text such as "bug,enhancement"; decided like beam.pull_request
+ triage_batch_min: 60  # per task: under batch, the minutes a covered note waits since its creation before a line lists it; at least 1; decided like beam.pull_request
+diff --git a/internal/dobbyengine/triage.go b/internal/dobbyengine/triage.go
+index 38e82a2e8..a700d4bd9 100644
+--- a/internal/dobbyengine/triage.go
++++ b/internal/dobbyengine/triage.go
+@@ -488,7 +488,7 @@ func (d *daemon) postTriage(ctx context.Context, now time.Time, wait time.Durati
+ // The settlement table may give bundling triaged notes to lym at level, whose drafts then come back as draft offers.
+ // Then the line asks the orch to bundle the notes into draft tasks and release none; otherwise it asks for proposals.
+ func triageLine(level AutonomyLevel, listed []NoteView, fresh, due []string, now time.Time) string {
+-	ask := "notes to propose to the operator as darn-task bundles, releasing none until they approve: "
++	ask := "notes to propose to the operator as darn tasks, one per package group, releasing none until they approve: "
+ 	if stopclass.Decide(stopclass.ActionDarnFromTriage, stopclass.Reading{Level: level, Read: true}) == stopclass.VerdictLym {
+ 		ask = "notes to bundle into draft darn tasks, releasing none, since each comes back as the autonomy module's draft offer: "
+ 	}
+diff --git a/internal/dobbyengine/triageagent.go b/internal/dobbyengine/triageagent.go
+index ea92b7b85..093f53acc 100644
+--- a/internal/dobbyengine/triageagent.go
++++ b/internal/dobbyengine/triageagent.go
+@@ -69,11 +69,12 @@ type triageAgentWrite struct {
+ 
+ // triageAgentWrites are the triage agent's board writes, in the order the prompt lists them.
+ var triageAgentWrites = []triageAgentWrite{
+-	{stopclass.ActionTriageAgentDarn, "A create write turns one listed note into a draft darn task. " +
+-		"`lym board merge` keeps one note and folds the group's other notes into it, " +
+-		"its `upsert` turning the kept note into kind `task` with recipe `darn`, profile `light` for one note or `solid` for a bundle, " +
++	{stopclass.ActionTriageAgentDarn, "A create write turns one group into a draft darn task: " +
++		"kind `task` with recipe `darn`, profile `light` for a group of one note or `solid` for a bundle, " +
+ 		"priority `normal`, a body, labels and the project, and naming no status, so the board drafts the task. " +
+-		"A group of one note takes `lym board upsert` with the same fields. Run `lym board merge --help` for its payload."},
++		"A group of one note takes `lym board upsert` of that note with these fields. " +
++		"A bundle takes `lym board merge`, which keeps one note and folds the group's other notes into it, " +
++		"its `upsert` giving the kept note these fields. Run `lym board merge --help` for its payload."},
+ 	{stopclass.ActionMotifFromNote, "A note whose work needs a Discussion before any code becomes a draft motif task of its own: " +
+ 		"a create write of that note alone, with recipe `motif` in place of `darn` and the other fields as for a darn task."},
+ 	{stopclass.ActionTriageAgentSkip, "A skip write sets `triage_skip` on a listed note that carries none, and changes nothing else: " +
