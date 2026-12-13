@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T11:47:33Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T11:55:18Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E2 agents-never-write-autorun-files
+
+- 12-13 11:55 board-write by ly:orch: created E2 agents-never-write-autorun-files (note)
 
 ## P7 closed-area
 

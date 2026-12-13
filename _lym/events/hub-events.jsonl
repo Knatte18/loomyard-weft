@@ -5969,3 +5969,4 @@
 {"time":"2026-12-13T11:47:02.789905054Z","id":"8ca04f409eb979e7","machine":"neve","actor":"ly:AUTONOMY","kind":"settle","what":"mailed ly:orch the notice item with its info instruction","why":"the info verdict of the item's row","class":"lym-settle"}
 {"time":"2026-12-13T11:47:21.397500481Z","id":"2d2132038fcf228a","machine":"neve","actor":"ly:orch","handle":"P7","slug":"closed-area","kind":"board-write","what":"changed P7 closed-area: body","why":""}
 {"time":"2026-12-13T11:47:33.018857941Z","id":"c641774920c06351","machine":"neve","actor":"ly:orch","handle":"P7","slug":"closed-area","kind":"board-write","what":"changed P7 closed-area: body","why":""}
+{"time":"2026-12-13T11:55:18.205037302Z","id":"f42f0e03cda305dd","machine":"neve","actor":"ly:orch","handle":"E2","slug":"agents-never-write-autorun-files","kind":"board-write","what":"created E2 agents-never-write-autorun-files (note)","why":""}
