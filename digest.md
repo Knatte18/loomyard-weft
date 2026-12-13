@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T17:52:18Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T17:52:19Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T9 burler-push-redirect-var-key
+## burler-push-redirect-var-key
 
+- 12-13 17:52 run-start by ly:DOBBY: started the run's first pass
 - 12-13 17:52 board-write by ly:orch: changed T9 burler-push-redirect-var-key: released, status draft → none
 - 12-13 17:52 board-write by ly:orch: changed T9 burler-push-redirect-var-key: profile none → light, recipe none → darn
 - 12-13 17:52 board-write by ly:orch: changed T9 burler-push-redirect-var-key: handle B1 → T9, kind note → task, status none → draft
