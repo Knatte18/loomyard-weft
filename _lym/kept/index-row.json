@@ -1,0 +1,16 @@
+{
+  "slug": "cost-report-role-model",
+  "handle": "T4",
+  "title": "Split lym report cost by role and model",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "fca3d21eb097ca04f746da35b67ea6f9c6e9aa6e",
+  "landing_time": "2026-12-13T15:07:43Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
