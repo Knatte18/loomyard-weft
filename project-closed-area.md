@@ -1,6 +1,6 @@
 # P7 Bring tenter into lym: the agents lym spawns run confined by tenter
 
-Rendered 2026-12-13 11:46 UTC; every age below is as of then.
+Rendered 2026-12-13 11:47 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 [`closed-area`](design-closed-area.md) · Age 2w · Owner `neve`
@@ -17,8 +17,8 @@ The study `docs/research/llm-code-run-unconfined.md` maps every such path.
 
 - tenter (`Knatte18/tenter`) owns the confinement: Landlock, seccomp, namespaces, the network proxy and the config approval.
   lym's own Landlock and seccomp code is gone (662f724f2).
-- tenter stays a standalone binary, installed on its own; building it into lym comes later, at low priority.
-- The layered switch `shuttle.tenting`, off by default, decides whether lym confines; a `tenter` on PATH never turns it on.
+- lym is built with tenter as a Go module and runs it as its own `lym tenter` verb (63ab82d29).
+- The layered switch `shuttle.tenting`, off by default, decides whether lym confines.
 - While it is on, every LLM session lym starts, the orch's included, runs inside tenter, and so do `lym claude run` and `login`,
   all reading one `_tenter/` in Bolt.
 - lym's programs that run no LLM and no agent-written code, such as the dobby and creel's daemon, run outside tenter,
@@ -33,7 +33,7 @@ The study `docs/research/llm-code-run-unconfined.md` maps every such path.
 4. Closing the paths where lym runs LLM-written code unconfined, per the study: the tasks of this project.
 5. The network policy: the tasks raddle split from its Sketch, tent-account-dir, tent-credentials-out, tent-github-writes and tent-creel-dobby.
 6. The trial on the sandbox hub `lyt`, before any real hub runs with tenting on.
-7. tenter built into the lym binary, at low priority.
+7. tenter built into the lym binary: built in 63ab82d29.
 
 ## Aim (operator, 2026-12-05 and 2026-12-08)
 
@@ -61,7 +61,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T2 | **Check the farm socket peer's worktree and render its tier commands in the listener**<br>• the listener trusts a lease request's worktree label and relays the caller's own command lines | [`farm-socket-peer-checks`](design-farm-socket-peer-checks.md) | darn · light | T9 |  |  | 1d<br>1d | farm, gate |
-| T6 | **Run lym's host git in a worktree only while tenter has frozen the tented start** | [`git-under-tent-freeze`](design-git-under-tent-freeze.md) | darn · solid | T9 |  |  | 1d<br>10m | git, shuttle |
+| T6 | **Run lym's host git in a worktree only while tenter has frozen the tented start** | [`git-under-tent-freeze`](design-git-under-tent-freeze.md) | darn · solid | T9 |  |  | 1d<br>11m | git, shuttle |
 
 ## Layer B (1)
 
