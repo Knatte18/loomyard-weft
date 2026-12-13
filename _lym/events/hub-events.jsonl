@@ -6173,3 +6173,4 @@
 {"time":"2026-12-13T15:25:23.667513868Z","id":"e5cd5ba259c66cdf","machine":"neve","actor":"ly:orch","handle":"T4","slug":"account-links-tent-guard","kind":"board-write","what":"changed T4 account-links-tent-guard: released, status draft → none","why":""}
 {"time":"2026-12-13T15:25:23.866740847Z","id":"62b6259570dcd1da","machine":"neve","actor":"ly:DOBBY","slug":"account-links-tent-guard","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-13T15:28:32.613085572Z","id":"85c8dfea06f2e377","machine":"neve","actor":"ly:orch","handle":"T7","slug":"full-autonomy-orch-choice","kind":"board-write","what":"created T7 full-autonomy-orch-choice (task)","why":""}
+{"time":"2026-12-13T15:28:33.829007809Z","id":"5412289c634c354c","machine":"neve","actor":"ly:orch","handle":"T7","slug":"full-autonomy-orch-choice","kind":"board-write","what":"changed T7 full-autonomy-orch-choice: released, status draft → none","why":""}

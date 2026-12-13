@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T15:28:32Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T15:28:33Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T7 full-autonomy-orch-choice
 
+- 12-13 15:28 board-write by ly:orch: changed T7 full-autonomy-orch-choice: released, status draft → none
 - 12-13 15:28 board-write by ly:orch: created T7 full-autonomy-orch-choice (task)
 
 ## account-links-tent-guard
