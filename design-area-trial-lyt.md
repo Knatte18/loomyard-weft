@@ -2,8 +2,6 @@
 
 `area-trial-lyt` · Note · research, shed, creel, slack, farm
 
-Depends on: [`tented-verbs-via-broker`](design-tented-verbs-via-broker.md)
-
 ## Why
 
 While the layered switch `shuttle.tenting` is on, lym starts each LLM session it spawns, the orch's included, through tenter,

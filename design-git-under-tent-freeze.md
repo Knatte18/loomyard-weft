@@ -2,8 +2,6 @@
 
 `git-under-tent-freeze` · Task · enhancement, git, shuttle · starting · Worktree-Create
 
-Depends on: [`tented-verbs-via-broker`](design-tented-verbs-via-broker.md)
-
 ## Aim
 
 Between tenter's clean git check of a worktree and lym's own git run there, a tented agent can still plant a hook or a program-running config key, which lym's host git would then run outside the tent.

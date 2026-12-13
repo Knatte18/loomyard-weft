@@ -79,9 +79,7 @@
         "farm"
       ],
       "issues": [],
-      "depends_on": [
-        "tented-verbs-via-broker"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "Step-by-step trial of the Landlock area on lyt, way out first",
       "body": "## Why\n\nWhile the layered switch `shuttle.tenting` is on, lym starts each LLM session it spawns, the orch's included, through tenter,\nwhich runs as the lym binary's own `lym tenter` verb (63ab82d29),\nand runs the worktree code its own programs start inside it, such as gate tier commands (c8d19684a, 54b780b01); the dobby and creel's daemon run outside it.\nA fault the tests miss could stop every agent of a hub, so the setup is tried on the sandbox hub `lyt` before any real hub turns `shuttle.tenting` on (operator, 2026-12-06).\n\n## Plan\n\nThe ly orch drives the trial on `lyt` step by step, from a shell outside tenter, and stops at the first red step.\n\n1. Way out first: with `shuttle.tenting` off, `lyt`'s agents start as today; turn it on, start an agent, turn it off again,\n   and see the next agent start unconfined. No step below runs until this one is green.\n2. Start: an agent of `lyt` runs under `lym tenter`, with its worktree as its area; the dobby and creel's daemon run outside it.\n3. Two runs: a small darn task that lands, and one whose gate uses the farm and a gate test.\n   Tools, git, network and the Claude login work inside each agent, and the local gate tiers run under the same `_tenter/` policy.\n4. Closed means closed: an agent cannot read or write outside its grants, such as another hub's folder or `~/.ssh`.\n5. Daily use: pause and resume, a restart of the hub, and a landing with its deploy.\n6. Creel: an agent inside tenter posts and replies to `lyt`'s orch, itself tented.\n   Its post to ly's orch, which runs unconfined, is refused, and `CREEL` posts the refusal back naming the relaunch under tenter (8a0302f11).\n7. Cost: compare one task's run time on `lyt` with `shuttle.tenting` on and off.\n\n## Outcome\n\nEach fault found becomes a task of its own in P7.\nOnce every step is green, the README says agents under tenter are supported.\n",
@@ -90,44 +88,6 @@
       "project": "closed-area",
       "parked": "Operator 2026-12-11: runs once everything for tenter and the area in lym is in place",
       "triage_skip": "triage agent 2026-12-07: the orch drives this trial on the sandbox hub lyt step by step with the operator, stopping at the first red step, and it waits on area-claude-login-print and area-shell-bashrc; it is no darn run"
-    },
-    {
-      "id": 2704,
-      "handle": "T9",
-      "slug": "tented-verbs-via-broker",
-      "title": "Route every reed call a tented lym verb makes through creel's strand broker",
-      "kind": "task",
-      "labels": [
-        "feature",
-        "shuttle",
-        "creel",
-        "loom",
-        "webster",
-        "shed",
-        "arbiter",
-        "burler",
-        "gate",
-        "weaver",
-        "batten",
-        "reed",
-        "orch",
-        "docs",
-        "pattern"
-      ],
-      "issues": [],
-      "recipe": "arras",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Filed from the Sketch `tmux-verbs-outside-tent`.\n\nTakes: the broker verbs, request and result shapes, and host runner strand-broker-daemon lands. D6 whole: one reed-access seam, built in shuttleengines where callers now build `reedengine.New` and `shuttleengine.NewRunner` inline (shuttlecli/cli.go:144, gatecli/cardfixer.go:143, burlercli/wiring.go:143 and 210, weavercli/wiring.go:47, webstercli/wiring.go:201 and 336, loomcli/looparm.go:212, battencli/drive.go:569 and cancelcmd.go:595), choosing the broker client inside a tent (`tenting.Inside`, tenting.go:255) and today's engine outside; `Attach`, `AttachIfLive`, `AttachIfLiveGated`, `AttachGated` and `ProbeGated` (attach.go:42-80) becoming D5's join inside a tent; the Scope's verbs served: `lym shuttle await-forks` (its one reed call answered by `list`), `run`, `agent` and `open` and loom's tackler by ungated `start`, webster's run, loom's steps, arbiter and LLM driver start by their gated kinds, burler inside a loom step by `loom-step`, and `lym gate test`'s fixer handoff (gatecli/detachfixer.go); refusals naming the host shell for seat's, weaver's and the dobby's agents' gated starts, a standalone `lym burler run`, and reedcli's, areacli's and orchcli's attach, window and follow verbs; creel's client making no reed read inside a tent, `post --parent`'s `orchroute.Live` read included. D1's step here: a tented verb retries an absent or old daemon under its keep-warm cap, then fails naming the dobby and the host shell's creel start. D3's step here: the broker client in creelengine's client. D5's steps here: the tented verb joins by run id or output-file set from `list`, takes a run as finished only on its recorded result, exits at its keep-warm cap naming the run, and fails naming a run `list` answers as ended with no result. D8's step here: outside a tent every verb reaches reed in-process as today. The tmux-tier test runs under `tmuxkit.Main`; the docs and PATTERN-strand-broker on the whole split land here.\nDelivers: every lym verb a tented session runs reaching reed only through creel's broker or refusing with the host shell as the way forward; the tented join and its keep-warm waits; the tmux-tier test; the creel and reed rows of `docs/overview.md`; PATTERN-strand-broker in PATTERN.md with its background file.\nExports: the shuttleengines reed-access seam, whose production callers are every caller package listed in this part; creelengine's broker client calls, whose production caller is that seam in this part; the tented join, whose production callers are shuttleengine's attach entry points in this part.\n\nThe part changes these packages:\n\n- internal/shuttleengine (about 520 changed lines)\n- internal/shuttleengines (about 100 changed lines)\n- internal/creelengine (about 150 changed lines)\n- internal/creelcli (about 60 changed lines)\n- internal/orchroute (about 40 changed lines)\n- internal/shuttlecli (about 110 changed lines)\n- internal/webstercli (about 60 changed lines)\n- internal/loomcli (about 140 changed lines)\n- internal/shedarbiter (about 40 changed lines)\n- internal/sheddriver (about 40 changed lines)\n- internal/shedadapters (about 40 changed lines)\n- internal/seatengine (about 50 changed lines)\n- internal/burlercli (about 50 changed lines)\n- internal/weavercli (about 40 changed lines)\n- internal/weaverengine (about 30 changed lines)\n- internal/gatecli (about 60 changed lines)\n- internal/battencli (about 90 changed lines)\n- internal/reedcli (about 50 changed lines)\n- internal/areacli (about 25 changed lines)\n- internal/orchcli (about 30 changed lines)\n- internal/strandbroker (about 450 changed lines)\n- docs (about 50 changed lines)\n- pattern (about 60 changed lines)\n",
-      "status": "done",
-      "created": "2026-12-11T14:08:32Z",
-      "revised": "2026-12-11T14:08:32Z",
-      "released": "2026-12-11T14:10:59Z",
-      "profile": "solid",
-      "project": "closed-area",
-      "discussed": true,
-      "record_body_sha256": "c6ff1e837a093df8c7332d4b3f3a455cb0cf9607439caa9c4b56404d44d2e103"
     },
     {
       "id": 2706,
@@ -186,9 +146,7 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "tented-verbs-via-broker"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "the listener trusts a lease request's worktree label and relays the caller's own command lines",
       "body": "## Seen\n\nA tented session reaches the farm listener's unix socket. The listener (internal/farmlisten/socket.go) does not check the worktree a LeaseRequest names against the connecting process: it is a free-text label for the queue report. A RunRequest carries the caller's own shell lines, which the listener relays as sent, checking only the toolchain version. TestSocket_TentedPeer in internal/farmlisten pins what a tented peer gets today.\n\n## Idea\n\nRead the peer by SO_PEERCRED and refuse a LeaseRequest whose worktree is not the peer's own. Have the listener render a tier's commands from the hub config for that worktree, so a request carrying its own command lines is refused. Both change the socket protocol and gateslot's lease path. A tented session can already run any code on the farm through its own tree's tests, so weigh what the command check bounds against the farm sandbox before taking it on.",
@@ -212,9 +170,7 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "tented-verbs-via-broker"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "## Aim\n\nBetween tenter's clean git check of a worktree and lym's own git run there, a tented agent can still plant a hook or a program-running config key, which lym's host git would then run outside the tent.\nThe operator accepted tenter's freeze design on 2026-12-11: lym runs every host git child in a worktree with a tented start, the pusher and the gate's fingerprint included, only while tenter has frozen that start's cgroup after a clean git check, and thaws it after.\n\n## Built already\n\nlym's side of tenter's `git_check` design is in place (7eea2dd20):\nthe pane scopes lym starts are delegated, so tenter can make a child cgroup in them,\nand a strand whose policy holds a `git_check` section is refused when its pane scope does not start.\n\ntenter's freeze is on tenter's main as 8d88a7b, with f8f7dfc (a cgroup per `git_check` start) and 2342cfe (index and places checks).\nlym pins tenter by commit, so bump `go.mod` to 8d88a7b or a later main commit, or to the tag v0.4.0 if tenter has cut it by then.\n\n## tenter's freeze contract\n\n`tenter freeze [-C \u003cdir\u003e] [--] \u003ccommand\u003e [\u003cargs\u003e]`:\n\n- It matches the registered `git_check` starts (registration under the user's runtime dir `tenter/`) by trees, write grants, git and common dir, redirect paths and index gitlinks.\n- It freezes each match's cgroup, refuses while a git lock is held, runs the full check, runs the command in its own cgroup outside every start, then thaws.\n- It exits with the command's status, 125 on a refusal or an unsettled path, and runs the command directly when no start matches.\n- The hold times out after 10 s.\n- Every `git_check` start needs a writable own cgroup, clone3 (Delegate=yes on a systemd scope) and the Landlock layer; a nested `git_check` start refuses.\n\ntenter's README states the contract; check the code at the pinned commit before relying on it.\n\n## Conditions (operator decision 2026-12-11)\n\n- The freeze has a hard timeout; on timeout tenter thaws and lym's git does not run.\n- tenter refuses rather than freezes while a process of the start holds a git lock (index.lock or a ref lock) in the worktree.\n",
@@ -238,9 +194,7 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "tented-verbs-via-broker"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\nOn 2026-12-11 tented-verbs-via-broker finished its plan and parked at Dependency-Await, waiting on strand-broker-daemon, which was still running.\n\n- Batten failed at Run-Shed with `settle: orch` and asked the orch to wait, resume elsewhere or cancel.\n  The orch answered wait on the stop mail, yet after 10 minutes the dobby chased it with \"nothing settled it\", since no verb records a wait.\n- The dobby then noticed the run parked at Dependency-Await with its driver strand dead, and handed on the piecer stop with:\n  `the piecer's verdict does not read: yaml: line 3: mapping values are not allowed in this context`.\n  The message comes from `handOnPiecerStop` in `internal/dobbyengine/piecer.go`.\n\n## Fixes\n\n- A park at Dependency-Await is the expected state of a run whose dependencies are in flight, which the dobby resumes on its own.\n  Batten yields on it rather than failing, and the dobby neither raises it as a halt nor chases it.\n- The piecer's verdict file carries an unquoted value with a colon on its third line.\n  Quote or block-scalar the free-text fields the piecer writes, or have its reader say which field failed,\n  so a verdict never falls through to the orch on a format slip.\n",
@@ -270,7 +224,6 @@
       "issues": [],
       "recipe": "darn",
       "depends_on": [
-        "tented-verbs-via-broker",
         "piecer-verdict-yaml-unread"
       ],
       "isolated": false,
@@ -295,13 +248,11 @@
       ],
       "issues": [],
       "recipe": "motif",
-      "depends_on": [
-        "tented-verbs-via-broker"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "The `archive/` tags hold 181.3 MiB of weft history no branch reaches, measured on 2026-12-11 against weft's origin.\n\nPATTERN-pair-remote keeps every `archive/\u003cslug\u003e/*` tag on origin forever, since only housekeeping expires local tags.\n\nAn expiry of those tags on origin is a larger saving than the board branch's squash.",
-      "status": "starting · Seed-IDE",
+      "status": "running · Discussion-Write",
       "created": "2026-12-11T23:17:25Z",
       "revised": "2026-12-13T11:22:33Z",
       "released": "2026-12-13T11:22:34Z",
@@ -389,7 +340,6 @@
       "issues": [],
       "recipe": "darn",
       "depends_on": [
-        "tented-verbs-via-broker",
         "tented-reed-builders-unrouted"
       ],
       "isolated": false,

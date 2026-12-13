@@ -2,8 +2,6 @@
 
 `farm-socket-peer-checks` · Task · enhancement, farm, gate · running · Darn-Write
 
-Depends on: [`tented-verbs-via-broker`](design-tented-verbs-via-broker.md)
-
 ## Seen
 
 A tented session reaches the farm listener's unix socket. The listener (internal/farmlisten/socket.go) does not check the worktree a LeaseRequest names against the connecting process: it is a free-text label for the queue report. A RunRequest carries the caller's own shell lines, which the listener relays as sent, checking only the toolchain version. TestSocket_TentedPeer in internal/farmlisten pins what a tented peer gets today.

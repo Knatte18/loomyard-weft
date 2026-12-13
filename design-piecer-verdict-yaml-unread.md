@@ -2,8 +2,6 @@
 
 `piecer-verdict-yaml-unread` · Task · bug, dobby, batten · running · Darn-Write
 
-Depends on: [`tented-verbs-via-broker`](design-tented-verbs-via-broker.md)
-
 ## Seen
 
 On 2026-12-11 tented-verbs-via-broker finished its plan and parked at Dependency-Await, waiting on strand-broker-daemon, which was still running.
