@@ -1,0 +1,729 @@
+diff --git a/docs/overview.md b/docs/overview.md
+index e428a181a..7547f3666 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -1076,6 +1076,8 @@ User-facing modules each get one `lym <module>` namespace:
+   The cost report says, per recipe, profile and stored-record flag, what landed runs cost in dollars and hours, read from the usage records each run keeps, with a fixed cost and a cost per 100 changed lines fitted over the runs that landed code;
+   a cell under `report.cost_min_runs` reads "too few runs".
+   It also splits the same runs' spend by session role, by model and by role and model together.
++  Each fork or subagent a session's usage record lists counts there under its own role, the session's role with `-fork` or `-subagent`.
++  A session with no role gives them the roles `fork` and `subagent`.
+   The digest summarizes a span of the hub's event record, grouped by entry.
+   The raddle report says, per Sketch a raddle run filed, the cost its approved proposal predicted against the summed cost of its filed parts' runs, the parts not yet landed and whether its approver changed the proposal, read from the raddle store on the board branch and, for a store a prune removed, from the branch's history.
+   Once `fabric.bolt_squash` has folded the days, the history read misses some removed stores.
+diff --git a/internal/reportcli/cost.go b/internal/reportcli/cost.go
+index a5e26039a..11c09bd6b 100644
+--- a/internal/reportcli/cost.go
++++ b/internal/reportcli/cost.go
+@@ -32,11 +32,14 @@ carries no figure. A run with an unknown session cost enters no dollar figure.
+ It also splits the same runs' spend by session role, by model and by role and
+ model together: per group the runs it appears in, its cost, its share of the
+ window's cost and its mean cost per run, which is its known cost over every run
+-it appears in, unpriced sessions included. A fork counts under the session that
+-spawned it. A known cost adds its dollars even when another cost of the same
+-run is unknown, while such a run gives the cells no dollar figure, so the split
+-can total more than the cells over the same window. A part of unknown cost adds
+-no dollars and counts its session as unpriced.
++it appears in, unpriced sessions included. A fork a session's record lists
++counts under its own role, the session's role with -fork, or -subagent for a
++subagent started with a fresh context (fork or subagent alone for a session
++with no role); a record with no forks list counts wholly under its role. A
++known cost adds its dollars even when another cost of the same run is unknown,
++while such a run gives the cells no dollar figure, so the split can total more
++than the cells over the same window. A part of unknown cost adds no dollars
++and counts its session as unpriced.
+ 
+   --since <date>      UTC date (YYYY-MM-DD) the window opens at
+                       (default: seven days ago)
+diff --git a/internal/reportengine/cost.go b/internal/reportengine/cost.go
+index 704686b40..6869856eb 100644
+--- a/internal/reportengine/cost.go
++++ b/internal/reportengine/cost.go
+@@ -116,8 +116,9 @@ type costRun struct {
+ // A run's hours are its active time from the timing report when that report times the run;
+ // otherwise they are the union of its sessions' spans.
+ // The same landed runs feed the splits by role and model, which no minimum run count hides.
+-// There a session counts under its recorded role, its forks included,
+-// and a session that ran on several models counts each model's cost under that model.
++// There each fork a session's record lists counts under the fork's own role, and the rest under the session's role;
++// a session whose record lists no forks counts wholly under its role.
++// A session that ran on several models counts each model's cost under that model.
+ // An error is a failed read of the repositories themselves.
+ func ComputeCost(src Sources, opts CostOptions) (CostReport, error) {
+ 	since := opts.Since.UTC()
+diff --git a/internal/reportengine/cost_test.go b/internal/reportengine/cost_test.go
+index c4b602d52..6bfe66e45 100644
+--- a/internal/reportengine/cost_test.go
++++ b/internal/reportengine/cost_test.go
+@@ -299,6 +299,9 @@ func roleSessionText(role, model, cost, models string) string {
+ 
+ // TestComputeCostSplitsSpendByRoleAndModel covers the three splits over the landed runs:
+ // a multi-model session's per-model costs, an unpriced session, the shares, the means and the order.
++// It also covers listed forks counted under their own roles:
++// the session's role keeps what its forks leave, nothing on a model only forks ran on,
++// and an unknown cost on a model the forks ran on leaves the session's part unknown.
+ func TestComputeCostSplitsSpendByRoleAndModel(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+@@ -311,6 +314,14 @@ func TestComputeCostSplitsSpendByRoleAndModel(t *testing.T) {
+ 		"a": roleSessionText("writer", "sonnet", "2", ""),
+ 		"b": roleSessionText("reviewer", "sonnet", "null", ""),
+ 	}, runText("motif", "p", false), ""))
++	motifRun(w, "r3", 43, usageFiles(map[string]string{
++		"a": `{"session_id":"a","row":"r","role":"writer","model":"opus","input_tokens":40,"cost_usd":4,` +
++			`"models":[{"model":"opus","input_tokens":30,"cost_usd":3},{"model":"sonnet","input_tokens":10,"cost_usd":1}],` +
++			`"forks":[{"id":"f","role":"writer-fork","model":"opus","input_tokens":10,"cost_usd":1},` +
++			`{"id":"g","role":"writer-subagent","model":"sonnet","input_tokens":10,"cost_usd":1}]}`,
++		"b": `{"session_id":"b","row":"r","role":"reviewer","model":"sonnet","input_tokens":20,"cost_usd":null,` +
++			`"forks":[{"id":"f","role":"reviewer-fork","model":"sonnet","input_tokens":5,"cost_usd":0.5}]}`,
++	}, runText("motif", "p", false), ""))
+ 	status := statusJSON(w.t, shedengine.Status{State: shedengine.StateFailed, History: historyOf("Plan-Write")})
+ 	cancelled := usageFiles(map[string]string{"a": roleSessionText("writer", "opus", "100", "")}, runText("tapestry", "p", false), "")
+ 	w.tagWith("g1", "sha-g1", at(42), seedText("tapestry"), status, cancelled)
+@@ -326,18 +337,24 @@ func TestComputeCostSplitsSpendByRoleAndModel(t *testing.T) {
+ 		want []CostShare
+ 	}{
+ 		{"ByRole", got.ByRole, []CostShare{
+-			{Role: "writer", Runs: 2, CostUSD: 5, Share: figure(5.0 / 6), MeanUSD: 2.5},
+-			{Role: "reviewer", Runs: 2, CostUSD: 1, Share: figure(1.0 / 6), MeanUSD: 0.5, UnpricedSessions: 1},
++			{Role: "writer", Runs: 3, CostUSD: 7, Share: figure(7 / 10.5), MeanUSD: 7.0 / 3},
++			{Role: "reviewer", Runs: 3, CostUSD: 1, Share: figure(1 / 10.5), MeanUSD: 1.0 / 3, UnpricedSessions: 2},
++			{Role: "writer-fork", Runs: 1, CostUSD: 1, Share: figure(1 / 10.5), MeanUSD: 1},
++			{Role: "writer-subagent", Runs: 1, CostUSD: 1, Share: figure(1 / 10.5), MeanUSD: 1},
++			{Role: "reviewer-fork", Runs: 1, CostUSD: 0.5, Share: figure(0.5 / 10.5), MeanUSD: 0.5},
+ 		}},
+ 		{"ByModel", got.ByModel, []CostShare{
+-			{Model: "opus", Runs: 1, CostUSD: 3.5, Share: figure(3.5 / 6), MeanUSD: 3.5},
+-			{Model: "sonnet", Runs: 2, CostUSD: 2.5, Share: figure(2.5 / 6), MeanUSD: 1.25, UnpricedSessions: 1},
++			{Model: "opus", Runs: 2, CostUSD: 6.5, Share: figure(6.5 / 10.5), MeanUSD: 3.25},
++			{Model: "sonnet", Runs: 3, CostUSD: 4, Share: figure(4 / 10.5), MeanUSD: 4.0 / 3, UnpricedSessions: 2},
+ 		}},
+ 		{"ByRoleModel", got.ByRoleModel, []CostShare{
+-			{Role: "writer", Model: "opus", Runs: 1, CostUSD: 3, Share: figure(3.0 / 6), MeanUSD: 3},
+-			{Role: "writer", Model: "sonnet", Runs: 1, CostUSD: 2, Share: figure(2.0 / 6), MeanUSD: 2},
+-			{Role: "reviewer", Model: "opus", Runs: 1, CostUSD: 0.5, Share: figure(0.5 / 6), MeanUSD: 0.5},
+-			{Role: "reviewer", Model: "sonnet", Runs: 2, CostUSD: 0.5, Share: figure(0.5 / 6), MeanUSD: 0.25, UnpricedSessions: 1},
++			{Role: "writer", Model: "opus", Runs: 2, CostUSD: 5, Share: figure(5 / 10.5), MeanUSD: 2.5},
++			{Role: "writer", Model: "sonnet", Runs: 1, CostUSD: 2, Share: figure(2 / 10.5), MeanUSD: 2},
++			{Role: "writer-fork", Model: "opus", Runs: 1, CostUSD: 1, Share: figure(1 / 10.5), MeanUSD: 1},
++			{Role: "writer-subagent", Model: "sonnet", Runs: 1, CostUSD: 1, Share: figure(1 / 10.5), MeanUSD: 1},
++			{Role: "reviewer", Model: "opus", Runs: 1, CostUSD: 0.5, Share: figure(0.5 / 10.5), MeanUSD: 0.5},
++			{Role: "reviewer", Model: "sonnet", Runs: 3, CostUSD: 0.5, Share: figure(0.5 / 10.5), MeanUSD: 0.5 / 3, UnpricedSessions: 2},
++			{Role: "reviewer-fork", Model: "sonnet", Runs: 1, CostUSD: 0.5, Share: figure(0.5 / 10.5), MeanUSD: 0.5},
+ 		}},
+ 	}
+ 	for _, tt := range tests {
+diff --git a/internal/reportengine/costsplit.go b/internal/reportengine/costsplit.go
+index 5936deadc..b09325a8d 100644
+--- a/internal/reportengine/costsplit.go
++++ b/internal/reportengine/costsplit.go
+@@ -1,5 +1,6 @@
+-// costsplit.go splits a cost report's window spend by session role, by model and by the two together.
+-// Each landed run's session records are cut into priced parts, one per model a session ran on.
++// costsplit.go splits a cost report's window spend by role, by model and by the two together.
++// Each landed run's session records are cut into priced parts, one per role and model.
++// A session's listed forks give parts under their own roles.
+ 
+ package reportengine
+ 
+@@ -54,27 +55,106 @@ func newCostSplit() *costSplit {
+ 	}
+ }
+ 
+-// sessionPart is the share of one session that ran on one model.
++// sessionPart is the share of one session that one role spent on one model.
+ // costUSD is nil when that share's cost is unknown.
+ type sessionPart struct {
++	role    string
+ 	model   string
+ 	costUSD *float64
+ }
+ 
+-// sessionParts cuts session into one part per model it ran on.
+-// A session that ran on more than one model gives one part per entry of its models list, each with that model's cost;
+-// any other session is one part of its own model and cost.
++// forkTake is what a session's forks spent on one model: their tokens and their cost.
++// unpriced is true once any of them has an unknown cost on the model.
++type forkTake struct {
++	tokens   int64
++	costUSD  float64
++	unpriced bool
++}
++
++// sessionParts cuts session into one part per role and model.
++// Each entry of its forks list gives one part per model it ran on, under the entry's role.
++// The session's own role keeps, per model, what is left once its forks' parts are taken out;
++// a model only its forks ran on gives the session's role no part.
++// What is left has unknown cost when the model's cost, or any fork's cost on that model, is unknown.
++// A session with no forks list is one part per model it ran on, under its own role.
+ func sessionParts(session shedrun.SessionUsageRecord) []sessionPart {
+-	if len(session.Models) == 0 {
+-		return []sessionPart{{model: session.Model, costUSD: session.CostUSD}}
++	var parts []sessionPart
++	taken := map[string]*forkTake{}
++	for _, fork := range session.Forks {
++		for _, model := range forkModels(fork) {
++			parts = append(parts, sessionPart{role: fork.Role, model: model.Model, costUSD: model.CostUSD})
++			take := taken[model.Model]
++			if take == nil {
++				take = &forkTake{}
++				taken[model.Model] = take
++			}
++			take.tokens += tokensOf(model)
++			if model.CostUSD == nil {
++				take.unpriced = true
++			} else {
++				take.costUSD += *model.CostUSD
++			}
++		}
+ 	}
+-	parts := make([]sessionPart, len(session.Models))
+-	for i, model := range session.Models {
+-		parts[i] = sessionPart{model: model.Model, costUSD: model.CostUSD}
++	for _, model := range sessionModels(session) {
++		part := sessionPart{role: session.Role, model: model.Model, costUSD: model.CostUSD}
++		if take := taken[model.Model]; take != nil {
++			if take.tokens == tokensOf(model) {
++				continue
++			}
++			part.costUSD = nil
++			if model.CostUSD != nil && !take.unpriced {
++				left := *model.CostUSD - take.costUSD
++				part.costUSD = &left
++			}
++		}
++		parts = append(parts, part)
+ 	}
+ 	return parts
+ }
+ 
++// sessionModels returns the per-model usage of session, forks included:
++// its models list, or else one entry of its own model, counts and cost, a count unknown reading as zero.
++func sessionModels(session shedrun.SessionUsageRecord) []shedrun.ModelUsage {
++	if len(session.Models) > 0 {
++		return session.Models
++	}
++	count := func(n *int64) int64 {
++		if n == nil {
++			return 0
++		}
++		return *n
++	}
++	return []shedrun.ModelUsage{{
++		Model:            session.Model,
++		InputTokens:      count(session.InputTokens),
++		CacheWriteTokens: count(session.CacheWriteTokens),
++		CacheReadTokens:  count(session.CacheReadTokens),
++		OutputTokens:     count(session.OutputTokens),
++		CostUSD:          session.CostUSD,
++	}}
++}
++
++// forkModels returns the per-model usage of fork: its models list, or else one entry of its own model, counts and cost.
++func forkModels(fork shedrun.ForkUsage) []shedrun.ModelUsage {
++	if len(fork.Models) > 0 {
++		return fork.Models
++	}
++	return []shedrun.ModelUsage{{
++		Model:            fork.Model,
++		InputTokens:      fork.InputTokens,
++		CacheWriteTokens: fork.CacheWriteTokens,
++		CacheReadTokens:  fork.CacheReadTokens,
++		OutputTokens:     fork.OutputTokens,
++		CostUSD:          fork.CostUSD,
++	}}
++}
++
++// tokensOf returns the sum of usage's four token counts.
++func tokensOf(usage shedrun.ModelUsage) int64 {
++	return usage.InputTokens + usage.CacheWriteTokens + usage.CacheReadTokens + usage.OutputTokens
++}
++
+ // addRun adds one landed run's sessions to every split.
+ // A group counts the run once however many of its sessions it holds.
+ // It counts a session as unpriced once however many of its parts are unpriced.
+@@ -84,9 +164,9 @@ func (s *costSplit) addRun(sessions []shedrun.SessionUsageRecord) {
+ 		unpricedGroups := map[*costShareTally]bool{}
+ 		for _, part := range sessionParts(session) {
+ 			groups := []*costShareTally{
+-				tallyOf(s.byRole, costShareKey{role: session.Role}),
++				tallyOf(s.byRole, costShareKey{role: part.role}),
+ 				tallyOf(s.byModel, costShareKey{model: part.model}),
+-				tallyOf(s.byRoleModel, costShareKey{role: session.Role, model: part.model}),
++				tallyOf(s.byRoleModel, costShareKey{role: part.role, model: part.model}),
+ 			}
+ 			for _, group := range groups {
+ 				runGroups[group] = true
+diff --git a/internal/reportengine/doc.go b/internal/reportengine/doc.go
+index 2010894be..497385b29 100644
+--- a/internal/reportengine/doc.go
++++ b/internal/reportengine/doc.go
+@@ -189,7 +189,10 @@
+ // A cell's least-squares fit needs two sized runs of distinct sizes and is absent otherwise.
+ //
+ // The same landed runs split the window's spend by session role, by model and by role and model together.
+-// A session counts under the role its usage record names, so a fork's spend counts under the session that spawned it.
++// A session counts under the role its usage record names, less each fork or subagent its record lists.
++// Such a fork counts under its own role, the session's role with "-fork", or "-subagent" for a fresh subagent.
++// The forks and subagents of a session with no role count under "fork" and "subagent".
++// A record with no forks list counts wholly under its role.
+ // A session that ran on several models counts each model's cost under that model.
+ // Each group gives the runs it appears in, its known cost and its share of the window's known cost.
+ // It also gives its mean cost per run.
+diff --git a/internal/shedadapters/sessionusage.go b/internal/shedadapters/sessionusage.go
+index d9dabf26f..995b85872 100644
+--- a/internal/shedadapters/sessionusage.go
++++ b/internal/shedadapters/sessionusage.go
+@@ -33,7 +33,11 @@ type modelTally struct {
+ // It adds each message's four counts to its model's total and prices the message at its own model through reads.Pricer.
+ // A message whose model has no price, or no pricer at all, leaves the cost unknown.
+ // The record's model is the one most of the main transcript's messages ran on,
++// or most of the forks' messages when the main transcript carries no usage,
+ // and its models list is set only when more than one model ran.
++// Its counts and cost include the forks, and its forks list holds each fork transcript that carries usage apart:
++// its own counts, cost and model, under the session's role with "-fork", or "-subagent" for a fresh subagent.
++// A session with no role gives them the roles "fork" and "subagent".
+ // With no TranscriptReader, or when locating or reading any transcript fails, the counts come from end.Usage;
+ // each unknown when it is not split, and the cost is unknown.
+ // A locate or read failure is logged at Warn.
+@@ -167,7 +171,7 @@ func fillFromSessionUsage(record *shedrun.SessionUsageRecord, usage shuttleengin
+ 	record.InputTokens, record.CacheWriteTokens, record.CacheReadTokens, record.OutputTokens = &usage.Input, &usage.CacheWrite, &usage.CacheRead, &usage.Output
+ }
+ 
+-// fillFromTranscripts sets record's counts, cost, model and models list from the session's transcripts.
++// fillFromTranscripts sets record's counts, cost, model, models list and forks list from the session's transcripts.
+ // It reports false, leaving record untouched, when the engine reads no transcripts.
+ // It also reports false when the session cannot be located or read, or when no message carries usage.
+ func fillFromTranscripts(record *shedrun.SessionUsageRecord, end shuttleengine.SessionEnd, reads shuttleengine.RecordReads) bool {
+@@ -197,26 +201,72 @@ func fillFromTranscripts(record *shedrun.SessionUsageRecord, end shuttleengine.S
+ 		return false
+ 	}
+ 
+-	tallies, mainMessages := tallyTranscripts(read, reads.Pricer)
+-	if len(tallies) == 0 {
++	sessionTallies, messages := tallyTranscript(read.Main, reads.Pricer)
++	// Taken before the forks' messages join the count.
++	model, mainHasUsage := dominantModel(messages)
++	var forks []shedrun.ForkUsage
++	for _, fork := range read.Forks {
++		forkTallies, forkMessages := tallyTranscript(fork, reads.Pricer)
++		if len(forkTallies) == 0 {
++			continue
++		}
++		mergeTallies(sessionTallies, forkTallies)
++		for forkModel, count := range forkMessages {
++			messages[forkModel] += count
++		}
++		total, perModel := sumTallies(forkTallies)
++		entry := shedrun.ForkUsage{
++			ID:               fork.ID,
++			Role:             shedrun.SubagentRole(end.Role, fork.FreshSubagent),
++			InputTokens:      total.InputTokens,
++			CacheWriteTokens: total.CacheWriteTokens,
++			CacheReadTokens:  total.CacheReadTokens,
++			OutputTokens:     total.OutputTokens,
++			CostUSD:          total.CostUSD,
++		}
++		entry.Model, _ = dominantModel(forkMessages)
++		if len(perModel) > 1 {
++			entry.Models = perModel
++		}
++		forks = append(forks, entry)
++	}
++	if len(sessionTallies) == 0 {
+ 		return false
+ 	}
++
++	total, perModel := sumTallies(sessionTallies)
++	record.InputTokens, record.CacheWriteTokens, record.CacheReadTokens, record.OutputTokens = &total.InputTokens, &total.CacheWriteTokens, &total.CacheReadTokens, &total.OutputTokens
++	record.CostUSD = total.CostUSD
++	if len(perModel) > 1 {
++		record.Models = perModel
++	}
++	record.Forks = forks
++	if !mainHasUsage {
++		model, _ = dominantModel(messages)
++	}
++	record.Model = model
++	return true
++}
++
++// sumTallies returns the four counts of tallies summed, with their cost unless any model is unpriced.
++// It also returns one entry per model, sorted by model, each with its cost unless that model is unpriced.
++// The total's model is empty.
++func sumTallies(tallies map[string]*modelTally) (total shedrun.ModelUsage, perModel []shedrun.ModelUsage) {
+ 	models := make([]string, 0, len(tallies))
+ 	for model := range tallies {
+ 		models = append(models, model)
+ 	}
+ 	sort.Strings(models)
+ 
+-	var input, cacheWrite, cacheRead, output int64
+ 	var totalCost float64
+ 	allPriced := true
+-	perModel := make([]shedrun.ModelUsage, 0, len(models))
++	perModel = make([]shedrun.ModelUsage, 0, len(models))
+ 	for _, model := range models {
+ 		tally := tallies[model]
+-		input += tally.counts.InputTokens
+-		cacheWrite += tally.counts.CacheWriteTokens
+-		cacheRead += tally.counts.CacheReadTokens
+-		output += tally.counts.OutputTokens
++		total.InputTokens += tally.counts.InputTokens
++		total.CacheWriteTokens += tally.counts.CacheWriteTokens
++		total.CacheReadTokens += tally.counts.CacheReadTokens
++		total.OutputTokens += tally.counts.OutputTokens
+ 		entry := tally.counts
+ 		if tally.unpriced {
+ 			allPriced = false
+@@ -227,65 +277,66 @@ func fillFromTranscripts(record *shedrun.SessionUsageRecord, end shuttleengine.S
+ 		}
+ 		perModel = append(perModel, entry)
+ 	}
+-
+-	record.InputTokens, record.CacheWriteTokens, record.CacheReadTokens, record.OutputTokens = &input, &cacheWrite, &cacheRead, &output
+ 	if allPriced {
+-		record.CostUSD = &totalCost
+-	}
+-	if len(perModel) > 1 {
+-		record.Models = perModel
++		total.CostUSD = &totalCost
+ 	}
+-	if model, ok := dominantModel(mainMessages); ok {
+-		record.Model = model
++	return total, perModel
++}
++
++// mergeTallies adds each model tally of from to the tally of the same model in into.
++func mergeTallies(into, from map[string]*modelTally) {
++	for model, tally := range from {
++		merged := into[model]
++		if merged == nil {
++			merged = &modelTally{counts: shedrun.ModelUsage{Model: model}}
++			into[model] = merged
++		}
++		merged.counts.InputTokens += tally.counts.InputTokens
++		merged.counts.CacheWriteTokens += tally.counts.CacheWriteTokens
++		merged.counts.CacheReadTokens += tally.counts.CacheReadTokens
++		merged.counts.OutputTokens += tally.counts.OutputTokens
++		merged.costUSD += tally.costUSD
++		merged.unpriced = merged.unpriced || tally.unpriced
+ 	}
+-	return true
+ }
+ 
+-// tallyTranscripts sums the usage of every message of read, forks included, by model.
++// tallyTranscript sums the usage of every message of transcript by model.
+ // It prices each message at its own model.
+ // A message with no tokens costs nothing whatever its model.
+-// mainMessages counts the main transcript's messages carrying usage by model.
+-func tallyTranscripts(read shuttleengine.SessionRead, pricer shuttleengine.MessagePricer) (tallies map[string]*modelTally, mainMessages map[string]int) {
++// messages counts the messages carrying usage by model.
++func tallyTranscript(transcript shuttleengine.TranscriptRead, pricer shuttleengine.MessagePricer) (tallies map[string]*modelTally, messages map[string]int) {
+ 	tallies = map[string]*modelTally{}
+-	mainMessages = map[string]int{}
+-	add := func(transcript shuttleengine.TranscriptRead, isMain bool) {
+-		for _, entry := range transcript.Entries {
+-			if entry.Usage == nil {
+-				continue
+-			}
+-			tally := tallies[entry.Model]
+-			if tally == nil {
+-				tally = &modelTally{counts: shedrun.ModelUsage{Model: entry.Model}}
+-				tallies[entry.Model] = tally
+-			}
+-			usage := *entry.Usage
+-			tally.counts.InputTokens += int64(usage.Input)
+-			tally.counts.CacheWriteTokens += int64(usage.CacheWrite)
+-			tally.counts.CacheReadTokens += int64(usage.CacheRead)
+-			tally.counts.OutputTokens += int64(usage.Output)
+-			if isMain {
+-				mainMessages[entry.Model]++
+-			}
+-			if usage.Input+usage.CacheWrite+usage.CacheRead+usage.Output == 0 {
+-				continue
+-			}
+-			if pricer == nil {
+-				tally.unpriced = true
+-				continue
+-			}
+-			usd, priced := pricer.PriceMessage(entry.Model, usage)
+-			if !priced {
+-				tally.unpriced = true
+-				continue
+-			}
+-			tally.costUSD += usd
++	messages = map[string]int{}
++	for _, entry := range transcript.Entries {
++		if entry.Usage == nil {
++			continue
+ 		}
++		tally := tallies[entry.Model]
++		if tally == nil {
++			tally = &modelTally{counts: shedrun.ModelUsage{Model: entry.Model}}
++			tallies[entry.Model] = tally
++		}
++		usage := *entry.Usage
++		tally.counts.InputTokens += int64(usage.Input)
++		tally.counts.CacheWriteTokens += int64(usage.CacheWrite)
++		tally.counts.CacheReadTokens += int64(usage.CacheRead)
++		tally.counts.OutputTokens += int64(usage.Output)
++		messages[entry.Model]++
++		if usage.Input+usage.CacheWrite+usage.CacheRead+usage.Output == 0 {
++			continue
++		}
++		if pricer == nil {
++			tally.unpriced = true
++			continue
++		}
++		usd, priced := pricer.PriceMessage(entry.Model, usage)
++		if !priced {
++			tally.unpriced = true
++			continue
++		}
++		tally.costUSD += usd
+ 	}
+-	add(read.Main, true)
+-	for _, fork := range read.Forks {
+-		add(fork, false)
+-	}
+-	return tallies, mainMessages
++	return tallies, messages
+ }
+ 
+ // dominantModel returns the model with the most messages, the first by name among equals, and false when counts is empty.
+diff --git a/internal/shedadapters/sessionusage_test.go b/internal/shedadapters/sessionusage_test.go
+index 78e28ba8b..4844ab2d8 100644
+--- a/internal/shedadapters/sessionusage_test.go
++++ b/internal/shedadapters/sessionusage_test.go
+@@ -55,6 +55,7 @@ func assistantMessage(model string, input, cacheWrite, cacheRead, output int) sh
+ 
+ // TestRecordSessionUsage pins the writer: counts summed per model and priced per message.
+ // The models list appears only for several models.
++// Each fork or fresh subagent that carries usage is listed apart under its own role, and is included in the totals.
+ // A transcript that cannot be had falls back to the counts shuttle read.
+ // A write failure is logged and stops nothing.
+ // It runs serially because it captures the process-global logger output.
+@@ -85,8 +86,16 @@ func TestRecordSessionUsage(t *testing.T) {
+ 		assistantMessage("m1", 20, 0, 200, 7),
+ 	}}}
+ 	withFork := shuttleengine.SessionRead{
+-		Main:  shuttleengine.TranscriptRead{Entries: []shuttleengine.TranscriptEntry{assistantMessage("m1", 10, 0, 100, 5)}},
+-		Forks: []shuttleengine.TranscriptRead{{Entries: []shuttleengine.TranscriptEntry{assistantMessage("m2", 4, 0, 40, 1)}}},
++		Main: shuttleengine.TranscriptRead{Entries: []shuttleengine.TranscriptEntry{assistantMessage("m1", 10, 0, 100, 5)}},
++		Forks: []shuttleengine.TranscriptRead{
++			{ID: "agent-a.jsonl", Entries: []shuttleengine.TranscriptEntry{assistantMessage("m2", 4, 0, 40, 1)}},
++			{ID: "agent-b.jsonl", FreshSubagent: true, Entries: []shuttleengine.TranscriptEntry{
++				assistantMessage("m1", 1, 0, 10, 1),
++				assistantMessage("m2", 1, 0, 0, 1),
++				assistantMessage("m2", 1, 0, 0, 1),
++			}},
++			{ID: "agent-c.jsonl", Entries: []shuttleengine.TranscriptEntry{{Role: shuttleengine.EntryUser}}},
++		},
+ 	}
+ 	unpriced := shuttleengine.SessionRead{Main: shuttleengine.TranscriptRead{Entries: []shuttleengine.TranscriptEntry{assistantMessage("m3", 10, 0, 100, 5)}}}
+ 
+@@ -97,11 +106,21 @@ func TestRecordSessionUsage(t *testing.T) {
+ 
+ 	forked := base
+ 	forked.Model = "m1"
+-	forked.InputTokens, forked.CacheWriteTokens, forked.CacheReadTokens, forked.OutputTokens = int64Ptr(14), int64Ptr(0), int64Ptr(140), int64Ptr(6)
+-	forked.CostUSD = floatPtr(205)
++	forked.InputTokens, forked.CacheWriteTokens, forked.CacheReadTokens, forked.OutputTokens = int64Ptr(17), int64Ptr(0), int64Ptr(150), int64Ptr(9)
++	forked.CostUSD = floatPtr(225)
+ 	forked.Models = []shedrun.ModelUsage{
+-		{Model: "m1", InputTokens: 10, CacheReadTokens: 100, OutputTokens: 5, CostUSD: floatPtr(115)},
+-		{Model: "m2", InputTokens: 4, CacheReadTokens: 40, OutputTokens: 1, CostUSD: floatPtr(90)},
++		{Model: "m1", InputTokens: 11, CacheReadTokens: 110, OutputTokens: 6, CostUSD: floatPtr(127)},
++		{Model: "m2", InputTokens: 6, CacheReadTokens: 40, OutputTokens: 3, CostUSD: floatPtr(98)},
++	}
++	forked.Forks = []shedrun.ForkUsage{
++		{ID: "agent-a.jsonl", Role: "implementer-fork", Model: "m2", InputTokens: 4, CacheReadTokens: 40, OutputTokens: 1, CostUSD: floatPtr(90)},
++		{
++			ID: "agent-b.jsonl", Role: "implementer-subagent", Model: "m2", InputTokens: 3, CacheReadTokens: 10, OutputTokens: 3, CostUSD: floatPtr(20),
++			Models: []shedrun.ModelUsage{
++				{Model: "m1", InputTokens: 1, CacheReadTokens: 10, OutputTokens: 1, CostUSD: floatPtr(12)},
++				{Model: "m2", InputTokens: 2, OutputTokens: 2, CostUSD: floatPtr(8)},
++			},
++		},
+ 	}
+ 
+ 	costUnknown := base
+@@ -116,7 +135,7 @@ func TestRecordSessionUsage(t *testing.T) {
+ 		wantWarn string
+ 	}{
+ 		{name: "OneModelPricedPerMessage", reads: shuttleengine.RecordReads{Transcripts: fakeTranscripts{located: located, session: mainOnly}, Pricer: prices}, end: end, want: priced},
+-		{name: "ForkOnAnotherModelPricedAtItsOwn", reads: shuttleengine.RecordReads{Transcripts: fakeTranscripts{located: located, session: withFork}, Pricer: prices}, end: end, want: forked},
++		{name: "ForksPricedAtTheirOwnModelsAndListedApartByRole", reads: shuttleengine.RecordReads{Transcripts: fakeTranscripts{located: located, session: withFork}, Pricer: prices}, end: end, want: forked},
+ 		{name: "UnpricedModelLeavesCostUnknown", reads: shuttleengine.RecordReads{Transcripts: fakeTranscripts{located: located, session: unpriced}, Pricer: prices}, end: end, want: costUnknown},
+ 		{name: "NoPricerLeavesCostUnknown", reads: shuttleengine.RecordReads{Transcripts: fakeTranscripts{located: located, session: unpriced}}, end: end, want: costUnknown},
+ 		{name: "NoTranscriptReaderTakesShuttleCounts", end: end, want: shuttleReading(base)},
+diff --git a/internal/shedrun/usage.go b/internal/shedrun/usage.go
+index c692ccb67..310c82230 100644
+--- a/internal/shedrun/usage.go
++++ b/internal/shedrun/usage.go
+@@ -51,11 +51,50 @@ type ModelUsage struct {
+ 	CostUSD          *float64 `json:"cost_usd"`
+ }
+ 
++// Suffixes appended to a session's role to name the role its subagents' usage counts under.
++const (
++	forkRoleSuffix     = "-fork"
++	subagentRoleSuffix = "-subagent"
++)
++
++// SubagentRole returns the role the usage of a subagent of a session of sessionRole counts under.
++// A subagent started with a fresh context gets sessionRole with "-subagent" appended.
++// A fork, which inherits its session's context, gets sessionRole with "-fork" appended.
++// A session with no role gives "fork" or "subagent".
++func SubagentRole(sessionRole string, freshSubagent bool) string {
++	suffix := forkRoleSuffix
++	if freshSubagent {
++		suffix = subagentRoleSuffix
++	}
++	if sessionRole == "" {
++		return strings.TrimPrefix(suffix, "-")
++	}
++	return sessionRole + suffix
++}
++
++// ForkUsage is the usage of one subagent transcript of a session, a fork's or a fresh subagent's.
++// ID is the transcript's name, and Role is the role its usage counts under.
++// Model is the model most of its messages ran on, and Models is set only when it ran on more than one model.
++// CostUSD is nil when any of its messages had no known price.
++type ForkUsage struct {
++	ID               string       `json:"id"`
++	Role             string       `json:"role"`
++	Model            string       `json:"model"`
++	InputTokens      int64        `json:"input_tokens"`
++	CacheWriteTokens int64        `json:"cache_write_tokens"`
++	CacheReadTokens  int64        `json:"cache_read_tokens"`
++	OutputTokens     int64        `json:"output_tokens"`
++	CostUSD          *float64     `json:"cost_usd"`
++	Models           []ModelUsage `json:"models,omitempty"`
++}
++
+ // SessionUsageRecord is the usage of one agent session, written as session-<session id>.json.
+ // Row is the run row that spawned the session.
+ // Each token count is nil when the reading is unknown, and CostUSD is nil when any message had no known price.
++// The counts, the cost and the models list include the session's forks and subagents.
+ // Started and Ended are RFC 3339 UTC and absent when unknown.
+ // Models is set only when the session's messages, a fork's included, ran on more than one model.
++// Forks lists each fork or subagent transcript that carries usage, and is absent when the transcripts were not read.
+ type SessionUsageRecord struct {
+ 	SessionID        string       `json:"session_id"`
+ 	Row              string       `json:"row"`
+@@ -70,6 +109,7 @@ type SessionUsageRecord struct {
+ 	Started          string       `json:"started,omitempty"`
+ 	Ended            string       `json:"ended,omitempty"`
+ 	Models           []ModelUsage `json:"models,omitempty"`
++	Forks            []ForkUsage  `json:"forks,omitempty"`
+ }
+ 
+ // RunUsageRecord is the identity of a run for its cost report, written as run.json when the run is seeded.
+diff --git a/internal/shuttleengine/claudeengine/audit.go b/internal/shuttleengine/claudeengine/audit.go
+index 263330a69..f70f70f29 100644
+--- a/internal/shuttleengine/claudeengine/audit.go
++++ b/internal/shuttleengine/claudeengine/audit.go
+@@ -374,6 +374,14 @@ func readSubagentMeta(transcriptPath string) (subagentMeta, bool) {
+ 	return meta, true
+ }
+ 
++// isFreshSubagent reports whether the subagent whose .meta.json read as meta was started with a fresh context.
++// It holds only on positive evidence:
++// a parsed .meta.json that names a subagent type other than the fork type and does not flag a fork.
++// A subagent whose .meta.json is missing, unparseable or records no kind is a fork.
++func isFreshSubagent(meta subagentMeta, metaFound bool) bool {
++	return metaFound && !meta.IsFork && meta.AgentType != "" && meta.AgentType != forkSubagentType
++}
++
+ // auditForkTranscript reads one subagent's transcript into a ForkReport,
+ // extracting ToolCalls, AgentCalls, WriteCalls, BashCommands, and ReportReturned
+ // (whether the final assistant message carried a text block).
+@@ -392,7 +400,7 @@ func auditForkTranscript(path string, meta subagentMeta, metaFound bool, inherit
+ 	report := shuttleengine.ForkReport{
+ 		TranscriptPath: path,
+ 		ToolCalls:      map[string]int{},
+-		FreshSubagent:  metaFound && !meta.IsFork && meta.AgentType != "" && meta.AgentType != forkSubagentType,
++		FreshSubagent:  isFreshSubagent(meta, metaFound),
+ 	}
+ 	reportReturned := false
+ 	var tracker writeTracker
+diff --git a/internal/shuttleengine/claudeengine/doc.go b/internal/shuttleengine/claudeengine/doc.go
+index c06a945cd..eefd03c94 100644
+--- a/internal/shuttleengine/claudeengine/doc.go
++++ b/internal/shuttleengine/claudeengine/doc.go
+@@ -368,6 +368,8 @@
+ // A missing projects root, project directory or `subagents/` directory yields none of them and no error.
+ // A malformed or half-written line is skipped;
+ // a vanished transcript fails the read, naming its path.
++// A subagent transcript reads as a fresh subagent's only when the `.meta.json` beside it names a non-fork type.
++// Any other reads as a fork's, as does one whose `.meta.json` flags a fork.
+ //
+ // The message pricer (MessagePricer) prices one message's neutral usage from its model.
+ //
+diff --git a/internal/shuttleengine/claudeengine/transcriptread.go b/internal/shuttleengine/claudeengine/transcriptread.go
+index 0628351bb..71ba69317 100644
+--- a/internal/shuttleengine/claudeengine/transcriptread.go
++++ b/internal/shuttleengine/claudeengine/transcriptread.go
+@@ -310,6 +310,7 @@ func locateForks(subagentsDir string) ([]shuttleengine.TranscriptRef, error) {
+ // ReadSession reads a session this engine located.
+ // It reads the session's own transcript with sidechain lines included, then each fork transcript.
+ // A fork skips the message ids the session's own transcript counted, since it replays its parent's spawning message.
++// A fork transcript reads as a fresh subagent's when the .meta.json beside it names a subagent type other than a fork's.
+ // A transcript that cannot be read is an error naming its path, including one that vanished after it was located.
+ func (c *Claude) ReadSession(s shuttleengine.LocatedSession) (shuttleengine.SessionRead, error) {
+ 	main, err := readTranscript(s.TranscriptRef, s.ID, nil)
+@@ -322,6 +323,7 @@ func (c *Claude) ReadSession(s shuttleengine.LocatedSession) (shuttleengine.Sess
+ 		if err != nil {
+ 			return shuttleengine.SessionRead{}, err
+ 		}
++		forkRead.read.FreshSubagent = isFreshSubagent(readSubagentMeta(fork.Ref))
+ 		read.Forks = append(read.Forks, forkRead.read)
+ 	}
+ 	return read, nil
+diff --git a/internal/shuttleengine/claudeengine/transcriptread_test.go b/internal/shuttleengine/claudeengine/transcriptread_test.go
+index 7ff1852f4..566954f9c 100644
+--- a/internal/shuttleengine/claudeengine/transcriptread_test.go
++++ b/internal/shuttleengine/claudeengine/transcriptread_test.go
+@@ -165,6 +165,26 @@ func TestReadSession(t *testing.T) {
+ 				}
+ 			}),
+ 		},
++		{
++			name: "a subagent whose meta names a non-fork type reads as a fresh subagent and one with no meta as a fork",
++			setup: func(t *testing.T) []shuttleengine.LocatedSession {
++				sessions := writtenSessions([]string{userGo}, map[string][]string{"agent-f.jsonl": {userGo}, "agent-g.jsonl": {userGo}})(t)
++				meta := filepath.Join(filepath.Dir(sessions[0].Forks[0].Ref), "agent-g.meta.json")
++				if err := os.WriteFile(meta, []byte(`{"agentType":"general-purpose","toolUseId":"t"}`), 0o644); err != nil {
++					t.Fatalf("write the subagent meta: %v", err)
++				}
++				return sessions
++			},
++			check: onlyRead(func(t *testing.T, read shuttleengine.SessionRead) {
++				if len(read.Forks) != 2 || read.Forks[0].ID != "agent-f.jsonl" || read.Forks[1].ID != "agent-g.jsonl" {
++					t.Fatalf("forks = %+v; want agent-f.jsonl and agent-g.jsonl", read.Forks)
++				}
++				if read.Main.FreshSubagent || read.Forks[0].FreshSubagent || !read.Forks[1].FreshSubagent {
++					t.Errorf("FreshSubagent = main %v, agent-f %v, agent-g %v; want false, false, true",
++						read.Main.FreshSubagent, read.Forks[0].FreshSubagent, read.Forks[1].FreshSubagent)
++				}
++			}),
++		},
+ 		{
+ 			name: "the latest non-empty title names the session",
+ 			setup: writtenSessions([]string{
+diff --git a/internal/shuttleengine/transcriptread.go b/internal/shuttleengine/transcriptread.go
+index ce39685af..7ff9fde29 100644
+--- a/internal/shuttleengine/transcriptread.go
++++ b/internal/shuttleengine/transcriptread.go
+@@ -95,6 +95,9 @@ type TranscriptRead struct {
+ 	ID string
+ 	// Name is the latest strand name lym set on the session, empty when none.
+ 	Name string
++	// FreshSubagent is true for the transcript of a subagent started with a fresh context.
++	// It is false for a fork's, which inherits its session's context, and for a session's own.
++	FreshSubagent bool
+ 	// Started is the time of the record's first timestamped line of any kind, zero when none.
+ 	Started time.Time
+ 	// Repeats counts the records collapsed away:
