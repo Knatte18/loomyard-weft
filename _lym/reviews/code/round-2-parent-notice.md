@@ -1,0 +1,1 @@
+Review segment of task `triage-quiet-period` needs a decision: review the brief at `/home/knatte/Code/loomyard-LYMHUB/triage-quiet-period/_lym/reviews/code/round-2-escalation.md` with a one-shot fork. Way forward: decide with "lym loom circling accept triage-quiet-period".
