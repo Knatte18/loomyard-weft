@@ -1,0 +1,13 @@
+---
+round: 1
+focus:
+  - "internal/reportengine/costsplit.go sessionParts and sessionModels: does the session role's remainder stay correct for every shape a record can take (with or without a models list at session and fork level, an unknown model or session cost, a model only forks ran on, the token-equality test that drops the session's part, floating-point residue), and do the role, model and role-and-model splits keep the run, share and unpriced-session figures the record's Idea asks for?"
+  - "internal/shuttleengine/claudeengine isFreshSubagent and ReadSession: does the .meta.json evidence tell a fork from a fresh subagent for every kind of transcript locateForks returns, nested ones included, and is the reading the same as the fork audit's?"
+  - "internal/shedadapters/sessionusage.go fillFromTranscripts, tallyTranscript and mergeTallies: do the session's totals, models list and dominant model come out as before the split, and do the forks entries add up to the share of those totals that the subagent transcripts carry, including a transcript with no usage, with only zero-token usage, or with an unpriced model?"
+  - "Every writer and reader of shedrun.SessionUsageRecord and of its role across the repository: is there a path that writes, copies, aggregates or groups a session's usage that the forks list or the new derived roles should reach and does not, or where an empty or unexpected session role yields a wrong derived role?"
+  - "The descriptions of the change (internal/shedrun/usage.go comments, internal/reportengine/doc.go, internal/reportcli/cost.go help text, internal/shedadapters comments, docs/overview.md): do they agree with each other and with the code on when a forks list is present or absent, which subagents count under which role, and what stays under the session's role?"
+  - "The changed tests in internal/reportengine, internal/shedadapters and internal/shuttleengine/claudeengine: do their names and comments still state what they check, and are the new branches (a record with no models list beside forks, an unknown fork cost on a model, the fork-flagged and unparseable meta cases) exercised where they carry behaviour?"
+---
+
+The decision record was written from the board entry with no interview, so its Goal section is the whole answer key: a forks list per session record with model, tokens and cost_usd and a role per entry, top-level totals that stay forks-included, and a cost split that moves fork cost to its own role while a record without forks counts wholly under its role.
+The diff spans the transcript read, the record writer and the cost split, so the seams between those three are where to look first.
