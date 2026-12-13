@@ -333,6 +333,24 @@
       "body": "## Seen\n\nIn `pattern/PATTERN-child-processes.md`, under Run process owner, the `EndProcess` bullet runs into the end of the `EndSubject` line,\nso it does not render as its own bullet (3f489b06d, under To check by hand).\n\n## Idea\n\nPut the `EndProcess` bullet on its own line.\n",
       "created": "2026-12-13T14:56:37Z",
       "revised": "2026-12-13T14:56:37Z"
+    },
+    {
+      "id": 2776,
+      "handle": "E4",
+      "slug": "loomyard-tenter-grants-lyt",
+      "title": "Grant loomyard's tented agents the whole lyt hub",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "shuttle"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "## Seen\n\nloomyard owns its sandbox hub `lyt` (`/home/knatte/Code/lym-test-LYMHUB`), and its agents should change `lyt`'s code, config and `_tenter/` policy without the operator (operator, 2026-12-13).\nOnce loomyard turns `shuttle.tenting` on, its agents reach only what loomyard's `_tenter/` policy grants.\n\n## Idea\n\nloomyard's `_tenter/grants.yaml` grants read and write on the whole `lyt` hub directory, `_bolt/_tenter/` included,\nsince a changed `lyt` policy still waits for the operator's `lym tenter approve`.\nThe git common dirs of `lyt`'s repositories keep their `config` and `hooks` read-only, as the agent's own worktree does:\n`lyt`'s dobby runs git there unconfined, so a planted hook would run on the host.\n",
+      "created": "2026-12-13T14:57:47Z",
+      "revised": "2026-12-13T14:57:47Z"
     }
   ],
   "prime_owner": "neve",
