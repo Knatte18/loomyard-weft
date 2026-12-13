@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T16:16:11Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T16:16:22Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T4 sandbox-hub-writ-followup-f53f3c
@@ -343,6 +343,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-13 16:16 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-13 16:07 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-13 16:05 board-write by operator: changed R2 area-trial-lyt: depends_on; removed T4 account-links-tent-guard
 - 12-13 15:39 board-write by operator: removed T1 usage-records-per-fork; removed T6 sandbox-hub-writes-from-runs
