@@ -1,81 +1,72 @@
-# Expire the records store's origin archive tags past a hub-wide retention
+# Expire the records store's archive tags on origin past a retention
 
-The records store's `archive/<slug>/*` tags on origin keep run records that no branch reaches, and until now no code ever deleted them.
-This change adds a hub-wide retention for them, off by default, and a daily job of the prime dobby that deletes the tags past it.
-Each machine's records store then drops its own copies of the tags origin expired.
+The records store's `archive/<slug>/*` tags stay on origin forever, and they hold run records no branch reaches
+(181.3 MiB on the records origin, measured 2026-12-11).
+This change adds a hub-wide retention past which the prime dobby deletes them.
+It replaces the repository rule that no code deletes such a tag on origin:
+`PATTERN-pair-remote` and its `PATTERN.md` line now let housekeeping expire them,
+and `PATTERN-fabric-boundary` now treats housekeeping's tag deletes as irreversible,
+with a new exception under its destruction chokepoint.
+It ships off: `fabric.origin_archive_tag_retention_days` is `0` in `template.yaml`, and nothing here sets a hub's value.
 
-## What changes
+## What changes with the retention on
 
-- **Config.** `fabric.origin_archive_tag_retention_days` is a new cross-pair (hub-wide) key, shipped as `0`.
-  A value below 1 is off; one above 36500 is lowered to it.
-  `Config.OriginArchiveTagRetention` reads it.
-  The template comment warns that the deletes are irreversible.
-  It also says that `lym report` and the fixer tally lose a run once its tag is gone from origin and from the reading machine,
-  and that a tag's age is its run's last record commit, so a long-idle run loses its records at the first attempt after its teardown.
-- **Rules (`fabriccore`).** `OriginArchiveTagsToExpire` picks the origin tags to delete.
-  A tag goes only when its slug parses, its date was read, the date lies before the cut (a tag at the cut stays), and origin holds no records branch of its slug.
-  A records branch made under any prefix counts: its name, with the records suffix removed, must end in the slug.
-  `OrphanedArchiveTagCopies` picks the local copies to drop: tags past the origin retention that origin no longer holds.
-  It keeps a copy for an unread origin, the removed slug, a slug with a pending-teardown record or a held teardown lock, and a slug with an origin records branch.
-- **Git (`gitrepo`).** `DeleteRemoteTagsLeased` deletes tags on a remote, each under `--force-with-lease` on the commit the caller read.
-  It queues one push-round request per tag before the round runs and answers each tag on its own.
-  A moved or vanished tag answers `ErrLeaseRejected` and holds back no other tag.
-  The push round now sends at most 64 refs per `git push`, splitting a larger queue for one URL across several pushes.
-  The cap keeps the command line within Windows' limit.
-- **Verb (`fabricengine/housekeeping.go`).** `ExpireOriginArchiveTags` lists origin's archive tags first, then its records branches, through the records store's namespace, so both hub layouts share the code.
-  It dates each tag by its commit, fetching commits only origin holds by SHA in one fetch that writes no ref.
-  A tag whose fetch or log read fails is kept, and the attempt goes on with the rest.
-  The deletes go out in batches of 32, and a `proceed` callback runs before each batch.
-  It returns counts of tags deleted, kept and refused.
-- **Local copies.** With the origin retention on, the records store's daily compaction after a removal also drops local tags under `OrphanedArchiveTagCopies`.
-  It deletes them with `update-ref -d` on the commit read.
-  The pending-teardown slugs come from the record file names.
-  A teardown lock is probed shared, and only when its lock file already exists.
-  The existing-hub check of a clone (`hubWorkOriginLacks`) counts such a discarded copy as no work.
-  A retention that is off or unreadable counts it as work, as before.
-- **Dobby.** `archivetagexpiry.go` follows the board squash job's shape: it is due once per UTC day, and its memory lives in `State.ArchiveTagExpiry`.
-  An attempt starts only with the retention on, the root not owned elsewhere and no hub pause.
-  It runs off the tick, and the binary check waits for it.
-  A listed attempt ends the day whatever its deletes did.
-  An unlisted attempt, or one that a pause or shutdown stopped before its deletes, is retried at most hourly.
-  Each attempt writes one log line.
-  A changed outcome, or the first of a new day, records an `archive-tag-expiry` hub event that names the counts.
-  `beamcli` wires the job into the prime dobby only.
-- **Guard.** `cmd/lym/destructiveguard_test.go` bans `.DeleteRemoteTagsLeased(` in `internal/fabricengine`.
-  It checks that token in every file, the whole-file allowlisted ones included, before the allowlist's early return.
-  A new token-scoped exemption admits the token in `housekeeping.go` alone, and every other banned token stays barred there.
-- **Docs.** `PATTERN-pair-remote`'s "Archive tags are kept" section becomes the expiry rule, enforced by the guard within the package.
-  `PATTERN-fabric-boundary`'s Store housekeeping and Destruction chokepoint sections name the origin expiry and the token-scoped exemption.
-  The `PATTERN.md` line, the `fabricengine` and `reportengine` package docs, and the dobby doc are updated to match.
+- The prime dobby runs `ExpireOriginArchiveTags`, which deletes the records store's expired tags on origin, daily.
+  No attempt starts while the hub's root is owned by another machine or a hub pause stands.
+  An attempt that lists origin ends the UTC day.
+  One that cannot, or that a pause or shutdown stops before a batch of deletes, is retried at most hourly that day.
+  Each attempt writes a dobby log line, and a changed outcome or a new day's attempt records an `archive-tag-expiry` hub event.
+- The records store's compaction, which runs at most daily and only after a pair's removal,
+  also drops that machine's local copies of the tags origin expired.
+  A machine that removes no pair keeps its copies.
+- A clone's existing-hub check no longer counts such a copy as unpushed work.
+- `lym report` and the gate report's fixer tally stop reading an expired run once the reading machine holds no local copy.
+- `CleanupRemoteWarp` keeps, rather than sweeps, a leftover code branch whose slug has no records branch
+  and whose archive tags have all expired.
+
+The code store's tags and the `archive-owner/` tags are never deleted on origin.
 
 ## Design decisions
 
-- The key is hub-wide and ships off, as `fabric.bolt_squash` did, because the delete is irreversible and every machine shares it.
-  The existing `fabric.archive_tag_retention_days` stays a machine key that governs local copies only.
-- The verb takes no teardown lock, because that lock is machine-local.
-  Two safeguards cover a teardown on another machine instead: tags are listed before branches, and every tag of a slug whose records branch still stands is kept.
-  A tag that another deleter or a push-back moved is caught by the lease.
-- Tag pushes that run before an origin branch delete are unchanged: `CleanupRemoteWarp`, a teardown child's push and the owed-tag push.
-  A stale copy one of them pushes back is past the retention, and the next daily attempt deletes it again.
-- The code store's archive tags and the `archive-owner/` tags are out of scope and never deleted on origin.
-- Turning the retention on for a hub is left to whoever runs the hub; this change ships the key off.
-- The verb records no mutation entries.
-  The local tag deletes in housekeeping record none either, and the counts reach the dobby log and the hub event.
+- **Age** is the committer date of the commit a tag names, that is the run's last record commit, not the archive time.
+  A pair idle past the retention can lose its records at the first attempt after teardown deletes its origin branch.
+- **What is kept:** a tag dated at or after the cut, one whose date cannot be read, one whose slug does not parse,
+  and every tag of a slug with a records branch on origin.
+  That branch match is a suffix match under any branch prefix, so it can keep more than it must.
+  An origin that cannot be listed deletes nothing.
+- **Deleting** goes through `gitrepo`'s new `DeleteRemoteTagsLeased`: each tag is leased on the ref as it was read
+  (the tag object for an annotated tag), and a refused tag fails no other.
+  No teardown lock is taken, since that lock is local to one machine.
+- **One deleter** while a root owner is recorded.
+  With none recorded, every machine's prime dobby may attempt, and the leases settle the race.
+- **Local copies** are also kept for the pair being removed, for a slug with a pending teardown or a held teardown lock,
+  and for every tag when origin cannot be read.
+  One loss remains possible: the pending-teardown write fails, its child dies before pushing the tag,
+  and origin has no records branch of the slug.
+- **Pushed-back tags:** the paths that push local tags origin lacks are unchanged,
+  so a stale copy can reappear on origin until the next daily attempt.
+- **Destructive guard:** the new delete call is banned in every `internal/fabricengine` file, whole-file allowlisted ones
+  included, and a token-scoped exemption admits it in `housekeeping.go` alone.
+- **Push round:** one git push now carries at most 64 refs, for every caller and whatever the retention is.
 
-## Testing
+On GitHub, the objects a deleted tag leaves unreachable stay stored until GitHub's own garbage collection.
 
-- Tier 0: `fabriccore` tables for `OriginArchiveTagsToExpire`, `RecordsBranchStems` and `OrphanedArchiveTagCopies`.
-  They cover past the cut, at the cut, an undatable tag, an unparsable slug, a records branch under either prefix, origin holding the tag, the removed slug, pending, locked and an unread origin.
-  There are also a table for `OriginArchiveTagRetention` (unset, negative, 1, 90, 36500 and 36501), `TestExpireArchiveTagsDaily` for the dobby job, and `TestDestructiveGuardFailures` for the guard.
-- Tier 1: `TestDeleteRemoteTagsLeased` checks per-tag outcomes in one leased delete (deleted, moved and refused, absent and refused).
-  It also checks that 65 tags go out in exactly 2 pushes, counted by a pre-receive hook.
-- Tier 1: `TestExpireOriginArchiveTags_DeletesOldTagsOnOriginAndTheirLocalCopies` runs over both hub layouts.
-  Origin holds more old tags than one batch (some held only on origin), young tags, and slugs whose records branches stand.
-  One old tag is moved on origin before the deletes and is refused.
-  A removal's compaction with the retention on then drops the local copies and keeps a pending slug's tag.
-- Tier 1: `TestCloneHub_ResetCountsOnlyTheArchiveTagsOriginExpiryDiscarded` checks the existing-hub work count with the retention off, on, with a pending record, and with an unreadable config.
+## Tests added
+
+- Selection rules in `fabriccore`, the retention key's reading and the daily job.
+- A flow over both hub layouts, in which a tag moved on origin is kept and counted as refused.
+- The existing-hub work count, the per-ref leased delete in `gitrepo` and the guard's token-scoped exemption.
+
+## To check by hand
+
+- Archive commit fetches and command-line length:
+  the expiry's by-SHA fetch in `dateOriginArchiveTags` (`internal/fabricengine/housekeeping.go`) is batched.
+  `RecordsArchiveTags` (`internal/fabricengine/snapshotrecords.go`), which this change leaves alone,
+  still names every missing commit in one fetch.
+- The door and blast radius below: the default deletes nothing, but turning the retention on deletes records for good,
+  and the push round cap takes effect on merge.
 
 ## Merge danger
 
-**Door:** two-way
-**Blast radius:** fabric
+**Door:** one-way
+**Blast radius:** hub
