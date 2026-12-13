@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-13 19:39 UTC; every age below is as of then.
+Rendered 2026-12-13 19:41 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -18,7 +18,7 @@ As read on `neve`.
 | Intake | every `60` min, triage wait `1` h; automatic, since the root's autonomy is full |
 | Default recipe | `darn` |
 | Default profiles | arras `solid`, darn `light`, motif `solid`, raddle `light`, tapestry `solid` |
-| Re-login | `A [1]` 17d left, until Dec 30 19:48 UTC; `B [2]` 14d 14h left, until Dec 28 09:40 UTC |
+| Re-login | `A [1]` 17d left, until Dec 30 19:48 UTC; `B [2]` 14d 13h left, until Dec 28 09:40 UTC |
 
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
@@ -62,8 +62,8 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Compare lym with five other coding-agent harnesses and rank what lym lacks** | [`harness-gap-survey`](design-harness-gap-survey.md) | darn · research | Darn-Write | neve | `A [1]` | 5m<br>5m | docs |
-| T12 | **Dobby retries a start that failed on a held board lock instead of mailing the orch**<br>• A transient board-lock failure at task start needs no orch step. | [`dobby-start-board-lock-retry`](design-dobby-start-board-lock-retry.md) | darn · light | Describe | neve | `A [1]` | 2h<br>2h | dobby, board |
+| T1 | **Compare lym with five other coding-agent harnesses and rank what lym lacks** | [`harness-gap-survey`](design-harness-gap-survey.md) | darn · research | Darn-Write | neve | `A [1]` | 6m<br>6m | docs |
+| T12 | **Dobby retries a start that failed on a held board lock instead of mailing the orch**<br>• A transient board-lock failure at task start needs no orch step. | [`dobby-start-board-lock-retry`](design-dobby-start-board-lock-retry.md) | darn · light | landing · Finalize | neve | `A [1]` | 2h<br>2h | dobby, board |
 
 ### Layer A (1)
 
