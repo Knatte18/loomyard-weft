@@ -3,8 +3,9 @@
 The important events of the 24 hours up to 2026-12-13T14:46:03Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T2 gui-contents-research
+## gui-contents-research
 
+- 12-13 14:46 run-start by ly:DOBBY: started the run's first pass
 - 12-13 14:46 board-write by ly:orch: changed T2 gui-contents-research: released, status draft → none
 - 12-13 14:46 board-write by ly:orch: created T2 gui-contents-research (task)
 
