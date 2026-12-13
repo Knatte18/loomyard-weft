@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T11:42:21Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T11:42:22Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T11 pusher-hangs-after-wake
 
+- 12-13 11:42 board-write by ly:orch: changed T11 pusher-hangs-after-wake: released
 - 12-13 11:42 board-write by ly:orch: changed T11 pusher-hangs-after-wake: released, status draft → none
 - 12-13 11:42 board-write by ly:orch: created T11 pusher-hangs-after-wake (task)
 
