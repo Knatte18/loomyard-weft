@@ -1,21 +1,24 @@
-# Drop the sandbox way forward from a refused creel write
+# Name the creel exception in the hub-write refusal and the overview
 
-A task session that writes another hub's hub-wide config is refused unless its own hub lists that hub in `creel.sandbox_hubs`.
-That refusal named, as one way forward, listing the hub there.
-For a write of the `creel` config the suggestion was wrong:
-a hub listed as a sandbox still refuses a sandbox-permitted write of its `creel` config,
-whose hub lists would otherwise let the writing hub's runs reach their own hub.
+The sandbox permit does not cover a write of a hub's `creel` config,
+but the refusal of such a write could still suggest listing the hub in `creel.sandbox_hubs`, which would not permit it.
+`hubWriteRefusal` now names only one way forward for a `creel` write:
+the operator or the hub orch runs it from the prime worktree.
+The `internal/sandboxhub/` row of the source tree in `docs/overview.md` now states the `creel` exception.
 
-`hubWriteRefusal` in `internal/configcli/hubwide.go` now gives a refused `creel` write only the way forward of the operator or the hub orch writing from the prime worktree.
-Every other module's refusal keeps the sandbox suggestion.
-The `internal/sandboxhub/` row of the source tree in `docs/overview.md` now names the `creel` exception.
+Which writes are refused does not change, only the refusal text.
 
 ## Design decisions
 
-- The `creel` refusal reuses the wording of the general task-session refusal, minus the sandbox clause,
-  so the two differ only by the suggestion that cannot help.
-- `TestDispatchLayers` gains a row: a `creel` write from a task session whose hub owns no sandbox is refused,
-  and the refusal does not mention `creel.sandbox_hubs`.
+- When the sandbox check itself fails, the refusal of a `creel` write leaves out the cause,
+  because resolving it would not permit the write.
+  Refusals of other modules' writes still name the cause.
+- A run that does own the hub as a sandbox keeps its existing `creel` refusal message.
+
+## To check by hand
+
+- The new test case in `internal/configcli/configcli_test.go` covers a `creel` write from a session without the permit.
+  No test there covers a `creel` write whose sandbox check fails.
 
 ## Merge danger
 
