@@ -1,0 +1,16 @@
+{
+  "slug": "git-under-tent-f-followup-1aebb4",
+  "handle": "T11",
+  "title": "Run quarry delta git through gitexec and the tent freeze",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "292a8ffc585377a81d1a0810157c06bd5ae95ce4",
+  "landing_time": "2026-12-13T18:19:31Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
