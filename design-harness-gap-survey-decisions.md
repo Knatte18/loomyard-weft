@@ -2,8 +2,6 @@
 
 `harness-gap-survey-decisions` · Note · feature
 
-Depends on: [`harness-gap-survey`](design-harness-gap-survey.md)
-
 The harness gap survey, `docs/research/harness-gap-survey.md`, ranks what lym lacks against OpenHands, Aider, Codex cloud, Claude Code's multi-agent features and Vibe Kanban.
 Each ranked gap becomes a note only once the operator picks it.
 

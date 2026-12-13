@@ -285,33 +285,11 @@
       "isolated": false,
       "brief": "The triage agent escalates a bundle because it may not set its title.",
       "body": "## Seen\n\nOn 2026-12-13 a triage line listed three burler notes that belong in one bundle.\nThe triage agent did not make the bundle: it escalated to the orch, because `lym board merge` keeps one note's title,\nwhich named only the first of the three defects, and its prompt gives it no title to set.\nThe create write in `triageAgentWrites` (`internal/dobbyengine/triageagent.go`) lists kind, recipe, profile, priority, body, labels and project.\n\n## Idea\n\nA bundle's create write also sets a `title` that covers every note in the group,\nin the prompt and in whatever the board lets the triage agent's strand write.\nA group of one note keeps its title.\n",
-      "status": "starting · Worktree-Create",
+      "status": "running · Darn-Write",
       "created": "2026-12-13T17:31:36Z",
       "revised": "2026-12-13T17:31:40Z",
       "released": "2026-12-13T17:31:42Z",
       "profile": "light"
-    },
-    {
-      "id": 2798,
-      "handle": "T1",
-      "slug": "harness-gap-survey",
-      "title": "Compare lym with five other coding-agent harnesses and rank what lym lacks",
-      "kind": "task",
-      "labels": [
-        "research",
-        "docs"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## Why\n\nNo study has compared lym with other coding-agent harnesses.\nThe operator wants to know what lym lacks to be a more complete harness, and which new language would give the most.\n\n## What the study does\n\nThe writer compares lym with five harnesses, read from their public documentation and repositories only:\nOpenHands, Aider, Codex cloud, Claude Code's own multi-agent features (subagents, agent teams, background tasks),\nand one more of the writer's choice that runs several agents over a task board or queue.\nFor each, it lists what that harness offers that lym lacks, in these areas:\ntask intake and board, planning and review, test and CI gates, sandboxing, parallel runs, recovery after a failure,\ncost and token control, observability, onboarding of a new user, and supported languages.\n\nlym's side is read from this repository's code, never from its docs alone.\n\n## Report\n\nOne report, `docs/research/harness-gap-survey.md`, with the research index's yaml header:\n\n- a table per harness of the gaps found, each with where the other harness documents it;\n- a ranked list of the gaps lym should close, by value to a single operator running several hubs, each with a size in code;\n- gaps judged not worth closing, each with a one-line reason;\n- a language section: of Rust, Java or Kotlin, and C or C++, which one to add first,\n  judged by what lym's language table (`internal/langtable/languages.yaml`) and the farm need for it.\n\n## Caps\n\n- Five harnesses, no more.\n- Public web pages and public repositories only; the writer installs, clones or runs no other harness.\n- The writer runs no test, trial or benchmark; the study changes no production code.\n- Each gap the report ranks becomes a note only when the operator picks it after reading the report.\n",
-      "status": "done",
-      "created": "2026-12-13T19:34:12Z",
-      "revised": "2026-12-13T19:34:12Z",
-      "released": "2026-12-13T19:34:13Z",
-      "profile": "research"
     },
     {
       "id": 2799,
@@ -323,9 +301,7 @@
         "feature"
       ],
       "issues": [],
-      "depends_on": [
-        "harness-gap-survey"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "Operator picks from the harness gap survey ranked gaps and language choice",
       "body": "The harness gap survey, `docs/research/harness-gap-survey.md`, ranks what lym lacks against OpenHands, Aider, Codex cloud, Claude Code's multi-agent features and Vibe Kanban.\nEach ranked gap becomes a note only once the operator picks it.\n\nFindings that ask for a decision:\n\n1. A spend cap per run and per hub, with the running cost shown while a run works (about 500 to 800 lines).\n2. One view of every hub on a machine: running runs, halts and waits for the operator (about 600 to 1,000 lines).\n3. A loop detector inside a session, after a count of loops in past transcripts (about 300 to 500 lines).\n4. Language-server diagnostics in agent sessions, named per language row; Codex sessions would go without (about 100 to 200 lines).\n5. A setup check verb for a new machine's prerequisites (about 300 to 500 lines).\n6. Recurring tasks the dobby files once each period (about 400 to 600 lines).\n7. Reviewer comments on lym's own PRs fed back into a fix round (about 600 to 900 lines).\n8. Which language to add first: the report picks Rust, then C or C++, then Java or Kotlin; a Rust row that runs on this machine is about 200 lines, TypeScript-row parity about 1,500 to 2,000.\n\nThe report's \"Gaps not worth closing\" section lists the gaps it advises leaving, each with its reason, for the operator to confirm or overrule.\n",
