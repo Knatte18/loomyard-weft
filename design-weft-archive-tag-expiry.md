@@ -1,6 +1,6 @@
 # Expire the archive/ tags of weft on origin
 
-`weft-archive-tag-expiry` · Task · sketch, fabric, pattern · running · Raddle-Write
+`weft-archive-tag-expiry` · Task · sketch, fabric, pattern · done
 
 Decision record: [Sketch](decision-weft-archive-tag-expiry.md)
 
