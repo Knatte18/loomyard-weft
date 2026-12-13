@@ -1,0 +1,24 @@
+```yaml
+lens: code-affected-set
+outcome: reported
+```
+
+code-affected-set — per change, the set found, covered or not:
+
+- **New constant `brokerApprovalStoreBeneathHome`** (`internal/creelcli/smoke_broker_test.go:70`). Set: tenter's own `approvalStoreBeneathHome` (`internal/grants/protected.go:25` in the pinned module) and exported `tenter.ApprovalStorePath()` (`tenter/facade.go:387`). Other lym literals under `~/.local/state/tenter/` name other files (events, daily) and are unaffected: `internal/tenting/agentpolicy/grants.yaml:314-320`, `docs/tenter-network.md:41-46`, `internal/tenting/tenting_test.go:464`. Not covered: the store path is a second declaration while the pinned dependency exports it (PATTERN-code-conventions "one named constant, declared once"). Shared with the handler's holistic scope; reported once below.
+- **Store derivation changed to `filepath.Join(account.HomeDir, brokerApprovalStoreBeneathHome)`** (`smoke_broker_test.go:231-232`). Set: the pre-existing comment at `smoke_broker_test.go:254` and the typed approve line's `HOME=` prefix at `:255`; tenter's `grants.ApprovalStorePath` (`user.LookupId(Getuid)`, ignores `HOME`). Not covered: the comment at `:254` still says the store lies under the seeded `HOME`, contradicting the new comment at `:225-226` and the derivation at `:231` — F1.
+- **New cleanup removing `entry`** (`smoke_broker_test.go:243-249`). Set: the approve command run by the built lym binary through `tentercli.Command()` (`cmd/lym/main.go:97`) → `cli/approve.go` `approval.Write(store, Entry{Dir: config.Path…})`; `EntryPath` hashes `config.Path`, which `configdir.Find` resolves via `EvalSymlinks` from `TENTER_CONFIG_DIR` (set to the same value at `:255`). Covered: the derived path matches the pinned version.
+- **Doc comment line added to `approveTenter`** (`:222`). Callers: only `newBrokerHub` (`:193`). No doc, stencil or PATTERN entry describes this test's approval (grep found none outside the file). Covered.
+- **Commit message** — claims the store override "is unexported and reads no environment variable"; matches `cli/command.go:160` (`approvalStoreForTests`, unexported) and `internal/approval/store.go:26` (`StoreForTests`, internal package). No `Pattern-Departure:` trailer; none needed for the cleanup itself. Covered as far as this lens goes (whether "no seam" holds is code-scope's question).
+- **Declared PATTERN changes**: directive declares none — nothing to land.
+
+Findings:
+
+- **F1** — severity LOW, class consistency, location `internal/creelcli/smoke_broker_test.go:254`. Summary: the unchanged comment "The approval store lies under the home the test seeded, whatever home the pane's shell inherited." contradicts the new comment at `:225-226` ("under the password database's home, which no environment variable moves") and the cleanup's store path at `:231`, built from `user.Current().HomeDir`, not the seeded `HOME`. Evidence: `smoke_broker_test.go:225-226,231,254`; pinned tenter `internal/grants/protected.go:143-154` (`ApprovalStorePath` uses `user.LookupId(os.Getuid())`, reads no `HOME`) and `cli/command.go:901-906`. Fix: rewrite the `:254` comment so it no longer claims the seeded `HOME` places the store (e.g. the seeded `HOME` serves the policy's home-relative paths; the approval store follows the password database's home), or drop that sentence.
+- **F2** — severity BLOCKING (listed constraint violated), class design, location `internal/creelcli/smoke_broker_test.go:70`. Summary: `brokerApprovalStoreBeneathHome` re-declares tenter's `.local/state/tenter/approved` rather than calling the exported `tenter.ApprovalStorePath()` from the pinned module; the path is now declared twice and a drift in tenter's store location goes unnoticed (PATTERN-code-conventions, Named constants: "one named constant, declared once and referenced everywhere"). Evidence: pinned tenter `tenter/facade.go:385-389`, `internal/grants/protected.go:25`; other test packages already import `github.com/Knatte18/tenter/tenter` (`internal/tenting/agentpolicy_test.go:16`, `internal/tenternetdoc/tenternetdoc_test.go:18`). Fix: in `approveTenter`, replace `user.Current()` + `filepath.Join(account.HomeDir, brokerApprovalStoreBeneathHome)` with `store, err := tenter.ApprovalStorePath()` (import `github.com/Knatte18/tenter/tenter`), `t.Fatalf` on its error, then delete the constant and the `os/user` import. Unverified: whether any lym rule restricts which packages may import `tenter/tenter` (grep of pattern files for "Knatte18/tenter" found none).
+
+No throwaway repositories created.
+
+Tool calls:
+1. Grep of the repo for `local/state/tenter`, "approval store" and "approval entry" — to find other declarations and docs of the store path the manifest did not search.
+2. Grep for docs/callers naming `TestSmokeTentedCaller`, `approveTenter` and the friction text — to find docs describing the changed behaviour, which the manifest lacked.
