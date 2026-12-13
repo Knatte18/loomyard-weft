@@ -1,0 +1,60 @@
+diff --git a/docs/overview.md b/docs/overview.md
+index 7aba2a497..d179ddf8f 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -424,7 +424,7 @@ github.com/Knatte18/loomyard/
+ ├── internal/hibernateconfig/     the hub-wide `hibernate.yaml` config: whether the wake from a `lym hibernate request` lifts the hub pause that request added
+ ├── internal/reportconfig/        the hub-wide `report.yaml` config: the run count a cell of `lym report cost` needs before it shows figures, and the days the hub's event record keeps a line
+ ├── internal/hubregistry/         the machine record of hubs in the hub directory under the per-user state directory, which maps a hub's shortname to its path, creel socket and repository, over `internal/state` and the Bolt shortname record
+-├── internal/sandboxhub/          whether a run session of one hub may write another hub's hub-wide config or create tasks on its board, from the owning hub's `creel.sandbox_hubs`, over `internal/hubregistry` and the Bolt shortname record
++├── internal/sandboxhub/          whether a run session of one hub may write another hub's hub-wide config or create tasks on its board, from the owning hub's `creel.sandbox_hubs`, bar a write of the other hub's `creel` config, over `internal/hubregistry` and the Bolt shortname record
+ ├── internal/tenting/             finding the lym binary that runs tenter as its `lym tenter` verb, resolving an agent's config directory and placeholder values, checking a start, and rendering the shell line or argument list that runs a program under `lym tenter run`
+ ├── internal/creelconfig/         the hub-wide `creel.yaml` config: the shortnames of the hubs whose orch this hub obeys, the daily Slack byte budget of the hub's tented senders, and the shortnames of the hubs of the machine this hub owns as sandboxes
+ ├── internal/creelcli/            the `lym creel` commands (`post`, `inject`, `interrupt`, `forward`, `read`, `inbox`, `log`, `hold`, `release`, `hubs` and the hidden `daemon`, `hook-read` and `hook-wait`), their hub wiring, the delivery adapter over reed and shuttle, the seam the daemon's broker verbs go to, the dial through which a tented verb reaches reed only through the daemon's strand broker, and the Go client with its reply probe
+diff --git a/internal/configcli/configcli_test.go b/internal/configcli/configcli_test.go
+index dbdb51624..3dba7d3b3 100644
+--- a/internal/configcli/configcli_test.go
++++ b/internal/configcli/configcli_test.go
+@@ -1652,6 +1652,16 @@ func TestDispatchLayers(t *testing.T) {
+ 			setFlags: []string{"review.max_bounces=2"}, seedBoard: loomTemplate(), prime: true, wantCommits: 1,
+ 			guard: taskSessionGuard(true),
+ 		},
++		{
++			name: "default layer of creel is refused from a slug-named session without suggesting a sandbox listing", module: creelconfig.Module, layer: "default",
++			setFlags: []string{creelconfig.TentedSlackDailyBytesKey + "=1000"}, seedBoard: creelTemplate(), prime: true, wantCode: 1, wantErr: "from the prime worktree",
++			guard: taskSessionGuard(false),
++			check: func(t *testing.T, fx hubFixture, out string) {
++				if strings.Contains(out, "creel.sandbox_hubs") {
++					t.Errorf("refusal = %q; want no creel.sandbox_hubs way forward", out)
++				}
++			},
++		},
+ 		{
+ 			name: "default layer of creel is refused from a run of a hub that owns this hub as a sandbox", module: creelconfig.Module, layer: "default",
+ 			setFlags: []string{creelconfig.TentedSlackDailyBytesKey + "=1000"}, seedBoard: creelTemplate(), prime: true, wantCode: 1, wantErr: taskSession,
+diff --git a/internal/configcli/hubwide.go b/internal/configcli/hubwide.go
+index e77f9d38e..eed7fdcf0 100644
+--- a/internal/configcli/hubwide.go
++++ b/internal/configcli/hubwide.go
+@@ -69,15 +69,20 @@ type configDirs struct {
+ // Such a session passes when sandboxWrite reports it a run of another hub that owns l's hub as a sandbox.
+ // It is still refused a write of the creel module, whose sandbox and trusted hub lists it could otherwise extend:
+ // an owner run listing its own hub there would write that hub through the sandbox's runs.
++// A refusal of a creel write therefore names only the write from the prime worktree as its way forward.
+ // A write of every module to its template, such as a reconcile, sets no value of its caller's choosing.
+ // It passes an empty module.
+-// A sandboxWrite that fails refuses the write, naming its cause.
++// A sandboxWrite that fails refuses the write.
++// The refusal names the cause, except for a creel write, which resolving the cause would not permit.
+ // The hub orch's slug-free name and an empty name pass.
+ // The refusal guards a mistaken write, not a determined agent:
+ // it reads the strand name the caller passes and nothing else about the session.
+ func hubWriteRefusal(l *lymcwd.Location, module, strandName string, sandboxWrite func(strandName, hubPath string) (bool, error)) (string, error) {
+ 	if agentname.TaskSlug(strandName) != "" {
+ 		permitted, err := sandboxWrite(strandName, l.HubPath)
++		if module == creelconfig.Module && (err != nil || !permitted) {
++			return fmt.Sprintf("a hub-wide config write is refused from the task session %s; way forward: the operator or the hub orch runs the write from the prime worktree", strandName), nil
++		}
+ 		if err != nil {
+ 			return fmt.Sprintf("a hub-wide config write is refused from the task session %s, since whether its hub owns this hub as a sandbox cannot be settled: %v; way forward: resolve the cause above and re-run, or have the operator or the hub orch run the write from the prime worktree", strandName, err), nil
+ 		}
