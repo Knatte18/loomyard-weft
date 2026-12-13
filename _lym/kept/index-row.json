@@ -1,0 +1,17 @@
+{
+  "slug": "remove-closed-area",
+  "handle": "T5",
+  "title": "Remove the closed area and the lym area verb from the code",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "3f489b06d5ade353cadce1af3c8b12bd0b58ab47",
+  "landing_time": "2026-12-13T14:25:28Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
