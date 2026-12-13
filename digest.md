@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T18:45:02Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T18:45:04Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T6 tent-git-shim-broker
+## tent-git-shim-broker
 
+- 12-13 18:45 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-13 18:45 board-write by operator: replaced the decision record of T6 tent-git-shim-broker
 - 12-13 18:45 settle by ly:orch: decision add: The git request's caller text is stated in PATTERN-strand-broker, because The record's Constraints already say the entry's change states this caller text, and D5's Bound names it; the PATTERN changes section omitted the line, which would leave PATTERN.md false once the git verb lands.
 - 12-13 18:44 settle by ly:AUTONOMY: handed question #7874 on to ly:orch, because the answerer escalated: The run's records do not settle this. The asker wants a new PATTERN change recorded, or a go-ahead to plan without one. An answerer may record no decision, and either choice needs one the record does not make (I am in doubt). What the record states: - Constraints: `PATTERN-strand-broker` says "D5's git request and D10's `fabric-merge` kind carry caller text, which the entry's change in `## PATTERN changes` states." - `## PATTERN changes` holds only `PATTERN-gitrepo-client-boundary`, and the entry's Delivers line names only `PATTERN-gitrepo-client-boundary` among PATTERN files. - D5's Bound states what the caller text is: "the message and the pathspecs are caller text." - The record has no `Added after Discussion` entry. PATTERN.md in this run's worktree still reads "no caller text, keys or command line" for `PATTERN-strand-broker`, so planning without the change would leave that line false once the git verb lands. The proposed text builds on a line that `tent-git-host-runs` adds, and that run was still in Weave on the board. Checking that its line says what the asker reports, and that this part is meant to extend it, needs another run's state.
