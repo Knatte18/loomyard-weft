@@ -1,0 +1,9 @@
+internal/dobbyengine/boltsquash.go
+internal/dobbyengine/doc.go
+internal/fabriccore/boltsquash.go
+internal/fabriccore/boltsquash_test.go
+internal/fabricengine/boltsquash.go
+internal/fabricengine/broadsquash_test.go
+internal/fabricengine/housekeeping.go
+pattern/PATTERN-bolt-squash.md
+pattern/PATTERN-fabric-boundary.md

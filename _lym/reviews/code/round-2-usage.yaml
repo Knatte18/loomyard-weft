@@ -1,0 +1,19 @@
+round: 2
+fan: ""
+fix_fan: fix-code
+fans_recorded: true
+review:
+    engine: claude
+    model: sonnet
+    effort: medium
+    start: 2026-12-13T11:30:48Z
+    end: 2026-12-13T12:32:45.661972733+01:00
+    wall_seconds: 117.661972733
+    tokens_known: true
+    fresh_tokens: 240767
+    cache_read_tokens: 1478425
+    forks: 0
+    fork_fresh_tokens: 0
+    fork_cache_read_tokens: 0
+    fork_fresh_share: 0
+attempt: "2"
