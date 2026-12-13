@@ -54,7 +54,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Route tented git writes through a git shim and the broker** | [`tent-git-writes-via-broker`](design-tent-git-writes-via-broker.md)<br>[Sketch](decision-tent-git-writes-via-broker.md) | raddle | Raddle-Write | neve | `A [1]` | 4h<br>1m | shuttle, creel, fabric, git |
+| T2 | **Route tented git writes through a git shim and the broker** | [`tent-git-writes-via-broker`](design-tent-git-writes-via-broker.md)<br>[Sketch](decision-tent-git-writes-via-broker.md) | raddle | Raddle-Write | neve | `A [1]` | 4h<br>2m | shuttle, creel, fabric, git |
 
 ## Research (1)
 
