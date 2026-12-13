@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-13 17:30 UTC; every age below is as of then.
+Rendered 2026-12-13 17:31 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -14,24 +14,24 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Send a triage line after a quiet period and after the filing run ends**<br>• Batch triage by quiet period and run end, not by a fixed wait from each note | [`triage-quiet-period`](design-triage-quiet-period.md) | darn · light | Darn-Write | neve | `B [2]` | 1h<br>17m | orch |
-| T8 | **Tented broker test writes an approval entry into the user's real tenter store** | [`broker-test-tenter-store`](design-broker-test-tenter-store.md) | darn · light | Code-Burler-Fix | neve | `B [2]` | 17m<br>15m | creel, shuttle |
-| T9 | **claude.keep_warm_cap 60s floor leaves no test seam and passes plan review as a shorter value** | [`keep-warm-cap-test-seam`](design-keep-warm-cap-test-seam.md) | darn · light | Code-Burler-Fix | neve | `B [2]` | 17m<br>15m | claude, creel, config, stencil |
-| T10 | **Burler fixer: commit only its own paths and gate the repository-wide guards** | [`fixer-commit-staged-sweep`](design-fixer-commit-staged-sweep.md) | darn · light | Code-Burler-Fix | neve | `B [2]` | 17m<br>14m | burler, gate, stencil |
+| T1 | **Send a triage line after a quiet period and after the filing run ends**<br>• Batch triage by quiet period and run end, not by a fixed wait from each note | [`triage-quiet-period`](design-triage-quiet-period.md) | darn · light | Darn-Write | neve | `B [2]` | 1h<br>18m | orch |
+| T8 | **Tented broker test writes an approval entry into the user's real tenter store** | [`broker-test-tenter-store`](design-broker-test-tenter-store.md) | darn · light | Code-Burler-Fix | neve | `B [2]` | 18m<br>16m | creel, shuttle |
+| T9 | **claude.keep_warm_cap 60s floor leaves no test seam and passes plan review as a shorter value** | [`keep-warm-cap-test-seam`](design-keep-warm-cap-test-seam.md) | darn · light | Code-Burler-Fix | neve | `B [2]` | 18m<br>16m | claude, creel, config, stencil |
+| T10 | **Burler fixer: commit only its own paths and gate the repository-wide guards** | [`fixer-commit-staged-sweep`](design-fixer-commit-staged-sweep.md) | darn · light | Code-Burler-Fix | neve | `B [2]` | 18m<br>15m | burler, gate, stencil |
 | T11 | **Burler fork audit halts a run on git writes in a throwaway repo the fork created under .scratch** | [`burler-audit-shell-var-dir`](design-burler-audit-shell-var-dir.md) | darn · light | Code-Burler-Review | neve | `B [2]` | 17m<br>10m | burler, stencil |
 
 ## Layer A (2)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Name the creel exception in the hub-write refusal and the overview**<br>• Two text gaps 7506da0d2 left | [`sandbox-creel-exception-text`](design-sandbox-creel-exception-text.md) | darn · light | T9 |  |  | 33m<br>6m | config, docs |
-| T3 | **Release triaged tasks in the triage step where the orch holds the release**<br>• Skip the draft offer round trip for triage drafts at full autonomy. | [`triage-release-at-full`](design-triage-release-at-full.md) | darn · light | T1 |  |  | 6m<br>5m | dobby, orch |
+| T2 | **Name the creel exception in the hub-write refusal and the overview**<br>• Two text gaps 7506da0d2 left | [`sandbox-creel-exception-text`](design-sandbox-creel-exception-text.md) | darn · light | T9 |  |  | 34m<br>7m | config, docs |
+| T3 | **Release triaged tasks in the triage step where the orch holds the release**<br>• Skip the draft offer round trip for triage drafts at full autonomy. | [`triage-release-at-full`](design-triage-release-at-full.md) | darn · light | T1 |  |  | 7m<br>6m | dobby, orch |
 
 ## Layer B (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T12 | **Dobby retries a start that failed on a held board lock instead of mailing the orch**<br>• A transient board-lock failure at task start needs no orch step. | [`dobby-start-board-lock-retry`](design-dobby-start-board-lock-retry.md) | darn · light | T3 |  |  | 5m<br>5m | dobby, board |
+| T12 | **Dobby retries a start that failed on a held board lock instead of mailing the orch**<br>• A transient board-lock failure at task start needs no orch step. | [`dobby-start-board-lock-retry`](design-dobby-start-board-lock-retry.md) | darn · light | T3 |  |  | 6m<br>6m | dobby, board |
 
 ## Draft (1)
 
@@ -43,13 +43,19 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| U1 |  | **Run lym reed retile on osl46 and check the panes tile**<br>• Trial 2 of the kwinplace session-bus proof, left out of its run. | [`kwinplace-retile-trial`](design-kwinplace-retile-trial.md) |  | 17m<br>16m | reed |
+| U1 |  | **Run lym reed retile on osl46 and check the panes tile**<br>• Trial 2 of the kwinplace session-bus proof, left out of its run. | [`kwinplace-retile-trial`](design-kwinplace-retile-trial.md) |  | 18m<br>17m | reed |
 
 ## Research (1)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | R1 | L | `parked` **Probe a Codex session web call before a Codex web hook**<br>• **Parked**: Codex is disabled; not now (operator, 2026-12-11) | [`codex-web-hook-probe`](design-codex-web-hook-probe.md) |  | 7d<br>6d | codex, claude |
+
+## Bugs (1)
+
+| # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- |
+| B1 |  | **Let the triage agent title a bundle it merges**<br>• The triage agent escalates a bundle because it may not set its title. | [`triage-agent-bundle-title`](design-triage-agent-bundle-title.md) |  | 0m<br>0m | dobby |
 
 ## Enhancements (1)
 
