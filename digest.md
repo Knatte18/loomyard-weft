@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T15:49:33Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T16:05:24Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## cross-hub-depends-on
@@ -334,6 +334,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-13 16:05 board-write by operator: changed R2 area-trial-lyt: depends_on; removed T4 account-links-tent-guard
 - 12-13 15:39 board-write by operator: removed T1 usage-records-per-fork; removed T6 sandbox-hub-writes-from-runs
 - 12-13 15:12 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `git-under-tent-f-followup-1aebb4`, `autorun-files-read-only-policy`, `usage-records-per-fork`, `loomyard-tenter-grants-lyt`; notes gone: none, because No writes: the four notes touch different areas (quarry delta git, lym's shipped tent policy, the session usage record, loomyard's own _tenter/ policy), so each is a group of one, and none is marked due.
 - 12-13 15:11 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row

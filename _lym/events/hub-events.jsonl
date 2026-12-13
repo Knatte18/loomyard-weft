@@ -6189,3 +6189,4 @@
 {"time":"2026-12-13T15:48:16.703122878Z","id":"eba912f3af74e91f","machine":"neve","actor":"ly:orch","handle":"T1","slug":"cross-hub-depends-on","kind":"board-write","what":"changed T1 cross-hub-depends-on: labels, profile none → solid, recipe none → darn","why":""}
 {"time":"2026-12-13T15:48:17.939771398Z","id":"d6b31f06f64c72b7","machine":"neve","actor":"ly:orch","handle":"T1","slug":"cross-hub-depends-on","kind":"board-write","what":"changed T1 cross-hub-depends-on: released, status draft → none","why":""}
 {"time":"2026-12-13T15:49:33.748235642Z","id":"693845d66edae275","machine":"neve","actor":"ly:DOBBY","slug":"cross-hub-depends-on","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-13T16:05:24.777748784Z","id":"92ee85e1a1abae3a","machine":"neve","actor":"operator","kind":"board-write","what":"changed R2 area-trial-lyt: depends_on; removed T4 account-links-tent-guard","why":""}
