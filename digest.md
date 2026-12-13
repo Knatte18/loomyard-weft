@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T17:23:57Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T17:24:01Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E3 triage-release-at-full
+
+- 12-13 17:24 board-write by ly:orch: created E3 triage-release-at-full (note)
 
 ## triage-quiet-period
 
