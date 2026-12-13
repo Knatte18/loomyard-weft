@@ -1,0 +1,885 @@
+diff --git a/cmd/lym/filelength_test.go b/cmd/lym/filelength_test.go
+index d64452ce3..f681d90d1 100644
+--- a/cmd/lym/filelength_test.go
++++ b/cmd/lym/filelength_test.go
+@@ -26,7 +26,7 @@ var fileLengthRoots = []string{"internal", "cmd"}
+ // and the entry goes once the file is at or under the cap, or the file is gone.
+ var fileLengthRatchet = map[string]int{
+ 	"internal/battencli/arm.go":               1157,
+-	"internal/battencli/wire.go":              1778,
++	"internal/battencli/wire.go":              1772,
+ 	"internal/battenshed/innerrun.go":         1273,
+ 	"internal/beamcli/dobbydeps.go":           1305,
+ 	"internal/boardcli/cli.go":                1529,
+@@ -46,7 +46,6 @@ var fileLengthRatchet = map[string]int{
+ 	"internal/loomcli/wiring.go":              1663,
+ 	"internal/orchcli/start.go":               1041,
+ 	"internal/orchengine/watcher.go":          1221,
+-	"internal/pairteardown/teardown.go":       1021,
+ 	"internal/planparser/validate.go":         1425,
+ 	"internal/reedengine/lifecycle.go":        1073,
+ 	"internal/shedadapters/bouncer.go":        2412,
+diff --git a/docs/overview.md b/docs/overview.md
+index d2f345c8b..b0e7824e3 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -762,6 +762,8 @@ User-facing modules each get one `lym <module>` namespace:
+   See the `internal/reedengine` package documentation.
+ - **shuttle** — run **one** LLM agent as an interactive tmux strand over the file contract (`internal/shuttleengine` + `internal/shuttleengine/claudeengine` + `internal/shuttleengine/codexengine` + `internal/shuttleengine/bashlookup` + `internal/shuttleengines` + `internal/shuttlecli` + `internal/shuttleparity`; `lym shuttle run|open|agent|join|manifest|state|await|await-forks`).
+   Every verb that reaches reed takes its access through the `internal/shuttleengines` seam, which is in-process reed outside a tent and the strand broker's client inside one.
++  A caller whose reed work no broker request covers, and that does not check the tent mark itself,
++  builds the in-process engine through `shuttleengines.InProcessReed`, which refuses inside a tent, naming the host shell.
+   Inside a tent a run's start and attach join a host runner's run by its output files, and the run's verdict is the result the host runner records;
+   a call past its keep-warm cap exits naming the run, and `lym shuttle join <id>` joins that run by its id, running or finished.
+   A gated start refuses inside a tent, naming the host shell.
+diff --git a/internal/adoptcli/check.go b/internal/adoptcli/check.go
+index 923c869be..7097ad458 100644
+--- a/internal/adoptcli/check.go
++++ b/internal/adoptcli/check.go
+@@ -473,7 +473,7 @@ func runOfSubject(subject string) string {
+ 	return subject
+ }
+ 
+-// primeReed returns the reed engine of the prime's session.
++// primeReed returns the reed engine of the prime's session, and refuses inside a tent, naming the host shell.
+ func primeReed(prime *lymcwd.Location) (*reedengine.Engine, error) {
+ 	cfg, err := reedengine.LoadConfig(fabricengine.ConfigDirs(prime), "reed")
+ 	if err != nil {
+@@ -483,7 +483,7 @@ func primeReed(prime *lymcwd.Location) (*reedengine.Engine, error) {
+ 	if err != nil {
+ 		return nil, err
+ 	}
+-	return reedengine.New(cfg, geom, shuttleengines.EnvScrub()), nil
++	return shuttleengines.InProcessReed(cfg, geom, "the adopt check")
+ }
+ 
+ // checkCmd is the hidden `check <subject>` verb that a fix task's landing starts detached.
+diff --git a/internal/adoptcli/doc.go b/internal/adoptcli/doc.go
+index 33126c1d4..90c3a2c69 100644
+--- a/internal/adoptcli/doc.go
++++ b/internal/adoptcli/doc.go
+@@ -74,4 +74,7 @@
+ // Adopt stops no driver live elsewhere; such a driver pauses at its next owner check.
+ // A run a machine took over is owned only once its takeover entry reached origin;
+ // a push cut short leaves it with its old owner until the re-run.
++//
++// A step that reaches reed's tmux server refuses inside a tent, naming the host shell as the way forward.
++// The check's read of the prime's session and a beam's bring-up are such steps.
+ package adoptcli
+diff --git a/internal/areacli/doc.go b/internal/areacli/doc.go
+index 1ec898bbc..ff41989ce 100644
+--- a/internal/areacli/doc.go
++++ b/internal/areacli/doc.go
+@@ -74,6 +74,7 @@
+ //
+ // The hidden attach-client and place-window verbs refuse inside a tent (`tenting.Inside`).
+ // No broker request covers a tmux client or a host window, so each names the host shell as the way forward.
++// boot-session refuses there in the same way, since it boots a session on reed's tmux server.
+ //
+ // git-credential is the git credential helper of an area, and runs only inside one.
+ // It answers git's get for GitHub over HTTPS with the token in the area's token file, and answers nothing else.
+diff --git a/internal/areacli/inside.go b/internal/areacli/inside.go
+index afd3fac76..3aac8caf8 100644
+--- a/internal/areacli/inside.go
++++ b/internal/areacli/inside.go
+@@ -268,7 +268,10 @@ func bootSession(worktree string) error {
+ 	if err != nil {
+ 		return err
+ 	}
+-	engine := reedengine.New(cfg, geom, shuttleengines.EnvScrub())
++	engine, err := shuttleengines.InProcessReed(cfg, geom, "lym area boot-session")
++	if err != nil {
++		return err
++	}
+ 	dirs := fabricengine.ConfigDirs(location)
+ 	engine.SetRevival(shuttleengine.RevivalWrap(dirs, geom.WorktreeRoot, geom.AnchorPath, orchengine.RevivalFilter(dirs), hubgeom.TentAccounts(location)))
+ 	if _, err := engine.EnsureSession(); err != nil {
+diff --git a/internal/battencli/cancelcmd.go b/internal/battencli/cancelcmd.go
+index f958680ec..d16dd7126 100644
+--- a/internal/battencli/cancelcmd.go
++++ b/internal/battencli/cancelcmd.go
+@@ -45,6 +45,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/state"
+ 	"github.com/Knatte18/loomyard/internal/tendercli"
+ 	"github.com/Knatte18/loomyard/internal/tenderengine"
++	"github.com/Knatte18/loomyard/internal/tenting"
+ 	"github.com/spf13/cobra"
+ )
+ 
+@@ -556,7 +557,11 @@ func commitCancelRecord(deps commitStatusDeps, slug string) (committed bool, err
+ }
+ 
+ // pairSessionLive reports whether the pair's reed session of slug is live on the hub's tmux server; a hub with no server has none.
++// Inside a tent it refuses, naming the host shell, since the listing reaches that server.
+ func pairSessionLive(location *lymcwd.Location, slug string) (bool, error) {
++	if tenting.Inside() {
++		return false, shuttleengine.NoBrokerRequest("lym batten cancel reaches reed's tmux server")
++	}
+ 	cfg, err := reedengine.LoadConfig(fabricengine.ConfigDirs(location), "reed")
+ 	if err != nil {
+ 		return false, err
+diff --git a/internal/battencli/cli.go b/internal/battencli/cli.go
+index 539c650b6..4acea1d1e 100644
+--- a/internal/battencli/cli.go
++++ b/internal/battencli/cli.go
+@@ -185,6 +185,9 @@
+ // The row's strand revive ends the pair's dead arbiter strands through shuttle's stop verb before reed's resume,
+ // so an arbiter strand is never relaunched and its attempt reads as hand-on;
+ // a live arbiter strand is left to finish.
++//
++// Batten's arm reaches reed's tmux server in-process, so inside a tent it refuses there, naming the host shell.
++// `cancel` refuses there too, at its probe of the pair's session and before it records its intent.
+ package battencli
+ 
+ import (
+diff --git a/internal/battencli/wire.go b/internal/battencli/wire.go
+index 3061937e0..333554793 100644
+--- a/internal/battencli/wire.go
++++ b/internal/battencli/wire.go
+@@ -67,6 +67,21 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/websterengine"
+ )
+ 
++// taskReed builds the in-process reed engine of the task worktree at taskLocation, and answers its geometry with it.
++// Inside a tent it refuses, naming the host shell, since batten's arm reaches reed's tmux server.
++func taskReed(taskLocation *lymcwd.Location) (*reedengine.Engine, reedengine.Geometry, error) {
++	reedCfg, err := reedengine.LoadConfig(fabricengine.ConfigDirs(taskLocation), "reed")
++	if err != nil {
++		return nil, reedengine.Geometry{}, err
++	}
++	reedGeom, err := hubgeom.ReedGeometry(taskLocation)
++	if err != nil {
++		return nil, reedengine.Geometry{}, err
++	}
++	reed, err := shuttleengines.InProcessReed(reedCfg, reedGeom, "batten's arm")
++	return reed, reedGeom, err
++}
++
+ // spawnPairPush launches the detached push of a task pair.
+ // Tests replace it, since a detached push forks the running binary.
+ var spawnPairPush = fabricengine.SpawnPairPush
+@@ -107,15 +122,11 @@ func childDriverAlive(prime *lymcwd.Location, slug string, locateTask func() (*l
+ 		if err != nil {
+ 			return reedengine.StatusResult{}, err
+ 		}
+-		reedCfg, err := reedengine.LoadConfig(fabricengine.ConfigDirs(taskLocation), "reed")
++		reed, _, err := taskReed(taskLocation)
+ 		if err != nil {
+ 			return reedengine.StatusResult{}, err
+ 		}
+-		reedGeom, err := hubgeom.ReedGeometry(taskLocation)
+-		if err != nil {
+-			return reedengine.StatusResult{}, err
+-		}
+-		return reedengine.New(reedCfg, reedGeom, shuttleengines.EnvScrub()).Status()
++		return reed.Status()
+ 	})
+ }
+ 
+@@ -997,15 +1008,11 @@ func (c *battenCLI) wire(location *lymcwd.Location, slug string) error {
+ 		if err != nil {
+ 			return nil, err
+ 		}
+-		reedCfg, err := reedengine.LoadConfig(fabricengine.ConfigDirs(taskLocation), "reed")
++		reed, _, err := taskReed(taskLocation)
+ 		if err != nil {
+ 			return nil, err
+ 		}
+-		reedGeom, err := hubgeom.ReedGeometry(taskLocation)
+-		if err != nil {
+-			return nil, err
+-		}
+-		return reedengine.New(reedCfg, reedGeom, shuttleengines.EnvScrub()).Directory()
++		return reed.Directory()
+ 	}
+ 
+ 	teardownPush, teardownLevel := teardownPushSeams(location, slug, locateTask, fabricengine.EnvSyncOptions, runpusher.Start)
+@@ -1308,15 +1315,11 @@ func (c *battenCLI) wire(location *lymcwd.Location, slug string) error {
+ 					if err != nil {
+ 						return nil, err
+ 					}
+-					reedCfg, err := reedengine.LoadConfig(fabricengine.ConfigDirs(taskLocation), "reed")
++					reed, _, err := taskReed(taskLocation)
+ 					if err != nil {
+ 						return nil, err
+ 					}
+-					reedGeom, err := hubgeom.ReedGeometry(taskLocation)
+-					if err != nil {
+-						return nil, err
+-					}
+-					return reedengine.New(reedCfg, reedGeom, shuttleengines.EnvScrub()).Directory()
++					return reed.Directory()
+ 				})
+ 			},
+ 			// ArbiterInFlight reads the task worktree's arbiter marker, against the pair's reed directory once it names a strand.
+@@ -1360,11 +1363,7 @@ func (c *battenCLI) wire(location *lymcwd.Location, slug string) error {
+ 				if err != nil {
+ 					return err
+ 				}
+-				reedCfg, err := reedengine.LoadConfig(fabricengine.ConfigDirs(taskLocation), "reed")
+-				if err != nil {
+-					return err
+-				}
+-				reedGeom, err := hubgeom.ReedGeometry(taskLocation)
++				reedEngine, reedGeom, err := taskReed(taskLocation)
+ 				if err != nil {
+ 					return err
+ 				}
+@@ -1372,7 +1371,6 @@ func (c *battenCLI) wire(location *lymcwd.Location, slug string) error {
+ 				if err != nil {
+ 					return err
+ 				}
+-				reedEngine := reedengine.New(reedCfg, reedGeom, shuttleengines.EnvScrub())
+ 				reedEngine.SetRevival(shuttleengine.RevivalWrap(fabricengine.ConfigDirs(taskLocation), reedGeom.WorktreeRoot, reedGeom.AnchorPath, orchengine.RevivalFilter(fabricengine.ConfigDirs(taskLocation)), hubgeom.TentAccounts(taskLocation)))
+ 				rows, err := reedEngine.Directory()
+ 				if err != nil {
+@@ -1650,15 +1648,11 @@ func (c *battenCLI) wire(location *lymcwd.Location, slug string) error {
+ 		if err != nil {
+ 			return false, err
+ 		}
+-		reedCfg, err := reedengine.LoadConfig(fabricengine.ConfigDirs(taskLocation), "reed")
+-		if err != nil {
+-			return false, err
+-		}
+-		reedGeom, err := hubgeom.ReedGeometry(taskLocation)
++		reed, _, err := taskReed(taskLocation)
+ 		if err != nil {
+ 			return false, err
+ 		}
+-		return reedengine.New(reedCfg, reedGeom, shuttleengines.EnvScrub()).ClientAttached()
++		return reed.ClientAttached()
+ 	}
+ 
+ 	// A resume starts the prime's pusher and, when the run's pair stands here, the pair's.
+diff --git a/internal/beamcli/cli.go b/internal/beamcli/cli.go
+index e167511ed..8a80004fb 100644
+--- a/internal/beamcli/cli.go
++++ b/internal/beamcli/cli.go
+@@ -26,6 +26,8 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/orchcli"
+ 	"github.com/Knatte18/loomyard/internal/output"
+ 	"github.com/Knatte18/loomyard/internal/proc"
++	"github.com/Knatte18/loomyard/internal/shuttleengine"
++	"github.com/Knatte18/loomyard/internal/tenting"
+ 	"github.com/spf13/cobra"
+ )
+ 
+@@ -406,6 +408,7 @@ Example:
+ 
+ // start runs `beam start` for slug, or for every owned beam with all.
+ // It resolves its targets before the reconcile, so a refusal of the target touches no state.
++// Inside a tent it refuses before the reconcile, naming the host shell.
+ // A nil result is a refusal made before any beam was tried.
+ // With noPrimeClaim the bring-up claims no prime that has no recorded owner.
+ func start(cmd *cobra.Command, slug string, all, noPrimeClaim bool) (*startResult, error) {
+@@ -417,6 +420,9 @@ func start(cmd *cobra.Command, slug string, all, noPrimeClaim bool) (*startResul
+ 	if err != nil {
+ 		return nil, err
+ 	}
++	if tenting.Inside() {
++		return nil, shuttleengine.NoBrokerRequest("lym beam start reaches reed's tmux server")
++	}
+ 	if len(targets) > 0 {
+ 		if geometry, inHub := hubgeom.ReconcileGeometry(targets[0].Location); inHub {
+ 			if err := hubreconcile.Ensure(geometry, hubreconcile.Options{}); err != nil {
+diff --git a/internal/beamcli/doc.go b/internal/beamcli/doc.go
+index 3deb56033..62d81cda0 100644
+--- a/internal/beamcli/doc.go
++++ b/internal/beamcli/doc.go
+@@ -225,6 +225,7 @@
+ // That would make these refusals and `BeamUp`'s hold refusal unreachable.
+ // A slug and `--all` together are refused.
+ //
++// Inside a tent `start` refuses before the reconcile, naming the host shell.
+ // `hubreconcile.Ensure` runs once over the first target.
+ // `--all` names the prime and every local self-driven beam this machine owns.
+ // A beam that fails to come up records its error on its entry, the others still start, and the verb exits non-zero.
+@@ -240,6 +241,7 @@
+ //
+ // `stop --all` takes the hub down on this machine, every worktree whoever owns it, and writes no tracked record.
+ // A slug beside `--all` is refused.
++// Inside a tent `stop --all` refuses, naming the host shell, before it starts the detached stop.
+ // The caller's process re-starts the verb detached through `selfexec`,
+ // so the end of the session it ran from does not cut it.
+ // The detached process goes past every failed step and names each in its report, which goes to lym's log.
+diff --git a/internal/beamcli/hubstop.go b/internal/beamcli/hubstop.go
+index 5ef233ce7..c292e9fb1 100644
+--- a/internal/beamcli/hubstop.go
++++ b/internal/beamcli/hubstop.go
+@@ -22,8 +22,10 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/proc"
+ 	"github.com/Knatte18/loomyard/internal/reedcli"
+ 	"github.com/Knatte18/loomyard/internal/selfexec"
++	"github.com/Knatte18/loomyard/internal/shuttleengine"
+ 	"github.com/Knatte18/loomyard/internal/tendercli"
+ 	"github.com/Knatte18/loomyard/internal/tenderengine"
++	"github.com/Knatte18/loomyard/internal/tenting"
+ 	"github.com/spf13/cobra"
+ )
+ 
+@@ -72,11 +74,14 @@ type hubStopSteps struct {
+ // stopAll runs `beam stop --all` and prints its envelope.
+ // The caller's process re-starts the verb detached in the prime and prints the detached process's pid;
+ // the detached process runs the hub stop's sequence and prints its report.
+-// A slug beside --all is refused before anything is stopped.
++// A slug beside --all is refused before anything is stopped, and so is a call from inside a tent.
+ func stopAll(cmd *cobra.Command, slug string, detached bool) error {
+ 	if slug != "" {
+ 		return finishVerb[detachedStop](cmd, nil, fmt.Errorf("lym beam stop: a slug and --all are exclusive; way forward: drop the slug to stop the whole hub on this machine, or drop --all to stop %s alone", slug))
+ 	}
++	if tenting.Inside() {
++		return finishVerb[detachedStop](cmd, nil, shuttleengine.NoBrokerRequest("lym beam stop --all reaches reed's tmux server"))
++	}
+ 	location, err := actingLocation(cmd, "stop")
+ 	if err != nil {
+ 		return finishVerb[detachedStop](cmd, nil, err)
+diff --git a/internal/creelcli/doc.go b/internal/creelcli/doc.go
+index 2f8817602..595819b43 100644
+--- a/internal/creelcli/doc.go
++++ b/internal/creelcli/doc.go
+@@ -35,6 +35,7 @@
+ // it is refused with a receiver argument or with `--reply`, and when the resolved orch records no strand.
+ // A post from a run goes to the autonomy module of the run's dobby while the module tends the run's posts.
+ // The orch is the post's fallback, and the answer's `receiver` names the module.
++// Inside a tent `HubStrands` refuses, naming the host shell, since its listing reads reed's tmux server.
+ // Inside a tent `post --parent` reads no reed:
+ // it sends the post marked for the parent, and the daemon resolves the receiver from the sender it placed.
+ // The daemon's resolver, `daemonParentReceiver`, reads a strand sender's worktree from the hub's strand listing.
+diff --git a/internal/creelcli/goclient.go b/internal/creelcli/goclient.go
+index e15070a0b..ad46bf8d0 100644
+--- a/internal/creelcli/goclient.go
++++ b/internal/creelcli/goclient.go
+@@ -13,6 +13,8 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/creelengine"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/reedengine"
++	"github.com/Knatte18/loomyard/internal/shuttleengine"
++	"github.com/Knatte18/loomyard/internal/tenting"
+ )
+ 
+ // goCallTimeout bounds every request a GoClient makes except a wait for mail;
+@@ -186,7 +188,11 @@ func (c *GoClient) ReadWait(timeout time.Duration, handle func([]creelengine.Mes
+ 
+ // HubStrands lists the strands of the hub at hubPath, live or not.
+ // It follows the creel daemon's listing, so a caller reads the same strand set the daemon does.
++// The listing reads reed's tmux server, so inside a tent it refuses, naming the host shell.
+ func HubStrands(hubPath string) ([]creelengine.Strand, error) {
++	if tenting.Inside() {
++		return nil, shuttleengine.NoBrokerRequest("listing the hub's strands reaches reed's tmux server")
++	}
+ 	return NewHubDelivery(hubPath, reedengine.Outside{}).Strands()
+ }
+ 
+diff --git a/internal/hubgeom/doc.go b/internal/hubgeom/doc.go
+index 66ca2e27c..832af307a 100644
+--- a/internal/hubgeom/doc.go
++++ b/internal/hubgeom/doc.go
+@@ -35,6 +35,7 @@
+ // RefuseHubDaemonFromNarrowedSession refuses such a start, and RefuseSpawnOutsideArea runs that check first.
+ // A process inside a tent starts no hub daemon either, since the daemon would end with the tent's session.
+ // RefuseHubDaemonInTent refuses that start, and RefuseHubDaemonFromSession runs both checks.
++// A worktree's revival in the spawn order refuses inside a tent too, naming the host shell as the way forward.
+ //
+ // The Slack tellers place the files of a hub that runs in a closed area in its area state directory.
+ // The forwarding file is the one exception, and stays in the hub.
+diff --git a/internal/hubgeom/spawnorder.go b/internal/hubgeom/spawnorder.go
+index 98d7882f9..17cc192a4 100644
+--- a/internal/hubgeom/spawnorder.go
++++ b/internal/hubgeom/spawnorder.go
+@@ -101,6 +101,7 @@ func spawnOrder(l *lymcwd.Location) func() ([]reedengine.ReviveEntry, error) {
+ }
+ 
+ // reviveWorktree revives l's recorded session with a reed engine built from its own reed.yaml and geometry.
++// Inside a tent it refuses, naming the host shell.
+ func reviveWorktree(l *lymcwd.Location) (bool, error) {
+ 	cfg, err := reedengine.LoadConfig(fabricengine.ConfigDirs(l), "reed")
+ 	if err != nil {
+@@ -110,5 +111,9 @@ func reviveWorktree(l *lymcwd.Location) (bool, error) {
+ 	if err != nil {
+ 		return false, err
+ 	}
+-	return reedengine.New(cfg, geom, shuttleengines.EnvScrub()).Revive()
++	engine, err := shuttleengines.InProcessReed(cfg, geom, "reviving a worktree's session")
++	if err != nil {
++		return false, err
++	}
++	return engine.Revive()
+ }
+diff --git a/internal/loomcli/arm.go b/internal/loomcli/arm.go
+index 3cf73c11f..a27786def 100644
+--- a/internal/loomcli/arm.go
++++ b/internal/loomcli/arm.go
+@@ -32,7 +32,9 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/shedrun"
+ 	"github.com/Knatte18/loomyard/internal/shedtransient"
+ 	"github.com/Knatte18/loomyard/internal/shedverbs"
++	"github.com/Knatte18/loomyard/internal/shuttleengine"
+ 	"github.com/Knatte18/loomyard/internal/state"
++	"github.com/Knatte18/loomyard/internal/tenting"
+ 	"github.com/Knatte18/loomyard/internal/verifytree"
+ 	"gopkg.in/yaml.v3"
+ )
+@@ -572,6 +574,10 @@ func ArmAt(location *lymcwd.Location, verb string, runID string) (shedverbs.Spec
+ // loomPreRun implements the PreRun hook for loom's spec: it runs run's whole pre-flight in order.
+ // Each step's error is returned, and the generic body reports it on the error envelope.
+ func (c *loomCLI) loomPreRun(ctx context.Context) error {
++	// run drives its rows over the in-process reed engine and runner, which no broker request stands in for.
++	if tenting.Inside() {
++		return shuttleengine.NoBrokerRequest("lym loom run reaches reed's tmux server")
++	}
+ 	// The shared bootstrap of "lym loom start" and "lym loom step" seeds the status file.
+ 	// It owns the commit-before-precondition ordering that seeding needs.
+ 	if _, err := os.Stat(c.shedPaths.StatusPath); err != nil {
+diff --git a/internal/loomcli/doc.go b/internal/loomcli/doc.go
+index b471f4069..1adaa9758 100644
+--- a/internal/loomcli/doc.go
++++ b/internal/loomcli/doc.go
+@@ -296,6 +296,7 @@
+ // A step without `--until-stop`, or one naming a run other than the worktree's own, is refused naming the host shell.
+ // `lym loom start` reaches the `loom-driver` kind after the bootstrap lock, before reed's session comes up.
+ // It refuses a Go-driver run naming the host shell, since the broker starts only the llm driver.
++// `lym loom run` refuses naming the host shell, since its rows run over the in-process reed engine.
+ // A live driver is answered as joined: the envelope carries `joined` and `driver_guid`,
+ // and a driver that waits parked is resumed through `lym loom resume`.
+ // `lym loom resume` relaunches the run's listed driver strand through the broker's `loom-resume` relaunch.
+diff --git a/internal/orchcli/cli.go b/internal/orchcli/cli.go
+index 673b1972d..deca079c1 100644
+--- a/internal/orchcli/cli.go
++++ b/internal/orchcli/cli.go
+@@ -239,6 +239,16 @@ Every verb runs from the hub's prime worktree or from a beam.`,
+ 	return parent
+ }
+ 
++// wireHostCLI fills c for the worktree at location, for a verb whose reed work no broker request covers.
++// Inside a tent it refuses before it reads anything.
++// The refusal says that what reaches reed's tmux server, and it names the host shell as the way forward.
++func wireHostCLI(c *orchCLI, location *lymcwd.Location, what string) error {
++	if tenting.Inside() {
++		return shuttleengine.NoBrokerRequest(what + " reaches reed's tmux server")
++	}
++	return wireCLI(c, location)
++}
++
+ // wireCLI fills c for the worktree at location: the config, the reed engine, the runner, the paths and every seam.
+ // It refuses a worktree that is neither the hub's prime nor a beam before it reads any config.
+ func wireCLI(c *orchCLI, location *lymcwd.Location) error {
+diff --git a/internal/orchcli/doc.go b/internal/orchcli/doc.go
+index a0cc77952..cdcf687b5 100644
+--- a/internal/orchcli/doc.go
++++ b/internal/orchcli/doc.go
+@@ -99,7 +99,7 @@
+ // A dead watcher is not restarted there: `status` still answers, with a hint naming `lym beam start` from a host shell.
+ // `watch`, `move-account` and `rc-on` reach reed's tmux server and refuse, naming the host shell as the way forward.
+ // `refresh`, `distill`, `withdraw`, `rules` and `resume-context` reach no reed server and run as outside a tent.
+-// `BeamUp` and `BeamDown` keep the in-process reed.
++// `BeamUp` and `BeamDown` refuse, naming the host shell, since they bring an orch up or down on reed's tmux server.
+ //
+ // # The orch rules
+ //
+diff --git a/internal/orchcli/start.go b/internal/orchcli/start.go
+index 6aa85740d..7ea7f76b4 100644
+--- a/internal/orchcli/start.go
++++ b/internal/orchcli/start.go
+@@ -104,10 +104,10 @@ type BeamUpReport struct {
+ 
+ // BeamUp brings up the worktree at location: its dobby, its runs strand and its orch with the watcher bound to it.
+ // A refusal or failure returns its error with the report gathered so far.
+-// It refuses a worktree that is neither the prime nor a beam.
++// It refuses a worktree that is neither the prime nor a beam, and refuses inside a tent, naming the host shell.
+ func BeamUp(location *lymcwd.Location, opts BeamUpOptions) (BeamUpReport, error) {
+ 	c := &orchCLI{}
+-	if err := wireCLI(c, location); err != nil {
++	if err := wireHostCLI(c, location, "bringing a worktree's orch up"); err != nil {
+ 		return BeamUpReport{}, err
+ 	}
+ 	return c.beamUp(opts)
+diff --git a/internal/orchcli/stop.go b/internal/orchcli/stop.go
+index 4ff146d5d..861d83479 100644
+--- a/internal/orchcli/stop.go
++++ b/internal/orchcli/stop.go
+@@ -44,10 +44,10 @@ type BeamDownReport struct {
+ // the later steps run only for a caller outside it.
+ // A failed dobby step does not skip the orch process's end, and every failure is returned.
+ // Each part stops only when live, so a second call stops nothing.
+-// It refuses a worktree that is neither the prime nor a beam.
++// It refuses a worktree that is neither the prime nor a beam, and refuses inside a tent, naming the host shell.
+ func BeamDown(location *lymcwd.Location) (BeamDownReport, error) {
+ 	c := &orchCLI{}
+-	if err := wireCLI(c, location); err != nil {
++	if err := wireHostCLI(c, location, "bringing a worktree's orch down"); err != nil {
+ 		return BeamDownReport{}, err
+ 	}
+ 	return c.beamDown()
+diff --git a/internal/pairteardown/busy.go b/internal/pairteardown/busy.go
+new file mode 100644
+index 000000000..3f98c77ab
+--- /dev/null
++++ b/internal/pairteardown/busy.go
+@@ -0,0 +1,49 @@
++// busy.go builds the ErrDriverBusy refusals for what outlives the end of a pair's owned processes:
++// surviving processes and a driver lock still held.
++
++package pairteardown
++
++import (
++	"fmt"
++	"strings"
++
++	"github.com/Knatte18/loomyard/internal/lymcwd"
++	"github.com/Knatte18/loomyard/internal/runproc"
++	"github.com/Knatte18/loomyard/internal/shedrun"
++)
++
++// survivorNames renders each survivor as "pid (role)".
++func survivorNames(survivors []runproc.Ended) string {
++	names := make([]string, len(survivors))
++	for i, survivor := range survivors {
++		names[i] = fmt.Sprintf("%d (%s)", survivor.PID, survivor.Role)
++	}
++	return strings.Join(names, ", ")
++}
++
++// survivorsBusyError builds the ErrDriverBusy refusal for registered processes that survived the end.
++func survivorsBusyError(slug string, survivors []runproc.Ended) error {
++	return fmt.Errorf("%w: processes of pair %q survived the end: %s; retry the removal once they are gone", ErrDriverBusy, slug, survivorNames(survivors))
++}
++
++// driverLockBusyError builds the ErrDriverBusy refusal for a driver lock held after the owned processes were ended.
++// retry names the step the operator retries once the holder is gone.
++func (t *Teardown) driverLockBusyError(slug, retry string) error {
++	pair, err := lymcwd.NamedWorktree(t.prime.HubPath, slug)
++	if err != nil {
++		return fmt.Errorf("locate the driver lock of pair %q: %w", slug, err)
++	}
++	lockPath := shedrun.DriverLock(pair, shedrun.SelfRunID)
++	var wayForward string
++	switch {
++	case t.goos != "windows":
++		wayForward = "find the holder in the replaced-binary part of `lym tender status` or with `ps`, end it, then retry " + retry
++	default:
++		if pid, found := t.driverPID(slug); found {
++			wayForward = fmt.Sprintf("end the driver with `taskkill /PID %d /T /F`, then retry %s", pid, retry)
++		} else {
++			wayForward = fmt.Sprintf("end the `lym loom drive` process of the pair in Task Manager, the one holding %s, then retry %s", lockPath, retry)
++		}
++	}
++	return fmt.Errorf("%w: the driver lock %s of pair %q is held by a process the owner record does not reach; %s", ErrDriverBusy, lockPath, slug, wayForward)
++}
+diff --git a/internal/pairteardown/cancel.go b/internal/pairteardown/cancel.go
+index c2d138c36..eed3c06b9 100644
+--- a/internal/pairteardown/cancel.go
++++ b/internal/pairteardown/cancel.go
+@@ -16,6 +16,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/runproc"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengines"
++	"github.com/Knatte18/loomyard/internal/tenting"
+ )
+ 
+ // CancelLockWait is the bound on every wait of the cancel phase, and the one a caller's own lock and marker waits share with it.
+@@ -62,8 +63,12 @@ type CancelResult struct {
+ // Every refusal wraps ErrDriverBusy where a busy holder caused it.
+ // It names `lym batten cancel <slug>` as the way to run the phase again.
+ // While a landing the pair carries or holds is still owed, it refuses with ErrLandingStands before any process is ended.
++// Inside a tent it refuses before it ends anything, naming the host shell.
+ func (t *Teardown) EndForCancel(ctx context.Context, req CancelRequest) (CancelResult, error) {
+ 	var res CancelResult
++	if tenting.Inside() {
++		return res, shuttleengine.NoBrokerRequest("a pair's teardown reaches reed's tmux server")
++	}
+ 	if err := t.refuseWhileLandingStands(req.Slug, "lym batten cancel "+req.Slug); err != nil {
+ 		return res, err
+ 	}
+diff --git a/internal/pairteardown/doc.go b/internal/pairteardown/doc.go
+index 03895e062..05a806a37 100644
+--- a/internal/pairteardown/doc.go
++++ b/internal/pairteardown/doc.go
+@@ -68,7 +68,7 @@
+ // RemovePair closes the run's recorded pull request before the archive and the removal; EndForCancel does too.
+ // A merged or closed pull request is left as it is.
+ // A task worktree already gone has no record to read, so a Warn says a pull request may stay open.
+-// Inside a tent an open pull request stays open, and a Warn names the operator's close from a host shell.
++// The session end and the cancel refuse inside a tent before they end anything, naming the host shell as the way forward.
+ // A failure logs a Warn and never stops the teardown.
+ //
+ // # Run mail
+diff --git a/internal/pairteardown/reedsession.go b/internal/pairteardown/reedsession.go
+index b8b37d61f..ad580a998 100644
+--- a/internal/pairteardown/reedsession.go
++++ b/internal/pairteardown/reedsession.go
+@@ -63,7 +63,7 @@ func sessionsOfOtherPairs(live, pairSessions []string) []string {
+ 	return others
+ }
+ 
+-// reedEngine builds the reed engine for the present task worktree.
++// reedEngine builds the reed engine for the present task worktree, and refuses inside a tent, naming the host shell.
+ func (t *Teardown) reedEngine(task *lymcwd.Location) (*reedengine.Engine, error) {
+ 	cfg, err := reedengine.LoadConfig(fabricengine.ConfigDirs(task), "reed")
+ 	if err != nil {
+@@ -73,7 +73,7 @@ func (t *Teardown) reedEngine(task *lymcwd.Location) (*reedengine.Engine, error)
+ 	if err != nil {
+ 		return nil, err
+ 	}
+-	return reedengine.New(cfg, geom, shuttleengines.EnvScrub()), nil
++	return shuttleengines.InProcessReed(cfg, geom, "a pair's teardown")
+ }
+ 
+ // endReedSession ends the pair's session:
+diff --git a/internal/pairteardown/teardown.go b/internal/pairteardown/teardown.go
+index 96cf077ee..a1c2fa0ab 100644
+--- a/internal/pairteardown/teardown.go
++++ b/internal/pairteardown/teardown.go
+@@ -29,6 +29,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/shedrun"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengines"
++	"github.com/Knatte18/loomyard/internal/tenting"
+ )
+ 
+ // RemoveQuietWait is the quiet-wait bound `lym fabric remove` passes.
+@@ -313,8 +314,12 @@ func removeThrough(remover pairRemover, prime *lymcwd.Location, req Request) (fa
+ // and the teardown's mark stays in the loop's pid file after it,
+ // so no step starts once the session end begins.
+ // A failure before the session end puts the pid file back.
++// Inside a tent it refuses before it ends anything, naming the host shell.
+ func (t *Teardown) EndSession(ctx context.Context, req Request) (SessionResult, error) {
+ 	var res SessionResult
++	if tenting.Inside() {
++		return res, shuttleengine.NoBrokerRequest("a pair's teardown reaches reed's tmux server")
++	}
+ 
+ 	gone, err := t.gone(req.Slug)
+ 	if err != nil {
+@@ -412,42 +417,6 @@ func (t *Teardown) endOwnedBeforeSession(res *SessionResult, req Request, gone b
+ 	return nil
+ }
+ 
+-// survivorNames renders each survivor as "pid (role)".
+-func survivorNames(survivors []runproc.Ended) string {
+-	names := make([]string, len(survivors))
+-	for i, survivor := range survivors {
+-		names[i] = fmt.Sprintf("%d (%s)", survivor.PID, survivor.Role)
+-	}
+-	return strings.Join(names, ", ")
+-}
+-
+-// survivorsBusyError builds the ErrDriverBusy refusal for registered processes that survived the end.
+-func survivorsBusyError(slug string, survivors []runproc.Ended) error {
+-	return fmt.Errorf("%w: processes of pair %q survived the end: %s; retry the removal once they are gone", ErrDriverBusy, slug, survivorNames(survivors))
+-}
+-
+-// driverLockBusyError builds the ErrDriverBusy refusal for a driver lock held after the owned processes were ended.
+-// retry names the step the operator retries once the holder is gone.
+-func (t *Teardown) driverLockBusyError(slug, retry string) error {
+-	pair, err := lymcwd.NamedWorktree(t.prime.HubPath, slug)
+-	if err != nil {
+-		return fmt.Errorf("locate the driver lock of pair %q: %w", slug, err)
+-	}
+-	lockPath := shedrun.DriverLock(pair, shedrun.SelfRunID)
+-	var wayForward string
+-	switch {
+-	case t.goos != "windows":
+-		wayForward = "find the holder in the replaced-binary part of `lym tender status` or with `ps`, end it, then retry " + retry
+-	default:
+-		if pid, found := t.driverPID(slug); found {
+-			wayForward = fmt.Sprintf("end the driver with `taskkill /PID %d /T /F`, then retry %s", pid, retry)
+-		} else {
+-			wayForward = fmt.Sprintf("end the `lym loom drive` process of the pair in Task Manager, the one holding %s, then retry %s", lockPath, retry)
+-		}
+-	}
+-	return fmt.Errorf("%w: the driver lock %s of pair %q is held by a process the owner record does not reach; %s", ErrDriverBusy, lockPath, slug, wayForward)
+-}
+-
+ // RemovePair closes the run's open pull request, archives the pair's logs, and removes the pair.
+ // It then settles the pair's board claim.
+ // It runs only after the session end succeeded for the same request:
+diff --git a/internal/reedcli/cli.go b/internal/reedcli/cli.go
+index 031e38226..d55514283 100644
+--- a/internal/reedcli/cli.go
++++ b/internal/reedcli/cli.go
+@@ -142,7 +142,10 @@ func (c *reedCLI) wireLocation(location *lymcwd.Location) error {
+ 	if err != nil {
+ 		return err
+ 	}
+-	c.eng = reedengine.New(cfg, reedGeom, shuttleengines.EnvScrub())
++	c.eng, err = shuttleengines.InProcessReed(cfg, reedGeom, "taking a worktree's reed session down")
++	if err != nil {
++		return err
++	}
+ 	dirs := fabricengine.ConfigDirs(location)
+ 	c.eng.SetRevival(shuttleengine.RevivalWrap(dirs, reedGeom.WorktreeRoot, reedGeom.AnchorPath, orchengine.RevivalFilter(dirs), hubgeom.TentAccounts(location)))
+ 	c.hubPath = location.HubPath
+diff --git a/internal/reedcli/doc.go b/internal/reedcli/doc.go
+index 337db9874..a82fee0af 100644
+--- a/internal/reedcli/doc.go
++++ b/internal/reedcli/doc.go
+@@ -50,6 +50,7 @@
+ // A tented `remove` refuses `--recursive` and `--detach`, which the broker's end does not serve.
+ // A tented `list` leaves worktree, pane_id and title empty and reports no drift.
+ // The pre-run refuses every other verb there, bar the socket probe, naming the host shell as the way forward.
++// `DownWorktree` refuses there in the same way.
+ //
+ // `detach` takes a worktree directory and detaches every client of that worktree's reed session, ending nothing.
+ //
+diff --git a/internal/shuttleengines/access.go b/internal/shuttleengines/access.go
+index e37b46272..a560e83be 100644
+--- a/internal/shuttleengines/access.go
++++ b/internal/shuttleengines/access.go
+@@ -77,3 +77,15 @@ func Access(spec AccessSpec) (ReedAccess, error) {
+ 	runner := shuttleengine.NewBrokeredRunner(broker, engines, geometry.AnchorPath, geometry.WorktreeRoot, spec.ShuttleConfig, joinCap)
+ 	return ReedAccess{Runner: runner, Reed: shuttleengine.NewBrokerReed(broker), Engines: engines}, nil
+ }
++
++// InProcessReed builds the in-process reed engine over cfg and geometry.
++// It serves a caller whose reed work no broker request covers.
++// Inside a tent it builds nothing and refuses, since a tented process cannot reach reed's tmux server.
++// The refusal wraps shuttleengine.ErrNoBrokerRequest and says that what reaches that server.
++// It names a host shell, outside the tent, as the way forward.
++func InProcessReed(cfg reedengine.Config, geometry reedengine.Geometry, what string) (*reedengine.Engine, error) {
++	if tenting.Inside() {
++		return nil, shuttleengine.NoBrokerRequest(what + " reaches reed's tmux server")
++	}
++	return reedengine.New(cfg, geometry, EnvScrub()), nil
++}
+diff --git a/internal/shuttleengines/access_test.go b/internal/shuttleengines/access_test.go
+index ffdf4b17c..8805df6fc 100644
+--- a/internal/shuttleengines/access_test.go
++++ b/internal/shuttleengines/access_test.go
+@@ -18,6 +18,51 @@ type stubBroker struct {
+ 	shuttleengine.Broker
+ }
+ 
++// TestInProcessReed verifies that the in-process reed builder refuses inside a tent, naming the host shell.
++// Outside a tent it builds the engine.
++// It sets the tent mark, so it is not parallel.
++func TestInProcessReed(t *testing.T) {
++	tiergate.Require(t, 0)
++	anchor := t.TempDir()
++	reedCfg, err := reedengine.LoadConfig(configengine.Dirs{Anchor: anchor}, "reed")
++	if err != nil {
++		t.Fatalf("LoadConfig reed: %v", err)
++	}
++	geometry := reedengine.Geometry{AnchorPath: anchor, WorktreeRoot: anchor}
++
++	tests := []struct {
++		name        string
++		mark        string
++		wantRefusal string
++	}{
++		{name: "OutsideTentBuildsEngine"},
++		{
++			name: "InsideTentRefusesNamingHostShell",
++			mark: "1",
++			wantRefusal: "shuttle: no broker request covers this operation: " +
++				"lym example reaches reed's tmux server; run the verb from a host shell, outside the tent",
++		},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Setenv(tenting.InsideEnv, tt.mark)
++			engine, err := InProcessReed(reedCfg, geometry, "lym example")
++			if tt.wantRefusal == "" {
++				if err != nil || engine == nil {
++					t.Errorf("InProcessReed() = %v, %v; want an engine and no error", engine, err)
++				}
++				return
++			}
++			if engine != nil {
++				t.Errorf("InProcessReed() engine = %v; want nil", engine)
++			}
++			if !errors.Is(err, shuttleengine.ErrNoBrokerRequest) || err.Error() != tt.wantRefusal {
++				t.Errorf("InProcessReed() error = %v; want %q wrapping ErrNoBrokerRequest", err, tt.wantRefusal)
++			}
++		})
++	}
++}
++
+ // TestAccess verifies the seam's choice by the tent mark.
+ // It sets the tent mark, so it is not parallel.
+ func TestAccess(t *testing.T) {
+diff --git a/internal/shuttleengines/doc.go b/internal/shuttleengines/doc.go
+index 72d47561a..b94e47429 100644
+--- a/internal/shuttleengines/doc.go
++++ b/internal/shuttleengines/doc.go
+@@ -59,5 +59,7 @@
+ // The mark is an environment variable a process can clear;
+ // such a process takes the in-process path and fails on the socket grant a tent refuses,
+ // so the mark chooses a path and grants none.
++// InProcessReed builds the in-process reed engine alone, for a caller whose reed work no broker request covers.
++// Inside a tent it refuses, naming the host shell as the way forward, so such a caller never reaches for the socket.
+ // The package is told its Config and never imports internal/lymcwd.
+ package shuttleengines
+diff --git a/internal/tendercli/deps.go b/internal/tendercli/deps.go
+index e4d51a14a..9779d34b1 100644
+--- a/internal/tendercli/deps.go
++++ b/internal/tendercli/deps.go
+@@ -4,6 +4,7 @@ package tendercli
+ 
+ import (
+ 	"cmp"
++	"errors"
+ 	"fmt"
+ 	"os"
+ 	"path/filepath"
+@@ -37,6 +38,7 @@ import (
+ 
+ // HubDeps fills the engine's Deps for the hub location belongs to, with strand the caller's strand name.
+ // Every task pair of the hub is a Pair, the prime excluded, and the pair slugs are returned beside the Deps.
++// Inside a tent it refuses, naming the host shell, since no pair's reed engine can be built there.
+ func HubDeps(location *lymcwd.Location, strand string) (tenderengine.Deps, []string, error) {
+ 	geometry, err := hubgeom.PauseGeometry(location)
+ 	if err != nil {
+@@ -85,6 +87,10 @@ func HubDeps(location *lymcwd.Location, strand string) (tenderengine.Deps, []str
+ 	var primePair tenderengine.Pair
+ 	if prime != nil {
+ 		wired, err := newShuttlePair(prime)
++		// A tent's refusal is no broken prime: going on would treat the prime as having no sessions.
++		if errors.Is(err, shuttleengine.ErrNoBrokerRequest) {
++			return tenderengine.Deps{}, nil, err
++		}
+ 		if err != nil {
+ 			logger.Warn("tendercli: the prime does not wire, so its sessions are not listed", "worktree", prime.WorktreePath(), "error", err)
+ 		} else {
+@@ -419,7 +425,10 @@ func newShuttlePair(location *lymcwd.Location) (shuttlePair, error) {
+ 	if err != nil {
+ 		return shuttlePair{}, err
+ 	}
+-	reed := reedengine.New(reedCfg, reedGeom, shuttleengines.EnvScrub())
++	reed, err := shuttleengines.InProcessReed(reedCfg, reedGeom, "tender's strand access")
++	if err != nil {
++		return shuttlePair{}, err
++	}
+ 	engines, err := shuttleengines.New(shuttleCfg, configDirs)
+ 	if err != nil {
+ 		return shuttlePair{}, err
+diff --git a/internal/tendercli/doc.go b/internal/tendercli/doc.go
+index f3c1c864d..009c4a58d 100644
+--- a/internal/tendercli/doc.go
++++ b/internal/tendercli/doc.go
+@@ -78,4 +78,8 @@
+ // That gate exits the child under a pause instead of parking it.
+ // A `HubScope` child is held under the empty slug,
+ // so only a hub entry holds it, whichever worktree spawned it.
++//
++// The verbs that wire the hub's pairs through `HubDeps` are `status`, `pause`, `resume`, `revive` and `reap`.
++// Each builds the in-process reed engine for every pair and the prime.
++// Inside a tent such a verb refuses, naming the host shell as the way forward.
+ package tendercli
+diff --git a/pattern/PATTERN-strand-broker.md b/pattern/PATTERN-strand-broker.md
+index 3b05a7260..71e9be81d 100644
+--- a/pattern/PATTERN-strand-broker.md
++++ b/pattern/PATTERN-strand-broker.md
+@@ -50,8 +50,13 @@ Rule: A verb whose reed work no broker request covers refuses inside a tent and
+ reed's `attach`, `window`, `follow` and server verbs, area's `attach-client` and `place-window`, orch's `watch`, `move-account` and `rc-on`, a standalone burler or webster run, and a gated start of a kind no verb owns.
+ 
+ - `lym reed list`, `status` and `remove` and `lym orch status` and `stop` do not refuse: they take the seam.
++- A caller whose reed work no broker request covers, and that does not check the tent mark itself,
++  builds the in-process reed engine through `shuttleengines.InProcessReed`, which refuses inside a tent, naming the host shell.
++  A caller that reaches reed's server by another path,
++  or that builds the engine and switches on the tent mark before it uses it, checks the tent mark itself and refuses the same way.
+ 
+ Held by the tmux-tier test below, which drives `lym reed attach` from a tented pane.
++`TestInProcessReed` in `internal/shuttleengines/access_test.go` holds the builder's refusal and its message.
+ 
+ ## The tent check
+ 
