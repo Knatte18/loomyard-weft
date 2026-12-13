@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-13 16:45 UTC; every age below is as of then.
+Rendered 2026-12-13 16:46 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -34,4 +34,4 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | E3 |  | **Send a triage line after a quiet period and after the filing run ends**<br>• Batch triage by quiet period and run end, not by a fixed wait from each note | [`triage-quiet-period`](design-triage-quiet-period.md) |  |  | 22m<br>22m | orch |
-| E4 |  | **Grant loomyard tented agents its sandbox hubs** | [`loomyard-tenter-grants-lyt`](design-loomyard-tenter-grants-lyt.md) | R2 |  | 1h<br>29m | shuttle |
+| E4 |  | **Grant loomyard tented agents its sandbox hubs** | [`loomyard-tenter-grants-lyt`](design-loomyard-tenter-grants-lyt.md) | R2 |  | 1h<br>30m | shuttle |

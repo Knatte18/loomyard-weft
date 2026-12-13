@@ -1,6 +1,6 @@
 # Route tented git writes through a git shim and the broker
 
-`tent-git-writes-via-broker` · Task · sketch, shuttle, creel, fabric, git · starting · Worktree-Create
+`tent-git-writes-via-broker` · Task · sketch, shuttle, creel, fabric, git · starting · Seed-Child
 
 Decision record: [Sketch](decision-tent-git-writes-via-broker.md)
 
