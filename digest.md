@@ -1,7 +1,26 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T18:25:28Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T18:25:51Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## git-under-tent-f-followup-1aebb4
+
+- 12-13 18:25 landing by ly:DOBBY: git-under-tent-f-followup-1aebb4: landed as 292a8ffc5853
+- 12-13 17:54 run-start by ly:DOBBY: started the run's first pass
+- 12-13 17:54 board-write by ly:orch: changed T11 git-under-tent-f-followup-1aebb4: body
+- 12-13 17:54 run-start by ly:DOBBY: started the run's first pass
+- 12-13 17:54 board-write by ly:orch: changed T11 git-under-tent-f-followup-1aebb4: released, status draft → none
+- 12-13 17:54 board-write by ly:orch: changed T11 git-under-tent-f-followup-1aebb4: profile none → light, recipe none → darn
+- 12-13 17:54 board-write by ly:orch: changed T11 git-under-tent-f-followup-1aebb4: handle E2 → T11, kind note → task, status none → draft
+- 12-13 17:54 board-write by ly:orch: changed E2 git-under-tent-f-followup-1aebb4: body, triage_skip
+- 12-13 17:54 board-write by ly:orch: changed E2 git-under-tent-f-followup-1aebb4: triage_skip
+- 12-13 17:54 board-write by ly:orch: changed E2 git-under-tent-f-followup-1aebb4: depends_on
+- 12-13 17:52 board-write by ly:orch: changed E2 git-under-tent-f-followup-1aebb4: triage_skip
+- 12-13 17:52 board-write by ly:orch: changed E2 git-under-tent-f-followup-1aebb4: depends_on
+- 12-13 16:19 board-write by ly:triage: changed E2 git-under-tent-f-followup-1aebb4: triage_skip, because E2 is due but rule 8 applies: its body makes it a task only once quarry tags the runner release, and no such tag exists
+- 12-13 14:35 board-write by ly:orch: changed E2 git-under-tent-f-followup-1aebb4: body
+- 12-13 13:00 board-write by ly:orch: changed E2 git-under-tent-f-followup-1aebb4: body, labels, title; merged E5 quarry-delta-git-frozen into git-under-tent-f-followup-1aebb4
+- 12-13 12:57 board-write by operator: created E2 git-under-tent-f-followup-1aebb4 (note)
 
 ## burler-push-redirect-var-key
 
@@ -73,24 +92,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 17:23 settle by ly:AUTONOMY: offered the draft offer of sandbox-creel-exception-text in one batched draft-offer item, because its entries stood unchanged for the quiet window
 - 12-13 17:13 board-write by ly:triage: changed T2 sandbox-creel-exception-text: handle E6 → T2, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage of E6 sandbox-creel-exception-text: a group of one note (config, docs) becomes a draft darn task with profile light.
 - 12-13 16:57 board-write by ly:orch: created E6 sandbox-creel-exception-text (note)
-
-## git-under-tent-f-followup-1aebb4
-
-- 12-13 17:54 run-start by ly:DOBBY: started the run's first pass
-- 12-13 17:54 board-write by ly:orch: changed T11 git-under-tent-f-followup-1aebb4: body
-- 12-13 17:54 run-start by ly:DOBBY: started the run's first pass
-- 12-13 17:54 board-write by ly:orch: changed T11 git-under-tent-f-followup-1aebb4: released, status draft → none
-- 12-13 17:54 board-write by ly:orch: changed T11 git-under-tent-f-followup-1aebb4: profile none → light, recipe none → darn
-- 12-13 17:54 board-write by ly:orch: changed T11 git-under-tent-f-followup-1aebb4: handle E2 → T11, kind note → task, status none → draft
-- 12-13 17:54 board-write by ly:orch: changed E2 git-under-tent-f-followup-1aebb4: body, triage_skip
-- 12-13 17:54 board-write by ly:orch: changed E2 git-under-tent-f-followup-1aebb4: triage_skip
-- 12-13 17:54 board-write by ly:orch: changed E2 git-under-tent-f-followup-1aebb4: depends_on
-- 12-13 17:52 board-write by ly:orch: changed E2 git-under-tent-f-followup-1aebb4: triage_skip
-- 12-13 17:52 board-write by ly:orch: changed E2 git-under-tent-f-followup-1aebb4: depends_on
-- 12-13 16:19 board-write by ly:triage: changed E2 git-under-tent-f-followup-1aebb4: triage_skip, because E2 is due but rule 8 applies: its body makes it a task only once quarry tags the runner release, and no such tag exists
-- 12-13 14:35 board-write by ly:orch: changed E2 git-under-tent-f-followup-1aebb4: body
-- 12-13 13:00 board-write by ly:orch: changed E2 git-under-tent-f-followup-1aebb4: body, labels, title; merged E5 quarry-delta-git-frozen into git-under-tent-f-followup-1aebb4
-- 12-13 12:57 board-write by operator: created E2 git-under-tent-f-followup-1aebb4 (note)
 
 ## autorun-files-read-only-policy
 
