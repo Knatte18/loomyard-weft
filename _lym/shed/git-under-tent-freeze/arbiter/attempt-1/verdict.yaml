@@ -1,0 +1,28 @@
+verdict: resume
+reason: |-
+  Round 1 escalated with cause decision on one decision finding, F3: quarry's delta read (planglyph.Delta -> quarry.Repo.DeltaGit) spawns its own git with exec.Command in quarry's internal gitsrc, outside gitexec, so it runs unfrozen.
+  The scope is closed, so no decision is recorded; the rulings are open at autonomy full, so I rule F3.
+  Checked against quarry v0.6.0: DeltaGit's git layer is internal, and the only git-free entry, Repo.Delta(entries), leaves lym to rebuild each side's bytes and glyph units, including the Python __init__ listing that quarry derives in private code.
+  Routing that spawn through the freeze in lym would mean copying quarry's internals. The clean fix is for quarry to take an injectable git runner, which is work in another repository.
+  The gap also predates this task: that spawn already ran without lym's hooks and config overrides. So accepting it here leaves the task inside its goal and adds no work to the run.
+  The Bound line in internal/gitexec/doc.go and the summary's quarry bullet already state the gap, so the ruling leaves the fixer no F3 work.
+  The round is below its hard cap (round 1) and holds no BLOCKING finding, but the judge's verdict is CONTINUE on the gating design findings F1 (EAGAIN start retry lost under the freeze verb) and F2 (freeze hold counted against the stall bound).
+  An accept would pass those unfixed, so I continued the segment rather than accepting it.
+  I made no commit.
+verbs:
+  - |-
+    lym loom circling continue git-under-tent-freeze --why "Arbiter ruling F3: accept the gap that quarry's delta read (planglyph.Delta) spawns its own git outside gitexec and so runs unfrozen; the gap predates this task (that spawn already ran without lym's hooks and config overrides), closing it needs quarry to take an injectable git runner, and it is filed as a follow-up; the Bound line in internal/gitexec/doc.go and the summary's bullet stand. Continue so the next round's fixer takes the gating design findings F1 (EAGAIN start retry under the freeze verb) and F2 (freeze hold counted against the stall bound) and the text findings F4-F9."
+rulings:
+  - finding: F3
+    call: |-
+      Accept the gap: quarry's delta read runs its git unfrozen, as the Bound line in internal/gitexec/doc.go states. Keep that line and the summary's bullet. The fix belongs in quarry and goes to a follow-up.
+    follow_up:
+      title: Run quarry's delta git through lym's git exec core
+      body: |-
+        planglyph.Delta calls quarry's Repo.DeltaGit. quarry's internal gitsrc runs exec.Command("git", ...) itself, so in a task worktree that git runs without lym's config and hooks overrides, and without the tenter freeze that gitexec now applies while a tented start is registered.
+        A tented agent can plant a program-running config key such as core.fsmonitor, and that git would then run it on the host.
+        quarry v0.6.0 offers no entry point that takes a git runner or diff text and still derives units, so the fix is for quarry to accept an injectable git command runner.
+        Then lym bumps quarry and passes a runner backed by gitexec.
+        The git-under-tent-freeze run accepted this gap as an arbiter ruling (finding F3) and left it out of scope.
+      labels:
+        - git
