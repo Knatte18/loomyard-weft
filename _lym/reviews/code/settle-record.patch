@@ -1,0 +1,2828 @@
+diff --git a/PATTERN.md b/PATTERN.md
+index 6e6d7fb77..61895fbe6 100644
+--- a/PATTERN.md
++++ b/PATTERN.md
+@@ -30,7 +30,7 @@
+ - `PATTERN-fabric-core` — Deciding a fabric verb: rules only in `fabriccore`, snapshot to action list, no git or I/O, tested at tier0; `fabricengine` reads a field once a phase unless reread, one runner per action kind, under the verb's locks, broad flow tests only; seams speak fabric's vocabulary. — [background](pattern/PATTERN-fabric-core.md)
+ - `PATTERN-single-repo-hub` — Running a hub as one repository: a code store and a records store of one origin, records and the board under origin's `refs/lym/`, mapped by the records store's refspecs; only fabric reads the layout. — [background](pattern/PATTERN-single-repo-hub.md)
+ - `PATTERN-gitrepo-client-boundary` — Running git or writing remote-tracking refs: through `gitexec` and `gitrepo`, raw only at pinned sites; git runs only lym's hooks, with program-running keys overridden; fabric parses no git output, `gitrepo` and `dotgit` do; fetch, pull and push under the remote-refs lock. (test) — [background](pattern/PATTERN-gitrepo-client-boundary.md)
+-- `PATTERN-pair-remote` — Pushing records, tearing down pairs, deleting archive tags: hub-round background push per repo at milestones or max age, records then code, host outages awaited machine-wide, yields only to Bolt holds; only locked `pairteardown` tears down; only housekeeping expires local tags. (test) — [background](pattern/PATTERN-pair-remote.md)
++- `PATTERN-pair-remote` — Record pushes, pair teardown, tag deletion: hub-round background push per repo on milestone or max age, records then code, host outages awaited machine-wide, yields only to Bolt holds; only locked `pairteardown` tears down; only housekeeping expires archive tags, origin's leased. (test) — [background](pattern/PATTERN-pair-remote.md)
+ - `PATTERN-owner-machine` — Starting, resuming, pushing or landing a run, a Finalize past its merge included, or picking a pair's parent: only on the entry's owner machine, read via hubgeom's `ParentOf` and Bolt's machine registry; a loom pusher reconciles first; after absence, a catch-up from origin first. — [background](pattern/PATTERN-owner-machine.md)
+ - `PATTERN-landing` — Landing on a local parent branch or deciding on a pull request: only in a run's Finalize under `internal/parentlock`'s lock, alone or in a queue batch; landingshed's one resolver decides it; a pull request's review ends only on the operator's word, whatever the run's autonomy. — [background](pattern/PATTERN-landing.md)
+ - `PATTERN-github-auth` — Calling GitHub: auth and gh only via internal/githubclient; only lym selfreport create files an issue; only PR-Review, Finalize, `lym beam pr`, `lym beam ready` and pair teardown import `internal/pullrequest`, reads too, or open, reopen, merge or close a PR; no beam verb merges. (test) — [background](pattern/PATTERN-github-auth.md)
+diff --git a/cmd/lym/destructiveguard_test.go b/cmd/lym/destructiveguard_test.go
+index dd6cec28d..dbd3788ad 100644
+--- a/cmd/lym/destructiveguard_test.go
++++ b/cmd/lym/destructiveguard_test.go
+@@ -24,13 +24,18 @@
+ // The junction.go and hook.go entries are whole-file allowlists for their audited call sites.
+ // They are not a blanket exemption for later removals in those files.
+ //
+-// Two exemption mechanisms answer two different questions:
++// Three exemption mechanisms answer three different questions:
+ // destructiveGuardAllowlist asks whether one file's one audited call site is safe.
+ // destructiveGuardExcludedDirs asks whether a whole subdirectory is a different package outside the invariant's subject.
++// destructiveGuardTokenExemptions asks whether one file may hold one named token while every other token stays barred.
+ // They are not interchangeable.
+ // A directory exclusion skips a whole subtree at the walk level;
+ // per-file allowlist rows cannot do that for a package scope.
+ //
++// The tokens in destructiveGuardAlwaysScannedTokens are checked in every scanned file, allowlisted ones included.
++// A whole-file allowlist row never exempts them; only a destructiveGuardTokenExemptions row does.
++// Each token exemption row must name an existing file that still holds its token, or the guard fails as stale.
++//
+ // This file also carries TestMutationRecord_FabricengineProductionSource, the Mutation Record Invariant's guard.
+ // It pins two shapes by raw source inspection alone.
+ // Both check internal/fabricengine/destroy.go and the mutating result types' declarations:
+@@ -48,6 +53,7 @@ import (
+ 	"fmt"
+ 	"os"
+ 	"path/filepath"
++	"slices"
+ 	"strings"
+ 	"testing"
+ 
+@@ -65,7 +71,7 @@ var destructiveGuardScanPackages = []string{
+ // They name the destructive calls and the reset, replay and remote-branch primitives.
+ // They also name the literals that construct the gate's tokens.
+ // The token literals are banned because this guard, not the type system, keeps the tokens unforgeable.
+-// A file on destructiveGuardAllowlist is exempt.
++// A file on destructiveGuardAllowlist is exempt from every token except destructiveGuardAlwaysScannedTokens.
+ var destructiveGuardBannedTokens = []string{
+ 	"RemoveAll(",
+ 	"os.Remove(",
+@@ -80,6 +86,25 @@ var destructiveGuardBannedTokens = []string{
+ 	".UpdateRemoteBranchLeased(",
+ 	".CherryPick(",
+ 	".ResetKeep(",
++	".DeleteRemoteTagsLeased(",
++}
++
++// destructiveGuardAlwaysScannedTokens are the banned tokens checked in every scanned file, allowlisted ones included.
++// Only a destructiveGuardTokenExemptions row exempts a file from one of them.
++var destructiveGuardAlwaysScannedTokens = []string{
++	".DeleteRemoteTagsLeased(",
++}
++
++// destructiveGuardTokenExemptions exempts one file from one banned token, leaving every other token barred in it.
++// Each row gives the reason the file's use of the token is safe.
++// The file must exist and contain the token, or the guard reports the row as stale.
++var destructiveGuardTokenExemptions = []struct{ file, token, why string }{
++	{
++		file:  "internal/fabricengine/housekeeping.go",
++		token: ".DeleteRemoteTagsLeased(",
++		why: "its one call is the leased, batched delete of the records store's archive tags on origin past the hub-wide retention; " +
++			"git refuses a tag that moved off the commit the verb read",
++	},
+ }
+ 
+ // destructiveGuardAllowlist exempts files from this guard, keyed by module-relative, slash-separated path.
+@@ -206,6 +231,7 @@ func TestNoDestructiveBypass_FabricengineProductionSource(t *testing.T) {
+ 
+ 	var scanned int
+ 	var failures []string
++	matchedExemptions := make([]bool, len(destructiveGuardTokenExemptions))
+ 
+ 	for _, pkgRel := range destructiveGuardScanPackages {
+ 		scanned += scankit.Walk(t, scankit.Options{Roots: []string{pkgRel}}, func(f *scankit.File) {
+@@ -214,29 +240,116 @@ func TestNoDestructiveBypass_FabricengineProductionSource(t *testing.T) {
+ 					return
+ 				}
+ 			}
+-			if allow.Allowed(f.Rel) {
+-				return
+-			}
+ 			content := string(f.Data)
+-			for _, tok := range destructiveGuardBannedTokens {
+-				if strings.Contains(content, tok) {
+-					failures = append(failures, fmt.Sprintf(
+-						"%s: contains banned destructive-bypass token %q — a destructive primitive must be reached only through internal/fabricengine/destroy.go's gate (see `PATTERN-fabric-boundary`), or add a destructiveGuardAllowlist entry in cmd/lym/destructiveguard_test.go with a reason if this is a new audited exemption",
+-						f.Rel, tok,
+-					))
++			for i, row := range destructiveGuardTokenExemptions {
++				if f.Rel == row.file && strings.Contains(content, row.token) {
++					matchedExemptions[i] = true
+ 				}
+ 			}
++			failures = append(failures, destructiveGuardFailures(f.Rel, content, allow.Allowed(f.Rel))...)
+ 		})
+ 	}
+ 
+ 	scankit.RequireFloor(t, scanned, destructiveGuardMinScannedFiles, "destructive bypass guard")
+ 	allow.RequireNoStale(t)
++	for i, row := range destructiveGuardTokenExemptions {
++		if !matchedExemptions[i] {
++			failures = append(failures, fmt.Sprintf(
++				"destructiveGuardTokenExemptions row %s / %q is stale: the file is missing or no longer contains the token",
++				row.file, row.token,
++			))
++		}
++	}
+ 
+ 	if len(failures) > 0 {
+ 		t.Errorf("`PATTERN-fabric-boundary` violated:\n%s", strings.Join(failures, "\n"))
+ 	}
+ }
+ 
++// destructiveGuardFailures returns one failure message per banned token the file rel may not hold.
++// content is the file's source.
++// A (file, token) pair in destructiveGuardTokenExemptions is skipped.
++// A whole-file allowlisted file is checked against destructiveGuardAlwaysScannedTokens only.
++// Any other file is checked against every banned token.
++func destructiveGuardFailures(rel, content string, allowlisted bool) []string {
++	var failures []string
++	for _, tok := range destructiveGuardBannedTokens {
++		if !strings.Contains(content, tok) || destructiveGuardTokenExempt(rel, tok) {
++			continue
++		}
++		if slices.Contains(destructiveGuardAlwaysScannedTokens, tok) {
++			failures = append(failures, fmt.Sprintf(
++				"%s: contains banned destructive-bypass token %q, which no whole-file allowlist entry exempts — add a row to destructiveGuardTokenExemptions in cmd/lym/destructiveguard_test.go with a reason if this is a new audited exemption",
++				rel, tok,
++			))
++			continue
++		}
++		if allowlisted {
++			continue
++		}
++		failures = append(failures, fmt.Sprintf(
++			"%s: contains banned destructive-bypass token %q — a destructive primitive must be reached only through internal/fabricengine/destroy.go's gate (see `PATTERN-fabric-boundary`), or add a destructiveGuardAllowlist entry in cmd/lym/destructiveguard_test.go with a reason if this is a new audited exemption",
++			rel, tok,
++		))
++	}
++	return failures
++}
++
++// destructiveGuardTokenExempt reports whether destructiveGuardTokenExemptions exempts the file rel from the token tok.
++func destructiveGuardTokenExempt(rel, tok string) bool {
++	for _, row := range destructiveGuardTokenExemptions {
++		if row.file == rel && row.token == tok {
++			return true
++		}
++	}
++	return false
++}
++
++func TestDestructiveGuardFailures(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	const deleteTags = "err := repo.DeleteRemoteTagsLeased(ctx, tags)\n"
++	tests := []struct {
++		name        string
++		rel         string
++		content     string
++		allowlisted bool
++		wantCount   int
++		wantMention string
++		wantAbsent  string
++	}{
++		{"DeleteTagsInUnlistedFileFails", "internal/fabricengine/prune.go", deleteTags, false, 1,
++			"destructiveGuardTokenExemptions", ""},
++		{"DeleteTagsInAllowlistedFileFailsNamingTokenExemptions", "internal/fabricengine/boltsquash.go", deleteTags, true, 1,
++			"destructiveGuardTokenExemptions", "destructiveGuardAllowlist"},
++		{"DeleteTagsInHousekeepingPasses", "internal/fabricengine/housekeeping.go", deleteTags, false, 0, "", ""},
++		{"RemoveInHousekeepingFails", "internal/fabricengine/housekeeping.go", "os.Remove(path)\n", false, 1,
++			"destructiveGuardAllowlist", ""},
++		{"LeasedBranchUpdateInHousekeepingFails", "internal/fabricengine/housekeeping.go", "repo.UpdateRemoteBranchLeased(ctx)\n", false, 1,
++			"destructiveGuardAllowlist", ""},
++		{"RemoveInAllowlistedFilePasses", "internal/fabricengine/boltsquash.go", "os.Remove(path)\n", true, 0, "", ""},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			got := destructiveGuardFailures(tt.rel, tt.content, tt.allowlisted)
++			if len(got) != tt.wantCount {
++				t.Fatalf("destructiveGuardFailures(%q) = %d failures %q; want %d", tt.rel, len(got), got, tt.wantCount)
++			}
++			if tt.wantCount == 0 {
++				return
++			}
++			if !strings.Contains(got[0], tt.wantMention) {
++				t.Errorf("destructiveGuardFailures(%q) = %q; want it to name %q", tt.rel, got[0], tt.wantMention)
++			}
++			if tt.wantAbsent != "" && strings.Contains(got[0], tt.wantAbsent) {
++				t.Errorf("destructiveGuardFailures(%q) = %q; want it not to name %q", tt.rel, got[0], tt.wantAbsent)
++			}
++		})
++	}
++}
++
+ // TestMutationRecord_FabricengineProductionSource is the Mutation Record Invariant's guard.
+ // It asserts two things by raw source inspection:
+ //
+diff --git a/docs/overview.md b/docs/overview.md
+index f4c996866..7dd79ad5a 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -304,7 +304,7 @@ github.com/Knatte18/loomyard/
+ ├── internal/agentconfig/         the hub-wide `agents.yaml` config: the skills each role lym starts loads, and the effort of its Claude sessions and their subagents by role and model, a leaf
+ ├── internal/agentname/           the sole former, parser and validator of agent names (`<shortname>:<slug>:<role>`), a stdlib-only leaf
+ ├── internal/beamcli/             the beam CLI command (`lym beam`, the making and starting of beams from board project entries, and the wiring of their dobby, the prime's carrying the hibernate request, bringing back the Slack relay and restarting creel's daemon while `shuttle.tenting` is on)
+-├── internal/dobbyengine/         dobby, the daemon of a self-driven beam worktree: it starts released tasks, its own and those of each root-driven beam it drives, drives their batten runs in passes, asks those beams' landings and spawns the board-tidy agent and a beam's describer agent, and one dobby of the machine at a time reflects over the friction notes several runs handed on; the prime's also starts and concludes the intake agent and trims the hub scoper's build cache and squashes the board branch's history daily behind `fabric.bolt_squash`, and tells the orch when the hub's tenter policy changes, renews the hub's account logins near their token's expiry while `shuttle.tenting` is on and tells the orch of an account whose login runs out within two days, alerts the orch and Slack on tenter's budget events, and every dobby sends its own orch triage lines for the covered notes under its beam, or at full gives each line to a triage agent
++├── internal/dobbyengine/         dobby, the daemon of a self-driven beam worktree: it starts released tasks, its own and those of each root-driven beam it drives, drives their batten runs in passes, asks those beams' landings and spawns the board-tidy agent and a beam's describer agent, and one dobby of the machine at a time reflects over the friction notes several runs handed on; the prime's also starts and concludes the intake agent and trims the hub scoper's build cache and squashes the board branch's history daily behind `fabric.bolt_squash`, expires the records store's archive tags on origin daily behind `fabric.origin_archive_tag_retention_days`, and tells the orch when the hub's tenter policy changes, renews the hub's account logins near their token's expiry while `shuttle.tenting` is on and tells the orch of an account whose login runs out within two days, alerts the orch and Slack on tenter's budget events, and every dobby sends its own orch triage lines for the covered notes under its beam, or at full gives each line to a triage agent
+ ├── internal/boardcli/            the board CLI command, whose `intake close` refuses inside a tent
+ ├── internal/boardengine/         the board domain kernel
+ ├── internal/hubevents/           the hub's event record in Bolt: one JSON line per event, appended under the board's write lock and committed alone with digest.md, the rendered last day of important events, pruned by age, replayed by line id, and read by span; it owns the importance mark, and the web log beside the record, one line per web search or page fetch an agent asked for
+@@ -1037,6 +1037,7 @@ User-facing modules each get one `lym <module>` namespace:
+   The prime's dobby also concludes the intake agent with a `[dobby intake]` line and, under full autonomy, starts it on its timer.
+   The prime's dobby also trims the build cache of the hub's scoper daily, and after a landing into any beam on the machine once six hours have passed since the last trim.
+   The prime's dobby also squashes the board branch's history once a day, behind the default-off `fabric.bolt_squash`, where this machine does not read the root as owned elsewhere and no hub pause stands, and records each changed outcome as a hub event.
++  The prime's dobby also expires the records store's archive tags on origin once a day past the default-off `fabric.origin_archive_tag_retention_days`, under the same owner and pause gates, and records each changed outcome as a hub event.
+   While `shuttle.tenting` is on, the prime's dobby also reads the Bolt checkout's `_tenter/` policy at most once a minute,
+   and it tells the orch the `lym tenter approve` line once for each change of its content it sees.
+   While `shuttle.tenting` is on, the prime's dobby also renews the hub's account logins from outside every tent:
+@@ -2300,6 +2301,8 @@ User-facing modules each get one `lym <module>` namespace:
+   A detached child then pushes the tag to its remote.
+   The run's committed records thus stay reachable after the branch is gone.
+   That child also deletes the branch on the remote.
++  With `fabric.origin_archive_tag_retention_days` on, origin deletes a records store's archive tag once it is past that retention,
++  and a machine's records store drops its copy at a later compaction.
+   The task branch stays on the remote, and locally unless `remove` proved its work pushed or landed.
+   A re-entered row whose worktrees are already gone finishes that deletion.
+   It does not report done over a surviving copy.
+diff --git a/internal/beamcli/dobbydeps.go b/internal/beamcli/dobbydeps.go
+index 5ed5b9e8e..77e005e65 100644
+--- a/internal/beamcli/dobbydeps.go
++++ b/internal/beamcli/dobbydeps.go
+@@ -661,7 +661,7 @@ func hubDobbyDepsStarting(prime *lymcwd.Location, geom dobbyengine.Geometry, sta
+ 	}
+ 	if geom.Slug == "" {
+ 		deps.UpkeepCall = hubUpkeepCall(prime)
+-		deps.TrimBuildCache, deps.TenterPolicy, deps.TenterBudget, deps.Logins, deps.BoltSquash = hubCacheTrim(prime), hubTenterPolicy(prime), hubTenterBudget(prime), hubLogins(prime), hubBoltSquash(prime, geom)
++		deps.TrimBuildCache, deps.TenterPolicy, deps.TenterBudget, deps.Logins, deps.BoltSquash, deps.ArchiveTagExpiry = hubCacheTrim(prime), hubTenterPolicy(prime), hubTenterBudget(prime), hubLogins(prime), hubBoltSquash(prime, geom), hubArchiveTagExpiry(prime)
+ 		deps.MachineLandings = machineLandings(thisMachineNames(prime.HubPath), func(machines []string) ([]string, error) {
+ 			return battencli.MachineLandings(prime, parents, machines)
+ 		})
+diff --git a/internal/beamcli/dobbyprime.go b/internal/beamcli/dobbyprime.go
+index a99fb477f..b0778074e 100644
+--- a/internal/beamcli/dobbyprime.go
++++ b/internal/beamcli/dobbyprime.go
+@@ -2,7 +2,7 @@
+ // They are its Tick, and the upkeep checks' gate call and the build cache trim, which read the hub's gate config.
+ // They are also the watch of the hub's tenter policy and the alerts on its budget events.
+ // The keep of the hub's account logins is another.
+-// The last is the daily squash of the board branch.
++// The last are the daily squash of the board branch and the daily expiry of the records store's archive tags on origin.
+ 
+ package beamcli
+ 
+@@ -182,6 +182,37 @@ func hubBoltSquash(prime *lymcwd.Location, geom dobbyengine.Geometry) dobbyengin
+ 	}
+ }
+ 
++// hubArchiveTagExpiry returns the seams of the daily expiry of the records store's archive tags on origin of prime's hub.
++// Enabled reads whether the hub's origin retention is on, from the layered fabric config at each call.
++// Expire reads the retention again and runs the fabric verb with it; a retention turned off since then expires nothing.
++func hubArchiveTagExpiry(prime *lymcwd.Location) dobbyengine.ArchiveTagExpiryDeps {
++	retention := func() (time.Duration, bool, error) {
++		cfg, err := fabricengine.LoadConfig(fabricengine.ConfigDirs(prime))
++		if err != nil {
++			return 0, false, fmt.Errorf("load the fabric config: %w", err)
++		}
++		kept, on := cfg.OriginArchiveTagRetention()
++		return kept, on, nil
++	}
++	return dobbyengine.ArchiveTagExpiryDeps{
++		Enabled: func() (bool, error) {
++			_, on, err := retention()
++			return on, err
++		},
++		Expire: func(_ context.Context, now time.Time, proceed func() error) (dobbyengine.ArchiveTagExpiryReport, error) {
++			kept, on, err := retention()
++			if err != nil || !on {
++				return dobbyengine.ArchiveTagExpiryReport{Listed: err == nil}, err
++			}
++			result, err := fabricengine.ExpireOriginArchiveTags(prime, now, kept, proceed)
++			return dobbyengine.ArchiveTagExpiryReport{
++				Listed: result.Listed, Stopped: result.Stopped,
++				Deleted: result.Deleted, Kept: result.Kept, Refused: result.Refused,
++			}, err
++		},
++	}
++}
++
+ // hubCacheTrim trims the build cache of the language row prime's gate config names.
+ // It removes the entries no build used for a day.
+ // It returns a line naming the entries and bytes removed and the cache, or why it read no cache.
+diff --git a/internal/dobbyengine/archivetagexpiry.go b/internal/dobbyengine/archivetagexpiry.go
+new file mode 100644
+index 000000000..caf170251
+--- /dev/null
++++ b/internal/dobbyengine/archivetagexpiry.go
+@@ -0,0 +1,202 @@
++// archivetagexpiry.go implements the prime dobby's daily expiry of the records store's archive tags on origin.
++// It decides when an attempt is due, runs the fabric verb off the tick and records each changed outcome.
++
++package dobbyengine
++
++import (
++	"context"
++	"errors"
++	"fmt"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/hubevents"
++	"github.com/Knatte18/loomyard/internal/logger"
++)
++
++// The outcomes of one archive tag expiry attempt.
++const (
++	// ArchiveTagExpiryListed is an attempt that listed origin's archive tags and records branches.
++	// It ends the UTC day whatever the outcomes of its deletes.
++	ArchiveTagExpiryListed = "listed"
++	// ArchiveTagExpiryFailed is an attempt that could not list them.
++	// It is also one that a hub pause or a shutdown stopped before its deletes.
++	// It is retried at most hourly that day.
++	ArchiveTagExpiryFailed = "failed"
++)
++
++// ArchiveTagExpiryDeps are the seams of the daily expiry of the records store's archive tags on origin.
++type ArchiveTagExpiryDeps struct {
++	// Enabled reads whether the hub's origin retention is on.
++	Enabled func() (bool, error)
++	// Expire runs the fabric verb at now and returns what it did.
++	// It calls proceed before its deletes, and a non-nil answer stops it.
++	// A nil Expire runs no job.
++	Expire func(ctx context.Context, now time.Time, proceed func() error) (ArchiveTagExpiryReport, error)
++}
++
++// ArchiveTagExpiryReport is what one run of the fabric verb returns.
++type ArchiveTagExpiryReport struct {
++	// Listed reports whether origin's archive tags and records branches were listed.
++	Listed bool
++	// Stopped reports whether proceed stopped the run before its deletes.
++	Stopped bool
++	// Deleted counts the tags deleted.
++	// Kept counts the tags kept, those whose date could not be read included.
++	// Refused counts the tags whose delete was refused or failed.
++	Deleted, Kept, Refused int
++}
++
++// ArchiveTagExpiryState is the memory of the expiry attempts.
++// A restarted dobby reads it, so it attempts no sooner than due.
++type ArchiveTagExpiryState struct {
++	// LastAttempt is when the last attempt started, zero before the first.
++	LastAttempt time.Time `json:"last_attempt,omitzero"`
++	// DoneDay is the UTC day, as a date, of the start of the last attempt that listed origin's tags and branches.
++	DoneDay string `json:"done_day,omitempty"`
++	// Outcome is the last attempt's outcome and OutcomeDay the UTC day, as a date, that attempt started on.
++	Outcome    string `json:"outcome,omitempty"`
++	OutcomeDay string `json:"outcome_day,omitempty"`
++}
++
++// archiveTagExpiryOutcome is what one attempt returned, with the time it started.
++type archiveTagExpiryOutcome struct {
++	report  ArchiveTagExpiryReport
++	err     error
++	started time.Time
++}
++
++// archiveTagExpiryDue reports whether an attempt is due at now.
++// It is not due once an attempt listed origin's tags and branches on now's UTC day.
++// Otherwise it is due when no attempt ran yet.
++// It is also due when the last attempt started on an earlier UTC day or boltSquashRetry has passed since it started.
++func archiveTagExpiryDue(expiry ArchiveTagExpiryState, now time.Time) bool {
++	day := boltSquashDay(now)
++	if expiry.DoneDay == day {
++		return false
++	}
++	return expiry.LastAttempt.IsZero() || boltSquashDay(expiry.LastAttempt) != day || now.Sub(expiry.LastAttempt) >= boltSquashRetry
++}
++
++// expireArchiveTags finishes the attempt in flight once it ended, and starts the next attempt once one is due.
++// It runs only on the dobby wired with Deps.ArchiveTagExpiry.Expire, and never while an attempt is in flight.
++// A due attempt starts only with the origin retention on, the root not owned by another machine and no hub pause.
++// The start is recorded before the verb runs on its own goroutine, so its network steps hold no tick.
++// The verb asks the hub pause again before its deletes, so a pause that begins mid-attempt stops them.
++// The loop's binary check waits for an attempt in flight, so a re-exec onto a changed binary never cuts one short.
++// An error reading or writing the state record, or reading a seam, starts no attempt.
++func (d *daemon) expireArchiveTags(ctx context.Context, now time.Time) error {
++	deps := d.deps.ArchiveTagExpiry
++	if deps.Expire == nil {
++		return nil
++	}
++	if d.archiveTagExpiry != nil {
++		select {
++		case outcome := <-d.archiveTagExpiry:
++			d.archiveTagExpiry = nil
++			if err := d.finishArchiveTagExpiry(outcome); err != nil {
++				return err
++			}
++		default:
++			return nil
++		}
++	}
++	current, _, err := ReadState(d.geom.StatePath)
++	if err != nil || !archiveTagExpiryDue(current.ArchiveTagExpiry, now) {
++		return err
++	}
++	if deps.Enabled == nil {
++		return nil
++	}
++	enabled, err := deps.Enabled()
++	if err != nil || !enabled {
++		return err
++	}
++	if d.deps.Owner != nil {
++		_, elsewhere, err := d.deps.Owner()
++		if err != nil || elsewhere {
++			return err
++		}
++	}
++	if d.deps.PauseCovers != nil {
++		paused, err := d.deps.PauseCovers("")
++		if err != nil || paused {
++			return err
++		}
++	}
++	if err := UpdateState(d.geom.StatePath, func(s *State) error {
++		s.ArchiveTagExpiry.LastAttempt = now
++		return nil
++	}); err != nil {
++		return err
++	}
++	done := make(chan archiveTagExpiryOutcome, 1)
++	d.archiveTagExpiry = done
++	go func() {
++		report, err := deps.Expire(ctx, now, func() error { return d.proceedWithArchiveTagDeletes(ctx) })
++		done <- archiveTagExpiryOutcome{report: report, err: err, started: now}
++	}()
++	return nil
++}
++
++// proceedWithArchiveTagDeletes answers whether an attempt may delete tags now.
++// It returns the context's error once the context ended, and an error naming the hub pause while one covers the hub.
++func (d *daemon) proceedWithArchiveTagDeletes(ctx context.Context) error {
++	if err := ctx.Err(); err != nil {
++		return err
++	}
++	if d.deps.PauseCovers == nil {
++		return nil
++	}
++	paused, err := d.deps.PauseCovers("")
++	if err != nil {
++		return fmt.Errorf("read the hub pause: %w", err)
++	}
++	if paused {
++		return errors.New("a hub pause is standing")
++	}
++	return nil
++}
++
++// finishArchiveTagExpiry settles one finished attempt.
++// An attempt that listed origin's tags and branches and was not stopped ends the UTC day.
++// Any other leaves the day open to a retry.
++// It records one event when the outcome differs from the last attempt's or that one started on another day,
++// and it writes one dobby log line.
++// A failed state write still records the event and writes the line, then returns the error.
++func (d *daemon) finishArchiveTagExpiry(outcome archiveTagExpiryOutcome) error {
++	report := outcome.report
++	result := ArchiveTagExpiryFailed
++	if report.Listed && !report.Stopped {
++		result = ArchiveTagExpiryListed
++	}
++	day := boltSquashDay(outcome.started)
++	var changed bool
++	err := UpdateState(d.geom.StatePath, func(s *State) error {
++		expiry := &s.ArchiveTagExpiry
++		if result == ArchiveTagExpiryListed {
++			expiry.DoneDay = day
++		}
++		changed = expiry.Outcome != result || expiry.OutcomeDay != day
++		expiry.Outcome, expiry.OutcomeDay = result, day
++		return nil
++	})
++	if changed || err != nil {
++		d.recordEvent(hubevents.KindArchiveTagExpiry, "", archiveTagExpiryWhat(result, report, outcome.err))
++	}
++	line := "archive tag expiry: " + result
++	if outcome.err != nil {
++		logger.Warn("dobbyengine: the archive tag expiry reported an error", "worktree", d.geom.WorktreeName, "outcome", result, "error", outcome.err)
++		line += ": " + oneLine(outcome.err.Error())
++	}
++	d.logLine(outcome.started, line)
++	return err
++}
++
++// archiveTagExpiryWhat renders the event line of one attempt: its outcome, the tag counts and the error's text.
++func archiveTagExpiryWhat(result string, report ArchiveTagExpiryReport, err error) string {
++	what := fmt.Sprintf("archive tag expiry: %s; deleted %d, kept %d, refused %d", result, report.Deleted, report.Kept, report.Refused)
++	if err != nil {
++		what += "; error: " + oneLine(err.Error())
++	}
++	return what
++}
+diff --git a/internal/dobbyengine/archivetagexpiry_test.go b/internal/dobbyengine/archivetagexpiry_test.go
+new file mode 100644
+index 000000000..be1192694
+--- /dev/null
++++ b/internal/dobbyengine/archivetagexpiry_test.go
+@@ -0,0 +1,225 @@
++// archivetagexpiry_test.go pins the prime dobby's daily archive tag expiry over a fake verb and a temp state record:
++// when an attempt is due and allowed, when the day ends, and when an outcome is recorded as an event.
++
++package dobbyengine
++
++import (
++	"context"
++	"errors"
++	"path/filepath"
++	"slices"
++	"testing"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/hubevents"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// archiveTagExpiryHarness drives a daemon's archive tag expiry step over a fake verb.
++type archiveTagExpiryHarness struct {
++	t *testing.T
++	d *daemon
++	// enabled, elsewhere and paused are what the retention, owner and pause seams read.
++	enabled, elsewhere, paused bool
++	// report and err are what each attempt returns, and calls counts the attempts started.
++	report ArchiveTagExpiryReport
++	err    error
++	calls  int
++	// pauseBeforeProceed makes each attempt start a hub pause and then ask to proceed; proceedErr is the answer.
++	pauseBeforeProceed bool
++	proceedErr         error
++	// drafts holds the events recorded.
++	drafts []hubevents.Draft
++	now    time.Time
++}
++
++func newArchiveTagExpiryHarness(t *testing.T) *archiveTagExpiryHarness {
++	t.Helper()
++	h := &archiveTagExpiryHarness{
++		t: t, enabled: true, report: ArchiveTagExpiryReport{Listed: true},
++		now: time.Date(2026, 12, 5, 12, 0, 0, 0, time.UTC),
++	}
++	h.d = &daemon{
++		geom: Geometry{WorktreeName: "prime", StatePath: filepath.Join(t.TempDir(), StateFileName)},
++		deps: Deps{
++			Owner:       func() (string, bool, error) { return "", h.elsewhere, nil },
++			PauseCovers: func(string) (bool, error) { return h.paused, nil },
++			RecordEvents: func(drafts ...hubevents.Draft) error {
++				h.drafts = append(h.drafts, drafts...)
++				return nil
++			},
++			ArchiveTagExpiry: ArchiveTagExpiryDeps{
++				Enabled: func() (bool, error) { return h.enabled, nil },
++				Expire: func(_ context.Context, _ time.Time, proceed func() error) (ArchiveTagExpiryReport, error) {
++					h.calls++
++					if h.pauseBeforeProceed {
++						h.paused = true
++						h.proceedErr = proceed()
++					}
++					return h.report, h.err
++				},
++			},
++		},
++	}
++	return h
++}
++
++// step runs the expiry step at the harness's clock and waits for an attempt it started.
++// It then runs the step again so the attempt's outcome is finished.
++func (h *archiveTagExpiryHarness) step() {
++	h.t.Helper()
++	if err := h.d.expireArchiveTags(context.Background(), h.now); err != nil {
++		h.t.Fatalf("expireArchiveTags() = %v; want nil", err)
++	}
++	if h.d.archiveTagExpiry == nil {
++		return
++	}
++	outcome := <-h.d.archiveTagExpiry
++	kept := make(chan archiveTagExpiryOutcome, 1)
++	kept <- outcome
++	h.d.archiveTagExpiry = kept
++	if err := h.d.expireArchiveTags(context.Background(), h.now); err != nil {
++		h.t.Fatalf("expireArchiveTags() = %v; want nil", err)
++	}
++}
++
++func TestExpireArchiveTagsDaily(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	nextDay := time.Date(2026, 12, 6, 0, 5, 0, 0, time.UTC)
++
++	t.Run("AnAttemptRunsOnlyWithTheRetentionOnTheRootNotOwnedElsewhereAndTheHubNotPaused", func(t *testing.T) {
++		t.Parallel()
++		tests := []struct {
++			name                       string
++			enabled, elsewhere, paused bool
++			wantCalls                  int
++		}{
++			{"RetentionOff", false, false, false, 0},
++			{"OwnedElsewhere", true, true, false, 0},
++			{"HubPaused", true, false, true, 0},
++			{"AllClear", true, false, false, 1},
++		}
++		for _, tt := range tests {
++			t.Run(tt.name, func(t *testing.T) {
++				t.Parallel()
++				h := newArchiveTagExpiryHarness(t)
++				h.enabled, h.elsewhere, h.paused = tt.enabled, tt.elsewhere, tt.paused
++				h.step()
++				if h.calls != tt.wantCalls {
++					t.Errorf("attempts = %d; want %d", h.calls, tt.wantCalls)
++				}
++			})
++		}
++	})
++
++	t.Run("AListedAttemptEndsTheDayWhateverItsDeletesDid", func(t *testing.T) {
++		t.Parallel()
++		tests := []struct {
++			name   string
++			report ArchiveTagExpiryReport
++		}{
++			{"Deleted", ArchiveTagExpiryReport{Listed: true, Deleted: 3, Kept: 40}},
++			{"RefusedDeletes", ArchiveTagExpiryReport{Listed: true, Refused: 2}},
++			{"UndatedTagsKeptWithNoDeletes", ArchiveTagExpiryReport{Listed: true, Kept: 5}},
++		}
++		for _, tt := range tests {
++			t.Run(tt.name, func(t *testing.T) {
++				t.Parallel()
++				h := newArchiveTagExpiryHarness(t)
++				h.report = tt.report
++				h.step()
++				h.now = h.now.Add(2 * time.Hour)
++				h.step()
++				if h.calls != 1 {
++					t.Fatalf("attempts two hours on = %d; want 1", h.calls)
++				}
++				h.now = nextDay
++				h.step()
++				if h.calls != 2 {
++					t.Errorf("attempts at the next UTC day's first tick = %d; want 2", h.calls)
++				}
++			})
++		}
++	})
++
++	t.Run("AFailedOrStoppedAttemptIsTriedAgainWithinTheDayAtMostHourly", func(t *testing.T) {
++		t.Parallel()
++		tests := []struct {
++			name   string
++			report ArchiveTagExpiryReport
++		}{
++			{"Unlisted", ArchiveTagExpiryReport{}},
++			{"StoppedBeforeDeletes", ArchiveTagExpiryReport{Listed: true, Stopped: true}},
++		}
++		for _, tt := range tests {
++			t.Run(tt.name, func(t *testing.T) {
++				t.Parallel()
++				h := newArchiveTagExpiryHarness(t)
++				h.report = tt.report
++				start := h.now
++				h.step()
++				h.now = start.Add(30 * time.Minute)
++				h.step()
++				if h.calls != 1 {
++					t.Fatalf("attempts 30 minutes on = %d; want 1", h.calls)
++				}
++				h.now = start.Add(61 * time.Minute)
++				h.step()
++				if h.calls != 2 {
++					t.Errorf("attempts 61 minutes on = %d; want 2", h.calls)
++				}
++			})
++		}
++	})
++
++	t.Run("AChangedOutcomeRecordsOneEventAndARepeatRecordsNone", func(t *testing.T) {
++		t.Parallel()
++		h := newArchiveTagExpiryHarness(t)
++		start := h.now
++		listed := ArchiveTagExpiryReport{Listed: true, Deleted: 3, Kept: 40, Refused: 1}
++
++		h.report, h.err = ArchiveTagExpiryReport{}, errors.New("origin unreachable")
++		h.step()
++		h.now = start.Add(61 * time.Minute)
++		h.step()
++		h.report, h.err = listed, nil
++		h.now = start.Add(3 * time.Hour)
++		h.step()
++		h.now = nextDay
++		h.step()
++
++		if h.calls != 4 {
++			t.Fatalf("attempts = %d; want 4", h.calls)
++		}
++		wantWhats := []string{
++			"archive tag expiry: failed; deleted 0, kept 0, refused 0; error: origin unreachable",
++			"archive tag expiry: listed; deleted 3, kept 40, refused 1",
++			"archive tag expiry: listed; deleted 3, kept 40, refused 1",
++		}
++		var gotWhats []string
++		for _, draft := range h.drafts {
++			if draft.Kind != hubevents.KindArchiveTagExpiry || draft.Entry.Slug != "" {
++				t.Errorf("draft = kind %q, slug %q; want kind %q and no slug", draft.Kind, draft.Entry.Slug, hubevents.KindArchiveTagExpiry)
++			}
++			gotWhats = append(gotWhats, draft.What)
++		}
++		if !slices.Equal(gotWhats, wantWhats) {
++			t.Errorf("event whats = %q; want %q", gotWhats, wantWhats)
++		}
++	})
++
++	t.Run("TheProceedHandedToTheVerbFailsOnceTheHubIsPausedMidAttempt", func(t *testing.T) {
++		t.Parallel()
++		h := newArchiveTagExpiryHarness(t)
++		h.pauseBeforeProceed = true
++		h.step()
++		if h.calls != 1 {
++			t.Fatalf("attempts = %d; want 1", h.calls)
++		}
++		if h.proceedErr == nil {
++			t.Error("proceed() = nil with the hub paused; want an error")
++		}
++	})
++}
+diff --git a/internal/dobbyengine/doc.go b/internal/dobbyengine/doc.go
+index a7c6f9afa..e4498cff1 100644
+--- a/internal/dobbyengine/doc.go
++++ b/internal/dobbyengine/doc.go
+@@ -676,9 +676,25 @@
+ //     so a stuck retry records its repeated outcome once a day and a day's first attempt always records.
+ //     The event names the outcome, each fold with its commit count, the old and new tips and the error's text.
+ //
++// The archive tag expiry:
++//
++//   - Only the dobby wired with Deps.ArchiveTagExpiry.Expire, the prime's, runs it, right after the board squash.
++//   - An attempt is due once per UTC day, and State.ArchiveTagExpiry keeps the last start, the day that ended
++//     and the last outcome with its day.
++//   - A due attempt starts only with the origin retention on, which Deps.ArchiveTagExpiry.Enabled reads,
++//     the root not read as owned by another machine through Deps.Owner, and no hub pause.
++//   - An attempt that listed origin's tags and branches ends the day whatever the outcomes of its deletes.
++//     One that could not list them, or a pause or a shutdown stopped before its deletes,
++//     is tried again at most hourly.
++//   - The verb runs on its own goroutine, one attempt at a time, and its outcome is finished at a later tick.
++//     The binary check waits for an attempt in flight, so a re-exec never cuts one short.
++//   - A finished attempt writes one dobby log line naming its outcome.
++//     It records one event when its outcome differs from the last attempt's or that one started on another UTC day.
++//     The event names the outcome and the counts of tags deleted, kept and refused.
++//
+ // The tenter policy watch:
+ //
+-//   - Only the dobby wired with Deps.TenterPolicy.Fingerprint, the prime's, runs it, right after the board squash.
++//   - Only the dobby wired with Deps.TenterPolicy.Fingerprint, the prime's, runs it, right after the archive tag expiry.
+ //   - It reads a digest of the hub's tenter policy at most once a minute, so a change any pull brought in is seen.
+ //     A read while sessions start outside tenter answers no digest and watches nothing.
+ //   - A digest that differs from the one State.TenterPolicy records posts the change line to the orch through Deps.Notice,
+@@ -924,8 +940,8 @@
+ //   - Deps.RecordEvents takes the drafts of the dobby's acts and readings, and a nil one records nothing.
+ //     It returns the append's error, which only a batched event acts on.
+ //   - Dobby writes one for a run start, a landing it notices, a halt it reads, a chase, a run notice, a knock-off post,
+-//     a report mail, an intake start, an intake conclusion, a triage line and a board squash attempt whose outcome changed,
+-//     each at the site where the act is made.
++//     a report mail, an intake start, an intake conclusion, a triage line,
++//     and a board squash or archive tag expiry attempt whose outcome changed, each at the site where the act is made.
+ //   - It leaves every draft's Actor empty, and the hub wiring names the dobby as actor.
+ //   - A halt is recorded once: RunState.HaltEvent keeps the halt's key, so a restart reads the same halt and writes nothing.
+ //   - The halt's What carries its settle stamp.
+diff --git a/internal/dobbyengine/loop.go b/internal/dobbyengine/loop.go
+index 2aebde755..58a6978d7 100644
+--- a/internal/dobbyengine/loop.go
++++ b/internal/dobbyengine/loop.go
+@@ -280,6 +280,9 @@ type Deps struct {
+ 	// BoltSquash squashes the board branch's history daily behind the hub's squash switch.
+ 	// The hub wiring gives it to the prime's dobby alone; a nil BoltSquash.Squash runs no job.
+ 	BoltSquash BoltSquashDeps
++	// ArchiveTagExpiry expires the records store's archive tags on origin daily past the hub-wide retention.
++	// The hub wiring gives it to the prime's dobby alone; a nil ArchiveTagExpiry.Expire runs no job.
++	ArchiveTagExpiry ArchiveTagExpiryDeps
+ }
+ 
+ // reexecLockWait is how long a re-exec waits for the dobby lock, which the process it replaced releases as it execs.
+@@ -628,6 +631,9 @@ type daemon struct {
+ 	// boltSquash delivers the outcome of the board squash in flight, nil when none is; boltSquashFailures guards its step.
+ 	boltSquash         <-chan boltSquashOutcome
+ 	boltSquashFailures logger.Episode
++	// archiveTagExpiry delivers the outcome of the expiry in flight, nil when none is; the failures field guards its step.
++	archiveTagExpiry         <-chan archiveTagExpiryOutcome
++	archiveTagExpiryFailures logger.Episode
+ }
+ 
+ // releaseLock releases the dobby lock when it is held.
+@@ -825,9 +831,9 @@ func (d *daemon) loop(ctx context.Context, events <-chan struct{}) error {
+ 		}
+ 		d.rememberKeptAgents(keptTidy, keptDescribe, readErr)
+ 
+-		// A re-exec would cut a teardown, a build cache trim or a board squash in flight short,
++		// A re-exec would cut a teardown, a build cache trim, a board squash or an archive tag expiry in flight short,
+ 		// so the check waits for each to end.
+-		if d.teardown == nil && d.cacheTrim == nil && d.boltSquash == nil {
++		if d.teardown == nil && d.cacheTrim == nil && d.boltSquash == nil && d.archiveTagExpiry == nil {
+ 			d.deps.CheckBinary(
+ 				func() { d.logOwn(d.deps.Now(), "re-exec onto the changed lym binary") },
+ 				func(err error) {
+@@ -952,6 +958,7 @@ func (d *daemon) tick(ctx context.Context, now time.Time) error {
+ 	}
+ 	stepFailed(&d.cacheTrimFailures, d.geom.WorktreeName, "trim the build cache", d.trimBuildCache(ctx, now))
+ 	stepFailed(&d.boltSquashFailures, d.geom.WorktreeName, "squash the board branch", d.squashBoard(ctx, now))
++	stepFailed(&d.archiveTagExpiryFailures, d.geom.WorktreeName, "expire origin's archive tags", d.expireArchiveTags(ctx, now))
+ 	stepFailed(&d.tenterPolicyFailures, d.geom.WorktreeName, "watch the tenter policy", d.watchTenterPolicy(ctx, now))
+ 	stepFailed(&d.tenterBudgetFailures, d.geom.WorktreeName, "alert on tenter's budget events", d.alertTenterBudgets(ctx, now))
+ 	stepFailed(&d.loginKeepFailures, d.geom.WorktreeName, "keep the hub's logins", d.keepLogins(ctx, now))
+diff --git a/internal/dobbyengine/state.go b/internal/dobbyengine/state.go
+index cf9cb649c..421e8f0e0 100644
+--- a/internal/dobbyengine/state.go
++++ b/internal/dobbyengine/state.go
+@@ -85,6 +85,8 @@ type State struct {
+ 	CacheTrim CacheTrimState `json:"cache_trim,omitzero"`
+ 	// BoltSquash is the prime's dobby's memory of its daily squash attempts of the board branch.
+ 	BoltSquash BoltSquashState `json:"bolt_squash,omitzero"`
++	// ArchiveTagExpiry is the prime's dobby's memory of its daily expiry attempts of the records store's archive tags.
++	ArchiveTagExpiry ArchiveTagExpiryState `json:"archive_tag_expiry,omitzero"`
+ 	// TenterPolicy is the prime's dobby's memory of the hub's tenter policy it last saw.
+ 	TenterPolicy TenterPolicyState `json:"tenter_policy,omitzero"`
+ 	// TenterBudget is the prime's dobby's memory of its reads of tenter's events file.
+diff --git a/internal/fabriccore/housekeeping.go b/internal/fabriccore/housekeeping.go
+index ea3bf082d..0d99f5af4 100644
+--- a/internal/fabriccore/housekeeping.go
++++ b/internal/fabriccore/housekeeping.go
+@@ -1,9 +1,15 @@
+ // housekeeping.go holds the rules of a store's compaction after a pair's removal:
+ // which kind a store gets, which times a success records, and which local archive tags a daily compaction drops.
++// It also holds which of origin's archive tags the daily origin expiry deletes.
+ 
+ package fabriccore
+ 
+-import "time"
++import (
++	"strings"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/fabriclayout"
++)
+ 
+ // CompactionInterval is the least time between two compactions of one kind of one store.
+ const CompactionInterval = 24 * time.Hour
+@@ -57,7 +63,7 @@ func compactionDue(last time.Time, found bool, now time.Time) bool {
+ 	return !found || last.After(now) || now.Sub(last) >= CompactionInterval
+ }
+ 
+-// ArchiveTagCopy is a local archive tag, the commit it names and its date.
++// ArchiveTagCopy is an archive tag, local or on origin, the commit it names and its date.
+ // A lightweight tag carries no date of its own, so the date is the committer time of that commit.
+ type ArchiveTagCopy struct {
+ 	// Name is the tag's short name, such as archive/<slug>/<sha>.
+@@ -93,3 +99,88 @@ func DroppableArchiveTags(expired []ArchiveTagCopy, onOrigin map[string]string)
+ 	}
+ 	return droppable
+ }
++
++// RecordsBranchStems returns the names of branches that end in recordsSuffix, with that suffix removed, in their order.
++// branches are origin's branch names under its records namespace.
++// recordsSuffix is the suffix every records branch ends in.
++func RecordsBranchStems(branches []string, recordsSuffix string) []string {
++	var stems []string
++	for _, branch := range branches {
++		if stem, isRecords := strings.CutSuffix(branch, recordsSuffix); isRecords && stem != "" {
++			stems = append(stems, stem)
++		}
++	}
++	return stems
++}
++
++// slugHasRecordsBranch reports whether one of stems, a records branch name with its suffix removed, ends in slug.
++// A branch made under any prefix counts, since the prefix may change while pairs are live.
++func slugHasRecordsBranch(slug string, stems []string) bool {
++	for _, stem := range stems {
++		if strings.HasSuffix(stem, slug) {
++			return true
++		}
++	}
++	return false
++}
++
++// OriginArchiveTagsToExpire returns the tags of origin that an expiry deletes there at now, in their order.
++// origin holds origin's archive tags, each dated by its commit; a zero date is one that could not be read.
++// stems are origin's records branch names with their records suffix removed.
++// A tag is chosen only when its slug parses, its date was read and lies before now less retention,
++// and no records branch of its slug stands on origin.
++// A tag dated exactly at the cut stays.
++func OriginArchiveTagsToExpire(origin []ArchiveTagCopy, stems []string, now time.Time, retention time.Duration) []ArchiveTagCopy {
++	cut := now.Add(-retention)
++	var chosen []ArchiveTagCopy
++	for _, tag := range origin {
++		slug, named := fabriclayout.ArchiveTagSlug(tag.Name)
++		if !named || tag.Dated.IsZero() || !tag.Dated.Before(cut) || slugHasRecordsBranch(slug, stems) {
++			continue
++		}
++		chosen = append(chosen, tag)
++	}
++	return chosen
++}
++
++// ArchiveTagKeeps are the facts that keep a local archive tag origin no longer holds.
++type ArchiveTagKeeps struct {
++	// OriginRead reports whether origin's archive tags and records branches were both listed.
++	// Unread, every local tag is kept.
++	OriginRead bool
++	// OnOrigin maps each of origin's archive tags by name to its commit.
++	OnOrigin map[string]string
++	// Stems are origin's records branch names with their records suffix removed.
++	Stems []string
++	// RemovedSlug is the slug of the pair whose removal runs the compaction.
++	RemovedSlug string
++	// PendingSlugs holds each slug with a pending-teardown record on this machine.
++	PendingSlugs map[string]bool
++	// LockedSlugs holds each slug whose teardown lock a process holds exclusive, or whose probe failed.
++	LockedSlugs map[string]bool
++}
++
++// OrphanedArchiveTagCopies returns the tags of local that origin's expiry discarded, in their order.
++// These are the tags dated before now less retention, the origin retention, that origin no longer holds by name.
++// A tag dated exactly at the cut stays.
++// Every tag is kept when origin was not read.
++// A tag is also kept when its slug does not parse or is the removed one.
++// So is one whose slug has a pending teardown, a held teardown lock or a records branch on origin.
++// Such a tag may be the only copy of a tip a teardown still has to push, or one a standing branch still needs.
++func OrphanedArchiveTagCopies(local []ArchiveTagCopy, now time.Time, retention time.Duration, keeps ArchiveTagKeeps) []ArchiveTagCopy {
++	if !keeps.OriginRead {
++		return nil
++	}
++	var orphaned []ArchiveTagCopy
++	for _, tag := range ExpiredArchiveTags(local, now, retention) {
++		if _, held := keeps.OnOrigin[tag.Name]; held {
++			continue
++		}
++		slug, named := fabriclayout.ArchiveTagSlug(tag.Name)
++		if !named || slug == keeps.RemovedSlug || keeps.PendingSlugs[slug] || keeps.LockedSlugs[slug] || slugHasRecordsBranch(slug, keeps.Stems) {
++			continue
++		}
++		orphaned = append(orphaned, tag)
++	}
++	return orphaned
++}
+diff --git a/internal/fabriccore/housekeeping_test.go b/internal/fabriccore/housekeeping_test.go
+index afe6404de..f2e4bb71a 100644
+--- a/internal/fabriccore/housekeeping_test.go
++++ b/internal/fabriccore/housekeeping_test.go
+@@ -1,4 +1,5 @@
+ // housekeeping_test.go tests the rules of a store's compaction: which kind a store gets and which archive tags it drops.
++// It also tests which of origin's archive tags the origin expiry deletes.
+ 
+ package fabriccore_test
+ 
+@@ -74,3 +75,93 @@ func TestExpiredAndDroppableArchiveTags(t *testing.T) {
+ 		t.Errorf("DroppableArchiveTags() = %v; want %v, the expired tags origin holds at the same commit", droppable, want)
+ 	}
+ }
++
++func TestOriginArchiveTagsToExpire(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	now := time.Date(2026, 12, 8, 12, 0, 0, 0, time.UTC)
++	retention := 30 * 24 * time.Hour
++	past := time.Date(2026, 11, 1, 0, 0, 0, 0, time.UTC)
++	branches := []string{"standing-weft", "hanf/other-prefix-weft", "board", "-weft"}
++	stems := fabriccore.RecordsBranchStems(branches, "-weft")
++	if want := []string{"standing", "hanf/other-prefix"}; !reflect.DeepEqual(stems, want) {
++		t.Errorf("RecordsBranchStems(%q, %q) = %q; want %q", branches, "-weft", stems, want)
++	}
++
++	tests := []struct {
++		name   string
++		tag    fabriccore.ArchiveTagCopy
++		chosen bool
++	}{
++		{"PastTheCut", fabriccore.ArchiveTagCopy{Name: "archive/gone/aaaaaaaaaaaa", Commit: "aaaa", Dated: past}, true},
++		{"AtTheCut", fabriccore.ArchiveTagCopy{Name: "archive/at-cut/bbbbbbbbbbbb", Commit: "bbbb", Dated: now.Add(-retention)}, false},
++		{"Young", fabriccore.ArchiveTagCopy{Name: "archive/young/cccccccccccc", Commit: "cccc", Dated: now.Add(-time.Hour)}, false},
++		{"SlugWithARecordsBranch", fabriccore.ArchiveTagCopy{Name: "archive/standing/dddddddddddd", Commit: "dddd", Dated: past}, false},
++		{"SlugWithARecordsBranchUnderAnotherPrefix", fabriccore.ArchiveTagCopy{Name: "archive/other-prefix/eeeeeeeeeeee", Commit: "eeee", Dated: past}, false},
++		{"Undatable", fabriccore.ArchiveTagCopy{Name: "archive/undated/ffffffffffff", Commit: "ffff"}, false},
++		{"UnparsableSlug", fabriccore.ArchiveTagCopy{Name: "archive/no-tip", Commit: "1111", Dated: past}, false},
++	}
++	var origin, want []fabriccore.ArchiveTagCopy
++	for _, tt := range tests {
++		origin = append(origin, tt.tag)
++		if tt.chosen {
++			want = append(want, tt.tag)
++		}
++	}
++	got := fabriccore.OriginArchiveTagsToExpire(origin, stems, now, retention)
++	if !reflect.DeepEqual(got, want) {
++		t.Errorf("OriginArchiveTagsToExpire() = %v; want %v", got, want)
++	}
++}
++
++func TestOrphanedArchiveTagCopies(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	now := time.Date(2026, 12, 8, 12, 0, 0, 0, time.UTC)
++	retention := 30 * 24 * time.Hour
++	past := time.Date(2026, 11, 1, 0, 0, 0, 0, time.UTC)
++	tag := func(slug string, dated time.Time) fabriccore.ArchiveTagCopy {
++		return fabriccore.ArchiveTagCopy{Name: "archive/" + slug + "/aaaaaaaaaaaa", Commit: "aaaa", Dated: dated}
++	}
++	keeps := fabriccore.ArchiveTagKeeps{
++		OriginRead:   true,
++		OnOrigin:     map[string]string{tag("held", past).Name: "aaaa"},
++		Stems:        []string{"standing", "hanf/other-prefix"},
++		RemovedSlug:  "removed",
++		PendingSlugs: map[string]bool{"pending": true},
++		LockedSlugs:  map[string]bool{"locked": true},
++	}
++
++	tests := []struct {
++		name    string
++		tag     fabriccore.ArchiveTagCopy
++		dropped bool
++	}{
++		{"PastTheCutAndOriginLacksIt", tag("expired", past), true},
++		{"AtTheCut", tag("at-cut", now.Add(-retention)), false},
++		{"OriginHoldsIt", tag("held", past), false},
++		{"TheRemovedSlug", tag("removed", past), false},
++		{"PendingTeardown", tag("pending", past), false},
++		{"TeardownLockHeld", tag("locked", past), false},
++		{"SlugWithARecordsBranch", tag("standing", past), false},
++		{"SlugWithARecordsBranchUnderAnotherPrefix", tag("other-prefix", past), false},
++	}
++	var local, want []fabriccore.ArchiveTagCopy
++	for _, tt := range tests {
++		local = append(local, tt.tag)
++		if tt.dropped {
++			want = append(want, tt.tag)
++		}
++	}
++	if got := fabriccore.OrphanedArchiveTagCopies(local, now, retention, keeps); !reflect.DeepEqual(got, want) {
++		t.Errorf("OrphanedArchiveTagCopies() = %v; want %v", got, want)
++	}
++
++	unread := keeps
++	unread.OriginRead = false
++	if got := fabriccore.OrphanedArchiveTagCopies(local, now, retention, unread); len(got) != 0 {
++		t.Errorf("OrphanedArchiveTagCopies() under an unread origin = %v; want every tag kept", got)
++	}
++}
+diff --git a/internal/fabricengine/broadarchiveexpiry_test.go b/internal/fabricengine/broadarchiveexpiry_test.go
+new file mode 100644
+index 000000000..cd6adfc5f
+--- /dev/null
++++ b/internal/fabricengine/broadarchiveexpiry_test.go
+@@ -0,0 +1,324 @@
++// broadarchiveexpiry_test.go drives the expiry of the records store's archive tags on origin, and its local follow-up.
++// It runs on a two-repository hub and a one-repository hub.
++// It also reads how a reset clone counts a local archive tag that origin's expiry discarded.
++
++package fabricengine_test
++
++import (
++	"bytes"
++	"os"
++	"os/exec"
++	"path/filepath"
++	"regexp"
++	"strconv"
++	"strings"
++	"testing"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/configengine"
++	"github.com/Knatte18/loomyard/internal/fabricengine"
++	"github.com/Knatte18/loomyard/internal/fabriclayout"
++	"github.com/Knatte18/loomyard/internal/gitkit"
++	"github.com/Knatte18/loomyard/internal/hubforge"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// The tags the expiry flow makes: old ones past the retention, young ones inside it,
++// and the origin-only ones that only the origin repository holds.
++const (
++	expiryOldDate        = "2020-01-01T00:00:00Z"
++	expiryLocalOldTags   = fabricengine.OriginArchiveTagDeleteBatchForTest + 3
++	expiryOriginOnlyTags = 3
++	expiryYoungTags      = 3
++	expiryKeptTags       = 3
++	// expiryBatches is how many leased batches the old tags fill, one batch holding the batch size and the rest the next.
++	expiryBatches = 2
++)
++
++// TestExpireOriginArchiveTags_DeletesOldTagsOnOriginAndTheirLocalCopies expires the records store's tags on origin.
++// Old tags go in leased batches, including those only origin holds, which are dated by fetching their commits.
++// An annotated tag goes too, leased on the tag object origin's ref holds.
++// Young tags and the tags of a slug with a records branch on origin stay, whatever prefix the branch was made under.
++// A tag moved on origin after it was read is refused and kept.
++// With the origin retention on, a pair's removal then drops the local copies of the tags origin expired.
++// It keeps the copy of a slug with a pending teardown and the copy of a tag origin still holds.
++func TestExpireOriginArchiveTags_DeletesOldTagsOnOriginAndTheirLocalCopies(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++
++	t.Run("TwoRepositories", func(t *testing.T) {
++		t.Parallel()
++		expireOriginArchiveTagsFlow(t, newBroadHub(t))
++	})
++	t.Run("OneRepository", func(t *testing.T) {
++		t.Parallel()
++		expireOriginArchiveTagsFlow(t, newBroadOneRepoHub(t))
++	})
++}
++
++// expireOriginArchiveTagsFlow runs the expiry scenario on h.
++func expireOriginArchiveTagsFlow(t *testing.T, h *hubforge.Hub) {
++	t.Helper()
++
++	recordsRoot := mustRecordsRepoRoot(t, h.Location)
++	bare := h.RecordsBare
++	originRefs := func(branch, tag string) (branchRef, tagRef string) {
++		t.Helper()
++		branchRef, tagRef, err := fabricengine.OriginRefNamesAt(recordsRoot, branch, tag)
++		if err != nil {
++			t.Fatalf("OriginRefNamesAt(%s, %s) error = %v", branch, tag, err)
++		}
++		return branchRef, tagRef
++	}
++	originTagRef := func(tag string) string {
++		_, ref := originRefs("unused", tag)
++		return ref
++	}
++
++	oldTags := numberedArchiveTags("old", expiryLocalOldTags)
++	youngTags := numberedArchiveTags("young", expiryYoungTags)
++	keptTags := []string{"archive/kept-slug/1", "archive/kept-slug/2", "archive/prefixed-slug/1"}
++	originOnlyTags := numberedArchiveTags("origin-only", expiryOriginOnlyTags)
++	keptBranch := fabriclayout.RecordsBranchName("kept-slug")
++	prefixedBranch := "team/" + fabriclayout.RecordsBranchName("prefixed-slug")
++
++	oldCommit := tagDatedCommit(t, recordsRoot, oldTags[0], expiryOldDate, "HEAD^{tree}")
++	createRefs(t, recordsRoot, oldCommit, localTagRefs(append(oldTags[1:], keptTags...))...)
++	youngCommit := tagDatedCommit(t, recordsRoot, youngTags[0], time.Now().UTC().Add(-time.Hour).Format(time.RFC3339), "HEAD^{tree}")
++	createRefs(t, recordsRoot, youngCommit, localTagRefs(youngTags[1:])...)
++
++	pushArgs := []string{"push", "--quiet", "origin"}
++	for _, tag := range oldTags {
++		pushArgs = append(pushArgs, "refs/tags/"+tag+":"+originTagRef(tag))
++	}
++	for _, tag := range youngTags {
++		pushArgs = append(pushArgs, "refs/tags/"+tag+":"+originTagRef(tag))
++	}
++	for _, tag := range keptTags {
++		pushArgs = append(pushArgs, "refs/tags/"+tag+":"+originTagRef(tag))
++	}
++	for _, branch := range []string{keptBranch, prefixedBranch} {
++		branchRef, _ := originRefs(branch, "unused")
++		pushArgs = append(pushArgs, oldCommit+":"+branchRef)
++	}
++	mustGit(recordsRoot, pushArgs...)
++
++	// The commit exists in origin's repository alone, so the expiry must fetch it by its SHA to date it.
++	emptyTree := gitWithInput(t, bare, "", nil, "hash-object", "-t", "tree", "-w", "--stdin")
++	originOnlyCommit := gitWithInput(t, bare, "", datedCommitEnv(expiryOldDate), "commit-tree", "-m", "origin only", emptyTree)
++	originOnlyRefs := make([]string, 0, len(originOnlyTags))
++	for _, tag := range originOnlyTags {
++		originOnlyRefs = append(originOnlyRefs, originTagRef(tag))
++	}
++	annotated := "object " + originOnlyCommit + "\ntype commit\ntag annotated\ntagger expiry <expiry@example.invalid> 0 +0000\n\nannotated\n"
++	createRefs(t, bare, gitWithInput(t, bare, annotated, nil, "mktag"), originOnlyRefs[0])
++	createRefs(t, bare, originOnlyCommit, originOnlyRefs[1:]...)
++
++	moved := oldTags[0]
++	calls := 0
++	proceed := func() error {
++		calls++
++		if calls == 1 {
++			gitWithInput(t, bare, "", nil, "update-ref", originTagRef(moved), youngCommit)
++		}
++		return nil
++	}
++
++	got, err := fabricengine.ExpireOriginArchiveTags(h.Location, time.Now(), 30*24*time.Hour, proceed)
++	if err != nil {
++		t.Fatalf("ExpireOriginArchiveTags() error = %v; want nil", err)
++	}
++	want := fabricengine.OriginArchiveTagExpiry{
++		Listed:  true,
++		Deleted: expiryLocalOldTags + expiryOriginOnlyTags - 1,
++		Kept:    expiryYoungTags + expiryKeptTags,
++		Refused: 1,
++	}
++	if got != want {
++		t.Errorf("ExpireOriginArchiveTags() = %+v; want %+v", got, want)
++	}
++	if calls != expiryBatches {
++		t.Errorf("ExpireOriginArchiveTags() asked to proceed %d times; want %d, one per batch", calls, expiryBatches)
++	}
++
++	requireOriginTags := func(step string, tags []string, wantCommit string) {
++		t.Helper()
++		for _, tag := range tags {
++			if got := refAt(t, bare, originTagRef(tag)); got != wantCommit {
++				t.Errorf("%s: origin's tag %s = %q; want %q", step, tag, got, wantCommit)
++			}
++		}
++	}
++	requireOriginTags("after the expiry", oldTags[1:], "")
++	requireOriginTags("after the expiry", originOnlyTags, "")
++	requireOriginTags("after the expiry", []string{moved}, youngCommit)
++	requireOriginTags("after the expiry", youngTags, youngCommit)
++	requireOriginTags("after the expiry", keptTags, oldCommit)
++	if got := refAt(t, recordsRoot, "refs/tags/"+originOnlyTags[0]); got != "" {
++		t.Errorf("local tag %s = %q after the expiry; want none, since dating a tag writes no local tag", originOnlyTags[0], got)
++	}
++
++	// A teardown that did not finish may hold the only copy of its tip, so its slug's local tag outlives origin's expiry.
++	const pendingSlug = "pending-slug"
++	pendingTag := "archive/" + pendingSlug + "/1"
++	pendingCommit := tagDatedCommit(t, recordsRoot, pendingTag, expiryOldDate, "HEAD^{tree}")
++	writeFile(t, filepath.Join(fabriclayout.HubScratchDir(h.Path), fabriclayout.TeardownLockDirName, pendingSlug+".pending.json"), "{}")
++
++	seedFabricConfig(t, h, "origin_archive_tag_retention_days: 30\n")
++	cfg, err := fabricengine.LoadConfig(fabricengine.ConfigDirs(h.Location))
++	if err != nil {
++		t.Fatalf("LoadConfig() error = %v", err)
++	}
++	h.Topology = fabricengine.NewTopology(cfg)
++	const removed = "expiry-removed"
++	addBroadPair(t, h, removed)
++	if _, err := h.Topology.Remove(h.Location, removed, false, true, ""); err != nil {
++		t.Fatalf("Remove(%s) error = %v", removed, err)
++	}
++
++	for _, tag := range oldTags[1:] {
++		if got := refAt(t, recordsRoot, "refs/tags/"+tag); got != "" {
++			t.Errorf("local tag %s = %q after Remove; want it dropped, since origin expired it", tag, got)
++		}
++	}
++	for _, kept := range []struct{ tag, commit string }{
++		{pendingTag, pendingCommit},
++		{moved, oldCommit},
++		{youngTags[0], youngCommit},
++	} {
++		if got := refAt(t, recordsRoot, "refs/tags/"+kept.tag); got != kept.commit {
++			t.Errorf("local tag %s = %q after Remove; want %q kept", kept.tag, got, kept.commit)
++		}
++	}
++}
++
++// TestCloneHub_ResetCountsOnlyTheArchiveTagsOriginExpiryDiscarded reads what a reset clone counts as work origin lacks.
++// A local archive tag past the origin retention that origin does not hold counts as no work.
++// It counts as work with the retention off, with a pending teardown of its slug, and with the fabric config unreadable.
++func TestCloneHub_ResetCountsOnlyTheArchiveTagsOriginExpiryDiscarded(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++
++	h := newBroadHub(t)
++	recordsRoot := mustRecordsRepoRoot(t, h.Location)
++	// Unpushed work in the code store keeps every reset refused, so the hub stands for each count.
++	writeUntracked(t, h.PrimeWorktree(), "stray.txt", "work origin lacks\n")
++	options := fabriclayout.CloneOptions{
++		WeftURL:   filepath.ToSlash(h.RecordsBare),
++		WarpURL:   filepath.ToSlash(h.CodeBare),
++		Shortname: hubforge.TestShortname,
++		Reset:     true,
++	}
++	countLacking := func(step string) int {
++		t.Helper()
++		_, err := fabricengine.CloneHub(h.Container, options)
++		if err == nil {
++			t.Fatalf("%s: CloneHub(reset) error = nil; want a refusal naming the work", step)
++		}
++		pattern := regexp.MustCompile(`(\d+) commit\(s\) of ` + regexp.QuoteMeta(recordsRoot) + ` that origin lacks`)
++		found := pattern.FindStringSubmatch(err.Error())
++		if found == nil {
++			return 0
++		}
++		count, convErr := strconv.Atoi(found[1])
++		if convErr != nil {
++			t.Fatalf("%s: parse the commit count %q: %v", step, found[1], convErr)
++		}
++		return count
++	}
++
++	seedFabricConfig(t, h, "origin_archive_tag_retention_days: 0\n")
++	lacking := countLacking("without the tag")
++	tagDatedCommit(t, recordsRoot, "archive/discarded-slug/1", expiryOldDate, "HEAD^{tree}")
++	if got := countLacking("retention off"); got != lacking+1 {
++		t.Errorf("commits of the records store origin lacks, retention off = %d; want %d, the tag's commit counted", got, lacking+1)
++	}
++
++	seedFabricConfig(t, h, "origin_archive_tag_retention_days: 30\n")
++	if got := countLacking("retention on"); got != lacking {
++		t.Errorf("commits of the records store origin lacks, retention on = %d; want %d, the discarded tag not counted", got, lacking)
++	}
++
++	pending := filepath.Join(fabriclayout.HubScratchDir(h.Path), fabriclayout.TeardownLockDirName, "discarded-slug.pending.json")
++	writeFile(t, pending, "{}")
++	if got := countLacking("pending teardown"); got != lacking+1 {
++		t.Errorf("commits of the records store origin lacks, pending teardown = %d; want %d, the tag's commit counted", got, lacking+1)
++	}
++	if err := os.Remove(pending); err != nil {
++		t.Fatalf("remove the pending teardown record: %v", err)
++	}
++
++	writeFile(t, configengine.ConfigFile(fabriclayout.BoltDir(h.Path), "fabric"), "origin_archive_tag_retention_days: [30\n")
++	if got := countLacking("unreadable config"); got != lacking+1 {
++		t.Errorf("commits of the records store origin lacks, unreadable config = %d; want %d, the tag's commit counted", got, lacking+1)
++	}
++}
++
++// seedFabricConfig commits yaml as the hub-wide fabric config and pushes the board, so the board stays level with origin.
++func seedFabricConfig(t *testing.T, h *hubforge.Hub, yaml string) {
++	t.Helper()
++	board := h.BoardDir()
++	rel, err := filepath.Rel(board, configengine.ConfigFile(board, "fabric"))
++	if err != nil {
++		t.Fatalf("Rel() of the fabric config error = %v", err)
++	}
++	commitFile(t, board, filepath.ToSlash(rel), yaml)
++	if _, err := fabricengine.NewBolt(board).Push(fabricengine.SyncOptions{}); err != nil {
++		t.Fatalf("Push() of the board error = %v", err)
++	}
++}
++
++// numberedArchiveTags returns count archive tag names of the slugs prefix-00, prefix-01 and on.
++// Each name has the tip segment 1.
++func numberedArchiveTags(prefix string, count int) []string {
++	tags := make([]string, count)
++	for i := range tags {
++		tags[i] = "archive/" + prefix + "-" + strconv.Itoa(i/10) + strconv.Itoa(i%10) + "/1"
++	}
++	return tags
++}
++
++// localTagRefs returns the full ref names of the tags.
++func localTagRefs(tags []string) []string {
++	refs := make([]string, len(tags))
++	for i, tag := range tags {
++		refs[i] = "refs/tags/" + tag
++	}
++	return refs
++}
++
++// createRefs makes each of refs in the repository at dir name commit, in one git process.
++func createRefs(t *testing.T, dir, commit string, refs ...string) {
++	t.Helper()
++	var script strings.Builder
++	for _, ref := range refs {
++		script.WriteString("create " + ref + " " + commit + "\n")
++	}
++	gitWithInput(t, dir, script.String(), nil, "update-ref", "--stdin")
++}
++
++// datedCommitEnv returns the environment that gives a commit an identity and date as both author and committer.
++func datedCommitEnv(date string) []string {
++	return []string{
++		"GIT_AUTHOR_NAME=expiry", "GIT_AUTHOR_EMAIL=expiry@example.invalid", "GIT_AUTHOR_DATE=" + date,
++		"GIT_COMMITTER_NAME=expiry", "GIT_COMMITTER_EMAIL=expiry@example.invalid", "GIT_COMMITTER_DATE=" + date,
++	}
++}
++
++// gitWithInput runs git with args in the repository at dir, with stdin and the extra environment env.
++// It returns git's output.
++// A bare repository is named explicitly.
++func gitWithInput(t *testing.T, dir, stdin string, env []string, args ...string) string {
++	t.Helper()
++	cmd := exec.Command("git", gitArgsFor(dir, args)...)
++	cmd.Dir = dir
++	cmd.Env = append(append(os.Environ(), gitkit.FixtureGitEnv+"=1"), env...)
++	cmd.Stdin = strings.NewReader(stdin)
++	var stderr bytes.Buffer
++	cmd.Stderr = &stderr
++	out, err := cmd.Output()
++	if err != nil {
++		t.Fatalf("git %s in %s: %v; %s", strings.Join(args, " "), dir, err, stderr.String())
++	}
++	return strings.TrimSpace(string(out))
++}
+diff --git a/internal/fabricengine/broadrig_test.go b/internal/fabricengine/broadrig_test.go
+index 9cf5aaa13..a173ee804 100644
+--- a/internal/fabricengine/broadrig_test.go
++++ b/internal/fabricengine/broadrig_test.go
+@@ -104,6 +104,12 @@ func newBroadHub(t *testing.T) *hubforge.Hub {
+ 	return hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
+ }
+ 
++// newBroadOneRepoHub returns a fresh one-repository hub, holding no pair.
++func newBroadOneRepoHub(t *testing.T) *hubforge.Hub {
++	t.Helper()
++	return hubforge.NewOneRepoHub(t, hubforge.OneRepoOptions{})
++}
++
+ // addBroadPair adds slug to h and pushes both of its branches.
+ // It returns the location of the pair's code worktree and the pair's code branch.
+ func addBroadPair(t *testing.T, h *hubforge.Hub, slug string) (*lymcwd.Location, string) {
+diff --git a/internal/fabricengine/broadsquash_test.go b/internal/fabricengine/broadsquash_test.go
+index b52f952d2..de0662c66 100644
+--- a/internal/fabricengine/broadsquash_test.go
++++ b/internal/fabricengine/broadsquash_test.go
+@@ -36,7 +36,7 @@ func TestBoltSquash_FoldsOriginAndRealignsBothClones(t *testing.T) {
+ 		squashBoardFlow(t, newBroadHub(t))
+ 	})
+ 	t.Run("OneRepository", func(t *testing.T) {
+-		squashBoardFlow(t, hubforge.NewOneRepoHub(t, hubforge.OneRepoOptions{}))
++		squashBoardFlow(t, newBroadOneRepoHub(t))
+ 	})
+ }
+ 
+diff --git a/internal/fabricengine/clone.go b/internal/fabricengine/clone.go
+index f2eac363b..c23f5370b 100644
+--- a/internal/fabricengine/clone.go
++++ b/internal/fabricengine/clone.go
+@@ -11,6 +11,7 @@ import (
+ 	"path/filepath"
+ 	"slices"
+ 	"strings"
++	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/dotgit"
+ 	"github.com/Knatte18/loomyard/internal/fabriccore"
+@@ -509,8 +510,14 @@ func hubWorkOriginLacks(reader *snapshotReader, hubPath string) (fabriccore.HubW
+ 		{dir: weftname.SiblingPath(hubPath, prime), ownsRefs: true, mayHoldEarlierLocks: true},
+ 		{dir: fabriclayout.BoltDir(hubPath), written: []string{fabriclayout.BoardRenderManifestFile}, mayHoldEarlierLocks: true},
+ 	}
++	recordsDir := weftname.SiblingPath(hubPath, prime)
++	discarded := originDiscardedArchiveTags(reader, hubPath, prime, recordsDir, time.Now())
+ 	for _, store := range stores {
+-		storeWork, err := storeWorkOriginLacks(reader.repo(store.dir), store.dir, store.ownsRefs, store.written, store.mayHoldEarlierLocks)
++		var storeDiscarded []string
++		if store.dir == recordsDir {
++			storeDiscarded = discarded
++		}
++		storeWork, err := storeWorkOriginLacks(reader.repo(store.dir), store.dir, store.ownsRefs, store.written, store.mayHoldEarlierLocks, storeDiscarded)
+ 		if err != nil {
+ 			return fabriccore.HubWork{}, err
+ 		}
+@@ -549,8 +556,9 @@ func lymWrittenInPrime(hubPath, prime string) []string {
+ // storeWorkOriginLacks names the work in the checkout at dir that origin does not hold.
+ // With ownsRefs that includes a stash and every ref's commits; without, only the commits its HEAD alone holds.
+ // With mayHoldEarlierLocks the ignored lock files earlier layouts left are no work.
++// discarded names, in full, the local tags whose commits are no work, since origin's expiry discarded them.
+ // A dir holding no repository names nothing.
+-func storeWorkOriginLacks(store *gitrepo.Repo, dir string, ownsRefs bool, written []string, mayHoldEarlierLocks bool) ([]string, error) {
++func storeWorkOriginLacks(store *gitrepo.Repo, dir string, ownsRefs bool, written []string, mayHoldEarlierLocks bool, discarded []string) ([]string, error) {
+ 	if _, err := os.Lstat(filepath.Join(dir, ".git")); errors.Is(err, os.ErrNotExist) {
+ 		return nil, nil
+ 	} else if err != nil {
+@@ -594,7 +602,7 @@ func storeWorkOriginLacks(store *gitrepo.Repo, dir string, ownsRefs bool, writte
+ 	if len(stash) > 0 {
+ 		work = append(work, "a stash in "+dir)
+ 	}
+-	count, err := countCommitsOriginLacks(store)
++	count, err := countCommitsOriginLacks(store, discarded)
+ 	if err != nil {
+ 		return nil, fmt.Errorf("count the commits of %s that origin lacks: %w", dir, err)
+ 	}
+@@ -667,7 +675,8 @@ func mayHoldWork(dir, entry string, written []string, mayHoldEarlierLocks bool)
+ // An origin that cannot be read holds nothing more than the tracking refs do.
+ // A local tag counts as pushed when origin holds a tag of the same name whose commit records the same tree.
+ // A rewrite of origin's history leaves such tags.
+-func countCommitsOriginLacks(store *gitrepo.Repo) (int, error) {
++// The tags discarded names in full count as no work once origin is read.
++func countCommitsOriginLacks(store *gitrepo.Repo, discarded []string) (int, error) {
+ 	// IgnoreMissing passes over an unborn HEAD, and an advertised object this repository never fetched.
+ 	query := gitrepo.CommitQuery{
+ 		Tips:          []string{"HEAD"},
+@@ -698,6 +707,7 @@ func countCommitsOriginLacks(store *gitrepo.Repo) (int, error) {
+ 	if err != nil {
+ 		return 0, err
+ 	}
++	tagTips = slices.DeleteFunc(tagTips, func(name string) bool { return slices.Contains(discarded, name) })
+ 	query.TipRefs = []gitrepo.RefSet{gitrepo.LocalBranches}
+ 	query.Tips = append(query.Tips, tagTips...)
+ 	return store.CountCommits(query)
+diff --git a/internal/fabricengine/config.go b/internal/fabricengine/config.go
+index bb00f8c9b..2fec2fe7c 100644
+--- a/internal/fabricengine/config.go
++++ b/internal/fabricengine/config.go
+@@ -34,18 +34,22 @@ const PushMaxAgeKey = "push_max_age_min"
+ // ArchiveTagRetentionKey is fabric.yaml's key holding the days a local archive tag is kept.
+ const ArchiveTagRetentionKey = "archive_tag_retention_days"
+ 
++// OriginArchiveTagRetentionKey is fabric.yaml's key holding the days the records store's archive tags are kept on origin.
++const OriginArchiveTagRetentionKey = "origin_archive_tag_retention_days"
++
+ // Config holds the keys of fabric.yaml.
+ type Config struct {
+-	BranchPrefix            string `yaml:"branch_prefix"`
+-	Pathspec                string `yaml:"pathspec"`
+-	WarpExclude             string `yaml:"warp_exclude"`
+-	SecretPaths             string `yaml:"secret_paths"`
+-	PushIntervalS           int    `yaml:"push_interval_s"`
+-	PushCeilingS            int    `yaml:"push_ceiling_s"`
+-	PushNoticeAfterMin      int    `yaml:"push_notice_after_min"`
+-	PushMaxAgeMin           int    `yaml:"push_max_age_min"`
+-	ArchiveTagRetentionDays int    `yaml:"archive_tag_retention_days"`
+-	BoltSquash              bool   `yaml:"bolt_squash"`
++	BranchPrefix                  string `yaml:"branch_prefix"`
++	Pathspec                      string `yaml:"pathspec"`
++	WarpExclude                   string `yaml:"warp_exclude"`
++	SecretPaths                   string `yaml:"secret_paths"`
++	PushIntervalS                 int    `yaml:"push_interval_s"`
++	PushCeilingS                  int    `yaml:"push_ceiling_s"`
++	PushNoticeAfterMin            int    `yaml:"push_notice_after_min"`
++	PushMaxAgeMin                 int    `yaml:"push_max_age_min"`
++	ArchiveTagRetentionDays       int    `yaml:"archive_tag_retention_days"`
++	OriginArchiveTagRetentionDays int    `yaml:"origin_archive_tag_retention_days"`
++	BoltSquash                    bool   `yaml:"bolt_squash"`
+ }
+ 
+ // maxArchiveTagRetentionDays keeps a large configured retention from overflowing time.Duration.
+@@ -58,6 +62,17 @@ func (c Config) ArchiveTagRetention() time.Duration {
+ 	return time.Duration(days) * 24 * time.Hour
+ }
+ 
++// OriginArchiveTagRetention returns how long the records store's archive tags are kept on origin.
++// on reports whether that expiry runs at all.
++// A value below one day, the shipped zero included, turns it off; one over a hundred years of 365 days is lowered to it.
++func (c Config) OriginArchiveTagRetention() (retention time.Duration, on bool) {
++	if c.OriginArchiveTagRetentionDays < 1 {
++		return 0, false
++	}
++	days := min(c.OriginArchiveTagRetentionDays, maxArchiveTagRetentionDays)
++	return time.Duration(days) * 24 * time.Hour, true
++}
++
+ // PushTiming is how often lym pushes and retries.
+ type PushTiming struct {
+ 	// Interval is the least time between two pushes of one branch.
+@@ -129,8 +144,9 @@ func (c Config) WarpExcludePaths() []string {
+ 
+ // ConfigSpec returns fabric's layered-load spec.
+ // The pathspec, the warp exclude list, the secret-file key and the board squash switch reach every worktree of the hub.
++// So does the origin archive tag retention.
+ // Every pair therefore converges to one value of each.
+-// The branch prefix, the push timing and the archive tag retention are machine conventions,
++// The branch prefix, the push timing and the local archive tag retention are machine conventions,
+ // so a machine's override may set them over the hub file.
+ // No key may be set in the local layer.
+ func ConfigSpec() configengine.Spec {
+@@ -139,16 +155,17 @@ func ConfigSpec() configengine.Spec {
+ 		Template: []byte(ConfigTemplate()),
+ 		HubWide:  true,
+ 		Categories: map[string]configengine.Category{
+-			"branch_prefix":        configengine.CategoryMachine,
+-			"pathspec":             configengine.CategoryCrossPair,
+-			ExcludeListKey:         configengine.CategoryCrossPair,
+-			SecretPathsKey:         configengine.CategoryGuard,
+-			PushIntervalKey:        configengine.CategoryMachine,
+-			PushCeilingKey:         configengine.CategoryMachine,
+-			PushNoticeAfterKey:     configengine.CategoryMachine,
+-			PushMaxAgeKey:          configengine.CategoryMachine,
+-			ArchiveTagRetentionKey: configengine.CategoryMachine,
+-			BoltSquashKey:          configengine.CategoryCrossPair,
++			"branch_prefix":              configengine.CategoryMachine,
++			"pathspec":                   configengine.CategoryCrossPair,
++			ExcludeListKey:               configengine.CategoryCrossPair,
++			SecretPathsKey:               configengine.CategoryGuard,
++			PushIntervalKey:              configengine.CategoryMachine,
++			PushCeilingKey:               configengine.CategoryMachine,
++			PushNoticeAfterKey:           configengine.CategoryMachine,
++			PushMaxAgeKey:                configengine.CategoryMachine,
++			ArchiveTagRetentionKey:       configengine.CategoryMachine,
++			OriginArchiveTagRetentionKey: configengine.CategoryCrossPair,
++			BoltSquashKey:                configengine.CategoryCrossPair,
+ 		},
+ 	}
+ }
+diff --git a/internal/fabricengine/config_test.go b/internal/fabricengine/config_test.go
+new file mode 100644
+index 000000000..38650d6df
+--- /dev/null
++++ b/internal/fabricengine/config_test.go
+@@ -0,0 +1,41 @@
++// config_test.go tests the reading of fabric's configuration values.
++
++package fabricengine_test
++
++import (
++	"testing"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/fabricengine"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++func TestOriginArchiveTagRetention(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	day := 24 * time.Hour
++	tests := []struct {
++		name   string
++		days   int
++		want   time.Duration
++		wantOn bool
++	}{
++		{"Unset", 0, 0, false},
++		{"Negative", -5, 0, false},
++		{"OneDay", 1, day, true},
++		{"NinetyDays", 90, 90 * day, true},
++		{"AtTheCeiling", 36500, 36500 * day, true},
++		{"AboveTheCeiling", 36501, 36500 * day, true},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			got, on := fabricengine.Config{OriginArchiveTagRetentionDays: tt.days}.OriginArchiveTagRetention()
++			if got != tt.want || on != tt.wantOn {
++				t.Errorf("Config{OriginArchiveTagRetentionDays: %d}.OriginArchiveTagRetention() = (%v, %v); want (%v, %v)",
++					tt.days, got, on, tt.want, tt.wantOn)
++			}
++		})
++	}
++}
+diff --git a/internal/fabricengine/doc.go b/internal/fabricengine/doc.go
+index bfbc70c0b..76ec34922 100644
+--- a/internal/fabricengine/doc.go
++++ b/internal/fabricengine/doc.go
+@@ -25,7 +25,9 @@
+ // The engine runs git only through typed `gitrepo` methods and parses no git output.
+ // Two files run git through `gitexec` themselves: destroy.go for its destructive calls and housekeeping.go.
+ // housekeeping.go runs gc and repack, and deletes a local archive tag origin holds at the same commit.
++// With the origin retention on, it also deletes a records store's local archive tag that origin's expiry discarded.
+ // It also expires a realigned Bolt's reflog entries for the old board history.
++// It holds the daily expiry of the records store's archive tags on origin, whose leased deletes go through gitrepo.
+ // A store whose ref storage is `files` has its refs read in process; any other is read through git.
+ //
+ // # The runner registry
+@@ -41,7 +43,9 @@
+ // # Guards
+ //
+ // destroy.go is the one file that performs a destructive primitive.
+-// The one exception is the allowlisted leased push of boltsquash.go described below.
++// One exception is the allowlisted leased push of boltsquash.go described below.
++// The other is housekeeping.go's leased delete of archive tags on origin.
++// The guard admits that call by a token-scoped exemption.
+ // The primitives are:
+ // a removal of a path, a worktree, a link or a branch;
+ // a branch delete or leased force push on a remote;
+@@ -50,6 +54,7 @@
+ // so a raw primitive is bannable everywhere else.
+ // Another file may remove fabric's own bookkeeping, scratch or generated files, or a directory it has just emptied.
+ // A local archive tag that origin holds at the same commit is no primitive: its tip stays fetchable from origin.
++// A local copy of a tag origin's expiry already deleted follows that expiry.
+ // Where the destructive guard matches the call, the file needs a reasoned allowlist entry there.
+ // Ownership is a closed set of kinds the gate resolves; a call site picks the kind, never the check.
+ // Containment resolves symlinks up to the target's last component.
+diff --git a/internal/fabricengine/export_test.go b/internal/fabricengine/export_test.go
+index fe7c018e9..84a590a48 100644
+--- a/internal/fabricengine/export_test.go
++++ b/internal/fabricengine/export_test.go
+@@ -1,7 +1,7 @@
+ // export_test.go exposes to the package's broad tests the few unexported names they read.
+ // Those are the lock-wait hook, the takeover landing's push hook, the local drop with its hook, and lock paths.
+ // They also include the merge record, the hook sentinel and the run-records seam's paths.
+-// The board squash's hooks are exposed too.
++// The board squash's hooks are exposed too, and so is the batch size of the origin archive tag expiry.
+ 
+ package fabricengine
+ 
+@@ -40,6 +40,9 @@ func (s *SnapshotReaderForTest) HeadCommit(dir string) (string, error) {
+ 	return s.reader.headCommit(dir)
+ }
+ 
++// OriginArchiveTagDeleteBatchForTest is how many tags one leased delete of the origin archive tag expiry carries.
++const OriginArchiveTagDeleteBatchForTest = originArchiveTagDeleteBatch
++
+ // PostCheckoutScriptForTest is the post-checkout hook fabric installs.
+ var PostCheckoutScriptForTest = postCheckoutScript
+ 
+diff --git a/internal/fabricengine/housekeeping.go b/internal/fabricengine/housekeeping.go
+index 69e37a9eb..2b72ffa6a 100644
+--- a/internal/fabricengine/housekeeping.go
++++ b/internal/fabricengine/housekeeping.go
+@@ -1,7 +1,9 @@
+ // housekeeping.go keeps the hub's two object stores compact without letting git compact them under live steps.
+ // It disables git's automatic gc and maintenance, and after a pair's removal it compacts each store in the foreground.
+ // Compacting a store deletes the local archive tags past their retention that origin holds at the same commit.
++// With the origin retention on, compacting the records store also deletes the local copies of the tags origin expired.
+ // It then repacks: a full gc when no other pair is live, else a geometric repack that deletes no object.
++// It also holds the daily expiry of the records store's archive tags on origin, whose leased deletes are irreversible.
+ // A store is compacted once its last compaction is a day old.
+ // It is also compacted once its last full gc is that old and no other pair is live.
+ // Between those runs, a removal with no other pair live runs `git gc --auto`.
+@@ -16,18 +18,23 @@ package fabricengine
+ import (
+ 	"errors"
+ 	"fmt"
++	"os"
+ 	"path/filepath"
++	"slices"
+ 	"strconv"
++	"strings"
+ 	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/fabriccore"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
+ 	"github.com/Knatte18/loomyard/internal/gitexec"
+ 	"github.com/Knatte18/loomyard/internal/gitrepo"
++	"github.com/Knatte18/loomyard/internal/lock"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/lymdirs"
+ 	"github.com/Knatte18/loomyard/internal/state"
++	"github.com/Knatte18/loomyard/internal/weftname"
+ )
+ 
+ // defaultGCAutoThreshold is git's default gc.auto, the loose-object estimate above which `gc --auto` packs.
+@@ -43,9 +50,12 @@ func hubStores(l *lymcwd.Location) ([]namedStore, error) {
+ 	if err != nil {
+ 		return nil, fmt.Errorf("resolve records repo root: %w", err)
+ 	}
+-	return []namedStore{{name: "code", path: l.WorktreePath()}, {name: "records", path: recordsPath}}, nil
++	return []namedStore{{name: "code", path: l.WorktreePath()}, {name: recordsStoreName, path: recordsPath}}, nil
+ }
+ 
++// recordsStoreName names the records store among the hub's stores.
++const recordsStoreName = "records"
++
+ // disableStoreAutoGC sets gc.auto=0 and maintenance.auto=false in the shared config of both stores.
+ // maintenance.auto=false is needed as well.
+ // gc.auto does not govern the repack tasks of `git maintenance run --auto`.
+@@ -109,7 +119,12 @@ func housekeepStores(l *lymcwd.Location, reader *snapshotReader, slug string, t
+ 		return
+ 	}
+ 	now := time.Now()
++	originRetention, originOn := t.cfg.OriginArchiveTagRetention()
+ 	for _, store := range stores {
++		tags := archiveTagDrop{retention: t.cfg.ArchiveTagRetention(), hubPath: l.HubPath, removedSlug: slug}
++		if store.name == recordsStoreName {
++			tags.originRetention, tags.originOn = originRetention, originOn
++		}
+ 		stampPath := compactionStampPath(l.HubPath, store.name)
+ 		stamp, found, err := state.ReadJSON[compactionStamp](stampPath, stampPath+".lock")
+ 		if err != nil {
+@@ -122,7 +137,7 @@ func housekeepStores(l *lymcwd.Location, reader *snapshotReader, slug string, t
+ 			runAutoGC(store, t.gcAutoThreshold)
+ 		case fabriccore.CompactionGeometric, fabriccore.CompactionFullGC:
+ 			geometric := kind == fabriccore.CompactionGeometric
+-			if !compactStore(reader, store, geometric, t.cfg.ArchiveTagRetention(), now) {
++			if !compactStore(reader, store, geometric, tags, now) {
+ 				continue
+ 			}
+ 			setCompacted, setPruned := kind.RecordedTimes()
+@@ -157,13 +172,13 @@ func otherPairsLive(slug string, probe InFlightProbe) bool {
+ 	return false
+ }
+ 
+-// compactStore deletes the store's expired archive tags that origin holds, then repacks the store.
++// compactStore deletes the store's expired archive tags that tags allows, then repacks the store.
+ // It reports whether the repack succeeded.
+ // With geometric it runs a geometric repack, which rolls loose objects and small packs into larger packs.
+ // That repack writes a multi-pack index and deletes no object, so concurrent git work loses nothing.
+ // Otherwise it runs a full gc, which also prunes unreachable objects older than a day.
+-func compactStore(reader *snapshotReader, store namedStore, geometric bool, retention time.Duration, now time.Time) bool {
+-	dropExpiredArchiveTags(reader, store, retention, now)
++func compactStore(reader *snapshotReader, store namedStore, geometric bool, tags archiveTagDrop, now time.Time) bool {
++	dropExpiredArchiveTags(reader, store, tags, now)
+ 
+ 	args := []string{
+ 		"-c", "gc.worktreePruneExpire=never",
+@@ -182,22 +197,35 @@ func compactStore(reader *snapshotReader, store namedStore, geometric bool, rete
+ 	return true
+ }
+ 
+-// dropExpiredArchiveTags deletes the store's local archive tags dated past retention.
+-// It deletes only a tag origin holds at the same commit.
+-// A deleted tag stays fetchable from origin.
+-// It reads origin only when a tag is past retention, and an origin it cannot read keeps every tag.
+-func dropExpiredArchiveTags(reader *snapshotReader, store namedStore, retention time.Duration, now time.Time) {
+-	refs, err := reader.repo(store.path).TagRefs(fabriclayout.ArchiveTagPrefix)
++// archiveTagDrop is what a store's compaction reads to choose the local archive tags it deletes.
++type archiveTagDrop struct {
++	// retention is how long a local tag origin holds at the same commit is kept.
++	retention time.Duration
++	// originRetention is how long origin keeps the records store's tags, read only with originOn.
++	originRetention time.Duration
++	// originOn is set for the records store while the origin retention is on.
++	originOn bool
++	// hubPath is the hub's path, and removedSlug the slug of the pair whose removal runs the compaction.
++	hubPath, removedSlug string
++}
++
++// dropExpiredArchiveTags deletes the store's local archive tags dated past tags' retention.
++// It deletes only a tag origin holds at the same commit, so the tag stays fetchable from origin.
++// With tags.originOn it also deletes the local tags dated past the origin retention that origin no longer holds.
++// A pending or running teardown, the removal itself or an origin records branch of their slug keeps such tags.
++// It reads origin only when a tag is past a retention, and an origin it cannot read keeps every tag.
++func dropExpiredArchiveTags(reader *snapshotReader, store namedStore, tags archiveTagDrop, now time.Time) {
++	local, err := localArchiveTagCopies(reader.repo(store.path))
+ 	if err != nil {
+ 		logger.Warn("fabricengine: listing the store's archive tags failed; none dropped (non-fatal)", "store", store.name, "error", err)
+ 		return
+ 	}
+-	local := make([]fabriccore.ArchiveTagCopy, 0, len(refs))
+-	for _, ref := range refs {
+-		local = append(local, fabriccore.ArchiveTagCopy{Name: ref.Name, Commit: ref.Commit, Dated: ref.Committed})
++	expired := fabriccore.ExpiredArchiveTags(local, now, tags.retention)
++	var pastOrigin []fabriccore.ArchiveTagCopy
++	if tags.originOn {
++		pastOrigin = fabriccore.ExpiredArchiveTags(local, now, tags.originRetention)
+ 	}
+-	expired := fabriccore.ExpiredArchiveTags(local, now, retention)
+-	if len(expired) == 0 {
++	if len(expired) == 0 && len(pastOrigin) == 0 {
+ 		return
+ 	}
+ 	onOrigin, err := remoteTagsUnder(reader, store.path, fabriclayout.ArchiveTagPrefix, archiveTagListDeadline)
+@@ -205,8 +233,13 @@ func dropExpiredArchiveTags(reader *snapshotReader, store namedStore, retention
+ 		logger.Warn("fabricengine: origin's archive tags are unknown; every local one kept (non-fatal)", "store", store.name, "error", err)
+ 		return
+ 	}
++	drops := fabriccore.DroppableArchiveTags(expired, onOrigin)
++	if len(pastOrigin) > 0 {
++		keeps := archiveCopyKeeps(reader, store.path, tags.hubPath, tags.removedSlug, pastOrigin, onOrigin)
++		drops = append(drops, fabriccore.OrphanedArchiveTagCopies(local, now, tags.originRetention, keeps)...)
++	}
+ 	dropped := 0
+-	for _, tag := range fabriccore.DroppableArchiveTags(expired, onOrigin) {
++	for _, tag := range drops {
+ 		// The expected old value makes git refuse a tag that moved since it was read.
+ 		if _, err := gitexec.Run([]string{"update-ref", "-d", "refs/tags/" + tag.Name, tag.Commit}, store.path); err != nil {
+ 			logger.Warn("fabricengine: deleting a local archive tag failed (non-fatal)", "store", store.name, "tag", tag.Name, "error", err)
+@@ -214,7 +247,253 @@ func dropExpiredArchiveTags(reader *snapshotReader, store namedStore, retention
+ 		}
+ 		dropped++
+ 	}
+-	logger.Info("fabricengine: local archive tags past retention dropped", "store", store.name, "expired", len(expired), "dropped", dropped)
++	logger.Info("fabricengine: local archive tags past retention dropped", "store", store.name,
++		"expired", len(expired), "past_origin_retention", len(pastOrigin), "dropped", dropped)
++}
++
++// localArchiveTagCopies lists the archive tags of repo, each dated by its commit.
++func localArchiveTagCopies(repo *gitrepo.Repo) ([]fabriccore.ArchiveTagCopy, error) {
++	refs, err := repo.TagRefs(fabriclayout.ArchiveTagPrefix)
++	if err != nil {
++		return nil, err
++	}
++	local := make([]fabriccore.ArchiveTagCopy, 0, len(refs))
++	for _, ref := range refs {
++		local = append(local, fabriccore.ArchiveTagCopy{Name: ref.Name, Commit: ref.Commit, Dated: ref.Committed})
++	}
++	return local, nil
++}
++
++// archiveCopyKeeps reads what keeps the local archive tags of the records store at dir that origin no longer holds.
++// pastOrigin are the local tags past the origin retention: only their slugs' teardown locks are probed.
++// onOrigin maps origin's archive tags, already listed, by name to their commits.
++// A failed read of origin's records branches or of the pending teardowns leaves the keeps unread, which keeps every tag.
++func archiveCopyKeeps(reader *snapshotReader, dir, hubPath, removedSlug string, pastOrigin []fabriccore.ArchiveTagCopy, onOrigin map[string]string) fabriccore.ArchiveTagKeeps {
++	keeps := fabriccore.ArchiveTagKeeps{OnOrigin: onOrigin, RemovedSlug: removedSlug, LockedSlugs: map[string]bool{}}
++	stems, err := originRecordsBranchStems(reader, dir, archiveTagListDeadline)
++	if err != nil {
++		logger.Warn("fabricengine: origin's records branches are unknown; every local archive tag kept (non-fatal)", "dir", dir, "error", err)
++		return keeps
++	}
++	pending, err := pendingTeardownSlugs(hubPath)
++	if err != nil {
++		logger.Warn("fabricengine: the pending teardowns are unknown; every local archive tag kept (non-fatal)", "hub", hubPath, "error", err)
++		return keeps
++	}
++	for _, tag := range pastOrigin {
++		if slug, named := fabriclayout.ArchiveTagSlug(tag.Name); named && !keeps.LockedSlugs[slug] && teardownLockHeld(hubPath, slug) {
++			keeps.LockedSlugs[slug] = true
++		}
++	}
++	keeps.OriginRead, keeps.Stems, keeps.PendingSlugs = true, stems, pending
++	return keeps
++}
++
++// teardownLockHeld reports whether a process holds slug's teardown lock exclusive.
++// It probes the lock shared, and only when its file exists, so no lock file is made for a long-gone slug.
++// A probe that fails reads as held.
++func teardownLockHeld(hubPath, slug string) bool {
++	path := fabriclayout.TeardownLockPath(hubPath, slug)
++	if _, err := os.Stat(path); errors.Is(err, os.ErrNotExist) {
++		return false
++	} else if err != nil {
++		return true
++	}
++	held, acquired, err := lock.TryAcquireReadLock(path)
++	if err != nil || !acquired {
++		return true
++	}
++	_ = held.Release()
++	return false
++}
++
++// originRecordsBranchStems lists the records branches origin holds for the records store at dir.
++// Each is named with its records suffix removed.
++// A positive deadline bounds the read of origin.
++func originRecordsBranchStems(reader *snapshotReader, dir string, deadline time.Duration) ([]string, error) {
++	repo := reader.repo(dir)
++	ns, err := originNamespaceAt(repo, dir)
++	if err != nil {
++		return nil, err
++	}
++	listing, err := repo.ListRemote(originRemoteName, gitrepo.RemoteQuery{Patterns: []string{ns.Branch("*")}, Deadline: deadline})
++	if err != nil {
++		return nil, err
++	}
++	var branches []string
++	for _, advertised := range listing.Refs {
++		local, mapped := ns.LocalRef(advertised.Name)
++		if branch, isBranch := strings.CutPrefix(local, "refs/heads/"); mapped && isBranch && !advertised.Peeled {
++			branches = append(branches, branch)
++		}
++	}
++	return fabriccore.RecordsBranchStems(branches, weftname.Suffix), nil
++}
++
++// originDiscardedArchiveTags returns the full ref names of the local archive tags that origin's expiry discarded.
++// They are the tags of the records store at dir past the origin retention that origin no longer holds.
++// A tag a teardown or a records branch keeps is left out.
++// A retention that is off or cannot be read, or an origin or store that cannot be read, discards none.
++func originDiscardedArchiveTags(reader *snapshotReader, hubPath, prime, dir string, now time.Time) []string {
++	l, err := lymcwd.NamedWorktree(hubPath, prime)
++	if err != nil {
++		return nil
++	}
++	cfg, err := LoadConfig(ConfigDirs(l))
++	if err != nil {
++		return nil
++	}
++	retention, on := cfg.OriginArchiveTagRetention()
++	if !on {
++		return nil
++	}
++	local, err := localArchiveTagCopies(reader.repo(dir))
++	if err != nil {
++		return nil
++	}
++	pastOrigin := fabriccore.ExpiredArchiveTags(local, now, retention)
++	if len(pastOrigin) == 0 {
++		return nil
++	}
++	onOrigin, err := remoteTagsUnder(reader, dir, fabriclayout.ArchiveTagPrefix, archiveTagListDeadline)
++	if err != nil {
++		return nil
++	}
++	keeps := archiveCopyKeeps(reader, dir, hubPath, "", pastOrigin, onOrigin)
++	var names []string
++	for _, tag := range fabriccore.OrphanedArchiveTagCopies(local, now, retention, keeps) {
++		names = append(names, tagRefPrefix+tag.Name)
++	}
++	return names
++}
++
++// originArchiveTagDeleteBatch is how many tags one leased delete of the origin expiry carries.
++// It bounds how many queued pushes one call adds to the push round and waits on.
++const originArchiveTagDeleteBatch = 32
++
++// originArchiveCommitFetchBatch is how many commits one fetch of the origin expiry names.
++// It keeps one fetch's command line within Windows' command-line limit.
++const originArchiveCommitFetchBatch = 256
++
++// OriginArchiveTagExpiry is what one expiry of the records store's archive tags on origin did.
++type OriginArchiveTagExpiry struct {
++	// Listed reports whether origin's archive tags and records branches were both listed.
++	Listed bool
++	// Stopped reports whether the caller's proceed check stopped the expiry before a batch of deletes.
++	Stopped bool
++	// Deleted counts the tags deleted on origin.
++	Deleted int
++	// Kept counts the tags left on origin by the rule, those whose date could not be read and those a stop left.
++	Kept int
++	// Refused counts the tags whose delete origin refused, such as one that moved since it was read, or that failed.
++	Refused int
++}
++
++// ExpireOriginArchiveTags deletes, on origin, the records store's archive tags dated before now less retention.
++// A tag's date is the committer date of the commit it names; a commit only origin holds is fetched by its SHA to read it.
++// It lists origin's archive tags, then its records branches.
++// It keeps every tag of a slug with a records branch there, whatever prefix that branch was made under.
++// A tag whose date cannot be read is kept, and a failed read of one tag's date keeps that tag alone.
++// The deletes go out in leased batches through the records store's push round.
++// Origin refuses a tag that moved since it was read, and a refused tag fails no other.
++// proceed runs before each batch, and an error from it stops the expiry and is returned.
++// An origin that cannot be listed deletes nothing and returns the error, with Listed false.
++// A records store with no origin lists nothing and deletes nothing.
++// The deletes are irreversible: a run whose tag goes keeps its records only where a local copy remains.
++func ExpireOriginArchiveTags(l *lymcwd.Location, now time.Time, retention time.Duration, proceed func() error) (OriginArchiveTagExpiry, error) {
++	var result OriginArchiveTagExpiry
++	recordsRoot, err := RecordsRepoRoot(l)
++	if err != nil {
++		return result, fmt.Errorf("resolve the records repository: %w", err)
++	}
++	reader := newSnapshotReader(l.HubPath, nil)
++	repo := reader.repo(recordsRoot)
++	if _, err := repo.RemoteURL(originRemoteName); err != nil {
++		if errors.Is(err, gitrepo.ErrRemoteNotConfigured) {
++			result.Listed = true
++			return result, nil
++		}
++		return result, fmt.Errorf("read the origin of %s: %w", recordsRoot, err)
++	}
++	// The tags are listed first, so a teardown elsewhere that pushed a tag before this read is seen with its branch.
++	originRefs, onOrigin, err := remoteTagRefsUnder(reader, recordsRoot, fabriclayout.ArchiveTagPrefix, 0)
++	if err != nil {
++		return result, fmt.Errorf("list origin's archive tags of %s: %w", recordsRoot, err)
++	}
++	stems, err := originRecordsBranchStems(reader, recordsRoot, 0)
++	if err != nil {
++		return result, fmt.Errorf("list origin's records branches of %s: %w", recordsRoot, err)
++	}
++	result.Listed = true
++
++	dated := dateOriginArchiveTags(repo, onOrigin)
++	expire := fabriccore.OriginArchiveTagsToExpire(dated, stems, now, retention)
++	result.Kept = len(dated) - len(expire)
++	ns, err := archiveTagNamespaceAt(reader, recordsRoot)
++	if err != nil {
++		result.Kept += len(expire)
++		return result, fmt.Errorf("read the origin layout of %s: %w", recordsRoot, err)
++	}
++	for start := 0; start < len(expire); start += originArchiveTagDeleteBatch {
++		if err := proceed(); err != nil {
++			result.Stopped = true
++			result.Kept += len(expire) - start
++			return result, err
++		}
++		batch := expire[start:min(start+originArchiveTagDeleteBatch, len(expire))]
++		leases := make([]gitrepo.TagLease, len(batch))
++		for i, tag := range batch {
++			leases[i] = gitrepo.TagLease{Name: tag.Name, Expect: originRefs[tag.Name]}
++		}
++		for i, deleteErr := range repo.DeleteRemoteTagsLeased(originRemoteName, leases, ns) {
++			if deleteErr != nil {
++				logger.Warn("fabricengine: origin kept an expired archive tag (non-fatal)", "tag", batch[i].Name, "error", deleteErr)
++				result.Refused++
++				continue
++			}
++			result.Deleted++
++		}
++	}
++	logger.Info("fabricengine: origin's expired archive tags deleted", "records", recordsRoot,
++		"deleted", result.Deleted, "kept", result.Kept, "refused", result.Refused)
++	return result, nil
++}
++
++// dateOriginArchiveTags dates each of origin's archive tags by its commit's committer time, in name order.
++// It fetches the commits repo lacks by their SHAs, in fetches of a bounded count of commits that write no ref.
++// A tag whose commit its fetch failed to bring, or whose commit cannot be read, keeps a zero date.
++func dateOriginArchiveTags(repo *gitrepo.Repo, onOrigin map[string]string) []fabriccore.ArchiveTagCopy {
++	names := make([]string, 0, len(onOrigin))
++	var missing []string
++	for name, commit := range onOrigin {
++		names = append(names, name)
++		if !repo.SHAExists(commit) {
++			missing = append(missing, commit)
++		}
++	}
++	slices.Sort(names)
++	slices.Sort(missing)
++	missing = slices.Compact(missing)
++	for chunk := range slices.Chunk(missing, originArchiveCommitFetchBatch) {
++		// --no-tags keeps git from following origin's tags into local ones, which the fetch must never write.
++		if _, err := repo.FetchWithArgs(append([]string{"--no-tags", originRemoteName}, chunk...)...); err != nil {
++			logger.Warn("fabricengine: fetching the commits of origin's archive tags failed; their tags kept (non-fatal)", "commits", len(chunk), "error", err)
++		}
++	}
++	dated := make([]fabriccore.ArchiveTagCopy, 0, len(names))
++	for _, name := range names {
++		tag := fabriccore.ArchiveTagCopy{Name: name, Commit: onOrigin[name]}
++		if repo.SHAExists(tag.Commit) {
++			logged, err := repo.Log(tag.Commit, gitrepo.LogQuery{Limit: 1})
++			if err == nil && len(logged) > 0 {
++				tag.Dated = logged[0].Committed
++			} else {
++				logger.Warn("fabricengine: an archive tag's commit cannot be read; the tag kept (non-fatal)", "tag", name, "error", err)
++			}
++		}
++		dated = append(dated, tag)
++	}
++	return dated
+ }
+ 
+ // expireRealignedReflogs expires the reflog entries of the board checkout at boltDir that its tips no longer reach.
+diff --git a/internal/fabricengine/pendingteardown.go b/internal/fabricengine/pendingteardown.go
+index 142557411..3cdbbdad4 100644
+--- a/internal/fabricengine/pendingteardown.go
++++ b/internal/fabricengine/pendingteardown.go
+@@ -138,6 +138,25 @@ func pendingTeardowns(reader *snapshotReader, hubPath string) ([]fabriclayout.Pe
+ 	return pending, nil
+ }
+ 
++// pendingTeardownSlugs returns the slugs with a pending-teardown record in the hub, a running teardown's included.
++// It reads only the records' file names.
++func pendingTeardownSlugs(hubPath string) (map[string]bool, error) {
++	slugs := map[string]bool{}
++	entries, err := os.ReadDir(filepath.Join(fabriclayout.HubScratchDir(hubPath), fabriclayout.TeardownLockDirName))
++	if errors.Is(err, os.ErrNotExist) {
++		return slugs, nil
++	}
++	if err != nil {
++		return nil, fmt.Errorf("list the pending teardowns: %w", err)
++	}
++	for _, entry := range entries {
++		if slug, isRecord := strings.CutSuffix(entry.Name(), pendingTeardownSuffix); isRecord && !entry.IsDir() {
++			slugs[slug] = true
++		}
++	}
++	return slugs, nil
++}
++
+ // pendingTeardownRecords reads every pending-teardown record of the hub in slug order, a running teardown's included.
+ func pendingTeardownRecords(reader *snapshotReader, hubPath string) ([]fabriclayout.PendingTeardown, error) {
+ 	dir := filepath.Join(fabriclayout.HubScratchDir(hubPath), fabriclayout.TeardownLockDirName)
+diff --git a/internal/fabricengine/remoteleftover.go b/internal/fabricengine/remoteleftover.go
+index 8287f2282..fccd27b5d 100644
+--- a/internal/fabricengine/remoteleftover.go
++++ b/internal/fabricengine/remoteleftover.go
+@@ -6,6 +6,7 @@ package fabricengine
+ 
+ import (
+ 	"fmt"
++	"maps"
+ 	"strings"
+ 	"time"
+ 
+@@ -246,17 +247,26 @@ func remoteArchiveTags(reader *snapshotReader, weftRoot, slug string) (map[strin
+ // It prefers a peeled ^{} line, so an annotated tag maps to the commit it names.
+ // A positive deadline bounds the read of origin; zero leaves git's usual remote bound.
+ func remoteTagsUnder(reader *snapshotReader, dir, namePrefix string, deadline time.Duration) (map[string]string, error) {
++	_, commits, err := remoteTagRefsUnder(reader, dir, namePrefix, deadline)
++	return commits, err
++}
++
++// remoteTagRefsUnder reads each archive tag on dir's origin whose name starts with namePrefix, by name.
++// refs holds the object each tag's ref names, and commits the commit the tag names;
++// the two differ for an annotated tag, whose ref names the tag object.
++// A positive deadline bounds the read of origin; zero leaves git's usual remote bound.
++func remoteTagRefsUnder(reader *snapshotReader, dir, namePrefix string, deadline time.Duration) (refs, commits map[string]string, err error) {
+ 	repo := reader.repo(dir)
+ 	ns, err := archiveTagNamespaceAt(reader, dir)
+ 	if err != nil {
+-		return nil, err
++		return nil, nil, err
+ 	}
+ 	localPrefix := "refs/tags/" + namePrefix
+ 	listing, err := repo.ListRemote(originRemoteName, gitrepo.RemoteQuery{Patterns: []string{ns.Tag(namePrefix) + "*"}, Deadline: deadline})
+ 	if err != nil {
+-		return nil, err
++		return nil, nil, err
+ 	}
+-	plain := map[string]string{}
++	refs = map[string]string{}
+ 	peeled := map[string]string{}
+ 	for _, advertised := range listing.Refs {
+ 		local, mapped := ns.LocalRef(advertised.Name)
+@@ -266,13 +276,12 @@ func remoteTagsUnder(reader *snapshotReader, dir, namePrefix string, deadline ti
+ 		if advertised.Peeled {
+ 			peeled[strings.TrimPrefix(local, "refs/tags/")] = advertised.SHA
+ 		} else {
+-			plain[strings.TrimPrefix(local, "refs/tags/")] = advertised.SHA
++			refs[strings.TrimPrefix(local, "refs/tags/")] = advertised.SHA
+ 		}
+ 	}
+-	for name, sha := range peeled {
+-		plain[name] = sha
+-	}
+-	return plain, nil
++	commits = maps.Clone(refs)
++	maps.Copy(commits, peeled)
++	return refs, commits, nil
+ }
+ 
+ // isAncestorOrEqual reports whether sha equals or is an ancestor of ref in repo.
+diff --git a/internal/fabricengine/template.yaml b/internal/fabricengine/template.yaml
+index ea480c1f5..f1622ecb2 100644
+--- a/internal/fabricengine/template.yaml
++++ b/internal/fabricengine/template.yaml
+@@ -6,5 +6,6 @@ push_interval_s: 60  # the least seconds between two pushes of one branch lym ow
+ push_ceiling_s: 300  # the most seconds the interval of a refused or otherwise owed push grows to, and the longest a driven run waits before it re-steps a network failure; a value below fabric.push_interval_s is raised to it; a machine key
+ push_max_age_min: 10  # minutes a run's owed records and code wait for a milestone (a row's end, a landing, a stop, a takeover or a board change) before they are pushed anyway; a value below 1 is floored to one second; a machine key
+ push_notice_after_min: 30  # minutes a push stays owed before one summary notice reports it; a value below 1 is floored to one second; a machine key
+-archive_tag_retention_days: 30  # days a local archive/ tag is kept, dated by the commit it names, before the daily store compaction deletes it; a tag origin does not hold at the same commit is never deleted; a value below 1 is floored to 1 and one above 36500 lowered to it; a machine key
++archive_tag_retention_days: 30  # days a local archive/ tag is kept, dated by the commit it names, before the daily store compaction deletes it; a tag origin does not hold at the same commit is kept, unless fabric.origin_archive_tag_retention_days expired it on origin; a value below 1 is floored to 1 and one above 36500 lowered to it; a machine key
++origin_archive_tag_retention_days: 0  # days the records store's archive/ tags are kept on origin; past it the prime dobby's daily job deletes them there for good, and each machine's records store drops its copies at its next daily compaction; this deletes run records on origin irreversibly, and lym report and the gate report's fixer tally no longer read a run whose tag origin expired once the reading machine holds no local copy of it; a tag's age is the committer date of its run's last record commit, not when it was archived, so a run idle past the value loses its records at the first attempt after its pair's teardown deletes its origin branch; a value below 1 is off and one above 36500 lowered to it; hub-wide, so no machine overrides it
+ bolt_squash: false  # rewrites the board branch's history: folds its commits older than seven days into one baseline and then one commit per day, at the prime dobby's first tick of each UTC day; turn it on from the prime worktree only once every machine of the hub runs a lym that realigns onto a squashed board branch; hub-wide, so no machine overrides it
+diff --git a/internal/gitrepo/doc.go b/internal/gitrepo/doc.go
+index e9402567e..a314b51fd 100644
+--- a/internal/gitrepo/doc.go
++++ b/internal/gitrepo/doc.go
+@@ -74,11 +74,17 @@
+ //     It queues its refspec in the common git dir and takes the round lock, passing the pause gate first.
+ //     The lock's holder sends every refspec queued for one URL in one git push and answers each push its own outcome,
+ //     so the pushes of every worktree and process of a repository share one connection per round.
++//     One git push carries a capped count of refs, which keeps its command line within Windows' limit;
++//     a larger batch for one URL goes out in several pushes.
+ //     A ref the remote refused in a push of several is pushed again alone, so it fails no other ref.
+ //     SetPushRoundWindow sets how long a process holding the lock waits for more pushes to queue; at zero it pushes at once.
+ //   - UpdateRemoteBranchLeased and DeleteRemoteBranchLeased act only while the remote branch sits at the expected SHA;
+ //     a moved branch is ErrLeaseRejected, distinct from any other push failure,
+ //     and an update refused for want of authentication or permission matches ErrPushAuthRefused.
++//   - DeleteRemoteTagsLeased deletes several remote tags in one call, each under its own lease.
++//     It queues every tag in the push round before the round runs, and answers each tag its own error;
++//     a tag whose lease failed is ErrLeaseRejected and holds back no other tag.
++//     It writes no local ref and takes no remote-refs lock.
+ //   - RefNamespace maps local branch and tag names to the ref names they take on the remote.
+ //     Its zero value is the identity namespace; gitrepo holds no other layout and follows the remote's refspecs.
+ //   - A push whose recovery rebase failed and was aborted satisfies errors.Is(err, ErrPullRebaseFailed).
+diff --git a/internal/gitrepo/export_test.go b/internal/gitrepo/export_test.go
+index c4e25eab4..1a5db1ddf 100644
+--- a/internal/gitrepo/export_test.go
++++ b/internal/gitrepo/export_test.go
+@@ -8,5 +8,8 @@ const PushRoundLockFileName = pushRoundLockFileName
+ // PushRoundDirName is the name of the directory in a repository's common git dir that holds queued pushes.
+ const PushRoundDirName = pushRoundDirName
+ 
++// MaxRefsPerPush is the most refs one git push of a round sends.
++const MaxRefsPerPush = maxRefsPerPush
++
+ // RoundRequestSuffix ends the file name of a queued push.
+ const RoundRequestSuffix = roundRequestSuffix
+diff --git a/internal/gitrepo/pushdestination.go b/internal/gitrepo/pushdestination.go
+index 10e1a9d58..d2ac7b301 100644
+--- a/internal/gitrepo/pushdestination.go
++++ b/internal/gitrepo/pushdestination.go
+@@ -81,7 +81,7 @@ func (r *Repo) resolvePushDestination(remote, branch string, ns RefNamespace) (p
+ 		return dest, nil
+ 	})
+ 	if err != nil {
+-		return pushDestination{}, fmt.Errorf("gitrepo: resolve the push destination of %s in %s: %w", branch, r.path, err)
++		return pushDestination{}, fmt.Errorf("gitrepo: resolve the push destination of branch %q on remote %q in %s: %w", branch, remote, r.path, err)
+ 	}
+ 	if dest.url != "" {
+ 		return dest, nil
+diff --git a/internal/gitrepo/pushround.go b/internal/gitrepo/pushround.go
+index f8d73f642..9195e4481 100644
+--- a/internal/gitrepo/pushround.go
++++ b/internal/gitrepo/pushround.go
+@@ -1,7 +1,9 @@
+ // pushround.go gathers the pushes of one repository into push rounds.
+ // A round carries plain pushes, tag pushes, remote-branch deletes and leased updates.
+ // A push queues its refspec in the repository's common git dir and takes the round lock;
+-// the holder pushes every refspec queued for one URL in one git push and answers each queued push its own outcome.
++// the holder pushes every refspec queued for one URL, and it answers each queued push its own outcome.
++// One git push carries at most maxRefsPerPush refs.
++// One caller may queue several pushes before it takes the lock.
+ 
+ package gitrepo
+ 
+@@ -36,6 +38,10 @@ const (
+ 	staleRoundFileAge = time.Hour
+ 	// pushRoundGateOp names the pause-gate operation a process marks while it waits for or runs a push round.
+ 	pushRoundGateOp = "push-round"
++	// maxRefsPerPush caps the refs one git push of a round sends.
++	// It keeps one push's command line within Windows' command-line limit:
++	// the lease argument and refspec of a namespaced archive tag run to a few hundred characters.
++	maxRefsPerPush = 64
+ )
+ 
+ // shownRefPrefixes are the ref prefixes git leaves out when it shows a pushed ref in its per-ref lines.
+@@ -89,59 +95,104 @@ type queuedPush struct {
+ 
+ // pushInRound pushes refspec to url in this repository's push round and returns the push's own outcome.
+ // A non-empty lease is the `--force-with-lease=<ref>:<sha>` argument the push carries.
+-// It passes the pause gate, queues the push and takes the round lock, waiting while another process holds it.
+-// An outcome a round wrote while it waited is its answer.
+-// Otherwise it runs rounds itself, the first after this process's round window, until one answers it.
+-// It fails when a round dropped its queued push without answering it.
+-// A relative url naming a local path is queued as an absolute path, since another checkout may make the push.
+ func (r *Repo) pushInRound(url, refspec, lease string) error {
++	return r.pushManyInRound([]roundRequest{{URL: url, Refspec: refspec, Lease: lease}})[0]
++}
++
++// pushManyInRound pushes every request in this repository's push round and returns each request's own outcome, in order.
++// It passes the pause gate once, queues every request and then takes the round lock.
++// It waits while another process holds the lock.
++// An outcome a round wrote while it waited is that request's answer.
++// Otherwise it runs rounds itself, the first after this process's round window, until every request is answered.
++// A request a round dropped without answering fails with that fact.
++// A failure of the round itself fails every request not yet answered.
++// A relative url naming a local path is queued as an absolute path, since another checkout may make the push.
++func (r *Repo) pushManyInRound(requests []roundRequest) []error {
++	outcomes := make([]error, len(requests))
++	failAll := func(err error) []error {
++		for i := range outcomes {
++			outcomes[i] = err
++		}
++		return outcomes
++	}
+ 	commonDir, err := r.CommonDir()
+ 	if err != nil {
+-		return err
++		return failAll(err)
+ 	}
+ 	leaveGate := pauserecord.Admit(pushRoundGateOp)
+ 	defer leaveGate()
+ 
+ 	dir := filepath.Join(commonDir, pushRoundDirName)
+ 	if err := os.MkdirAll(dir, 0o755); err != nil {
+-		return fmt.Errorf("gitrepo: create the push round directory of %s: %w", r.path, err)
++		return failAll(fmt.Errorf("gitrepo: create the push round directory of %s: %w", r.path, err))
+ 	}
+-	id := fmt.Sprintf("%d-%d-%d", time.Now().UnixNano(), os.Getpid(), roundSequence.Add(1))
+-	requestPath := filepath.Join(dir, id+roundRequestSuffix)
+-	if err := writeRoundFile(requestPath, roundRequest{URL: absoluteLocalURL(r.path, url), Refspec: refspec, Lease: lease}); err != nil {
+-		return err
++	requestPaths := make([]string, len(requests))
++	outcomePaths := make([]string, len(requests))
++	removeRequests := func() {
++		for _, path := range requestPaths {
++			if path != "" {
++				_ = os.Remove(path)
++			}
++		}
++	}
++	for i, request := range requests {
++		id := fmt.Sprintf("%d-%d-%d", time.Now().UnixNano(), os.Getpid(), roundSequence.Add(1))
++		request.URL = absoluteLocalURL(r.path, request.URL)
++		path := filepath.Join(dir, id+roundRequestSuffix)
++		if err := writeRoundFile(path, request); err != nil {
++			removeRequests()
++			return failAll(err)
++		}
++		requestPaths[i] = path
++		outcomePaths[i] = filepath.Join(dir, id+roundOutcomeSuffix)
+ 	}
+ 
+ 	held, err := lock.AcquireWriteLock(filepath.Join(commonDir, pushRoundLockFileName))
+ 	if err != nil {
+-		_ = os.Remove(requestPath)
+-		return fmt.Errorf("gitrepo: take the push round lock of %s: %w", r.path, err)
++		removeRequests()
++		return failAll(fmt.Errorf("gitrepo: take the push round lock of %s: %w", r.path, err))
+ 	}
+ 	defer func() { _ = held.Release() }()
+ 	// Removed before the lock is released, so no later round makes a push whose caller has gone.
+-	defer func() { _ = os.Remove(requestPath) }()
++	defer removeRequests()
+ 
+-	outcomePath := filepath.Join(dir, id+roundOutcomeSuffix)
++	answered := make([]bool, len(requests))
+ 	window := time.Duration(pushRoundWindow.Load())
+ 	for {
+-		// A round writes an outcome before it removes its request, so a request gone before the outcome is read was dropped.
+-		_, requestErr := os.Stat(requestPath)
+-		pushErr, answered, err := takeRoundOutcome(outcomePath)
+-		if err != nil {
+-			return err
+-		}
+-		if answered {
+-			return pushErr
++		pending := 0
++		for i := range requests {
++			if answered[i] {
++				continue
++			}
++			// A round writes an outcome before it removes its request, so a request gone before the outcome is read was dropped.
++			_, requestErr := os.Stat(requestPaths[i])
++			pushErr, taken, err := takeRoundOutcome(outcomePaths[i])
++			switch {
++			case err != nil:
++				outcomes[i], answered[i] = err, true
++			case taken:
++				outcomes[i], answered[i] = pushErr, true
++			case errors.Is(requestErr, os.ErrNotExist):
++				outcomes[i] = fmt.Errorf("gitrepo: the queued push %s was dropped unanswered", requestPaths[i])
++				answered[i] = true
++			default:
++				pending++
++			}
+ 		}
+-		if errors.Is(requestErr, os.ErrNotExist) {
+-			return fmt.Errorf("gitrepo: the queued push %s was dropped unanswered", requestPath)
++		if pending == 0 {
++			return outcomes
+ 		}
+ 		if window > 0 {
+ 			time.Sleep(window)
+ 			window = 0
+ 		}
+ 		if err := r.runPushRound(dir); err != nil {
+-			return err
++			for i := range outcomes {
++				if !answered[i] {
++					outcomes[i] = err
++				}
++			}
++			return outcomes
+ 		}
+ 	}
+ }
+@@ -160,6 +211,7 @@ func absoluteLocalURL(dir, url string) string {
+ }
+ 
+ // runPushRound makes one round over the pushes queued in dir: one git push per URL, and each push answered its outcome.
++// A URL with more than maxRefsPerPush queued refs gets several git pushes of at most that many refs each.
+ // A push to a remote ref another push of the round already sends waits for a later round.
+ // Git takes one update per ref in a push.
+ // A queued push whose file cannot be read is dropped and logged, since no round could make it.
+@@ -208,17 +260,20 @@ func (r *Repo) runPushRound(dir string) error {
+ 	}
+ 
+ 	for _, url := range urls {
+-		batch := batches[url]
+-		requests := make([]roundRequest, len(batch))
+-		for i, push := range batch {
+-			requests[i] = push.request
+-		}
+-		if len(batch) > 1 {
+-			logger.Info("gitrepo: a push round sends several refs in one push", "repo", r.path, "url", url, "refs", len(batch))
+-		}
+-		for i, pushErr := range r.pushBatch(url, requests) {
+-			if err := answerQueuedPush(batch[i].path, pushErr); err != nil {
+-				return err
++		for rest := batches[url]; len(rest) > 0; {
++			batch := rest[:min(maxRefsPerPush, len(rest))]
++			rest = rest[len(batch):]
++			requests := make([]roundRequest, len(batch))
++			for i, push := range batch {
++				requests[i] = push.request
++			}
++			if len(batch) > 1 {
++				logger.Info("gitrepo: a push round sends several refs in one push", "repo", r.path, "url", url, "refs", len(batch))
++			}
++			for i, pushErr := range r.pushBatch(url, requests) {
++				if err := answerQueuedPush(batch[i].path, pushErr); err != nil {
++					return err
++				}
+ 			}
+ 		}
+ 	}
+diff --git a/internal/gitrepo/tagdelete.go b/internal/gitrepo/tagdelete.go
+new file mode 100644
+index 000000000..b31eaab2d
+--- /dev/null
++++ b/internal/gitrepo/tagdelete.go
+@@ -0,0 +1,67 @@
++// tagdelete.go implements the leased, batched delete of tags on a remote.
++// Every tag of one call is queued in the push round before it runs, so the tags share git pushes.
++
++package gitrepo
++
++import (
++	"errors"
++	"fmt"
++	"strings"
++
++	"github.com/Knatte18/loomyard/internal/gitexec"
++)
++
++// TagLease names one remote tag to delete and the object the caller read its ref at.
++type TagLease struct {
++	// Name is the tag's short name, as under refs/tags/.
++	Name string
++	// Expect is the full hex object name the caller read the remote tag ref at:
++	// a commit, or the tag object of an annotated tag.
++	// The delete succeeds only while the remote ref still sits there.
++	Expect string
++}
++
++// DeleteRemoteTagsLeased deletes on the named remote the origin ref ns maps each tag to.
++// Each delete runs under a force-with-lease on the tag's Expect.
++// It returns one error per tag, in order; nil means the tag was deleted.
++// A tag whose Expect is not a valid hex object name answers ErrInvalidSHA and is never sent.
++// A tag that moved or vanished since Expect was read is a failed lease:
++// its error matches ErrLeaseRejected under errors.Is and names the tag, and it holds back no other tag.
++// Any other failure answers the wrapped git error.
++// The deletes run outside the remote-refs lock, and no local ref is written.
++func (r *Repo) DeleteRemoteTagsLeased(remote string, tags []TagLease, ns RefNamespace) []error {
++	outcomes := make([]error, len(tags))
++	var requests []roundRequest
++	var queued []int
++	// Every tag goes to the remote's one push URL, so it is resolved once, with no branch.
++	dest, destErr := r.resolvePushDestination(remote, "", ns)
++	for i, tag := range tags {
++		if !validSHA(tag.Expect) {
++			outcomes[i] = ErrInvalidSHA
++			continue
++		}
++		if destErr != nil {
++			outcomes[i] = fmt.Errorf("gitrepo: delete tags on %s: %w", remote, destErr)
++			continue
++		}
++		remoteRef := ns.Tag(tag.Name)
++		requests = append(requests, roundRequest{URL: dest.url, Refspec: ":" + remoteRef, Lease: "--force-with-lease=" + remoteRef + ":" + tag.Expect})
++		queued = append(queued, i)
++	}
++	if len(requests) == 0 {
++		return outcomes
++	}
++
++	for n, err := range r.pushManyInRound(requests) {
++		tag := tags[queued[n]]
++		var gitErr *gitexec.GitError
++		switch {
++		case err == nil:
++		case errors.As(err, &gitErr) && strings.Contains(gitErr.Stderr, leaseRejectedTrigger):
++			outcomes[queued[n]] = fmt.Errorf("gitrepo: delete tag %s on %s (leased at %s): %w", tag.Name, remote, tag.Expect, ErrLeaseRejected)
++		default:
++			outcomes[queued[n]] = fmt.Errorf("gitrepo: delete tag %s on %s (leased at %s): %w", tag.Name, remote, tag.Expect, err)
++		}
++	}
++	return outcomes
++}
+diff --git a/internal/gitrepo/tagdelete_integration_test.go b/internal/gitrepo/tagdelete_integration_test.go
+new file mode 100644
+index 000000000..42772159a
+--- /dev/null
++++ b/internal/gitrepo/tagdelete_integration_test.go
+@@ -0,0 +1,95 @@
++// tagdelete_integration_test.go tests Repo.DeleteRemoteTagsLeased against a real bare remote.
++// One call answers each tag its own outcome, and a call past the per-push ref cap goes out in several pushes.
++
++package gitrepo_test
++
++import (
++	"errors"
++	"fmt"
++	"os"
++	"path/filepath"
++	"strings"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/gitkit"
++	"github.com/Knatte18/loomyard/internal/gitrepo"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++func TestDeleteRemoteTagsLeased(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++
++	namespace := gitrepo.RefNamespace{Heads: "refs/lym/heads/", Tags: "refs/lym/tags/"}
++
++	t.Run("each tag in one call is answered its own outcome", func(t *testing.T) {
++		t.Parallel()
++
++		container, bareRemote, clonePath, repo := newPushedMainClone(t)
++		first := gitkit.RevParse(t, clonePath, "HEAD")
++		second := gitkit.CommitFile(t, clonePath, "second.txt", "second", "second commit")
++		gitkit.Git(t, clonePath, "push", "origin", first+":"+namespace.Tag("a"), first+":"+namespace.Tag("b"))
++		gitkit.Git(t, clonePath, "push", "--force", "origin", second+":"+namespace.Tag("b"))
++
++		tags := []gitrepo.TagLease{{Name: "a", Expect: first}, {Name: "b", Expect: first}, {Name: "gone", Expect: first}}
++		errs := repo.DeleteRemoteTagsLeased("origin", tags, namespace)
++
++		if len(errs) != len(tags) {
++			t.Fatalf("DeleteRemoteTagsLeased() returned %d errors; want %d", len(errs), len(tags))
++		}
++		if errs[0] != nil {
++			t.Errorf("DeleteRemoteTagsLeased() for a = %v; want nil", errs[0])
++		}
++		for i, name := range []string{"b", "gone"} {
++			err := errs[i+1]
++			if !errors.Is(err, gitrepo.ErrLeaseRejected) {
++				t.Errorf("DeleteRemoteTagsLeased() for %s = %v; want ErrLeaseRejected", name, err)
++			} else if !strings.Contains(err.Error(), name) {
++				t.Errorf("DeleteRemoteTagsLeased() for %s = %q; want it to name the tag", name, err)
++			}
++		}
++		listed := gitkit.Git(t, container, "ls-remote", bareRemote, "refs/lym/tags/*")
++		if want := second + "\t" + namespace.Tag("b"); listed != want {
++			t.Errorf("origin's tags after the call = %q; want only %q", listed, want)
++		}
++	})
++
++	t.Run("a call past the per-push cap deletes every tag in several pushes", func(t *testing.T) {
++		t.Parallel()
++
++		container, bareRemote, clonePath, repo := newPushedMainClone(t)
++		tip := gitkit.RevParse(t, clonePath, "HEAD")
++		pushArgs := []string{"push", "origin"}
++		var tags []gitrepo.TagLease
++		for i := range gitrepo.MaxRefsPerPush + 1 {
++			name := fmt.Sprintf("tag-%03d", i)
++			pushArgs = append(pushArgs, tip+":"+namespace.Tag(name))
++			tags = append(tags, gitrepo.TagLease{Name: name, Expect: tip})
++		}
++		gitkit.Git(t, clonePath, pushArgs...)
++
++		hookRuns := filepath.Join(container, "hook-runs")
++		hook := "#!/bin/sh\necho ran >> '" + filepath.ToSlash(hookRuns) + "'\n"
++		if err := os.WriteFile(filepath.Join(bareRemote, "hooks", "pre-receive"), []byte(hook), 0o755); err != nil {
++			t.Fatalf("write pre-receive hook: %v", err)
++		}
++
++		errs := repo.DeleteRemoteTagsLeased("origin", tags, namespace)
++
++		for i, err := range errs {
++			if err != nil {
++				t.Errorf("DeleteRemoteTagsLeased() for %s = %v; want nil", tags[i].Name, err)
++			}
++		}
++		if listed := gitkit.Git(t, container, "ls-remote", bareRemote, "refs/lym/tags/*"); listed != "" {
++			t.Errorf("origin's tags after the call = %q; want none", listed)
++		}
++		runs, err := os.ReadFile(hookRuns)
++		if err != nil {
++			t.Fatalf("read the hook's run log: %v", err)
++		}
++		if got := strings.Count(string(runs), "ran"); got != 2 {
++			t.Errorf("pushes origin received = %d; want 2", got)
++		}
++	})
++}
+diff --git a/internal/hubevents/event.go b/internal/hubevents/event.go
+index 84f6903be..2d1365858 100644
+--- a/internal/hubevents/event.go
++++ b/internal/hubevents/event.go
+@@ -65,6 +65,9 @@ const (
+ 	// KindBoltSquash is an attempt of the dobby's daily squash of the board branch's history.
+ 	// The line's what names the outcome, the folded groups and the old and new tips.
+ 	KindBoltSquash = "bolt-squash"
++	// KindArchiveTagExpiry is an attempt of the dobby's daily expiry of the records store's archive tags on origin.
++	// The line's what names the outcome and how many tags were deleted, kept and refused.
++	KindArchiveTagExpiry = "archive-tag-expiry"
+ )
+ 
+ // The kinds of the web log's lines.
+diff --git a/internal/hubevents/importance.go b/internal/hubevents/importance.go
+index 3d757b5ac..f5959f579 100644
+--- a/internal/hubevents/importance.go
++++ b/internal/hubevents/importance.go
+@@ -35,7 +35,7 @@ var decidingCallers = []string{
+ // An event of any other kind is important when its actor is a deciding caller:
+ // the operator, the orch, an arbiter, a tackler, a piecer or a triage agent.
+ // Such kinds are a settled stop, a triage, a board write, an intake import or close, and a refused replay.
+-// A board squash attempt is also such a kind.
++// A board squash attempt and an archive tag expiry attempt are also such kinds.
+ // The event of such a kind that a lym program or a run's own agent made is routine.
+ // A mechanical restep by lym's rules and a triage mail are examples.
+ func Important(event Event) bool {
+diff --git a/internal/loomcli/pusher.go b/internal/loomcli/pusher.go
+index 20f1da451..0f31717f1 100644
+--- a/internal/loomcli/pusher.go
++++ b/internal/loomcli/pusher.go
+@@ -56,7 +56,7 @@ or once its owed work reaches its max age; the board and the landing target push
+ It retries an owed push, a rescued one too, once per interval in force, quietly;
+ a network failure waits out the machine's wait on the host instead of a longer interval.
+ With --round-window, which every start of a detached pusher passes, each push waits a few seconds at its repository's push round
+-for the round's other pushes: one git push per repository carries every branch queued for it.
++for the round's other pushes: one git push carries many of its repository's queued branches.
+ It stops on a refused push, a hand-over, a Bolt hold of its run or another machine's ownership of it,
+ and once its lym binary is replaced on disk, so the next start runs the new build.
+ A pause of the hub or of its run stops it not; only the board's pusher yields to a pause of the hub.
+diff --git a/internal/reportengine/doc.go b/internal/reportengine/doc.go
+index 575cb7a84..1d9ecaf34 100644
+--- a/internal/reportengine/doc.go
++++ b/internal/reportengine/doc.go
+@@ -33,6 +33,8 @@
+ // Every archive tag whose slug parses is one run, so a reused slug yields one run per tag.
+ // The archive tags read are the records repository's own and those only its origin holds,
+ // so a run whose local tag was deleted past `fabric.archive_tag_retention_days` still reports.
++// Origin expires a tag past `fabric.origin_archive_tag_retention_days`.
++// Its run no longer reports once that happened and this machine holds no local copy of the tag.
+ // A tag committed before Options.Since is left out; a tag whose slug does not parse is a Finding.
+ // A run is full when the seed at the tag names the tapestry, arras, darn or hardener recipe;
+ // its status history must also hold a Finalize entry.
+diff --git a/internal/runpusher/doc.go b/internal/runpusher/doc.go
+index 32367083b..2f8f26b2f 100644
+--- a/internal/runpusher/doc.go
++++ b/internal/runpusher/doc.go
+@@ -65,7 +65,8 @@
+ // A records target that sees no milestone pushes once its work reaches the max age.
+ // The age counts from when the target became owed or from its last attempt, and that attempt marks a milestone too.
+ // Every owed pusher of the hub so wakes at the same milestone.
+-// Each push joins its repository's push round, which sends every branch queued for one remote in one git push.
++// Each push joins its repository's push round, which sends the branches queued for one remote in one git push.
++// Past a capped count of refs they go out in several.
+ // A detached pusher's start passes the verb's round-window flag,
+ // and the verb then sets RoundWindow as the time a round waits for the other pushes to queue.
+ // Each attempt reads the pause first, then runs the guard, reads the pause again and pushes.
+diff --git a/pattern/PATTERN-fabric-boundary.md b/pattern/PATTERN-fabric-boundary.md
+index daa2bdce3..8e4c6757f 100644
+--- a/pattern/PATTERN-fabric-boundary.md
++++ b/pattern/PATTERN-fabric-boundary.md
+@@ -96,7 +96,10 @@ The entry binds lym's own code only.
+ ### Destruction chokepoint
+ 
+ `internal/fabricengine/destroy.go` is the only file in `package fabricengine` permitted a destructive primitive.
+-The one exception is the allowlisted leased push of `boltsquash.go`, which rewrites the board branch's history.
++There are two exceptions.
++The allowlisted leased push of `boltsquash.go` rewrites the board branch's history.
++The leased delete of the records store's archive tags on origin in `housekeeping.go` passes the destructive guard
++through a token-scoped exemption, which admits that one call and no other banned token.
+ 
+ - Every executor checks, in order, stopping at the first failure: containment, ownership, dirtiness, force.
+   There are three exceptions.
+@@ -129,6 +132,8 @@ The one exception is the allowlisted leased push of `boltsquash.go`, which rewri
+ The hub's code store and records store never auto-gc.
+ Only `internal/fabricengine/housekeeping.go` runs `gc` or `repack` on them, expires reflog entries after a Bolt's realign,
+ deletes their local archive tags, or writes their `gc.*` and `maintenance.*` keys.
++It is also the one file that expires the records store's archive tags on origin,
++past `fabric.origin_archive_tag_retention_days`.
+ 
+ - Both stores hold more unreferenced loose objects than git's auto-gc threshold,
+   so a commit, merge or fetch by an agent or the operator would otherwise start a detached repack under live steps.
+@@ -144,10 +149,17 @@ deletes their local archive tags, or writes their `gc.*` and `maintenance.*` key
+   The pruning full gc is recorded apart, and also runs on the first removal with no other pair live once it is a day old,
+   so a geometric repack earlier that day does not hold it off.
+   It first deletes each local `archive/` tag dated, by the commit it names, past `fabric.archive_tag_retention_days`,
+-  and only one that origin holds at the same commit; origin's copy is never deleted.
+-  It reads origin only when a tag is past retention, and an origin it cannot read keeps every tag.
++  and only one that origin holds at the same commit.
++  With `fabric.origin_archive_tag_retention_days` on, it also deletes local tags in the records store.
++  It deletes each one past that retention that origin no longer holds, since origin's expiry deleted it.
++  The removed pair, a pending or running teardown, or an origin records branch of its slug keeps such a tag.
++  It reads origin only when a tag is past a retention, and an origin it cannot read keeps every tag.
+   It then runs a full `git gc` while no other pair is live,
+   and otherwise a geometric repack with a multi-pack index, which deletes no object and is safe under concurrent git work.
++- The prime dobby's daily job runs `ExpireOriginArchiveTags`,
++  which deletes the records store's archive tags on origin past `fabric.origin_archive_tag_retention_days`.
++  It keeps a tag whose date cannot be read and every tag of a slug with an origin records branch,
++  and its deletes are leased on the tag refs as it read them, in batches through the records store's push round.
+ - Between two daily compactions a store gets `git gc --auto`, and only while no other pair is live.
+ - Another pair counts as live while an in-flight probe reports its live reed session or fails:
+   a live step may hold objects no ref reaches yet, so no object is pruned then.
+@@ -159,17 +171,21 @@ deletes their local archive tags, or writes their `gc.*` and `maintenance.*` key
+ - Housekeeping also expires, after a Bolt's realign, the reflog entries of the board branch, its tracking ref,
+   the Bolt worktree's HEAD and, in the two-repository layout, `refs/remotes/origin/HEAD`.
+   It drops only entries the ref's own tip no longer reaches, and for HEAD those no ref reaches, and prunes nothing.
+-- Housekeeping is no destructive primitive under the destruction chokepoint above:
++- Housekeeping's gc and repack destroy nothing live:
+   gc deletes only unreachable loose objects older than a day, through `gc.pruneExpire=1.day.ago`;
+   it drops at once, after a realign, the reflog entries the ref's own tip no longer reaches,
+   and for HEAD those no ref reaches.
+   Otherwise it drops only those past git's default expiry,
+   and housekeeping passes `gc.worktreePruneExpire=never`,
+   so a worktree's admin entry stays under the destruction gate.
+-  An archive tag it deletes stays fetchable from origin, and the delete names the commit it expects,
+-  so git refuses a tag that moved since it was read.
+-  That is why it lives in its own file and not in `destroy.go`,
+-  and it holds none of the destructive guard's banned tokens.
++- Housekeeping's archive tag deletes are irreversible once origin's copy is gone, so the lease is their gate.
++  Every delete, local or on origin, names the commit it read, so git refuses a tag that moved since.
++  The destructive guard bans the origin delete's call token in every file of the package.
++  That includes the whole-file allowlisted ones;
++  a token-scoped exemption lets `housekeeping.go` call it and holds every other banned token out of the file.
++  `housekeeping.go` is the only file in the package that may hold that token.
++  The deletes need no containment, ownership or dirtiness check of a path,
++  which is why they live apart from `destroy.go`.
+ - The keys disable git's automatic gc and maintenance for everyone using the store, operators' manual git included.
+   A manual `git gc` still works,
+   and maintenance an operator registers with `git maintenance start` stays outside lym's control.
+diff --git a/pattern/PATTERN-pair-remote.md b/pattern/PATTERN-pair-remote.md
+index a314cd4d6..83f1f74a1 100644
+--- a/pattern/PATTERN-pair-remote.md
++++ b/pattern/PATTERN-pair-remote.md
+@@ -46,7 +46,8 @@ Go pushes a run's records side, and in a task pair the code branch goes after it
+   A loopback host and a local path cross no network and never wait.
+ - Pushes are gathered per hub and per repository, so a busy hub opens few connections to origin.
+   Every plain push joins its repository's push round in `internal/gitrepo`:
+-  one git push per remote carries every branch queued for it, and each push gets its own ref's outcome.
++  one git push per remote carries the branches queued for it, up to a capped count of refs per push,
++  and each push gets its own ref's outcome.
+   A ref the remote refused in a push of several is pushed again alone, so it holds back no other.
+   A push made outside the pushers, as a landing's or a teardown's, joins the round open on its repository or starts one.
+ - An owed push is retried in the pusher with no record and no notice:
+@@ -188,14 +189,42 @@ the rule constrains which directory a running process is driven from, which has
+   so a relocation under the managed worktree fails there.
+ - Neither proves the driver's own working directory, which stays a review obligation.
+ 
+-## Archive tags are kept
+-
+-Rule: No code deletes an `archive/<slug>/*` tag on origin.
+-Only `internal/fabricengine/housekeeping.go` deletes a local one,
+-when it is past `fabric.archive_tag_retention_days` and origin holds it at the same commit.
+-`CleanupRemoteWarp` pushes the tags origin lacks and deletes none;
+-the run reports and the gate report's fixer tally read the local ones and those only origin holds,
+-fetching the commits of the latter by SHA and writing no tag for them.
+-
+-Held by review alone; no test enforces it.
+-The code review reads each diff for any other deletion of an `archive/` tag.
++## Archive tags expire only through housekeeping
++
++Rule: Only `internal/fabricengine/housekeeping.go` deletes an `archive/<slug>/*` tag, on origin or locally.
++On origin it deletes only the records store's tags past `fabric.origin_archive_tag_retention_days`,
++each leased on its ref as it read it;
++locally it deletes a tag past `fabric.archive_tag_retention_days` that origin holds at the same commit,
++or one past the origin retention that origin no longer holds and nothing keeps.
++
++- `fabric.origin_archive_tag_retention_days` is hub-wide and ships at `0`, which is off.
++  The prime dobby runs the origin expiry once per UTC day.
++  It runs only while the hub's root is not owned by another machine and no pause covers the hub.
++- A tag's age is the committer date of the commit it names, its run's last record commit, not when it was archived.
++  So a run idle past the value loses its records at the first attempt after its teardown deletes its origin branch.
++- The origin expiry lists origin's archive tags, then its records branches, through the records store's namespace.
++  So both hub layouts run the same code.
++  It deletes a tag only when its slug parses and its date was read and lies before the cut.
++  Origin must also hold no records branch of its slug.
++  A records branch protects its slug whatever prefix it was made under:
++  a branch whose name, its records suffix removed, ends in the slug.
++  A commit only origin holds is fetched by SHA to date it, and a tag whose date cannot be read is kept.
++  An origin that cannot be listed deletes nothing.
++- The deletes go out in batches through the records store's push round, each tag leased on its ref as the expiry read it,
++  so origin refuses a tag that moved since, and the refusal fails no other tag.
++- With the origin retention on, the records store's daily compaction also deletes the local copies origin expired:
++  a local tag past the origin retention that origin no longer holds.
++  It keeps the removed pair's own tags, a slug with a pending-teardown record or a held teardown lock,
++  and a slug with an origin records branch; an origin it cannot read keeps every tag.
++  A clone's existing-hub check counts such a discarded copy as no work.
++- The code store's archive tags and the `archive-owner/` tags are never deleted on origin.
++- `CleanupRemoteWarp`, a teardown child and the owed-tag push still push a slug's local tags origin lacks.
++  A stale copy one of them pushes back is past the retention, so the next daily attempt deletes it again.
++- The run reports and the gate report's fixer tally read the local tags and those only origin holds,
++  fetching the commits of the latter by SHA and writing no tag for them.
++  A run whose tag origin expired drops out of them once the reading machine holds no local copy of it.
++
++Within `internal/fabricengine`, `cmd/lym/destructiveguard_test.go` enforces it:
++the origin delete's call token is banned in every file of the package, the whole-file allowlisted ones included,
++and a token-scoped exemption admits it in `housekeeping.go` alone.
++Outside the package, `PATTERN-fabric-boundary` keeps the call out by review.
