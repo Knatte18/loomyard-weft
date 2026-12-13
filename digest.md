@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T14:54:18Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T14:54:19Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T2 gui-contents-research
+## gui-contents-research
 
+- 12-13 14:54 landing by ly:DOBBY: gui-contents-research: landed as 66ba54bfb2fe
 - 12-13 14:54 board-write by operator: removed T2 gui-contents-research
 - 12-13 14:49 settle by ly:orch: decision add: GUI stack is decided, because Operator, 2026-12-13: avoid Node and hand-written JS; the GUI reads lym's own data, so it lives in lym rather than a separate repository.
 - 12-13 14:46 run-start by ly:DOBBY: started the run's first pass
