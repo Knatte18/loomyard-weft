@@ -266,6 +266,12 @@ Decision: lym loom broker-run, the host runner, writes the one log line per oper
 
 Rationale: The runner is where each operation's outcome is known; the daemon only routes the request, so a line there would miss the result (F10.2).
 
+### Added after Discussion (parent, 2026-12-13): Host git writes no reflog and follows no planted link
+
+Decision: Every host git run for a tented session passes -c core.logAllRefUpdates=false and writes no reflog, in the code store and the records store. A git file the run still writes inside a path the tent can write must be created exclusively (lock files) or refused when lstat finds a link; any write left that can follow a planted link is named in D7 as a bound with its reason.
+
+Rationale: A reflog append through a planted link appends to any file the user owns, such as a shell rc file, which is an escape from the tent. Dropping reflogs closes that without a new confined design (F19 part 3, option 1 narrowed); D8's grant drop lands after this part, so it cannot cover the code store here.
+
 ## Constraints
 
 - `PATTERN-strand-broker`: the broker places the caller by credentials and identity record, never by a name it sends; D5's git request and D10's `fabric-merge` kind carry caller text, which the entry's change in `## PATTERN changes` states.
