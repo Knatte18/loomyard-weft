@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T14:57:51Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T14:58:06Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E5 autorun-files-read-only-policy
+
+- 12-13 14:58 board-write by ly:orch: changed E5 autorun-files-read-only-policy: body, title
 
 ## F1 sandbox-hub-writes-from-runs
 
