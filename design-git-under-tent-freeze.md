@@ -1,6 +1,8 @@
 # Run lym's host git in a worktree only while tenter has frozen the tented start
 
-`git-under-tent-freeze` · Note · enhancement, git, shuttle
+`git-under-tent-freeze` · Task · enhancement, git, shuttle
+
+Depends on: [`tented-verbs-via-broker`](design-tented-verbs-via-broker.md), [`bolt-squash-daily`](design-bolt-squash-daily.md)
 
 ## Aim
 
@@ -12,13 +14,23 @@ The operator accepted tenter's freeze design on 2026-12-11: lym runs every host 
 lym's side of tenter's `git_check` design is in place (7eea2dd20):
 the pane scopes lym starts are delegated, so tenter can make a child cgroup in them,
 and a strand whose policy holds a `git_check` section is refused when its pane scope does not start.
-Nothing of tenter's own freeze is built.
+
+tenter's freeze is on tenter's main as 8d88a7b, with f8f7dfc (a cgroup per `git_check` start) and 2342cfe (index and places checks).
+lym pins tenter by commit, so bump `go.mod` to 8d88a7b or a later main commit, or to the tag v0.4.0 if tenter has cut it by then.
+
+## tenter's freeze contract
+
+`tenter freeze [-C <dir>] [--] <command> [<args>]`:
+
+- It matches the registered `git_check` starts (registration under the user's runtime dir `tenter/`) by trees, write grants, git and common dir, redirect paths and index gitlinks.
+- It freezes each match's cgroup, refuses while a git lock is held, runs the full check, runs the command in its own cgroup outside every start, then thaws.
+- It exits with the command's status, 125 on a refusal or an unsettled path, and runs the command directly when no start matches.
+- The hold times out after 10 s.
+- Every `git_check` start needs a writable own cgroup, clone3 (Delegate=yes on a systemd scope) and the Landlock layer; a nested `git_check` start refuses.
+
+tenter's README states the contract; check the code at the pinned commit before relying on it.
 
 ## Conditions (operator decision 2026-12-11)
 
 - The freeze has a hard timeout; on timeout tenter thaws and lym's git does not run.
 - tenter refuses rather than freezes while a process of the start holds a git lock (index.lock or a ref lock) in the worktree.
-
-## Waits on
-
-tenter's freeze verb (tenter's git-watch-closures work) landing in the tenter version lym pins; plan this note into a task once it has.

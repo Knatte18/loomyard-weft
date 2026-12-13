@@ -218,7 +218,7 @@
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `weft-history-squash`.\n\nTakes: From bolt-squash-realign: the realign verdict and mover (D6), which D5 step 5 runs on the squashing machine and the flow test's second clone meets through the origin reconcile, and the fabriccore effective-day and `Lym-Bolt-Squash` trailer functions, which D2's fold rule builds on. The chat decision added after Discussion: the daily squash runs at the dobby's first action on a new day, with D4's retries later that day.\nDelivers: D1: only Bolt's board branch is rewritten, through the layout's namespace. D2's remaining steps in `fabriccore`: the cutoff at 00:00 UTC seven days back, the fold of commits whose effective day lies before it, one baseline when no folded commit exists, one commit per missed day otherwise, each group's commit taking its last commit's tree, author and committer with dates and a message naming the group and its count, and nothing to do inside the window. D3: one `git fast-import` stream through `gitrepo` reusing trees, then the tip, group and post-cutoff checks, aborting on any mismatch. D5 steps 1 to 5 in a new `internal/fabricengine/boltsquash.go`, holding no board lock across the network, pushing through `gitrepo.Repo.UpdateRemoteBranchLeased` on the read tip, with `boltsquash.go` added to `cmd/lym/destructiveguard_test.go`'s allowlist since it holds that banned token. D7 and D6's last step: after a realign succeeds, `housekeeping.go` expires the reflog entries of the board branch, its tracking ref, the Bolt worktree's HEAD and, in the two-repository layout, `refs/remotes/origin/HEAD`, with `--expire=never --expire-unreachable=now`, and runs no prune. D4: the hub-wide `fabric.bolt_squash` key, default false, in `internal/fabricengine/config.go` and its `template.yaml` comment; the prime dobby's daily job beside the cache trim in `internal/dobbyengine`, with its stamp, last outcome and day in `dobbyengine.State`, run at the first action of a new UTC day and retried at most hourly that day, only where `boardengine.OwnedElsewhere` does not read the root as owned elsewhere (wired in `internal/beamcli/dobbydeps.go`), not while the hub is paused. D8: one event record line through `Deps.RecordEvents` per change of outcome on a day, with a new kind in `internal/hubevents`. D9: the run files one board note on the archive tags. The PATTERN changes in `PATTERN.md` and `pattern/`, and the stale lines of `docs/overview.md` and the packages' doc.go files on dobby daily work and housekeeping.\nExports: The fabriccore fold rule and its group answer, called by the squash verb in this part; gitrepo's fast-import stream writer, reflog expiry and full commit identity read, called by `boltsquash.go` and `housekeeping.go` in this part; the fabricengine squash verb and its result facts (outcome, folded groups with commit counts, old and new tips), called by the dobby's job through a new `dobbyengine.Deps` field that `internal/beamcli/dobbydeps.go` wires in this part; the `fabric.bolt_squash` key, read by the beamcli wiring in this part; the new hubevents kind, written by the dobby's job in this part.\n\nThe part changes these packages:\n\n- internal/fabriccore (about 380 changed lines)\n- internal/gitrepo (about 260 changed lines)\n- internal/fabricengine (about 900 changed lines)\n- cmd/lym (about 5 changed lines)\n- internal/dobbyengine (about 400 changed lines)\n- internal/beamcli (about 50 changed lines)\n- internal/hubevents (about 10 changed lines)\n- pattern (about 40 changed lines)\n- . (about 4 changed lines)\n- docs (about 10 changed lines)\n",
-      "status": "running · Code-Burler-Fix",
+      "status": "landing · Finalize",
       "created": "2026-12-11T19:11:41Z",
       "revised": "2026-12-11T19:11:41Z",
       "released": "2026-12-11T19:11:41Z",
@@ -228,23 +228,29 @@
     },
     {
       "id": 2750,
-      "handle": "E4",
+      "handle": "T6",
       "slug": "git-under-tent-freeze",
       "title": "Run lym's host git in a worktree only while tenter has frozen the tented start",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "enhancement",
         "git",
         "shuttle"
       ],
       "issues": [],
-      "depends_on": [],
+      "recipe": "darn",
+      "depends_on": [
+        "tented-verbs-via-broker",
+        "bolt-squash-daily"
+      ],
       "isolated": false,
       "brief": "",
-      "body": "## Aim\n\nBetween tenter's clean git check of a worktree and lym's own git run there, a tented agent can still plant a hook or a program-running config key, which lym's host git would then run outside the tent.\nThe operator accepted tenter's freeze design on 2026-12-11: lym runs every host git child in a worktree with a tented start, the pusher and the gate's fingerprint included, only while tenter has frozen that start's cgroup after a clean git check, and thaws it after.\n\n## Built already\n\nlym's side of tenter's `git_check` design is in place (7eea2dd20):\nthe pane scopes lym starts are delegated, so tenter can make a child cgroup in them,\nand a strand whose policy holds a `git_check` section is refused when its pane scope does not start.\nNothing of tenter's own freeze is built.\n\n## Conditions (operator decision 2026-12-11)\n\n- The freeze has a hard timeout; on timeout tenter thaws and lym's git does not run.\n- tenter refuses rather than freezes while a process of the start holds a git lock (index.lock or a ref lock) in the worktree.\n\n## Waits on\n\ntenter's freeze verb (tenter's git-watch-closures work) landing in the tenter version lym pins; plan this note into a task once it has.\n",
+      "body": "## Aim\n\nBetween tenter's clean git check of a worktree and lym's own git run there, a tented agent can still plant a hook or a program-running config key, which lym's host git would then run outside the tent.\nThe operator accepted tenter's freeze design on 2026-12-11: lym runs every host git child in a worktree with a tented start, the pusher and the gate's fingerprint included, only while tenter has frozen that start's cgroup after a clean git check, and thaws it after.\n\n## Built already\n\nlym's side of tenter's `git_check` design is in place (7eea2dd20):\nthe pane scopes lym starts are delegated, so tenter can make a child cgroup in them,\nand a strand whose policy holds a `git_check` section is refused when its pane scope does not start.\n\ntenter's freeze is on tenter's main as 8d88a7b, with f8f7dfc (a cgroup per `git_check` start) and 2342cfe (index and places checks).\nlym pins tenter by commit, so bump `go.mod` to 8d88a7b or a later main commit, or to the tag v0.4.0 if tenter has cut it by then.\n\n## tenter's freeze contract\n\n`tenter freeze [-C \u003cdir\u003e] [--] \u003ccommand\u003e [\u003cargs\u003e]`:\n\n- It matches the registered `git_check` starts (registration under the user's runtime dir `tenter/`) by trees, write grants, git and common dir, redirect paths and index gitlinks.\n- It freezes each match's cgroup, refuses while a git lock is held, runs the full check, runs the command in its own cgroup outside every start, then thaws.\n- It exits with the command's status, 125 on a refusal or an unsettled path, and runs the command directly when no start matches.\n- The hold times out after 10 s.\n- Every `git_check` start needs a writable own cgroup, clone3 (Delegate=yes on a systemd scope) and the Landlock layer; a nested `git_check` start refuses.\n\ntenter's README states the contract; check the code at the pinned commit before relying on it.\n\n## Conditions (operator decision 2026-12-11)\n\n- The freeze has a hard timeout; on timeout tenter thaws and lym's git does not run.\n- tenter refuses rather than freezes while a process of the start holds a git lock (index.lock or a ref lock) in the worktree.\n",
       "created": "2026-12-11T19:59:08Z",
-      "revised": "2026-12-11T20:37:08Z",
-      "triage_skip": "triage agent 2026-12-11: waits on tenter landing its freeze verb in the pinned version, outside this machine's agents; plan it once it has."
+      "revised": "2026-12-13T11:36:11Z",
+      "released": "2026-12-13T11:36:12Z",
+      "profile": "solid",
+      "project": "closed-area"
     },
     {
       "id": 2753,
@@ -273,24 +279,35 @@
     },
     {
       "id": 2754,
-      "handle": "E2",
+      "handle": "T10",
       "slug": "tented-reed-builders-unrouted",
       "title": "Inline reed builders a tented verb may still reach",
-      "kind": "note",
+      "kind": "task",
       "labels": [
-        "enhancement"
+        "enhancement",
+        "reed",
+        "shuttle",
+        "loom",
+        "orch",
+        "batten",
+        "tender",
+        "slack",
+        "cwd"
       ],
       "issues": [],
+      "recipe": "darn",
       "depends_on": [
-        "tented-verbs-via-broker"
+        "tented-verbs-via-broker",
+        "piecer-verdict-yaml-unread"
       ],
       "isolated": false,
       "brief": "",
       "body": "A tented verb that reaches an inline reed builder no card routed fails there on the refused socket grant of the tent check, instead of refusing with the host shell as the way forward.\nThe sites come from `grep -rn \"reedengine.New(\\|shuttleengine.NewRunner(\\|creelcli.HubStrands(\" internal --include=*.go`, less the sites the tented-verbs-via-broker task routes.\nEach should either build through `shuttleengines.Access` or refuse inside a tent, naming the host shell.\n\nInside the packages that task changes, with no card routing them:\n\n- `internal/areacli/inside.go:271`, `lym area boot-session`.\n- `internal/loomcli/wiring.go:707` and `:712`, loom's `wire`, whose in-process reed and runner serve armed verbs such as `lym loom run`'s `loomPreRun` (`internal/loomcli/arm.go:588`).\n- `orchcli.BeamUp` and `orchcli.BeamDown`, which reach `internal/orchcli/cli.go:273` through `wireCLI` alone; only `commandOf`'s verbs are routed.\n  Their callers are `internal/battencli/cancelcmd.go:433`, `internal/loomcli/pawlwiring.go:131` and `:230`, `internal/beamcli/cli.go:428` and `:533`, `internal/adoptcli/deps.go:143` and `internal/adoptcli/holdcheck.go:342`.\n\nOutside those packages:\n\n- `internal/tendercli/deps.go:422`.\n- `internal/pairteardown/cancel.go:272` and `internal/pairteardown/reedsession.go:76`.\n- `internal/adoptcli/check.go:486`.\n- `internal/hubgeom/spawnorder.go:113`.\n- `internal/slackcli/wiring.go:206`, through `creelcli.HubStrands`.\n- `internal/beamcli/hubstop.go:66`, through `reedcli.DownReport`.\n- Batten's arm in `internal/battencli/wire.go` (`:118`, `:1008`, `:1319`, `:1375-1385`, `:1661`), which the dobby drives on the host.\n",
       "created": "2026-12-11T23:17:08Z",
-      "revised": "2026-12-11T23:17:10Z",
-      "project": "closed-area",
-      "triage_skip": "orch 2026-12-13: waits on tented-verbs-via-broker, which changes its site list; re-check the sites and triage it once that lands"
+      "revised": "2026-12-13T11:37:41Z",
+      "released": "2026-12-13T11:37:43Z",
+      "profile": "solid",
+      "project": "closed-area"
     },
     {
       "id": 2755,
@@ -333,10 +350,52 @@
       "isolated": false,
       "brief": "",
       "body": "The repository README has fallen behind lym as it stands.\n\nRead the README against the code and the docs under `docs/`, and rewrite every passage that no longer matches: verbs, modules, recipes, setup and the layout it describes.\nCheck each claim against the code, never against other docs alone.\nKeep the README an entry point that points into `docs/` rather than restating it.",
-      "status": "starting · Worktree-Create",
+      "status": "landing · Finalize",
       "created": "2026-12-13T11:26:37Z",
       "revised": "2026-12-13T11:26:37Z",
       "released": "2026-12-13T11:26:44Z",
+      "profile": "docs"
+    },
+    {
+      "id": 2757,
+      "handle": "E3",
+      "slug": "bolt-squash-dail-followup-fedcc1",
+      "title": "Weigh lym report's loss of folded board history before turning on fabric.bolt_squash",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "fabric",
+        "docs"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "The daily board squash folds the board branch's old days. lym report raddle then no longer reads a store added and removed within one folded group or removed before the baseline, older done labels go, and surviving commit times move to the folded group's commit. The decision record named only the ended-set walk as a reader of older board history. Before the operator turns the default-off fabric.bolt_squash switch on, weigh whether this report loss is acceptable or whether the reports need the data kept by another route.\n\nThe arbiter of run bolt-squash-daily left this work outside the run when it ruled finding F3 of round 1 at Code-Bouncer: Accept that a squash removes the board history lym report reads (removed raddle stores, older done labels). The fixer states the limit in docs/overview.md's sentence on lym report raddle and in internal/reportengine/doc.go's Raddle section. Once fabric.bolt_squash has folded the days, a store added and removed within one folded group, or removed before the baseline, is no longer read, and surviving commit times move to the folded group's commit.\n",
+      "created": "2026-12-13T11:30:45Z",
+      "revised": "2026-12-13T11:30:45Z"
+    },
+    {
+      "id": 2758,
+      "handle": "T8",
+      "slug": "getting-started-setup-gaps",
+      "title": "Getting started omits the plugin install and two setup refusals",
+      "kind": "task",
+      "labels": [
+        "enhancement",
+        "docs"
+      ],
+      "issues": [],
+      "recipe": "darn",
+      "depends_on": [
+        "readme-current"
+      ],
+      "isolated": false,
+      "brief": "update-plugins.sh only refreshes installed plugins and also refuses a HEAD not on origin/main; a non-empty records repository needs --force-bootstrap",
+      "body": "The getting-started guide omits three things a new setup meets:\n\n- `update-plugins.sh` only refreshes plugins already installed, so the guide must give the plugin install itself.\n- `update-plugins.sh` refuses a HEAD that is not on `origin/main`.\n- A records repository that is not empty needs `--force-bootstrap`.\n\nCheck each against the code and add them to the guide.",
+      "created": "2026-12-13T11:32:58Z",
+      "revised": "2026-12-13T11:37:29Z",
+      "released": "2026-12-13T11:37:30Z",
       "profile": "docs"
     }
   ],

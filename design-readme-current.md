@@ -1,6 +1,6 @@
 # Bring the README up to the tool as it stands
 
-`readme-current` · Task · enhancement, docs · starting · Worktree-Create
+`readme-current` · Task · enhancement, docs · landing · Finalize
 
 The repository README has fallen behind lym as it stands.
 

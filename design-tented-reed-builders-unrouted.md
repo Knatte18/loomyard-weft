@@ -1,8 +1,8 @@
 # Inline reed builders a tented verb may still reach
 
-`tented-reed-builders-unrouted` · Note · enhancement
+`tented-reed-builders-unrouted` · Task · enhancement, reed, shuttle, loom, orch, batten, tender, slack, cwd
 
-Depends on: [`tented-verbs-via-broker`](design-tented-verbs-via-broker.md)
+Depends on: [`tented-verbs-via-broker`](design-tented-verbs-via-broker.md), [`piecer-verdict-yaml-unread`](design-piecer-verdict-yaml-unread.md)
 
 A tented verb that reaches an inline reed builder no card routed fails there on the refused socket grant of the tent check, instead of refusing with the host shell as the way forward.
 The sites come from `grep -rn "reedengine.New(\|shuttleengine.NewRunner(\|creelcli.HubStrands(" internal --include=*.go`, less the sites the tented-verbs-via-broker task routes.
