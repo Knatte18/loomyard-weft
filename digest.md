@@ -1,19 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T13:05:17Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T13:05:19Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## queued-compact-resent
+## T1 weft-archive-tag-expiry
 
-- 12-13 13:05 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter rulings: F2, F3, F7, F8 accepted as stated gaps, no fixer work. Continue because the judge's CONTINUE on F1 stands: round 1's fixer rewrote the queued reading differently from the review's proposal, and round 2 reviews that and the F9 change.
-- 12-13 12:45 run-start by ly:DOBBY: started the run's first pass
-- 12-13 12:45 board-write by ly:orch: changed T9 queued-compact-resent: released, status draft → none
-- 12-13 12:44 board-write by ly:orch: changed T9 queued-compact-resent: profile none → light, recipe none → darn
-- 12-13 12:44 board-write by ly:orch: changed T9 queued-compact-resent: handle B2 → T9, kind note → task, status none → draft
-- 12-13 12:43 board-write by ly:orch: created B2 queued-compact-resent (note)
-
-## weft-archive-tag-expiry
-
+- 12-13 13:05 board-write by operator: removed T1 weft-archive-tag-expiry
 - 12-13 13:05 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-13 13:04 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-13 13:04 board-write by operator: changed T1 weft-archive-tag-expiry: status running · Raddle-File → done
@@ -32,6 +24,15 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 11:22 board-write by ly:orch: changed T4 weft-archive-tag-expiry: depends_on
 - 12-13 11:22 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 - 12-13 11:10 board-write by ly:triage: changed T4 weft-archive-tag-expiry: handle E3 → T4, kind note → task, labels, profile none → light, recipe none → motif, status none → draft, because triage: E3 is due; expiring tags on origin reverses the Archive tags are kept rule and deletes history for good, so it needs a Discussion first and becomes a draft motif task
+
+## queued-compact-resent
+
+- 12-13 13:05 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter rulings: F2, F3, F7, F8 accepted as stated gaps, no fixer work. Continue because the judge's CONTINUE on F1 stands: round 1's fixer rewrote the queued reading differently from the review's proposal, and round 2 reviews that and the F9 change.
+- 12-13 12:45 run-start by ly:DOBBY: started the run's first pass
+- 12-13 12:45 board-write by ly:orch: changed T9 queued-compact-resent: released, status draft → none
+- 12-13 12:44 board-write by ly:orch: changed T9 queued-compact-resent: profile none → light, recipe none → darn
+- 12-13 12:44 board-write by ly:orch: changed T9 queued-compact-resent: handle B2 → T9, kind note → task, status none → draft
+- 12-13 12:43 board-write by ly:orch: created B2 queued-compact-resent (note)
 
 ## archive-tag-origin-expiry
 
