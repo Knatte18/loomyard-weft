@@ -1,6 +1,6 @@
 # Dobby retries a start that failed on a held board lock instead of mailing the orch
 
-`dobby-start-board-lock-retry` · Task · bug, dobby, board
+`dobby-start-board-lock-retry` · Task · bug, dobby, board · starting · Worktree-Create
 
 Depends on: [`triage-release-at-full`](design-triage-release-at-full.md)
 
