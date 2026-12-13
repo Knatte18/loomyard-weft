@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T17:58:24Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T17:59:31Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## broker-test-tenter-store
+
+- 12-13 17:59 landing by ly:DOBBY: broker-test-tenter-store: landed as f22e85a25367
+- 12-13 17:21 run-start by ly:DOBBY: started the run's first pass
+- 12-13 17:20 run-start by ly:DOBBY: started the run's first pass
+- 12-13 17:20 board-write by ly:orch: changed T8 broker-test-tenter-store: released, status draft → none
+- 12-13 17:15 board-write by ly:triage: changed T8 broker-test-tenter-store: handle E3 → T8, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage of note E3: a group of one, its work in the tented broker test, so a darn task with profile light
 
 ## sandbox-creel-exception-text
 
@@ -132,13 +140,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 17:15 settle by ly:orch: decision add: Trial 2 is out of this run, because The run waited 44 hours on trial 2, which needs a machine the operator is not at; the operator chose to close the run on trial 1 (operator, 2026-12-13).
 - 12-13 17:15 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-13 17:14 settle by ly:orch: hold lift
-
-## broker-test-tenter-store
-
-- 12-13 17:21 run-start by ly:DOBBY: started the run's first pass
-- 12-13 17:20 run-start by ly:DOBBY: started the run's first pass
-- 12-13 17:20 board-write by ly:orch: changed T8 broker-test-tenter-store: released, status draft → none
-- 12-13 17:15 board-write by ly:triage: changed T8 broker-test-tenter-store: handle E3 → T8, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage of note E3: a group of one, its work in the tented broker test, so a darn task with profile light
 
 ## U1 kwinplace-retile-trial
 
