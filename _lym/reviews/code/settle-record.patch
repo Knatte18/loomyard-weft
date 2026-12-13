@@ -1,0 +1,1023 @@
+diff --git a/docs/languages.md b/docs/languages.md
+index c714771be..e42fb723e 100644
+--- a/docs/languages.md
++++ b/docs/languages.md
+@@ -74,7 +74,10 @@ The `plan` group, each key absent for a language whose plans have none:
+   lym formats each file the task branch changed with the kind of the row whose source extensions hold the file's extension,
+   and commits the rewrite.
+   That step leaves a Go file under a `testdata` directory as it is.
+-  `lym loom fmt` runs an in-process kind over named files, whatever directory holds them.
++  A hub turns the step off with `gate.format: false`, set by `lym config gate --set format=false`;
++  it is on by default.
++  lym ships no verb that formats files on demand:
++  a file is formatted by hand with the language's own tool, such as `gofmt` or `ruff format`.
+ 
+ ## The session group
+ 
+diff --git a/docs/overview.md b/docs/overview.md
+index f9e5d03e7..87dbc3c67 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -456,7 +456,7 @@ github.com/Knatte18/loomyard/
+ ├── internal/weavercli/          Weaver's cobra module, mounted on the root: `lym weaver reset`
+ ├── internal/verifytree/         the one plan-verify function: clean-tree check, verified-tree record and running marker, used by landing, both webster gates and `lym webster verify`
+ ├── internal/verifyrun/          in-process shell-command runner behind `internal/verifytree` and webster's card-verify rerun
+-└── internal/sourceformat/       the formatter kinds' code and the format step a run's verify gates and build rows run: formats the files a branch changed, commits the rewrite and records the formatted trees a green pass carries to
++└── internal/sourceformat/       the formatter kinds' code and the format step a run's verify gates and build rows run: formats the files a branch changed, commits the rewrite and records the formatted trees a green pass carries to; `gate.format: false` turns the step off
+ ```
+ 
+ `cmd/lym` is `package main`;
+@@ -1684,13 +1684,8 @@ User-facing modules each get one `lym <module>` namespace:
+   The row verify gate refuses a notebook the branch changed that still holds them.
+   The same functions run as the lint steps that a `gate.yaml` gate key lists, such as the template's `card` key.
+   They run inside that key's `lym gate test` call.
+-  `fmt <file>...` rewrites each named source file inside the worktree to its language's canonical formatting in-process,
+-  the language row whose source extensions hold the file's extension picking the formatter.
+-  It refuses the whole call and writes nothing.
+-  A named path that is missing, outside the worktree, of an extension no language row holds, of a row with no in-process formatter, or unparsable triggers the refusal.
+-  The refusal names the worktree.
+-  `fmt` and `lint-comments` run from the anchored directory, any directory below it, or anywhere in the records sibling,
+-  and from each they act on the same worktree's code checkout.
++  `lint-comments` runs from the anchored directory, any directory below it, or anywhere in the records sibling,
++  and from each it acts on the same worktree's code checkout.
+   A review segment's escalation to the run's parent halts the run `awaiting`, the planned hand-off state:
+   it behaves like `blocked` for resume.
+   It spends no bounce budget, triggers no friction reflection and raises no anomaly.
+diff --git a/internal/gateslot/config.go b/internal/gateslot/config.go
+index 46ebf276f..066f62af5 100644
+--- a/internal/gateslot/config.go
++++ b/internal/gateslot/config.go
+@@ -53,6 +53,9 @@ type Config struct {
+ 	// PackageBudgetExempt holds the packages with a budget of their own above PackageBudgetSec, in file order.
+ 	// The load drops an entry whose budget is not above PackageBudgetSec, with a warning that it can go.
+ 	PackageBudgetExempt []BudgetExemption `yaml:"package_budget_exempt"`
++	// Format is whether a run formats and commits the source files its branch changed.
++	// The run does so before each verify gate and once a build row is done.
++	Format bool `yaml:"format"`
+ 	// Tiers are the declared test tiers keyed tier0, tier1, and so on.
+ 	Tiers map[string]Tier `yaml:"tiers"`
+ 	// Gates maps a gate key to the tiers and scope that site runs.
+@@ -212,6 +215,7 @@ type configFile struct {
+ 	PlanTier0BudgetSec int                   `yaml:"plan_tier0_budget_sec"`
+ 	PackageBudgetSec   int                   `yaml:"package_budget_sec"`
+ 	PackageBudget      []budgetExemptionFile `yaml:"package_budget_exempt"`
++	Format             bool                  `yaml:"format"`
+ 	Tiers              map[string]tierFile   `yaml:"tiers"`
+ 	Gates              map[string]yaml.Node  `yaml:"gates"`
+ 	Scoper             string                `yaml:"scoper"`
+@@ -249,6 +253,7 @@ func ConfigPerNameMaps() []string {
+ // So are `gate.package_budget_sec` and `gate.package_budget_exempt`, so no run's agent lifts its own package's budget.
+ // `gate.fixer_timeout_min` and `gate.memory_quit_mb` are cross-pair like `gate.busy_quit_sec`;
+ // a gate key's `fixer` sits inside `gate.gates`, a guard key.
++// `gate.format` is cross-pair too, since the formatting commit it switches lands with the change.
+ // `gate.tiers` and `gate.build` run any shell command in a task worktree, so they are executable.
+ // The gate lists, the scoper, the refused commands and the inert paths switch off or hollow a guard.
+ // `cli_wait_sec`, `go_parallel`, `guard_tier` and `test_map_max_age_days` are retired;
+@@ -274,6 +279,7 @@ func ConfigSpec() configengine.Spec {
+ 			"busy_quit_sec":         configengine.CategoryCrossPair,
+ 			"memory_quit_mb":        configengine.CategoryCrossPair,
+ 			"fixer_timeout_min":     configengine.CategoryCrossPair,
++			formatKey:               configengine.CategoryCrossPair,
+ 			"plan_tier0_budget_sec": configengine.CategoryGuard,
+ 			PackageBudgetSecKey:     configengine.CategoryGuard,
+ 			PackageBudgetExemptKey:  configengine.CategoryGuard,
+@@ -536,6 +542,7 @@ func decodeConfig(data []byte, machineLayerApplies bool, languages langtable.Tab
+ 		PlanTier0BudgetSec:  file.PlanTier0BudgetSec,
+ 		PackageBudgetSec:    file.PackageBudgetSec,
+ 		PackageBudgetExempt: exempt,
++		Format:              file.Format,
+ 		Tiers:               tiers,
+ 		Gates:               gates,
+ 		Scoper:              file.Scoper,
+diff --git a/internal/gateslot/config_test.go b/internal/gateslot/config_test.go
+index d87bd4176..ce875be89 100644
+--- a/internal/gateslot/config_test.go
++++ b/internal/gateslot/config_test.go
+@@ -74,7 +74,7 @@ func TestConfigSpec_SetNestedKeys(t *testing.T) {
+ }
+ 
+ var templateDefaults = Config{
+-	Slots: 2, BusyQuitSec: 120, MemoryQuitMB: 4096, FixerTimeoutMin: 30, PlanTier0BudgetSec: 60, PackageBudgetSec: 60,
++	Slots: 2, BusyQuitSec: 120, MemoryQuitMB: 4096, FixerTimeoutMin: 30, PlanTier0BudgetSec: 60, PackageBudgetSec: 60, Format: true,
+ 	Gates: map[string]GateKey{
+ 		"card":            {Tiers: []int{0}, Scope: "card", Lints: []string{"comments", "pattern"}, Fixer: "sonnet[medium]"},
+ 		"batch":           {Tiers: []int{0}, Scope: "card"},
+@@ -379,6 +379,7 @@ func TestLoadConfig(t *testing.T) {
+ 		{"retired report-step keys still load", baseKeys + "redundancy_budget_min: 10\nmutation_max_mutants: 40\n", hubWith(func(*Config) {}), ""},
+ 		{"busy_quit_sec zero turns the watchdog off", "slots: 2\nbusy_quit_sec: 0\n", hubWith(func(c *Config) { c.BusyQuitSec = 0 }), ""},
+ 		{"memory_quit_mb zero turns the memory guard off", "slots: 2\nmemory_quit_mb: 0\n", hubWith(func(c *Config) { c.MemoryQuitMB = 0 }), ""},
++		{"format false turns the format step off", baseKeys + "format: false\n", hubWith(func(c *Config) { c.Format = false }), ""},
+ 		{"negative memory_quit_mb", baseKeys + "memory_quit_mb: -1\n", Config{}, `config key "gate.memory_quit_mb": -1; want at least 0` + fixIt},
+ 		{"tier with memory_mb 0", baseKeys + `tiers: {tier0: {command: x, timeout_min: 5, counter: vstest, memory_mb: 0}}`, Config{}, `config key "gate.tiers.tier0.memory_mb": 0; want at least 1, or no memory_mb for a tier with no cap of its own` + fixIt},
+ 		{
+diff --git a/internal/gateslot/doc.go b/internal/gateslot/doc.go
+index de23c9fab..d3dd1ecb6 100644
+--- a/internal/gateslot/doc.go
++++ b/internal/gateslot/doc.go
+@@ -150,6 +150,8 @@
+ // An entry under a farm machine that is no mapping of tiers is refused, naming the per-farm form.
+ // `gate.farm.slots` is the run slots a start of the farm's server tells it to offer, 0 in the template.
+ // 0 keeps the count the farm derives from its hardware threads, and LoadConfig refuses a negative count.
++// `gate.format` is true in the template, and false turns a run's format step off.
++// The step formats and commits the source files a branch changed, before each verify gate and once a build row is done.
+ // LoadConfig reads the file strictly and refuses a retired key naming it.
+ // It also refuses an invalid or inconsistent tier, build, gate key or bound naming the key and `lym config gate`.
+ // An absent hub file is ErrConfigAbsent with the way forward `lym fabric reconcile`.
+diff --git a/internal/gateslot/keynames.go b/internal/gateslot/keynames.go
+index 599493d60..270a58b5f 100644
+--- a/internal/gateslot/keynames.go
++++ b/internal/gateslot/keynames.go
+@@ -10,6 +10,9 @@ const configModule = "gate"
+ // busyQuitSecKey is the gate.yaml key the CPU watchdog reads.
+ const busyQuitSecKey = "busy_quit_sec"
+ 
++// formatKey is the gate.yaml key that turns a run's format step on or off.
++const formatKey = "format"
++
+ // tiersKey is the gate.yaml key that holds the tiers.
+ const tiersKey = "tiers"
+ 
+diff --git a/internal/gateslot/template.yaml b/internal/gateslot/template.yaml
+index 974c31aec..67d623e36 100644
+--- a/internal/gateslot/template.yaml
++++ b/internal/gateslot/template.yaml
+@@ -4,6 +4,7 @@ memory_quit_mb: 4096  # megabytes a Go test binary that lym gate test runs may h
+ fixer_timeout_min: 30  # minutes a cold gate fixer may run before the call that spawned it stops waiting; it bounds the card gate's fixer and the row gate fixers, and webster's fix-verify keeps webster.recovery_timeout_min
+ plan_tier0_budget_sec: 60  # seconds a plan's new and changed tier0 tests may add to one tier0 run; the planner states each card's estimate in its test Intent and the plan review flags a plan past it; 0 sets no budget
+ package_budget_sec: 60  # seconds one Go test package may run in one tier run of lym gate test, its test binaries' run times summed over the run's go test commands, builds and cached results left out; a package the change touches that runs over its budget runs once more alone with the test cache off, and fails the call when that run is over too; one the change does not touch gets a notice; 0 turns the check off
++format: true  # before each verify gate of a run and once a build row is done, format the source files the task branch changed with each file's language formatter and commit the rewrite; false turns that step off and makes no formatting commit
+ 
+ # Go test packages whose budget is their own, each {package: <import path as go test -json names it>, budget_sec: <seconds>}; the list is written whole as one flow sequence, such as lym config gate --set 'package_budget_exempt=[{package: example.com/m/slow, budget_sec: 300}]'.
+ # An entry is a ceiling, not a lift: the package still fails past its own budget, so it cannot grow while it waits for its tests to be cut.
+diff --git a/internal/loomcli/arm.go b/internal/loomcli/arm.go
+index 3cf73c11f..9771801bf 100644
+--- a/internal/loomcli/arm.go
++++ b/internal/loomcli/arm.go
+@@ -66,8 +66,7 @@ func genericShedVerb(verb string) bool {
+ func (c *loomCLI) resolveRunID(location *lymcwd.Location, verb string, args []string) error {
+ 	runID := shedrun.SelfRunID
+ 	// insert-card's and remove-card's first positional is a card position.
+-	// fmt's arguments are the Go files to format, not a run-id.
+-	if len(args) > 0 && verb != "insert-card" && verb != "remove-card" && verb != "fmt" {
++	if len(args) > 0 && verb != "insert-card" && verb != "remove-card" {
+ 		runID = args[0]
+ 	}
+ 	c.runID = runID
+@@ -240,7 +239,7 @@ func (c *loomCLI) armServing(cwd string, verb string, args []string, servesLoomO
+ // From each it acts on the same checkout:
+ // a session anchored at the records sibling reaches the code it edits without changing directory.
+ func verbActsOnWorktreeFiles(name string) bool {
+-	return name == "fmt" || name == "lint-comments"
++	return name == "lint-comments"
+ }
+ 
+ // armAt resolves and records the addressed run-id.
+diff --git a/internal/loomcli/arm_seed_test.go b/internal/loomcli/arm_seed_test.go
+index 3a016d080..a7c0b7f69 100644
+--- a/internal/loomcli/arm_seed_test.go
++++ b/internal/loomcli/arm_seed_test.go
+@@ -57,9 +57,7 @@ func TestResolveRunID(t *testing.T) {
+ 		{name: "lint-pattern never refuses", verb: "lint-pattern"},
+ 		{name: "lint-tiers never refuses", verb: "lint-tiers"},
+ 		{name: "insert-card's position is not a run-id", verb: "insert-card", args: []string{"3", "slug"}, wantRunID: shedrun.SelfRunID},
+-		{name: "remove-card's position is not a run-id", verb: "remove-card", args: []string{"3"}, wantRunID: shedrun.SelfRunID},
+-		{name: "fmt's file arguments are not a run-id", verb: "fmt", args: []string{"internal/x/y.go"}, wantRunID: shedrun.SelfRunID},
+-	}
++		{name: "remove-card's position is not a run-id", verb: "remove-card", args: []string{"3"}, wantRunID: shedrun.SelfRunID}}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			loc := &lymcwd.Location{HubPath: t.TempDir(), WorktreeName: "pair", AnchorRel: "."}
+diff --git a/internal/loomcli/cli.go b/internal/loomcli/cli.go
+index 7576a34a3..13974711b 100644
+--- a/internal/loomcli/cli.go
++++ b/internal/loomcli/cli.go
+@@ -372,7 +372,7 @@ func inReviewGroup(cmd *cobra.Command) bool {
+ // That includes `step`, which drives a producer through `shedengine.Shed.Step`.
+ func verbUsesLightweightWiring(name string) bool {
+ 	switch name {
+-	case "status", "pause", "goto", "validate-discussion", "validate-plan", "validate-parts", "validate-description", "lint-comments", "lint-pattern", "lint-tiers", "strip-notebooks", "fmt", "commit-records", "insert-card", "remove-card", "restore-renumber", "raddle-propose", "raddle-approve":
++	case "status", "pause", "goto", "validate-discussion", "validate-plan", "validate-parts", "validate-description", "lint-comments", "lint-pattern", "lint-tiers", "strip-notebooks", "commit-records", "insert-card", "remove-card", "restore-renumber", "raddle-propose", "raddle-approve":
+ 		return true
+ 	default:
+ 		return false
+@@ -589,7 +589,7 @@ Example:
+ 	gotoVerb.Args = cobra.MaximumNArgs(1)
+ 	c.addGotoWhy(gotoVerb)
+ 
+-	parent.AddCommand(c.startCmd(), c.resumeCmd(), runVerb, stepVerb, statusVerb, pauseVerb, gotoVerb, c.validateDiscussionCmd(), c.validatePlanCmd(), c.validatePartsCmd(), c.joinPartsCmd(), c.insertCardCmd(), c.removeCardCmd(), c.restoreRenumberCmd(), c.validateDescriptionCmd(), c.lintCommentsCmd(), c.lintPatternCmd(), c.lintTiersCmd(), c.stripNotebooksCmd(), c.fmtCmd(), c.commitRecordsCmd(), c.prContinueCmd(), c.samplerDoneCmd(), c.raddleProposeCmd(), c.raddleApproveCmd(), c.circlingCmd(), c.decisionCmd(), c.parentReviewCmd(), c.peersCmd(), c.arbiterCmd(), c.checklistCmd(), c.driveCmd(), c.pusherCmd(), c.brokerRunCmd())
++	parent.AddCommand(c.startCmd(), c.resumeCmd(), runVerb, stepVerb, statusVerb, pauseVerb, gotoVerb, c.validateDiscussionCmd(), c.validatePlanCmd(), c.validatePartsCmd(), c.joinPartsCmd(), c.insertCardCmd(), c.removeCardCmd(), c.restoreRenumberCmd(), c.validateDescriptionCmd(), c.lintCommentsCmd(), c.lintPatternCmd(), c.lintTiersCmd(), c.stripNotebooksCmd(), c.commitRecordsCmd(), c.prContinueCmd(), c.samplerDoneCmd(), c.raddleProposeCmd(), c.raddleApproveCmd(), c.circlingCmd(), c.decisionCmd(), c.parentReviewCmd(), c.peersCmd(), c.arbiterCmd(), c.checklistCmd(), c.driveCmd(), c.pusherCmd(), c.brokerRunCmd())
+ 
+ 	return parent
+ }
+diff --git a/internal/loomcli/doc.go b/internal/loomcli/doc.go
+index d692cc760..b8dbe7dfd 100644
+--- a/internal/loomcli/doc.go
++++ b/internal/loomcli/doc.go
+@@ -186,24 +186,18 @@
+ // A failure undoes the call; one whose undo fails keeps the journal, and `restore-renumber` completes the undo from it.
+ // The restore discards any edit made to the journaled files since the interrupted call.
+ //
+-// # Format verb
+-//
+-// `lym loom fmt <file>...` rewrites each named source file in place to its language's canonical formatting.
+-// The language row whose source extensions hold the file's extension picks the formatter through its formatter kind;
+-// the verb runs only an in-process kind, Go's `go/format` form, with no `gofmt` binary.
+-// A path that is missing, outside the worktree, unreadable or unparseable refuses the whole call.
+-// So does a path of an extension no row holds or of a row with no in-process formatter.
+-// Such a call writes nothing, and its refusal names the worktree.
+-// lym also formats on its own in a run that records a parent branch:
++// # Format step
++//
++// A run that records a parent branch formats on its own:
+ // each verify gate first runs the format step, and a build row runs it once it reports Done.
++// The step reads `gate.format` at each run and formats nothing while it is false.
+ // The run's parent is told each language or file the step left unformatted.
+ // `internal/sourceformat` formats the files the task branch changed since its merge base.
+ // Every row of the shipped table takes part.
+ // It runs inside the tenter the worktree's code runs inside, then commits the rewrite.
+-// `fmt` and `lint-comments` run from the anchored directory, any directory below it, or anywhere in the records sibling.
+-// From each they act on the same worktree's code checkout;
+-// a relative path `fmt` is given resolves against the directory the caller stands in.
+-// A file already formatted is left untouched and unreported.
++//
++// `lint-comments` runs from the anchored directory, any directory below it, or anywhere in the records sibling.
++// From each it acts on the same worktree's code checkout.
+ //
+ // # Validate plan card checks
+ //
+diff --git a/internal/loomcli/fmtverb.go b/internal/loomcli/fmtverb.go
+deleted file mode 100644
+index 61d1bf6e1..000000000
+--- a/internal/loomcli/fmtverb.go
++++ /dev/null
+@@ -1,200 +0,0 @@
+-// fmtverb.go implements the `fmt` loom verb, which rewrites named source files in place to their in-process formatting,
+-// and the format step a run's verify gates and build rows run.
+-
+-package loomcli
+-
+-import (
+-	"bytes"
+-	"context"
+-	"errors"
+-	"fmt"
+-	"io/fs"
+-	"os"
+-	"path/filepath"
+-	"strings"
+-
+-	"github.com/Knatte18/loomyard/internal/clihelp"
+-	"github.com/Knatte18/loomyard/internal/gateslot"
+-	"github.com/Knatte18/loomyard/internal/hubgeom"
+-	"github.com/Knatte18/loomyard/internal/langtable"
+-	"github.com/Knatte18/loomyard/internal/lymcwd"
+-	"github.com/Knatte18/loomyard/internal/output"
+-	"github.com/Knatte18/loomyard/internal/sourceformat"
+-	"github.com/spf13/cobra"
+-)
+-
+-// formatStepOf returns the format step over the files the task branch changed since base.
+-// The step answers one note per language or file it left unformatted.
+-// It formats with every row of the shipped table, inside the tenter the worktree's code runs inside.
+-// It records the formatted trees in the gate directory the worktree's green record lives in.
+-func formatStepOf(location *lymcwd.Location) func(base string) ([]string, error) {
+-	step := sourceformat.Step{
+-		Root:      location.WorktreePath(),
+-		GateDir:   gateslot.WaitDir(location.AnchorPath()),
+-		Languages: langtable.Shipped(),
+-		Confine:   hubgeom.CodeRunConfiner(location),
+-	}
+-	return func(base string) ([]string, error) {
+-		report, err := step.Run(context.Background(), base)
+-		return report.Notes, err
+-	}
+-}
+-
+-// formatRewrite is one named file that passed every check, with its formatted form.
+-type formatRewrite struct {
+-	// resolved is the file's path with symlinks resolved, the path a write goes to.
+-	resolved string
+-	// named is the path as the caller wrote it.
+-	named string
+-	// formatted is the file's formatted form.
+-	formatted []byte
+-	// changed is whether formatted differs from the file's bytes.
+-	changed bool
+-}
+-
+-// planFormat checks and formats every path before the caller writes any.
+-// A relative path resolves against cwd.
+-// A path passes when its symlink-resolved form lies strictly inside the symlink-resolved root.
+-// Its extension must also be a source extension of a row of languages whose formatter kind formats in-process,
+-// and the file must read and parse.
+-// A passing path yields a formatRewrite.
+-// Every other path yields one refused entry, `<path as named>: <reason>`;
+-// an extension no row holds and a row with no in-process formatter are named in the reason.
+-func planFormat(languages langtable.Table, root, cwd string, paths []string) (rewrites []formatRewrite, refused []string) {
+-	resolvedRoot, rootErr := filepath.EvalSymlinks(root)
+-	for _, named := range paths {
+-		if rootErr != nil {
+-			refused = append(refused, fmt.Sprintf("%s: resolve worktree root: %v", named, rootErr))
+-			continue
+-		}
+-		joined := named
+-		if !filepath.IsAbs(joined) {
+-			joined = filepath.Join(cwd, joined)
+-		}
+-		resolved, err := filepath.EvalSymlinks(joined)
+-		if errors.Is(err, fs.ErrNotExist) {
+-			refused = append(refused, named+": no such file")
+-			continue
+-		}
+-		if err != nil {
+-			refused = append(refused, fmt.Sprintf("%s: %v", named, err))
+-			continue
+-		}
+-		if !strictlyInside(resolvedRoot, resolved) {
+-			refused = append(refused, named+": outside this worktree")
+-			continue
+-		}
+-		extension := filepath.Ext(resolved)
+-		if extension == "" {
+-			refused = append(refused, fmt.Sprintf("%s: has no extension, so no language row holds it and lym ships no formatter for it", named))
+-			continue
+-		}
+-		row, ok := languages.RowOfSourceExtension(extension)
+-		if !ok {
+-			refused = append(refused, fmt.Sprintf("%s: no language row holds the extension %q, so lym ships no formatter for it", named, extension))
+-			continue
+-		}
+-		formatSource := sourceformat.InProcess(row.Plan.Formatter)
+-		if formatSource == nil {
+-			refused = append(refused, fmt.Sprintf("%s: lym loom fmt has no in-process formatter for the %s language", named, row.Name))
+-			continue
+-		}
+-		source, err := os.ReadFile(resolved)
+-		if err != nil {
+-			refused = append(refused, fmt.Sprintf("%s: %v", named, err))
+-			continue
+-		}
+-		formatted, err := formatSource(source)
+-		if err != nil {
+-			refused = append(refused, fmt.Sprintf("%s: does not parse: %v", named, err))
+-			continue
+-		}
+-		rewrites = append(rewrites, formatRewrite{
+-			resolved:  resolved,
+-			named:     named,
+-			formatted: formatted,
+-			changed:   !bytes.Equal(formatted, source),
+-		})
+-	}
+-	return rewrites, refused
+-}
+-
+-// strictlyInside reports whether path lies below root, never equal to it.
+-func strictlyInside(root, path string) bool {
+-	rel, err := filepath.Rel(root, path)
+-	if err != nil {
+-		return false
+-	}
+-	return rel != "." && rel != ".." && !strings.HasPrefix(rel, ".."+string(filepath.Separator))
+-}
+-
+-// fmtCmd builds the `fmt` subcommand.
+-// It rewrites only source files the caller names inside its own worktree, and only to their formatter's form.
+-// It refuses a file of a language with no in-process formatter.
+-// It runs no binary.
+-func (c *loomCLI) fmtCmd() *cobra.Command {
+-	return &cobra.Command{
+-		Use:         "fmt <file>...",
+-		Short:       "rewrite named source files in place to their language's canonical formatting",
+-		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceOperator},
+-		Long: `fmt rewrites each named source file in place to its language's canonical
+-formatting, in-process, with no formatter binary. The file's extension picks
+-its language row, and the row's formatter kind picks the formatter: the verb
+-runs Go's go/format form, the one in-process kind. lym formats the files a run
+-changed on its own before a verify gate and after the build row, so the verb
+-formats a file on demand. It
+-runs from the worktree's anchored directory, any directory below it, or
+-anywhere in the worktree's records sibling, and from each it formats files of
+-the same worktree. A relative path resolves against the current directory.
+-Every file is checked and formatted before any is written: one path that does
+-not exist, lies outside the worktree, is of a language with no in-process
+-formatter or does not parse refuses the whole call and writes nothing, and the
+-refusal names the worktree.
+-The envelope's "changed" lists the files it rewrote; a file already formatted
+-is left untouched and unreported.
+-
+-Example:
+-  lym loom fmt internal/x/y.go
+-  lym loom fmt a.go b.go`,
+-		Args: cobra.ArbitraryArgs,
+-		RunE: func(cmd *cobra.Command, args []string) error {
+-			if clihelp.ShouldAbort(cmd.Context()) {
+-				return nil
+-			}
+-			out := cmd.OutOrStdout()
+-
+-			if len(args) == 0 {
+-				clihelp.SetExit(cmd.Context(), output.Err(out, `loom fmt: name at least one source file; way forward: run "lym loom fmt <file>..." with the files to format`))
+-				return nil
+-			}
+-
+-			rewrites, refused := planFormat(langtable.Shipped(), c.env.WorktreeRoot, c.cwd, args)
+-			if len(refused) > 0 {
+-				clihelp.SetExit(cmd.Context(), output.ErrFields(out, fmt.Sprintf(`loom fmt: refused a named file; way forward: name only files inside the worktree %s, of a language with an in-process formatter, that parse, then re-run "lym loom fmt"`, c.env.WorktreeRoot), map[string]any{
+-					"refused": refused,
+-				}))
+-				return nil
+-			}
+-
+-			changed := []string{}
+-			for _, rewrite := range rewrites {
+-				if !rewrite.changed {
+-					continue
+-				}
+-				if err := os.WriteFile(rewrite.resolved, rewrite.formatted, 0o644); err != nil {
+-					clihelp.SetExit(cmd.Context(), output.ErrFields(out, `loom fmt: write failed; way forward: re-run "lym loom fmt" with the same files once the write error is fixed; a formatted file is left untouched`, map[string]any{
+-						"written": changed,
+-						"failed":  fmt.Sprintf("%s: %v", rewrite.named, err),
+-					}))
+-					return nil
+-				}
+-				changed = append(changed, rewrite.named)
+-			}
+-
+-			clihelp.SetExit(cmd.Context(), output.Ok(out, map[string]any{
+-				"changed": changed,
+-			}))
+-			return nil
+-		},
+-	}
+-}
+diff --git a/internal/loomcli/fmtverb_test.go b/internal/loomcli/fmtverb_test.go
+deleted file mode 100644
+index d78f58825..000000000
+--- a/internal/loomcli/fmtverb_test.go
++++ /dev/null
+@@ -1,302 +0,0 @@
+-// fmtverb_test.go covers the `fmt` loom verb over a temporary worktree, with no git repository behind it.
+-
+-package loomcli
+-
+-import (
+-	"bytes"
+-	"os"
+-	"path/filepath"
+-	"runtime"
+-	"slices"
+-	"strings"
+-	"testing"
+-	"time"
+-
+-	"github.com/Knatte18/loomyard/internal/clihelp"
+-	"github.com/Knatte18/loomyard/internal/shedrecipe"
+-	"github.com/Knatte18/loomyard/internal/testkit/envelope"
+-	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+-)
+-
+-const (
+-	misformattedGo = "package p\nfunc  F( ) {}\n"
+-	formattedGo    = "package p\n\nfunc F() {}\n"
+-)
+-
+-// TestFmtCmd drives fmtCmd over a temporary worktree.
+-// The receiver is set the way the pre-run leaves it: only env.WorktreeRoot and cwd set.
+-func TestFmtCmd(t *testing.T) {
+-	tiergate.Require(t, 0)
+-	t.Parallel()
+-
+-	newWorktree := func(t *testing.T) string {
+-		t.Helper()
+-		dir, err := filepath.EvalSymlinks(t.TempDir())
+-		if err != nil {
+-			t.Fatalf("EvalSymlinks: %v", err)
+-		}
+-		return dir
+-	}
+-	write := func(t *testing.T, path, content string, mode os.FileMode) {
+-		t.Helper()
+-		if err := os.WriteFile(path, []byte(content), mode); err != nil {
+-			t.Fatalf("WriteFile(%s): %v", path, err)
+-		}
+-	}
+-	read := func(t *testing.T, path string) string {
+-		t.Helper()
+-		got, err := os.ReadFile(path)
+-		if err != nil {
+-			t.Fatalf("ReadFile(%s): %v", path, err)
+-		}
+-		return string(got)
+-	}
+-	run := func(t *testing.T, root, cwd string, args ...string) (int, envelope.Envelope) {
+-		t.Helper()
+-		c := &loomCLI{env: shedrecipe.Env{WorktreeRoot: root}, cwd: cwd}
+-		var out bytes.Buffer
+-		exitCode := clihelp.Execute(c.fmtCmd(), &out, args)
+-		return exitCode, envelope.Decode(t, out.String())
+-	}
+-	stringList := func(t *testing.T, env envelope.Envelope, key string) []string {
+-		t.Helper()
+-		raw, _ := env.Raw[key].([]any)
+-		got := make([]string, 0, len(raw))
+-		for _, item := range raw {
+-			got = append(got, item.(string))
+-		}
+-		return got
+-	}
+-
+-	t.Run("a misformatted file is rewritten, keeps its mode and is the one changed entry", func(t *testing.T) {
+-		t.Parallel()
+-		dir := newWorktree(t)
+-		path := filepath.Join(dir, "a.go")
+-		write(t, path, misformattedGo, 0o600)
+-
+-		exitCode, env := run(t, dir, dir, path)
+-
+-		if exitCode != 0 || !env.OK {
+-			t.Fatalf("exit code = %d, ok = %v, error = %q; want 0, true", exitCode, env.OK, env.Error)
+-		}
+-		if got := stringList(t, env, "changed"); !slices.Equal(got, []string{path}) {
+-			t.Errorf("changed = %v; want [%s]", got, path)
+-		}
+-		if got := read(t, path); got != formattedGo {
+-			t.Errorf("file = %q; want %q", got, formattedGo)
+-		}
+-		if runtime.GOOS != "windows" {
+-			info, err := os.Stat(path)
+-			if err != nil {
+-				t.Fatalf("Stat: %v", err)
+-			}
+-			if info.Mode().Perm() != 0o600 {
+-				t.Errorf("mode = %v; want 0600", info.Mode().Perm())
+-			}
+-		}
+-	})
+-
+-	t.Run("an already formatted file keeps its bytes and modification time and is not reported", func(t *testing.T) {
+-		t.Parallel()
+-		dir := newWorktree(t)
+-		path := filepath.Join(dir, "a.go")
+-		write(t, path, formattedGo, 0o644)
+-		past := time.Now().Add(-time.Hour).Truncate(time.Second)
+-		if err := os.Chtimes(path, past, past); err != nil {
+-			t.Fatalf("Chtimes: %v", err)
+-		}
+-
+-		exitCode, env := run(t, dir, dir, path)
+-
+-		if exitCode != 0 || !env.OK {
+-			t.Fatalf("exit code = %d, ok = %v, error = %q; want 0, true", exitCode, env.OK, env.Error)
+-		}
+-		if got := stringList(t, env, "changed"); len(got) != 0 {
+-			t.Errorf("changed = %v; want empty", got)
+-		}
+-		info, err := os.Stat(path)
+-		if err != nil {
+-			t.Fatalf("Stat: %v", err)
+-		}
+-		if !info.ModTime().Equal(past) {
+-			t.Errorf("modification time = %v; want %v", info.ModTime(), past)
+-		}
+-		if got := read(t, path); got != formattedGo {
+-			t.Errorf("file = %q; want %q", got, formattedGo)
+-		}
+-	})
+-
+-	t.Run("a relative path resolves against the cwd", func(t *testing.T) {
+-		t.Parallel()
+-		dir := newWorktree(t)
+-		sub := filepath.Join(dir, "sub")
+-		if err := os.Mkdir(sub, 0o755); err != nil {
+-			t.Fatalf("Mkdir: %v", err)
+-		}
+-		write(t, filepath.Join(sub, "a.go"), misformattedGo, 0o644)
+-
+-		exitCode, env := run(t, dir, sub, "a.go")
+-
+-		if exitCode != 0 || !env.OK {
+-			t.Fatalf("exit code = %d, ok = %v, error = %q; want 0, true", exitCode, env.OK, env.Error)
+-		}
+-		if got := stringList(t, env, "changed"); !slices.Equal(got, []string{"a.go"}) {
+-			t.Errorf("changed = %v; want [a.go]", got)
+-		}
+-		if got := read(t, filepath.Join(sub, "a.go")); got != formattedGo {
+-			t.Errorf("file = %q; want %q", got, formattedGo)
+-		}
+-	})
+-
+-	t.Run("no file named refuses with its way forward", func(t *testing.T) {
+-		t.Parallel()
+-		dir := newWorktree(t)
+-
+-		exitCode, env := run(t, dir, dir)
+-
+-		if exitCode != 1 || env.OK {
+-			t.Fatalf("exit code = %d, ok = %v; want 1, false", exitCode, env.OK)
+-		}
+-		if want := `way forward: run "lym loom fmt <file>..." with the files to format`; !strings.HasSuffix(env.Error, want) {
+-			t.Errorf("error = %q; want it to end %q", env.Error, want)
+-		}
+-	})
+-
+-	refusals := []struct {
+-		name string
+-		// setup creates the refused files under dir.
+-		// It returns the arguments naming them and the refused entries wanted, in order.
+-		setup func(t *testing.T, dir string) (args []string, wantRefused []string)
+-	}{
+-		{
+-			name: "a path of an extension no language row holds",
+-			setup: func(t *testing.T, dir string) ([]string, []string) {
+-				write(t, filepath.Join(dir, "notes.txt"), "x", 0o644)
+-				return []string{"notes.txt"}, []string{`notes.txt: no language row holds the extension ".txt", so lym ships no formatter for it`}
+-			},
+-		},
+-		{
+-			name: "a path of a language row whose formatter kind runs a program",
+-			setup: func(t *testing.T, dir string) ([]string, []string) {
+-				write(t, filepath.Join(dir, "Program.cs"), "class P {}\n", 0o644)
+-				return []string{"Program.cs"}, []string{"Program.cs: lym loom fmt has no in-process formatter for the dotnet language"}
+-			},
+-		},
+-		{
+-			name: "a path outside the worktree",
+-			setup: func(t *testing.T, dir string) ([]string, []string) {
+-				outside := filepath.Join(newWorktree(t), "o.go")
+-				write(t, outside, formattedGo, 0o644)
+-				return []string{outside}, []string{outside + ": outside this worktree"}
+-			},
+-		},
+-		{
+-			name: "a symlink resolving outside the worktree",
+-			setup: func(t *testing.T, dir string) ([]string, []string) {
+-				outside := filepath.Join(newWorktree(t), "o.go")
+-				write(t, outside, formattedGo, 0o644)
+-				if err := os.Symlink(outside, filepath.Join(dir, "link.go")); err != nil {
+-					t.Skipf("symlink not permitted on this platform: %v", err)
+-				}
+-				return []string{"link.go"}, []string{"link.go: outside this worktree"}
+-			},
+-		},
+-		{
+-			name: "an unparsable file",
+-			setup: func(t *testing.T, dir string) ([]string, []string) {
+-				write(t, filepath.Join(dir, "bad.go"), "package p\nfunc (", 0o644)
+-				return []string{"bad.go"}, []string{"bad.go: does not parse: "}
+-			},
+-		},
+-		{
+-			name: "a nonexistent go path",
+-			setup: func(t *testing.T, dir string) ([]string, []string) {
+-				return []string{"missing.go"}, []string{"missing.go: no such file"}
+-			},
+-		},
+-		{
+-			name: "a directory named dir.go",
+-			setup: func(t *testing.T, dir string) ([]string, []string) {
+-				if err := os.Mkdir(filepath.Join(dir, "dir.go"), 0o755); err != nil {
+-					t.Fatalf("Mkdir: %v", err)
+-				}
+-				return []string{"dir.go"}, []string{"dir.go: "}
+-			},
+-		},
+-		{
+-			name: "a non-go path and an unparsable file together",
+-			setup: func(t *testing.T, dir string) ([]string, []string) {
+-				write(t, filepath.Join(dir, "notes.txt"), "x", 0o644)
+-				write(t, filepath.Join(dir, "bad.go"), "package p\nfunc (", 0o644)
+-				return []string{"notes.txt", "bad.go"}, []string{`notes.txt: no language row holds the extension ".txt"`, "bad.go: does not parse: "}
+-			},
+-		},
+-	}
+-	for _, tt := range refusals {
+-		t.Run(tt.name+" refuses the whole call and leaves a misformatted file unwritten", func(t *testing.T) {
+-			t.Parallel()
+-			dir := newWorktree(t)
+-			good := filepath.Join(dir, "good.go")
+-			write(t, good, misformattedGo, 0o644)
+-			args, wantRefused := tt.setup(t, dir)
+-
+-			exitCode, env := run(t, dir, dir, append([]string{"good.go"}, args...)...)
+-
+-			if exitCode != 1 || env.OK {
+-				t.Fatalf("exit code = %d, ok = %v; want 1, false", exitCode, env.OK)
+-			}
+-			wantEnd := `way forward: name only files inside the worktree ` + dir + `, of a language with an in-process formatter, that parse, then re-run "lym loom fmt"`
+-			if !strings.HasSuffix(env.Error, wantEnd) {
+-				t.Errorf("error = %q; want it to end %q", env.Error, wantEnd)
+-			}
+-			refused := stringList(t, env, "refused")
+-			if len(refused) != len(wantRefused) {
+-				t.Fatalf("refused = %v; want %d entries starting %v", refused, len(wantRefused), wantRefused)
+-			}
+-			for i, want := range wantRefused {
+-				if !strings.HasPrefix(refused[i], want) {
+-					t.Errorf("refused[%d] = %q; want prefix %q", i, refused[i], want)
+-				}
+-			}
+-			if got := read(t, good); got != misformattedGo {
+-				t.Errorf("good.go = %q; want it left as %q", got, misformattedGo)
+-			}
+-		})
+-	}
+-
+-	if runtime.GOOS != "windows" {
+-		t.Run("a write that fails partway reports the files written and the one that failed", func(t *testing.T) {
+-			t.Parallel()
+-			if os.Geteuid() == 0 {
+-				t.Skip("file mode bits do not bind root")
+-			}
+-			dir := newWorktree(t)
+-			first := filepath.Join(dir, "first.go")
+-			second := filepath.Join(dir, "second.go")
+-			write(t, first, misformattedGo, 0o644)
+-			write(t, second, misformattedGo, 0o444)
+-
+-			exitCode, env := run(t, dir, dir, "first.go", "second.go")
+-
+-			if exitCode != 1 || env.OK {
+-				t.Fatalf("exit code = %d, ok = %v; want 1, false", exitCode, env.OK)
+-			}
+-			wantEnd := `way forward: re-run "lym loom fmt" with the same files once the write error is fixed; a formatted file is left untouched`
+-			if !strings.HasSuffix(env.Error, wantEnd) {
+-				t.Errorf("error = %q; want it to end %q", env.Error, wantEnd)
+-			}
+-			if got := stringList(t, env, "written"); !slices.Equal(got, []string{"first.go"}) {
+-				t.Errorf("written = %v; want [first.go]", got)
+-			}
+-			if failed, _ := env.Raw["failed"].(string); !strings.HasPrefix(failed, "second.go: ") {
+-				t.Errorf("failed = %q; want it to name second.go", failed)
+-			}
+-			if got := read(t, first); got != formattedGo {
+-				t.Errorf("first.go = %q; want %q", got, formattedGo)
+-			}
+-			if got := read(t, second); got != misformattedGo {
+-				t.Errorf("second.go = %q; want it left as %q", got, misformattedGo)
+-			}
+-		})
+-	}
+-}
+diff --git a/internal/loomcli/formatstep.go b/internal/loomcli/formatstep.go
+new file mode 100644
+index 000000000..e9157cbe5
+--- /dev/null
++++ b/internal/loomcli/formatstep.go
+@@ -0,0 +1,53 @@
++// formatstep.go builds the format step a run's verify gates and build rows run, behind the hub's `gate.format` key.
++
++package loomcli
++
++import (
++	"context"
++	"errors"
++
++	"github.com/Knatte18/loomyard/internal/configengine"
++	"github.com/Knatte18/loomyard/internal/fabricengine"
++	"github.com/Knatte18/loomyard/internal/gateslot"
++	"github.com/Knatte18/loomyard/internal/hubgeom"
++	"github.com/Knatte18/loomyard/internal/langtable"
++	"github.com/Knatte18/loomyard/internal/lymcwd"
++	"github.com/Knatte18/loomyard/internal/sourceformat"
++)
++
++// formatStepOf returns the format step over the files the task branch changed since base.
++// The step answers one note per language or file it left unformatted.
++// It formats with every row of the shipped table, inside the tenter the worktree's code runs inside.
++// It records the formatted trees in the gate directory the worktree's green record lives in.
++// It formats nothing while the hub's `gate.format` is false.
++func formatStepOf(location *lymcwd.Location) func(base string) ([]string, error) {
++	step := sourceformat.Step{
++		Root:      location.WorktreePath(),
++		GateDir:   gateslot.WaitDir(location.AnchorPath()),
++		Languages: langtable.Shipped(),
++		Confine:   hubgeom.CodeRunConfiner(location),
++	}
++	return switchedByGateFormat(fabricengine.ConfigDirs(location), func(base string) ([]string, error) {
++		report, err := step.Run(context.Background(), base)
++		return report.Notes, err
++	})
++}
++
++// switchedByGateFormat returns format behind the `gate.format` key of the gate config over dirs.
++// It loads the config at each call, so a key change reaches a running row's next arrival.
++// While the key is false the step formats nothing and answers no note.
++// A hub with no gate config formats, since the key is on by default;
++// any other refusal of the load is returned, and nothing is formatted.
++func switchedByGateFormat(dirs configengine.Dirs, format func(base string) ([]string, error)) func(base string) ([]string, error) {
++	return func(base string) ([]string, error) {
++		cfg, err := gateslot.LoadConfig(dirs)
++		switch {
++		case errors.Is(err, gateslot.ErrConfigAbsent):
++		case err != nil:
++			return nil, err
++		case !cfg.Format:
++			return nil, nil
++		}
++		return format(base)
++	}
++}
+diff --git a/internal/loomcli/formatstep_test.go b/internal/loomcli/formatstep_test.go
+new file mode 100644
+index 000000000..5cec3160c
+--- /dev/null
++++ b/internal/loomcli/formatstep_test.go
+@@ -0,0 +1,59 @@
++// formatstep_test.go covers the gate.format switch over the format step, with no git repository behind it.
++
++package loomcli
++
++import (
++	"os"
++	"path/filepath"
++	"slices"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/configengine"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// TestSwitchedByGateFormat pins the gate.format switch over the format step:
++// the step runs unless the hub's gate config sets the key false, and a gate config that does not load runs no step.
++func TestSwitchedByGateFormat(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	tests := []struct {
++		name string
++		// gateYAML is the hub's gate.yaml; empty writes none.
++		gateYAML  string
++		wantNotes []string
++		wantErr   bool
++	}{
++		{"NoGateConfig", "", []string{"formatted since base"}, false},
++		{"KeyOnByDefault", "slots: 2\n", []string{"formatted since base"}, false},
++		{"KeyFalse", "slots: 2\nformat: false\n", nil, false},
++		{"ConfigRefused", "slots: 0\n", nil, true},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			board := t.TempDir()
++			if tt.gateYAML != "" {
++				path := configengine.ConfigFile(board, "gate")
++				if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
++					t.Fatal(err)
++				}
++				if err := os.WriteFile(path, []byte(tt.gateYAML), 0o644); err != nil {
++					t.Fatal(err)
++				}
++			}
++			step := switchedByGateFormat(configengine.Dirs{Anchor: t.TempDir(), Board: board}, func(base string) ([]string, error) {
++				return []string{"formatted since " + base}, nil
++			})
++
++			notes, err := step("base")
++			if (err != nil) != tt.wantErr {
++				t.Errorf("step(base) error = %v; want error %v", err, tt.wantErr)
++			}
++			if !slices.Equal(notes, tt.wantNotes) {
++				t.Errorf("step(base) = %q; want %q", notes, tt.wantNotes)
++			}
++		})
++	}
++}
+diff --git a/internal/loomcli/wiring_test.go b/internal/loomcli/wiring_test.go
+index 028a19a41..38e44fcdd 100644
+--- a/internal/loomcli/wiring_test.go
++++ b/internal/loomcli/wiring_test.go
+@@ -844,7 +844,6 @@ func TestVerbUsesLightweightWiring(t *testing.T) {
+ 		{"LintPattern", "lint-pattern", true},
+ 		{"LintTiers", "lint-tiers", true},
+ 		{"StripNotebooks", "strip-notebooks", true},
+-		{"Fmt", "fmt", true},
+ 		{"InsertCard", "insert-card", true},
+ 		{"RemoveCard", "remove-card", true},
+ 		{"RestoreRenumber", "restore-renumber", true},
+diff --git a/internal/loomcli/wiringfamily_pairhub_test.go b/internal/loomcli/wiringfamily_pairhub_test.go
+index b0951fb92..ff1b44eda 100644
+--- a/internal/loomcli/wiringfamily_pairhub_test.go
++++ b/internal/loomcli/wiringfamily_pairhub_test.go
+@@ -451,85 +451,21 @@ func wiringWebsterParentBranch(t *testing.T) {
+ 	}
+ }
+ 
+-// wiringArmWorktreeFileVerbs arms fmt and lint-comments with the cwd at a worktree's records sibling.
+-// Both act on the code checkout beside it, over a pair hub copy of their own.
+-// fmt rewrites a checkout file named by its absolute path, and lint-comments names the checkout as its worktree.
+-// Armed below the anchor, fmt reads a relative path from the caller's directory.
+-// The steps commit and write files, so they run in order over the copy.
++// wiringArmWorktreeFileVerbs arms lint-comments with the cwd at a worktree's records sibling.
++// Over a pair hub copy of its own, the verb acts on the code checkout beside it and names the checkout as its worktree.
+ func wiringArmWorktreeFileVerbs(t *testing.T) {
+ 	hub, _ := wiringPairHub(t)
+ 	root := hub.PairCodeWorktree(hubforge.TemplatePairSlug)
+ 	sibling := hub.PairRecordsSibling(hubforge.TemplatePairSlug)
+-	write := func(path, content string) {
+-		t.Helper()
+-		if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
+-			t.Fatalf("WriteFile(%s): %v", path, err)
+-		}
+-	}
+-	write(filepath.Join(root, "clean.go"), formattedGo)
+-	gitkit.Git(t, root, "add", "-A")
+-	gitkit.Git(t, root, "commit", "-q", "-m", "clean")
+-	misformatted := filepath.Join(root, "b.go")
+-	write(misformatted, misformattedGo)
+ 
+-	execute := func(t *testing.T, cwd, verb string, args ...string) (int, envelope.Envelope) {
+-		t.Helper()
++	t.Run("LintCommentsLintsTheCheckout", func(t *testing.T) {
+ 		c := newLoomCLI()
+-		if _, err := c.arm(cwd, verb, args); err != nil {
+-			t.Fatalf("arm(%s, %q) = %v; want nil", cwd, verb, err)
+-		}
+-		cmd := c.fmtCmd()
+-		if verb == "lint-comments" {
+-			cmd = c.lintCommentsCmd()
++		if _, err := c.arm(sibling, "lint-comments", nil); err != nil {
++			t.Fatalf("arm(%s, lint-comments) = %v; want nil", sibling, err)
+ 		}
+ 		var out bytes.Buffer
+-		exitCode := clihelp.Execute(cmd, &out, args)
+-		return exitCode, envelope.Decode(t, out.String())
+-	}
+-
+-	t.Run("FmtRewritesAFileOfTheCheckout", func(t *testing.T) {
+-		exitCode, env := execute(t, sibling, "fmt", misformatted)
+-
+-		if exitCode != 0 || !env.OK {
+-			t.Fatalf("exit code = %d, ok = %v, error = %q; want 0, true", exitCode, env.OK, env.Error)
+-		}
+-		got, err := os.ReadFile(misformatted)
+-		if err != nil {
+-			t.Fatalf("ReadFile(%s): %v", misformatted, err)
+-		}
+-		if string(got) != formattedGo {
+-			t.Errorf("b.go = %q; want %q", got, formattedGo)
+-		}
+-	})
+-
+-	t.Run("FmtReadsARelativePathFromTheCallersDirectory", func(t *testing.T) {
+-		sub := filepath.Join(root, "sub")
+-		if err := os.Mkdir(sub, 0o755); err != nil {
+-			t.Fatalf("Mkdir(%s): %v", sub, err)
+-		}
+-		below := filepath.Join(sub, "a.go")
+-		atAnchor := filepath.Join(root, "a.go")
+-		write(below, misformattedGo)
+-		write(atAnchor, misformattedGo)
+-
+-		exitCode, env := execute(t, sub, "fmt", "a.go")
+-
+-		if exitCode != 0 || !env.OK {
+-			t.Fatalf("exit code = %d, ok = %v, error = %q; want 0, true", exitCode, env.OK, env.Error)
+-		}
+-		for path, want := range map[string]string{below: formattedGo, atAnchor: misformattedGo} {
+-			got, err := os.ReadFile(path)
+-			if err != nil {
+-				t.Fatalf("ReadFile(%s): %v", path, err)
+-			}
+-			if string(got) != want {
+-				t.Errorf("%s = %q; want %q", path, got, want)
+-			}
+-		}
+-	})
+-
+-	t.Run("LintCommentsLintsTheCheckout", func(t *testing.T) {
+-		exitCode, env := execute(t, sibling, "lint-comments")
++		exitCode := clihelp.Execute(c.lintCommentsCmd(), &out, nil)
++		env := envelope.Decode(t, out.String())
+ 
+ 		if exitCode != 0 || !env.OK {
+ 			t.Fatalf("exit code = %d, ok = %v, error = %q; want 0, true", exitCode, env.OK, env.Error)
+diff --git a/internal/sourceformat/format.go b/internal/sourceformat/format.go
+index 3511b6181..1745a1478 100644
+--- a/internal/sourceformat/format.go
++++ b/internal/sourceformat/format.go
+@@ -57,11 +57,6 @@ func underTestdata(file string) bool {
+ 	return slices.Contains(strings.Split(file, "/"), "testdata")
+ }
+ 
+-// InProcess returns the in-process formatter of kind, nil for a kind that runs a program or ships no formatter.
+-func InProcess(kind langtable.FormatterKind) func(source []byte) ([]byte, error) {
+-	return formatters[kind].source
+-}
+-
+ // Request names the files one Format call rewrites.
+ type Request struct {
+ 	// Root is the worktree's absolute root; each formatting program runs from it.
+diff --git a/pattern/PATTERN-cwd-resolution.md b/pattern/PATTERN-cwd-resolution.md
+index 1e449c7ad..1eb20292a 100644
+--- a/pattern/PATTERN-cwd-resolution.md
++++ b/pattern/PATTERN-cwd-resolution.md
+@@ -6,7 +6,7 @@
+ - `Resolve` requires cwd to be a git worktree root and to equal `Join(worktreeRoot, AnchorRel)`.
+ - `ResolveWithin` accepts cwd at or below `Join(worktreeRoot, AnchorRel)` or anywhere in the records sibling.
+   Only a verb a session runs from wherever its harness moved the cwd calls it,
+-  and only one that reads, or rewrites only files its caller names inside the worktree, as `lym loom fmt` does.
++  and only one that reads, or rewrites only files its caller names inside the worktree.
+ - It exposes only `RepoName`, `HubPath`, `WorktreeName`, `AnchorRel`, `WorktreePath()` and `AnchorPath()`.
+ - Every cwd or worktree-root query goes through `lymcwd.Getwd()` or `Resolve()`;
+   raw `os.Getwd` and `git rev-parse --show-toplevel` are banned elsewhere.
