@@ -1,0 +1,17 @@
+{
+  "fix_scope": "overlay",
+  "target_paths": [
+    "_lym/plan"
+  ],
+  "target_id": "67ac02761af6aee875799ada764ed7b8d00831579c0d10b9eeec62d4267e7b80",
+  "added_decisions": [
+    {
+      "title": "The git request's caller text is stated in PATTERN-strand-broker",
+      "digest": "8ba846bb114ee63f18d9840e4906dfb7f166815ee7e628f61279ee308188c56d"
+    },
+    {
+      "title": "The shim grant comes through tenter's lym-agent test data",
+      "digest": "a5003c81e47342c6b86ed2aba93bcf8ae5f9261e97128908d25862a4a9ac8da5"
+    }
+  ]
+}
