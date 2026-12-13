@@ -1,0 +1,12 @@
+{
+  "verdict": "resume",
+  "reason": "Error stop at Dependency-Await (clear the plan-ahead mark): the board push was deferred by a held board lock,\nleaving the board repo ahead of origin. The tackler handed back recommending `lym board sync` then a re-run.\nI checked the board repo (/home/knatte/Code/loomyard-LYMHUB/_bolt) read-only now: local main and origin/main are\nboth 0e66036488d9b9b1625c675b5dad958f3d779ba9, `ls-remote origin refs/heads/main` returns the same tip,\norigin/main..main counts 0 commits, and the commit the tackler saw ahead (883c24932c) is an ancestor of origin/main.\nThe board pusher spawned at the failed step drained the deferred push, so the condition the error names is cleared\nand the sync the tackler recommended is no longer needed. This is an operational stop, not a design call, so no\ndecision is recorded; at an error stop there are no repair verbs. A plain re-run of Dependency-Await is safe.\nThe worktree is clean at 029e760bb15f2b2b6dca2c7e184c609dd47bd184 on branch tent-git-host-runs; no commit was made.",
+  "question": "",
+  "goto": "Dependency-Await",
+  "verbs": [],
+  "cause": "",
+  "attempt": 2,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/tent-git-host-runs/_lym/shed/tent-git-host-runs/arbiter/attempt-2",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/tent-git-host-runs/_lym/shed/tent-git-host-runs/arbiter/attempt-2/verdict.yaml",
+  "relaunch": "lym shed step tent-git-host-runs --until-stop --arbiter-attempt 2"
+}

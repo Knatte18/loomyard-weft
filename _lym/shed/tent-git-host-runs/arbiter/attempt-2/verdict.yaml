@@ -1,0 +1,13 @@
+verdict: resume
+reason: |-
+  Error stop at Dependency-Await (clear the plan-ahead mark): the board push was deferred by a held board lock,
+  leaving the board repo ahead of origin. The tackler handed back recommending `lym board sync` then a re-run.
+  I checked the board repo (/home/knatte/Code/loomyard-LYMHUB/_bolt) read-only now: local main and origin/main are
+  both 0e66036488d9b9b1625c675b5dad958f3d779ba9, `ls-remote origin refs/heads/main` returns the same tip,
+  origin/main..main counts 0 commits, and the commit the tackler saw ahead (883c24932c) is an ancestor of origin/main.
+  The board pusher spawned at the failed step drained the deferred push, so the condition the error names is cleared
+  and the sync the tackler recommended is no longer needed. This is an operational stop, not a design call, so no
+  decision is recorded; at an error stop there are no repair verbs. A plain re-run of Dependency-Await is safe.
+  The worktree is clean at 029e760bb15f2b2b6dca2c7e184c609dd47bd184 on branch tent-git-host-runs; no commit was made.
+verbs: []
+goto: Dependency-Await

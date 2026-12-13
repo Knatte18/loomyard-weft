@@ -1,0 +1,10 @@
+verdict: hand-back
+reason: |
+  The stop is a producer error at Dependency-Await: clear the plan-ahead mark. The board push was deferred because a board lock was held, and the board is still ahead of origin. The error names the fix as `lym board sync`, then a re-run of the verb.
+  The cause is clear from the logs. The step's trace 3bdd68ad2e32df0a (trace log, lines 2-15) shows a board pusher spawned at 19:40:22.728 (pid 2547059) and the refusal at 19:40:22.745. An earlier step, trace d21df9a6e659827c, was refused with the same error at 19:40:01 (driver.log line 2), so the error recurred on the driver's re-step. A re-launch alone is not settled by what I read. The error says the board must be synced first. Running `lym board sync` changes run state, and I may not run it. Read-only git check of the board repo at /home/knatte/Code/loomyard-LYMHUB/_bolt: origin/main and ls-remote both show 0ec0b1bab909b986fe07953c66cff8dfc88ba031, and local `main` (883c24932c3edbbe1ed541750bd7a1de165241ed) has 1 commit not on origin. That matches "board still ahead of origin".
+question: |
+  The Dependency-Await row failed because the board is still one commit ahead of origin (local main 883c2493 is not on origin/main 0ec0b1ba), and a held board lock deferred the push. Options:
+  1. (Recommended) Run `lym board sync` in the board repo (/home/knatte/Code/loomyard-LYMHUB/_bolt), confirm the board is no longer ahead of origin, then resume the run at Dependency-Await. The error names this exact fix, and it clears the condition that made both refusals identical.
+  2. Resume at Dependency-Await now without syncing. The board pusher from trace 3bdd68ad2e32df0a may have drained the lock by then, but the error names the sync as the fix, so a second refusal is likely.
+  3. Hold the run and investigate why the board lock was held during two consecutive pushes (pusher pids 2542987 and 2547079 both ran in the same window).
+  One answer settles the stop: option 1 is the recommendation.

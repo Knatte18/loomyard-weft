@@ -1,0 +1,20 @@
+{
+  "number": 2,
+  "stop_key": {
+    "current_producer": "Dependency-Await",
+    "history_length": 19,
+    "state": "failed"
+  },
+  "pause_before": "",
+  "pause_after": "",
+  "spawned_at": "2026-12-13T19:40:49.37393651+01:00",
+  "deadline": "2026-12-13T20:10:49.37393651+01:00",
+  "strand_guid": "7b9baf9432740926ed9c736ae965e002",
+  "envelope_path": "/home/knatte/Code/loomyard-LYMHUB/tent-git-host-runs/_lym/shed/tent-git-host-runs/drive-reports/drive-envelope-20261213-194022-1779.json",
+  "report_path": "/home/knatte/Code/loomyard-LYMHUB/tent-git-host-runs/_lym/shed/tent-git-host-runs/drive-reports/drive-report-20261213-194049-e57c.md",
+  "snapshot": {
+    "head": "029e760bb15f2b2b6dca2c7e184c609dd47bd184",
+    "branch": "tent-git-host-runs",
+    "dirty": {}
+  }
+}

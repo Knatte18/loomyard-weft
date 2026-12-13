@@ -1,9 +1,8 @@
 {
   "current_producer": "Dependency-Await",
-  "state": "paused",
+  "state": "running",
   "error": "",
   "pause_requested": false,
-  "pause_reason": "re-launched onto Dependency-Await",
   "activity": {
     "now": "Dependency-Await",
     "last": "Dependency-Await → goto",
