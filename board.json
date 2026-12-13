@@ -327,6 +327,24 @@
       "profile": "solid",
       "discussed": true,
       "record_body_sha256": "8ca11d3ef371384ea57f28fb273f9b68cf62b6a017ff0697245ef631f35742ed"
+    },
+    {
+      "id": 2768,
+      "handle": "E5",
+      "slug": "autorun-files-read-only-policy",
+      "title": "Hold the autorun files read-only in the agent policy once tenter has them",
+      "kind": "note",
+      "labels": [
+        "enhancement"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "## Seen\n\n`internal/autorunfiles` lists the files an editor or direnv runs on open: `.vscode/tasks.json`, `.vscode/settings.json`, `.envrc` and `.idea/`.\nFinalize halts a change that adds or changes one until the operator runs `lym loom autorun-approve` from a host shell (agents-never-write-autorun-files).\nA tented session can still write them in its worktree, where they run when the operator opens or enters the worktree before any landing.\n\nlym's shipped policy `internal/tenting/agentpolicy/grants.yaml` must parse to the same policy as tenter's `cli/testdata/lym-agent/grants.yaml` at the tenter version go.mod requires (`TestAgentPolicy_MatchesTenterLymAgentTestData`), so lym cannot add read_only entries alone.\n\n## Idea\n\nOnce tenter's lym-agent test data holds the same entries, bump the tenter requirement in go.mod and add to `grants.yaml`'s `read_only`, one entry per `internal/autorunfiles` pattern under `${worktree}`, each with `missing: forbid`:\na path absent at the start is kept from appearing, and a present one is mounted read-only.\n`.vscode/tasks.json` under forbid with no `.vscode` at the start keeps `.vscode` itself from appearing, which suits a worktree too.\nA test can then hold `read_only` to cover every pattern, so a new list entry fails until the policy covers it.\n\nWaits on: tenter's lym-agent test data change, which the parent asks the tenter hub's orch for; that is no entry of this board.\n\nNo start guard is added here: under the shipped policy a guard refusing a start whose tent can write these paths would stop every tented start until the entries land (decision of agents-never-write-autorun-files, 2026-12-13).\n",
+      "created": "2026-12-13T13:21:34Z",
+      "revised": "2026-12-13T13:21:34Z",
+      "project": "closed-area"
     }
   ],
   "prime_owner": "neve",
