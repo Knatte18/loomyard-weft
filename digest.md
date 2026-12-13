@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T17:25:29Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T17:31:36Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## B1 triage-agent-bundle-title
+
+- 12-13 17:31 board-write by ly:orch: created B1 triage-agent-bundle-title (note)
 
 ## T12 dobby-start-board-lock-retry
 
