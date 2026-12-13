@@ -1,7 +1,23 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T13:24:53Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T13:42:48Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## agents-never-write-autorun-files
+
+- 12-13 13:42 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-13 13:14 settle by ly:AUTONOMY: relayed ly:orch's answer to question #7733 to ly:agents-never-write-autorun-files:darn, because the orch answered the forward of the question
+- 12-13 13:14 settle by ly:orch: decision add: Build the list and the landing refusal now; the read_only entries follow tenter, because Under the shipped policy a refusing start guard would stop every tented start until the grants change lands. The landing refusal already keeps a planted autorun file off main, and the run cannot change the tenter hub, whose orch the parent asks for the test data change.
+- 12-13 13:13 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-13 13:13 settle by ly:AUTONOMY: handed question #7733 on to ly:orch, because the answerer escalated: The records do not answer it. The decision record's Scope and Decisions sections are empty, and the run has no plan. Cases that hold: - Design choice left open: the entry asks that "every tented session's policy holds these paths read-only in its worktree" and that a landing refuses such a diff "unless the operator approves it from a host shell". It does not say how to deliver the read-only half across the tenter pin, or what form the approval takes. - Scope: option (a) moves the shipped read-only entries, part of the entry's Idea, to a later task, and adds a check-start guard the entry does not name. - View across runs: both options depend on a tenter-hub task, and (a) files a board note for it. Checked in the run's worktree: TestAgentPolicy_MatchesTenterLymAgentTestData (internal/tenting/agentpolicy_test.go) does compare grants.yaml with tenter's test data at the go.mod version. One point to weigh, inferred from the question and grants.yaml: the shipped policy grants ${worktree} with no read_only entry for the listed paths, so (a)'s check-start guard would refuse every tented start under the shipped policy until the grants.yaml change in (b) lands. The asker wants the answer recorded with `lym loom decision add`; the answerer has not recorded anything.
+- 12-13 13:13 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
+- 12-13 13:13 settle by ly:AUTONOMY: started an answerer for question #7733 from ly:agents-never-write-autorun-files:darn, because the answerer-start row gives lym the start at the run's level
+- 12-13 13:11 run-start by ly:DOBBY: started the run's first pass
+- 12-13 13:10 run-start by ly:DOBBY: started the run's first pass
+- 12-13 12:26 board-write by ly:orch: changed T7 agents-never-write-autorun-files: released, status draft → none
+- 12-13 12:26 board-write by ly:orch: changed T7 agents-never-write-autorun-files: depends_on, handle E2 → T7, kind note → task, status none → draft
+- 12-13 12:26 board-write by ly:orch: changed E2 agents-never-write-autorun-files: profile none → light, recipe none → darn
+- 12-13 11:55 board-write by ly:orch: created E2 agents-never-write-autorun-files (note)
 
 ## tented-reed-builders-unrouted
 
@@ -34,21 +50,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 12:44 board-write by ly:orch: changed T9 queued-compact-resent: profile none → light, recipe none → darn
 - 12-13 12:44 board-write by ly:orch: changed T9 queued-compact-resent: handle B2 → T9, kind note → task, status none → draft
 - 12-13 12:43 board-write by ly:orch: created B2 queued-compact-resent (note)
-
-## agents-never-write-autorun-files
-
-- 12-13 13:14 settle by ly:AUTONOMY: relayed ly:orch's answer to question #7733 to ly:agents-never-write-autorun-files:darn, because the orch answered the forward of the question
-- 12-13 13:14 settle by ly:orch: decision add: Build the list and the landing refusal now; the read_only entries follow tenter, because Under the shipped policy a refusing start guard would stop every tented start until the grants change lands. The landing refusal already keeps a planted autorun file off main, and the run cannot change the tenter hub, whose orch the parent asks for the test data change.
-- 12-13 13:13 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-13 13:13 settle by ly:AUTONOMY: handed question #7733 on to ly:orch, because the answerer escalated: The records do not answer it. The decision record's Scope and Decisions sections are empty, and the run has no plan. Cases that hold: - Design choice left open: the entry asks that "every tented session's policy holds these paths read-only in its worktree" and that a landing refuses such a diff "unless the operator approves it from a host shell". It does not say how to deliver the read-only half across the tenter pin, or what form the approval takes. - Scope: option (a) moves the shipped read-only entries, part of the entry's Idea, to a later task, and adds a check-start guard the entry does not name. - View across runs: both options depend on a tenter-hub task, and (a) files a board note for it. Checked in the run's worktree: TestAgentPolicy_MatchesTenterLymAgentTestData (internal/tenting/agentpolicy_test.go) does compare grants.yaml with tenter's test data at the go.mod version. One point to weigh, inferred from the question and grants.yaml: the shipped policy grants ${worktree} with no read_only entry for the listed paths, so (a)'s check-start guard would refuse every tented start under the shipped policy until the grants.yaml change in (b) lands. The asker wants the answer recorded with `lym loom decision add`; the answerer has not recorded anything.
-- 12-13 13:13 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-13 13:13 settle by ly:AUTONOMY: started an answerer for question #7733 from ly:agents-never-write-autorun-files:darn, because the answerer-start row gives lym the start at the run's level
-- 12-13 13:11 run-start by ly:DOBBY: started the run's first pass
-- 12-13 13:10 run-start by ly:DOBBY: started the run's first pass
-- 12-13 12:26 board-write by ly:orch: changed T7 agents-never-write-autorun-files: released, status draft → none
-- 12-13 12:26 board-write by ly:orch: changed T7 agents-never-write-autorun-files: depends_on, handle E2 → T7, kind note → task, status none → draft
-- 12-13 12:26 board-write by ly:orch: changed E2 agents-never-write-autorun-files: profile none → light, recipe none → darn
-- 12-13 11:55 board-write by ly:orch: created E2 agents-never-write-autorun-files (note)
 
 ## E3 bolt-squash-dail-followup-fedcc1
 
