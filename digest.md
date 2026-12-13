@@ -3,8 +3,9 @@
 The important events of the 24 hours up to 2026-12-13T19:42:58Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## tent-git-shim-broker
+## T6 tent-git-shim-broker
 
+- 12-13 19:42 board-write by operator: replaced the decision record of T6 tent-git-shim-broker
 - 12-13 19:42 settle by ly:orch: decision add: The tenter tag for the shim grant is v0.5.0, because Names the tag the earlier decision 'The shim grant comes through tenter's lym-agent test data' left open.
 - 12-13 18:45 settle by ly:AUTONOMY: relayed ly:orch's answer to question #7875 to ly:tent-git-shim-broker:plan, because the orch answered the forward of the question
 - 12-13 18:45 settle by ly:AUTONOMY: relayed ly:orch's answer to question #7874 to ly:tent-git-shim-broker:plan, because the orch answered the forward of the question
