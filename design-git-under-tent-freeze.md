@@ -1,6 +1,6 @@
 # Run lym's host git in a worktree only while tenter has frozen the tented start
 
-`git-under-tent-freeze` · Task · enhancement, git, shuttle · starting · Open-IDE
+`git-under-tent-freeze` · Task · enhancement, git, shuttle · running · Darn-Write
 
 ## Aim
 
