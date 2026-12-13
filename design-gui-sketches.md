@@ -15,8 +15,9 @@ The sketches are the template for the later build: layout, hierarchy, and which 
 - Interaction the SVG cannot show, such as filters, drill-downs and writes, goes as short notes in a spec beside the sketches.
 
 The stack is decided and shapes what the sketches may assume:
-the view is part of lym, served by lym's Go server, with Go templates, htmx and SVG charts drawn in Go,
-with no hand-written JavaScript, no TypeScript and no Node.
+the view is part of lym, served by lym's Go server, with Go templates, htmx and SVG charts drawn in Go.
+Go comes first; a small amount of JavaScript or TypeScript is allowed where htmx falls short,
+such as dragging or resizing tiles, served as plain files with no Node build step (operator, 2026-12-13).
 
 ## A tiling view of panels
 
