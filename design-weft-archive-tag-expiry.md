@@ -1,6 +1,6 @@
 # Expire the archive/ tags of weft on origin
 
-`weft-archive-tag-expiry` · Task · enhancement, fabric, pattern · starting · Worktree-Create
+`weft-archive-tag-expiry` · Task · enhancement, fabric, pattern · starting · Open-Window
 
 Depends on: [`tented-verbs-via-broker`](design-tented-verbs-via-broker.md)
 

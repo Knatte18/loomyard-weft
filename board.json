@@ -300,7 +300,7 @@
       "isolated": false,
       "brief": "",
       "body": "The `archive/` tags hold 181.3 MiB of weft history no branch reaches, measured on 2026-12-11 against weft's origin.\n\nPATTERN-pair-remote keeps every `archive/\u003cslug\u003e/*` tag on origin forever, since only housekeeping expires local tags.\n\nAn expiry of those tags on origin is a larger saving than the board branch's squash.",
-      "status": "starting · Worktree-Create",
+      "status": "starting · Open-Window",
       "created": "2026-12-11T23:17:25Z",
       "revised": "2026-12-13T11:22:33Z",
       "released": "2026-12-13T11:22:34Z",
