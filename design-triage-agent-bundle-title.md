@@ -2,8 +2,6 @@
 
 `triage-agent-bundle-title` · Task · bug, dobby
 
-Depends on: [`dobby-start-board-lock-retry`](design-dobby-start-board-lock-retry.md)
-
 ## Seen
 
 On 2026-12-13 a triage line listed three burler notes that belong in one bundle.

@@ -270,29 +270,6 @@
       "triage_skip": "triage agent 2026-12-13: a user step the operator takes on the domain-user machine; it waits on another machine and never runs as a task."
     },
     {
-      "id": 2796,
-      "handle": "T12",
-      "slug": "dobby-start-board-lock-retry",
-      "title": "Dobby retries a start that failed on a held board lock instead of mailing the orch",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "dobby",
-        "board"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "A transient board-lock failure at task start needs no orch step.",
-      "body": "## Seen\n\nOn 2026-12-13 the dobby failed to start three freshly released tasks (broker-test-tenter-store, fixer-commit-staged-sweep, triage-quiet-period) with:\n\n\u003e batten run: the catch-up failed: board: a held board lock deferred the push of the commit, and the board is still ahead of origin: run `lym board sync`, then re-run the verb\n\nEach came to the orch as a notice, and each start went through once the orch ran `lym board sync` and `lym batten run \u003cslug\u003e`.\nThe lock was held by the orch's own release writes a moment before, so the failure is transient and the way forward is mechanical.\n\n## Idea\n\nWhen a start fails on this cause, the dobby runs the board sync itself and retries the start on its next tick,\nand mails the orch only when the retry fails again.\n",
-      "status": "done",
-      "created": "2026-12-13T17:25:11Z",
-      "revised": "2026-12-13T17:25:28Z",
-      "released": "2026-12-13T17:25:29Z",
-      "profile": "light"
-    },
-    {
       "id": 2797,
       "handle": "T13",
       "slug": "triage-agent-bundle-title",
@@ -304,9 +281,7 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "dobby-start-board-lock-retry"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "The triage agent escalates a bundle because it may not set its title.",
       "body": "## Seen\n\nOn 2026-12-13 a triage line listed three burler notes that belong in one bundle.\nThe triage agent did not make the bundle: it escalated to the orch, because `lym board merge` keeps one note's title,\nwhich named only the first of the three defects, and its prompt gives it no title to set.\nThe create write in `triageAgentWrites` (`internal/dobbyengine/triageagent.go`) lists kind, recipe, profile, priority, body, labels and project.\n\n## Idea\n\nA bundle's create write also sets a `title` that covers every note in the group,\nin the prompt and in whatever the board lets the triage agent's strand write.\nA group of one note keeps its title.\n",
@@ -331,7 +306,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Why\n\nNo study has compared lym with other coding-agent harnesses.\nThe operator wants to know what lym lacks to be a more complete harness, and which new language would give the most.\n\n## What the study does\n\nThe writer compares lym with five harnesses, read from their public documentation and repositories only:\nOpenHands, Aider, Codex cloud, Claude Code's own multi-agent features (subagents, agent teams, background tasks),\nand one more of the writer's choice that runs several agents over a task board or queue.\nFor each, it lists what that harness offers that lym lacks, in these areas:\ntask intake and board, planning and review, test and CI gates, sandboxing, parallel runs, recovery after a failure,\ncost and token control, observability, onboarding of a new user, and supported languages.\n\nlym's side is read from this repository's code, never from its docs alone.\n\n## Report\n\nOne report, `docs/research/harness-gap-survey.md`, with the research index's yaml header:\n\n- a table per harness of the gaps found, each with where the other harness documents it;\n- a ranked list of the gaps lym should close, by value to a single operator running several hubs, each with a size in code;\n- gaps judged not worth closing, each with a one-line reason;\n- a language section: of Rust, Java or Kotlin, and C or C++, which one to add first,\n  judged by what lym's language table (`internal/langtable/languages.yaml`) and the farm need for it.\n\n## Caps\n\n- Five harnesses, no more.\n- Public web pages and public repositories only; the writer installs, clones or runs no other harness.\n- The writer runs no test, trial or benchmark; the study changes no production code.\n- Each gap the report ranks becomes a note only when the operator picks it after reading the report.\n",
-      "status": "landing · Finalize",
+      "status": "done",
       "created": "2026-12-13T19:34:12Z",
       "revised": "2026-12-13T19:34:12Z",
       "released": "2026-12-13T19:34:13Z",
