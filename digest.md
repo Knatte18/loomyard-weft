@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T14:56:28Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T14:56:29Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## B2 deploy-cell-silent-accept
+
+- 12-13 14:56 board-write by ly:orch: created B2 deploy-cell-silent-accept (note)
 
 ## B1 state-home-after-area
 
