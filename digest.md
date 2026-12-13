@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T13:00:24Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T13:00:48Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E2 git-under-tent-f-followup-1aebb4
+
+- 12-13 13:00 board-write by ly:orch: changed E2 git-under-tent-f-followup-1aebb4: body, labels, title; merged E5 quarry-delta-git-frozen into git-under-tent-f-followup-1aebb4
+- 12-13 12:57 board-write by operator: created E2 git-under-tent-f-followup-1aebb4 (note)
 
 ## weft-archive-tag-expiry
 
@@ -32,10 +37,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 11:32 board-write by ly:orch: changed T6 git-under-tent-freeze: profile none → solid, project none → closed-area, recipe none → darn
 - 12-13 11:32 board-write by ly:orch: changed T6 git-under-tent-freeze: handle E4 → T6, kind note → task, status none → draft
 - 12-13 11:32 board-write by ly:orch: changed E4 git-under-tent-freeze: body, triage_skip
-
-## E2 git-under-tent-f-followup-1aebb4
-
-- 12-13 12:57 board-write by operator: created E2 git-under-tent-f-followup-1aebb4 (note)
 
 ## piecer-verdict-yaml-unread
 
