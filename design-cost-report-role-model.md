@@ -1,6 +1,6 @@
 # Split lym report cost by role and model
 
-`cost-report-role-model` · Task · enhancement · landing · Finalize
+`cost-report-role-model` · Task · enhancement · done
 
 ## Seen
 

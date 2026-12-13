@@ -233,7 +233,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\n`lym report cost` prices landed runs only per recipe and profile cell, as a fixed cost plus a cost per 100 lines.\nIt cannot say which role or model the money goes to,\nso finding the next saving takes a hand-written walk over the archive tags' usage records.\nThose records already hold what a split needs: each `session-*.json` carries row, role, model, tokens and `cost_usd`.\n\n## Aim\n\n`lym report cost` also gives the window's spend split by role and by model, and by role and model together:\nfor each, the runs it appears in, its total cost, its share of the window's cost and its mean cost per run.\nThe split reads the same runs and window as the existing cells, `--since` included,\nand appears in both the JSON and the markdown output.\nA fork session counts under its own role, so lens and check forks show apart from the reviewer's main session.\n\n## Out of scope\n\nNo change to how the existing recipe and profile cells are computed.\n",
-      "status": "landing · Finalize",
+      "status": "done",
       "created": "2026-12-13T14:52:13Z",
       "revised": "2026-12-13T14:52:13Z",
       "released": "2026-12-13T14:52:14Z",
