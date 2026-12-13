@@ -1,0 +1,906 @@
+diff --git a/cmd/lym/filelength_test.go b/cmd/lym/filelength_test.go
+index 6dca7d104..8d0c7ef1e 100644
+--- a/cmd/lym/filelength_test.go
++++ b/cmd/lym/filelength_test.go
+@@ -32,7 +32,6 @@ var fileLengthRatchet = map[string]int{
+ 	"internal/boardcli/cli.go":                1529,
+ 	"internal/boardengine/render.go":          1075,
+ 	"internal/boardengine/store.go":           1155,
+-	"internal/burlerengine/cluster.go":        1005,
+ 	"internal/creelengine/verbs.go":           1398,
+ 	"internal/driftengine/verify.go":          1319,
+ 	"internal/fabriccli/fabric.go":            1030,
+diff --git a/contracts/stencils/burler/burler-cluster-fan.md b/contracts/stencils/burler/burler-cluster-fan.md
+index 344056c01..7bc525331 100644
+--- a/contracts/stencils/burler/burler-cluster-fan.md
++++ b/contracts/stencils/burler/burler-cluster-fan.md
+@@ -19,7 +19,7 @@ Each fork's prompt is the boilerplate below, then the line `Your lens: <name>` a
+ 
+ Boilerplate:
+ 
+-> You are one fork reviewer of this round, and you own one lens; the other forks own the other lenses, and the handler reviews holistically. Your inherited context already holds the target, the rules and the code listed in the reading manifest; review from it. Work your lens's procedure, and start your final message with the list your lens asks for. Report every finding your lens's procedure produces and nothing outside it, because the other lenses and the handler cover the rest. You may make at most 6 tool calls, each only for something your procedure needs that the manifest lacks, such as a caller or a spawned process one hop beyond it, and never to re-read what your context already shows; end your final message with one line per tool call: what you read and why your context lacked it. You are READ-ONLY: never use a write or edit tool, never write, edit or delete a file outside a throwaway repository you created as below, on the target and every repository you did not create run only git commands that read, such as `git diff`, `git log` or `git show`, never touch the two round output files, and spawn no fork or subagent of your own. To check how git behaves you may change state only in a throwaway repository you create under `.scratch/` at the literal path `.scratch/gitcheck-<lens>`, or `.scratch/gitcheck-<lens>-<n>` for a second one, with `git init`, or with `git clone` or `git worktree add` run from such a throwaway repository; a push from it may go only to another such repository, by its path or by a remote you pointed there, and after any `ln`, any `git remote` change run under `--git-dir` or `--work-tree` or after a bare `cd` or `cd -`, or any git config key starting `remote.`, `url.`, `branch.`, `include.` or `includeif.`, every push breaks this rule. Before you return, remove each throwaway repository you created with `rm -r` on its literal path, since an `rm` on a path built from a variable is refused, and name each one you created in your final message. Return your findings ONLY as your final message, each with a severity, a class, a location, a one-line summary and the file and line of the evidence you read.
++> You are one fork reviewer of this round, and you own one lens; the other forks own the other lenses, and the handler reviews holistically. Your inherited context already holds the target, the rules and the code listed in the reading manifest; review from it. Work your lens's procedure, and start your final message with the list your lens asks for. Report every finding your lens's procedure produces and nothing outside it, because the other lenses and the handler cover the rest. You may make at most 6 tool calls, each only for something your procedure needs that the manifest lacks, such as a caller or a spawned process one hop beyond it, and never to re-read what your context already shows; end your final message with one line per tool call: what you read and why your context lacked it. You are READ-ONLY: never use a write or edit tool, never write, edit or delete a file outside a throwaway repository you created as below, on the target and every repository you did not create run only git commands that read, such as `git diff`, `git log` or `git show`, never touch the two round output files, and spawn no fork or subagent of your own. To check how git behaves you may change state only in a throwaway repository you create under `.scratch/` at the literal path `.scratch/gitcheck-<lens>`, or `.scratch/gitcheck-<lens>-<n>` for a second one, with `git init`, or with `git clone` or `git worktree add` run from such a throwaway repository; a push from it may go only to another such repository, by its path or by a remote you pointed there, and after any `ln`, any `git remote` change run under `--git-dir` or `--work-tree` or after a bare `cd` or `cd -`, or any git config key starting `remote.`, `url.`, `branch.`, `include.` or `includeif.`, every push breaks this rule. In every git command name a throwaway repository by its literal path, or by a shell variable the same command set to it beforehand in a plain `NAME=value` segment, as in `d=.scratch/gitcheck-<lens>; git -C $d commit`; a variable set in another command, by a loop or read, or from `$(...)` cannot be resolved, nor can a value built from a variable the command never set, such as `$PWD` or `$$`, and a git write through it breaks this rule. Start that segment at the start of the command or after a `;` or a newline, and end it with `;`, a newline, `&&` or `||`, outside parentheses and backquotes, in no list that a `&` backgrounds, and ahead of any loop, `if`, `case`, `{` group, function, here-document or new `IFS` value. A later word of the command that is the variable's name alone or starts with `NAME=` forgets it, so pick a name no later word uses. Before you return, remove each throwaway repository you created with `rm -r` on its literal path, since an `rm` on a path built from a variable is refused, and name each one you created in your final message. Return your findings ONLY as your final message, each with a severity, a class, a location, a one-line summary and the file and line of the evidence you read.
+ 
+ While the forks run, YOU (the handler) do your own HOLISTIC review: what no lens owns, such as the target against its fasit and its board entry, the rubric's leanness and relocation rules, architecture and PATTERN-fit, reading further only where your review needs it.
+ Then prepare the ground truths and the severity rubric you will judge every finding against.
+diff --git a/contracts/stencils/burler/burler-fix-self-check.md b/contracts/stencils/burler/burler-fix-self-check.md
+index 3c4be139a..ae8074021 100644
+--- a/contracts/stencils/burler/burler-fix-self-check.md
++++ b/contracts/stencils/burler/burler-fix-self-check.md
+@@ -51,6 +51,17 @@ Copy these lines verbatim into every fork's prompt, ahead of its lens text.
+   a push from it may go only to another such repository, by its path or by a remote you pointed there,
+   and after any `ln`, any `git remote` change run under `--git-dir` or `--work-tree` or after a bare `cd` or `cd -`,
+   or any git config key starting `remote.`, `url.`, `branch.`, `include.` or `includeif.`, every push breaks this rule.
++  In every git command name a throwaway repository by its literal path,
++  or by a shell variable the same command set to it beforehand in a plain `NAME=value` segment,
++  as in `d=.scratch/gitcheck-<lens>; git -C $d commit`;
++  a variable set in another command, by a loop or read, or from `$(...)` cannot be resolved,
++  nor can a value built from a variable the command never set, such as `$PWD` or `$$`,
++  and a git write through it breaks this rule.
++  Start that segment at the start of the command or after a `;` or a newline, and end it with `;`, a newline, `&&` or `||`,
++  outside parentheses and backquotes, in no list that a `&` backgrounds,
++  and ahead of any loop, `if`, `case`, `{` group, function, here-document or new `IFS` value.
++  A later word of the command that is the variable's name alone or starts with `NAME=` forgets it,
++  so pick a name no later word uses.
+ - Before you return, remove each throwaway repository you created with `rm -r` on its literal path, since an `rm` on a path built from a variable is refused,
+   and name each one you created in your report.
+ - Return your findings only as your final message, each with a severity (`BLOCKING`, `MEDIUM` or `LOW`, as the rubric defines them), the changed text it concerns, a one-line summary and the evidence, and start it with the list your lens asks for, if it asks for one; return "no findings" when you have none.
+diff --git a/internal/burlerengine/cluster.go b/internal/burlerengine/cluster.go
+index 8024a5b02..d0c822348 100644
+--- a/internal/burlerengine/cluster.go
++++ b/internal/burlerengine/cluster.go
+@@ -134,6 +134,9 @@ type mutatingGitCommand struct {
+ 	// pushFrom is the fork-created repository the command pushed from, when every such invocation of it is a push from one;
+ 	// it is "" otherwise.
+ 	pushFrom string
++	// directory words the directory the first counted invocation ran in, when it broke ruleOutsideCreated;
++	// it is "" otherwise.
++	directory string
+ }
+ 
+ // mutatingGitCommands scans commands, one fork's Bash commands in transcript order.
+@@ -153,6 +156,15 @@ type mutatingGitCommand struct {
+ // So a fork may experiment on a throwaway repository.
+ // The directory is resolved lexically from the command's unknown starting directory.
+ // It applies the command's own cd segments first, then the invocation's -C options.
++// A shell variable the same command set earlier in a segment of NAME=value words is expanded first.
++// Such a segment counts only where the shell surely runs it and keeps what it sets.
++// It follows the start, a ; or a newline, and ends at a ;, a newline, a && or a || or at the end.
++// It stands outside parentheses, backquotes and backgrounded lists.
++// It also stands ahead of any compound command, here-document or new IFS value.
++// A later word that is the variable's name alone or starts with NAME= forgets it.
++// A variable set any other way stays as written.
++// So does an unquoted reference to a value holding whitespace or a glob character.
++// A path that still holds a $ matches no created repository.
+ // Any invocation with --git-dir or --work-tree counts, as does one after a bare cd or cd -.
+ // Their target is not the resolved directory.
+ // A git init or git clone whose relative path is the starting directory or an ancestor of it records no repository.
+@@ -176,13 +188,13 @@ type mutatingGitCommand struct {
+ // It holds after any ln too, since the link may lead out.
+ func mutatingGitCommands(commands []string) []mutatingGitCommand {
+ 	var repos forkRepositories
+-	var found []mutatingGitCommand
++	var counted []mutatingGitCommand
+ 	for _, cmd := range commands {
+-		if pushFrom, rule := repos.runsMutatingGit(cmd); rule != "" {
+-			found = append(found, mutatingGitCommand{command: cmd, rule: rule, pushFrom: pushFrom})
++		if found := repos.runsMutatingGit(cmd); found.rule != "" {
++			counted = append(counted, found)
+ 		}
+ 	}
+-	return found
++	return counted
+ }
+ 
+ // forkRepositories holds what one fork's commands created: repositories, and the remotes that lead into them.
+@@ -209,14 +221,17 @@ func (repos *forkRepositories) redirectPushes(rule string) {
+ 	}
+ }
+ 
+-// runsMutatingGit reports the rule broken by the first counted git invocation of cmd, "" when none counts.
++// runsMutatingGit returns cmd with the rule its first counted git invocation broke, a rule of "" when none counts.
+ // An invocation counts when it may change state outside repos.
+-// It also returns the created repository cmd pushed from, when every such invocation of cmd is a push from one.
++// The result names the created repository cmd pushed from, when every such invocation of cmd is a push from one.
+ // It records each repository and remote cmd creates, and makes every later push count after an ln.
+-func (repos *forkRepositories) runsMutatingGit(cmd string) (pushFrom, rule string) {
++func (repos *forkRepositories) runsMutatingGit(cmd string) mutatingGitCommand {
++	found := mutatingGitCommand{command: cmd}
+ 	onlyOwnPushes := true
+ 	dir, dirKnown := ".", true
+-	for _, words := range splitShellSegments(cmd) {
++	variables := shellVariables{}
++	for _, segment := range splitShellSegments(cmd) {
++		words := variables.apply(segment)
+ 		switch {
+ 		case len(words) == 0:
+ 		case words[0] == "cd":
+@@ -228,20 +243,45 @@ func (repos *forkRepositories) runsMutatingGit(cmd string) (pushFrom, rule strin
+ 		case isLinkExecutable(words[0]):
+ 			repos.redirectPushes(rulePushAfterLink)
+ 		case isGitExecutable(words[0]):
+-			from, broken := repos.gitInvocationMutates(parseGitInvocation(words[1:], dir, dirKnown))
++			invocation := parseGitInvocation(words[1:], dir, dirKnown)
++			from, broken := repos.gitInvocationMutates(invocation)
+ 			if broken == "" {
+ 				continue
+ 			}
+-			if rule == "" {
+-				pushFrom, rule = from, broken
++			if found.rule == "" {
++				found.pushFrom, found.rule = from, broken
++				if broken == ruleOutsideCreated {
++					found.directory = describeGitDirectory(invocation)
++				}
+ 			}
+ 			onlyOwnPushes = onlyOwnPushes && from != ""
+ 		}
+ 	}
+ 	if !onlyOwnPushes {
+-		pushFrom = ""
++		found.pushFrom = ""
++	}
++	return found
++}
++
++// describeGitDirectory words the directory invocation acted on for an audit error.
++// It says why the audit could not place a directory it cannot resolve.
++func describeGitDirectory(invocation gitInvocation) string {
++	switch {
++	case !invocation.dirKnown:
++		return "a directory the audit cannot resolve, after --git-dir, --work-tree, a bare cd or cd -"
++	case invocation.dir == ".":
++		return "the command's starting directory"
++	}
++	if anchored, climbs := climbedAnchoredPath(invocation.dir); climbs {
++		return anchored + ", a path that climbs above its ~ or $ anchor, which the audit cannot place"
+ 	}
+-	return pushFrom, rule
++	switch {
++	case strings.Contains(invocation.dir, "$"):
++		return invocation.dir + ", a path holding a $ the audit did not expand"
++	case !isAnchoredShellPath(invocation.dir):
++		return invocation.dir + ", relative to the command's starting directory"
++	}
++	return invocation.dir
+ }
+ 
+ // gitInvocationMutates reports the rule invocation breaks by changing state outside repos, "" when it breaks none.
+@@ -440,7 +480,7 @@ func (repos *forkRepositories) setRemote(key, name string, leadsIn bool) {
+ }
+ 
+ // record adds operand, resolved against invocation's directory, to repos, and returns the recorded root.
+-// It records nothing when the directory is unknown.
++// It records nothing when the directory is unknown or the resolved path holds a $.
+ // It also records nothing when operand resolves to the starting directory or an ancestor of it.
+ // A path leaving the directory through .. is skipped too.
+ // Such a path may name the starting directory under its own basename.
+@@ -451,7 +491,7 @@ func (repos *forkRepositories) record(invocation gitInvocation, operand string)
+ 		return "", false
+ 	}
+ 	created := resolveShellPath(invocation.dir, operand)
+-	if created == "." || created == ".." || strings.HasPrefix(created, "../") || repos.enclosesEntered(created) {
++	if created == "." || created == ".." || strings.HasPrefix(created, "../") || strings.Contains(created, "$") || repos.enclosesEntered(created) {
+ 		return "", false
+ 	}
+ 	repos.roots = append(repos.roots, created)
+@@ -468,7 +508,11 @@ func (repos *forkRepositories) rootOf(invocation gitInvocation) (string, bool) {
+ }
+ 
+ // rootContaining returns the innermost created repository that dir lies inside, and reports whether there is one.
++// A dir holding a $ lies inside none, since the value behind it may lead anywhere.
+ func (repos *forkRepositories) rootContaining(dir string) (string, bool) {
++	if strings.Contains(dir, "$") {
++		return "", false
++	}
+ 	innermost := ""
+ 	for _, root := range repos.roots {
+ 		if (dir == root || strings.HasPrefix(dir, root+"/")) && len(root) > len(innermost) {
+@@ -649,39 +693,6 @@ func gitOperands(args []string, valuedOptions map[string]bool) []string {
+ 	return operands
+ }
+ 
+-// isAnchoredShellPath reports whether p names its directory independently of the current directory:
+-// absolute, or led by a ~ or a $ variable.
+-func isAnchoredShellPath(p string) bool {
+-	return strings.HasPrefix(p, "/") || strings.HasPrefix(p, "~") || strings.HasPrefix(p, "$")
+-}
+-
+-// resolveShellPath lexically resolves p against dir.
+-// An anchored p stands as written and cleaned;
+-// if a .. would climb above its leading ~ or $ word, the result is ../ followed by p.
+-// That result lies inside no anchored root.
+-// A relative p joins dir; under a relative dir the result stays relative to the starting directory,
+-// so a result such as .. or ../x escapes it.
+-func resolveShellPath(dir, p string) string {
+-	if !isAnchoredShellPath(p) {
+-		if !isAnchoredShellPath(dir) {
+-			return path.Join(dir, p)
+-		}
+-		p = dir + "/" + p
+-	}
+-	if strings.HasPrefix(p, "/") {
+-		return path.Clean(p)
+-	}
+-	anchor, rest, _ := strings.Cut(p, "/")
+-	cleaned := path.Clean(strings.TrimLeft(rest, "/"))
+-	if cleaned == ".." || strings.HasPrefix(cleaned, "../") {
+-		return "../" + p
+-	}
+-	if cleaned == "." {
+-		return anchor
+-	}
+-	return anchor + "/" + cleaned
+-}
+-
+ // gitTagListsOnly reports whether args, the words after git tag, only list tags.
+ // A bare git tag lists tags;
+ // otherwise a list-mode option must stand before any -- with no tag-writing option beside it.
+@@ -764,94 +775,6 @@ func gitBranchReadsOnly(args []string) bool {
+ 	return listMode || !hasOperand
+ }
+ 
+-// splitShellSegments splits cmd into segments at unquoted ;, &, | and newlines, each segment a list of words.
+-// A single or double quoted run is part of one word with its quotes removed.
+-// An unquoted < or > redirection is no word.
+-// The operator, its target word, and any unquoted file-descriptor number before it are dropped;
+-// an & after the operator is dropped too, so 2>/dev/null is never read as an operand.
+-// A backslash-newline pair is removed, so a continued line stays in its segment.
+-// A # at the start of a word comments out the rest of its line.
+-// Any other backslash outside single quotes escapes the next character, so an escaped quote opens no quoted run.
+-func splitShellSegments(cmd string) [][]string {
+-	var segments [][]string
+-	var words []string
+-	var word strings.Builder
+-	inWord := false
+-	wordQuoted := false
+-	var quote rune
+-	dropNextWord := false
+-	endWord := func() {
+-		if inWord {
+-			if !dropNextWord {
+-				words = append(words, word.String())
+-			}
+-			dropNextWord = false
+-			word.Reset()
+-			inWord = false
+-			wordQuoted = false
+-		}
+-	}
+-	endSegment := func() {
+-		endWord()
+-		dropNextWord = false
+-		segments = append(segments, words)
+-		words = nil
+-	}
+-
+-	runes := []rune(cmd)
+-	for i := 0; i < len(runes); i++ {
+-		r := runes[i]
+-		switch {
+-		case quote == '"' && r == '\\' && i+1 < len(runes):
+-			i++
+-			word.WriteRune(runes[i])
+-		case quote != 0:
+-			if r == quote {
+-				quote = 0
+-			} else {
+-				word.WriteRune(r)
+-			}
+-		case r == '\\' && i+1 < len(runes) && runes[i+1] == '\n':
+-			i++
+-		case r == '#' && !inWord:
+-			for i+1 < len(runes) && runes[i+1] != '\n' {
+-				i++
+-			}
+-		case r == '\\' && i+1 < len(runes):
+-			i++
+-			word.WriteRune(runes[i])
+-			inWord = true
+-			wordQuoted = true
+-		case r == '\'' || r == '"':
+-			quote = r
+-			inWord = true
+-			wordQuoted = true
+-		case r == '<' || r == '>':
+-			if fd := word.String(); inWord && !wordQuoted && fd != "" && strings.Trim(fd, "0123456789") == "" {
+-				word.Reset()
+-				inWord = false
+-			}
+-			endWord()
+-			for i+1 < len(runes) && (runes[i+1] == '<' || runes[i+1] == '>') {
+-				i++
+-			}
+-			if i+1 < len(runes) && runes[i+1] == '&' {
+-				i++
+-			}
+-			dropNextWord = true
+-		case strings.ContainsRune(";&|\n", r):
+-			endSegment()
+-		case r == ' ' || r == '\t' || r == '\r':
+-			endWord()
+-		default:
+-			word.WriteRune(r)
+-			inWord = true
+-		}
+-	}
+-	endSegment()
+-	return segments
+-}
+-
+ // isHelpFlag reports whether word asks git for usage output.
+ func isHelpFlag(word string) bool {
+ 	return word == "-h" || word == "--help"
+@@ -928,7 +851,11 @@ func forkViolation(audit *shuttleengine.ForkAudit) *forkViolationError {
+ 	}
+ 	for _, fork := range audit.Forks {
+ 		if found := mutatingGitCommands(fork.BashCommands); len(found) > 0 {
+-			return violation("fork %q ran a git-mutating command (%q), counted as %s — a fork must never run a state-mutating git command that may change a repository it did not create", fork.TranscriptPath, found[0].command, found[0].rule)
++			counted := found[0].rule
++			if found[0].directory != "" {
++				counted += ", run in " + found[0].directory
++			}
++			return violation("fork %q ran a git-mutating command (%q), counted as %s — a fork must never run a state-mutating git command that may change a repository it did not create", fork.TranscriptPath, found[0].command, counted)
+ 		}
+ 	}
+ 	if audit.NamedSpawns > 0 {
+diff --git a/internal/burlerengine/cluster_test.go b/internal/burlerengine/cluster_test.go
+index 7be69386e..1fbd30ca9 100644
+--- a/internal/burlerengine/cluster_test.go
++++ b/internal/burlerengine/cluster_test.go
+@@ -306,7 +306,20 @@ func TestAuditClusterRound(t *testing.T) {
+ 			},
+ 			wantN:          2,
+ 			wantErr:        true,
+-			errSubstr:      `ran a git-mutating command ("git commit -am wip"), counted as a state-changing git command outside every repository the fork created`,
++			errSubstr:      `ran a git-mutating command ("git commit -am wip"), counted as a state-changing git command outside every repository the fork created, run in the command's starting directory — `,
++			wantWayForward: revertWayForward,
++		},
++		{
++			name: "a commit in a directory held in a variable the command never set names that directory",
++			audit: &shuttleengine.ForkAudit{
++				Forks: []shuttleengine.ForkReport{
++					cleanFork("a"),
++					{TranscriptPath: "b", ReportReturned: true, BashCommands: []string{"git init .scratch/r && git -C $R commit -m x"}},
++				},
++			},
++			wantN:          2,
++			wantErr:        true,
++			errSubstr:      "outside every repository the fork created, run in $R, a path holding a $ the audit did not expand — ",
+ 			wantWayForward: revertWayForward,
+ 		},
+ 		{
+@@ -322,7 +335,7 @@ func TestAuditClusterRound(t *testing.T) {
+ 			wantN:          2,
+ 			wantErr:        true,
+ 			errSubstr:      "counted as a push after ln, since a link may lead out of every repository the fork created",
+-			wantWayForward: "no target change was found: the audit found no write or edit call and no state-changing git command outside a repository a fork created, and the push from $S/r went to a destination the audit could not place; way forward: check that destination is neither the target's repository nor one of its remotes, and resume the run",
++			wantWayForward: "no target change was found: the audit found no write or edit call and no state-changing git command outside a repository a fork created, and the push from /wt/.scratch/exp2/r went to a destination the audit could not place; way forward: check that destination is neither the target's repository nor one of its remotes, and resume the run",
+ 		},
+ 		{
+ 			name: "named spawns",
+@@ -584,7 +597,7 @@ func TestFirstMutatingGitCommandScopesToForkRepositories(t *testing.T) {
+ 		{"cd into the created repository", []string{"git init /tmp/r && cd /tmp/r && git commit --allow-empty -m x"}, ""},
+ 		{"git init inside a cd", []string{"cd /tmp/r && git init && git add . && git commit -m x"}, ""},
+ 		{"subdirectory of the created repository", []string{"git init /tmp/r", "git -C /tmp/r/sub add f"}, ""},
+-		{"relative -C under an anchored cd", []string{"cd $S && git init repo && git -C repo/../repo commit -m x"}, ""},
++		{"relative -C under a cd into an unset variable", []string{"cd $S && git init repo && git -C repo/../repo commit -m x"}, "cd $S && git init repo && git -C repo/../repo commit -m x"},
+ 		{"worktree added from the created repository", []string{"git init /tmp/r", "git -C /tmp/r worktree add /tmp/w", "git -C /tmp/w commit -m x"}, ""},
+ 		{"commit outside every created repository", []string{"git init /tmp/r", "git -C /tmp/other commit -m x"}, "git -C /tmp/other commit -m x"},
+ 		{"sibling sharing the created name prefix", []string{"git init /tmp/r", "git -C /tmp/r2 commit -m x"}, "git -C /tmp/r2 commit -m x"},
+@@ -720,6 +733,39 @@ func TestFirstMutatingGitCommandScopesToForkRepositories(t *testing.T) {
+ 			[]string{"git init --bare /tmp/b.git", "git push -u /tmp/b.git main"},
+ 			"git push -u /tmp/b.git main",
+ 		},
++		{
++			"relative repository named through a variable the command set",
++			[]string{"d=.scratch/gitcheck-fix-proposal; git init -q .scratch/gitcheck-fix-proposal && git -C $d -c user.name=a -c user.email=a@b commit -q --allow-empty -m base && sha=$(git -C $d rev-parse HEAD) && git -C $d config -f .gitmodules submodule.x.path .vscode && git -C $d add .gitmodules"},
++			"",
++		},
++		{
++			"repository and worktree named through variables built from one another",
++			[]string{"set -u; B=/wt/.scratch/gitcheck-bound-breaker; mkdir -p $B && git -C $B init -q main && git -C $B/main -c user.name=t -c user.email=t@t commit -q --allow-empty -m root && git -C $B/main worktree add -q $B/wt -b task 2>&1; W=$B/wt; git -C $W commit -q --allow-empty -m w; rm -rf $B"},
++			"",
++		},
++		{"variable in braces and double quotes", []string{`d=/tmp/r; git init "${d}" && git -C "${d}/sub" add f`}, ""},
++		{"variable set in an earlier command does not carry over", []string{"d=/tmp/r; git init $d", "git -C $d commit -m x"}, "git -C $d commit -m x"},
++		{"variable set again to an outside directory", []string{"d=/tmp/r; git init $d; d=/srv/target; git -C $d commit -m x"}, "d=/tmp/r; git init $d; d=/srv/target; git -C $d commit -m x"},
++		{"variable set by a command substitution", []string{"d=/tmp/r; git init $d; d=$(pwd); git -C $d commit -m x"}, "d=/tmp/r; git init $d; d=$(pwd); git -C $d commit -m x"},
++		{"variable set by a loop", []string{"d=/tmp/r; git init $d; for d in /srv/target; do :; done; git -C $d commit -m x"}, "d=/tmp/r; git init $d; for d in /srv/target; do :; done; git -C $d commit -m x"},
++		{"single-quoted variable is not expanded", []string{"d=/tmp/r; git init $d && git -C '$d' commit -m x"}, "d=/tmp/r; git init $d && git -C '$d' commit -m x"},
++		{"assignment the shell skips after ||", []string{"d=/srv/target; git init /tmp/r; true || d=/tmp/r; git -C $d commit -m x"}, "d=/srv/target; git init /tmp/r; true || d=/tmp/r; git -C $d commit -m x"},
++		{"assignment in a pipeline", []string{"d=/srv/target; git init /tmp/r; d=/tmp/r | true; git -C $d commit -m x"}, "d=/srv/target; git init /tmp/r; d=/tmp/r | true; git -C $d commit -m x"},
++		{"assignment in a glued subshell", []string{"d=/tmp/r; git init $d; (d=/srv/target; git -C $d commit -m x)"}, "d=/tmp/r; git init $d; (d=/srv/target; git -C $d commit -m x)"},
++		{"assignment inside a command substitution", []string{"git init /tmp/r; v=$(:; d=/tmp/r; :); git -C $d commit -m x"}, "git init /tmp/r; v=$(:; d=/tmp/r; :); git -C $d commit -m x"},
++		{"assignment in a here-document body", []string{"d=/srv/target; git init /tmp/r; cat <<E\nd=/tmp/r\nE\ngit -C $d commit -m x"}, "d=/srv/target; git init /tmp/r; cat <<E\nd=/tmp/r\nE\ngit -C $d commit -m x"},
++		{"unquoted value the shell splits", []string{"d='/tmp/r/x -C /srv/target'; git init /tmp/r; git -C $d commit -m x"}, "d='/tmp/r/x -C /srv/target'; git init /tmp/r; git -C $d commit -m x"},
++		{"quoted value with a space stays one word", []string{`d='/tmp/r/x y'; git init /tmp/r; git -C "$d" commit -m x`}, ""},
++		{"unset variable below a created repository", []string{"d=/tmp/r; git init $d; e=$(cat f); git -C $d/$e commit -m x"}, "d=/tmp/r; git init $d; e=$(cat f); git -C $d/$e commit -m x"},
++		{"unset variable a .. would drop", []string{"git init /tmp/r; git -C /tmp/r/$e/.. commit -m x"}, "git init /tmp/r; git -C /tmp/r/$e/.. commit -m x"},
++		{"variable appended to", []string{"git init /tmp/r; d=/tmp/r; d+=/../../srv/target; git -C $d commit -m x"}, "git init /tmp/r; d=/tmp/r; d+=/../../srv/target; git -C $d commit -m x"},
++		{"assignment in a backgrounded list", []string{"d=/srv/target; git init /tmp/r; d=/tmp/r && true & git -C $d commit -m x"}, "d=/srv/target; git init /tmp/r; d=/tmp/r && true & git -C $d commit -m x"},
++		{"assignment in a subshell after an unmatched )", []string{`d=/srv/target; git init /tmp/r; echo "$(echo ")")"; (:; d=/tmp/r; :); git -C $d commit -m x`}, `d=/srv/target; git init /tmp/r; echo "$(echo ")")"; (:; d=/tmp/r; :); git -C $d commit -m x`},
++		{"eval behind a prefix assignment", []string{`d=/tmp/r; git init $d; x=1 eval "y=1 d=/srv/target"; git -C $d commit -m x`}, `d=/tmp/r; git init $d; x=1 eval "y=1 d=/srv/target"; git -C $d commit -m x`},
++		{"sourced file as a condition", []string{"d=/tmp/r; git init $d; if source ./f; then :; fi; git -C $d commit -m x"}, "d=/tmp/r; git init $d; if source ./f; then :; fi; git -C $d commit -m x"},
++		{"unquoted empty value is no word", []string{"e=; git init /tmp/r; git -C $e /srv/target commit -m x"}, "e=; git init /tmp/r; git -C $e /srv/target commit -m x"},
++		{"field separator changed", []string{"d='/tmp/r/x:-C:/srv/target'; git init /tmp/r; IFS=:; git -C $d commit -m x"}, "d='/tmp/r/x:-C:/srv/target'; git init /tmp/r; IFS=:; git -C $d commit -m x"},
++		{"redirect of both streams backgrounds nothing", []string{"d=/tmp/r && git init $d &>/dev/null; git -C $d commit -m x"}, ""},
+ 	}
+ 
+ 	for _, tt := range tests {
+diff --git a/internal/burlerengine/doc.go b/internal/burlerengine/doc.go
+index d1d754b11..b983dee4d 100644
+--- a/internal/burlerengine/doc.go
++++ b/internal/burlerengine/doc.go
+@@ -263,6 +263,8 @@
+ // that is never a degrade-to-solo.
+ // Any fork with Agent calls, writes, a git-mutating Bash command or a name is a hard error.
+ // A git-mutating command's error names the rule it broke, such as a push after ln.
++// A command counted for running outside every repository the fork created also names the directory it ran in.
++// For a directory the audit cannot resolve, it says why.
+ // The error of a review round and of a fixer's self-check alike ends with its way forward.
+ // The way forward says when the audit found no change to the target.
+ // A fork that ran clean but returned no report is a ReviewResult.ClusterWarnings entry and never fails the round.
+@@ -272,7 +274,17 @@
+ // Bare or list-mode `git tag` and read-only `git branch` forms pass too.
+ // A mutating invocation also passes inside a repository the fork created by git init, git clone or git worktree add.
+ // So a fork may experiment on a throwaway repository under `.scratch`.
++// A directory may name a shell variable that the same command set earlier in a segment of NAME=value words.
++// That segment must be one the shell surely runs and keeps.
++// It follows the start, a ; or a newline, and ends at a ;, a newline, a && or a || or at the end.
++// It stands outside parentheses, backquotes and backgrounded lists.
++// It also stands ahead of any compound command, here-document or new IFS value.
++// A later word that is the variable's name alone or starts with NAME= forgets it.
++// So `d=.scratch/x; git init $d; git -C $d commit` passes.
+ // --git-dir, --work-tree and an unresolvable directory never pass that way.
++// A variable set any other way is unresolvable: in another command, by a loop or read, or from a command substitution.
++// So is a value built from a variable the command never set.
++// The same holds for an unquoted reference to a value holding whitespace or a glob character.
+ // A `git push` passes when its destination leads into such a repository:
+ // a remote that git remote add, git remote set-url or git clone pointed into one, or a path into one.
+ // A push with no destination never passes.
+diff --git a/internal/burlerengine/shellwords.go b/internal/burlerengine/shellwords.go
+new file mode 100644
+index 000000000..edc3de46d
+--- /dev/null
++++ b/internal/burlerengine/shellwords.go
+@@ -0,0 +1,439 @@
++// shellwords.go reads a fork's Bash command as the fork audit sees it.
++// It splits the command into segments of words and expands the shell variables the command itself sets.
++// It also resolves a shell path lexically.
++
++package burlerengine
++
++import (
++	"path"
++	"slices"
++	"strings"
++)
++
++// shellWord is one word of a shell segment, with its quotes removed.
++type shellWord struct {
++	// text is the word with its quotes and escapes removed.
++	text string
++	// expansions holds each $ of text the shell expands: one outside single quotes and not escaped.
++	expansions []shellExpansion
++	// plainPrefix is the byte length of the leading run of text written with no quote or escape.
++	plainPrefix int
++}
++
++// shellExpansion is one $ of a word that the shell expands.
++type shellExpansion struct {
++	// at is the byte offset of the $ in the word's text.
++	at int
++	// quoted reports whether the $ stood inside double quotes, so the shell neither splits nor globs its value.
++	quoted bool
++}
++
++// shellSegment is the words of a command between two control operators.
++type shellSegment struct {
++	words []shellWord
++	// persists reports whether the shell surely runs an assignment in this segment and keeps it for later segments.
++	// It is false after a &&, a ||, a pipe or a &, and before a pipe.
++	// It is false throughout a && or || list that a & backgrounds, and inside parentheses or backquotes.
++	// It stays false from the first compound command, here-document or new field separator of the command on.
++	persists bool
++}
++
++// shellCompoundOpeners holds the words that open a command whose body the shell may skip, repeat or confine.
++var shellCompoundOpeners = []string{"for", "while", "until", "if", "case", "select", "function", "{"}
++
++// shellCommandPrefixes holds the words that may stand before the name of the command a segment runs.
++var shellCommandPrefixes = []string{"!", "time", "if", "then", "elif", "else", "while", "until", "do", "{", "builtin", "command"}
++
++// shellVariables maps each shell variable a command has set so far to its expanded value.
++type shellVariables map[string]string
++
++// apply follows the effect of segment on variables and returns its words, each known variable expanded.
++// A segment made only of NAME=value words sets each variable in turn, its value expanded first.
++// It forgets the variable instead when the value holds a command substitution, since that value is unknown.
++// It also forgets it when the shell may skip the segment or run it in a subshell.
++// Any other segment forgets every variable a word of it may set.
++// Such a word holds the name alone, before =, += or [, or attached to -v.
++// A loop, a read, an export or a $(...) split into several words may set it in a way the audit does not follow.
++// A segment that runs eval or a sourced file, or that sets a new field separator, forgets every variable.
++// A variable the command never set stays as written, a $ word that matches no created repository.
++// A word written with no quote that expands to nothing is left out, as the shell leaves it out.
++func (variables shellVariables) apply(segment shellSegment) []string {
++	assigns := isAssignmentSegment(segment.words)
++	words := make([]string, 0, len(segment.words))
++	for _, word := range segment.words {
++		expanded, substitutes := variables.expand(word)
++		if expanded == "" && len(word.expansions) > 0 && word.plainPrefix == len(word.text) {
++			continue
++		}
++		words = append(words, expanded)
++		if !assigns {
++			continue
++		}
++		name, value, _ := strings.Cut(expanded, "=")
++		if substitutes || !segment.persists {
++			delete(variables, name)
++		} else {
++			variables[name] = value
++		}
++	}
++	for _, word := range segment.words {
++		// A ( or a backquote glued to a word opens a subshell, so each piece after one may name a variable too.
++		pieces := strings.FieldsFunc(word.text, func(r rune) bool { return r == '(' || r == '`' })
++		// The first piece of an assignment word is the assignment followed above.
++		if assigns && len(pieces) > 0 {
++			pieces = pieces[1:]
++		}
++		for _, piece := range pieces {
++			delete(variables, shellNameSetBy(piece))
++		}
++	}
++	if runsUnseenShellCode(words) || setsFieldSeparator(segment.words) {
++		clear(variables)
++	}
++	return words
++}
++
++// setsFieldSeparator reports whether words give IFS a non-empty value, so the shell may split later values elsewhere.
++func setsFieldSeparator(words []shellWord) bool {
++	return slices.ContainsFunc(words, func(word shellWord) bool {
++		value, found := strings.CutPrefix(word.text, "IFS=")
++		return found && value != ""
++	})
++}
++
++// climbedAnchoredPath reports whether dir marks an anchored path in which a .. climbs above the leading ~ or $ word.
++// It returns that path without the ../ the mark adds.
++func climbedAnchoredPath(dir string) (anchored string, climbs bool) {
++	anchored, climbs = strings.CutPrefix(dir, "../")
++	if !climbs || !isAnchoredShellPath(anchored) || cleanShellPath(anchored) != dir {
++		return "", false
++	}
++	return anchored, true
++}
++
++// shellNameSetBy returns the variable a command may set through word, "" when there is none.
++// That is the word's leading name when it stands alone, stands before =, += or [, or is attached to -v.
++func shellNameSetBy(word string) string {
++	word = strings.TrimPrefix(word, "-v")
++	end := 0
++	for end < len(word) && isShellNameByte(word[end], end == 0) {
++		end++
++	}
++	rest := word[end:]
++	if rest == "" || strings.HasPrefix(rest, "=") || strings.HasPrefix(rest, "+=") || strings.HasPrefix(rest, "[") {
++		return word[:end]
++	}
++	return ""
++}
++
++// runsUnseenShellCode reports whether words run eval or a sourced file, whose assignments the audit cannot see.
++func runsUnseenShellCode(words []string) bool {
++	for len(words) > 0 && (slices.Contains(shellCommandPrefixes, words[0]) || isPrefixAssignment(words[0])) {
++		words = words[1:]
++	}
++	return len(words) > 0 && (words[0] == "eval" || words[0] == "source" || words[0] == ".")
++}
++
++// isPrefixAssignment reports whether word sets a variable when it stands before a command name.
++func isPrefixAssignment(word string) bool {
++	name, _, assigns := strings.Cut(word, "=")
++	return assigns && isShellName(strings.TrimSuffix(name, "+"))
++}
++
++// expand returns word with each expandable $NAME and ${NAME} of a known variable replaced by its value.
++// A reference outside double quotes stays as written when its value holds whitespace or a glob character.
++// The shell would not keep such a value as one word.
++// It also reports whether word holds a command substitution, a $( or a backquote.
++func (variables shellVariables) expand(word shellWord) (expanded string, substitutes bool) {
++	var builder strings.Builder
++	last := 0
++	for _, expansion := range word.expansions {
++		at := expansion.at
++		builder.WriteString(word.text[last:at])
++		rest := word.text[at+1:]
++		name, length := shellVariableReference(rest)
++		value, known := variables[name]
++		switch {
++		case strings.HasPrefix(rest, "("):
++			substitutes = true
++			builder.WriteByte('$')
++			last = at + 1
++		case known && (expansion.quoted || !strings.ContainsAny(value, " \t\n*?[")):
++			builder.WriteString(value)
++			last = at + 1 + length
++		default:
++			builder.WriteByte('$')
++			last = at + 1
++		}
++	}
++	builder.WriteString(word.text[last:])
++	return builder.String(), substitutes || strings.ContainsRune(word.text, '`')
++}
++
++// shellVariableReference returns the variable name that rest, the text after a $, opens with, and the bytes it spans.
++// It reads NAME and {NAME}; any other form, such as ${NAME:-x} or $1, yields "" and 0.
++func shellVariableReference(rest string) (name string, length int) {
++	if strings.HasPrefix(rest, "{") {
++		end := strings.IndexByte(rest, '}')
++		if end > 1 && isShellName(rest[1:end]) {
++			return rest[1:end], end + 1
++		}
++		return "", 0
++	}
++	for length < len(rest) && isShellNameByte(rest[length], length == 0) {
++		length++
++	}
++	return rest[:length], length
++}
++
++// isAssignmentSegment reports whether words holds only NAME=value words, so the shell sets each as a variable.
++// The name and its = must be written with no quote or escape.
++func isAssignmentSegment(words []shellWord) bool {
++	if len(words) == 0 {
++		return false
++	}
++	for _, word := range words {
++		equals := strings.IndexByte(word.text, '=')
++		if equals <= 0 || equals >= word.plainPrefix || !isShellName(word.text[:equals]) {
++			return false
++		}
++	}
++	return true
++}
++
++// opensCompoundCommand reports whether words, a segment's, open a compound command.
++func opensCompoundCommand(words []shellWord) bool {
++	for len(words) > 0 && (words[0].text == "!" || words[0].text == "time") {
++		words = words[1:]
++	}
++	return len(words) > 0 && slices.Contains(shellCompoundOpeners, words[0].text)
++}
++
++// isShellName reports whether name is a valid shell variable name.
++func isShellName(name string) bool {
++	if name == "" {
++		return false
++	}
++	for i := 0; i < len(name); i++ {
++		if !isShellNameByte(name[i], i == 0) {
++			return false
++		}
++	}
++	return true
++}
++
++// isShellNameByte reports whether b may stand in a shell variable name, where first marks its leading byte.
++func isShellNameByte(b byte, first bool) bool {
++	return b == '_' || 'a' <= b && b <= 'z' || 'A' <= b && b <= 'Z' || !first && '0' <= b && b <= '9'
++}
++
++// splitShellSegments splits cmd into segments at unquoted ;, &, &&, |, || and newlines, each segment a list of words.
++// A single or double quoted run is part of one word with its quotes removed.
++// An unquoted < or > redirection is no word.
++// The operator, its target word, and any unquoted file-descriptor number before it are dropped;
++// an & after the operator is dropped too, so 2>/dev/null is never read as an operand.
++// A backslash-newline pair is removed, so a continued line stays in its segment.
++// A # at the start of a word comments out the rest of its line.
++// Any other backslash outside single quotes escapes the next character, so an escaped quote opens no quoted run.
++// Each word records which of its $ characters the shell expands, and whether each stood in double quotes.
++// Each segment records whether an assignment in it holds for the segments after it.
++func splitShellSegments(cmd string) []shellSegment {
++	var segments []shellSegment
++	var words []shellWord
++	var word strings.Builder
++	var expansions []shellExpansion
++	plainPrefix := 0
++	inWord := false
++	wordQuoted := false
++	var quote rune
++	dropNextWord := false
++	// opener is the operator that opened the current segment, "" at the start of cmd.
++	opener := ""
++	depth := 0
++	backquoted := false
++	// nested reports whether the current segment opened inside parentheses or backquotes.
++	nested := false
++	compound := false
++	// listStart is the index of the first segment of the && or || list the current segment belongs to.
++	listStart := 0
++	resetWord := func() {
++		word.Reset()
++		expansions = nil
++		plainPrefix = 0
++		inWord = false
++		wordQuoted = false
++	}
++	endWord := func() {
++		if inWord {
++			if !dropNextWord {
++				words = append(words, shellWord{text: word.String(), expansions: expansions, plainPrefix: plainPrefix})
++			}
++			dropNextWord = false
++			resetWord()
++		}
++	}
++	// sequences reports whether operator runs the command beside it unconditionally, in the shell itself.
++	sequences := func(operator string) bool {
++		return operator == "" || operator == ";" || operator == "\n"
++	}
++	endSegment := func(closer string) {
++		endWord()
++		dropNextWord = false
++		compound = compound || opensCompoundCommand(words) || setsFieldSeparator(words)
++		persists := !compound && !nested && sequences(opener) && (sequences(closer) || closer == "&&" || closer == "||")
++		segments = append(segments, shellSegment{words: words, persists: persists})
++		// A & backgrounds the whole list it ends, so the shell keeps nothing that list assigns.
++		if closer == "&" {
++			for i := listStart; i < len(segments); i++ {
++				segments[i].persists = false
++			}
++		}
++		// A line break after &&, || or | continues that operator onto the next line.
++		if !(len(words) == 0 && closer == "\n" && (opener == "&&" || opener == "||" || opener == "|")) {
++			opener = closer
++			if sequences(closer) || closer == "&" {
++				listStart = len(segments)
++			}
++		}
++		nested = depth > 0 || backquoted
++		words = nil
++	}
++
++	runes := []rune(cmd)
++	// follows reports whether the rune after position i is r.
++	follows := func(i int, r rune) bool {
++		return i+1 < len(runes) && runes[i+1] == r
++	}
++	for i := 0; i < len(runes); i++ {
++		r := runes[i]
++		switch {
++		case quote == '"' && r == '\\' && i+1 < len(runes):
++			i++
++			word.WriteRune(runes[i])
++		case quote != 0:
++			if r == quote {
++				quote = 0
++				continue
++			}
++			if quote == '"' && r == '$' {
++				expansions = append(expansions, shellExpansion{at: word.Len(), quoted: true})
++			}
++			word.WriteRune(r)
++		case r == '\\' && follows(i, '\n'):
++			i++
++		case r == '#' && !inWord:
++			for i+1 < len(runes) && runes[i+1] != '\n' {
++				i++
++			}
++		case r == '\\' && i+1 < len(runes):
++			i++
++			word.WriteRune(runes[i])
++			inWord = true
++			wordQuoted = true
++		case r == '\'' || r == '"':
++			quote = r
++			inWord = true
++			wordQuoted = true
++		case r == '<' || r == '>':
++			if fd := word.String(); inWord && !wordQuoted && fd != "" && strings.Trim(fd, "0123456789") == "" {
++				resetWord()
++			}
++			endWord()
++			// A here-document's body reads as segments of its own, which the shell never runs.
++			if r == '<' && follows(i, '<') && !follows(i+1, '<') {
++				compound = true
++			}
++			for follows(i, '<') || follows(i, '>') {
++				i++
++			}
++			if follows(i, '&') {
++				i++
++			}
++			dropNextWord = true
++		case r == ';' || r == '\n':
++			endSegment(string(r))
++		case r == '&' && follows(i, '&'):
++			i++
++			endSegment("&&")
++		case r == '|' && follows(i, '|'):
++			i++
++			endSegment("||")
++		case r == '|' && follows(i, '&'):
++			i++
++			endSegment("|")
++		case r == '&' && follows(i, '>'):
++			// &> redirects both output streams and ends no segment.
++			endWord()
++		case r == '&' || r == '|':
++			endSegment(string(r))
++		case r == ' ' || r == '\t' || r == '\r':
++			endWord()
++		default:
++			switch r {
++			case '$':
++				expansions = append(expansions, shellExpansion{at: word.Len()})
++			case '(':
++				depth++
++			case ')':
++				depth--
++				// An empty pair of parentheses defines a function, whose body the shell runs only when it is called.
++				before := i - 1
++				for before >= 0 && (runes[before] == ' ' || runes[before] == '\t') {
++					before--
++				}
++				// A ) that closes nothing means the nesting is lost, so no later assignment can be placed either.
++				compound = compound || depth < 0 || before >= 0 && runes[before] == '('
++			case '`':
++				backquoted = !backquoted
++			}
++			word.WriteRune(r)
++			inWord = true
++			if !wordQuoted {
++				plainPrefix = word.Len()
++			}
++		}
++	}
++	endSegment("")
++	return segments
++}
++
++// isAnchoredShellPath reports whether p names its directory independently of the current directory:
++// absolute, or led by a ~ or a $ variable.
++func isAnchoredShellPath(p string) bool {
++	return strings.HasPrefix(p, "/") || strings.HasPrefix(p, "~") || strings.HasPrefix(p, "$")
++}
++
++// resolveShellPath lexically resolves p against dir.
++// An anchored p stands as written and cleaned;
++// if a .. would climb above its leading ~ or $ word, the result is ../ followed by p.
++// That result lies inside no anchored root.
++// A relative p joins dir; under a relative dir the result stays relative to the starting directory,
++// so a result such as .. or ../x escapes it.
++// A path in which a .. would remove a word holding a $ is returned uncleaned, since that word's value is unknown.
++func resolveShellPath(dir, p string) string {
++	if !isAnchoredShellPath(p) {
++		p = dir + "/" + p
++	}
++	cleaned := cleanShellPath(p)
++	if strings.Count(cleaned, "$") < strings.Count(p, "$") {
++		return p
++	}
++	return cleaned
++}
++
++// cleanShellPath cleans p lexically, never letting a .. remove a leading ~ or $ word:
++// a p that would climb above that word yields ../ followed by p.
++func cleanShellPath(p string) string {
++	if !isAnchoredShellPath(p) || strings.HasPrefix(p, "/") {
++		return path.Clean(p)
++	}
++	anchor, rest, _ := strings.Cut(p, "/")
++	cleaned := path.Clean(strings.TrimLeft(rest, "/"))
++	if cleaned == ".." || strings.HasPrefix(cleaned, "../") {
++		return "../" + p
++	}
++	if cleaned == "." {
++		return anchor
++	}
++	return anchor + "/" + cleaned
++}
