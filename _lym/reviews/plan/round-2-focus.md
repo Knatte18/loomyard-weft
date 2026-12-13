@@ -1,0 +1,15 @@
+---
+round: 2
+focus:
+  - "The card that runs the git shim (gitshimcli.Command, realLookups): cmd/lym/main.go's root PersistentPreRunE calls seedStencils for every Runnable command, and cmd/lym/stencilseed.go returns early only for a command carrying clihelp.SkipStencilSeedAnnotation. Which git processes, file writes, commits and child processes can a tented pass-through git call still cause through the whole root pre-run, and does a planned test pin what the card claims?"
+  - "PATTERN-gitrepo-client-boundary, by the task's declared text, against every git process the shim card starts itself (alias, repo and commit lookups, a reset's Rev resolution, the hooks path): which go through gitexec or gitrepo, which stay raw, and is each raw one inside the declared exception or pinned? Where gitexec.RunWithEnv is used, does the real-git resolution keep it from reaching the shim again?"
+  - "The host-side ref-moving reset (HostGit.ResetMoving, ResetMoveOptions): decision D7 asks the host to read D6's floor and origin's tip again once the round lock and the remote-refs lock are held. Does the plan do both, including with the hub's push skip set, does each test row for a moved floor reach the refusal on its own, and do other callers of ResetMoving such as webster-reset keep their behaviour?"
+  - "HostGit.Stage and HostGit.StageUpdate: is the index.lock, copy, gitlink check, stage hook and rename sequence written once, and is every member a card changes listed among that card's targets?"
+  - "The gitrepo methods StageUpdateIntoIndex and HasUnmergedEntries and their pin in cmd/lym/gitrepoboundary_test.go: does card granularity, order and each card's After and Uses still hold wherever they are declared and used, including any card renumbering?"
+  - "The real-git resolution card against the dependency's plan, where gitCommandLine takes a program beside the argument list: runAttempt passes git and RunWrapped passes the lym tenter run wrapper. Does the planned resolution leave a wrapped run's program and freeze line unchanged?"
+  - "The broker's git rules (callerScope.decideGit, newCallerScope in internal/strandbroker/decide.go): for each prescribed git refusal, which caller and input reach it after every earlier check, including an orchestrator and a non-orchestrator strand in the prime, a commit or ref-moving reset during a rebase, and a reset target that is not a commit in the code store?"
+  - "The broker git verb card (Handler.gitFacts, serveDaemon): what does a request from a caller the rules refuse open or start before the refusal, and is the card's statement about StopReflogs true for every git call the daemon makes, its event-record commits included?"
+  - "The shim's reading of git global options ahead of the subcommand, against git 2.53.0: can any of them make a forwarded form pass to the real git, or let a config override through on a forwarded subcommand?"
+---
+
+The entries follow the places the round's open findings touch, where new plan text is expected.
