@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T13:02:48Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T13:03:17Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## gate-format-switch
+
+- 12-13 13:03 landing by ly:DOBBY: gate-format-switch: landed as f2dd1e5e410b
+- 12-13 12:40 settle by ly:orch: decision add: Remove the lym loom fmt verb, because Operator, 2026-12-13: the verb is a leftover. Agents were once told to run it before a gate; since 1ab8c53b5 lym formats by itself and no stencil names it, it formats Go alone, and it sits under loom, which is not where formatting belongs.
+- 12-13 12:36 run-start by ly:DOBBY: started the run's first pass
+- 12-13 12:36 board-write by ly:orch: changed T8 gate-format-switch: released, status draft → none
+- 12-13 12:36 board-write by ly:orch: created T8 gate-format-switch (task)
 
 ## git-under-tent-freeze
 
@@ -72,13 +80,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 12:44 board-write by ly:orch: changed T9 queued-compact-resent: profile none → light, recipe none → darn
 - 12-13 12:44 board-write by ly:orch: changed T9 queued-compact-resent: handle B2 → T9, kind note → task, status none → draft
 - 12-13 12:43 board-write by ly:orch: created B2 queued-compact-resent (note)
-
-## gate-format-switch
-
-- 12-13 12:40 settle by ly:orch: decision add: Remove the lym loom fmt verb, because Operator, 2026-12-13: the verb is a leftover. Agents were once told to run it before a gate; since 1ab8c53b5 lym formats by itself and no stencil names it, it formats Go alone, and it sits under loom, which is not where formatting belongs.
-- 12-13 12:36 run-start by ly:DOBBY: started the run's first pass
-- 12-13 12:36 board-write by ly:orch: changed T8 gate-format-switch: released, status draft → none
-- 12-13 12:36 board-write by ly:orch: created T8 gate-format-switch (task)
 
 ## pusher-hangs-after-wake
 
