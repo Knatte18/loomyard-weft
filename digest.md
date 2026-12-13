@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T17:12:55Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T17:13:07Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T1 triage-quiet-period
+
+- 12-13 17:13 board-write by ly:triage: changed T1 triage-quiet-period: handle E3 → T1, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage of E3 triage-quiet-period: a group of one note (orch) becomes a draft darn task with profile light.
+- 12-13 16:23 board-write by ly:orch: created E3 triage-quiet-period (note)
 
 ## tent-git-host-runs
 
@@ -85,10 +90,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 16:16 board-write by ly:orch: changed T4 sandbox-hub-writ-followup-f53f3c: profile none → light
 - 12-13 16:16 board-write by ly:orch: changed T4 sandbox-hub-writ-followup-f53f3c: handle E6 → T4, kind note → task, status none → draft
 - 12-13 15:25 board-write by operator: created E6 sandbox-hub-writ-followup-f53f3c (note)
-
-## E3 triage-quiet-period
-
-- 12-13 16:23 board-write by ly:orch: created E3 triage-quiet-period (note)
 
 ## E4 loomyard-tenter-grants-lyt
 
