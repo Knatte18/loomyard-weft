@@ -1,0 +1,9 @@
+---
+round: 4
+focus:
+  - "Reflogs and planted links: the decision record says host git for a tented session writes no reflog and follows no planted link. In cards 2, 6, 7, 12 and 13 and every other card that runs host git, walk each ref update and commit on the code side and the records side (wrapped git and push included). Is reflog writing off for it, is a linked reflog file or directory refused even when the git setting is off (git still appends to a reflog file that exists), do the card tests agree, and is each remaining write named as a bound in D7?"
+  - "Where host ref updates run: in cards 7, 8 and 12, list every fetch, ref update and commit a host run makes and check which git dir and working directory each uses against D7's rule that an unconfined ref update runs with --git-dir set to the common dir. Include the reset's ls-remote, fetch and rev-list, and check that each function needing the common-dir handle receives it in its signature."
+  - "The common-dir handle: cards 3, 7, 8 and 12. For every gitrepo method called on a handle built by NewAtGitDir (fetch, remote-refs hold, try-locks, push round), follow it through CommonDir and dotgit.Read in the code. Does it work on a path that is itself a git dir with no .git entry, and does a test fail when it does not?"
+  - "Locks on the host path: cards 3, 7, 8 and 12. For each lock held across a call, follow every callee in internal/gitrepo and internal/lock. Does any of them acquire the same lock again on a new file descriptor, and does a push made under held locks still record the tracking ref and pass the cmd/lym boundary and destructive-guard scans?"
+  - "Rules against the engine: in cards 6, 7, 8 and 12, is every new choice or refusal (merge versus fast-forward, conclude message source and the like) decided in fabriccore with tier0 rows, and does each test sit in the package of the module whose behaviour it pins (PATTERN-fabric-core)?"
+---
