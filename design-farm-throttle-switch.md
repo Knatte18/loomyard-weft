@@ -1,6 +1,6 @@
 # Throttle a farm machine for a while with one verb and a reed status-bar toggle
 
-`farm-throttle-switch` · Task · feature, gate, farm, reed · starting · Open-IDE
+`farm-throttle-switch` · Task · feature, gate, farm, reed · running · Darn-Write
 
 ## Why
 
