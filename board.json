@@ -153,28 +153,6 @@
       "triage_skip": "triage agent 2026-12-13: not for now and needs the operator; it waits on area-trial-lyt, and it edits the hub _tenter/ policy, not the repository, which the operator approves with lym tenter approve."
     },
     {
-      "id": 2784,
-      "handle": "T1",
-      "slug": "triage-quiet-period",
-      "title": "Send a triage line after a quiet period and after the filing run ends",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "orch"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "Batch triage by quiet period and run end, not by a fixed wait from each note",
-      "body": "## Seen\n\nUnder `beam.triage_cadence: batch` a covered note waits `beam.triage_batch_min` from its own creation before a line lists it.\nA driver or run that files ten notes over forty minutes splits them across several lines,\nwhile a lone note still waits the full window.\nCadence `immediate` splits a burst at once, so neither setting waits for a burst to end.\n\n## Idea\n\n- A line goes once no covered note has been filed for a quiet period, a new key such as `beam.triage_quiet_min`, default 5,\n  in place of the wait from each note's creation; `beam.triage_batch_count` still sends a line at once.\n- A note filed by a run that is still in flight waits until that run lands, stops or is cancelled,\n  so a run's follow-up notes reach triage in one line; the run's quiet period does not apply to them.\n- Notes filed outside any run, by the operator or the orch, follow the quiet period alone.\n- `beam.triage_batch_min` goes, or becomes a cap on how long a note waits in total; the run decides which and writes it in the docs.\n",
-      "status": "done",
-      "created": "2026-12-13T16:23:57Z",
-      "revised": "2026-12-13T17:13:07Z",
-      "released": "2026-12-13T17:23:51Z",
-      "profile": "light"
-    },
-    {
       "id": 2785,
       "handle": "T4",
       "slug": "tent-git-host-runs",
@@ -300,9 +278,7 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "triage-quiet-period"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "Skip the draft offer round trip for triage drafts at full autonomy.",
       "body": "## Seen\n\nAt autonomy `full` a triage line asks the orch to bundle notes into draft tasks and release none,\nsince each comes back as the autonomy module's draft offer (`internal/dobbyengine/triage.go`).\nThe offer goes out only once no waiting offer has changed for `offerQuietWindow` (10 minutes), capped at three windows\n(`internal/autonomyengine/release.go`).\nAt `full` the `release-draft` row gives the release to the orch anyway, so the second step only delays it:\non 2026-12-13 four triaged drafts sat unreleased until the operator asked why.\n\n## Idea\n\nWhere the `release-draft` row gives the orch the release at the worktree's level,\nthe triage line asks the orch to release each task it makes in the same step,\nafter setting the waits the draft offer would name: each open task that shares a module label with it and runs or stands released,\nand each other draft from the same line that shares one.\nThe line names those waits, as the draft offer does today, so the orch need not work them out.\nThe draft offer still covers drafts made outside triage, and every level where the row reads `operator`.\n",

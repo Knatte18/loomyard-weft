@@ -2,8 +2,6 @@
 
 `triage-release-at-full` · Task · enhancement, dobby, orch · starting · Worktree-Create
 
-Depends on: [`triage-quiet-period`](design-triage-quiet-period.md)
-
 ## Seen
 
 At autonomy `full` a triage line asks the orch to bundle notes into draft tasks and release none,
