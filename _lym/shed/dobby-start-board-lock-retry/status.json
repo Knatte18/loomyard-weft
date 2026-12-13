@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-12-13T19:21:29Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/dobby-start-board-lock-retry/_lym/landing/summary.md",
+      "at": "2026-12-13T19:30:00Z",
+      "started_at": "2026-12-13T19:21:29Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-13T19:25:50.319042961Z",
+          "end": "2026-12-13T19:25:50.330593201Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-13T19:25:50.379781788Z",
+          "end": "2026-12-13T19:29:53.430492076Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-13T19:29:53.486741401Z",
+          "end": "2026-12-13T19:29:59.168859412Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-13T19:29:59.220975516Z",
+          "end": "2026-12-13T19:29:59.344866566Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-13T19:29:59.390389748Z",
+          "end": "2026-12-13T19:29:59.39054595Z"
+        }
+      ]
     }
   ],
   "product": {
