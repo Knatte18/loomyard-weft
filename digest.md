@@ -3,8 +3,9 @@
 The important events of the 24 hours up to 2026-12-13T15:12:13Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T1 pusher-stall-stack-capture
+## pusher-stall-stack-capture
 
+- 12-13 15:12 landing by ly:DOBBY: pusher-stall-stack-capture: landed as 761480a0332d
 - 12-13 15:12 board-write by operator: removed T1 pusher-stall-stack-capture
 - 12-13 14:34 run-start by ly:DOBBY: started the run's first pass
 - 12-13 14:34 board-write by ly:orch: changed T1 pusher-stall-stack-capture: released, status draft → none
