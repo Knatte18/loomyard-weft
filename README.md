@@ -40,7 +40,7 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Let a tented session read the whole hub directory** | [`tent-prime-claude-settings-read`](design-tent-prime-claude-settings-read.md) | darn · light | T6 |  |  | 9m<br>6m | shuttle, claude |
+| T2 | **Let a tented session read the whole hub directory** | [`tent-prime-claude-settings-read`](design-tent-prime-claude-settings-read.md) | darn · light | T6 |  |  | 10m<br>7m | shuttle, claude |
 | T7 | **Drop the tent's code-store write grants and refuse a tent that can still write it** | [`tent-git-grants-drop`](design-tent-git-grants-drop.md)<br>[Sketch](decision-tent-git-grants-drop.md) | darn · light | T4<br>T6 |  |  | 2h<br>2h | shuttle, pattern |
 
 ### Research (1)
@@ -63,8 +63,8 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Bench a whole-tree tier2 call on the farm after the throttle came off** | [`farm-tier2-after-throttle`](design-farm-tier2-after-throttle.md) | darn · research | Darn-Write | neve | `B [2]` | 1m<br>1m | gate, farm |
-| T3 | **Throttle a farm machine for a while with one verb and a reed status-bar toggle** | [`farm-throttle-switch`](design-farm-throttle-switch.md) | darn · solid | Darn-Write | neve |  | 0m<br>0m | gate, farm, reed |
+| T1 | **Bench a whole-tree tier2 call on the farm after the throttle came off** | [`farm-tier2-after-throttle`](design-farm-tier2-after-throttle.md) | darn · research | Darn-Write | neve | `B [2]` | 2m<br>2m | gate, farm |
+| T3 | **Throttle a farm machine for a while with one verb and a reed status-bar toggle** | [`farm-throttle-switch`](design-farm-throttle-switch.md) | darn · solid | Darn-Write | neve | `B [2]` | 1m<br>1m | gate, farm, reed |
 | T13 | **Let the triage agent title a bundle it merges**<br>• The triage agent escalates a bundle because it may not set its title. | [`triage-agent-bundle-title`](design-triage-agent-bundle-title.md) | darn · light | Code-Burler-Review | neve | `B [2]` | 2h<br>2h | dobby |
 
 ### Draft (1)
@@ -89,11 +89,11 @@ Owner `neve`
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| E2 |  | **Show the farm state and its throttle toggle on the board page** | [`board-page-farm-state`](design-board-page-farm-state.md) | T3 |  | 0m<br>0m | board, farm |
+| E2 |  | **Show the farm state and its throttle toggle in the hub view** | [`hub-view-farm-state`](design-hub-view-farm-state.md) | T3<br>T5 |  | 0m<br>0m | board, farm |
 | E4 |  | **Grant loomyard tented agents its sandbox hubs** | [`loomyard-tenter-grants-lyt`](design-loomyard-tenter-grants-lyt.md) | R2 |  | 4h<br>3h | shuttle |
 
 ### Features (1)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| F1 |  | **Pick which harness gaps and which language the survey ranks to act on**<br>• Operator picks from the harness gap survey ranked gaps and language choice | [`harness-gap-survey-decisions`](design-harness-gap-survey-decisions.md) |  | 10m<br>10m |  |
+| F1 |  | **Pick which harness gaps and which language the survey ranks to act on**<br>• Operator picks from the harness gap survey ranked gaps and language choice | [`harness-gap-survey-decisions`](design-harness-gap-survey-decisions.md) |  | 11m<br>10m |  |

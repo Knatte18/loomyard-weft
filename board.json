@@ -384,8 +384,8 @@
     {
       "id": 2803,
       "handle": "E2",
-      "slug": "board-page-farm-state",
-      "title": "Show the farm state and its throttle toggle on the board page",
+      "slug": "hub-view-farm-state",
+      "title": "Show the farm state and its throttle toggle in the hub view",
       "kind": "note",
       "labels": [
         "enhancement",
@@ -394,13 +394,14 @@
       ],
       "issues": [],
       "depends_on": [
-        "farm-throttle-switch"
+        "farm-throttle-switch",
+        "gui-sketches"
       ],
       "isolated": false,
       "brief": "",
-      "body": "The operator wants the board page that `internal/boardserve` serves (the interactive README) to show what reed's status bar shows of the farm: whether a farm is connected, the `beam.gate_host` mode, and an active throttle with its end time, with the same throttle toggle, running the same verb as `lym gate farm throttle`.\nThe page's writes are board writes today, so this adds the first write that is not one.",
+      "body": "The operator wants the hub view that `gui-sketches` designs to show what reed's status bar shows of the farm: whether a farm is connected, the `beam.gate_host` mode, and an active throttle with its end time, with the same throttle toggle, running the same verb as `lym gate farm throttle`.\nThe sketches should leave room for it, and for other hub-wide switches of the same kind.",
       "created": "2026-12-13T19:51:41Z",
-      "revised": "2026-12-13T19:51:41Z"
+      "revised": "2026-12-13T19:52:27Z"
     }
   ],
   "prime_owner": "neve",
