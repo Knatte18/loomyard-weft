@@ -421,7 +421,7 @@
       "isolated": false,
       "brief": "An unexpanded git config key passes the push-redirect check.",
       "body": "## Seen\n\nThe commit that landed burler-audit-shell-var-dir (9128f0e55) notes a gap it leaves open, found by reading the code and not run:\n`namesPushRedirectKey` in `internal/burlerengine/cluster.go` matches literal key prefixes only.\nA config key held in a variable the audit has not expanded, as in `git config $k /srv/target` followed by `git push`\nwhere `$k` is `remote.o.url`, can pass the fork audit's push-redirect check.\n\n## Idea\n\nExpand the key through the same same-command variable resolution the audit now uses for `git -C` directories (`shellVariables.expand`),\nand treat a `git config` whose key stays unresolved as naming a push-redirect key, so the check refuses rather than passes.\n",
-      "status": "running · Code-Burler-Review",
+      "status": "running · Code-Burler-Fix",
       "created": "2026-12-13T17:52:10Z",
       "revised": "2026-12-13T17:52:15Z",
       "released": "2026-12-13T17:52:18Z",
