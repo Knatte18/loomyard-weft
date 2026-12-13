@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T14:54:53Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T14:55:41Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T2 tent-git-writes-via-broker
+
+- 12-13 14:55 board-write by ly:orch: changed T2 tent-git-writes-via-broker: depends_on, handle E4 → T2, kind note → task, status none → draft
+- 12-13 12:23 board-write by ly:orch: changed E4 tent-git-writes-via-broker: depends_on
+- 12-13 12:23 board-write by ly:orch: created E4 tent-git-writes-via-broker (note)
 
 ## cost-report-role-model
 
@@ -201,11 +207,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## tented-verbs-via-broker
 
 - 12-13 12:25 landing by ly:DOBBY: tented-verbs-via-broker: landed as 3cad2e90179a
-
-## E4 tent-git-writes-via-broker
-
-- 12-13 12:23 board-write by ly:orch: changed E4 tent-git-writes-via-broker: depends_on
-- 12-13 12:23 board-write by ly:orch: created E4 tent-git-writes-via-broker (note)
 
 ## F1 whole-lym-in-tent
 
