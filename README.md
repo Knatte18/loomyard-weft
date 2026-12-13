@@ -33,13 +33,13 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Route tented git writes through a git shim and the broker** | [`tent-git-writes-via-broker`](design-tent-git-writes-via-broker.md) | motif | Discussion-Write | neve | `B [2]` | 2h<br>4m | shuttle, creel, fabric, git |
+| T2 | **Route tented git writes through a git shim and the broker** | [`tent-git-writes-via-broker`](design-tent-git-writes-via-broker.md) | motif | Discussion-Write | neve | `B [2]` | 2h<br>5m | shuttle, creel, fabric, git |
 
 ### Research (1)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| R2 |  | **Trial agents under tenter on the sandbox hub lyt before any real hub**<br>• Step-by-step trial of agents under tenter on lyt, way out first | [`area-trial-lyt`](design-area-trial-lyt.md) |  | 6d<br>5m | shed, creel, slack, farm |
+| R2 |  | **Trial agents under tenter on the sandbox hub lyt before any real hub**<br>• Step-by-step trial of agents under tenter on lyt, way out first | [`area-trial-lyt`](design-area-trial-lyt.md) |  | 6d<br>6m | shed, creel, slack, farm |
 
 ### Enhancements (3)
 
@@ -57,16 +57,16 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Capture the goroutine stacks of a stalled pusher before the takeover ends it** | [`pusher-stall-stack-capture`](design-pusher-stall-stack-capture.md) | darn · light | landing · Finalize | neve | `B [2]` | 2h<br>25m | board, fabric |
+| T1 | **Capture the goroutine stacks of a stalled pusher before the takeover ends it** | [`pusher-stall-stack-capture`](design-pusher-stall-stack-capture.md) | darn · light | landing · Finalize | neve | `B [2]` | 2h<br>26m | board, fabric |
 | T3 | **Prove the kwinplace session-bus back channel live** | [`kwinplace-no-use-followup-7ae50c`](design-kwinplace-no-use-followup-7ae50c.md) | darn · driver | Darn-Write | neve | `A [1]` | 1d<br>1d | reed |
-| T4 | **Split lym report cost by role and model** | [`cost-report-role-model`](design-cost-report-role-model.md) | darn · light | Code-Burler-Review | neve | `B [2]` | 8m<br>8m |  |
-| T6 | **Let a hub's runs write its own sandbox hubs' config and board** | [`sandbox-hub-writes-from-runs`](design-sandbox-hub-writes-from-runs.md) | darn · light | starting · Worktree-Create | neve |  | 2m<br>0m | board, config |
+| T4 | **Split lym report cost by role and model** | [`cost-report-role-model`](design-cost-report-role-model.md) | darn · light | Code-Burler-Fix | neve | `B [2]` | 8m<br>8m |  |
+| T6 | **Let a hub's runs write its own sandbox hubs' config and board** | [`sandbox-hub-writes-from-runs`](design-sandbox-hub-writes-from-runs.md) | darn · light | Darn-Write | neve | `A [1]` | 3m<br>0m | board, config |
 
 ### Draft (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T5 | `draft` **Sketch the hub view as static SVGs with the operator** | [`gui-sketches`](design-gui-sketches.md) | sampler |  |  |  | 4m<br>3m | board, docs |
+| T5 | `draft` **Sketch the hub view as static SVGs with the operator** | [`gui-sketches`](design-gui-sketches.md) | sampler |  |  |  | 4m<br>4m | board, docs |
 
 ### Research (1)
 
@@ -78,5 +78,5 @@ Owner `neve`
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| E3 |  | **Record each fork transcript apart in the session usage record** | [`usage-records-per-fork`](design-usage-records-per-fork.md) | T4 |  | 5m<br>5m |  |
-| E4 |  | **Grant loomyard's tented agents the whole lyt hub** | [`loomyard-tenter-grants-lyt`](design-loomyard-tenter-grants-lyt.md) | R2 |  | 2m<br>2m | shuttle |
+| E3 |  | **Record each fork transcript apart in the session usage record** | [`usage-records-per-fork`](design-usage-records-per-fork.md) | T4 |  | 6m<br>6m |  |
+| E4 |  | **Grant loomyard's tented agents the whole lyt hub** | [`loomyard-tenter-grants-lyt`](design-loomyard-tenter-grants-lyt.md) | R2 |  | 3m<br>3m | shuttle |
