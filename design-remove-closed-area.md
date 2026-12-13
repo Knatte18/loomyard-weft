@@ -2,8 +2,6 @@
 
 `remove-closed-area` · Task · enhancement, config, slack, shuttle, claude, docs, pattern · running · Darn-Write
 
-Depends on: [`tented-reed-builders-unrouted`](design-tented-reed-builders-unrouted.md)
-
 Remove the closed area, `lym area`, and every trace of it.
 The area was one confinement around a hub's tmux server and every process under it, lym included,
 with a supervisor outside answering a fixed set of requests.

@@ -134,36 +134,6 @@
       "profile": "driver"
     },
     {
-      "id": 2754,
-      "handle": "T10",
-      "slug": "tented-reed-builders-unrouted",
-      "title": "Inline reed builders a tented verb may still reach",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "reed",
-        "shuttle",
-        "loom",
-        "orch",
-        "batten",
-        "tender",
-        "slack",
-        "cwd"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "A tented verb that reaches an inline reed builder no card routed fails there on the refused socket grant of the tent check, instead of refusing with the host shell as the way forward.\nThe sites come from `grep -rn \"reedengine.New(\\|shuttleengine.NewRunner(\\|creelcli.HubStrands(\" internal --include=*.go`, less the sites the tented-verbs-via-broker task routes.\nEach should either build through `shuttleengines.Access` or refuse inside a tent, naming the host shell.\n\nInside the packages that task changes, with no card routing them:\n\n- `internal/areacli/inside.go:271`, `lym area boot-session`.\n- `internal/loomcli/wiring.go:707` and `:712`, loom's `wire`, whose in-process reed and runner serve armed verbs such as `lym loom run`'s `loomPreRun` (`internal/loomcli/arm.go:588`).\n- `orchcli.BeamUp` and `orchcli.BeamDown`, which reach `internal/orchcli/cli.go:273` through `wireCLI` alone; only `commandOf`'s verbs are routed.\n  Their callers are `internal/battencli/cancelcmd.go:433`, `internal/loomcli/pawlwiring.go:131` and `:230`, `internal/beamcli/cli.go:428` and `:533`, `internal/adoptcli/deps.go:143` and `internal/adoptcli/holdcheck.go:342`.\n\nOutside those packages:\n\n- `internal/tendercli/deps.go:422`.\n- `internal/pairteardown/cancel.go:272` and `internal/pairteardown/reedsession.go:76`.\n- `internal/adoptcli/check.go:486`.\n- `internal/hubgeom/spawnorder.go:113`.\n- `internal/slackcli/wiring.go:206`, through `creelcli.HubStrands`.\n- `internal/beamcli/hubstop.go:66`, through `reedcli.DownReport`.\n- Batten's arm in `internal/battencli/wire.go` (`:118`, `:1008`, `:1319`, `:1375-1385`, `:1661`), which the dobby drives on the host.\n",
-      "status": "done",
-      "created": "2026-12-11T23:17:08Z",
-      "revised": "2026-12-13T11:37:41Z",
-      "released": "2026-12-13T11:37:43Z",
-      "profile": "solid",
-      "project": "closed-area"
-    },
-    {
       "id": 2757,
       "handle": "E3",
       "slug": "bolt-squash-dail-followup-fedcc1",
@@ -225,9 +195,7 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "tented-reed-builders-unrouted"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "Remove the closed area, `lym area`, and every trace of it.\nThe area was one confinement around a hub's tmux server and every process under it, lym included,\nwith a supervisor outside answering a fixed set of requests.\nThe operator dropped it for confining each LLM session and the code lym runs through `shuttle.tenting` (`internal/tenting`),\nand it is no longer to exist in the code (operator, 2026-12-13).\n\n## Scope\n\n- Delete `internal/areacli` and `internal/areaengine`, and the `lym area` verb.\n- Every other package that imports them keeps working without them.\n  A helper still needed outside the area, such as `areaengine.HostProc` or `areaengine.EngineConfigDir`,\n  moves to the package that uses it, or to a shared package that fits, under a name that does not say area.\n  Code paths that exist only for a process inside an area, such as `areacli.AreaSupervisedFlag` and `areacli.BeamStartFromHost`,\n  go with it.\n- Remove the `area` config module, its keys such as `area.enabled`, and the per-machine area file and grant list,\n  with their loading and registration.\n- Remove `docs/area-contract.md`, the README's area paragraph, and every mention in `docs/`, `PATTERN.md`, its background files,\n  skills and prompt templates that describes the area as a live feature.\n  Research reports under `docs/research/` stay as dated records.\n- `shuttle.tenting` and `lym tenter` keep working unchanged.\n\n## Done when\n\nNo Go package, verb, config key, skill or doc page names the closed area as something lym has,\nand the build and gate pass.\n",
