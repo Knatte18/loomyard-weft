@@ -2,6 +2,8 @@
 
 `tent-git-writes-via-broker` · Note · enhancement, shuttle, creel, fabric, git
 
+Depends on: [`area-trial-lyt`](design-area-trial-lyt.md)
+
 ## Seen
 
 A tented agent holds write grants on the shared git directory's `objects/`, `refs/` and `logs/`,
