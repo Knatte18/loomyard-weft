@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T15:30:49Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T15:32:48Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T7 full-autonomy-orch-choice
+## full-autonomy-orch-choice
 
+- 12-13 15:32 run-start by ly:DOBBY: started the run's first pass
 - 12-13 15:30 board-write by ly:orch: changed T7 full-autonomy-orch-choice: body, profile light → solid
 - 12-13 15:28 board-write by ly:orch: changed T7 full-autonomy-orch-choice: body
 - 12-13 15:28 board-write by ly:orch: changed T7 full-autonomy-orch-choice: released, status draft → none
