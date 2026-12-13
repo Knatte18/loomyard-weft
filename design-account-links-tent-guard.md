@@ -1,6 +1,6 @@
 # Guard the shared account links around tented sessions
 
-`account-links-tent-guard` · Task · bug, shuttle, claude · starting · Worktree-Create
+`account-links-tent-guard` · Task · bug, shuttle, claude · running · Darn-Write
 
 ## Seen
 
