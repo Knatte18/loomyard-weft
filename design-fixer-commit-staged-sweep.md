@@ -1,6 +1,6 @@
 # Burler fixer: commit only its own paths and gate the repository-wide guards
 
-`fixer-commit-staged-sweep` · Task · bug, burler, gate, stencil · draft
+`fixer-commit-staged-sweep` · Task · bug, burler, gate, stencil
 
 Two defects in the burler code fixer's instructions, from issues #448 and #447.
 
