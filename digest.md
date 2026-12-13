@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T12:59:30Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T13:00:24Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## weft-archive-tag-expiry
@@ -156,6 +156,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-13 13:00 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-13 12:58 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-13 12:50 board-write by operator: changed T10 tented-reed-builders-unrouted: depends_on; removed T1 piecer-verdict-yaml-unread
 - 12-13 12:33 board-write by operator: changed B1 pusher-stall-stack-capture: depends_on; removed T11 pusher-hangs-after-wake
