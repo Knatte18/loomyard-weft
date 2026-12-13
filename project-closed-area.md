@@ -67,7 +67,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T10 | **Inline reed builders a tented verb may still reach** | [`tented-reed-builders-unrouted`](design-tented-reed-builders-unrouted.md) | darn · solid | T9<br>T1 |  |  | 1d<br>6m | reed, shuttle, loom, orch, batten, tender, slack, cwd |
+| T10 | **Inline reed builders a tented verb may still reach** | [`tented-reed-builders-unrouted`](design-tented-reed-builders-unrouted.md) | darn · solid | T9<br>T1 |  |  | 1d<br>7m | reed, shuttle, loom, orch, batten, tender, slack, cwd |
 
 ## Research (1)
 
