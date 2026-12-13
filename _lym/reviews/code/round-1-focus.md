@@ -1,0 +1,13 @@
+---
+round: 1
+focus:
+  - "internal/farmlisten/peer_linux.go, readPeer, and socket.go, peerRefusal: can a tented process get itself judged untented, or placed as another strand? Trace what SO_PEERCRED records at connect time against who writes on the connection later (descriptor passing, fork then exit, pid reuse before the /proc reads and the ancestry walk)."
+  - "The untented/tented judgement against creelengine's peer_linux.go, which the record names as the model: do the two agree on every case, including an unreadable peer and a listener that is itself in another network namespace, and can the listener be started from inside a tent (internal/gatecli/pair.go, startListener, and `gate farm listen`)? Also settle whether the repeated logic should be shared."
+  - "Legitimate tented gate calls: for each sender of LeaseRequest.Worktree (internal/gatecli/farmchoice.go, cardverify.go, cardfixer.go, redfirstcheckout.go, run.go), is the value sent the same path form and the same directory as the root Placer.Worktree answers? Check temporary checkouts, plain worktrees, symlinked hub paths, and callers that sit in no pane of the prime's reed server, such as brokered or headless runs."
+  - "internal/strandbroker/placer.go and handlerfacts.go: does the extraction into gatherPlacement, ancestryOf, primeLocation and hubWorktrees leave the broker's behaviour unchanged, and can Place answer a record whose Worktree is empty or not a worktree root (rootOfAnchor's fallback) that a lease could then match?"
+  - "Test reach: what holds Placer.Worktree, the runFarmListen wiring of Options.PeerWorktree, the nil-PeerWorktree refusal, the unreadable-peer branch, and an untented call naming another worktree? Check that TestSocket_TentedPeer still pins each case it pinned before, and that PATTERN-gate-farm's new clauses name only what really holds them."
+  - "Prose against the code: farmlisten/doc.go, PATTERN-gate-farm, strandbroker/doc.go and the comments say the placement rests on records no tent writes and that the farm sandbox bounds a run's commands. Verify both claims against the tenting write rules and internal/farmserve's confinement, and check the refusal texts each carry a usable way forward."
+  - "serveClient runs the placement (config load, tmux pane listing, identity scan, worktree listing) before admit: settle what a slow or hung placement does to that connection, to a caller that leaves, and to a drain."
+---
+Seeded from the decision record's two parent decisions and a read of the single commit in range.
+The diff adds a peer check on the listener's socket and a Placer extracted from the strand broker; the run-command rendering is declined by decision, so only the recording of that weighing is in scope.
