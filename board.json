@@ -338,7 +338,7 @@
       "isolated": false,
       "brief": "update-plugins.sh only refreshes installed plugins and also refuses a HEAD not on origin/main; a non-empty records repository needs --force-bootstrap",
       "body": "The getting-started guide omits three things a new setup meets:\n\n- `update-plugins.sh` only refreshes plugins already installed, so the guide must give the plugin install itself.\n- `update-plugins.sh` refuses a HEAD that is not on `origin/main`.\n- A records repository that is not empty needs `--force-bootstrap`.\n\nCheck each against the code and add them to the guide.",
-      "status": "running · Darn-Write",
+      "status": "running · Describe",
       "created": "2026-12-13T11:32:58Z",
       "revised": "2026-12-13T11:37:29Z",
       "released": "2026-12-13T11:37:30Z",
