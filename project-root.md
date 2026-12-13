@@ -1,11 +1,11 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-11 21:59 UTC; every age below is as of then.
+Rendered 2026-12-13 20:02 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
 
-Autonomy **full** · Triage cadence _batch_ (default) · Triage types _bug_ (default) · PR setting **off** · Window _next_ (machine) · Max runs **9** · Account **A** · Tasks' account **auto**
+Autonomy **full** · Triage cadence _batch_ (default) · Triage types **bug,enhancement,research** · PR setting **off** · Window _next_ (machine) · Max runs **9** · Account **A** · Tasks' account **auto**
 
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
@@ -14,29 +14,36 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | **Prove the kwinplace session-bus back channel live** | [`kwinplace-no-use-followup-7ae50c`](design-kwinplace-no-use-followup-7ae50c.md) | darn · driver | Darn-Write | neve | `A [1]` | 3h<br>2h | reed |
-| T7 | **Fold the board branch's history daily from the prime dobby, verified and pushed leased** | [`bolt-squash-daily`](design-bolt-squash-daily.md)<br>[Sketch](decision-bolt-squash-daily.md) | arras · solid | Dependency-Await · parked ahead of autonomy-cells-overrides | neve | `B [2]` | 2h<br>2h | fabric, git, dobby, pattern, docs |
+| T1 | **Bench a whole-tree tier2 call on the farm after the throttle came off** | [`farm-tier2-after-throttle`](design-farm-tier2-after-throttle.md) | darn · research | Darn-Write | neve | `B [2]` | 11m<br>11m | gate, farm |
+| T3 | **Throttle a farm machine for a while with one verb and a reed status-bar toggle** | [`farm-throttle-switch`](design-farm-throttle-switch.md) | darn · solid | Darn-Write | neve | `B [2]` | 10m<br>10m | gate, farm, reed |
 
-## Layer A (1)
+## Draft (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **The piecer writes a verdict its reader cannot parse as YAML** | [`piecer-verdict-yaml-unread`](design-piecer-verdict-yaml-unread.md) | darn · solid | T9<br>T7 |  |  | 1h<br>1h | dobby, batten |
+| T5 | `draft` **Sketch the hub view as static SVGs with the operator** | [`gui-sketches`](design-gui-sketches.md) | sampler |  |  |  | 5h<br>6m | board, docs |
+
+## Operator steps (1)
+
+| # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- |
+| U1 |  | **Run lym reed retile on osl46 and check the panes tile**<br>• Trial 2 of the kwinplace session-bus proof, left out of its run. | [`kwinplace-retile-trial`](design-kwinplace-retile-trial.md) |  | 2h<br>2h | reed |
 
 ## Research (1)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| R1 | L | `parked` **Probe a Codex session web call before a Codex web hook**<br>• **Parked**: Codex is disabled; not now (operator, 2026-12-11) | [`codex-web-hook-probe`](design-codex-web-hook-probe.md) |  | 5d<br>4d | codex, claude |
+| R1 | L | `parked` **Probe a Codex session web call before a Codex web hook**<br>• **Parked**: Codex is disabled; not now (operator, 2026-12-11) | [`codex-web-hook-probe`](design-codex-web-hook-probe.md) |  | 7d<br>6d | codex, claude |
 
-## Enhancements (1)
+## Enhancements (2)
+
+| # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| E2 |  | **Show the farm state and its throttle toggle in the hub view** | [`hub-view-farm-state`](design-hub-view-farm-state.md) | T3<br>T5 |  | 10m<br>9m | board, farm |
+| E4 |  | **Grant loomyard tented agents its sandbox hubs** | [`loomyard-tenter-grants-lyt`](design-loomyard-tenter-grants-lyt.md) | R2 |  | 5h<br>3h | shuttle |
+
+## Features (1)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E4 |  | **Run lym's host git in a worktree only while tenter has frozen the tented start** | [`git-under-tent-freeze`](design-git-under-tent-freeze.md) |  | 2h<br>1h | git, shuttle |
-
-## Done (1)
-
-| # | Entry | Slug | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- |
-| T6 | **Move the halts and full cells, add cell overrides every Decide caller resolves, and show the resolved table** | [`autonomy-cells-overrides`](design-autonomy-cells-overrides.md)<br>[Sketch](decision-autonomy-cells-overrides.md) |  | 4h<br>4h | orch, config, dobby, loom, shed, arbiter, board, landing, drift, cwd, slack, heddle, stencil, pattern, docs |
+| F1 |  | **Pick which harness gaps and which language the survey ranks to act on**<br>• Operator picks from the harness gap survey ranked gaps and language choice | [`harness-gap-survey-decisions`](design-harness-gap-survey-decisions.md) |  | 20m<br>3m |  |

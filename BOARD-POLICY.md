@@ -39,6 +39,12 @@ Any other session follows the rules below at every level.
   A finding that repeats an existing note, or corrects its subject, goes into that note;
   any other is its own note, even when its work overlaps another entry.
 - A note waiting for another entry, such as a running task, names it in `depends_on`.
+  An entry of a hub `lym creel hubs` lists is named `<hub shortname>:<slug>`, such as `ten:standing-approval`.
+  A wait on something that is no board entry, such as a release tag, names the entry that makes it.
+- A step only the operator can take, such as approving a tenter policy or running a trial by hand, is a note of type `user`.
+  The waiting entry names it in `depends_on`; it never runs and is never promoted.
+  Close it done once the step is taken: on the operator's word, or once the step shows done, such as an approval that now passes.
+  `lym board list --text --label user` lists what waits on the operator.
 - Never file a note whose work is to record a case from a live session or to replace a rebuilt stand-in with a recording.
   A rebuilt stand-in stays, marked as rebuilt with its source, until its kind's contract test records it again.
 - A body holds only the current design, and must work without the hub's config.
@@ -55,6 +61,12 @@ Any other session follows the rules below at every level.
   the operator decides which notes become tasks and when a task is released:
   propose the bundle and its release, and merge, promote or release only on the operator's go-ahead naming that step,
   never inferred from a question, a rejected alternative or an answer to another question.
+- A `feature` note needs design and the operator's input:
+  making a task of one, or releasing a draft task labelled `feature`, is the `feature-note` row's.
+  Where that row reads `operator`, propose the step and take it only on the operator's go-ahead naming it.
+- A `research` note whose `depends_on` names no open entry is the `research-note` row's:
+  as that row gives you, promote it to a darn task with profile `research` and release that task.
+  Triage and the sweep leave such a note to you, so find it on your own reads of the board.
 - Fewer, larger tasks: one run for notes whose fixes touch the same packages;
   notes about different packages stay apart, whatever theme they share.
 - A rename is a task of its own, mechanical and by script, with nothing else in it and no other run in flight:

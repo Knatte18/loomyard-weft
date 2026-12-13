@@ -14,8 +14,8 @@ The study `docs/research/llm-code-run-unconfined.md` maps every such path.
 
 - tenter (`Knatte18/tenter`) owns the confinement: Landlock, seccomp, namespaces, the network proxy and the config approval.
   lym's own Landlock and seccomp code is gone (662f724f2).
-- tenter stays a standalone binary, installed on its own; building it into lym comes later, at low priority.
-- The layered switch `shuttle.tenting`, off by default, decides whether lym confines; a `tenter` on PATH never turns it on.
+- lym is built with tenter as a Go module and runs it as its own `lym tenter` verb (63ab82d29).
+- The layered switch `shuttle.tenting`, off by default, decides whether lym confines.
 - While it is on, every LLM session lym starts, the orch's included, runs inside tenter, and so do `lym claude run` and `login`,
   all reading one `_tenter/` in Bolt.
 - lym's programs that run no LLM and no agent-written code, such as the dobby and creel's daemon, run outside tenter,
@@ -30,7 +30,7 @@ The study `docs/research/llm-code-run-unconfined.md` maps every such path.
 4. Closing the paths where lym runs LLM-written code unconfined, per the study: the tasks of this project.
 5. The network policy: the tasks raddle split from its Sketch, tent-account-dir, tent-credentials-out, tent-github-writes and tent-creel-dobby.
 6. The trial on the sandbox hub `lyt`, before any real hub runs with tenting on.
-7. tenter built into the lym binary, at low priority.
+7. tenter built into the lym binary: built in 63ab82d29.
 
 ## Aim (operator, 2026-12-05 and 2026-12-08)
 

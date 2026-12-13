@@ -32,9 +32,9 @@
       "depends_on": [],
       "isolated": false,
       "brief": "tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; next the sessions config dir in Bolt, restarts on a switch change, the network policy and the lyt trial.",
-      "body": "Brings tenter into lym, so the LLM sessions lym spawns, and the code those LLMs write that lym runs, run confined by tenter.\nConfining the LLM alone is not enough when an unconfined lym process runs the code it wrote:\ngate tiers, raw Verify lines, Drift, the hardener's dev deploy and rename checks a driver runs also run under tenter (operator, 2026-12-10).\nlym itself, built from reviewed and landed code, runs unconfined.\nThe study `docs/research/llm-code-run-unconfined.md` maps every such path.\n\n## Design (operator, 2026-12-10)\n\n- tenter (`Knatte18/tenter`) owns the confinement: Landlock, seccomp, namespaces, the network proxy and the config approval.\n  lym's own Landlock and seccomp code is gone (662f724f2).\n- tenter stays a standalone binary, installed on its own; building it into lym comes later, at low priority.\n- The layered switch `shuttle.tenting`, off by default, decides whether lym confines; a `tenter` on PATH never turns it on.\n- While it is on, every LLM session lym starts, the orch's included, runs inside tenter, and so do `lym claude run` and `login`,\n  all reading one `_tenter/` in Bolt.\n- lym's programs that run no LLM and no agent-written code, such as the dobby and creel's daemon, run outside tenter,\n  and lym never wraps itself.\n- lym inside a confinement can never widen its own grants; only the operator does, from a host shell.\n\n## Order\n\n1. tenter around each LLM spawn, behind the switch: built in c8d19684a.\n2. One `_tenter/` in Bolt for every LLM session: built in 523033968.\n3. Restarting running sessions when the switch changes: built in 523033968.\n4. Closing the paths where lym runs LLM-written code unconfined, per the study: the tasks of this project.\n5. The network policy: the tasks raddle split from its Sketch, tent-account-dir, tent-credentials-out, tent-github-writes and tent-creel-dobby.\n6. The trial on the sandbox hub `lyt`, before any real hub runs with tenting on.\n7. tenter built into the lym binary, at low priority.\n\n## Aim (operator, 2026-12-05 and 2026-12-08)\n\n- lym works with tenter installed and without it; without it, it works as it does today.\n- An agent reaches, for reading as well as writing, only the folders it is allowed, such as its own repository.\n- Agents must never be able to send the local source code anywhere in bulk,\n  while research work keeps both the code and the web.\n  The network's policy is lym's to write and tenter's to enforce: trusted hosts, budgeted public hosts, and the channels lym closes itself.\n- Each session gets only the folders its role needs.\n- The area is pitched to people outside, so its interface is to be extremely clear:\n  the set of folders an agent may work in inside,\n  and a strict, short and plainly listed set of what it can reach outside, each host exit and the network named.\n",
+      "body": "Brings tenter into lym, so the LLM sessions lym spawns, and the code those LLMs write that lym runs, run confined by tenter.\nConfining the LLM alone is not enough when an unconfined lym process runs the code it wrote:\ngate tiers, raw Verify lines, Drift, the hardener's dev deploy and rename checks a driver runs also run under tenter (operator, 2026-12-10).\nlym itself, built from reviewed and landed code, runs unconfined.\nThe study `docs/research/llm-code-run-unconfined.md` maps every such path.\n\n## Design (operator, 2026-12-10)\n\n- tenter (`Knatte18/tenter`) owns the confinement: Landlock, seccomp, namespaces, the network proxy and the config approval.\n  lym's own Landlock and seccomp code is gone (662f724f2).\n- lym is built with tenter as a Go module and runs it as its own `lym tenter` verb (63ab82d29).\n- The layered switch `shuttle.tenting`, off by default, decides whether lym confines.\n- While it is on, every LLM session lym starts, the orch's included, runs inside tenter, and so do `lym claude run` and `login`,\n  all reading one `_tenter/` in Bolt.\n- lym's programs that run no LLM and no agent-written code, such as the dobby and creel's daemon, run outside tenter,\n  and lym never wraps itself.\n- lym inside a confinement can never widen its own grants; only the operator does, from a host shell.\n\n## Order\n\n1. tenter around each LLM spawn, behind the switch: built in c8d19684a.\n2. One `_tenter/` in Bolt for every LLM session: built in 523033968.\n3. Restarting running sessions when the switch changes: built in 523033968.\n4. Closing the paths where lym runs LLM-written code unconfined, per the study: the tasks of this project.\n5. The network policy: the tasks raddle split from its Sketch, tent-account-dir, tent-credentials-out, tent-github-writes and tent-creel-dobby.\n6. The trial on the sandbox hub `lyt`, before any real hub runs with tenting on.\n7. tenter built into the lym binary: built in 63ab82d29.\n\n## Aim (operator, 2026-12-05 and 2026-12-08)\n\n- lym works with tenter installed and without it; without it, it works as it does today.\n- An agent reaches, for reading as well as writing, only the folders it is allowed, such as its own repository.\n- Agents must never be able to send the local source code anywhere in bulk,\n  while research work keeps both the code and the web.\n  The network's policy is lym's to write and tenter's to enforce: trusted hosts, budgeted public hosts, and the channels lym closes itself.\n- Each session gets only the folders its role needs.\n- The area is pitched to people outside, so its interface is to be extremely clear:\n  the set of folders an agent may work in inside,\n  and a strict, short and plainly listed set of what it can reach outside, each host exit and the network named.\n",
       "created": "2026-11-26T11:58:18Z",
-      "revised": "2026-12-11T13:56:49Z",
+      "revised": "2026-12-13T11:47:32Z",
       "order": [
         "area-trial-lyt"
       ],
@@ -79,55 +79,14 @@
         "farm"
       ],
       "issues": [],
-      "depends_on": [
-        "tented-verbs-via-broker"
-      ],
-      "isolated": false,
-      "brief": "Step-by-step trial of the Landlock area on lyt, way out first",
-      "body": "## Why\n\nWhile the layered switch `shuttle.tenting` is on, lym starts each LLM session it spawns, the orch's included, through tenter,\nwhich runs as the lym binary's own `lym tenter` verb (63ab82d29),\nand runs the worktree code its own programs start inside it, such as gate tier commands (c8d19684a, 54b780b01); the dobby and creel's daemon run outside it.\nA fault the tests miss could stop every agent of a hub, so the setup is tried on the sandbox hub `lyt` before any real hub turns `shuttle.tenting` on (operator, 2026-12-06).\n\n## Plan\n\nThe ly orch drives the trial on `lyt` step by step, from a shell outside tenter, and stops at the first red step.\n\n1. Way out first: with `shuttle.tenting` off, `lyt`'s agents start as today; turn it on, start an agent, turn it off again,\n   and see the next agent start unconfined. No step below runs until this one is green.\n2. Start: an agent of `lyt` runs under `lym tenter`, with its worktree as its area; the dobby and creel's daemon run outside it.\n3. Two runs: a small darn task that lands, and one whose gate uses the farm and a gate test.\n   Tools, git, network and the Claude login work inside each agent, and the local gate tiers run under the same `_tenter/` policy.\n4. Closed means closed: an agent cannot read or write outside its grants, such as another hub's folder or `~/.ssh`.\n5. Daily use: pause and resume, a restart of the hub, and a landing with its deploy.\n6. Creel: an agent inside tenter posts and replies to `lyt`'s orch, itself tented.\n   Its post to ly's orch, which runs unconfined, is refused, and `CREEL` posts the refusal back naming the relaunch under tenter (8a0302f11).\n7. Cost: compare one task's run time on `lyt` with `shuttle.tenting` on and off.\n\n## Outcome\n\nEach fault found becomes a task of its own in P7.\nOnce every step is green, the README says agents under tenter are supported.\n",
-      "created": "2026-12-06T15:54:58Z",
-      "revised": "2026-12-11T18:43:05Z",
-      "project": "closed-area",
-      "parked": "Operator 2026-12-11: runs once everything for tenter and the area in lym is in place",
-      "triage_skip": "triage agent 2026-12-07: the orch drives this trial on the sandbox hub lyt step by step with the operator, stopping at the first red step, and it waits on area-claude-login-print and area-shell-bashrc; it is no darn run"
-    },
-    {
-      "id": 2704,
-      "handle": "T9",
-      "slug": "tented-verbs-via-broker",
-      "title": "Route every reed call a tented lym verb makes through creel's strand broker",
-      "kind": "task",
-      "labels": [
-        "feature",
-        "shuttle",
-        "creel",
-        "loom",
-        "webster",
-        "shed",
-        "arbiter",
-        "burler",
-        "gate",
-        "weaver",
-        "batten",
-        "reed",
-        "orch",
-        "docs",
-        "pattern"
-      ],
-      "issues": [],
-      "recipe": "arras",
       "depends_on": [],
       "isolated": false,
-      "brief": "",
-      "body": "Filed from the Sketch `tmux-verbs-outside-tent`.\n\nTakes: the broker verbs, request and result shapes, and host runner strand-broker-daemon lands. D6 whole: one reed-access seam, built in shuttleengines where callers now build `reedengine.New` and `shuttleengine.NewRunner` inline (shuttlecli/cli.go:144, gatecli/cardfixer.go:143, burlercli/wiring.go:143 and 210, weavercli/wiring.go:47, webstercli/wiring.go:201 and 336, loomcli/looparm.go:212, battencli/drive.go:569 and cancelcmd.go:595), choosing the broker client inside a tent (`tenting.Inside`, tenting.go:255) and today's engine outside; `Attach`, `AttachIfLive`, `AttachIfLiveGated`, `AttachGated` and `ProbeGated` (attach.go:42-80) becoming D5's join inside a tent; the Scope's verbs served: `lym shuttle await-forks` (its one reed call answered by `list`), `run`, `agent` and `open` and loom's tackler by ungated `start`, webster's run, loom's steps, arbiter and LLM driver start by their gated kinds, burler inside a loom step by `loom-step`, and `lym gate test`'s fixer handoff (gatecli/detachfixer.go); refusals naming the host shell for seat's, weaver's and the dobby's agents' gated starts, a standalone `lym burler run`, and reedcli's, areacli's and orchcli's attach, window and follow verbs; creel's client making no reed read inside a tent, `post --parent`'s `orchroute.Live` read included. D1's step here: a tented verb retries an absent or old daemon under its keep-warm cap, then fails naming the dobby and the host shell's creel start. D3's step here: the broker client in creelengine's client. D5's steps here: the tented verb joins by run id or output-file set from `list`, takes a run as finished only on its recorded result, exits at its keep-warm cap naming the run, and fails naming a run `list` answers as ended with no result. D8's step here: outside a tent every verb reaches reed in-process as today. The tmux-tier test runs under `tmuxkit.Main`; the docs and PATTERN-strand-broker on the whole split land here.\nDelivers: every lym verb a tented session runs reaching reed only through creel's broker or refusing with the host shell as the way forward; the tented join and its keep-warm waits; the tmux-tier test; the creel and reed rows of `docs/overview.md`; PATTERN-strand-broker in PATTERN.md with its background file.\nExports: the shuttleengines reed-access seam, whose production callers are every caller package listed in this part; creelengine's broker client calls, whose production caller is that seam in this part; the tented join, whose production callers are shuttleengine's attach entry points in this part.\n\nThe part changes these packages:\n\n- internal/shuttleengine (about 520 changed lines)\n- internal/shuttleengines (about 100 changed lines)\n- internal/creelengine (about 150 changed lines)\n- internal/creelcli (about 60 changed lines)\n- internal/orchroute (about 40 changed lines)\n- internal/shuttlecli (about 110 changed lines)\n- internal/webstercli (about 60 changed lines)\n- internal/loomcli (about 140 changed lines)\n- internal/shedarbiter (about 40 changed lines)\n- internal/sheddriver (about 40 changed lines)\n- internal/shedadapters (about 40 changed lines)\n- internal/seatengine (about 50 changed lines)\n- internal/burlercli (about 50 changed lines)\n- internal/weavercli (about 40 changed lines)\n- internal/weaverengine (about 30 changed lines)\n- internal/gatecli (about 60 changed lines)\n- internal/battencli (about 90 changed lines)\n- internal/reedcli (about 50 changed lines)\n- internal/areacli (about 25 changed lines)\n- internal/orchcli (about 30 changed lines)\n- internal/strandbroker (about 450 changed lines)\n- docs (about 50 changed lines)\n- pattern (about 60 changed lines)\n",
-      "status": "running · Weave · Weaver",
-      "created": "2026-12-11T14:08:32Z",
-      "revised": "2026-12-11T14:08:32Z",
-      "released": "2026-12-11T14:10:59Z",
-      "profile": "solid",
+      "brief": "Step-by-step trial of agents under tenter on lyt, way out first",
+      "body": "## Why\n\nWhile the layered switch `shuttle.tenting` is on, lym starts each LLM session it spawns, the orch's included, through tenter,\nwhich runs as the lym binary's own `lym tenter` verb,\nand runs the worktree code its own programs start inside it, such as gate tier commands; the dobby and creel's daemon run outside it.\nA fault the tests miss could stop every agent of a hub, so the setup is tried on the sandbox hub `lyt` before any real hub turns `shuttle.tenting` on (operator, 2026-12-06).\n\n## Plan\n\nThe ly orch drives the trial on `lyt` step by step, setting `lyt`'s config and filing and releasing its tasks from a shell outside tenter,\nand stops at the first red step.\nRuns on `lyt` do the work; the orch runs no test itself.\n`lyt` reads its own `_tenter/grants.yaml`, which lym never writes,\nso before step 2 it takes the shipped agent policy of eb72fe67a, keeping the hub's own additions,\nand is approved with `lym tenter approve`.\n\n1. Way out first: with `shuttle.tenting` off, `lyt`'s agents start as today; turn it on, start an agent, turn it off again,\n   and see the next agent start unconfined. No step below runs until this one is green.\n2. Start: an agent of `lyt` runs under `lym tenter` with lym's agent policy; the dobby and creel's daemon run outside it.\n3. Two runs: a small darn task that lands, and one whose gate uses the farm and a gate test.\n   Tools, git, network and the Claude login work inside each agent, and the local gate tiers run under the same policy.\n4. Closed means closed: an agent cannot read or write outside its grants, such as another hub's folder or `~/.ssh`.\n5. Daily use: pause and resume, a restart of the hub, and a landing with its deploy.\n6. Creel: an agent inside tenter posts and replies to `lyt`'s orch, itself tented.\n   Its post to ly's orch, which runs unconfined, is refused, and `CREEL` posts the refusal back naming the relaunch under tenter.\n7. Cost: compare one task's run time on `lyt` with `shuttle.tenting` on and off.\n8. Hosts: list the hosts the tented agents reached, from the proxy's events file `~/.local/state/tenter/lym-agent-events.jsonl`,\n   and mail the list to `ten:orch` for tenter's note untrusted-host-allowlist.\n\n## Outcome\n\nEach fault found becomes a task of its own.\nOnce every step is green, the README says agents under tenter are supported.\n",
+      "created": "2026-12-06T15:54:58Z",
+      "revised": "2026-12-13T18:35:37Z",
       "project": "closed-area",
-      "discussed": true,
-      "record_body_sha256": "c6ff1e837a093df8c7332d4b3f3a455cb0cf9607439caa9c4b56404d44d2e103"
+      "triage_skip": "triage agent 2026-12-07: the orch drives this trial on the sandbox hub lyt step by step with the operator, stopping at the first red step, and it waits on area-claude-login-print and area-shell-bashrc; it is no darn run"
     },
     {
       "id": 2706,
@@ -152,51 +111,240 @@
       "triage_skip": "triage agent 2026-12-11: waits on the operator hold on Codex (codex-web-hook-probe); no hub runs Codex under tenter yet."
     },
     {
-      "id": 2736,
-      "handle": "T6",
-      "slug": "autonomy-cells-overrides",
-      "title": "Move the halts and full cells, add cell overrides every Decide caller resolves, and show the resolved table",
+      "id": 2772,
+      "handle": "T5",
+      "slug": "gui-sketches",
+      "title": "Sketch the hub view as static SVGs with the operator",
       "kind": "task",
       "labels": [
         "feature",
-        "orch",
-        "config",
-        "dobby",
-        "loom",
-        "shed",
-        "arbiter",
         "board",
-        "landing",
-        "drift",
-        "cwd",
-        "slack",
-        "heddle",
-        "stencil",
-        "pattern",
         "docs"
+      ],
+      "issues": [],
+      "recipe": "sampler",
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "## Aim\n\nDraw static SVG sketches of the hub view that `docs/research/gui-contents-research.md` lists, together with the operator, one view at a time.\nThe sketches are the template for the later build: layout, hierarchy, and which figures sit where.\n\n## How\n\n- One SVG per view of the report, starting with its must items: header, attention inbox, runs in flight with run detail, board, cost.\n- Dummy data that looks like a real hub's, never read from a live hub.\n- The operator opens each SVG in a browser or VS Code and says what to change; the agent draws it again.\n- Interaction the SVG cannot show, such as filters, drill-downs and writes, goes as short notes in a spec beside the sketches.\n\nThe stack is decided and shapes what the sketches may assume:\nthe view is part of lym, served by lym's Go server, with Go templates, htmx and SVG charts drawn in Go.\nGo comes first; a small amount of JavaScript or TypeScript is allowed where htmx falls short,\nsuch as dragging or resizing tiles, served as plain files with no Node build step (operator, 2026-12-13).\n\n## A tiling view of panels\n\nThe operator wants the view easy to change, both its layout and what it holds (2026-12-13).\nThe sketches draw it as tiles of panels, and the spec states this frame for the build that follows:\n\n- The layout is a config file, such as a `lym config` module: a grid naming which panel sits in which tile and how large it is.\n  Changing the layout edits that file, never code.\n- Each panel is one Go template and one data handler, and knows nothing of the others.\n  A new panel is one template and one handler; the farm state with its throttle toggle is one such panel.\n- No build step: the server reads the layout and the templates from disk in a development mode,\n  and the page reloads when either changes, so a sampler session can change the view live while the operator watches.\n- The sketches draw each panel so it works at more than one tile size, and the spec names each panel's smallest size.\n\n## Lands\n\nThe SVGs and the spec under `docs/design/gui/`. No code.\n",
+      "status": "draft",
+      "created": "2026-12-13T14:56:27Z",
+      "revised": "2026-12-13T19:55:50Z"
+    },
+    {
+      "id": 2776,
+      "handle": "E4",
+      "slug": "loomyard-tenter-grants-lyt",
+      "title": "Grant loomyard tented agents its sandbox hubs",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "shuttle"
+      ],
+      "issues": [],
+      "depends_on": [
+        "area-trial-lyt"
+      ],
+      "isolated": false,
+      "brief": "",
+      "body": "## Seen\n\nloomyard owns its sandbox hubs `lyt` (`/home/knatte/Code/lym-test-LYMHUB`), `cs` (`/home/knatte/Code/lym-csharp-LYMHUB`) and `sbone` (`/home/knatte/Code/lym-sandbox-onerepo-LYMHUB`),\nlisted in loomyard's `creel.sandbox_hubs`.\nIts agents should change `lyt`'s code, config and `_tenter/` policy without the operator (operator, 2026-12-13).\nOnce loomyard turns `shuttle.tenting` on, its agents reach only what loomyard's `_tenter/` policy grants,\nso the config and board writes `creel.sandbox_hubs` permits fail inside the tent until the policy grants their paths.\n\n## Idea\n\nloomyard's `_tenter/grants.yaml` grants read and write on the whole `lyt` hub directory, `_bolt/_tenter/` included,\nsince a changed `lyt` policy still waits for the operator's `lym tenter approve`.\nIt grants read and write on the Bolt checkouts of `cs` and `sbone`,\nand read on the per-user machine record of hubs that `internal/sandboxhub` reads to judge the permit.\nThe git common dirs of every granted repository keep their `config` and `hooks` read-only, as the agent's own worktree does:\nthe sandbox's dobby runs git there unconfined, so a planted hook would run on the host.\nThe operator approves the changed policy with `lym tenter approve`.\n",
+      "created": "2026-12-13T14:57:47Z",
+      "revised": "2026-12-13T16:16:05Z",
+      "triage_skip": "triage agent 2026-12-13: not for now and needs the operator; it waits on area-trial-lyt, and it edits the hub _tenter/ policy, not the repository, which the operator approves with lym tenter approve."
+    },
+    {
+      "id": 2785,
+      "handle": "T4",
+      "slug": "tent-git-host-runs",
+      "title": "Run tented merge steps and Master's reset on the host on the own branch",
+      "kind": "task",
+      "labels": [
+        "feature",
+        "fabric",
+        "git",
+        "creel",
+        "loom",
+        "webster",
+        "shuttle",
+        "cwd",
+        "pattern",
+        "stencil"
       ],
       "issues": [],
       "recipe": "arras",
       "depends_on": [],
       "isolated": false,
       "brief": "",
-      "body": "Filed from the Sketch `autonomy-presence-levels`.\n\nTakes: The record's D1, D2, D3, D7, D8, D9, D11 and D12 whole, and D10 but for the \"Reaching Slack\" step, which `autonomy-slack-knockoffs` built. It finds the `slack-operator-only` row's text already changed by that part and gives the row its D7 enforcement, `text` naming `contracts/orchrole/orch-role.md`, while `internal/slackcli/wiring.go` moves to the resolved cell like every other caller. Of D3 it builds the `reports` flags and the orch-role report rule; the rule that a report line reaches Slack only inside a reply rests on the hook and relay the earlier part built.\nDelivers: The moved cells, the `blocking-escalate` row, the `reports` flags, a per-row unread verdict and enforcement field in `internal/stopclass`; per-cell overrides under `beam.autonomy_cells`, resolved per cell over the beam chain and the prime's Bolt file, refused outside each row's allowed verdicts and from a task strand's worktree-layer write; `stopclass.Decide` answering the resolved cell for every caller; the Bouncer's one `FullAutonomy` hook split into the spent-budget escalation asking `blocking-escalate` and the hard-cap operator-alone mark asking `accept-held`, with `ExtraRoundOpen` no longer reading the mark; the circling refusal naming an override, an unread place or an unread level, never a change of level; the resolved table in `lym beam autonomy` and its JSON, in the `docs/overview.md` block and in the Bolt page `AUTONOMY.md` the board render writes and the README links; orch role, board-policy and autonomy-stencil prose that names rows and drops every step where the orch changes the level; D12's glossary lines; and `PATTERN-autonomy-table`'s new text and background.\nExports: The one interface the plan fixes is the reading `stopclass.Decide` takes: the level, whether it read, the overrides read with it and whether an override place was unread; its production callers are every current `Decide` site in `internal/sheddriver`, `internal/arbiterstop`, `internal/slackcli`, `internal/loomcli`, `internal/driftengine`, `internal/dobbyengine`, `internal/shedarbiter`, `internal/orchroute`, `internal/autonomyengine`, `internal/loomengine` and `internal/boardengine`, all moved in this part. The per-cell resolver in `internal/dobbyengine` beside `LookupAutonomy`: production caller the `hubgeom.Autonomy*` readers, this part. The `beamsetting` key constant for `autonomy_cells`: production callers `dobbyengine.ConfigSpec`, `configChangeNotice` in `internal/landingshed` and `hubgeom.BoardSettingKeys`, this part. The `blocking-escalate` action and the two Bouncer hooks: set by the wiring in `internal/loomcli` and read by `internal/shedadapters`, this part. `stopclass.RenderActions` over resolved cells and the enforcement: production callers `internal/beamcli/autonomytable.go` and the `AUTONOMY.md` render in `internal/boardengine`, this part.\n\nThe part changes these packages:\n\n- internal/stopclass (about 450 changed lines)\n- internal/beamsetting (about 40 changed lines)\n- internal/dobbyengine (about 380 changed lines)\n- internal/hubgeom (about 60 changed lines)\n- internal/configcli (about 160 changed lines)\n- internal/configreg (about 20 changed lines)\n- internal/landingshed (about 20 changed lines)\n- internal/boardengine (about 260 changed lines)\n- internal/beamcli (about 220 changed lines)\n- internal/sheddriver (about 40 changed lines)\n- internal/arbiterstop (about 50 changed lines)\n- internal/slackcli (about 15 changed lines)\n- internal/loomcli (about 200 changed lines)\n- internal/driftengine (about 15 changed lines)\n- internal/shedarbiter (about 15 changed lines)\n- internal/orchroute (about 10 changed lines)\n- internal/autonomyengine (about 60 changed lines)\n- internal/loomengine (about 20 changed lines)\n- internal/shedadapters (about 150 changed lines)\n- internal/shedrecipe (about 15 changed lines)\n- internal/testkit/envkit (about 5 changed lines)\n- contracts/orchrole (about 90 changed lines)\n- internal/heddleengine (about 25 changed lines)\n- contracts/stencils/autonomy (about 25 changed lines)\n- docs (about 80 changed lines)\n- pattern (about 15 changed lines)\n",
-      "status": "done",
-      "created": "2026-12-11T17:39:13Z",
-      "revised": "2026-12-11T17:39:13Z",
-      "released": "2026-12-11T17:39:13Z",
+      "body": "Filed from the Sketch `tent-git-writes-via-broker`.\n\nTakes: The record's D7 and D10 whole, and these steps of other decisions that D10 needs to land whole: D6's own-branch read from the slug alone (a `fabricengine` form of `PairTaskBranch` that skips the task worktree's HEAD read, refusing none or several), and D3's `LYM_CODE_STORE` and `LYM_WORKTREE`, set by `internal/shuttleengine/tentaccount.go` at each tented start and revival, which D10's in-tent verbs key on. The host-git policy needs no copy in tenter's test data to land here; whether tenter wants one rides on the tenter request tent-git-grants-drop carries (Open risk on D7's policy).\nDelivers: D7: `fabricengine` verbs on a pair's own branch named with its old tip (commit by `write-tree`/`commit-tree` with named parents and `update-ref` compare-and-swap with `--git-dir=\u003ccommon dir\u003e`, ref move by compare-and-swap, index and worktree resets and merge-state removal in `destroy.go`, the stage against a private index copy under `lym-host` with the gitlink checks), every tent-writable file opened without following a symlink, the host-git policy `internal/tenting/hostgitpolicy/grants.yaml` with its constructor beside `tenting.ForAgent` and its refusal while missing or unapproved, `lymdirs` names `lym-host` and `tenter-git`, and creel's daemon removing leftover stage directories at its start. D10: gated kinds `fabric-merge` and `webster-reset` beside `KindWebster`, admitted by the identity record's `Name`, run by `lym loom broker-run`; plumbing-and-confined forms of `runMergeStart`, `runMergeConclude`, `runMergeReset` and `runStageResolved`, with `fabric-merge.json` checked against host-read facts; the host `webster-reset` with its leased push and own-branch `RemoteOnlyCommits`; the in-tent refusals of `lym fabric` code-store writes keyed on `LYM_CODE_STORE`; `MergeTree` into a private object directory in a tent; no fetch in `ReadParentTips` in a tent; the shed driver guide's escalation line; `PATTERN-tent-exits` and `PATTERN-lym-files`.\nExports: The own-branch `fabricengine` verbs (production callers in this part: the `fabric-merge` steps and the `webster-reset` run; `tent-git-shim-broker` adds the broker's handler as a caller). The slug-only pair branch read (callers: both gated kinds here). `strandbroker.KindFabricMerge` and `KindWebsterReset` (callers: `fabriccli` merge verbs and `webstercli` reset, in this part). The host-git confinement constructor and `lymdirs` `lym-host` and `tenter-git` names (callers: the gated runs and creel's daemon start, in this part). `LYM_CODE_STORE` and `LYM_WORKTREE` (readers: `fabriccli` and `webstercli` in-tent branches, in this part; the shim in `tent-git-shim-broker`).\n\nThe part changes these packages:\n\n- internal/fabricengine (about 1500 changed lines)\n- internal/fabriccore (about 150 changed lines)\n- internal/gitrepo (about 400 changed lines)\n- internal/tenting (about 300 changed lines)\n- internal/tenting/hostgitpolicy (about 110 changed lines)\n- internal/lymdirs (about 25 changed lines)\n- internal/strandbroker (about 250 changed lines)\n- internal/loomcli (about 180 changed lines)\n- internal/fabriccli (about 400 changed lines)\n- internal/webstercli (about 70 changed lines)\n- internal/websterengine (about 200 changed lines)\n- internal/beamcli (about 30 changed lines)\n- internal/shuttleengine (about 50 changed lines)\n- internal/creelcli (about 40 changed lines)\n- pattern (about 40 changed lines)\n- contracts/stencils/shed (about 6 changed lines)\n",
+      "status": "running · Weave · Weaver",
+      "created": "2026-12-13T16:54:23Z",
+      "revised": "2026-12-13T16:54:23Z",
+      "released": "2026-12-13T16:54:23Z",
       "profile": "solid",
+      "project": "closed-area",
       "discussed": true,
-      "record_body_sha256": "a389ccb5eb814dbd19bf6b786dce6ee618300aa3bc22267126dc26293256e6e2"
+      "record_body_sha256": "3b71403f46025cc3b41466260b3b5b99c57f94b8a683424b99ff155d31b452da"
     },
     {
-      "id": 2743,
-      "handle": "T3",
-      "slug": "kwinplace-no-use-followup-7ae50c",
-      "title": "Prove the kwinplace session-bus back channel live",
+      "id": 2786,
+      "handle": "T6",
+      "slug": "tent-git-shim-broker",
+      "title": "Send a tented session's git writes through a git shim and a typed broker request",
       "kind": "task",
       "labels": [
-        "enhancement",
+        "feature",
+        "shuttle",
+        "claude",
+        "creel",
+        "git",
+        "fabric",
+        "cwd",
+        "cli",
+        "pattern"
+      ],
+      "issues": [],
+      "recipe": "arras",
+      "depends_on": [
+        "tent-git-host-runs"
+      ],
+      "isolated": false,
+      "brief": "",
+      "body": "Filed from the Sketch `tent-git-writes-via-broker`.\n\nTakes: From `tent-git-host-runs`: the own-branch `fabricengine` verbs, the stage against a private index copy, the host-git confinement and its refusal, the slug-only pair branch read, and `LYM_CODE_STORE` and `LYM_WORKTREE` in the tent's environment. The record's D1, D2, D4 and D5 whole; D3's routing in the shim; D6's placement, the `Decide` rules for the git request and the prime refusal; D7's steps the broker alone needs: the round lock and remote-refs lock tried before a ref-moving reset's swap with the floor and origin's tip read again, the detached-HEAD write as a no-follow host file write, and the daemon's one log line per operation.\nDelivers: The hidden `lym gitshim` verb and its per-binary shim directory under a `lymdirs` shim root, written by rename before each tented start and revival and put first on PATH through `tentaccount.go` and ahead of lym's install directory in the Claude env file; the shim directory stripped from PATH for every code run at `tenting.Confinement`; the one real-git resolver that `gitexec`'s spawns and the shim share; the shim's table, routing, hook runs and pathspec rewrite; creel's `git` broker verb with stage, commit and reset, its per-verb after-accept message, `Decide`'s git rules and the handler's facts; a `gitrepo` method taking the push round lock outside a push; `PATTERN-gitrepo-client-boundary` and `internal/gitexec/doc.go`.\nExports: `lym gitshim` (caller: the shim script this part writes). `strandbroker.Client.Git` and the `git` broker verb (caller: the shim, in this part). The shared real-git resolver (callers: `gitexec` and the shim, in this part). The round-lock `gitrepo` method (caller: the broker's ref-moving reset, in this part). The shim root and per-binary directory in `lymdirs` (callers: the tented start in `shuttleengine` and the code-run PATH strip in `tenting`, in this part).\n\nThe part changes these packages:\n\n- internal/gitshim (about 1700 changed lines)\n- internal/gitshimcli (about 60 changed lines)\n- cmd/lym (about 10 changed lines)\n- internal/gitexec (about 220 changed lines)\n- internal/shuttleengine (about 120 changed lines)\n- internal/shuttleengine/claudeengine (about 30 changed lines)\n- internal/tenting (about 60 changed lines)\n- internal/creelengine (about 60 changed lines)\n- internal/strandbroker (about 900 changed lines)\n- internal/fabricengine (about 500 changed lines)\n- internal/gitrepo (about 150 changed lines)\n- internal/creelcli (about 80 changed lines)\n- internal/lymdirs (about 20 changed lines)\n- pattern (about 30 changed lines)\n",
+      "status": "running · Dependency-Await",
+      "created": "2026-12-13T16:54:23Z",
+      "revised": "2026-12-13T16:54:23Z",
+      "released": "2026-12-13T16:54:23Z",
+      "ahead_of": [
+        "tent-git-host-runs"
+      ],
+      "profile": "solid",
+      "project": "closed-area",
+      "discussed": true,
+      "record_body_sha256": "dbfe0457bc5cb45df6bb5c3a54e98f6a9d35d94fc1b7d95b78d4f55d23b76740"
+    },
+    {
+      "id": 2787,
+      "handle": "T7",
+      "slug": "tent-git-grants-drop",
+      "title": "Drop the tent's code-store write grants and refuse a tent that can still write it",
+      "kind": "task",
+      "labels": [
+        "feature",
+        "shuttle",
+        "pattern"
+      ],
+      "issues": [],
+      "recipe": "darn",
+      "depends_on": [
+        "tent-git-host-runs",
+        "tent-git-shim-broker"
+      ],
+      "isolated": false,
+      "brief": "",
+      "body": "Filed from the Sketch `tent-git-writes-via-broker`.\n\nTakes: From `tent-git-host-runs` and `tent-git-shim-broker`: every in-tent code-store write already routed to the host or refused, the shim directory and its `lymdirs` name, and the host-git policy's `tenter-git` config directory. A tenter version whose `cli/testdata/lym-agent/grants.yaml` holds D8's grant change: the parent asks the tenter hub's orch for it before this part starts, since a darn run has no Weave row for Open risk D8 to wait on.\nDelivers: D8: `internal/tenting/agentpolicy/grants.yaml` without `git-objects`, `git-refs` and `git-logs`, with `git_shim_dir` granted `[read, exec]` and its header and git grants' comment rewritten, and the `go.mod` bump to the matching tenter version. D9: `tentGuards` probing the code store's `objects`, `refs` and `logs`, the shim directory and the host-git policy's config directory, and a tented prime launch or revival refused before tenter starts. D11: the `closed-area` board note naming Bolt's common dir grants. `PATTERN-tent-git-writes` (new) and the git request section of `PATTERN-strand-broker`, the split's docs as a whole.\nExports: The `git_shim_dir` placeholder (filled by the tented start in `shuttleengine`, which `tent-git-shim-broker` builds). The prime refusal (caller: the tented launch and revival in `shuttleengine`, in this part).\n\nThe part changes these packages:\n\n- internal/tenting (about 180 changed lines)\n- internal/tenting/agentpolicy (about 30 changed lines)\n- . (about 4 changed lines)\n- internal/shuttleengine (about 200 changed lines)\n- pattern (about 320 changed lines)\n",
+      "created": "2026-12-13T16:54:23Z",
+      "revised": "2026-12-13T16:57:29Z",
+      "released": "2026-12-13T16:54:23Z",
+      "profile": "light",
+      "project": "closed-area",
+      "discussed": true,
+      "record_body_sha256": "085a130f56e22726b1c8ba82923cc85534ddf1555150f95539a675cb3f148599"
+    },
+    {
+      "id": 2789,
+      "handle": "U1",
+      "slug": "kwinplace-retile-trial",
+      "title": "Run lym reed retile on osl46 and check the panes tile",
+      "kind": "note",
+      "labels": [
+        "user",
+        "reed"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "Trial 2 of the kwinplace session-bus proof, left out of its run.",
+      "body": "## Step\n\nOn osl46 (OSL-1046), the domain-user machine whose UID sends KWin script markers to the system journal (issue #445), after updating lym there:\nrun `lym reed retile` in a hub with live panes, and see whether the panes tile.\n\n## When it fails\n\nFile a bug note naming the output.\nClose this note done once the step is taken.\n",
+      "created": "2026-12-13T17:13:15Z",
+      "revised": "2026-12-13T17:14:10Z",
+      "triage_skip": "triage agent 2026-12-13: a user step the operator takes on the domain-user machine; it waits on another machine and never runs as a task."
+    },
+    {
+      "id": 2799,
+      "handle": "F1",
+      "slug": "harness-gap-survey-decisions",
+      "title": "Pick which harness gaps and which language the survey ranks to act on",
+      "kind": "note",
+      "labels": [
+        "feature"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "Operator picks from the harness gap survey ranked gaps and language choice",
+      "body": "The harness gap survey, `docs/research/harness-gap-survey.md`, ranks what lym lacks against OpenHands, Aider, Codex cloud, Claude Code's multi-agent features and Vibe Kanban.\nEach ranked gap becomes a note only once the operator picks it.\n\nFindings that ask for a decision:\n\n1. A spend cap per run and per hub, with the running cost shown while a run works (about 500 to 800 lines).\n2. One view of every hub on a machine: running runs, halts and waits for the operator (about 600 to 1,000 lines).\n3. A loop detector inside a session, after a count of loops in past transcripts (about 300 to 500 lines).\n4. Language-server diagnostics in agent sessions: declined.\n   The operator tried language-server use with quarry and found only cost, no gain (2026-12-13),\n   and ruled out an LSP server on 2026-10-18 as one more daemon with one language per server\n   (`docs/research/quarry/tsa-quarry-2026-10-24/report.md`).\n5. A setup check verb for a new machine's prerequisites (about 300 to 500 lines).\n6. Recurring tasks the dobby files once each period (about 400 to 600 lines).\n7. Reviewer comments on lym's own PRs fed back into a fix round (about 600 to 900 lines).\n8. Which language to add first: the report picks Rust, then C or C++, then Java or Kotlin; a Rust row that runs on this machine is about 200 lines, TypeScript-row parity about 1,500 to 2,000.\n\nThe report's \"Gaps not worth closing\" section lists the gaps it advises leaving, each with its reason, for the operator to confirm or overrule.\nThe operator reviews the rest later (2026-12-13).\n",
+      "created": "2026-12-13T19:41:27Z",
+      "revised": "2026-12-13T19:58:29Z",
+      "filed_by": "harness-gap-survey"
+    },
+    {
+      "id": 2800,
+      "handle": "T2",
+      "slug": "tent-prime-claude-settings-read",
+      "title": "Let a tented session read the whole hub directory",
+      "kind": "task",
+      "labels": [
+        "bug",
+        "shuttle",
+        "claude"
+      ],
+      "issues": [],
+      "recipe": "darn",
+      "depends_on": [
+        "tent-git-shim-broker"
+      ],
+      "isolated": false,
+      "brief": "",
+      "body": "## What was seen\n\nOn the sandbox hub `lyt`, the darn writer of `dummy-r2-greet` never started under `lym tenter`.\nClaude Code stopped at its \"Settings Error\" menu:\n`/home/knatte/Code/lym-test-LYMHUB/lym-test/.claude/settings.local.json` could not be read, `EACCES`.\nThat path is the prime's, the main checkout of the repository the task worktree is linked from.\nClaude Code started in a linked worktree reads the main checkout's `.claude/settings.local.json` as well as the worktree's own,\nand the shipped agent policy grants nothing on the prime.\n\n## Change\n\nThe operator decided (2026-12-13) that a tented session may read the whole hub directory and write only what it writes today.\nThe hub directory holds no credential: lym's tokens live in `~/.local/state/lym/lym-credentials`, which stays closed.\n\n- The shipped agent policy, `internal/tenting/agentpolicy/grants.yaml`, takes tenter's new placeholder for the hub directory,\n  the directory that holds the hub's prime, its `_bolt` and every task worktree,\n  and grants `[read]` alone on it.\n  No write grant changes, and every read-only and `forbid` entry keeps its force.\n- lym fills the placeholder where it fills the policy's other placeholders.\n- The policy must stay equal to tenter's `cli/testdata/lym-agent/grants.yaml` at the version `go.mod` requires.\n  tenter v0.5.1 adds the placeholder and the grant, named in ten:orch's reply to ly:orch; this task bumps `go.mod` to v0.5.1.\n  If v0.5.1 is not tagged when the run reaches its bump, the writer asks ly:orch.\n- A test checks that a tented start from a linked worktree can read the prime's `.claude/settings.local.json`\n  and another worktree's file, and can write neither.\n\n## Out of scope\n\nThe tent's write grants, and `lyt`'s own `_tenter`, which ly:orch updates after the landing.\n",
+      "created": "2026-12-13T19:42:15Z",
+      "revised": "2026-12-13T19:45:19Z",
+      "released": "2026-12-13T19:42:16Z",
+      "profile": "light",
+      "project": "closed-area"
+    },
+    {
+      "id": 2801,
+      "handle": "T1",
+      "slug": "farm-tier2-after-throttle",
+      "title": "Bench a whole-tree tier2 call on the farm after the throttle came off",
+      "kind": "task",
+      "labels": [
+        "research",
+        "gate",
+        "farm"
+      ],
+      "issues": [],
+      "recipe": "darn",
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "## Why\n\nFrom 2026-12-11 21:33 to 2026-12-13 the hub's gate config held the farm at one slot and `-p=2` for tier1 and tier2 on `septim`\n(`farm.slots` and `farm.tier_parallel.septim`), to keep a game on Septim smooth.\nA whole-tree tier2 call on the farm rose from about 75 s of wall to about 200 s.\nThe operator then removed both keys and raised Septim's WSL to 16 processors (`.wslconfig`).\nThis bench measures tier2 on the farm as it stands now.\n\n## Method\n\n- The darn writer runs, from its own pane in its own worktree at its base commit with no local change,\n  `lym gate test --tier 2 --host farm ./...` three times, one call at a time, with no other call of its own in between.\n- A call counts only when its run record under `_bolt/.lym/gate/runs` names `host: septim`\n  and its log's first line shows the `-p` the farm built with.\n- From each record and log: wall, slot wait, the farm's queue at placement, the `-p` value, and the five slowest packages.\n- As the before figures, the writer reads the existing whole-tree tier2 farm records of 2026-12-11 (`-p=16`)\n  and 2026-12-13 (`-p=2`) from the same directory, without running them again.\n\n## Caps\n\n- Three gate calls, tier2 alone, on the farm alone; no other tier, no local run, no repeat beyond three.\n- The writer changes no production code and no config; it writes the report alone.\n- When a call fails or lands off the farm, the writer records that call as it was and makes no fourth one.\n\n## Report\n\n`docs/research/farm-tier2-after-throttle.md`, with the research index's yaml header:\na table of the three calls beside the medians of the two before sets,\nand a short reading of what share of the change `-p` explains, set against load from other calls named in the queue at placement.\n",
+      "status": "running · Darn-Write",
+      "created": "2026-12-13T19:50:28Z",
+      "revised": "2026-12-13T19:50:28Z",
+      "released": "2026-12-13T19:50:30Z",
+      "profile": "research"
+    },
+    {
+      "id": 2802,
+      "handle": "T3",
+      "slug": "farm-throttle-switch",
+      "title": "Throttle a farm machine for a while with one verb and a reed status-bar toggle",
+      "kind": "task",
+      "labels": [
+        "feature",
+        "gate",
+        "farm",
         "reed"
       ],
       "issues": [],
@@ -204,116 +352,54 @@
       "depends_on": [],
       "isolated": false,
       "brief": "",
-      "body": "## Aim\n\nProve live that KWin's `callDBus` reaches the exported `org.loomyard.KWinPlace.Report` method,\nthe session-bus back channel kwinplace-no-user-journal landed without a live run.\nIts arbiter accepted that gap (finding F3 of round 1 at Code-Bouncer),\nrelying on the journal fallback the decision record keeps.\n\n## Who runs what\n\nThe writer cannot reach the session bus or a live KWin session from its pane, so the operator runs the trials from a host shell:\n\n1. On a Plasma 6 Wayland desktop, from the lym repository checkout on `main` after the landing:\n   `lym gate test --tier 3 ./internal/kwinplace -- -run TestContract_TheRealKWinAnswersAsRecorded`\n2. On the domain-user machine whose UID sends KWin's script markers to the system journal (issue #445),\n   after updating lym there: `lym reed retile` in a hub with live panes, and whether the panes tile.\n\nCap: one run of each, no repeats.\nThe writer asks the operator for each run, waits for the output pasted back,\nand commits a report of what was run, where, and what it answered.\nThe writer runs neither command itself and changes no code;\na failure becomes a bug note naming the output.\n",
+      "body": "## Why\n\nA farm machine can also be the operator's desktop.\nWhile one game runs there, the farm's full load makes it lag, so the gate config was edited by hand to hold the farm at one slot and `-p=2`,\nand the edit stayed in force for two days after the game had ended, doubling every whole-tree tier2 call.\nThe operator wants a switch that is quick to flip and cannot be forgotten, and wants the farm's state visible and switchable from reed.\n\n## Change\n\n- `lym gate farm throttle on [--for \u003cduration\u003e] [\u003cfarm machine\u003e]` holds a farm machine at one slot and `-p=2` for every tier sent to it,\n  for every hub on this machine that sends runs there, until `--for` runs out (default 4h) or `lym gate farm throttle off` ends it.\n  With one farm machine paired the machine name may be left out.\n  The throttle is kept as machine state, never as a config edit, so ending it leaves no config behind;\n  the gate config's own `farm.slots` and `farm.tier_parallel` still apply while no throttle is on.\n- `lym gate farm throttle` with no argument prints, per paired farm machine, whether a throttle is on and when it ends.\n- A gate call placed while a throttle is on says so in its placement record and in its report line.\n- reed's status bar shows the farm's state for the hub: whether a farm is connected, the `beam.gate_host` mode (such as farm-first or auto),\n  and an active throttle with its end time.\n  A click on that field toggles the throttle (on for the default duration, or off);\n  the other fields stay read-only, and the click runs the same verb as the terminal.\n- `docs/gate-farm.md` describes the throttle, and the status bar's doc describes the field.\n\n## Out of scope\n\nDetecting a game on the farm machine: the farm user may not start Windows programs, so the switch stays manual.\n",
       "status": "running · Darn-Write",
-      "created": "2026-12-11T18:57:55Z",
-      "revised": "2026-12-11T19:26:42Z",
-      "released": "2026-12-11T19:26:54Z",
-      "profile": "driver"
+      "created": "2026-12-13T19:51:28Z",
+      "revised": "2026-12-13T19:51:28Z",
+      "released": "2026-12-13T19:51:30Z",
+      "profile": "solid"
     },
     {
-      "id": 2745,
-      "handle": "T2",
-      "slug": "farm-socket-peer-checks",
-      "title": "Check the farm socket peer's worktree and render its tier commands in the listener",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "farm",
-        "gate"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [
-        "tented-verbs-via-broker"
-      ],
-      "isolated": false,
-      "brief": "the listener trusts a lease request's worktree label and relays the caller's own command lines",
-      "body": "## Seen\n\nA tented session reaches the farm listener's unix socket. The listener (internal/farmlisten/socket.go) does not check the worktree a LeaseRequest names against the connecting process: it is a free-text label for the queue report. A RunRequest carries the caller's own shell lines, which the listener relays as sent, checking only the toolchain version. TestSocket_TentedPeer in internal/farmlisten pins what a tented peer gets today.\n\n## Idea\n\nRead the peer by SO_PEERCRED and refuse a LeaseRequest whose worktree is not the peer's own. Have the listener render a tier's commands from the hub config for that worktree, so a request carrying its own command lines is refused. Both change the socket protocol and gateslot's lease path. A tented session can already run any code on the farm through its own tree's tests, so weigh what the command check bounds against the farm sandbox before taking it on.",
-      "created": "2026-12-11T19:05:02Z",
-      "revised": "2026-12-11T21:53:49Z",
-      "released": "2026-12-11T21:53:50Z",
-      "profile": "light",
-      "project": "closed-area"
-    },
-    {
-      "id": 2747,
-      "handle": "T7",
-      "slug": "bolt-squash-daily",
-      "title": "Fold the board branch's history daily from the prime dobby, verified and pushed leased",
-      "kind": "task",
-      "labels": [
-        "feature",
-        "fabric",
-        "git",
-        "dobby",
-        "pattern",
-        "docs"
-      ],
-      "issues": [],
-      "recipe": "arras",
-      "depends_on": [
-        "autonomy-cells-overrides"
-      ],
-      "isolated": false,
-      "brief": "",
-      "body": "Filed from the Sketch `weft-history-squash`.\n\nTakes: From bolt-squash-realign: the realign verdict and mover (D6), which D5 step 5 runs on the squashing machine and the flow test's second clone meets through the origin reconcile, and the fabriccore effective-day and `Lym-Bolt-Squash` trailer functions, which D2's fold rule builds on. The chat decision added after Discussion: the daily squash runs at the dobby's first action on a new day, with D4's retries later that day.\nDelivers: D1: only Bolt's board branch is rewritten, through the layout's namespace. D2's remaining steps in `fabriccore`: the cutoff at 00:00 UTC seven days back, the fold of commits whose effective day lies before it, one baseline when no folded commit exists, one commit per missed day otherwise, each group's commit taking its last commit's tree, author and committer with dates and a message naming the group and its count, and nothing to do inside the window. D3: one `git fast-import` stream through `gitrepo` reusing trees, then the tip, group and post-cutoff checks, aborting on any mismatch. D5 steps 1 to 5 in a new `internal/fabricengine/boltsquash.go`, holding no board lock across the network, pushing through `gitrepo.Repo.UpdateRemoteBranchLeased` on the read tip, with `boltsquash.go` added to `cmd/lym/destructiveguard_test.go`'s allowlist since it holds that banned token. D7 and D6's last step: after a realign succeeds, `housekeeping.go` expires the reflog entries of the board branch, its tracking ref, the Bolt worktree's HEAD and, in the two-repository layout, `refs/remotes/origin/HEAD`, with `--expire=never --expire-unreachable=now`, and runs no prune. D4: the hub-wide `fabric.bolt_squash` key, default false, in `internal/fabricengine/config.go` and its `template.yaml` comment; the prime dobby's daily job beside the cache trim in `internal/dobbyengine`, with its stamp, last outcome and day in `dobbyengine.State`, run at the first action of a new UTC day and retried at most hourly that day, only where `boardengine.OwnedElsewhere` does not read the root as owned elsewhere (wired in `internal/beamcli/dobbydeps.go`), not while the hub is paused. D8: one event record line through `Deps.RecordEvents` per change of outcome on a day, with a new kind in `internal/hubevents`. D9: the run files one board note on the archive tags. The PATTERN changes in `PATTERN.md` and `pattern/`, and the stale lines of `docs/overview.md` and the packages' doc.go files on dobby daily work and housekeeping.\nExports: The fabriccore fold rule and its group answer, called by the squash verb in this part; gitrepo's fast-import stream writer, reflog expiry and full commit identity read, called by `boltsquash.go` and `housekeeping.go` in this part; the fabricengine squash verb and its result facts (outcome, folded groups with commit counts, old and new tips), called by the dobby's job through a new `dobbyengine.Deps` field that `internal/beamcli/dobbydeps.go` wires in this part; the `fabric.bolt_squash` key, read by the beamcli wiring in this part; the new hubevents kind, written by the dobby's job in this part.\n\nThe part changes these packages:\n\n- internal/fabriccore (about 380 changed lines)\n- internal/gitrepo (about 260 changed lines)\n- internal/fabricengine (about 900 changed lines)\n- cmd/lym (about 5 changed lines)\n- internal/dobbyengine (about 400 changed lines)\n- internal/beamcli (about 50 changed lines)\n- internal/hubevents (about 10 changed lines)\n- pattern (about 40 changed lines)\n- . (about 4 changed lines)\n- docs (about 10 changed lines)\n",
-      "status": "running · Dependency-Await",
-      "created": "2026-12-11T19:11:41Z",
-      "revised": "2026-12-11T19:11:41Z",
-      "released": "2026-12-11T19:11:41Z",
-      "ahead_of": [
-        "autonomy-cells-overrides"
-      ],
-      "profile": "solid",
-      "discussed": true,
-      "record_body_sha256": "0765c9fb9a60904a7e5f51d5e10655035261136d63399814f2511680dfeec85f"
-    },
-    {
-      "id": 2750,
-      "handle": "E4",
-      "slug": "git-under-tent-freeze",
-      "title": "Run lym's host git in a worktree only while tenter has frozen the tented start",
+      "id": 2803,
+      "handle": "E2",
+      "slug": "hub-view-farm-state",
+      "title": "Show the farm state and its throttle toggle in the hub view",
       "kind": "note",
       "labels": [
         "enhancement",
-        "git",
-        "shuttle"
+        "board",
+        "farm"
+      ],
+      "issues": [],
+      "depends_on": [
+        "farm-throttle-switch",
+        "gui-sketches"
+      ],
+      "isolated": false,
+      "brief": "",
+      "body": "The operator wants the hub view that `gui-sketches` designs to show what reed's status bar shows of the farm: whether a farm is connected, the `beam.gate_host` mode, and an active throttle with its end time, with the same throttle toggle, running the same verb as `lym gate farm throttle`.\nThe sketches should leave room for it, and for other hub-wide switches of the same kind.",
+      "created": "2026-12-13T19:51:41Z",
+      "revised": "2026-12-13T19:52:27Z"
+    },
+    {
+      "id": 2804,
+      "handle": "F2",
+      "slug": "tenting-na-without-landlock",
+      "title": "Run untented with tenting n/a on a machine without Landlock, and switch tenting in Reed",
+      "kind": "note",
+      "labels": [
+        "feature",
+        "shuttle",
+        "reed"
       ],
       "issues": [],
       "depends_on": [],
       "isolated": false,
       "brief": "",
-      "body": "## Aim\n\nBetween tenter's clean git check of a worktree and lym's own git run there, a tented agent can still plant a hook or a program-running config key, which lym's host git would then run outside the tent.\nThe operator accepted tenter's freeze design on 2026-12-11: lym runs every host git child in a worktree with a tented start, the pusher and the gate's fingerprint included, only while tenter has frozen that start's cgroup after a clean git check, and thaws it after.\n\n## Built already\n\nlym's side of tenter's `git_check` design is in place (7eea2dd20):\nthe pane scopes lym starts are delegated, so tenter can make a child cgroup in them,\nand a strand whose policy holds a `git_check` section is refused when its pane scope does not start.\nNothing of tenter's own freeze is built.\n\n## Conditions (operator decision 2026-12-11)\n\n- The freeze has a hard timeout; on timeout tenter thaws and lym's git does not run.\n- tenter refuses rather than freezes while a process of the start holds a git lock (index.lock or a ref lock) in the worktree.\n\n## Waits on\n\ntenter's freeze verb (tenter's git-watch-closures work) landing in the tenter version lym pins; plan this note into a task once it has.\n",
-      "created": "2026-12-11T19:59:08Z",
-      "revised": "2026-12-11T20:37:08Z",
-      "triage_skip": "triage agent 2026-12-11: waits on tenter landing its freeze verb in the pinned version, outside this machine's agents; plan it once it has."
-    },
-    {
-      "id": 2753,
-      "handle": "T1",
-      "slug": "piecer-verdict-yaml-unread",
-      "title": "The piecer writes a verdict its reader cannot parse as YAML",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "dobby",
-        "batten"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [
-        "tented-verbs-via-broker",
-        "autonomy-cells-overrides",
-        "bolt-squash-daily"
-      ],
-      "isolated": false,
-      "brief": "",
-      "body": "## Seen\n\nOn 2026-12-11 tented-verbs-via-broker finished its plan and parked at Dependency-Await, waiting on strand-broker-daemon, which was still running.\n\n- Batten failed at Run-Shed with `settle: orch` and asked the orch to wait, resume elsewhere or cancel.\n  The orch answered wait on the stop mail, yet after 10 minutes the dobby chased it with \"nothing settled it\", since no verb records a wait.\n- The dobby then noticed the run parked at Dependency-Await with its driver strand dead, and handed on the piecer stop with:\n  `the piecer's verdict does not read: yaml: line 3: mapping values are not allowed in this context`.\n  The message comes from `handOnPiecerStop` in `internal/dobbyengine/piecer.go`.\n\n## Fixes\n\n- A park at Dependency-Await is the expected state of a run whose dependencies are in flight, which the dobby resumes on its own.\n  Batten yields on it rather than failing, and the dobby neither raises it as a halt nor chases it.\n- The piecer's verdict file carries an unquoted value with a colon on its third line.\n  Quote or block-scalar the free-text fields the piecer writes, or have its reader say which field failed,\n  so a verdict never falls through to the orch on a format slip.\n",
-      "created": "2026-12-11T20:37:20Z",
-      "revised": "2026-12-11T20:51:19Z",
-      "released": "2026-12-11T20:51:20Z",
-      "profile": "solid"
+      "body": "## What was seen\n\nOn a machine whose kernel lacks Landlock ABI 9 (Linux older than 7.1), such as OSL46,\na tented start goes on with tenter's `not enforced` line, and the file grants are not enforced.\nThe session looks tented but is not.\n\n## What lym does instead (operator, 2026-12-13)\n\nlym runs on such a machine as it does anywhere else, with no refusal, warning or extra step.\nTenting has three states, shown where the operator sees a session's state, such as Reed's status bar:\n\n- `on`: tenting is set and the kernel enforces it.\n- `off`: tenting is not set.\n- `n/a`: the kernel cannot enforce it; sessions start untented, whatever `shuttle.tenting` says.\n\nlym probes Landlock once per start and never starts tenter where it would not enforce.\nNo guard refuses a start for a missing Landlock: `tentGuards` and the prime refusal apply only in state `on`.\n\n## Reed switch\n\nOn a machine where tenting can be `on`, Reed has a switch between `on` and `off`,\nwhich writes `shuttle.tenting` at the layer the operator picks;\non a machine in state `n/a` the switch shows `n/a` and does nothing.\n",
+      "created": "2026-12-13T20:02:09Z",
+      "revised": "2026-12-13T20:02:09Z",
+      "project": "closed-area"
     }
   ],
   "prime_owner": "neve",

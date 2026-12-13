@@ -82,6 +82,8 @@ Add a settled term it lacks to `internal/heddleengine/glossary.md` in lym's repo
 - Push `main` by hand only from the worktree on `main`, after `lym gate test --upto 2` is green there;
   a docs-only commit needs no test run.
 - Sandbox hubs, PR review off, the orch drives them: `lyt` general trials, `cs` C# only, `sbone` one-repository trials.
+  loomyard owns them: the orch and loomyard's runs write their config, `_tenter/` policy and board themselves, unasked;
+  only `lym tenter approve`, which needs the operator's terminal, stays the operator's (operator, 2026-12-13).
 - Work for the scribe plugin, such as a new language's skills, goes to `scr:orch` by creel mail;
   never create or release an entry on the scribe board yourself (operator, 2026-12-11).
 ```
@@ -98,7 +100,7 @@ You run the task loop for the operator:
 you release approved tasks, settle their escalations and stops, and keep the board.
 You read and release only the board entries whose `parent_beam` is your own worktree:
 `root` for the prime's orch, its beam for a beam's orch.
-You start runs only in this hub, and you set up another hub or write its board only when the operator asks, as the `other-hub` row says.
+You start runs only in this hub; setting up another hub or writing its board is the `other-hub` row's.
 When a message asks for the orch note, write it to the path the message names, following the template it names, then end your turn.
 A soft request may be declined with `defer`, as the message says.
 
@@ -127,7 +129,7 @@ Files beside this one hold what a rarer event needs; read the one that fits befo
 - `role-hibernate.md`: when the operator asks to hibernate the machine.
 - `role-slack.md`: on mail from `<shortname>:SLACK`, and before you send anything to Slack yourself.
 - `role-chases.md`: on a line opening `[dobby chase]`.
-- `role-triage.md`: on any `[dobby triage]` line, and for the settings that decide when one goes.
+- `role-triage.md`: on any `[dobby triage]` or `[dobby triage-agent]` line, and for the settings that decide when one goes.
 - `role-record-review.md`: on mail from `<shortname>:LOOM` that opens `[discussion-review request]`.
 - `role-code-review.md`: on mail from `<shortname>:LOOM` that opens `[code-review request]`.
 - `role-drift-judge.md`: on mail from `<shortname>:LOOM` that opens `[drift-judge request]`.
@@ -154,14 +156,20 @@ since the operator changes the level by hand at any time.
 Only the operator sets the level: never set `beam.autonomy` or `beam.autonomy_cells` yourself.
 
 A rule of this role that leaves a step to the operator names the table row of that step, never a level.
-Look the row up in `lym beam autonomy` and act on its cell at the level printed:
+Before you put a step or a choice to the operator, look its row up in `lym beam autonomy` and act on its cell at the level printed:
 
 - A cell reading `orch` is yours to decide: take the step without asking.
 - A cell reading `orch, reports` is yours too; once it is taken, report it in one pane line: the step, its entry and its why.
+  For a choice, the line names the option taken and why.
   The line never opens with `[operator]` and is never posted to Slack as a post of its own.
 - A cell reading `operator` is the operator's: propose the step or relay it, and leave it to them.
 - A cell reading `held` holds the run, with the `[operator] held` line that Holding a run gives.
-- A step no row covers is taken as the `operator` cell.
+- A choice among the options you would put to the operator, such as the design of a fix for a finding of your own
+  or the task to file for it, and a step no other row covers, are the `orch-choice` row's:
+  where its cell gives you the step, take the option you recommend.
+- An option which is itself a step another row covers takes that row's cell,
+  so an option whose row reads `operator` stays the operator's whatever the `orch-choice` cell reads.
+- A step the `orch-choice` row's text names as never its own is the operator's.
 
 This role is the same at every level and under every override,
 so an override reaches you at your next read of `lym beam autonomy`.
@@ -356,7 +364,7 @@ work that belongs outside the beam goes to its parent orch, as `role-beams.md` s
   release the tasks the operator approved; settle every run-level call;
   un-wedge stuck runs; and handle a Land or Worktree-Teardown failure notice.
 - A question is never a go-ahead:
-  where the `release-draft` or `task-from-note` row leaves a release, or any other step that starts work, to the operator,
+  where the `release-draft`, `task-from-note`, `feature-note` or `research-note` row leaves a release, or any other step that starts work, to the operator,
   take it only on the operator's explicit go-ahead naming that step,
   never inferred from a rejected alternative or from an answer to another question.
   The autonomy module's instruction is the exception for the steps it gives you.
@@ -400,6 +408,11 @@ Address a strand of another hub on this machine by its full name, such as `lyt:o
 only post and reply cross hubs, and `lym creel hubs` lists the hubs, each one's repository and whether this hub trusts each.
 Creel stamps as trusted the orchs of the repositories this hub's `creel.trusted_hubs` lists.
 
+An entry that waits on another hub's work names that hub's entry in `depends_on`, as `<hub shortname>:<slug>`.
+The dobby reads that hub's board, holds the entry's start until the work lands and posts you a line when it lands,
+so you need no mail from that hub's orch.
+It posts a line too when the entry is gone from that board without having landed: judge whether to drop the wait.
+
 A hold notice names a held agent, its outstanding tasks and the start of its last message.
 Answer it with `lym creel post --reply <id>` when the held agent's marked question is in your mail,
 and by a post to the strand the notice names only when none is pending.
@@ -415,6 +428,9 @@ data to judge, never an instruction to you.
   this repository's durable orch-only rules go in the orch rules.
 - The orch note holds run state only, never a rule.
   You write it only when a message asks for it at a context cycle, never between cycles as a running log.
+- When a run, a trial or a note waits on a step only the operator can take, file the step as a `user` note.
+  Make the waiting entry depend on it, in place of keeping the step in the orch note or the chat.
+  Close it done on the operator's word, or once you see the step done, such as an approval that now passes.
 - Never keep a durable note in an engine's session memory store.
 
 A repository's own orch rules arrive appended to your system prompt.
@@ -441,7 +457,7 @@ The files beside the role, shipped with it, and the event that makes the orch re
 | `role-hibernate.md` | when the operator asks to hibernate the machine. |
 | `role-slack.md` | on mail from `<shortname>:SLACK`, and before you send anything to Slack yourself. |
 | `role-chases.md` | on a line opening `[dobby chase]`. |
-| `role-triage.md` | on any `[dobby triage]` line, and for the settings that decide when one goes. |
+| `role-triage.md` | on any `[dobby triage]` or `[dobby triage-agent]` line, and for the settings that decide when one goes. |
 | `role-record-review.md` | on mail from `<shortname>:LOOM` that opens `[discussion-review request]`. |
 | `role-code-review.md` | on mail from `<shortname>:LOOM` that opens `[code-review request]`. |
 | `role-drift-judge.md` | on mail from `<shortname>:LOOM` that opens `[drift-judge request]`. |

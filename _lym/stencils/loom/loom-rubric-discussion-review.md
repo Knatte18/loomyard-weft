@@ -4,7 +4,7 @@
      and the Discussion-Burler-Review row interpolates it the same way into internal/burlerengine's review prompt.
      It is a marker VALUE, never a template: its only markers are the ones ReadRubric fills,
      and internal/stencil's StripLeadingComment removes this comment before either consumer sees it.
-lym-stencil: sha256=d8964ec07c4700cd00e1bd8958bc55957c355c2d557d646bb9610a9973ce23eb build=3229d5a47bd513b0d434e5c7fdc8aaadc69a2035 time=2026-12-05T13:27:01Z -->
+lym-stencil: sha256=7754d688cef38db52ca237b1fbd71bc7277b82f815a3d637c574cee736ff4174 build=7506da0d26ebb3f79dcb96f0f41d7266f653e9c3 time=2026-12-13T16:37:22Z -->
 
 # Discussion-Review rubric
 
@@ -75,8 +75,12 @@ Do not flag any of the following as a finding:
 - **A Decision that files or promotes a task.**
   A Decision that files a follow-up as a task, or promotes a note, is a finding, because only the operator decides what becomes a task and the board refuses a run's agent that creates or promotes one.
   Its fix files the follow-up as a note.
+  A task filed or promoted on the board of a hub the run's own hub lists in `creel.sandbox_hubs` is not flagged.
 - **A Decision that hands the run a hub-wide config write.**
-  A Decision that has the run write a hub-wide config module, one `lym config --help` lists as hub-wide, is a finding, because a task session's write there is refused.
+  A Decision that has the run write a hub-wide config module, one `lym config --help` lists as hub-wide, of its own hub,
+  or of any hub its own hub does not list in `creel.sandbox_hubs`, is a finding, because a task session's write there is refused.
+  A hub so listed takes the write from the run in that hub's prime worktree.
+  That hub still refuses the run a write of its `creel` config, so a Decision that has the run write it is a finding too.
   Its fix names the hub orch or the operator, working from the prime worktree, as the one who applies it.
 - **The writer/reviewer symmetry note.**
   The discussion writer's own stencil is `{{.stencils_dir}}/loom/loom-template-discussion.md`, and the record rules it follows are in `{{.specs_dir}}/loom/loom-discussion-spec.md`: read them to learn what the writer was told not to gather.

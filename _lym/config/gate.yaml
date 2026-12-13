@@ -87,8 +87,3 @@ package_budget_exempt: [{package: github.com/Knatte18/loomyard/internal/fabricen
 farm:
     enabled: true
     toolchains: [dotnet, python]
-    slots: 1
-    tier_parallel:
-        septim:
-            tier1: 2
-            tier2: 2
