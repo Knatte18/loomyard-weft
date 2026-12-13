@@ -1,0 +1,18 @@
+---
+round: 1
+focus:
+  - "Card 8, host-mode runners and reads (runMergeStart, runMergeConclude, runMergeResetFor, runStageResolved): read each through its call chain in mergeflow.go and merge.go. For each action, which side (code or records) does it receive, and does a branch on env.fabric.host alone send a records-side action through the code worktree's HostGit?"
+  - "Cards 3, 5, 7 and 8, replacing f.code with the confined handle: does any call still reached on f.code in the four merge flows (opening, guards, probes, landing checks, lock-time reads, undo) write a ref, fetch, or otherwise need what RunWrapped or the host-git policy refuses? Does any host git child that reads the worktree or index still start unconfined, or follow HEAD or MERGE_HEAD (D7, D10)?"
+  - "Card 12, the host webster-reset path from ResetForTent to its return: list every tent-writable file it reads or writes outside the confinement, including what PlanReset, the pre-fix head clearing, the records sync and the CLI wiring touch, and every git child that touches the worktree. Does the plan apply D7's no-follow rule and confinement to each?"
+  - "Cards 8, 13 and 14, the merge result's path back to the tented caller: card 14 prints a `merged` field from the host's answer. Which card's type and runner produce it, and do the envelope fields, exit codes and refusal text agree across the three cards?"
+  - "Card 14, the in-tent refusal set: run a search of every fabriccli verb that writes the code store's objects, refs or logs (D10) and compare it with the card's refused, admitted and routed lists. Is each reader verb write-free, is InCodeStore asked of the repository the verb acts on, and does the card name the search behind its targets?"
+  - "Cards 4, 7 and 11 against the repository's own scans and PATTERN.md: os.MkdirTemp in fabricengine, new imports from gitrepo, the new git-running and destructive call sites, file-length caps and the line arithmetic for destroy.go. Read each governing test and pattern file to settle whether the cards' targets cover what those require."
+  - "Cards 5 and 7, the shipped host-git policy and tenterkit: do the grants, read_only pins, env keep list and placeholders let each confined git command of cards 3, 7 and 8 run (merge-tree, read-tree -u, add, update-index, filters, hooks directory), and does each claim about tenter hold at the version go.mod requires?"
+  - "Overview Shared Decisions and cards 2, 6, 12 and 13 against the decision record: the runner writing the per-operation log line that D7 gives the daemon, the floor the caller supplies and webster-reset passing none, and the added gitexec scope. Which of these does the record license, including its Added after Discussion entries?"
+  - "Card 17 and the tier1 tests of cards 7, 8, 12 and 13 against the record's acceptance criteria: does each criterion have a row that can reach the behavior it names from that rig, including a webster-reset from a non-Master session and HEAD pointed at another task's branch during a run?"
+  - "Cards 9, 10 and 11: are all implementers of Broker, all exact tented-line expectations across the repository, and all places a gated request is validated or persisted (run request file, relaunch path) among the targets? Can a merge-stage path carrying pathspec syntax pass card 10's checks and reach a broader stage than the conflicted path?"
+---
+
+Seeded from the overview, the decision record and the 17 cards; no code was read for this pass, so each entry is a question to settle and none is a finding.
+
+The plan's risk is concentrated in cards 7, 8 and 12, where unconfined host code acts on state a tent can write. The other entries cover agreement between cards and fidelity to the decision record.
