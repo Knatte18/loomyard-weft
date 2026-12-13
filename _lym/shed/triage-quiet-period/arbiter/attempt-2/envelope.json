@@ -1,0 +1,14 @@
+{
+  "verdict": "resume",
+  "reason": "Cause budget at round 2, at the perch's hard cap. Every input read, the live gate is green, the accept and the continue are closed, and the extra round is open with no grant held.\nThe one open BLOCKING ledger entry, triage-batch-min-meaning-change-no-reinterpretation (review F1), is not deferred and looks one fixer round short of closing:\nthe round-2 fixer built the board run_settings half (1eba45e7b), and F2 is closed by the verifier. The verifier keeps F1 open only for a new defect from aa279b920:\nFlagProfileTriageBatchCap in internal/dobbyengine/reinterpret.go unmarshals profiles.yaml into map[string]map[string]map[string]map[string]any,\nand the runprofile template's top-level defaults block holds scalar strings (defaults: {tapestry: solid, ...}), so the parse fails and\napplyReinterpretations fails the reconcile walk on such a hub. I confirmed both the four-level map type and the template's defaults block in the code.\nThe fix is one focused change (skip the defaults key or any non-map value, plus a test row with a defaults block), so the extra round was granted.\nThe finding is design class, not decision class, so no --in-scope applies.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling continue triage-quiet-period --extra-round --why \"Budget escalation at the round-2 hard cap: the one open BLOCKING entry triage-batch-min-meaning-change-no-reinterpretation is one fixer round short of closing. The board run_settings half is built (1eba45e7b) and F2 is closed; the verifier's remaining defect is a single parse bug in FlagProfileTriageBatchCap (internal/dobbyengine/reinterpret.go), which unmarshals profiles.yaml into a four-level map, so the template's defaults block of scalar strings (defaults: {tapestry: solid}) fails the parse and applyReinterpretations fails the reconcile walk. The fix is to skip the defaults key or non-map values and pin a test row with a defaults block. Live gate green, inputs read.\""
+  ],
+  "cause": "",
+  "attempt": 2,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/triage-quiet-period/_lym/shed/triage-quiet-period/arbiter/attempt-2",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/triage-quiet-period/_lym/shed/triage-quiet-period/arbiter/attempt-2/verdict.yaml",
+  "relaunch": "lym shed step triage-quiet-period --until-stop --arbiter-attempt 2"
+}
