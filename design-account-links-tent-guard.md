@@ -1,6 +1,6 @@
 # Guard the shared account links around tented sessions
 
-`account-links-tent-guard` · Task · bug, shuttle, claude · landing · Finalize
+`account-links-tent-guard` · Task · bug, shuttle, claude · done
 
 ## Seen
 
