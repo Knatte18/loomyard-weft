@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T16:21:30Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T16:21:31Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T6 triage-lone-note-at-once
 
+- 12-13 16:21 board-write by ly:orch: changed T6 triage-lone-note-at-once: released, status draft → none
 - 12-13 16:21 board-write by ly:orch: created T6 triage-lone-note-at-once (task), because orch-choice at full: operator found 75 min too slow for E-notes
 
 ## E4 loomyard-tenter-grants-lyt
