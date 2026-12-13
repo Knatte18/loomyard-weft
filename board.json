@@ -318,6 +318,27 @@
       "revised": "2026-12-13T15:48:16Z",
       "released": "2026-12-13T15:48:17Z",
       "profile": "solid"
+    },
+    {
+      "id": 2783,
+      "handle": "E7",
+      "slug": "foreign-wait-origin-read",
+      "title": "Read a hub of another machine from its Bolt origin for cross-hub waits",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "board",
+        "dobby"
+      ],
+      "issues": [],
+      "depends_on": [
+        "cross-hub-depends-on"
+      ],
+      "isolated": false,
+      "brief": "Cross-hub waits read only this machine's Bolt checkouts; fetch the other hub's origin instead",
+      "body": "## Seen\n\nA wait on another hub's entry, written `\u003chub shortname\u003e:\u003cslug\u003e` in `depends_on`, is read from that hub's Bolt checkout on this machine.\nThe dobby finds the checkout through the machine record of hubs.\nA write takes such a wait only for a hub `lym creel hubs` lists, and that verb lists this machine's hubs alone.\nA hub whose runs land on another machine is read as its Bolt checkout here stands, which lags until something pulls it.\n\n## Idea\n\nFetch the other hub's Bolt repository's origin on the dobby's queue pass, with no polling of its own,\nand read `board.json` at origin's tip, writing nothing into that hub's checkout.\nLet `depends_on` name a hub of another machine once some list of such hubs exists to judge the name by.\n",
+      "created": "2026-12-13T16:12:09Z",
+      "revised": "2026-12-13T16:12:10Z"
     }
   ],
   "prime_owner": "neve",
