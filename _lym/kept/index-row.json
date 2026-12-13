@@ -1,0 +1,16 @@
+{
+  "slug": "queued-compact-resent",
+  "handle": "T9",
+  "title": "A queued session command is resent and runs twice",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "c2bc1d18df31637a6577769e732e5dfeedbc8c4c",
+  "landing_time": "2026-12-13T13:15:24Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
