@@ -1,44 +1,47 @@
-# Halt a landing that changes a file an editor or direnv runs on open
+# Halt a landing that adds or changes editor or direnv autorun files
 
-An agent can write files that tools outside its confinement run when the operator opens or enters a directory:
-a VS Code task marked `runOn: folderOpen`, VS Code workspace settings that name executables, a direnv `.envrc`, or JetBrains run configurations under `.idea/`.
-A reviewer is an LLM that may be as compromised as the writer, and the operator trusts every folder they open, so neither review nor VS Code's workspace trust stops such a file once it lands.
-Finalize now refuses to land one until the operator approves it from a host shell.
+An agent can write files that an editor or direnv runs on its own when the operator opens or enters a directory,
+and so run code outside every confinement the agent ran in.
+Review is no barrier, since a reviewer is an LLM too.
+With this change, `Finalize` halts such a landing until the operator approves the files.
 
-## What changes
-
-- `internal/autorunfiles` is the one list of these files: `.vscode/tasks.json`, `.vscode/settings.json`, `.envrc` and `.idea/`.
-  `Touched` matches repository paths against it at any depth and without regard to case, so a nested `web/.vscode/tasks.json` counts and `.vscode/launch.json` does not.
+- The new package `internal/autorunfiles` holds the one list: `.vscode/tasks.json`, `.vscode/settings.json`,
+  `.envrc` and `.idea/`, matched at any depth and without regard to case.
   A newly found trigger file is one more entry.
-- Finalize, after each lock-free merge of the parent, reads the change from the task's branch point to the task head.
-  When it adds or changes a listed file, it halts before any parent-side merge, naming each file and the way forward:
-  the operator reviews the files in the task worktree and runs `lym loom autorun-approve` there from a host shell, or removes the change to them; then `lym loom resume`.
-  A deleted file needs no approval, and a parent that already holds the task's work is not checked.
-- `lym loom autorun-approve` records the task head and the listed files it saw.
-  It refuses inside a tent, and records nothing for a change with no listed file.
-  The approval holds while no listed file differs between the approved head and the current task head,
-  so a later parent merge-in passes and any later edit of a listed file halts again.
-- The approval record sits under the per-user state directory, in `autorun-approval/<anchor hash>/approval.json` with its lock beside it.
-  A confined session holds that directory read-only, so it cannot forge an approval.
-  `PATTERN-lym-files` lists the directory with the other per-anchor state a confined session must not reach.
+  Code that an editor extension runs by design, such as `eslint.config.js`, is not covered.
+- `Finalize` halts a change that adds or changes a listed file, naming each one; a deletion passes.
+  It checks after the lock-free merge, and again after the merge under the parent lock,
+  since that merge can run the conflict session.
+- The new verb `lym loom autorun-approve` records the operator's approval.
+  It refuses inside a tent, in a lym agent session and in a worktree with uncommitted paths.
 
 ## Design decisions
 
-- The confined sessions' policy does not yet hold these paths read-only.
-  The shipped policy must parse to the same policy as tenter's own lym-agent test data at the required tenter version, so the `read_only` entries wait for that test data to change.
-  They are filed as a follow-up note; until then the landing refusal keeps a planted file off the parent branch.
-- No start check refuses a confined session whose policy leaves these paths writable: under the shipped policy it would stop every confined start until the entries land.
-- The refusal is a plain halt, not a hand-back to the merge fixer, since only the operator can settle it.
-- The approval binds to content, not to a commit: it compares listed files between the approved head and the current head, so the merge-in commit Finalize makes under the lock does not void it.
-  For the same reason no teardown deletes the record: a stale record approves only files as the operator saw them.
-- Bound: with confinement switched off, an agent session could run the approval verb itself; the record then protects nothing beyond the halt's notice.
+- An approval names the task head and the files listed there.
+  It holds while it lists every autorun file of the change and none has changed since that head.
+  When the change holds a symlink or a nested repository at a listed path, it holds at the approved head alone,
+  since comparing paths does not see the content behind them.
+- A file path's directory counts as well: a symlink or nested repository named `.vscode` appears in the diff
+  under that name alone.
+- The approval sits under lym's per-user state directory, outside every worktree. No teardown deletes it.
+- These paths are not held read-only in an agent's worktree yet.
+  The `grants.yaml` `read_only` entries wait for tenter's `lym-agent` test data to change.
+  No check refuses a tented start whose policy leaves them writable, so the landing halt is the only barrier.
+  The halt guards what lands, not the task worktree: until the read-only entries exist,
+  a planted file can still run when the operator opens or enters that worktree, including to review it for approval.
 
-## Tests
+## To check by hand
 
-- `TestTouched` pins the matches: root and nested files, the `.idea/` directory at any depth, case, order and lookalikes.
-- `TestFinalize_AutorunFiles` drives Finalize: no listed file lands; an unapproved file halts before any merge, naming only the listed files; a deleted file lands; an approval with the files unchanged since lands; an approval with a file changed since halts.
-- `TestAutorunApproveVerb` pins the verb's refusal inside a tent, the record it writes, which leaves out a listed file absent from the worktree, and that it records nothing for a change with no listed file.
-- `TestLandingDeps_EveryFieldPopulated` covers the new `AutorunApproval` field through its reflection walk.
+- Approval paths, `internal/landingshed/autorun.go` (`autorunStop`): confirm that an approval cannot cover
+  a listed file its `paths` do not name, including a record left by an earlier task in the same anchor.
+- Who can approve, `internal/loomcli/autorunapprove.go` (`autorunApproveCmd`):
+  beyond the tent check, the only other refusal of a caller is when its strand-name environment variable is set.
+  That is a guardrail against a mistaken call: an untented agent that clears the variable can approve.
+- Index flags: a file marked `assume-unchanged` or `skip-worktree` can differ from the committed one
+  while the worktree reads as clean, so the operator may review content other than what they approve.
+  A marked and deleted autorun file is also left out of the halt and the approval.
+- A symlink at a listed name that the parent branch already holds, such as `.vscode` pointing to a directory:
+  a change to the link's target, under a path the list does not match, is not flagged.
 
 ## Merge danger
 
