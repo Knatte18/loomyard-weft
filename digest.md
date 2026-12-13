@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T16:19:18Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T16:19:53Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E2 git-under-tent-f-followup-1aebb4
+
+- 12-13 16:19 board-write by ly:triage: changed E2 git-under-tent-f-followup-1aebb4: triage_skip, because E2 is due but rule 8 applies: its body makes it a task only once quarry tags the runner release, and no such tag exists
+- 12-13 14:35 board-write by ly:orch: changed E2 git-under-tent-f-followup-1aebb4: body
+- 12-13 13:00 board-write by ly:orch: changed E2 git-under-tent-f-followup-1aebb4: body, labels, title; merged E5 quarry-delta-git-frozen into git-under-tent-f-followup-1aebb4
+- 12-13 12:57 board-write by operator: created E2 git-under-tent-f-followup-1aebb4 (note)
 
 ## full-autonomy-orch-choice
 
@@ -155,12 +162,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 14:35 board-write by ly:orch: removed E3 bolt-squash-dail-followup-fedcc1
 - 12-13 13:11 board-write by ly:triage: changed E3 bolt-squash-dail-followup-fedcc1: triage_skip, because Triage of note bolt-squash-dail-followup-fedcc1: rule 8, the note needs the operator's input before any work.
 - 12-13 11:30 board-write by operator: created E3 bolt-squash-dail-followup-fedcc1 (note)
-
-## E2 git-under-tent-f-followup-1aebb4
-
-- 12-13 14:35 board-write by ly:orch: changed E2 git-under-tent-f-followup-1aebb4: body
-- 12-13 13:00 board-write by ly:orch: changed E2 git-under-tent-f-followup-1aebb4: body, labels, title; merged E5 quarry-delta-git-frozen into git-under-tent-f-followup-1aebb4
-- 12-13 12:57 board-write by operator: created E2 git-under-tent-f-followup-1aebb4 (note)
 
 ## remove-closed-area
 
