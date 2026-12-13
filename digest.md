@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T15:41:21Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T15:45:32Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## F1 cross-hub-depends-on
+
+- 12-13 15:45 board-write by ly:orch: changed F1 cross-hub-depends-on: body
+- 12-13 15:38 board-write by ly:orch: created F1 cross-hub-depends-on (note)
 
 ## sandbox-hub-writes-from-runs
 
@@ -24,10 +29,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 15:15 board-write by ly:orch: changed T1 usage-records-per-fork: handle E3 → T1, kind note → task, status none → draft
 - 12-13 14:54 board-write by ly:orch: changed E3 usage-records-per-fork: depends_on
 - 12-13 14:54 board-write by ly:orch: created E3 usage-records-per-fork (note)
-
-## F1 cross-hub-depends-on
-
-- 12-13 15:38 board-write by ly:orch: created F1 cross-hub-depends-on (note)
 
 ## full-autonomy-orch-choice
 
