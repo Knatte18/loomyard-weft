@@ -1,0 +1,10 @@
+internal/shuttleengine/claudeengine/doc.go
+internal/shuttleengine/claudeengine/session.go
+internal/shuttleengine/claudeengine/session_test.go
+internal/shuttleengine/engine.go
+internal/shuttleengine/run.go
+internal/shuttleengine/rundir.go
+internal/shuttleengine/send.go
+internal/shuttleengine/sendsignals.go
+internal/shuttleengine/session_test.go
+pattern/PATTERN-reed-panes.md
