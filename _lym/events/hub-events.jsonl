@@ -6064,3 +6064,4 @@
 {"time":"2026-12-13T13:10:24.007225453Z","id":"194b2a3d71f927e7","machine":"neve","actor":"ly:DOBBY","slug":"agents-never-write-autorun-files","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-13T13:10:52.099506951Z","id":"3cedff688a52bf25","machine":"neve","actor":"operator","kind":"board-write","what":"changed T7 agents-never-write-autorun-files: depends_on; removed T6 git-under-tent-freeze","why":""}
 {"time":"2026-12-13T13:10:55.576099727Z","id":"6e5f9e45703f721a","machine":"neve","actor":"ly:DOBBY","slug":"git-under-tent-freeze","kind":"landing","what":"git-under-tent-freeze: landed as 991d27bdb147","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
+{"time":"2026-12-13T13:10:55.824437659Z","id":"f519b1139fc9c82b","machine":"neve","actor":"ly:AUTONOMY","kind":"settle","what":"mailed ly:orch the report item with its info instruction","why":"the info verdict of the item's row","class":"lym-settle"}

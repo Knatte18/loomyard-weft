@@ -185,6 +185,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-13 13:10 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-13 13:10 board-write by operator: changed T7 agents-never-write-autorun-files: depends_on; removed T6 git-under-tent-freeze
 - 12-13 13:02 board-write by operator: removed T2 farm-socket-peer-checks; removed T8 gate-format-switch
 - 12-13 13:00 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
