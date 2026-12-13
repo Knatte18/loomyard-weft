@@ -5936,3 +5936,4 @@
 {"time":"2026-12-13T11:22:34.469204819Z","id":"cacdf0b47037d4c1","machine":"neve","actor":"ly:orch","handle":"T4","slug":"weft-archive-tag-expiry","kind":"board-write","what":"changed T4 weft-archive-tag-expiry: released, status draft → none","why":""}
 {"time":"2026-12-13T11:26:37.75311625Z","id":"9f2f4c29e6482669","machine":"neve","actor":"ly:orch","handle":"T5","slug":"readme-current","kind":"board-write","what":"created T5 readme-current (task)","why":""}
 {"time":"2026-12-13T11:26:44.921245342Z","id":"9b05f19389e5c270","machine":"neve","actor":"ly:orch","handle":"T5","slug":"readme-current","kind":"board-write","what":"changed T5 readme-current: released, status draft → none","why":""}
+{"time":"2026-12-13T11:26:45.110880184Z","id":"2b5749544f1c4b6d","machine":"neve","actor":"ly:DOBBY","slug":"readme-current","kind":"run-start","what":"started the run's first pass","why":""}
