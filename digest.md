@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T15:45:38Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T15:45:59Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## R2 area-trial-lyt
+
+- 12-13 15:45 board-write by ly:orch: changed R2 area-trial-lyt: depends_on
+- 12-13 14:52 board-write by ly:orch: changed R2 area-trial-lyt: body, parked
 
 ## F1 cross-hub-depends-on
 
@@ -127,10 +132,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 14:46 run-start by ly:DOBBY: started the run's first pass
 - 12-13 14:46 board-write by ly:orch: changed T2 gui-contents-research: released, status draft → none
 - 12-13 14:46 board-write by ly:orch: created T2 gui-contents-research (task)
-
-## R2 area-trial-lyt
-
-- 12-13 14:52 board-write by ly:orch: changed R2 area-trial-lyt: body, parked
 
 ## E3 bolt-squash-dail-followup-fedcc1
 
