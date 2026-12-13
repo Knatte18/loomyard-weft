@@ -1,0 +1,470 @@
+diff --git a/docs/overview.md b/docs/overview.md
+index 014254f19..e428a181a 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -1075,6 +1075,7 @@ User-facing modules each get one `lym <module>` namespace:
+   The timing report says where run time went, per run, per phase and per day or week, with machine sleep, waits and the time a run stood paused apart, and who settled each stop.
+   The cost report says, per recipe, profile and stored-record flag, what landed runs cost in dollars and hours, read from the usage records each run keeps, with a fixed cost and a cost per 100 changed lines fitted over the runs that landed code;
+   a cell under `report.cost_min_runs` reads "too few runs".
++  It also splits the same runs' spend by session role, by model and by role and model together.
+   The digest summarizes a span of the hub's event record, grouped by entry.
+   The raddle report says, per Sketch a raddle run filed, the cost its approved proposal predicted against the summed cost of its filed parts' runs, the parts not yet landed and whether its approver changed the proposal, read from the raddle store on the board branch and, for a store a prune removed, from the branch's history.
+   Once `fabric.bolt_squash` has folded the days, the history read misses some removed stores.
+diff --git a/internal/reportcli/cost.go b/internal/reportcli/cost.go
+index 1f4d5615d..a5e26039a 100644
+--- a/internal/reportcli/cost.go
++++ b/internal/reportcli/cost.go
+@@ -20,7 +20,7 @@ func costCommand() *cobra.Command {
+ 	var since, format string
+ 	cmd := &cobra.Command{
+ 		Use:         "cost",
+-		Short:       "report what landed runs cost in dollars and hours, per recipe, profile and stored record, with a fixed cost and a cost per 100 changed lines",
++		Short:       "report what landed runs cost in dollars and hours, per recipe, profile and stored record, with a fixed cost and a cost per 100 changed lines, and the spend split by role and model",
+ 		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceOperator},
+ 		Long: `cost reads the usage records every run keeps and reports, per recipe, profile
+ and stored-record flag, what the landed runs cost: the mean dollars and hours,
+@@ -29,6 +29,15 @@ cost per 100 changed lines, in dollars and in hours, with each fit's correlation
+ A cell with fewer runs than ` + costMinRunsName() + ` reads "too few runs" and
+ carries no figure. A run with an unknown session cost enters no dollar figure.
+ 
++It also splits the same runs' spend by session role, by model and by role and
++model together: per group the runs it appears in, its cost, its share of the
++window's cost and its mean cost per run, which is its known cost over every run
++it appears in, unpriced sessions included. A fork counts under the session that
++spawned it. A known cost adds its dollars even when another cost of the same
++run is unknown, while such a run gives the cells no dollar figure, so the split
++can total more than the cells over the same window. A part of unknown cost adds
++no dollars and counts its session as unpriced.
++
+   --since <date>      UTC date (YYYY-MM-DD) the window opens at
+                       (default: seven days ago)
+   --format <form>     json (default) or markdown
+@@ -82,9 +91,12 @@ Example:
+ 				return nil
+ 			}
+ 			clihelp.SetExit(ctx, output.Ok(out, map[string]any{
+-				"selection": report.Selection,
+-				"cells":     report.Cells,
+-				"findings":  report.Findings,
++				"selection":     report.Selection,
++				"cells":         report.Cells,
++				"by_role":       report.ByRole,
++				"by_model":      report.ByModel,
++				"by_role_model": report.ByRoleModel,
++				"findings":      report.Findings,
+ 			}))
+ 			return nil
+ 		},
+diff --git a/internal/reportcli/doc.go b/internal/reportcli/doc.go
+index a6fb1582b..4a8b0b63d 100644
+--- a/internal/reportcli/doc.go
++++ b/internal/reportcli/doc.go
+@@ -70,7 +70,7 @@
+ //   - `convergence` holds `selection`, `runs`, `partial`, `landings`, `weeks`, `orch_settles`, `absent` and `findings`.
+ //     `convergence` reads `beam.halt_chase_min` from the prime worktree as the threshold of a slow orch settle.
+ //   - `timing` holds `selection`, `runs`, `phases`, `buckets`, `sleep_note` and `findings`.
+-//   - `cost` holds `selection`, `cells` and `findings`.
++//   - `cost` holds `selection`, `cells`, `by_role`, `by_model`, `by_role_model` and `findings`.
+ //   - `raddle` holds `selection`, `rows` and `findings`.
+ //   - `fixers` holds `selection`, `runs`, `total` and `findings`.
+ //   - `digest` holds `since`, `record_start`, `predates_record`, `deliveries`, `entries` and `no_entry`.
+diff --git a/internal/reportengine/cost.go b/internal/reportengine/cost.go
+index 032cf9f72..704686b40 100644
+--- a/internal/reportengine/cost.go
++++ b/internal/reportengine/cost.go
+@@ -73,10 +73,15 @@ type CostCell struct {
+ }
+ 
+ // CostReport is the result of ComputeCost.
++// ByRole, ByModel and ByRoleModel split the landed runs' spend by session role, by model and by both.
++// Each lists the highest cost first.
+ type CostReport struct {
+-	Selection CostSelection `json:"selection"`
+-	Cells     []CostCell    `json:"cells"`
+-	Findings  []Finding     `json:"findings"`
++	Selection   CostSelection `json:"selection"`
++	Cells       []CostCell    `json:"cells"`
++	ByRole      []CostShare   `json:"by_role"`
++	ByModel     []CostShare   `json:"by_model"`
++	ByRoleModel []CostShare   `json:"by_role_model"`
++	Findings    []Finding     `json:"findings"`
+ }
+ 
+ // costCellKey is what groups runs into a cell.
+@@ -110,6 +115,9 @@ type costRun struct {
+ // they are absent when it has no session or any session has an unknown cost.
+ // A run's hours are its active time from the timing report when that report times the run;
+ // otherwise they are the union of its sessions' spans.
++// The same landed runs feed the splits by role and model, which no minimum run count hides.
++// There a session counts under its recorded role, its forks included,
++// and a session that ran on several models counts each model's cost under that model.
+ // An error is a failed read of the repositories themselves.
+ func ComputeCost(src Sources, opts CostOptions) (CostReport, error) {
+ 	since := opts.Since.UTC()
+@@ -131,6 +139,7 @@ func ComputeCost(src Sources, opts CostOptions) (CostReport, error) {
+ 	}
+ 
+ 	groups := map[costCellKey][]costRun{}
++	split := newCostSplit()
+ 	for _, tag := range src.Tags {
+ 		if tag.Committed.UTC().Before(since) {
+ 			continue
+@@ -164,7 +173,11 @@ func ComputeCost(src Sources, opts CostOptions) (CostReport, error) {
+ 
+ 		key := costCellKey{recipe: costCellRecipe(usage.Run), profile: usage.Run.Profile, storedRecord: usage.Run.StoredRecord}
+ 		groups[key] = append(groups[key], priceRun(usage, activeSeconds, tag.Name))
++		split.addRun(usage.Sessions)
+ 	}
++	report.ByRole = split.shares(split.byRole)
++	report.ByModel = split.shares(split.byModel)
++	report.ByRoleModel = split.shares(split.byRoleModel)
+ 
+ 	keys := make([]costCellKey, 0, len(groups))
+ 	for key := range groups {
+diff --git a/internal/reportengine/cost_test.go b/internal/reportengine/cost_test.go
+index 42d4e7da1..c4b602d52 100644
+--- a/internal/reportengine/cost_test.go
++++ b/internal/reportengine/cost_test.go
+@@ -1,5 +1,6 @@
+ // cost_test.go tests ComputeCost over a fake records repository:
+ // the tags that enter a cell, a run's dollars and hours from its usage files, and the cell means and fits.
++// It also tests the spend split by role and model.
+ 
+ package reportengine
+ 
+@@ -286,6 +287,80 @@ func TestComputeCost(t *testing.T) {
+ 	}
+ }
+ 
++// roleSessionText is the text of a session record of role and model costing cost, a JSON number or null.
++// models, when not empty, is the JSON text of its models list.
++func roleSessionText(role, model, cost, models string) string {
++	text := fmt.Sprintf(`{"session_id":"s","row":"r","role":%q,"model":%q,"cost_usd":%s`, role, model, cost)
++	if models != "" {
++		text += `,"models":` + models
++	}
++	return text + "}"
++}
++
++// TestComputeCostSplitsSpendByRoleAndModel covers the three splits over the landed runs:
++// a multi-model session's per-model costs, an unpriced session, the shares, the means and the order.
++func TestComputeCostSplitsSpendByRoleAndModel(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	w := newWorld(t)
++	motifRun(w, "r1", 40, usageFiles(map[string]string{
++		"a": roleSessionText("writer", "opus", "3", ""),
++		"b": roleSessionText("reviewer", "opus", "1", `[{"model":"opus","cost_usd":0.5},{"model":"sonnet","cost_usd":0.5}]`),
++	}, runText("motif", "p", false), ""))
++	motifRun(w, "r2", 41, usageFiles(map[string]string{
++		"a": roleSessionText("writer", "sonnet", "2", ""),
++		"b": roleSessionText("reviewer", "sonnet", "null", ""),
++	}, runText("motif", "p", false), ""))
++	status := statusJSON(w.t, shedengine.Status{State: shedengine.StateFailed, History: historyOf("Plan-Write")})
++	cancelled := usageFiles(map[string]string{"a": roleSessionText("writer", "opus", "100", "")}, runText("tapestry", "p", false), "")
++	w.tagWith("g1", "sha-g1", at(42), seedText("tapestry"), status, cancelled)
++
++	got, err := ComputeCost(w.sources(), CostOptions{Since: at(0), MinRuns: 1})
++
++	if err != nil {
++		t.Fatalf("ComputeCost() error = %v; want nil", err)
++	}
++	tests := []struct {
++		name string
++		got  []CostShare
++		want []CostShare
++	}{
++		{"ByRole", got.ByRole, []CostShare{
++			{Role: "writer", Runs: 2, CostUSD: 5, Share: figure(5.0 / 6), MeanUSD: 2.5},
++			{Role: "reviewer", Runs: 2, CostUSD: 1, Share: figure(1.0 / 6), MeanUSD: 0.5, UnpricedSessions: 1},
++		}},
++		{"ByModel", got.ByModel, []CostShare{
++			{Model: "opus", Runs: 1, CostUSD: 3.5, Share: figure(3.5 / 6), MeanUSD: 3.5},
++			{Model: "sonnet", Runs: 2, CostUSD: 2.5, Share: figure(2.5 / 6), MeanUSD: 1.25, UnpricedSessions: 1},
++		}},
++		{"ByRoleModel", got.ByRoleModel, []CostShare{
++			{Role: "writer", Model: "opus", Runs: 1, CostUSD: 3, Share: figure(3.0 / 6), MeanUSD: 3},
++			{Role: "writer", Model: "sonnet", Runs: 1, CostUSD: 2, Share: figure(2.0 / 6), MeanUSD: 2},
++			{Role: "reviewer", Model: "opus", Runs: 1, CostUSD: 0.5, Share: figure(0.5 / 6), MeanUSD: 0.5},
++			{Role: "reviewer", Model: "sonnet", Runs: 2, CostUSD: 0.5, Share: figure(0.5 / 6), MeanUSD: 0.25, UnpricedSessions: 1},
++		}},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			if len(tt.got) != len(tt.want) {
++				t.Fatalf("ComputeCost() %s = %+v; want %d groups", tt.name, tt.got, len(tt.want))
++			}
++			for i, want := range tt.want {
++				share := tt.got[i]
++				same := share.Role == want.Role && share.Model == want.Model && share.Runs == want.Runs &&
++					share.UnpricedSessions == want.UnpricedSessions &&
++					math.Abs(share.CostUSD-want.CostUSD) < costTolerance &&
++					math.Abs(share.MeanUSD-want.MeanUSD) < costTolerance &&
++					sameFigure(share.Share, want.Share)
++				if !same {
++					t.Errorf("%s[%d] = %+v (share %s); want %+v (share %s)", tt.name, i, share, deref(share.Share), want, deref(want.Share))
++				}
++			}
++		})
++	}
++}
++
+ // deref spells an optional figure for a failure message, nil as "none".
+ func deref(figure *float64) string {
+ 	if figure == nil {
+diff --git a/internal/reportengine/costmarkdown.go b/internal/reportengine/costmarkdown.go
+index b8f291416..1efd78dfc 100644
+--- a/internal/reportengine/costmarkdown.go
++++ b/internal/reportengine/costmarkdown.go
+@@ -1,4 +1,4 @@
+-// costmarkdown.go renders a CostReport as markdown: the selection, then a table of cost cells.
++// costmarkdown.go renders a CostReport as markdown: the selection, a table of cost cells and the spend split tables.
+ 
+ package reportengine
+ 
+@@ -8,10 +8,16 @@ import (
+ 	"time"
+ )
+ 
+-// HeadingCostCells is the level-two heading of the cost table in a rendered cost report.
+-const HeadingCostCells = "## Cost per recipe, profile and stored record"
++// The level-two headings of the tables in a rendered cost report.
++const (
++	HeadingCostCells       = "## Cost per recipe, profile and stored record"
++	HeadingCostByRole      = "## Spend by role"
++	HeadingCostByModel     = "## Spend by model"
++	HeadingCostByRoleModel = "## Spend by role and model"
++)
+ 
+ // RenderCostMarkdown renders report as one document: the selection it was computed over, then one table row per cell.
++// Tables of the spend by role, by model and by both follow, one row per group.
+ // A figure the report holds as nil renders as no data, and a cell under the minimum shows its note in place of every figure.
+ func RenderCostMarkdown(report CostReport) string {
+ 	var b strings.Builder
+@@ -26,9 +32,45 @@ func RenderCostMarkdown(report CostReport) string {
+ 	b.WriteString("\n" + HeadingCostCells + "\n\n")
+ 	header := []string{"Recipe", "Profile", "Stored record", "Runs", "Mean USD", "Mean hours", "USD fixed", "USD per 100 lines", "USD correlation", "Hours fixed", "Hours per 100 lines", "Hours correlation", "Note"}
+ 	table(&b, header, costRows(report.Cells))
++
++	b.WriteString("\n" + HeadingCostByRole + "\n\n")
++	table(&b, []string{"Role", "Runs", "USD", "Share", "Mean USD per run", "Unpriced sessions"}, shareRows(report.ByRole, true, false))
++	b.WriteString("\n" + HeadingCostByModel + "\n\n")
++	table(&b, []string{"Model", "Runs", "USD", "Share", "Mean USD per run", "Unpriced sessions"}, shareRows(report.ByModel, false, true))
++	b.WriteString("\n" + HeadingCostByRoleModel + "\n\n")
++	table(&b, []string{"Role", "Model", "Runs", "USD", "Share", "Mean USD per run", "Unpriced sessions"}, shareRows(report.ByRoleModel, true, true))
+ 	return b.String()
+ }
+ 
++// shareRows spells each share as a table row, led by its role, its model or both as withRole and withModel say.
++// An empty role or model renders as no data, and the share as a percentage.
++func shareRows(shares []CostShare, withRole, withModel bool) [][]string {
++	rows := make([][]string, len(shares))
++	for i, share := range shares {
++		var row []string
++		if withRole {
++			row = append(row, nameOrNoData(share.Role))
++		}
++		if withModel {
++			row = append(row, nameOrNoData(share.Model))
++		}
++		percent := noData
++		if share.Share != nil {
++			percent = fmt.Sprintf("%.1f%%", *share.Share*100)
++		}
++		rows[i] = append(row, fmt.Sprint(share.Runs), formatFigure(&share.CostUSD), percent, formatFigure(&share.MeanUSD), fmt.Sprint(share.UnpricedSessions))
++	}
++	return rows
++}
++
++// nameOrNoData returns name, or no data when it is empty.
++func nameOrNoData(name string) string {
++	if name == "" {
++		return noData
++	}
++	return name
++}
++
+ func costRows(cells []CostCell) [][]string {
+ 	rows := make([][]string, len(cells))
+ 	for i, cell := range cells {
+diff --git a/internal/reportengine/costsplit.go b/internal/reportengine/costsplit.go
+new file mode 100644
+index 000000000..5936deadc
+--- /dev/null
++++ b/internal/reportengine/costsplit.go
+@@ -0,0 +1,152 @@
++// costsplit.go splits a cost report's window spend by session role, by model and by the two together.
++// Each landed run's session records are cut into priced parts, one per model a session ran on.
++
++package reportengine
++
++import (
++	"sort"
++
++	"github.com/Knatte18/loomyard/internal/shedrun"
++)
++
++// CostShare is the spend of one role, one model or one role and model pair over a cost report's landed runs.
++// Runs counts the runs holding a session of the group, whether or not its cost is known.
++// CostUSD sums the group's known session costs, and MeanUSD is that sum over Runs.
++// Share is CostUSD over the window's known spend, nil when the window holds no known spend.
++// UnpricedSessions counts the sessions whose part in the group has unknown cost; such a part adds nothing to CostUSD.
++type CostShare struct {
++	Role             string   `json:"role,omitempty"`
++	Model            string   `json:"model,omitempty"`
++	Runs             int      `json:"runs"`
++	CostUSD          float64  `json:"cost_usd"`
++	Share            *float64 `json:"share"`
++	MeanUSD          float64  `json:"mean_usd"`
++	UnpricedSessions int      `json:"unpriced_sessions"`
++}
++
++// costShareKey names a group of a split; the field a split does not group by stays empty.
++type costShareKey struct {
++	role  string
++	model string
++}
++
++// costShareTally accumulates one group's runs, known cost and unpriced sessions.
++type costShareTally struct {
++	runs             int
++	costUSD          float64
++	unpricedSessions int
++}
++
++// costSplit accumulates the three splits of a cost report and the window's known spend.
++type costSplit struct {
++	byRole      map[costShareKey]*costShareTally
++	byModel     map[costShareKey]*costShareTally
++	byRoleModel map[costShareKey]*costShareTally
++	totalUSD    float64
++}
++
++// newCostSplit returns an empty costSplit.
++func newCostSplit() *costSplit {
++	return &costSplit{
++		byRole:      map[costShareKey]*costShareTally{},
++		byModel:     map[costShareKey]*costShareTally{},
++		byRoleModel: map[costShareKey]*costShareTally{},
++	}
++}
++
++// sessionPart is the share of one session that ran on one model.
++// costUSD is nil when that share's cost is unknown.
++type sessionPart struct {
++	model   string
++	costUSD *float64
++}
++
++// sessionParts cuts session into one part per model it ran on.
++// A session that ran on more than one model gives one part per entry of its models list, each with that model's cost;
++// any other session is one part of its own model and cost.
++func sessionParts(session shedrun.SessionUsageRecord) []sessionPart {
++	if len(session.Models) == 0 {
++		return []sessionPart{{model: session.Model, costUSD: session.CostUSD}}
++	}
++	parts := make([]sessionPart, len(session.Models))
++	for i, model := range session.Models {
++		parts[i] = sessionPart{model: model.Model, costUSD: model.CostUSD}
++	}
++	return parts
++}
++
++// addRun adds one landed run's sessions to every split.
++// A group counts the run once however many of its sessions it holds.
++// It counts a session as unpriced once however many of its parts are unpriced.
++func (s *costSplit) addRun(sessions []shedrun.SessionUsageRecord) {
++	runGroups := map[*costShareTally]bool{}
++	for _, session := range sessions {
++		unpricedGroups := map[*costShareTally]bool{}
++		for _, part := range sessionParts(session) {
++			groups := []*costShareTally{
++				tallyOf(s.byRole, costShareKey{role: session.Role}),
++				tallyOf(s.byModel, costShareKey{model: part.model}),
++				tallyOf(s.byRoleModel, costShareKey{role: session.Role, model: part.model}),
++			}
++			for _, group := range groups {
++				runGroups[group] = true
++				if part.costUSD == nil {
++					unpricedGroups[group] = true
++					continue
++				}
++				group.costUSD += *part.costUSD
++			}
++			if part.costUSD != nil {
++				s.totalUSD += *part.costUSD
++			}
++		}
++		for group := range unpricedGroups {
++			group.unpricedSessions++
++		}
++	}
++	for group := range runGroups {
++		group.runs++
++	}
++}
++
++// tallyOf returns the tally of key in tallies, adding an empty one when absent.
++func tallyOf(tallies map[costShareKey]*costShareTally, key costShareKey) *costShareTally {
++	tally := tallies[key]
++	if tally == nil {
++		tally = &costShareTally{}
++		tallies[key] = tally
++	}
++	return tally
++}
++
++// shares returns the groups of tallies as CostShares over the window's known spend.
++// They come highest cost first and, among equal costs, by role and then model.
++func (s *costSplit) shares(tallies map[costShareKey]*costShareTally) []CostShare {
++	shares := make([]CostShare, 0, len(tallies))
++	for key, tally := range tallies {
++		share := CostShare{
++			Role:             key.role,
++			Model:            key.model,
++			Runs:             tally.runs,
++			CostUSD:          tally.costUSD,
++			MeanUSD:          tally.costUSD / float64(tally.runs),
++			UnpricedSessions: tally.unpricedSessions,
++		}
++		if s.totalUSD > 0 {
++			fraction := tally.costUSD / s.totalUSD
++			share.Share = &fraction
++		}
++		shares = append(shares, share)
++	}
++	sort.Slice(shares, func(i, j int) bool {
++		a, b := shares[i], shares[j]
++		if a.CostUSD != b.CostUSD {
++			return a.CostUSD > b.CostUSD
++		}
++		if a.Role != b.Role {
++			return a.Role < b.Role
++		}
++		return a.Model < b.Model
++	})
++	return shares
++}
+diff --git a/internal/reportengine/doc.go b/internal/reportengine/doc.go
+index 1d9ecaf34..2010894be 100644
+--- a/internal/reportengine/doc.go
++++ b/internal/reportengine/doc.go
+@@ -188,6 +188,17 @@
+ // A cell with fewer runs than CostOptions.MinRuns carries the note "too few runs" and no figure.
+ // A cell's least-squares fit needs two sized runs of distinct sizes and is absent otherwise.
+ //
++// The same landed runs split the window's spend by session role, by model and by role and model together.
++// A session counts under the role its usage record names, so a fork's spend counts under the session that spawned it.
++// A session that ran on several models counts each model's cost under that model.
++// Each group gives the runs it appears in, its known cost and its share of the window's known cost.
++// It also gives its mean cost per run.
++// That mean is the group's known cost over every run it appears in, unpriced sessions included.
++// Each model part of a session adds its own known cost, and a part of unknown cost adds no dollars.
++// A group holding such a part counts its session among its unpriced sessions.
++// The split's window total can therefore include dollars of runs the cells give no dollar figure.
++// No minimum run count hides a group.
++//
+ // # Raddle
+ //
+ // ComputeRaddle reports, per Sketch a raddle run filed, its predicted cost against what its filed parts cost.
