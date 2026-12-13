@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T12:24:06Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T12:24:07Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## git-under-tent-freeze
+
+- 12-13 12:24 run-start by ly:DOBBY: started the run's first pass
+- 12-13 11:36 board-write by ly:orch: changed T6 git-under-tent-freeze: released, status draft → none
+- 12-13 11:36 board-write by ly:orch: changed T6 git-under-tent-freeze: depends_on
+- 12-13 11:32 board-write by ly:orch: changed T6 git-under-tent-freeze: profile none → solid, project none → closed-area, recipe none → darn
+- 12-13 11:32 board-write by ly:orch: changed T6 git-under-tent-freeze: handle E4 → T6, kind note → task, status none → draft
+- 12-13 11:32 board-write by ly:orch: changed E4 git-under-tent-freeze: body, triage_skip
 
 ## weft-archive-tag-expiry
 
@@ -92,14 +101,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 11:37 board-write by ly:orch: changed T10 tented-reed-builders-unrouted: labels, profile none → solid, recipe none → darn, triage_skip
 - 12-13 11:37 board-write by ly:orch: changed T10 tented-reed-builders-unrouted: depends_on, handle E2 → T10, kind note → task, status none → draft
 - 12-13 11:12 board-write by ly:orch: changed E2 tented-reed-builders-unrouted: triage_skip
-
-## T6 git-under-tent-freeze
-
-- 12-13 11:36 board-write by ly:orch: changed T6 git-under-tent-freeze: released, status draft → none
-- 12-13 11:36 board-write by ly:orch: changed T6 git-under-tent-freeze: depends_on
-- 12-13 11:32 board-write by ly:orch: changed T6 git-under-tent-freeze: profile none → solid, project none → closed-area, recipe none → darn
-- 12-13 11:32 board-write by ly:orch: changed T6 git-under-tent-freeze: handle E4 → T6, kind note → task, status none → draft
-- 12-13 11:32 board-write by ly:orch: changed E4 git-under-tent-freeze: body, triage_skip
 
 ## E3 bolt-squash-dail-followup-fedcc1
 
