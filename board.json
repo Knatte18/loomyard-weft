@@ -393,7 +393,7 @@
       "isolated": false,
       "brief": "Shuttle reads a /compact queued behind a running turn as taken for a prompt, and creel resends it",
       "body": "## Seen\n\nOn 2026-12-13 at 13:40 the orch cycle pasted `/compact \u003cfocus\u003e` into `ly:orch` while a background command's completion had just started a turn.\nClaude Code queued the paste (\"Queued · ctrl+x ctrl+s to send now\") and ran it once that turn ended.\nShuttle saw a turn start after the paste and reported to creel that the command \"reached the agent as a prompt and did not run\".\ncreel then delivered the same compact again, so the session got a second `/compact` straight after the first had finished.\nThe operator interrupted the second; it would only have cost a full compact for nothing.\n\nThe creel daemon log of the Bolt holds the failure line, receiver `ly:orch`, trace `04146304fe253445`.\n\n## Idea\n\nA slash command Claude Code shows as queued has not failed: it runs when the turn ends.\nShuttle's check after the paste should tell a queued command apart from one taken as a prompt,\nand on a queued one wait for it to run, read through `CompactedSince` for a compact, instead of failing the delivery.\nA resend of a session command should first check whether the earlier one took effect,\nso a compact, clear or skill load is never run twice.\n",
-      "status": "running · Darn-Write",
+      "status": "running · Code-Bouncer",
       "created": "2026-12-13T12:43:37Z",
       "revised": "2026-12-13T12:44:59Z",
       "released": "2026-12-13T12:45:00Z",
