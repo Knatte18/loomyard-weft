@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T12:44:59Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T12:45:00Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T9 queued-compact-resent
 
+- 12-13 12:45 board-write by ly:orch: changed T9 queued-compact-resent: released, status draft → none
 - 12-13 12:44 board-write by ly:orch: changed T9 queued-compact-resent: profile none → light, recipe none → darn
 - 12-13 12:44 board-write by ly:orch: changed T9 queued-compact-resent: handle B2 → T9, kind note → task, status none → draft
 - 12-13 12:43 board-write by ly:orch: created B2 queued-compact-resent (note)
