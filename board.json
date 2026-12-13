@@ -120,7 +120,7 @@
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `tmux-verbs-outside-tent`.\n\nTakes: the broker verbs, request and result shapes, and host runner strand-broker-daemon lands. D6 whole: one reed-access seam, built in shuttleengines where callers now build `reedengine.New` and `shuttleengine.NewRunner` inline (shuttlecli/cli.go:144, gatecli/cardfixer.go:143, burlercli/wiring.go:143 and 210, weavercli/wiring.go:47, webstercli/wiring.go:201 and 336, loomcli/looparm.go:212, battencli/drive.go:569 and cancelcmd.go:595), choosing the broker client inside a tent (`tenting.Inside`, tenting.go:255) and today's engine outside; `Attach`, `AttachIfLive`, `AttachIfLiveGated`, `AttachGated` and `ProbeGated` (attach.go:42-80) becoming D5's join inside a tent; the Scope's verbs served: `lym shuttle await-forks` (its one reed call answered by `list`), `run`, `agent` and `open` and loom's tackler by ungated `start`, webster's run, loom's steps, arbiter and LLM driver start by their gated kinds, burler inside a loom step by `loom-step`, and `lym gate test`'s fixer handoff (gatecli/detachfixer.go); refusals naming the host shell for seat's, weaver's and the dobby's agents' gated starts, a standalone `lym burler run`, and reedcli's, areacli's and orchcli's attach, window and follow verbs; creel's client making no reed read inside a tent, `post --parent`'s `orchroute.Live` read included. D1's step here: a tented verb retries an absent or old daemon under its keep-warm cap, then fails naming the dobby and the host shell's creel start. D3's step here: the broker client in creelengine's client. D5's steps here: the tented verb joins by run id or output-file set from `list`, takes a run as finished only on its recorded result, exits at its keep-warm cap naming the run, and fails naming a run `list` answers as ended with no result. D8's step here: outside a tent every verb reaches reed in-process as today. The tmux-tier test runs under `tmuxkit.Main`; the docs and PATTERN-strand-broker on the whole split land here.\nDelivers: every lym verb a tented session runs reaching reed only through creel's broker or refusing with the host shell as the way forward; the tented join and its keep-warm waits; the tmux-tier test; the creel and reed rows of `docs/overview.md`; PATTERN-strand-broker in PATTERN.md with its background file.\nExports: the shuttleengines reed-access seam, whose production callers are every caller package listed in this part; creelengine's broker client calls, whose production caller is that seam in this part; the tented join, whose production callers are shuttleengine's attach entry points in this part.\n\nThe part changes these packages:\n\n- internal/shuttleengine (about 520 changed lines)\n- internal/shuttleengines (about 100 changed lines)\n- internal/creelengine (about 150 changed lines)\n- internal/creelcli (about 60 changed lines)\n- internal/orchroute (about 40 changed lines)\n- internal/shuttlecli (about 110 changed lines)\n- internal/webstercli (about 60 changed lines)\n- internal/loomcli (about 140 changed lines)\n- internal/shedarbiter (about 40 changed lines)\n- internal/sheddriver (about 40 changed lines)\n- internal/shedadapters (about 40 changed lines)\n- internal/seatengine (about 50 changed lines)\n- internal/burlercli (about 50 changed lines)\n- internal/weavercli (about 40 changed lines)\n- internal/weaverengine (about 30 changed lines)\n- internal/gatecli (about 60 changed lines)\n- internal/battencli (about 90 changed lines)\n- internal/reedcli (about 50 changed lines)\n- internal/areacli (about 25 changed lines)\n- internal/orchcli (about 30 changed lines)\n- internal/strandbroker (about 450 changed lines)\n- docs (about 50 changed lines)\n- pattern (about 60 changed lines)\n",
-      "status": "running · Code-Burler-Fix",
+      "status": "running · Code-Bouncer",
       "created": "2026-12-11T14:08:32Z",
       "revised": "2026-12-11T14:08:32Z",
       "released": "2026-12-11T14:10:59Z",
@@ -365,29 +365,6 @@
       "body": "## Seen\n\nA run's agent can write files that tools outside tenter act on when the operator opens or works in the worktree,\nor in the repository after the change lands:\n\n- `.vscode/tasks.json` with `runOn: folderOpen`, and `.vscode/settings.json` keys naming executables,\n  such as the interpreter, terminal profiles and tool paths;\n- `.envrc`, which direnv runs on `cd`;\n- `.idea/` run configurations and similar editor config.\n\nThe operator trusts every folder they open themselves, so VS Code's workspace trust is no barrier,\nand review is no barrier either: a reviewer is an LLM and may be as compromised as the writer (operator, 2026-12-13).\n\n## Idea\n\nThe agents never place such files (operator, 2026-12-13):\n\n- every tented session's policy holds these paths read-only in its worktree;\n- a landing refuses a diff that adds or changes one, naming the paths, unless the operator approves it from a host shell.\n\nThis closes auto-run on open, not code that an editor extension runs by design, such as `eslint.config.js` under ESLint;\nthat stays outside this entry.\nThe list of paths lives in one place in lym, so a newly found trigger file is one line.\n",
       "created": "2026-12-13T11:55:18Z",
       "revised": "2026-12-13T11:55:18Z",
-      "project": "closed-area"
-    },
-    {
-      "id": 2761,
-      "handle": "F1",
-      "slug": "whole-lym-in-tent",
-      "title": "Run the whole of lym inside the hub tent, not only its LLM sessions",
-      "kind": "note",
-      "labels": [
-        "feature",
-        "shuttle",
-        "dobby",
-        "batten",
-        "gate",
-        "git"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## Decision (operator, 2026-12-13)\n\nThe whole of lym runs inside the tent, not only the LLM sessions it spawns.\nlym started in a hub stays inside that hub: everything it runs, git, gate tiers, builds, Drift, hooks and deploys included,\nruns inside the same confinement, so a plant an agent leaves in a worktree can do nothing outside it.\nThis replaces P7's design line that lym, built from reviewed and landed code, runs unconfined.\n\n## What lym needs beyond the hub's folders\n\nTo be settled in Discussion, each as a grant named in the policy:\n\n- the hub's prime, Bolt and task worktrees, and its `.lym/` state;\n- tmux's socket and creel's daemon socket;\n- `~/.claude` for the sessions and their login, read-only where the login allows;\n- push and fetch to the hub's GitHub remote, and Slack, through the proxy;\n- the farm's socket, and the gate slots.\n\n## What it makes moot\n\nHolding host git, tests and builds apart from agent-written files becomes unneeded wherever lym itself is confined:\n`tenter freeze` around lym's git, most paths of `docs/research/llm-code-run-unconfined.md`,\nand the broker that lets a tented session reach lym's verbs outside.\nDiscussion lists which open P7 tasks this drops or changes.\n\n## What stays outside\n\nThe operator's own shell and editor on a worktree, and whatever pulls the pushed branch, stay unconfined.\n",
-      "created": "2026-12-13T12:06:30Z",
-      "revised": "2026-12-13T12:06:30Z",
       "project": "closed-area"
     }
   ],
