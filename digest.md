@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T11:37:30Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T11:37:40Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T10 tented-reed-builders-unrouted
+
+- 12-13 11:37 board-write by ly:orch: changed T10 tented-reed-builders-unrouted: depends_on, handle E2 → T10, kind note → task, status none → draft
+- 12-13 11:12 board-write by ly:orch: changed E2 tented-reed-builders-unrouted: triage_skip
 
 ## T8 getting-started-setup-gaps
 
@@ -39,10 +44,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 11:22 board-write by ly:orch: changed T4 weft-archive-tag-expiry: depends_on
 - 12-13 11:22 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 - 12-13 11:10 board-write by ly:triage: changed T4 weft-archive-tag-expiry: handle E3 → T4, kind note → task, labels, profile none → light, recipe none → motif, status none → draft, because triage: E3 is due; expiring tags on origin reverses the Archive tags are kept rule and deletes history for good, so it needs a Discussion first and becomes a draft motif task
-
-## E2 tented-reed-builders-unrouted
-
-- 12-13 11:12 board-write by ly:orch: changed E2 tented-reed-builders-unrouted: triage_skip
 
 ## Events with no entry
 
