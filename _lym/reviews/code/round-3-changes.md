@@ -1,0 +1,13 @@
+internal/beamcli/dobbyintake_integration_test.go
+internal/beamcli/dobbytriage.go
+internal/boardcli/cli.go
+internal/boardengine/runlock.go
+internal/configreg/configreg.go
+internal/configreg/configreg_test.go
+internal/configreg/doc.go
+internal/dobbyengine/reinterpret.go
+internal/dobbyengine/reinterpret_test.go
+internal/dobbyengine/triage.go
+internal/hubreconcile/doc.go
+internal/hubreconcile/reinterpret.go
+internal/hubreconcile/reinterpret_test.go
