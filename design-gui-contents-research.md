@@ -1,6 +1,6 @@
 # Report what an interactive hub view should hold
 
-`gui-contents-research` · Task · research, board · landing · Finalize
+`gui-contents-research` · Task · research, board · done
 
 ## Aim
 
