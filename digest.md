@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T11:12:09Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T11:12:16Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## E2 tented-reed-builders-unrouted
@@ -13,5 +13,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-13 11:12 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `tented-reed-builders-unrouted`; notes waiting: none; notes gone: none, because tented-reed-builders-unrouted (E2) already holds a triage_skip reason (the orch's, 2026-12-13: it waits on tented-verbs-via-broker), so it is left out; no board write was made.
 - 12-13 11:12 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 
