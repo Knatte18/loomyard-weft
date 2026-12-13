@@ -2,8 +2,6 @@
 
 `agents-never-write-autorun-files` · Task · enhancement, shuttle, batten, ide
 
-Depends on: [`git-under-tent-freeze`](design-git-under-tent-freeze.md)
-
 ## Seen
 
 A run's agent can write files that tools outside tenter act on when the operator opens or works in the worktree,
