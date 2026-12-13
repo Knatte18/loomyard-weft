@@ -1,8 +1,6 @@
 # Route tented git writes through a git shim and the broker
 
-`tent-git-writes-via-broker` · Note · enhancement, shuttle, creel, fabric, git
-
-Depends on: [`area-trial-lyt`](design-area-trial-lyt.md)
+`tent-git-writes-via-broker` · Task · enhancement, shuttle, creel, fabric, git
 
 ## Seen
 
