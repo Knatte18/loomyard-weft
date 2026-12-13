@@ -1,0 +1,16 @@
+{
+  "slug": "farm-socket-peer-checks",
+  "handle": "T2",
+  "title": "Check the farm socket peer's worktree and render its tier commands in the listener",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "f30a9882e197191d59d933daf0de9045b2d4a5dc",
+  "landing_time": "2026-12-13T12:53:53Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
