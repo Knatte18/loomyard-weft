@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-13 16:23 UTC; every age below is as of then.
+Rendered 2026-12-13 16:25 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -14,10 +14,10 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Wait on another hub entry or an operator step through depends_on** | [`cross-hub-depends-on`](design-cross-hub-depends-on.md) | darn · solid | Code-Burler-Fix | neve | `A [1]` | 45m<br>35m | board, dobby |
+| T1 | **Wait on another hub entry or an operator step through depends_on** | [`cross-hub-depends-on`](design-cross-hub-depends-on.md) | darn · solid | Code-Burler-Fix | neve | `A [1]` | 46m<br>37m | board, dobby |
 | T3 | **Prove the kwinplace session-bus back channel live** | [`kwinplace-no-use-followup-7ae50c`](design-kwinplace-no-use-followup-7ae50c.md) | darn · driver | Darn-Write | neve | `A [1]` | 1d<br>1d | reed |
-| T4 | **Refuse sandbox-permitted writes to a hub's creel module** | [`sandbox-hub-writ-followup-f53f3c`](design-sandbox-hub-writ-followup-f53f3c.md) | darn · light | Code-Burler-Review | neve | `A [1]` | 58m<br>58m | config, creel |
-| T6 | **Make a lone triaged note a task on its first line** | [`triage-lone-note-at-once`](design-triage-lone-note-at-once.md) | darn · light | Darn-Write | neve | `A [1]` | 2m<br>2m | orch, stencil |
+| T4 | **Refuse sandbox-permitted writes to a hub's creel module** | [`sandbox-hub-writ-followup-f53f3c`](design-sandbox-hub-writ-followup-f53f3c.md) | darn · light | Code-Burler-Review | neve | `A [1]` | 1h<br>1h | config, creel |
+| T6 | **Make a lone triaged note a task on its first line** | [`triage-lone-note-at-once`](design-triage-lone-note-at-once.md) | darn · light | Code-Bouncer | neve | `A [1]` | 3m<br>3m | orch, stencil |
 
 ## Draft (1)
 
@@ -35,5 +35,5 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| E3 |  | **Send a triage line after a quiet period and after the filing run ends**<br>• Batch triage by quiet period and run end, not by a fixed wait from each note | [`triage-quiet-period`](design-triage-quiet-period.md) | T6 |  | 0m<br>0m | orch |
-| E4 |  | **Grant loomyard tented agents its sandbox hubs** | [`loomyard-tenter-grants-lyt`](design-loomyard-tenter-grants-lyt.md) | R2 |  | 1h<br>7m | shuttle |
+| E3 |  | **Send a triage line after a quiet period and after the filing run ends**<br>• Batch triage by quiet period and run end, not by a fixed wait from each note | [`triage-quiet-period`](design-triage-quiet-period.md) | T6 |  | 1m<br>1m | orch |
+| E4 |  | **Grant loomyard tented agents its sandbox hubs** | [`loomyard-tenter-grants-lyt`](design-loomyard-tenter-grants-lyt.md) | R2 |  | 1h<br>9m | shuttle |
