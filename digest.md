@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T16:53:39Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T16:53:56Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## tent-git-writes-via-broker
 
+- 12-13 16:53 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-13 16:53 settle by ly:AUTONOMY: batched the held-turn notice #7803 of ly:tent-git-writes-via-broker:raddle, because an answerer works on its question #7802
 - 12-13 16:53 settle by ly:AUTONOMY: started an answerer for question #7802 from ly:tent-git-writes-via-broker:raddle, because the answerer-start row gives lym the start at the run's level
 - 12-13 16:53 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
