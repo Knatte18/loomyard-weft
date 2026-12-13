@@ -300,6 +300,12 @@ Decision: Record a PATTERN change to PATTERN-strand-broker naming the git reques
 
 Rationale: The record's Constraints already say the entry's change states this caller text, and D5's Bound names it; the PATTERN changes section omitted the line, which would leave PATTERN.md false once the git verb lands.
 
+### Added after Discussion (parent, 2026-12-13): The shim grant comes through tenter's lym-agent test data
+
+Decision: Option (a): the mirror test stays an exact equality. ly:orch has asked ten:orch (creel #7880) to add git_shim_dir granted [read, exec] to tenter's cli/testdata/lym-agent/grants.yaml and tag a release; a card of this run bumps go.mod to that tag and adds the same grant to internal/tenting/agentpolicy/grants.yaml. The tag will be recorded here when it exists; plan the bump with the version left to that card.
+
+Rationale: The narrower reading: the equality is what lets tenter's escape tests prove lym's policy, and the design already routes D8's policy changes through tenter's test data. A lym-only exception list would loosen that proof for every later change.
+
 ## Constraints
 
 - `PATTERN-strand-broker`: the broker places the caller by credentials and identity record, never by a name it sends; D5's git request and D10's `fabric-merge` kind carry caller text, which the entry's change in `## PATTERN changes` states.
