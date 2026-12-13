@@ -2,6 +2,7 @@
   "current_producer": "Dependency-Await",
   "state": "failed",
   "error": "loomshed: Dependency-Await: clear the plan-ahead mark: board: a held board lock deferred the push of the commit, and the board is still ahead of origin: run `lym board sync`, then re-run the verb",
+  "pending_by": "shed",
   "pause_requested": false,
   "activity": {
     "now": "Dependency-Await",
