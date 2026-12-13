@@ -1,6 +1,6 @@
 # Agents never write files that editors or direnv run on open
 
-`agents-never-write-autorun-files` · Task · enhancement, shuttle, batten, ide · running · Darn-Write
+`agents-never-write-autorun-files` · Task · enhancement, shuttle, batten, ide · running · Code-Bouncer
 
 ## Seen
 
