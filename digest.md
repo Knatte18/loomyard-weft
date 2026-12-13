@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T15:48:17Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T15:49:33Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T1 cross-hub-depends-on
+## cross-hub-depends-on
 
+- 12-13 15:49 run-start by ly:DOBBY: started the run's first pass
 - 12-13 15:48 board-write by ly:orch: changed T1 cross-hub-depends-on: released, status draft → none
 - 12-13 15:48 board-write by ly:orch: changed T1 cross-hub-depends-on: labels, profile none → solid, recipe none → darn
 - 12-13 15:48 board-write by ly:orch: changed T1 cross-hub-depends-on: handle F1 → T1, kind note → task, status none → draft
