@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T18:45:26Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T18:45:29Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T6 tent-git-shim-broker
+## tent-git-shim-broker
 
+- 12-13 18:45 settle by ly:AUTONOMY: relayed ly:orch's answer to question #7874 to ly:tent-git-shim-broker:plan, because the orch answered the forward of the question
 - 12-13 18:45 board-write by operator: replaced the decision record of T6 tent-git-shim-broker
 - 12-13 18:45 settle by ly:orch: decision add: The shim grant comes through tenter's lym-agent test data, because The narrower reading: the equality is what lets tenter's escape tests prove lym's policy, and the design already routes D8's policy changes through tenter's test data. A lym-only exception list would loosen that proof for every later change.
 - 12-13 18:45 settle by ly:AUTONOMY: handed question #7875 on to ly:orch, because the answerer escalated: The record leaves this design choice open, and option (a) also adds a dependency outside this repository. What the record settles: D1 says "The shipped policy gains a placeholder `git_shim_dir` granted `[read, exec]`, filled with that directory; the tent's write grants never cover it." Neither the board entry nor the decision record says anything about the mirror test or tenter's lym-agent test data, and the record has no `Added after Discussion` entry. The run has no plan yet. The conflict the asker describes is real in the repository: `TestAgentPolicy_MatchesTenterLymAgentTestData` in `internal/tenting/agentpolicy_test.go` compares the whole parsed policy to tenter's `cli/testdata/lym-agent/grants.yaml` at the version `go.mod` requires (v0.4.0). `internal/tenting/agentpolicy/grants.yaml` states the same equality in its header comment. For the orch to decide: (a) wait on a tenter release carrying the grant and bump `go.mod`, (b) let the test admit a named lym-only addition, `git_shim_dir` alone, or (c) something else. The asker recommends (b). It loosens the equality that the test file's header gives as the reason tenter's escape tests prove lym's policy. The asker also asks for the call to be recorded with `lym loom decision add`, which I may not run.
