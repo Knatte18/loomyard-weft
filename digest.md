@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T17:03:41Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T17:04:14Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T4 tent-git-host-runs
+## tent-git-host-runs
 
+- 12-13 17:04 settle by ly:AUTONOMY: relayed ly:orch's answer to question #7816 to ly:tent-git-host-runs:plan, because the orch answered the forward of the question
 - 12-13 17:03 board-write by operator: replaced the decision record of T4 tent-git-host-runs
 - 12-13 17:03 settle by ly:orch: decision add: This part makes the strand-broker pattern change for fabric-merge, because The pattern must hold at every landing; this part's landing is the first that breaks the old line.
 - 12-13 17:03 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
