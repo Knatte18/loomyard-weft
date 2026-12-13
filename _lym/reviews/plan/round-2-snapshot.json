@@ -21,5 +21,6 @@
       "title": "The host runner logs each operation",
       "digest": "781581e289325a82867b78c65576e7a6d65194f2f7e3254a16167081997bb76b"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
