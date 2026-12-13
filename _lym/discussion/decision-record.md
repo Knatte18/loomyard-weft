@@ -40,4 +40,14 @@ lym guards the links itself (operator, 2026-12-13); tenter gets no change.
 
 ## Open risks
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 1: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-1-review.md; fixer report: _lym/reviews/code/round-1-fixer-report.md.
+  - account-own-file-passes-tented-start (class design, severity MEDIUM, open in rounds 1)
+  - finalize-early-returns-skip-repair (class design, severity MEDIUM, open in rounds 1)
+  - opened-and-revived-sessions-not-guarded (class scope, severity MEDIUM, open in rounds 1)
+  - repair-runs-while-kept-session-alive (class design, severity MEDIUM, open in rounds 1)
+  - stop-verb-runners-send-no-repair-mail (class design, severity MEDIUM, open in rounds 1)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
