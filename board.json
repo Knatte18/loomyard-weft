@@ -134,30 +134,6 @@
       "profile": "driver"
     },
     {
-      "id": 2745,
-      "handle": "T2",
-      "slug": "farm-socket-peer-checks",
-      "title": "Check the farm socket peer's worktree and render its tier commands in the listener",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "farm",
-        "gate"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "the listener trusts a lease request's worktree label and relays the caller's own command lines",
-      "body": "## Seen\n\nA tented session reaches the farm listener's unix socket. The listener (internal/farmlisten/socket.go) does not check the worktree a LeaseRequest names against the connecting process: it is a free-text label for the queue report. A RunRequest carries the caller's own shell lines, which the listener relays as sent, checking only the toolchain version. TestSocket_TentedPeer in internal/farmlisten pins what a tented peer gets today.\n\n## Idea\n\nRead the peer by SO_PEERCRED and refuse a LeaseRequest whose worktree is not the peer's own. Have the listener render a tier's commands from the hub config for that worktree, so a request carrying its own command lines is refused. Both change the socket protocol and gateslot's lease path. A tented session can already run any code on the farm through its own tree's tests, so weigh what the command check bounds against the farm sandbox before taking it on.",
-      "status": "done",
-      "created": "2026-12-11T19:05:02Z",
-      "revised": "2026-12-11T21:53:49Z",
-      "released": "2026-12-11T21:53:50Z",
-      "profile": "light",
-      "project": "closed-area"
-    },
-    {
       "id": 2750,
       "handle": "T6",
       "slug": "git-under-tent-freeze",
@@ -174,7 +150,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Aim\n\nBetween tenter's clean git check of a worktree and lym's own git run there, a tented agent can still plant a hook or a program-running config key, which lym's host git would then run outside the tent.\nThe operator accepted tenter's freeze design on 2026-12-11: lym runs every host git child in a worktree with a tented start, the pusher and the gate's fingerprint included, only while tenter has frozen that start's cgroup after a clean git check, and thaws it after.\n\n## Built already\n\nlym's side of tenter's `git_check` design is in place (7eea2dd20):\nthe pane scopes lym starts are delegated, so tenter can make a child cgroup in them,\nand a strand whose policy holds a `git_check` section is refused when its pane scope does not start.\n\ntenter's freeze is on tenter's main as 8d88a7b, with f8f7dfc (a cgroup per `git_check` start) and 2342cfe (index and places checks).\nlym pins tenter by commit, so bump `go.mod` to 8d88a7b or a later main commit, or to the tag v0.4.0 if tenter has cut it by then.\n\n## tenter's freeze contract\n\n`tenter freeze [-C \u003cdir\u003e] [--] \u003ccommand\u003e [\u003cargs\u003e]`:\n\n- It matches the registered `git_check` starts (registration under the user's runtime dir `tenter/`) by trees, write grants, git and common dir, redirect paths and index gitlinks.\n- It freezes each match's cgroup, refuses while a git lock is held, runs the full check, runs the command in its own cgroup outside every start, then thaws.\n- It exits with the command's status, 125 on a refusal or an unsettled path, and runs the command directly when no start matches.\n- The hold times out after 10 s.\n- Every `git_check` start needs a writable own cgroup, clone3 (Delegate=yes on a systemd scope) and the Landlock layer; a nested `git_check` start refuses.\n\ntenter's README states the contract; check the code at the pinned commit before relying on it.\n\n## Conditions (operator decision 2026-12-11)\n\n- The freeze has a hard timeout; on timeout tenter thaws and lym's git does not run.\n- tenter refuses rather than freezes while a process of the start holds a git lock (index.lock or a ref lock) in the worktree.\n",
-      "status": "halted · Code-Bouncer",
+      "status": "running · Describe",
       "created": "2026-12-11T19:59:08Z",
       "revised": "2026-12-13T11:36:11Z",
       "released": "2026-12-13T11:36:12Z",
@@ -351,30 +327,6 @@
       "created": "2026-12-13T12:23:02Z",
       "revised": "2026-12-13T12:23:03Z",
       "project": "closed-area"
-    },
-    {
-      "id": 2764,
-      "handle": "T8",
-      "slug": "gate-format-switch",
-      "title": "Let a hub turn the source format step off with gate.format",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "gate",
-        "config",
-        "docs"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "lym formats the source files a task branch changed before each verify gate and once a build row is done (`internal/sourceformat`).\nNot every user wants that, so a hub can turn it off (operator, 2026-12-13).\n\n## Design\n\n- A boolean `gate.format`, on by default, read through the layered config like every other `gate` key.\n- Off, the format step neither runs before a verify gate nor after a build row, and writes no formatting commit;\n  everything else about the gates stays as it is.\n- `lym loom fmt`, which formats named Go files on demand, works whatever the key says.\n- `lym config gate` lists and documents the key, and `docs/languages.md` and the gate docs name it where they describe the step.\n\nA per-language skip list is out of scope.\n",
-      "status": "done",
-      "created": "2026-12-13T12:36:38Z",
-      "revised": "2026-12-13T12:36:38Z",
-      "released": "2026-12-13T12:36:39Z",
-      "profile": "light"
     },
     {
       "id": 2765,
