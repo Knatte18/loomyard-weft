@@ -322,12 +322,11 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "keep-warm-cap-test-seam"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "Two text gaps 7506da0d2 left",
       "body": "## Seen\n\nSince 7506da0d2 a write that passes only through the sandbox permit is refused for a hub's `creel` module.\n`hubWriteRefusal` in `internal/configcli/hubwide.go` still suggests listing the hub in `creel.sandbox_hubs` when the module written is `creel`,\nwhere listing it would not permit the write.\nThe `internal/sandboxhub/` row of the source tree in `docs/overview.md` describes the permit without the `creel` exception.\n\n## Idea\n\nLeave the sandbox suggestion out of the refusal when the module is `creel`, and name the exception in the overview's row.\n",
+      "status": "starting · Worktree-Create",
       "created": "2026-12-13T16:57:30Z",
       "revised": "2026-12-13T17:23:50Z",
       "released": "2026-12-13T17:23:52Z",
@@ -375,60 +374,6 @@
       "created": "2026-12-13T17:13:22Z",
       "revised": "2026-12-13T17:15:02Z",
       "released": "2026-12-13T17:20:39Z",
-      "profile": "light"
-    },
-    {
-      "id": 2791,
-      "handle": "T9",
-      "slug": "keep-warm-cap-test-seam",
-      "title": "claude.keep_warm_cap 60s floor leaves no test seam and passes plan review as a shorter value",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "claude",
-        "creel",
-        "config",
-        "stencil"
-      ],
-      "issues": [
-        449
-      ],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Imported from [issue #449](https://github.com/Knatte18/loomyard/issues/449).\n\n## What happened\n\nA plan card asked a tmux-tier test to set `claude.keep_warm_cap` to a few seconds, and the claude config refuses a cap under 60 seconds.\nThe test therefore waits out several 60-second caps.\nThe friction note:\n\n\u003e The card asks for `claude.keep_warm_cap` of a few seconds, but the claude config refuses a cap under 60 seconds.\n\u003e The test therefore waits out five 60-second caps and takes about 310 seconds, far over tier2's 60-second package budget.\n\u003e A `gate.package_budget_exempt` entry for `internal/creelcli` is a guard key only the parent can set.\n\n`Weave` then halted `blocked` (`escalation-to-human`):\n\n```\nset gate.package_budget_exempt for github.com/Knatte18/loomyard/internal/creelcli with budget_sec 400 via lym config gate: TestSmokeTentedCallerReachesReedOnlyThroughTheBroker runs about 310s, since claude.keep_warm_cap accepts no value under 60s, and the tier2 package budget is 60s\n```\n\n## Why it is abnormal\n\nThe keep-warm path has no test seam, so a test of it cannot fit the tier budget and needs a parent's exemption.\nThe plan passed its review with a config value that lym refuses, so the conflict surfaced only at implementation.\n\n## What to do\n\n- Give the keep-warm cap a test seam that lets a test shorten it without opening the 60-second floor to configuration.\n- Have plan review check a card's config values against the config's own limits.\n\nProvenance: tented-verbs-via-broker/weaver-11-broker-docs-pattern-tmux-a1.md, tented-verbs-via-broker/loom-halt.md\n",
-      "status": "done",
-      "created": "2026-12-13T17:13:27Z",
-      "revised": "2026-12-13T17:15:03Z",
-      "released": "2026-12-13T17:20:40Z",
-      "profile": "light"
-    },
-    {
-      "id": 2792,
-      "handle": "T10",
-      "slug": "fixer-commit-staged-sweep",
-      "title": "Burler fixer: commit only its own paths and gate the repository-wide guards",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "burler",
-        "gate",
-        "stencil"
-      ],
-      "issues": [
-        448,
-        447
-      ],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Two defects in the burler code fixer's instructions, from issues #448 and #447.\n\n## Per-finding commits sweep in files left staged\n\nA burler code fixer (round 1) commits once per finding.\nFiles removed with `git rm` for one finding stayed staged,\nand the next finding's `git add \u003cpaths\u003e \u0026\u0026 git commit` swept them into its commit.\nThat commit mixes two findings and does not build alone, and amending is refused in lym sessions.\n\nFix: in the fixer's commit instructions, require a `git diff --cached --stat` check before each per-finding commit,\nor a pathspec commit (`git commit -- \u003cpaths\u003e`) that leaves unrelated staged entries out.\n\nProvenance: remove-closed-area/burler-code-r1.md\n\n## The fixer gates only changed packages and misses repository-wide guards\n\nA burler code fixer (round 1) gated only the packages it changed.\nThose runs passed while the tree broke the file-length guard, which lives in `cmd/lym`;\nonly a self-check fork caught it.\n\nFix: have the fixer's gate step include the packages that hold repository-wide guards (here `cmd/lym`) next to the changed packages,\neither in the fixer's instructions or by having `lym gate test` add them.\n\nProvenance: agents-never-write-autorun-files/burler-code-r1.md\n",
-      "status": "done",
-      "created": "2026-12-13T17:13:31Z",
-      "revised": "2026-12-13T17:15:55Z",
-      "released": "2026-12-13T17:20:41Z",
       "profile": "light"
     },
     {

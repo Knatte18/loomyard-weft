@@ -1,8 +1,6 @@
 # Name the creel exception in the hub-write refusal and the overview
 
-`sandbox-creel-exception-text` · Task · enhancement, config, docs
-
-Depends on: [`keep-warm-cap-test-seam`](design-keep-warm-cap-test-seam.md)
+`sandbox-creel-exception-text` · Task · enhancement, config, docs · starting · Worktree-Create
 
 ## Seen
 
