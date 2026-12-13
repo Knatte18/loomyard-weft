@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T16:57:18Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T16:57:29Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T7 tent-git-grants-drop
+
+- 12-13 16:57 board-write by ly:orch: changed T7 tent-git-grants-drop: depends_on
 
 ## tent-git-writes-via-broker
 
