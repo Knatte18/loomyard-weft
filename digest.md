@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T15:25:17Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T15:25:18Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E6 sandbox-hub-writ-followup-f53f3c
+
+- 12-13 15:25 board-write by operator: created E6 sandbox-hub-writ-followup-f53f3c (note)
 
 ## E3 sandbox-hub-writ-followup-5fdd82
 
