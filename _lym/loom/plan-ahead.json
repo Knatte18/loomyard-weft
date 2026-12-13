@@ -1,0 +1,10 @@
+{
+  "dependencies": [
+    {
+      "slug": "tent-git-host-runs",
+      "source_tip": "e86b13fe5d0d14e6009318b5a5c236a1046f9e24",
+      "reason": "This task builds its broker handler on the dependency's HostGit verbs (Commit, ResetMoving with a caller-supplied Floor, ResetInPlace, Stage), Topology.PairOwnBranch, the host-git policy and lymdirs names, the TryHoldPushRound/TryHoldRemoteRefs locks and LYM_CODE_STORE/LYM_WORKTREE; the approved plan pins each by signature and names this task as their caller, and its one open risk (tented orch fabric add) touches none of them, so landing will not reshape them. Its settled no-reflog and runner-logs entries already differ from this record's trusted-reflog mark and daemon log line, and this task's plan must take those as they stand."
+    }
+  ],
+  "verdict": "ahead"
+}
