@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T15:06:56Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T15:08:42Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## gui-sketches
@@ -286,6 +286,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-13 15:08 board-write by operator: changed E3 usage-records-per-fork: depends_on; removed T4 cost-report-role-model
 - 12-13 14:55 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-13 14:12 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `pusher-stall-stack-capture`, `tent-git-writes-via-broker`, `git-under-tent-f-followup-1aebb4`, `autorun-files-read-only-policy`; notes gone: none, because No task made and no skip set: none of the four notes is due and no two share a group (B1 the stalled pusher, E4 the tent git shim, which needs a Discussion and so groups alone, E2 the quarry delta git, E5 the autorun read-only grants), so each waits for a later line.
 - 12-13 14:11 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row

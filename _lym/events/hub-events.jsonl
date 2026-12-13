@@ -6149,3 +6149,4 @@
 {"time":"2026-12-13T15:00:26.007702165Z","id":"0739d8bcc5102498","machine":"neve","actor":"ly:orch","handle":"T6","slug":"sandbox-hub-writes-from-runs","kind":"board-write","what":"changed T6 sandbox-hub-writes-from-runs: released, status draft → none","why":""}
 {"time":"2026-12-13T15:00:26.183627355Z","id":"877c10596cbe51e0","machine":"neve","actor":"ly:DOBBY","slug":"sandbox-hub-writes-from-runs","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-13T15:06:56.768208122Z","id":"57c8da60055b522c","machine":"neve","actor":"ly:AUTONOMY","slug":"gui-sketches","kind":"settle","what":"mailed ly:orch the draft-offer item with its orch instruction","why":"the orch verdict of the item's row","class":"lym-settle"}
+{"time":"2026-12-13T15:08:42.220761397Z","id":"b4036f7f95f6a35f","machine":"neve","actor":"operator","kind":"board-write","what":"changed E3 usage-records-per-fork: depends_on; removed T4 cost-report-role-model","why":""}
