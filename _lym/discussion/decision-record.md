@@ -20,6 +20,12 @@ Decision: Check a LeaseRequest's worktree only for a tented peer (another networ
 
 Rationale: The peer's cwd from SO_PEERCRED is the peer's own choice and proves nothing; the identity record bound to its pane is outside every tent. An untented process of the user can already do anything, so checking it bounds nothing.
 
+### Added after Discussion (parent, 2026-12-13): Do not render tier commands in the listener
+
+Decision: Decline moving the tier command rendering into the farm listener. Record the weighing in farmlisten's doc and PATTERN-gate-farm, and keep the toolchain check as the one run-request check.
+
+Rationale: The entry asks to weigh the command check against the farm sandbox first. Rendering in the listener bounds nothing the sandbox does not: the peer's own tree's tests run any code there anyway.
+
 ## Constraints
 
 ## Auto-mode assumptions
