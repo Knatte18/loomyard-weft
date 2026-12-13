@@ -3,6 +3,14 @@
 The important events of the 24 hours up to 2026-12-13T12:24:06Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
+## weft-archive-tag-expiry
+
+- 12-13 12:24 run-start by ly:DOBBY: started the run's first pass
+- 12-13 11:22 board-write by ly:orch: changed T4 weft-archive-tag-expiry: released, status draft → none
+- 12-13 11:22 board-write by ly:orch: changed T4 weft-archive-tag-expiry: depends_on
+- 12-13 11:22 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
+- 12-13 11:10 board-write by ly:triage: changed T4 weft-archive-tag-expiry: handle E3 → T4, kind note → task, labels, profile none → light, recipe none → motif, status none → draft, because triage: E3 is due; expiring tags on origin reverses the Archive tags are kept rule and deletes history for good, so it needs a Discussion first and becomes a draft motif task
+
 ## farm-socket-peer-checks
 
 - 12-13 12:24 run-start by ly:DOBBY: started the run's first pass
@@ -96,13 +104,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## E3 bolt-squash-dail-followup-fedcc1
 
 - 12-13 11:30 board-write by operator: created E3 bolt-squash-dail-followup-fedcc1 (note)
-
-## T4 weft-archive-tag-expiry
-
-- 12-13 11:22 board-write by ly:orch: changed T4 weft-archive-tag-expiry: released, status draft → none
-- 12-13 11:22 board-write by ly:orch: changed T4 weft-archive-tag-expiry: depends_on
-- 12-13 11:22 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-- 12-13 11:10 board-write by ly:triage: changed T4 weft-archive-tag-expiry: handle E3 → T4, kind note → task, labels, profile none → light, recipe none → motif, status none → draft, because triage: E3 is due; expiring tags on origin reverses the Archive tags are kept rule and deletes history for good, so it needs a Discussion first and becomes a draft motif task
 
 ## Events with no entry
 
