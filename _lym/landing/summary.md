@@ -1,36 +1,36 @@
-# Give the keep-warm cap a test seam below its 60-second floor
+# Give the keep-warm cap a test seam and have plan review check limits
 
-`claude.keep_warm_cap` refuses any value under 60 seconds, and the cap had no other way down.
-A test of a built `lym` that waits out the cap therefore waited out whole minutes:
-`TestSmokeTentedCallerReachesReedOnlyThroughTheBroker` waits out the cap five times and took about 310 seconds.
-A plan that set the cap to a few seconds also passed Plan-Review, so the conflict showed only when the test ran.
+The claude config refuses a keep-warm cap under 60 seconds, so a test of the built binary had to wait out 60-second caps.
+A plan could also ask for a shorter value and pass plan review, so the conflict surfaced only at implementation.
 
-## What changes
+- A test build of lym can now stamp a lower keep-warm floor through the linker, with `claudeengine.KeepWarmFloorStamp`.
+  The broker smoke test stamps 5 seconds and waits out 5-second caps instead of 60-second ones.
+- The plan-review rubric now reads each config value a card sets, in a hub's config or a test fixture, against the key's limits.
 
-- `internal/shuttleengine/claudeengine` takes its keep-warm floor from a linker-stamped variable when a build sets one,
-  and from the 60-second constant otherwise.
-  The exported constant `KeepWarmFloorStamp` names the symbol to stamp with `-ldflags=-X <symbol>=<duration>`.
-  The floor check and its error message use the resolved floor;
-  a stamped value that is not a positive Go duration panics, since only a broken test build stamps one.
-- The broker smoke test in `internal/creelcli` builds `lym` with a 5-second floor through `lymbin.BuildWithLDFlags` and sets a 5-second cap,
-  so its five cap waits drop from 60 seconds each to 5 seconds each.
-  The window that bounds one tented call becomes three caps plus 30 seconds for the tent's own start.
-- The Plan-Review rubric gains a check: a card's config values are read against the code that validates each key,
-  and a value that validation refuses is a finding naming the key, the value and the refusing check.
-- The `claudeengine` package doc and the keep-warm section of `pattern/PATTERN-daemon-wakeups.md` state the floor and the one way below it.
+Closes #449
 
 ## Design decisions
 
-- The seam is a linker stamp rather than a config key, flag or environment variable.
-  Each of those would let any session or hub lower the floor;
-  the stamp exists only in a binary a test builds, and no shipped build stamps it.
-  The cost is one extra `go build` of `./cmd/lym` per test binary, since a stamped build never reuses a prebuilt binary.
-- No unit test pins the stamped floor on its own.
-  The smoke test reaches it end to end: without the stamp, the built binary refuses its 5-second cap and the test fails.
-  The existing floor rows in `prepare_test.go` still pin the 60-second floor of an unstamped build.
-- The test's timing figures above are its configured caps; the run time after the change has not been measured here.
+- The floor is lowered only at link time.
+  No config key, flag or environment value lowers it, so a configured cap in an unstamped build is still at least 60 seconds.
+  A stamp that is not a positive Go duration panics.
+- The rubric reads limits from the code that validates the key.
+  For a key of lym's own config where that code is not in the repository, it reads the key's template comment instead,
+  and only where the reviewer can read it.
+- `PATTERN-daemon-wakeups.md` records how a test that needs a shorter cap gets one.
+
+## To check by hand
+
+- In `internal/creelcli/smoke_broker_test.go`, the 5-second cap also bounds the tented join
+  in the loom-step and second-shuttle-run parts of `TestSmokeTentedCallerReachesReedOnlyThroughTheBroker`.
+  Those parts now poll for the host runner's recorded result or listed strand for up to `smokePaneWindow`,
+  so check that this wait is acceptable and long enough on a slow host.
+- The `internal/creelcli` package ran 73.3s with this test, over its 60-second time budget.
+  The run reported a budget notice, not a failure.
+- On a hub whose repository lacks lym's code and has no config file carrying the template comment,
+  plan review still cannot read the floor of `claude.keep_warm_cap`.
 
 ## Merge danger
 
 **Door:** two-way
-**Blast radius:** claudeengine
+**Blast radius:** agents
