@@ -10,9 +10,9 @@
 
 **Uses:**
 - `internal/loomcli#runBrokeredWebster`
-- `plan:internal/strandbroker#KindFabricMerge`
-- `plan:internal/strandbroker#KindWebsterReset`
-- `plan:internal/strandbroker#MergeStepIn`
+- `internal/strandbroker#KindFabricMerge`
+- `internal/strandbroker#KindWebsterReset`
+- `internal/strandbroker#MergeStepIn`
 - `internal/fabricengine#HostMergeIn`
 - `internal/fabricengine#HostMergeStage`
 - `internal/fabricengine#HostMergeContinue`

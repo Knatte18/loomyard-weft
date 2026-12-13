@@ -20,11 +20,11 @@
 - `internal/shuttleengines#Access`
 - `internal/tenting#InCodeStore`
 - `internal/shuttleengine#Runner.RunKindWith`
-- `plan:internal/strandbroker#KindFabricMerge`
-- `plan:internal/strandbroker#MergeStepIn`
-- `plan:internal/strandbroker#MergeStepStage`
-- `plan:internal/strandbroker#MergeStepContinue`
-- `plan:internal/strandbroker#MergeStepAbort`
+- `internal/strandbroker#KindFabricMerge`
+- `internal/strandbroker#MergeStepIn`
+- `internal/strandbroker#MergeStepStage`
+- `internal/strandbroker#MergeStepContinue`
+- `internal/strandbroker#MergeStepAbort`
 
 **After:**
 - `10-strandbroker-host-kinds`

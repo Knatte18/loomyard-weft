@@ -1,0 +1,16 @@
+status: OK
+head_sha: 17cf379b9d7d9db4dea2981be8f06eead552f115
+journal: |
+  - RunRequest (the run's request.json) and BrokeredRun now carry Step, Paths and Batch; RunRequest is no longer comparable with ==.
+  - Kinds are strandbroker.KindFabricMerge and KindWebsterReset, steps MergeStepIn, MergeStepStage, MergeStepContinue and MergeStepAbort.
+  - The broker admits and spawns both kinds, but the runner has no case for them until card 13.
+  - The gate's comment lint splits doc comments that wrap mid-sentence.
+reads:
+  - path: "internal/strandbroker/request.go"
+    lines: "22-75"
+    holds: "GatedKind constants, merge step constants, Request"
+  - path: "internal/strandbroker/decidestart.go"
+    holds: "decideStart, gated body checks, admitGatedCaller, liveRunToJoin"
+  - path: "internal/strandbroker/rundir.go"
+    lines: "34-60"
+    holds: "RunRequest, the request file the host runner reads"

@@ -1,14 +1,14 @@
 # Card 10 — strandbroker-host-kinds
 
 **Create:**
-- `plan:internal/strandbroker#KindFabricMerge` -> `const KindFabricMerge GatedKind = "fabric-merge"`
-- `plan:internal/strandbroker#KindWebsterReset` -> `const KindWebsterReset GatedKind = "webster-reset"`
-- `plan:internal/strandbroker#MergeStepIn` -> `const MergeStepIn = "merge-in"`
-- `plan:internal/strandbroker#MergeStepStage` -> `const MergeStepStage = "merge-stage"`
-- `plan:internal/strandbroker#MergeStepContinue` -> `const MergeStepContinue = "continue"`
-- `plan:internal/strandbroker#MergeStepAbort` -> `const MergeStepAbort = "abort"`
-- `plan:internal/strandbroker#RuleGatedCaller` -> `const RuleGatedCaller Rule = "gated-caller"`
-- `plan:internal/strandbroker#callerScope.admitGatedCaller` -> `func (s callerScope) admitGatedCaller(req Request, target Worktree) error`
+- `internal/strandbroker#KindFabricMerge`
+- `internal/strandbroker#KindWebsterReset`
+- `internal/strandbroker#MergeStepIn`
+- `internal/strandbroker#MergeStepStage`
+- `internal/strandbroker#MergeStepContinue`
+- `internal/strandbroker#MergeStepAbort`
+- `internal/strandbroker#RuleGatedCaller`
+- `internal/strandbroker#callerScope.admitGatedCaller`
 
 **Edit:**
 - `internal/strandbroker#checkGatedRequest`

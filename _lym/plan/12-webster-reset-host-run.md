@@ -68,7 +68,7 @@
 - `internal/lock#AcquireWriteLockNoFollow`
 - `internal/lock#TryAcquireWriteLockNoFollow`
 - `internal/shuttleengine#Runner.RunKindWith`
-- `plan:internal/strandbroker#KindWebsterReset`
+- `internal/strandbroker#KindWebsterReset`
 - `internal/tenting#InCodeStore`
 - `internal/testkit/lymbin#InstallTenter`
 - `internal/testkit/lymbin#ApproveTenter`

@@ -104,3 +104,15 @@ Reads:
 - `internal/strandbroker/request.go`: broker verbs, GatedKind and RelaunchKind constants, Request, Spec and Answer
 - `internal/strandbroker/client.go` lines 35-70: Client's Start, StartKind, StartKindWith, StartArbiter, Relaunch, End and List
 - `internal/tenting/hostgit.go` lines 25-75: CodeStoreEnv, WorktreeEnv, InCodeStore and HostGitConfigDir
+
+## Batch 10-strandbroker-host-kinds, attempt 1
+
+- RunRequest (the run's request.json) and BrokeredRun now carry Step, Paths and Batch; RunRequest is no longer comparable with ==.
+- Kinds are strandbroker.KindFabricMerge and KindWebsterReset, steps MergeStepIn, MergeStepStage, MergeStepContinue and MergeStepAbort.
+- The broker admits and spawns both kinds, but the runner has no case for them until card 13.
+- The gate's comment lint splits doc comments that wrap mid-sentence.
+
+Reads:
+- `internal/strandbroker/request.go` lines 22-75: GatedKind constants, merge step constants, Request
+- `internal/strandbroker/decidestart.go`: decideStart, gated body checks, admitGatedCaller, liveRunToJoin
+- `internal/strandbroker/rundir.go` lines 34-60: RunRequest, the request file the host runner reads
