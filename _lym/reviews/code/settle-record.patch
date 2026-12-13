@@ -1,0 +1,596 @@
+diff --git a/internal/battencli/catchup.go b/internal/battencli/catchup.go
+index 6fae87703..ac98b7c38 100644
+--- a/internal/battencli/catchup.go
++++ b/internal/battencli/catchup.go
+@@ -28,8 +28,9 @@ import (
+ )
+ 
+ // catchUpRefusal is the refusal of a pass whose catch-up failed or stopped before it acted on the run.
+-// A pass exits with one code on this refusal for an unreachable origin and another for any other cause.
+-// Dobby reads neither as a failing pass of a run.
++// A pass exits on this refusal with one code for an unreachable origin and another for a deferred board push.
++// Every other cause shares a third code.
++// Dobby reads none of them as a failing pass of a run.
+ type catchUpRefusal struct {
+ 	// text is the refusal's message, which ends in its way forward.
+ 	text string
+diff --git a/internal/battencli/drive.go b/internal/battencli/drive.go
+index 208ba8d4d..90ca4ac0a 100644
+--- a/internal/battencli/drive.go
++++ b/internal/battencli/drive.go
+@@ -127,6 +127,7 @@ func (c *battenCLI) driveRun(cmd *cobra.Command) error {
+ // the owned-elsewhere code for a run another machine owns; the covered code for a run a pause covers;
+ // the continue-refused code for a continue pass of a run dobby may not continue;
+ // the origin-wait code for a pass whose catch-up could not reach origin;
++// the board-push-deferred code for a pass whose catch-up's board write a held board lock left unpushed;
+ // the refused-catch-up code for a pass whose catch-up failed otherwise or was refused;
+ // and 1 for any other refusal.
+ func passExitCode(err error) int {
+@@ -143,6 +144,8 @@ func passExitCode(err error) int {
+ 		return dobbyengine.PassExitContinueRefused
+ 	case errors.As(err, &catchUpRefused) && errors.Is(err, dobbyengine.ErrOriginUnreachable):
+ 		return dobbyengine.PassExitOriginWait
++	case errors.As(err, &catchUpRefused) && errors.Is(err, boardengine.ErrPushDeferred):
++		return dobbyengine.PassExitBoardPushDeferred
+ 	case errors.As(err, &catchUpRefused):
+ 		return dobbyengine.PassExitCatchUpRefused
+ 	default:
+diff --git a/internal/battencli/owner_test.go b/internal/battencli/owner_test.go
+index 18ed41857..b96e307f2 100644
+--- a/internal/battencli/owner_test.go
++++ b/internal/battencli/owner_test.go
+@@ -332,8 +332,9 @@ func TestPreflightRunOwner_RemoveFollowUp(t *testing.T) {
+ // A refusal of a run another machine owns that the pre-run reaches exits 77, wrapped or not.
+ // A covered run exits 78.
+ // A continue pass of a run dobby may not continue exits 79.
+-// A pass whose catch-up could not reach origin exits 80, one whose catch-up failed otherwise exits 81,
+-// and any other error exits 1.
++// A pass whose catch-up could not reach origin exits 80.
++// One whose catch-up's board push stayed deferred exits 83, and one whose catch-up failed otherwise exits 81.
++// Any other error exits 1.
+ // A claim the Worktree-Create row loses is not a row here.
+ // No pre-run wraps it, and its stop ends in the driver's own envelope.
+ func TestPassExitCode(t *testing.T) {
+@@ -362,6 +363,9 @@ func TestPassExitCode(t *testing.T) {
+ 		{"CatchUpOriginUnreachable", func() error {
+ 			return fmt.Errorf("outer: %w", &catchUpRefusal{text: "origin is unreachable", err: fmt.Errorf("pull: %w", dobbyengine.ErrOriginUnreachable)})
+ 		}, dobbyengine.PassExitOriginWait},
++		{"CatchUpBoardPushDeferred", func() error {
++			return fmt.Errorf("outer: %w", &catchUpRefusal{text: "the catch-up failed", err: fmt.Errorf("register: %w", boardengine.ErrPushDeferred)})
++		}, dobbyengine.PassExitBoardPushDeferred},
+ 		{"CatchUpFailedOtherwise", func() error {
+ 			return fmt.Errorf("outer: %w", &catchUpRefusal{text: "the catch-up failed", err: errors.New("push refused")})
+ 		}, dobbyengine.PassExitCatchUpRefused},
+diff --git a/internal/beamcli/dobbydeps.go b/internal/beamcli/dobbydeps.go
+index 06f6d6dc6..f6774b993 100644
+--- a/internal/beamcli/dobbydeps.go
++++ b/internal/beamcli/dobbydeps.go
+@@ -561,6 +561,7 @@ func hubDobbyDepsStarting(prime *lymcwd.Location, geom dobbyengine.Geometry, sta
+ 		},
+ 		TaskLimit:    proc.ReadTaskLimit,
+ 		StatusExists: func(slug string) (bool, error) { return fileExists(shedrun.StatusFile(prime, slug)) },
++		SyncBoard:    func() error { return boardengine.SpawnSync(boardDir) },
+ 		PauseCovers: func(slug string) (bool, error) {
+ 			coverage, err := pauserecord.ReadCoverage(pause.RecordPath, slug, time.Now())
+ 			return coverage.Covered, err
+@@ -1157,8 +1158,7 @@ func runShedDuration(key string, unit, fallback time.Duration) (time.Duration, e
+ 	return fallback, nil
+ }
+ 
+-// durationFromCount reads a recipe value as a count of unit.
+-// It returns fallback when the value is absent, not a number or not positive.
++// durationFromCount reads a recipe value as a count of unit, or returns fallback when it is no positive number.
+ func durationFromCount(value any, unit, fallback time.Duration) time.Duration {
+ 	switch count := value.(type) {
+ 	case int:
+diff --git a/internal/boardengine/doc.go b/internal/boardengine/doc.go
+index 4b5ea1371..e051ee1a6 100644
+--- a/internal/boardengine/doc.go
++++ b/internal/boardengine/doc.go
+@@ -571,6 +571,8 @@
+ // Those exceptions each pull the Bolt first, commit, wait for their push and spawn no sync.
+ // The one exception to that wait is a run claim whose push is still deferred after its retry:
+ // the claim stands committed, and the write starts the board's pusher to carry it.
++// Any other of them whose push stays deferred after its retry returns an error wrapping ErrPushDeferred.
++// A board sync and a re-run of the write clear it.
+ // Read methods (Get/List) bypass the lock and load directly from disk, persisting nothing.
+ //
+ // Board.Expecting returns a copy of the board that expects one entry's revision, which Board.View gave a viewer.
+diff --git a/internal/boardengine/ownerplan.go b/internal/boardengine/ownerplan.go
+index 4ee66f965..20f29244f 100644
+--- a/internal/boardengine/ownerplan.go
++++ b/internal/boardengine/ownerplan.go
+@@ -242,6 +242,7 @@ func ownerPushError(err error, claim bool) error {
+ // A claim still ahead after its retry stands committed.
+ // startPusher then asks for the board's background pusher to carry it.
+ // Any other write still ahead after its retry ends in the returned error, which names the way forward.
++// That error wraps ErrPushDeferred.
+ func afterOwnerPush(attempt int, ahead, claim bool) (retry, startPusher bool, err error) {
+ 	switch {
+ 	case !ahead:
+@@ -251,7 +252,7 @@ func afterOwnerPush(attempt int, ahead, claim bool) (retry, startPusher bool, er
+ 	case claim:
+ 		return false, true, nil
+ 	default:
+-		return false, false, errors.New("board: a held board lock deferred the push of the commit, and the board is still ahead of origin: run `lym board sync`, then re-run the verb")
++		return false, false, fmt.Errorf("%w: run `lym board sync`, then re-run the verb", ErrPushDeferred)
+ 	}
+ }
+ 
+diff --git a/internal/boardengine/ownerplan_test.go b/internal/boardengine/ownerplan_test.go
+index c8d5fe667..43d48bac7 100644
+--- a/internal/boardengine/ownerplan_test.go
++++ b/internal/boardengine/ownerplan_test.go
+@@ -487,6 +487,9 @@ func TestBoardWrite_PullAndPushOutcomes(t *testing.T) {
+ 				if got := errorText(err); (tt.wantErr == "" && got != "") || !strings.Contains(got, tt.wantErr) {
+ 					t.Errorf("afterOwnerPush(%d, %v, %v) error = %q; want one naming %q", tt.attempt, tt.ahead, tt.claim, got, tt.wantErr)
+ 				}
++				if tt.wantErr != "" && !errors.Is(err, ErrPushDeferred) {
++					t.Errorf("afterOwnerPush(%d, %v, %v) error = %v; want it to wrap ErrPushDeferred", tt.attempt, tt.ahead, tt.claim, err)
++				}
+ 			})
+ 		}
+ 	})
+diff --git a/internal/boardengine/ownerset.go b/internal/boardengine/ownerset.go
+index 0562018e7..2a6543fa3 100644
+--- a/internal/boardengine/ownerset.go
++++ b/internal/boardengine/ownerset.go
+@@ -36,6 +36,12 @@ var ErrOwnerOriginUnreachable = errors.New("board: origin is unreachable, so the
+ // A sync of the board and a retry of the claim can clear it; callers match it with errors.Is.
+ var ErrClaimPushRefused = errors.New("board: the claim was committed and its push was refused")
+ 
++// ErrPushDeferred is returned, wrapped, by a board write whose push a held board lock deferred past its retry.
++// A claim never returns it.
++// The commit stands locally, so a board sync carries it and a re-run of the write goes through.
++// Callers match it with errors.Is.
++var ErrPushDeferred = errors.New("board: a held board lock deferred the push of the commit, and the board is still ahead of origin")
++
+ // PullBolt brings the Bolt at boardDir level with its upstream through a pull-first write of nothing.
+ // Each local change the pull's replay lost or refused is recorded in the hub's event record.
+ // BOARD_SKIP_GIT and BOARD_SKIP_PUSH skip the pull, as they skip the owner write's.
+diff --git a/internal/dobbyengine/doc.go b/internal/dobbyengine/doc.go
+index 031b62061..90c034fd4 100644
+--- a/internal/dobbyengine/doc.go
++++ b/internal/dobbyengine/doc.go
+@@ -103,8 +103,7 @@
+ //     Starts stop while `beam.max_runs` runs the dobby drives are in flight; `beam.max_runs: 0` starts nothing.
+ //   - Starts also stop while the runs in flight on this machine across the hub fill `beam.hub_max_runs`,
+ //     whose value only the prime's config stack decides; `beam.hub_max_runs: 0` starts nothing in any worktree.
+-//     The count adds this dobby's own runs in flight to the runs the hub's other dobbies drive, read by Deps.HubSlots,
+-//     under the same slot rule.
++//     The count adds this dobby's runs in flight to the other hub dobbies', read by Deps.HubSlots, under one slot rule.
+ //     A dobby reads the hub at most once in its resume of parked runs and once in its start step,
+ //     and starts or resumes up to the slots each read left free.
+ //     Its first pass is invisible to another dobby until the pass leaves a status file,
+@@ -139,6 +138,8 @@
+ //     it owes the catch-up from origin, and the task starts once the catch-up succeeds.
+ //     It is a refused start when the dobby has no catch-up,
+ //     or when a catch-up has succeeded since an earlier such exit of the same entry.
++//     With Deps.SyncBoard set, the dobby answers a PassExitBoardPushDeferred first pass with a board sync and a new start.
++//     It is a refused start instead when the entry's previous first-pass exit was the same.
+ //     Any other first pass that exits non-zero and leaves no status file is a refused start:
+ //     it gets one notice per refusal text and a retry backoff that doubles up to an hour.
+ //   - A front task is a task entry whose `front` is true, filed ahead of the worktree's other starts.
+@@ -807,16 +808,15 @@
+ //   - The dobby posts one notice for each run a successful catch-up lists as Detached.
+ //     It posts again for that run only after a catch-up stops listing it.
+ //   - A detach is also told to the run's parent by a `lym batten run` pass whose catch-up lists its run.
+-//     So does a pass the dobby schedules without a catch-up, which reads the code worktree itself.
+-//     So does the catch-up of `lym adopt`.
++//     So do a pass the dobby schedules without a catch-up, which reads the code worktree itself, and `lym adopt`'s.
+ //     Through CatchUpDeps.NoticeDetachOnce they and the dobby post one notice per detach between them.
+ //     A pass that finds the run no longer detached, or a dobby catch-up that stops listing it, forgets the notice.
+ //   - An unreachable origin returns an error wrapping ErrOriginUnreachable before any run is acted on.
+ //     A failed push or hand-over is joined into the returned error and the other runs go on.
+ //     A nil seam is a wiring error returned at once.
+-//   - The dobby owes the catch-up at a fresh start, after a sleep,
+-//     at a re-exec only while State.CatchUp records a wait,
+-//     when a run's pass exits PassExitOriginWait, PassExitCatchUpRefused or PassExitOwnedElsewhere,
++//   - The dobby owes the catch-up at a fresh start, after a sleep, at a re-exec only while State.CatchUp records a wait,
++//     when a run's pass exits PassExitOwnedElsewhere,
++//     when it exits PassExitOriginWait, PassExitCatchUpRefused or PassExitBoardPushDeferred,
+ //     and when a first pass exits PassExitOriginWait that the catch-up can still answer.
+ //     Deps.CatchUp with no PullBolt means no catch-up.
+ //   - While the catch-up is owed the tick spawns no pass, starts no task, takes no landing step and runs no tidy step.
+diff --git a/internal/dobbyengine/geometry.go b/internal/dobbyengine/geometry.go
+index 53d6d64af..5a09885dc 100644
+--- a/internal/dobbyengine/geometry.go
++++ b/internal/dobbyengine/geometry.go
+@@ -14,12 +14,17 @@ const (
+ 	// The pass acted on no run, and dobby counts it as no failing pass.
+ 	PassExitOriginWait = 80
+ 	// PassExitCatchUpRefused is the exit code of a `lym batten run` pass whose catch-up did not succeed.
+-	// It covers a refusal and every failure but an unreachable origin.
++	// It covers a refusal and every failure but an unreachable origin and a deferred board push.
+ 	// Dobby counts it as no failing pass of a run, and reads a first pass that exits with it as a refused start.
+ 	PassExitCatchUpRefused = 81
+ 	// PassExitDriverLive is the exit code of a `lym batten run` pass that a live batten driver of the run refused.
+ 	// That driver settles the run, so dobby counts the refusal as no failing pass.
+ 	PassExitDriverLive = 82
++	// PassExitBoardPushDeferred is the exit code of a `lym batten run` pass whose catch-up wrote to the board,
++	// and a held board lock deferred that write's push past its retry.
++	// The pass acted on no run, and dobby counts it as no failing pass.
++	// Dobby answers a first pass that exits with it with a board sync and one more start of the task.
++	PassExitBoardPushDeferred = 83
+ )
+ 
+ const (
+diff --git a/internal/dobbyengine/loop.go b/internal/dobbyengine/loop.go
+index 372e166c7..5a4cba67e 100644
+--- a/internal/dobbyengine/loop.go
++++ b/internal/dobbyengine/loop.go
+@@ -18,7 +18,6 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/pauserecord"
+ 	"github.com/Knatte18/loomyard/internal/proc"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine"
+-	"github.com/Knatte18/loomyard/internal/state"
+ )
+ 
+ const (
+@@ -178,6 +177,10 @@ type Deps struct {
+ 	TaskLimit func() (limit proc.TaskLimit, found bool)
+ 	// StatusExists reports whether a first pass left batten's status file for slug.
+ 	StatusExists func(slug string) (bool, error)
++	// SyncBoard starts the board sync that carries a board commit whose push a held board lock deferred.
++	// The dobby runs it before it starts again a task whose first pass exited PassExitBoardPushDeferred.
++	// A nil SyncBoard syncs nothing, and such an exit is then a refused start.
++	SyncBoard func() error
+ 	// PauseCovers reports whether a live pause entry covers the hub or slug.
+ 	PauseCovers func(slug string) (bool, error)
+ 	// Landings returns the slugs of this dobby's runs that hold a Land Done naming this machine, whatever their state.
+@@ -712,78 +715,6 @@ func (d *daemon) recordStart() error {
+ 	})
+ }
+ 
+-// worktreeGone reports whether this is a beam dobby whose worktree's git link no longer exists.
+-// A teardown of the beam removes that link with its worktree.
+-// The worktree's root is no mark, because every state write recreates the record's directory;
+-// the dobby's own writes never recreate the git link.
+-// The prime's dobby never reads as gone.
+-func (d *daemon) worktreeGone() bool {
+-	return d.geom.Slug != "" && worktreeRootGone(d.geom.WorktreeRoot)
+-}
+-
+-// worktreeRootGone reports whether the git link of the worktree at root no longer exists.
+-func worktreeRootGone(root string) bool {
+-	_, err := os.Stat(filepath.Join(root, ".git"))
+-	return errors.Is(err, fs.ErrNotExist)
+-}
+-
+-// readKeptAgents reads the state record's tidy and describer agents in flight without creating a directory.
+-// The prime's dobby, which never takes the exit, reads nothing.
+-// A record that does not decode reads as absent with one Warn.
+-func (d *daemon) readKeptAgents() (*TidyState, *DescribeState, error) {
+-	if d.geom.Slug == "" {
+-		return d.keptTidy, d.keptDescribe, nil
+-	}
+-	record, _, err := state.ReadJSON[State](d.geom.StatePath, lockPath(d.geom.StatePath))
+-	if errors.Is(err, state.ErrDecode) {
+-		logger.Warn("dobbyengine: the state record does not decode and reads as absent", "path", d.geom.StatePath, "error", err)
+-		return nil, nil, nil
+-	}
+-	return record.Tidy, record.Describe, err
+-}
+-
+-// rememberKeptAgents keeps the agents a read found, so a dobby whose worktree vanishes can stop those the last tick saw.
+-// A failed read is logged once per episode and keeps the earlier ones.
+-func (d *daemon) rememberKeptAgents(tidy *TidyState, describe *DescribeState, readErr error) {
+-	if readErr != nil {
+-		d.stateRead.Fail("dobbyengine: the state record is unreadable; the dobby goes on", "worktree", d.geom.WorktreeName, "error", readErr)
+-		return
+-	}
+-	d.stateRead.Recover("dobbyengine: the state record reads again", "worktree", d.geom.WorktreeName)
+-	d.keptTidy, d.keptDescribe = tidy, describe
+-}
+-
+-// exitWorktreeGone writes the reason a beam dobby ends to the prime's dobby log.
+-// It also stops the tidy, describer and friction reflection agents the dobby last saw in flight.
+-// It touches nothing at the removed worktree's path.
+-func (d *daemon) exitWorktreeGone() {
+-	logPrime := func(text string) {
+-		if d.deps.Log != nil {
+-			d.deps.Log(d.geom.PrimeLogPath, d.deps.Now().UTC().Format(time.RFC3339)+" "+text, false)
+-		}
+-	}
+-	logPrime(fmt.Sprintf("stop: the worktree of beam %s is gone", d.geom.Slug))
+-	if d.deps.PrimeTidyShuttle == nil {
+-		return
+-	}
+-	stop := func(kind, guid string) {
+-		if err := d.deps.PrimeTidyShuttle.StopStrand(guid); err != nil {
+-			logPrime(fmt.Sprintf("the %s agent %s of beam %s did not stop: %v; way forward: lym reed remove %s", kind, guid, d.geom.Slug, err, guid))
+-			return
+-		}
+-		logPrime(fmt.Sprintf("stopped the %s agent %s of beam %s", kind, guid, d.geom.Slug))
+-	}
+-	if d.keptTidy != nil {
+-		stop("board-tidy", d.keptTidy.StrandGUID)
+-	}
+-	if d.keptDescribe != nil {
+-		stop("describer", d.keptDescribe.StrandGUID)
+-	}
+-	if d.keptReflection != "" {
+-		stop("friction reflection", d.keptReflection)
+-	}
+-}
+-
+ // loop ticks and waits until ctx ends or another machine owns the beam.
+ func (d *daemon) loop(ctx context.Context, events <-chan struct{}) error {
+ 	var wait time.Duration
+diff --git a/internal/dobbyengine/passes.go b/internal/dobbyengine/passes.go
+index 99c3b757f..ef5ea4941 100644
+--- a/internal/dobbyengine/passes.go
++++ b/internal/dobbyengine/passes.go
+@@ -582,7 +582,7 @@ func readExit(exit PassExit, ok bool) PassExit {
+ // It also clears the owed full pass when the pass was full.
+ // A refused continue pass owes a full pass.
+ // A covered pass, and one a live batten driver of the run refused, count as no failure.
+-// The owned-elsewhere, origin-wait and refused-catch-up exits are never a failing pass.
++// The owned-elsewhere, origin-wait, board-push-deferred and refused-catch-up exits are never a failing pass.
+ // Each of them owes the catch-up from origin.
+ // Any other exit counts a failure by its error text.
+ // Once the count reaches failingPassNoticeAfter, one notice per error text goes to the nearest live orch.
+@@ -601,7 +601,7 @@ func (d *daemon) passExited(slug string, full bool, code int, errText string, at
+ 			}
+ 		case PassExitContinueRefused:
+ 			rs.FullPassOwed = true
+-		case PassExitCovered, PassExitDriverLive, PassExitOwnedElsewhere, PassExitOriginWait, PassExitCatchUpRefused:
++		case PassExitCovered, PassExitDriverLive, PassExitOwnedElsewhere, PassExitOriginWait, PassExitCatchUpRefused, PassExitBoardPushDeferred:
+ 		default:
+ 			if errText == rs.FailingPassError {
+ 				rs.FailingPassCount++
+@@ -630,7 +630,7 @@ func (d *daemon) passExited(slug string, full bool, code int, errText string, at
+ 	if noticeDue {
+ 		d.noticeFailingPass(slug, errText)
+ 	}
+-	if code == PassExitOriginWait || code == PassExitCatchUpRefused {
++	if code == PassExitOriginWait || code == PassExitCatchUpRefused || code == PassExitBoardPushDeferred {
+ 		d.oweCatchUp()
+ 	}
+ 	if code == PassExitOwnedElsewhere {
+diff --git a/internal/dobbyengine/starts.go b/internal/dobbyengine/starts.go
+index 193694fd6..410e2ba95 100644
+--- a/internal/dobbyengine/starts.go
++++ b/internal/dobbyengine/starts.go
+@@ -718,6 +718,8 @@ func (d *daemon) startFirstPass(task TaskView, now time.Time) {
+ // the start backs off until that driver writes the run's status and so claims the task.
+ // A pass whose catch-up could not reach origin is no refusal either while the dobby's catch-up can answer it:
+ // it owes that catch-up, which retries on its own delay and lets the task start once it succeeds.
++// Nor is a pass whose catch-up's board push a held lock deferred, unless the entry's previous exit was the same:
++// the dobby syncs the board and starts the task again on its next tick.
+ // Any other exit that left no status file is a refused start.
+ func (d *daemon) firstPassExited(slug string, f flight, exit PassExit, now time.Time) {
+ 	claimed, err := d.deps.StatusExists(slug)
+@@ -729,6 +731,12 @@ func (d *daemon) firstPassExited(slug string, f flight, exit PassExit, now time.
+ 	if claimed || exit.Code != PassExitOriginWait {
+ 		delete(d.originStops, slug)
+ 	}
++	// Likewise a board sync answers only the exit that directly follows it; a claimed pass resets the whole record below.
++	if !claimed && exit.Code != PassExitBoardPushDeferred {
++		if err := d.updateStart(slug, func(s *StartState) { s.BoardSynced = false }); err != nil {
++			logger.Warn("dobbyengine: the board sync could not be forgotten", "slug", slug, "error", err)
++		}
++	}
+ 	switch {
+ 	case claimed:
+ 		if err := d.updateStart(slug, func(s *StartState) { *s = StartState{} }); err != nil {
+@@ -748,6 +756,7 @@ func (d *daemon) firstPassExited(slug string, f flight, exit PassExit, now time.
+ 			logger.Warn("dobbyengine: the start's backoff behind a live batten driver could not be recorded", "slug", slug, "error", err)
+ 		}
+ 	case exit.Code == PassExitOriginWait && d.oweCatchUpForStart(slug, f.fingerprint):
++	case exit.Code == PassExitBoardPushDeferred && d.syncBoardForStart(slug, f.fingerprint, now):
+ 	case exit.Code == 0:
+ 		if err := d.updateStart(slug, func(s *StartState) { *s = StartState{} }); err != nil {
+ 			logger.Warn("dobbyengine: the start record could not be cleared", "slug", slug, "error", err)
+@@ -786,6 +795,42 @@ func (d *daemon) oweCatchUpForStart(slug, fingerprint string) bool {
+ 	return true
+ }
+ 
++// syncBoardForStart answers a first pass of slug whose catch-up's board push a held board lock deferred.
++// It starts the board sync through Deps.SyncBoard and records it in the start record with no backoff,
++// so the next tick starts the task again and no notice goes out.
++// It reports false, syncing nothing, when it cannot answer the exit:
++// the dobby has no SyncBoard, or it synced already for the entry's previous exit, another such one.
++// A sync that does not start, and a start record that does not read or write, report false too.
++func (d *daemon) syncBoardForStart(slug, fingerprint string, now time.Time) bool {
++	if d.deps.SyncBoard == nil {
++		return false
++	}
++	current, _, err := ReadState(d.geom.StatePath)
++	if err != nil {
++		logger.Warn("dobbyengine: the start record is unreadable, so the deferred board push is a refused start", "slug", slug, "error", err)
++		return false
++	}
++	if attempt := current.Starts[slug]; attempt.BoardSynced && attempt.EntryFingerprint == fingerprint {
++		return false
++	}
++	if err := d.deps.SyncBoard(); err != nil {
++		logger.Warn("dobbyengine: the board sync for a deferred board push did not start", "slug", slug, "error", err)
++		return false
++	}
++	err = d.updateStart(slug, func(s *StartState) {
++		if s.EntryFingerprint != fingerprint {
++			*s = StartState{}
++		}
++		s.EntryFingerprint, s.BoardSynced, s.NextTry = fingerprint, true, time.Time{}
++	})
++	if err != nil {
++		logger.Warn("dobbyengine: the board sync for a deferred board push could not be recorded", "slug", slug, "error", err)
++		return false
++	}
++	d.logLine(now, "sync board for start "+slug+": a held board lock deferred its board push")
++	return true
++}
++
+ // refusedStart records a refused start of slug and schedules its retry backoff.
+ // It posts one notice per refusal text to the nearest live orch.
+ func (d *daemon) refusedStart(slug, fingerprint, text string, now time.Time) {
+@@ -847,7 +892,7 @@ func (d *daemon) updateStart(slug string, mutate func(*StartState)) error {
+ 		st := s.Starts[slug]
+ 		mutate(&st)
+ 		switch {
+-		case st.NextTry.IsZero() && st.Interval == 0 && len(st.Noticed) == 0 && st.Refusal == "" && st.EntryFingerprint == "" && st.AccountWait == nil:
++		case st.NextTry.IsZero() && st.Interval == 0 && len(st.Noticed) == 0 && st.Refusal == "" && st.EntryFingerprint == "" && st.AccountWait == nil && !st.BoardSynced:
+ 			delete(s.Starts, slug)
+ 		default:
+ 			if s.Starts == nil {
+diff --git a/internal/dobbyengine/starts_test.go b/internal/dobbyengine/starts_test.go
+index c08d77137..cd19d0745 100644
+--- a/internal/dobbyengine/starts_test.go
++++ b/internal/dobbyengine/starts_test.go
+@@ -409,6 +409,7 @@ func TestStartReady_RefusalsAndBackoff(t *testing.T) {
+ 		}{
+ 			{"OriginWaitWithNoCatchUp", PassExitOriginWait, CatchUpDeps{}},
+ 			{"CatchUpRefused", PassExitCatchUpRefused, fakeCatchUpDeps(func() error { return nil })},
++			{"BoardPushDeferredWithNoBoardSync", PassExitBoardPushDeferred, CatchUpDeps{}},
+ 		}
+ 		for _, tt := range tests {
+ 			t.Run(tt.name, func(t *testing.T) {
+@@ -431,6 +432,39 @@ func TestStartReady_RefusalsAndBackoff(t *testing.T) {
+ 		}
+ 	})
+ 
++	t.Run("a first pass whose board push a held lock deferred syncs the board and starts again unnoticed, and a second such exit in a row is a refused start", func(t *testing.T) {
++		t.Parallel()
++		h := newPassHarness(t)
++		h.fake.tasks = []TaskView{readyTask("a")}
++		const text = "batten run: the catch-up failed: board: a held board lock deferred the push of the commit"
++		deferred := PassExit{Code: PassExitBoardPushDeferred, Error: text}
++		h.fake.exits = []PassExit{deferred, {Code: PassExitCovered}, deferred, deferred}
++		syncs := 0
++		h.d.deps.SyncBoard = func() error { syncs++; return nil }
++
++		h.tick(true)
++		h.tick(true)
++		if syncs != 1 || len(h.fake.spawned) != 2 || len(h.fake.notices) != 0 {
++			t.Fatalf("syncs, passes, notices after the first deferred push = %d, %d, %q; want 1 sync, the retry, 2, and no notice", syncs, len(h.fake.spawned), h.fake.notices)
++		}
++
++		// The covered exit between them makes the next deferred push a first one again.
++		h.tick(true)
++		h.tick(true)
++		if syncs != 2 || len(h.fake.spawned) != 4 || len(h.fake.notices) != 0 {
++			t.Fatalf("syncs, passes, notices after a deferred push that follows another exit = %d, %d, %q; want 2 syncs, 4 passes and no notice", syncs, len(h.fake.spawned), h.fake.notices)
++		}
++
++		h.tick(true)
++		want := []string{"a: dobby could not start the task: " + text}
++		if syncs != 2 || len(h.fake.spawned) != 4 || !slices.Equal(h.fake.notices, want) {
++			t.Errorf("syncs, passes, notices after the retry's deferred push = %d, %d, %q; want 2 syncs, 4 passes and %q", syncs, len(h.fake.spawned), h.fake.notices, want)
++		}
++		if got := h.stateRecord().Starts["a"]; !got.NextTry.After(h.clock.now()) {
++			t.Errorf("start record = %+v; want a backoff that has not run out", got)
++		}
++	})
++
+ 	t.Run("an owned-elsewhere first pass with no status file is a refused start with one notice", func(t *testing.T) {
+ 		t.Parallel()
+ 		h := newPassHarness(t)
+diff --git a/internal/dobbyengine/state.go b/internal/dobbyengine/state.go
+index cccc1e60d..70b9fb678 100644
+--- a/internal/dobbyengine/state.go
++++ b/internal/dobbyengine/state.go
+@@ -178,6 +178,9 @@ type StartState struct {
+ 	EntryFingerprint string `json:"entry_fingerprint,omitempty"`
+ 	// AccountWait is the wait for account room that holds the task's start, nil while no account refuses it.
+ 	AccountWait *AccountWait `json:"account_wait,omitempty"`
++	// BoardSynced reports whether the dobby synced the board for a start of the entry whose board push a held lock deferred.
++	// It holds until a first pass of the entry exits any other way, and another such exit while it holds is a refused start.
++	BoardSynced bool `json:"board_synced,omitempty"`
+ }
+ 
+ // AccountWait is a start held because no Claude account admits the task's session.
+diff --git a/internal/dobbyengine/worktreegone.go b/internal/dobbyengine/worktreegone.go
+new file mode 100644
+index 000000000..03e63e740
+--- /dev/null
++++ b/internal/dobbyengine/worktreegone.go
+@@ -0,0 +1,88 @@
++// worktreegone.go is the end of a beam dobby whose worktree is gone:
++// how it reads that, and how it stops the agents it last saw in flight.
++
++package dobbyengine
++
++import (
++	"errors"
++	"fmt"
++	"io/fs"
++	"os"
++	"path/filepath"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/state"
++)
++
++// worktreeGone reports whether this is a beam dobby whose worktree's git link no longer exists.
++// A teardown of the beam removes that link with its worktree.
++// The worktree's root is no mark, because every state write recreates the record's directory;
++// the dobby's own writes never recreate the git link.
++// The prime's dobby never reads as gone.
++func (d *daemon) worktreeGone() bool {
++	return d.geom.Slug != "" && worktreeRootGone(d.geom.WorktreeRoot)
++}
++
++// worktreeRootGone reports whether the git link of the worktree at root no longer exists.
++func worktreeRootGone(root string) bool {
++	_, err := os.Stat(filepath.Join(root, ".git"))
++	return errors.Is(err, fs.ErrNotExist)
++}
++
++// readKeptAgents reads the state record's tidy and describer agents in flight without creating a directory.
++// The prime's dobby, which never takes the exit, reads nothing.
++// A record that does not decode reads as absent with one Warn.
++func (d *daemon) readKeptAgents() (*TidyState, *DescribeState, error) {
++	if d.geom.Slug == "" {
++		return d.keptTidy, d.keptDescribe, nil
++	}
++	record, _, err := state.ReadJSON[State](d.geom.StatePath, lockPath(d.geom.StatePath))
++	if errors.Is(err, state.ErrDecode) {
++		logger.Warn("dobbyengine: the state record does not decode and reads as absent", "path", d.geom.StatePath, "error", err)
++		return nil, nil, nil
++	}
++	return record.Tidy, record.Describe, err
++}
++
++// rememberKeptAgents keeps the agents a read found, so a dobby whose worktree vanishes can stop those the last tick saw.
++// A failed read is logged once per episode and keeps the earlier ones.
++func (d *daemon) rememberKeptAgents(tidy *TidyState, describe *DescribeState, readErr error) {
++	if readErr != nil {
++		d.stateRead.Fail("dobbyengine: the state record is unreadable; the dobby goes on", "worktree", d.geom.WorktreeName, "error", readErr)
++		return
++	}
++	d.stateRead.Recover("dobbyengine: the state record reads again", "worktree", d.geom.WorktreeName)
++	d.keptTidy, d.keptDescribe = tidy, describe
++}
++
++// exitWorktreeGone writes the reason a beam dobby ends to the prime's dobby log.
++// It also stops the tidy, describer and friction reflection agents the dobby last saw in flight.
++// It touches nothing at the removed worktree's path.
++func (d *daemon) exitWorktreeGone() {
++	logPrime := func(text string) {
++		if d.deps.Log != nil {
++			d.deps.Log(d.geom.PrimeLogPath, d.deps.Now().UTC().Format(time.RFC3339)+" "+text, false)
++		}
++	}
++	logPrime(fmt.Sprintf("stop: the worktree of beam %s is gone", d.geom.Slug))
++	if d.deps.PrimeTidyShuttle == nil {
++		return
++	}
++	stop := func(kind, guid string) {
++		if err := d.deps.PrimeTidyShuttle.StopStrand(guid); err != nil {
++			logPrime(fmt.Sprintf("the %s agent %s of beam %s did not stop: %v; way forward: lym reed remove %s", kind, guid, d.geom.Slug, err, guid))
++			return
++		}
++		logPrime(fmt.Sprintf("stopped the %s agent %s of beam %s", kind, guid, d.geom.Slug))
++	}
++	if d.keptTidy != nil {
++		stop("board-tidy", d.keptTidy.StrandGUID)
++	}
++	if d.keptDescribe != nil {
++		stop("describer", d.keptDescribe.StrandGUID)
++	}
++	if d.keptReflection != "" {
++		stop("friction reflection", d.keptReflection)
++	}
++}
