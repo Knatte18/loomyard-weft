@@ -3,8 +3,9 @@
 The important events of the 24 hours up to 2026-12-13T16:45:32Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T2 tent-git-writes-via-broker
+## S1 tent-git-writes-via-broker
 
+- 12-13 16:45 board-write by operator: changed S1 tent-git-writes-via-broker: handle T2 → S1, kind task → note, labels, recipe motif → none, status running · Discussion-Bouncer → none
 - 12-13 16:45 board-write by operator: changed T2 tent-git-writes-via-broker: discussed, record_body_sha256
 - 12-13 16:26 settle by arbiter: driver restep at awaiting of Discussion-Bouncer: arbiter resume
 - 12-13 16:26 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-1
