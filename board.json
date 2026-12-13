@@ -215,29 +215,6 @@
       "triage_skip": "triage agent 2026-12-13: not for now and needs the operator; it waits on area-trial-lyt, and it edits the hub _tenter/ policy, not the repository, which the operator approves with lym tenter approve."
     },
     {
-      "id": 2782,
-      "handle": "T1",
-      "slug": "cross-hub-depends-on",
-      "title": "Wait on another hub entry or an operator step through depends_on",
-      "kind": "task",
-      "labels": [
-        "feature",
-        "board",
-        "dobby"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## Seen\n\n`depends_on` names only entries of the hub's own board.\nAn entry that waits on another hub's work says so in its body alone, such as \"Waits on tenter's tag `v0.4.0`; ten:orch mails it\",\nso the README's After column, `lym board list --text` and the dobby's start order show no wait,\nand the orch learns of the landing only if the other hub's orch remembers to mail it.\nSteps only the operator can take, such as `lym tenter approve` or a manual trial, live in the orch note or the chat and drown there.\nOn loomyard's board on 2026-12-13 several entries waited on tenter or quarry entries or on the operator this way.\n\n## Decision (operator, 2026-12-13)\n\n### Entries of another hub\n\n- `depends_on` also takes an entry of another hub, written `\u003chub shortname\u003e:\u003cslug\u003e`, such as `ten:standing-approval`.\n  The slug is what is stored, since a handle changes when a note is promoted.\n- The After column and `list --text` show it by the other hub's current handle, such as `ten:T3`, never by its slug.\n- The waiting hub's dobby reads the other hub's board; nothing is written to the other hub and it sends no mail.\n  - Only a hub `lym creel hubs` lists may be named; any other prefix is refused at write.\n  - A hub on this machine is read from its Bolt checkout through the hub registry;\n    a hub on another machine from its Bolt repository's origin, fetched on the dobby's queue pass, with no polling of its own.\n  - The dobby records the entry's state and handle when it reads it.\n    Done ends the wait.\n    An entry gone without having been seen done keeps the wait and becomes an item for the orch, since it may have been removed unbuilt.\n    A hub or entry that cannot be read keeps the wait and shows it as unread, with the last handle seen.\n- The dobby treats an open foreign dependency like a local one for a task's start,\n  and posts a line to the orch when one lands, as it does for `land_notice`.\n- A wait on something that is no board entry, such as a release tag, names the entry that makes it, such as tenter's `release-v0-4-0`.\n- Dropped: the other hub notifying the waiting hubs on landing, which needs a write into a hub the waiting side does not own.\n\n### Steps for the operator\n\n- A new built-in note type `user`, handle letter `U`: one step only the operator can take, such as approving a tenter policy or running a trial by hand.\n  `O` is not used, since `O1` reads as `01`.\n- A `user` note never runs and is never promoted; an entry waits on it through `depends_on` like on any local entry, shown as `U2` in After.\n- The operator closes it when done, or the orch on the operator's word or once it sees the step done, such as an approval that now passes.\n  Closing it ends the wait like a landing.\n- `lym board list --text` with a filter for the type, such as `--label user`, is the operator's list of what waits on them.\n- The orch files one when a run, a trial or a note waits on the operator, in place of keeping it in the orch note or the chat.\n- The orch role and board policy say so.\n",
-      "status": "done",
-      "created": "2026-12-13T15:38:54Z",
-      "revised": "2026-12-13T15:48:16Z",
-      "released": "2026-12-13T15:48:17Z",
-      "profile": "solid"
-    },
-    {
       "id": 2784,
       "handle": "E3",
       "slug": "triage-quiet-period",
@@ -275,9 +252,7 @@
       ],
       "issues": [],
       "recipe": "arras",
-      "depends_on": [
-        "cross-hub-depends-on"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `tent-git-writes-via-broker`.\n\nTakes: The record's D7 and D10 whole, and these steps of other decisions that D10 needs to land whole: D6's own-branch read from the slug alone (a `fabricengine` form of `PairTaskBranch` that skips the task worktree's HEAD read, refusing none or several), and D3's `LYM_CODE_STORE` and `LYM_WORKTREE`, set by `internal/shuttleengine/tentaccount.go` at each tented start and revival, which D10's in-tent verbs key on. The host-git policy needs no copy in tenter's test data to land here; whether tenter wants one rides on the tenter request tent-git-grants-drop carries (Open risk on D7's policy).\nDelivers: D7: `fabricengine` verbs on a pair's own branch named with its old tip (commit by `write-tree`/`commit-tree` with named parents and `update-ref` compare-and-swap with `--git-dir=\u003ccommon dir\u003e`, ref move by compare-and-swap, index and worktree resets and merge-state removal in `destroy.go`, the stage against a private index copy under `lym-host` with the gitlink checks), every tent-writable file opened without following a symlink, the host-git policy `internal/tenting/hostgitpolicy/grants.yaml` with its constructor beside `tenting.ForAgent` and its refusal while missing or unapproved, `lymdirs` names `lym-host` and `tenter-git`, and creel's daemon removing leftover stage directories at its start. D10: gated kinds `fabric-merge` and `webster-reset` beside `KindWebster`, admitted by the identity record's `Name`, run by `lym loom broker-run`; plumbing-and-confined forms of `runMergeStart`, `runMergeConclude`, `runMergeReset` and `runStageResolved`, with `fabric-merge.json` checked against host-read facts; the host `webster-reset` with its leased push and own-branch `RemoteOnlyCommits`; the in-tent refusals of `lym fabric` code-store writes keyed on `LYM_CODE_STORE`; `MergeTree` into a private object directory in a tent; no fetch in `ReadParentTips` in a tent; the shed driver guide's escalation line; `PATTERN-tent-exits` and `PATTERN-lym-files`.\nExports: The own-branch `fabricengine` verbs (production callers in this part: the `fabric-merge` steps and the `webster-reset` run; `tent-git-shim-broker` adds the broker's handler as a caller). The slug-only pair branch read (callers: both gated kinds here). `strandbroker.KindFabricMerge` and `KindWebsterReset` (callers: `fabriccli` merge verbs and `webstercli` reset, in this part). The host-git confinement constructor and `lymdirs` `lym-host` and `tenter-git` names (callers: the gated runs and creel's daemon start, in this part). `LYM_CODE_STORE` and `LYM_WORKTREE` (readers: `fabriccli` and `webstercli` in-tent branches, in this part; the shim in `tent-git-shim-broker`).\n\nThe part changes these packages:\n\n- internal/fabricengine (about 1500 changed lines)\n- internal/fabriccore (about 150 changed lines)\n- internal/gitrepo (about 400 changed lines)\n- internal/tenting (about 300 changed lines)\n- internal/tenting/hostgitpolicy (about 110 changed lines)\n- internal/lymdirs (about 25 changed lines)\n- internal/strandbroker (about 250 changed lines)\n- internal/loomcli (about 180 changed lines)\n- internal/fabriccli (about 400 changed lines)\n- internal/webstercli (about 70 changed lines)\n- internal/websterengine (about 200 changed lines)\n- internal/beamcli (about 30 changed lines)\n- internal/shuttleengine (about 50 changed lines)\n- internal/creelcli (about 40 changed lines)\n- pattern (about 40 changed lines)\n- contracts/stencils/shed (about 6 changed lines)\n",

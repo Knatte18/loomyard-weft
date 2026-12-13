@@ -4,8 +4,6 @@
 
 Decision record: [Sketch](decision-tent-git-host-runs.md)
 
-Depends on: [`cross-hub-depends-on`](design-cross-hub-depends-on.md)
-
 Filed from the Sketch `tent-git-writes-via-broker`.
 
 Takes: The record's D7 and D10 whole, and these steps of other decisions that D10 needs to land whole: D6's own-branch read from the slug alone (a `fabricengine` form of `PairTaskBranch` that skips the task worktree's HEAD read, refusing none or several), and D3's `LYM_CODE_STORE` and `LYM_WORKTREE`, set by `internal/shuttleengine/tentaccount.go` at each tented start and revival, which D10's in-tent verbs key on. The host-git policy needs no copy in tenter's test data to land here; whether tenter wants one rides on the tenter request tent-git-grants-drop carries (Open risk on D7's policy).
