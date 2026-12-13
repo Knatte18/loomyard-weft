@@ -9,5 +9,6 @@
       "title": "This part makes the strand-broker pattern change for fabric-merge",
       "digest": "f08b1d0c5787ff2bf66a4dfca2dfc95855bd8a6654cd192fe8a8a70d7e76dc62"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
