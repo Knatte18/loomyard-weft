@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-13 11:39 UTC; every age below is as of then.
+Rendered 2026-12-13 11:42 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -18,7 +18,7 @@ As read on `neve`.
 | Intake | every `60` min, triage wait `24` h; automatic, since the root's autonomy is full |
 | Default recipe | `darn` |
 | Default profiles | arras `solid`, darn `light`, motif `solid`, raddle `light`, tapestry `solid` |
-| Re-login | `A [1]` 17d 8h left, until Dec 30 19:48 UTC; `B [2]` 14d 22h left, until Dec 28 09:40 UTC |
+| Re-login | `A [1]` 17d 8h left, until Dec 30 19:48 UTC; `B [2]` 14d 21h left, until Dec 28 09:40 UTC |
 
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
@@ -40,13 +40,13 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T2 | **Check the farm socket peer's worktree and render its tier commands in the listener**<br>• the listener trusts a lease request's worktree label and relays the caller's own command lines | [`farm-socket-peer-checks`](design-farm-socket-peer-checks.md) | darn · light | T9 |  |  | 1d<br>1d | farm, gate |
-| T6 | **Run lym's host git in a worktree only while tenter has frozen the tented start** | [`git-under-tent-freeze`](design-git-under-tent-freeze.md) | darn · solid | T9<br>T7 |  |  | 1d<br>3m | git, shuttle |
+| T6 | **Run lym's host git in a worktree only while tenter has frozen the tented start** | [`git-under-tent-freeze`](design-git-under-tent-freeze.md) | darn · solid | T9<br>T7 |  |  | 1d<br>6m | git, shuttle |
 
 ### Layer B (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T10 | **Inline reed builders a tented verb may still reach** | [`tented-reed-builders-unrouted`](design-tented-reed-builders-unrouted.md) | darn · solid | T9<br>T1 |  |  | 1d<br>1m | reed, shuttle, loom, orch, batten, tender, slack, cwd |
+| T10 | **Inline reed builders a tented verb may still reach** | [`tented-reed-builders-unrouted`](design-tented-reed-builders-unrouted.md) | darn · solid | T9<br>T1 |  |  | 1d<br>4m | reed, shuttle, loom, orch, batten, tender, slack, cwd |
 
 ### Research (1)
 
@@ -60,7 +60,7 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 | --- | --- | --- | --- | --- | --- | --- |
 | E1 |  | `parked` **Give a tented Codex session a chatgpt trusted route**<br>• **Parked**: Codex is disabled; not now (operator, 2026-12-11)<br>• chatgpt route, base URL on the command line, pinned token file under a placeholder lym fills | [`tented-codex-route`](design-tented-codex-route.md) |  | 1d<br>1d | codex, shuttle |
 
-## [P0 Root: entries under no project](project-root.md) (8)
+## [P0 Root: entries under no project](project-root.md) (9)
 
 Owner `neve`
 
@@ -69,16 +69,22 @@ Owner `neve`
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T3 | **Prove the kwinplace session-bus back channel live** | [`kwinplace-no-use-followup-7ae50c`](design-kwinplace-no-use-followup-7ae50c.md) | darn · driver | Darn-Write | neve | `A [1]` | 1d<br>1d | reed |
-| T5 | **Bring the README up to the tool as it stands** | [`readme-current`](design-readme-current.md) | darn · docs | landing · Finalize | neve | `A [1]` | 12m<br>12m | docs |
+| T5 | **Bring the README up to the tool as it stands** | [`readme-current`](design-readme-current.md) | darn · docs | landing · Finalize | neve | `A [1]` | 15m<br>15m | docs |
 | T7 | **Fold the board branch's history daily from the prime dobby, verified and pushed leased** | [`bolt-squash-daily`](design-bolt-squash-daily.md)<br>[Sketch](decision-bolt-squash-daily.md) | arras · solid | landing · Finalize | neve | `A [1]` | 1d<br>1d | fabric, git, dobby, pattern, docs |
+
+### Ready (1)
+
+| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T11 | **A long-lived pusher keeps its lock but stops pushing after the machine wakes** | [`pusher-hangs-after-wake`](design-pusher-hangs-after-wake.md) | darn · solid |  | 1 |  | 0m<br>0m | landing, fabric, board |
 
 ### Layer A (3)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T1 | **The piecer writes a verdict its reader cannot parse as YAML** | [`piecer-verdict-yaml-unread`](design-piecer-verdict-yaml-unread.md) | darn · solid | T9<br>T7 |  |  | 1d<br>1d | dobby, batten |
-| T4 | **Expire the archive/ tags of weft on origin** | [`weft-archive-tag-expiry`](design-weft-archive-tag-expiry.md) | motif · light | T9<br>T7 |  |  | 1d<br>16m | fabric, pattern |
-| T8 | **Getting started omits the plugin install and two setup refusals**<br>• update-plugins.sh only refreshes installed plugins and also refuses a HEAD not on origin/main; a non-empty records repository needs --force-bootstrap | [`getting-started-setup-gaps`](design-getting-started-setup-gaps.md) | darn · docs | T5 |  |  | 6m<br>1m | docs |
+| T4 | **Expire the archive/ tags of weft on origin** | [`weft-archive-tag-expiry`](design-weft-archive-tag-expiry.md) | motif · light | T9<br>T7 |  |  | 1d<br>19m | fabric, pattern |
+| T8 | **Getting started omits the plugin install and two setup refusals**<br>• update-plugins.sh only refreshes installed plugins and also refuses a HEAD not on origin/main; a non-empty records repository needs --force-bootstrap | [`getting-started-setup-gaps`](design-getting-started-setup-gaps.md) | darn · docs | T5 |  |  | 9m<br>4m | docs |
 
 ### Research (1)
 
@@ -90,4 +96,4 @@ Owner `neve`
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E3 |  | **Weigh lym report's loss of folded board history before turning on fabric.bolt_squash** | [`bolt-squash-dail-followup-fedcc1`](design-bolt-squash-dail-followup-fedcc1.md) |  | 8m<br>8m | fabric, docs |
+| E3 |  | **Weigh lym report's loss of folded board history before turning on fabric.bolt_squash** | [`bolt-squash-dail-followup-fedcc1`](design-bolt-squash-dail-followup-fedcc1.md) |  | 11m<br>11m | fabric, docs |
