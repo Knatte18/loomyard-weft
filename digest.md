@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T14:26:34Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T14:26:35Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T5 remove-closed-area
+## remove-closed-area
 
+- 12-13 14:26 landing by ly:DOBBY: remove-closed-area: landed as 3f489b06d5ad
 - 12-13 14:26 board-write by operator: removed T5 remove-closed-area
 - 12-13 14:21 settle by lym: driver landing-rerun at blocked of Finalize: a landing halt of a transient kind, the first of its row's visit, that the settlement table gives lym: re-run the landing once
 - 12-13 13:23 run-start by ly:DOBBY: started the run's first pass
