@@ -270,29 +270,6 @@
       "triage_skip": "triage agent 2026-12-13: a user step the operator takes on the domain-user machine; it waits on another machine and never runs as a task."
     },
     {
-      "id": 2795,
-      "handle": "T3",
-      "slug": "triage-release-at-full",
-      "title": "Release triaged tasks in the triage step where the orch holds the release",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "dobby",
-        "orch"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "Skip the draft offer round trip for triage drafts at full autonomy.",
-      "body": "## Seen\n\nAt autonomy `full` a triage line asks the orch to bundle notes into draft tasks and release none,\nsince each comes back as the autonomy module's draft offer (`internal/dobbyengine/triage.go`).\nThe offer goes out only once no waiting offer has changed for `offerQuietWindow` (10 minutes), capped at three windows\n(`internal/autonomyengine/release.go`).\nAt `full` the `release-draft` row gives the release to the orch anyway, so the second step only delays it:\non 2026-12-13 four triaged drafts sat unreleased until the operator asked why.\n\n## Idea\n\nWhere the `release-draft` row gives the orch the release at the worktree's level,\nthe triage line asks the orch to release each task it makes in the same step,\nafter setting the waits the draft offer would name: each open task that shares a module label with it and runs or stands released,\nand each other draft from the same line that shares one.\nThe line names those waits, as the draft offer does today, so the orch need not work them out.\nThe draft offer still covers drafts made outside triage, and every level where the row reads `operator`.\n",
-      "status": "done",
-      "created": "2026-12-13T17:24:01Z",
-      "revised": "2026-12-13T17:25:24Z",
-      "released": "2026-12-13T17:25:26Z",
-      "profile": "light"
-    },
-    {
       "id": 2796,
       "handle": "T12",
       "slug": "dobby-start-board-lock-retry",
@@ -305,13 +282,11 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "triage-release-at-full"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "A transient board-lock failure at task start needs no orch step.",
       "body": "## Seen\n\nOn 2026-12-13 the dobby failed to start three freshly released tasks (broker-test-tenter-store, fixer-commit-staged-sweep, triage-quiet-period) with:\n\n\u003e batten run: the catch-up failed: board: a held board lock deferred the push of the commit, and the board is still ahead of origin: run `lym board sync`, then re-run the verb\n\nEach came to the orch as a notice, and each start went through once the orch ran `lym board sync` and `lym batten run \u003cslug\u003e`.\nThe lock was held by the orch's own release writes a moment before, so the failure is transient and the way forward is mechanical.\n\n## Idea\n\nWhen a start fails on this cause, the dobby runs the board sync itself and retries the start on its next tick,\nand mails the orch only when the retry fails again.\n",
-      "status": "starting · Seed-Child",
+      "status": "starting · Open-Window",
       "created": "2026-12-13T17:25:11Z",
       "revised": "2026-12-13T17:25:28Z",
       "released": "2026-12-13T17:25:29Z",
