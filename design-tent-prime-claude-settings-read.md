@@ -16,12 +16,13 @@ The file holds the settings lym writes there: plugins, permissions and effort, n
 
 ## Change
 
-- The shipped agent policy, `internal/tenting/agentpolicy/grants.yaml`, grants read alone on the main checkout's
-  `.claude/settings.local.json` and `.claude/settings.json`, with `missing: refuse` or the form tenter names for a file that may be absent.
+- The shipped agent policy, `internal/tenting/agentpolicy/grants.yaml`, takes tenter's new placeholder `main_checkout`
+  (kind dir: the main checkout of the worktree's repository, holding `${git_common_dir}` as its `.git`)
+  and grants `[read]` alone on `${main_checkout}/.claude/settings.local.json` and `${main_checkout}/.claude/settings.json`.
   It grants nothing else under the main checkout.
 - The policy must stay equal to tenter's `cli/testdata/lym-agent/grants.yaml` at the version `go.mod` requires.
-  ly:orch asks ten:orch for a tenter tag that adds the same grant, after v0.5.0; this task bumps `go.mod` to that tag.
-  The tag is named on this task, through a decision ly:orch records, before Plan-Write.
+  tenter v0.5.1 adds these grants; this task bumps `go.mod` to v0.5.1, and fills `main_checkout` where lym fills the other placeholders.
+  If v0.5.1 is not tagged when the run reaches its bump, the writer asks ly:orch.
 - A test checks that a tented Claude start from a linked worktree has read on the main checkout's settings files
   and no write there.
 
