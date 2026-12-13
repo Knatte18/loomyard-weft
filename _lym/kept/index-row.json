@@ -1,0 +1,16 @@
+{
+  "slug": "gui-contents-research",
+  "handle": "T2",
+  "title": "Report what an interactive hub view should hold",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "66ba54bfb2fe25ad604c4b4090d7eb8fbcd6bcd1",
+  "landing_time": "2026-12-13T14:53:14Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
