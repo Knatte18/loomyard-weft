@@ -53,3 +53,9 @@ On loomyard's board on 2026-12-13 several entries waited on tenter or quarry ent
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling parent-fbb1a2 -->
+- Ruled by parent on 2026-12-13, on finding F3: Keep the other-machine origin read unbuilt: only hubs lym creel hubs lists may be named, so the case cannot arise; the operator dropped follow-up foreign-wait-origin-read on 2026-12-13 as too rare to build
+<!-- /lym:ruling parent-fbb1a2 -->
