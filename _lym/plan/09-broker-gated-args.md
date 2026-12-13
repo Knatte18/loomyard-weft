@@ -1,10 +1,10 @@
 # Card 9 — broker-gated-args
 
 **Create:**
-- `plan:internal/shuttleengine#GatedArgs` -> `type GatedArgs struct`
-- `plan:internal/shuttleengine#Runner.RunKindWith` -> `func (r *Runner) RunKindWith(kind, target string, args GatedArgs) (BrokeredResult, error)`
-- `plan:internal/strandbroker#Client.StartKindWith` -> `func (c *Client) StartKindWith(kind, target string, args shuttleengine.GatedArgs) (shuttleengine.BrokerTicket, error)`
-- `plan:internal/shuttleengine#fakeBroker.StartKindWith` -> `func (b *fakeBroker) StartKindWith(kind, target string, args GatedArgs) (BrokerTicket, error)`
+- `internal/shuttleengine#GatedArgs`
+- `internal/shuttleengine#Runner.RunKindWith`
+- `internal/strandbroker#Client.StartKindWith`
+- `internal/shuttleengine#fakeBroker.StartKindWith`
 
 **Edit:**
 - `internal/shuttleengine#Broker`

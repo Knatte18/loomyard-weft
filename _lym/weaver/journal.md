@@ -88,3 +88,19 @@ Reads:
 - `internal/fabricengine/merge.go` lines 90-230: runMerge, mergeRun.lock and mergeRun.reader with their host branches
 - `internal/fabricengine/commit.go` lines 83-300: Fabric.commit, commitRead.lock and readWarpHead with their host branches
 - `internal/fabricengine/broadhostmerge_linux_test.go`: host merge flow test, policy approval and plantLink
+
+## Batch 09-broker-gated-args, attempt 1
+
+- No main reaches Runner.RunKindWith or tenting.InCodeStore until cards 12 and 14 call them.
+  TestTestOnlyCode was skipped by the card and batch gates.
+- Card 10 admits the two kinds: GatedArgs carries Step, Paths and Batch, and Request has step, paths and batch.
+- tentConfinement now always sets Env, at least LYM_WORKTREE, so every tented line carries an `env` word.
+  A test that pins a tented line uses tentVars in internal/shuttleengine/tenter_test.go.
+- TestLaunchInTenter is unchanged: it builds its Confinement by hand, so its lines gain no variable.
+- The gate's comment lint rewords doc comments that wrap mid-sentence.
+
+Reads:
+- `internal/shuttleengine/brokered.go` lines 18-225: Broker interface, GatedArgs, ticket and result types, RunKind, RunKindWith, RunArbiter, Relaunch, joinResult
+- `internal/strandbroker/request.go`: broker verbs, GatedKind and RelaunchKind constants, Request, Spec and Answer
+- `internal/strandbroker/client.go` lines 35-70: Client's Start, StartKind, StartKindWith, StartArbiter, Relaunch, End and List
+- `internal/tenting/hostgit.go` lines 25-75: CodeStoreEnv, WorktreeEnv, InCodeStore and HostGitConfigDir

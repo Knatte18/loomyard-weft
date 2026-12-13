@@ -18,8 +18,8 @@
 - `internal/fabriccli#sandboxedRoleRefusal`
 - `internal/creelcli#BrokerDial`
 - `internal/shuttleengines#Access`
-- `plan:internal/tenting#InCodeStore`
-- `plan:internal/shuttleengine#Runner.RunKindWith`
+- `internal/tenting#InCodeStore`
+- `internal/shuttleengine#Runner.RunKindWith`
 - `plan:internal/strandbroker#KindFabricMerge`
 - `plan:internal/strandbroker#MergeStepIn`
 - `plan:internal/strandbroker#MergeStepStage`

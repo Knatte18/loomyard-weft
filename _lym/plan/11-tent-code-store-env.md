@@ -1,10 +1,10 @@
 # Card 11 — tent-code-store-env
 
 **Create:**
-- `plan:internal/tenting#CodeStoreEnv` -> `const CodeStoreEnv = "LYM_CODE_STORE"`
-- `plan:internal/tenting#WorktreeEnv` -> `const WorktreeEnv = "LYM_WORKTREE"`
-- `plan:internal/tenting#InCodeStore` -> `func InCodeStore(dir string) bool`
-- `plan:internal/tenting_test#TestInCodeStore` -> `func TestInCodeStore(t *testing.T)`
+- `internal/tenting#CodeStoreEnv`
+- `internal/tenting#WorktreeEnv`
+- `internal/tenting#InCodeStore`
+- `internal/tenting_test#TestInCodeStore`
 
 **Edit:**
 - `internal/shuttleengine#tentConfinement`

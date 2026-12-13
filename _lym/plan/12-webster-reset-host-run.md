@@ -67,9 +67,9 @@
 - `internal/fsx#OpenBelow`
 - `internal/lock#AcquireWriteLockNoFollow`
 - `internal/lock#TryAcquireWriteLockNoFollow`
-- `plan:internal/shuttleengine#Runner.RunKindWith`
+- `internal/shuttleengine#Runner.RunKindWith`
 - `plan:internal/strandbroker#KindWebsterReset`
-- `plan:internal/tenting#InCodeStore`
+- `internal/tenting#InCodeStore`
 - `internal/testkit/lymbin#InstallTenter`
 - `internal/testkit/lymbin#ApproveTenter`
 - `internal/fabricengine/doc.go`

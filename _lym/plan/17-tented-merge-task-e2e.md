@@ -15,8 +15,8 @@
 - `internal/testkit/lymbin#ApproveTenter`
 - `plan:internal/strandbroker#KindFabricMerge`
 - `plan:internal/strandbroker#KindWebsterReset`
-- `plan:internal/tenting#CodeStoreEnv`
-- `plan:internal/tenting#WorktreeEnv`
+- `internal/tenting#CodeStoreEnv`
+- `internal/tenting#WorktreeEnv`
 - `internal/strandbroker#RunDir`
 - `internal/strandbroker#ReadRunRequest`
 - `internal/creelcli#brokerRunDirs`
