@@ -1,12 +1,12 @@
 {
   "current_producer": "Run-Shed",
-  "state": "failed",
-  "error": "run \"bolt-squash-daily\" cannot act: the run is parked at Dependency-Await until its dependencies land; way forward: wait for the owner machine's dobby to resume it once its dependencies land, or run `lym loom goto --to \u003crow\u003e` in the task worktree to move it, then `lym loom resume`, or run `lym batten cancel bolt-squash-daily` to cancel it",
+  "state": "running",
+  "error": "",
   "pause_requested": false,
   "activity": {
     "now": "Run-Shed",
-    "last": "Open-IDE → skipped",
-    "wait": "run \"bolt-squash-daily\" cannot act: the run is parked at Dependency-Await until its dependencies land; way forward: wait for the owner machine's dobby to resume it once its dependencies land, or run `lym loom goto --to \u003crow\u003e` in the task worktree to move it, then `lym loom resume`, or run `lym batten cancel bolt-squash-daily` to cancel it"
+    "last": "Run-Shed → bounced to Run-Shed",
+    "wait": ""
   },
   "history": [
     {
@@ -47,6 +47,29 @@
       "output": "",
       "at": "2026-12-11T20:11:32Z",
       "reason": "batten.open_ide = false",
+      "machine": "neve"
+    },
+    {
+      "producer": "Run-Shed",
+      "outcome": "stuck",
+      "output": "child running → awaiting at Code-Bouncer",
+      "at": "2026-12-13T11:29:26Z",
+      "started_at": "2026-12-13T11:29:26Z",
+      "budget_exempt": true,
+      "routed_to": "Run-Shed",
+      "by": "shed",
+      "reason": "child running → awaiting at Code-Bouncer",
+      "machine": "neve"
+    },
+    {
+      "producer": "Run-Shed",
+      "outcome": "stuck",
+      "output": "child awaiting → running at Code-Burler-Review",
+      "at": "2026-12-13T11:30:48Z",
+      "started_at": "2026-12-13T11:30:48Z",
+      "budget_exempt": true,
+      "routed_to": "Run-Shed",
+      "reason": "child awaiting → running at Code-Burler-Review",
       "machine": "neve"
     }
   ]
