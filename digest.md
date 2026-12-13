@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T17:40:14Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T17:40:28Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## tent-git-host-runs
 
+- 12-13 17:40 settle by ly:orch: decision add: Wrapped host-git runs stay under the freeze, because The host runner runs git on behalf of a tented agent, the case the freeze guards: an exemption would let a tampered hook run on the host. Keeping the entry also keeps this part's pattern changes to the declared ones (F5).
 - 12-13 17:40 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-13 17:04 settle by ly:AUTONOMY: relayed ly:orch's answer to question #7816 to ly:tent-git-host-runs:plan, because the orch answered the forward of the question
 - 12-13 17:03 board-write by operator: replaced the decision record of T4 tent-git-host-runs
