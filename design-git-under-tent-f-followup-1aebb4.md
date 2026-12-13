@@ -22,3 +22,9 @@ Two ways to close the gap, the first preferred:
 2. lym computes the diff with `gitexec.Run` and hands quarry the diff text, through an entry point quarry gains for it.
 
 Either way the Bound line in `internal/gitexec/doc.go` goes once the delta read runs through `gitexec`.
+
+## Status
+
+Option 1 is asked of the quarry hub (creel #7750, 2026-12-13).
+This note becomes a lym task once quarry tags a release with the runner:
+bump quarry, pass a `gitexec`-backed runner, and drop the Bound line.
