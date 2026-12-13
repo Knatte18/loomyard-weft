@@ -6318,3 +6318,4 @@
 {"time":"2026-12-13T17:23:50.257625066Z","id":"d89b09dedc3a4fa4","machine":"neve","actor":"ly:orch","handle":"T2","slug":"sandbox-creel-exception-text","kind":"board-write","what":"changed T2 sandbox-creel-exception-text: depends_on","why":""}
 {"time":"2026-12-13T17:23:51.593471496Z","id":"2196f05f9c7e744d","machine":"neve","actor":"ly:orch","handle":"T1","slug":"triage-quiet-period","kind":"board-write","what":"changed T1 triage-quiet-period: released, status draft → none","why":""}
 {"time":"2026-12-13T17:23:52.850796531Z","id":"f6bc0280d9bff1c2","machine":"neve","actor":"ly:orch","handle":"T2","slug":"sandbox-creel-exception-text","kind":"board-write","what":"changed T2 sandbox-creel-exception-text: released, status draft → none","why":""}
+{"time":"2026-12-13T17:23:57.010046556Z","id":"249e928be0f99af4","machine":"neve","actor":"ly:DOBBY","slug":"triage-quiet-period","kind":"run-start","what":"started the run's first pass","why":""}
