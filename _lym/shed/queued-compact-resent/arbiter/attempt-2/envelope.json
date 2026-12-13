@@ -1,0 +1,32 @@
+{
+  "verdict": "resume",
+  "reason": "Round 2 stopped at the hard cap with cause decision. It has no BLOCKING finding, the live gate is green (tier0 on both shuttleengine packages passed, live_red false), every input reads, and the extra round is closed. The judge's verdict is CONVERGED.\nEach of the four LOW decision findings (F1 to F4) carries a round-1 finding (F2, F3, F7, F8) that the decision record's Rulings section already accepts: arbiter-r1-c3c9ea, arbiter-r1-adf42d, arbiter-r1-740799 and arbiter-r1-e217a5. The reviewer kept them open only because its format resolves a held decision finding when an added entry's title is listed. The task's scope is closed, so decision add refuses, and the rulings cannot be recorded as added entries. I checked the code in internal/shuttleengine/send.go and it matches what each ruling describes. confirmPasted returns nil at window close once queued (line 810). retryLanded reads a session start of the landing source past the record's offset, and never reads a send as landed without a landing source (line 742).\nEach ruling keeps the task within the board entry's goal and leaves no fixer work. At the hard cap with no BLOCKING finding and a green gate, I accepted the round.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling accept queued-compact-resent --why \"Arbiter rulings at round 2 (hard cap, cause decision, no BLOCKING finding, gate green): F1, F2, F3, F4 accepted as the record's rulings arbiter-r1-c3c9ea, arbiter-r1-adf42d, arbiter-r1-740799 and arbiter-r1-e217a5 already accept them; no fixer work left.\""
+  ],
+  "cause": "",
+  "attempt": 2,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/queued-compact-resent/_lym/shed/queued-compact-resent/arbiter/attempt-2",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/queued-compact-resent/_lym/shed/queued-compact-resent/arbiter/attempt-2/verdict.yaml",
+  "relaunch": "lym shed step queued-compact-resent --until-stop --arbiter-attempt 2",
+  "rulings": [
+    {
+      "finding": "F1",
+      "call": "Accept, as ruling arbiter-r1-c3c9ea does: a command seen queued confirms with nil at window close, because the turn it waits behind can outlast any submit window. A compact still returns early on its own session start inside the window, and the pending-send retry check covers the case where the queued reading misses."
+    },
+    {
+      "finding": "F2",
+      "call": "Accept the gap, as ruling arbiter-r1-adf42d does: it needs the queued reading, which is now tied to the command's own message line, to miss first. The proposed hold would need a new bound that no record names."
+    },
+    {
+      "finding": "F3",
+      "call": "Accept, as ruling arbiter-r1-740799 does: when a session of the landing source restarts past the offset, the session was cleared or compacted anyway, the next send clears the record, and no signal the code reads ties a session start to the paste that caused it."
+    },
+    {
+      "finding": "F4",
+      "call": "Accept the gap, as ruling arbiter-r1-e217a5 does: the goal names compact, clear and skill load. Reload-plugins and remote-control write no session start and keep their former retry, which now applies only when the queued reading misses."
+    }
+  ]
+}
