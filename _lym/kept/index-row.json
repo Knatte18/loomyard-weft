@@ -1,0 +1,16 @@
+{
+  "slug": "kwinplace-no-use-followup-7ae50c",
+  "handle": "T3",
+  "title": "Prove the kwinplace session-bus back channel live",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "e245245ee36122126e8a52b2bc9a6a2c293078f6",
+  "landing_time": "2026-12-13T17:21:59Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
