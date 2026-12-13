@@ -6012,3 +6012,4 @@
 {"time":"2026-12-13T12:33:46.061824574Z","id":"433217622a958cbc","machine":"neve","actor":"ly:DOBBY","slug":"pusher-hangs-after-wake","kind":"landing","what":"pusher-hangs-after-wake: landed as 91921b36553e","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
 {"time":"2026-12-13T12:36:38.68145463Z","id":"4126a363c8c57580","machine":"neve","actor":"ly:orch","handle":"T8","slug":"gate-format-switch","kind":"board-write","what":"created T8 gate-format-switch (task)","why":""}
 {"time":"2026-12-13T12:36:40.034430648Z","id":"cb672411eacb1f24","machine":"neve","actor":"ly:orch","handle":"T8","slug":"gate-format-switch","kind":"board-write","what":"changed T8 gate-format-switch: released, status draft → none","why":""}
+{"time":"2026-12-13T12:36:40.783465392Z","id":"42714a43cffc917b","machine":"neve","actor":"ly:DOBBY","slug":"gate-format-switch","kind":"run-start","what":"started the run's first pass","why":""}
