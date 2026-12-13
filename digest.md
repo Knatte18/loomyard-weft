@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T17:14:18Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T17:15:02Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T8 broker-test-tenter-store
+
+- 12-13 17:15 board-write by ly:triage: changed T8 broker-test-tenter-store: handle E3 → T8, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage of note E3: a group of one, its work in the tented broker test, so a darn task with profile light
 
 ## kwinplace-no-use-followup-7ae50c
 
