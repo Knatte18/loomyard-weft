@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T17:59:31Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T18:13:04Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## broker-test-tenter-store
@@ -519,6 +519,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-13 18:13 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-13 17:58 board-write by operator: removed T2 sandbox-creel-exception-text; removed T8 broker-test-tenter-store
 - 12-13 17:54 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-13 17:52 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `git-under-tent-f-followup-1aebb4`; notes gone: none, because git-under-tent-f-followup-1aebb4 carries depends_on qry:git-runner, so it joins no group and I wrote nothing to the board. `lym board list --text` marks that dependency gone, so the orch may want to check whether quarry has tagged a release with the runner.
