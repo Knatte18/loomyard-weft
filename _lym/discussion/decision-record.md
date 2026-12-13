@@ -211,6 +211,12 @@ Rationale: The entry asked for the operator on this data-risk design; the operat
 - A machine still on a lym without D6 meets the rewritten branch as a plain divergence and skips its Bolt pull until it is updated.
   D4's switch is the guard, and only the operator can say when every machine is updated.
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 2: converged; each finding below was fixed or disputed by the round's fixer, and no fresh reviewer has seen the result; the fixer report says which.
+  Review: _lym/reviews/code/round-2-review.md; fixer report: _lym/reviews/code/round-2-fixer-report.md.
+  - squash-drops-history-reports-read (class consistency, severity MEDIUM, open in rounds 1, 2)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
 
 - A tier0 table test in `fabriccore` pins D2's rule.
