@@ -151,7 +151,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\nA tented agent holds write grants on the shared git directory's `objects/`, `refs/` and `logs/`,\nsince it commits with plain `git commit`.\nBy mistake or on purpose it can therefore delete the object store, or move or delete any branch, `main` included,\nbreaking git for the prime and every worktree of the hub until a fresh clone.\nAsking agents to commit through a lym verb does not hold: they run `git commit` by habit (operator, 2026-12-13).\n\n## Idea (operator, 2026-12-13)\n\nThe agent notices nothing:\n\n- A `git` shim stands first on PATH in every tent.\n  Read commands pass through to the real git.\n  Write commands, such as `commit`, `branch`, `reset`, `tag` and `update-ref`, go through creel's strand broker\n  to lym outside the tent, which runs them through lym's own commit paths, the ones its runs use daily,\n  and refuses what the run may not do, such as another branch's refs, a deletion or a rewrite of pushed history.\n- The tent drops the write grants on the shared git directory, so the real git called by its full path fails;\n  that is the backstop against going around the shim, never the agents' daily path.\n- Programs that call git themselves, such as Go, npm and pre-commit hooks, reach the shim too,\n  so it passes through every form they use.\n\nA plan lists the git commands agents run in recent runs before choosing which the shim forwards.\n",
-      "status": "running · Discussion-Bouncer",
+      "status": "running · Discussion-Burler-Review",
       "created": "2026-12-13T12:23:02Z",
       "revised": "2026-12-13T14:55:42Z",
       "released": "2026-12-13T14:55:44Z",
@@ -362,6 +362,24 @@
       "revised": "2026-12-13T15:30:49Z",
       "released": "2026-12-13T15:28:33Z",
       "profile": "solid"
+    },
+    {
+      "id": 2782,
+      "handle": "F1",
+      "slug": "cross-hub-depends-on",
+      "title": "Let depends_on name another hub entry",
+      "kind": "note",
+      "labels": [
+        "feature",
+        "board"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "## Seen\n\n`depends_on` names only entries of the hub's own board.\nAn entry that waits on another hub's work says so in its body alone, such as \"Waits on tenter's tag `v0.4.0`; ten:orch mails it\",\nso the README's After column, `lym board list --text` and the dobby's start order show no wait,\nand the orch learns of the landing only if the other hub's orch remembers to mail it.\nOn loomyard's board on 2026-12-13 several notes waited on tenter or quarry entries this way.\n\n## Idea\n\n- `depends_on` also takes an entry of another hub, written `\u003chub shortname\u003e:\u003cslug\u003e`, such as `ten:standing-approval`,\n  with the shortnames `lym creel hubs` lists.\n- The board shows it in After and in `list --text` like a local dependency, with its hub prefix.\n- Whether it is done is read from the other hub's board at the hub's origin, never from mail:\n  done when that entry is done or gone after landing.\n  A hub or entry that cannot be read keeps the wait and shows it as unread.\n- The dobby treats an open foreign dependency like a local one for a task's start,\n  and posts a line to the orch when one lands, as it does for `land_notice`.\n- A wait on something that is no board entry, such as a release tag, names the entry that makes it, such as tenter's `release-v0-4-0`.\n",
+      "created": "2026-12-13T15:38:54Z",
+      "revised": "2026-12-13T15:38:54Z"
     }
   ],
   "prime_owner": "neve",
