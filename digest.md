@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T17:52:26Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T17:52:29Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## E2 git-under-tent-f-followup-1aebb4
 
+- 12-13 17:52 board-write by ly:orch: changed E2 git-under-tent-f-followup-1aebb4: triage_skip
 - 12-13 17:52 board-write by ly:orch: changed E2 git-under-tent-f-followup-1aebb4: depends_on
 - 12-13 16:19 board-write by ly:triage: changed E2 git-under-tent-f-followup-1aebb4: triage_skip, because E2 is due but rule 8 applies: its body makes it a task only once quarry tags the runner release, and no such tag exists
 - 12-13 14:35 board-write by ly:orch: changed E2 git-under-tent-f-followup-1aebb4: body
