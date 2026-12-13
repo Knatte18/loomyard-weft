@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T18:19:02Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T18:19:06Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## tent-git-host-runs
 
+- 12-13 18:19 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-13 18:19 settle by ly:orch: circling continue: Plan-Bouncer round 2
 - 12-13 18:19 board-write by operator: replaced the decision record of T4 tent-git-host-runs
 - 12-13 18:19 settle by ly:orch: decision add: Host git writes no reflog and follows no planted link, because A reflog append through a planted link appends to any file the user owns, such as a shell rc file, which is an escape from the tent. Dropping reflogs closes that without a new confined design (F19 part 3, option 1 narrowed); D8's grant drop lands after this part, so it cannot cover the code store here.
