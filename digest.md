@@ -3,8 +3,9 @@
 The important events of the 24 hours up to 2026-12-13T17:40:32Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## tent-git-host-runs
+## T4 tent-git-host-runs
 
+- 12-13 17:40 board-write by operator: replaced the decision record of T4 tent-git-host-runs
 - 12-13 17:40 settle by ly:orch: decision add: The host runner logs each operation, because The runner is where each operation's outcome is known; the daemon only routes the request, so a line there would miss the result (F10.2).
 - 12-13 17:40 board-write by operator: replaced the decision record of T4 tent-git-host-runs
 - 12-13 17:40 settle by ly:orch: decision add: ResetMoving takes its floor from the caller, because Recorded from the parent's earlier answer to Plan-Write (#7821): webster-reset rewinds Master's own branch, where no floor exists, and refusing it would break the reset (F10.1).
