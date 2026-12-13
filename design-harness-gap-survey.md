@@ -1,6 +1,6 @@
 # Compare lym with five other coding-agent harnesses and rank what lym lacks
 
-`harness-gap-survey` · Task · research, docs · running · PR-Review
+`harness-gap-survey` · Task · research, docs · landing · Finalize
 
 ## Why
 
