@@ -2,8 +2,6 @@
 
 `usage-records-per-fork` · Note · enhancement
 
-Depends on: [`cost-report-role-model`](design-cost-report-role-model.md)
-
 ## Seen
 
 `RecordSessionUsage` (`internal/shedadapters/sessionusage.go`) tallies every fork transcript into its parent session's one usage record, so no record names a fork.
