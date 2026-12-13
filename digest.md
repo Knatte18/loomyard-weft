@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T14:12:07Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T14:21:15Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## remove-closed-area
+
+- 12-13 14:21 settle by lym: driver landing-rerun at blocked of Finalize: a landing halt of a transient kind, the first of its row's visit, that the settlement table gives lym: re-run the landing once
+- 12-13 13:23 run-start by ly:DOBBY: started the run's first pass
+- 12-13 12:09 board-write by ly:orch: changed T5 remove-closed-area: released, status draft → none
+- 12-13 12:09 board-write by ly:orch: changed T5 remove-closed-area: depends_on
+- 12-13 12:08 board-write by ly:orch: created T5 remove-closed-area (task)
 
 ## agents-never-write-autorun-files
 
@@ -38,13 +46,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 11:37 board-write by ly:orch: changed T10 tented-reed-builders-unrouted: labels, profile none → solid, recipe none → darn, triage_skip
 - 12-13 11:37 board-write by ly:orch: changed T10 tented-reed-builders-unrouted: depends_on, handle E2 → T10, kind note → task, status none → draft
 - 12-13 11:12 board-write by ly:orch: changed E2 tented-reed-builders-unrouted: triage_skip
-
-## remove-closed-area
-
-- 12-13 13:23 run-start by ly:DOBBY: started the run's first pass
-- 12-13 12:09 board-write by ly:orch: changed T5 remove-closed-area: released, status draft → none
-- 12-13 12:09 board-write by ly:orch: changed T5 remove-closed-area: depends_on
-- 12-13 12:08 board-write by ly:orch: created T5 remove-closed-area (task)
 
 ## queued-compact-resent
 
