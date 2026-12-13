@@ -1,0 +1,440 @@
+diff --git a/docs/overview.md b/docs/overview.md
+index 7aba2a497..ad02a86d3 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -978,6 +978,7 @@ User-facing modules each get one `lym <module>` namespace:
+   ✅ Implemented.
+ - **planglyph** — the sole owner of every `quarry.Repo` call (`Open`, `Resolve`, `EncloseAt`, `DeltaGit`) and of the package-level `quarry.Name`, plus the resolve-backed validation pass layered on top of `planparser`'s pure checks:
+   planglyph's plan gates call `planparser.ValidateFormat`/`Validate` and append only resolve findings, composing rather than reimplementing (`internal/planglyph`).
++  Every quarry repository it opens runs its git through `gitexec`.
+   ✅ Implemented.
+ - **planindex** — the cgo-free seam over `planglyph`:
+   the plan gates' finding types, `ErrQuarryUnavailable` and the `Index` and `Delta` interfaces a package receives instead of importing the package that links tree-sitter (`internal/planindex`).
+diff --git a/go.mod b/go.mod
+index ce6cdd388..fff1d173e 100644
+--- a/go.mod
++++ b/go.mod
+@@ -4,7 +4,7 @@ go 1.26
+ 
+ require (
+ 	github.com/BurntSushi/toml v1.6.0
+-	github.com/Knatte18/quarry v0.6.0
++	github.com/Knatte18/quarry v0.7.0
+ 	github.com/Knatte18/tenter v0.3.1-0.20261213122609-6fcfd55c1e04
+ 	github.com/coder/websocket v1.8.15
+ 	github.com/fsnotify/fsnotify v1.9.0
+diff --git a/go.sum b/go.sum
+index bfaf2683a..bade79632 100644
+--- a/go.sum
++++ b/go.sum
+@@ -2,8 +2,8 @@ dario.cat/mergo v1.0.0 h1:AGCNq9Evsj31mOgNPcLyXc+4PNABt905YmuqPYYpBWk=
+ dario.cat/mergo v1.0.0/go.mod h1:uNxQE+84aUszobStD9th8a29P2fMDhsBdgRYvZOxGmk=
+ github.com/BurntSushi/toml v1.6.0 h1:dRaEfpa2VI55EwlIW72hMRHdWouJeRF7TPYhI+AUQjk=
+ github.com/BurntSushi/toml v1.6.0/go.mod h1:ukJfTF/6rtPPRCnwkur4qwRxa8vTRFBF0uk2lLoLwho=
+-github.com/Knatte18/quarry v0.6.0 h1:S75wfO+FjNzDL3kVJj8MURigevSvFa4DMjuhEdxNpFA=
+-github.com/Knatte18/quarry v0.6.0/go.mod h1:QnsFRrR13enh62fqZoZh7kuAmOtmMcHeqrZSHvVsbuA=
++github.com/Knatte18/quarry v0.7.0 h1:PQHtM1UtcuB78iV65DPS7pUrFlNbX2mvwF28KxLdhMY=
++github.com/Knatte18/quarry v0.7.0/go.mod h1:QnsFRrR13enh62fqZoZh7kuAmOtmMcHeqrZSHvVsbuA=
+ github.com/Knatte18/tenter v0.3.1-0.20261213122609-6fcfd55c1e04 h1:M+hv/qvXezMDvGAzSgUg91BY225o+4ODO3NekMOCegM=
+ github.com/Knatte18/tenter v0.3.1-0.20261213122609-6fcfd55c1e04/go.mod h1:0umSKyZWi0qgZg8QeSHbAzSFagfnaA6rReVCnroMlBc=
+ github.com/Microsoft/go-winio v0.5.2/go.mod h1:WpS1mjBmmwHBEWmogvA2mj8546UReBk4v8QkMxJ6pZY=
+diff --git a/internal/gitexec/doc.go b/internal/gitexec/doc.go
+index 17061e57e..8483ff317 100644
+--- a/internal/gitexec/doc.go
++++ b/internal/gitexec/doc.go
+@@ -10,7 +10,6 @@
+ //
+ // The version is checked once per process before the first command,
+ // and a parsed version below the floor refuses every call.
+-// CheckFloor exposes the same check to a git spawn outside the exec core.
+ // Bound: a long-lived daemon keeps its cached answer after a git upgrade during its life.
+ //
+ // # Remote bounds
+@@ -118,7 +117,6 @@
+ // Off Linux, and under go test, git runs itself too.
+ // The check reads the call's directory alone, not a --git-dir the call names.
+ // Bound: a start that registers while git runs is not frozen for that git.
+-// Bound: a git spawned outside this package, such as quarry's delta read, runs unfrozen.
+ //
+ // # Start retry
+ //
+diff --git a/internal/gitexec/export_test.go b/internal/gitexec/export_test.go
+index c84106d41..46201bc06 100644
+--- a/internal/gitexec/export_test.go
++++ b/internal/gitexec/export_test.go
+@@ -1,6 +1,6 @@
+ // export_test.go lets package gitexec_test shorten the remote deadline and the stall bound.
+ // It runs the stall check and the remote deadline on their own signal and starts the production stall timer and deadline.
+-// It injects a git version line and makes a git start fail.
++// It injects a git version line, runs the floor check alone and makes a git start fail.
+ // It also reads the host a command reaches, notes an outcome of a command on a host and swaps the machine's host gate.
+ // It builds the config overrides from a listing and the flags that turn off a diff's external programs.
+ // It names the binary that runs tenter's freeze verb.
+@@ -156,6 +156,11 @@ func SetDeadlineForTest(t *testing.T, ready func() bool) (armed func() []time.Du
+ 	}
+ }
+ 
++// CheckFloorForTest runs the git floor check that precedes every command.
++func CheckFloorForTest() error {
++	return checkFloor()
++}
++
+ // SetVersionProbeForTest replaces the git version probe and resets the floor cache until the test ends.
+ // It changes process-global state, so the calling test must not be parallel.
+ func SetVersionProbeForTest(t *testing.T, probe func() (string, error)) {
+diff --git a/internal/gitexec/gitexec.go b/internal/gitexec/gitexec.go
+index 1bd13e605..af61664a3 100644
+--- a/internal/gitexec/gitexec.go
++++ b/internal/gitexec/gitexec.go
+@@ -231,10 +231,9 @@ func VersionLine() (string, error) {
+ 	return probeGitVersion()
+ }
+ 
+-// CheckFloor checks the git on PATH against lym's floor, probing once per process.
++// checkFloor checks the git on PATH against lym's floor, probing once per process.
+ // It returns a *toolfloor.FloorError for a git below the floor, and the exec error, uncached, when git could not be run.
+-// It is exported so a git spawn outside the exec core checks too.
+-func CheckFloor() error {
++func checkFloor() error {
+ 	return gitFloor.check(versionProbe)
+ }
+ 
+@@ -272,7 +271,7 @@ func runCore(args []string, cwd, stdin string, extraEnv []string) (stdout, stder
+ // It starts with the repository's program-running config overridden too.
+ // The spawns on the way start without either: the floor's `--version` probe, the config listing and `remote get-url`.
+ func runCoreWithin(args []string, cwd, stdin string, extraEnv []string, deadline time.Duration) (stdout, stderr string, exitCode int, err error) {
+-	if floorErr := CheckFloor(); floorErr != nil {
++	if floorErr := checkFloor(); floorErr != nil {
+ 		return "", "", -1, floorErr
+ 	}
+ 	if !remoteSubcommands[subcommand(args)] {
+diff --git a/internal/gitexec/gitexec_test.go b/internal/gitexec/gitexec_test.go
+index 8df0c06f6..b7645938c 100644
+--- a/internal/gitexec/gitexec_test.go
++++ b/internal/gitexec/gitexec_test.go
+@@ -289,9 +289,9 @@ func TestCheckFloor(t *testing.T) {
+ 		_, stdinErr := gitexec.RunStdin([]string{"--version"}, dir, "")
+ 		_, envErr := gitexec.RunWithEnv([]string{"--version"}, dir, []string{"GIT_AUTHOR_NAME=Env Author"})
+ 		_, _, exitCode, rawErr := gitexec.RunGit([]string{"--version"}, dir)
+-		checkErr := gitexec.CheckFloor()
++		checkErr := gitexec.CheckFloorForTest()
+ 
+-		for name, err := range map[string]error{"Run": runErr, "RunStdin": stdinErr, "RunWithEnv": envErr, "RunGit": rawErr, "CheckFloor": checkErr} {
++		for name, err := range map[string]error{"Run": runErr, "RunStdin": stdinErr, "RunWithEnv": envErr, "RunGit": rawErr, "the floor check": checkErr} {
+ 			var floorErr *toolfloor.FloorError
+ 			if !errors.As(err, &floorErr) {
+ 				t.Errorf("%s error = %v; want a *toolfloor.FloorError", name, err)
+@@ -329,11 +329,11 @@ func TestCheckFloor(t *testing.T) {
+ 		probe, calls := countingProbe(answer{err: execErr}, answer{line: "git version 2.43.0"})
+ 		gitexec.SetVersionProbeForTest(t, probe)
+ 
+-		if err := gitexec.CheckFloor(); !errors.Is(err, execErr) {
+-			t.Errorf("first CheckFloor() = %v; want %v", err, execErr)
++		if err := gitexec.CheckFloorForTest(); !errors.Is(err, execErr) {
++			t.Errorf("first floor check = %v; want %v", err, execErr)
+ 		}
+-		if err := gitexec.CheckFloor(); err != nil {
+-			t.Errorf("second CheckFloor() = %v; want nil", err)
++		if err := gitexec.CheckFloorForTest(); err != nil {
++			t.Errorf("second floor check = %v; want nil", err)
+ 		}
+ 		if *calls != 2 {
+ 			t.Errorf("probe ran %d times; want 2", *calls)
+diff --git a/internal/planglyph/delta.go b/internal/planglyph/delta.go
+index b829a328c..35cc5b3db 100644
+--- a/internal/planglyph/delta.go
++++ b/internal/planglyph/delta.go
+@@ -8,7 +8,6 @@ package planglyph
+ import (
+ 	"fmt"
+ 
+-	"github.com/Knatte18/loomyard/internal/gitexec"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/quarry/quarry"
+ )
+@@ -18,29 +17,30 @@ import (
+ // whole-repo delta anyway, and narrowing the range would blind the one consumer that exists to
+ // catch out-of-scope changes.
+ //
+-// DeltaGit starts a real OS process (quarry's own internal/gitsrc runs exec.Command("git", ...)),
++// DeltaGit starts real git processes through the repository's git runner,
+ // so the spawn is logged at Info immediately before the call — a lifecycle spawn, per the
+ // Live-Substrate Spawn Observability invariant, not a spawn inside a polling probe. There is no
+ // teardown to log separately: DeltaGit waits internally and returns an answer, so the spawn's own
+ // log line is the whole of this function's observability obligation.
+ //
+-// That spawn never reaches the git exec core, so Delta checks git's floor itself after opening the repo.
+ // A quarry failure is wrapped with ErrQuarryUnavailable, exactly as openRepo and resolveTargets
+ // wrap theirs, so a DeltaGit failure reads as the same infrastructure category as an Open or
+ // Resolve failure and can never be mistaken for an empty delta.
+-// A git below the floor is no quarry outage, so its error is returned as itself and not folded into ErrQuarryUnavailable.
++// A git call can fail other than by git rejecting it, as a refused start or a git below lym's minimum does.
++// That is no quarry outage: Delta returns the error as itself, not folded into ErrQuarryUnavailable.
+ func Delta(worktreeRoot, fromSHA, toSHA string) (quarry.GitDeltaAnswer, error) {
+-	repo, err := openRepo(worktreeRoot)
++	repo, git, err := openRepoWithGit(worktreeRoot)
+ 	if err != nil {
+ 		return quarry.GitDeltaAnswer{}, err
+ 	}
+ 
+-	if err := gitexec.CheckFloor(); err != nil {
+-		return quarry.GitDeltaAnswer{}, fmt.Errorf("planglyph: delta %s..%s: %w", fromSHA, toSHA, err)
+-	}
+-
+ 	logger.Info("planglyph: spawning git for DeltaGit", "worktree_root", worktreeRoot, "from_sha", fromSHA, "to_sha", toSHA)
+ 	answer, err := repo.DeltaGit(fromSHA, toSHA, ".")
++	// The failure outranks quarry's answer.
++	// Quarry skips a file whose read failed, so a successful answer can miss that file's changes.
++	if git.failure != nil {
++		return quarry.GitDeltaAnswer{}, fmt.Errorf("planglyph: delta %s..%s: %w", fromSHA, toSHA, git.failure)
++	}
+ 	if err != nil {
+ 		return quarry.GitDeltaAnswer{}, fmt.Errorf("%w: delta %s..%s: %v", ErrQuarryUnavailable, fromSHA, toSHA, err)
+ 	}
+diff --git a/internal/planglyph/delta_integration_test.go b/internal/planglyph/delta_integration_test.go
+index ae4080c8c..bf64f22ee 100644
+--- a/internal/planglyph/delta_integration_test.go
++++ b/internal/planglyph/delta_integration_test.go
+@@ -1,4 +1,5 @@
+ // delta_integration_test.go covers Delta, and DetectDrift's gate one, against a real git fixture repository, spawning git through (*quarry.Repo).DeltaGit — the reason this file carries the integration build tag rather than running in the untagged tier.
++// It also covers a git that gives no answer partway through Delta or EncloseAt.
+ 
+ package planglyph
+ 
+@@ -7,10 +8,12 @@ import (
+ 	"os"
+ 	"os/exec"
+ 	"path/filepath"
++	"runtime"
+ 	"strings"
+ 	"testing"
+ 
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
++	"github.com/Knatte18/loomyard/internal/gitexec"
+ 	"github.com/Knatte18/loomyard/internal/planparser"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ 	"github.com/Knatte18/quarry/quarry"
+@@ -66,8 +69,77 @@ func (f *deltaFixtureRepo) writeAndCommit(path, content, message string) string
+ 	return f.git("rev-parse", "HEAD")
+ }
+ 
++// TestGitThatGivesNoAnswerIsNoQuarryOutage makes a file read fail partway through a query without git rejecting it:
++// git leaves PATH, or a signal ends it.
++// Quarry alone reports such a read as a skipped file or a rejected target, not as a failed query.
++// It is serial: it replaces PATH.
++func TestGitThatGivesNoAnswerIsNoQuarryOutage(t *testing.T) {
++	tiergate.Require(t, 1)
++	if runtime.GOOS == "windows" {
++		t.Skip("the stand-in git is a shell script")
++	}
++
++	delta := func(root, from, to string) error {
++		_, err := Delta(root, from, to)
++		return err
++	}
++	encloseAt := func(root, _, to string) error {
++		_, err := EncloseAt(root, to, []string{"sub/a.go:3"})
++		return err
++	}
++	notStarted := func(err error) bool { return errors.Is(err, exec.ErrNotFound) }
++	killed := func(err error) bool {
++		var gitErr *gitexec.GitError
++		return errors.As(err, &gitErr) && gitErr.ExitCode == -1
++	}
++
++	tests := []struct {
++		name string
++		// file is the one file both commits write, with before and then after.
++		file, before, after string
++		// onArg is the git argument at which the stand-in runs action, before it runs git.
++		onArg, action string
++		query         func(root, from, to string) error
++		isWant        func(error) bool
++	}{
++		// A TypeScript unit is read from no listing, so the two blob reads are Delta's last git calls.
++		// Quarry's own answer to a failed one is a success without the file.
++		{"Delta, git gone", "sub/a.ts", "export const kept = 1;\n", "export function old() {}\n", "show", `/bin/rm "$0"`, delta, notStarted},
++		{"Delta, git killed", "sub/a.ts", "export const kept = 1;\n", "export function old() {}\n", "show", "kill -KILL $$", delta, killed},
++		{"EncloseAt, git gone", "sub/a.go", "package sub\n", "package sub\n\nfunc Old() {}\n", "--verify", `/bin/rm "$0"`, encloseAt, notStarted},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			f := newDeltaFixtureRepo(t)
++			from := f.writeAndCommit(tt.file, tt.before, "first commit")
++			to := f.writeAndCommit(tt.file, tt.after, "second commit")
++
++			realGit, err := exec.LookPath("git")
++			if err != nil {
++				t.Fatal(err)
++			}
++			bin := t.TempDir()
++			script := "#!/bin/sh\ncase \" $* \" in *' " + tt.onArg + " '*) " + tt.action + " ;; esac\nexec '" + realGit + "' \"$@\"\n"
++			if err := os.WriteFile(filepath.Join(bin, "git"), []byte(script), 0o755); err != nil {
++				t.Fatal(err)
++			}
++			t.Setenv("PATH", bin)
++
++			err = tt.query(f.root, from, to)
++			if !tt.isWant(err) {
++				t.Errorf("%s error = %v; want the failed git call's own error", tt.name, err)
++			}
++			if errors.Is(err, ErrQuarryUnavailable) {
++				t.Errorf("%s error = %v; want no ErrQuarryUnavailable", tt.name, err)
++			}
++		})
++	}
++}
++
+ // TestRealGitDelta is one scenario over one real three-commit repository: the first commit is an empty package, the second adds Old and Kept, and the third renames Old to New.
+-// It covers Delta's revision echo, created symbols and bad-revision error, and it drives the repository's real rename answer into DetectDrift's gate one from both sides.
++// It covers Delta's revision echo, created symbols and bad-revision error.
++// It checks that no program a repository's config plants runs during Delta.
++// It drives the repository's real rename answer into DetectDrift's gate one from both sides.
+ //
+ // Gate one asks "is this rename some declared Rename card's own expected outcome?" by comparing quarry's RenamedPair.To.ID against resolveKeyFor(pair.New) — the plan format requires a symbol Rename's New side to be a plan: handle, while quarry reports the new symbol under its bare glyph, so the two spellings must be brought together or every declared rename is misread as drift and auto-"repaired": a plan-wide RewriteRefs plus an amendment recording work the plan had asked for.
+ // Every hand-built delta in the untagged tests supplies both sides of that comparison itself, so only a real quarry answer can show that quarry's own Symbol.ID spelling still matches.
+@@ -109,6 +181,49 @@ func TestRealGitDelta(t *testing.T) {
+ 		return
+ 	}
+ 
++	// quarry's git must take lym's config overrides: a program the repository's own config plants never runs.
++	if !t.Run("delta runs no program the repository's config plants", func(t *testing.T) {
++		planted := newDeltaFixtureRepo(t)
++		from := planted.writeAndCommit("sub/a.go", "package sub\n", "first commit")
++		if err := os.WriteFile(filepath.Join(planted.root, "sub", "a.go"), []byte("package sub\n\nfunc Old() {}\n"), 0o644); err != nil {
++			t.Fatal(err)
++		}
++
++		// The working-tree form refreshes the index, which asks the file system monitor.
++		// It also reads the modified file through its clean filter.
++		markers := t.TempDir()
++		fsmonitor := filepath.Join(t.TempDir(), "fsmonitor.sh")
++		if err := os.WriteFile(fsmonitor, []byte("#!/bin/sh\ntouch '"+filepath.Join(markers, "fsmonitor")+"'\nexit 1\n"), 0o755); err != nil {
++			t.Fatal(err)
++		}
++		planted.git("config", "core.fsmonitor", fsmonitor)
++		planted.git("config", "filter.planted.clean", "touch '"+filepath.Join(markers, "clean")+"'; cat")
++		attributes := filepath.Join(planted.root, ".git", "info", "attributes")
++		if err := os.MkdirAll(filepath.Dir(attributes), 0o755); err != nil {
++			t.Fatal(err)
++		}
++		if err := os.WriteFile(attributes, []byte("*.go filter=planted\n"), 0o644); err != nil {
++			t.Fatal(err)
++		}
++
++		if _, err := Delta(planted.root, from, ""); err != nil {
++			t.Fatalf("Delta(%q, %q, %q) returned error: %v", planted.root, from, "", err)
++		}
++		entries, err := os.ReadDir(markers)
++		if err != nil {
++			t.Fatal(err)
++		}
++		var ran []string
++		for _, entry := range entries {
++			ran = append(ran, entry.Name())
++		}
++		if len(ran) != 0 {
++			t.Errorf("planted programs that ran during Delta = %q; want none", ran)
++		}
++	}) {
++		return
++	}
++
+ 	if !t.Run("a bad revision is quarry unavailable", func(t *testing.T) {
+ 		_, err := Delta(f.root, "does-not-exist-rev", empty)
+ 		if !errors.Is(err, ErrQuarryUnavailable) {
+diff --git a/internal/planglyph/doc.go b/internal/planglyph/doc.go
+index 3361747a1..857e7f8bd 100644
+--- a/internal/planglyph/doc.go
++++ b/internal/planglyph/doc.go
+@@ -5,6 +5,9 @@
+ // planglyph derives no path of its own and never imports internal/lymcwd.
+ // Its validation entry points take worktreeRoot as planparser.Validate(plan, worktreeRoot) does.
+ // They take it because quarry.Open needs an absolute root.
++// Every quarry repository it opens runs its git through internal/gitexec.
++// That git takes lym's own hooks and config overrides.
++// It runs under tenter's freeze while a tented start is registered.
+ //
+ // planglyph composes internal/planparser's pure checks rather than reimplementing any of them.
+ // The format gate and the approval gate append the resolve-backed findings and the plan-gate-only checks.
+diff --git a/internal/planglyph/repo.go b/internal/planglyph/repo.go
+index 1a33cad12..f28653143 100644
+--- a/internal/planglyph/repo.go
++++ b/internal/planglyph/repo.go
+@@ -11,6 +11,7 @@ import (
+ 	"slices"
+ 	"strings"
+ 
++	"github.com/Knatte18/loomyard/internal/gitexec"
+ 	"github.com/Knatte18/loomyard/internal/planindex"
+ 	"github.com/Knatte18/loomyard/internal/planparser"
+ 	"github.com/Knatte18/quarry/glyph"
+@@ -41,13 +42,45 @@ func fromValidationError(v planparser.ValidationError) Finding {
+ 
+ // openRepo opens a quarry.Repo rooted at worktreeRoot, wrapping any error with ErrQuarryUnavailable
+ // so a caller distinguishes an infrastructure failure with errors.Is rather than by string
+-// matching. It is this package's one call to quarry.Open.
++// matching.
++// The Repo runs its git through the checked git exec core.
+ func openRepo(worktreeRoot string) (*quarry.Repo, error) {
+-	repo, err := quarry.Open(worktreeRoot)
++	repo, _, err := openRepoWithGit(worktreeRoot)
++	return repo, err
++}
++
++// openRepoWithGit is openRepo for a query that runs git.
++// It also returns the runner of that git, whose failure the caller reads after the query.
++// It is this package's one call to quarry.Open.
++func openRepoWithGit(worktreeRoot string) (*quarry.Repo, *quarryGit, error) {
++	git := &quarryGit{}
++	repo, err := quarry.Open(worktreeRoot, quarry.WithGitRunner(git.run))
+ 	if err != nil {
+-		return nil, fmt.Errorf("%w: open %q: %v", ErrQuarryUnavailable, worktreeRoot, err)
++		return nil, nil, fmt.Errorf("%w: open %q: %v", ErrQuarryUnavailable, worktreeRoot, err)
+ 	}
+-	return repo, nil
++	return repo, git, nil
++}
++
++// quarryGit runs one repository's git calls for quarry through the checked git exec core.
++// That git takes lym's own hooks and config overrides.
++// It runs frozen against a tented program that can write what git reads in the repository.
++type quarryGit struct {
++	// failure is the first error of a call that is not git's own rejection of it.
++	// A git that a signal ended rejected nothing.
++	// Quarry drops such an error, or reports it as a verdict of its own.
++	failure error
++}
++
++// run runs git with args in root.
++func (g *quarryGit) run(root string, args ...string) ([]byte, error) {
++	out, err := gitexec.Run(args, root)
++	var rejected *gitexec.GitError
++	// A signal reads as a negative exit code, or as 128 plus its number under tenter's freeze verb.
++	// git's own failures exit 128 at most, bar a usage error, which no call of quarry's makes.
++	if err != nil && g.failure == nil && (!errors.As(err, &rejected) || rejected.ExitCode < 0 || rejected.ExitCode > 128) {
++		g.failure = err
++	}
++	return []byte(out), err
+ }
+ 
+ // resolveTargets resolves every entry of targets against repo, positionally, wrapping any error
+@@ -161,13 +194,17 @@ func Resolve(worktreeRoot string, targets []string) ([]quarry.ResolveResult, err
+ // EncloseAt opens a quarry.Repo rooted at worktreeRoot and maps each of targets, spelled path:line, to the innermost members enclosing it, positionally.
+ // A non-empty rev answers against the files committed at rev, and an empty rev against the working tree.
+ // It returns quarry's own result slice unchanged; a failed call, or an answer that does not carry exactly one result per target, is wrapped in ErrQuarryUnavailable.
++// A git call that failed other than by git rejecting it returns its error as itself, outside ErrQuarryUnavailable.
+ // It is this package's one call to (*quarry.Repo).EncloseAt.
+ func EncloseAt(worktreeRoot, rev string, targets []string) ([]quarry.EncloseResult, error) {
+-	repo, err := openRepo(worktreeRoot)
++	repo, git, err := openRepoWithGit(worktreeRoot)
+ 	if err != nil {
+ 		return nil, err
+ 	}
+ 	results, err := repo.EncloseAt(rev, targets)
++	if git.failure != nil {
++		return nil, fmt.Errorf("planglyph: enclose at %q: %w", rev, git.failure)
++	}
+ 	if err != nil {
+ 		return nil, fmt.Errorf("%w: enclose at %q: %v", ErrQuarryUnavailable, rev, err)
+ 	}
