@@ -37,7 +37,6 @@ in the root's file for the root and in a beam's own file for that beam.
 | `set-hub-wide-key` | set any other hub-wide config key | operator | operator | orch, reports | text: contracts/orchrole/orch-role.md |
 | `heddle-rule` | set or remove a heddle instruction entry | operator | operator | orch, reports | text: contracts/orchrole/orch-role.md |
 | `end-review` | end a pull request's review, or land a beam | operator | operator | operator | text: contracts/orchrole/role-beams.md |
-| `deploy` | deploy a landed commit with `lym area deploy` | operator | operator | orch, reports | text: contracts/orchrole/orch-role.md |
 | `adopt` | take runs over from another machine with `lym adopt`, never `--take-hold` | operator | operator | orch, reports | text: contracts/orchrole/orch-role.md |
 | `other-hub` | set up another hub, write its board, or ask its orch by mail to start work | operator | operator | orch, reports | text: contracts/orchrole/orch-role.md |
 | `chase` | chase the orch over an unsettled stall | none | lym | lym | code |

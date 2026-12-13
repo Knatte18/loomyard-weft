@@ -155,10 +155,10 @@
     },
     {
       "id": 2762,
-      "handle": "B1",
+      "handle": "T1",
       "slug": "pusher-stall-stack-capture",
       "title": "Capture the goroutine stacks of a stalled pusher before the takeover ends it",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "bug",
         "board",
@@ -169,6 +169,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\nA pusher can keep its lock and stop attempting its push, so nothing reaches origin until the holder dies.\npusher-hangs-after-wake (91921b365) added a liveness takeover: a new pusher takes over a holder that took the lock over an hour ago\nand whose owed attempt has been due for over an hour.\nThe stall's cause is still unknown, and it does not need a suspend:\non 2026-12-09 in the loomyard hub, 16 board pushers found the lock held before that day's hibernate.\nA silent holder writes no trace of where it blocks, so code reading cannot settle the cause.\n\n## Aim\n\nBefore the takeover ends a stalled holder, capture the holder's goroutine stacks, for example by SIGQUIT with the holder's\nstderr routed to a file kept under the hub's `.lym/`, and name that file in the takeover's log line.\nThe next stall then shows the wait the holder blocked in, and a follow-up fixes that cause.\n",
+      "status": "draft",
       "created": "2026-12-13T12:13:39Z",
       "revised": "2026-12-13T12:59:30Z"
     },
