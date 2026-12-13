@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T15:18:05Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T15:19:25Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E5 autorun-files-read-only-policy
+
+- 12-13 15:19 board-write by ly:orch: changed E5 autorun-files-read-only-policy: body, title
+- 12-13 14:58 board-write by ly:orch: changed E5 autorun-files-read-only-policy: body, title
 
 ## tent-git-writes-via-broker
 
@@ -75,10 +80,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-13 15:00 board-write by ly:orch: removed B3 child-processes-bullet
 - 12-13 14:56 board-write by ly:orch: created B3 child-processes-bullet (note)
-
-## E5 autorun-files-read-only-policy
-
-- 12-13 14:58 board-write by ly:orch: changed E5 autorun-files-read-only-policy: body, title
 
 ## E4 loomyard-tenter-grants-lyt
 
