@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T12:28:01Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T12:33:40Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## farm-socket-peer-checks
@@ -121,6 +121,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-13 12:33 board-write by operator: changed B1 pusher-stall-stack-capture: depends_on; removed T11 pusher-hangs-after-wake
 - 12-13 12:26 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-13 12:25 board-write by operator: changed R2 area-trial-lyt: depends_on; changed T2 farm-socket-peer-checks: depends_on; changed T6 git-under-tent-freeze: depends_on; changed T1 piecer-verdict-yaml-unread: depends_on; changed T10 tented-reed-builders-unrouted: depends_on; changed T4 weft-archive-tag-expiry: depends_on; changed T5 remove-closed-area: depends_on; removed T9 tented-verbs-via-broker
 - 12-13 12:11 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `bolt-squash-dail-followup-fedcc1`, `agents-never-write-autorun-files`; notes gone: none, because Both notes wait: they touch different packages (fabric and report for one, shuttle, batten and ide for the other) and neither is marked due, so no group makes a task and no board write was made.
