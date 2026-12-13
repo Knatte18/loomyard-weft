@@ -16,7 +16,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T2 | **Expire the records store's archive tags on origin past a hub-wide retention, daily from the prime dobby** | [`archive-tag-origin-expiry`](design-archive-tag-origin-expiry.md)<br>[Sketch](decision-archive-tag-origin-expiry.md) | darn · solid | Darn-Write | neve | `B [2]` | 4m<br>4m | fabric, git, dobby, report, pattern |
 | T3 | **Prove the kwinplace session-bus back channel live** | [`kwinplace-no-use-followup-7ae50c`](design-kwinplace-no-use-followup-7ae50c.md) | darn · driver | Darn-Write | neve | `A [1]` | 1d<br>1d | reed |
-| T9 | **A queued session command is resent and runs twice**<br>• Shuttle reads a /compact queued behind a running turn as taken for a prompt, and creel resends it | [`queued-compact-resent`](design-queued-compact-resent.md) | darn · light | Code-Bouncer | neve | `A [1]` | 25m<br>23m | shuttle, creel, claude |
+| T9 | **A queued session command is resent and runs twice**<br>• Shuttle reads a /compact queued behind a running turn as taken for a prompt, and creel resends it | [`queued-compact-resent`](design-queued-compact-resent.md) | darn · light | Describe | neve | `A [1]` | 25m<br>23m | shuttle, creel, claude |
 
 ## Research (1)
 
