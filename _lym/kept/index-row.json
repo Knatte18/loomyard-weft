@@ -1,0 +1,16 @@
+{
+  "slug": "piecer-verdict-yaml-unread",
+  "handle": "T1",
+  "title": "The piecer writes a verdict its reader cannot parse as YAML",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "03c507f52a0f744fe8f962abc54775c96e82df46",
+  "landing_time": "2026-12-13T12:49:15Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
