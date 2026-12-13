@@ -1,6 +1,6 @@
 # Capture the goroutine stacks of a stalled pusher before the takeover ends it
 
-`pusher-stall-stack-capture` · Task · bug, board, fabric · running · Code-Bouncer
+`pusher-stall-stack-capture` · Task · bug, board, fabric · running · Describe
 
 ## Seen
 
