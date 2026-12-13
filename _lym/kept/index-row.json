@@ -1,0 +1,17 @@
+{
+  "slug": "archive-tag-origin-expiry",
+  "handle": "T2",
+  "title": "Expire the records store's archive tags on origin past a hub-wide retention, daily from the prime dobby",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "a86320ef3e6c0ffef5e556bc32cd9595b0fe3f4c",
+  "landing_time": "2026-12-13T13:51:14Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
