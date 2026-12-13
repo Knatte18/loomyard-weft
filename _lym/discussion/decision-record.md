@@ -25,6 +25,12 @@ No change to how the existing recipe and profile cells are computed.
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-13): Split by session role only
+
+Decision: The report splits the window's spend by the session record's role and model as RecordSessionUsage writes them today; fork transcripts count under their parent session's role, as they are tallied now. The Aim's clause that a fork counts under its own role is dropped from this run: the usage record writer does not change.
+
+Rationale: The records hold no fork identity, so the fork split needs a change to the usage writer and new role names, which widens the run; the narrower reading keeps the run to the report. A fork split in the usage records is filed as its own note.
+
 ## Constraints
 
 ## Auto-mode assumptions
