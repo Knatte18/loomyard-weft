@@ -3,58 +3,52 @@ lens: existing-paths
 outcome: reported
 ```
 
-Lens: existing-paths. I traced the code paths that already run against the state each decision changes: who writes the code store's objects, refs and logs, who runs the `lym fabric` writer verbs, and where tented sessions run git.
+Lens: existing-paths. I traced the existing code paths that write or read the state each decision changes.
 
 **Paths traced, per decision**
 
-- D10, a merge task's darn writer running `lym fabric merge-in`, `merge-stage`, `merge --continue` and `merge --abort` in its tented worktree: **breaks**.
-- D10 with D4, D6 and D7, a merge-in concluded by raw git instead (`git merge` refused, `git commit` refused mid-merge, a host commit with one parent): **breaks**, no route is left.
-- D4 and D10, the LLM driver's repairs (the stranded-branch `git -C <repo> branch -D`, and the `lym fabric remove`, `prune`, `cleanup`, `reconcile` and `merge-in` repairs): **breaks**.
-- D8 and D10, lym's own object writes through a throwaway index (`gitrepo.Repo.WorktreeTree`, wrapped by `Fabric.WorktreeTreeID`): **breaks** for any caller inside a tent; I could not confirm the callers.
-- D10, Webster Master's `lym webster reset --to report-head` and its bracket verbs run from Master's shell: **unconfirmed**; the record is silent on them.
-- D4 and D7, the arbiter fix running only `git add` and `git commit` on the branch it found: **survives** (brokered, own branch, no merge in progress).
-- D10, Finalize and Parent-Align reached through a tented `lym loom step --until-stop`: **survives**. The `loom-step` gated kind runs them on the host (`internal/loomcli/doc.go:288-292`), and `internal/mergeresolve`'s Go staging and commit run there too.
-- D8, the detached pusher: **survives**. `SpawnDetachedPush` already forks nothing inside a tent (`internal/fabricengine/spawn.go:37`), and brokered commits are made on the host.
-- D8, records commits through `_lym` and in-tent `lym board` and `loom decision`: **survives**. They write Bolt's common dir, whose grants stay.
-- D2, `gitexec`'s in-tent freeze skip (`internal/gitexec/freeze.go:91`): **survives**. It depends on the tent mark, not on PATH.
-- D9, `tentGuards`: **survives**. It already probes the worktree's program paths and is shared by launch, revival and code-run confinement (`internal/shuttleengine/tenterreach.go:54-114`), so adding the store and shim-dir probes fits that seam.
+- D1, Claude env file `command.go:331`: it prepends the `LYM_BIN` dir after the rc reorders PATH. The shim survives only if the record's "keeps the shim directory ahead" is built into that same file. The record says so, so this **survives**.
+- D1/D9, `tentGuards`: `tenterreach.go:82` already adds `userStateDir` to the paths a session must not write, and the shim dir lies under it. D9's added probe overlaps the existing check without conflict. **Survives.**
+- D2, gitexec spawns: `exec.Command("git")` appears in `gitexec.go:218`, `repoconfig.go:205`, `hostgate.go:103` and `freeze.go:92/96`. All are inside the package D2 resolves around. **Survives.**
+- D3, `LYM_*` handoff: the shipped policy's `env.keep` carries `LYM_*` (`grants.yaml`, env section). **Survives.**
+- D6 floor vs the in-tent push path: `spawn.go:37` does no detached push inside a tent, so the host pusher raises the origin tracking ref later. The floor stays conservative. **Survives.**
+- D6/D7 vs the arbiter fix session: it is brokered to a host runner in the task worktree (`loomcli/arbiter.go:235-250`) and commits only with `git add` and `git commit` on its branch (`loom-fragment-arbiter-fix.md:15`). **Survives.**
+- D6/D7 vs Parent-Align: `mergeresolve` concludes through the host driver's `Fabric.MergeStage*`/`MergeContinue` (`mergeresolve.go:135-141`). The tented session only edits files. **Survives.**
+- D7/D8 vs the webster implementer: it never resets, amends or rebases (`webster-body-implementer.md:103`). **Survives.**
+- D8 vs the gate, card verify and the farm: they only read (`verify.go:358,697,720`; `farmattempt.go:149` `TreePack`). **Survives.**
+- D8/D10 vs webster Master's `lym webster reset --to report-head`: **breaks** (finding 1).
+- D10 vs the merge task's darn writer running `lym fabric merge-in`, `merge-stage` and `merge --continue`/`--abort`: **breaks** (finding 2).
+- D6/D7 vs a commit concluding a merge in a tented worktree: **breaks** (folded into finding 2).
+- D1 vs `lym claude run` sessions: already stated as out of scope. **Survives as stated.**
 
 **Findings**
 
-1. **BLOCKING, design.** Location: `_lym/discussion/decision-record.md` D10 (also D4, D6).
-   - Summary: D10 refuses every code-store-writing `lym fabric` verb inside a tent, which breaks beam merge tasks, and the record never mentions them.
-   - The tented darn writer is told to run `lym fabric merge-in`, `merge-stage` and `merge --continue`, and fabric explicitly allows those four verbs for it.
-   - The raw-git fallback is closed as well: D4 refuses `merge`, D6 refuses a commit while a merge is in progress, and D7 would make a one-parent commit that drops the merge.
-   - So no tented route concludes a merge, and `lym beam merge-parent` tasks cannot run with tenting on.
-   - Evidence: `internal/fabriccli/doc.go` (Merge section, "A merge task's darn writer may run these verbs in its own worktree: `merge-in`, `merge-stage`, `merge --continue` and `merge --abort`"); `internal/beamcli/mergeparent.go` `mergeParentBody` (the "Run `lym fabric merge-in`…" bullet).
+1. **BLOCKING, design, decision-record.md D10.**
+   - **Summary:** D10 claims no in-tent lym verb writes the code store. But tented webster Master runs `lym webster reset --to report-head` inside its own run, and that resets the code store in-process. After D8 it fails midway on a permission error, and the record neither refuses it at the tent mark nor routes it through the broker.
+   - **Evidence:**
+     - `webster-template-master.md:197-199` has Master run `lym webster reset --to report-head`.
+     - `webstercli/doc.go` (Reset section): report-head is the one reset "Master runs inside its run".
+     - `webstercli/reset.go:150` calls `fab.ResetPairCode`, with no tent check in `reset.go`.
+     - `fabricengine/destroy.go:2869` runs `resetHardTo(…f.code…)`, which writes the code store's refs and logs.
+   - **Note:** D10's list of in-tent verbs, and the support log's "only `lym fabric` write verbs", rest on no recorded search.
 
-2. **MEDIUM, design.** Location: decision-record D4 and D10.
-   - Summary: the tented LLM driver's documented repairs are refused, and the record does not say so.
-   - Its one raw-git mutation, `git -C <repo> branch -D <branch>`, hits D4's refused `branch` write forms.
-   - Its repairs through `lym fabric remove`, `prune`, `cleanup --apply`, `reconcile` and a mid-run `merge-in` hit D10's refusal.
-   - The driver runs as a strand that the host runner starts under the `loom-driver` kind, so it is confined like every shuttle LLM session.
-   - Evidence: `contracts/stencils/shed/shed-template-driver-guide.md:20-46`; `internal/loomcli/doc.go:288-292`.
-
-3. **MEDIUM, design.** Location: decision-record D10 (claim) against D8.
-   - Summary: D10 asserts that gate, card verify and the farm path write nothing in the code store, but lym's own "read-only" tree-id read writes objects there.
-   - `gitrepo.Repo.WorktreeTree` runs `read-tree HEAD`, `add -A` and `write-tree` against a temporary index. That writes blobs and trees into the common dir's `objects`.
-   - `Fabric.WorktreeTreeID` wraps it and its doc calls it a read-only tree-id read.
-   - Any in-tent caller fails once D8 drops `objects` write.
-   - The record has no evidence for its "write nothing there" claim. I could not confirm which verbs call `WorktreeTreeID` (my grep looked for the wrong name).
-   - Evidence: `internal/gitrepo/treereads.go:482-503`; `internal/fabricengine/worktreetree.go:1-4`.
-
-4. **MEDIUM, design.** Location: decision-record D10.
-   - Summary: D10's list of in-tent verbs leaves out Webster Master's bracket verbs, including `lym webster reset --to report-head`, which moves the task branch.
-   - D10 places code-store writers "on the host through the broker's gated kinds". But Master runs these verbs from its own shell, which I take to be tented (not confirmed). If so, after D8 the reset fails partway on a permission error, with no refusal and no broker route, and the record does not address it.
-   - Evidence: `contracts/stencils/webster/webster-template-master.md:198-200`; `internal/webstercli/reset.go:152` ("moved the remote task branch but not the checkout"); `internal/webstercli/fixverify.go:35` (webster verbs do run inside a tent).
-
-I created no throwaway repository.
+2. **BLOCKING, design, decision-record.md D10, with D6 and D7.**
+   - **Summary:** The merge task's darn writer is told to run `lym fabric merge-in <parent>`, `merge-stage` and `merge --continue` in its worktree. The sandboxed-role guard admits exactly those verbs for that writer. D10 refuses every `lym fabric` code-store write in a tent, so every merge task filed by `lym beam merge-parent` stops under tenting. The writer's fallback also fails:
+     - D4 refuses `git merge`.
+     - D6 refuses a commit while a merge is in progress.
+     - D7 would turn a concluding commit into a one-parent commit, dropping the merge.
+   - **Gap:** The record says nothing about this flow. It neither routes the merge verbs through a host kind nor states the loss as a bound.
+   - **Evidence:**
+     - `beamcli/mergeparent.go:154-155`.
+     - `fabriccli/doc.go` (Merge section): "A merge task's darn writer may run these verbs in its own worktree".
+     - `fabriccli/roleguard.go:302-306,373`.
+     - decision-record.md D6 line 128 and D7 line 148.
 
 **Tool calls**
 
-1. grep of object-writing git calls in gitrepo and the gate packages: to learn whether lym's own paths write the code store's objects.
-2. `webstercli/wiring.go`, `fixverify.go` and the `reset.go` tent grep: to learn whether webster verbs run inside a tent.
-3. grep of stencils for `lym fabric`/`lym webster` verbs: refused by a hook (the pattern held a `lym webster` string), so nothing was read.
-4. `gitrepo/treereads.go` `WorktreeTree` and `indexbuild.go`: to confirm what the throwaway-index tree build writes.
-5. grep of callers of the object-writing gitrepo methods: to find which fabric paths use them.
-6. `fabricengine/worktreetree.go` header and callers grep: to identify the `WorktreeTreeID` wrapper; its callers stayed unresolved.
+1. Read `fabricengine/spawn.go:30-45`, `fabriccli/fabric.go:540-555`, the loom tent branches, and the owner-archive callers. The manifest lacked the in-tent push and loom paths, which bear on D6's floor and D10.
+2. Read `fabricengine/destroy.go` `ResetPairCode` and the roleguard merge-writer lines. The manifest had only a grep line for each, and I needed what the reset writes and whether merge verbs are admitted.
+3. Read `loomcli/arbiter.go:225-250`. The manifest did not show where the arbiter's committing session runs.
+4. Grepped stencils and specs for `lym fabric` write verbs. This checked which tented roles are told to run them, for D10.
+
+I created no throwaway repositories.
