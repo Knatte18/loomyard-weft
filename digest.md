@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T12:57:35Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T12:57:57Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E5 quarry-delta-git-frozen
+
+- 12-13 12:57 board-write by ly:orch: created E5 quarry-delta-git-frozen (note)
 
 ## git-under-tent-freeze
 
