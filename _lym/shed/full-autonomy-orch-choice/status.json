@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-12-13T15:33:24Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/full-autonomy-orch-choice/_lym/landing/summary.md",
+      "at": "2026-12-13T15:40:50Z",
+      "started_at": "2026-12-13T15:33:24Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-13T15:39:34.242417153Z",
+          "end": "2026-12-13T15:39:34.261547772Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-13T15:39:34.320546374Z",
+          "end": "2026-12-13T15:40:49.708931435Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-13T15:40:49.757214192Z",
+          "end": "2026-12-13T15:40:49.760345596Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-13T15:40:49.811478001Z",
+          "end": "2026-12-13T15:40:49.938320543Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-13T15:40:49.985566781Z",
+          "end": "2026-12-13T15:40:49.985732131Z"
+        }
+      ]
     }
   ],
   "product": {
