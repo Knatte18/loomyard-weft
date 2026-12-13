@@ -1,0 +1,13 @@
+---
+round: 1
+focus:
+  - "D10 and D4 against the flows where a tented LLM session itself writes the code store: settle which agent-run paths exist today (read `internal/fabriccli/doc.go` on the merge task's darn writer running `merge-in`, `merge-stage`, `merge --continue` and `merge --abort`, `internal/beamcli/mergeparent.go`, parent-align's conflict session, and the arbiter-fix and webster stencils that commit or reset) and what each does once D6, D8 and D10 apply, including a commit that concludes a merge."
+  - "D7 and D6 host execution against what the tent can still write (the worktree, the index, the admin dir): settle what host `git add`, the tree written from the index and `reset --hard` checkout can be made to run, read or commit, and whether each check the facts rest on (the embedded repository or gitlink rule, filters and attributes, in-progress state) still holds at the time of the host command and for index content the request's pathspecs never named."
+  - "D4 hooks in the tent: settle what environment and message file the shim gives `pre-commit` and `commit-msg`, how that meets D4's own refusal of forwarded subcommands run with location variables set (a hook that runs `git add`), how a hook's changes to the index or message reach the host commit, and what happens to hooks such as `prepare-commit-msg`. The git behaviour relied on needs its observed result and pin."
+  - "D4's table against the board entry's demand that programs calling git themselves keep working: settle whether commands that pass through or are refused include one that agents, lym's in-tent verbs, gate tiers without the shim, or tools run in the code store and that writes objects, refs or logs under D8, and whether D10's claim about the in-tent verbs rests on recorded evidence."
+  - "D1, D2, D3 and D6 facts the design rests on: settle which are stated with evidence and which are asserted or left open, for example how the shim stays first on PATH under each engine, how the code store variable and each worktree kind's own branch are obtained from lym's records, and the git writes named in Constraints."
+  - "The acceptance criteria's latency figure and end-to-end tests: settle whether the measurement can be made by this run (where a tented worktree running the changed binary and approved policy exists, against Open risks on the tenter version and `_tenter/` approval) and what evidence shows the pass-through `git rev-parse HEAD` reaches the shim."
+---
+
+Seed for round 1. The entry carries no `bug` label, so the rubric's bug-record item does not apply.
+The points above are places to look, not findings; the rest of the record remains open to review.
