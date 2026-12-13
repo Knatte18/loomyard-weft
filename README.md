@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-13 14:59 UTC; every age below is as of then.
+Rendered 2026-12-13 15:00 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -46,10 +46,10 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | E1 |  | `parked` **Give a tented Codex session a chatgpt trusted route**<br>• **Parked**: Codex is disabled; not now (operator, 2026-12-11)<br>• chatgpt route, base URL on the command line, pinned token file under a placeholder lym fills | [`tented-codex-route`](design-tented-codex-route.md) |  | 2d<br>2d | codex, shuttle |
-| E2 |  | **Run quarry delta git through gitexec and the tent freeze** | [`git-under-tent-f-followup-1aebb4`](design-git-under-tent-f-followup-1aebb4.md) |  | 2h<br>24m | git, quarry |
-| E5 |  | **Mirror tenter's autorun and Go cache policy into lym's agent policy** | [`autorun-files-read-only-policy`](design-autorun-files-read-only-policy.md) |  | 1h<br>1m |  |
+| E2 |  | **Run quarry delta git through gitexec and the tent freeze** | [`git-under-tent-f-followup-1aebb4`](design-git-under-tent-f-followup-1aebb4.md) |  | 2h<br>25m | git, quarry |
+| E5 |  | **Mirror tenter's autorun and Go cache policy into lym's agent policy** | [`autorun-files-read-only-policy`](design-autorun-files-read-only-policy.md) |  | 1h<br>2m |  |
 
-## [P0 Root: entries under no project](project-root.md) (11)
+## [P0 Root: entries under no project](project-root.md) (10)
 
 Owner `neve`
 
@@ -59,7 +59,7 @@ Owner `neve`
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T1 | **Capture the goroutine stacks of a stalled pusher before the takeover ends it** | [`pusher-stall-stack-capture`](design-pusher-stall-stack-capture.md) | darn · light | landing · Finalize | neve | `B [2]` | 2h<br>25m | board, fabric |
 | T3 | **Prove the kwinplace session-bus back channel live** | [`kwinplace-no-use-followup-7ae50c`](design-kwinplace-no-use-followup-7ae50c.md) | darn · driver | Darn-Write | neve | `A [1]` | 1d<br>1d | reed |
-| T4 | **Split lym report cost by role and model** | [`cost-report-role-model`](design-cost-report-role-model.md) | darn · light | Code-Burler-Review | neve | `B [2]` | 7m<br>7m |  |
+| T4 | **Split lym report cost by role and model** | [`cost-report-role-model`](design-cost-report-role-model.md) | darn · light | Code-Burler-Review | neve | `B [2]` | 8m<br>8m |  |
 
 ### Draft (1)
 
@@ -73,13 +73,12 @@ Owner `neve`
 | --- | --- | --- | --- | --- | --- | --- |
 | R1 | L | `parked` **Probe a Codex session web call before a Codex web hook**<br>• **Parked**: Codex is disabled; not now (operator, 2026-12-11) | [`codex-web-hook-probe`](design-codex-web-hook-probe.md) |  | 7d<br>5d | codex, claude |
 
-### Bugs (3)
+### Bugs (2)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | B1 |  | **Confirm LYM_STATE_HOME is still read now the area is gone** | [`state-home-after-area`](design-state-home-after-area.md) |  | 3m<br>3m | cwd |
 | B2 |  | **Refuse a newly written deploy@ autonomy cell instead of accepting it silently** | [`deploy-cell-silent-accept`](design-deploy-cell-silent-accept.md) |  | 3m<br>3m | dobby, config |
-| B3 |  | **Split the EndProcess bullet in PATTERN-child-processes.md** | [`child-processes-bullet`](design-child-processes-bullet.md) |  | 3m<br>3m | pattern |
 
 ### Enhancements (2)
 
