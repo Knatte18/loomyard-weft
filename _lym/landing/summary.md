@@ -1,53 +1,45 @@
-# Remove the closed area and the lym area verb
+# Remove the closed area and the `lym area` verb
 
-The closed area was one confinement around a hub's tmux server and every process under it, lym included.
-A supervisor outside the area answered a fixed set of requests.
-The operator dropped it in favour of confining each LLM session, and the code lym runs, through `shuttle.tenting` (`internal/tenting`).
-This change removes the area from the code.
-`shuttle.tenting` and `lym tenter` are unchanged.
+The closed area, one confinement around a hub's tmux server and every process under it, is removed.
+It was dropped in favour of confining each agent session, and the code `lym` runs, through `shuttle.tenting`,
+so the area is no longer to exist in the code.
+`shuttle.tenting` and `lym tenter` are unchanged;
+tenting stays off by default and, as the README says, is not supported yet.
 
 ## What goes
 
-- `internal/areacli` and `internal/areaengine`, with the `lym area` verb and its `lym area slack setup` subcommand.
-- The `area` config module (`area.enabled`, `area.grants`), its template and grant list,
-  and the per-machine area file with its loading and registration.
-- Every branch taken only inside an area or over an area hub.
-  Each now takes the path a process outside every area always took:
-  - the root pre-run's area guard and its exempt-verb list;
-  - the hub and told-directory guards (`lymcwd.InstallHubGuard`, `cliwire.InstallToldDirGuard`);
-  - the area GitHub token and the memory capper that went through the supervisor;
-  - the area hub registry in `hubregistry`, and `machinecli`'s area-hub refusal and skip;
-  - creel's record-only geometry for area hubs, with `Startable` and `OtherArea`;
-  - the Slack relay through the supervisor and the beneath reads of an area hub's files;
-  - the host form of `lym reed attach` and the window, hibernate and deploy requests to the supervisor;
-  - reed's area boot and the shell started from the area's rc file;
-  - the area config directories in the Claude and Codex engines;
-  - the area temp root in `lymtemp`;
-  - the "session narrowed to one pair" checks in `runpusher`, `tendercli`, `loomcli` and `gatecli`.
-    Only an area session was ever narrowed.
-- `internal/testkit/prockit`, whose recordings only the area's tests read.
-- `docs/area-contract.md`, `PATTERN-closed-area` and its background,
-  and every passage in the README, `docs/`, the pattern backgrounds, the glossary and the orch exit stencil that described the area as live.
+- `internal/areacli`, `internal/areaengine` and the `lym area` verb.
+- The `area` config module with `area.enabled`, the per-machine area file and grant list, and the area registry of hubs.
+- Every inside-an-area and over-an-area-hub branch, among them in creel, Slack, reed, GitHub token lookup, Claude
+  account launch, process scoping and the landing deploy.
+  Those paths now do what a process outside any area did.
+- `docs/area-contract.md`, `PATTERN-closed-area` and the area's mentions in the README, `docs/` and the pattern files.
+  Research reports under `docs/research/` stay as dated records.
+
+The symlink-free open and dial that creel still needs moves to a new package, `internal/beneath`.
+The refusal to start a hub daemon from inside a tent stays, as `hubgeom.RefuseHubDaemonInTent`.
 
 ## Design decisions
 
-- **Beneath opens move to `internal/beneath`.**
-  `creelengine.DialSocket` still dials a hub's creel socket without following a link under the creel root,
-  so the opens and dials that do this leave the area engine as `beneath.Open` and `beneath.Dial`.
-  The other beneath helpers served only area hubs and go.
-- **Leftover area run settings are dropped, not refused.**
-  `configreg.PrepareRunSettings` refuses an unregistered module.
-  A hub that still holds `area` run settings in a profile or entry would otherwise fail, so a `removedModules` set drops them unread.
-  A leftover `area.yaml` in a hub's config directory needs nothing:
-  no loader or reconcile walks an unregistered module's file.
-- **The `deploy` stop action leaves the settlement table.**
-  Only `lym area deploy` took it.
-  `Module.WriteNotice` goes too, since only the area's switch used it.
-- **Research reports stay as dated records.**
-  Only the preambles and index entries of the studies the area acted on now name its removal.
-  `landlock-cost-2026-12` and `area-outside-needs-survey` become `declined`.
+- **Leftover settings do not break a hub.**
+  Run settings for the `area` module are dropped unread, where any other unknown module is refused.
+- **The `deploy` stop action leaves the settlement table,** since only `lym area deploy` took it.
+  A `deploy@…` entry in `beam.autonomy_cells` is skipped instead of refused, so an old one blocks no config write.
+- **`area.enabled` is no longer read.**
+  A hub that had it on now starts with no area around it, and nothing takes the area's place by default.
+
+## To check by hand
+
+- Code that only the area used may still be left without a user.
+  Helpers were deleted on that ground in several packages, `configengine`, `runproc` and `proc` among them.
+  `LYM_STATE_HOME`, which the area set, is still read in `internal/standalonestate`; confirm that it should stay.
+- The skip that keeps a leftover `deploy` override from refusing config writes
+  (`internal/dobbyengine/autonomycells.go`) also accepts a newly written `deploy@…` entry without a word;
+  confirm that this is acceptable.
+- `pattern/PATTERN-child-processes.md`, under "Run process owner", has the `EndProcess` bullet run into the end of
+  the `EndSubject` line, so it does not render as its own bullet.
 
 ## Merge danger
 
 **Door:** two-way
-**Blast radius:** cli
+**Blast radius:** `lym`
