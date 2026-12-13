@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T17:15:57Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T17:20:38Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T11 burler-audit-shell-var-dir
 
+- 12-13 17:20 board-write by ly:orch: changed T11 burler-audit-shell-var-dir: profile none → light, recipe none → darn
 - 12-13 17:15 board-write by ly:orch: changed T11 burler-audit-shell-var-dir: handle B3 → T11, kind note → task, status none → draft
 
 ## T10 fixer-commit-staged-sweep
