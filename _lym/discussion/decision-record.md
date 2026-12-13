@@ -39,4 +39,15 @@ A test reproduces the stuck holder with a fake clock or a blocked push and shows
 
 ## Open risks
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 1: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-1-review.md; fixer report: _lym/reviews/code/round-1-fixer-report.md.
+  - landing-holder-exempt-from-liveness (class scope, severity MEDIUM, open in rounds 1)
+  - missing-holder-record-silent-noop-takeover (class design, severity MEDIUM, open in rounds 1)
+  - no-test-takes-over-real-lock (class scope, severity MEDIUM, open in rounds 1)
+  - racing-newcomers-end-fresh-holder (class design, severity MEDIUM, open in rounds 1)
+  - stall-cause-not-found-or-fixed (class scope, severity BLOCKING, open in rounds 1)
+  - unendable-holder-spawns-without-backoff (class design, severity MEDIUM, open in rounds 1)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
