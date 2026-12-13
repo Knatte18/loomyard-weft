@@ -208,7 +208,7 @@
       "isolated": false,
       "brief": "Batch triage by quiet period and run end, not by a fixed wait from each note",
       "body": "## Seen\n\nUnder `beam.triage_cadence: batch` a covered note waits `beam.triage_batch_min` from its own creation before a line lists it.\nA driver or run that files ten notes over forty minutes splits them across several lines,\nwhile a lone note still waits the full window.\nCadence `immediate` splits a burst at once, so neither setting waits for a burst to end.\n\n## Idea\n\n- A line goes once no covered note has been filed for a quiet period, a new key such as `beam.triage_quiet_min`, default 5,\n  in place of the wait from each note's creation; `beam.triage_batch_count` still sends a line at once.\n- A note filed by a run that is still in flight waits until that run lands, stops or is cancelled,\n  so a run's follow-up notes reach triage in one line; the run's quiet period does not apply to them.\n- Notes filed outside any run, by the operator or the orch, follow the quiet period alone.\n- `beam.triage_batch_min` goes, or becomes a cap on how long a note waits in total; the run decides which and writes it in the docs.\n",
-      "status": "starting · Worktree-Create",
+      "status": "running · Darn-Write",
       "created": "2026-12-13T16:23:57Z",
       "revised": "2026-12-13T17:13:07Z",
       "released": "2026-12-13T17:23:51Z",
@@ -398,7 +398,7 @@
       "isolated": false,
       "brief": "",
       "body": "Imported from [issue #449](https://github.com/Knatte18/loomyard/issues/449).\n\n## What happened\n\nA plan card asked a tmux-tier test to set `claude.keep_warm_cap` to a few seconds, and the claude config refuses a cap under 60 seconds.\nThe test therefore waits out several 60-second caps.\nThe friction note:\n\n\u003e The card asks for `claude.keep_warm_cap` of a few seconds, but the claude config refuses a cap under 60 seconds.\n\u003e The test therefore waits out five 60-second caps and takes about 310 seconds, far over tier2's 60-second package budget.\n\u003e A `gate.package_budget_exempt` entry for `internal/creelcli` is a guard key only the parent can set.\n\n`Weave` then halted `blocked` (`escalation-to-human`):\n\n```\nset gate.package_budget_exempt for github.com/Knatte18/loomyard/internal/creelcli with budget_sec 400 via lym config gate: TestSmokeTentedCallerReachesReedOnlyThroughTheBroker runs about 310s, since claude.keep_warm_cap accepts no value under 60s, and the tier2 package budget is 60s\n```\n\n## Why it is abnormal\n\nThe keep-warm path has no test seam, so a test of it cannot fit the tier budget and needs a parent's exemption.\nThe plan passed its review with a config value that lym refuses, so the conflict surfaced only at implementation.\n\n## What to do\n\n- Give the keep-warm cap a test seam that lets a test shorten it without opening the 60-second floor to configuration.\n- Have plan review check a card's config values against the config's own limits.\n\nProvenance: tented-verbs-via-broker/weaver-11-broker-docs-pattern-tmux-a1.md, tented-verbs-via-broker/loom-halt.md\n",
-      "status": "running · Darn-Write",
+      "status": "running · Code-Burler-Review",
       "created": "2026-12-13T17:13:27Z",
       "revised": "2026-12-13T17:15:03Z",
       "released": "2026-12-13T17:20:40Z",
@@ -458,22 +458,51 @@
     },
     {
       "id": 2795,
-      "handle": "E3",
+      "handle": "T3",
       "slug": "triage-release-at-full",
       "title": "Release triaged tasks in the triage step where the orch holds the release",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "enhancement",
         "dobby",
         "orch"
       ],
       "issues": [],
-      "depends_on": [],
+      "recipe": "darn",
+      "depends_on": [
+        "triage-quiet-period"
+      ],
       "isolated": false,
       "brief": "Skip the draft offer round trip for triage drafts at full autonomy.",
       "body": "## Seen\n\nAt autonomy `full` a triage line asks the orch to bundle notes into draft tasks and release none,\nsince each comes back as the autonomy module's draft offer (`internal/dobbyengine/triage.go`).\nThe offer goes out only once no waiting offer has changed for `offerQuietWindow` (10 minutes), capped at three windows\n(`internal/autonomyengine/release.go`).\nAt `full` the `release-draft` row gives the release to the orch anyway, so the second step only delays it:\non 2026-12-13 four triaged drafts sat unreleased until the operator asked why.\n\n## Idea\n\nWhere the `release-draft` row gives the orch the release at the worktree's level,\nthe triage line asks the orch to release each task it makes in the same step,\nafter setting the waits the draft offer would name: each open task that shares a module label with it and runs or stands released,\nand each other draft from the same line that shares one.\nThe line names those waits, as the draft offer does today, so the orch need not work them out.\nThe draft offer still covers drafts made outside triage, and every level where the row reads `operator`.\n",
       "created": "2026-12-13T17:24:01Z",
-      "revised": "2026-12-13T17:24:01Z"
+      "revised": "2026-12-13T17:25:24Z",
+      "released": "2026-12-13T17:25:26Z",
+      "profile": "light"
+    },
+    {
+      "id": 2796,
+      "handle": "T12",
+      "slug": "dobby-start-board-lock-retry",
+      "title": "Dobby retries a start that failed on a held board lock instead of mailing the orch",
+      "kind": "task",
+      "labels": [
+        "bug",
+        "dobby",
+        "board"
+      ],
+      "issues": [],
+      "recipe": "darn",
+      "depends_on": [
+        "triage-release-at-full"
+      ],
+      "isolated": false,
+      "brief": "A transient board-lock failure at task start needs no orch step.",
+      "body": "## Seen\n\nOn 2026-12-13 the dobby failed to start three freshly released tasks (broker-test-tenter-store, fixer-commit-staged-sweep, triage-quiet-period) with:\n\n\u003e batten run: the catch-up failed: board: a held board lock deferred the push of the commit, and the board is still ahead of origin: run `lym board sync`, then re-run the verb\n\nEach came to the orch as a notice, and each start went through once the orch ran `lym board sync` and `lym batten run \u003cslug\u003e`.\nThe lock was held by the orch's own release writes a moment before, so the failure is transient and the way forward is mechanical.\n\n## Idea\n\nWhen a start fails on this cause, the dobby runs the board sync itself and retries the start on its next tick,\nand mails the orch only when the retry fails again.\n",
+      "created": "2026-12-13T17:25:11Z",
+      "revised": "2026-12-13T17:25:28Z",
+      "released": "2026-12-13T17:25:29Z",
+      "profile": "light"
     }
   ],
   "prime_owner": "neve",

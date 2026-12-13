@@ -1,6 +1,8 @@
 # Release triaged tasks in the triage step where the orch holds the release
 
-`triage-release-at-full` · Note · enhancement, dobby, orch
+`triage-release-at-full` · Task · enhancement, dobby, orch
+
+Depends on: [`triage-quiet-period`](design-triage-quiet-period.md)
 
 ## Seen
 
