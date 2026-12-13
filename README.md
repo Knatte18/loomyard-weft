@@ -63,19 +63,14 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 
 Owner `neve`
 
-### Running (3)
+### Running (4)
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T1 | **Expire the archive/ tags of weft on origin** | [`weft-archive-tag-expiry`](design-weft-archive-tag-expiry.md)<br>[Sketch](decision-weft-archive-tag-expiry.md) | raddle | starting · Worktree-Create | neve |  | 1d<br>0m | fabric, pattern |
 | T3 | **Prove the kwinplace session-bus back channel live** | [`kwinplace-no-use-followup-7ae50c`](design-kwinplace-no-use-followup-7ae50c.md) | darn · driver | Darn-Write | neve | `A [1]` | 1d<br>1d | reed |
 | T8 | **Let a hub turn the source format step off with gate.format** | [`gate-format-switch`](design-gate-format-switch.md) | darn · light | landing · Finalize | neve | `A [1]` | 22m<br>22m | gate, config, docs |
 | T9 | **A queued session command is resent and runs twice**<br>• Shuttle reads a /compact queued behind a running turn as taken for a prompt, and creel resends it | [`queued-compact-resent`](design-queued-compact-resent.md) | darn · light | Code-Burler-Fix | neve | `B [2]` | 15m<br>14m | shuttle, creel, claude |
-
-### Ready (1)
-
-| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Expire the archive/ tags of weft on origin** | [`weft-archive-tag-expiry`](design-weft-archive-tag-expiry.md)<br>[Sketch](decision-weft-archive-tag-expiry.md) | raddle |  | 1 |  | 1d<br>0m | fabric, pattern |
 
 ### Research (1)
 
