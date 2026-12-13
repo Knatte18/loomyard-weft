@@ -3,8 +3,9 @@
 The important events of the 24 hours up to 2026-12-13T15:00:26Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T6 sandbox-hub-writes-from-runs
+## sandbox-hub-writes-from-runs
 
+- 12-13 15:00 run-start by ly:DOBBY: started the run's first pass
 - 12-13 15:00 board-write by ly:orch: changed T6 sandbox-hub-writes-from-runs: released, status draft → none
 - 12-13 15:00 board-write by ly:orch: changed T6 sandbox-hub-writes-from-runs: profile none → light, recipe none → darn
 - 12-13 15:00 board-write by ly:orch: changed T6 sandbox-hub-writes-from-runs: handle F1 → T6, kind note → task, status none → draft
