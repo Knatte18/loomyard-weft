@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T13:11:01Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T13:11:05Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## agents-never-write-autorun-files
+
+- 12-13 13:11 run-start by ly:DOBBY: started the run's first pass
+- 12-13 13:10 run-start by ly:DOBBY: started the run's first pass
+- 12-13 12:26 board-write by ly:orch: changed T7 agents-never-write-autorun-files: released, status draft → none
+- 12-13 12:26 board-write by ly:orch: changed T7 agents-never-write-autorun-files: depends_on, handle E2 → T7, kind note → task, status none → draft
+- 12-13 12:26 board-write by ly:orch: changed E2 agents-never-write-autorun-files: profile none → light, recipe none → darn
+- 12-13 11:55 board-write by ly:orch: created E2 agents-never-write-autorun-files (note)
 
 ## git-under-tent-freeze
 
@@ -19,14 +28,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 11:32 board-write by ly:orch: changed T6 git-under-tent-freeze: profile none → solid, project none → closed-area, recipe none → darn
 - 12-13 11:32 board-write by ly:orch: changed T6 git-under-tent-freeze: handle E4 → T6, kind note → task, status none → draft
 - 12-13 11:32 board-write by ly:orch: changed E4 git-under-tent-freeze: body, triage_skip
-
-## agents-never-write-autorun-files
-
-- 12-13 13:10 run-start by ly:DOBBY: started the run's first pass
-- 12-13 12:26 board-write by ly:orch: changed T7 agents-never-write-autorun-files: released, status draft → none
-- 12-13 12:26 board-write by ly:orch: changed T7 agents-never-write-autorun-files: depends_on, handle E2 → T7, kind note → task, status none → draft
-- 12-13 12:26 board-write by ly:orch: changed E2 agents-never-write-autorun-files: profile none → light, recipe none → darn
-- 12-13 11:55 board-write by ly:orch: created E2 agents-never-write-autorun-files (note)
 
 ## queued-compact-resent
 
