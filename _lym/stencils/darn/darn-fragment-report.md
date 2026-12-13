@@ -1,7 +1,7 @@
 <!-- This is the darn writer's report passage, for a run whose darn.report_dir is set.
      internal/darnengine's DarnTable reads it for the writer's engine, fills report_dir, report_path and report_index,
      and appends it to the writer prompt's Step 4 list; an empty darn.report_dir leaves it out.
-lym-stencil: sha256=d4703d9e7d790ea17e4f291763f59ad5f185f44edd700b60123519bc20e75ace build=d6e8432b9b816b70a46a9bd16601c4dae3789c6e time=2026-12-05T14:44:14Z -->
+lym-stencil: sha256=8583abeaf837286adc6d014ecaa26d6196ede805c985af010f66c83a03d3e7d3 build=16bb18d2fe4870327e3f64daf5c9c9294f345856 time=2026-12-13T16:12:50Z -->
 
 ## The report this run commits
 
@@ -11,6 +11,13 @@ When the index `{{.report_index}}` defines a report preamble, open the report wi
 Nothing has acted on the study yet, so a status in either place is `open`, and an outcome in either place opens `open`.
 Commit it on the task branch like any other change; a run whose task asks for no other change commits the report alone.
 The change description summarizes the report and names its path.
+
+When the task carries the `research` type label, file one follow-up note on the board once the report is committed,
+so its result reaches the operator instead of drowning among the run lines.
+The note carries the type label `feature`, and its slug is this task's slug followed by `-decisions`,
+so a later spawn rewrites the same note.
+Its body names the report's path and each of its findings that asks for a decision.
+Make it wait on this task with `lym board set-deps`, so it waits until the report lands.
 
 The task's body says who runs each trial program it asks for, and from which directory: follow it.
 The body lifts a standing rule of yours for those programs only by naming it.

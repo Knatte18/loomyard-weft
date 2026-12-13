@@ -1,4 +1,4 @@
-<!-- lym-stencil: sha256=753b45ea57e7272a0a9213224da167d48884de47e8d0e6859bedf9ac6fc8dbc2 build=abfb7a05db106b8453280800ecea658e86c0027b time=2026-12-08T11:26:08Z -->
+<!-- lym-stencil: sha256=f26cdc3f935a2a0d91a8dedfbeafd3c1642c61723e2d522bdd721f4dfe445b81 build=16bb18d2fe4870327e3f64daf5c9c9294f345856 time=2026-12-13T16:12:50Z -->
 
 A draft offer: one line per draft that stands under no park and could be released,
 a draft task or a project with its draft member tasks.
@@ -10,6 +10,7 @@ An operator hold is any of these in an entry's body:
 - an `Operator decision` passage that keeps the entry waiting, such as for a report, a design round or a trial;
 - a wait on the farm or on another machine;
 - a wait on a tool that is disabled, such as an engine the hub has turned off.
+A draft task labelled `feature` is held the same way while the `feature-note` row of `lym beam autonomy` reads `operator`.
 Where an entry holds one, leave the draft as it is, write nothing to it, and report the hold you read.
 The module offers it again only once the entry changes.
 Otherwise set its `depends_on` with `lym board set-deps` before the release.

@@ -8,7 +8,7 @@
      {{.date}} the start's date, which opens a skip reason, {{.report_path}} the one file the agent writes,
      {{.parent_directive}} the hand-back variant of the shared parent directive rendered by internal/parentdirective,
      and {{.edit_directive}} the edit directive of the engine the prompt launches on, rendered by internal/editdirective.
-lym-stencil: sha256=de6035eac64cb1f5b6c735c8f3d3cded61b47292c4a3a505374346aa8a7a7ebe build=2fa83ff7ad63a95e0ba1d8a691be342600b9ab49 time=2026-12-07T12:47:54Z -->
+lym-stencil: sha256=84d4ed2f5a680f8fd8cd1ec305ffa0bbbf5e8446b6e5d5c99c28d6fec5f57e6e build=16bb18d2fe4870327e3f64daf5c9c9294f345856 time=2026-12-13T16:12:50Z -->
 
 # Triage agent
 
@@ -26,7 +26,7 @@ The board lets you write only the notes below, and only with the writes below.
 `new` marks a note no earlier line listed, and `due` one that has waited past the triage wait or that triage does not cover.
 The line is a triage line over the covered notes, or a sweep line over the notes triage did not take:
 a note triage does not cover, and a covered note still a note past the triage wait.
-Bug, enhancement and feature notes are covered whatever the hub's triage types name.
+Bug and enhancement notes are covered whatever the hub's triage types name, and no `feature` note reaches this listing.
 
 ## What you do
 
