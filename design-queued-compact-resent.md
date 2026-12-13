@@ -1,6 +1,6 @@
 # A queued session command is resent and runs twice
 
-`queued-compact-resent` · Task · bug, shuttle, creel, claude
+`queued-compact-resent` · Task · bug, shuttle, creel, claude · starting · Worktree-Create
 
 ## Seen
 
