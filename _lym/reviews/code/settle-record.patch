@@ -1,0 +1,833 @@
+diff --git a/internal/lymdirs/dirs.go b/internal/lymdirs/dirs.go
+index 88a6c00d9..1cfac9f69 100644
+--- a/internal/lymdirs/dirs.go
++++ b/internal/lymdirs/dirs.go
+@@ -103,6 +103,8 @@ const HandOverDirName = "hand-over"
+ // PusherDirName is the directory under the hub's board-level `.lym` that holds the pusher locks and their holder records.
+ // It holds, per push target, the lock the target's one background pusher holds while it runs,
+ // and the record of the process holding it.
++// It also holds the file the target's pushers write their standard error to,
++// and the copy of it a takeover keeps from a stalled holder.
+ const PusherDirName = "pusher"
+ 
+ // PushLedgerDirName is the directory under the hub's board-level `.lym` that holds the ledger of owed pushes.
+diff --git a/internal/proc/doc.go b/internal/proc/doc.go
+index 8f32ffce7..87d7d5611 100644
+--- a/internal/proc/doc.go
++++ b/internal/proc/doc.go
+@@ -27,8 +27,8 @@
+ // On Windows TreeSample, ResidentInCgroup, ListProcesses, ListStats and PIDsWithEnv return errors.ErrUnsupported.
+ // ReadProcess is false there.
+ // IsAncestor walks the parent pids of a process snapshot there instead of /proc.
+-// SignalProcess only kills, and SignalGroup returns ErrNoProcessGroup.
+-// SignalProcess and SignalGroup return the raw syscall error.
++// SignalProcess only kills, SignalGroup returns ErrNoProcessGroup and QuitProcess returns errors.ErrUnsupported.
++// SignalProcess, SignalGroup and QuitProcess return the raw syscall error.
+ // CreationTime is the exception: it reads a process's creation time by pid on Windows, where StartTime is unreadable.
+ // Elsewhere it is always the zero time and false.
+ //
+diff --git a/internal/proc/proc_linux.go b/internal/proc/proc_linux.go
+index c720f76a0..159d401af 100644
+--- a/internal/proc/proc_linux.go
++++ b/internal/proc/proc_linux.go
+@@ -303,6 +303,13 @@ func SignalGroup(pgid int, kill bool) error {
+ 	return syscall.Kill(-pgid, signalFor(kill))
+ }
+ 
++// QuitProcess sends SIGQUIT to the process identified by pid.
++// On SIGQUIT a Go program prints its goroutine stacks and exits.
++// It returns the raw syscall error, so a caller tells syscall.ESRCH (already gone) from a real failure.
++func QuitProcess(pid int) error {
++	return syscall.Kill(pid, syscall.SIGQUIT)
++}
++
+ // signalFor returns SIGKILL when kill is set and SIGTERM otherwise.
+ func signalFor(kill bool) syscall.Signal {
+ 	if kill {
+diff --git a/internal/proc/proc_windows.go b/internal/proc/proc_windows.go
+index c35232c01..ad8485dc4 100644
+--- a/internal/proc/proc_windows.go
++++ b/internal/proc/proc_windows.go
+@@ -121,6 +121,11 @@ func SignalProcess(pid int, kill bool) error {
+ 	return errors.ErrUnsupported
+ }
+ 
++// QuitProcess always reports errors.ErrUnsupported, since Windows has no SIGQUIT.
++func QuitProcess(pid int) error {
++	return errors.ErrUnsupported
++}
++
+ // SignalGroup always reports ErrNoProcessGroup on Windows, where a process group cannot be signalled.
+ func SignalGroup(pgid int, kill bool) error {
+ 	return ErrNoProcessGroup
+diff --git a/internal/proc/process.go b/internal/proc/process.go
+index d45953ea6..3db6210be 100644
+--- a/internal/proc/process.go
++++ b/internal/proc/process.go
+@@ -1,7 +1,11 @@
+-// process.go declares the process-listing type every platform shares; ListProcesses itself is per-platform.
++// process.go declares the process-listing types and the SIGQUIT dump header every platform shares.
++// ListProcesses itself is per-platform.
+ 
+ package proc
+ 
++// QuitDumpHeader is the header of the goroutine dump a Go program prints on SIGQUIT.
++const QuitDumpHeader = "SIGQUIT: quit"
++
+ // Process is one process with its identity, executable, working directory and command line.
+ type Process struct {
+ 	// PID is the process id.
+diff --git a/internal/runproc/doc.go b/internal/runproc/doc.go
+index 4ab2d3d7d..54bd9ce2e 100644
+--- a/internal/runproc/doc.go
++++ b/internal/runproc/doc.go
+@@ -30,7 +30,7 @@
+ // Where no start time can be read, as on Windows, a record with an empty start time lives while its pid runs.
+ // Owners lists every owner directory the same way.
+ //
+-// End, EndSparing, EndRole, EndRecord and EndSubject are the only ways registered processes are ended;
++// End, EndSparing, EndRole, EndRecord, EndSubject and QuitRecord are the only ways registered processes are signalled;
+ // End is the base sequence.
+ // For an owner's live records, leaving out the caller and its ancestors, End reads every process once.
+ // It then sends SIGTERM to each recorded leader's group and each recorded non-leader by pid.
+@@ -56,11 +56,16 @@
+ // It leaves every teardown child alone.
+ // In the subject's own pass it also leaves alone what serves the whole hub:
+ // the board syncs, the detached pushes, the Slack relay and the farm listener.
++// QuitRecord sends SIGQUIT to one live record under an owner, that process alone.
++// It waits up to `endGrace` for the process to exit.
++// Once it has exited, QuitRecord runs the caller's exit hook and then ends the group and the processes below it.
++// A Go program prints its goroutine stacks to its standard error on SIGQUIT,
++// so a caller that ends a stalled process captures where it was blocked by a QuitRecord before its EndRecord.
+ // EndProcess runs the same sequence on one unregistered pid.
+ // It serves the orphans `lym tender reap` ends and those the Hardener sandbox reaper ends under a sandbox root.
+ //
+ // On Windows no start time can be read and no group can be signalled.
+-// End, EndSparing, EndRole, EndRecord, EndSubject and EndProcess therefore signal nothing.
++// End, EndSparing, EndRole, EndRecord, EndSubject, QuitRecord and EndProcess therefore signal nothing.
+ //
+ // The package imports only the standard library and these internal packages:
+ // `internal/proc`, `internal/state`, `internal/logger` and `internal/lymcwd`.
+diff --git a/internal/runproc/end.go b/internal/runproc/end.go
+index 1f88d3ab5..c59a7a92f 100644
+--- a/internal/runproc/end.go
++++ b/internal/runproc/end.go
+@@ -1,5 +1,6 @@
+ // end.go implements the one end sequence of a run's processes.
+ // It holds End, EndSparing, EndRole, EndRecord and EndSubject for an owner's registered processes.
++// QuitRecord asks one of them for its goroutine stacks before an end.
+ // It also holds EndProcess for one unregistered pid.
+ 
+ package runproc
+@@ -11,6 +12,7 @@ import (
+ 	"slices"
+ 	"strconv"
+ 	"strings"
++	"syscall"
+ 	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/logger"
+@@ -85,6 +87,21 @@ func EndRecord(dir, owner string, pid, callerPID int) ([]Ended, error) {
+ 	return productionEnder().end(dir, owner, callerPID, endsOnlyPID(pid))
+ }
+ 
++// QuitRecord sends SIGQUIT to the live process registered under owner with the given pid, and to that process alone.
++// It then waits up to the grace for the process to exit.
++// A Go program prints its goroutine stacks to its standard error and exits on SIGQUIT,
++// so the quit shows where a stalled process was blocked.
++// Once the process has exited, it calls onExit and then ends the group and the processes below it as End ends them.
++// No record names them by then.
++// onExit is the caller's chance to read what the process wrote, before those ends take their time.
++// It never signals callerPID or its ancestors.
++// It returns each process that exited or was ended and, when some survive SIGKILL, a *SurvivorsError.
++// A process still running after the grace, and the processes below it, are left for EndRecord.
++// On Windows, which has no SIGQUIT, it signals nothing.
++func QuitRecord(dir, owner string, pid, callerPID int, onExit func()) ([]Ended, error) {
++	return productionEnder().quitRecord(dir, owner, pid, callerPID, onExit)
++}
++
+ // EndSubject ends every process this machine runs for a subject that another machine now owns.
+ // subject is the owner the subject's own processes register under: a beam's slug, or HubOwner for the hub's root.
+ // runs are the owners of the runs the subject holds.
+@@ -159,6 +176,7 @@ type ender struct {
+ 	isAncestor    func(pid int) bool
+ 	signalProcess func(pid int, kill bool) error
+ 	signalGroup   func(pgid int, kill bool) error
++	quitProcess   func(pid int) error
+ 	sleep         func(time.Duration)
+ 	now           func() time.Time
+ 	goos          string
+@@ -172,6 +190,7 @@ func productionEnder() ender {
+ 		isAncestor:    proc.IsAncestor,
+ 		signalProcess: proc.SignalProcess,
+ 		signalGroup:   proc.SignalGroup,
++		quitProcess:   proc.QuitProcess,
+ 		sleep:         time.Sleep,
+ 		now:           time.Now,
+ 		goos:          runtime.GOOS,
+@@ -260,6 +279,59 @@ func (e ender) end(dir, owner string, callerPID int, ends func(Record) bool) ([]
+ 	return ended, nil
+ }
+ 
++func (e ender) quitRecord(dir, owner string, pid, callerPID int, onExit func()) ([]Ended, error) {
++	skip := func(candidate int) bool { return candidate == callerPID || e.isAncestor(candidate) }
++	if e.goos == "windows" || skip(pid) {
++		return nil, nil
++	}
++	records, err := e.recordLister().list(dir, owner)
++	if err != nil {
++		return nil, err
++	}
++	at := slices.IndexFunc(records, func(record Record) bool { return record.PID == pid })
++	if at < 0 {
++		return nil, nil
++	}
++	target := watched{pid: pid, startTime: records[at].StartTime, role: records[at].Role}
++	stats, err := e.stats()
++	if errors.Is(err, errors.ErrUnsupported) {
++		return nil, nil
++	}
++	if err != nil {
++		return nil, fmt.Errorf("runproc: read processes: %w", err)
++	}
++	if !hasRunning(target, stats) {
++		return nil, nil
++	}
++	// Planned before the quit: once the process has exited, its children no longer name it as their parent.
++	units := planRecords([]Record{records[at]}, stats, skip)
++	err = e.quitProcess(pid)
++	logger.Info("runproc: signalled a process", "signal", "SIGQUIT", "pid", pid, "err", err)
++	// A process already gone is awaited like a signalled one, so what it left is still ended.
++	if err != nil && !errors.Is(err, syscall.ESRCH) {
++		return nil, fmt.Errorf("runproc: send SIGQUIT to %d: %w", pid, err)
++	}
++	remaining, latest, err := e.await([]watched{target}, endGrace)
++	if err != nil || len(remaining) > 0 {
++		return nil, err
++	}
++	onExit()
++	left, survivors, err := e.runUnits(units, latest)
++	ended := []Ended{{PID: pid, Role: target.role}}
++	for _, process := range left {
++		if process.PID != pid {
++			ended = append(ended, process)
++		}
++	}
++	if err != nil {
++		return ended, err
++	}
++	if len(survivors) > 0 {
++		return ended, &SurvivorsError{Survivors: survivors}
++	}
++	return ended, nil
++}
++
+ func (e ender) endProcess(pid int, startTime, role string) ([]Ended, error) {
+ 	if e.goos == "windows" {
+ 		return nil, nil
+diff --git a/internal/runproc/end_test.go b/internal/runproc/end_test.go
+index a5846d038..c0db9aa11 100644
+--- a/internal/runproc/end_test.go
++++ b/internal/runproc/end_test.go
+@@ -116,6 +116,14 @@ func (w *world) ender(goos string, ancestors []int) ender {
+ 			}
+ 			return nil
+ 		},
++		quitProcess: func(pid int) error {
++			if _, found := w.table[pid]; !found {
++				return syscall.ESRCH
++			}
++			w.signals = append(w.signals, fmt.Sprintf("quit pid %d", pid))
++			w.react(pid, false)
++			return nil
++		},
+ 		sleep: func(d time.Duration) {
+ 			w.clock = w.clock.Add(d)
+ 			if !w.slept && len(w.signals) > 0 {
+@@ -471,6 +479,99 @@ func TestEnd(t *testing.T) {
+ 	}
+ }
+ 
++func TestQuitRecord_SignalsOnlyTheRecordedProcessAndEndsWhatItsExitLeaves(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	tests := []struct {
++		name        string
++		table       []proc.StatEntry
++		record      Record
++		pid         int
++		caller      int
++		ancestors   []int
++		immortal    []int
++		wantSignals []string
++		wantEnded   []Ended
++		wantSpent   time.Duration
++	}{
++		{
++			name:        "ALeaderThatExitsHasTheGroupItLeftEnded",
++			table:       []proc.StatEntry{entry(10, 1, 10, "100"), entry(11, 10, 10, "110")},
++			record:      Record{PID: 10, PGID: 10, StartTime: "100", Role: RoleLoop},
++			pid:         10,
++			wantSignals: []string{"quit pid 10", "exit hook", "term group 10"},
++			wantEnded:   []Ended{{10, RoleLoop}, {11, "descendant of loop"}},
++		},
++		{
++			name:   "TheCallerIsNotSignalled",
++			table:  []proc.StatEntry{entry(20, 1, 5, "200")},
++			record: Record{PID: 20, StartTime: "200", Role: RoleLoop},
++			pid:    20,
++			caller: 20,
++		},
++		{
++			name:      "AnAncestorOfTheCallerIsNotSignalled",
++			table:     []proc.StatEntry{entry(21, 1, 5, "210")},
++			record:    Record{PID: 21, StartTime: "210", Role: RoleLoop},
++			pid:       21,
++			ancestors: []int{21},
++		},
++		{
++			name:   "APidUnderAnotherStartTimeIsNotSignalled",
++			table:  []proc.StatEntry{entry(22, 1, 5, "999")},
++			record: Record{PID: 22, StartTime: "220", Role: RoleLoop},
++			pid:    22,
++		},
++		{
++			name:   "AnUnlistedPidIsNotSignalled",
++			table:  []proc.StatEntry{entry(23, 1, 5, "230"), entry(24, 1, 5, "240")},
++			record: Record{PID: 23, StartTime: "230", Role: RoleLoop},
++			pid:    24,
++		},
++		{
++			name:        "AProcessThatOutlivesTheGraceIsNotReportedEnded",
++			table:       []proc.StatEntry{entry(30, 1, 30, "300"), entry(31, 30, 30, "310")},
++			record:      Record{PID: 30, PGID: 30, StartTime: "300", Role: RoleLoop},
++			pid:         30,
++			immortal:    []int{30},
++			wantSignals: []string{"quit pid 30"},
++			wantSpent:   endGrace,
++		},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			dir := t.TempDir()
++			begin := time.Unix(1_000_000, 0)
++			w := &world{start: begin, clock: begin, table: map[int]proc.StatEntry{}, immortal: pidSet(tt.immortal)}
++			for _, current := range tt.table {
++				w.table[current.PID] = current
++			}
++			if err := Register(dir, "slug", tt.record); err != nil {
++				t.Fatalf("Register(%+v): %v", tt.record, err)
++			}
++
++			// The hook is logged among the signals, which pins that it runs before what the process left is ended.
++			onExit := func() { w.signals = append(w.signals, "exit hook") }
++			ended, err := w.ender("linux", tt.ancestors).quitRecord(dir, "slug", tt.pid, tt.caller, onExit)
++
++			if err != nil {
++				t.Errorf("quitRecord error = %v; want none", err)
++			}
++			if !slices.Equal(ended, tt.wantEnded) {
++				t.Errorf("ended = %v; want %v", ended, tt.wantEnded)
++			}
++			if !slices.Equal(w.signals, tt.wantSignals) {
++				t.Errorf("signals = %v; want %v", w.signals, tt.wantSignals)
++			}
++			if spent := w.clock.Sub(w.start); spent < tt.wantSpent {
++				t.Errorf("clock advanced %v; want at least %v", spent, tt.wantSpent)
++			}
++		})
++	}
++}
++
+ func TestEndSubject_EndsTheRunsThenTheSubjectAndItsDobbyLast(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+diff --git a/internal/runpusher/doc.go b/internal/runpusher/doc.go
+index fb28cf0c0..e21715e32 100644
+--- a/internal/runpusher/doc.go
++++ b/internal/runpusher/doc.go
+@@ -16,6 +16,11 @@
+ // Its due time is the latest time a live holder starts the owed attempt.
+ // A holder waiting on the push-now mark records each wake of that wait, and its due time is the next wake.
+ // The second pusher then ends the stalled holder through runproc and takes the lock.
++// A spawned pusher appends its standard error to a stderr file per target beside the lock,
++// and a holder empties that file once it takes the lock.
++// Before the end, the second pusher sends the holder SIGQUIT, on which a Go process prints its goroutine stacks there.
++// A file that then holds the dump is copied to the target's stalled-stderr file.
++// Its takeover's log line names that file, so the wait the holder blocked in shows.
+ // A record can be missing, or name a process that no longer runs.
+ // The second pusher then ends the target's pushers registered over an hour ago.
+ // Runproc ends only a process registered under the hub's owner.
+diff --git a/internal/runpusher/holder.go b/internal/runpusher/holder.go
+index 9338b090b..95f60d1ac 100644
+--- a/internal/runpusher/holder.go
++++ b/internal/runpusher/holder.go
+@@ -4,8 +4,11 @@
+ package runpusher
+ 
+ import (
++	"bytes"
+ 	"errors"
++	"io/fs"
+ 	"os"
++	"path/filepath"
+ 	"slices"
+ 	"strings"
+ 	"time"
+@@ -22,6 +25,11 @@ import (
+ const (
+ 	// holderSuffix ends the name of the file that records the process holding a target's pusher lock.
+ 	holderSuffix = ".holder.json"
++	// stderrSuffix ends the name of the file a spawned pusher of a target appends its standard error to.
++	stderrSuffix = ".stderr"
++	// stalledStderrSuffix ends the name of the file a takeover keeps a stalled holder's standard error in.
++	// The holder's goroutine stacks end that file.
++	stalledStderrSuffix = ".stalled.stderr"
+ 	// stalledHolderGrace is how far an owed attempt may run past its latest due time before its lock holder reads as stalled.
+ 	// A live pusher's attempt may first wait out the machine's wait on its host, which grows to half an hour, and then push.
+ 	// It is also the least age of a stalled holder's lock, and a start's wait after a takeover that ended nothing.
+@@ -54,6 +62,24 @@ func holderPath(t Target) string {
+ 	return strings.TrimSuffix(LockPath(t), pusherLockSuffix) + holderSuffix
+ }
+ 
++// stderrPath returns the file the spawned pushers of t append their standard error to.
++func stderrPath(t Target) string {
++	return strings.TrimSuffix(LockPath(t), pusherLockSuffix) + stderrSuffix
++}
++
++// stalledStderrPath returns the file a takeover keeps the standard error of the stalled holder of t in.
++func stalledStderrPath(t Target) string {
++	return strings.TrimSuffix(LockPath(t), pusherLockSuffix) + stalledStderrSuffix
++}
++
++// openStderrFile opens the stderr file at path for appending, creating it and its directory when absent.
++func openStderrFile(path string) (*os.File, error) {
++	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
++		return nil, err
++	}
++	return os.OpenFile(path, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o644)
++}
++
+ // readHolder reads the holder record of t, reporting false when there is none.
+ func readHolder(t Target) (holderRecord, bool, error) {
+ 	path := holderPath(t)
+@@ -67,7 +93,10 @@ func readHolderState(t Target) (HolderState, error) {
+ }
+ 
+ // lockAsHolder takes the pusher lock of t without waiting, and records this process as its holder once it has it.
++// It then empties the stderr file of t, which every spawned pusher of t appends to,
++// so the file holds only what was written since this holder took the lock.
+ // A holder record that cannot be written is logged and keeps the lock, since only a takeover reads it.
++// So does a stderr file that cannot be emptied.
+ func lockAsHolder(t Target) (release func(), acquired bool, err error) {
+ 	release, acquired, err = tryLock(LockPath(t))
+ 	if err != nil || !acquired {
+@@ -79,6 +108,9 @@ func lockAsHolder(t Target) (release func(), acquired bool, err error) {
+ 	if err := state.WriteJSON(path, path+pusherLockSuffix, record); err != nil {
+ 		logger.Warn("runpusher: the pusher lock's holder is not recorded", "target", ledgerKey(t), "error", err)
+ 	}
++	if err := os.Truncate(stderrPath(t), 0); err != nil && !errors.Is(err, fs.ErrNotExist) {
++		logger.Warn("runpusher: the pushers' stderr file is not emptied", "target", ledgerKey(t), "error", err)
++	}
+ 	return release, true, nil
+ }
+ 
+@@ -101,36 +133,87 @@ func recordMarkWait(t Target, at time.Time) {
+ // With no such record, it ends each registered pusher of t that is old enough at now to be a stalled holder.
+ // Only a process registered under the hub's owner is ended.
+ // A holder registered nowhere, as one an operator started by hand, is left running and logged.
+-func endHolder(t Target, now time.Time) (ended bool, err error) {
++// Each process is first sent SIGQUIT, on which a Go pusher prints its goroutine stacks to its standard error.
++// stacks is the file those stacks are kept in, empty when the stderr file of t holds no SIGQUIT dump.
++func endHolder(t Target, now time.Time) (ended bool, stacks string, err error) {
+ 	record, found, err := readHolder(t)
+ 	if err != nil {
+-		return false, err
++		return false, "", err
+ 	}
+ 	dir := fabriclayout.RunProcDir(t.Location.HubPath)
+ 	var pids []int
+ 	if startTime, running := proc.StartTime(record.PID); found && running && startTime == record.StartTime {
+ 		pids = []int{record.PID}
+ 	} else if pids, err = registeredPushers(dir, t, now.Add(-stalledHolderGrace)); err != nil {
+-		return false, err
++		return false, "", err
++	}
++	// An exited pusher's lock is free, and the next holder empties the stderr file,
++	// so the copy is taken as soon as the pusher is gone.
++	// A later copy that finds no dump leaves the earlier one standing.
++	keep := func() {
++		if kept := keepStalledStderr(t); kept != "" {
++			stacks = kept
++		}
++	}
++	var leftErrs []error
++	for _, pid := range pids {
++		processes, err := runproc.QuitRecord(dir, runproc.HubOwner, pid, os.Getpid(), keep)
++		ended = ended || len(processes) > 0
++		switch {
++		case err == nil:
++		case len(processes) == 0:
++			logger.Warn("runpusher: the SIGQUIT of the stalled pusher failed, so its goroutine stacks may not be captured",
++				"target", ledgerKey(t), "pid", pid, "error", err)
++		default:
++			// The pusher exited on the quit, so no later end finds what it left.
++			leftErrs = append(leftErrs, err)
++		}
++	}
++	// A pusher that outlived the grace has printed its dump and not exited.
++	if len(pids) > 0 {
++		keep()
+ 	}
+ 	for _, pid := range pids {
+ 		processes, err := runproc.EndRecord(dir, runproc.HubOwner, pid, os.Getpid())
+ 		ended = ended || len(processes) > 0
+ 		if err != nil {
+-			return ended, err
++			return ended, stacks, err
+ 		}
+ 	}
++	if err := errors.Join(leftErrs...); err != nil {
++		return ended, stacks, err
++	}
+ 	if !ended {
+ 		logger.Warn("runpusher: the stalled pusher holding the lock cannot be ended, since neither its holder record "+
+ 			"nor the process records name a process to end", "target", ledgerKey(t))
+-		return false, nil
++		return false, "", nil
+ 	}
+ 	// A process reads as gone once its main thread has exited, while its other threads may still hold the lock.
+ 	held, free, err := lock.AcquireWriteLockWithin(LockPath(t), endedHolderReleaseWait)
+ 	if err != nil || !free {
+-		return true, err
++		return true, stacks, err
+ 	}
+-	return true, held.Release()
++	return true, stacks, held.Release()
++}
++
++// keepStalledStderr copies the stderr file of t to the stalled-stderr file of t and returns the copy's path.
++// It copies only a file that holds a SIGQUIT goroutine dump.
++// Without one, as a holder whose standard error goes elsewhere leaves the file, it returns empty.
++// A failed copy is logged and returns empty, since the takeover goes on either way.
++func keepStalledStderr(t Target) string {
++	content, err := os.ReadFile(stderrPath(t))
++	if errors.Is(err, fs.ErrNotExist) || (err == nil && !bytes.Contains(content, []byte(proc.QuitDumpHeader))) {
++		return ""
++	}
++	kept := stalledStderrPath(t)
++	if err == nil {
++		err = os.WriteFile(kept, content, 0o644)
++	}
++	if err != nil {
++		logger.Warn("runpusher: the stalled pusher's goroutine stacks are not kept", "target", ledgerKey(t), "error", err)
++		return ""
++	}
++	return kept
+ }
+ 
+ // registeredPushers returns the pids of the pushers of t registered under the hub's owner in dir before cutoff.
+@@ -182,7 +265,14 @@ func lockOrTakeOver(deps Deps) (release func(), acquired bool, err error) {
+ 	if err != nil || !stalled {
+ 		return nil, false, err
+ 	}
+-	ended, endErr := deps.EndHolder(deps.Now())
++	ended, stacks, endErr := deps.EndHolder(deps.Now())
++	// The took-over line below names the kept stacks, so every other way out names them here.
++	defer func() {
++		if !acquired && stacks != "" {
++			logger.Warn("runpusher: the stalled pusher holding the lock was sent SIGQUIT, and its goroutine stacks are kept",
++				"target", deps.Key, "stacks", stacks, "error", endErr)
++		}
++	}()
+ 	if endErr == nil {
+ 		release, acquired, err = deps.Lock()
+ 		if err != nil {
+@@ -190,7 +280,7 @@ func lockOrTakeOver(deps Deps) (release func(), acquired bool, err error) {
+ 		}
+ 		if acquired {
+ 			logger.Warn("runpusher: the pusher holding the lock made no attempt long past its due time, so this pusher took the lock over",
+-				"target", deps.Key, "ended", ended)
++				"target", deps.Key, "ended", ended, "stacks", stacks)
+ 			return release, true, nil
+ 		}
+ 	}
+diff --git a/internal/runpusher/run.go b/internal/runpusher/run.go
+index 93c14c55c..7ddbece1b 100644
+--- a/internal/runpusher/run.go
++++ b/internal/runpusher/run.go
+@@ -114,8 +114,9 @@ type Deps struct {
+ 	Lock func() (release func(), acquired bool, err error)
+ 	// EndHolder ends the pusher holding the lock, once Lock found the lock held and that pusher reads as stalled.
+ 	// It reports ended false when it found no process to end.
++	// stacks names the file that keeps the goroutine stacks the holder printed before its end, empty when none were captured.
+ 	// Nil leaves every holder to its push.
+-	EndHolder func(now time.Time) (ended bool, err error)
++	EndHolder func(now time.Time) (ended bool, stacks string, err error)
+ 	// Holder reads what the pusher holding the lock recorded about itself.
+ 	// Nil reads a holder that recorded nothing.
+ 	Holder func() (HolderState, error)
+@@ -169,7 +170,7 @@ func NewDeps(t Target, timing fabricengine.PushTiming) Deps {
+ 	key := ledgerKey(t)
+ 	deps := Deps{
+ 		Lock:         func() (func(), bool, error) { return lockAsHolder(t) },
+-		EndHolder:    func(now time.Time) (bool, error) { return endHolder(t, now) },
++		EndHolder:    func(now time.Time) (bool, string, error) { return endHolder(t, now) },
+ 		Holder:       func() (HolderState, error) { return readHolderState(t) },
+ 		NoteMarkWait: func(at time.Time) { recordMarkWait(t, at) },
+ 		Ahead:        func() (bool, error) { return targetAhead(t) },
+diff --git a/internal/runpusher/run_test.go b/internal/runpusher/run_test.go
+index 9d48d7664..94bf12a34 100644
+--- a/internal/runpusher/run_test.go
++++ b/internal/runpusher/run_test.go
+@@ -135,9 +135,9 @@ func (f *runFake) deps(pair bool) runpusher.Deps {
+ 			f.locksTaken++
+ 			return func() { f.locksFreed++ }, true, nil
+ 		},
+-		EndHolder: func(time.Time) (bool, error) {
++		EndHolder: func(time.Time) (bool, string, error) {
+ 			f.holdersEnded++
+-			return !f.holderKept, nil
++			return !f.holderKept, "", nil
+ 		},
+ 		Holder:       func() (runpusher.HolderState, error) { return f.holder, nil },
+ 		NoteMarkWait: func(at time.Time) { f.markWaits = append(f.markWaits, at) },
+diff --git a/internal/runpusher/start.go b/internal/runpusher/start.go
+index a367c1eda..8423ad4d3 100644
+--- a/internal/runpusher/start.go
++++ b/internal/runpusher/start.go
+@@ -38,6 +38,8 @@ type spawnRequest struct {
+ 	Owner string
+ 	// Role is the role the process is registered as.
+ 	Role string
++	// Stderr is the file the process appends its standard error to.
++	Stderr string
+ }
+ 
+ // starter carries the reads and the spawn a start decides over, so a test drives it with fakes.
+@@ -282,6 +284,7 @@ func declineStart(ledger Deps, reason string) error {
+ // pusherRequest returns the detached process that serves t.
+ // It starts in the hub's Bolt directory, outside the pair, so a removal of the pair leaves it standing.
+ // It is registered under the hub's owner, so no run's teardown, cancel or hand-over reaches it.
++// Its standard error goes to the target's stderr file, so a takeover finds the stacks it prints on SIGQUIT there.
+ func pusherRequest(t Target) spawnRequest {
+ 	args := fabriclayout.PusherCommand(fabriclayout.PusherFlags{
+ 		Worktree:    t.Location.WorktreePath(),
+@@ -296,12 +299,14 @@ func pusherRequest(t Target) spawnRequest {
+ 		RunProcDir: fabriclayout.RunProcDir(t.Location.HubPath),
+ 		Owner:      runproc.HubOwner,
+ 		Role:       runproc.RolePush,
++		Stderr:     stderrPath(t),
+ 	}
+ }
+ 
+ // spawnPusher starts the detached process req describes and registers it.
+ // It returns an error under go test, where the lym binary is the test binary, and starts nothing.
+ // A failed registration is logged and never fails the spawn, since the pusher is already running.
++// A stderr file that cannot be opened is logged too, and the process starts with its standard error discarded.
+ func spawnPusher(req spawnRequest) error {
+ 	exe, err := selfexec.LymBinary()
+ 	if err != nil {
+@@ -309,6 +314,13 @@ func spawnPusher(req spawnRequest) error {
+ 	}
+ 	cmd := exec.Command(exe, req.Args...)
+ 	cmd.Dir = req.Dir
++	if stderr, err := openStderrFile(req.Stderr); err != nil {
++		logger.Warn("runpusher: the pusher's standard error is discarded, so a takeover captures no goroutine stacks of it",
++			"path", req.Stderr, "error", err)
++	} else {
++		defer stderr.Close()
++		cmd.Stderr = stderr
++	}
+ 	proc.Detach(cmd)
+ 	if err := cmd.Start(); err != nil {
+ 		logger.Warn("runpusher: spawn the pusher failed", "exe", exe, "args", req.Args, "dir", req.Dir, "error", err)
+diff --git a/internal/runpusher/start_test.go b/internal/runpusher/start_test.go
+index 07bf8b711..e0bdf1fd9 100644
+--- a/internal/runpusher/start_test.go
++++ b/internal/runpusher/start_test.go
+@@ -109,12 +109,23 @@ func TestStart(t *testing.T) {
+ 			"board":   {"loom", "pusher", "--worktree", filepath.Join(hub, "prime"), "--board", "--round-window"},
+ 			"landing": {"loom", "pusher", "--worktree", filepath.Join(hub, "prime"), "--landing", "--round-window"},
+ 		}[name]
++		targets := targetsOfHub(hub)
++		recordsStderr := func(target Target) string {
++			return filepath.Base(fabricengine.RecordsWorktree(target.Location)) + ".stderr"
++		}
++		stderr := map[string]string{
++			"pair":    recordsStderr(targets.pair),
++			"prime":   recordsStderr(targets.prime),
++			"board":   "board.stderr",
++			"landing": "landing.stderr",
++		}[name]
+ 		return spawnRequest{
+ 			Args:       args,
+ 			Dir:        filepath.Join(hub, lymcwd.BoltDirName),
+ 			RunProcDir: filepath.Join(hub, lymcwd.BoltDirName, ".lym", "runproc"),
+ 			Owner:      lymcwd.BoltDirName,
+ 			Role:       "push",
++			Stderr:     filepath.Join(hub, lymcwd.BoltDirName, ".lym", "pusher", stderr),
+ 		}
+ 	}
+ 
+diff --git a/internal/runpusher/takeover_integration_test.go b/internal/runpusher/takeover_integration_test.go
+index a2d939406..645ed684b 100644
+--- a/internal/runpusher/takeover_integration_test.go
++++ b/internal/runpusher/takeover_integration_test.go
+@@ -6,8 +6,11 @@ package runpusher
+ 
+ import (
+ 	"bufio"
++	"errors"
++	"io/fs"
+ 	"os"
+ 	"os/exec"
++	"strings"
+ 	"testing"
+ 	"time"
+ 
+@@ -31,10 +34,13 @@ func TestLockOrTakeOver_EndsOnlyAStalledHolderProcess(t *testing.T) {
+ 		// staleRecord writes a holder record naming the holder's pid under another start time.
+ 		staleRecord bool
+ 		// asPusher registers the holder under a pusher's command line, and otherwise under another process's.
+-		asPusher  bool
+-		wantTaken bool
++		asPusher bool
++		// stderrElsewhere discards the holder's standard error and leaves other text in the target's stderr file.
++		stderrElsewhere bool
++		wantTaken       bool
+ 	}{
+ 		{name: "TheRecordedHolder", recorded: true, wantTaken: true},
++		{name: "AHolderWhoseStderrGoesElsewhere", recorded: true, stderrElsewhere: true, wantTaken: true},
+ 		{name: "AHolderThatRecordedNothing", asPusher: true, wantTaken: true},
+ 		{name: "ABystanderAStaleRecordNames", staleRecord: true},
+ 	}
+@@ -50,7 +56,14 @@ func TestLockOrTakeOver_EndsOnlyAStalledHolderProcess(t *testing.T) {
+ 			if tt.recorded {
+ 				child.Env = append(child.Env, recordHolderEnv+"=1")
+ 			}
+-			child.Stderr = os.Stderr
++			stderr, err := openStderrFile(stderrPath(target))
++			if err != nil {
++				t.Fatalf("open the holder's stderr file: %v", err)
++			}
++			defer stderr.Close()
++			if !tt.stderrElsewhere {
++				child.Stderr = stderr
++			}
+ 			proc.Detach(child)
+ 			stdin, err := child.StdinPipe()
+ 			if err != nil {
+@@ -76,6 +89,12 @@ func TestLockOrTakeOver_EndsOnlyAStalledHolderProcess(t *testing.T) {
+ 			if line != lockHeldLine {
+ 				t.Fatalf("holder printed %q, %v; want %q", line, readErr, lockHeldLine)
+ 			}
++			// Written once the holder has the lock, since taking it empties the file.
++			if tt.stderrElsewhere {
++				if _, err := stderr.WriteString("a line of another pusher\n"); err != nil {
++					t.Fatalf("write to the stderr file: %v", err)
++				}
++			}
+ 
+ 			argv := []string{"lym", "reed", "watchdog"}
+ 			if tt.asPusher {
+@@ -114,6 +133,16 @@ func TestLockOrTakeOver_EndsOnlyAStalledHolderProcess(t *testing.T) {
+ 				case <-time.After(time.Minute):
+ 					t.Error("the holder still runs after the takeover")
+ 				}
++				stacks, err := os.ReadFile(stalledStderrPath(target))
++				if tt.stderrElsewhere {
++					if !errors.Is(err, fs.ErrNotExist) {
++						t.Errorf("kept stderr = %q, %v; want no kept file", stacks, err)
++					}
++					return
++				}
++				if err != nil || !strings.Contains(string(stacks), "SIGQUIT: quit") || !strings.Contains(string(stacks), ".holdPusherLock(") {
++					t.Errorf("kept stderr = %q, %v; want the holder's goroutine stacks", stacks, err)
++				}
+ 				return
+ 			}
+ 			select {
+diff --git a/internal/websterengine/verifyhang.go b/internal/websterengine/verifyhang.go
+index c993060e1..746d2755c 100644
+--- a/internal/websterengine/verifyhang.go
++++ b/internal/websterengine/verifyhang.go
+@@ -9,6 +9,7 @@ import (
+ 	"strings"
+ 
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
++	"github.com/Knatte18/loomyard/internal/proc"
+ 	"github.com/Knatte18/loomyard/internal/verifytree"
+ )
+ 
+@@ -18,7 +19,7 @@ const (
+ 	// testTimeoutMarker is go test's report of a package that outlived its -timeout.
+ 	testTimeoutMarker = "panic: test timed out after"
+ 	// sigquitMarker is the header of the goroutine dump a Go program prints after SIGQUIT.
+-	sigquitMarker = "SIGQUIT: quit"
++	sigquitMarker = proc.QuitDumpHeader
+ 	// signalLinePrefix starts go test's report of a test binary ended by a signal.
+ 	signalLinePrefix = "signal: "
+ 	// firstSignalExit is the lowest shell exit code that reports death by a signal.
+diff --git a/pattern/PATTERN-child-processes.md b/pattern/PATTERN-child-processes.md
+index 8624cd9f3..cbf194abf 100644
+--- a/pattern/PATTERN-child-processes.md
++++ b/pattern/PATTERN-child-processes.md
+@@ -31,10 +31,10 @@ a failure that repeats each tick logs `Warn` once per episode.
+ 
+ ## Run process owner
+ 
+-Rule: A run's processes: registered in `internal/runproc`, ended only via `runproc`'s `End`, `EndSparing`, `EndRole`, `EndRecord` or `EndSubject`.
++Rule: A run's processes: registered in `internal/runproc`, ended or signalled only via `runproc`'s `End`, `EndSparing`, `EndRole`, `EndRecord`, `EndSubject` or `QuitRecord`.
+ 
+ Every detached or long-lived process lym starts for a run joins one owner record,
+-and a run's processes are ended only through `runproc`'s `End`, `EndSparing`, `EndRole`, `EndRecord` or `EndSubject`.
++and a run's processes are ended or signalled only through `runproc`'s `End`, `EndSparing`, `EndRole`, `EndRecord`, `EndSubject` or `QuitRecord`.
+ 
+ - The record lives in `internal/runproc`, one file per process under the run's slug.
+   A process that belongs to the hub, such as a detached board sync or the Slack relay, sits under `runproc.HubOwner`.
+@@ -42,13 +42,18 @@ and a run's processes are ended only through `runproc`'s `End`, `EndSparing`, `E
+   a process that runs for a run registers itself with `runproc.SelfRecord`, under a role the package names.
+ - The orch's start registers the provider process of the worktree's orch session with `runproc.RegisterOrch`.
+   The record sits under the beam's slug, or `runproc.HubOwner` for the prime, since that process runs in its pane.
+-- `End`, `EndSparing`, `EndRole`, `EndRecord` and `EndSubject` alone end the processes an owner holds,
+-  and every verb that ends or tears down a run calls one with the caller's own pid,
++- `End`, `EndSparing`, `EndRole`, `EndRecord` and `EndSubject` end the processes an owner holds,
++  and every verb that ends or tears down a run calls one of them with the caller's own pid,
+   so the caller and its ancestors are spared.
++  `QuitRecord`, which signals a process before an end, ends only what an exit on that signal leaves.
+   `EndSparing` leaves named roles alone,
+   and `EndRole` ends one role's records under an owner with `End`'s sequence, so the rest of the owner's processes go on.
+   `EndRecord` ends one record under an owner by its pid the same way, so another record of the same role goes on.
+-  `EndSubject` ends every process this machine runs for a subject another machine owns, its runs first and, when the caller asks, its dobby last.- `EndProcess` serves the orphans `lym tender reap` ends, which no record names,
++  `EndSubject` ends every process this machine runs for a subject another machine owns, its runs first and, when the caller asks, its dobby last.
++- `QuitRecord` sends SIGQUIT to one record under an owner, that process alone, so a Go process prints its goroutine stacks and exits.
++  Once the process has exited, it ends the group and the descendants the process left.
++  A caller ending a stalled process runs it before `EndRecord`, which ends one that outlived the signal.
++- `EndProcess` serves the orphans `lym tender reap` ends, which no record names,
+   and the Hardener sandbox reaper's, bounded to processes under a `hardener` run's sandbox root that no record names.
+ - No process removes its own record; the read of a record prunes the ones whose process is gone.
+ - A site that signals a run's process by any other route is a review finding.
+@@ -56,7 +61,7 @@ and a run's processes are ended only through `runproc`'s `End`, `EndSparing`, `E
+ ### Enforcement
+ 
+ - `internal/runproc`'s tests pin the record and the end sequence, and its leaf test pins the import set.
+-- Review covers the rest: that each spawn registers, and that each end goes through `End`, `EndSparing`, `EndRole`, `EndRecord` or `EndSubject`.
++- Review covers the rest: that each spawn registers, and that each end goes through `End`, `EndSparing`, `EndRole`, `EndRecord`, `EndSubject` or `QuitRecord`.
+ 
+ ## Reap children
+ 
+diff --git a/pattern/PATTERN-pair-remote.md b/pattern/PATTERN-pair-remote.md
+index 217e6ef50..1bd17018e 100644
+--- a/pattern/PATTERN-pair-remote.md
++++ b/pattern/PATTERN-pair-remote.md
+@@ -24,6 +24,7 @@ Go pushes a run's records side, and in a task pair the code branch goes after it
+ - Every detached push spawn starts the pusher of its target, or leaves the commit to the one running.
+   No spawn pushes in its own process.
+   A start over a stalled pusher starts a new one, which ends it through runproc and takes its lock.
++  Before the end it sends the stalled pusher SIGQUIT and keeps the goroutine stacks it prints beside the lock.
+   A pusher is stalled once it has had its lock, and its owed attempt has been due, for over an hour.
+   For an hour after a takeover that could not end it, a start spawns none.
+ - The prime's and a pair's records push at the hub's milestones, not on a timer.
