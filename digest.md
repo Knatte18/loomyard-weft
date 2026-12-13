@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T16:41:15Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T16:41:37Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## cross-hub-depends-on
@@ -368,6 +368,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-13 16:41 board-write by operator: changed E3 triage-quiet-period: depends_on; removed T6 triage-lone-note-at-once
 - 12-13 16:39 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `triage-quiet-period`; notes gone: none, because E3 is alone in its group (enhancement, orch) and not marked due, so it waits for a later line; no board write was made.
 - 12-13 16:21 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-13 16:20 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `git-under-tent-f-followup-1aebb4`, `autorun-files-read-only-policy`, `loomyard-tenter-grants-lyt`; notes waiting: none; notes gone: none, because All three due notes are not for now, so each got a triage_skip reason under rule 8 and no task was made; E2 and E5 wait on quarry and tenter releases not yet tagged, and E4 waits on the lyt trial and changes hub policy the operator approves. The E2 and E5 skips need clearing once their tags exist.
