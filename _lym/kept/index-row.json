@@ -1,0 +1,16 @@
+{
+  "slug": "tented-reed-builders-unrouted",
+  "handle": "T10",
+  "title": "Inline reed builders a tented verb may still reach",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "b2ce647679bd0da9e4e2a4dc92279661844f00e2",
+  "landing_time": "2026-12-13T13:23:35Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
