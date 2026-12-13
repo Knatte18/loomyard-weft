@@ -1,24 +1,24 @@
 # Card 3 — gitrepo-own-branch-plumbing
 
 **Create:**
-- `plan:internal/gitrepo#NewConfined` -> `func NewConfined(path string, wrap gitexec.Wrap) *Repo`
-- `plan:internal/gitrepo#NewAtGitDir` -> `func NewAtGitDir(gitDir string) *Repo`
-- `plan:internal/gitrepo#ErrRefMoved` -> `var ErrRefMoved = errors.New("gitrepo: the ref moved since its old value was read")`
-- `plan:internal/gitrepo#Repo.UpdateRefFrom` -> `func (r *Repo) UpdateRefFrom(ref, newSHA, oldSHA, reason string) error`
-- `plan:internal/gitrepo#Repo.WriteTreeFromIndex` -> `func (r *Repo) WriteTreeFromIndex() (string, error)`
-- `plan:internal/gitrepo#Repo.ReadTreeReset` -> `func (r *Repo) ReadTreeReset(tree string, worktree bool) error`
-- `plan:internal/gitrepo#Repo.ReadTreeMove` -> `func (r *Repo) ReadTreeMove(from, to string) error`
-- `plan:internal/gitrepo#Repo.StageIntoIndex` -> `func (r *Repo) StageIntoIndex(indexFile string, pathspecs []string) error`
-- `plan:internal/gitrepo#Repo.IndexGitlinks` -> `func (r *Repo) IndexGitlinks(indexFile string, pathspecs []string) ([]string, error)`
-- `plan:internal/gitrepo#IndexStage` -> `type IndexStage struct`
-- `plan:internal/gitrepo#MergeTreeResult` -> `type MergeTreeResult struct`
-- `plan:internal/gitrepo#Repo.MergeTreeStages` -> `func (r *Repo) MergeTreeStages(ours, theirs string) (MergeTreeResult, error)`
-- `plan:internal/gitrepo#Repo.UpdateIndexInfo` -> `func (r *Repo) UpdateIndexInfo(stages []IndexStage) error`
-- `plan:internal/gitrepo#Repo.TryHoldPushRound` -> `func (r *Repo) TryHoldPushRound() (release func() error, held bool, err error)`
-- `plan:internal/gitrepo#Repo.TryHoldRemoteRefs` -> `func (r *Repo) TryHoldRemoteRefs() (release func() error, held bool, err error)`
-- `plan:internal/gitrepo#Repo.UpdateRemoteBranchLeasedUnderHeldLocks` -> `func (r *Repo) UpdateRemoteBranchLeasedUnderHeldLocks(remote, branch, sha, expectSHA string, ns RefNamespace) error`
-- `plan:internal/gitrepo#CommonDirLockFiles` -> `func CommonDirLockFiles() []string`
-- `plan:internal/gitrepo_test#TestOwnBranchPlumbing` -> `func TestOwnBranchPlumbing(t *testing.T)`
+- `internal/gitrepo#NewConfined`
+- `internal/gitrepo#NewAtGitDir`
+- `internal/gitrepo#ErrRefMoved`
+- `internal/gitrepo#Repo.UpdateRefFrom`
+- `internal/gitrepo#Repo.WriteTreeFromIndex`
+- `internal/gitrepo#Repo.ReadTreeReset`
+- `internal/gitrepo#Repo.ReadTreeMove`
+- `internal/gitrepo#Repo.StageIntoIndex`
+- `internal/gitrepo#Repo.IndexGitlinks`
+- `internal/gitrepo#IndexStage`
+- `internal/gitrepo#MergeTreeResult`
+- `internal/gitrepo#Repo.MergeTreeStages`
+- `internal/gitrepo#Repo.UpdateIndexInfo`
+- `internal/gitrepo#Repo.TryHoldPushRound`
+- `internal/gitrepo#Repo.TryHoldRemoteRefs`
+- `internal/gitrepo#Repo.UpdateRemoteBranchLeasedUnderHeldLocks`
+- `internal/gitrepo#CommonDirLockFiles`
+- `internal/gitrepo_test#TestOwnBranchPlumbing`
 
 **Edit:**
 - `cmd/lym#gitrepoPinnedRunBoundMethods`

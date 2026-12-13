@@ -52,12 +52,12 @@
 - `plan:internal/fabriccore#HostMergeFastForwards`
 - `plan:internal/fabriccore#HostMergeMessage`
 - `plan:internal/fabricengine#refuseLinkedGitFiles`
-- `plan:internal/gitrepo#CommonDirLockFiles`
+- `internal/gitrepo#CommonDirLockFiles`
 - `internal/fabricengine#pickMergeSourceSHA`
 - `internal/gitrepo#Repo.FetchWithArgs`
-- `plan:internal/gitrepo#Repo.MergeTreeStages`
-- `plan:internal/gitrepo#Repo.UpdateIndexInfo`
-- `plan:internal/gitrepo#Repo.ReadTreeMove`
+- `internal/gitrepo#Repo.MergeTreeStages`
+- `internal/gitrepo#Repo.UpdateIndexInfo`
+- `internal/gitrepo#Repo.ReadTreeMove`
 - `plan:internal/fabricengine#HostGit`
 - `plan:internal/fabricengine#OpenHostGit`
 - `plan:internal/fabricengine#Topology.PairOwnBranch`

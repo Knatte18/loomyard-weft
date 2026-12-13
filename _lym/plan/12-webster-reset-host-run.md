@@ -60,7 +60,7 @@
 - `plan:internal/fabricengine#Fabric.UseHostRecords`
 - `plan:internal/fabricengine#refuseLinkedGitFiles`
 - `plan:internal/fabricengine#refuseLinkedRecordsGitFiles`
-- `plan:internal/gitrepo#CommonDirLockFiles`
+- `internal/gitrepo#CommonDirLockFiles`
 - `plan:internal/fabricengine#ReadTentFile`
 - `plan:internal/fabricengine#WriteTentFile`
 - `plan:internal/fabricengine#Topology.PairOwnBranch`

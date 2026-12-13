@@ -1,7 +1,7 @@
 # Card 4 — gitrepo-tented-merge-tree
 
 **Create:**
-- `plan:internal/gitrepo_test#TestMergeTree_InsideATentLeavesTheStoreUnchanged` -> `func TestMergeTree_InsideATentLeavesTheStoreUnchanged(t *testing.T)`
+- `internal/gitrepo_test#TestMergeTree_InsideATentLeavesTheStoreUnchanged`
 
 **Edit:**
 - `internal/gitrepo#Repo.MergeTree`
