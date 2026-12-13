@@ -251,6 +251,18 @@ D1, D4, D5 (its gate kinds and its broker run directory included) and D7's canar
 
 ## Open risks
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 1: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-1-review.md; fixer report: _lym/reviews/code/round-1-fixer-report.md.
+  - brokered-handle-rundir-is-runs-root (class design, severity MEDIUM, open in rounds 1)
+  - failed-tented-step-exits-zero (class design, severity MEDIUM, open in rounds 1)
+  - host-runner-waits-on-unawaited-session (class design, severity MEDIUM, open in rounds 1)
+  - no-output-start-joins-another-session (class design, severity MEDIUM, open in rounds 1)
+  - not-ready-brokered-start-loses-outcome (class design, severity MEDIUM, open in rounds 1)
+  - tented-resume-drops-why (class design, severity MEDIUM, open in rounds 1)
+  - tmux-test-gated-step-never-reaches-broker (class scope, severity MEDIUM, open in rounds 1)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
 
 - A tmux-tier test over a hermetic reed server and creel daemon (`tmuxkit.Main`) holds D1, D2, D3's relaunch, D5 and D6 end to end.
