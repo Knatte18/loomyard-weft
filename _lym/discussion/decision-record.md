@@ -254,6 +254,12 @@ Decision: Card 2's RunWrapped runs its git child under lym tenter freeze, as eve
 
 Rationale: The host runner runs git on behalf of a tented agent, the case the freeze guards: an exemption would let a tampered hook run on the host. Keeping the entry also keeps this part's pattern changes to the declared ones (F5).
 
+### Added after Discussion (parent, 2026-12-13): ResetMoving takes its floor from the caller
+
+Decision: ResetMoving takes the floor from its caller. webster-reset passes none, and with no floor the origin-tip containment check refuses nothing; D7's host re-read of the floor and origin's tip applies only where a caller passes a floor.
+
+Rationale: Recorded from the parent's earlier answer to Plan-Write (#7821): webster-reset rewinds Master's own branch, where no floor exists, and refusing it would break the reset (F10.1).
+
 ## Constraints
 
 - `PATTERN-strand-broker`: the broker places the caller by credentials and identity record, never by a name it sends; D5's git request and D10's `fabric-merge` kind carry caller text, which the entry's change in `## PATTERN changes` states.
