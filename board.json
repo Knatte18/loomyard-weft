@@ -180,7 +180,8 @@
       "brief": "",
       "body": "The daily board squash folds the board branch's old days. lym report raddle then no longer reads a store added and removed within one folded group or removed before the baseline, older done labels go, and surviving commit times move to the folded group's commit. The decision record named only the ended-set walk as a reader of older board history. Before the operator turns the default-off fabric.bolt_squash switch on, weigh whether this report loss is acceptable or whether the reports need the data kept by another route.\n\nThe arbiter of run bolt-squash-daily left this work outside the run when it ruled finding F3 of round 1 at Code-Bouncer: Accept that a squash removes the board history lym report reads (removed raddle stores, older done labels). The fixer states the limit in docs/overview.md's sentence on lym report raddle and in internal/reportengine/doc.go's Raddle section. Once fabric.bolt_squash has folded the days, a store added and removed within one folded group, or removed before the baseline, is no longer read, and surviving commit times move to the folded group's commit.\n",
       "created": "2026-12-13T11:30:45Z",
-      "revised": "2026-12-13T11:30:45Z"
+      "revised": "2026-12-13T11:30:45Z",
+      "triage_skip": "triage agent 2026-12-13: an operator decision, whether the lym report history loss is acceptable before turning fabric.bolt_squash on; no code to build until the operator decides."
     },
     {
       "id": 2760,
@@ -200,7 +201,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\nA run's agent can write files that tools outside tenter act on when the operator opens or works in the worktree,\nor in the repository after the change lands:\n\n- `.vscode/tasks.json` with `runOn: folderOpen`, and `.vscode/settings.json` keys naming executables,\n  such as the interpreter, terminal profiles and tool paths;\n- `.envrc`, which direnv runs on `cd`;\n- `.idea/` run configurations and similar editor config.\n\nThe operator trusts every folder they open themselves, so VS Code's workspace trust is no barrier,\nand review is no barrier either: a reviewer is an LLM and may be as compromised as the writer (operator, 2026-12-13).\n\n## Idea\n\nThe agents never place such files (operator, 2026-12-13):\n\n- every tented session's policy holds these paths read-only in its worktree;\n- a landing refuses a diff that adds or changes one, naming the paths, unless the operator approves it from a host shell.\n\nThis closes auto-run on open, not code that an editor extension runs by design, such as `eslint.config.js` under ESLint;\nthat stays outside this entry.\nThe list of paths lives in one place in lym, so a newly found trigger file is one line.\n",
-      "status": "starting · Worktree-Create",
+      "status": "running · Darn-Write",
       "created": "2026-12-13T11:55:18Z",
       "revised": "2026-12-13T12:26:32Z",
       "released": "2026-12-13T12:26:35Z",
