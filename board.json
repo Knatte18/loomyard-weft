@@ -274,7 +274,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\nlym refuses a run session writing hub-wide config or creating tasks on another hub.\nloomyard owns its sandbox hubs `lyt`, `cs` and `sbone`, and its runs should change their config, `_tenter/` policy and board themselves (operator, 2026-12-13);\ntoday only the orch can.\n\n## Idea\n\nA hub names the sandbox hubs it owns in its config, and lym lets that hub's run sessions make those writes on them,\nstill refusing them on every other hub.\n",
-      "status": "running · Code-Bouncer",
+      "status": "running · Describe",
       "created": "2026-12-13T14:57:50Z",
       "revised": "2026-12-13T15:00:24Z",
       "released": "2026-12-13T15:00:25Z",
@@ -317,6 +317,28 @@
       "body": "A run that writes a sandbox hub only through the sandbox permit may still write that hub's creel.yaml. That includes creel.sandbox_hubs and creel.trusted_hubs, so an owner run can list its own hub there and gain, through the sandbox's runs, the hub-wide config and task-creation writes it is refused on its own hub. The ruling on F4 accepted this gap for the run. Closing it means passing the module name into configcli's hub-write guard from configDirs.refuseHubWrite's callers, and refusing the creel module when the write passes only through the sandbox permit.\n\nThe arbiter of run sandbox-hub-writes-from-runs left this work outside the run when it ruled finding F4 of round 1 at Code-Bouncer: Option (a): accept that an owner run can list its own hub in a sandbox's creel.sandbox_hubs and so reach its own hub through the sandbox's runs; the permit guards a mistaken write, not a determined agent, as the sandboxhub package doc states.\n",
       "created": "2026-12-13T15:25:18Z",
       "revised": "2026-12-13T15:25:18Z"
+    },
+    {
+      "id": 2780,
+      "handle": "T4",
+      "slug": "account-links-tent-guard",
+      "title": "Guard the shared account links around tented sessions",
+      "kind": "task",
+      "labels": [
+        "bug",
+        "shuttle",
+        "claude"
+      ],
+      "issues": [],
+      "recipe": "darn",
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "## Seen\n\nRegistering a Claude account links `settings.json`, `plugins` and `CLAUDE.md` of `~/.claude` into the account directory (`linkSharedEntries` in `internal/shuttleengine/claudeengine/accountregistry.go`).\nThe agent policy grants the session write on `${account_dir}`, which Claude Code needs:\nit writes `.claude.json` through a temporary file renamed into the directory.\nWith that write a tented session can replace a link, so a later host session on the account loads a planted plugin or hook.\nA link cannot be made read-only, so the start guard in `internal/shuttleengine/tenter.go` refuses every tented start under a registered account:\n\"the tenter policy lets a start write or redirect ~/.claude-account1/plugins, ~/.claude-account1/settings.json\".\nFound in lyt's tented trial; no tented session with a registered account has started.\n\n## Decision\n\nlym guards the links itself (operator, 2026-12-13); tenter gets no change.\n\n- The start guard accepts a link in the account directory when it is one of the shared entries lym makes,\n  and it points at the shared entry of `~/.claude`; any other writable or redirectable trusted path still refuses the start.\n- Before each tented start lym checks each shared link, and refuses the start when one does not point where it should.\n- After each tented session ends, lym checks them again.\n  A link that was removed, replaced or retargeted is put back to its target, and lym reports it:\n  a line in the session's log and a creel mail to the orch naming the session, the link and what stood there.\n- The remaining window, a host session started on the same account while a tented one has a link replaced, is accepted.\n\n## Tests\n\n- A changed link is restored after the session and reported.\n- A start with a wrong link is refused.\n- The guard still refuses any other trusted path the policy can write.\n",
+      "created": "2026-12-13T15:25:22Z",
+      "revised": "2026-12-13T15:25:22Z",
+      "released": "2026-12-13T15:25:23Z",
+      "profile": "light"
     }
   ],
   "prime_owner": "neve",
