@@ -1,0 +1,913 @@
+diff --git a/internal/loomcli/pusher.go b/internal/loomcli/pusher.go
+index edca0545f..49a215100 100644
+--- a/internal/loomcli/pusher.go
++++ b/internal/loomcli/pusher.go
+@@ -42,7 +42,9 @@ func (c *loomCLI) pusherCmd() *cobra.Command {
+ 		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceInternal},
+ 		Long: `pusher is the background process that brings one target's commits to origin in order.
+ A commit of a run's records, a board write, a dobby tick and a resume start it, never an operator.
+-It takes the target's pusher lock and exits at once when another pusher holds it.
++It takes the target's pusher lock and exits at once when another pusher holds it,
++unless that pusher has stalled, holding the lock and leaving the owed push past its due time for over an hour:
++then it ends that pusher, when it is registered with the hub, and takes over.
+ With --board or --landing the target is the hub's, and --worktree names any directory directly in the hub.
+ With --push-now it first marks the target to push without waiting out the interval.
+ A pair's pusher runs the pre-push check before each push, under a pause of its run too; the others run none.
+diff --git a/internal/lymdirs/dirs.go b/internal/lymdirs/dirs.go
+index 2150c9c7c..db477663f 100644
+--- a/internal/lymdirs/dirs.go
++++ b/internal/lymdirs/dirs.go
+@@ -111,8 +111,9 @@ const DriftJudgeDirName = "drift-judge"
+ // A pair removal does not take it, since it sits under the hub's `.lym` and never in a pair.
+ const HandOverDirName = "hand-over"
+ 
+-// PusherDirName is the directory under the hub's board-level `.lym` that holds the pusher locks.
+-// It holds one lock per push target, which the target's one background pusher holds while it runs.
++// PusherDirName is the directory under the hub's board-level `.lym` that holds the pusher locks and their holder records.
++// It holds, per push target, the lock the target's one background pusher holds while it runs,
++// and the record of the process holding it.
+ const PusherDirName = "pusher"
+ 
+ // PushLedgerDirName is the directory under the hub's board-level `.lym` that holds the ledger of owed pushes.
+diff --git a/internal/lymdirs/doc.go b/internal/lymdirs/doc.go
+index 14628b709..c521907c3 100644
+--- a/internal/lymdirs/doc.go
++++ b/internal/lymdirs/doc.go
+@@ -24,7 +24,7 @@
+ // They also name the farm machine's dpkg status file and its farm user's account.
+ // FarmMachinesDirName sits under the per-user lym state directory and holds each farm machine's setup script and record.
+ // The memory directory holds one directory per run, beside the prebuilt binaries and Go caches the runs share.
+-// PusherDirName holds the locks of the background pushers, one per push target.
++// PusherDirName holds each push target's pusher lock and the record of the process holding it.
+ // PushLedgerDirName holds the ledger of owed pushes, one entry per push target.
+ // IgnoreCheckDirName holds the scratch repositories that ignore rules are checked in.
+ // HubFrictionDirName holds the friction notes runs handed on, one directory per run under HubFrictionRunsDirName.
+diff --git a/internal/pushledger/ledger.go b/internal/pushledger/ledger.go
+index dd08e4ac9..0bbb09bf3 100644
+--- a/internal/pushledger/ledger.go
++++ b/internal/pushledger/ledger.go
+@@ -59,6 +59,8 @@ type Entry struct {
+ 	IntervalS int `json:"interval_s,omitempty"`
+ 	// PushNow asks the target's pusher to push without waiting out the interval.
+ 	PushNow bool `json:"push_now,omitempty"`
++	// TakeoverFailedAt is when a pusher last found the target's lock holder stalled and could not end it.
++	TakeoverFailedAt time.Time `json:"takeover_failed_at,omitzero"`
+ 	// Declined says why no pusher pushes the target while its push stays owed, empty while a pusher serves it.
+ 	// A stop of the pre-push check stays until an attempt passes the check.
+ 	Declined string `json:"declined,omitempty"`
+diff --git a/internal/runpusher/doc.go b/internal/runpusher/doc.go
+index fc9df1480..32367083b 100644
+--- a/internal/runpusher/doc.go
++++ b/internal/runpusher/doc.go
+@@ -9,6 +9,19 @@
+ // The prime's pusher carries the commits of every batten run and names no one run.
+ // LockPath is the pusher's lock, one per target.
+ // A process that holds it is the target's pusher, and a second one exits at once.
++// The holder records its pid, its start time and when it took the lock beside the lock.
++// A holder can stop attempting while it keeps the lock.
++// So a second pusher reads that record and the target's ledger entry first.
++// The holder reads as stalled when two things are over an hour past: its taking of the lock, and its due time.
++// Its due time is the latest time a live holder starts the owed attempt.
++// A holder waiting on the push-now mark records each wake of that wait, and its due time is the next wake.
++// The second pusher then ends the stalled holder through runproc and takes the lock.
++// A record can be missing, or name a process that no longer runs.
++// The second pusher then ends the target's pushers registered over an hour ago.
++// Runproc ends only a process registered under the hub's owner.
++// A holder that cannot be ended is written into the owed entry.
++// A start likewise spawns a pusher over a stalled holder, but not within an hour of a takeover that failed.
++// The ledger's times are wall-clock times, so the hours the machine slept count.
+ //
+ // # Starting
+ //
+diff --git a/internal/runpusher/holder.go b/internal/runpusher/holder.go
+new file mode 100644
+index 000000000..9338b090b
+--- /dev/null
++++ b/internal/runpusher/holder.go
+@@ -0,0 +1,273 @@
++// holder.go records which process holds a target's pusher lock, and what that pusher says of itself.
++// It lets a new pusher end a holder that stopped attempting and take the lock over.
++
++package runpusher
++
++import (
++	"errors"
++	"os"
++	"slices"
++	"strings"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/fabriclayout"
++	"github.com/Knatte18/loomyard/internal/lock"
++	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/proc"
++	"github.com/Knatte18/loomyard/internal/pushledger"
++	"github.com/Knatte18/loomyard/internal/runproc"
++	"github.com/Knatte18/loomyard/internal/state"
++)
++
++const (
++	// holderSuffix ends the name of the file that records the process holding a target's pusher lock.
++	holderSuffix = ".holder.json"
++	// stalledHolderGrace is how far an owed attempt may run past its latest due time before its lock holder reads as stalled.
++	// A live pusher's attempt may first wait out the machine's wait on its host, which grows to half an hour, and then push.
++	// It is also the least age of a stalled holder's lock, and a start's wait after a takeover that ended nothing.
++	stalledHolderGrace = time.Hour
++	// endedHolderReleaseWait bounds the wait for an ended holder's lock to come free.
++	endedHolderReleaseWait = 5 * time.Second
++)
++
++// HolderState is what the pusher holding a target's lock records about itself, for a pusher that finds the lock held.
++// The zero value is a holder that recorded nothing.
++type HolderState struct {
++	// Since is when the holder took the lock.
++	Since time.Time
++	// MarkWaitAt is when the holder began or last woke in its wait on the push-now mark, zero outside that wait.
++	MarkWaitAt time.Time
++}
++
++// holderRecord names the process that holds a target's pusher lock, and holds its state.
++// It stays on disk after the lock is released, so the process it names may be gone.
++type holderRecord struct {
++	PID int `json:"pid"`
++	// StartTime tells the process from a later one under the same pid.
++	StartTime  string    `json:"start_time,omitempty"`
++	Since      time.Time `json:"since,omitzero"`
++	MarkWaitAt time.Time `json:"mark_wait_at,omitzero"`
++}
++
++// holderPath returns the file that records the process holding the pusher lock of t.
++func holderPath(t Target) string {
++	return strings.TrimSuffix(LockPath(t), pusherLockSuffix) + holderSuffix
++}
++
++// readHolder reads the holder record of t, reporting false when there is none.
++func readHolder(t Target) (holderRecord, bool, error) {
++	path := holderPath(t)
++	return state.ReadJSON[holderRecord](path, path+pusherLockSuffix)
++}
++
++// readHolderState reads what the holder of the pusher lock of t recorded about itself.
++func readHolderState(t Target) (HolderState, error) {
++	record, _, err := readHolder(t)
++	return HolderState{Since: record.Since, MarkWaitAt: record.MarkWaitAt}, err
++}
++
++// lockAsHolder takes the pusher lock of t without waiting, and records this process as its holder once it has it.
++// A holder record that cannot be written is logged and keeps the lock, since only a takeover reads it.
++func lockAsHolder(t Target) (release func(), acquired bool, err error) {
++	release, acquired, err = tryLock(LockPath(t))
++	if err != nil || !acquired {
++		return release, acquired, err
++	}
++	path := holderPath(t)
++	startTime, _ := proc.StartTime(os.Getpid())
++	record := holderRecord{PID: os.Getpid(), StartTime: startTime, Since: time.Now()}
++	if err := state.WriteJSON(path, path+pusherLockSuffix, record); err != nil {
++		logger.Warn("runpusher: the pusher lock's holder is not recorded", "target", ledgerKey(t), "error", err)
++	}
++	return release, true, nil
++}
++
++// recordMarkWait writes at into the holder record of t as when its holder last woke in its wait on the push-now mark.
++// A zero at records that the holder left that wait.
++// A failed write is logged, since the wait goes on either way.
++func recordMarkWait(t Target, at time.Time) {
++	path := holderPath(t)
++	err := state.UpdateJSON(path, path+pusherLockSuffix, func(record holderRecord, _ bool) (holderRecord, error) {
++		record.MarkWaitAt = at
++		return record, nil
++	})
++	if err != nil {
++		logger.Warn("runpusher: the pusher's wait on the push-now mark is not recorded", "target", ledgerKey(t), "error", err)
++	}
++}
++
++// endHolder ends the stalled pusher holding the lock of t, and reports whether it ended a process.
++// It ends the process the holder record names while that process still runs.
++// With no such record, it ends each registered pusher of t that is old enough at now to be a stalled holder.
++// Only a process registered under the hub's owner is ended.
++// A holder registered nowhere, as one an operator started by hand, is left running and logged.
++func endHolder(t Target, now time.Time) (ended bool, err error) {
++	record, found, err := readHolder(t)
++	if err != nil {
++		return false, err
++	}
++	dir := fabriclayout.RunProcDir(t.Location.HubPath)
++	var pids []int
++	if startTime, running := proc.StartTime(record.PID); found && running && startTime == record.StartTime {
++		pids = []int{record.PID}
++	} else if pids, err = registeredPushers(dir, t, now.Add(-stalledHolderGrace)); err != nil {
++		return false, err
++	}
++	for _, pid := range pids {
++		processes, err := runproc.EndRecord(dir, runproc.HubOwner, pid, os.Getpid())
++		ended = ended || len(processes) > 0
++		if err != nil {
++			return ended, err
++		}
++	}
++	if !ended {
++		logger.Warn("runpusher: the stalled pusher holding the lock cannot be ended, since neither its holder record "+
++			"nor the process records name a process to end", "target", ledgerKey(t))
++		return false, nil
++	}
++	// A process reads as gone once its main thread has exited, while its other threads may still hold the lock.
++	held, free, err := lock.AcquireWriteLockWithin(LockPath(t), endedHolderReleaseWait)
++	if err != nil || !free {
++		return true, err
++	}
++	return true, held.Release()
++}
++
++// registeredPushers returns the pids of the pushers of t registered under the hub's owner in dir before cutoff.
++func registeredPushers(dir string, t Target, cutoff time.Time) ([]int, error) {
++	records, err := runproc.List(dir, runproc.HubOwner)
++	if err != nil {
++		return nil, err
++	}
++	var pids []int
++	for _, record := range records {
++		if record.RegisteredAt.Before(cutoff) && servesTarget(record.Argv, t) {
++			pids = append(pids, record.PID)
++		}
++	}
++	return pids, nil
++}
++
++// servesTarget reports whether argv is the command line of a pusher of t, with or without the binary.
++// The board and the landing target are one per hub, so their flag alone names them.
++func servesTarget(argv []string, t Target) bool {
++	command := fabriclayout.PusherCommand(fabriclayout.PusherFlags{})
++	at := slices.Index(argv, command[len(command)-1])
++	if at < 1 || argv[at-1] != command[0] {
++		return false
++	}
++	flags := argv[at+1:]
++	board := slices.Contains(flags, "--"+fabriclayout.PusherBoardFlag)
++	landing := slices.Contains(flags, "--"+fabriclayout.PusherLandingFlag)
++	switch t.Kind {
++	case KindBoard:
++		return board
++	case KindLanding:
++		return landing
++	}
++	worktree := slices.Index(flags, "--"+WorktreeFlag)
++	return !board && !landing && worktree >= 0 && worktree+1 < len(flags) && flags[worktree+1] == t.Location.WorktreePath()
++}
++
++// lockOrTakeOver takes the pusher lock without waiting.
++// When another pusher holds it and reads as stalled, it ends that pusher through deps.EndHolder.
++// It then tries the lock once more.
++// A holder it cannot end is written into the target's owed entry.
++func lockOrTakeOver(deps Deps) (release func(), acquired bool, err error) {
++	release, acquired, err = deps.Lock()
++	if err != nil || acquired || deps.EndHolder == nil {
++		return release, acquired, err
++	}
++	stalled, err := holderStalled(deps)
++	if err != nil || !stalled {
++		return nil, false, err
++	}
++	ended, endErr := deps.EndHolder(deps.Now())
++	if endErr == nil {
++		release, acquired, err = deps.Lock()
++		if err != nil {
++			return nil, false, err
++		}
++		if acquired {
++			logger.Warn("runpusher: the pusher holding the lock made no attempt long past its due time, so this pusher took the lock over",
++				"target", deps.Key, "ended", ended)
++			return release, true, nil
++		}
++	}
++	// A lock still held after an end that succeeded was taken by another pusher first.
++	if !ended || endErr != nil {
++		// One that took it while this pusher found nothing to end has recorded itself, and leaves no stalled holder.
++		stalled, err = holderStalled(deps)
++		if err != nil {
++			return nil, false, errors.Join(endErr, err)
++		}
++		if stalled {
++			noteTakeoverFailed(deps)
++		}
++	}
++	return nil, false, endErr
++}
++
++// noteTakeoverFailed writes into the target's owed entry that its stalled lock holder could not be ended, and when.
++// A stop of the pre-push check stays as the entry's reason.
++// A failed write is logged, since the pusher is already leaving.
++func noteTakeoverFailed(deps Deps) {
++	err := pushledger.Update(deps.HubPath, deps.Key, func(entry pushledger.Entry, found bool) (pushledger.Entry, bool, error) {
++		if !found || !entry.Owed() {
++			return entry, found, nil
++		}
++		entry.TakeoverFailedAt = deps.Now()
++		if !entry.CheckStop {
++			entry.Declined = reasonHolderNotEnded
++		}
++		return entry, true, nil
++	})
++	if err != nil {
++		logger.Warn("runpusher: the failed takeover is not written to the push ledger", "target", deps.Key, "error", err)
++	}
++}
++
++// holderStalled reports whether the pusher holding the target's lock has stopped attempting.
++// It has when it took the lock, and the target's owed attempt fell due, more than stalledHolderGrace ago.
++// The ledger's times are wall-clock times, so a suspend of the machine counts toward the grace.
++func holderStalled(deps Deps) (bool, error) {
++	var holder HolderState
++	if deps.Holder != nil {
++		var err error
++		if holder, err = deps.Holder(); err != nil {
++			return false, err
++		}
++	}
++	entry, _, err := pushledger.Read(deps.HubPath, deps.Key)
++	if err != nil {
++		return false, err
++	}
++	deadline, known := attemptDeadline(entry, holder, deps)
++	cutoff := deps.Now().Add(-stalledHolderGrace)
++	return known && cutoff.After(deadline) && cutoff.After(holder.Since), nil
++}
++
++// attemptDeadline returns the latest time a live holder of the entry's target acts next: its next attempt,
++// or its next wake while it waits on the push-now mark.
++// A milestone or a push-now mark may bring either sooner, never later.
++// known is false when the entry owes no push.
++func attemptDeadline(entry pushledger.Entry, holder HolderState, deps Deps) (deadline time.Time, known bool) {
++	switch {
++	case !entry.Owed():
++		return time.Time{}, false
++	case !holder.MarkWaitAt.IsZero():
++		return holder.MarkWaitAt.Add(ceilingInterval(deps)), true
++	}
++	deadline = entry.OwedSince()
++	if !entry.LastAttempt.IsZero() {
++		interval := baseInterval(deps)
++		if entry.IntervalS > 0 {
++			interval = time.Duration(entry.IntervalS) * time.Second
++		}
++		deadline = later(deadline, entry.LastAttempt.Add(interval))
++	}
++	if entry.LastFailure == "" && deps.Key != pushledger.BoardKey && deps.Key != pushledger.LandingKey {
++		deadline = later(deadline, later(entry.OwedSince(), entry.LastAttempt).Add(maxAge(deps)))
++	}
++	return deadline, true
++}
+diff --git a/internal/runpusher/run.go b/internal/runpusher/run.go
+index bb0e83868..93c14c55c 100644
+--- a/internal/runpusher/run.go
++++ b/internal/runpusher/run.go
+@@ -39,12 +39,13 @@ const RoundWindow = 5 * time.Second
+ 
+ // The reasons a pusher or its start gives for leaving an owed push unpushed.
+ const (
+-	reasonLockHeld      = "another pusher holds the target's lock and pushes it"
+-	reasonGone          = "its worktree is gone"
+-	reasonRefused       = "a refused push of its branch stands until its way forward runs"
+-	reasonHandedOver    = "a hand-over mark names its run, so another machine pushes it"
+-	reasonPaused        = "a Bolt hold of its run holds the push until its hand-over pushes the run's tips or the hold lifts"
+-	reasonParentRefused = "its parent push is refused while another machine owns the parent or a carried run"
++	reasonLockHeld       = "another pusher holds the target's lock and pushes it"
++	reasonGone           = "its worktree is gone"
++	reasonRefused        = "a refused push of its branch stands until its way forward runs"
++	reasonHandedOver     = "a hand-over mark names its run, so another machine pushes it"
++	reasonPaused         = "a Bolt hold of its run holds the push until its hand-over pushes the run's tips or the hold lifts"
++	reasonParentRefused  = "its parent push is refused while another machine owns the parent or a carried run"
++	reasonHolderNotEnded = "the pusher holding the target's lock stopped attempting and could not be ended"
+ 	// checkStopPrefix opens the reason of a stop of the pre-push check, followed by the check's own reason.
+ 	checkStopPrefix = "its pre-push check stopped it: "
+ )
+@@ -111,6 +112,16 @@ type Deps struct {
+ 	// Lock tries the pusher lock without waiting.
+ 	// It reports acquired false when another pusher holds it, and release frees a lock it took.
+ 	Lock func() (release func(), acquired bool, err error)
++	// EndHolder ends the pusher holding the lock, once Lock found the lock held and that pusher reads as stalled.
++	// It reports ended false when it found no process to end.
++	// Nil leaves every holder to its push.
++	EndHolder func(now time.Time) (ended bool, err error)
++	// Holder reads what the pusher holding the lock recorded about itself.
++	// Nil reads a holder that recorded nothing.
++	Holder func() (HolderState, error)
++	// NoteMarkWait records when this pusher last woke in its wait on the push-now mark, and zero once it leaves that wait.
++	// Nil records nothing.
++	NoteMarkWait func(at time.Time)
+ 	// Ahead reports whether the worktree holds commits origin lacks.
+ 	Ahead func() (bool, error)
+ 	// Conditions returns why the start conditions but the lock no longer hold, empty while they hold.
+@@ -157,8 +168,11 @@ func NewDeps(t Target, timing fabricengine.PushTiming) Deps {
+ 	hubPath := t.Location.HubPath
+ 	key := ledgerKey(t)
+ 	deps := Deps{
+-		Lock:  func() (func(), bool, error) { return tryLock(LockPath(t)) },
+-		Ahead: func() (bool, error) { return targetAhead(t) },
++		Lock:         func() (func(), bool, error) { return lockAsHolder(t) },
++		EndHolder:    func(now time.Time) (bool, error) { return endHolder(t, now) },
++		Holder:       func() (HolderState, error) { return readHolderState(t) },
++		NoteMarkWait: func(at time.Time) { recordMarkWait(t, at) },
++		Ahead:        func() (bool, error) { return targetAhead(t) },
+ 		Conditions: func() (string, error) {
+ 			stands, err := TargetRefused(t)
+ 			if err != nil {
+@@ -260,6 +274,9 @@ func waitForWake(hubPath string, key pushledger.Key) func(context.Context, time.
+ 
+ // Run is the pusher of t: it pushes the worktree's commits to origin in order, and returns once it is level or must stop.
+ // It takes the pusher lock and returns at once when another pusher holds it.
++// The exception is a stalled holder, which Run ends to take the lock over.
++// A holder is stalled once it has had the lock, and its owed attempt has been due, for over an hour.
++// A holder it cannot end keeps the lock, and Run writes that into the owed entry.
+ // It reads the lym binary it started from at each pass and at the end of each wait.
+ // Once two reads in a row find that binary replaced on disk, it returns.
+ // It then pushes nothing more and writes no reason, and the next start runs the new build.
+@@ -279,7 +296,7 @@ func waitForWake(hubPath string, key pushledger.Key) func(context.Context, time.
+ // It returns declined, why it left a push unpushed, empty when it pushed until level or a failure ended it.
+ // It logs that reason, and writes it, or the failure that ended it, into an owed target's entry.
+ func Run(ctx context.Context, t Target, deps Deps) (declined string, err error) {
+-	release, acquired, err := deps.Lock()
++	release, acquired, err := lockOrTakeOver(deps)
+ 	if err != nil {
+ 		return "", err
+ 	}
+@@ -301,7 +318,7 @@ func Run(ctx context.Context, t Target, deps Deps) (declined string, err error)
+ 		if err != nil || !more {
+ 			return "", err
+ 		}
+-		release, acquired, err = deps.Lock()
++		release, acquired, err = lockOrTakeOver(deps)
+ 		if err != nil {
+ 			return "", err
+ 		}
+@@ -497,6 +514,12 @@ func clearCheckStop(t Target, deps Deps) error {
+ // It returns why it stopped waiting when the start conditions stop holding while it waits.
+ // A wait that ends with the lym binary replaced returns errBinaryReplaced.
+ func awaitMark(ctx context.Context, deps Deps) (reason string, err error) {
++	note := func(at time.Time) {
++		if deps.NoteMarkWait != nil {
++			deps.NoteMarkWait(at)
++		}
++	}
++	defer note(time.Time{})
+ 	for {
+ 		entry, _, err := pushledger.Read(deps.HubPath, deps.Key)
+ 		if err != nil {
+@@ -505,6 +528,7 @@ func awaitMark(ctx context.Context, deps Deps) (reason string, err error) {
+ 		if entry.PushNow || len(entry.Landings) == 0 {
+ 			return "", nil
+ 		}
++		note(deps.Now())
+ 		if err := deps.Wait(ctx, ceilingInterval(deps), nil); err != nil {
+ 			return "", err
+ 		}
+@@ -659,6 +683,7 @@ func settleLevelEntry(t Target, deps Deps) error {
+ 		entry.CheckStop = false
+ 		entry.LastFailure = ""
+ 		entry.Rescues = nil
++		entry.TakeoverFailedAt = time.Time{}
+ 		return entry, true, nil
+ 	})
+ }
+diff --git a/internal/runpusher/run_test.go b/internal/runpusher/run_test.go
+index 104257ff8..9d48d7664 100644
+--- a/internal/runpusher/run_test.go
++++ b/internal/runpusher/run_test.go
+@@ -81,7 +81,15 @@ type runFake struct {
+ 	guardCalls int
+ 	locksTaken int
+ 	locksFreed int
+-	waits      []time.Duration
++	// holdersEnded counts the lock holders the pusher ended to take the lock over.
++	holdersEnded int
++	waits        []time.Duration
++	// holder is what the lock's holder recorded about itself.
++	holder runpusher.HolderState
++	// holderKept has EndHolder find no process to end.
++	holderKept bool
++	// markWaits records each note of the pusher's wait on the push-now mark.
++	markWaits []time.Time
+ }
+ 
+ // pop returns the head of queue and shortens it, or fallback when it is empty.
+@@ -127,7 +135,13 @@ func (f *runFake) deps(pair bool) runpusher.Deps {
+ 			f.locksTaken++
+ 			return func() { f.locksFreed++ }, true, nil
+ 		},
+-		Ahead: func() (bool, error) { return pop(&f.ahead, false), f.aheadErr },
++		EndHolder: func(time.Time) (bool, error) {
++			f.holdersEnded++
++			return !f.holderKept, nil
++		},
++		Holder:       func() (runpusher.HolderState, error) { return f.holder, nil },
++		NoteMarkWait: func(at time.Time) { f.markWaits = append(f.markWaits, at) },
++		Ahead:        func() (bool, error) { return pop(&f.ahead, false), f.aheadErr },
+ 		Conditions: func() (string, error) {
+ 			if !pop(&f.conditions, true) {
+ 				return conditionFails, f.condErr
+@@ -201,6 +215,15 @@ func TestRun(t *testing.T) {
+ 		}
+ 		return waits
+ 	}
++	// holdersEnded checks how many lock holders the pusher ended.
++	holdersEnded := func(want int) func(t *testing.T, f *runFake) {
++		return func(t *testing.T, f *runFake) {
++			t.Helper()
++			if f.holdersEnded != want {
++				t.Errorf("lock holders ended = %d; want %d", f.holdersEnded, want)
++			}
++		}
++	}
+ 	// entryKeptWith checks the entry is kept as owed with why it is not pushed and its last failure.
+ 	entryKeptWith := func(declined string, checkStop bool, lastFailure string) func(t *testing.T, f *runFake) {
+ 		return func(t *testing.T, f *runFake) {
+@@ -321,6 +344,70 @@ func TestRun(t *testing.T) {
+ 			name: "LockHeldAtStart", wantDeclined: "another pusher holds the target's lock and pushes it",
+ 			setup: func(_ *testing.T, f *runFake, _ context.CancelFunc) { f.lockResults = []bool{false} },
+ 		},
++		{
++			// The holder kept the lock through a suspend and made no attempt on the board owed for 41 hours.
++			name: "AHolderThatStoppedAttemptingIsEndedAndItsTargetPushed", wantPushes: 1, wantLocks: 1, check: holdersEnded(1),
++			setup: func(t *testing.T, f *runFake, _ context.CancelFunc) {
++				f.key = pushledger.BoardKey
++				f.ahead = aheadTimes(1)
++				f.lockResults = []bool{false}
++				f.seed(t, pushledger.Entry{FirstOwed: f.now.Add(-41 * time.Hour)})
++			},
++		},
++		{
++			name: "AHolderWithinTheGraceKeepsTheLock", wantDeclined: "another pusher holds the target's lock and pushes it", check: holdersEnded(0),
++			setup: func(t *testing.T, f *runFake, _ context.CancelFunc) {
++				f.ahead = aheadTimes(1)
++				f.lockResults = []bool{false}
++				f.seed(t, pushledger.Entry{FirstOwed: f.now.Add(-time.Hour), LastAttempt: f.now.Add(-time.Hour), IntervalS: 60})
++			},
++		},
++		{
++			name: "AHolderThatJustTookTheLockKeepsIt", wantDeclined: "another pusher holds the target's lock and pushes it", check: holdersEnded(0),
++			setup: func(t *testing.T, f *runFake, _ context.CancelFunc) {
++				f.key = pushledger.BoardKey
++				f.lockResults = []bool{false}
++				f.holder = runpusher.HolderState{Since: f.now.Add(-time.Minute)}
++				f.seed(t, pushledger.Entry{FirstOwed: f.now.Add(-41 * time.Hour)})
++			},
++		},
++		{
++			name: "AHolderThatCannotBeEndedIsRecordedOnTheEntry", wantDeclined: "another pusher holds the target's lock and pushes it",
++			setup: func(t *testing.T, f *runFake, _ context.CancelFunc) {
++				f.key = pushledger.BoardKey
++				f.lockResults = []bool{false, false}
++				f.holderKept = true
++				f.seed(t, pushledger.Entry{FirstOwed: f.now.Add(-41 * time.Hour)})
++			},
++			check: func(t *testing.T, f *runFake) {
++				want := "the pusher holding the target's lock stopped attempting and could not be ended"
++				entry, _, err := pushledger.Read(f.hub, pushledger.BoardKey)
++				if err != nil || entry.Declined != want || !entry.TakeoverFailedAt.Equal(fakeStart) {
++					t.Errorf("ledger entry = %+v, %v; want declined %q and the takeover failed at %v", entry, err, want, fakeStart)
++				}
++			},
++		},
++		{
++			name: "ALandingHolderWaitingOnItsMarkKeepsTheLock", wantDeclined: "another pusher holds the target's lock and pushes it", check: holdersEnded(0),
++			setup: func(t *testing.T, f *runFake, _ context.CancelFunc) {
++				f.key = pushledger.LandingKey
++				f.lockResults = []bool{false}
++				f.holder = runpusher.HolderState{MarkWaitAt: f.now.Add(-time.Minute)}
++				landing := pushledger.Landing{Run: "task", Tip: "abc", ParentBranch: "trunk", At: f.now.Add(-41 * time.Hour)}
++				f.seed(t, pushledger.Entry{Landings: []pushledger.Landing{landing}, FirstOwed: f.now.Add(-41 * time.Hour), LastAttempt: f.now.Add(-41 * time.Hour)})
++			},
++		},
++		{
++			name: "ALandingHolderThatStoppedWakingOnItsMarkIsEnded", wantPushes: 1, wantLocks: 1, check: holdersEnded(1),
++			setup: func(t *testing.T, f *runFake, _ context.CancelFunc) {
++				f.key = pushledger.LandingKey
++				f.ahead = aheadTimes(1)
++				f.lockResults = []bool{false}
++				f.holder = runpusher.HolderState{MarkWaitAt: f.now.Add(-2 * time.Hour)}
++				landing := pushledger.Landing{Run: "task", Tip: "abc", ParentBranch: "trunk", At: f.now.Add(-41 * time.Hour)}
++				f.seed(t, pushledger.Entry{Landings: []pushledger.Landing{landing}, FirstOwed: f.now.Add(-41 * time.Hour), LastAttempt: f.now.Add(-41 * time.Hour)})
++			},
++		},
+ 		{
+ 			name: "WorktreeGone", wantLocks: 1, wantDeclined: "its worktree is gone",
+ 			setup: func(_ *testing.T, f *runFake, _ context.CancelFunc) { f.gone = []bool{true} },
+@@ -500,6 +587,12 @@ func TestRun(t *testing.T) {
+ 					f.seed(t, pushledger.Entry{Landings: []pushledger.Landing{landing}, PushNow: true})
+ 				}
+ 			},
++			check: func(t *testing.T, f *runFake) {
++				// The wait is noted as it begins and cleared as it ends.
++				if want := []time.Time{fakeStart, {}}; !reflect.DeepEqual(f.markWaits, want) {
++					t.Errorf("mark waits noted = %v; want %v", f.markWaits, want)
++				}
++			},
+ 		},
+ 		{
+ 			name: "AGuardRescueIsAnOwedAttemptThatTheNextAttemptRunsAgain", pair: true, wantGuardCalls: 2, wantLocks: 1, wantWaits: seconds(120),
+diff --git a/internal/runpusher/start.go b/internal/runpusher/start.go
+index fb3558803..ff314983e 100644
+--- a/internal/runpusher/start.go
++++ b/internal/runpusher/start.go
+@@ -66,6 +66,10 @@ type starter struct {
+ 
+ // Start starts the pusher of t when its start conditions hold, and reports whether it spawned one.
+ // The conditions are a free pusher lock and no refused push of the target's branch.
++// A lock held by a stalled pusher counts as free: the new pusher ends that holder and takes the lock over.
++// A holder is stalled once it has had the lock, and its owed attempt has been due, for over an hour.
++// The start reads that due time on the default timing, so a longer configured timing may spawn a pusher that defers.
++// For an hour after a takeover that could not end the holder, the start counts that lock as held.
+ // A pair's refusal of a branch origin moved past, rewound or no longer has holds no start.
+ // The pair's pusher pushes the pair's tips to rescue branches instead.
+ // A pair also needs no hand-over mark naming it, and no Bolt hold of its run.
+@@ -185,7 +189,12 @@ func (s starter) start(t Target, ifAhead bool) (bool, error) {
+ 			return false, err
+ 		}
+ 	}
+-	ledger := Deps{HubPath: t.Location.HubPath, Key: ledgerKey(t), Now: time.Now}
++	ledger := Deps{
++		HubPath: t.Location.HubPath,
++		Key:     ledgerKey(t),
++		Now:     time.Now,
++		Holder:  func() (HolderState, error) { return readHolderState(t) },
++	}
+ 	if ifAhead {
+ 		ahead, err := s.ahead(t)
+ 		if err != nil {
+@@ -213,9 +222,20 @@ func (s starter) start(t Target, ifAhead bool) (bool, error) {
+ 		}
+ 	}
+ 	free, err := s.lockFree(LockPath(t))
+-	if err != nil || !free {
++	if err != nil {
+ 		return false, err
+ 	}
++	if !free {
++		stalled, err := holderStalled(ledger)
++		if err != nil || !stalled {
++			return false, err
++		}
++		entry, _, err := pushledger.Read(ledger.HubPath, ledger.Key)
++		if err != nil || ledger.Now().Before(entry.TakeoverFailedAt.Add(stalledHolderGrace)) {
++			return false, err
++		}
++		logger.Info("runpusher: the pusher holding the lock has stalled, so a new pusher starts to take over", "target", ledger.Key)
++	}
+ 	if t.Pair {
+ 		reason, err := s.pairHeld(t, ledger)
+ 		if err != nil {
+diff --git a/internal/runpusher/start_test.go b/internal/runpusher/start_test.go
+index fa688b041..b7247c896 100644
+--- a/internal/runpusher/start_test.go
++++ b/internal/runpusher/start_test.go
+@@ -142,6 +142,18 @@ func TestStart(t *testing.T) {
+ 		{name: "TheBoardSpawnsWithItsFlag", target: "board", wantSpawn: true},
+ 		{name: "TheLandingTargetSpawnsWithItsFlag", target: "landing", wantSpawn: true},
+ 		{name: "LockHeld", target: "pair", setup: func(f *startFake) { f.lockFree = false }},
++		{
++			name: "ALockHeldByAStalledHolderSpawnsAPusherToTakeOver", target: "board", wantSpawn: true,
++			setup:     func(f *startFake) { f.lockFree = false },
++			seeded:    &pushledger.Entry{FirstOwed: time.Unix(1, 0)},
++			wantEntry: true,
++		},
++		{
++			name: "AStalledHolderThatCouldNotBeEndedJustNowSpawnsNothing", target: "board",
++			setup:     func(f *startFake) { f.lockFree = false },
++			seeded:    &pushledger.Entry{FirstOwed: time.Unix(1, 0), Declined: reasonHolderNotEnded, TakeoverFailedAt: time.Now()},
++			wantEntry: true, wantDeclined: reasonHolderNotEnded,
++		},
+ 		{name: "RefusedPushStands", target: "pair", setup: func(f *startFake) { f.stands = true }},
+ 		{name: "ABoltHoldHoldsAPair", target: "pair", setup: func(f *startFake) { f.paused = true }},
+ 		{name: "APauseOfTheRunAloneSpawnsItsPusher", target: "pair", wantSpawn: true, setup: func(f *startFake) { f.runPaused = true }},
+diff --git a/internal/runpusher/takeover_integration_test.go b/internal/runpusher/takeover_integration_test.go
+new file mode 100644
+index 000000000..a2d939406
+--- /dev/null
++++ b/internal/runpusher/takeover_integration_test.go
+@@ -0,0 +1,130 @@
++//go:build !windows
++
++// takeover_integration_test.go drives a takeover of a pusher lock a real process holds, over the production seams.
++
++package runpusher
++
++import (
++	"bufio"
++	"os"
++	"os/exec"
++	"testing"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/fabricengine"
++	"github.com/Knatte18/loomyard/internal/fabriclayout"
++	"github.com/Knatte18/loomyard/internal/proc"
++	"github.com/Knatte18/loomyard/internal/pushledger"
++	"github.com/Knatte18/loomyard/internal/runproc"
++	"github.com/Knatte18/loomyard/internal/state"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++func TestLockOrTakeOver_EndsOnlyAStalledHolderProcess(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++
++	tests := []struct {
++		name string
++		// recorded has the holder write its holder record.
++		recorded bool
++		// staleRecord writes a holder record naming the holder's pid under another start time.
++		staleRecord bool
++		// asPusher registers the holder under a pusher's command line, and otherwise under another process's.
++		asPusher  bool
++		wantTaken bool
++	}{
++		{name: "TheRecordedHolder", recorded: true, wantTaken: true},
++		{name: "AHolderThatRecordedNothing", asPusher: true, wantTaken: true},
++		{name: "ABystanderAStaleRecordNames", staleRecord: true},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++
++			hub := t.TempDir()
++			target := heldTarget(hub)
++
++			child := exec.Command(os.Args[0])
++			child.Env = append(os.Environ(), holdLockEnv+"="+hub)
++			if tt.recorded {
++				child.Env = append(child.Env, recordHolderEnv+"=1")
++			}
++			child.Stderr = os.Stderr
++			proc.Detach(child)
++			stdin, err := child.StdinPipe()
++			if err != nil {
++				t.Fatalf("StdinPipe() = %v; want nil", err)
++			}
++			stdout, err := child.StdoutPipe()
++			if err != nil {
++				t.Fatalf("StdoutPipe() = %v; want nil", err)
++			}
++			if err := child.Start(); err != nil {
++				t.Fatalf("start the holder: %v", err)
++			}
++			line, readErr := bufio.NewReader(stdout).ReadString('\n')
++			exited := make(chan struct{})
++			go func() {
++				_ = child.Wait()
++				close(exited)
++			}()
++			t.Cleanup(func() {
++				_ = stdin.Close()
++				<-exited
++			})
++			if line != lockHeldLine {
++				t.Fatalf("holder printed %q, %v; want %q", line, readErr, lockHeldLine)
++			}
++
++			argv := []string{"lym", "reed", "watchdog"}
++			if tt.asPusher {
++				argv = append([]string{"lym"}, pusherRequest(target).Args...)
++			}
++			record := runproc.ChildRecord(child.Process.Pid, runproc.RolePush, argv)
++			if err := runproc.Register(fabriclayout.RunProcDir(hub), runproc.HubOwner, record); err != nil {
++				t.Fatalf("Register() = %v; want nil", err)
++			}
++			if tt.staleRecord {
++				path := holderPath(target)
++				stale := holderRecord{PID: child.Process.Pid, StartTime: "0"}
++				if err := state.WriteJSON(path, path+pusherLockSuffix, stale); err != nil {
++					t.Fatalf("write the stale holder record: %v", err)
++				}
++			}
++			err = pushledger.Update(hub, ledgerKey(target), func(pushledger.Entry, bool) (pushledger.Entry, bool, error) {
++				return pushledger.Entry{FirstOwed: time.Now()}, true, nil
++			})
++			if err != nil {
++				t.Fatalf("seed the ledger entry: %v", err)
++			}
++			deps := NewDeps(target, fabricengine.PushTiming{})
++			// Two hours on, the entry and every record written above are past the grace.
++			deps.Now = func() time.Time { return time.Now().Add(2 * time.Hour) }
++
++			release, acquired, err := lockOrTakeOver(deps)
++
++			if err != nil || acquired != tt.wantTaken {
++				t.Fatalf("lockOrTakeOver() = _, %v, %v; want acquired %v", acquired, err, tt.wantTaken)
++			}
++			if tt.wantTaken {
++				release()
++				select {
++				case <-exited:
++				case <-time.After(time.Minute):
++					t.Error("the holder still runs after the takeover")
++				}
++				return
++			}
++			select {
++			case <-exited:
++				t.Error("a process that is no holder was ended")
++			default:
++			}
++			entry, _, err := pushledger.Read(hub, ledgerKey(target))
++			if err != nil || entry.Declined != reasonHolderNotEnded || entry.TakeoverFailedAt.IsZero() {
++				t.Errorf("ledger entry = %+v, %v; want the failed takeover recorded", entry, err)
++			}
++		})
++	}
++}
+diff --git a/internal/runpusher/target.go b/internal/runpusher/target.go
+index 65e129b98..b06cb080c 100644
+--- a/internal/runpusher/target.go
++++ b/internal/runpusher/target.go
+@@ -18,6 +18,8 @@ const (
+ 	WorktreeFlag = fabriclayout.PusherWorktreeFlag
+ 	// SlugFlag is the flag of the pusher verb that names the run slug of a pair.
+ 	SlugFlag = fabriclayout.PusherSlugFlag
++	// pusherLockSuffix ends the name of a pusher's lock file and of the lock beside its holder record.
++	pusherLockSuffix = ".lock"
+ )
+ 
+ // TargetKind says which branch a pusher brings to origin.
+@@ -98,5 +100,5 @@ func LockPath(t Target) string {
+ 	default:
+ 		name = filepath.Base(fabricengine.RecordsWorktree(t.Location))
+ 	}
+-	return filepath.Join(fabriclayout.HubScratchDir(t.Location.HubPath), lymdirs.PusherDirName, name+".lock")
++	return filepath.Join(fabriclayout.HubScratchDir(t.Location.HubPath), lymdirs.PusherDirName, name+pusherLockSuffix)
+ }
+diff --git a/internal/runpusher/testmain_test.go b/internal/runpusher/testmain_test.go
+index 9e9abc343..0645e6d39 100644
+--- a/internal/runpusher/testmain_test.go
++++ b/internal/runpusher/testmain_test.go
+@@ -1,17 +1,56 @@
+ // testmain_test.go runs the package's tests under tmuxkit.Main, in the hermetic git environment its hub fixtures need.
+ // Their temp files then live in the process run directory and go with it.
++// It also serves the child process that holds a pusher lock for a takeover test.
+ 
+ package runpusher
+ 
+ import (
++	"fmt"
++	"io"
+ 	"os"
+ 	"testing"
+ 
+ 	"github.com/Knatte18/loomyard/internal/gitkit"
++	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tmuxkit"
+ )
+ 
++const (
++	// holdLockEnv names the hub whose pusher lock the re-executed test binary holds.
++	holdLockEnv = "RUNPUSHER_TEST_HOLD_LOCK"
++	// recordHolderEnv makes that child record itself as the lock's holder.
++	recordHolderEnv = "RUNPUSHER_TEST_RECORD_HOLDER"
++	// lockHeldLine is what the child prints once it holds the lock.
++	lockHeldLine = "held\n"
++)
++
+ func TestMain(m *testing.M) {
++	if hub := os.Getenv(holdLockEnv); hub != "" {
++		os.Exit(holdPusherLock(hub, os.Getenv(recordHolderEnv) != ""))
++	}
+ 	gitkit.HermeticGitEnv()
+ 	os.Exit(tmuxkit.Main(m))
+ }
++
++// heldTarget is the pair target of hub whose pusher lock the child holds.
++func heldTarget(hub string) Target {
++	return Target{Location: &lymcwd.Location{HubPath: hub, WorktreeName: "task"}, Slug: "task", Pair: true}
++}
++
++// holdPusherLock holds the pusher lock of heldTarget until its stdin closes, which also covers a parent that died.
++func holdPusherLock(hub string, recorded bool) int {
++	target := heldTarget(hub)
++	take := func() (func(), bool, error) { return tryLock(LockPath(target)) }
++	if recorded {
++		take = func() (func(), bool, error) { return lockAsHolder(target) }
++	}
++	release, acquired, err := take()
++	if err != nil || !acquired {
++		fmt.Fprintf(os.Stderr, "take the pusher lock: acquired %v, %v\n", acquired, err)
++		return 1
++	}
++	defer release()
++	fmt.Print(lockHeldLine)
++	_, _ = io.Copy(io.Discard, os.Stdin)
++	return 0
++}
+diff --git a/pattern/PATTERN-pair-remote.md b/pattern/PATTERN-pair-remote.md
+index d8b01ef84..a314cd4d6 100644
+--- a/pattern/PATTERN-pair-remote.md
++++ b/pattern/PATTERN-pair-remote.md
+@@ -23,6 +23,9 @@ Go pushes a run's records side, and in a task pair the code branch goes after it
+   A pair is owed while either of its branches is ahead of origin, whatever made the commits.
+ - Every detached push spawn starts the pusher of its target, or leaves the commit to the one running.
+   No spawn pushes in its own process.
++  A start over a stalled pusher starts a new one, which ends it through runproc and takes its lock.
++  A pusher is stalled once it has had its lock, and its owed attempt has been due, for over an hour.
++  For an hour after a takeover that could not end it, a start spawns none.
+   A start from an area session narrowed to one pair starts only that pair's pusher and the board's, and leaves every other target to the dobby's next tick.
+ - The prime's and a pair's records push at the hub's milestones, not on a timer.
+   A transition's commit marks one, so a row's end, a run's stop and a takeover are milestones;
