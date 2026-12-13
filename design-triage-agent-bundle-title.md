@@ -1,6 +1,6 @@
 # Let the triage agent title a bundle it merges
 
-`triage-agent-bundle-title` · Task · bug, dobby · running · Darn-Write
+`triage-agent-bundle-title` · Task · bug, dobby · running · Code-Bouncer
 
 ## Seen
 
