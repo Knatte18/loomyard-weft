@@ -1,0 +1,683 @@
+diff --git a/PATTERN.md b/PATTERN.md
+index 6e6d7fb77..11a8011f6 100644
+--- a/PATTERN.md
++++ b/PATTERN.md
+@@ -29,7 +29,7 @@
+ - `PATTERN-bolt-squash` — Rewriting Bolt's board branch: only fabric's daily squash, where the root is not owned elsewhere and the squash switch is on; trees kept and checked, pushed leased on the tip it read; a Bolt realigns onto a rewrite only from its last-held tip's twin or a folded day. (test) — [background](pattern/PATTERN-bolt-squash.md)
+ - `PATTERN-fabric-core` — Deciding a fabric verb: rules only in `fabriccore`, snapshot to action list, no git or I/O, tested at tier0; `fabricengine` reads a field once a phase unless reread, one runner per action kind, under the verb's locks, broad flow tests only; seams speak fabric's vocabulary. — [background](pattern/PATTERN-fabric-core.md)
+ - `PATTERN-single-repo-hub` — Running a hub as one repository: a code store and a records store of one origin, records and the board under origin's `refs/lym/`, mapped by the records store's refspecs; only fabric reads the layout. — [background](pattern/PATTERN-single-repo-hub.md)
+-- `PATTERN-gitrepo-client-boundary` — Running git or writing remote-tracking refs: through `gitexec` and `gitrepo`, raw only at pinned sites; git runs only lym's hooks, with program-running keys overridden; fabric parses no git output, `gitrepo` and `dotgit` do; fetch, pull and push under the remote-refs lock. (test) — [background](pattern/PATTERN-gitrepo-client-boundary.md)
++- `PATTERN-gitrepo-client-boundary` — Running git or writing remote-tracking refs: via `gitexec`/`gitrepo`, raw only if pinned; lym's hooks only, no repo programs, under tenter freeze while a `git_check` start is registered; fabric parses no git output, `gitrepo`/`dotgit` do; fetch/pull/push under remote-refs lock. (test) — [background](pattern/PATTERN-gitrepo-client-boundary.md)
+ - `PATTERN-pair-remote` — Pushing records, tearing down pairs, deleting archive tags: hub-round background push per repo at milestones or max age, records then code, host outages awaited machine-wide, yields only to Bolt holds; only locked `pairteardown` tears down; only housekeeping expires local tags. (test) — [background](pattern/PATTERN-pair-remote.md)
+ - `PATTERN-owner-machine` — Starting, resuming, pushing or landing a run, a Finalize past its merge included, or picking a pair's parent: only on the entry's owner machine, read via hubgeom's `ParentOf` and Bolt's machine registry; a loom pusher reconciles first; after absence, a catch-up from origin first. — [background](pattern/PATTERN-owner-machine.md)
+ - `PATTERN-landing` — Landing on a local parent branch or deciding on a pull request: only in a run's Finalize under `internal/parentlock`'s lock, alone or in a queue batch; landingshed's one resolver decides it; a pull request's review ends only on the operator's word, whatever the run's autonomy. — [background](pattern/PATTERN-landing.md)
+diff --git a/cmd/lym/daemonwakeups_test.go b/cmd/lym/daemonwakeups_test.go
+index dd05c9bb1..59c606a87 100644
+--- a/cmd/lym/daemonwakeups_test.go
++++ b/cmd/lym/daemonwakeups_test.go
+@@ -53,6 +53,7 @@ var unboundedWaitFiles = []string{
+ 	"internal/websterengine/poll.go",
+ 	"internal/runpusher/run.go",
+ 	"internal/hostwait/hostwait.go",
++	"internal/gitexec/freeze.go",
+ 	"internal/shedverbs/status.go",
+ 	"internal/shedverbs/loopwait.go",
+ 	"internal/shedverbs/loop.go",
+diff --git a/go.mod b/go.mod
+index effdeb5de..ce6cdd388 100644
+--- a/go.mod
++++ b/go.mod
+@@ -5,7 +5,7 @@ go 1.26
+ require (
+ 	github.com/BurntSushi/toml v1.6.0
+ 	github.com/Knatte18/quarry v0.6.0
+-	github.com/Knatte18/tenter v0.2.1-0.20261211110638-0ef5f7ef7fb3
++	github.com/Knatte18/tenter v0.3.1-0.20261213122609-6fcfd55c1e04
+ 	github.com/coder/websocket v1.8.15
+ 	github.com/fsnotify/fsnotify v1.9.0
+ 	github.com/go-git/go-billy/v5 v5.9.0
+diff --git a/go.sum b/go.sum
+index 7ad91dc91..bfaf2683a 100644
+--- a/go.sum
++++ b/go.sum
+@@ -4,8 +4,8 @@ github.com/BurntSushi/toml v1.6.0 h1:dRaEfpa2VI55EwlIW72hMRHdWouJeRF7TPYhI+AUQjk
+ github.com/BurntSushi/toml v1.6.0/go.mod h1:ukJfTF/6rtPPRCnwkur4qwRxa8vTRFBF0uk2lLoLwho=
+ github.com/Knatte18/quarry v0.6.0 h1:S75wfO+FjNzDL3kVJj8MURigevSvFa4DMjuhEdxNpFA=
+ github.com/Knatte18/quarry v0.6.0/go.mod h1:QnsFRrR13enh62fqZoZh7kuAmOtmMcHeqrZSHvVsbuA=
+-github.com/Knatte18/tenter v0.2.1-0.20261211110638-0ef5f7ef7fb3 h1:Fl1aY39a/2zU7OxuJHC//+8zpv6HZwaIuTVHz7URkj0=
+-github.com/Knatte18/tenter v0.2.1-0.20261211110638-0ef5f7ef7fb3/go.mod h1:0umSKyZWi0qgZg8QeSHbAzSFagfnaA6rReVCnroMlBc=
++github.com/Knatte18/tenter v0.3.1-0.20261213122609-6fcfd55c1e04 h1:M+hv/qvXezMDvGAzSgUg91BY225o+4ODO3NekMOCegM=
++github.com/Knatte18/tenter v0.3.1-0.20261213122609-6fcfd55c1e04/go.mod h1:0umSKyZWi0qgZg8QeSHbAzSFagfnaA6rReVCnroMlBc=
+ github.com/Microsoft/go-winio v0.5.2/go.mod h1:WpS1mjBmmwHBEWmogvA2mj8546UReBk4v8QkMxJ6pZY=
+ github.com/Microsoft/go-winio v0.6.2 h1:F2VQgta7ecxGYO8k3ZZz3RS8fVIXVxONVUPlNERoyfY=
+ github.com/Microsoft/go-winio v0.6.2/go.mod h1:yd8OoFMLzJbo9gZq8j5qaps8bJ9aShtEA8Ipt1oGCvU=
+diff --git a/internal/gitexec/doc.go b/internal/gitexec/doc.go
+index b706bf74f..014d5b711 100644
+--- a/internal/gitexec/doc.go
++++ b/internal/gitexec/doc.go
+@@ -36,6 +36,8 @@
+ // A second stall returns a *GitError whose Stalled is set, which IsTransportFailure also reports.
+ // Bound: a connection that stalls after the first answer is held by the low-speed limit and the deadline alone.
+ // An operator's own GIT_TRACE_PACKET is overridden for a remote subcommand.
++// Under tenter's freeze verb the 30 s run from git's own start, so the verb's holds do not count against them.
++// git reports that start through a GIT_TRACE file, which overrides an operator's own GIT_TRACE there.
+ //
+ // # Host wait
+ //
+@@ -102,11 +104,31 @@
+ // Bound: a file rewritten in place within one tick of the file system's clock, at its old size, keeps the kept answer.
+ // Bound: a global config file created after a read is missed until a file the read depends on changes.
+ //
++// # Tented starts
++//
++// A tenter start whose policy holds a `git_check` section registers in tenter's directory under the runtime directory.
++// While a registration file stands there, every git child runs under `lym tenter freeze`.
++// The exceptions are the config listing, the `--version` probe and the read of a remote's URL.
++// None of them runs a hook or a program a repository's config names,
++// and a key planted after the listing is still met by the frozen git's check.
++// The verb freezes and checks each start that can write what git reads in the call's directory, runs git, then thaws it.
++// So no git of lym's meets a hook or config key a tented program wrote after its start's last check.
++// A refusal of the verb runs no git and returns a *FreezeRefusedError, which is not a *GitError.
++// It refuses while the start holds a git lock, and when its hold of at most 10 s times out.
++// It also refuses while a matching start is orphaned or unsettled, or its registration lock stays held,
++// and its line names the way forward.
++// A process inside a tent runs git itself: its git is confined with it, and tenter refuses a hold from a tent.
++// Off Linux, and under go test, git runs itself too.
++// The check reads the call's directory alone, not a --git-dir the call names.
++// Bound: a start that registers while git runs is not frozen for that git.
++// Bound: a git spawned outside this package, such as quarry's delta read, runs unfrozen.
++//
+ // # Start retry
+ //
+ // A git start refused for EAGAIN is retried a few times.
+ // git never ran on such a failure, so the retry repeats no side effect.
+-// A start still refused after the last try returns its exec error unwrapped.
++// Under tenter's freeze verb the refusal is read from the verb's exit status and line, and retried the same way.
++// A start still refused after the last try returns its exec error unwrapped, or under the verb one that wraps EAGAIN.
+ //
+ // # Limits
+ //
+diff --git a/internal/gitexec/export_test.go b/internal/gitexec/export_test.go
+index 0d1ca6edb..c84106d41 100644
+--- a/internal/gitexec/export_test.go
++++ b/internal/gitexec/export_test.go
+@@ -3,6 +3,7 @@
+ // It injects a git version line and makes a git start fail.
+ // It also reads the host a command reaches, notes an outcome of a command on a host and swaps the machine's host gate.
+ // It builds the config overrides from a listing and the flags that turn off a diff's external programs.
++// It names the binary that runs tenter's freeze verb.
+ 
+ package gitexec
+ 
+@@ -169,6 +170,16 @@ func SetVersionProbeForTest(t *testing.T, probe func() (string, error)) {
+ 	})
+ }
+ 
++// SetLymBinaryForTest makes the git children of the process run tenter's freeze verb through path until the test ends.
++// It changes process-global state, so the calling test must not be parallel.
++func SetLymBinaryForTest(t *testing.T, path string) {
++	t.Helper()
++
++	previous := lymBinary
++	lymBinary = func() (string, error) { return path, nil }
++	t.Cleanup(func() { lymBinary = previous })
++}
++
+ // SetRemoteDeadlineForTest sets remoteDeadline to d until the test ends.
+ // It changes process-global state, so the calling test must not be parallel.
+ func SetRemoteDeadlineForTest(t *testing.T, d time.Duration) {
+diff --git a/internal/gitexec/freeze.go b/internal/gitexec/freeze.go
+new file mode 100644
+index 000000000..c5de8a540
+--- /dev/null
++++ b/internal/gitexec/freeze.go
+@@ -0,0 +1,170 @@
++// freeze.go runs a git child through tenter's freeze verb while a tenter start that checks git trees is registered.
++// It decides whether a child runs through the verb, builds the verb's command line and reads the verb's refusals.
++// It also waits for a git under the verb to start.
++
++package gitexec
++
++import (
++	"errors"
++	"fmt"
++	"io/fs"
++	"os"
++	"path/filepath"
++	"runtime"
++	"strconv"
++	"strings"
++	"syscall"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/selfexec"
++	"github.com/Knatte18/loomyard/internal/tenting"
++)
++
++// freezeVerb is tenter's verb that runs a command while every start that can write what it reads is frozen and checked.
++const freezeVerb = "freeze"
++
++// freezeRefusedStatus is the exit status of a freeze verb that refused and ran no command.
++const freezeRefusedStatus = 125
++
++// freezeCannotRunStatus is the exit status of a freeze verb that could not run its command.
++const freezeCannotRunStatus = 126
++
++// freezeStartStep is the step the verb names when it refuses because it could not start its command.
++const freezeStartStep = "start the command in the cgroup"
++
++// gitStartPoll is how often an attempt under the verb looks for the first line git traces.
++const gitStartPoll = time.Second
++
++// freezeHostOS is the one operating system tenter runs on.
++const freezeHostOS = "linux"
++
++// runtimeDirEnv names the user's runtime directory, under which tenter's starts register.
++const runtimeDirEnv = "XDG_RUNTIME_DIR"
++
++// runtimeDirFallbackRoot holds the user's runtime directory, by uid, where runtimeDirEnv is no absolute path.
++const runtimeDirFallbackRoot = "/run/user"
++
++// registrationDirName is the directory under the user's runtime directory that tenter's git-checking starts register in.
++const registrationDirName = "tenter"
++
++// registrationSuffix ends the name of each start's registration file.
++const registrationSuffix = ".json"
++
++// lymBinary answers the lym binary that runs tenter's freeze verb.
++// It is a variable only so a test can run the verb through its own binary.
++var lymBinary = selfexec.LymBinary
++
++// FreezeRefusedError reports that tenter's freeze verb refused a git command, so git did not run.
++// The verb refuses while a start it must hold holds a git lock, and when its hold times out.
++// It also refuses when its check finds a change it cannot settle, and when it cannot make the command's cgroup.
++// It refuses too while a matching start is orphaned or unsettled, or its registration lock stays held,
++// and its line then names the way forward.
++// Stderr holds the verb's lines, the refusal's way forward among them.
++type FreezeRefusedError struct {
++	Args   []string
++	Dir    string
++	Stderr string
++}
++
++// Error renders "git <args>: not run, `lym tenter freeze` refused it".
++// It appends ": <trimmed stderr>" only when the trimmed stderr is not empty.
++func (e *FreezeRefusedError) Error() string {
++	rendered := make([]string, len(e.Args))
++	for i, arg := range e.Args {
++		rendered[i] = renderArg(arg)
++	}
++	msg := fmt.Sprintf("git %s: not run, `%s %s %s` refused it", strings.Join(rendered, " "), tenting.HostCommand, tenting.Program, freezeVerb)
++	if stderr := strings.TrimSpace(e.Stderr); stderr != "" {
++		msg += ": " + stderr
++	}
++	return msg
++}
++
++// gitCommandLine returns the program and arguments that run git with argv.
++// It is git itself, or the lym binary running tenter's freeze verb over git, with frozen set.
++// A child runs through the verb on Linux while a start is registered, unless this process runs inside a tent:
++// a tented process cannot hold a start, and its own git is confined with it.
++// Under go test the lym binary is the test binary, so the child runs git itself.
++// It fails when the lym binary cannot be found while a start is registered.
++// git run then could meet what a start's program wrote unchecked.
++func gitCommandLine(argv []string) (program string, args []string, frozen bool, err error) {
++	if runtime.GOOS != freezeHostOS || tenting.Inside() || !startRegistered() {
++		return "git", argv, false, nil
++	}
++	lym, err := lymBinary()
++	if errors.Is(err, selfexec.ErrTestBinary) {
++		return "git", argv, false, nil
++	}
++	if err != nil {
++		return "", nil, false, fmt.Errorf("gitexec: find the lym binary that runs git under `%s %s %s`: %w",
++			tenting.HostCommand, tenting.Program, freezeVerb, err)
++	}
++	return lym, append([]string{tenting.Program, freezeVerb, "--", "git"}, argv...), true, nil
++}
++
++// freezeStartRefusedForEAGAIN reports whether the verb's exit code and stderr say git's start was refused for EAGAIN.
++// The verb exits with one status or the other by whether it held a start, and prints the start's own error.
++// A refusal of another step can carry EAGAIN from a lasting limit, so at the refusal status only a refused start counts.
++func freezeStartRefusedForEAGAIN(exitCode int, stderr string) bool {
++	refusedStart := exitCode == freezeRefusedStatus && strings.Contains(stderr, freezeStartStep)
++	return (refusedStart || exitCode == freezeCannotRunStatus) && strings.Contains(stderr, syscall.EAGAIN.Error())
++}
++
++// armOnceGitStarts calls arm once the file at tracePath holds the first line git traces, which it writes as it starts.
++// It returns a function that ends the wait and stops what arm started.
++func armOnceGitStarts(tracePath string, arm func() (stop func() bool)) (stop func()) {
++	ended := make(chan struct{})
++	finished := make(chan struct{})
++	var stopArmed func() bool
++	go func() {
++		defer close(finished)
++		tick := time.NewTicker(gitStartPoll)
++		defer tick.Stop()
++		for {
++			select {
++			case <-ended:
++				return
++			case <-tick.C:
++				if info, err := os.Stat(tracePath); err == nil && info.Size() > 0 {
++					stopArmed = arm()
++					return
++				}
++			}
++		}
++	}()
++	return func() {
++		close(ended)
++		<-finished
++		if stopArmed != nil {
++			stopArmed()
++		}
++	}
++}
++
++// startRegistered reports whether tenter's registration directory may hold a start's registration file.
++// A directory that cannot be read counts as holding one, so the freeze verb decides.
++func startRegistered() bool {
++	entries, err := os.ReadDir(registrationDir())
++	if errors.Is(err, fs.ErrNotExist) {
++		return false
++	}
++	if err != nil {
++		return true
++	}
++	for _, entry := range entries {
++		if !entry.IsDir() && strings.HasSuffix(entry.Name(), registrationSuffix) {
++			return true
++		}
++	}
++	return false
++}
++
++// registrationDir returns the directory tenter's git-checking starts register in:
++// tenter's directory under the user's runtime directory, which is runtimeDirEnv when that is an absolute path.
++func registrationDir() string {
++	runtimeDir := os.Getenv(runtimeDirEnv)
++	if !filepath.IsAbs(runtimeDir) {
++		runtimeDir = filepath.Join(runtimeDirFallbackRoot, strconv.Itoa(os.Getuid()))
++	}
++	return filepath.Join(runtimeDir, registrationDirName)
++}
+diff --git a/internal/gitexec/freeze_linux_test.go b/internal/gitexec/freeze_linux_test.go
+new file mode 100644
+index 000000000..52d1c3436
+--- /dev/null
++++ b/internal/gitexec/freeze_linux_test.go
+@@ -0,0 +1,107 @@
++// freeze_linux_test.go drives git through tenter's real freeze verb, which this package's test binary runs.
++// A registration file stands in tenter's registration directory, as a start that died without settling leaves it.
++
++package gitexec_test
++
++import (
++	"encoding/json"
++	"errors"
++	"os"
++	"path/filepath"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/gitexec"
++	"github.com/Knatte18/loomyard/internal/tenting"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// TestRun_RunsGitUnderTenterFreezeWhileAStartIsRegistered runs a commit while a start's registration stands.
++// A start whose trees hold the repository and whose watcher is gone makes the freeze verb refuse.
++// git then commits nothing.
++// A start over another tree lets the verb run git, and a process inside a tent runs git without the verb.
++// Not parallel: it sets XDG_RUNTIME_DIR and the tent mark, and swaps the binary that runs the verb.
++func TestRun_RunsGitUnderTenterFreezeWhileAStartIsRegistered(t *testing.T) {
++	tiergate.Require(t, 1)
++	self, err := os.Executable()
++	if err != nil {
++		t.Fatalf("os.Executable() = %v; want nil", err)
++	}
++	gitexec.SetLymBinaryForTest(t, self)
++
++	tests := []struct {
++		name          string
++		startOverRepo bool
++		tented        bool
++		wantRefused   bool
++	}{
++		{"StartOverTheRepository", true, false, true},
++		{"StartOverAnotherTree", false, false, false},
++		{"InsideATent", true, true, false},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			// The runtime directory is the test's own before any git runs, so no start of the machine's is frozen.
++			runtimeDir := t.TempDir()
++			t.Setenv("XDG_RUNTIME_DIR", runtimeDir)
++			tentMark := ""
++			if tt.tented {
++				tentMark = "1"
++			}
++			t.Setenv(tenting.InsideEnv, tentMark)
++			repo, err := filepath.EvalSymlinks(t.TempDir())
++			if err != nil {
++				t.Fatal(err)
++			}
++			if _, err := gitexec.Run([]string{"init", "-q"}, repo); err != nil {
++				t.Fatalf("Run(init) = %v; want nil", err)
++			}
++			tree := t.TempDir()
++			if tt.startOverRepo {
++				tree = repo
++			}
++			registerStaleStart(t, runtimeDir, tree)
++
++			_, err = gitexec.Run([]string{"commit", "--allow-empty", "-q", "-m", "frozen"}, repo)
++
++			var refused *gitexec.FreezeRefusedError
++			if refusedGot := errors.As(err, &refused); refusedGot != tt.wantRefused {
++				t.Fatalf("Run(commit) = %v; want a *FreezeRefusedError: %t", err, tt.wantRefused)
++			}
++			if !tt.wantRefused && err != nil {
++				t.Fatalf("Run(commit) = %v; want nil", err)
++			}
++			branches, err := os.ReadDir(filepath.Join(repo, ".git", "refs", "heads"))
++			if err != nil {
++				t.Fatal(err)
++			}
++			if committed := len(branches) > 0; committed == tt.wantRefused {
++				t.Errorf("after Run(commit), a branch exists: %t; want %t", committed, !tt.wantRefused)
++			}
++		})
++	}
++}
++
++// registerStaleStart writes the registration of a start over tree into tenter's registration directory under runtimeDir.
++// The start's socket and cgroup do not exist and its file is unlocked, so it reads as a start that died unsettled.
++func registerStaleStart(t *testing.T, runtimeDir, tree string) {
++	t.Helper()
++	dir := filepath.Join(runtimeDir, "tenter")
++	if err := os.Mkdir(dir, 0o700); err != nil {
++		t.Fatal(err)
++	}
++	if err := os.WriteFile(filepath.Join(dir, "lock"), nil, 0o600); err != nil {
++		t.Fatal(err)
++	}
++	body, err := json.Marshal(map[string]any{
++		"Trees":  []string{tree},
++		"Writes": []string{},
++		"Cgroup": filepath.Join(runtimeDir, "tenter-gone"),
++		"Socket": filepath.Join(runtimeDir, "tenter-gone.sock"),
++	})
++	if err != nil {
++		t.Fatal(err)
++	}
++	if err := os.WriteFile(filepath.Join(dir, "tenter-gone.json"), body, 0o600); err != nil {
++		t.Fatal(err)
++	}
++}
+diff --git a/internal/gitexec/gitexec.go b/internal/gitexec/gitexec.go
+index 3504cf90a..1bd13e605 100644
+--- a/internal/gitexec/gitexec.go
++++ b/internal/gitexec/gitexec.go
+@@ -28,6 +28,7 @@ import (
+ 	"strings"
+ 	"sync"
+ 	"sync/atomic"
++	"syscall"
+ 	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/hostwait"
+@@ -35,6 +36,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/lymtemp"
+ 	"github.com/Knatte18/loomyard/internal/pauserecord"
+ 	"github.com/Knatte18/loomyard/internal/proc"
++	"github.com/Knatte18/loomyard/internal/tenting"
+ 	"github.com/Knatte18/loomyard/internal/toolfloor"
+ )
+ 
+@@ -349,49 +351,72 @@ func runSpawning(args []string, cwd, stdin string, extraEnv []string, remote boo
+ // the attempt is killed and reports stalled, with a nil err and exit code -1.
+ // git starts with the overrides that keep the repository's hooks and program-running config from running;
+ // an attempt that cannot build them starts no git and returns the failure as its err.
++// While a tenter start that checks git trees is registered, git runs under tenter's freeze verb, as doc.go says.
++// There stallBound runs from git's own start, which a second trace file reports.
++// A refusal of the verb returns a *FreezeRefusedError as err, with exit code -1.
++// A git the verb could not start for EAGAIN returns an err that wraps syscall.EAGAIN, with exit code -1.
++// Under the verb, a git ended by a signal returns 128 plus the signal's number, as tenter's verb reports it, and not -1.
+ func runAttempt(args []string, cwd, stdin string, extraEnv []string, remote bool, deadline time.Duration) (stdout, stderr string, exitCode int, stalled bool, err error) {
+ 	logger.Debug("gitexec: spawn", "subcommand", subcommand(args), "dir", cwd)
+ 	argv, err := confinedArgs(args, cwd)
+ 	if err != nil {
+ 		return "", "", -1, false, err
+ 	}
++	program, programArgs, frozen, err := gitCommandLine(argv)
++	if err != nil {
++		return "", "", -1, false, err
++	}
+ 
+ 	var cmd *exec.Cmd
+ 	var ctx context.Context
+ 	var sawStall atomic.Bool
+ 	if remote {
+-		trace, err := lymtemp.CreateTemp("git-packet-trace-*")
++		tracePath, err := createTraceFile("git-packet-trace-*")
+ 		if err != nil {
+-			return "", "", -1, false, fmt.Errorf("create the git packet trace file: %w", err)
++			return "", "", -1, false, err
+ 		}
+-		tracePath := trace.Name()
+ 		defer os.Remove(tracePath)
+-		if err := trace.Close(); err != nil {
+-			return "", "", -1, false, fmt.Errorf("close the git packet trace file: %w", err)
++		env := append(append([]string(nil), lowSpeedEnv...), "GIT_TRACE_PACKET="+tracePath)
++		var startTracePath string
++		if frozen {
++			startTracePath, err = createTraceFile("git-start-trace-*")
++			if err != nil {
++				return "", "", -1, false, err
++			}
++			defer os.Remove(startTracePath)
++			env = append(env, "GIT_TRACE="+startTracePath)
+ 		}
+ 
+ 		var cancel context.CancelFunc
+ 		ctx, cancel = armDeadline(deadline)
+ 		defer cancel()
+-		cmd = exec.CommandContext(ctx, "git", argv...)
++		cmd = exec.CommandContext(ctx, program, programArgs...)
+ 		cmd.WaitDelay = remoteWaitDelay
+-		cmd.Env = childEnv(append(append(append([]string(nil), lowSpeedEnv...), "GIT_TRACE_PACKET="+tracePath), extraEnv...))
++		cmd.Env = childEnv(append(env, extraEnv...))
+ 		proc.ConfigureGroupKill(cmd, func(pid int, groupErr error) {
+ 			reportKill(args, pid, groupErr)
+ 		})
+ 		if stallBound < deadline {
+-			// git writes the trace's first line only once the remote's first packet arrives,
++			// git writes the packet trace's first line only once the remote's first packet arrives,
+ 			// so an empty trace at the bound means the remote never answered.
+-			stopStallTimer := startStallTimer(stallBound, tracePath, func() {
+-				if info, statErr := os.Stat(tracePath); statErr == nil && info.Size() == 0 {
+-					sawStall.Store(true)
+-					cancel()
+-				}
+-			})
+-			defer stopStallTimer()
++			armStallTimer := func() func() bool {
++				return startStallTimer(stallBound, tracePath, func() {
++					if info, statErr := os.Stat(tracePath); statErr == nil && info.Size() == 0 {
++						sawStall.Store(true)
++						cancel()
++					}
++				})
++			}
++			// The verb's holds run before git does, so there the bound is armed only once git runs.
++			if frozen {
++				defer armOnceGitStarts(startTracePath, armStallTimer)()
++			} else {
++				stopStallTimer := armStallTimer()
++				defer stopStallTimer()
++			}
+ 		}
+ 	} else {
+-		cmd = exec.Command("git", argv...)
++		cmd = exec.Command(program, programArgs...)
+ 		cmd.Env = childEnv(extraEnv)
+ 	}
+ 	cmd.Dir = cwd
+@@ -413,16 +438,37 @@ func runAttempt(args []string, cwd, stdin string, extraEnv []string, remote bool
+ 	if runErr != nil && ctx != nil && ctx.Err() != nil {
+ 		return outBuf.String(), errBuf.String(), -1, false, &GitError{Args: args, Dir: cwd, ExitCode: -1, Stderr: errBuf.String(), Timeout: deadline}
+ 	}
++	exitCode = 0
+ 	if errors.Is(runErr, exec.ErrWaitDelay) && cmd.ProcessState != nil {
+-		return outBuf.String(), errBuf.String(), cmd.ProcessState.ExitCode(), false, nil
+-	}
+-	if exitErr, ok := runErr.(*exec.ExitError); ok {
+-		return outBuf.String(), errBuf.String(), exitErr.ExitCode(), false, nil
++		exitCode = cmd.ProcessState.ExitCode()
++	} else if exitErr, ok := runErr.(*exec.ExitError); ok {
++		exitCode = exitErr.ExitCode()
+ 	} else if runErr != nil {
+ 		return "", "", -1, false, runErr
+ 	}
++	if frozen && freezeStartRefusedForEAGAIN(exitCode, errBuf.String()) {
++		return "", "", -1, false, fmt.Errorf("gitexec: `%s %s %s` could not start git: %s: %w",
++			tenting.HostCommand, tenting.Program, freezeVerb, strings.TrimSpace(errBuf.String()), syscall.EAGAIN)
++	}
++	// git exits with the verb's refusal status for no command lym runs.
++	if frozen && exitCode == freezeRefusedStatus {
++		return "", "", -1, false, &FreezeRefusedError{Args: args, Dir: cwd, Stderr: errBuf.String()}
++	}
++	return outBuf.String(), errBuf.String(), exitCode, false, nil
++}
+ 
+-	return outBuf.String(), errBuf.String(), 0, false, nil
++// createTraceFile makes an empty file for git to trace into, named after pattern, and returns its path.
++// The caller removes the file.
++func createTraceFile(pattern string) (string, error) {
++	trace, err := lymtemp.CreateTemp(pattern)
++	if err != nil {
++		return "", fmt.Errorf("create the git trace file: %w", err)
++	}
++	if err := trace.Close(); err != nil {
++		os.Remove(trace.Name())
++		return "", fmt.Errorf("close the git trace file: %w", err)
++	}
++	return trace.Name(), nil
+ }
+ 
+ // noOptionalLocksEnv stops a read-only git command, such as `git status`, from taking the index lock.
+diff --git a/internal/gitexec/testmain_test.go b/internal/gitexec/testmain_test.go
+index 72c844ef3..aa1581bd7 100644
+--- a/internal/gitexec/testmain_test.go
++++ b/internal/gitexec/testmain_test.go
+@@ -2,6 +2,7 @@
+ // gitkit.HermeticGitEnv() runs once before any test.
+ // It keeps gitexec's git-spawning fixtures from inheriting the operator's global gitconfig.
+ // The binary also runs under tmux isolation through tmuxkit.Main.
++// Run with tenter's name as its first argument, the binary runs tenter's command, as the lym binary does.
+ // This file is in the external package gitexec_test.
+ 
+ package gitexec_test
+@@ -10,12 +11,24 @@ import (
+ 	"os"
+ 	"testing"
+ 
++	"github.com/Knatte18/tenter/cli"
++	"github.com/spf13/cobra"
++
+ 	"github.com/Knatte18/loomyard/internal/gitkit"
++	"github.com/Knatte18/loomyard/internal/tenting"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tmuxkit"
+ )
+ 
+ // TestMain runs gitkit.HermeticGitEnv() before any test spawns git, then runs the tests under tmuxkit.Main.
++// A first argument naming tenter runs tenter's command instead.
++// A test can then run git under tenter's freeze verb through this binary.
+ func TestMain(m *testing.M) {
++	if len(os.Args) > 1 && os.Args[1] == tenting.Program {
++		parent := &cobra.Command{Use: tenting.HostCommand, SilenceErrors: true, SilenceUsage: true}
++		parent.AddCommand(cli.Command())
++		parent.SetArgs(os.Args[1:])
++		os.Exit(cli.ExitStatus(parent.Execute()))
++	}
+ 	gitkit.HermeticGitEnv()
+ 	os.Exit(tmuxkit.Main(m))
+ }
+diff --git a/internal/tenting/agentpolicy/grants.yaml b/internal/tenting/agentpolicy/grants.yaml
+index f9b6e0c10..f8cdb0e94 100644
+--- a/internal/tenting/agentpolicy/grants.yaml
++++ b/internal/tenting/agentpolicy/grants.yaml
+@@ -14,7 +14,8 @@
+ # - its whole account dir, whose links settings.json, plugins and CLAUDE.md it can repoint at files it wrote,
+ #   which a Claude Code started later on that account loads, outside a start too;
+ # - a .claude it creates in a worktree that has none at the start, which Claude Code started there later loads;
+-# - every pseudo-terminal of the user on the host, through /dev/pts: it reads what is typed there and writes to it;
++# - in a start without the landlock layer, every pseudo-terminal of the user on the host, through /dev/pts:
++#   it reads what is typed there and writes to it;
+ # - every hub's creel socket and Bolt's farm listener, and a creel post under another sender's name;
+ # - the hub scratch under ${bolt}/.lym and the run dirs under ${lym_temp}, which processes outside every start read.
+ 
+@@ -228,7 +229,9 @@ grants:
+     path: /dev/tty
+     access: [read, write, ioctl]
+   # A pseudo-terminal, which a program opens as tmux does for each pane.
+-  # A start mounts no devpts of its own, so /dev/pts is the host's, every terminal of the user on it included.
++  # A start with the namespaces and landlock layers shows a private devpts instance at /dev/pts and /dev/ptmx,
++  # so the program reaches only the pseudo-terminals it opens itself, and its own terminal.
++  # The start without namespaces refuses the pts grant.
+   ptmx:
+     kind: path
+     path: /dev/ptmx
+diff --git a/pattern/PATTERN-daemon-wakeups.md b/pattern/PATTERN-daemon-wakeups.md
+index 627df3262..2825c8c09 100644
+--- a/pattern/PATTERN-daemon-wakeups.md
++++ b/pattern/PATTERN-daemon-wakeups.md
+@@ -133,6 +133,9 @@ An unbounded wait is a loop that lives as long as a run or a session and has no
+   a process an agent blocks on ends it at the keep-warm cap of the caller's role,
+   and refuses the call at once when the standing wait would outlast that cap, so the work stays owed;
+   a detached pusher, the dobby and any other daemon install no cap and wait the host out in full,
++- the wait for a remote git under tenter's freeze verb to start, in `internal/gitexec/freeze.go`:
++  it looks at git's trace file once a second until git has written to it or the call ends,
++  and it spawns nothing,
+ - the Go driver's network wait in `internal/sheddriver/drive.go`:
+   it waits from 15 seconds, doubling to `fabric.push_ceiling_s` while the stop stays a network failure,
+ - the Slack relay's loops:
+diff --git a/pattern/PATTERN-gitrepo-client-boundary.md b/pattern/PATTERN-gitrepo-client-boundary.md
+index 847f25184..4c4e85930 100644
+--- a/pattern/PATTERN-gitrepo-client-boundary.md
++++ b/pattern/PATTERN-gitrepo-client-boundary.md
+@@ -1,6 +1,6 @@
+ # PATTERN-gitrepo-client-boundary
+ 
+-Running git or writing remote-tracking refs goes through `gitexec` and `gitrepo`, raw only at pinned sites; every git child takes lym's own hooks and has the program-running keys gitexec's package doc lists overridden; fabric parses no git output, `gitrepo` and `dotgit` do; fetch, pull and push run under the remote-refs lock.
++Running git or writing remote-tracking refs goes through `gitexec` and `gitrepo`, raw only at pinned sites; every git child takes lym's own hooks and has the program-running keys gitexec's package doc lists overridden, and runs under tenter's freeze while a `git_check` start is registered; fabric parses no git output, `gitrepo` and `dotgit` do; fetch, pull and push run under the remote-refs lock.
+ 
+ ## Git client boundary
+ 
+@@ -65,7 +65,7 @@ It is the only production caller of `goGit()`.
+ 
+ ## Repository programs
+ 
+-Rule: Starting git: every child but the unconfined spawns `gitexec`'s package doc names takes `core.hooksPath` from lym's own hooks directory, runs with the file system monitor off and with no external diff or textconv on a diff, takes a bare repository only when the call names it with `--git-dir`, stays out of submodules, and has the program-running keys `gitexec`'s package doc lists overridden where a repository scope sets them. (test)
++Rule: Starting git: every child but the unconfined spawns `gitexec`'s package doc names takes `core.hooksPath` from lym's own hooks directory, runs with the file system monitor off and with no external diff or textconv on a diff, takes a bare repository only when the call names it with `--git-dir`, stays out of submodules, and has the program-running keys `gitexec`'s package doc lists overridden where a repository scope sets them; outside a tent, on Linux and outside a go test binary, while a tenter start with a `git_check` section is registered, it runs under `lym tenter freeze`. (test)
+ 
+ A hook or a program-running config key an agent writes in a worktree would otherwise run at lym's next git call,
+ outside every tent.
+@@ -85,6 +85,16 @@ outside every tent.
+ - `gitexec`'s package doc names what -c cannot reach.
+ - `internal/gitexec/confine_unix_test.go` drives real git through a repository
+   whose hooks, config and attributes name a program each.
++- What -c cannot reach, and a plant made after a start's last check, are closed by tenter's freeze verb.
++  While a start whose policy holds a `git_check` section is registered, every git child runs under `lym tenter freeze`.
++  The exceptions are the config listing, the `--version` probe and the read of a remote's URL.
++  None of them runs a hook or a program a repository's config names,
++  and a key planted after the listing is still met by the frozen git's check.
++  The verb holds each start that can write what git reads frozen and checked while git runs, then thaws it.
++  A refusal of the verb runs no git, and gitexec returns it as a `*FreezeRefusedError`.
++  A process inside a tent runs git itself, since its git is confined with it.
++  A host off Linux and a go test binary run git itself too.
++- `internal/gitexec/freeze_linux_test.go` drives tenter's real verb over a registration that covers the repository.
+ 
+ ## Remote-refs lock
+ 
