@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T16:58:57Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T17:02:49Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## tent-git-host-runs
+
+- 12-13 17:02 settle by ly:AUTONOMY: started an answerer for question #7816 from ly:tent-git-host-runs:plan, because the answerer-start row gives lym the start at the run's level
+- 12-13 16:58 run-start by ly:DOBBY: started the run's first pass
 
 ## cross-hub-depends-on
 
@@ -19,10 +24,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 15:45 board-write by ly:orch: changed F1 cross-hub-depends-on: body
 - 12-13 15:45 board-write by ly:orch: changed F1 cross-hub-depends-on: body
 - 12-13 15:38 board-write by ly:orch: created F1 cross-hub-depends-on (note)
-
-## tent-git-host-runs
-
-- 12-13 16:58 run-start by ly:DOBBY: started the run's first pass
 
 ## E6 sandbox-creel-exception-text
 
