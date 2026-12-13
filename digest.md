@@ -1,7 +1,26 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T16:46:08Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T16:53:34Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## tent-git-writes-via-broker
+
+- 12-13 16:53 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-13 16:45 run-start by ly:DOBBY: started the run's first pass
+- 12-13 16:45 board-write by ly:orch: changed T2 tent-git-writes-via-broker: handle S1 → T2, kind note → task, recipe none → raddle, released
+- 12-13 16:45 landing by ly:DOBBY: tent-git-writes-via-broker: the motif run landed and left its entry a Sketch, which runs only once promoted; lym board get tent-git-writes-via-broker shows it
+- 12-13 16:45 board-write by operator: changed S1 tent-git-writes-via-broker: handle T2 → S1, kind task → note, labels, recipe motif → none, status running · Discussion-Bouncer → none
+- 12-13 16:45 board-write by operator: changed T2 tent-git-writes-via-broker: discussed, record_body_sha256
+- 12-13 16:26 settle by arbiter: driver restep at awaiting of Discussion-Bouncer: arbiter resume
+- 12-13 16:26 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-1
+- 12-13 16:25 settle by arbiter: circling continue: Discussion-Bouncer round 3, its segment's extra round past the hard cap granted
+- 12-13 15:18 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-13 14:55 run-start by ly:DOBBY: started the run's first pass
+- 12-13 14:55 board-write by ly:orch: changed T2 tent-git-writes-via-broker: released, status draft → none
+- 12-13 14:55 board-write by ly:orch: changed T2 tent-git-writes-via-broker: recipe none → motif
+- 12-13 14:55 board-write by ly:orch: changed T2 tent-git-writes-via-broker: depends_on, handle E4 → T2, kind note → task, status none → draft
+- 12-13 12:23 board-write by ly:orch: changed E4 tent-git-writes-via-broker: depends_on
+- 12-13 12:23 board-write by ly:orch: created E4 tent-git-writes-via-broker (note)
 
 ## cross-hub-depends-on
 
@@ -18,24 +37,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 15:45 board-write by ly:orch: changed F1 cross-hub-depends-on: body
 - 12-13 15:45 board-write by ly:orch: changed F1 cross-hub-depends-on: body
 - 12-13 15:38 board-write by ly:orch: created F1 cross-hub-depends-on (note)
-
-## tent-git-writes-via-broker
-
-- 12-13 16:45 run-start by ly:DOBBY: started the run's first pass
-- 12-13 16:45 board-write by ly:orch: changed T2 tent-git-writes-via-broker: handle S1 → T2, kind note → task, recipe none → raddle, released
-- 12-13 16:45 landing by ly:DOBBY: tent-git-writes-via-broker: the motif run landed and left its entry a Sketch, which runs only once promoted; lym board get tent-git-writes-via-broker shows it
-- 12-13 16:45 board-write by operator: changed S1 tent-git-writes-via-broker: handle T2 → S1, kind task → note, labels, recipe motif → none, status running · Discussion-Bouncer → none
-- 12-13 16:45 board-write by operator: changed T2 tent-git-writes-via-broker: discussed, record_body_sha256
-- 12-13 16:26 settle by arbiter: driver restep at awaiting of Discussion-Bouncer: arbiter resume
-- 12-13 16:26 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-1
-- 12-13 16:25 settle by arbiter: circling continue: Discussion-Bouncer round 3, its segment's extra round past the hard cap granted
-- 12-13 15:18 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-13 14:55 run-start by ly:DOBBY: started the run's first pass
-- 12-13 14:55 board-write by ly:orch: changed T2 tent-git-writes-via-broker: released, status draft → none
-- 12-13 14:55 board-write by ly:orch: changed T2 tent-git-writes-via-broker: recipe none → motif
-- 12-13 14:55 board-write by ly:orch: changed T2 tent-git-writes-via-broker: depends_on, handle E4 → T2, kind note → task, status none → draft
-- 12-13 12:23 board-write by ly:orch: changed E4 tent-git-writes-via-broker: depends_on
-- 12-13 12:23 board-write by ly:orch: created E4 tent-git-writes-via-broker (note)
 
 ## triage-lone-note-at-once
 
