@@ -1,6 +1,6 @@
 # Name the creel exception in the hub-write refusal and the overview
 
-`sandbox-creel-exception-text` · Note · enhancement, config, docs
+`sandbox-creel-exception-text` · Task · enhancement, config, docs · draft
 
 ## Seen
 
