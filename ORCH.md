@@ -86,6 +86,10 @@ Add a settled term it lacks to `internal/heddleengine/glossary.md` in lym's repo
   only `lym tenter approve`, which needs the operator's terminal, stays the operator's (operator, 2026-12-13).
 - Work for the scribe plugin, such as a new language's skills, goes to `scr:orch` by creel mail;
   never create or release an entry on the scribe board yourself (operator, 2026-12-11).
+- Under `full` autonomy, settle a design choice, a fix's shape or a request to another hub's orch yourself:
+  take the option you would recommend, act on it, and report what you chose and why in one line.
+  Ask the operator only for a step that needs their terminal or hands, such as `lym tenter approve`,
+  a task that runs in their own pane, or a choice that widens what an agent may reach (operator, 2026-12-13).
 ```
 
 ## Orch role
