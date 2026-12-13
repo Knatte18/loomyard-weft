@@ -1,25 +1,35 @@
-# Remove the broker test's approval entry from the account's tenter store
+# Keep the broker test's approval out of the account's tenter store
 
 `TestSmokeTentedCallerReachesReedOnlyThroughTheBroker` approves its hub's tenter policy through `lym tenter approve`.
-That approval writes one entry into tenter's approval store under the account's home, `~/.local/state/tenter/approved`, and the test used to leave it there after every run.
-Now the test's cleanup removes that entry.
+That approval wrote an entry into tenter's approval store under the account's home, `~/.local/state/tenter/approved`,
+and the test left it there after every run.
+The test now keeps its approvals in a directory of its own under `/var/tmp`, which its cleanup removes.
+It no longer skips when the account's store cannot be written.
+Only test code changes.
+
+Closes #450
 
 ## Design decisions
 
-- **Cleanup in place of a store seam.**
-  The preferred fix was a test seam that points tenter's approval store at a temporary directory.
-  lym cannot add one without a change to tenter itself.
-  Tenter's store overrides are unexported or under its `internal/` packages, and the store path comes from the password database's home with no environment variable,
-  so that a tented process cannot point tenter at a store it writes.
-  An environment variable in lym would open that redirect, so the test removes its own entry instead.
-- **Entry path derived in the test.**
-  Tenter names an entry directory by the hex SHA-256 of the config directory's path with its links resolved, and does not export that function.
-  `approvalEntryPath` follows the same rule.
-  The store's location beneath the home is one named constant, `brokerApprovalStoreBeneathHome`.
-- **Removal registered before the approval runs**, so an approval that fails midway leaves no entry either.
-  A failed removal fails the test and names the entry.
-- **Out of scope:** the skip on a read-only home or a kernel without the Landlock ABI tenter needs is unchanged.
-  The test still needs the real store, since only a change to tenter can move it.
+- **A linker stamp is the store seam.**
+  The test builds `lym` with `-X` stamps on tenter's two test overrides of the approval store.
+  The seam adds no flag or environment variable to `lym`, so it gives a tented process no way to redirect the store.
+- **The stamp is checked after the approval.**
+  `-X` on a name that matches no variable builds without an error, so the test fails when the stamped store is absent.
+  A tenter upgrade that renames the override `tenter approve` reads would therefore fail the test,
+  but only after that run had written one entry into the account's store.
+- **`lym` is built before the test moves `HOME`.**
+  A build under the new home would fill a module cache whose read-only directories the cleanup cannot delete.
+
+## To check by hand
+
+- **The store seam, in `newBrokerHub` in `internal/creelcli/smoke_broker_test.go`.**
+  Check that both stamped paths name tenter's overrides at the version `go.mod` pins.
+- **The check of the written approval, in `approveTenter` in the same file.**
+  After the approval the test checks that the stamped store directory exists, not which entry it holds.
+- **The smoke test on a kernel with the Landlock ABI tenter needs.**
+  It skips on a kernel without it, so a skipped run verifies none of this.
+- Entries that earlier runs left in the account's store stay there.
 
 ## Merge danger
 
