@@ -1,60 +1,59 @@
-# Let a hub's runs write its sandbox hubs' config and board
+# Let a hub's runs write its sandbox hubs' config and create tasks
 
-A run session, meaning a session whose strand name carries a task slug, could not write hub-wide config or create tasks on any hub.
-That blocked the runs of a hub that owns sandbox hubs on the same machine from setting those hubs up themselves.
-Now a hub names its sandbox hubs, by shortname, in a new key, `creel.sandbox_hubs`.
-Its run sessions may make those two writes on a listed hub.
-They stay refused on their own hub and on every hub the list leaves out.
+A run session was refused writing another hub's hub-wide config and creating tasks on its board,
+so only the hub orch or the operator could change a sandbox hub that a hub owns.
+A hub now lists the sandbox hubs it owns, by shortname, in the new `creel.sandbox_hubs` key,
+and its run sessions may make those two kinds of write on them.
+Every other hub still refuses them, and a run's own hub does too.
 
-## What changes
+The key is empty by default, so no write is newly permitted until a hub lists one.
+This change sets it on no hub:
+it is hub-wide config of the owning hub, which that hub's own runs cannot write.
 
-- **`creel.sandbox_hubs`** (`internal/creelconfig`): a list of shortnames that defaults to empty, so a hub owns no sandbox until it sets the key.
-  The key is classified guard, like `creel.trusted_hubs`, so a worktree's local override cannot set it.
-- **`internal/sandboxhub`** (new): one place decides the permit for both guards.
-  `Permits` is the pure rule.
-  The session must carry a task slug, the written hub must have a shortname other than the session's own,
-  and the session hub's list must name it.
-  `RunMayWrite` reads the written hub's shortname from its Bolt record.
-  It then finds the session's hub through the machine record of hubs and reads that hub's `creel.yaml`.
-- **Hub-wide config writes** (`internal/configcli`): the guard on the default and machine layers asks `sandboxhub` before it refuses a slug-carrying session.
-  The prime-worktree check still applies, so the write must run from the sandbox hub's prime.
-  The refusal's way forward now also names listing the hub in `creel.sandbox_hubs`.
-- **Task creation on a board** (`internal/boardengine`, `internal/boardcli`): `Config.SandboxOwnerRun` lifts the refusal of a write that creates or promotes a task.
-  The board reads it only when that refusal would otherwise fire, so other writes never touch the machine record.
-  `lym board` sets it from the working directory's hub. A board reached by `--board-path` gets none.
+The config refusal, the board's steps warning, the loom and burler stencils, the board skill
+and the docs state the exception.
+The board's refusal to create or promote a task does not name it, except when the ownership check itself fails.
+Cloning a hub stays refused to a run.
 
-## Design decisions
+## Design
 
-- **The key lives in creel's config.** `creelconfig` already holds the hub-to-hub trust key and is a small package both guards can import.
-  Putting the key in the fabric module would have pulled the fabric engine into the board engine.
-- **Sandboxes are named by shortname, not by repository.** Sandbox hubs sit beside their owner on one machine, where a shortname resolves to exactly one hub.
-  Two hubs that share a repository could not be told apart by repository name.
-- **A permit check that cannot read refuses the write and names the cause.** It never fails open.
-  Examples are a state directory that does not read, a session hub missing from the machine record, or a `creel.yaml` that does not load.
-- **`_tenter/` policy needs no lym change.** No lym program writes `_tenter/`, and only the operator approves a policy, from a host shell.
-  The only thing that keeps a run from editing another hub's `_tenter/` is its tent's grants, and this change leaves those alone.
-  A tented run reaches a sandbox hub's files only once its tent policy grants that hub.
-  The same holds for the machine record that the permit check reads.
-- **Left as they were:** the warning that board writes give about a task body naming such steps.
-  Also unchanged: the run-session refusal of replacing an entry's stored record, the worktree-layer `beam.autonomy_cells` guard,
-  and the fabric guard that confines a task session's fabric verbs to its own hub.
-  The request covered hub-wide config and task creation only.
+- The new `internal/sandboxhub` package holds the one decision both `lym config` and `lym board` consult.
+- The list is read from the `creel.yaml` of the session's own hub, found by shortname in the machine record of hubs.
+  The key is classified guard.
+- The written hub must be at the path that record holds for its shortname,
+  so a second clone of a sandbox hub is refused.
+- A record or config that does not read refuses the write and names the cause.
+- A hub-wide config write still has to come from the written hub's prime worktree.
+- The permit guards against a mistaken write, not a determined agent: it trusts the session's strand name.
+- `_tenter/` policy and tent grants stay operator-side:
+  the policy is operator-edited and operator-approved, and no lym program writes it.
 
-## Tests
+## To check by hand
 
-- `internal/sandboxhub`: a table test of `Permits`, with rows for each refusal reason, the permitted cases and an unreadable list.
-  There is also a flow test of `RunMayWrite` over hubs on disk.
-  The flow test sets the state directory through the environment, so it does not run in parallel.
-- `internal/boardengine`'s `TestTaskCreationGuard` gains rows:
-  a sandbox owner's run creates and promotes a task, a non-owner run is refused, and an unreadable list refuses.
-- `internal/configcli`'s `TestDispatchLayers` gains a row where the sandbox owner's run writes and commits the default layer from the prime.
-  Its existing slug-session refusal row now also checks that the way forward names `creel.sandbox_hubs`.
-- `internal/creelconfig`'s `TestLoadConfig` reads the new key.
-
-I ran none of these tests in this change.
-The packages were built and vetted, and the changed comments were linted.
+- No test drives the permitting path through the two production wirings,
+  `sessionOf` in `internal/boardcli` and `realHubWriteGuard` in `internal/configcli`.
+  After listing a sandbox hub, try one config write and one task creation on it from a run session.
+- `sandboxhub.RunMayWrite` compares the recorded hub path with the caller's resolved path after `filepath.Clean` only.
+  Check that a hub recorded through a symlinked path is not refused.
+- The steps warning stated the old refusal without the sandbox exception,
+  in `outsideRunStepsWarning` (`internal/boardengine/outsidesteps.go`) and the docs beside it.
+  Check that the new wording limits the exception to config writes and task creation.
+- The stencils stated the hub-wide config refusal without the sandbox exception,
+  in the loom templates and rubrics and the burler review format under `contracts/stencils/`.
+  Check the narrowed rules.
+- This change grants no write of a sandbox hub's `_tenter/` policy.
+  A tented run also reaches a sandbox hub's files, and the machine record of hubs the permit reads,
+  only through tent grants the operator approves, and the text this change adds does not say so
+  (`internal/creelconfig/doc.go`).
+- A run of the owning hub can write a sandbox hub's `creel.sandbox_hubs` to list the owner.
+  That sandbox's runs can then write the owner's hub-wide config and create its tasks,
+  which routes around the refusal on the owner's own hub (`internal/sandboxhub/sandboxhub.go`).
+  This is accepted, as a limit of a guard against mistaken writes.
+- The `internal/creelconfig/` row of `docs/overview.md` calls the trusted hubs "shortnames",
+  while `creel.trusted_hubs` lists repository names.
+  The wording predates this change and is left as it was.
 
 ## Merge danger
 
 **Door:** two-way
-**Blast radius:** guards
+**Blast radius:** config
