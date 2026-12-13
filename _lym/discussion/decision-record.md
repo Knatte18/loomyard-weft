@@ -34,6 +34,12 @@ It runs no lym run, trial or test, and commits the report under `docs/research/`
 
 ## Decisions
 
+### Added after Discussion (operator, 2026-12-13): GUI stack is decided
+
+Decision: The GUI is part of lym, served by lym's Go server, built with Go templates, htmx and SVG charts drawn in Go, with no hand-written JavaScript, no TypeScript and no Node. The report does not weigh the stack; it marks each item the stack makes hard.
+
+Rationale: Operator, 2026-12-13: avoid Node and hand-written JS; the GUI reads lym's own data, so it lives in lym rather than a separate repository.
+
 ## Constraints
 
 ## Auto-mode assumptions
