@@ -1,0 +1,17 @@
+{
+  "slug": "sandbox-hub-writes-from-runs",
+  "handle": "T6",
+  "title": "Let a hub's runs write its own sandbox hubs' config and board",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "42697e5dbd2dd3386e4d306149510618c5bfa751",
+  "landing_time": "2026-12-13T15:33:12Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
