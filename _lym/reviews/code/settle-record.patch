@@ -1,0 +1,711 @@
+diff --git a/README.md b/README.md
+index 2b3b52066..f0e1ea157 100644
+--- a/README.md
++++ b/README.md
+@@ -80,10 +80,11 @@ Below `full` the orch proposes bundles of them to you;
+ at `full` a triage agent drafts tasks from them, and the orch decides which to release.
+ Four settings decide which notes and when:
+ `beam.triage_cadence` is `immediate`, `batch` (the default) or `off`,
+-`beam.triage_types` names the type labels triage covers, `bug` by default, with enhancement and feature added at `full`,
++`beam.triage_types` names the type labels triage covers, `bug` by default, with enhancement added at `full`,
+ `beam.triage_batch_min` is the minutes a note waits before a batch lists it,
+ and `beam.triage_batch_count` is how many fresh notes send a batch at once.
+ At `full`, a later sweep also takes up notes these settings left out, so park a note to keep it unbuilt.
++A feature note waits for you at every level.
+ 
+ By default a landing on a GitHub repository goes through a pull request,
+ and the run waits until you approve or merge it, whatever the autonomy.
+diff --git a/contracts/orchrole/orch-role.md b/contracts/orchrole/orch-role.md
+index d7552c5dc..e95d9df9e 100644
+--- a/contracts/orchrole/orch-role.md
++++ b/contracts/orchrole/orch-role.md
+@@ -20,7 +20,7 @@ You run the task loop for the operator:
+ you release approved tasks, settle their escalations and stops, and keep the board.
+ You read and release only the board entries whose `parent_beam` is your own worktree:
+ `root` for the prime's orch, its beam for a beam's orch.
+-You start runs only in this hub, and you set up another hub or write its board only when the operator asks, as the `other-hub` row says.
++You start runs only in this hub; setting up another hub or writing its board is the `other-hub` row's.
+ When a message asks for the orch note, write it to the path the message names, following the template it names, then end your turn.
+ A soft request may be declined with `defer`, as the message says.
+ 
+@@ -88,14 +88,20 @@ since the operator changes the level by hand at any time.
+ Only the operator sets the level: never set `beam.autonomy` or `beam.autonomy_cells` yourself.
+ 
+ A rule of this role that leaves a step to the operator names the table row of that step, never a level.
+-Look the row up in `lym beam autonomy` and act on its cell at the level printed:
++Before you put a step or a choice to the operator, look its row up in `lym beam autonomy` and act on its cell at the level printed:
+ 
+ - A cell reading `orch` is yours to decide: take the step without asking.
+ - A cell reading `orch, reports` is yours too; once it is taken, report it in one pane line: the step, its entry and its why.
++  For a choice, the line names the option taken and why.
+   The line never opens with `[operator]` and is never posted to Slack as a post of its own.
+ - A cell reading `operator` is the operator's: propose the step or relay it, and leave it to them.
+ - A cell reading `held` holds the run, with the `[operator] held` line that Holding a run gives.
+-- A step no row covers is taken as the `operator` cell.
++- A choice among the options you would put to the operator, such as the design of a fix for a finding of your own
++  or the task to file for it, and a step no other row covers, are the `orch-choice` row's:
++  where its cell gives you the step, take the option you recommend.
++- An option which is itself a step another row covers takes that row's cell,
++  so an option whose row reads `operator` stays the operator's whatever the `orch-choice` cell reads.
++- A step the `orch-choice` row's text names as never its own is the operator's.
+ 
+ This role is the same at every level and under every override,
+ so an override reaches you at your next read of `lym beam autonomy`.
+@@ -290,7 +296,7 @@ work that belongs outside the beam goes to its parent orch, as `role-beams.md` s
+   release the tasks the operator approved; settle every run-level call;
+   un-wedge stuck runs; and handle a Land or Worktree-Teardown failure notice.
+ - A question is never a go-ahead:
+-  where the `release-draft` or `task-from-note` row leaves a release, or any other step that starts work, to the operator,
++  where the `release-draft`, `task-from-note`, `feature-note` or `research-note` row leaves a release, or any other step that starts work, to the operator,
+   take it only on the operator's explicit go-ahead naming that step,
+   never inferred from a rejected alternative or from an answer to another question.
+   The autonomy module's instruction is the exception for the steps it gives you.
+diff --git a/contracts/orchrole/role-triage.md b/contracts/orchrole/role-triage.md
+index eeb289719..da6f6eb1c 100644
+--- a/contracts/orchrole/role-triage.md
++++ b/contracts/orchrole/role-triage.md
+@@ -61,6 +61,8 @@ Every draft task, the agent's and yours, comes back to you as the autonomy modul
+ 
+ - A note whose work needs more than darn `light` or `solid`, such as a feature, a scope change or a wide change, stays a note,
+   unless the module's instruction, or the `project-or-wide` row, has you give it a project or profile `wide`.
++- A `feature` note is the `feature-note` row's: where it reads `operator`, the note goes into no bundle,
++  and you propose it to the operator.
+ - Never make a raddle split from a triage line, and never take a note the line does not list.
+   Make a project, set profile `wide` or make a motif task only when the module's instruction says so,
+   or the `project-or-wide` or `motif-from-note` row gives it to you.
+diff --git a/contracts/stencils/autonomy/autonomy-kind-draft-offer.md b/contracts/stencils/autonomy/autonomy-kind-draft-offer.md
+index 423f8ec3d..d9c71cce5 100644
+--- a/contracts/stencils/autonomy/autonomy-kind-draft-offer.md
++++ b/contracts/stencils/autonomy/autonomy-kind-draft-offer.md
+@@ -8,6 +8,7 @@ An operator hold is any of these in an entry's body:
+ - an `Operator decision` passage that keeps the entry waiting, such as for a report, a design round or a trial;
+ - a wait on the farm or on another machine;
+ - a wait on a tool that is disabled, such as an engine the hub has turned off.
++A draft task labelled `feature` is held the same way while the `feature-note` row of `lym beam autonomy` reads `operator`.
+ Where an entry holds one, leave the draft as it is, write nothing to it, and report the hold you read.
+ The module offers it again only once the entry changes.
+ Otherwise set its `depends_on` with `lym board set-deps` before the release.
+diff --git a/contracts/stencils/beam/beam-template-triage-agent.md b/contracts/stencils/beam/beam-template-triage-agent.md
+index 9f5c6d545..140bde794 100644
+--- a/contracts/stencils/beam/beam-template-triage-agent.md
++++ b/contracts/stencils/beam/beam-template-triage-agent.md
+@@ -25,7 +25,7 @@ The board lets you write only the notes below, and only with the writes below.
+ `new` marks a note no earlier line listed, and `due` one that has waited past the triage wait or that triage does not cover.
+ The line is a triage line over the covered notes, or a sweep line over the notes triage did not take:
+ a note triage does not cover, and a covered note still a note past the triage wait.
+-Bug, enhancement and feature notes are covered whatever the hub's triage types name.
++Bug and enhancement notes are covered whatever the hub's triage types name, and no `feature` note reaches this listing.
+ 
+ ## What you do
+ 
+diff --git a/contracts/stencils/darn/darn-fragment-report.md b/contracts/stencils/darn/darn-fragment-report.md
+index 86bf9e162..9f787d354 100644
+--- a/contracts/stencils/darn/darn-fragment-report.md
++++ b/contracts/stencils/darn/darn-fragment-report.md
+@@ -11,6 +11,13 @@ Nothing has acted on the study yet, so a status in either place is `open`, and a
+ Commit it on the task branch like any other change; a run whose task asks for no other change commits the report alone.
+ The change description summarizes the report and names its path.
+ 
++When the task carries the `research` type label, file one follow-up note on the board once the report is committed,
++so its result reaches the operator instead of drowning among the run lines.
++The note carries the type label `feature`, and its slug is this task's slug followed by `-decisions`,
++so a later spawn rewrites the same note.
++Its body names the report's path and each of its findings that asks for a decision.
++Make it wait on this task with `lym board set-deps`, so it waits until the report lands.
++
+ The task's body says who runs each trial program it asks for, and from which directory: follow it.
+ The body lifts a standing rule of yours for those programs only by naming it.
+ Rules a body may lift include where scratch files go and the ban on processes started from the shell.
+diff --git a/docs/overview.md b/docs/overview.md
+index e428a181a..3ed81db52 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -1048,7 +1048,8 @@ User-facing modules each get one `lym <module>` namespace:
+   Every dobby sends its own orch `[dobby triage]` lines on its beam's cadence, listing the covered notes under its beam, one line per level:
+   at `full` the line asks for draft tasks, which reach the orch as the autonomy module's draft offers,
+   and below it the orch proposes the bundles.
+-  At `full` the triage also covers enhancement and feature notes, and leaves out a note whose `triage_skip` holds a reason.
++  At `full` the triage also covers enhancement notes, and leaves out a note whose `triage_skip` holds a reason
++  and a `feature` note, which the `feature-note` row keeps for the operator.
+   At `full` the line goes to a triage agent in place of the orch, which gets only what the agent hands on, as the Autonomy section says.
+   A line never walks up to an ancestor orch: it fails while the dobby's own orch is not live, and the notes stay fresh for a later tick.
+   Every dobby on a machine shares the hub friction directory, where each run's `Land` hands on its friction notes, one directory per run slug.
+@@ -2354,8 +2355,13 @@ Four per-task settings, read up a note's board chain as `beam.autonomy` is, deci
+ - `beam.triage_batch_min` is the minutes a covered note waits from its creation before a `batch` line lists it.
+ - `beam.triage_batch_count` is the count of fresh covered notes that sends a `batch` line before any has waited its minutes; 0 sets none.
+ 
+-At `full` autonomy triage also covers bug, enhancement and feature notes, whatever `beam.triage_types` holds.
+-It leaves out a note whose `triage_skip` holds a reason.
++At `full` autonomy triage also covers bug and enhancement notes, whatever `beam.triage_types` holds.
++It leaves out a note whose `triage_skip` holds a reason, a `feature` note while the table's `feature-note` row reads `operator`,
++and a `research` note while the `research-note` row gives the orch its promotion.
++A darn run whose profile sets `darn.report_dir`, such as profile `research`,
++files one follow-up note of type `feature` for a task labelled `research`,
++naming its report and the findings that ask for a decision, and makes the note wait on the task until it lands,
++so its result reaches the operator instead of drowning among the run lines.
+ 
+ The worktree-wide `beam.triage_wait_h` is the age at which a dobby lists a covered note due, and past which a sweep line takes it.
+ 
+@@ -2411,7 +2417,8 @@ setting no `depends_on` and releasing none, and sets `triage_skip` on a note it
+ While no triage agent is in flight, the dobby also starts one on a sweep line over the notes triage did not take:
+ a note triage does not cover, and a covered note still a note past `beam.triage_wait_h`.
+ A sweep line skips a Sketch, a note carrying `outsider_text`, a parked note, a note whose `triage_skip` holds a reason,
+-and a note titled `Decision for <slug>:`.
++a `feature` note the `feature-note` row keeps for the operator,
++a `research` note the `research-note` row gives the orch, and a note titled `Decision for <slug>:`.
+ A note still a note `beam.triage_wait_h` after a sweep line listed it is listed again.
+ The board's guard holds its strand to those two writes over the notes of its record, `.lym/beam/triage.json`,
+ which the dobby writes at the start and removes at the conclusion.
+@@ -2452,7 +2459,7 @@ It goes to the orch, ahead of the question, only when the answerer hands the que
+ A relayed answer drops it, as does an answerer ended with no hand-on or a post or question of the agent's own.
+ 
+ At `full`, each dobby's autonomy module offers the orch every draft task under its worktree that stands under no park,
+-bar one the raddle store lists as filed,
++bar one the raddle store lists as filed and a draft task labelled `feature` while the `feature-note` row reads `operator`,
+ and releases none itself: a draft stands as a draft for a reason, so the orch judges each release.
+ A task of a project other than a done project, a beam or the project `board.bundled_fixes_project` names
+ is offered only through its project, once every draft member qualifies and the project's own level reads `full`.
+@@ -2518,13 +2525,15 @@ and each of its rules that leaves a step to the operator names the table row by
+ | `hold` | hold a run with `lym tender pause --hold` | orch | orch | orch | text: contracts/orchrole/orch-role.md |
+ | `darn-from-triage` | hand triaged notes to the triage agent, to bundle into a darn task | operator | operator | lym | text: contracts/orchrole/role-triage.md |
+ | `darn-from-note` | hand a note triage did not take to the triage agent, to bundle into a darn task | operator | operator | lym | text: contracts/orchrole/role-triage.md |
+-| `release-draft` | release a draft task the autonomy module offers, when its body records no operator hold | operator | operator | orch, reports | text: internal/heddleengine/board-policy.md |
++| `release-draft` | release a draft task the autonomy module offers, when its body records no operator hold and it carries no `feature` label | operator | operator | orch, reports | text: internal/heddleengine/board-policy.md |
+ | `queue-move` | move a task in the start queue | operator | orch, reports | orch, reports | text: contracts/orchrole/orch-role.md |
+ | `promote-sketch` | promote a motif run's Sketch to its raddle run | operator | orch | orch | text: contracts/orchrole/orch-role.md |
+ | `discussion` | run a Discussion with no operator interview; motif.discussion.interactive decides at the level off | setting: motif.discussion.interactive | lym | lym | code |
+ | `raddle-proposal` | approve a raddle proposal at Raddle-Write, which files it; loom.raddle.auto_approve decides at the level off | setting: loom.raddle.auto_approve | orch | orch | text: contracts/orchrole/orch-role.md |
+ | `motif-from-note` | hand a note that needs a Discussion to the triage agent, to bundle into a motif task | operator | operator | lym | text: contracts/orchrole/role-triage.md |
+-| `task-from-note` | the orch triages notes itself: bundles notes into a draft task, promotes a note to one, or sets `triage_skip` on a note | operator | operator | orch, reports | text: contracts/orchrole/role-triage.md |
++| `task-from-note` | the orch triages notes itself: bundles notes into a draft task, promotes a note to one, or sets `triage_skip` on a note; a `feature` note is the `feature-note` row's | operator | operator | orch, reports | text: contracts/orchrole/role-triage.md |
++| `feature-note` | make a task of a `feature` note, by triage or by hand, or release a draft task labelled `feature` | operator | operator | operator | text: internal/heddleengine/board-policy.md |
++| `research-note` | promote a `research` note whose `depends_on` names no open entry to a task, and release that task | operator | operator | orch, reports | text: internal/heddleengine/board-policy.md |
+ | `note-remove-merge` | remove a note, or merge notes into one entry | operator | operator | orch, reports | text: internal/heddleengine/board-policy.md |
+ | `project-or-wide` | make a project, or set profile `wide` | operator | operator | orch, reports | text: contracts/orchrole/orch-role.md |
+ | `profile-or-project` | give an entry, when making it or later, a profile or a project, or take it out of a project, whose block or project chain sets beam.autonomy | operator | operator | operator | text: contracts/orchrole/orch-role.md |
+@@ -2538,6 +2547,7 @@ and each of its rules that leaves a step to the operator names the table row by
+ | `end-review` | end a pull request's review, or land a beam | operator | operator | operator | text: contracts/orchrole/role-beams.md |
+ | `adopt` | take runs over from another machine with `lym adopt`, never `--take-hold` | operator | operator | orch, reports | text: contracts/orchrole/orch-role.md |
+ | `other-hub` | set up another hub, write its board, or ask its orch by mail to start work | operator | operator | orch, reports | text: contracts/orchrole/orch-role.md |
++| `orch-choice` | pick among the options the orch would put to the operator, such as the design of a fix for a finding of its own or the task to file for it, where an option another row covers keeps that row's cell, and take a step no other row covers; never a step that needs the operator's terminal or hands, such as `lym tenter approve`, the release of a task that runs in the operator's own pane, or a choice that widens what an agent may reach, such as a grant or a weaker start guard | operator | operator | orch, reports | text: contracts/orchrole/orch-role.md |
+ | `chase` | chase the orch over an unsettled stall | none | lym | lym | code |
+ | `knock-off` | post a stall still standing after its chase to Slack as a knock-off | none | none | lym | code |
+ | `intake` | list the hub's open issues and start the intake agent on a timer | none | none | lym | code |
+diff --git a/internal/autonomyengine/doc.go b/internal/autonomyengine/doc.go
+index 8d563f6a4..781644513 100644
+--- a/internal/autonomyengine/doc.go
++++ b/internal/autonomyengine/doc.go
+@@ -62,6 +62,7 @@
+ //
+ // Tick also offers the orch the releasable draft tasks under the module's worktree.
+ // It does so where the release-draft row gives the orch the release.
++// A draft task labelled `feature` also needs the feature-note row to give the orch that release.
+ // The module writes no release itself: the orch judges each offer and releases the draft or leaves it.
+ // It skips a parked draft, and a draft the raddle store lists as filed.
+ // A project offered through its members is thus held back while such a draft is one of them.
+diff --git a/internal/autonomyengine/release.go b/internal/autonomyengine/release.go
+index b82c8015e..e35ed3882 100644
+--- a/internal/autonomyengine/release.go
++++ b/internal/autonomyengine/release.go
+@@ -183,6 +183,7 @@ func reaches(waitsOn map[string][]string, from, to string) bool {
+ 
+ // offerDrafts mails the orch, at now, one draft offer listing every due releasable draft under the module's worktree.
+ // A task qualifies where the release-draft row gives the orch the release at the task's level.
++// A draft task labelled feature also needs the feature-note row to give the orch that release.
+ // A draft task the raddle store lists as filed is not offered:
+ // a raddle filing releases its own tasks, and the board releases one it holds draft under a park once that park lifts.
+ // A beam-shape part whose park lifts while its project is no beam stays draft, as does a filed task set back to draft.
+@@ -232,7 +233,14 @@ func (m *Module) offerDrafts(now time.Time) error {
+ 		bySlug[task.Slug] = task
+ 	}
+ 	offered := func(slug string) bool {
+-		return stopclass.Decide(stopclass.ActionReleaseDraft, m.deps.Level(slug)) == stopclass.VerdictOrch
++		level := m.deps.Level(slug)
++		entry := bySlug[slug]
++		// A project's label names no release of its own: its draft feature members hold it.
++		if entry.Kind == boardengine.KindTask && slices.Contains(entry.Labels, boardengine.LabelFeature) &&
++			stopclass.Decide(stopclass.ActionFeatureNote, level) != stopclass.VerdictOrch {
++			return false
++		}
++		return stopclass.Decide(stopclass.ActionReleaseDraft, level) == stopclass.VerdictOrch
+ 	}
+ 
+ 	standing := map[string]string{}
+diff --git a/internal/autonomyengine/release_test.go b/internal/autonomyengine/release_test.go
+index 25e9d99c9..61cdd5230 100644
+--- a/internal/autonomyengine/release_test.go
++++ b/internal/autonomyengine/release_test.go
+@@ -60,14 +60,14 @@ func TestModule_OffersTheReleasableDraftTasksToTheOrchAtFull(t *testing.T) {
+ 	boardkit.WriteBoard(t, boardDir,
+ 		`{"id":1,"slug":"running","title":"Running","kind":"task","labels":["feature","dobby"],"depends_on":[],"status":"running · Darn-Write"}`,
+ 		`{"id":2,"slug":"typed","title":"Typed","kind":"task","labels":["feature","creel"],"depends_on":[],"status":"running · Darn-Write"}`,
+-		`{"id":3,"slug":"draft","title":"Draft","kind":"task","labels":["feature","dobby"],"depends_on":[],"status":"draft"}`,
++		`{"id":3,"slug":"draft","title":"Draft","kind":"task","labels":["bug","dobby"],"depends_on":[],"status":"draft"}`,
+ 		`{"id":4,"slug":"parked","title":"Parked","kind":"task","labels":["bug"],"depends_on":[],"status":"draft","parked":"the operator wants it later"}`,
+ 		`{"id":5,"slug":"proj","title":"Project","kind":"project","labels":["feature"],"depends_on":[]}`,
+ 		`{"id":6,"slug":"first","title":"First","kind":"task","labels":["bug"],"depends_on":[],"status":"draft","project":"proj"}`,
+ 		`{"id":7,"slug":"second","title":"Second","kind":"task","labels":["bug"],"depends_on":[],"status":"draft","project":"proj"}`,
+ 		// blocker runs and waits on blocked, so blocked is not told to wait on it.
+ 		`{"id":8,"slug":"blocker","title":"Blocker","kind":"task","labels":["feature","tender"],"depends_on":["blocked"],"status":"running · Darn-Write"}`,
+-		`{"id":9,"slug":"blocked","title":"Blocked","kind":"task","labels":["feature","tender"],"depends_on":[],"status":"draft"}`,
++		`{"id":9,"slug":"blocked","title":"Blocked","kind":"task","labels":["bug","tender"],"depends_on":[],"status":"draft"}`,
+ 		// fixes is the bundled-fixes project, so lone is offered while slow does not qualify.
+ 		`{"id":10,"slug":"fixes","title":"Fixes","kind":"project","labels":["bug"],"depends_on":[]}`,
+ 		`{"id":11,"slug":"lone","title":"Lone","kind":"task","labels":["bug"],"depends_on":[],"status":"draft","project":"fixes"}`,
+@@ -76,6 +76,8 @@ func TestModule_OffersTheReleasableDraftTasksToTheOrchAtFull(t *testing.T) {
+ 		`{"id":13,"slug":"split","title":"Split","kind":"task","labels":["bug"],"depends_on":[],"status":"draft"}`,
+ 		`{"id":14,"slug":"pieces","title":"Pieces","kind":"project","labels":["bug"],"depends_on":[]}`,
+ 		`{"id":15,"slug":"piece","title":"Piece","kind":"task","labels":["bug"],"depends_on":[],"status":"draft","project":"pieces"}`,
++		// A draft feature is the operator's to release, so it is not offered at full.
++		`{"id":16,"slug":"novel","title":"Novel","kind":"task","labels":["feature"],"depends_on":[],"status":"draft"}`,
+ 	)
+ 	storeDir := boardengine.RaddleStoreDir(boardDir, "sketch")
+ 	if err := os.MkdirAll(storeDir, 0o755); err != nil {
+diff --git a/internal/beamcli/dobbytriage.go b/internal/beamcli/dobbytriage.go
+index 5caa5cf1d..abe53958e 100644
+--- a/internal/beamcli/dobbytriage.go
++++ b/internal/beamcli/dobbytriage.go
+@@ -44,7 +44,7 @@ func hubTriageDeps(prime, worktree *lymcwd.Location, beam, boardDir string, dirs
+ 
+ // triageNotes reads every open note on the board at boardDir, whatever its labels.
+ // Each note carries the beam it belongs to and its labels.
+-// It also carries the beam.autonomy and triage settings its board chain resolves to.
++// It also carries the beam.autonomy, cell overrides and triage settings its board chain resolves to.
+ // A chain that does not read is logged once per episode in chainReads and marks the note ChainUnread.
+ func triageNotes(prime *lymcwd.Location, boardDir string, chainReads *logger.EpisodeSet) ([]dobbyengine.NoteView, error) {
+ 	tasks, err := boardengine.ReadTasks(boardDir)
+@@ -59,8 +59,10 @@ func triageNotes(prime *lymcwd.Location, boardDir string, chainReads *logger.Epi
+ 		}
+ 		level := dobbyengine.AutonomyOff
+ 		var triage dobbyengine.TriageSetting
++		var cells dobbyengine.AutonomyCells
+ 		chain, err := hubgeom.TaskSettingChainFromBoard(prime, tasks, task.Slug)
+ 		if err == nil {
++			cells = dobbyengine.LookupAutonomyCells(chain)
+ 			if level, err = dobbyengine.LookupAutonomy(chain); err == nil {
+ 				triage, err = dobbyengine.LookupTriage(chain)
+ 			}
+@@ -82,6 +84,7 @@ func triageNotes(prime *lymcwd.Location, boardDir string, chainReads *logger.Epi
+ 			OutsiderText: task.OutsiderText,
+ 			Parked:       parkedBy != "",
+ 			Level:        level,
++			Cells:        cells,
+ 			Triage:       triage,
+ 			ChainUnread:  err != nil,
+ 			TriageSkip:   task.TriageSkip,
+diff --git a/internal/beamcli/doc.go b/internal/beamcli/doc.go
+index 2a1369819..6a354b43c 100644
+--- a/internal/beamcli/doc.go
++++ b/internal/beamcli/doc.go
+@@ -24,7 +24,9 @@
+ // They also read the self-driven beam whose dobby each note falls to, its labels and the dobby's own level.
+ // A post sends one line to the dobby's own worktree's orch alone.
+ // A covered note is one whose type label `beam.triage_types` names and whose `beam.triage_cadence` is not `off`.
+-// At `full`, a bug, enhancement or feature note is covered whatever the key names.
++// At `full`, a bug or enhancement note is covered whatever the key names,
++// and a feature note is not covered while the feature-note row keeps it for the operator.
++// Nor is a research note the research-note row gives the orch.
+ // A note with a `triage_skip` reason is not covered.
+ // The post fails while that orch is not live and never walks up to an ancestor orch.
+ // The notes then stay fresh for a later tick.
+diff --git a/internal/boardengine/labels.go b/internal/boardengine/labels.go
+index 4267d1ac5..0a11bb4f5 100644
+--- a/internal/boardengine/labels.go
++++ b/internal/boardengine/labels.go
+@@ -21,6 +21,8 @@ const (
+ 	LabelEnhancement = "enhancement"
+ 	// LabelFeature marks an entry that adds new behaviour.
+ 	LabelFeature = "feature"
++	// LabelResearch marks an entry that is a measurement, bench or study.
++	LabelResearch = "research"
+ )
+ 
+ // validateLabels refuses an entry whose labels the vocabulary does not accept; label order is preserved as given.
+diff --git a/internal/boardengine/render.go b/internal/boardengine/render.go
+index 1b688863c..834ea7548 100644
+--- a/internal/boardengine/render.go
++++ b/internal/boardengine/render.go
+@@ -176,17 +176,13 @@ const (
+ // otherNotesHeading is the section heading for a note whose type label is no longer configured.
+ const otherNotesHeading = "Other"
+ 
+-// researchType is the type label of a measurement, bench or study.
+-// Its section follows the leading note types.
+-const researchType = "research"
+-
+ // leadingNoteTypes are the type labels whose sections lead the other note sections, in this order:
+ // Sketches wait for the operator's triage, and research follows them.
+-var leadingNoteTypes = []string{SketchType, researchType}
++var leadingNoteTypes = []string{SketchType, LabelResearch}
+ 
+ // typeHeadings gives the section heading of each note type label that does not follow the default.
+ // The default is the label capitalised with an s appended.
+-var typeHeadings = map[string]string{researchType: "Research", SketchType: "Sketches"}
++var typeHeadings = map[string]string{LabelResearch: "Research", SketchType: "Sketches"}
+ 
+ // projectFilePrefix starts the file name of a project's own board file, which its slug and .md complete.
+ // The replayer in replay.go recognises the same prefix.
+diff --git a/internal/darnengine/doc.go b/internal/darnengine/doc.go
+index 3f7611821..2339f30e2 100644
+--- a/internal/darnengine/doc.go
++++ b/internal/darnengine/doc.go
+@@ -30,6 +30,8 @@
+ // DarnTable refuses an empty required field by name and a writer model-spec the registry cannot resolve.
+ // With `darn.report_dir` set, the writer commits the task's report under it.
+ // When that directory's `README.md` defines a report preamble, the report opens with it.
++// With the key set, the passage also has the writer of a task labelled `research` file one follow-up `feature` note.
++// The note names the report and its findings that ask for a decision, and waits on the task until it lands.
+ // The same passage has the writer run each trial program as the task's body says: by whom and from where.
+ // The body lifts only the standing rules it names.
+ //
+diff --git a/internal/dobbyengine/doc.go b/internal/dobbyengine/doc.go
+index e4498cff1..df13dffa2 100644
+--- a/internal/dobbyengine/doc.go
++++ b/internal/dobbyengine/doc.go
+@@ -862,9 +862,11 @@
+ //     not marked `outsider_text` and under no park, that holds a type label its `beam.triage_types` names
+ //     and whose `beam.triage_cadence` is not `off`.
+ //     Where the settlement table gives bundling triaged notes to lym at the note's level, as at full,
+-//     two rules change.
+-//     The type labels also include bug, enhancement and feature.
+-//     A note whose `triage_skip` holds a reason is not covered.
++//     these rules change.
++//     The type labels also include bug and enhancement.
++//     A note whose `triage_skip` holds a reason is not covered,
++//     nor is a feature note while the feature-note row answers operator at the note's level,
++//     nor a research note while the research-note row, under the note's cell overrides, answers orch.
+ //   - State.Triage keeps the seen and held sets, the first triage's stamp, and every tick's start, end, level,
+ //     covered notes and read notes, the read notes being every open note under the beam whose chain read.
+ //     A note whose chain did not read at a tick is recorded as the last recorded tick recorded it,
+@@ -930,8 +932,9 @@
+ //     and whose lines a triage agent takes.
+ //     Such a note is one triage does not cover, or a covered note still a note past `beam.triage_wait_h`.
+ //   - A sweep line skips a note whose chain did not read, a Sketch, a note marked `outsider_text` and a parked note.
+-//     It also skips a note whose `triage_skip` holds a reason, a note titled `Decision for <slug>:`,
+-//     and a note a sweep line listed less than `beam.triage_wait_h` ago.
++//     It also skips a note whose `triage_skip` holds a reason, a feature note the feature-note row keeps for the operator,
++//     a research note the research-note row gives the orch,
++//     a note titled `Decision for <slug>:`, and a note a sweep line listed less than `beam.triage_wait_h` ago.
+ //   - Its notes are each marked due, and the agent concludes as on a triage line.
+ //     Once it settles or its hand-on posts, State.Triage.SweptAt takes its notes.
+ //
+diff --git a/internal/dobbyengine/intake_test.go b/internal/dobbyengine/intake_test.go
+index e79f51168..ef4f563f6 100644
+--- a/internal/dobbyengine/intake_test.go
++++ b/internal/dobbyengine/intake_test.go
+@@ -18,6 +18,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/beamsetting"
+ 	"github.com/Knatte18/loomyard/internal/intakeagent"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine"
++	"github.com/Knatte18/loomyard/internal/stopclass"
+ 	"github.com/Knatte18/loomyard/internal/testkit/shuttlefake"
+ 	"github.com/Knatte18/loomyard/internal/testkit/stencilkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+@@ -548,7 +549,7 @@ func TestTriageStep_ListsCoveredNotesByCadenceAndLevel(t *testing.T) {
+ 		}
+ 	})
+ 
+-	t.Run("AtFullTheSkipFlagLeavesANoteOutAndEnhancementAndFeatureNotesComeIn", func(t *testing.T) {
++	t.Run("AtFullTheSkipFlagAndTheFeatureLabelLeaveANoteOutAndEnhancementNotesComeIn", func(t *testing.T) {
+ 		t.Parallel()
+ 		h := started(t, AutonomyFull)
+ 		filed := minute(0).Add(30 * time.Second)
+@@ -558,13 +559,22 @@ func TestTriageStep_ListsCoveredNotesByCadenceAndLevel(t *testing.T) {
+ 		enhancement.Labels = []string{"enhancement"}
+ 		feature := immediate(bugNoteAt("feature-note", "B3", filed))
+ 		feature.Labels = []string{"feature"}
+-		h.notes = []NoteView{skipped, enhancement, feature}
++		orchStudy := immediate(bugNoteAt("orch-study", "B4", filed))
++		orchStudy.Labels = []string{"research"}
++		orchStudy.Triage.Types = []string{"research"}
++		operatorStudy := orchStudy
++		operatorStudy.Slug, operatorStudy.Handle = "operator-study", "B5"
++		operatorStudy.Cells.Overrides = map[stopclass.Cell]stopclass.Override{
++			{Action: stopclass.ActionResearchNote, Level: stopclass.LevelFull}: {Verdict: stopclass.VerdictOperator},
++		}
++		h.notes = []NoteView{skipped, enhancement, feature, orchStudy, operatorStudy}
+ 
+ 		h.tick(minute(1), false)
+ 
+ 		lines := h.postsWith(triageLinePrefix)
+-		if len(lines) != 1 || lists(lines[0], "skipped") || !lists(lines[0], "enhancement-note") || !lists(lines[0], "feature-note") {
+-			t.Errorf("triage lines = %+v; want one listing enhancement-note and feature-note, and not skipped", lines)
++		if len(lines) != 1 || lists(lines[0], "skipped") || !lists(lines[0], "enhancement-note") || lists(lines[0], "feature-note") ||
++			lists(lines[0], "orch-study") || !lists(lines[0], "operator-study") {
++			t.Errorf("triage lines = %+v; want one listing enhancement-note and operator-study, and none of skipped, feature-note and orch-study", lines)
+ 		}
+ 	})
+ 
+diff --git a/internal/dobbyengine/triage.go b/internal/dobbyengine/triage.go
+index f37a0565b..38e82a2e8 100644
+--- a/internal/dobbyengine/triage.go
++++ b/internal/dobbyengine/triage.go
+@@ -64,6 +64,8 @@ type NoteView struct {
+ 	Parked bool
+ 	// Level is the beam.autonomy the note's board chain resolves to.
+ 	Level AutonomyLevel
++	// Cells are the beam.autonomy_cells overrides the note's board chain resolves to.
++	Cells AutonomyCells
+ 	// Triage is the triage settings the note's board chain resolves to.
+ 	Triage TriageSetting
+ 	// ChainUnread reports that the note's chain did not read, so Level and Triage say nothing about it.
+@@ -75,23 +77,39 @@ type NoteView struct {
+ // covered reports whether the triage covers note.
+ // Its chain must read, it must be no Sketch, hold no outsider's text and stand under no park.
+ // It must hold a type label its triage_types names, and its cadence must not be off.
+-// Two rules change where the settlement table gives bundling triaged notes to lym at the note's level.
++// These rules change where the settlement table gives bundling triaged notes to lym at the note's level.
+ // A note with a TriageSkip is not covered.
+-// The type labels that cover it are its triage_types together with bug, enhancement and feature.
++// Nor is a feature note the operator keeps, or a research note the orch promotes itself.
++// The type labels that cover it are its triage_types together with bug and enhancement.
+ func (note NoteView) covered() bool {
+ 	if note.ChainUnread || note.Sketch || note.OutsiderText || note.Parked || note.Triage.Cadence == beamsetting.TriageCadenceOff {
+ 		return false
+ 	}
+ 	types := note.Triage.Types
+ 	if stopclass.Decide(stopclass.ActionDarnFromTriage, stopclass.Reading{Level: note.Level, Read: true}) == stopclass.VerdictLym {
+-		if note.TriageSkip != "" {
++		if note.TriageSkip != "" || note.operatorKeepsFeature() || note.orchPromotesResearch() {
+ 			return false
+ 		}
+-		types = append(slices.Clone(types), boardengine.LabelBug, boardengine.LabelEnhancement, boardengine.LabelFeature)
++		types = append(slices.Clone(types), boardengine.LabelBug, boardengine.LabelEnhancement)
+ 	}
+ 	return slices.ContainsFunc(note.Labels, func(label string) bool { return slices.Contains(types, label) })
+ }
+ 
++// operatorKeepsFeature reports whether the operator keeps note, a feature note, out of lym's triage.
++// It does when the settlement table's feature-note row reads operator at the note's level.
++// A feature needs design and the operator's input.
++func (note NoteView) operatorKeepsFeature() bool {
++	return slices.Contains(note.Labels, boardengine.LabelFeature) &&
++		stopclass.Decide(stopclass.ActionFeatureNote, stopclass.Reading{Level: note.Level, Read: true}) == stopclass.VerdictOperator
++}
++
++// orchPromotesResearch reports whether the orch promotes note, a research note, to a task itself.
++// It does when the settlement table's research-note row, under the note's cell overrides, reads orch at the note's level.
++func (note NoteView) orchPromotesResearch() bool {
++	return slices.Contains(note.Labels, boardengine.LabelResearch) &&
++		stopclass.Decide(stopclass.ActionResearchNote, note.Cells.Reading(note.Level, true)) == stopclass.VerdictOrch
++}
++
+ // TriageState is a dobby's memory of the covered notes it listed for triage and of the ticks that read them.
+ type TriageState struct {
+ 	// Since is when the dobby first ran triage; a record without it holds every covered note at the first triage.
+@@ -313,15 +331,16 @@ func (d *daemon) sweepTakes(level AutonomyLevel) bool {
+ // A note an earlier sweep line listed, in sweptAt, is not taken until wait has passed since.
+ // A note is taken only when its chain read and it is no Sketch.
+ // It must hold no outsider's text and stand under no park.
+-// It must also carry no triage_skip and be no note titled `Decision for <slug>:`.
++// It must also carry no triage_skip, be no feature note the operator keeps and be no note titled `Decision for <slug>:`.
++// A research note the orch promotes itself is not taken.
+ // A note triage covers is taken once it has waited wait since its creation, and any other note at once.
+ func sweepCandidates(notes []NoteView, sweptAt map[string]time.Time, wait time.Duration, now time.Time, takes func(AutonomyLevel) bool) []NoteView {
+ 	var candidates []NoteView
+ 	for _, note := range notes {
+ 		swept, listed := sweptAt[note.Slug]
+ 		switch {
+-		case note.ChainUnread, note.Sketch, note.OutsiderText, note.Parked, note.TriageSkip != "",
+-			strings.HasPrefix(note.Title, decisionNoteTitlePrefix), listed && now.Sub(swept) < wait, !takes(note.Level):
++		case note.ChainUnread, note.Sketch, note.OutsiderText, note.Parked, note.TriageSkip != "", note.operatorKeepsFeature(),
++			note.orchPromotesResearch(), strings.HasPrefix(note.Title, decisionNoteTitlePrefix), listed && now.Sub(swept) < wait, !takes(note.Level):
+ 			continue
+ 		case note.covered() && now.Sub(note.Created) < wait:
+ 			continue
+diff --git a/internal/dobbyengine/triageagent_test.go b/internal/dobbyengine/triageagent_test.go
+index cdfdf38a2..c766a6b40 100644
+--- a/internal/dobbyengine/triageagent_test.go
++++ b/internal/dobbyengine/triageagent_test.go
+@@ -395,44 +395,48 @@ func TestTriageAgent(t *testing.T) {
+ 	t.Run("ASweepLineTakesTheNotesTriageDidNotTakeOncePerWait", func(t *testing.T) {
+ 		t.Parallel()
+ 		h, f := newTriageAgentHarness(t)
+-		research := bugNoteAt("research-note", "R-research", triageMinute(0).Add(30*time.Second))
+-		research.Labels = []string{"research", "board"}
+-		decision := research
++		uncovered := bugNoteAt("docs-note", "R-docs", triageMinute(0).Add(30*time.Second))
++		uncovered.Labels = []string{"docs", "board"}
++		decision := uncovered
+ 		decision.Slug, decision.Handle, decision.Title = "decision-note", "R-decision", "Decision for alpha: keep it narrow"
+-		parked := research
++		parked := uncovered
+ 		parked.Slug, parked.Handle, parked.Parked = "parked-note", "R-parked", true
++		feature := uncovered
++		feature.Slug, feature.Handle, feature.Labels = "feature-note", "R-feature", []string{"feature", "board"}
++		research := uncovered
++		research.Slug, research.Handle, research.Labels = "research-note", "R-research", []string{"research", "board"}
+ 		young := immediateNote("young")
+ 		young.Triage.Cadence = beamsetting.TriageCadenceBatch
+-		h.notes = []NoteView{research, decision, parked, young}
++		h.notes = []NoteView{uncovered, decision, parked, feature, research, young}
+ 
+ 		triageTick(h, triageMinute(1))
+ 
+ 		if len(f.shuttle.started) != 1 || len(h.posts) != 0 || !agentInFlight(h).Sweep {
+ 			t.Fatalf("agents started %d, posts %+v; want one sweep agent and no post", len(f.shuttle.started), h.posts)
+ 		}
+-		if listing := recordListing(t, h); !slices.Equal(listing, []string{"research-note"}) {
+-			t.Errorf("sweep listing = %v; want [research-note]: the decision, parked and young covered notes stay out", listing)
++		if listing := recordListing(t, h); !slices.Equal(listing, []string{"docs-note"}) {
++			t.Errorf("sweep listing = %v; want [docs-note]: the decision, parked, feature, research and young covered notes stay out", listing)
+ 		}
+-		if prompt := f.shuttle.started[0].Prompt; !strings.Contains(prompt, "R-research `research-note` (research, board)") ||
++		if prompt := f.shuttle.started[0].Prompt; !strings.Contains(prompt, "R-docs `docs-note` (docs, board)") ||
+ 			!strings.Contains(prompt, " due") || !strings.Contains(prompt, "recipe `motif`") {
+-			t.Errorf("sweep prompt = %q; want research-note marked due and the motif write open", prompt)
++			t.Errorf("sweep prompt = %q; want docs-note marked due and the motif write open", prompt)
+ 		}
+ 
+-		writeTriageReport(h, "verdict: settled\nwhy: research alone\nnotes:\n  research-note: skipped\n")
++		writeTriageReport(h, "verdict: settled\nwhy: docs alone\nnotes:\n  docs-note: skipped\n")
+ 		triageTick(h, triageMinute(2))
+ 		triageTick(h, triageMinute(3))
+ 
+-		if memory := h.state(); len(f.shuttle.started) != 1 || memory.TriageAgent != nil || !memory.Triage.SweptAt["research-note"].Equal(triageMinute(1)) {
+-			t.Errorf("after the settle: agents started %d, agent %+v, swept %v; want 1, none and research-note swept at minute 1",
++		if memory := h.state(); len(f.shuttle.started) != 1 || memory.TriageAgent != nil || !memory.Triage.SweptAt["docs-note"].Equal(triageMinute(1)) {
++			t.Errorf("after the settle: agents started %d, agent %+v, swept %v; want 1, none and docs-note swept at minute 1",
+ 				len(f.shuttle.started), memory.TriageAgent, memory.Triage.SweptAt)
+ 		}
+ 
+ 		// The note is still a note once beam.triage_wait_h has passed since its sweep.
+-		h.notes = []NoteView{research}
++		h.notes = []NoteView{uncovered}
+ 		triageTick(h, triageMinute(1+24*60))
+ 
+-		if listing := recordListing(t, h); len(f.shuttle.started) != 2 || !slices.Equal(listing, []string{"research-note"}) {
+-			t.Errorf("past the wait: agents started %d, listing %v; want 2 and [research-note]", len(f.shuttle.started), listing)
++		if listing := recordListing(t, h); len(f.shuttle.started) != 2 || !slices.Equal(listing, []string{"docs-note"}) {
++			t.Errorf("past the wait: agents started %d, listing %v; want 2 and [docs-note]", len(f.shuttle.started), listing)
+ 		}
+ 	})
+ 
+diff --git a/internal/heddleengine/board-policy.md b/internal/heddleengine/board-policy.md
+index cfdcc8766..2d1c1cf25 100644
+--- a/internal/heddleengine/board-policy.md
++++ b/internal/heddleengine/board-policy.md
+@@ -34,6 +34,12 @@ Any other session follows the rules below at every level.
+   the operator decides which notes become tasks and when a task is released:
+   propose the bundle and its release, and merge, promote or release only on the operator's go-ahead naming that step,
+   never inferred from a question, a rejected alternative or an answer to another question.
++- A `feature` note needs design and the operator's input:
++  making a task of one, or releasing a draft task labelled `feature`, is the `feature-note` row's.
++  Where that row reads `operator`, propose the step and take it only on the operator's go-ahead naming it.
++- A `research` note whose `depends_on` names no open entry is the `research-note` row's:
++  as that row gives you, promote it to a darn task with profile `research` and release that task.
++  Triage and the sweep leave such a note to you, so find it on your own reads of the board.
+ - Fewer, larger tasks: one run for notes whose fixes touch the same packages;
+   notes about different packages stay apart, whatever theme they share.
+ - A rename is a task of its own, mechanical and by script, with nothing else in it and no other run in flight:
+diff --git a/internal/stopclass/actions.go b/internal/stopclass/actions.go
+index a5b622f88..d428f2b00 100644
+--- a/internal/stopclass/actions.go
++++ b/internal/stopclass/actions.go
+@@ -61,6 +61,13 @@ const (
+ 	// ActionTaskFromNote is the orch's own triage of notes.
+ 	// It bundles notes into a draft task, promotes a note to one, or sets `triage_skip` on a note.
+ 	ActionTaskFromNote Action = "task-from-note"
++	// ActionFeatureNote is making a task of a note labelled `feature`, or releasing a draft task so labelled.
++	// A feature needs design and the operator's input.
++	// Where the row reads operator, lym's triage leaves such a note out.
++	ActionFeatureNote Action = "feature-note"
++	// ActionResearchNote is the orch promoting a note labelled `research` that waits on no open entry.
++	// It also covers releasing the task the note becomes.
++	ActionResearchNote Action = "research-note"
+ 	// ActionNoteRemoveMerge is removing a note, or merging notes into one entry.
+ 	ActionNoteRemoveMerge Action = "note-remove-merge"
+ 	// ActionProjectOrWide is making a project, or setting profile wide.
+@@ -89,6 +96,9 @@ const (
+ 	ActionAdopt Action = "adopt"
+ 	// ActionOtherHub is setting up another hub, writing its board, or asking its orch by mail to start work.
+ 	ActionOtherHub Action = "other-hub"
++	// ActionOrchChoice is the orch picking among the options it would put to the operator.
++	// It also covers a step no other row covers, bar the steps its text names, which stay the operator's.
++	ActionOrchChoice Action = "orch-choice"
+ 	// ActionChase is chasing the orch over an unsettled stall.
+ 	ActionChase Action = "chase"
+ 	// ActionKnockOff is posting a stall still standing after its chase to Slack as a knock-off.
+@@ -229,9 +239,10 @@ var actionOrder = []Action{
+ 	ActionBlockingEscalate,
+ 	ActionScopeNote, ActionCancel, ActionHold, ActionDarnFromTriage, ActionDarnFromNote, ActionReleaseDraft,
+ 	ActionQueueMove, ActionPromoteSketch, ActionDiscussion, ActionRaddleProposal,
+-	ActionMotifFromNote, ActionTaskFromNote, ActionNoteRemoveMerge, ActionProjectOrWide, ActionProfileOrProject,
++	ActionMotifFromNote, ActionTaskFromNote, ActionFeatureNote, ActionResearchNote, ActionNoteRemoveMerge, ActionProjectOrWide,
++	ActionProfileOrProject,
+ 	ActionProfileTriageKeys, ActionSetAutonomy, ActionSetTriageKeys, ActionSetOtherKey, ActionSetCapacity, ActionSetHubWideKey, ActionHeddleRule,
+-	ActionEndReview, ActionAdopt, ActionOtherHub, ActionChase, ActionKnockOff, ActionIntake, ActionIntakeByOrch,
++	ActionEndReview, ActionAdopt, ActionOtherHub, ActionOrchChoice, ActionChase, ActionKnockOff, ActionIntake, ActionIntakeByOrch,
+ 	ActionDriftJudge, ActionBeamDrained, ActionOrchWake, ActionArbiterRuling, ActionHardCapExtend,
+ 	ActionTacklerHandBack, ActionLandingRerun, ActionNudgeAwait, ActionPiecerStart, ActionPiecerResume, ActionPiecerRespawn, ActionPiecerNudge,
+ 	ActionPiecerGoto, ActionPiecerHold, ActionTriageAgentStart, ActionTriageAgentDarn, ActionTriageAgentSkip,
+@@ -302,7 +313,7 @@ var actionTable = map[Action]actionRow{
+ 		enforcedBy: enforcedByRoleTriage,
+ 	},
+ 	ActionReleaseDraft: {
+-		text: "release a draft task the autonomy module offers, when its body records no operator hold",
++		text: "release a draft task the autonomy module offers, when its body records no operator hold and it carries no `feature` label",
+ 		off:  VerdictOperator, halts: VerdictOperator, full: VerdictOrch, reports: true, unread: VerdictOperator,
+ 		enforcedBy: enforcedByBoardPolicy,
+ 	},
+@@ -334,10 +345,21 @@ var actionTable = map[Action]actionRow{
+ 		enforcedBy: enforcedByRoleTriage,
+ 	},
+ 	ActionTaskFromNote: {
+-		text: "the orch triages notes itself: bundles notes into a draft task, promotes a note to one, or sets `triage_skip` on a note",
+-		off:  VerdictOperator, halts: VerdictOperator, full: VerdictOrch, reports: true, unread: VerdictOperator,
++		text: "the orch triages notes itself: bundles notes into a draft task, promotes a note to one, or sets `triage_skip` on a note; " +
++			"a `feature` note is the `feature-note` row's",
++		off: VerdictOperator, halts: VerdictOperator, full: VerdictOrch, reports: true, unread: VerdictOperator,
+ 		enforcedBy: enforcedByRoleTriage,
+ 	},
++	ActionFeatureNote: {
++		text: "make a task of a `feature` note, by triage or by hand, or release a draft task labelled `feature`",
++		off:  VerdictOperator, halts: VerdictOperator, full: VerdictOperator, unread: VerdictOperator, noOverride: true,
++		enforcedBy: enforcedByBoardPolicy,
++	},
++	ActionResearchNote: {
++		text: "promote a `research` note whose `depends_on` names no open entry to a task, and release that task",
++		off:  VerdictOperator, halts: VerdictOperator, full: VerdictOrch, reports: true, unread: VerdictOperator,
++		enforcedBy: enforcedByBoardPolicy,
++	},
+ 	ActionNoteRemoveMerge: {
+ 		text: "remove a note, or merge notes into one entry",
+ 		off:  VerdictOperator, halts: VerdictOperator, full: VerdictOrch, reports: true, unread: VerdictOperator,
+@@ -410,6 +432,15 @@ var actionTable = map[Action]actionRow{
+ 		off:  VerdictOperator, halts: VerdictOperator, full: VerdictOrch, reports: true, unread: VerdictOperator,
+ 		enforcedBy: enforcedByOrchRole,
+ 	},
++	ActionOrchChoice: {
++		text: "pick among the options the orch would put to the operator, such as the design of a fix for a finding of its own " +
++			"or the task to file for it, where an option another row covers keeps that row's cell, " +
++			"and take a step no other row covers; never a step that needs the operator's terminal or hands, " +
++			"such as `lym tenter approve`, the release of a task that runs in the operator's own pane, " +
++			"or a choice that widens what an agent may reach, such as a grant or a weaker start guard",
++		off: VerdictOperator, halts: VerdictOperator, full: VerdictOrch, reports: true, unread: VerdictOperator,
++		enforcedBy: enforcedByOrchRole,
++	},
+ 	ActionChase: {
+ 		text: "chase the orch over an unsettled stall",
+ 		off:  VerdictNone, halts: VerdictLym, full: VerdictLym, unread: VerdictNone,
+diff --git a/internal/stopclass/stopclass_test.go b/internal/stopclass/stopclass_test.go
+index bf6d1a66e..906e31efd 100644
+--- a/internal/stopclass/stopclass_test.go
++++ b/internal/stopclass/stopclass_test.go
+@@ -173,6 +173,8 @@ func TestDecide_ActionRows(t *testing.T) {
+ 		{stopclass.ActionRaddleProposal, setting, orch, orch, setting, closedCells, false},
+ 		{stopclass.ActionMotifFromNote, operator, operator, lym, operator, closedCells, false},
+ 		{stopclass.ActionTaskFromNote, operator, operator, orch, operator, openCells, true},
++		{stopclass.ActionFeatureNote, operator, operator, operator, operator, closedCells, false},
++		{stopclass.ActionResearchNote, operator, operator, orch, operator, openCells, true},
+ 		{stopclass.ActionNoteRemoveMerge, operator, operator, orch, operator, openCells, true},
+ 		{stopclass.ActionProjectOrWide, operator, operator, orch, operator, openCells, true},
+ 		{stopclass.ActionProfileOrProject, operator, operator, operator, operator, closedCells, false},
+@@ -186,6 +188,7 @@ func TestDecide_ActionRows(t *testing.T) {
+ 		{stopclass.ActionEndReview, operator, operator, operator, operator, closedCells, false},
+ 		{stopclass.ActionAdopt, operator, operator, orch, operator, openCells, true},
+ 		{stopclass.ActionOtherHub, operator, operator, orch, operator, openCells, true},
++		{stopclass.ActionOrchChoice, operator, operator, orch, operator, openCells, true},
+ 		{stopclass.ActionChase, none, lym, lym, none, closedCells, false},
+ 		{stopclass.ActionKnockOff, none, none, lym, none, closedCells, false},
+ 		{stopclass.ActionIntake, none, none, lym, none, closedCells, false},
