@@ -1,7 +1,24 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T16:58:56Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T16:58:57Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## cross-hub-depends-on
+
+- 12-13 16:58 landing by ly:DOBBY: cross-hub-depends-on: landed as 029e760bb15f
+- 12-13 16:46 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-13 16:41 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-13 16:41 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-13 16:41 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-13 16:41 settle by arbiter: circling continue: Code-Bouncer round 1, because F3 is settled by the board entry's Decision (operator, 2026-12-13), which asks that a hub on another machine is read from its Bolt repository's origin, fetched on the dobby's queue pass; the case can arise when an entry written on one machine is driven by a dobby on a machine whose hub registry lacks the named hub. Ruled in scope for the next round's fixer. F1, the round's only BLOCKING finding, is closed by the verifier.
+- 12-13 15:49 run-start by ly:DOBBY: started the run's first pass
+- 12-13 15:48 board-write by ly:orch: changed T1 cross-hub-depends-on: released, status draft → none
+- 12-13 15:48 board-write by ly:orch: changed T1 cross-hub-depends-on: labels, profile none → solid, recipe none → darn
+- 12-13 15:48 board-write by ly:orch: changed T1 cross-hub-depends-on: handle F1 → T1, kind note → task, status none → draft
+- 12-13 15:48 board-write by ly:orch: changed F1 cross-hub-depends-on: body, title
+- 12-13 15:45 board-write by ly:orch: changed F1 cross-hub-depends-on: body
+- 12-13 15:45 board-write by ly:orch: changed F1 cross-hub-depends-on: body
+- 12-13 15:38 board-write by ly:orch: created F1 cross-hub-depends-on (note)
 
 ## tent-git-host-runs
 
@@ -44,22 +61,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 14:55 board-write by ly:orch: changed T2 tent-git-writes-via-broker: depends_on, handle E4 → T2, kind note → task, status none → draft
 - 12-13 12:23 board-write by ly:orch: changed E4 tent-git-writes-via-broker: depends_on
 - 12-13 12:23 board-write by ly:orch: created E4 tent-git-writes-via-broker (note)
-
-## cross-hub-depends-on
-
-- 12-13 16:46 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-13 16:41 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-13 16:41 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-13 16:41 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-13 16:41 settle by arbiter: circling continue: Code-Bouncer round 1, because F3 is settled by the board entry's Decision (operator, 2026-12-13), which asks that a hub on another machine is read from its Bolt repository's origin, fetched on the dobby's queue pass; the case can arise when an entry written on one machine is driven by a dobby on a machine whose hub registry lacks the named hub. Ruled in scope for the next round's fixer. F1, the round's only BLOCKING finding, is closed by the verifier.
-- 12-13 15:49 run-start by ly:DOBBY: started the run's first pass
-- 12-13 15:48 board-write by ly:orch: changed T1 cross-hub-depends-on: released, status draft → none
-- 12-13 15:48 board-write by ly:orch: changed T1 cross-hub-depends-on: labels, profile none → solid, recipe none → darn
-- 12-13 15:48 board-write by ly:orch: changed T1 cross-hub-depends-on: handle F1 → T1, kind note → task, status none → draft
-- 12-13 15:48 board-write by ly:orch: changed F1 cross-hub-depends-on: body, title
-- 12-13 15:45 board-write by ly:orch: changed F1 cross-hub-depends-on: body
-- 12-13 15:45 board-write by ly:orch: changed F1 cross-hub-depends-on: body
-- 12-13 15:38 board-write by ly:orch: created F1 cross-hub-depends-on (note)
 
 ## triage-lone-note-at-once
 
