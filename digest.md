@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T17:54:38Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T17:54:39Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T11 git-under-tent-f-followup-1aebb4
 
+- 12-13 17:54 board-write by ly:orch: changed T11 git-under-tent-f-followup-1aebb4: profile none → light, recipe none → darn
 - 12-13 17:54 board-write by ly:orch: changed T11 git-under-tent-f-followup-1aebb4: handle E2 → T11, kind note → task, status none → draft
 - 12-13 17:54 board-write by ly:orch: changed E2 git-under-tent-f-followup-1aebb4: body, triage_skip
 - 12-13 17:54 board-write by ly:orch: changed E2 git-under-tent-f-followup-1aebb4: triage_skip
