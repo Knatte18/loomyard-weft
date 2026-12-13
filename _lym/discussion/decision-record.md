@@ -19,6 +19,12 @@ A per-language skip list is out of scope.
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-13): Remove the lym loom fmt verb
+
+Decision: Remove the lym loom fmt verb and its code, tests and docs. gate.format is the one control over formatting; a user who wants to format files by hand runs the language's own tool, such as gofmt or ruff format. Code the format step itself uses, such as the in-process go-format kind in internal/sourceformat, stays.
+
+Rationale: Operator, 2026-12-13: the verb is a leftover. Agents were once told to run it before a gate; since 1ab8c53b5 lym formats by itself and no stencil names it, it formats Go alone, and it sits under loom, which is not where formatting belongs.
+
 ## Constraints
 
 ## Auto-mode assumptions
