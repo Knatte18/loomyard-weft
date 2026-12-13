@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T12:26:32Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T12:26:35Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T7 agents-never-write-autorun-files
 
+- 12-13 12:26 board-write by ly:orch: changed T7 agents-never-write-autorun-files: released, status draft → none
 - 12-13 12:26 board-write by ly:orch: changed T7 agents-never-write-autorun-files: depends_on, handle E2 → T7, kind note → task, status none → draft
 - 12-13 12:26 board-write by ly:orch: changed E2 agents-never-write-autorun-files: profile none → light, recipe none → darn
 - 12-13 11:55 board-write by ly:orch: created E2 agents-never-write-autorun-files (note)
