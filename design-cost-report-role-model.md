@@ -1,6 +1,6 @@
 # Split lym report cost by role and model
 
-`cost-report-role-model` · Task · enhancement · starting · Seed-Child
+`cost-report-role-model` · Task · enhancement · starting · Open-IDE
 
 ## Seen
 
