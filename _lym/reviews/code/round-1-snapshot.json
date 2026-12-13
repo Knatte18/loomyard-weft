@@ -1,0 +1,11 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "88c2b4f34c1f507d1ca599691808e00dd5fd7c2a",
+  "added_decisions": [
+    {
+      "title": "Split by session role only",
+      "digest": "a1f5abe42e300440291a85284f986543beab827300a401edbdb2c2ec12d77d5d"
+    }
+  ]
+}
