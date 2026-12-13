@@ -248,6 +248,12 @@ Decision: tent-git-host-runs lands before tent-git-shim-broker and is the first 
 
 Rationale: The pattern must hold at every landing; this part's landing is the first that breaks the old line.
 
+### Added after Discussion (parent, 2026-12-13): Wrapped host-git runs stay under the freeze
+
+Decision: Card 2's RunWrapped runs its git child under lym tenter freeze, as every other local git child that takes lym's hooks does; PATTERN-gitrepo-client-boundary keeps its entry unchanged, and the card states how the freeze wraps the tenter run.
+
+Rationale: The host runner runs git on behalf of a tented agent, the case the freeze guards: an exemption would let a tampered hook run on the host. Keeping the entry also keeps this part's pattern changes to the declared ones (F5).
+
 ## Constraints
 
 - `PATTERN-strand-broker`: the broker places the caller by credentials and identity record, never by a name it sends; D5's git request and D10's `fabric-merge` kind carry caller text, which the entry's change in `## PATTERN changes` states.
