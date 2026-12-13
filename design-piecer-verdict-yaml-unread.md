@@ -1,6 +1,6 @@
 # The piecer writes a verdict its reader cannot parse as YAML
 
-`piecer-verdict-yaml-unread` · Task · bug, dobby, batten · starting · Seed-IDE
+`piecer-verdict-yaml-unread` · Task · bug, dobby, batten · running · Darn-Write
 
 Depends on: [`tented-verbs-via-broker`](design-tented-verbs-via-broker.md)
 
