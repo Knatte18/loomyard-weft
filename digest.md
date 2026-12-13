@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T17:52:41Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T17:52:42Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T10 autorun-files-read-only-policy
+## autorun-files-read-only-policy
 
+- 12-13 17:52 run-start by ly:DOBBY: started the run's first pass
 - 12-13 17:52 board-write by ly:orch: changed T10 autorun-files-read-only-policy: released, status draft → none
 - 12-13 17:52 board-write by ly:orch: changed T10 autorun-files-read-only-policy: profile none → solid, recipe none → darn
 - 12-13 17:52 board-write by ly:orch: changed T10 autorun-files-read-only-policy: handle E5 → T10, kind note → task, status none → draft
