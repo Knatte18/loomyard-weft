@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T17:21:09Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T17:21:30Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## broker-test-tenter-store
+
+- 12-13 17:21 run-start by ly:DOBBY: started the run's first pass
+- 12-13 17:20 run-start by ly:DOBBY: started the run's first pass
+- 12-13 17:20 board-write by ly:orch: changed T8 broker-test-tenter-store: released, status draft → none
+- 12-13 17:15 board-write by ly:triage: changed T8 broker-test-tenter-store: handle E3 → T8, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage of note E3: a group of one, its work in the tented broker test, so a darn task with profile light
 
 ## burler-audit-shell-var-dir
 
@@ -21,12 +28,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 17:20 run-start by ly:DOBBY: started the run's first pass
 - 12-13 17:20 board-write by ly:orch: changed T9 keep-warm-cap-test-seam: released, status draft → none
 - 12-13 17:15 board-write by ly:triage: changed T9 keep-warm-cap-test-seam: handle E6 → T9, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage of note E6: a group of one, its work in the claude engine keep-warm cap and plan review, so a darn task with profile light
-
-## broker-test-tenter-store
-
-- 12-13 17:20 run-start by ly:DOBBY: started the run's first pass
-- 12-13 17:20 board-write by ly:orch: changed T8 broker-test-tenter-store: released, status draft → none
-- 12-13 17:15 board-write by ly:triage: changed T8 broker-test-tenter-store: handle E3 → T8, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage of note E3: a group of one, its work in the tented broker test, so a darn task with profile light
 
 ## kwinplace-no-use-followup-7ae50c
 
