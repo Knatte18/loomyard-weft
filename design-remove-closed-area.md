@@ -1,6 +1,6 @@
 # Remove the closed area and the lym area verb from the code
 
-`remove-closed-area` · Task · enhancement, config, slack, shuttle, claude, docs, pattern · running · Code-Burler-Fix
+`remove-closed-area` · Task · enhancement, config, slack, shuttle, claude, docs, pattern · running · Code-Bouncer
 
 Remove the closed area, `lym area`, and every trace of it.
 The area was one confinement around a hub's tmux server and every process under it, lym included,
