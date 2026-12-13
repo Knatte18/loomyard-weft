@@ -15,7 +15,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T1 | **Capture the goroutine stacks of a stalled pusher before the takeover ends it** | [`pusher-stall-stack-capture`](design-pusher-stall-stack-capture.md) | darn · light | Code-Burler-Review | neve | `B [2]` | 2h<br>11m | board, fabric |
-| T2 | **Report what an interactive hub view should hold** | [`gui-contents-research`](design-gui-contents-research.md) | darn · research | starting · Worktree-Create | neve |  | 0m<br>0m | board |
+| T2 | **Report what an interactive hub view should hold** | [`gui-contents-research`](design-gui-contents-research.md) | darn · research | starting · Seed-Child | neve |  | 0m<br>0m | board |
 | T3 | **Prove the kwinplace session-bus back channel live** | [`kwinplace-no-use-followup-7ae50c`](design-kwinplace-no-use-followup-7ae50c.md) | darn · driver | Darn-Write | neve | `A [1]` | 1d<br>1d | reed |
 
 ## Research (1)
