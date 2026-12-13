@@ -336,6 +336,24 @@
       "revised": "2026-12-13T19:34:12Z",
       "released": "2026-12-13T19:34:13Z",
       "profile": "research"
+    },
+    {
+      "id": 2799,
+      "handle": "F1",
+      "slug": "harness-gap-survey-decisions",
+      "title": "Pick which harness gaps and which language the survey ranks to act on",
+      "kind": "note",
+      "labels": [
+        "feature"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "Operator picks from the harness gap survey ranked gaps and language choice",
+      "body": "The harness gap survey, `docs/research/harness-gap-survey.md`, ranks what lym lacks against OpenHands, Aider, Codex cloud, Claude Code's multi-agent features and Vibe Kanban.\nEach ranked gap becomes a note only once the operator picks it.\n\nFindings that ask for a decision:\n\n1. A spend cap per run and per hub, with the running cost shown while a run works (about 500 to 800 lines).\n2. One view of every hub on a machine: running runs, halts and waits for the operator (about 600 to 1,000 lines).\n3. A loop detector inside a session, after a count of loops in past transcripts (about 300 to 500 lines).\n4. Language-server diagnostics in agent sessions, named per language row; Codex sessions would go without (about 100 to 200 lines).\n5. A setup check verb for a new machine's prerequisites (about 300 to 500 lines).\n6. Recurring tasks the dobby files once each period (about 400 to 600 lines).\n7. Reviewer comments on lym's own PRs fed back into a fix round (about 600 to 900 lines).\n8. Which language to add first: the report picks Rust, then C or C++, then Java or Kotlin; a Rust row that runs on this machine is about 200 lines, TypeScript-row parity about 1,500 to 2,000.\n\nThe report's \"Gaps not worth closing\" section lists the gaps it advises leaving, each with its reason, for the operator to confirm or overrule.\n",
+      "created": "2026-12-13T19:41:27Z",
+      "revised": "2026-12-13T19:41:27Z",
+      "filed_by": "harness-gap-survey"
     }
   ],
   "prime_owner": "neve",
