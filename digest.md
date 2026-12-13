@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T17:50:15Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T17:51:39Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## burler-audit-shell-var-dir
@@ -490,6 +490,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-13 17:51 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-13 17:45 board-write by operator: changed T2 sandbox-creel-exception-text: depends_on; removed T9 keep-warm-cap-test-seam; removed T10 fixer-commit-staged-sweep
 - 12-13 17:24 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-13 17:23 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
