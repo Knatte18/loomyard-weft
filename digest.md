@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T19:59:20Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T19:59:26Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T13 triage-agent-bundle-title
+## triage-agent-bundle-title
 
+- 12-13 19:59 landing by ly:DOBBY: triage-agent-bundle-title: landed as 3b248e465131
 - 12-13 19:59 board-write by operator: removed T13 triage-agent-bundle-title
 - 12-13 19:46 run-start by ly:DOBBY: started the run's first pass
 - 12-13 19:46 run-start by ly:DOBBY: started the run's first pass
