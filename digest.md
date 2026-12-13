@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T11:26:37Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T11:26:44Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T5 readme-current
 
+- 12-13 11:26 board-write by ly:orch: changed T5 readme-current: released, status draft → none
 - 12-13 11:26 board-write by ly:orch: created T5 readme-current (task)
 
 ## T4 weft-archive-tag-expiry
