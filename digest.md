@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T11:42:24Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T11:44:04Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## getting-started-setup-gaps
+
+- 12-13 11:44 run-start by ly:DOBBY: started the run's first pass
+- 12-13 11:37 board-write by ly:orch: changed T8 getting-started-setup-gaps: released, status draft → none
+- 12-13 11:37 board-write by ly:orch: changed T8 getting-started-setup-gaps: body, profile none → docs, recipe none → darn
+- 12-13 11:37 board-write by ly:orch: changed T8 getting-started-setup-gaps: depends_on, handle E4 → T8, kind note → task, status none → draft
 
 ## pusher-hangs-after-wake
 
@@ -16,12 +23,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 11:37 board-write by ly:orch: changed T10 tented-reed-builders-unrouted: labels, profile none → solid, recipe none → darn, triage_skip
 - 12-13 11:37 board-write by ly:orch: changed T10 tented-reed-builders-unrouted: depends_on, handle E2 → T10, kind note → task, status none → draft
 - 12-13 11:12 board-write by ly:orch: changed E2 tented-reed-builders-unrouted: triage_skip
-
-## T8 getting-started-setup-gaps
-
-- 12-13 11:37 board-write by ly:orch: changed T8 getting-started-setup-gaps: released, status draft → none
-- 12-13 11:37 board-write by ly:orch: changed T8 getting-started-setup-gaps: body, profile none → docs, recipe none → darn
-- 12-13 11:37 board-write by ly:orch: changed T8 getting-started-setup-gaps: depends_on, handle E4 → T8, kind note → task, status none → draft
 
 ## T6 git-under-tent-freeze
 
