@@ -1,0 +1,11 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "5093f1cd004de0d7f47523be272cf12947717ff5",
+  "added_decisions": [
+    {
+      "title": "Trial 2 is out of this run",
+      "digest": "210f4967fe876cfdf1a40d3d80cdd9c10f23bbef2075ccf217d04cd927492f1d"
+    }
+  ]
+}
