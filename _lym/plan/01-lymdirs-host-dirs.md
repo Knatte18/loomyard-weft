@@ -1,8 +1,8 @@
 # Card 1 — lymdirs-host-dirs
 
 **Create:**
-- `plan:internal/lymdirs#LymHostDirName` -> `const LymHostDirName = "lym-host"`
-- `plan:internal/lymdirs#TenterGitDirName` -> `const TenterGitDirName = "tenter-git"`
+- `internal/lymdirs#LymHostDirName`
+- `internal/lymdirs#TenterGitDirName`
 
 **Extends:**
 - `internal/lymdirs/doc.go`

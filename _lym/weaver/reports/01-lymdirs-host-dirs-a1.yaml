@@ -1,0 +1,28 @@
+status: OK
+head_sha: 9bd005e56ecf743d6a40ce84a7ddae05ee4e0230
+journal: |
+  - No main reaches RunWrapped, StopReflogs, HostGitConfigDir, ForHostGit, HostGitRefusal or Confinement.Wrap yet.
+    TestTestOnlyCode_EveryProductionFunctionIsReachableFromAMain is skipped by the card and batch gates and was not run;
+    expect it to fail on whichever of these still lacks a caller when the plan-level verify runs it.
+  - `git config` starts unconfined, so through RunWrapped it gets no hooks directory, overrides or reflog switch.
+    Card 2's hooks-directory test uses `git rev-parse --git-path hooks` instead of `git config --get core.hooksPath`.
+  - Under the freeze verb a wrapper's exit 125 surfaces as *gitexec.FreezeRefusedError, so check the policy's approval
+    before the first wrapped git.
+  - tenting.Confinement.Wrap has gitexec.Wrap's shape; tenting.RefusedExitStatus and tenting.HostGitRefusal cover a
+    refused start outside the verb.
+reads:
+  - path: "internal/gitexec/wrapped.go"
+    holds: "Wrap type and RunWrapped"
+  - path: "internal/gitexec/gitexec.go"
+    lines: "330-470"
+    holds: "runSpawning and runAttempt, which take the wrap and apply the freeze verb"
+  - path: "internal/tenting/hostgit.go"
+    holds: "PlaceholderStageDir, RefusedExitStatus, HostGitConfigDir, ForHostGit, HostGitRefusal, Confinement.Wrap"
+  - path: "internal/tenting/hostgitpolicy/grants.yaml"
+    holds: "the shipped host git policy"
+  - path: "internal/lymdirs/dirs.go"
+    lines: "233-249"
+    holds: "BrokerRunDirName, LymHostDirName, TenterGitDirName"
+  - path: "cmd/lym/testonlycode_linux_test.go"
+    lines: "32-66"
+    holds: "the allowlist of functions no main reaches"

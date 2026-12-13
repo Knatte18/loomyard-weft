@@ -87,13 +87,13 @@
 - `plan:internal/gitrepo#Repo.UpdateRefFrom`
 - `plan:internal/gitrepo#Repo.TryHoldPushRound`
 - `plan:internal/gitrepo#Repo.TryHoldRemoteRefs`
-- `plan:internal/tenting#ForHostGit`
-- `plan:internal/tenting#HostGitConfigDir`
-- `plan:internal/tenting#HostGitRefusal`
-- `plan:internal/tenting#RefusedExitStatus`
+- `internal/tenting#ForHostGit`
+- `internal/tenting#HostGitConfigDir`
+- `internal/tenting#HostGitRefusal`
+- `internal/tenting#RefusedExitStatus`
 - `internal/tenting#Confinement.CheckLine`
 - `internal/tenting#ErrRefused`
-- `plan:internal/lymdirs#LymHostDirName`
+- `internal/lymdirs#LymHostDirName`
 
 **After:**
 - `2-gitexec-wrapped-run`

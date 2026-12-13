@@ -34,8 +34,8 @@
 - `internal/gitrepo/doc.go`
 
 **Uses:**
-- `plan:internal/gitexec#Wrap`
-- `plan:internal/gitexec#RunWrapped`
+- `internal/gitexec#Wrap`
+- `internal/gitexec#RunWrapped`
 - `internal/gitrepo#pushRoundLockFileName`
 
 **After:**

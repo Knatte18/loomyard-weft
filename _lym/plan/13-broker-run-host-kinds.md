@@ -18,7 +18,7 @@
 - `plan:internal/fabricengine#HostMergeContinue`
 - `plan:internal/fabricengine#HostMergeAbort`
 - `plan:internal/webstercli#ResetForTent`
-- `plan:internal/gitexec#StopReflogs`
+- `internal/gitexec#StopReflogs`
 - `internal/loomcli/doc.go`
 
 **After:**

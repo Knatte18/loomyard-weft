@@ -1,0 +1,572 @@
+{
+  "runGuid": "58a2a8b206a57d2ebc23adb5d55eca77",
+  "planRecordsCommit": "c63821468b6aeffe991e4d324cc6a22775c30dfa",
+  "planFingerprint": "6cd29c4c838e0d17b1a735ec19749cd383c49e4ef28119d7fc029835a5d1773c",
+  "planFileHashes": {
+    "00-overview.md": "726d74a8ab3d0455f2bd37a334d6d91618cd7466eff0cc2e817a29871a192d83",
+    "01-lymdirs-host-dirs.md": "a43e92de287c76a2f205ddce8a274ad0b91070811a4d15a66ab2bd4feda6ed1f",
+    "02-gitexec-wrapped-run.md": "ae8c81851707c04abb4b650a09a7110d3fd9d703546176eb9a75a09c8fc3fd7e",
+    "03-gitrepo-own-branch-plumbing.md": "eb15f30f480e672607ec05f0478561b6dc4b301abfb4d4f5c0abddf7e6661ea0",
+    "04-gitrepo-tented-merge-tree.md": "4300071a33dbe8c8dde2e7f5b8a01c99174492d375efbd603719434250c3acfe",
+    "05-tenting-host-git-policy.md": "47e43d6f76ffab201382c8a5633ca27ff598815c99fd76d75c7e19133c69b644",
+    "06-fabriccore-own-branch-rules.md": "b1f04c691bc534db970a644870cdf09ff9d7c3661239fc7c158ceb18ce9ba61d",
+    "07-fabricengine-host-git-verbs.md": "1807e858fe51757bd80eeed0f9770f749f47604eea6d45bd0b52b56d4343f9a9",
+    "08-fabricengine-host-merge-steps.md": "50eaa582d4649c969dc3121f1c737793570caf8e035b9c90ca6a3ed4f6c39354",
+    "09-broker-gated-args.md": "cbbe9fa041c0803bba52f8bd197bb90ca977fa43dbd92242cd94152f4b6197d7",
+    "10-strandbroker-host-kinds.md": "3791bacfddc815b3980f5fe40df1835be469321019785f7e259fb53fedf1763a",
+    "11-tent-code-store-env.md": "7239a41e7b2ccd35ac54f9c09dd751f6d5d1fa010dbac00adf4dc90df66305e7",
+    "12-webster-reset-host-run.md": "761a1c29912f7b4696c105b0bfcb49c9c650aac23949fb27db3dae9979765814",
+    "13-broker-run-host-kinds.md": "95f984170a50321e0135d9d00e24e3ad318ebb053886e4c91aedcd8bca32d852",
+    "14-fabriccli-in-tent-code-store.md": "a3db73b17bbb52c7b9a9c619a3a4821e4d10b12cbaf299d3a70c0ebf2a0cb160",
+    "15-beam-parent-tips-in-tent.md": "ca52b1cc8175cf6e8f114c1ba5354aa37aeea35a0cf7267e66814f1ab31876c5",
+    "16-creel-daemon-stage-sweep.md": "1b789d48e108121fa6781111fb7757d705485171032dd15e8364bccee6b9bc86",
+    "17-tented-merge-task-e2e.md": "ecd50e148a637d51b102b231eba180cd5f447f033bfb3f93f23dc032760d9eb8"
+  },
+  "planOverviewFrameHash": "da96165ba59c8308d1753cf5b69646edd82b3bc2fae3921664c90b647eedce15",
+  "partition": [
+    {
+      "cards": [
+        "01-lymdirs-host-dirs",
+        "02-gitexec-wrapped-run",
+        "05-tenting-host-git-policy",
+        "15-beam-parent-tips-in-tent"
+      ],
+      "profile": "dag",
+      "estimate": 191024,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 1,
+        "startup": 78600,
+        "read_union": 28400,
+        "cards": [
+          {
+            "card": 1,
+            "card_text": 312,
+            "reads": {
+              "file:internal/lymdirs/doc.go": 468,
+              "package:internal/lymdirs": 2000,
+              "tests:internal/lymdirs": 2000
+            },
+            "messages": 1.62,
+            "written": 11490
+          },
+          {
+            "card": 2,
+            "card_text": 768,
+            "reads": {
+              "file:internal/gitexec/doc.go": 1656,
+              "package:internal/gitexec": 2000,
+              "tests:internal/gitexec": 2000
+            },
+            "messages": 5.4,
+            "written": 38028
+          },
+          {
+            "card": 5,
+            "card_text": 744,
+            "reads": {
+              "package:internal/tenting": 2000,
+              "package:internal/tenting/hostgitpolicy": 2000,
+              "tests:internal/tenting": 2000,
+              "tests:internal/tenting/hostgitpolicy": 2000
+            },
+            "messages": 4.32,
+            "written": 30552.000000000004
+          },
+          {
+            "card": 15,
+            "card_text": 228,
+            "reads": {
+              "file:internal/beamcli/doc.go": 4224,
+              "package:internal/beamcli": 2000,
+              "tests:internal/beamcli": 2000
+            },
+            "messages": 0.54,
+            "written": 3954.0000000000005
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "03-gitrepo-own-branch-plumbing",
+        "04-gitrepo-tented-merge-tree"
+      ],
+      "profile": "dag",
+      "estimate": 199754,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 2,
+        "startup": 78600,
+        "read_union": 11540,
+        "cards": [
+          {
+            "card": 3,
+            "card_text": 1212,
+            "reads": {
+              "file:internal/gitrepo/doc.go": 1980,
+              "package:cmd/lym": 2000,
+              "package:internal/gitrepo": 2000,
+              "tests:cmd/lym": 2000,
+              "tests:internal/gitrepo": 2000
+            },
+            "messages": 14.580000000000002,
+            "written": 101814.00000000001
+          },
+          {
+            "card": 4,
+            "card_text": 348,
+            "reads": {
+              "file:internal/gitrepo/doc.go": 1980,
+              "package:internal/gitrepo": 2000,
+              "tests:internal/gitrepo": 2000
+            },
+            "messages": 1.08,
+            "written": 7800.000000000001
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "06-fabriccore-own-branch-rules"
+      ],
+      "profile": "dag",
+      "estimate": 166834,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 3,
+        "startup": 78600,
+        "read_union": 8788,
+        "cards": [
+          {
+            "card": 6,
+            "card_text": 1200,
+            "reads": {
+              "file:internal/fabriccore/doc.go": 3588,
+              "package:internal/fabriccore": 2000,
+              "tests:internal/fabriccore": 2000
+            },
+            "messages": 11.34,
+            "written": 79446
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "07-fabricengine-host-git-verbs"
+      ],
+      "profile": "dag",
+      "estimate": 340558,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 4,
+        "startup": 78600,
+        "read_union": 39412,
+        "cards": [
+          {
+            "card": 7,
+            "card_text": 2712,
+            "reads": {
+              "file:PATTERN.md": 900,
+              "file:internal/fabricengine/doc.go": 1344,
+              "file:internal/testkit/lymbin/lymbin.go": 4080,
+              "file:pattern/PATTERN-lym-files.md": 2376,
+              "package:.": 2000,
+              "package:cmd/lym": 2000,
+              "package:internal/fabricengine": 2000,
+              "package:internal/fsx": 2000,
+              "package:internal/lock": 2000,
+              "package:internal/testkit/lymbin": 2000,
+              "package:pattern": 2000,
+              "tests:.": 2000,
+              "tests:cmd/lym": 2000,
+              "tests:internal/fabricengine": 2000,
+              "tests:internal/fsx": 2000,
+              "tests:internal/lock": 2000,
+              "tests:internal/testkit/lymbin": 2000,
+              "tests:pattern": 2000
+            },
+            "messages": 31.860000000000003,
+            "written": 222546.00000000003
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "08-fabricengine-host-merge-steps"
+      ],
+      "profile": "dag",
+      "estimate": 211006,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 5,
+        "startup": 78600,
+        "read_union": 7396,
+        "cards": [
+          {
+            "card": 8,
+            "card_text": 2052,
+            "reads": {
+              "file:internal/fabricengine/doc.go": 1344,
+              "package:internal/fabricengine": 2000,
+              "tests:internal/fabricengine": 2000
+            },
+            "messages": 17.82,
+            "written": 125010
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "09-broker-gated-args",
+        "11-tent-code-store-env",
+        "16-creel-daemon-stage-sweep"
+      ],
+      "profile": "dag",
+      "estimate": 188690,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 6,
+        "startup": 78600,
+        "read_union": 30596,
+        "cards": [
+          {
+            "card": 9,
+            "card_text": 420,
+            "reads": {
+              "file:internal/shuttleengine/doc.go": 5616,
+              "package:internal/shuttleengine": 2000,
+              "package:internal/strandbroker": 2000,
+              "tests:internal/shuttleengine": 2000,
+              "tests:internal/strandbroker": 2000
+            },
+            "messages": 4.86,
+            "written": 33954
+          },
+          {
+            "card": 11,
+            "card_text": 504,
+            "reads": {
+              "file:internal/shuttleengine/doc.go": 5616,
+              "package:internal/shuttleengine": 2000,
+              "package:internal/tenting": 2000,
+              "tests:internal/shuttleengine": 2000,
+              "tests:internal/tenting": 2000
+            },
+            "messages": 5.4,
+            "written": 37764
+          },
+          {
+            "card": 16,
+            "card_text": 324,
+            "reads": {
+              "file:internal/creelcli/doc.go": 1356,
+              "file:pattern/PATTERN-lym-files.md": 2376,
+              "package:internal/creelcli": 2000,
+              "package:pattern": 2000,
+              "tests:internal/creelcli": 2000,
+              "tests:pattern": 2000
+            },
+            "messages": 1.08,
+            "written": 7776.000000000001
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "10-strandbroker-host-kinds"
+      ],
+      "profile": "dag",
+      "estimate": 173334,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 7,
+        "startup": 78600,
+        "read_union": 15552,
+        "cards": [
+          {
+            "card": 10,
+            "card_text": 936,
+            "reads": {
+              "file:PATTERN.md": 900,
+              "file:internal/strandbroker/doc.go": 840,
+              "file:pattern/PATTERN-strand-broker.md": 876,
+              "package:.": 2000,
+              "package:internal/strandbroker": 2000,
+              "package:pattern": 2000,
+              "tests:.": 2000,
+              "tests:internal/strandbroker": 2000,
+              "tests:pattern": 2000
+            },
+            "messages": 11.34,
+            "written": 79182
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "12-webster-reset-host-run"
+      ],
+      "profile": "dag",
+      "estimate": 276582,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 8,
+        "startup": 78600,
+        "read_union": 57744,
+        "cards": [
+          {
+            "card": 12,
+            "card_text": 2376,
+            "reads": {
+              "file:PATTERN.md": 900,
+              "file:internal/fabricengine/doc.go": 1344,
+              "file:internal/fabriclayout/doc.go": 144,
+              "file:internal/pairteardown/doc.go": 3120,
+              "file:internal/runplan/doc.go": 300,
+              "file:internal/shuttleengine/claudeengine/doc.go": 7344,
+              "file:internal/webstercli/doc.go": 1080,
+              "file:internal/websterengine/doc.go": 4368,
+              "file:pattern/PATTERN-tent-exits.md": 768,
+              "package:.": 2000,
+              "package:internal/fabricengine": 2000,
+              "package:internal/fabriclayout": 2000,
+              "package:internal/pairteardown": 2000,
+              "package:internal/runplan": 2000,
+              "package:internal/shuttleengine/claudeengine": 2000,
+              "package:internal/webstercli": 2000,
+              "package:internal/websterengine": 2000,
+              "package:pattern": 2000,
+              "tests:.": 2000,
+              "tests:internal/fabricengine": 2000,
+              "tests:internal/fabriclayout": 2000,
+              "tests:internal/pairteardown": 2000,
+              "tests:internal/runplan": 2000,
+              "tests:internal/shuttleengine/claudeengine": 2000,
+              "tests:internal/webstercli": 2000,
+              "tests:internal/websterengine": 2000,
+              "tests:pattern": 2000
+            },
+            "messages": 19.98,
+            "written": 140238
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "13-broker-run-host-kinds",
+        "14-fabriccli-in-tent-code-store",
+        "17-tented-merge-task-e2e"
+      ],
+      "profile": "dag",
+      "estimate": 165188,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 9,
+        "startup": 78600,
+        "read_union": 32396,
+        "cards": [
+          {
+            "card": 13,
+            "card_text": 540,
+            "reads": {
+              "file:internal/loomcli/doc.go": 5520,
+              "package:internal/loomcli": 2000,
+              "tests:internal/loomcli": 2000
+            },
+            "messages": 2.16,
+            "written": 15444.000000000002
+          },
+          {
+            "card": 14,
+            "card_text": 840,
+            "reads": {
+              "file:contracts/orchrole/role-benches.md": 120,
+              "file:contracts/stencils/shed/shed-template-driver-guide.md": 1116,
+              "file:internal/fabriccli/doc.go": 2256,
+              "package:contracts/orchrole": 2000,
+              "package:contracts/stencils/shed": 2000,
+              "package:internal/fabriccli": 2000,
+              "tests:contracts/orchrole": 2000,
+              "tests:contracts/stencils/shed": 2000,
+              "tests:internal/fabriccli": 2000
+            },
+            "messages": 4.32,
+            "written": 30648.000000000004
+          },
+          {
+            "card": 17,
+            "card_text": 648,
+            "reads": {
+              "file:internal/creelcli/doc.go": 1356,
+              "package:internal/creelcli": 2000,
+              "tests:internal/creelcli": 2000
+            },
+            "messages": 1.08,
+            "written": 8100.000000000001
+          }
+        ]
+      }
+    }
+  ],
+  "batches": {
+    "1": {
+      "slug": "lymdirs-host-dirs",
+      "cards": [
+        "01-lymdirs-host-dirs",
+        "02-gitexec-wrapped-run",
+        "05-tenting-host-git-policy",
+        "15-beam-parent-tips-in-tent"
+      ],
+      "cardHashes": {
+        "01-lymdirs-host-dirs": "a43e92de287c76a2f205ddce8a274ad0b91070811a4d15a66ab2bd4feda6ed1f",
+        "02-gitexec-wrapped-run": "ae8c81851707c04abb4b650a09a7110d3fd9d703546176eb9a75a09c8fc3fd7e",
+        "05-tenting-host-git-policy": "47e43d6f76ffab201382c8a5633ca27ff598815c99fd76d75c7e19133c69b644",
+        "15-beam-parent-tips-in-tent": "ca52b1cc8175cf6e8f114c1ba5354aa37aeea35a0cf7267e66814f1ab31876c5"
+      },
+      "startSha": "029e760bb15f2b2b6dca2c7e184c609dd47bd184",
+      "kind": "strand",
+      "spawnedAt": "2026-12-13T18:41:32Z",
+      "begunAt": "2026-12-13T18:41:32Z",
+      "endedAt": "2026-12-13T18:50:16Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "01-lymdirs-host-dirs",
+        "status": "done",
+        "head_sha": "9bd005e56ecf743d6a40ce84a7ddae05ee4e0230",
+        "deviations": [
+          "internal/gitexec/confine.go",
+          "internal/gitexec/gitexec.go",
+          "internal/gitexec/wrapped_unix_test.go",
+          "internal/tenting/hostgit.go"
+        ]
+      },
+      "cardShas": [
+        "9bd005e56ecf743d6a40ce84a7ddae05ee4e0230"
+      ]
+    }
+  },
+  "attempts": [
+    {
+      "batch": 1,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/tent-git-host-runs/_lym/weaver/reports/01-lymdirs-host-dirs-a1.yaml",
+      "strandGuid": "078f8b1c85e4e29f0df6f25e8b48b192",
+      "strandName": "ly:tent-git-host-runs:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-13T18:41:32Z"
+    }
+  ],
+  "batchEnds": {
+    "1": "9bd005e56ecf743d6a40ce84a7ddae05ee4e0230"
+  },
+  "lastEnd": "9bd005e56ecf743d6a40ce84a7ddae05ee4e0230"
+}

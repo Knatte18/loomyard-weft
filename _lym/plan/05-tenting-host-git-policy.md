@@ -2,13 +2,13 @@
 
 **Create:**
 - `internal/tenting/hostgitpolicy/grants.yaml`
-- `plan:internal/tenting#PlaceholderStageDir` -> `const PlaceholderStageDir = "stage_dir"`
-- `plan:internal/tenting#RefusedExitStatus` -> `const RefusedExitStatus = refusedStatus`
-- `plan:internal/tenting#HostGitConfigDir` -> `func HostGitConfigDir(hubPath string) (string, error)`
-- `plan:internal/tenting#ForHostGit` -> `func ForHostGit(tenterPath, configDir, worktreeRoot, stageDir string) (Confinement, error)`
-- `plan:internal/tenting#HostGitRefusal` -> `func HostGitRefusal(configDir string) error`
-- `plan:internal/tenting#Confinement.Wrap` -> `func (c Confinement) Wrap(program string, args []string) (string, []string, []string)`
-- `plan:internal/tenting_test#TestForHostGit` -> `func TestForHostGit(t *testing.T)`
+- `internal/tenting#PlaceholderStageDir`
+- `internal/tenting#RefusedExitStatus`
+- `internal/tenting#HostGitConfigDir`
+- `internal/tenting#ForHostGit`
+- `internal/tenting#HostGitRefusal`
+- `internal/tenting#Confinement.Wrap`
+- `internal/tenting_test#TestForHostGit`
 
 **Uses:**
 - `internal/tenting#ForAgent`
@@ -17,7 +17,7 @@
 - `internal/tenting#Confinement.ApproveLine`
 - `internal/tenting#readGrantsSections`
 - `internal/tenting#PlaceholderGitDir`
-- `plan:internal/lymdirs#TenterGitDirName`
+- `internal/lymdirs#TenterGitDirName`
 
 **After:**
 - `1-lymdirs-host-dirs`

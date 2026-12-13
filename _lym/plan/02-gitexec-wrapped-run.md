@@ -1,12 +1,12 @@
 # Card 2 — gitexec-wrapped-run
 
 **Create:**
-- `plan:internal/gitexec#Wrap` -> `type Wrap func(program string, args []string) (string, []string, []string)`
-- `plan:internal/gitexec#RunWrapped` -> `func RunWrapped(wrap Wrap, args []string, cwd, stdin string, extraEnv []string) (string, error)`
-- `plan:internal/gitexec_test#TestRunWrapped_StartsGitThroughTheWrapperWithLymsOverrides` -> `func TestRunWrapped_StartsGitThroughTheWrapperWithLymsOverrides(t *testing.T)`
-- `plan:internal/gitexec_test#TestRunWrapped_RunsTheWrapperUnderTenterFreeze` -> `func TestRunWrapped_RunsTheWrapperUnderTenterFreeze(t *testing.T)`
-- `plan:internal/gitexec#StopReflogs` -> `func StopReflogs() (restore func())`
-- `plan:internal/gitexec_test#TestStopReflogs_LaterGitWritesNoReflog` -> `func TestStopReflogs_LaterGitWritesNoReflog(t *testing.T)`
+- `internal/gitexec#Wrap`
+- `internal/gitexec#RunWrapped`
+- `internal/gitexec_test#TestRunWrapped_StartsGitThroughTheWrapperWithLymsOverrides`
+- `internal/gitexec_test#TestRunWrapped_RunsTheWrapperUnderTenterFreeze`
+- `internal/gitexec#StopReflogs`
+- `internal/gitexec_test#TestStopReflogs_LaterGitWritesNoReflog`
 
 **Edit:**
 - `internal/gitexec#gitCommandLine`
