@@ -1,0 +1,13 @@
+{
+  "fix_scope": "overlay",
+  "target_paths": [
+    "_lym/plan"
+  ],
+  "target_id": "8e1bdf15820bdbc936a67acb50a1b7706f879e946af02abd8c4f4de6edcf9de3",
+  "added_decisions": [
+    {
+      "title": "This part makes the strand-broker pattern change for fabric-merge",
+      "digest": "f08b1d0c5787ff2bf66a4dfca2dfc95855bd8a6654cd192fe8a8a70d7e76dc62"
+    }
+  ]
+}
