@@ -6410,3 +6410,4 @@
 {"time":"2026-12-13T18:39:42.179160432Z","id":"0d411841873c812f","machine":"neve","actor":"ly:DOBBY","slug":"tent-git-shim-broker","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-13T18:39:43.394048628Z","id":"fbd65c127a394350","machine":"neve","actor":"operator","kind":"board-write","what":"changed T3 triage-release-at-full: depends_on; removed T1 triage-quiet-period","why":""}
 {"time":"2026-12-13T18:39:44.477160395Z","id":"41e2a86f50e013b1","machine":"neve","actor":"ly:DOBBY","slug":"triage-quiet-period","kind":"landing","what":"triage-quiet-period: landed as 7fbb265ffc22","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
+{"time":"2026-12-13T18:39:54.863766339Z","id":"a007a287a32c3812","machine":"neve","actor":"ly:DOBBY","slug":"tent-git-shim-broker","kind":"run-start","what":"started the run's first pass","why":""}
