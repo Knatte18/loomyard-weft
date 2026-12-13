@@ -3,8 +3,9 @@
 The important events of the 24 hours up to 2026-12-13T14:55:44Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T2 tent-git-writes-via-broker
+## tent-git-writes-via-broker
 
+- 12-13 14:55 run-start by ly:DOBBY: started the run's first pass
 - 12-13 14:55 board-write by ly:orch: changed T2 tent-git-writes-via-broker: released, status draft → none
 - 12-13 14:55 board-write by ly:orch: changed T2 tent-git-writes-via-broker: recipe none → motif
 - 12-13 14:55 board-write by ly:orch: changed T2 tent-git-writes-via-broker: depends_on, handle E4 → T2, kind note → task, status none → draft
