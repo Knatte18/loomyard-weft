@@ -8,15 +8,15 @@ While the layered switch `shuttle.tenting` is on, lym starts each LLM session it
 which runs as the lym binary's own `lym tenter` verb,
 and runs the worktree code its own programs start inside it, such as gate tier commands; the dobby and creel's daemon run outside it.
 A fault the tests miss could stop every agent of a hub, so the setup is tried on the sandbox hub `lyt` before any real hub turns `shuttle.tenting` on (operator, 2026-12-06).
-Two known gaps stay open during the trial and are accepted on a sandbox hub (operator, 2026-12-13):
-quarry's delta git runs outside `gitexec` (git-under-tent-f-followup-1aebb4),
-and the editor autorun files are not yet read-only in the policy (autorun-files-read-only-policy).
 
 ## Plan
 
 The ly orch drives the trial on `lyt` step by step, setting `lyt`'s config and filing and releasing its tasks from a shell outside tenter,
 and stops at the first red step.
 Runs on `lyt` do the work; the orch runs no test itself.
+`lyt` reads its own `_tenter/grants.yaml`, which lym never writes,
+so before step 2 it takes the shipped agent policy of eb72fe67a, keeping the hub's own additions,
+and is approved with `lym tenter approve`.
 
 1. Way out first: with `shuttle.tenting` off, `lyt`'s agents start as today; turn it on, start an agent, turn it off again,
    and see the next agent start unconfined. No step below runs until this one is green.
