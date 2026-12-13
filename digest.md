@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T16:25:48Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T16:26:00Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## tent-git-writes-via-broker
 
+- 12-13 16:26 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-1
 - 12-13 16:25 settle by arbiter: circling continue: Discussion-Bouncer round 3, its segment's extra round past the hard cap granted
 - 12-13 15:18 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-13 14:55 run-start by ly:DOBBY: started the run's first pass
