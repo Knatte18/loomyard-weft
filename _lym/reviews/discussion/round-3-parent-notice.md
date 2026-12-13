@@ -1,0 +1,1 @@
+Review segment of task `tent-git-writes-via-broker` needs a decision: review the brief at `/home/knatte/Code/loomyard-LYMHUB/tent-git-writes-via-broker/_lym/reviews/discussion/round-3-escalation.md` with a one-shot fork. Way forward: decide with "lym loom circling accept tent-git-writes-via-broker".
