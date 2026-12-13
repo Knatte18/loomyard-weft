@@ -6459,3 +6459,4 @@
 {"time":"2026-12-13T19:50:03.997609853Z","id":"6da8f2749e640e65","machine":"neve","actor":"ly:orch","kind":"config-change","what":"gate.farm.tier_parallel.septim.tier2 2 → absent in the default layer","why":""}
 {"time":"2026-12-13T19:50:28.871022409Z","id":"03512810b4f439b0","machine":"neve","actor":"ly:orch","handle":"T1","slug":"farm-tier2-after-throttle","kind":"board-write","what":"created T1 farm-tier2-after-throttle (task)","why":""}
 {"time":"2026-12-13T19:50:30.356599396Z","id":"40d1f2982ca87118","machine":"neve","actor":"ly:orch","handle":"T1","slug":"farm-tier2-after-throttle","kind":"board-write","what":"changed T1 farm-tier2-after-throttle: released, status draft → none","why":""}
+{"time":"2026-12-13T19:50:30.76707259Z","id":"442ff8991fa59505","machine":"neve","actor":"ly:DOBBY","slug":"farm-tier2-after-throttle","kind":"run-start","what":"started the run's first pass","why":""}
