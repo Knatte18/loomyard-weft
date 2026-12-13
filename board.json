@@ -120,7 +120,7 @@
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `tmux-verbs-outside-tent`.\n\nTakes: the broker verbs, request and result shapes, and host runner strand-broker-daemon lands. D6 whole: one reed-access seam, built in shuttleengines where callers now build `reedengine.New` and `shuttleengine.NewRunner` inline (shuttlecli/cli.go:144, gatecli/cardfixer.go:143, burlercli/wiring.go:143 and 210, weavercli/wiring.go:47, webstercli/wiring.go:201 and 336, loomcli/looparm.go:212, battencli/drive.go:569 and cancelcmd.go:595), choosing the broker client inside a tent (`tenting.Inside`, tenting.go:255) and today's engine outside; `Attach`, `AttachIfLive`, `AttachIfLiveGated`, `AttachGated` and `ProbeGated` (attach.go:42-80) becoming D5's join inside a tent; the Scope's verbs served: `lym shuttle await-forks` (its one reed call answered by `list`), `run`, `agent` and `open` and loom's tackler by ungated `start`, webster's run, loom's steps, arbiter and LLM driver start by their gated kinds, burler inside a loom step by `loom-step`, and `lym gate test`'s fixer handoff (gatecli/detachfixer.go); refusals naming the host shell for seat's, weaver's and the dobby's agents' gated starts, a standalone `lym burler run`, and reedcli's, areacli's and orchcli's attach, window and follow verbs; creel's client making no reed read inside a tent, `post --parent`'s `orchroute.Live` read included. D1's step here: a tented verb retries an absent or old daemon under its keep-warm cap, then fails naming the dobby and the host shell's creel start. D3's step here: the broker client in creelengine's client. D5's steps here: the tented verb joins by run id or output-file set from `list`, takes a run as finished only on its recorded result, exits at its keep-warm cap naming the run, and fails naming a run `list` answers as ended with no result. D8's step here: outside a tent every verb reaches reed in-process as today. The tmux-tier test runs under `tmuxkit.Main`; the docs and PATTERN-strand-broker on the whole split land here.\nDelivers: every lym verb a tented session runs reaching reed only through creel's broker or refusing with the host shell as the way forward; the tented join and its keep-warm waits; the tmux-tier test; the creel and reed rows of `docs/overview.md`; PATTERN-strand-broker in PATTERN.md with its background file.\nExports: the shuttleengines reed-access seam, whose production callers are every caller package listed in this part; creelengine's broker client calls, whose production caller is that seam in this part; the tented join, whose production callers are shuttleengine's attach entry points in this part.\n\nThe part changes these packages:\n\n- internal/shuttleengine (about 520 changed lines)\n- internal/shuttleengines (about 100 changed lines)\n- internal/creelengine (about 150 changed lines)\n- internal/creelcli (about 60 changed lines)\n- internal/orchroute (about 40 changed lines)\n- internal/shuttlecli (about 110 changed lines)\n- internal/webstercli (about 60 changed lines)\n- internal/loomcli (about 140 changed lines)\n- internal/shedarbiter (about 40 changed lines)\n- internal/sheddriver (about 40 changed lines)\n- internal/shedadapters (about 40 changed lines)\n- internal/seatengine (about 50 changed lines)\n- internal/burlercli (about 50 changed lines)\n- internal/weavercli (about 40 changed lines)\n- internal/weaverengine (about 30 changed lines)\n- internal/gatecli (about 60 changed lines)\n- internal/battencli (about 90 changed lines)\n- internal/reedcli (about 50 changed lines)\n- internal/areacli (about 25 changed lines)\n- internal/orchcli (about 30 changed lines)\n- internal/strandbroker (about 450 changed lines)\n- docs (about 50 changed lines)\n- pattern (about 60 changed lines)\n",
-      "status": "running · Describe",
+      "status": "landing · Finalize",
       "created": "2026-12-11T14:08:32Z",
       "revised": "2026-12-11T14:08:32Z",
       "released": "2026-12-11T14:10:59Z",
@@ -340,7 +340,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (operator, 2026-12-13)\n\nAfter every wake of the machine in recent days, every reed window showed `sync: \u003cn\u003em` climbing for days (2488m on the loomyard hub).\n\nThe board pusher of the loomyard hub, `lym loom pusher --worktree \u003chub\u003e/_bolt --board --round-window`, started on 2026-12-10, was still alive.\nIt slept in a futex wait, held `.lym/pusher/board.lock`, and had no git child.\nThe ledger entry `.lym/push-ledger/board.json` held only `first_owed` from 2026-12-11 19:10 and no `last_attempt`, so that pusher had made no attempt for about 41 hours.\nEach new pusher a board write started logged `runpusher: the pusher exits, leaving the push to the pusher holding the lock` and exited.\nNothing pushed but the odd direct board sync, and the Bolt checkout stood 41 commits ahead of origin.\nThe tenter hub's board pusher, started 2026-12-09, was in the same state, and so were pushers of other hubs started before the sleep.\nKilling the hung pusher let the next one take the lock; the board reached origin within seconds and the ledger entry went.\n\n## Aim\n\nFind why a pusher stops attempting across a suspend while it keeps its lock, and fix it, so a wake never leaves a target unpushed.\nCandidates to check in the code:\n\n- a wait on a timer or context that never fires after suspend (Go timers run on the monotonic clock, which stops during suspend);\n- a git or network call hung on a connection the suspend killed;\n- a lost wake signal.\n\nWhatever the cause, a newcomer must not defer forever to a lock holder that makes no progress.\nAdd a liveness check, such as the holder's last attempt in the ledger against its interval,\nso a newcomer takes over from a holder that has made no attempt in several intervals.\n\nA test reproduces the stuck holder with a fake clock or a blocked push and shows a newcomer taking over.\n",
-      "status": "halted · Code-Bouncer",
+      "status": "running · Describe",
       "created": "2026-12-13T11:42:19Z",
       "revised": "2026-12-13T11:42:19Z",
       "released": "2026-12-11T20:51:19Z",
@@ -396,6 +396,27 @@
       "released": "2026-12-13T12:09:03Z",
       "profile": "solid",
       "project": "closed-area"
+    },
+    {
+      "id": 2762,
+      "handle": "B1",
+      "slug": "pusher-stall-stack-capture",
+      "title": "Capture the goroutine stacks of a stalled pusher before the takeover ends it",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "board",
+        "fabric"
+      ],
+      "issues": [],
+      "depends_on": [
+        "pusher-hangs-after-wake"
+      ],
+      "isolated": false,
+      "brief": "",
+      "body": "## Seen\n\nA pusher can keep its lock and stop attempting its push, so nothing reaches origin until the holder dies.\npusher-hangs-after-wake added a liveness takeover: a newcomer takes over a holder whose last attempt in the push ledger\nis several intervals old.\nThe stall's cause is still unknown, and it does not need a suspend:\non 2026-12-09 in the loomyard hub, 16 board pushers found the lock held before that day's hibernate.\nA silent holder writes no trace, so code reading cannot settle the cause.\n\n## Aim\n\nBefore the takeover ends a stalled holder, capture the holder's goroutine stacks, for example by SIGQUIT with the holder's\nstderr routed to a file kept under the hub's `.lym/`, and name that file in the takeover's log line.\nThe next stall then shows the wait the holder blocked in, and a follow-up fixes that cause.\n",
+      "created": "2026-12-13T12:13:39Z",
+      "revised": "2026-12-13T12:13:40Z"
     }
   ],
   "prime_owner": "neve",
