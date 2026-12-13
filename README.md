@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-13 19:41 UTC; every age below is as of then.
+Rendered 2026-12-13 19:42 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -62,7 +62,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Compare lym with five other coding-agent harnesses and rank what lym lacks** | [`harness-gap-survey`](design-harness-gap-survey.md) | darn · research | Darn-Write | neve | `A [1]` | 7m<br>7m | docs |
+| T1 | **Compare lym with five other coding-agent harnesses and rank what lym lacks** | [`harness-gap-survey`](design-harness-gap-survey.md) | darn · research | PR-Review | neve | `A [1]` | 7m<br>7m | docs |
 | T12 | **Dobby retries a start that failed on a held board lock instead of mailing the orch**<br>• A transient board-lock failure at task start needs no orch step. | [`dobby-start-board-lock-retry`](design-dobby-start-board-lock-retry.md) | darn · light | landing · Finalize | neve | `A [1]` | 2h<br>2h | dobby, board |
 
 ### Layer A (1)
