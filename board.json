@@ -370,7 +370,7 @@
       "isolated": false,
       "brief": "",
       "body": "Imported from [issue #450](https://github.com/Knatte18/loomyard/issues/450).\n\n## What happened\n\nA tmux-tier test of the tented broker path has to write into the approval store of the user who runs it.\nThe friction note:\n\n\u003e Tenter's approval store lies under the password database's home, so the test writes one approval entry there per run, and skips where that directory is read-only or the kernel lacks Landlock ABI 9.\n\n## Why it is abnormal\n\nEach test run leaves an entry in the real approval store, outside the test's temporary directories.\nWhere that directory is read-only the test skips, so the path goes unverified there.\n\n## What to do\n\nProvide a test seam that points tenter's approval store at a temporary directory without letting a sandboxed process redirect it in production.\nFailing that, have the test remove the entry it wrote.\n\nProvenance: tented-verbs-via-broker/weaver-11-broker-docs-pattern-tmux-a1.md\n",
-      "status": "running · Code-Bouncer",
+      "status": "running · Describe",
       "created": "2026-12-13T17:13:22Z",
       "revised": "2026-12-13T17:15:02Z",
       "released": "2026-12-13T17:20:39Z",
