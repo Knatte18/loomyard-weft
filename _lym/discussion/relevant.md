@@ -1,0 +1,26 @@
+# Relevant files
+
+- `internal/tenting/agentpolicy/grants.yaml` — the shipped policy whose code store git grants D8 drops and whose shim grant it adds
+- `internal/tenting/agentpolicy_test.go` `TestAgentPolicy_MatchesTenterLymAgentTestData` — ties the shipped policy to tenter's test data at the pinned version
+- `internal/tenting/tenting.go` `Inside` — the tent mark the shim, gitexec and the fabric refusals read
+- `internal/shuttleengine/tenterreach.go` — the tent check D9 extends with write probes
+- `internal/shuttleengine/tentaccount.go` — builds the tent's environment, where the shim directory joins PATH
+- `internal/shuttleengine/tenter.go` — agent and code-run confinements and the start check
+- `internal/shuttleengine/claudeengine/command.go` — the Claude env file that prepends lym's install dir to PATH
+- `internal/strandbroker/decide.go` `Decide` — the pure broker rules the git request joins
+- `internal/strandbroker/request.go` `GatedKind` — the broker's request types and closed kinds
+- `internal/creelengine/broker.go` — the broker verbs carried on creel's socket
+- `internal/creelcli/smoke_broker_test.go` — the tier-2 broker smoke test the end-to-end case sits beside
+- `internal/gitexec/doc.go` — how gitexec finds git, its overrides and the tenter freeze
+- `internal/gitexec/freeze.go` — runs git under tenter's freeze while a git_check start is registered
+- `internal/websterengine/gitwrap.go` — refuses a mid-merge worktree, the state D6 refuses on
+- `internal/shellguard/amend.go` — the shell guard row refusing commit amend
+- `internal/fabriccli/fabric.go` — fabric's verbs, whose code store writes D10 refuses inside a tent
+- `internal/fabricengine/worktreetree.go` `WorktreeTreeID` — writes blobs and trees to the code store; reached only from drivers run on the host
+- `internal/battencli/wire.go` — batten's arm, which refuses inside a tent
+- `internal/claudecli/machine.go` — builds the tent for `lym claude run` outside the shuttle's tent environment, so those sessions get no shim
+- `pattern/PATTERN-strand-broker.md` — the broker's rules D5 changes
+- `pattern/PATTERN-gitrepo-client-boundary.md` — git's client boundary, hooks, overrides and freeze the host execution keeps
+- `pattern/PATTERN-tent-exits.md` — a tent's exits, the github route refusing pushes
+- `pattern/PATTERN-engine-parity.md` — launch parity, which the shared tent environment satisfies
+- `pattern/PATTERN-fabric-boundary.md` — fabric's git rules the daemon's git stays within
