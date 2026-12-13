@@ -25,5 +25,6 @@
       "title": "Host git writes no reflog and follows no planted link",
       "digest": "45067637bdcbcbb262a626fdcad7ee00aa4d9bce9da71d8e0a98353d21397b6f"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
