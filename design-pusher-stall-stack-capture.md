@@ -2,8 +2,6 @@
 
 `pusher-stall-stack-capture` · Note · bug, board, fabric
 
-Depends on: [`pusher-hangs-after-wake`](design-pusher-hangs-after-wake.md)
-
 ## Seen
 
 A pusher can keep its lock and stop attempting its push, so nothing reaches origin until the holder dies.

@@ -278,30 +278,6 @@
       "revised": "2026-12-13T11:30:45Z"
     },
     {
-      "id": 2759,
-      "handle": "T11",
-      "slug": "pusher-hangs-after-wake",
-      "title": "A long-lived pusher keeps its lock but stops pushing after the machine wakes",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "landing",
-        "fabric",
-        "board"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## Seen (operator, 2026-12-13)\n\nAfter every wake of the machine in recent days, every reed window showed `sync: \u003cn\u003em` climbing for days (2488m on the loomyard hub).\n\nThe board pusher of the loomyard hub, `lym loom pusher --worktree \u003chub\u003e/_bolt --board --round-window`, started on 2026-12-10, was still alive.\nIt slept in a futex wait, held `.lym/pusher/board.lock`, and had no git child.\nThe ledger entry `.lym/push-ledger/board.json` held only `first_owed` from 2026-12-11 19:10 and no `last_attempt`, so that pusher had made no attempt for about 41 hours.\nEach new pusher a board write started logged `runpusher: the pusher exits, leaving the push to the pusher holding the lock` and exited.\nNothing pushed but the odd direct board sync, and the Bolt checkout stood 41 commits ahead of origin.\nThe tenter hub's board pusher, started 2026-12-09, was in the same state, and so were pushers of other hubs started before the sleep.\nKilling the hung pusher let the next one take the lock; the board reached origin within seconds and the ledger entry went.\n\n## Aim\n\nFind why a pusher stops attempting across a suspend while it keeps its lock, and fix it, so a wake never leaves a target unpushed.\nCandidates to check in the code:\n\n- a wait on a timer or context that never fires after suspend (Go timers run on the monotonic clock, which stops during suspend);\n- a git or network call hung on a connection the suspend killed;\n- a lost wake signal.\n\nWhatever the cause, a newcomer must not defer forever to a lock holder that makes no progress.\nAdd a liveness check, such as the holder's last attempt in the ledger against its interval,\nso a newcomer takes over from a holder that has made no attempt in several intervals.\n\nA test reproduces the stuck holder with a fake clock or a blocked push and shows a newcomer taking over.\n",
-      "status": "done",
-      "created": "2026-12-13T11:42:19Z",
-      "revised": "2026-12-13T11:42:19Z",
-      "released": "2026-12-11T20:51:19Z",
-      "profile": "solid"
-    },
-    {
       "id": 2760,
       "handle": "T7",
       "slug": "agents-never-write-autorun-files",
@@ -368,9 +344,7 @@
         "fabric"
       ],
       "issues": [],
-      "depends_on": [
-        "pusher-hangs-after-wake"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\nA pusher can keep its lock and stop attempting its push, so nothing reaches origin until the holder dies.\npusher-hangs-after-wake added a liveness takeover: a newcomer takes over a holder whose last attempt in the push ledger\nis several intervals old.\nThe stall's cause is still unknown, and it does not need a suspend:\non 2026-12-09 in the loomyard hub, 16 board pushers found the lock held before that day's hibernate.\nA silent holder writes no trace, so code reading cannot settle the cause.\n\n## Aim\n\nBefore the takeover ends a stalled holder, capture the holder's goroutine stacks, for example by SIGQUIT with the holder's\nstderr routed to a file kept under the hub's `.lym/`, and name that file in the takeover's log line.\nThe next stall then shows the wait the holder blocked in, and a follow-up fixes that cause.\n",
