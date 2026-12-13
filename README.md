@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-13 14:05 UTC; every age below is as of then.
+Rendered 2026-12-13 14:06 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -33,7 +33,7 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T5 | **Remove the closed area and the lym area verb from the code** | [`remove-closed-area`](design-remove-closed-area.md) | darn · solid | Code-Bouncer | neve | `A [1]` | 1h<br>1h | config, slack, shuttle, claude, docs, pattern |
+| T5 | **Remove the closed area and the lym area verb from the code** | [`remove-closed-area`](design-remove-closed-area.md) | darn · solid | Describe | neve | `A [1]` | 1h<br>1h | config, slack, shuttle, claude, docs, pattern |
 
 ### Research (1)
 
