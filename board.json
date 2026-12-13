@@ -285,7 +285,7 @@
       "isolated": false,
       "brief": "The triage agent escalates a bundle because it may not set its title.",
       "body": "## Seen\n\nOn 2026-12-13 a triage line listed three burler notes that belong in one bundle.\nThe triage agent did not make the bundle: it escalated to the orch, because `lym board merge` keeps one note's title,\nwhich named only the first of the three defects, and its prompt gives it no title to set.\nThe create write in `triageAgentWrites` (`internal/dobbyengine/triageagent.go`) lists kind, recipe, profile, priority, body, labels and project.\n\n## Idea\n\nA bundle's create write also sets a `title` that covers every note in the group,\nin the prompt and in whatever the board lets the triage agent's strand write.\nA group of one note keeps its title.\n",
-      "status": "running · Code-Burler-Review",
+      "status": "running · Code-Burler-Fix",
       "created": "2026-12-13T17:31:36Z",
       "revised": "2026-12-13T17:31:40Z",
       "released": "2026-12-13T17:31:42Z",

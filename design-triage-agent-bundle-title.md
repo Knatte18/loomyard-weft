@@ -1,6 +1,6 @@
 # Let the triage agent title a bundle it merges
 
-`triage-agent-bundle-title` · Task · bug, dobby · running · Code-Burler-Review
+`triage-agent-bundle-title` · Task · bug, dobby · running · Code-Burler-Fix
 
 ## Seen
 
