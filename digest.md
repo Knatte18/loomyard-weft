@@ -1,7 +1,19 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T16:39:18Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T16:41:02Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## cross-hub-depends-on
+
+- 12-13 16:41 settle by arbiter: circling continue: Code-Bouncer round 1, because F3 is settled by the board entry's Decision (operator, 2026-12-13), which asks that a hub on another machine is read from its Bolt repository's origin, fetched on the dobby's queue pass; the case can arise when an entry written on one machine is driven by a dobby on a machine whose hub registry lacks the named hub. Ruled in scope for the next round's fixer. F1, the round's only BLOCKING finding, is closed by the verifier.
+- 12-13 15:49 run-start by ly:DOBBY: started the run's first pass
+- 12-13 15:48 board-write by ly:orch: changed T1 cross-hub-depends-on: released, status draft → none
+- 12-13 15:48 board-write by ly:orch: changed T1 cross-hub-depends-on: labels, profile none → solid, recipe none → darn
+- 12-13 15:48 board-write by ly:orch: changed T1 cross-hub-depends-on: handle F1 → T1, kind note → task, status none → draft
+- 12-13 15:48 board-write by ly:orch: changed F1 cross-hub-depends-on: body, title
+- 12-13 15:45 board-write by ly:orch: changed F1 cross-hub-depends-on: body
+- 12-13 15:45 board-write by ly:orch: changed F1 cross-hub-depends-on: body
+- 12-13 15:38 board-write by ly:orch: created F1 cross-hub-depends-on (note)
 
 ## sandbox-hub-writ-followup-f53f3c
 
@@ -76,17 +88,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 15:25 run-start by ly:DOBBY: started the run's first pass
 - 12-13 15:25 board-write by ly:orch: changed T4 account-links-tent-guard: released, status draft → none
 - 12-13 15:25 board-write by ly:orch: created T4 account-links-tent-guard (task)
-
-## cross-hub-depends-on
-
-- 12-13 15:49 run-start by ly:DOBBY: started the run's first pass
-- 12-13 15:48 board-write by ly:orch: changed T1 cross-hub-depends-on: released, status draft → none
-- 12-13 15:48 board-write by ly:orch: changed T1 cross-hub-depends-on: labels, profile none → solid, recipe none → darn
-- 12-13 15:48 board-write by ly:orch: changed T1 cross-hub-depends-on: handle F1 → T1, kind note → task, status none → draft
-- 12-13 15:48 board-write by ly:orch: changed F1 cross-hub-depends-on: body, title
-- 12-13 15:45 board-write by ly:orch: changed F1 cross-hub-depends-on: body
-- 12-13 15:45 board-write by ly:orch: changed F1 cross-hub-depends-on: body
-- 12-13 15:38 board-write by ly:orch: created F1 cross-hub-depends-on (note)
 
 ## R2 area-trial-lyt
 
