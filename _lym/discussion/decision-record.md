@@ -31,3 +31,21 @@ so a compact, clear or skill load is never run twice.
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-c3c9ea -->
+- Ruled by arbiter on 2026-12-13, on finding F2, at round 1 at Code-Bouncer of run queued-compact-resent: Accept: a command seen queued confirms with nil instead of waiting for it to run. This meets the goal, since the delivery no longer fails and creel does not resend. A wait would need a bound no record sets, because the turn it waits behind can outlast any submit window. A compact still returns early on its compact session start inside the window. The pending-send retry check backs up the case where the queued reading misses. The change description states why CompactedSince is not used.
+<!-- /lym:ruling arbiter-r1-c3c9ea -->
+
+<!-- lym:ruling arbiter-r1-adf42d -->
+- Ruled by arbiter on 2026-12-13, on finding F3, at round 1 at Code-Bouncer of run queued-compact-resent: Accept the gap: it needs the queued reading to miss first. That reading is now tied to the command's own message line. The hold the finding proposes would add a new bound setting that no record names.
+<!-- /lym:ruling arbiter-r1-adf42d -->
+
+<!-- lym:ruling arbiter-r1-740799 -->
+- Ruled by arbiter on 2026-12-13, on finding F7, at round 1 at Code-Bouncer of run queued-compact-resent: Accept: if a session of the landing source restarts past the record's offset, that session was cleared or compacted anyway, so the retry typing nothing still leaves the effect the command asked for. The next send to the strand clears the record, and no signal the code reads ties a session start to the paste that caused it.
+<!-- /lym:ruling arbiter-r1-740799 -->
+
+<!-- lym:ruling arbiter-r1-e217a5 -->
+- Ruled by arbiter on 2026-12-13, on finding F8, at round 1 at Code-Bouncer of run queued-compact-resent: Accept the gap the change description states. The goal names compact, clear and skill load. Reload-plugins and remote-control write no session start, and they keep their former retry, which now applies only when the queued reading misses.
+<!-- /lym:ruling arbiter-r1-e217a5 -->
