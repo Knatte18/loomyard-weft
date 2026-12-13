@@ -3,6 +3,12 @@
 The important events of the 24 hours up to 2026-12-13T17:23:37Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
+## triage-quiet-period
+
+- 12-13 17:23 settle by ly:AUTONOMY: offered the draft offer of triage-quiet-period in one batched draft-offer item, because its entries stood unchanged for the quiet window
+- 12-13 17:13 board-write by ly:triage: changed T1 triage-quiet-period: handle E3 → T1, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage of E3 triage-quiet-period: a group of one note (orch) becomes a draft darn task with profile light.
+- 12-13 16:23 board-write by ly:orch: created E3 triage-quiet-period (note)
+
 ## kwinplace-no-use-followup-7ae50c
 
 - 12-13 17:22 landing by ly:DOBBY: kwinplace-no-use-followup-7ae50c: landed as e245245ee361
@@ -48,11 +54,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-13 17:13 board-write by ly:triage: changed T2 sandbox-creel-exception-text: handle E6 → T2, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage of E6 sandbox-creel-exception-text: a group of one note (config, docs) becomes a draft darn task with profile light.
 - 12-13 16:57 board-write by ly:orch: created E6 sandbox-creel-exception-text (note)
-
-## T1 triage-quiet-period
-
-- 12-13 17:13 board-write by ly:triage: changed T1 triage-quiet-period: handle E3 → T1, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage of E3 triage-quiet-period: a group of one note (orch) becomes a draft darn task with profile light.
-- 12-13 16:23 board-write by ly:orch: created E3 triage-quiet-period (note)
 
 ## tent-git-host-runs
 
