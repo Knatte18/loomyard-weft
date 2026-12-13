@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T13:51:41Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T13:51:45Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T2 archive-tag-origin-expiry
+## archive-tag-origin-expiry
 
+- 12-13 13:51 landing by ly:DOBBY: archive-tag-origin-expiry: landed as a86320ef3e6c
 - 12-13 13:51 board-write by operator: removed T2 archive-tag-origin-expiry
 - 12-13 13:04 run-start by ly:DOBBY: started the run's first pass
 - 12-13 13:04 board-write by operator: created T2 archive-tag-origin-expiry (task)
