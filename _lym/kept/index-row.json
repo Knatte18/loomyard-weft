@@ -1,0 +1,17 @@
+{
+  "slug": "pusher-stall-stack-capture",
+  "handle": "T1",
+  "title": "Capture the goroutine stacks of a stalled pusher before the takeover ends it",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "761480a0332df776c2e8b83cc786ec1cb0131b0a",
+  "landing_time": "2026-12-13T15:11:01Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
