@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T19:45:19Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T19:46:12Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## triage-agent-bundle-title
+
+- 12-13 19:46 run-start by ly:DOBBY: started the run's first pass
+- 12-13 17:31 board-write by ly:orch: changed T13 triage-agent-bundle-title: released, status draft → none
+- 12-13 17:31 board-write by ly:orch: changed T13 triage-agent-bundle-title: profile none → light, recipe none → darn
+- 12-13 17:31 board-write by ly:orch: changed T13 triage-agent-bundle-title: depends_on, handle B1 → T13, kind note → task, status none → draft
+- 12-13 17:31 board-write by ly:orch: created B1 triage-agent-bundle-title (note)
 
 ## T2 tent-prime-claude-settings-read
 
@@ -185,13 +193,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 17:20 run-start by ly:DOBBY: started the run's first pass
 - 12-13 17:20 board-write by ly:orch: changed T9 keep-warm-cap-test-seam: released, status draft → none
 - 12-13 17:15 board-write by ly:triage: changed T9 keep-warm-cap-test-seam: handle E6 → T9, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage of note E6: a group of one, its work in the claude engine keep-warm cap and plan review, so a darn task with profile light
-
-## T13 triage-agent-bundle-title
-
-- 12-13 17:31 board-write by ly:orch: changed T13 triage-agent-bundle-title: released, status draft → none
-- 12-13 17:31 board-write by ly:orch: changed T13 triage-agent-bundle-title: profile none → light, recipe none → darn
-- 12-13 17:31 board-write by ly:orch: changed T13 triage-agent-bundle-title: depends_on, handle B1 → T13, kind note → task, status none → draft
-- 12-13 17:31 board-write by ly:orch: created B1 triage-agent-bundle-title (note)
 
 ## kwinplace-no-use-followup-7ae50c
 
