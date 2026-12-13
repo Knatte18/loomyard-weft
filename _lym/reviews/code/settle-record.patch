@@ -1,0 +1,185 @@
+diff --git a/contracts/stencils/loom/loom-rubric-plan-review.md b/contracts/stencils/loom/loom-rubric-plan-review.md
+index c78911b44..224c893e8 100644
+--- a/contracts/stencils/loom/loom-rubric-plan-review.md
++++ b/contracts/stencils/loom/loom-rubric-plan-review.md
+@@ -85,6 +85,14 @@ Do not flag any of the following as a finding:
+   a task session's write there is refused, so the fix names the setting and its value for the hub orch or the operator to apply from the prime worktree.
+   A hub so listed takes the write from the run in that hub's prime worktree.
+   That hub still refuses the run a write of its `creel` config, so a card that writes it is such a finding too.
++- **A config value against its key's limits.**
++  A card that sets a config key to a value, in a hub's config or in a test's fixture, is read against the key's limits:
++  its format, its floor and ceiling, and the values it accepts.
++  The reviewer reads them in the code that validates that key,
++  or, for a key of lym's own config where that code is not in the repository,
++  in the key's template comment where the reviewer can read it.
++  A value outside them is a finding naming the key, the value and the check or stated limit that refuses it;
++  its fix is a value inside them, or a test seam the code offers for that key, such as a linker-stamped floor.
+ - **A repository-wide intent.**
+   A card whose `**Intent:**` covers every instance of one kind across the repository needs a search that proves its targets complete.
+   It is a finding when its Intent names no repository search that found its targets.
+diff --git a/internal/creelcli/smoke_broker_test.go b/internal/creelcli/smoke_broker_test.go
+index 60b8eddb9..31e6b5b96 100644
+--- a/internal/creelcli/smoke_broker_test.go
++++ b/internal/creelcli/smoke_broker_test.go
+@@ -49,10 +49,11 @@ import (
+ const (
+ 	// brokerHelperEnv names the request the test binary runs as an in-pane broker client, before any test starts.
+ 	brokerHelperEnv = "LYM_TEST_BROKER_HELPER"
+-	// brokerKeepWarmCap is the smallest keep-warm cap the claude config accepts.
+-	brokerKeepWarmCap = 60 * time.Second
+-	// brokerCallWindow bounds a tented call that waits out the keep-warm cap, more than once over.
+-	brokerCallWindow = 3 * brokerKeepWarmCap
++	// brokerKeepWarmCap is the keep-warm cap of every tented call.
++	// The built binary is stamped with it as its keep-warm floor, since an unstamped build refuses a cap this short.
++	brokerKeepWarmCap = 5 * time.Second
++	// brokerCallWindow bounds a tented call that waits out the keep-warm cap more than once over, and the tent's own start.
++	brokerCallWindow = 3*brokerKeepWarmCap + 30*time.Second
+ 	// brokerPollTick is the interval at which the test polls a file or a pane that has no event to wait on.
+ 	brokerPollTick = 200 * time.Millisecond
+ 	// brokerPairSlug is the task pair every tented caller lives in.
+@@ -139,7 +140,8 @@ func newBrokerHub(t *testing.T) *brokerHub {
+ 	if err != nil {
+ 		t.Skip("tmux is not on PATH")
+ 	}
+-	hub := &brokerHub{smokeHub: smoke, lym: lymbin.Build(t), tmux: tmuxPath, pair: pair, quiet: t.TempDir()}
++	lym := lymbin.BuildWithLDFlags(t, "-X "+claudeengine.KeepWarmFloorStamp+"="+brokerKeepWarmCap.String())
++	hub := &brokerHub{smokeHub: smoke, lym: lym, tmux: tmuxPath, pair: pair, quiet: t.TempDir()}
+ 
+ 	// The stub lies outside lym's temp root, which a tent may not execute from, and the fitted policy lets it execute there.
+ 	hub.stubDir = filepath.Join(outside, "bin")
+@@ -723,7 +725,14 @@ func TestSmokeTentedCallerReachesReedOnlyThroughTheBroker(t *testing.T) {
+ 	} else {
+ 		dir := filepath.Join(brokerRunRoot(t), added[0])
+ 		request, _, requestErr := strandbroker.ReadRunRequest(dir)
+-		result, _, resultErr := strandbroker.ReadRunResult(dir)
++		// The call's join gives up at its cap, which the host runner may outlast, so the result is awaited here.
++		var result strandbroker.RunResult
++		var resultErr error
++		awaitCondition(smokePaneWindow, func() bool {
++			var found bool
++			result, found, resultErr = strandbroker.ReadRunResult(dir)
++			return found || resultErr != nil
++		})
+ 		if requestErr != nil || resultErr != nil || request.Kind != strandbroker.KindLoomStep || result.Outcome != "failed" {
+ 			t.Errorf("the step's broker run holds kind %q (%v) and outcome %q (%v); want %q and failed", request.Kind, requestErr, result.Outcome, resultErr, strandbroker.KindLoomStep)
+ 		}
+@@ -840,18 +849,22 @@ func TestSmokeTentedCallerReachesReedOnlyThroughTheBroker(t *testing.T) {
+ 	if code, out = hub.tented(t, caller, runVerb(secondOutput)...); code == 0 || !strings.Contains(out, "lym shuttle join") {
+ 		t.Fatalf("second tented shuttle run = %d, %s; want it to exit at its cap naming lym shuttle join", code, out)
+ 	}
+-	if !hub.paneAlive(t, siblingPane) {
+-		t.Errorf("the pane of the sibling %s, whose paneId was cleared, was reaped", siblingName)
+-	}
++	// The call's cap also bounds the join that waits for the strand, which the host runner may outlast,
++	// so the listing is polled.
+ 	var secondGUID string
+-	for _, strand := range hub.list(t, caller).Strands {
+-		if strand.Starter == hub.callerName && strand.GUID != childGUID && strand.Live {
+-			secondGUID = strand.GUID
++	if _, ok := awaitCondition(smokePaneWindow, func() bool {
++		for _, strand := range hub.list(t, caller).Strands {
++			if strand.Starter == hub.callerName && strand.GUID != childGUID && strand.Live {
++				secondGUID = strand.GUID
++			}
+ 		}
+-	}
+-	if secondGUID == "" {
++		return secondGUID != ""
++	}); !ok {
+ 		t.Fatalf("the caller's listing holds no live child of the second start")
+ 	}
++	if !hub.paneAlive(t, siblingPane) {
++		t.Errorf("the pane of the sibling %s, whose paneId was cleared, was reaped", siblingName)
++	}
+ 	for _, verb := range []string{"list", "status"} {
+ 		if code, out = hub.tented(t, caller, hub.lym, "reed", verb); code != 0 || !strings.Contains(out, secondGUID) {
+ 			t.Errorf("tented reed %s = %d, %s; want exit 0 listing %s", verb, code, out, secondGUID)
+diff --git a/internal/shuttleengine/claudeengine/command.go b/internal/shuttleengine/claudeengine/command.go
+index 93d7ee74b..d7e4fcf80 100644
+--- a/internal/shuttleengine/claudeengine/command.go
++++ b/internal/shuttleengine/claudeengine/command.go
+@@ -208,20 +208,43 @@ func (c *Claude) PromptCacheLifetime(spec shuttleengine.Spec, cfg shuttleengine.
+ // It sits five minutes under the Bash tool timeout ceiling, so a long wait ends before the tool kills it.
+ const longKeepWarmCap = bashMaxTimeout - 5*time.Minute
+ 
+-// minKeepWarmCap is the floor of a configured keep-warm cap.
++// minKeepWarmCap is the floor of a configured keep-warm cap in a build that stamps no floor.
+ const minKeepWarmCap = 60 * time.Second
+ 
++// KeepWarmFloorStamp is the linker symbol of a stamped keep-warm floor.
++// A test build of lym that passes `-ldflags=-X <KeepWarmFloorStamp>=<duration>` takes that duration as its floor,
++// so a test of the built binary can shorten the keep-warm cap while no config key, flag or environment value lowers it.
++const KeepWarmFloorStamp = "github.com/Knatte18/loomyard/internal/shuttleengine/claudeengine.stampedKeepWarmFloor"
++
++// stampedKeepWarmFloor holds the floor a test build stamps, as a Go duration; only the linker sets it.
++var stampedKeepWarmFloor string
++
++// keepWarmFloor returns the floor of a configured keep-warm cap.
++// It is the stamped floor when the build has one, else minKeepWarmCap.
++// It panics on a stamped floor that is not a positive Go duration, since only a broken test build stamps one.
++func keepWarmFloor() time.Duration {
++	if stampedKeepWarmFloor == "" {
++		return minKeepWarmCap
++	}
++	floor, err := time.ParseDuration(stampedKeepWarmFloor)
++	if err != nil || floor <= 0 {
++		panic(fmt.Sprintf("claudeengine: the stamped keep-warm floor %q is not a positive Go duration", stampedKeepWarmFloor))
++	}
++	return floor
++}
++
+ // checkKeepWarmCap checks value as a keep-warm cap and returns the parsed cap, or an error.
+-// A cap must parse as a Go duration, lie in [minKeepWarmCap, longKeepWarmCap] and be below lifetime.
++// A cap must parse as a Go duration, lie between the keep-warm floor and longKeepWarmCap and be below lifetime.
+ // key names the claude.yaml entry the value came from, so the error points at what to fix.
+ func checkKeepWarmCap(key, value string, lifetime time.Duration) (time.Duration, error) {
+ 	capWait, err := time.ParseDuration(value)
+ 	if err != nil {
+ 		return 0, fmt.Errorf("claudeengine: invalid %s %q; it must parse as a Go duration; fix it in claude.yaml with lym config claude", keyName(key), value)
+ 	}
++	floor := keepWarmFloor()
+ 	switch {
+-	case capWait < minKeepWarmCap:
+-		return 0, fmt.Errorf("claudeengine: invalid %s %q; it must be at least %s; fix it in claude.yaml with lym config claude", keyName(key), value, minKeepWarmCap)
++	case capWait < floor:
++		return 0, fmt.Errorf("claudeengine: invalid %s %q; it must be at least %s; fix it in claude.yaml with lym config claude", keyName(key), value, floor)
+ 	case capWait >= lifetime:
+ 		return 0, fmt.Errorf("claudeengine: invalid %s %q; it must be below the role's prompt-cache lifetime %s; fix it in claude.yaml with lym config claude", keyName(key), value, lifetime)
+ 	case capWait > longKeepWarmCap:
+@@ -239,7 +262,7 @@ func keepWarmCapFor(role string, claude Config) string {
+ }
+ 
+ // ValidateKeepWarm reports an error unless every keep-warm cap in claude is usable.
+-// A cap must parse as a Go duration that is at least minKeepWarmCap and at most longKeepWarmCap.
++// A cap must parse as a Go duration that is at least the keep-warm floor and at most longKeepWarmCap.
+ // It must also be below its prompt-cache lifetime.
+ // The prompt-cache TTLs are resolved first, so a bad TTL is reported before a bad cap.
+ // The default cap is checked against the default lifetime first.
+diff --git a/internal/shuttleengine/claudeengine/doc.go b/internal/shuttleengine/claudeengine/doc.go
+index a4fc259bf..096b97d3f 100644
+--- a/internal/shuttleengine/claudeengine/doc.go
++++ b/internal/shuttleengine/claudeengine/doc.go
+@@ -343,6 +343,9 @@
+ // It ranks the file passed with `--settings` above the user settings,
+ // so a user settings file that sets either variable does not override the role's TTL.
+ // `claude.keep_warm_cap` and `claude.keep_warm_cap_roles` set the longest single wait an agent of a role blocks on.
++// A configured cap is at least 60 seconds.
++// Only a test build of lym lowers that floor, by stamping `KeepWarmFloorStamp` through the linker,
++// so a test of the built binary waits out a short cap while the floor stays closed to configuration.
+ // Both lines also carry `BASH_MAX_TIMEOUT_MS` at one hour, so no Bash call stays in the foreground past that ceiling.
+ // The launch, resume and open lines carry `CLAUDE_CODE_SUBAGENT_PROMPT_CACHE_TTL` at the main conversation's TTL.
+ // A request that asks for one hour does not read a cache entry written at five minutes,
+diff --git a/pattern/PATTERN-daemon-wakeups.md b/pattern/PATTERN-daemon-wakeups.md
+index 74de2db3b..6f0350ea8 100644
+--- a/pattern/PATTERN-daemon-wakeups.md
++++ b/pattern/PATTERN-daemon-wakeups.md
+@@ -213,4 +213,9 @@ the reason sits on the line itself, where review of the commit reads it.
+ 
+ Rule: Bounding a wait an agent blocks on: the cap from `shuttleengines`' one keep-warm resolver for the caller's role, never a constant bar its fallback; a long gate run goes on in a detached runner the same command joins.
+ 
++A configured cap is never below the claude config's floor.
++A test that needs a shorter cap builds lym with the floor stamped through the linker, `claudeengine.KeepWarmFloorStamp`,
++and sets the cap under that floor;
++no config key, flag or environment value lowers the floor.
++
+ Held by review alone; no test enforces it.
