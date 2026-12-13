@@ -1,11 +1,11 @@
 {
-  "current_producer": "Discussion-Burler-Review",
+  "current_producer": "Discussion-Burler-Fix",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Discussion-Burler-Review",
-    "last": "Discussion-Bouncer → bounced to Discussion-Burler-Review",
+    "now": "Discussion-Burler-Fix",
+    "last": "Discussion-Burler-Review → bounced to Discussion-Burler-Fix",
     "wait": ""
   },
   "history": [
@@ -170,6 +170,30 @@
       "started_at": "2026-12-13T16:01:36Z",
       "budget_exempt": true,
       "routed_to": "Discussion-Burler-Review"
+    },
+    {
+      "producer": "Discussion-Burler-Review",
+      "outcome": "stuck",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/tent-git-writes-via-broker/_lym/reviews/discussion/round-3-review.md",
+      "at": "2026-12-13T16:13:09Z",
+      "started_at": "2026-12-13T16:03:44Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "review",
+          "kind": "gate",
+          "start": "2026-12-13T16:13:08.759533048Z",
+          "end": "2026-12-13T16:13:08.760221437Z"
+        },
+        {
+          "gate": "round",
+          "kind": "gate",
+          "start": "2026-12-13T16:13:08.80876501Z",
+          "end": "2026-12-13T16:13:08.8095447Z"
+        }
+      ],
+      "budget_exempt": true,
+      "routed_to": "Discussion-Burler-Fix"
     }
   ],
   "product": {

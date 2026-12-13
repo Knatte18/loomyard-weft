@@ -1,0 +1,14 @@
+{
+  "session_id": "6a3eb3b7-1b18-41b8-a8f1-a49e8eb53c0a",
+  "row": "Discussion-Burler-Review",
+  "role": "discussion-burler-review",
+  "model": "claude-sonnet-5-5",
+  "engine": "claude",
+  "input_tokens": 82,
+  "cache_write_tokens": 355369,
+  "cache_read_tokens": 8746866,
+  "output_tokens": 78131,
+  "cost_usd": 3.419269700000001,
+  "started": "2026-12-13T16:03:45Z",
+  "ended": "2026-12-13T16:13:08Z"
+}
