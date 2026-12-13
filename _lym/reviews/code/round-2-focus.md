@@ -1,0 +1,13 @@
+---
+round: 2
+focus:
+  - "internal/fabricengine/broadsquash_test.go, the check of the fabric.bolt_squash config key (TestLoadConfig_ReadsTheBoltSquashSwitch or its assertions inside squashBoardFlow): does the file keep to broad flow tests as PATTERN-fabric-core requires, do the assertions still fail on a wrong yaml tag or a template default of true on both hub layouts, and does any later step of the flow pull a board checkout that the config write has dirtied?"
+  - "internal/fabricengine/broadsquash_test.go, the assertion that the reflog expiry leaves no replaced commit behind: does it show that no old commit is reachable from any ref or reflog, apart from refs the fixture itself cuts from the board, in both hub layouts?"
+  - "docs/overview.md (the sentence on lym report raddle reading a removed store from the board branch's history), internal/reportengine/doc.go (# Raddle section), internal/reportengine/raddle.go and internal/reportengine/boardhistory.go: do the documents state truthfully what the reports can still read once the board history is folded, and is the loss of removed stores and older done labels either accepted on record or avoided?"
+  - "internal/fabriccore/boltsquash.go (boltSquashFlow, the closing pull after a landed push) with internal/fabriccore/boltsquash_test.go, and internal/dobbyengine/boltsquash.go (squashBoard and finishBoltSquash): when the closing pull fails or is skipped, or UpdateState fails after a pushed squash, does the operator still learn that the squash landed and how the board realigns, through the returned error, the event and the dobby log line?"
+  - "internal/fabriccore/boltsquashday.go (PlanBoltSquash) with internal/fabriccore/boltrealign.go (RealignVerdict, replayAhead): when the read tip itself falls in a folded group and a board commit is made before the closing pull, what does the realign replay, and does that match what the decision record's D5 and D6 and the squash verb's doc comment say?"
+  - "Commit messages in git log 4195a476c7a373abc69fd8a2d7f2050a41330356..HEAD: is every widened limit or added allowlist row, including builderCallCap in internal/fabricengine/builderbudget_test.go and destructiveGuardAllowlist in cmd/lym/destructiveguard_test.go, named by a Loosened-Check trailer?"
+  - "internal/dobbyengine/boltsquash.go (comments on BoltSquashRefused, BoltSquashFailed, BoltSquashState's Outcome and OutcomeDay, and finishBoltSquash), pattern/PATTERN-bolt-squash.md (the sentence on other divergence of the Bolt from origin) and pattern/PATTERN-fabric-boundary.md (Store housekeeping section, which reflog entries the expiry drops): does each statement match what the code does?"
+---
+
+The entries cover the sites where the loop still has questions to settle.
