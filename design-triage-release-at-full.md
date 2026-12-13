@@ -1,6 +1,6 @@
 # Release triaged tasks in the triage step where the orch holds the release
 
-`triage-release-at-full` · Task · enhancement, dobby, orch · starting · Open-Window
+`triage-release-at-full` · Task · enhancement, dobby, orch · running · Darn-Write
 
 ## Seen
 
