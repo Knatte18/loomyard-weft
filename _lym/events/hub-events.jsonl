@@ -6454,3 +6454,6 @@
 {"time":"2026-12-13T19:46:33.145381183Z","id":"67ea56493f851bc7","machine":"neve","actor":"ly:DOBBY","slug":"triage-agent-bundle-title","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-13T19:46:47.996142305Z","id":"c4b8f5120f39ff65","machine":"neve","actor":"operator","kind":"board-write","what":"changed F1 harness-gap-survey-decisions: depends_on; removed T1 harness-gap-survey","why":""}
 {"time":"2026-12-13T19:46:49.16445943Z","id":"0eaff38b5a443f2a","machine":"neve","actor":"ly:DOBBY","slug":"harness-gap-survey","kind":"landing","what":"harness-gap-survey: landed as 00a3da6d1988","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
+{"time":"2026-12-13T19:50:03.997609851Z","id":"2503b79faeeae5e3","machine":"neve","actor":"ly:orch","kind":"config-change","what":"gate.farm.slots 1 → absent in the default layer","why":""}
+{"time":"2026-12-13T19:50:03.997609852Z","id":"f14677dee0803def","machine":"neve","actor":"ly:orch","kind":"config-change","what":"gate.farm.tier_parallel.septim.tier1 2 → absent in the default layer","why":""}
+{"time":"2026-12-13T19:50:03.997609853Z","id":"6da8f2749e640e65","machine":"neve","actor":"ly:orch","kind":"config-change","what":"gate.farm.tier_parallel.septim.tier2 2 → absent in the default layer","why":""}
