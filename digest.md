@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T16:19:55Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T16:19:57Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E4 loomyard-tenter-grants-lyt
+
+- 12-13 16:19 board-write by ly:triage: changed E4 loomyard-tenter-grants-lyt: triage_skip, because E4 is due but rule 8 applies: it waits on the operator-driven lyt trial and its change is hub policy needing operator approval
+- 12-13 16:16 board-write by ly:orch: changed E4 loomyard-tenter-grants-lyt: body, title; merged E3 sandbox-hub-writ-followup-5fdd82 into loomyard-tenter-grants-lyt
+- 12-13 14:57 board-write by ly:orch: changed E4 loomyard-tenter-grants-lyt: depends_on
+- 12-13 14:57 board-write by ly:orch: created E4 loomyard-tenter-grants-lyt (note)
 
 ## E5 autorun-files-read-only-policy
 
@@ -33,12 +40,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 16:16 board-write by ly:orch: changed T4 sandbox-hub-writ-followup-f53f3c: profile none → light
 - 12-13 16:16 board-write by ly:orch: changed T4 sandbox-hub-writ-followup-f53f3c: handle E6 → T4, kind note → task, status none → draft
 - 12-13 15:25 board-write by operator: created E6 sandbox-hub-writ-followup-f53f3c (note)
-
-## E4 loomyard-tenter-grants-lyt
-
-- 12-13 16:16 board-write by ly:orch: changed E4 loomyard-tenter-grants-lyt: body, title; merged E3 sandbox-hub-writ-followup-5fdd82 into loomyard-tenter-grants-lyt
-- 12-13 14:57 board-write by ly:orch: changed E4 loomyard-tenter-grants-lyt: depends_on
-- 12-13 14:57 board-write by ly:orch: created E4 loomyard-tenter-grants-lyt (note)
 
 ## E7 foreign-wait-origin-read
 
