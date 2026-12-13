@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T19:46:47Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T19:46:49Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## harness-gap-survey
+
+- 12-13 19:46 landing by ly:DOBBY: harness-gap-survey: landed as 00a3da6d1988
+- 12-13 19:34 run-start by ly:DOBBY: started the run's first pass
+- 12-13 19:34 board-write by ly:orch: changed T1 harness-gap-survey: released, status draft → none
+- 12-13 19:34 board-write by ly:orch: created T1 harness-gap-survey (task)
 
 ## triage-agent-bundle-title
 
@@ -46,12 +53,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 18:44 settle by ly:AUTONOMY: started an answerer for question #7874 from ly:tent-git-shim-broker:plan, because the answerer-start row gives lym the start at the run's level
 - 12-13 18:39 run-start by ly:DOBBY: started the run's first pass
 - 12-13 18:39 run-start by ly:DOBBY: started the run's first pass
-
-## harness-gap-survey
-
-- 12-13 19:34 run-start by ly:DOBBY: started the run's first pass
-- 12-13 19:34 board-write by ly:orch: changed T1 harness-gap-survey: released, status draft → none
-- 12-13 19:34 board-write by ly:orch: created T1 harness-gap-survey (task)
 
 ## triage-release-at-full
 
