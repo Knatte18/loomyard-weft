@@ -2,43 +2,53 @@
 
 At `full`, a `[dobby triage]` line asked the orch to bundle notes into draft tasks and release none,
 since each draft came back as the autonomy module's draft offer.
-That offer goes out only once no waiting offer has changed for its ten-minute quiet window, capped at three windows,
-and at `full` the `release-draft` row gives the release to the orch anyway, so the round trip only delayed it.
+That offer waits for a quiet window, and at `full` the `release-draft` row gives the release to the orch anyway,
+so the second step only delayed it.
 
 ## What changes
 
-- Where the `release-draft` row gives the orch the release for every note a triage or sweep line lists,
-  each read under that note's own cell overrides,
-  the line now asks the orch to release each task it makes in the same step (`internal/dobbyengine/triage.go`).
+- A sweep line, or a `[dobby triage]` line where the `darn-from-triage` row gives the bundling to lym,
+  asks the orch to release each task it makes in the same step,
+  if the `release-draft` row gives the orch the release for every listed note.
+  A line of two or more notes also needs that release at the level of the `board.bundled_fixes_project` project,
+  since a bundle may move there.
 - Each note's item on such a line names what its task waits on:
-  the open tasks that share a module label with the note and run or stand released,
-  and the task made from each older note of the same line that shares a module label with it.
-  The orch sets those as the task's `depends_on`, less a task it bundles itself, before it releases it.
-- `NoteView` gains `ModuleLabels` and `ModuleWaits`.
-  The hub wiring fills them from the board's label vocabulary, read from the dobby's worktree layers at each read of the notes (`internal/beamcli/dobbytriage.go`).
-- The orch's triage instructions (`contracts/stencils/autonomy/autonomy-kind-triage.md`, `contracts/orchrole/role-triage.md`)
-  say how to settle such a line: set the waits with `lym board set-deps`, then release, unless the body records an operator hold.
-- The `release-draft` row's text now names a triage line's release beside the draft offer; `docs/overview.md` and the package doc follow.
-
-Lines at a level where the row reads `operator`, lines whose notes carry an override taking the release from the orch,
-and drafts made outside triage keep the draft offer as before.
+  the open tasks that share a module label with the note, run or stand released and do not wait on it,
+  and the task made from each older note of the line that shares a module label.
+- The triage agent still makes drafts and releases none.
+  Where the orch has the release for its listing, the `[dobby triage-agent]` line for a settle that made a task
+  is posted at once, never batched, and asks the orch to release each task after its waits.
+  A line the agent hands on asks the same.
+- `role-triage.md` and the `autonomy-kind-triage` stencil say how to settle such a request:
+  set `depends_on`, then release, unless the task's body records an operator hold.
+  `orch-role.md` sends `[dobby triage-agent]` lines to `role-triage.md`,
+  and the `autonomy-kind-notice` stencil has the orch release what such a line asks.
+- Lines where the row reads `operator`, and drafts made outside triage, keep the draft offer.
 
 ## Design decisions
 
-- A line releases only when every listed note's reading gives the orch the release.
-  A mixed line keeps the draft-offer wording, so an override on one note is never bypassed by bundling it with another.
-- A note waits only on older notes of its line, so two drafts of one line never wait on each other and the board's cycle refusal is never reached.
-- The triage agent's own writes are unchanged: its row still makes drafts and releases none,
-  so the tasks it makes still reach the orch as draft offers.
-  A line it hands on to the orch asks for release only of the tasks the orch makes from it.
-- The waits on running or released tasks are computed board-wide, as the draft offer computes them.
+- One note whose own cell overrides take the release from the orch keeps the whole line on the draft offer.
+- A task that stays in a project other than a done project, a beam or the bundled-fixes project is left a draft,
+  because the draft offer releases it with its project.
+- A note waits only on older notes of its line.
+  A cycle that can still arise, for instance through a bundle, is dropped by the orch when it writes the waits.
+- The agent's waits and whether the orch releases its tasks are read when the agent starts,
+  and stored as `Waits` and `Releases` on `TriageAgentState`,
+  because the notes it turns into tasks are no longer read as notes once it ends.
+  The instructions have the orch add the waits on tasks released since.
+- Reading the notes now loads the board config from the dobby's worktree layers for the label vocabulary,
+  so a config that does not load fails that read, including at levels where the line only asks for proposals.
+- The dependency-edge walk moved from `internal/autonomyengine` to `boardengine`
+  (`Dependencies.WaitEdges`, `Reaches`), so the draft offer and the triage notes share it.
 
-## Tests
+## To check by hand
 
-- `TestTriageStep_ListsCoveredNotesByCadenceAndLevel`'s `OneLinePerLevelEachAskingItsOwn` now pins the release wording at `full` and the exact waits of two notes sharing a module label,
-  and a new `AReleaseDraftCellAtOperatorKeepsTheDraftOffer` pins that an override keeps the draft offer and names no wait.
-- `TestTriageAgent`'s `AFailedStartPostsTheLineAsToday` reads the release wording on the line it posts at `full`.
-- `TestHubIntakeDeps_ReadsTheBoard` pins a note's module labels and the running task sharing one.
+- Check that the triage agent's drafts no longer wait for the draft offer at `full`
+  where the orch has the release for its whole listing, under the conditions above;
+  elsewhere they still do.
+  See `startTriageAgent`, `settleTriageAgent` and `triageHandOnLine` in `internal/dobbyengine/triageagent.go`,
+  step 5 of `beam-template-triage-agent.md`, and `role-triage.md`.
+- A live triage at `full`, from the posted line through the orch's `set-deps` and release, has not been run.
 
 ## Merge danger
 
