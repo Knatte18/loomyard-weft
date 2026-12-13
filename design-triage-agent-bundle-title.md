@@ -1,6 +1,8 @@
 # Let the triage agent title a bundle it merges
 
-`triage-agent-bundle-title` · Note · bug, dobby
+`triage-agent-bundle-title` · Task · bug, dobby
+
+Depends on: [`dobby-start-board-lock-retry`](design-dobby-start-board-lock-retry.md)
 
 ## Seen
 
