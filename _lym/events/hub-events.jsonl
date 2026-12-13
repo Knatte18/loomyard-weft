@@ -6434,3 +6434,4 @@
 {"time":"2026-12-13T19:02:49.78105022Z","id":"c9471cfd0dd0a7ee","machine":"neve","actor":"arbiter","slug":"triage-release-at-full","kind":"settle","what":"driver restep at awaiting of Code-Bouncer: arbiter resume","why":"","class":"lym-settle"}
 {"time":"2026-12-13T19:13:16.341348562Z","id":"ba0e8933f6dddb0b","machine":"neve","actor":"ly:AUTONOMY","kind":"settle","what":"mailed ly:orch the report item with its info instruction","why":"the info verdict of the item's row","class":"lym-settle"}
 {"time":"2026-12-13T19:13:16.470849788Z","id":"3c379daefd8aae3a","machine":"neve","actor":"ly:DOBBY","kind":"report-flush","what":"reported 4 batched events to the orch: b683e4e7dfba481a, 08e9e04f0b23e1a8, 474729387ea318e1, 41e2a86f50e013b1","why":""}
+{"time":"2026-12-13T19:20:47.189811551Z","id":"b6f414320f4fae16","machine":"neve","actor":"ly:DOBBY","slug":"dobby-start-board-lock-retry","kind":"run-start","what":"started the run's first pass","why":""}
