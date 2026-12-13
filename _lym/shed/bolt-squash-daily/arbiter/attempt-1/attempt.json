@@ -1,0 +1,20 @@
+{
+  "number": 1,
+  "stop_key": {
+    "current_producer": "Code-Bouncer",
+    "history_length": 25,
+    "state": "awaiting"
+  },
+  "pause_before": "",
+  "pause_after": "",
+  "spawned_at": "2026-12-13T12:29:25.664061997+01:00",
+  "deadline": "2026-12-13T12:59:25.664061997+01:00",
+  "strand_guid": "477432e10dd7ac81045f7aa3dacc2864",
+  "envelope_path": "/home/knatte/Code/loomyard-LYMHUB/bolt-squash-daily/_lym/shed/bolt-squash-daily/drive-reports/drive-envelope-20261213-122925-16f8.json",
+  "report_path": "/home/knatte/Code/loomyard-LYMHUB/bolt-squash-daily/_lym/shed/bolt-squash-daily/drive-reports/drive-report-20261213-122925-0ea9.md",
+  "snapshot": {
+    "head": "61b81a15b9167dbd116383356e4c8f9b76a23365",
+    "branch": "bolt-squash-daily",
+    "dirty": {}
+  }
+}

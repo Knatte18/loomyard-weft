@@ -1,0 +1,20 @@
+verdict: resume
+reason: |-
+  Round 1 escalated with cause decision. Its one BLOCKING finding, F1, is closed: the verification names commit 9b54f4dc7, which moved the config-key assertions into squashBoardFlow, the bouncer's ledger reads it resolved and the envelope reports no open BLOCKING entry. The brief names no refusal and no red live gate. The task's scope closed at this first Code-Review round, so no decision can be added, and rulings are open at autonomy full.
+  F3: the board entry and the record settle the fold itself, since D1 and D2 fold the board branch's old history and the operator confirmed that design (Added after Discussion, 2026-12-11). Losing removed stores and older done labels that lym report reads comes with that fold, but the record's Constraints wrongly call the ended-set walk the one reader. The ruling accepts the loss and has the docs state it truthfully. That is fixer work in docs/overview.md and the reportengine doc.go Raddle section. A follow-up note puts it to the operator before the switch, default off under D4, is turned on.
+  F8: D6's realign verdict, delivered by the earlier task, already keeps the ordinary replay for a board past a tip whose day origin folded. That case needs a board with no commit for over seven days and a board write during the attempt. The ordinary handling drops no local commit, as PATTERN-bolt-squash says. The ruling accepts the gap and keeps D2's cutoff rule, which the other option would depart from. The fixer records the gap in the Squash doc comment in internal/fabricengine/boltsquash.go.
+  Both rulings leave fixer work below the hard cap, so the segment continues with F3 and F8 in scope.
+verbs:
+  - |-
+    lym loom circling continue bolt-squash-daily --in-scope F3 --in-scope F8 --why "Arbiter rulings at the decision escalation of round 1, whose one BLOCKING finding F1 the verifier closed. F3: accept the loss of folded board history to lym report, which folding the board branch (D1, D2, confirmed by the operator) implies, and make docs/overview.md and the # Raddle section of internal/reportengine/doc.go state that limit; the operator weighs it before turning fabric.bolt_squash on. F8: accept the gap of a read tip that itself folds, which keeps D6's ordinary replay, and record it in the Squash doc comment in internal/fabricengine/boltsquash.go; D2's cutoff rule stays unchanged."
+rulings:
+  - finding: F3
+    call: Accept that a squash removes the board history lym report reads (removed raddle stores, older done labels). The fixer states the limit in docs/overview.md's sentence on lym report raddle and in internal/reportengine/doc.go's Raddle section. Once fabric.bolt_squash has folded the days, a store added and removed within one folded group, or removed before the baseline, is no longer read, and surviving commit times move to the folded group's commit.
+    follow_up:
+      title: Weigh lym report's loss of folded board history before turning on fabric.bolt_squash
+      body: The daily board squash folds the board branch's old days. lym report raddle then no longer reads a store added and removed within one folded group or removed before the baseline, older done labels go, and surviving commit times move to the folded group's commit. The decision record named only the ended-set walk as a reader of older board history. Before the operator turns the default-off fabric.bolt_squash switch on, weigh whether this report loss is acceptable or whether the reports need the data kept by another route.
+      labels:
+        - fabric
+        - docs
+  - finding: F8
+    call: Accept the gap and keep D2's cutoff rule. When the read tip itself falls in a folded group, a board commit made before the closing pull has no twin, so the board keeps D6's ordinary handling of a diverged board, which drops no commit. The fixer records this case in the Squash doc comment in internal/fabricengine/boltsquash.go, noting it needs a board with no commit for over seven days and a board write during the attempt.
