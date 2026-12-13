@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T17:45:03Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T17:45:04Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## keep-warm-cap-test-seam
+
+- 12-13 17:45 landing by ly:DOBBY: keep-warm-cap-test-seam: landed as ee5f1a9ab082
+- 12-13 17:20 run-start by ly:DOBBY: started the run's first pass
+- 12-13 17:20 board-write by ly:orch: changed T9 keep-warm-cap-test-seam: released, status draft → none
+- 12-13 17:15 board-write by ly:triage: changed T9 keep-warm-cap-test-seam: handle E6 → T9, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage of note E6: a group of one, its work in the claude engine keep-warm cap and plan review, so a darn task with profile light
 
 ## sandbox-creel-exception-text
 
@@ -87,12 +94,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 17:20 board-write by ly:orch: changed T11 burler-audit-shell-var-dir: released, status draft → none
 - 12-13 17:20 board-write by ly:orch: changed T11 burler-audit-shell-var-dir: profile none → light, recipe none → darn
 - 12-13 17:15 board-write by ly:orch: changed T11 burler-audit-shell-var-dir: handle B3 → T11, kind note → task, status none → draft
-
-## keep-warm-cap-test-seam
-
-- 12-13 17:20 run-start by ly:DOBBY: started the run's first pass
-- 12-13 17:20 board-write by ly:orch: changed T9 keep-warm-cap-test-seam: released, status draft → none
-- 12-13 17:15 board-write by ly:triage: changed T9 keep-warm-cap-test-seam: handle E6 → T9, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage of note E6: a group of one, its work in the claude engine keep-warm cap and plan review, so a darn task with profile light
 
 ## U1 kwinplace-retile-trial
 
