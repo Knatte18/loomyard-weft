@@ -42,20 +42,21 @@ The policy has no `git_check` section, so tenter's freeze never holds a start un
 `ForHostGit` answers the Confinement a host git child runs in: `Tenter` tenterPath, `ConfigDir` configDir, and `Values` filling the four placeholders,
 `git_dir` and `git_common_dir` read through `dotgit.Read(worktreeRoot)` as `forAgent` reads them.
 It sets no Session mark, no TempDir and no Env, so no child carries `LYM_TENTED`.
-It refuses an empty tenterPath with `Absence()`'s text and the way forward `runBrokered` names for the same absence: restart creel's daemon from a host shell once the running lym binary's path resolves.
+An empty tenterPath is an error, a fail-loud wiring guard with no way-forward text and no test row:
+`runBrokered` refuses a missing tenter before either host kind runs, and a Confinement with no tenter would start git unconfined.
 It refuses a configDir that holds no `grants.yaml` with `HostGitRefusal(configDir)`.
 `HostGitRefusal` is the refusal of an operation while the host-git policy is missing or not approved, with nothing changed:
 its way forward copies the shipped policy, `internal/tenting/hostgitpolicy/grants.yaml` in the loomyard repository at the commit the running lym was built from, into configDir, and approves it with `Confinement{ConfigDir: configDir}.ApproveLine()` from a host shell.
-`fabricengine` (card 7) answers it too when a wrapped git exits `RefusedExitStatus`, tenter's refusal of a config directory not approved.
+`fabricengine` (card 7) answers it too when its check of the confinement is refused, as for a config directory not approved, and when a wrapped git outside the freeze verb exits `RefusedExitStatus`.
 `Confinement.Wrap` is `Argv` in `gitexec.Wrap`'s shape: it answers `Argv(program, args, nil)` and `TENTER_CONFIG_DIR=<ConfigDir>` as the wrapper's variable, the zero Confinement answering program and args unchanged.
 The package doc comment in `tenting.go` gains a sentence for the host-git policy beside the agent policy's.
 
 `TestForHostGit`, tier0, in `tenting_test`, asserts in rows:
-the four values over a linked worktree made with gitkit, `git_dir` its admin dir and `git_common_dir` the common dir;
+the four values over a linked worktree written by hand with no git process, `git_dir` its admin dir and `git_common_dir` the common dir:
+the layout is the worktree's `.git` file holding its `gitdir:` line and the admin dir with its `commondir` file, both of which `dotgit.Read` reads as files, plus the admin dir's `HEAD`, since a `tier0` test starts no git;
 a config directory with no grants file refuses with text naming `hostgitpolicy/grants.yaml` and the approve line;
-an empty tenter path refuses;
 `Wrap` answers tenter's run line with `--set stage_dir=...` and the config-directory variable;
 and the shipped `grants.yaml` parses with `tenter.ParsePolicy`, passes `tenter.CheckEnv` and `tenter.CheckNetwork`, and declares exactly the four placeholders.
-It adds about 0.3 seconds to a tier0 run, the worktree being made once for all rows.
+It adds about 0.3 seconds to a tier0 run.
 
 **Commit:** 5: Ship the host-git policy and its confinement constructor in tenting

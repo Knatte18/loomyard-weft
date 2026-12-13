@@ -16,6 +16,9 @@
 - `internal/strandbroker#Action`
 - `internal/strandbroker#RunRequest`
 - `internal/strandbroker#Handler.spawnRunner`
+- `internal/strandbroker#callerScope.liveRunToJoin`
+- `internal/strandbroker#Handler.brokeredRuns`
+- `internal/strandbroker#BrokeredRun`
 - `internal/strandbroker_test#TestDecide`
 - `internal/strandbroker_test#TestRunFiles`
 - `PATTERN.md`
@@ -30,6 +33,7 @@
 - `internal/strandbroker_test#gated`
 
 **After:**
+- `7-fabricengine-host-git-verbs`
 - `9-broker-gated-args`
 
 **Intent:**
@@ -50,6 +54,8 @@ Both kinds start only in the caller's own worktree, as every task strand's start
 strandbroker imports `darnengine` and `websterengine`, neither of which imports strandbroker.
 
 `Action` and `RunRequest` gain `Step`, `Paths` and `Batch`, which `decideStart` copies from the request and `spawnRunner` writes into the run's request file for the runner (card 13).
+A gated start joins a live run by kind and target, which would hand a `continue` the result of a running `merge-in`.
+`BrokeredRun` gains `Step`, `Paths` and `Batch`, `brokeredRuns` copies them from the run's request, and `liveRunToJoin` joins a `fabric-merge` run only on an equal step and equal paths, and a `webster-reset` run only on an equal batch.
 `doc.go`'s Requests section states that no request carries a command line, an argv, an environment or a key, and that the only caller text is what a kind states: `fabric-merge`'s step and `merge-stage`'s paths, checked against facts read on the host.
 
 `PATTERN-strand-broker` changes as the decision record's `## PATTERN changes` declares (the parent's added entry); `PATTERN.md`'s entry line becomes:
@@ -62,10 +68,11 @@ strandbroker imports `darnengine` and `websterengine`, neither of which imports 
 strandbroker importing `darnengine` and `websterengine` makes no cycle: `go list -deps` of both packages lists no `internal/strandbroker`.
 
 `TestDecide` gains rows: a merge task writer's `fabric-merge` of each step is admitted with its fields copied into the action; a stage with no paths, with an absolute path and with a `..` path refuses `gated-body`; a step outside the four refuses;
-a `fabric-merge` from the worktree's other strands refuses `gated-caller`; the Master strand's `webster-reset` is admitted with its batch, and one from a darn writer refuses `gated-caller`; a batch on a `webster` start refuses `gated-body`.
+a `fabric-merge` from the worktree's other strands refuses `gated-caller`; the Master strand's `webster-reset` is admitted with its batch, and one from a darn writer refuses `gated-caller`; a batch on a `webster` start refuses `gated-body`;
+a live `fabric-merge` run of `merge-in` is joined by a second `merge-in` start and not by a `continue` start, and a live `webster-reset` of one batch is not joined by a start of another.
 `TestRunFiles` round-trips the three new request fields.
 They add about 0.1 seconds to a tier0 run.
 
-**ImpactSummary:** Two kinds join the closed set and three fields travel to the runner; the four existing kinds and every other verb decide as before, since the new checks fire only for the new kinds or for fields no current client sends.
+**ImpactSummary:** Two kinds join the closed set and three fields travel to the runner and into the live-run facts; the four existing kinds and every other verb decide as before, since the new checks and join conditions fire only for the new kinds or for fields no current client sends.
 
 **Commit:** 10: Admit the fabric-merge and webster-reset gated kinds by caller name

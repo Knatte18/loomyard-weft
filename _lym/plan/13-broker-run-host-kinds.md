@@ -18,6 +18,7 @@
 - `plan:internal/fabricengine#HostMergeContinue`
 - `plan:internal/fabricengine#HostMergeAbort`
 - `plan:internal/webstercli#ResetForTent`
+- `plan:internal/gitexec#StopReflogs`
 - `internal/loomcli/doc.go`
 
 **After:**
@@ -30,12 +31,13 @@
 `runBrokered` dispatches `KindFabricMerge` to `runBrokeredFabricMerge` with the request's step and paths, and `KindWebsterReset` to `runBrokeredWebsterReset` with its batch, after the tenter check it runs for every kind.
 `runBrokeredFabricMerge` calls `HostMergeIn`, `HostMergeStage`, `HostMergeContinue` or `HostMergeAbort` for the step, and answers the result as `lym fabric`'s merge envelope fields (`conflicts`, `committed`, `already_up_to_date`, `staged`) in the run's `Answer`; an error is the failed result with its text, which names its way forward.
 `runBrokeredWebsterReset` answers `ResetForTent`'s envelope as the `Answer`, and its error as the failed result.
+Each of the two calls `gitexec.StopReflogs` before its first git and defers the restore, so the code store's, the worktree's and the records store's git all write no new reflog.
 Each of the two logs one line through `logger.Info` naming the starter (`request.Starter`), the kind, the step or batch, and the outcome, so the host's log names each operation served.
-D7 puts that line in the daemon; the daemon only spawns the detached runner and never learns the outcome, so the runner, which holds caller, operation and outcome, writes it (overview, Shared Decisions).
+The runner writes it in place of the daemon, which only spawns the detached runner and never learns the outcome (the decision record's added entry "The host runner logs each operation").
 
 `TestBrokerRunCmd_RecordsAKindsRefusal`, tier1, gains two rows on its pair fixture with the stand-in tenter:
 a `fabric-merge` `merge-in` request records a failed result naming the host-git policy's copy and approval, since the fixture has none,
-and a `webster-reset` request on the pair, whose HEAD stands on its own branch, records `PlanReset`'s refusal text "the run has no state.json".
+and a `webster-reset` request on the pair, with its worktree's HEAD switched to another branch, records the refusal naming `git switch`, which `ResetForTent` gives before it opens the host git.
 It adds nothing to a tier0 run.
 
 **ImpactSummary:** Two new arms in the runner's kind switch; the existing kinds and relaunches dispatch as before.

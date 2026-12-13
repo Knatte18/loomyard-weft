@@ -16,9 +16,14 @@
 - `plan:internal/gitrepo#Repo.UpdateIndexInfo` -> `func (r *Repo) UpdateIndexInfo(stages []IndexStage) error`
 - `plan:internal/gitrepo#Repo.TryHoldPushRound` -> `func (r *Repo) TryHoldPushRound() (release func() error, held bool, err error)`
 - `plan:internal/gitrepo#Repo.TryHoldRemoteRefs` -> `func (r *Repo) TryHoldRemoteRefs() (release func() error, held bool, err error)`
+- `plan:internal/gitrepo#Repo.UpdateRemoteBranchLeasedUnderHeldLocks` -> `func (r *Repo) UpdateRemoteBranchLeasedUnderHeldLocks(remote, branch, sha, expectSHA string, ns RefNamespace) error`
+- `plan:internal/gitrepo#CommonDirLockFiles` -> `func CommonDirLockFiles() []string`
 - `plan:internal/gitrepo_test#TestOwnBranchPlumbing` -> `func TestOwnBranchPlumbing(t *testing.T)`
 
 **Edit:**
+- `cmd/lym#gitrepoPinnedRunBoundMethods`
+- `internal/gitrepo#Repo.HoldRemoteRefs`
+- `internal/gitrepo#Repo.UpdateRemoteBranchLeased`
 - `internal/gitrepo#Repo`
 - `internal/gitrepo#Repo.run`
 - `internal/gitrepo#Repo.runChecked`
@@ -32,7 +37,6 @@
 - `plan:internal/gitexec#Wrap`
 - `plan:internal/gitexec#RunWrapped`
 - `internal/gitrepo#pushRoundLockFileName`
-- `internal/gitrepo#Repo.HoldRemoteRefs`
 
 **After:**
 - `2-gitexec-wrapped-run`
@@ -48,6 +52,20 @@ Handles:
 - `NewConfined` returns a handle on the checkout at path whose every git starts through wrap: the confined handle of the worktree and its index.
 - `NewAtGitDir` returns a handle whose every git starts with `--git-dir=<gitDir>` and runs in gitDir, as `NewBare` names its directory.
   `fabricengine` builds it on the code store's common dir, so HEAD is the main worktree's and git writes no reflog in the caller's admin dir (D7).
+  A git dir holds no `.git` entry, so `dotgit.Read` of it fails:
+  `NewAtGitDir` presets the handle's geometry, `GitDir` and `CommonDir` both gitDir, through `geometryOnce`, so no `dotgit.Read` runs,
+  and `FetchWithArgs`, the lock takers and the push round work on it.
+
+The leased push under held locks:
+- `UpdateRemoteBranchLeased` takes the push round lock and then the remote-refs lock, both blocking, so a caller that holds them would wait on itself.
+- `UpdateRemoteBranchLeasedUnderHeldLocks` serves that caller and takes neither: one `git push` with `--force-with-lease`, outside `pushInRound`, then the tracking ref written through `moveTrackingRef` without `HoldRemoteRefs`.
+  It validates its SHAs and answers the errors `UpdateRemoteBranchLeased` answers, and a failed tracking write is logged, never returned.
+- `HoldRemoteRefs`'s doc comment names it as the one push a holder of both locks may run.
+- The text it makes false changes with it: the headers of `push.go` and `remoterefslock.go` and `doc.go`'s push bullets name it as the one push that transfers under the remote-refs lock and outside the push round,
+  and `UpdateRemoteBranchLeased`'s doc comment no longer calls itself the package's only force-shaped push.
+- `CommonDirLockFiles` answers the names, relative to the common dir, of the lock files and the queue directory a fetch or push opens there.
+
+`cmd/lym/gitrepoboundary_test.go` pins each method whose body calls a runner, so `gitrepoPinnedRunBoundMethods` gains each such method this card adds, `UpdateRemoteBranchLeasedUnderHeldLocks` among them.
 
 Plumbing:
 - `UpdateRefFrom` runs `update-ref -m <reason> <ref> <new> <old>`; ref is a full ref name, and old must be a full SHA.
@@ -74,9 +92,10 @@ a confined handle whose wrap answers `env` starts git through it;
 `ReadTreeReset` with and without the worktree, and `ReadTreeMove` refusing over an uncommitted change with the file unchanged;
 `StageIntoIndex` stages into a copy of the index and leaves the checkout's own index unchanged, and `IndexGitlinks` lists a gitlink added with `update-index --cacheinfo 160000`;
 `MergeTreeStages` on two diverged commits answers the stages of the conflicted path, and `UpdateIndexInfo` leaves `ls-files -u` listing stages 1-3 for it;
-`TryHoldRemoteRefs` answers held false while the test holds the lock.
+`TryHoldRemoteRefs` answers held false while the test holds the lock;
+on a `NewAtGitDir` handle, `CommonDir` answers gitDir, a fetch from a local origin moves the tracking ref, and `TryHoldRemoteRefs` takes the lock.
 It adds nothing to a tier0 run.
 
-**ImpactSummary:** The four run helpers gain a wrap branch that every existing handle skips (nil wrap); every other change is new methods no caller reaches before card 7.
+**ImpactSummary:** The four run helpers gain a wrap branch that every existing handle skips (nil wrap); every other change is new methods no caller reaches before card 7, a doc comment and the boundary test's pinned list.
 
 **Commit:** 3: Add gitrepo's confined handle, ref compare-and-swap and index plumbing

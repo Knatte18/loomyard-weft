@@ -12,9 +12,14 @@
 - `internal/creelcli#brokerHub.tented`
 - `internal/creelcli#brokerHub.addPairStrand`
 - `internal/creelcli#TestSmokeTentedCallerReachesReedOnlyThroughTheBroker`
-- `plan:internal/testkit/tenterkit#Approve`
+- `plan:internal/testkit/lymbin#ApproveTenter`
 - `plan:internal/strandbroker#KindFabricMerge`
 - `plan:internal/strandbroker#KindWebsterReset`
+- `plan:internal/tenting#CodeStoreEnv`
+- `plan:internal/tenting#WorktreeEnv`
+- `internal/strandbroker#RunDir`
+- `internal/strandbroker#ReadRunRequest`
+- `internal/creelcli#brokerRunDirs`
 - `internal/creelcli/doc.go`
 
 **After:**
@@ -25,10 +30,14 @@
 **Intent:**
 D10's tier-2 end-to-end acceptance criterion: a tented merge task's steps and Master's report-head reset reach the host through the gated kinds, on the built binary, the creel daemon and a real tenter.
 `TestSmokeTentedMergeTaskRunsItsStepsOnTheHost`, tier2, in `internal/creelcli`, sits beside `TestSmokeTentedCallerReachesReedOnlyThroughTheBroker` and builds on its rig:
-`newBrokerHub`, the agent policy approved with `approveTenter`, the host-git policy copied into `tenting.HostGitConfigDir` and approved with `tenterkit.Approve`, and the daemon from `startBuiltDaemon`.
+`newBrokerHub`, the agent policy approved with `approveTenter`, the host-git policy copied into `tenting.HostGitConfigDir` and approved with `lymbin.ApproveTenter`, and the daemon from `startBuiltDaemon`.
 It adds, from the host with the built binary, a beam pair and a merge task pair `<beam>-merge-in` with `--parent <beam>`, so the task's origin record chains to the beam's parent branch, and commits a diverging change on that parent branch and on the task branch.
 `addPairStrand` adds a strand only to the rig's template pair, whose slug is no merge task's, so `addWorktreeStrand` (new) adds a shell strand named `<shortname>:<slug>:<role>` to the reed session of the pair of slug, as `addPairStrand` does for the template pair, and answers its name.
 Tented calls run in a strand it adds to the merge task pair as the task's darn writer, and the reset rows in one it adds to the pair holding the seeded webster state as its Master (`websterengine.MerriamStrandRole`), through `startTented` and `tented`.
+The rig's pane shell carries no code store, and without `CodeStoreEnv` every verb runs in-process,
+so each tented call's argv opens with `tenting.CodeStoreEnv=<the pair's code common dir>` and `tenting.WorktreeEnv=<its worktree>` words, which `startTented` hands to `env`.
+Each subtest that expects a gated run also asserts that a run directory new since the call (`brokerRunDirs`) holds a request of the expected kind, read with `strandbroker.ReadRunRequest` under `strandbroker.RunDir`,
+so a call that ran in-process fails it.
 Subtests, each asserting refs read on the host after the call:
 - a tented `lym fabric merge-in` through `fabric-merge` conflicts, leaving the path's stages in the index, markers in the worktree and `MERGE_HEAD` naming the source;
   `lym fabric merge-stage <path>` and `lym fabric merge --continue` then land a two-parent merge commit on the task's branch, with the host-git policy in force;

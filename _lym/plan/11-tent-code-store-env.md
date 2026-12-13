@@ -19,6 +19,9 @@
 - `internal/tenting#Confinement`
 - `internal/shuttleengine/doc.go`
 
+**After:**
+- `5-tenting-host-git-policy`
+
 **Intent:**
 D3's two variables, which D10's in-tent verbs key on, so a tented verb tells the hub's code store from a sandbox hub's.
 `CodeStoreEnv` names the code store the session's worktree belongs to (its git common dir), and `WorktreeEnv` the worktree root; both sit beside `InsideEnv` in `internal/tenting/hostgit.go`.
@@ -31,6 +34,7 @@ an unset variable or an unreadable git dir answers false, so a hardener's sandbo
 Every rendered tented line gains the two variables, so the exact lines `TestRunner_StartsSessionsInTenter`, `TestLaunchInTenter`, `TestRevivalLine` and `TestCodeRunConfinement` expect (`internal/shuttleengine/tenter_test.go`, the `wrappedCmd`, `gitCheckLine` and `hubLine` builders among them) gain `'LYM_WORKTREE=<worktree>'`, and `'LYM_CODE_STORE=<common dir>'` where the fixture's worktree has git data, in `env`'s name order.
 `TestTentAccount` asserts, for its session, revival and code-run starts, that the rendered line sets `LYM_WORKTREE` to the worktree and, over a worktree with git data, `LYM_CODE_STORE` to its common dir.
 `TestInCodeStore`, tier0, in `tenting_test`, sets the variables with `t.Setenv`, so it does not run in parallel: rows for outside a tent, a linked worktree of the named store, a sandbox repository of another store, and an unset store.
+Both layouts are written by hand with no git process, the worktree's `.git` file and its admin dir's `commondir` and `HEAD`, and the sandbox repository's `.git` directory, since a `tier0` test starts no git.
 They add about 0.2 seconds to a tier0 run.
 
 **ImpactSummary:** Every tented start's environment gains two variables; nothing reads them until cards 12 and 14.
