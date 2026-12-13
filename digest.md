@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T16:12:10Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T16:14:46Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E7 foreign-wait-origin-read
+
+- 12-13 16:14 board-write by ly:orch: removed E7 foreign-wait-origin-read
 
 ## account-links-tent-guard
 
