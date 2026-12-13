@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T14:56:40Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T14:56:42Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T5 gui-sketches
+
+- 12-13 14:56 board-write by ly:orch: changed T5 gui-sketches: labels
+- 12-13 14:56 board-write by ly:orch: created T5 gui-sketches (task)
 
 ## B2 deploy-cell-silent-accept
 
@@ -16,10 +21,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## B3 child-processes-bullet
 
 - 12-13 14:56 board-write by ly:orch: created B3 child-processes-bullet (note)
-
-## T5 gui-sketches
-
-- 12-13 14:56 board-write by ly:orch: created T5 gui-sketches (task)
 
 ## tent-git-writes-via-broker
 
