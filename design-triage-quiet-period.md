@@ -2,8 +2,6 @@
 
 `triage-quiet-period` · Note · enhancement, orch
 
-Depends on: [`triage-lone-note-at-once`](design-triage-lone-note-at-once.md)
-
 ## Seen
 
 Under `beam.triage_cadence: batch` a covered note waits `beam.triage_batch_min` from its own creation before a line lists it.

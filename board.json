@@ -263,29 +263,6 @@
       "profile": "solid"
     },
     {
-      "id": 2783,
-      "handle": "T6",
-      "slug": "triage-lone-note-at-once",
-      "title": "Make a lone triaged note a task on its first line",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "orch",
-        "stencil"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## Seen\n\nTriage bundles a covered note only in a group of two or more, or when the line lists it as due (`contracts/orchrole/role-triage.md`, the grouping rule).\nA lone note waits `beam.triage_wait_h` after its line before it comes back as due and becomes a task,\non top of the `beam.triage_batch_min` it already waited to be listed.\nWith batch_min 15 and wait_h 1, a lone enhancement note waits about 75 minutes;\nwith the shipped defaults, 60 minutes and 24 hours.\nThe batch window already gives notes filed close together their chance to share a line,\nso the second wait buys little bundling and costs the operator a long delay on small fixes.\n\n## Idea\n\nA line's group of one becomes its own task at once, like a bundle, with profile `light`.\n`beam.triage_wait_h` keeps only its sweep role: a note no line took, or one whose `triage_skip` was cleared, comes back after it.\nThe triage role text, the triage agent stencil, and the triage agent's write rules in `internal/dobbyengine` follow,\nwith their docs and the README.\n",
-      "status": "done",
-      "created": "2026-12-13T16:21:29Z",
-      "revised": "2026-12-13T16:21:29Z",
-      "released": "2026-12-13T16:21:31Z",
-      "profile": "light"
-    },
-    {
       "id": 2784,
       "handle": "E3",
       "slug": "triage-quiet-period",
@@ -296,9 +273,7 @@
         "orch"
       ],
       "issues": [],
-      "depends_on": [
-        "triage-lone-note-at-once"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "Batch triage by quiet period and run end, not by a fixed wait from each note",
       "body": "## Seen\n\nUnder `beam.triage_cadence: batch` a covered note waits `beam.triage_batch_min` from its own creation before a line lists it.\nA driver or run that files ten notes over forty minutes splits them across several lines,\nwhile a lone note still waits the full window.\nCadence `immediate` splits a burst at once, so neither setting waits for a burst to end.\n\n## Idea\n\n- A line goes once no covered note has been filed for a quiet period, a new key such as `beam.triage_quiet_min`, default 5,\n  in place of the wait from each note's creation; `beam.triage_batch_count` still sends a line at once.\n- A note filed by a run that is still in flight waits until that run lands, stops or is cancelled,\n  so a run's follow-up notes reach triage in one line; the run's quiet period does not apply to them.\n- Notes filed outside any run, by the operator or the orch, follow the quiet period alone.\n- `beam.triage_batch_min` goes, or becomes a cap on how long a note waits in total; the run decides which and writes it in the docs.\n",
