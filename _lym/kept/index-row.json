@@ -1,0 +1,17 @@
+{
+  "slug": "autorun-files-read-only-policy",
+  "handle": "T10",
+  "title": "Mirror the tenter v0.4.0 lym-agent policy into the agent policy",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "eb72fe67a6b11a3fdbb6f6c43dcc07102d970d42",
+  "landing_time": "2026-12-13T18:34:24Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
