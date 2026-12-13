@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## weft-archive-tag-expiry
 
+- 12-13 13:04 settle by ly:AUTONOMY: handed question #7723 on to ly:orch, because the answerer escalated: The question asks to approve the raddle proposal of weft-archive-tag-expiry, or to name what to change in it. A raddle split's approval is the orch's alone, so the run's records cannot grant it. The proposal is at /home/knatte/Code/loomyard-LYMHUB/weft-archive-tag-expiry/_lym/raddle/proposal.yaml.
 - 12-13 13:04 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-13 13:04 settle by ly:AUTONOMY: started an answerer for question #7723 from ly:weft-archive-tag-expiry:raddle, because the answerer-start row gives lym the start at the run's level
 - 12-13 13:04 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
