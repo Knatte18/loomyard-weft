@@ -1,0 +1,20 @@
+{
+  "number": 1,
+  "stop_key": {
+    "current_producer": "Code-Burler-Fix",
+    "history_length": 9,
+    "state": "failed"
+  },
+  "pause_before": "",
+  "pause_after": "",
+  "snapshot": {
+    "head": "77d086752e7b90079907c0882e6044ba468a1183",
+    "branch": "agents-never-write-autorun-files",
+    "dirty": {}
+  },
+  "spawned_at": "2026-12-13T14:42:47.856274487+01:00",
+  "deadline": "2026-12-13T14:52:47.856274487+01:00",
+  "envelope_path": "/home/knatte/Code/loomyard-LYMHUB/agents-never-write-autorun-files/_lym/shed/agents-never-write-autorun-files/drive-reports/drive-envelope-20261213-144247-c7df.json",
+  "report_path": "/home/knatte/Code/loomyard-LYMHUB/agents-never-write-autorun-files/_lym/shed/agents-never-write-autorun-files/drive-reports/drive-report-20261213-144247-e44f.md",
+  "strand_guid": "bf600d0ef809e6458f73b6cd56de074a"
+}
