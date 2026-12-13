@@ -1,0 +1,16 @@
+{
+  "slug": "gate-format-switch",
+  "handle": "T8",
+  "title": "Let a hub turn the source format step off with gate.format",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "f2dd1e5e410bffc34c37e7fa3ff112c11dde938a",
+  "landing_time": "2026-12-13T12:53:53Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
