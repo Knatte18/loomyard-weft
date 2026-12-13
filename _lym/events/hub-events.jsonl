@@ -6408,3 +6408,4 @@
 {"time":"2026-12-13T18:36:49.700899893Z","id":"16f4ab6e4051c745","machine":"neve","actor":"ly:AUTONOMY","kind":"settle","what":"mailed ly:orch the notice item with its info instruction","why":"the info verdict of the item's row","class":"lym-settle"}
 {"time":"2026-12-13T18:39:26.295636836Z","id":"691a8927b52542e4","machine":"neve","actor":"ly:DOBBY","slug":"triage-release-at-full","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-13T18:39:42.179160432Z","id":"0d411841873c812f","machine":"neve","actor":"ly:DOBBY","slug":"tent-git-shim-broker","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-13T18:39:43.394048628Z","id":"fbd65c127a394350","machine":"neve","actor":"operator","kind":"board-write","what":"changed T3 triage-release-at-full: depends_on; removed T1 triage-quiet-period","why":""}
