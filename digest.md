@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T12:58:32Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T12:58:33Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T4 weft-archive-tag-expiry
+## S1 weft-archive-tag-expiry
 
+- 12-13 12:58 board-write by operator: changed S1 weft-archive-tag-expiry: handle T4 → S1, kind task → note, labels, profile light → none, recipe motif → none, status running · Discussion-Bouncer → none
 - 12-13 12:58 board-write by operator: changed T4 weft-archive-tag-expiry: discussed, record_body_sha256
 - 12-13 12:24 run-start by ly:DOBBY: started the run's first pass
 - 12-13 11:22 board-write by ly:orch: changed T4 weft-archive-tag-expiry: released, status draft → none
