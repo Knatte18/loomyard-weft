@@ -6257,3 +6257,4 @@
 {"time":"2026-12-13T16:57:18.191443684Z","id":"a2879255b3482e1d","machine":"neve","actor":"ly:AUTONOMY","kind":"settle","what":"mailed ly:orch the notice item with its info instruction","why":"the info verdict of the item's row","class":"lym-settle"}
 {"time":"2026-12-13T16:57:29.377068Z","id":"87e592fe6f6ca8f0","machine":"neve","actor":"ly:orch","handle":"T7","slug":"tent-git-grants-drop","kind":"board-write","what":"changed T7 tent-git-grants-drop: depends_on","why":""}
 {"time":"2026-12-13T16:57:30.662095741Z","id":"3c9a91b4ef314105","machine":"neve","actor":"ly:orch","handle":"E6","slug":"sandbox-creel-exception-text","kind":"board-write","what":"created E6 sandbox-creel-exception-text (note)","why":""}
+{"time":"2026-12-13T16:58:33.603021858Z","id":"5b272422ee3bf2db","machine":"neve","actor":"ly:DOBBY","slug":"tent-git-host-runs","kind":"run-start","what":"started the run's first pass","why":""}
