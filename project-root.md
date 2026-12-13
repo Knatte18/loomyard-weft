@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-13 12:41 UTC; every age below is as of then.
+Rendered 2026-12-13 12:42 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -16,8 +16,8 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T1 | **The piecer writes a verdict its reader cannot parse as YAML** | [`piecer-verdict-yaml-unread`](design-piecer-verdict-yaml-unread.md) | darn · solid | Code-Burler-Fix | neve | `A [1]` | 1d<br>1d | dobby, batten |
 | T3 | **Prove the kwinplace session-bus back channel live** | [`kwinplace-no-use-followup-7ae50c`](design-kwinplace-no-use-followup-7ae50c.md) | darn · driver | Darn-Write | neve | `A [1]` | 1d<br>1d | reed |
-| T4 | **Expire the archive/ tags of weft on origin** | [`weft-archive-tag-expiry`](design-weft-archive-tag-expiry.md) | motif · light | Discussion-Burler-Review | neve | `A [1]` | 1d<br>1h | fabric, pattern |
-| T8 | **Let a hub turn the source format step off with gate.format** | [`gate-format-switch`](design-gate-format-switch.md) | darn · light | Darn-Write | neve | `A [1]` | 4m<br>4m | gate, config, docs |
+| T4 | **Expire the archive/ tags of weft on origin** | [`weft-archive-tag-expiry`](design-weft-archive-tag-expiry.md) | motif · light | Discussion-Burler-Fix | neve | `A [1]` | 1d<br>1h | fabric, pattern |
+| T8 | **Let a hub turn the source format step off with gate.format** | [`gate-format-switch`](design-gate-format-switch.md) | darn · light | Darn-Write | neve | `A [1]` | 5m<br>5m | gate, config, docs |
 
 ## Research (1)
 
@@ -29,7 +29,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| B1 |  | **Capture the goroutine stacks of a stalled pusher before the takeover ends it** | [`pusher-stall-stack-capture`](design-pusher-stall-stack-capture.md) |  | 27m<br>27m | board, fabric |
+| B1 |  | **Capture the goroutine stacks of a stalled pusher before the takeover ends it** | [`pusher-stall-stack-capture`](design-pusher-stall-stack-capture.md) |  | 28m<br>28m | board, fabric |
 
 ## Enhancements (1)
 
