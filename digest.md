@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T11:37:43Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T11:41:50Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T10 tented-reed-builders-unrouted
@@ -49,6 +49,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-13 11:41 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-13 11:32 settle by ly:triage: the triage agent settled its line: tasks made: `git-under-tent-freeze` (`git-under-tent-freeze`); notes skipped: none; notes waiting: none; notes gone: none, because git-under-tent-freeze was a note at my first read and was already a draft darn task (T6, profile solid, project closed-area, revised 2026-12-13T11:32:31Z) when I read the board again, by a write that was not mine, so I left it out and changed nothing on the board.
 - 12-13 11:12 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `tented-reed-builders-unrouted`; notes waiting: none; notes gone: none, because tented-reed-builders-unrouted (E2) already holds a triage_skip reason (the orch's, 2026-12-13: it waits on tented-verbs-via-broker), so it is left out; no board write was made.
 - 12-13 11:12 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
