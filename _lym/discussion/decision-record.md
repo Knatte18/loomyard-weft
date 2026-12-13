@@ -47,4 +47,14 @@ which of two designs a credential-guard fix should take, and whether to file it.
 
 ## Open risks
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 1: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-1-review.md; fixer report: _lym/reviews/code/round-1-fixer-report.md.
+  - beamcli-doc-feature-note-covered-at-full (class consistency, severity MEDIUM, open in rounds 1)
+  - follow-up-note-claim-wider-than-report-dir (class scope, severity MEDIUM, open in rounds 1)
+  - orch-choice-row-names-missing-command (class design, severity MEDIUM, open in rounds 1)
+  - orch-choice-swallows-operator-rows (class design, severity MEDIUM, open in rounds 1)
+  - sweep-takes-research-notes-before-orch (class design, severity MEDIUM, open in rounds 1)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
