@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T11:55:18Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T12:06:30Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## F1 whole-lym-in-tent
+
+- 12-13 12:06 board-write by ly:orch: created F1 whole-lym-in-tent (note)
 
 ## E2 agents-never-write-autorun-files
 
