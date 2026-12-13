@@ -1,6 +1,6 @@
 # Throttle a farm machine for a while with one verb and a reed status-bar toggle
 
-`farm-throttle-switch` · Task · feature, gate, farm, reed · starting · Worktree-Create
+`farm-throttle-switch` · Task · feature, gate, farm, reed · starting · Open-Window
 
 ## Why
 
