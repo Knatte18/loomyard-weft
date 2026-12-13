@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T17:13:07Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T17:13:09Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T2 sandbox-creel-exception-text
+
+- 12-13 17:13 board-write by ly:triage: changed T2 sandbox-creel-exception-text: handle E6 → T2, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage of E6 sandbox-creel-exception-text: a group of one note (config, docs) becomes a draft darn task with profile light.
+- 12-13 16:57 board-write by ly:orch: created E6 sandbox-creel-exception-text (note)
 
 ## T1 triage-quiet-period
 
@@ -35,10 +40,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 15:45 board-write by ly:orch: changed F1 cross-hub-depends-on: body
 - 12-13 15:45 board-write by ly:orch: changed F1 cross-hub-depends-on: body
 - 12-13 15:38 board-write by ly:orch: created F1 cross-hub-depends-on (note)
-
-## E6 sandbox-creel-exception-text
-
-- 12-13 16:57 board-write by ly:orch: created E6 sandbox-creel-exception-text (note)
 
 ## T7 tent-git-grants-drop
 
