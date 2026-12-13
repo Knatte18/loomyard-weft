@@ -1,7 +1,19 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-13T15:08:42Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-13T15:08:43Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## cost-report-role-model
+
+- 12-13 15:08 landing by ly:DOBBY: cost-report-role-model: landed as fca3d21eb097
+- 12-13 14:54 settle by ly:AUTONOMY: relayed ly:orch's answer to question #7759 to ly:cost-report-role-model:darn, because the orch answered the forward of the question
+- 12-13 14:54 settle by ly:orch: decision add: Split by session role only, because The records hold no fork identity, so the fork split needs a change to the usage writer and new role names, which widens the run; the narrower reading keeps the run to the report. A fork split in the usage records is filed as its own note.
+- 12-13 14:54 settle by ly:AUTONOMY: handed question #7759 on to ly:orch, because the answerer escalated: The run's records leave this design choice open, and either option changes what the run delivers, so it is the orch's to decide. The decision record's Aim says "A fork session counts under its own role, so lens and check forks show apart from the reviewer's main session." and its Seen says "Those records already hold what a split needs", while its Decisions, Scope, Constraints and Auto-mode assumptions sections are all empty. It has no "Added after Discussion" entry, the run has no plan, and the board entry's body says the same as the record. The asker's finding holds in the code: internal/shedadapters/sessionusage.go (tallyTranscripts) sums every fork transcript into the parent session's by-model tallies, and RecordSessionUsage writes one record per session under the session's role. The proposed settlement changes the usage record writer and picks fork role names that no line of the record states, which would widen the scope. The alternative drops a clause of the Aim. The answerer also records no decision, so the asked-for `lym loom decision add` needs someone else's confirmation.
+- 12-13 14:54 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
+- 12-13 14:54 settle by ly:AUTONOMY: started an answerer for question #7759 from ly:cost-report-role-model:darn, because the answerer-start row gives lym the start at the run's level
+- 12-13 14:52 run-start by ly:DOBBY: started the run's first pass
+- 12-13 14:52 board-write by ly:orch: changed T4 cost-report-role-model: released, status draft → none
+- 12-13 14:52 board-write by ly:orch: created T4 cost-report-role-model (task)
 
 ## gui-sketches
 
@@ -51,17 +63,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 14:55 board-write by ly:orch: changed T2 tent-git-writes-via-broker: depends_on, handle E4 → T2, kind note → task, status none → draft
 - 12-13 12:23 board-write by ly:orch: changed E4 tent-git-writes-via-broker: depends_on
 - 12-13 12:23 board-write by ly:orch: created E4 tent-git-writes-via-broker (note)
-
-## cost-report-role-model
-
-- 12-13 14:54 settle by ly:AUTONOMY: relayed ly:orch's answer to question #7759 to ly:cost-report-role-model:darn, because the orch answered the forward of the question
-- 12-13 14:54 settle by ly:orch: decision add: Split by session role only, because The records hold no fork identity, so the fork split needs a change to the usage writer and new role names, which widens the run; the narrower reading keeps the run to the report. A fork split in the usage records is filed as its own note.
-- 12-13 14:54 settle by ly:AUTONOMY: handed question #7759 on to ly:orch, because the answerer escalated: The run's records leave this design choice open, and either option changes what the run delivers, so it is the orch's to decide. The decision record's Aim says "A fork session counts under its own role, so lens and check forks show apart from the reviewer's main session." and its Seen says "Those records already hold what a split needs", while its Decisions, Scope, Constraints and Auto-mode assumptions sections are all empty. It has no "Added after Discussion" entry, the run has no plan, and the board entry's body says the same as the record. The asker's finding holds in the code: internal/shedadapters/sessionusage.go (tallyTranscripts) sums every fork transcript into the parent session's by-model tallies, and RecordSessionUsage writes one record per session under the session's role. The proposed settlement changes the usage record writer and picks fork role names that no line of the record states, which would widen the scope. The alternative drops a clause of the Aim. The answerer also records no decision, so the asked-for `lym loom decision add` needs someone else's confirmation.
-- 12-13 14:54 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-13 14:54 settle by ly:AUTONOMY: started an answerer for question #7759 from ly:cost-report-role-model:darn, because the answerer-start row gives lym the start at the run's level
-- 12-13 14:52 run-start by ly:DOBBY: started the run's first pass
-- 12-13 14:52 board-write by ly:orch: changed T4 cost-report-role-model: released, status draft → none
-- 12-13 14:52 board-write by ly:orch: created T4 cost-report-role-model (task)
 
 ## E3 usage-records-per-fork
 
