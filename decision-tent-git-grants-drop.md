@@ -41,6 +41,8 @@ A tent that can write any of them refuses the start, naming the way forward: cop
 since the agent policy's grants are what reach them.
 A tented launch or revival in the prime is refused before tenter starts, whatever the host's layers, since there the `git-dir` grant covers the common dir (D8) and re-approving clears nothing:
 the refusal says the prime's git dir is the code store's common dir and names the way forward, the prime's work from a host shell or with `shuttle.tenting` off.
+On a host whose kernel cannot enforce the tent, where tenter's check reports its `not enforced` line, neither the probes nor the prime refusal refuse a start
+(operator, 2026-12-13: lym runs as normal on a machine without Landlock).
 
 Rationale: an approved policy older than this change would leave the backstop silently missing.
 Tenting is off by default and on only for the trial hub `lyt`, so a refusal until the operator re-approves stops no hub that runs today.
@@ -87,9 +89,8 @@ Rationale: in-tent lym writes that store daily, so closing it routes lym's own v
 
 ## Open risks
 
-- D8 needs tenter's `cli/testdata/lym-agent/grants.yaml` to hold the same grant change at a tenter version the run can pin.
-  That change is in tenter's repository, no entry of this board; the run's parent asks the tenter hub's orch for it before the Weave row reaches D8's card.
-  The note `autorun-files-read-only-policy` waits on a tenter test data change of its own, so the parent may send both in one request.
+- D8's tenter change is tagged: tenter v0.6.0 (4ba5a78, holding 07fcf84) drops `git-objects`, `git-refs` and `git-logs` from `cli/testdata/lym-agent/grants.yaml`;
+  `git_shim_dir` with `[read, exec]` is in since v0.5.0. The run bumps `go.mod` to v0.6.0.
 - D9 refuses every tented start on `lyt` from this landing until the operator re-approves `_tenter/`, while `area-trial-lyt` runs its steps;
   the parent decides whether to time the landing with the trial.
 - D9 leaves no tented session in the prime: it refuses a tented prime launch before tenter starts.
@@ -101,6 +102,7 @@ Rationale: in-tent lym writes that store daily, so closing it routes lym's own v
 
 - The tier-1 `TestAgentPolicy_MatchesTenterLymAgentTestData` passes at the bumped tenter version, and a tier-1 test of the shipped policy finds no grant writing the code store's `objects`, `refs` or `logs` and the shim directory granted read and exec only (D8).
 - The tier-0 test of the tent check refuses a tent that can write the code store's `refs`, the shim directory or the host-git policy's config directory, with the message naming `_tenter/` and `lym tenter approve`, and refuses a tented launch in the prime before tenter starts, naming the prime's git dir as the code store's common dir and the host shell or `shuttle.tenting` off (D9).
+- The tier-0 test of the tent check lets a start go on, unrefused, where tenter's check reports `not enforced` (D9).
 - The tier-1 tenter-driven test of the start's grants: under the shipped policy, the real git called by its full path inside a tented start fails to write a ref of the code store, and a write to the worktree's own index succeeds (D8).
 - Review: the `closed-area` note D11 names exists on the board, naming Bolt's common dir grants (D11).
 - Review: `internal/tenting/agentpolicy/grants.yaml`'s header and its git grants' comment state the code store read-only inside a tent and the records store still writable (D8).
