@@ -2,7 +2,7 @@
 
 `area-trial-lyt` · Note · research, shed, creel, slack, farm
 
-Depends on: [`tent-prime-claude-settings-read`](design-tent-prime-claude-settings-read.md), [`tent-git-grants-drop`](design-tent-git-grants-drop.md)
+Depends on: [`tent-git-grants-drop`](design-tent-git-grants-drop.md)
 
 ## Why
 
