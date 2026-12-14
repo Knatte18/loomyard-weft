@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T11:59:19Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T12:00:19Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## machine-setup-helper
+
+- 12-14 12:00 settle by arbiter: circling accept: Discussion-Bouncer round 2, because Hard cap at round 2 with no BLOCKING open and live gate green. Open design-wrong F1 (apt cargo hides rustup; piped installers exit 0 on failed download) and F2 (no-route programs read present) are answered by the round-2 fix now in the decision record: rust row leads with rustup and bin_dir .cargo/bin, rustfmt probe, bash -o pipefail -c, PATH led by earlier bin_dirs, requires fact plus bound for no-route entries, matching acceptance rows. F3 (LOW) fixed by the toolfloor doc.go cite.
+- 12-14 11:25 run-start by ly:DOBBY: started the run's first pass
+- 12-14 11:05 board-write by ly:orch: changed T8 machine-setup-helper: released, status draft → none, because release-draft at full: motif task from note machine-setup-helper
+- 12-14 11:05 board-write by ly:orch: changed T8 machine-setup-helper: depends_on, because triage line: shares the cli label
+- 12-14 11:05 board-write by ly:triage: changed T8 machine-setup-helper: handle E5 → T8, kind note → task, profile none → light, recipe none → motif, status none → draft, because Triage of note E5 (machine-setup-helper): a note whose work needs a Discussion before any code becomes a motif task of its own; how the verb installs, and what it runs on the operator behalf, is undecided.
+- 12-14 11:04 board-write by ly:orch: created E5 machine-setup-helper (note)
 
 ## tent-prime-claude-settings-read
 
@@ -149,14 +158,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 18:44 settle by ly:AUTONOMY: started an answerer for question #7874 from ly:tent-git-shim-broker:plan, because the answerer-start row gives lym the start at the run's level
 - 12-13 18:39 run-start by ly:DOBBY: started the run's first pass
 - 12-13 18:39 run-start by ly:DOBBY: started the run's first pass
-
-## machine-setup-helper
-
-- 12-14 11:25 run-start by ly:DOBBY: started the run's first pass
-- 12-14 11:05 board-write by ly:orch: changed T8 machine-setup-helper: released, status draft → none, because release-draft at full: motif task from note machine-setup-helper
-- 12-14 11:05 board-write by ly:orch: changed T8 machine-setup-helper: depends_on, because triage line: shares the cli label
-- 12-14 11:05 board-write by ly:triage: changed T8 machine-setup-helper: handle E5 → T8, kind note → task, profile none → light, recipe none → motif, status none → draft, because Triage of note E5 (machine-setup-helper): a note whose work needs a Discussion before any code becomes a motif task of its own; how the verb installs, and what it runs on the operator behalf, is undecided.
-- 12-14 11:04 board-write by ly:orch: created E5 machine-setup-helper (note)
 
 ## T11 gate-runs-view
 
