@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T12:24:58Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T12:25:02Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## farm-two-machine-builds
+## T3 farm-two-machine-builds
 
+- 12-14 12:25 board-write by ly:orch: changed T3 farm-two-machine-builds: released
 - 12-14 12:24 run-start by ly:DOBBY: started the run's first pass
 - 12-14 12:24 board-write by ly:orch: changed T3 farm-two-machine-builds: handle S1 → T3, kind note → task, recipe none → raddle, released
 - 12-14 12:24 landing by ly:DOBBY: farm-two-machine-builds: the motif run landed and left its entry a Sketch, which runs only once promoted; lym board get farm-two-machine-builds shows it
