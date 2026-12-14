@@ -1,12 +1,11 @@
 {
   "current_producer": "Finalize",
-  "state": "running",
+  "state": "done",
   "error": "",
-  "pending_by": "shed",
   "pause_requested": false,
   "activity": {
     "now": "Finalize",
-    "last": "Finalize → stuck",
+    "last": "Finalize → done",
     "wait": ""
   },
   "history": [
@@ -540,6 +539,14 @@
       "at": "2026-12-14T11:21:54Z",
       "started_at": "2026-12-14T11:16:18Z",
       "budget_exempt": true
+    },
+    {
+      "producer": "Finalize",
+      "outcome": "done",
+      "output": "",
+      "at": "2026-12-14T11:25:13Z",
+      "started_at": "2026-12-14T11:21:55Z",
+      "by": "shed"
     }
   ],
   "product": {
