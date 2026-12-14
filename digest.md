@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T17:40:20Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T17:46:23Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T10 farm-release-swap
@@ -659,12 +659,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 18:18 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-13 18:18 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-13 18:18 settle by arbiter: driver spawn at awaiting of Plan-Bouncer: arbiter spawned, to attempt-1
-- 12-13 17:40 board-write by operator: replaced the decision record of T4 tent-git-host-runs
-- 12-13 17:40 settle by ly:orch: decision add: The host runner logs each operation, because The runner is where each operation's outcome is known; the daemon only routes the request, so a line there would miss the result (F10.2).
-- 12-13 17:40 board-write by operator: replaced the decision record of T4 tent-git-host-runs
-- 12-13 17:40 settle by ly:orch: decision add: ResetMoving takes its floor from the caller, because Recorded from the parent's earlier answer to Plan-Write (#7821): webster-reset rewinds Master's own branch, where no floor exists, and refusing it would break the reset (F10.1).
-- 12-13 17:40 board-write by operator: replaced the decision record of T4 tent-git-host-runs
-- 12-13 17:40 settle by ly:orch: decision add: Wrapped host-git runs stay under the freeze, because The host runner runs git on behalf of a tented agent, the case the freeze guards: an exemption would let a tampered hook run on the host. Keeping the entry also keeps this part's pattern changes to the declared ones (F5).
 
 ## farm-throttle-switch
 
@@ -790,24 +784,15 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## sandbox-creel-exception-text
 
 - 12-13 17:58 landing by ly:DOBBY: sandbox-creel-exception-text: landed as 04b6ea8787fc
-- 12-13 17:45 run-start by ly:DOBBY: started the run's first pass
-- 12-13 17:44 run-start by ly:DOBBY: started the run's first pass
 
 ## burler-audit-shell-var-dir
 
 - 12-13 17:50 landing by ly:DOBBY: burler-audit-shell-var-dir: landed as 9128f0e55bb7
 - 12-13 17:50 board-write by operator: removed T11 burler-audit-shell-var-dir
 
-## fixer-commit-staged-sweep
-
-- 12-13 17:46 landing by ly:DOBBY: fixer-commit-staged-sweep: landed as 861c44fffc5c
-
-## keep-warm-cap-test-seam
-
-- 12-13 17:45 landing by ly:DOBBY: keep-warm-cap-test-seam: landed as ee5f1a9ab082
-
 ## Events with no entry
 
+- 12-14 17:46 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-14 17:03 board-write by operator: changed T6 viewcli-halt-seed-config-set: depends_on; removed T4 hub-view-now-followup-802cd0
 - 12-14 16:55 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-14 16:46 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
@@ -931,5 +916,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 17:52 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-13 17:52 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-13 17:51 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
-- 12-13 17:45 board-write by operator: changed T2 sandbox-creel-exception-text: depends_on; removed T9 keep-warm-cap-test-seam; removed T10 fixer-commit-staged-sweep
 
