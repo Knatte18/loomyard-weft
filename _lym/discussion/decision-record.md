@@ -39,3 +39,9 @@ Detecting a game on the farm machine: the farm user may not start Windows progra
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-0c9b07 -->
+- Ruled by arbiter on 2026-12-14, on finding F3, at round 1 at Code-Bouncer of run farm-throttle-switch: Option (a): while a throttle holds, this machine's runs reach the throttled farm in slot-lock order, not by priority, and the farm weighing does not count lock waiters; the fixer states this in the holdThrottleSlot doc comment and the throttle section of docs/gate-farm.md.
+<!-- /lym:ruling arbiter-r1-0c9b07 -->
