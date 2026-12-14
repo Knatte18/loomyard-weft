@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T14:05:28Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T14:05:50Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## farm-tier1-cmd-lym-oom
 
+- 12-14 14:05 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-14 14:05 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F1: keep the two compile settings the record decision prescribes, accept that they do not bring the farm's cmd/lym tree under 4096 MB, and file the cause the kill lines name (lym.test itself at about 3 GB plus a Go link process) as a follow-up for raising gate.memory_quit_mb for cmd/lym or bounding that test memory; the fixer's one remaining F1 work is a new commit whose Root-Cause trailer names that cause in place of cf9a7794's processor-count claim.
 - 12-14 13:53 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8069 to ly:farm-tier1-cmd-lym-oom:darn, because the orch answered the forward of the question
 - 12-14 13:52 settle by ly:orch: decision add: No test seam: the farm-only dotnet memory excess, because The excess follows the farm host's processor count and memory; no test on the gate host fails on the merge base, and the changed test is the compile test itself.
