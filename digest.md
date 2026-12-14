@@ -1,7 +1,43 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T08:18:45Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T08:18:52Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## tent-git-host-runs
+
+- 12-14 08:18 landing by ly:DOBBY: tent-git-host-runs: landed as 8b174ba86b64
+- 12-14 08:02 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-14 08:02 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-3
+- 12-14 08:01 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F4: keep the new destroy.go host executors outside the pathRequest gate; they are host forms of primitives the base already runs ungated (updateLocalRef, readHeadIntoIndex, writeIndexToWorktree, switchWorktree), D7 places them in destroy.go with their own guards (compare-and-swap from the read tip, lease, no-follow access, confined handle). Fixer work: each new executor's doc comment states the guard it meets in place of the gate. Rewording PATTERN-fabric-boundary's Destruction chokepoint is filed as follow-up, since the task's PATTERN changes do not include that entry.
+- 12-13 18:41 settle by arbiter: driver restep at failed of Dependency-Await: arbiter resume of the tackler's hand-back, to Dependency-Await
+- 12-13 18:41 settle by arbiter: driver spawn at failed of Dependency-Await: arbiter spawned, to attempt-2
+- 12-13 18:40 settle by tackler: driver spawn at failed of Dependency-Await: tackler spawned, to attempt-1
+- 12-13 18:40 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-13 18:19 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-13 18:19 settle by ly:orch: resume
+- 12-13 18:19 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-13 18:19 settle by ly:orch: circling continue: Plan-Bouncer round 2
+- 12-13 18:19 board-write by operator: replaced the decision record of T4 tent-git-host-runs
+- 12-13 18:19 settle by ly:orch: decision add: Host git writes no reflog and follows no planted link, because A reflog append through a planted link appends to any file the user owns, such as a shell rc file, which is an escape from the tent. Dropping reflogs closes that without a new confined design (F19 part 3, option 1 narrowed); D8's grant drop lands after this part, so it cannot cover the code store here.
+- 12-13 18:18 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-13 18:18 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-13 18:18 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-13 18:18 settle by arbiter: driver spawn at awaiting of Plan-Bouncer: arbiter spawned, to attempt-1
+- 12-13 17:40 board-write by operator: replaced the decision record of T4 tent-git-host-runs
+- 12-13 17:40 settle by ly:orch: decision add: The host runner logs each operation, because The runner is where each operation's outcome is known; the daemon only routes the request, so a line there would miss the result (F10.2).
+- 12-13 17:40 board-write by operator: replaced the decision record of T4 tent-git-host-runs
+- 12-13 17:40 settle by ly:orch: decision add: ResetMoving takes its floor from the caller, because Recorded from the parent's earlier answer to Plan-Write (#7821): webster-reset rewinds Master's own branch, where no floor exists, and refusing it would break the reset (F10.1).
+- 12-13 17:40 board-write by operator: replaced the decision record of T4 tent-git-host-runs
+- 12-13 17:40 settle by ly:orch: decision add: Wrapped host-git runs stay under the freeze, because The host runner runs git on behalf of a tented agent, the case the freeze guards: an exemption would let a tampered hook run on the host. Keeping the entry also keeps this part's pattern changes to the declared ones (F5).
+- 12-13 17:40 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-13 17:04 settle by ly:AUTONOMY: relayed ly:orch's answer to question #7816 to ly:tent-git-host-runs:plan, because the orch answered the forward of the question
+- 12-13 17:03 board-write by operator: replaced the decision record of T4 tent-git-host-runs
+- 12-13 17:03 settle by ly:orch: decision add: This part makes the strand-broker pattern change for fabric-merge, because The pattern must hold at every landing; this part's landing is the first that breaks the old line.
+- 12-13 17:03 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-13 17:03 settle by ly:AUTONOMY: handed question #7816 on to ly:orch, because the answerer escalated: Question (1) needs the orch. Question (2) follows from the record, and is given below so the orch can relay it. (1) PATTERN-strand-broker: the record does not say which part makes the change. Its Constraints line (decision-record.md line 247) says the broker places the caller by credentials and identity record, "D5's git request and D10's `fabric-merge` kind carry caller text, which the entry's change in `## PATTERN changes` states". This part's `## PATTERN changes` (lines 301-304) lists only PATTERN-tent-exits and PATTERN-lym-files, and Delivers (line 6, and the board entry) names only those two. pattern/PATTERN-strand-broker.md line 22 still says "No request carries caller text". Declaring the change here would add to the run's scope and needs a new pattern line that no record of this run states. Whether it rides on tent-git-shim-broker (D5) and lands first needs that run's state and the landing order, a view across runs. The asker also asks for the line to be recorded, which an answerer may not do. (2) The record supports the plan's behaviour: webster-reset takes no D6 floor. Line 229 says of webster-reset: "It is the one host run that may rewind below the pushed tip, as `lym webster reset` does outside a tent today". Line 238 bounds it to any ancestor of its own branch's tip, "below the pushed tip and on origin too". Lines 66-71 (D7) put the floor and origin-tip containment check on the ref-moving reset of the broker's handler, and line 34 makes the fabricengine verbs general ones on the own branch. So a floor supplied by the caller fits, provided that with no floor the origin-tip containment check of lines 69-70 does not refuse the rewind either. webster-reset keeps its own checks: the refusal when origin holds commits the own tip lacks and the leased push (lines 213-216), and the ancestor check against the own tip (lines 225-227). The parameter's shape is not stated by the record and is the plan's to choose.
+- 12-13 17:03 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
+- 12-13 17:02 settle by ly:AUTONOMY: started an answerer for question #7816 from ly:tent-git-host-runs:plan, because the answerer-start row gives lym the start at the run's level
+- 12-13 16:58 run-start by ly:DOBBY: started the run's first pass
 
 ## T1 tent-git-host-ru-followup-b52338
 
@@ -35,41 +71,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 18:44 settle by ly:AUTONOMY: started an answerer for question #7874 from ly:tent-git-shim-broker:plan, because the answerer-start row gives lym the start at the run's level
 - 12-13 18:39 run-start by ly:DOBBY: started the run's first pass
 - 12-13 18:39 run-start by ly:DOBBY: started the run's first pass
-
-## tent-git-host-runs
-
-- 12-14 08:02 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-14 08:02 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-3
-- 12-14 08:01 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F4: keep the new destroy.go host executors outside the pathRequest gate; they are host forms of primitives the base already runs ungated (updateLocalRef, readHeadIntoIndex, writeIndexToWorktree, switchWorktree), D7 places them in destroy.go with their own guards (compare-and-swap from the read tip, lease, no-follow access, confined handle). Fixer work: each new executor's doc comment states the guard it meets in place of the gate. Rewording PATTERN-fabric-boundary's Destruction chokepoint is filed as follow-up, since the task's PATTERN changes do not include that entry.
-- 12-13 18:41 settle by arbiter: driver restep at failed of Dependency-Await: arbiter resume of the tackler's hand-back, to Dependency-Await
-- 12-13 18:41 settle by arbiter: driver spawn at failed of Dependency-Await: arbiter spawned, to attempt-2
-- 12-13 18:40 settle by tackler: driver spawn at failed of Dependency-Await: tackler spawned, to attempt-1
-- 12-13 18:40 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-13 18:19 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-13 18:19 settle by ly:orch: resume
-- 12-13 18:19 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-13 18:19 settle by ly:orch: circling continue: Plan-Bouncer round 2
-- 12-13 18:19 board-write by operator: replaced the decision record of T4 tent-git-host-runs
-- 12-13 18:19 settle by ly:orch: decision add: Host git writes no reflog and follows no planted link, because A reflog append through a planted link appends to any file the user owns, such as a shell rc file, which is an escape from the tent. Dropping reflogs closes that without a new confined design (F19 part 3, option 1 narrowed); D8's grant drop lands after this part, so it cannot cover the code store here.
-- 12-13 18:18 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-13 18:18 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-13 18:18 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-13 18:18 settle by arbiter: driver spawn at awaiting of Plan-Bouncer: arbiter spawned, to attempt-1
-- 12-13 17:40 board-write by operator: replaced the decision record of T4 tent-git-host-runs
-- 12-13 17:40 settle by ly:orch: decision add: The host runner logs each operation, because The runner is where each operation's outcome is known; the daemon only routes the request, so a line there would miss the result (F10.2).
-- 12-13 17:40 board-write by operator: replaced the decision record of T4 tent-git-host-runs
-- 12-13 17:40 settle by ly:orch: decision add: ResetMoving takes its floor from the caller, because Recorded from the parent's earlier answer to Plan-Write (#7821): webster-reset rewinds Master's own branch, where no floor exists, and refusing it would break the reset (F10.1).
-- 12-13 17:40 board-write by operator: replaced the decision record of T4 tent-git-host-runs
-- 12-13 17:40 settle by ly:orch: decision add: Wrapped host-git runs stay under the freeze, because The host runner runs git on behalf of a tented agent, the case the freeze guards: an exemption would let a tampered hook run on the host. Keeping the entry also keeps this part's pattern changes to the declared ones (F5).
-- 12-13 17:40 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-13 17:04 settle by ly:AUTONOMY: relayed ly:orch's answer to question #7816 to ly:tent-git-host-runs:plan, because the orch answered the forward of the question
-- 12-13 17:03 board-write by operator: replaced the decision record of T4 tent-git-host-runs
-- 12-13 17:03 settle by ly:orch: decision add: This part makes the strand-broker pattern change for fabric-merge, because The pattern must hold at every landing; this part's landing is the first that breaks the old line.
-- 12-13 17:03 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-13 17:03 settle by ly:AUTONOMY: handed question #7816 on to ly:orch, because the answerer escalated: Question (1) needs the orch. Question (2) follows from the record, and is given below so the orch can relay it. (1) PATTERN-strand-broker: the record does not say which part makes the change. Its Constraints line (decision-record.md line 247) says the broker places the caller by credentials and identity record, "D5's git request and D10's `fabric-merge` kind carry caller text, which the entry's change in `## PATTERN changes` states". This part's `## PATTERN changes` (lines 301-304) lists only PATTERN-tent-exits and PATTERN-lym-files, and Delivers (line 6, and the board entry) names only those two. pattern/PATTERN-strand-broker.md line 22 still says "No request carries caller text". Declaring the change here would add to the run's scope and needs a new pattern line that no record of this run states. Whether it rides on tent-git-shim-broker (D5) and lands first needs that run's state and the landing order, a view across runs. The asker also asks for the line to be recorded, which an answerer may not do. (2) The record supports the plan's behaviour: webster-reset takes no D6 floor. Line 229 says of webster-reset: "It is the one host run that may rewind below the pushed tip, as `lym webster reset` does outside a tent today". Line 238 bounds it to any ancestor of its own branch's tip, "below the pushed tip and on origin too". Lines 66-71 (D7) put the floor and origin-tip containment check on the ref-moving reset of the broker's handler, and line 34 makes the fabricengine verbs general ones on the own branch. So a floor supplied by the caller fits, provided that with no floor the origin-tip containment check of lines 69-70 does not refuse the rewind either. webster-reset keeps its own checks: the refusal when origin holds commits the own tip lacks and the leased push (lines 213-216), and the ancestor check against the own tip (lines 225-227). The parameter's shape is not stated by the record and is the plan's to choose.
-- 12-13 17:03 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-13 17:02 settle by ly:AUTONOMY: started an answerer for question #7816 from ly:tent-git-host-runs:plan, because the answerer-start row gives lym the start at the run's level
-- 12-13 16:58 run-start by ly:DOBBY: started the run's first pass
 
 ## farm-throttle-switch
 
