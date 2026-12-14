@@ -550,7 +550,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Problem\n\nOn the farm, the memory guard killed `lym.test` of `cmd/lym` three times at 4168-4209 MB,\nover `gate.memory_quit_mb`'s 4096 MB.\nThe logs are under `_bolt/.lym/gate/runs/`:\n\n- `20261214T074050Z-tier1-4126245.log`\n- `20261214T074914Z-tier1-100817.log`\n- `20261214T113545Z-tier1-2645478.log`\n\nThe binary held 3032-3055 MB itself and its child processes 1135-1154 MB, mostly a Go link at 646-659 MB;\nthe dotnet compile held under 300 MB.\nTask `farm-tier1-cmd-lym-oom` kept its compile settings (`-maxcpucount:1`, `DOTNET_gcServer=0`) and left this cause open.\n\n## Design\n\nBring the `cmd/lym` tier1 run under the farm memory limit from the test side:\n\n- Find which `cmd/lym` tests hold the binary's ~3 GB.\n- Find which tests run the Go linker, and bound them.\n  The candidates were found by grep only and are unverified:\n  `crosscompile_test.go`, `main_integration_test.go`, `tierpurity_test.go`, `spawnobservability_test.go`\n  and `treesitterlink_integration_test.go`.\n\nThe run changes no gate config.\nWhen the test-side bound does not get the run under the limit, report the measured figures;\na higher `gate.memory_quit_mb` is then the operator's or orch's decision.\n",
-      "status": "running · Code-Bouncer",
+      "status": "running · Drift-Recheck",
       "created": "2026-12-14T14:05:50Z",
       "revised": "2026-12-14T14:06:33Z",
       "released": "2026-12-14T14:06:36Z",

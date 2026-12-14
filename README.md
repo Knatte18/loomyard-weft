@@ -61,7 +61,7 @@ Owner `neve`
 | T5 | **Sign a release at a production deploy and install a verified release on a receiving machine** | [`release-sign-install`](design-release-sign-install.md)<br>[Sketch](decision-release-sign-install.md) | arras · solid | landing · Finalize | neve | `A [1]` | 3h<br>3h | deploy, farm, gate, cwd, cli, quarry |
 | T6 | **Count a tile taken when an untiled window covers it** | [`kwinplace-untiled-window-covers`](design-kwinplace-untiled-window-covers.md) | darn · light | landing · Finalize | neve | `B [2]` | 39m<br>38m | termwindow |
 | T15 | **Prescribed research follow-up slug exceeds the board's 32-character limit** | [`followup-slug-over-limit`](design-followup-slug-over-limit.md) | darn · light | landing · Finalize | neve | `B [2]` | 3h<br>1h | darn, stencil, board |
-| T19 | **Bring the cmd/lym tier1 test binary under the farm memory limit** | [`cmd-lym-tier1-memory`](design-cmd-lym-tier1-memory.md) | darn · light | Code-Bouncer | neve | `A [1]` | 1h<br>1h | gate, farm |
+| T19 | **Bring the cmd/lym tier1 test binary under the farm memory limit** | [`cmd-lym-tier1-memory`](design-cmd-lym-tier1-memory.md) | darn · light | Drift-Recheck | neve | `A [1]` | 1h<br>1h | gate, farm |
 
 ### Ready (1)
 
