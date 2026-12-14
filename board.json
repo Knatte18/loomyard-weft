@@ -380,6 +380,29 @@
       "body": "## Seen\n\nThe bug note `fabric-pull-spins-after-rev-list` was filed by the intake agent at 08:57:53Z on 2026-12-14,\nunder `beam.triage_cadence: batch`, `triage_quiet_min` 5 and `triage_batch_min` 240.\nNo other covered note was filed after it, and the intake agent concluded at 08:58:24Z.\nThe dobby sent no triage line for it in the next 40 minutes, so the quiet period did not send it;\nit would have waited for the 240-minute cap.\n\n## Idea\n\nA note the intake agent files counts as fresh from its creation, like a note the operator or the orch files:\nthe quiet period sends it, and it never waits as if a run in flight had filed it.\n",
       "created": "2026-12-14T10:49:15Z",
       "revised": "2026-12-14T10:49:15Z"
+    },
+    {
+      "id": 2810,
+      "handle": "T3",
+      "slug": "lang-rust-row",
+      "title": "Add a Rust language row that runs on this machine",
+      "kind": "task",
+      "labels": [
+        "enhancement",
+        "gate",
+        "lenses",
+        "docs"
+      ],
+      "issues": [],
+      "recipe": "darn",
+      "depends_on": [],
+      "isolated": false,
+      "brief": "Rust row, nextest JUnit counter and rustfmt, whole scope; farm and glyphs later",
+      "body": "## Aim\n\nAdd Rust as a language lym runs, starting with a row that runs on this machine.\n`docs/research/harness-gap-survey.md`, section \"Which language to add first\", sizes it and names its parts.\n\n## Scope\n\n- A row in `internal/langtable/languages.yaml` for `.rs`,\n  with `Cargo.toml`, `Cargo.lock` and `rust-toolchain.toml` as build configuration and `target` as a tool path.\n- The `whole` scope, `red_first: none`, `build_cache: none` and `extras: none`.\n- A counter kind that reads `cargo-nextest`'s JUnit output through the JUnit reading the `pytest` and `vitest` counters share.\n- A `rustfmt` formatter kind.\n- A preset, a lens set under `internal/lenses/sets/` and a hub doc, as `docs/languages.md`'s \"Adding a language\" lists.\n\n## Out of scope\n\n- The farm: a rustup toolchain kind and a `cargo-lock` dependency kind come later, as their own task.\n- Narrowing by `cargo metadata`.\n- Plan glyphs: they wait on Rust grammars in quarry, which the quarry hub builds.\n",
+      "created": "2026-12-14T10:54:02Z",
+      "revised": "2026-12-14T10:54:02Z",
+      "released": "2026-12-14T10:54:04Z",
+      "profile": "solid"
     }
   ],
   "prime_owner": "neve",
