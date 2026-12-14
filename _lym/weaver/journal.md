@@ -69,3 +69,18 @@ Reads:
 - `internal/viewcli/header.go`: readHeader, readDaemon, autonomySetter
 - `internal/viewcli/hubs.go` lines 20-66: listHubs and readHub, where a Hub's seams are filled
 - `internal/viewcli/header_linux_integration_test.go`: pollUntil and the header test, which holds a child in flight with the board write lock
+
+## Batch 09-hubview-farm-panel, attempt 1
+
+Card 9 is done with the planned names; card and batch gate passed (tier2 and up did not run).
+A hub switch is a row with an empty kind in actionTable; onMachine marks one that takes the form field machine and keys as throttle:<machine>.
+The farm listener names its connected farm by host name, not by the paired record's host-port:
+the farm panel gives the queue to the only paired machine, else to the one whose SSH host matches, else shows it on a line of its own.
+startBuiltServer now appends the caller's env last, so a test can name the server with LYM_STRAND_NAME.
+internal/testkit/sshkit.Isolated is linux-only; the package's doc.go carries no build tag.
+
+Reads:
+- `internal/hubview/farm.go`: FarmFacts, FarmMachineRow, the farm panel, readFarmState and switchStatus
+- `internal/hubview/actions.go`: actionTable, checkAction with its switch path, throttleKey and childEnv
+- `internal/viewcli/hubs.go` lines 20-70: listHubs and readHub, where a Hub's seams are filled; readHub takes the state dir
+- `internal/viewcli/farm_linux_integration_test.go`: pairFarmMachine through the real verbs and the farm panel test

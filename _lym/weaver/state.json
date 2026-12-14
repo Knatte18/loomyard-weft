@@ -1,7 +1,7 @@
 {
   "runGuid": "77e45a39fbc1c05933d2011494250268",
   "planRecordsCommit": "415fef14af7663a0f38193d8ab6a1be5e89ecf5c",
-  "planFingerprint": "97efe6844ae24c56c6a00e1fff6c1630d44f386ee79b799032eff1fcfd736bf7",
+  "planFingerprint": "bab4cf7b9db0fefd99cfa4810744b4b869e865e20cd697231f74736c3f974458",
   "planFileHashes": {
     "00-overview.md": "0bab0ab1a7add1b5024f6e5ee41e9cde3db49053a3bff191630d7a6ecdee2983",
     "01-runproc-view-action-role.md": "2240312486062c6465a8febe0ad8b2ad87f2ef4e4752ec103538916b4ede3f8a",
@@ -12,9 +12,9 @@
     "06-anchor-waits-for-view-actions.md": "0ff30fdfb8beb930ab6cdbf372fc727a67a09e941f935cd398e9d489f4ef91c0",
     "07-hubview-action-runner.md": "a491ca2248f2323f422e2cf71c959d64dbcdcab649e556b6c9702caf6e612e9b",
     "08-hubview-header-and-switches.md": "41d5274356d2ee2507df6694d6a19777db06ee483cd7f60ebc724ebd9532ce7d",
-    "09-hubview-farm-panel.md": "27946a469e4b1b0dcdfc3ad96d555e570cebfdfca866144cb838d47e98920af7",
+    "09-hubview-farm-panel.md": "76e6086d9d38849445a008e9f7f99dc09dfdf7f15f8476aa6f2ba9fe1e2b32e6",
     "10-hubview-runs-owned-elsewhere.md": "df9d32f5ad0f7ff9ce6fe6290dfa00a38fd1b14d367badc17ef18960f3885f8a",
-    "11-hubview-dev-mode.md": "acff3c24a44be5cfedca8781c63c24b70948640ec7ce6409b291b70fd1b21105"
+    "11-hubview-dev-mode.md": "4516b0b6318199392756417ab97db4a723748a0087463d9bae6cd5db920d6fa4"
   },
   "planOverviewFrameHash": "3eaede0fd2721523185ab4cda3cfc1e8943a91820c42740e1e1714d9be98cff4",
   "partition": [
@@ -288,7 +288,7 @@
         "09-hubview-farm-panel"
       ],
       "profile": "dag",
-      "estimate": 199976,
+      "estimate": 200684,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -304,15 +304,15 @@
         },
         "position": 6,
         "startup": 78600,
-        "read_union": 38168,
+        "read_union": 38876,
         "cards": [
           {
             "card": 9,
             "card_text": 1236,
             "reads": {
-              "file:docs/hub-view.md": 2052,
-              "file:internal/hubview/doc.go": 492,
-              "file:internal/hubview/static/view.css": 2316,
+              "file:docs/hub-view.md": 2424,
+              "file:internal/hubview/doc.go": 564,
+              "file:internal/hubview/static/view.css": 2580,
               "file:internal/viewconfig/template.yaml": 72,
               "package:docs": 2000,
               "package:internal/gatecli": 2000,
@@ -342,7 +342,7 @@
         "10-hubview-runs-owned-elsewhere"
       ],
       "profile": "dag",
-      "estimate": 154598,
+      "estimate": 154970,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -358,13 +358,13 @@
         },
         "position": 7,
         "startup": 78600,
-        "read_union": 26816,
+        "read_union": 27188,
         "cards": [
           {
             "card": 10,
             "card_text": 744,
             "reads": {
-              "file:docs/hub-view.md": 2052,
+              "file:docs/hub-view.md": 2424,
               "file:internal/hubview/templates/inbox.html": 900,
               "file:internal/pairteardown/doc.go": 3120,
               "package:docs": 2000,
@@ -389,7 +389,7 @@
         "11-hubview-dev-mode"
       ],
       "profile": "dag",
-      "estimate": 313460,
+      "estimate": 314516,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -405,15 +405,16 @@
         },
         "position": 8,
         "startup": 78600,
-        "read_union": 24656,
+        "read_union": 25712,
         "cards": [
           {
             "card": 11,
             "card_text": 1548,
             "reads": {
-              "file:docs/hub-view.md": 2052,
-              "file:internal/hubview/doc.go": 492,
-              "file:internal/hubview/templates/frame.html": 456,
+              "file:docs/hub-view.md": 2424,
+              "file:internal/hubview/doc.go": 564,
+              "file:internal/hubview/templates/frame.html": 468,
+              "file:internal/hubview/templates/header.html": 600,
               "file:internal/viewcli/doc.go": 108,
               "package:docs": 2000,
               "package:internal/hubview": 2000,
@@ -578,6 +579,38 @@
       "cardShas": [
         "d73ac5bdd99db779295b5750bed61d17b5c22a3d"
       ]
+    },
+    "9": {
+      "slug": "hubview-farm-panel",
+      "cards": [
+        "09-hubview-farm-panel"
+      ],
+      "cardHashes": {
+        "09-hubview-farm-panel": "76e6086d9d38849445a008e9f7f99dc09dfdf7f15f8476aa6f2ba9fe1e2b32e6"
+      },
+      "startSha": "d73ac5bdd99db779295b5750bed61d17b5c22a3d",
+      "kind": "strand",
+      "spawnedAt": "2026-12-14T18:19:40Z",
+      "begunAt": "2026-12-14T18:19:40Z",
+      "endedAt": "2026-12-14T18:27:53Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "09-hubview-farm-panel",
+        "status": "done",
+        "head_sha": "5a41d1e646bc69cefefcbde8b2da488889bcc075",
+        "deviations": [
+          "internal/hubview/actions.go",
+          "internal/hubview/farm.go",
+          "internal/hubview/gateruns.go",
+          "internal/viewcli/actions_linux_integration_test.go",
+          "internal/viewcli/farm.go",
+          "internal/viewcli/farm_linux_integration_test.go"
+        ]
+      },
+      "cardShas": [
+        "5a41d1e646bc69cefefcbde8b2da488889bcc075"
+      ]
     }
   },
   "attempts": [
@@ -630,6 +663,16 @@
       "strandName": "ly:hub-view-actions:weaver",
       "outcome": "done",
       "beganAt": "2026-12-14T18:12:33Z"
+    },
+    {
+      "batch": 9,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/hub-view-actions/_lym/weaver/reports/09-hubview-farm-panel-a1.yaml",
+      "strandGuid": "be1a067f7ad7a4b792320846dd7b02fa",
+      "strandName": "ly:hub-view-actions:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-14T18:19:40Z"
     }
   ],
   "batchEnds": {
@@ -637,7 +680,8 @@
     "3": "2b19f3c711b0e9d4e828e359297ea46ec2daa2bf",
     "6": "4ff962d60b0ceb46a87584595e8685fe5fb924a5",
     "7": "7bbbadc9adce04c5b63621e94aca42b942234b79",
-    "8": "d73ac5bdd99db779295b5750bed61d17b5c22a3d"
+    "8": "d73ac5bdd99db779295b5750bed61d17b5c22a3d",
+    "9": "5a41d1e646bc69cefefcbde8b2da488889bcc075"
   },
-  "lastEnd": "d73ac5bdd99db779295b5750bed61d17b5c22a3d"
+  "lastEnd": "5a41d1e646bc69cefefcbde8b2da488889bcc075"
 }

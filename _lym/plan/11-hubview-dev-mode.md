@@ -38,7 +38,7 @@
 - `internal/hubview#inboxPanel.Render`
 - `internal/hubview#hubsPanel.Render`
 - `internal/hubview#gateRunsPanel.Render`
-- `plan:internal/hubview#farmPanel.Render`
+- `internal/hubview#farmPanel.Render`
 - `internal/hubview#Server.serveHeader`
 - `internal/hubview#Server.serveAutonomy`
 - `internal/hubview#lifecycle`

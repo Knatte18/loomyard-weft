@@ -1,15 +1,15 @@
 # Card 9 — the farm panel with its throttle, farm and placement switches
 
 **Create:**
-- `plan:internal/hubview#FarmFacts` -> `type FarmFacts struct`
-- `plan:internal/hubview#FarmMachineRow` -> `type FarmMachineRow struct`
-- `plan:internal/hubview#farmPanel` -> `type farmPanel struct{}`
-- `plan:internal/hubview#farmPanel.Smallest` -> `func (farmPanel) Smallest() Size`
-- `plan:internal/hubview#farmPanel.Render` -> `func (farmPanel) Render(w io.Writer, request PanelRequest) error`
-- `plan:internal/hubview#throttleDurations` -> `var throttleDurations = []time.Duration{}`
-- `plan:internal/viewcli#readFarm` -> `func readFarm(prime *lymcwd.Location, stateDir string) (hubview.FarmFacts, error)`
-- `plan:internal/viewcli#TestViewFarm_SwitchesRunTheirVerbsAndAHungChildEnds` -> `func TestViewFarm_SwitchesRunTheirVerbsAndAHungChildEnds(t *testing.T)`
-- `plan:internal/testkit/sshkit#Isolated` -> `func Isolated(tb testing.TB, installed string) (program, pathEntry string)`
+- `internal/hubview#FarmFacts`
+- `internal/hubview#FarmMachineRow`
+- `internal/hubview#farmPanel`
+- `internal/hubview#farmPanel.Smallest`
+- `internal/hubview#farmPanel.Render`
+- `internal/hubview#throttleDurations`
+- `internal/viewcli#readFarm`
+- `internal/viewcli#TestViewFarm_SwitchesRunTheirVerbsAndAHungChildEnds`
+- `internal/testkit/sshkit#Isolated`
 - `internal/hubview/templates/farm.html`
 
 **Edit:**
