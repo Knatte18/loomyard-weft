@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T15:33:58Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T15:43:24Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T2 lym-farm-serve
@@ -781,7 +781,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 15:48 board-write by ly:orch: changed F1 cross-hub-depends-on: body, title
 - 12-13 15:45 board-write by ly:orch: changed F1 cross-hub-depends-on: body
 - 12-13 15:45 board-write by ly:orch: changed F1 cross-hub-depends-on: body
-- 12-13 15:38 board-write by ly:orch: created F1 cross-hub-depends-on (note)
 
 ## tent-git-writes-via-broker
 
@@ -840,16 +839,9 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-13 16:05 landing by ly:DOBBY: account-links-tent-guard: landed as e524d51a757e
 
-## sandbox-hub-writes-from-runs
-
-- 12-13 15:41 landing by ly:DOBBY: sandbox-hub-writes-from-runs: landed as 42697e5dbd2d
-
-## usage-records-per-fork
-
-- 12-13 15:39 landing by ly:DOBBY: usage-records-per-fork: landed as ee76369b3356
-
 ## Events with no entry
 
+- 12-14 15:43 board-write by operator: removed T15 followup-slug-over-limit; removed T6 kwinplace-untiled-window-covers; removed T4 user-note-only-when-actionable
 - 12-14 15:33 board-write by operator: changed T8 rust-gate-scope-narrowing: depends_on; changed T3 hub-view-now: depends_on; removed U2 hostgit-policy-approve; removed T16 scoping-whole-tree-tier2; removed T17 review-misses-later-ruling; removed T2 hub-view-frame
 - 12-14 15:14 board-write by operator: changed T19 cmd-lym-tier1-memory: depends_on; removed T13 farm-tier1-cmd-lym-oom
 - 12-14 15:00 board-write by operator: changed T6 kwinplace-untiled-window-covers: depends_on; removed T20 creel-smoke-load-timeouts; removed T4 kwinplace-log-placed-outcome
@@ -977,5 +969,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 16:16 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-13 16:07 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-13 16:05 board-write by operator: changed R2 area-trial-lyt: depends_on; removed T4 account-links-tent-guard
-- 12-13 15:39 board-write by operator: removed T1 usage-records-per-fork; removed T6 sandbox-hub-writes-from-runs
 
