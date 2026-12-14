@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-12-14T15:01:07Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/kwinplace-untiled-window-covers/_lym/landing/summary.md",
+      "at": "2026-12-14T15:08:22Z",
+      "started_at": "2026-12-14T15:01:07Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-14T15:03:59.111062245Z",
+          "end": "2026-12-14T15:03:59.126161697Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-14T15:03:59.183927977Z",
+          "end": "2026-12-14T15:08:20.05823992Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-14T15:08:20.143620139Z",
+          "end": "2026-12-14T15:08:20.771604235Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-14T15:08:20.873716271Z",
+          "end": "2026-12-14T15:08:21.050462626Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-14T15:08:21.146137241Z",
+          "end": "2026-12-14T15:08:21.146497796Z"
+        }
+      ]
     }
   ],
   "product": {
