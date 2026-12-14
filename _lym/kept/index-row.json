@@ -1,0 +1,16 @@
+{
+  "slug": "hub-view-now-followup-802cd0",
+  "handle": "T4",
+  "title": "Test viewcli's A5 pull-request read end to end",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "28dabdb571c57901b17636154a37843601f7abb1",
+  "landing_time": "2026-12-14T17:02:17Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
