@@ -848,6 +848,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-14 16:31 settle by ly:triage: the triage agent settled its line: tasks made: `dev-lym-static-farm` (`dev-lym-static-farm`); notes skipped: none; notes waiting: none; notes gone: none, because B1 is a single bug note in tools/deploy whose fix it describes, so it became a draft darn task with profile light; no release and no depends_on.
 - 12-14 16:31 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 - 12-14 16:25 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `release-trust-hand-steps`; notes waiting: none; notes gone: none, because release-trust-hand-steps is a user note of hand steps only the operator can take on their machines, so I set triage_skip on it and made no task.
 - 12-14 16:24 settle by ly:triage: the triage agent settled its line: tasks made: `hub-view-now-followup-802cd0` (`hub-view-now-followup-802cd0`); notes skipped: none; notes waiting: none; notes gone: none, because Made E2 (now T4) a draft motif task of its own, profile light, because its body says a decision on PATTERN-github-auth is needed before any code. The code it tests, internal/viewcli/runs.go, is not in this worktree yet and comes from run hub-view-now (T3), so the orch should set depends_on to it.
