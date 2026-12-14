@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T13:16:03Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T13:16:13Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## S1 hub-view
@@ -811,6 +811,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-14 13:16 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-14 13:09 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-14 13:05 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `rust-gate-plan-glyphs`; notes gone: none, because rust-gate-plan-glyphs carries depends_on qry:rust-verbs-docs, so it joins no group; no task was made and nothing was written to the board.
 - 12-14 13:04 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `rust-gate-plan-glyphs`; notes gone: none, because rust-gate-plan-glyphs carries depends_on qry:rust-verbs-docs, so it joins no group; I made no task and wrote nothing to the board.
