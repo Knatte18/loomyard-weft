@@ -31,6 +31,12 @@ without slowing the broker tests that wait out the cap.
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-14): No test seam: the smoke-test timeouts show only under a loaded tier-2 run
+
+Decision: The fix raises the writer and Master roles' keep-warm cap to 30 s in the git-shim and merge smoke tests, keeps the broker caller's 5 s cap, and adds no test that reproduces the load.
+
+Rationale: The trace shows the brokered git path slow under load, not stalled: idle commits take about 200 ms, failures fell on three separate daemon paths and the daemon log shows each op served. The failures appear only under a loaded tier-2 run, which no test reproduces deterministically, and the changed tests pass on an idle machine.
+
 ## Constraints
 
 ## Auto-mode assumptions
