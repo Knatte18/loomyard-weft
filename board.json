@@ -334,6 +334,24 @@
       "created": "2026-12-14T07:13:30Z",
       "revised": "2026-12-14T08:36:51Z",
       "filed_by": "farm-tier2-after-throttle"
+    },
+    {
+      "id": 2806,
+      "handle": "U2",
+      "slug": "hostgit-policy-approve",
+      "title": "Copy and approve the host-git tenter policy for this hub",
+      "kind": "note",
+      "labels": [
+        "user",
+        "fabric"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "Since 8b174ba86, a tented merge step (`lym fabric merge-in`, `merge-stage`, `merge --continue`, `merge --abort`)\nand Master's `lym webster reset --to report-head` run on the host under the host-git tenter policy.\nUntil that policy is in place for this hub, each of them refuses with nothing changed, naming the copy and the approval.\n\nThe operator's step, from a host shell on each machine that runs this hub's tented sessions:\n\n1. Copy `internal/tenting/hostgitpolicy/grants.yaml` from lym's repository into the hub's config directory\n   under `tenter-git` in lym's per-user state directory, named by the hash of the hub's path\n   (`tenting.HostGitConfigDir`); the refusal names the exact path.\n2. Approve it with `lym tenter approve`, run with `TENTER_CONFIG_DIR` naming that directory.\n\nClose this note done once a tented merge step or Master reset on this hub passes.\n",
+      "created": "2026-12-14T08:39:13Z",
+      "revised": "2026-12-14T08:39:13Z"
     }
   ],
   "prime_owner": "neve",
