@@ -1,7 +1,18 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T11:59:13Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T11:59:19Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## tent-prime-claude-settings-read
+
+- 12-14 11:59 landing by ly:DOBBY: tent-prime-claude-settings-read: landed as 1a67c514df49
+- 12-14 11:26 run-start by ly:DOBBY: started the run's first pass
+- 12-14 11:25 run-start by ly:DOBBY: started the run's first pass
+- 12-14 06:55 board-write by ly:orch: changed T2 tent-prime-claude-settings-read: body
+- 12-13 19:45 board-write by ly:orch: changed T2 tent-prime-claude-settings-read: body, title
+- 12-13 19:43 board-write by ly:orch: changed T2 tent-prime-claude-settings-read: body
+- 12-13 19:42 board-write by ly:orch: changed T2 tent-prime-claude-settings-read: released, status draft → none
+- 12-13 19:42 board-write by ly:orch: created T2 tent-prime-claude-settings-read (task)
 
 ## burler-git-tag-list-mutating
 
@@ -110,16 +121,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 11:05 board-write by ly:orch: changed F4 lym-peer-mesh: body
 - 12-14 11:04 board-write by ly:orch: changed F4 lym-peer-mesh: body
 - 12-14 09:36 board-write by ly:orch: created F4 lym-peer-mesh (note)
-
-## tent-prime-claude-settings-read
-
-- 12-14 11:26 run-start by ly:DOBBY: started the run's first pass
-- 12-14 11:25 run-start by ly:DOBBY: started the run's first pass
-- 12-14 06:55 board-write by ly:orch: changed T2 tent-prime-claude-settings-read: body
-- 12-13 19:45 board-write by ly:orch: changed T2 tent-prime-claude-settings-read: body, title
-- 12-13 19:43 board-write by ly:orch: changed T2 tent-prime-claude-settings-read: body
-- 12-13 19:42 board-write by ly:orch: changed T2 tent-prime-claude-settings-read: released, status draft → none
-- 12-13 19:42 board-write by ly:orch: created T2 tent-prime-claude-settings-read (task)
 
 ## tent-git-shim-broker
 
