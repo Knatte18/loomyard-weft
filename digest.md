@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T14:24:45Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T14:24:58Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## tent-mail-to-own-orch
 
+- 12-14 14:24 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-14 14:24 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling F2: keep the narrowing; a tented sender's post, reply or forward reaches its own hub's orch, while an inject (which types text or a command straight into the unconfined orch's turn) stays refused, its text form pointed at a post. Round 1 has no BLOCKING finding and no red gate; F1, F3, F4 are fixed in 29ecf0c73, d1e746579, 870b8102e.
 - 12-14 13:58 run-start by ly:DOBBY: started the run's first pass
 - 12-14 13:58 board-write by ly:orch: changed T4 tent-mail-to-own-orch: released, status draft → none, because triage made it a light darn task; no open task changes creelengine
