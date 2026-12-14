@@ -92,6 +92,17 @@
       "routed_to": "Run-Shed",
       "reason": "child awaiting → running at Code-Burler-Review",
       "machine": "neve"
+    },
+    {
+      "producer": "Run-Shed",
+      "outcome": "stuck",
+      "output": "child running → blocked at Finalize",
+      "at": "2026-12-14T14:43:48Z",
+      "started_at": "2026-12-14T14:43:48Z",
+      "budget_exempt": true,
+      "routed_to": "Run-Shed",
+      "reason": "child running → blocked at Finalize",
+      "machine": "neve"
     }
   ]
 }
