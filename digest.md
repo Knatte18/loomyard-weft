@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T10:56:02Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T10:56:03Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E2 hub-view-farm-state
+
+- 12-14 10:56 board-write by ly:triage: changed E2 hub-view-farm-state: triage_skip, because triage agent: note hub-view-farm-state has nothing to build until the hub view is built (skip rule: not for now)
+- 12-13 19:52 board-write by ly:orch: renamed board-page-farm-state to hub-view-farm-state
 
 ## T4 triage-intake-note-quiet
 
@@ -214,10 +219,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 17:31 board-write by ly:orch: changed T13 triage-agent-bundle-title: profile none → light, recipe none → darn
 - 12-13 17:31 board-write by ly:orch: changed T13 triage-agent-bundle-title: depends_on, handle B1 → T13, kind note → task, status none → draft
 - 12-13 17:31 board-write by ly:orch: created B1 triage-agent-bundle-title (note)
-
-## E2 hub-view-farm-state
-
-- 12-13 19:52 board-write by ly:orch: renamed board-page-farm-state to hub-view-farm-state
 
 ## E2 board-page-farm-state
 
