@@ -1,7 +1,27 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T12:39:08Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T12:39:14Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## tent-git-grants-drop
+
+- 12-14 12:39 landing by ly:DOBBY: tent-git-grants-drop: landed as 38da69d6aaea
+- 12-14 12:25 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-14 12:25 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-14 12:25 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-14 12:25 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F4: option (a). The board entry's operator decision (2026-12-13) asks only that D9's own probes and the prime refusal never refuse a not-enforced start, which checkStart already does; the remaining refusal comes from the pre-existing userStateDir guard, whose lift is the board note tenting-na-without-landlock's work (it depends on this task). The fixer only rewords the comment of the TestTentReach row ALaunchThatCanWriteTheCodeStoresRefsWithoutLandlockStarts to say it pins the lift of D9's probes, not a start a real host without Landlock makes. Continue so round 2 reviews the F1-F5 fix commits.
+- 12-14 11:36 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-14 11:36 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-14 11:28 settle by ly:AUTONOMY: relayed ly:orch's answer to question #7980 to ly:tent-git-grants-drop:darn, because the orch answered the forward of the question
+- 12-14 11:28 board-write by operator: replaced the decision record of T7 tent-git-grants-drop
+- 12-14 11:28 settle by ly:orch: decision add: Wait for T2 before the tenter v0.6.0 bump, because Narrower reading: A and C widen this run's scope with T2's hub_dir change, which the record and entry do not name; T2 is already writing code.
+- 12-14 11:27 settle by ly:AUTONOMY: handed question #7980 on to ly:orch, because the answerer escalated: The records do not choose between A, B and C. - A and C widen the run's scope. D8 adds only the `git_shim_dir` placeholder and grant and drops the three git grants; neither the decision record nor entry T7 names `hub_dir` or a `[read]` grant on the hub directory. Entry T2 (`tent-prime-claude-settings-read`) holds that change and its test. - B, and the ordering behind A, need a view across runs: they depend on T2's state and on which run lands first. T2's board status is `starting · Open-IDE`. Neither T7 nor T2 lists the other in `depends_on`. - The record leaves the clash open. Under Open risks it says "The run bumps `go.mod` to v0.6.0", and D8 requires the policy to parse equal to tenter's test data at the version `go.mod` requires. It does not mention that v0.6.0 also carries the `hub_dir` change. T2's entry says it bumps `go.mod` to v0.5.1, which it says holds f13f2ab. Not verified: the writer's claim that every tenter version holding D8's grant change also holds f13f2ab. The writer asked for the call to be recorded with `lym loom decision add`; no decision is recorded by this answerer. The writer recommends A if T2 has written no code yet, else B.
+- 12-14 11:27 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
+- 12-14 11:27 settle by ly:AUTONOMY: started an answerer for question #7980 from ly:tent-git-grants-drop:darn, because the answerer-start row gives lym the start at the run's level
+- 12-14 11:25 run-start by ly:DOBBY: started the run's first pass
+- 12-14 07:41 board-write by ly:orch: changed T7 tent-git-grants-drop: record_body_sha256; replaced the decision record of T7 tent-git-grants-drop
+- 12-13 20:02 board-write by ly:orch: changed T7 tent-git-grants-drop: body
+- 12-13 16:57 board-write by ly:orch: changed T7 tent-git-grants-drop: depends_on
 
 ## farm-two-machine-builds
 
@@ -41,25 +61,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## T10 farm-release-swap
 
 - 12-14 12:33 board-write by ly:orch: changed T10 farm-release-swap: depends_on
-
-## tent-git-grants-drop
-
-- 12-14 12:25 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-14 12:25 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-14 12:25 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-14 12:25 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F4: option (a). The board entry's operator decision (2026-12-13) asks only that D9's own probes and the prime refusal never refuse a not-enforced start, which checkStart already does; the remaining refusal comes from the pre-existing userStateDir guard, whose lift is the board note tenting-na-without-landlock's work (it depends on this task). The fixer only rewords the comment of the TestTentReach row ALaunchThatCanWriteTheCodeStoresRefsWithoutLandlockStarts to say it pins the lift of D9's probes, not a start a real host without Landlock makes. Continue so round 2 reviews the F1-F5 fix commits.
-- 12-14 11:36 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-14 11:36 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-14 11:28 settle by ly:AUTONOMY: relayed ly:orch's answer to question #7980 to ly:tent-git-grants-drop:darn, because the orch answered the forward of the question
-- 12-14 11:28 board-write by operator: replaced the decision record of T7 tent-git-grants-drop
-- 12-14 11:28 settle by ly:orch: decision add: Wait for T2 before the tenter v0.6.0 bump, because Narrower reading: A and C widen this run's scope with T2's hub_dir change, which the record and entry do not name; T2 is already writing code.
-- 12-14 11:27 settle by ly:AUTONOMY: handed question #7980 on to ly:orch, because the answerer escalated: The records do not choose between A, B and C. - A and C widen the run's scope. D8 adds only the `git_shim_dir` placeholder and grant and drops the three git grants; neither the decision record nor entry T7 names `hub_dir` or a `[read]` grant on the hub directory. Entry T2 (`tent-prime-claude-settings-read`) holds that change and its test. - B, and the ordering behind A, need a view across runs: they depend on T2's state and on which run lands first. T2's board status is `starting · Open-IDE`. Neither T7 nor T2 lists the other in `depends_on`. - The record leaves the clash open. Under Open risks it says "The run bumps `go.mod` to v0.6.0", and D8 requires the policy to parse equal to tenter's test data at the version `go.mod` requires. It does not mention that v0.6.0 also carries the `hub_dir` change. T2's entry says it bumps `go.mod` to v0.5.1, which it says holds f13f2ab. Not verified: the writer's claim that every tenter version holding D8's grant change also holds f13f2ab. The writer asked for the call to be recorded with `lym loom decision add`; no decision is recorded by this answerer. The writer recommends A if T2 has written no code yet, else B.
-- 12-14 11:27 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-14 11:27 settle by ly:AUTONOMY: started an answerer for question #7980 from ly:tent-git-grants-drop:darn, because the answerer-start row gives lym the start at the run's level
-- 12-14 11:25 run-start by ly:DOBBY: started the run's first pass
-- 12-14 07:41 board-write by ly:orch: changed T7 tent-git-grants-drop: record_body_sha256; replaced the decision record of T7 tent-git-grants-drop
-- 12-13 20:02 board-write by ly:orch: changed T7 tent-git-grants-drop: body
-- 12-13 16:57 board-write by ly:orch: changed T7 tent-git-grants-drop: depends_on
 
 ## fabric-pull-spins-after-rev-list
 
