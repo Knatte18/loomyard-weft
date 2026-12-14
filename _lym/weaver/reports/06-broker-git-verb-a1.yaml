@@ -1,0 +1,20 @@
+status: OK
+head_sha: 562e734229129a568a84f67dbe65d0748aa0a3ca
+journal: |
+  Card 6 is committed and the batch gate passed; nothing was renamed. tier2 did not run.
+  The shim (card 8) builds its client with creelcli.GitBroker(location) and calls Client.Git(strandbroker.GitRequest),
+  which answers GitAnswer{ExitCode, Stdout, Stderr} with a nil error for a git command that fails.
+  A refusal or an unreachable daemon is the error.
+  Card 11's tier2 test is the first to exercise the handler's git path and the daemon's log line
+  "strand broker: served a git operation".
+reads:
+  - path: "internal/creelcli/brokerdial.go"
+    holds: "BrokerDial and GitBroker, the broker client for a hub"
+  - path: "internal/strandbroker/client.go"
+    lines: "90-112"
+    holds: "Client.Git"
+  - path: "internal/strandbroker/request.go"
+    lines: "26-49"
+    holds: "GitRequest and GitAnswer"
+  - path: "internal/strandbroker/handler.go"
+    holds: "Serve's git path, gitFacts, hostGitOpOf, runGit and logGitServed"

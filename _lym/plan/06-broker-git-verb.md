@@ -1,13 +1,13 @@
 # Card 6 — broker-git-verb
 
 **Create:**
-- `plan:internal/creelengine#VerbBrokerGit` -> `const VerbBrokerGit = "broker-git"`
-- `plan:internal/creelengine#afterAcceptWayForward` -> `func afterAcceptWayForward(verb string) string`
-- `plan:internal/strandbroker#Handler.gitFacts` -> `func (h *Handler) gitFacts(caller Record, facts *Facts, req Request) (*fabricengine.HostGit, *lymcwd.Location, error)`
-- `plan:internal/strandbroker#Handler.runGit` -> `func (h *Handler) runGit(action Action, host *fabricengine.HostGit, location *lymcwd.Location, facts Facts) Answer`
-- `plan:internal/strandbroker#hostGitOpOf` -> `func hostGitOpOf(req *GitRequest) fabricengine.HostGitOp`
-- `plan:internal/strandbroker#Client.Git` -> `func (c *Client) Git(req GitRequest) (GitAnswer, error)`
-- `plan:internal/creelcli#GitBroker` -> `func GitBroker(location *lymcwd.Location) (*strandbroker.Client, error)`
+- `internal/creelengine#VerbBrokerGit`
+- `internal/creelengine#afterAcceptWayForward`
+- `internal/strandbroker#Handler.gitFacts`
+- `internal/strandbroker#Handler.runGit`
+- `internal/strandbroker#hostGitOpOf`
+- `internal/strandbroker#Client.Git`
+- `internal/creelcli#GitBroker`
 
 **Edit:**
 - `internal/creelengine#IsBrokerVerb`

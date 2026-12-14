@@ -47,3 +47,18 @@ Reads:
 - `internal/strandbroker/request.go` lines 12-50: the broker verbs with VerbGit, GitRequest and GitAnswer
 - `internal/strandbroker/handler.go` lines 45-130: the handler's call of Decide, brokerVerbOf and the dispatch by verb
 - `internal/fabricengine/hostgitrequest.go` lines 27-96: HostGitOpKind, HostGitOp, HostGitFacts and HostGitResult
+
+## Batch 06-broker-git-verb, attempt 1
+
+Card 6 is committed and the batch gate passed; nothing was renamed. tier2 did not run.
+The shim (card 8) builds its client with creelcli.GitBroker(location) and calls Client.Git(strandbroker.GitRequest),
+which answers GitAnswer{ExitCode, Stdout, Stderr} with a nil error for a git command that fails.
+A refusal or an unreachable daemon is the error.
+Card 11's tier2 test is the first to exercise the handler's git path and the daemon's log line
+"strand broker: served a git operation".
+
+Reads:
+- `internal/creelcli/brokerdial.go`: BrokerDial and GitBroker, the broker client for a hub
+- `internal/strandbroker/client.go` lines 90-112: Client.Git
+- `internal/strandbroker/request.go` lines 26-49: GitRequest and GitAnswer
+- `internal/strandbroker/handler.go`: Serve's git path, gitFacts, hostGitOpOf, runGit and logGitServed
