@@ -1,0 +1,17 @@
+{
+  "slug": "tent-git-shim-broker",
+  "handle": "T6",
+  "title": "Send a tented session's git writes through a git shim and a typed broker request",
+  "recipe": "arras",
+  "parent_branch": "main",
+  "landing_commit": "9f75b673558100a8c19f813773db64e7be20a7ca",
+  "landing_time": "2026-12-14T11:25:12Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
