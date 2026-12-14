@@ -1,6 +1,6 @@
 # Dependency-Await halts failed when a held board lock defers a push
 
-`dependency-await-board-lock` · Task · bug, loom, board · running · Darn-Write
+`dependency-await-board-lock` · Task · bug, loom, board · running · Code-Bouncer
 
 Imported from [issue #460](https://github.com/Knatte18/loomyard/issues/460).
 
