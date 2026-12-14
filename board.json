@@ -595,7 +595,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Problem\n\nThe shipped board policy (`internal/heddleengine/board-policy.md`, Notes) files a `user` note for a step only the operator can take,\nand lets an entry wait on it through `depends_on`, even while the step itself waits on another entry.\nSuch a note stands in the operator's list (`lym board list --text --label user`) while there is nothing they can do yet.\n\n## Design\n\nThe operator's rule for every hub (operator, 2026-12-14):\na `user` note is always a task for the operator, a step they can take now, and it stands on the board only while that holds.\n\n- A step that waits on another entry is filed once that entry lands, never before, with no `depends_on` of its own.\n- An entry that must wait on that step is parked until the step's note is filed,\n  its park reason naming the step and the entry it waits on.\n- Close a `user` note done on the operator's word that the step is taken, or once the step shows done.\n\nRewrite the `user` note bullet of the shipped board policy to say this, in one place,\nand bring every shipped stencil that tells an agent to file a `user` note, such as the triage agent's, into line with it.\n",
-      "status": "running · Darn-Write",
+      "status": "running · Describe",
       "created": "2026-12-14T15:23:56Z",
       "revised": "2026-12-14T15:23:56Z",
       "released": "2026-12-14T15:23:58Z",

@@ -1,6 +1,6 @@
 # File a user note only for a step the operator can take now
 
-`user-note-only-when-actionable` · Task · enhancement, heddle, board · running · Darn-Write
+`user-note-only-when-actionable` · Task · enhancement, heddle, board · running · Describe
 
 ## Problem
 
