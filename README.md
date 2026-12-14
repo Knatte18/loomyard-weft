@@ -60,7 +60,7 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | F2 |  | **Run untented with tenting n/a on a machine without Landlock, and switch tenting in Reed** | [`tenting-na-without-landlock`](design-tenting-na-without-landlock.md) | T7 |  | 14h<br>14h | shuttle, reed |
 
-## [P0 Root: entries under no project](project-root.md) (10)
+## [P0 Root: entries under no project](project-root.md) (11)
 
 Owner `neve`
 
@@ -95,11 +95,12 @@ Owner `neve`
 | --- | --- | --- | --- | --- | --- | --- |
 | B1 |  | **Send an intake-filed note to triage after the quiet period**<br>• A note the intake agent filed waited past triage_quiet_min with no line | [`triage-intake-note-quiet`](design-triage-intake-note-quiet.md) |  | 4m<br>4m | board, orch |
 
-### Enhancements (2)
+### Enhancements (3)
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | E2 |  | **Show the farm state and its throttle toggle in the hub view** | [`hub-view-farm-state`](design-hub-view-farm-state.md) |  |  | 15h<br>15h | board, farm |
+| E3 |  | **Drop the immediate triage cadence**<br>• batch with the quiet period covers what immediate gave | [`triage-drop-immediate`](design-triage-drop-immediate.md) |  |  | 0m<br>0m | dobby, config |
 | E4 |  | **Grant loomyard tented agents its sandbox hubs** | [`loomyard-tenter-grants-lyt`](design-loomyard-tenter-grants-lyt.md) | R2 |  | 19h<br>18h | shuttle |
 
 ### Features (2)

@@ -41,11 +41,12 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- | --- |
 | B1 |  | **Send an intake-filed note to triage after the quiet period**<br>• A note the intake agent filed waited past triage_quiet_min with no line | [`triage-intake-note-quiet`](design-triage-intake-note-quiet.md) |  | 4m<br>4m | board, orch |
 
-## Enhancements (2)
+## Enhancements (3)
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | E2 |  | **Show the farm state and its throttle toggle in the hub view** | [`hub-view-farm-state`](design-hub-view-farm-state.md) |  |  | 15h<br>15h | board, farm |
+| E3 |  | **Drop the immediate triage cadence**<br>• batch with the quiet period covers what immediate gave | [`triage-drop-immediate`](design-triage-drop-immediate.md) |  |  | 0m<br>0m | dobby, config |
 | E4 |  | **Grant loomyard tented agents its sandbox hubs** | [`loomyard-tenter-grants-lyt`](design-loomyard-tenter-grants-lyt.md) | R2 |  | 19h<br>18h | shuttle |
 
 ## Features (2)

@@ -403,6 +403,25 @@
       "revised": "2026-12-14T10:54:02Z",
       "released": "2026-12-14T10:54:04Z",
       "profile": "solid"
+    },
+    {
+      "id": 2811,
+      "handle": "E3",
+      "slug": "triage-drop-immediate",
+      "title": "Drop the immediate triage cadence",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "dobby",
+        "config"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "batch with the quiet period covers what immediate gave",
+      "body": "## Seen\n\n`beam.triage_cadence: immediate` sends each covered note to triage the moment it is filed,\nso a driver or run that files several notes in a row splits them across lines that each triage alone.\nCadence `batch` with `beam.triage_quiet_min` already sends a burst as one line once it ends,\nand a lone note after the quiet period, so `immediate` gives nothing `batch` lacks.\n\n## Idea\n\nDrop `immediate` from `beam.triage_cadence`, leaving `batch` and `off`.\nA config that sets `immediate` is carried to `batch` by the reconcile, with a notice saying so (operator, 2026-12-14).\n",
+      "created": "2026-12-14T10:54:05Z",
+      "revised": "2026-12-14T10:54:05Z"
     }
   ],
   "prime_owner": "neve",
