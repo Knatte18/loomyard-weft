@@ -1,6 +1,6 @@
 # Add lym machine setup reporting what this machine lacks for lym and its hubs
 
-`machine-setup-report` · Task · feature, cli, gate, git, pattern · running · Describe
+`machine-setup-report` · Task · feature, cli, gate, git, pattern · landing · Finalize
 
 Decision record: [Sketch](decision-machine-setup-report.md)
 
