@@ -1,0 +1,20 @@
+{
+  "number": 1,
+  "stop_key": {
+    "current_producer": "Discussion-Bouncer",
+    "history_length": 8,
+    "state": "awaiting"
+  },
+  "pause_before": "",
+  "pause_after": "",
+  "spawned_at": "2026-12-14T13:23:38.704363863+01:00",
+  "deadline": "2026-12-14T13:53:38.704363863+01:00",
+  "strand_guid": "49b5dbf5d324441839deb5c861214d89",
+  "envelope_path": "/home/knatte/Code/loomyard-LYMHUB/farm-two-machine-builds/_lym/shed/farm-two-machine-builds/drive-reports/drive-envelope-20261214-132338-4f56.json",
+  "report_path": "/home/knatte/Code/loomyard-LYMHUB/farm-two-machine-builds/_lym/shed/farm-two-machine-builds/drive-reports/drive-report-20261214-132338-dbf2.md",
+  "snapshot": {
+    "head": "0a0c9b06d0b40fcff9d49cc7878658e858a57760",
+    "branch": "farm-two-machine-builds",
+    "dirty": {}
+  }
+}

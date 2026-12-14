@@ -1,0 +1,14 @@
+{
+  "verdict": "resume",
+  "reason": "Round 2 of the Discussion review stopped at the hard cap. The verifier closed its three BLOCKING findings (F1, F2, F3), the live gate is not red and every input read.\nThe four findings still open in the ledger, all design-wrong, are answered by the fixer's round-2 text in the decision record:\nF4 (non-release-previous-lymfarm-runs): D4 now says that a swapped start with no previous binary refuses and drops the release, that a start script whose probe of the installed release fails with no previous server refuses, drops and treats the farm as holding none, that a fallback to the previous server makes the earlier release the stored one or stops with a way forward, and that updater.connected keeps an earlier release's lymfarm. D5 defers to D4 for a failed probe.\nF5 (repin-carrier-bound-and-state-unstated): D4 now says that --repin refuses in a tent through hubgeom.RefuseHubDaemonInTent whether or not a listener is live, and that a repin to the key already pinned changes nothing. The bound sentence stays.\nF6 (static-lym-cgo-path-unproven): the fixer took the finding's choice (b). D6 step 1's probe parses a carried Go source through tree-sitter. D2 and Open risks state that the probe guards the parse, and the Review criterion stays.\nF7 (serial-lost-release-directory): fixed differently but soundly. D6 installs only when the trusted key is not the machine's own release key, so the signer never installs an offered release. D1 has the pair-then-deploy listener only record Hello serials. This is consistent with D3, where a key holder that pins another key acts as a receiver.\nEach of these is a fix already in place, so the hard-cap rule allows an accept. The accept verb ran and was not held.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling accept farm-two-machine-builds"
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/farm-two-machine-builds/_lym/shed/farm-two-machine-builds/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/farm-two-machine-builds/_lym/shed/farm-two-machine-builds/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step farm-two-machine-builds --until-stop --arbiter-attempt 1"
+}
