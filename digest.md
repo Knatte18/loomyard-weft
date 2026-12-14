@@ -884,6 +884,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-14 14:54 settle by ly:triage: the triage agent settled its line: tasks made: `kwinplace-untiled-window-covers` (`kwinplace-untiled-window-covers`); notes skipped: none; notes waiting: none; notes gone: none, because Note B1 `kwinplace-untiled-window-covers` is a group of one with a decided design in `internal/kwinplace`, so I made it a draft darn task (now T6) with profile `light`, with no `depends_on` and not released.
 - 12-14 14:54 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 - 12-14 14:52 board-write by operator: changed T17 review-misses-later-ruling: depends_on; removed T14 dependency-await-board-lock
 - 12-14 14:45 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
