@@ -70,7 +70,7 @@ Owner `neve`
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T3 | **Throttle a farm machine for a while with one verb and a reed status-bar toggle** | [`farm-throttle-switch`](design-farm-throttle-switch.md) | darn · solid | Code-Burler-Review | neve | `A [1]` | 11h<br>11h | gate, farm, reed |
-| T5 | **Sketch the hub view as static SVGs with the operator** | [`gui-sketches`](design-gui-sketches.md) | sampler | Record-Write | neve |  | 16h<br>11h | board, docs |
+| T5 | **Sketch the hub view as static SVGs with the operator** | [`gui-sketches`](design-gui-sketches.md) | sampler | Sampler-Session | neve |  | 16h<br>11h | board, docs |
 
 ### Operator steps (1)
 

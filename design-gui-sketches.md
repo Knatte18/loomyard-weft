@@ -1,6 +1,6 @@
 # Sketch the hub view as static SVGs with the operator
 
-`gui-sketches` · Task · feature, board, docs · running · Record-Write
+`gui-sketches` · Task · feature, board, docs · running · Sampler-Session
 
 ## Aim
 
