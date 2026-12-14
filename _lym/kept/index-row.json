@@ -1,0 +1,16 @@
+{
+  "slug": "creel-smoke-load-timeouts",
+  "handle": "T20",
+  "title": "Tented creel smoke tests time out under gate load",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "2505cf4c62603ddb926045148078af8dc004dd2f",
+  "landing_time": "2026-12-14T14:54:10Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
