@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T15:33:08Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T15:33:11Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## hub-view-now
@@ -840,6 +840,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-14 15:33 board-write by operator: changed T8 rust-gate-scope-narrowing: depends_on; changed T3 hub-view-now: depends_on; removed U2 hostgit-policy-approve; removed T16 scoping-whole-tree-tier2; removed T17 review-misses-later-ruling; removed T2 hub-view-frame
 - 12-14 15:14 board-write by operator: changed T19 cmd-lym-tier1-memory: depends_on; removed T13 farm-tier1-cmd-lym-oom
 - 12-14 15:00 board-write by operator: changed T6 kwinplace-untiled-window-covers: depends_on; removed T20 creel-smoke-load-timeouts; removed T4 kwinplace-log-placed-outcome
 - 12-14 14:54 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
