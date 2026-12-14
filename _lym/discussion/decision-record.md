@@ -30,3 +30,10 @@ Rationale: The excess follows the farm host's processor count and memory; no tes
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-4d1253 -->
+- Ruled by arbiter on 2026-12-14, on finding F1, at round 1 at Code-Bouncer of run farm-tier1-cmd-lym-oom: Option (b): keep -maxcpucount:1 and DOTNET_gcServer=0 as the record decision prescribes and accept that they leave the farm tree over the limit; the fixer adds a new commit, never an amend, with a Root-Cause trailer naming lym.test's own ~3 GB plus a Go link process (646-659 MB) as what passes 4096 MB, and the change description and comments claim no memory bound.
+  Follow-up work outside the run, filed as the board note farm-tier1-cmd-l-followup-4d1253 (Bring the cmd/lym tier1 test binary under the farm memory limit).
+<!-- /lym:ruling arbiter-r1-4d1253 -->
