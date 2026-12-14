@@ -669,7 +669,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\nA placement that succeeds logs only `kwinplace: planned the window's place` with its plan, and nothing once it has moved the window.\nOn osl46 a report that placement does not work could not be told apart from a success in the logs: the plan said B2 tile 1, and no later line says where the window stood.\n\n## Idea\n\nLog one Info line when a placement ends, naming the desktop, output and tile the window stands in after the move, as KWin reports it, beside the planned ones.\n",
-      "status": "running · Code-Burler-Review",
+      "status": "running · Code-Burler-Fix",
       "created": "2026-12-14T14:35:43Z",
       "revised": "2026-12-14T14:36:21Z",
       "released": "2026-12-14T14:36:41Z",
