@@ -860,6 +860,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-14 14:10 settle by ly:triage: the triage agent settled its line: tasks made: `creel-smoke-load-timeouts` (`creel-smoke-load-timeouts`); notes skipped: none; notes waiting: none; notes gone: none, because B1 creel-smoke-load-timeouts is a single bug note on the creel smoke tests, so it became a draft darn task of its own with profile light, with no dependency set and nothing released.
 - 12-14 14:10 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 - 12-14 14:06 settle by ly:triage: the triage agent settled its line: tasks made: `farm-tier1-cmd-l-followup-4d1253` (`farm-tier1-cmd-l-followup-4d1253`); notes skipped: none; notes waiting: none; notes gone: none, because Note E2 was a group of one, so it became a draft darn task, profile light, scoped to the test-side fix; raising gate.memory_quit_mb is left to the operator or orch.
 - 12-14 14:06 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
