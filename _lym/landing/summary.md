@@ -1,48 +1,54 @@
-# Read the run ledger's history through git, paged and bounded
+# Stop fabric pull spinning over the run ledger's history
 
-`fabric pull` ran for minutes at a full core on a board branch of tens of thousands of commits, while holding the board write lock and the push lock.
-The cause was `readEndedStep` in `internal/fabricengine/replay.go`.
-To decide which runs origin has ended, it listed the ledger file's whole history through go-git's `Log` with a path prefix before it judged a single commit.
-That decodes every commit on the board branch and diffs its trees in process.
+`lym fabric pull` could run for minutes on one CPU core after its `rev-list` calls,
+holding the board lock and the push lock, so other verbs in the hub stalled behind it.
+The cause was the read of which runs origin has ended:
+it walked the whole first-parent history of the board branch in process with go-git, diffing every commit's tree,
+before it judged a single commit.
 
-## What changes
+The read now uses git's own path walk (`git log --first-parent -- <ledger file>`),
+takes it a page at a time, newest first, and stops at the first page that decides every slug.
+Under the board lock and the push lock it also stops at a floor commit for ordinary local work.
 
-- **git's own path walk.**
-  The ledger file's history is read with `git log --first-parent -- <ledger file>` through `gitrepo.Repo.FirstParentPathCommits`, never go-git.
-  The method takes a limit, which git honours by stopping its walk, and a floor, whose own history git leaves out.
-- **A page at a time, newest first.**
-  `fabriccore.EndedSetFacts` loses `HistoryRead` and gains `HistoryEnded`.
-  `EndedSetNext` asks for the next page only once every commit read so far is judged and a slug is still undecided.
-  The engine reads 64 commits a page, so a slug decided near the tip ends the walk there.
-- **A floor that bounds the walk.**
-  A slug the ledger never held, such as a run created locally and not yet pushed, would still page through the whole history.
-  The walk now stops at the floor, `EndedSetFacts.Floor`.
-  That is the commit of origin's history the local board commits start from: the one first parent among them that is no local commit.
-  A board realigned after a squash uses origin's twin of the last-held tip, now kept as `RealignFacts.TwinCommit`.
-  The floor's own ledger is judged last and stands for every older commit, so a slug it does not hold reads as not ended.
-  The Bolt pull, the replay after a rejected push and the realign set the floor.
-  The weft pull, the landing check and the origin reconcile pass none and keep the paged walk unbounded.
+Closes #451
 
 ## Design decisions
 
-- The ended-set read stays under the board write lock and the push lock.
-  The slugs it judges come from the local commits ahead of upstream, which are read under those locks,
-  so the replay sets aside exactly the commits that were judged.
-  Moving the read before the lock would split `BoltPullRule` into a pre-lock read and an under-lock recheck.
-  The bounded walk makes the read under the locks short instead.
-- The walk now follows the first-parent chain only, where go-git's walk followed every parent.
-  The board branch is linear, being replayed and rebased onto origin, so no ledger change lies off that chain.
-- Local commits with no single first parent outside them, such as a head that shares no history with origin, get no floor and keep the unbounded paged walk.
-- A slug held only in origin's history older than the floor reads as not ended where it read as ended or removed before.
-  A run the local ledger holds with a created stamp cannot match such an entry,
-  since the floor's ledger, which the local commits start from, would hold it too.
+- **The read stays under the locks.**
+  It is bounded there, rather than moved ahead of them by splitting the Bolt pull rule.
+- **The floor** is the commit of origin's history that the local board commits start from.
+  After an origin squash, the board's own replay and pull reads use the twin of the realigned tip.
+  The weft-side reads, which `lym fabric pull` also runs, never use the twin:
+  on a board not yet realigned, they count the old unfolded commits as local,
+  so their floor can lie far below the twin, or be missing.
+  The floor's ledger stands for every older commit, and a slug it does not hold is read as not ended.
+  `fabriccore.EndedWalkFloor` and `fabriccore.EndedHistoryFloor` decide it.
+- **The walk stays unbounded under the locks in two cases**, still paged and using git:
+  - The local commits have no single first parent outside them:
+    a head sharing no history with origin, or two local lines on distinct outside parents.
+    This is accepted as rare.
+  - A slug is absent from origin's tip and also has no created stamp, so it could match a run of any age.
+    An example is a weft run that no ledger holds.
+- **Some callers pass no floor:** the gone-entry, landing-done and origin-reconcile reads.
+  They do not hold those two locks.
+- **Created stamps:** in the board's replay and pull reads,
+  a run that the local commits created and then removed now takes its stamp from a commit that held it,
+  so it does not match an older run with the same slug.
+  The weft-side reads still take stamps from the board's head alone,
+  so there such a run has no stamp and can match an older one.
+- `gitrepo.Repo.FirstParentPathCommits` takes a limit and a floor,
+  and `gitrepo.Repo.FirstParentsNotIn` is new.
 
-## Tests
+## To check by hand
 
-- `internal/fabriccore/endedrun_test.go` adds rows for a judged page asking for the next while the history runs on,
-  a slug found before the history ends ending the walk, and an empty last page ending with the slug undecided.
-- `internal/fabriccore/boltrealign_test.go` pins the twin's SHA for each realign case.
-- `internal/gitrepo/firstparentreads_integration_test.go` adds rows for the limit and for the floor.
+- `lym fabric pull` was not timed on a hub with a long board history, such as a checkout from before an origin squash.
+- `internal/fabricengine/replay.go`, `endedWalkFloor`:
+  local commits with no single first parent outside them get no floor,
+  so a slug the ledger never held walks the ledger file's whole first-parent history under both locks.
+  Check that accepting this is right.
+- `internal/fabricengine/broadsync_test.go`: check that the history paging and the floor wiring are covered.
+  The test rows put an ended line on a later page,
+  and drive the pair's push and pull and the board's pull and push with a floor in place.
 
 ## Merge danger
 
