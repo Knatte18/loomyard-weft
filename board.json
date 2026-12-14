@@ -468,6 +468,25 @@
       "revised": "2026-12-14T11:05:41Z",
       "released": "2026-12-14T11:05:42Z",
       "profile": "light"
+    },
+    {
+      "id": 2814,
+      "handle": "B1",
+      "slug": "farm-two-machine-builds",
+      "title": "Let callers of different lym builds share one farm",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "farm",
+        "gate"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "Two machines with different lym builds swap the farm binary back and forth",
+      "body": "## Seen\n\nOn 2026-12-14 the hub miqp on OSL46 paired with the farm on Septim, which Neve's hubs already use.\nIts first `lym gate test --host farm` ran locally:\nthe farm connection dropped three times within seconds, and the lease was refused with\n`the farm on septim takes no run of this hub: the farm runs lymfarm build 864791131161 and this hub's is build 18e26e08163b`.\nEach hub's listener sends the farm its own machine's `lymfarm` when the farm's build id differs (`internal/farmlisten/update.go`),\nso two machines whose `lym` builds differ take turns swapping the farm's binary,\nand each machine's runs go to the farm only while its build is the one running there.\nHubs on one machine never meet this, since they share one binary.\n\n## Idea\n\nA farm serves callers of more than one build at once, or keeps one build that every caller's protocol accepts,\nso machines that update `lym` at different times share a farm without swapping its binary back and forth.\n",
+      "created": "2026-12-14T11:18:22Z",
+      "revised": "2026-12-14T11:18:22Z"
     }
   ],
   "prime_owner": "neve",
