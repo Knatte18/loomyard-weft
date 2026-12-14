@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## dobby-recurring-tasks
 
+- 12-14 14:10 settle by ly:AUTONOMY: handed question #8080 on to ly:orch, because the answerer escalated: The run's records do not answer this. The board entry (dobby-recurring-tasks) and decision-record.md say nothing about failing or load-dependent gate tests, re-running the landing gate unchanged, or creel's socket wait or join cap. The record's Scope, Decisions and Constraints sections are empty, and the run has no plan directory. Option (b) would widen the run's scope past the entry's idea, which is recurring-task support only. Judging (a) means deciding to re-run a failed landing gate and filing a separate creel smoke-test task, which the record leaves open and which needs a view beyond this run (gate load on the machine). Seen here, for the orch: `git diff --stat d9c0253a0~1...ba68af938` lists no creel, shuttle or tent path, which matches the fixer's account of the branch. The fixer's test results and timings were not re-checked. The fixer recommends (a): end with verdict fixed and no commit so the landing re-runs, and file a separate task.
 - 12-14 14:10 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-14 14:09 settle by ly:AUTONOMY: started an answerer for question #8080 from ly:dobby-recurring-tasks:fixer, because the answerer-start row gives lym the start at the run's level
 - 12-14 13:26 run-start by ly:DOBBY: started the run's first pass
