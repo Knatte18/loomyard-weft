@@ -160,26 +160,6 @@
       "record_body_sha256": "6388bae5456ac3726efd964ae4bb021f734030f727558593a65b17ef505a313b"
     },
     {
-      "id": 2803,
-      "handle": "E2",
-      "slug": "hub-view-farm-state",
-      "title": "Show the farm state and its throttle toggle in the hub view",
-      "kind": "note",
-      "labels": [
-        "enhancement",
-        "board",
-        "farm"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "The operator wants the hub view that `docs/design/gui/` sketches (d51c8237e) to show what reed's status bar shows of the farm: whether a farm is connected, the `beam.gate_host` mode, and an active throttle with its end time, with the same throttle toggle, running the same verb as `lym gate farm throttle`.\n\nThe design is drawn: a farm panel with a farm switch, the `beam.gate_host` placement picker and a per-machine throttle switch that shows when the throttle ends (`docs/design/gui/spec.md`, section \"Farm\").\nThe view itself is unbuilt.\nIts build takes these in, and leaves room for other hub-wide switches of the same kind.\n",
-      "created": "2026-12-13T19:51:41Z",
-      "revised": "2026-12-14T12:00:38Z",
-      "triage_skip": "triage agent 2026-12-14: not for now; docs/design/gui already shows the farm state, placement mode and throttle toggle, and the hub view itself is unbuilt"
-    },
-    {
       "id": 2804,
       "handle": "F2",
       "slug": "tenting-na-without-landlock",
@@ -291,31 +271,6 @@
       "profile": "light"
     },
     {
-      "id": 2811,
-      "handle": "T5",
-      "slug": "all-hubs-view",
-      "title": "Show every hub on the machine in one view",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "board",
-        "orch"
-      ],
-      "issues": [],
-      "recipe": "motif",
-      "depends_on": [
-        "fabric-pull-spins-after-rev-list",
-        "triage-intake-note-quiet"
-      ],
-      "isolated": false,
-      "brief": "Runs, halts and operator waits across the machine hubs",
-      "body": "## Seen\n\nEach hub has its own view, and nothing shows every hub on a machine at once.\n`docs/research/harness-gap-survey.md` ranks this gap second, at about 600 to 1,000 lines.\n\n## Idea\n\nOne view of every hub on the machine: their running runs, their halts and what waits for the operator.\nReaching hubs on other machines, as through Slack, is out of scope: it is harder, and a later step if at all (operator, 2026-12-14).\n",
-      "created": "2026-12-14T11:04:35Z",
-      "revised": "2026-12-14T11:05:08Z",
-      "released": "2026-12-14T11:05:10Z",
-      "profile": "light"
-    },
-    {
       "id": 2813,
       "handle": "T9",
       "slug": "dobby-recurring-tasks",
@@ -330,14 +285,13 @@
       "recipe": "darn",
       "depends_on": [
         "fabric-pull-spins-after-rev-list",
-        "triage-intake-note-quiet",
-        "all-hubs-view"
+        "triage-intake-note-quiet"
       ],
       "isolated": false,
       "brief": "Support only, no recurring task filed",
       "body": "## Seen\n\nThe dobby files no task on a schedule; the board-tidy agent runs now and then, but no other upkeep recurs.\n`docs/research/harness-gap-survey.md` ranks the gap at about 400 to 600 lines.\n\n## Idea\n\nLet a hub define a recurring task that the dobby files once each period, such as weekly upkeep.\nBuild the support only: file no recurring task with it (operator, 2026-12-14).\n",
       "created": "2026-12-14T11:04:37Z",
-      "revised": "2026-12-14T11:05:41Z",
+      "revised": "2026-12-14T12:21:10Z",
       "released": "2026-12-14T11:05:42Z",
       "profile": "light"
     },
@@ -362,35 +316,6 @@
       "created": "2026-12-14T11:18:22Z",
       "revised": "2026-12-14T11:32:01Z",
       "released": "2026-12-14T11:19:06Z",
-      "profile": "light"
-    },
-    {
-      "id": 2815,
-      "handle": "T11",
-      "slug": "gate-runs-view",
-      "title": "Show local and remote gate runs in the HTML view",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "gate",
-        "farm",
-        "board"
-      ],
-      "issues": [],
-      "recipe": "motif",
-      "depends_on": [
-        "fabric-pull-spins-after-rev-list",
-        "triage-intake-note-quiet",
-        "all-hubs-view",
-        "dobby-recurring-tasks",
-        "farm-two-machine-builds"
-      ],
-      "isolated": false,
-      "brief": "Gate tier runs in flight and just ended, wherever started",
-      "body": "## Seen\n\nNo view shows the gate runs going on: which run of which task and tier is running, where, and how far it has come.\nThe board viewer's HTML view shows the board alone.\n\n## Idea\n\nA section of the HTML view lists the gate tier runs in flight and the ones just ended, with their worktree, tier, host and result:\n\n- runs started on this machine, whether they run here or on a farm;\n- runs other machines sent here, once a machine can serve as a farm for its peers (`lym-peer-mesh`).\n\nOn a machine that is only a farm, this section is the window that shows who runs what there.\n\n## For the Discussion\n\n- Which view gets the section: the board viewer (`internal/boardserve`),\n  or the hub view that `docs/design/gui/spec.md` designs and that is not built.\n  That spec already draws gate slots in its header and a farm panel with slot holders and a queue,\n  but no list of ended runs.\n- What \"how far it has come\" shows.\n- The runs other machines send here need the peer farm, which does not exist yet.\n",
-      "created": "2026-12-14T11:18:57Z",
-      "revised": "2026-12-14T11:19:52Z",
-      "released": "2026-12-14T11:19:54Z",
       "profile": "light"
     },
     {
@@ -432,15 +357,13 @@
       "depends_on": [
         "fabric-pull-spins-after-rev-list",
         "triage-intake-note-quiet",
-        "all-hubs-view",
-        "dobby-recurring-tasks",
-        "gate-runs-view"
+        "dobby-recurring-tasks"
       ],
       "isolated": false,
       "brief": "",
       "body": "Imported from [issue #460](https://github.com/Knatte18/loomyard/issues/460).\n\n**What happened.** A run halted `failed` at `Dependency-Await` (anomaly `producer-hard-failure`), and two halt notes with separate traces about 20 seconds apart carry the same error:\n\n```\nloomshed: Dependency-Await: clear the plan-ahead mark: board: a held board lock deferred the push of the commit, and the board is still ahead of origin: run `lym board sync`, then re-run the verb\n```\n\n**Why it is abnormal.** A held board lock is contention that passes by itself, yet it ends the row as a hard failure that asks for a manual `lym board sync`.\n\n**What to do.** Have the row wait for the lock or retry the deferred push itself, and class the outcome as transient if it still cannot push.\n\nProvenance: tent-git-host-runs/loom-halt.md, tent-git-host-runs/loom-halt-2.md\n",
       "created": "2026-12-14T11:46:14Z",
-      "revised": "2026-12-14T11:49:00Z",
+      "revised": "2026-12-14T12:21:10Z",
       "released": "2026-12-14T11:49:01Z",
       "profile": "light"
     },
@@ -462,14 +385,13 @@
       "recipe": "darn",
       "depends_on": [
         "farm-two-machine-builds",
-        "gate-runs-view",
         "scoped-gates-miss-breaks"
       ],
       "isolated": false,
       "brief": "",
       "body": "Imported from [issue #457](https://github.com/Knatte18/loomyard/issues/457).\n\n**What happened.** \"The tier1 gate on the farm twice killed the `cmd/lym` test binary at the 4096 MB memory limit while the C# fixture compile ran.\"\n\"The same tree passed with `--host local`.\"\n\n**Why it is abnormal.** The same tree gets a different gate verdict by host, and the farm failure says nothing about the change under test.\n\n**What to do.** Find why the `cmd/lym` tier1 binary exceeds the limit on the farm during the C# fixture compile, then raise the farm limit for it or bound the compile's memory.\n\nProvenance: tent-git-host-runs/burler-code-r1.md\n",
       "created": "2026-12-14T11:46:30Z",
-      "revised": "2026-12-14T11:49:06Z",
+      "revised": "2026-12-14T12:21:10Z",
       "released": "2026-12-14T11:49:07Z",
       "profile": "light"
     },
@@ -492,16 +414,14 @@
       "depends_on": [
         "fabric-pull-spins-after-rev-list",
         "triage-intake-note-quiet",
-        "all-hubs-view",
         "dobby-recurring-tasks",
-        "gate-runs-view",
         "dependency-await-board-lock"
       ],
       "isolated": false,
       "brief": "",
       "body": "Imported from [issue #456](https://github.com/Knatte18/loomyard/issues/456).\n\n**What happened.** \"The research follow-up note's prescribed slug, the task slug with `-decisions`, is 35 characters and the board refuses slugs over 32\", so the agent filed the note under a slug of its own choosing.\n\n**Why it is abnormal.** lym's instructions prescribe a slug that lym's board refuses whenever the task slug is long, and whatever looks the note up by the prescribed slug will not find it.\n\n**What to do.** Make the prescribed follow-up slug fit the limit (shorten the suffix or define a truncation), or cap task slugs so the suffixed form always fits.\n\nProvenance: farm-tier2-after-throttle/Darn-Write.md\n",
       "created": "2026-12-14T11:46:36Z",
-      "revised": "2026-12-14T11:49:09Z",
+      "revised": "2026-12-14T12:21:10Z",
       "released": "2026-12-14T11:49:11Z",
       "profile": "light"
     },
@@ -524,10 +444,8 @@
       "depends_on": [
         "fabric-pull-spins-after-rev-list",
         "triage-intake-note-quiet",
-        "all-hubs-view",
         "dobby-recurring-tasks",
         "farm-two-machine-builds",
-        "gate-runs-view",
         "dependency-await-board-lock",
         "scoped-gates-miss-breaks",
         "farm-tier1-cmd-lym-oom",
@@ -537,7 +455,7 @@
       "brief": "",
       "body": "Imported from [issue #455](https://github.com/Knatte18/loomyard/issues/455).\n\n**What happened.** A task's Method asked the darn writer to run `lym gate test --tier 2 --host farm ./...` three times.\nThe gate refuses a run agent's tier2 call that names no package, so the Method could not run as written.\nThe parent replaced it with reading other runs' records, \"which cost a wait of more than eleven hours for a single qualifying run.\"\n\n**Why it is abnormal.** The task was scoped and started with a step its own agents are never allowed to take.\n\n**What to do.** Check at entry scoping for whole-tree tmux-tier calls asked of a run agent, and refuse or reroute them there.\n\nProvenance: farm-tier2-after-throttle/Darn-Write.md\n",
       "created": "2026-12-14T11:46:41Z",
-      "revised": "2026-12-14T11:49:14Z",
+      "revised": "2026-12-14T12:21:10Z",
       "released": "2026-12-14T11:49:16Z",
       "profile": "light"
     },
@@ -561,14 +479,13 @@
       ],
       "recipe": "darn",
       "depends_on": [
-        "farm-two-machine-builds",
-        "gate-runs-view"
+        "farm-two-machine-builds"
       ],
       "isolated": false,
       "brief": "",
       "body": "A green gate is read as the commit being sound while tests that judge the change never ran.\nThe work is in the gate (`internal/gatecli`).\n\n## Targeted gates miss what the change breaks\n\n- A branch's tmux recordings were stale from the commit that added a status bar field, and `lym gate test --guards ./internal/gatecli` passed over it.\n  It failed only when `--guards` ran with no target, which took its scope from the whole branch diff, in `internal/landingshed` and `internal/testkit/tmuxrec`.\n- A card added a package import that closed an import cycle through another package's test files.\n  That card's gate passed, since it built none of the other package's tests, and the cycle showed only at a later card's gate.\n\nWiden targeted gates to what the change can break:\n\n- compile the test packages of the changed packages' importers, test imports included;\n- let `--guards` with a target still run the guards whose inputs the branch diff touches, the tmux recordings among them.\n\n## Card gates run no tier2\n\nA card whose own test is tier2 passes its card gate without that test ever running, unless the agent thinks to run it separately.\nHave the card gate run the tier2 tests a card adds or changes, or report that they were not run.\nA run agent's tmux-tier call that names no package is refused.\n\n## Farm gate passes over skipped tests\n\n- On a farm host without the Landlock ABI, host git tests a task turned on skipped without failing the run.\n- A card's tier2 test needed `--tier 2 --host local`, because on the farm host it skipped: tenter could not write its approval store there.\n\nHave the farm gate report or fail on tests skipped for a missing host capability, or route packages that need Landlock or a writable tenter approval store to a host that has them.\nThe gate already matches skips that name Landlock or the user bus (`missingCapabilitySkip` in `internal/gatecli/counters.go`),\nso first find which of the two cases above still passes on the current tree.\n\n## Provenance\n\nIssues #454, #459 and #458.\nRun records: farm-throttle-switch/burler-code-r2.md, tent-git-host-runs/weaver-13-broker-run-host-kinds-a1.md, tent-git-host-runs/burler-code-r1.md.\n",
       "created": "2026-12-14T11:46:21Z",
-      "revised": "2026-12-14T11:49:03Z",
+      "revised": "2026-12-14T12:21:10Z",
       "released": "2026-12-14T11:49:04Z",
       "profile": "solid"
     },
@@ -613,7 +530,6 @@
       "recipe": "darn",
       "depends_on": [
         "farm-two-machine-builds",
-        "gate-runs-view",
         "farm-tier1-cmd-lym-oom",
         "scoping-whole-tree-tier2",
         "scoped-gates-miss-breaks"
@@ -622,7 +538,7 @@
       "brief": "",
       "body": "## Seen\n\nlang-rust-row (0a0c9b06d) added Rust as a language row without farm support:\nthe `rust` row owns no farm block, so a Rust tier run stays on the caller's machine.\nA `nextest` tier never goes to the farm on any hub, since no farm run reads the tool config file the gate writes.\nNo real `cargo`, `cargo-nextest` or `rustfmt` has run against that change.\n\n## Build\n\nThe farm installs the Rust toolchain a paired hub needs and runs its Rust tiers, as it does for Go and .NET.\n\n- Give the `rust` row of `internal/langtable/languages.yaml` a farm block.\n- Add a rustup toolchain kind and a `cargo-lock` dependency kind, on the caller side and the farm side.\n- Let a `nextest` tier go to the farm, with the farm run reading the gate's nextest tool config.\n- Update `docs/rust-hub.md`.\n\n## Limit\n\nThe machine this was triaged on has no `cargo` on PATH, so a test that needs real Rust tools skips there.\n",
       "created": "2026-12-14T12:02:13Z",
-      "revised": "2026-12-14T12:03:53Z",
+      "revised": "2026-12-14T12:21:10Z",
       "released": "2026-12-14T12:03:55Z",
       "profile": "light"
     },
@@ -641,7 +557,6 @@
       "recipe": "darn",
       "depends_on": [
         "farm-two-machine-builds",
-        "gate-runs-view",
         "farm-tier1-cmd-lym-oom",
         "scoping-whole-tree-tier2",
         "scoped-gates-miss-breaks",
@@ -651,7 +566,7 @@
       "brief": "",
       "body": "## Seen\n\nlang-rust-row (0a0c9b06d) left the `rust` row on the `whole` scope kind, so a computed, `--base` or `--card` gate call runs every tier whole.\n\n## Build\n\nScope a Rust tier run to the crates a change touches and those depending on them, read from `cargo metadata`.\n\n- Add a scope kind for it in `internal/gatecli/scopekind.go` and name it in the `rust` row.\n- Update the Rust preset's tier command to take the targets, and `docs/rust-hub.md`.\n\n## Not in this task\n\nScoping by plan glyphs, as Go's scoper does, waits on a Rust grammar in quarry.\nThe `rust` row names no glyph alphabet, since quarry parses no Rust.\n",
       "created": "2026-12-14T12:02:15Z",
-      "revised": "2026-12-14T12:03:57Z",
+      "revised": "2026-12-14T12:21:10Z",
       "released": "2026-12-14T12:03:58Z",
       "profile": "light"
     },
@@ -728,6 +643,29 @@
       "profile": "light",
       "discussed": true,
       "record_body_sha256": "c72bcede78be032bd635bff06bbcc9af8de2e64d0fbe3538a3d871ef0e945621"
+    },
+    {
+      "id": 2832,
+      "handle": "T2",
+      "slug": "hub-view",
+      "title": "Build the interactive hub view the GUI spec draws",
+      "kind": "task",
+      "labels": [
+        "feature",
+        "board",
+        "orch",
+        "gate",
+        "farm"
+      ],
+      "issues": [],
+      "recipe": "motif",
+      "depends_on": [],
+      "isolated": false,
+      "brief": "One live view from docs/design/gui/spec.md, holding every hub on the machine, gate runs and the farm state",
+      "body": "## Seen\n\n`docs/design/gui/spec.md` and its SVG sketches (d51c8237e) design an interactive hub view, and nothing builds it.\nThe board viewer (`internal/boardserve`) serves the board alone.\nThree wishes wait on the same view:\n\n- every hub on the machine in one view, with their running runs, their halts and what waits for the operator;\n- the gate tier runs in flight and just ended, with worktree, tier, host and result,\n  for runs started here, whether they run here or on a farm,\n  and for runs other machines send here once a machine can farm for its peers (`lym-peer-mesh`);\n- the farm state reed's status bar shows: whether a farm is connected, the `beam.gate_host` mode,\n  and an active throttle with its end time, with a toggle running the same verb as `lym gate farm throttle`.\n\n## Design (operator, 2026-12-14)\n\nBuild the hub view the spec draws, as one view served by lym's own server, its panels refreshing themselves live.\nThe three wishes above are panels or pages of that view, never views of their own.\nReaching hubs on other machines, as through Slack, is out of scope (operator, 2026-12-14).\n\n## For the Discussion\n\n- Whether the view grows out of the board viewer's server or is a server of its own, and what becomes of the board viewer.\n- How the view reads every hub on the machine, and whether one server serves them all.\n- What \"how far it has come\" shows for a gate run.\n- The order of the parts, so a first part lands a usable view.\n",
+      "status": "draft",
+      "created": "2026-12-13T19:51:41Z",
+      "revised": "2026-12-14T12:21:10Z"
     }
   ],
   "prime_owner": "neve",

@@ -2,7 +2,7 @@
 
 `rust-gate-scope-narrowing` · Task · enhancement, gate, quarry
 
-Depends on: [`farm-two-machine-builds`](design-farm-two-machine-builds.md), [`gate-runs-view`](design-gate-runs-view.md), [`farm-tier1-cmd-lym-oom`](design-farm-tier1-cmd-lym-oom.md), [`scoping-whole-tree-tier2`](design-scoping-whole-tree-tier2.md), [`scoped-gates-miss-breaks`](design-scoped-gates-miss-breaks.md), [`farm-rust-support`](design-farm-rust-support.md)
+Depends on: [`farm-two-machine-builds`](design-farm-two-machine-builds.md), [`farm-tier1-cmd-lym-oom`](design-farm-tier1-cmd-lym-oom.md), [`scoping-whole-tree-tier2`](design-scoping-whole-tree-tier2.md), [`scoped-gates-miss-breaks`](design-scoped-gates-miss-breaks.md), [`farm-rust-support`](design-farm-rust-support.md)
 
 ## Seen
 

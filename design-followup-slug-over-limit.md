@@ -2,7 +2,7 @@
 
 `followup-slug-over-limit` · Task · bug, darn, stencil, board
 
-Depends on: [`fabric-pull-spins-after-rev-list`](design-fabric-pull-spins-after-rev-list.md), [`triage-intake-note-quiet`](design-triage-intake-note-quiet.md), [`all-hubs-view`](design-all-hubs-view.md), [`dobby-recurring-tasks`](design-dobby-recurring-tasks.md), [`gate-runs-view`](design-gate-runs-view.md), [`dependency-await-board-lock`](design-dependency-await-board-lock.md)
+Depends on: [`fabric-pull-spins-after-rev-list`](design-fabric-pull-spins-after-rev-list.md), [`triage-intake-note-quiet`](design-triage-intake-note-quiet.md), [`dobby-recurring-tasks`](design-dobby-recurring-tasks.md), [`dependency-await-board-lock`](design-dependency-await-board-lock.md)
 
 Imported from [issue #456](https://github.com/Knatte18/loomyard/issues/456).
 
