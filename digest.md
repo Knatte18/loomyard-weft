@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T12:10:31Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T12:10:32Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## fork-audit-git-dir-probe
+
+- 12-14 12:10 landing by ly:DOBBY: fork-audit-git-dir-probe: landed as 7629bfb8451b
+- 12-14 11:50 run-start by ly:DOBBY: started the run's first pass
+- 12-14 11:47 board-write by ly:orch: changed T3 fork-audit-git-dir-probe: released, status draft → none, because triage agent made it from note fork-audit-git-dir-probe; waits on burler-git-tag-list-mutating, which shares the burler label
+- 12-14 11:47 board-write by ly:orch: changed T3 fork-audit-git-dir-probe: depends_on
+- 12-14 11:46 board-write by ly:triage: changed T3 fork-audit-git-dir-probe: body, handle B1 → T3, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: note B1 is one bug in the burler fork audit, so it becomes its own light darn draft task
 
 ## machine-setup-helper
 
@@ -94,13 +102,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 11:30 board-write by ly:orch: changed T6 burler-git-tag-list-mutating: released, status draft → none, because triage agent made it from note burler-git-tag-list-mutating (loomyard#452); no open released task shares the burler label
 - 12-14 11:30 board-write by ly:triage: changed T6 burler-git-tag-list-mutating: handle B1 → T6, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage of B1 burler-git-tag-list-mutating: a group of one bug note in burler becomes a draft darn task with profile light
 - 12-14 11:29 board-write by ly:orch: created B1 burler-git-tag-list-mutating (note)
-
-## fork-audit-git-dir-probe
-
-- 12-14 11:50 run-start by ly:DOBBY: started the run's first pass
-- 12-14 11:47 board-write by ly:orch: changed T3 fork-audit-git-dir-probe: released, status draft → none, because triage agent made it from note fork-audit-git-dir-probe; waits on burler-git-tag-list-mutating, which shares the burler label
-- 12-14 11:47 board-write by ly:orch: changed T3 fork-audit-git-dir-probe: depends_on
-- 12-14 11:46 board-write by ly:triage: changed T3 fork-audit-git-dir-probe: body, handle B1 → T3, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: note B1 is one bug in the burler fork audit, so it becomes its own light darn draft task
 
 ## T17 review-misses-later-ruling
 
