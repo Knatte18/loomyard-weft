@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T14:53:20Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T14:53:25Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## B1 kwinplace-untiled-window-covers
+
+- 12-14 14:53 board-write by ly:orch: created B1 kwinplace-untiled-window-covers (note)
 
 ## dependency-await-board-lock
 
