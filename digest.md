@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T11:50:49Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T11:50:56Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## burler-git-tag-list-mutating
+
+- 12-14 11:50 landing by ly:DOBBY: burler-git-tag-list-mutating: landed as 68124b365faf
+- 12-14 11:30 run-start by ly:DOBBY: started the run's first pass
+- 12-14 11:30 board-write by ly:orch: changed T6 burler-git-tag-list-mutating: released, status draft → none, because triage agent made it from note burler-git-tag-list-mutating (loomyard#452); no open released task shares the burler label
+- 12-14 11:30 board-write by ly:triage: changed T6 burler-git-tag-list-mutating: handle B1 → T6, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage of B1 burler-git-tag-list-mutating: a group of one bug note in burler becomes a draft darn task with profile light
+- 12-14 11:29 board-write by ly:orch: created B1 burler-git-tag-list-mutating (note)
 
 ## fork-audit-git-dir-probe
 
@@ -93,13 +101,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 09:37 board-write by ly:orch: changed T1 fabric-pull-spins-after-rev-list: profile none → solid, recipe none → darn
 - 12-14 09:37 board-write by ly:orch: changed T1 fabric-pull-spins-after-rev-list: depends_on, handle B1 → T1, kind note → task, status none → draft
 - 12-14 08:58 board-write by ly:orch: changed B1 fabric-pull-spins-after-rev-list: body, because operator chat 2026-12-14: cause read in replay.go, Bolt squash state, fix design
-
-## burler-git-tag-list-mutating
-
-- 12-14 11:30 run-start by ly:DOBBY: started the run's first pass
-- 12-14 11:30 board-write by ly:orch: changed T6 burler-git-tag-list-mutating: released, status draft → none, because triage agent made it from note burler-git-tag-list-mutating (loomyard#452); no open released task shares the burler label
-- 12-14 11:30 board-write by ly:triage: changed T6 burler-git-tag-list-mutating: handle B1 → T6, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage of B1 burler-git-tag-list-mutating: a group of one bug note in burler becomes a draft darn task with profile light
-- 12-14 11:29 board-write by ly:orch: created B1 burler-git-tag-list-mutating (note)
 
 ## F4 lym-peer-mesh
 
