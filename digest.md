@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T13:58:49Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T13:58:56Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T4 tent-mail-to-own-orch
 
+- 12-14 13:58 board-write by ly:orch: changed T4 tent-mail-to-own-orch: released, status draft → none, because triage made it a light darn task; no open task changes creelengine
 - 12-14 13:58 board-write by ly:triage: changed T4 tent-mail-to-own-orch: handle B1 → T4, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage of B1 tent-mail-to-own-orch: a group of one note becomes a draft darn task, profile light
 - 12-14 13:58 board-write by ly:orch: created B1 tent-mail-to-own-orch (note)
 
