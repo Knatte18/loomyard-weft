@@ -6505,3 +6505,4 @@
 {"time":"2026-12-14T07:15:36.606355652Z","id":"516db91c1708f33d","machine":"neve","actor":"ly:DOBBY","slug":"gui-sketches","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-14T07:18:35.328250525Z","id":"5b9d6405a463e34f","machine":"neve","actor":"ly:orch","handle":"T1","slug":"sampler-start-at-once","kind":"board-write","what":"created T1 sampler-start-at-once (task)","why":""}
 {"time":"2026-12-14T07:18:36.685635455Z","id":"90e33c9fedd39b7f","machine":"neve","actor":"ly:orch","handle":"T1","slug":"sampler-start-at-once","kind":"board-write","what":"changed T1 sampler-start-at-once: released, status draft → none","why":""}
+{"time":"2026-12-14T07:18:37.033592974Z","id":"ec2e30a62274ca55","machine":"neve","actor":"ly:DOBBY","slug":"sampler-start-at-once","kind":"run-start","what":"started the run's first pass","why":""}
