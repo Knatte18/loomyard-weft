@@ -1,0 +1,16 @@
+{
+  "slug": "rust-gate-plan-glyphs",
+  "handle": "T1",
+  "title": "Scope Rust gate runs by plan glyphs",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "0a5fbb8bc669069debf53d8d5d95cdf5e5ccd61b",
+  "landing_time": "2026-12-14T16:52:30Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
