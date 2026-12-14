@@ -177,6 +177,12 @@ The view is the hub view, added to lym's glossary at `internal/heddleengine/glos
 
 ## Open risks
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 1: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-1-review.md; fixer report: _lym/reviews/code/round-1-fixer-report.md.
+  - layout-name-refusals-never-reach-page (class design, severity MEDIUM, open in rounds 1)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
 
 - D1: a tier1 test starts `lym view serve` against a test state directory, reads its state file, and sees a second serve refused while the first runs, and the first end once its idle bound passes.
