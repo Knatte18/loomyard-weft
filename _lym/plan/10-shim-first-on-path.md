@@ -16,9 +16,9 @@
 - `docs/overview.md`
 
 **Create:**
-- `plan:internal/shuttleengine#tentPath` -> `type tentPath struct`
-- `plan:internal/shuttleengine#sessionPath` -> `func sessionPath(seams tenterSeams, tenterPath string) (tentPath, error)`
-- `plan:internal/shuttleengine#codeRunPath` -> `func codeRunPath(seams tenterSeams) tentPath`
+- `internal/shuttleengine#tentPath`
+- `internal/shuttleengine#sessionPath`
+- `internal/shuttleengine#codeRunPath`
 
 **Extends:**
 - `internal/shuttleengine/doc.go`

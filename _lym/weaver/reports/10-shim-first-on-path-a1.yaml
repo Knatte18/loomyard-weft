@@ -1,0 +1,14 @@
+status: OK
+head_sha: 7ed693d3e2130ead159e84f53bcc3b455ba45cf0
+journal: |
+  Card 10 is committed and its gate passed (tier0, tier1, tier0 guards); nothing was renamed. tier2 did not run.
+  The commit subject is "10: shim-first-on-path", not the card's Commit line.
+  A tented session now gets the shim directory first on PATH and LYM_GIT_SHIM_DIR; a code run gets neither.
+  quietTentSockets (fixture_test.go, beyond the card's list) now fixes PATH to /usr/bin:/bin and the shim directory to /shim/x,
+  and tentVars in tenter_test.go renders the session words; codeRunVars renders a code run's.
+reads:
+  - path: internal/shuttleengine/tentaccount.go
+    holds: "tentPath, sessionPath, codeRunPath and tentConfinement, which sets a tented program's environment"
+  - path: internal/shuttleengine/claudeengine/command.go
+    lines: 340-365
+    holds: "the posix Bash env file, which keeps the shim directory ahead of lym's install directory"

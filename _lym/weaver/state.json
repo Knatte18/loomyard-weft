@@ -1,7 +1,7 @@
 {
   "runGuid": "7b0fb31b3b65cd8e133d66881b53d244",
   "planRecordsCommit": "3c1328c418c144b1596a75238022b561566f2eab",
-  "planFingerprint": "535488df2196dbf65d4e5db182c68fc9b67f6ff6b68d7e1e426c0cd53f80ab4c",
+  "planFingerprint": "ef3f6d625a21600904b5db362eb8e240c3061f2b3634699b6b267cc5b8ea18f7",
   "planFileHashes": {
     "00-overview.md": "73aaf6940aa1dbe2303aa811baa27e90b42b6b9158362e6ac4eb25ae0d2bd36f",
     "01-git-shim-paths.md": "b45ddbb8231bfdd08a5cd7c3016b8e18c6eb9037be24bf8ff6b4cdefacb803bf",
@@ -13,7 +13,7 @@
     "07-gitshim-reading.md": "57abbc2a62cf70dc15c417a2512d4c3f39651a7e935e51e8cbaa42b2ab5769e3",
     "08-gitshim-run.md": "0eb5f7feb4e14f11dab9a1605a93994b0858c7fa4083cebb821a99178849c209",
     "09-tenter-shim-grant.md": "70079f564d6905cbcf4f377fd9f1a347c23e7c9eeda3941219d83d6a13e7d408",
-    "10-shim-first-on-path.md": "6e6a8e242fdfe91231bb5198c02a6abcb87942837f4b57d7845d85b3dc06365d",
+    "10-shim-first-on-path.md": "98c4a09d33d4833d10ce96e6844adb9ed4797a56a347fd652cd92fcb2ffb791f",
     "11-tented-git-e2e.md": "70e4ffc11b9a5469f5a0758ed521b8f32ef97d2d8672080526ffe64a87db5ef1"
   },
   "planOverviewFrameHash": "06e588135fa40e464dce246f640248b89fb2a958946e69d3115d53bf7d1a6808",
@@ -370,7 +370,7 @@
         "10-shim-first-on-path"
       ],
       "profile": "dag",
-      "estimate": 206100,
+      "estimate": 206148,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -386,15 +386,15 @@
         },
         "position": 8,
         "startup": 78600,
-        "read_union": 59652,
+        "read_union": 59700,
         "cards": [
           {
             "card": 10,
             "card_text": 780,
             "reads": {
-              "file:docs/overview.md": 33876,
+              "file:docs/overview.md": 33912,
               "file:internal/shuttleengine/claudeengine/doc.go": 7380,
-              "file:internal/shuttleengine/doc.go": 5616,
+              "file:internal/shuttleengine/doc.go": 5628,
               "package:docs": 2000,
               "package:internal/shuttleengine": 2000,
               "package:internal/shuttleengine/claudeengine": 2000,
@@ -439,6 +439,35 @@
       },
       "cardShas": [
         "f3a8e2e864e36c78cc331b3a7d2c1d0aaf70be3a"
+      ]
+    },
+    "10": {
+      "slug": "shim-first-on-path",
+      "cards": [
+        "10-shim-first-on-path"
+      ],
+      "cardHashes": {
+        "10-shim-first-on-path": "98c4a09d33d4833d10ce96e6844adb9ed4797a56a347fd652cd92fcb2ffb791f"
+      },
+      "startSha": "9380584bff5f8a8c561da77516d61bf8b808935a",
+      "kind": "strand",
+      "spawnedAt": "2026-12-14T09:31:23Z",
+      "begunAt": "2026-12-14T09:31:23Z",
+      "endedAt": "2026-12-14T09:34:50Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "10-shim-first-on-path",
+        "status": "done",
+        "head_sha": "7ed693d3e2130ead159e84f53bcc3b455ba45cf0",
+        "deviations": [
+          "internal/shuttleengine/fixture_test.go",
+          "internal/shuttleengine/tentaccount.go",
+          "internal/shuttleengine/tenter_test.go"
+        ]
+      },
+      "cardShas": [
+        "7ed693d3e2130ead159e84f53bcc3b455ba45cf0"
       ]
     },
     "4": {
@@ -698,10 +727,21 @@
       "strandName": "ly:tent-git-shim-broker:weaver",
       "outcome": "done",
       "beganAt": "2026-12-14T09:19:07Z"
+    },
+    {
+      "batch": 10,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/tent-git-shim-broker/_lym/weaver/reports/10-shim-first-on-path-a1.yaml",
+      "strandGuid": "8b0cba8b7afcaf820945f19fbf2ce345",
+      "strandName": "ly:tent-git-shim-broker:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-14T09:31:23Z"
     }
   ],
   "batchEnds": {
     "1": "f3a8e2e864e36c78cc331b3a7d2c1d0aaf70be3a",
+    "10": "7ed693d3e2130ead159e84f53bcc3b455ba45cf0",
     "4": "20856cf73cb7d4a092090ae42ca2666f98af92fa",
     "5": "1622aed63d16487bf5b65d4d42afa9ffa81d41ba",
     "6": "562e734229129a568a84f67dbe65d0748aa0a3ca",
@@ -709,5 +749,5 @@
     "8": "8786c3e634b0942dcbe62d9a644602d5036f3595",
     "9": "9380584bff5f8a8c561da77516d61bf8b808935a"
   },
-  "lastEnd": "9380584bff5f8a8c561da77516d61bf8b808935a"
+  "lastEnd": "7ed693d3e2130ead159e84f53bcc3b455ba45cf0"
 }

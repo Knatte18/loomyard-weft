@@ -110,3 +110,15 @@ Reads:
 - `internal/tenting/tenting.go` lines 395-570: ForAgent's contract, forAgent's placeholder filling and declaredGitShimDir
 - `internal/creelcli/smoke_broker_gitshim_test.go`: the tmux-tier test of a tented session's git through the shim, and its latency figures
 - `internal/creelcli/smoke_broker_hostruns_test.go` lines 106-163: tentedStrandIn and approveHostGitPolicy
+
+## Batch 10-shim-first-on-path, attempt 1
+
+Card 10 is committed and its gate passed (tier0, tier1, tier0 guards); nothing was renamed. tier2 did not run.
+The commit subject is "10: shim-first-on-path", not the card's Commit line.
+A tented session now gets the shim directory first on PATH and LYM_GIT_SHIM_DIR; a code run gets neither.
+quietTentSockets (fixture_test.go, beyond the card's list) now fixes PATH to /usr/bin:/bin and the shim directory to /shim/x,
+and tentVars in tenter_test.go renders the session words; codeRunVars renders a code run's.
+
+Reads:
+- `internal/shuttleengine/tentaccount.go`: tentPath, sessionPath, codeRunPath and tentConfinement, which sets a tented program's environment
+- `internal/shuttleengine/claudeengine/command.go` lines 340-365: the posix Bash env file, which keeps the shim directory ahead of lym's install directory
