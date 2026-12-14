@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-14 07:17 UTC; every age below is as of then.
+Rendered 2026-12-14 07:18 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -40,7 +40,7 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Let a tented session read the whole hub directory** | [`tent-prime-claude-settings-read`](design-tent-prime-claude-settings-read.md) | darn · light | T6 |  |  | 11h<br>21m | shuttle, claude |
+| T2 | **Let a tented session read the whole hub directory** | [`tent-prime-claude-settings-read`](design-tent-prime-claude-settings-read.md) | darn · light | T6 |  |  | 11h<br>22m | shuttle, claude |
 | T7 | **Drop the tent's code-store write grants and refuse a tent that can still write it** | [`tent-git-grants-drop`](design-tent-git-grants-drop.md)<br>[Sketch](decision-tent-git-grants-drop.md) | darn · light | T4<br>T6 |  |  | 14h<br>11h | shuttle, pattern |
 
 ### Research (1)
@@ -61,7 +61,7 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | F2 |  | **Run untented with tenting n/a on a machine without Landlock, and switch tenting in Reed** | [`tenting-na-without-landlock`](design-tenting-na-without-landlock.md) | T7 |  | 11h<br>11h | shuttle, reed |
 
-## [P0 Root: entries under no project](project-root.md) (8)
+## [P0 Root: entries under no project](project-root.md) (9)
 
 Owner `neve`
 
@@ -71,6 +71,12 @@ Owner `neve`
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T3 | **Throttle a farm machine for a while with one verb and a reed status-bar toggle** | [`farm-throttle-switch`](design-farm-throttle-switch.md) | darn · solid | Code-Burler-Fix | neve | `A [1]` | 11h<br>11h | gate, farm, reed |
 | T5 | **Sketch the hub view as static SVGs with the operator** | [`gui-sketches`](design-gui-sketches.md) | sampler | Sampler-Session | neve | `A [1]` | 16h<br>11h | board, docs |
+
+### Draft (1)
+
+| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T1 | `draft` **Start a sampler session on the first step of its brief instead of waiting for the operator** | [`sampler-start-at-once`](design-sampler-start-at-once.md) | darn · speed |  |  |  | 0m<br>0m | stencil, loom |
 
 ### Operator steps (1)
 
@@ -96,4 +102,4 @@ Owner `neve`
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | F1 |  | **Pick which harness gaps and which language the survey ranks to act on**<br>• Operator picks from the harness gap survey ranked gaps and language choice | [`harness-gap-survey-decisions`](design-harness-gap-survey-decisions.md) |  | 11h<br>11h |  |
-| F3 |  | **Decide whether the farm tier2 after figure needs more runs**<br>• Farm tier2 after the throttle: one run, 87 s, back at the -p=16 median | [`farm-tier2-throttle-decisions`](design-farm-tier2-throttle-decisions.md) |  | 4m<br>4m |  |
+| F3 |  | **Decide whether the farm tier2 after figure needs more runs**<br>• Farm tier2 after the throttle: one run, 87 s, back at the -p=16 median | [`farm-tier2-throttle-decisions`](design-farm-tier2-throttle-decisions.md) |  | 5m<br>5m |  |
