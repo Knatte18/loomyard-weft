@@ -97,3 +97,16 @@ Reads:
 - `internal/hubview/inbox.go` lines 66-165: InboxItem, ownerRefusal and InboxItems
 - `internal/hubview/actions.go` lines 259-335: checkAction with the owner refusal, and childEnv
 - `internal/viewcli/hubs_test.go`: TestListHubs with the run owned elsewhere, and seedHaltedRun
+
+## Batch 11-hubview-dev-mode, attempt 1
+
+Card 11 is done with the planned names; the card gate passed after its commit (tier2 and up did not run).
+Beyond the card's targets: `runAction` calls `lifecycle.noted()` once its child's pid is set, or the recorded note would read pid 0;
+`pattern/PATTERN-daemon-wakeups.md`'s hub view bullet names open's one-second wait for a server of the other mode.
+`ServerConfig.HandedChanged` takes paths only, so the `Dev` mark is asserted in `TestRun`'s dev-mode subtest, not in `TestServer`'s `DevMode`.
+A test hub's shortname holds at most 6 characters.
+
+Reads:
+- `internal/hubview/run.go`: Options, Run, startingState, listenForMode, stateRecord's setters and watchServer
+- `internal/hubview/dev.go`: devFiles (parse, layouts, version) and serveDevVersion
+- `internal/viewcli/open.go`: openDeps, runOpen, handToServer, awaitActionsAndEnd and spawnServer

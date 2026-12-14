@@ -1,0 +1,15 @@
+status: OK
+head_sha: 554f112ba188cd053abf8786de7c0a55758847bc
+journal: |
+  Card 11 is done with the planned names; the card gate passed after its commit (tier2 and up did not run).
+  Beyond the card's targets: `runAction` calls `lifecycle.noted()` once its child's pid is set, or the recorded note would read pid 0;
+  `pattern/PATTERN-daemon-wakeups.md`'s hub view bullet names open's one-second wait for a server of the other mode.
+  `ServerConfig.HandedChanged` takes paths only, so the `Dev` mark is asserted in `TestRun`'s dev-mode subtest, not in `TestServer`'s `DevMode`.
+  A test hub's shortname holds at most 6 characters.
+reads:
+  - path: internal/hubview/run.go
+    holds: "Options, Run, startingState, listenForMode, stateRecord's setters and watchServer"
+  - path: internal/hubview/dev.go
+    holds: "devFiles (parse, layouts, version) and serveDevVersion"
+  - path: internal/viewcli/open.go
+    holds: "openDeps, runOpen, handToServer, awaitActionsAndEnd and spawnServer"

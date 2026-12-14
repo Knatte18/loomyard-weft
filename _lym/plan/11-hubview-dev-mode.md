@@ -1,15 +1,15 @@
 # Card 11 — dev mode on serve and open
 
 **Create:**
-- `plan:internal/hubview#devFiles` -> `type devFiles struct`
-- `plan:internal/hubview#devFiles.version` -> `func (d *devFiles) version() (string, error)`
-- `plan:internal/hubview#PanelRequest.template` -> `func (r PanelRequest) template(name string, embedded *template.Template) (*template.Template, error)`
-- `plan:internal/hubview#Server.serveDevVersion` -> `func (s *Server) serveDevVersion(w http.ResponseWriter, r *http.Request)`
-- `plan:internal/hubview#stateRecord.setActions` -> `func (r *stateRecord) setActions(notes []string) error`
-- `plan:internal/hubview#lifecycle.noted` -> `func (l *lifecycle) noted()`
-- `plan:internal/hubview#State.ServingPort` -> `func (s State) ServingPort() int`
-- `plan:internal/viewcli#awaitActionsAndEnd` -> `func awaitActionsAndEnd(paths hubview.StatePaths, limit time.Duration, note func(string)) error`
-- `plan:internal/viewcli#TestViewOpen_SwitchesBetweenDevAndPlainServers` -> `func TestViewOpen_SwitchesBetweenDevAndPlainServers(t *testing.T)`
+- `internal/hubview#devFiles`
+- `internal/hubview#devFiles.version`
+- `internal/hubview#PanelRequest.template`
+- `internal/hubview#Server.serveDevVersion`
+- `internal/hubview#stateRecord.setActions`
+- `internal/hubview#lifecycle.noted`
+- `internal/hubview#State.ServingPort`
+- `internal/viewcli#awaitActionsAndEnd`
+- `internal/viewcli#TestViewOpen_SwitchesBetweenDevAndPlainServers`
 - `internal/hubview/static/dev.js`
 
 **Edit:**
