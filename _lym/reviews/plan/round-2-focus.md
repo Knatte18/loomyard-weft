@@ -1,0 +1,12 @@
+---
+round: 2
+focus:
+  - "Card 9 (_lym/plan/09-listener-release.md), refusing runs on a dev or refused machine: does the cause the card records actually stop a lease? Trace every reader of the farm's down state from hub.newRelay (internal/farmlisten/relay.go) outwards, and check that a planned test would fail if the lease still went through."
+  - "Card 9, lifetime of the release cause: greet (internal/farmlisten/accept.go) builds a farm from each Hello and Run writes a fresh record at start. What sets and clears the cause across a reconnect, a listener restart, a later offer and a trust that replaces the pin?"
+  - "Cards 8, 9 and 12, concurrent and interrupted installs: with two hubs' listeners on one machine holding offers of different serials, which of the serial floor, the refused record and the already-held check still hold once the machine-wide lock is taken? Is each install step's skip condition defined, what does a reader of the release directory see after a write that replaces a release dies part way, and what ends an install under way (runproc.EndRole, internal/runproc/end.go)?"
+  - "Cards 7 and 9, release transfer on the listener's side: Mux.Serve (internal/farmwire/mux.go) hands frames to control one at a time on one reader. Does the card keep chunks in order without stalling other traffic, and do the chunk size and fetch bound admit a lym and lymfarm binary of the size a build really produces? Measure the size."
+  - "Card 11 (_lym/plan/11-static-lym-build.md), the container check of the D2 Review criterion: D2 records that Neve has no container tool. Can the implementer carry out every step the card prescribes on this machine, and does the card match any ruling the decision record now holds on where that check runs?"
+  - "Cards 1, 2, 5, 6, 9 and 10, rules and statements the change touches: does every new test package run through tmuxkit.Main (PATTERN-test-isolation), and is each of these true after the plan and on a list that allows the needed edit: docs/overview.md (package tree, machine verbs, quarry verbs), internal/hubevents/doc.go (important kinds), internal/farmlisten/doc.go (when a draining listener ends), the CredentialDirName comment and internal/lymdirs/doc.go, and the quarrycli line of pattern/PATTERN-cli-cobra.md?"
+---
+
+The entries follow the areas where the plan is expected to change: the refusal and install logic of cards 8 and 9, the container check of card 11, and the statements the plan's changes reach.
