@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T19:58:57Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T19:58:58Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T4 raddle-arras-only-when-needed
@@ -685,6 +685,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-14 19:58 settle by ly:triage: the triage agent settled its line: tasks made: `raddle-arras-only-when-needed` (`raddle-arras-only-when-needed`); notes skipped: none; notes waiting: none; notes gone: none, because E2 was the only listed note; it needs no Discussion, so it became the draft darn task T4 with profile light, with the profiles label added because it changes a default profile.
 - 12-14 19:58 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 - 12-14 19:46 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-14 19:38 board-write by operator: changed T1 tenting-na-without-landlock: depends_on; changed T11 hub-view-runs: depends_on; changed T5 dev-lym-static-farm: depends_on; changed T3 farm-git-off-tenter-freeze: depends_on; removed T7 hub-view-actions
