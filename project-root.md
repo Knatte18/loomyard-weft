@@ -20,7 +20,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | T9 | **Let the dobby file a recurring task each period**<br>• Support only, no recurring task filed | [`dobby-recurring-tasks`](design-dobby-recurring-tasks.md) | darn · light | Code-Burler-Fix | neve | `A [1]` | 2h<br>1h | dobby, board |
 | T12 | **Card, targeted and farm gates pass while tests that judge the change never run** | [`scoped-gates-miss-breaks`](design-scoped-gates-miss-breaks.md) | darn · solid | Darn-Write | neve | `B [2]` | 2h<br>1m | gate, webster, farm |
 | T13 | **Farm tier1 gate kills the cmd/lym test binary at the memory limit** | [`farm-tier1-cmd-lym-oom`](design-farm-tier1-cmd-lym-oom.md) | darn · light | Darn-Write | neve | `A [1]` | 2h<br>1m | farm, gate, dotnet |
-| T15 | **Prescribed research follow-up slug exceeds the board's 32-character limit** | [`followup-slug-over-limit`](design-followup-slug-over-limit.md) | darn · light | starting · Seed-IDE | neve |  | 2h<br>1m | darn, stencil, board |
+| T15 | **Prescribed research follow-up slug exceeds the board's 32-character limit** | [`followup-slug-over-limit`](design-followup-slug-over-limit.md) | darn · light | starting · Open-IDE | neve |  | 2h<br>1m | darn, stencil, board |
 
 ## Layer A (3)
 
@@ -68,7 +68,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| E3 |  | **Scope Rust gate runs by plan glyphs** | [`rust-gate-plan-glyphs`](design-rust-gate-plan-glyphs.md) |  |  | 1h<br>38m | gate, quarry |
+| E3 |  | **Scope Rust gate runs by plan glyphs** | [`rust-gate-plan-glyphs`](design-rust-gate-plan-glyphs.md) |  |  | 1h<br>39m | gate, quarry |
 | E4 |  | **Grant loomyard tented agents its sandbox hubs** | [`loomyard-tenter-grants-lyt`](design-loomyard-tenter-grants-lyt.md) | R2 |  | 22h<br>21h | shuttle |
 
 ## Features (1)
