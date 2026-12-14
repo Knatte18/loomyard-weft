@@ -3,6 +3,12 @@
 The important events of the 24 hours up to 2026-12-14T20:20:46Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
+## closed-area
+
+- 12-14 20:20 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
+- 12-14 13:58 board-write by ly:orch: changed P7 closed-area: body
+- 12-14 08:18 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
+
 ## harness-cost-bench
 
 - 12-14 20:20 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
@@ -409,11 +415,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 13:58 board-write by ly:orch: changed R2 area-trial-lyt: depends_on
 - 12-14 13:58 board-write by ly:orch: changed R2 area-trial-lyt: body
 - 12-14 08:55 board-write by ly:orch: changed R2 area-trial-lyt: depends_on
-
-## P7 closed-area
-
-- 12-14 13:58 board-write by ly:orch: changed P7 closed-area: body
-- 12-14 08:18 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 
 ## hub-view
 
