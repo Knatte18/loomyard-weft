@@ -7024,3 +7024,4 @@
 {"time":"2026-12-14T15:33:35.552250977Z","id":"94308b5f4c7bdeab","machine":"neve","actor":"ly:DOBBY","slug":"hub-view-now","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-14T15:33:53.690698319Z","id":"004664cb6d5e82d6","machine":"neve","actor":"ly:orch","handle":"F4","slug":"lym-peer-mesh","kind":"board-write","what":"changed F4 lym-peer-mesh: body","why":""}
 {"time":"2026-12-14T15:33:54.949663563Z","id":"65fa60249e00f488","machine":"neve","actor":"ly:orch","handle":"T2","slug":"lym-farm-serve","kind":"board-write","what":"created T2 lym-farm-serve (task)","why":""}
+{"time":"2026-12-14T15:33:56.213305674Z","id":"abef2abe270fbf2c","machine":"neve","actor":"ly:orch","handle":"T2","slug":"lym-farm-serve","kind":"board-write","what":"changed T2 lym-farm-serve: depends_on","why":""}
