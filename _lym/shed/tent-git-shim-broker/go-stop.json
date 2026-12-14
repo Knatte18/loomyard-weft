@@ -1,14 +1,15 @@
 {
   "stop": {
-    "id": "20261214T083153.265989788Z-1",
+    "id": "20261214T112154.492502343Z-2",
     "stop_key": {
-      "current_producer": "Plan-Burler-Fix",
-      "history_length": 17,
-      "state": "failed"
+      "current_producer": "Finalize",
+      "history_length": 40,
+      "state": "blocked"
     },
-    "class": "unnamed",
+    "history_index": 39,
+    "class": "landing",
     "facts": {}
   },
   "open": false,
-  "opened": 1
+  "opened": 2
 }
