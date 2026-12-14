@@ -1,7 +1,18 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T08:39:57Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T08:51:53Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## gui-sketches
+
+- 12-14 08:51 settle by ly:AUTONOMY: started an answerer for question #7938 from ly:gui-sketches:sampler, because the answerer-start row gives lym the start at the run's level
+- 12-14 07:15 run-start by ly:DOBBY: started the run's first pass
+- 12-14 07:15 board-write by ly:orch: changed T5 gui-sketches: released, status draft → none
+- 12-13 19:55 board-write by ly:orch: changed T5 gui-sketches: body
+- 12-13 19:55 board-write by ly:orch: changed T5 gui-sketches: body
+- 12-13 15:06 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
+- 12-13 14:56 board-write by ly:orch: changed T5 gui-sketches: labels
+- 12-13 14:56 board-write by ly:orch: created T5 gui-sketches (task)
 
 ## U2 hostgit-policy-approve
 
@@ -116,16 +127,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 07:18 run-start by ly:DOBBY: started the run's first pass
 - 12-14 07:18 board-write by ly:orch: changed T1 sampler-start-at-once: released, status draft → none
 - 12-14 07:18 board-write by ly:orch: created T1 sampler-start-at-once (task)
-
-## gui-sketches
-
-- 12-14 07:15 run-start by ly:DOBBY: started the run's first pass
-- 12-14 07:15 board-write by ly:orch: changed T5 gui-sketches: released, status draft → none
-- 12-13 19:55 board-write by ly:orch: changed T5 gui-sketches: body
-- 12-13 19:55 board-write by ly:orch: changed T5 gui-sketches: body
-- 12-13 15:06 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-- 12-13 14:56 board-write by ly:orch: changed T5 gui-sketches: labels
-- 12-13 14:56 board-write by ly:orch: created T5 gui-sketches (task)
 
 ## farm-tier2-after-throttle
 
