@@ -1,0 +1,9 @@
+---
+round: 2
+focus:
+  - "In internal/farmserve/rust.go#prepareRun, settle which crates of the shared deps/cargo-lock cache a Rust run's directory source links, and whether a crate the run's Cargo.lock does not name can affect that run. Where the run's dependencies are handed on to it, follow them from farmwire.LeaseRequest.Dependencies (internal/farmserve/connection.go) through the run session (internal/farmserve/runsession.go) and the runner (internal/farmserve/runner.go) to the prepareRun signatures in internal/farmserve/language.go and internal/farmserve/node.go, and check that the set arrives complete in the process that builds the directory source. Check that a test in internal/farmserve/rust_test.go fails if an unnamed held crate is linked."
+  - "No cargo or cargo-nextest is installed on this machine, and their behaviour in this change has so far rested on recall. Check against their published documentation or source, and say what could not be checked: the .cargo-checksum.json with an empty files map, a directory source made of links, how a directory source treats a subdirectory whose manifest the running cargo cannot load, replacing crates.io through CARGO_HOME, CARGO_NET_OFFLINE, the version output forms of rustc and cargo-nextest, and nextest's --tool-config-file argument."
+  - "In internal/farmlisten/cargolock.go, check fetchCrate for gate calls of different worktrees fetching the same crate at once under the shared fetch root, and unpackCrate for tar entries that are neither directory nor regular file and for a repeated entry: does the unpacked directory always match what the lock's SHA-256 covers, or does the fetch fail and say why?"
+---
+
+The entries cover the part of the diff where a defect blocks the loop, the tool behaviour no one has yet verified, and the crate fetch path next to it.

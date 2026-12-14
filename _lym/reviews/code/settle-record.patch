@@ -1,0 +1,2628 @@
+diff --git a/docs/gate-farm.md b/docs/gate-farm.md
+index d56feab54..743453482 100644
+--- a/docs/gate-farm.md
++++ b/docs/gate-farm.md
+@@ -270,6 +270,13 @@ and the line names the way forward: put an official tarball's `bin` directory, o
+ The version is what `node --version` prints, such as `v20.11.1`.
+ The farm is sent `node` and npm's package alone, with `npm` and `npx` written as scripts that run npm's own files with that `node`.
+ Bound: the layout does not prove the node self-contained, so a build laid out alike that links libraries the farm lacks fails on the farm.
++Under `gate.scoper` rust it is a rustup toolchain directory, the `rustup` toolchain kind:
++the sysroot `rustc --print sysroot` names in the anchor worktree, so a `rust-toolchain.toml` there picks it.
++It accepts a sysroot that holds `bin/rustc`, `bin/cargo` and `lib/rustlib`, outside `/usr` and `/usr/local`.
++A system rustc keeps the tier on the hub's machine, and the line names rustup and `cargo install --locked cargo-nextest` as the way forward.
++It travels without `share` and `lib/rustlib/src`, with the hub machine's `cargo-nextest` in its `bin`.
++Its version is rustc's release with cargo-nextest's appended, such as `1.83.0+nextest0.9.85`;
++a pre-release adds its commit date, such as `1.85.0-nightly.2024-12-18+nextest0.9.85`.
+ The listener reads the toolchain once, as it starts, in the hub's anchor worktree.
+ It drains once the anchor's toolchain resolves to another version, so the next gate call provisions the new one.
+ A worktree whose toolchain the listener neither provisions nor finds on the farm runs its tiers on the hub's machine.
+@@ -300,20 +307,34 @@ So does a lock entry from git, a file or any other source than an `https` regist
+ So does a registry that refuses a tarball's fetch as unauthorized or forbidden, since the gate call fetches with no credentials;
+ the line names the lock entry and the registry's host.
+ The farm's `npm ci` reads no registry, since the run's npm cache holds the tarballs and `npm_config_offline` is true.
++A Rust run sends the crates.io crates of the worktree's `Cargo.lock`, from its git or sparse index alike.
++This machine's gate call fetches each from crates.io's download URL, checks it against the lock's SHA-256 checksum,
++and unpacks it in `.lym/farm/fetched/cargo-lock`, the `cargo-lock` dependency kind's directory of the hub's fetch root.
++The farm keeps the unpacked crates in `deps/cargo-lock`, each with a `.cargo-checksum.json` that names the lock's checksum.
++A Rust tier stays on the hub's machine, naming why, for a worktree with no readable `Cargo.lock`.
++So does a lock package from git or any registry other than crates.io, and a crates.io package with no checksum.
++A workspace member or path dependency travels with the tree.
++[rust-hub.md](rust-hub.md) describes a Rust hub's farm in full.
+ [typescript-hub.md](typescript-hub.md) describes a TypeScript hub's farm in full.
+ [python-hub.md](python-hub.md) describes a Python hub's farm in full.
+ Each dependency kind keeps its files in a directory of its own, on both ends:
+ the hub's fetch root, `.lym/farm/fetched/<kind>`, holds what a gate call fetched for the kinds that fetch,
+ and the farm's RAM root holds the shared cache the run reads.
+ The Go module cache is `gomodcache` and the NuGet global packages folder is `nugetpackages` in the RAM root.
+-The `uv-lock` and `npm-lock` kinds keep `deps/<kind>` there.
++The `uv-lock`, `npm-lock` and `cargo-lock` kinds keep `deps/<kind>` there.
+ `deps/uv-lock` is the flat wheel directory, and `deps/npm-lock` is an npm cache holding its content directory alone.
++`deps/cargo-lock` holds a directory per crate, `<name>-<version>`, as a cargo directory source lays it out.
+ A kind that needs more than a shared directory readies each run before its first command, in the run's own directories.
+ The farm calls that run preparation for the run's language and for each language `gate.farm.toolchains` adds.
+ It returns the entries the kind sets over every build and command of the run, beside the row's `run_settings`.
+-Only `npm-lock` prepares a run: it makes the run's own npm cache in the run's temp directory,
++`npm-lock` makes the run's own npm cache in the run's temp directory,
+ links that cache's content directory to the shared one, and sets `npm_config_cache` at it.
+ So npm's index, temporary and `npx` files stay in the run, and the shared tarballs are only read.
++`cargo-lock` makes a directory source in the run's temp directory,
++a link to each crate the run's lease names whose checksum file is in place,
++and a cargo home whose `config.toml` replaces crates.io with that source; it sets `CARGO_HOME` at that home.
++So a crate the farm is still receiving never reaches a run's cargo, and cargo's own files stay in the run.
++Bound: a worktree's own `.cargo/config.toml` outranks the cargo home's, so one that replaces crates.io itself wins on the farm.
+ The farm runs no install step of its own for any language.
+ For a TypeScript hub the install is the hub's `gate.build`:
+ a tier with `gate.tiers.<tier>.shared_build` set to true runs it in the farm run's tree, and `npm ci --ignore-scripts` there
+@@ -327,6 +348,7 @@ until `dotnet restore` fetches it there.
+ For a package that restore does not fetch, `lym gate test --host local` runs the tier on the hub.
+ A .NET project with no lock file and no restore result as new as its project file keeps the run on the hub.
+ For a .NET hub the setup script also installs the libraries the .NET runtime loads: `libunwind8`, and `libicu-dev`, which brings the release's ICU.
++For a Rust hub it installs `gcc` and `libc6-dev`, since rustc links a test binary with the system's C compiler.
+ A hub whose tests also run another language's toolchain names that language in `gate.farm.toolchains`,
+ such as `lym config gate --set farm.toolchains=[dotnet]` for a Go hub whose tests run `dotnet`.
+ The farm then gets this machine's toolchain of that language too, as it resolves in the prime,
+@@ -361,6 +383,7 @@ A tier whose counter cannot select tests by name, or whose command takes no targ
+ Only the `go-json` counter selects tests, with `-run`.
+ A vstest tier that asks for a TRX results file, or runs more than one invocation, stays on the hub's machine too.
+ So does a tier with `gate.tiers.<tier>.results` junit that runs more than one invocation.
++A `nextest` tier's JUnit file path lives in a tool config file, which the run's request carries and the farm writes beside its JUnit file.
+ A JUnit file over 32 MiB leaves the farm attempt with no verdict, and the tier runs again on the hub's machine.
+ A `shared_build` tier's run goes to the farm.
+ The call's first such run there runs the hub's build first, and the farm keeps the tree a passing build left,
+diff --git a/docs/languages.md b/docs/languages.md
+index bbde5f16d..a71de04ac 100644
+--- a/docs/languages.md
++++ b/docs/languages.md
+@@ -168,6 +168,9 @@ Its `uv-lock` dependency kind's settings set `UV_FIND_LINKS` at the kind's own w
+ The `typescript` row's block holds the `node-dist` toolchain and the `npm-lock` dependency kind,
+ and `run_settings` that set npm offline.
+ [typescript-hub.md](typescript-hub.md) sets up a hub of the `typescript` row, its gate, red-first and farm.
++The `rust` row's block holds the `rustup` toolchain and the `cargo-lock` dependency kind,
++a `run_settings` entry that sets cargo offline, and the C compiler and library a test binary links with as `system_packages`.
++[rust-hub.md](rust-hub.md) sets up a hub of the `rust` row, its gate and farm.
+ 
+ The farm server reads the table built into its own binary and runs exactly the rows that own a block.
+ A `lymfarm` older than its `lym` refuses a language its table lacks, naming the language.
+@@ -186,11 +189,11 @@ bar the scope kinds' packages, the test kits and lym's own Go tooling that runs
+ | red-first | `none` leaves the tests unjudged; `go-overlay` runs them under an overlay of the base's production files; `dotnet-checkout` runs them in a checkout of the base; `python-checkout` runs them by node id in a checkout of the base, with the worktree's `.venv` linked in, and judges each tier run from its JUnit file; `typescript-checkout` runs the changed test files in a checkout of the base, with the worktree's `node_modules` linked in, and judges each vitest tier run from its JUnit file; both build in the worktree first when it holds no linked directory, and run no shared build in the checkout while the row's `red_first_shared_build` is false | `redFirstKinds` in `internal/gatecli/redfirst.go` |
+ | gate extras | `none` adds no step; `go` adds the guard step, the `//lym:only` markers, the comment lint of the row's source files, the carry-over of a green package entry and the tmux tier's prebuild | `goExtrasByKind` in `internal/gateslot/language.go` |
+ | build cache | `none` keeps no cache; `go` trims the go command's build cache | `trims` in `internal/buildcache/buildcache.go` |
+-| farm toolchain | `go-env` reads the toolchain `go env` names and keeps its build cache on the farm; `dotnet-sdk` reads the SDK `dotnet --version` names, sends that one SDK of the distribution and sets `DOTNET_ROOT` from the program a run uses; `uv-python` reads the uv-managed CPython install the interpreter `uv python find` prints resolves into, and sends it with this machine's `uv` in its `bin`; `node-dist` reads the official Node.js tarball two levels above the resolved `node`, keeps a system node, a version manager's shim or another layout local, and sends `node` and npm's package alone, with `npm` and `npx` written as scripts that run npm's own files with that `node` | `hubToolchains` in `internal/farmlisten/language.go`; `serverToolchains` in `internal/farmserve/language.go` |
++| farm toolchain | `go-env` reads the toolchain `go env` names and keeps its build cache on the farm; `dotnet-sdk` reads the SDK `dotnet --version` names, sends that one SDK of the distribution and sets `DOTNET_ROOT` from the program a run uses; `uv-python` reads the uv-managed CPython install the interpreter `uv python find` prints resolves into, and sends it with this machine's `uv` in its `bin`; `node-dist` reads the official Node.js tarball two levels above the resolved `node`, keeps a system node, a version manager's shim or another layout local, and sends `node` and npm's package alone, with `npm` and `npx` written as scripts that run npm's own files with that `node`; `rustup` reads the rustup toolchain directory `rustc --print sysroot` names, keeps a system rustc local, and sends it without its documentation and standard library source, with this machine's `cargo-nextest` in its `bin` | `hubToolchains` in `internal/farmlisten/language.go`; `serverToolchains` in `internal/farmserve/language.go` |
+ | plan | `none` runs no check of its own and seeds a `--card` scope through the hub row's plan kind, or, on a hub whose kind is `none` too, from the files a card names by path or by a glyph whose unit is a source file of the hub's row; `go` runs the checks that read Go source or the Go toolchain, the method signature check among them; `csharp` rebinds a re-signed C# member to its minted glyph, and a re-sign draws a batch boundary; `python` runs no check of its own and seeds a `--card` scope from the Python files and modules a card names | `planKinds` in `internal/planparser/plankind.go` |
+ | formatter | `none` ships no formatter; `go-format` rewrites a Go file to its go/format form in-process; `ruff-format` runs `ruff format` from the worktree's `.venv`; `node-package` runs prettier, else `biome format`, whichever the worktree's `package.json` declares, from its `node_modules`, and nothing when it declares neither; `dotnet-whitespace` runs `dotnet format whitespace` in folder mode; `rustfmt` runs `rustfmt` from PATH once per crate edition, taking each file's edition from its nearest `Cargo.toml` | `formatters` in `internal/sourceformat/format.go` |
+-| farm dependencies | `none` names none; `go-sum` sends the module versions of the go.sum into the farm's module cache; `nuget-lock` sends the NuGet packages of the lock and assets files into the farm's global packages folder; `uv-lock` sends the wheels that fit the farm of the registry packages an install from the worktree's `uv.lock` reaches, fetched from the lock's URLs, into the farm's flat wheel directory; `npm-lock` sends the registry tarballs of the worktree's `package-lock.json` that an install on the farm takes, fetched from the lock's URLs and checked against its SHA-512, into an npm cache's content directory by digest, and gives each run its own npm cache linked to it | `dependencyLayouts` in `internal/farmwire/dependency.go`; `hubDependencyKinds` in `internal/farmlisten/language.go`; `serverDependencyKinds` in `internal/farmserve/language.go` |
+-| counter | a hub's tier names the kind, not a row; `go-json` reads `go test -json` events; `vstest` reads VSTest's console summaries, or its TRX files with `results: trx`; `pytest` and `vitest` read the JUnit XML file their tier asks for with `results: junit`; `nextest` reads the JUnit XML file cargo-nextest writes with `results: junit`, under a profile the gate declares in a tool config file, and keeps its tier on this machine | `counterKinds` in `internal/gatecli/counterkinds.go` |
++| farm dependencies | `none` names none; `go-sum` sends the module versions of the go.sum into the farm's module cache; `nuget-lock` sends the NuGet packages of the lock and assets files into the farm's global packages folder; `uv-lock` sends the wheels that fit the farm of the registry packages an install from the worktree's `uv.lock` reaches, fetched from the lock's URLs, into the farm's flat wheel directory; `npm-lock` sends the registry tarballs of the worktree's `package-lock.json` that an install on the farm takes, fetched from the lock's URLs and checked against its SHA-512, into an npm cache's content directory by digest, and gives each run its own npm cache linked to it; `cargo-lock` sends the crates.io crates of the worktree's `Cargo.lock`, fetched from crates.io, checked against the lock's SHA-256 and unpacked, into a cargo directory source, and gives each run a cargo home whose config replaces crates.io with links to the crates of the run's `Cargo.lock` that the farm holds whole | `dependencyLayouts` in `internal/farmwire/dependency.go`; `hubDependencyKinds` in `internal/farmlisten/language.go`; `serverDependencyKinds` in `internal/farmserve/language.go` |
++| counter | a hub's tier names the kind, not a row; `go-json` reads `go test -json` events; `vstest` reads VSTest's console summaries, or its TRX files with `results: trx`; `pytest` and `vitest` read the JUnit XML file their tier asks for with `results: junit`; `nextest` reads the JUnit XML file cargo-nextest writes with `results: junit`, under a profile the gate declares in a tool config file, which a farm run's request carries for the farm to write | `counterKinds` in `internal/gatecli/counterkinds.go` |
+ 
+ ## Adding a language
+ 
+diff --git a/docs/rust-hub.md b/docs/rust-hub.md
+index ae56a647a..0d27eefc0 100644
+--- a/docs/rust-hub.md
++++ b/docs/rust-hub.md
+@@ -1,7 +1,7 @@
+ # Setting up a Rust hub
+ 
+ This guide sets a hub up so its gate builds a Cargo workspace's unit and integration tests
+-and runs them with cargo-nextest on this machine.
++and runs them with cargo-nextest, on this machine or on a gate farm.
+ lym's side of a Rust hub is the language table's `rust` row in `internal/langtable/languages.yaml`.
+ The hub's side is its `gate.yaml` and `lenses.yaml`.
+ The operator sets them from the prime, and lym writes them only when asked, through the preset below.
+@@ -148,5 +148,28 @@ so the landing's fixer cap reads every path of a Rust plan as a test file.
+ 
+ ## The farm
+ 
+-The rust row owns no farm block, so a Rust hub's tier runs stay on this machine.
+-A `nextest` tier stays here on any hub, since no farm run reads the tool config file the gate writes.
++A Rust hub's tier runs go to a paired gate farm as [gate-farm.md](gate-farm.md) describes.
++The rust row's farm block names the `rustup` toolchain kind and the `cargo-lock` dependency kind.
++
++The farm's toolchain is the rustup toolchain directory `rustc --print sysroot` names in the hub's anchor worktree,
++so a `rust-toolchain.toml` there picks it.
++It travels without its documentation and standard library source,
++and with the `cargo-nextest` on the `PATH` of the hub's gate calls in its `bin`.
++Its version is rustc's release with cargo-nextest's appended, such as `1.83.0+nextest0.9.85`,
++so a new rustc or a new cargo-nextest provisions the farm again.
++A rustc under `/usr` or `/usr/local`, or a sysroot not laid out as rustup's, keeps the tier on this machine,
++and the line names rustup and `cargo install --locked cargo-nextest` as the way forward.
++The farm machine's setup script installs `gcc` and `libc6-dev`, since rustc links a test binary with the system's C compiler.
++
++A run sends the crates.io crates of the worktree's `Cargo.lock`.
++This machine's gate call fetches each crate the farm lacks from crates.io, checks it against the lock's checksum,
++and unpacks it in `.lym/farm/fetched/cargo-lock`.
++On the farm each run's cargo home replaces crates.io with a directory source of those crates, and `CARGO_NET_OFFLINE` is true,
++so the build step and the tiers read no registry there.
++A tier stays on this machine, naming why, for a worktree with no readable `Cargo.lock`,
++for a lock package from git or another registry than crates.io, and for a crates.io package with no checksum.
++Bound: a worktree's own `.cargo/config.toml` outranks the farm's cargo home, so one that replaces crates.io itself wins there.
++
++A `nextest` tier's JUnit file path lives in the tool config file the gate writes.
++On the farm the run's request carries that file, and the farm writes it beside the run's JUnit file.
++A `nextest` tier with more than one invocation stays on this machine.
+diff --git a/internal/farmlisten/cargolock.go b/internal/farmlisten/cargolock.go
+new file mode 100644
+index 000000000..f802077ae
+--- /dev/null
++++ b/internal/farmlisten/cargolock.go
+@@ -0,0 +1,325 @@
++// cargolock.go holds the hub's code for the cargo-lock dependency kind.
++// It reads the crates.io crates of a worktree's Cargo.lock.
++// It fetches each crate's archive from crates.io into the kind's directory of the fetch root.
++// It checks the archive against the lock's checksum and unpacks it there, as a cargo directory source keeps a crate.
++// The unpacked crates travel from there.
++
++package farmlisten
++
++import (
++	"archive/tar"
++	"cmp"
++	"compress/gzip"
++	"context"
++	"crypto/sha256"
++	"errors"
++	"fmt"
++	"io"
++	"io/fs"
++	"net/http"
++	"os"
++	"path/filepath"
++	"regexp"
++	"slices"
++	"strings"
++
++	"github.com/BurntSushi/toml"
++
++	"github.com/Knatte18/loomyard/internal/farmwire"
++	"github.com/Knatte18/loomyard/internal/langtable"
++)
++
++// cargoLockName is the lock file cargo writes at a workspace's root.
++const cargoLockName = "Cargo.lock"
++
++// cratesIOSources are the sources by which a Cargo.lock names crates.io: its git index and its sparse index.
++var cratesIOSources = []string{"registry+https://github.com/rust-lang/crates.io-index", "sparse+https://index.crates.io/"}
++
++// crateDownloadURL is crates.io's download URL of a crate's archive, given the crate's name and version.
++const crateDownloadURL = "https://static.crates.io/crates/%[1]s/%[1]s-%[2]s.crate"
++
++// unpackedCratesDirName names the directory of the unpacked crates, laid out as a cargo directory source.
++// It lies in the cargo-lock kind's directory of the fetch root.
++const unpackedCratesDirName = "crates"
++
++// sha256HexPattern is the form of a SHA-256 digest in lower-case hex, as a Cargo.lock's checksum spells it.
++var sha256HexPattern = regexp.MustCompile(`^[0-9a-f]{64}$`)
++
++// cargoLockDependencies is the dependency kind of the crates.io crates a worktree's Cargo.lock names.
++type cargoLockDependencies struct{}
++
++// worktreeDependencies implements hubDependencies: the lock's crates.io crates.
++func (cargoLockDependencies) worktreeDependencies(root string, _ ToolchainReader) ([]farmwire.Dependency, error) {
++	crates, err := readLockedCrates(root)
++	if err != nil {
++		return nil, err
++	}
++	dependencies := make([]farmwire.Dependency, len(crates))
++	for i, crate := range crates {
++		dependencies[i] = crate.dependency()
++	}
++	return dependencies, nil
++}
++
++// localCause implements hubDependencies: why the worktree's lock cannot be sent, as readLockedCrates names it.
++func (cargoLockDependencies) localCause(root string, _ ToolchainReader) string {
++	if _, err := readLockedCrates(root); err != nil {
++		return err.Error()
++	}
++	return ""
++}
++
++// archive implements hubDependencies.
++// Each missing crate travels unpacked, every file of its directory, at the path a cargo directory source keeps it under.
++// The kind's directory of the fetch root holds the unpacked crates, or fetches and unpacks them.
++// The checksum files that mark the crates whole travel last.
++func (cargoLockDependencies) archive(ctx context.Context, source DependencySource, missing []farmwire.Dependency) (*DependencyArchive, error) {
++	if source.FetchRoot == "" {
++		return nil, errors.New("farmlisten: no fetch root on this machine is named, so no crate can be sent")
++	}
++	crates, err := readLockedCrates(source.Dir)
++	if err != nil {
++		return nil, err
++	}
++	byDependency := map[farmwire.Dependency]lockedCrate{}
++	for _, crate := range crates {
++		byDependency[crate.dependency()] = crate
++	}
++	dir := filepath.Join(source.FetchRoot, langtable.DependenciesCargoLock.String())
++	unpacked := filepath.Join(dir, unpackedCratesDirName)
++	archive := &DependencyArchive{base: unpacked}
++	var markers []string
++	for _, dep := range missing {
++		crate, ok := byDependency[farmwire.Dependency{Name: dep.Name, Version: dep.Version}]
++		if !ok {
++			return nil, fmt.Errorf("farmlisten: the worktree's %s names no crates.io crate %s %s", cargoLockName, dep.Name, dep.Version)
++		}
++		crateDir, ok := farmwire.CrateDir(dep)
++		if !ok {
++			return nil, fmt.Errorf("farmlisten: the crate %s %s names no directory of a cargo directory source", dep.Name, dep.Version)
++		}
++		if !isRegularFile(filepath.Join(unpacked, crateDir, farmwire.CrateChecksumName)) {
++			if err := fetchCrate(ctx, source.Client, dir, crate); err != nil {
++				return nil, err
++			}
++		}
++		files, err := crateFiles(unpacked, crateDir)
++		if err != nil {
++			return nil, err
++		}
++		archive.files = append(archive.files, files...)
++		markers = append(markers, crateDir+"/"+farmwire.CrateChecksumName)
++	}
++	archive.files = append(archive.files, markers...)
++	return archive.measured()
++}
++
++// cargoLock is the part of a Cargo.lock that names locked packages.
++type cargoLock struct {
++	Packages []cargoLockPackage `toml:"package"`
++}
++
++// cargoLockPackage is one package of a Cargo.lock.
++type cargoLockPackage struct {
++	Name    string `toml:"name"`
++	Version string `toml:"version"`
++	// Source is empty for a workspace member or a path dependency, whose files the worktree holds.
++	Source string `toml:"source"`
++	// Checksum is the SHA-256 of a registry crate's archive, in lower-case hex.
++	Checksum string `toml:"checksum"`
++}
++
++// lockedCrate is one crates.io crate a run's cargo reads.
++type lockedCrate struct {
++	name, version string
++	// checksum is the SHA-256 of the crate's archive in lower-case hex.
++	checksum string
++}
++
++// dependency returns the dependency that names the crate.
++func (c lockedCrate) dependency() farmwire.Dependency {
++	return farmwire.Dependency{Name: c.name, Version: c.version}
++}
++
++// url returns where crates.io serves the crate's archive.
++func (c lockedCrate) url() string {
++	return fmt.Sprintf(crateDownloadURL, c.name, c.version)
++}
++
++// readLockedCrates returns the crates.io crates of root's Cargo.lock, ordered by name and version, each once.
++// A package with no source, a workspace member or a path dependency, names none.
++// It returns an error for a lock that cannot be read or parsed.
++// It also returns one for a package from any other source than crates.io, such as git or another registry.
++// So it does for a crates.io package with no SHA-256 checksum, or with a name or version a directory source cannot hold.
++// The error names why the worktree's runs stay on this machine.
++func readLockedCrates(root string) ([]lockedCrate, error) {
++	data, err := os.ReadFile(filepath.Join(root, cargoLockName))
++	if err != nil {
++		return nil, fmt.Errorf("the worktree holds no readable %s (%v), so the crates its runs need are unknown", cargoLockName, err)
++	}
++	var lock cargoLock
++	if _, err := toml.Decode(string(data), &lock); err != nil {
++		return nil, fmt.Errorf("the worktree's %s does not parse: %v", cargoLockName, err)
++	}
++	seen := map[farmwire.Dependency]bool{}
++	var crates []lockedCrate
++	for _, pkg := range lock.Packages {
++		if pkg.Source == "" {
++			continue
++		}
++		if !slices.Contains(cratesIOSources, pkg.Source) {
++			return nil, fmt.Errorf("the worktree's %s takes %s %s from %s, which is no crates.io crate a farm can be sent",
++				cargoLockName, pkg.Name, pkg.Version, pkg.Source)
++		}
++		if !sha256HexPattern.MatchString(pkg.Checksum) {
++			return nil, fmt.Errorf("the worktree's %s names no SHA-256 checksum of %s %s; "+
++				"way forward: let cargo rewrite the lock, as `cargo update --workspace` does", cargoLockName, pkg.Name, pkg.Version)
++		}
++		crate := lockedCrate{name: pkg.Name, version: pkg.Version, checksum: pkg.Checksum}
++		if _, ok := farmwire.CrateDir(crate.dependency()); !ok {
++			return nil, fmt.Errorf("the worktree's %s names the crate %q of version %q, which a cargo directory source cannot hold",
++				cargoLockName, pkg.Name, pkg.Version)
++		}
++		if dep := crate.dependency(); !seen[dep] {
++			seen[dep] = true
++			crates = append(crates, crate)
++		}
++	}
++	slices.SortFunc(crates, func(a, b lockedCrate) int {
++		return cmp.Or(cmp.Compare(a.name, b.name), cmp.Compare(a.version, b.version))
++	})
++	return crates, nil
++}
++
++// fetchCrate fetches crate's archive with client into dir, the cargo-lock kind's directory of the fetch root.
++// It checks the archive against the lock's checksum and unpacks it into the unpacked crates' directory there.
++// The unpacked crate takes its place whole, its checksum file in it, or not at all.
++// A crate another gate call unpacked meanwhile stays as that call left it.
++func fetchCrate(ctx context.Context, client *http.Client, dir string, crate lockedCrate) error {
++	crateDir, _ := farmwire.CrateDir(crate.dependency())
++	unpacked := filepath.Join(dir, unpackedCratesDirName)
++	if err := os.MkdirAll(unpacked, 0o755); err != nil {
++		return fmt.Errorf("farmlisten: create %s: %w", unpacked, err)
++	}
++	staging, err := os.MkdirTemp(dir, "unpack-")
++	if err != nil {
++		return fmt.Errorf("farmlisten: create a directory to unpack the crate %s %s in: %w", crate.name, crate.version, err)
++	}
++	defer os.RemoveAll(staging)
++	// The archive is this call's own, so another call fetching the same crate cannot remove it.
++	archivePath := filepath.Join(staging, crateDir+".crate")
++	digest := fileDigest{algorithm: "SHA-256", newHash: sha256.New, hex: crate.checksum, lock: cargoLockName}
++	if err := fetchFile(ctx, client, archivePath, crate.url(), "the crate "+crate.name+" "+crate.version, digest); err != nil {
++		return err
++	}
++	if err := unpackCrate(archivePath, staging, crateDir); err != nil {
++		return fmt.Errorf("farmlisten: unpack the crate %s %s: %w", crate.name, crate.version, err)
++	}
++	// An empty file list makes cargo check the archive's checksum against the lock's alone.
++	marker := `{"files":{},"package":"` + crate.checksum + `"}`
++	if err := os.WriteFile(filepath.Join(staging, crateDir, farmwire.CrateChecksumName), []byte(marker), 0o644); err != nil {
++		return fmt.Errorf("farmlisten: mark the crate %s %s unpacked: %w", crate.name, crate.version, err)
++	}
++	if err := os.Rename(filepath.Join(staging, crateDir), filepath.Join(unpacked, crateDir)); err != nil {
++		if isRegularFile(filepath.Join(unpacked, crateDir, farmwire.CrateChecksumName)) {
++			return nil
++		}
++		return fmt.Errorf("farmlisten: put the unpacked crate %s %s in place: %w", crate.name, crate.version, err)
++	}
++	return nil
++}
++
++// unpackCrate unpacks the gzipped tar archive at archivePath under staging.
++// Every entry must lie below top, the crate's directory, which the unpack creates.
++// Its directories and regular files are unpacked, and a file executable by its owner stays so.
++// A repeated file takes its last copy.
++// Any other entry, such as a link, is an error, since the unpacked crate would lack it.
++// A checksum file of the crate's own at its top is left out.
++func unpackCrate(archivePath, staging, top string) error {
++	file, err := os.Open(archivePath)
++	if err != nil {
++		return err
++	}
++	defer file.Close()
++	unzipped, err := gzip.NewReader(file)
++	if err != nil {
++		return err
++	}
++	defer unzipped.Close()
++	if err := os.Mkdir(filepath.Join(staging, top), 0o755); err != nil {
++		return err
++	}
++	reader := tar.NewReader(unzipped)
++	for {
++		header, err := reader.Next()
++		if errors.Is(err, io.EOF) {
++			return nil
++		}
++		if err != nil {
++			return err
++		}
++		name := strings.TrimSuffix(header.Name, "/")
++		if !fs.ValidPath(name) || name != top && !strings.HasPrefix(name, top+"/") {
++			return fmt.Errorf("the entry %q lies outside the crate's directory %s", header.Name, top)
++		}
++		if name == top+"/"+farmwire.CrateChecksumName {
++			continue
++		}
++		target := filepath.Join(staging, filepath.FromSlash(name))
++		// The entry's type decides, since a hard link's file mode reads as a regular file's.
++		switch header.Typeflag {
++		case tar.TypeDir:
++			if err := os.MkdirAll(target, 0o755); err != nil {
++				return err
++			}
++		case tar.TypeReg, tar.TypeGNUSparse:
++			if err := writeCrateFile(reader, target, header.FileInfo().Mode()); err != nil {
++				return err
++			}
++		default:
++			return fmt.Errorf("the entry %q is no directory or regular file", header.Name)
++		}
++	}
++}
++
++// writeCrateFile writes what reader yields to the file at target, replacing its content and creating its directory.
++// A new file is executable by every user when mode is executable by its owner.
++func writeCrateFile(reader io.Reader, target string, mode fs.FileMode) error {
++	if err := os.MkdirAll(filepath.Dir(target), 0o755); err != nil {
++		return err
++	}
++	perm := fs.FileMode(0o644)
++	if mode&0o100 != 0 {
++		perm = 0o755
++	}
++	file, err := os.OpenFile(target, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, perm)
++	if err != nil {
++		return err
++	}
++	_, copyErr := io.Copy(file, reader)
++	return errors.Join(copyErr, file.Close())
++}
++
++// crateFiles returns the slash paths, below unpacked, of the regular files of the crate directory crateDir there.
++// The crate's checksum file is left out, since it travels after every crate's other files.
++func crateFiles(unpacked, crateDir string) ([]string, error) {
++	var files []string
++	marker := crateDir + "/" + farmwire.CrateChecksumName
++	err := filepath.WalkDir(filepath.Join(unpacked, crateDir), func(file string, entry fs.DirEntry, err error) error {
++		if err != nil || !entry.Type().IsRegular() {
++			return err
++		}
++		relative, err := filepath.Rel(unpacked, file)
++		if err != nil {
++			return err
++		}
++		if name := filepath.ToSlash(relative); name != marker {
++			files = append(files, name)
++		}
++		return nil
++	})
++	if err != nil {
++		return nil, fmt.Errorf("farmlisten: read the unpacked crate %s: %w", crateDir, err)
++	}
++	return files, nil
++}
+diff --git a/internal/farmlisten/cargolock_test.go b/internal/farmlisten/cargolock_test.go
+new file mode 100644
+index 000000000..3686f997c
+--- /dev/null
++++ b/internal/farmlisten/cargolock_test.go
+@@ -0,0 +1,317 @@
++// cargolock_test.go covers reading a Cargo.lock for a farm:
++// the crates.io crates a run needs, the causes that keep a run local, and the fetch and unpack of a crate the farm lacks.
++
++package farmlisten_test
++
++import (
++	"archive/tar"
++	"bytes"
++	"compress/gzip"
++	"context"
++	"crypto/sha256"
++	"encoding/hex"
++	"errors"
++	"io"
++	"net/http"
++	"net/http/httptest"
++	"net/url"
++	"os"
++	"path/filepath"
++	"slices"
++	"strings"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/farmlisten"
++	"github.com/Knatte18/loomyard/internal/farmwire"
++	"github.com/Knatte18/loomyard/internal/langtable"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++const (
++	gitCratesIndex    = "registry+https://github.com/rust-lang/crates.io-index"
++	sparseCratesIndex = "sparse+https://index.crates.io/"
++)
++
++// lockChecksum is a SHA-256 in lower-case hex, as a Cargo.lock spells a crate's checksum.
++var lockChecksum = strings.Repeat("ab", 32)
++
++// lockPackage returns the text of one [[package]] table of a Cargo.lock; an empty source or checksum is left out.
++func lockPackage(name, version, source, checksum string) string {
++	text := "[[package]]\nname = \"" + name + "\"\nversion = \"" + version + "\"\n"
++	if source != "" {
++		text += "source = \"" + source + "\"\n"
++	}
++	if checksum != "" {
++		text += "checksum = \"" + checksum + "\"\n"
++	}
++	return text + "\n"
++}
++
++// worktreeWithCargoLock returns a worktree root whose Cargo.lock holds text.
++func worktreeWithCargoLock(t *testing.T, text string) string {
++	t.Helper()
++	root := t.TempDir()
++	mustDo(t, os.WriteFile(filepath.Join(root, "Cargo.lock"), []byte(text), 0o644))
++	return root
++}
++
++func TestCargoLockDependencies(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	rust := farmwire.Language("rust")
++	lock := "version = 4\n\n" +
++		lockPackage("app", "0.1.0", "", "") +
++		lockPackage("serde", "1.0.0", gitCratesIndex, lockChecksum) +
++		lockPackage("serde", "0.9.0", sparseCratesIndex, lockChecksum) +
++		lockPackage("anyhow", "1.0.0", sparseCratesIndex, lockChecksum) +
++		lockPackage("serde", "1.0.0", sparseCratesIndex, lockChecksum)
++	want := []farmwire.Dependency{{Name: "anyhow", Version: "1.0.0"}, {Name: "serde", Version: "0.9.0"}, {Name: "serde", Version: "1.0.0"}}
++
++	root := worktreeWithCargoLock(t, lock)
++	got, err := farmlisten.WorktreeDependencies(langtable.Shipped(), rust, root, nil)
++	if err != nil || !slices.Equal(got, want) {
++		t.Errorf("WorktreeDependencies() = %+v, %v; want %+v", got, err, want)
++	}
++	if cause := farmlisten.LocalCause(langtable.Shipped(), rust, root, nil); cause != "" {
++		t.Errorf("LocalCause() = %q; want none", cause)
++	}
++}
++
++func TestCargoLockLocalCause(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	rust := farmwire.Language("rust")
++	tests := []struct {
++		name string
++		// lock is the Cargo.lock text; nil leaves the worktree with no lock.
++		lock *string
++		// want is the cause, or a text it holds when contains is set.
++		want     string
++		contains bool
++	}{
++		{"NoLockKeepsTheRunLocal", nil, "holds no readable Cargo.lock", true},
++		{"ALockThatDoesNotParseKeepsTheRunLocal", ptr("[[package\n"), "the worktree's Cargo.lock does not parse", true},
++		{"AGitSourceKeepsTheRunLocal",
++			ptr(lockPackage("y", "1.0.0", "git+https://github.com/x/y?rev=abc#abc", "")),
++			"the worktree's Cargo.lock takes y 1.0.0 from git+https://github.com/x/y?rev=abc#abc, " +
++				"which is no crates.io crate a farm can be sent", false},
++		{"AnotherRegistryKeepsTheRunLocal",
++			ptr(lockPackage("y", "1.0.0", "registry+https://example.com/index", lockChecksum)),
++			"the worktree's Cargo.lock takes y 1.0.0 from registry+https://example.com/index, " +
++				"which is no crates.io crate a farm can be sent", false},
++		{"ACratesIOPackageWithNoChecksumKeepsTheRunLocal",
++			ptr(lockPackage("y", "1.0.0", sparseCratesIndex, "")),
++			"the worktree's Cargo.lock names no SHA-256 checksum of y 1.0.0; " +
++				"way forward: let cargo rewrite the lock, as `cargo update --workspace` does", false},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			root := t.TempDir()
++			if tt.lock != nil {
++				root = worktreeWithCargoLock(t, *tt.lock)
++			}
++
++			cause := farmlisten.LocalCause(langtable.Shipped(), rust, root, nil)
++			_, err := farmlisten.WorktreeDependencies(langtable.Shipped(), rust, root, nil)
++
++			if tt.contains && !strings.Contains(cause, tt.want) || !tt.contains && cause != tt.want {
++				t.Errorf("LocalCause() = %q; want %q", cause, tt.want)
++			}
++			if err == nil || err.Error() != cause {
++				t.Errorf("WorktreeDependencies() error = %v; want the cause %q", err, cause)
++			}
++		})
++	}
++}
++
++// ptr returns a pointer to text.
++func ptr(text string) *string { return &text }
++
++// crateFile is one file of a crate archive, or of the tar stream a farm is sent.
++type crateFile struct {
++	name    string
++	mode    int64
++	content string
++}
++
++// buildCrate returns a .crate archive, a gzipped tar, that holds files.
++func buildCrate(t *testing.T, files []crateFile) []byte {
++	t.Helper()
++	var packed bytes.Buffer
++	zipper := gzip.NewWriter(&packed)
++	writer := tar.NewWriter(zipper)
++	for _, file := range files {
++		mustDo(t, writer.WriteHeader(&tar.Header{Name: file.name, Typeflag: tar.TypeReg, Mode: file.mode, Size: int64(len(file.content))}))
++		_, err := writer.Write([]byte(file.content))
++		mustDo(t, err)
++	}
++	mustDo(t, writer.Close())
++	mustDo(t, zipper.Close())
++	return packed.Bytes()
++}
++
++// linkedCrate returns an archive of serde 1.0.0 whose one entry is a link of the tar type linkType.
++func linkedCrate(t *testing.T, linkType byte) []byte {
++	t.Helper()
++	var packed bytes.Buffer
++	zipper := gzip.NewWriter(&packed)
++	writer := tar.NewWriter(zipper)
++	mustDo(t, writer.WriteHeader(&tar.Header{Name: "serde-1.0.0/link", Typeflag: linkType, Linkname: "serde-1.0.0/Cargo.toml", Mode: 0o644}))
++	mustDo(t, writer.Close())
++	mustDo(t, zipper.Close())
++	return packed.Bytes()
++}
++
++// serdeCrate is a well-formed archive of serde 1.0.0, with a stray checksum file of its own at its top.
++// It holds src/lib.rs twice, the first copy the longer one.
++func serdeCrate(t *testing.T) []byte {
++	t.Helper()
++	return buildCrate(t, []crateFile{
++		{"serde-1.0.0/src/lib.rs", 0o644, "pub fn replaced_by_the_later_copy() {}"},
++		{"serde-1.0.0/Cargo.toml", 0o644, "[package]"},
++		{"serde-1.0.0/src/lib.rs", 0o644, "pub fn a() {}"},
++		{"serde-1.0.0/build.sh", 0o755, "#!/bin/sh"},
++		{"serde-1.0.0/.cargo-checksum.json", 0o644, "stray"},
++	})
++}
++
++// sha256Hex returns the SHA-256 of data in lower-case hex.
++func sha256Hex(data []byte) string {
++	sum := sha256.Sum256(data)
++	return hex.EncodeToString(sum[:])
++}
++
++// redirectTransport sends every request to the server at target, whatever host the request names.
++type redirectTransport struct{ target *url.URL }
++
++// RoundTrip implements http.RoundTripper.
++func (r redirectTransport) RoundTrip(request *http.Request) (*http.Response, error) {
++	redirected := request.Clone(request.Context())
++	redirected.URL.Scheme, redirected.URL.Host = r.target.Scheme, r.target.Host
++	return http.DefaultTransport.RoundTrip(redirected)
++}
++
++// serveCrate starts a stand-in for crates.io's download endpoint that serves archive as serde 1.0.0 alone.
++// It returns the server and a client whose every request reaches it.
++func serveCrate(t *testing.T, archive []byte) (*httptest.Server, *http.Client) {
++	t.Helper()
++	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
++		if r.URL.Path != "/crates/serde/serde-1.0.0.crate" {
++			http.NotFound(w, r)
++			return
++		}
++		_, _ = w.Write(archive)
++	}))
++	t.Cleanup(server.Close)
++	target, err := url.Parse(server.URL)
++	mustDo(t, err)
++	return server, &http.Client{Transport: redirectTransport{target}}
++}
++
++// streamFiles returns the files of the tar stream written by archive, in order.
++func streamFiles(t *testing.T, archive *farmlisten.DependencyArchive) ([]crateFile, int) {
++	t.Helper()
++	var stream bytes.Buffer
++	mustDo(t, archive.Write(&stream))
++	length := stream.Len()
++	reader := tar.NewReader(&stream)
++	var files []crateFile
++	for {
++		header, err := reader.Next()
++		if errors.Is(err, io.EOF) {
++			return files, length
++		}
++		mustDo(t, err)
++		content, err := io.ReadAll(reader)
++		mustDo(t, err)
++		files = append(files, crateFile{header.Name, header.Mode, string(content)})
++	}
++}
++
++// serdeSource returns the source that archives crates of a worktree whose lock names serde 1.0.0 with checksum.
++func serdeSource(t *testing.T, checksum, fetchRoot string, client *http.Client) farmlisten.DependencySource {
++	t.Helper()
++	root := worktreeWithCargoLock(t, "version = 4\n\n"+lockPackage("serde", "1.0.0", sparseCratesIndex, checksum))
++	return farmlisten.DependencySource{Language: "rust", Languages: langtable.Shipped(), Dir: root, FetchRoot: fetchRoot, Client: client}
++}
++
++var serdeDependency = farmwire.Dependency{Name: "serde", Version: "1.0.0"}
++
++func TestCargoLockArchiveSendsTheUnpackedCrateAndReusesIt(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	crate := serdeCrate(t)
++	checksum := sha256Hex(crate)
++	server, client := serveCrate(t, crate)
++	fetchRoot := t.TempDir()
++	source := serdeSource(t, checksum, fetchRoot, client)
++	want := []crateFile{
++		{"serde-1.0.0/Cargo.toml", 0o644, "[package]"},
++		{"serde-1.0.0/build.sh", 0o755, "#!/bin/sh"},
++		{"serde-1.0.0/src/lib.rs", 0o644, "pub fn a() {}"},
++		{"serde-1.0.0/.cargo-checksum.json", 0o644, `{"files":{},"package":"` + checksum + `"}`},
++	}
++
++	archive, err := source.Archive(context.Background(), []farmwire.Dependency{serdeDependency})
++
++	mustDo(t, err)
++	got, length := streamFiles(t, archive)
++	if !slices.Equal(got, want) {
++		t.Errorf("Archive() stream = %+v; want %+v", got, want)
++	}
++	if archive.Size() != int64(length) {
++		t.Errorf("Archive().Size() = %d; want the stream's length %d", archive.Size(), length)
++	}
++
++	server.Close()
++	again, err := source.Archive(context.Background(), []farmwire.Dependency{serdeDependency})
++
++	mustDo(t, err)
++	if reused, _ := streamFiles(t, again); !slices.Equal(reused, want) {
++		t.Errorf("Archive() with the server closed = %+v; want the unpacked crate's stream %+v", reused, want)
++	}
++}
++
++func TestCargoLockArchiveRefusals(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	evil := buildCrate(t, []crateFile{{"serde-1.0.0/Cargo.toml", 0o644, "[package]"}, {"evil/x", 0o644, "x"}})
++	tests := []struct {
++		name string
++		// served is the archive the stand-in serves.
++		served []byte
++		// locked is the checksum the lock names; empty means the SHA-256 of served.
++		locked  string
++		missing farmwire.Dependency
++		wantErr string
++	}{
++		{"AnArchiveOfAnotherChecksumIsRefused", serdeCrate(t), strings.Repeat("cd", 32), serdeDependency, "has the SHA-256"},
++		{"AnEntryOutsideTheCratesDirectoryIsRefused", evil, "", serdeDependency, `the entry "evil/x" lies outside the crate's directory serde-1.0.0`},
++		{"ASymbolicLinkEntryIsRefused", linkedCrate(t, tar.TypeSymlink), "", serdeDependency, `the entry "serde-1.0.0/link" is no directory or regular file`},
++		{"AHardLinkEntryIsRefused", linkedCrate(t, tar.TypeLink), "", serdeDependency, `the entry "serde-1.0.0/link" is no directory or regular file`},
++		{"ACrateTheLockDoesNotNameIsRefused", serdeCrate(t), "", farmwire.Dependency{Name: "tokio", Version: "1.0.0"}, "names no crates.io crate tokio 1.0.0"},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			_, client := serveCrate(t, tt.served)
++			fetchRoot := t.TempDir()
++			checksum := tt.locked
++			if checksum == "" {
++				checksum = sha256Hex(tt.served)
++			}
++			source := serdeSource(t, checksum, fetchRoot, client)
++
++			_, err := source.Archive(context.Background(), []farmwire.Dependency{tt.missing})
++
++			if err == nil || !strings.Contains(err.Error(), tt.wantErr) {
++				t.Fatalf("Archive() error = %v; want one holding %q", err, tt.wantErr)
++			}
++			unpacked := filepath.Join(fetchRoot, "cargo-lock", "crates", "serde-1.0.0")
++			if _, err := os.Stat(unpacked); !errors.Is(err, os.ErrNotExist) {
++				t.Errorf("Archive() left %s, err %v; want no unpacked crate", unpacked, err)
++			}
++		})
++	}
++}
+diff --git a/internal/farmlisten/dependencies.go b/internal/farmlisten/dependencies.go
+index 10c2639c3..57fade432 100644
+--- a/internal/farmlisten/dependencies.go
++++ b/internal/farmlisten/dependencies.go
+@@ -382,6 +382,9 @@ type DependencyArchive struct {
+ // A tarball the npm-lock kind's directory lacks is fetched into it from the URL the package-lock.json names.
+ // It is checked against the lock's SHA-512.
+ // A registry that refuses that fetch as unauthorized or forbidden gets an error naming the lock entry and its host.
++// A Rust crate travels unpacked, every file of its directory, as a cargo directory source keeps it.
++// A crate the cargo-lock kind's directory lacks is fetched into it from crates.io's download URL.
++// It is checked against the lock's SHA-256 and unpacked there.
+ // The files that mark a dependency whole travel last.
+ // It returns an error naming the dependencies whose needed files the cache still lacks, or the command that failed.
+ func (s DependencySource) Archive(ctx context.Context, missing []farmwire.Dependency) (*DependencyArchive, error) {
+diff --git a/internal/farmlisten/doc.go b/internal/farmlisten/doc.go
+index cff0dbf36..ef5a3d491 100644
+--- a/internal/farmlisten/doc.go
++++ b/internal/farmlisten/doc.go
+@@ -47,14 +47,18 @@
+ // A node-dist toolchain is the official Node.js distribution two levels above the node program on PATH, resolved.
+ // Its version is what `node --version` prints.
+ // A root of /usr or /usr/local, a root not laid out as the official tarball, or a version manager's shim is none.
++// A rustup toolchain is the sysroot `rustc --print sysroot` prints in the directory, resolved.
++// Its version is rustc's release, a pre-release's commit date after it, `+nextest` and cargo-nextest's version.
++// A sysroot of /usr or /usr/local, or one that lacks bin/rustc, bin/cargo or lib/rustlib, is none.
+ // UnreadToolchainCause names a failed read and the way forward of the toolchain's kind:
+-// go or dotnet on PATH, an official Node tarball, nvm or fnm,
++// go or dotnet on PATH, an official Node tarball, nvm or fnm, rustup and cargo-nextest,
+ // or a worktree's .venv made by the hub's build step, whose command it names.
+ // When the farm's Hello lacks that toolchain, this machine's distribution of it follows as a tar stream.
+ // A .NET distribution travels with that one SDK of its sdk directory's SDKs.
+ // A CPython install travels with the uv on this machine's PATH in its bin directory.
+ // A Node distribution travels with bin/node and npm's package alone.
+ // Its bin/npm and bin/npx travel as scripts that run npm's own files with that node.
++// A rustup toolchain travels without share and lib/rustlib/src, with the cargo-nextest on this machine's PATH in its bin.
+ // Every symbolic link in it is resolved, so a link's target content travels under the link's name.
+ // The farm's answer goes to the state record.
+ // A farm that failed to provision is held but given no lease, and its failure is the record's down reason.
+@@ -116,6 +120,9 @@
+ // An npm dependency's version carries its tarball's SHA-512, by which the farm's npm cache keeps it.
+ // An entry with no https source, such as one from git or a file, makes the read fail.
+ // So does an entry with no SHA-512 integrity.
++// A Rust worktree names the crates.io crates of its Cargo.lock, whose source is crates.io's git or sparse index.
++// A package with no source, a workspace member or a path dependency, is none.
++// A package from git or another registry, or a crates.io package with no SHA-256 checksum, makes the read fail.
+ // LocalCause names why, and the call keeps the run on its own machine.
+ // DependencySource writes the files of the dependencies a grant names as missing, from this machine's dependency cache.
+ // They form the stream that opens the run's data, one stream per language.
+@@ -129,6 +136,9 @@
+ // For TypeScript it fetches each tarball the npm-lock kind's directory lacks from the URL the lock names.
+ // It checks each against the lock's SHA-512.
+ // A registry that refuses the fetch as unauthorized or forbidden fails it with an error naming the entry and the host.
++// For Rust it fetches each crate the cargo-lock kind's directory lacks from crates.io's download URL.
++// It checks the archive against the lock's SHA-256 and unpacks it there as a cargo directory source keeps a crate.
++// The unpacked crate holds a checksum file naming the lock's checksum.
+ // A package travels whole, the files that mark it whole last, so a farm never fetches one from a feed.
+ // A farm that speaks another protocol version is held but given no lease.
+ // The output and results chunks a client has not yet taken are buffered per run, each under its own bound.
+diff --git a/internal/farmlisten/export_test.go b/internal/farmlisten/export_test.go
+index 674ff373e..2278bc549 100644
+--- a/internal/farmlisten/export_test.go
++++ b/internal/farmlisten/export_test.go
+@@ -2,9 +2,17 @@
+ // It also exposes the stream the farm is sent and the parser of the toolchain listing.
+ // It exposes the read of a uv-managed CPython and the read of a uv.lock for a farm target too.
+ // It exposes the read of an official Node.js distribution's root and of a package-lock.json too.
++// It exposes the rustup toolchain kind's version, root and kept entries as well.
+ 
+ package farmlisten
+ 
++import "github.com/Knatte18/loomyard/internal/farmwire"
++
++// RustupKeepsDistributionEntry reports whether a rustup toolchain directory's entry, a slash path, travels to a farm.
++func RustupKeepsDistributionEntry(name string) bool {
++	return rustupToolchain{}.keepsDistributionEntry(farmwire.Toolchain{})(name)
++}
++
+ // NPMLockTarballs returns the tarballs, as `name@version`, that an install on a farm of the architecture arch takes.
+ // arch is named as Node's process.arch names it, and the tarballs are those of the package-lock.json at root.
+ func NPMLockTarballs(root, arch string) ([]string, error) {
+@@ -26,6 +34,8 @@ var (
+ 	UVInstallOf        = uvInstallOf
+ 	UVPythonVersion    = uvPythonVersion
+ 	NodeDistRoot       = nodeDistRoot
++	RustupRoot         = rustupRoot
++	RustupVersion      = rustupVersion
+ )
+ 
+ // ReachedWheels returns the file names of the wheels that fit a target of each registry package an install reaches.
+diff --git a/internal/farmlisten/language.go b/internal/farmlisten/language.go
+index 270b2ad11..66c968eb1 100644
+--- a/internal/farmlisten/language.go
++++ b/internal/farmlisten/language.go
+@@ -46,6 +46,7 @@ var hubToolchains = map[langtable.ToolchainKind]hubToolchain{
+ 	langtable.ToolchainDotnetSDK: dotnetSDKToolchain{},
+ 	langtable.ToolchainUVPython:  uvPythonToolchain{},
+ 	langtable.ToolchainNodeDist:  nodeDistToolchain{},
++	langtable.ToolchainRustup:    rustupToolchain{},
+ }
+ 
+ // hubDependencies is what the hub reads and sends of one dependency kind.
+@@ -70,6 +71,7 @@ var hubDependencyKinds = map[langtable.DependencyKind]hubDependencies{
+ 	langtable.DependenciesNuGetLock: nugetLockDependencies{},
+ 	langtable.DependenciesUVLock:    uvLockDependencies{},
+ 	langtable.DependenciesNPMLock:   npmLockDependencies{},
++	langtable.DependenciesCargoLock: cargoLockDependencies{},
+ }
+ 
+ // hubLanguage is one farm language as the hub reads and sends its runs: its farm block and the code behind its kinds.
+diff --git a/internal/farmlisten/provision.go b/internal/farmlisten/provision.go
+index 42a9a9938..11a96ff05 100644
+--- a/internal/farmlisten/provision.go
++++ b/internal/farmlisten/provision.go
+@@ -69,6 +69,9 @@ func (p Provision) extraToolchains() []farmwire.Toolchain {
+ // The node-dist toolchain is the official Node.js distribution two levels above the node program on PATH.
+ // Its version is what `node --version` prints.
+ // A system node, a version manager's shim or a root not laid out as the official tarball fails the read.
++// The rustup toolchain is the sysroot `rustc --print sysroot` prints in dir, resolved through its links.
++// Its version is rustc's release, a pre-release's commit date after it, `+nextest` and cargo-nextest's version.
++// A sysroot of /usr or /usr/local, or one not laid out as rustup's, fails the read.
+ func CallerToolchain(ctx context.Context, languages langtable.Table, language farmwire.Language, dir string) (farmwire.Toolchain, string, error) {
+ 	row, err := hubLanguageOf(languages, language)
+ 	if err != nil {
+@@ -190,6 +193,8 @@ func (h *hub) provision(held *heldFarm, hello farmwire.Hello) {
+ // A uv-managed CPython travels with the uv on this machine's PATH in its bin directory, after the install's own entries.
+ // A Node.js distribution travels with node and npm's package alone.
+ // Its bin/npm and bin/npx travel as scripts that run npm's own files with that node.
++// A rustup toolchain travels without share and lib/rustlib/src.
++// The cargo-nextest on this machine's PATH travels in its bin directory.
+ // Every symbolic link is resolved: its target's content travels under the link's own name.
+ // It refuses a link that leads back to a directory it is within, whose stream would never end.
+ // It refuses a toolchain of a language that languages gives no farm block.
+diff --git a/internal/farmlisten/rust.go b/internal/farmlisten/rust.go
+new file mode 100644
+index 000000000..9fddd3898
+--- /dev/null
++++ b/internal/farmlisten/rust.go
+@@ -0,0 +1,140 @@
++// rust.go holds the hub's code for the rustup toolchain kind: a toolchain directory rustup installs.
++// The kind reads it as rustc's sysroot in a worktree and sends it with the cargo-nextest on PATH in its bin directory.
++
++package farmlisten
++
++import (
++	"context"
++	"fmt"
++	"os"
++	"os/exec"
++	"path"
++	"path/filepath"
++	"slices"
++	"strings"
++
++	"github.com/Knatte18/loomyard/internal/farmwire"
++)
++
++// rustupLayout are the slash paths a rustup toolchain directory holds, which a rustup root must hold.
++var rustupLayout = []string{"bin/rustc", "bin/cargo", "lib/rustlib"}
++
++// droppedRustupEntries are the slash paths of a rustup toolchain directory that no farm run reads:
++// the documentation and manual pages, and the standard library's source that an editor reads.
++// Everything below each stays behind too.
++var droppedRustupEntries = []string{"share", "lib/rustlib/src"}
++
++// systemRustRoots are the roots where a system package installs rustc beside the machine's other programs.
++var systemRustRoots = []string{"/usr", "/usr/local"}
++
++// rustupWayForward is the way forward when a worktree resolves no rustup toolchain.
++const rustupWayForward = "install a Rust toolchain with rustup and cargo-nextest with `cargo install --locked cargo-nextest`, " +
++	"then put rustup's .cargo/bin directory on the PATH the hub's gate calls run with"
++
++// rustupToolchain is a toolchain directory rustup installs.
++// Its farm block's programs are rustc's, cargo's and cargo-nextest's, in that order.
++type rustupToolchain struct{}
++
++// callerToolchain implements hubToolchain.
++// The root is the sysroot `rustc --print sysroot` prints in dir, resolved through its links.
++// rustup's rustc there honours the toolchain file of dir.
++// The version is rustc's release, a pre-release's commit date after it, then `+nextest` and cargo-nextest's version.
++// A stable release's reads as 1.83.0+nextest0.9.85.
++func (rustupToolchain) callerToolchain(ctx context.Context, language farmwire.Language, programs []string, dir string) (farmwire.Toolchain, string, error) {
++	rustc, nextest := programs[0], programs[2]
++	sysroot, err := runToolchain(ctx, dir, nil, rustc, "--print", "sysroot")
++	if err != nil {
++		return farmwire.Toolchain{}, "", err
++	}
++	root, err := rustupRoot(strings.TrimSpace(sysroot))
++	if err != nil {
++		return farmwire.Toolchain{}, "", err
++	}
++	rustcPrinted, err := runToolchain(ctx, dir, nil, rustc, "-V")
++	if err != nil {
++		return farmwire.Toolchain{}, "", err
++	}
++	// cargo-nextest started as itself takes the subcommand name cargo would pass it.
++	nextestPrinted, err := runToolchain(ctx, dir, nil, nextest, "nextest", "--version")
++	if err != nil {
++		return farmwire.Toolchain{}, "", err
++	}
++	version, err := rustupVersion(rustcPrinted, nextestPrinted)
++	if err != nil {
++		return farmwire.Toolchain{}, "", err
++	}
++	return farmwire.Toolchain{Language: language, Version: version}, root, nil
++}
++
++// rustupRoot returns the rustup toolchain directory that sysroot, rustc's sysroot, resolves to.
++// It returns an error for a root of /usr or /usr/local, where a system package installs rustc.
++// It does so too for a root not laid out as a rustup toolchain directory.
++func rustupRoot(sysroot string) (string, error) {
++	root, err := filepath.EvalSymlinks(sysroot)
++	if err != nil {
++		return "", fmt.Errorf("farmlisten: resolve rustc's sysroot %s: %w", sysroot, err)
++	}
++	if slices.Contains(systemRustRoots, root) {
++		return "", fmt.Errorf("farmlisten: rustc's sysroot is %s, where a system package installs rustc", root)
++	}
++	for _, entry := range rustupLayout {
++		if _, err := os.Stat(filepath.Join(root, filepath.FromSlash(entry))); err != nil {
++			return "", fmt.Errorf("farmlisten: rustc's sysroot %s lacks %s, so it is no rustup toolchain directory", root, entry)
++		}
++	}
++	return root, nil
++}
++
++// rustupVersion returns the toolchain version of rustc and cargo-nextest, from what their version options printed:
++// such as `1.83.0+nextest0.9.85` from `rustc 1.83.0 (90b35a623 2024-11-26)` and `cargo-nextest 0.9.85 (...)`.
++// A pre-release such as `1.85.0-nightly` takes its commit date after it, as `1.85.0-nightly.2024-12-18`.
++// One pre-release name spans many builds, and the date tells them apart.
++func rustupVersion(rustcPrinted, nextestPrinted string) (string, error) {
++	rustc := strings.Fields(rustcPrinted)
++	nextest := strings.Fields(nextestPrinted)
++	if len(rustc) < 2 || rustc[0] != "rustc" || len(nextest) < 2 || nextest[0] != "cargo-nextest" {
++		return "", fmt.Errorf("farmlisten: `rustc -V` printed %q and `cargo-nextest nextest --version` %q; "+
++			"want `rustc <version>` and `cargo-nextest <version>`", rustcPrinted, nextestPrinted)
++	}
++	release := rustc[1]
++	if strings.Contains(release, "-") {
++		if len(rustc) < 4 {
++			return "", fmt.Errorf("farmlisten: `rustc -V` printed %q, which names no commit date of the pre-release %s", rustcPrinted, release)
++		}
++		release += "." + strings.TrimSuffix(rustc[3], ")")
++	}
++	return release + "+nextest" + nextest[1], nil
++}
++
++// keepsDistributionEntry implements hubToolchain: every entry but the documentation and the standard library's source.
++func (rustupToolchain) keepsDistributionEntry(farmwire.Toolchain) func(string) bool {
++	return func(name string) bool {
++		return !slices.ContainsFunc(droppedRustupEntries, func(dropped string) bool {
++			return name == dropped || strings.HasPrefix(name, dropped+"/")
++		})
++	}
++}
++
++// carriedFiles implements hubToolchain: the cargo-nextest on this machine's PATH, which travels into the toolchain's bin.
++func (rustupToolchain) carriedFiles(programs []string) (map[string]string, error) {
++	nextest, err := exec.LookPath(programs[2])
++	if err != nil {
++		return nil, fmt.Errorf("farmlisten: find %s, which travels with the Rust toolchain: %w", programs[2], err)
++	}
++	return map[string]string{path.Join("bin", programs[2]): nextest}, nil
++}
++
++// writtenPrograms implements hubToolchain: a rustup toolchain travels with its own programs.
++func (rustupToolchain) writtenPrograms() map[string]string {
++	return nil
++}
++
++// dependencyProgram implements hubToolchain: none, since the crates are fetched from crates.io's download URLs.
++func (rustupToolchain) dependencyProgram(string) string {
++	return ""
++}
++
++// wayForward implements hubToolchain.
++func (rustupToolchain) wayForward(string, string) string {
++	return rustupWayForward
++}
+diff --git a/internal/farmlisten/rust_test.go b/internal/farmlisten/rust_test.go
+new file mode 100644
+index 000000000..6efa14e03
+--- /dev/null
++++ b/internal/farmlisten/rust_test.go
+@@ -0,0 +1,131 @@
++// rust_test.go covers the rustup toolchain kind's pure rules:
++// the version a toolchain is sent under, the root a sysroot resolves to, and the entries of the root that travel.
++
++package farmlisten_test
++
++import (
++	"os"
++	"path/filepath"
++	"strings"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/farmlisten"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++func TestRustupVersion(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	const nextest = "cargo-nextest 0.9.85 (abc123 2024-12-01)"
++	tests := []struct {
++		name    string
++		rustc   string
++		nextest string
++		want    string
++		// wantErr is what the error holds; empty means the version is returned.
++		wantErr string
++	}{
++		{"AStableRelease", "rustc 1.83.0 (90b35a623 2024-11-26)", nextest, "1.83.0+nextest0.9.85", ""},
++		{"ANightlyTakesItsCommitDate", "rustc 1.85.0-nightly (4ba4ac612 2024-12-18)", nextest, "1.85.0-nightly.2024-12-18+nextest0.9.85", ""},
++		{"ABetaTakesItsCommitDate", "rustc 1.84.0-beta.4 (202008a1b 2024-12-07)", nextest, "1.84.0-beta.4.2024-12-07+nextest0.9.85", ""},
++		{"RustcOutputOfAnotherProgram", "cargo 1.83.0 (5ffbef321 2024-10-29)", nextest, "", "want `rustc <version>`"},
++		{"NoRustcOutput", "", nextest, "", "want `rustc <version>`"},
++		{"NextestOutputOfAnotherProgram", "rustc 1.83.0 (90b35a623 2024-11-26)", "cargo 1.83.0", "", "want `rustc <version>`"},
++		{"NoNextestVersion", "rustc 1.83.0 (90b35a623 2024-11-26)", "cargo-nextest", "", "want `rustc <version>`"},
++		{"APreReleaseWithNoDate", "rustc 1.85.0-nightly", nextest, "", "names no commit date of the pre-release 1.85.0-nightly"},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			got, err := farmlisten.RustupVersion(tt.rustc, tt.nextest)
++			if tt.wantErr != "" {
++				if err == nil || !strings.Contains(err.Error(), tt.wantErr) {
++					t.Errorf("RustupVersion(%q, %q) error = %v; want one holding %q", tt.rustc, tt.nextest, err, tt.wantErr)
++				}
++				return
++			}
++			if err != nil || got != tt.want {
++				t.Errorf("RustupVersion(%q, %q) = %q, %v; want %q", tt.rustc, tt.nextest, got, err, tt.want)
++			}
++		})
++	}
++}
++
++// writeRustupLayout lays out the files and directories a rustup toolchain directory holds under root.
++func writeRustupLayout(t *testing.T, root string) {
++	t.Helper()
++	mustDo(t, os.MkdirAll(filepath.Join(root, "bin"), 0o755))
++	mustDo(t, os.MkdirAll(filepath.Join(root, "lib", "rustlib"), 0o755))
++	mustDo(t, os.WriteFile(filepath.Join(root, "bin", "rustc"), []byte("rustc"), 0o755))
++	mustDo(t, os.WriteFile(filepath.Join(root, "bin", "cargo"), []byte("cargo"), 0o755))
++}
++
++func TestRustupRoot(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	dir, err := filepath.EvalSymlinks(t.TempDir())
++	mustDo(t, err)
++	toolchain := filepath.Join(dir, "toolchains", "stable-x86_64-unknown-linux-gnu")
++	writeRustupLayout(t, toolchain)
++	link := filepath.Join(dir, "active")
++	mustDo(t, os.Symlink(toolchain, link))
++	noRustlib := filepath.Join(dir, "partial")
++	writeRustupLayout(t, noRustlib)
++	mustDo(t, os.Remove(filepath.Join(noRustlib, "lib", "rustlib")))
++
++	tests := []struct {
++		name    string
++		sysroot string
++		// wantRoot is the root returned; empty wants a refusal.
++		wantRoot string
++		// wantErr is a text the refusal holds.
++		wantErr string
++	}{
++		{"ALaidOutToolchainDirectory", toolchain, toolchain, ""},
++		{"ALinkToAToolchainDirectoryIsResolved", link, toolchain, ""},
++		{"ADirectoryWithNoRustlib", noRustlib, "", "lacks lib/rustlib"},
++		{"ARootOfUsr", "/usr", "", "where a system package installs rustc"},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			root, err := farmlisten.RustupRoot(tt.sysroot)
++			if tt.wantRoot != "" {
++				if err != nil || root != tt.wantRoot {
++					t.Errorf("RustupRoot(%q) = %q, %v; want %q", tt.sysroot, root, err, tt.wantRoot)
++				}
++				return
++			}
++			if err == nil || !strings.Contains(err.Error(), tt.wantErr) {
++				t.Errorf("RustupRoot(%q) error = %v; want one holding %q", tt.sysroot, err, tt.wantErr)
++			}
++		})
++	}
++}
++
++func TestRustupKeepsDistributionEntry(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	tests := []struct {
++		name  string
++		entry string
++		want  bool
++	}{
++		{"TheCompiler", "bin/rustc", true},
++		{"ACompilerLibrary", "lib/librustc_driver.so", true},
++		{"AStandardLibraryOfATarget", "lib/rustlib/x86_64-unknown-linux-gnu/lib/libstd.rlib", true},
++		{"TheRustlibDirectory", "lib/rustlib", true},
++		{"TheShareDirectory", "share", false},
++		{"ADocumentationFile", "share/doc/rust/html/index.html", false},
++		{"TheStandardLibrarysSourceDirectory", "lib/rustlib/src", false},
++		{"AFileOfTheStandardLibrarysSource", "lib/rustlib/src/rust/library/core/src/lib.rs", false},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			if got := farmlisten.RustupKeepsDistributionEntry(tt.entry); got != tt.want {
++				t.Errorf("keepsDistributionEntry(%q) = %v; want %v", tt.entry, got, tt.want)
++			}
++		})
++	}
++}
+diff --git a/internal/farmserve/connection.go b/internal/farmserve/connection.go
+index 9c48bbd67..936e39497 100644
+--- a/internal/farmserve/connection.go
++++ b/internal/farmserve/connection.go
+@@ -67,6 +67,8 @@ type callerRun struct {
+ 	cancel context.CancelFunc
+ 	// over is set once the caller cancelled the lease during a run, whose end then releases what the lease holds.
+ 	over bool
++	// dependencies are the dependencies the lease request names.
++	dependencies []farmwire.Dependency
+ }
+ 
+ // serveRuns answers the caller's leases and runs its runs until the connection ends, and returns why it did.
+@@ -275,7 +277,7 @@ func (c *connection) requestLease(body []byte) {
+ 		logger.Warn("farmserve: ignored a lease request that does not decode", "hub", c.dialer.hub, "err", err)
+ 		return
+ 	}
+-	run := &callerRun{}
++	run := &callerRun{dependencies: request.Dependencies}
+ 	c.mu.Lock()
+ 	if c.mismatch != "" {
+ 		refusal := farmwire.LeaseAnswer{RunID: request.RunID, Machine: c.dialer.opts.Machine, Refusal: c.mismatch}
+@@ -408,13 +410,14 @@ func (c *connection) startRun(runID uint32, body []byte) {
+ 			binary: c.dialer.opts.RunnerBinary, toolchains: c.dialer.opts.ToolchainParent,
+ 			standIns: c.dialer.opts.StandIns, steps: c.dialer.opts.Steps, log: c.dialer.root.log,
+ 		},
+-		output:  farmwire.NewRunWriter(c.conn, runID),
+-		root:    c.dialer.root.dir,
+-		freeMB:  c.dialer.sched.freeMB,
+-		after:   c.dialer.opts.After,
+-		trees:   c.dialer.trees,
+-		builds:  c.dialer.builds,
+-		release: func(emptied bool) { c.endRun(runID, run, emptied) },
++		output:       farmwire.NewRunWriter(c.conn, runID),
++		dependencies: run.dependencies,
++		root:         c.dialer.root.dir,
++		freeMB:       c.dialer.sched.freeMB,
++		after:        c.dialer.opts.After,
++		trees:        c.dialer.trees,
++		builds:       c.dialer.builds,
++		release:      func(emptied bool) { c.endRun(runID, run, emptied) },
+ 		sendResults: func(chunks []farmwire.ResultsChunk) {
+ 			for _, chunk := range chunks {
+ 				c.send(farmwire.FrameResultsChunk, runID, chunk)
+diff --git a/internal/farmserve/doc.go b/internal/farmserve/doc.go
+index 4bda12b54..ca18cdad1 100644
+--- a/internal/farmserve/doc.go
++++ b/internal/farmserve/doc.go
+@@ -125,7 +125,7 @@
+ // No other item takes a held binary's place, so the caches may then stay over that target.
+ // A file's last use is its modification time, which Go's build cache and the prebuilt binaries set on a use.
+ // A module the module cache holds extracted is one item, removed whole, and the log is emptied in place.
+-// So is a package version of the NuGet global packages folder.
++// So is a package version of the NuGet global packages folder, and a crate of the cargo directory source.
+ // So is a held dependency: its marker, removed first, with the parts it lists.
+ // A Python package version for one CPython is one.
+ // Its last use is the latest grant that named the package, which touches the marker.
+@@ -134,6 +134,7 @@
+ // A trim runs only while no run holds slots, so it never removes a kept build a run lays out.
+ // Bound: an extracted module or package counts as used when it was extracted.
+ // Neither Go nor NuGet marks a later use.
++// A crate's last use is the latest grant that named it, which touches its directory.
+ // After the trim a root whose free space is still under its floor answers busy; any other is granted.
+ // A grant names the dependencies of the request that the dependency cache of each one's language lacks:
+ // the request's language, or the language a dependency names of its own.
+@@ -142,6 +143,7 @@
+ // any other is lacking without its go.mod.
+ // A NuGet package lacks its `.nupkg.metadata` file in the global packages folder.
+ // A Python package lacks its marker in the wheel root, which names its version and the CPython its wheels fit.
++// A crate lacks its checksum file in the cargo directory source.
+ // A request of a language the farm does not run lacks every dependency it names.
+ // Each caller is sent the queue's state when it connects and whenever it changes.
+ //
+@@ -172,8 +174,14 @@
+ // The npm-lock dependency cache is an npm cache that holds a content directory alone.
+ // There each package tarball lies under its SHA-512, where npm's cache reads it by the integrity a lock names.
+ // The tarball is its own marker, and its modification time its last use.
++// The rustup toolchain is a rustup toolchain directory with rustc at the row's program path.
++// Its cargo and the caller's cargo-nextest lie beside rustc.
++// Its version is rustc's release, a pre-release's commit date after it, `+nextest` and cargo-nextest's version.
++// It keeps no cache of its own.
++// The cargo-lock dependency cache is a cargo directory source: a directory per crate, `<name>-<version>`.
++// A crate's checksum file marks it whole, and its directory's modification time is its last use.
+ // A dependency kind that keeps its files in the dependency root keeps them in a directory named after the kind.
+-// uv-lock's wheel root and npm-lock's npm cache are such directories.
++// uv-lock's wheel root, npm-lock's npm cache and cargo-lock's directory source are such directories.
+ // The server's start sweeps away a cache directory no kind names any more, such as the wheel root's old place.
+ // Each language's toolchains sit in a toolchain directory of its own, a version per directory,
+ // and the toolchain parent holds those directories.
+@@ -220,7 +228,7 @@
+ // When the request names a dependency stream, that stream comes first, of the length it names.
+ // Its files are kept in the dependency cache of the run's language, and a file the cache holds already stays.
+ // The request's dependency streams of other languages follow in order, each kept in its own language's cache.
+-// A file that marks a NuGet package or a Python package version whole is kept after every other file of the stream,
++// A file that marks a NuGet package, Python package version or crate whole is kept after the stream's other files,
+ // so a run that reads the cache meanwhile never takes a part of a package for the whole.
+ // A file its owner may execute is kept executable by every user.
+ // A dependency stream that holds anything but the language's dependency files, or ends short, refuses the tree.
+@@ -271,7 +279,11 @@
+ // They remount /, every disk mount and each copy read-only with bind remounts, and bring loopback up.
+ // A request that names the JUnit results format gets the JUnit file's path in every command's environment.
+ // The variable that holds it is farmwire.JUnitFileEnv.
+-// The run's own setting wins over a sent entry of that name.
++// When the request also carries a results config file, the runner writes it beside the JUnit file.
++// Each farmwire.JUnitFilePlaceholder of its text becomes the JUnit file's path.
++// The variable farmwire.ResultsConfigEnv names the written file.
++// A config file whose name is no plain base name, or is the JUnit file's, refuses the run.
++// The run's own settings win over a sent entry of those names.
+ // It then sets its core file size to 1, soft and hard, as the server sets its own.
+ // The kernel ignores a limit of 0 for a core dump piped to a helper but aborts any dump at 1.
+ // A runner that may not raise its hard limit ends before any command.
+@@ -332,6 +344,10 @@
+ // The npm-lock kind makes the run's own npm cache in the run's temp directory and names it as npm_config_cache.
+ // That cache's content directory is a link to the farm's.
+ // An offline npm install so reads the farm's tarballs and writes its index and temporary files in the run alone.
++// The cargo-lock kind makes a directory source in the run's temp directory.
++// It holds a link to each crate the run's lease names that the farm holds whole.
++// It makes the run's cargo home there too, whose config replaces crates.io with that source, and names it as CARGO_HOME.
++// A Rust run's settings set cargo offline, so its builds read the farm's crates alone.
+ // The override set removes the session bus variables, which a sent entry could still carry.
+ // A command that sees one starts in a scope of that bus, which the farm has none of.
+ // The override set removes GOTMPDIR too, so a sent one cannot point a run's temp files outside the run.
+diff --git a/internal/farmserve/language.go b/internal/farmserve/language.go
+index c76116d36..dbde0859f 100644
+--- a/internal/farmserve/language.go
++++ b/internal/farmserve/language.go
+@@ -39,6 +39,7 @@ var serverToolchains = map[langtable.ToolchainKind]serverToolchain{
+ 	langtable.ToolchainDotnetSDK: dotnetSDKToolchain{},
+ 	langtable.ToolchainUVPython:  uvPythonToolchain{},
+ 	langtable.ToolchainNodeDist:  nodeDistToolchain{},
++	langtable.ToolchainRustup:    rustupToolchain{},
+ }
+ 
+ // serverDependencies is what the farm keeps and sets for one dependency kind.
+@@ -62,6 +63,7 @@ var serverDependencyKinds = map[langtable.DependencyKind]serverDependencies{
+ 	langtable.DependenciesNuGetLock: nugetLockDependencies{},
+ 	langtable.DependenciesUVLock:    uvLockDependencies{},
+ 	langtable.DependenciesNPMLock:   npmLockDependencies{},
++	langtable.DependenciesCargoLock: cargoLockDependencies{},
+ }
+ 
+ // language is one farm language: its farm block and the code behind its kinds.
+@@ -141,14 +143,14 @@ func (l *language) runSettings(home, temp, root, toolchain string) []string {
+ }
+ 
+ // prepareRun readies a run of the language before its first command, as its dependency kind asks.
+-// temp is the run's temp directory and root the RAM root.
++// temp is the run's temp directory, root the RAM root and dependencies the run's dependencies of the language.
+ // It returns the entries the kind sets over every build and command of the run, none for a kind that prepares nothing.
+-func (l *language) prepareRun(temp, root string) ([]string, error) {
++func (l *language) prepareRun(temp, root string, dependencies []farmwire.Dependency) ([]string, error) {
+ 	preparer, ok := l.dependencies.(runPreparer)
+ 	if !ok {
+ 		return nil, nil
+ 	}
+-	return preparer.prepareRun(temp, l.dependencyCache(root))
++	return preparer.prepareRun(temp, l.dependencyCache(root), dependencies)
+ }
+ 
+ // goFlags returns what is appended to GOFLAGS of every build and command of a run; empty for none.
+@@ -263,8 +265,9 @@ type usageMarker interface {
+ // A kind whose settings alone point a run at its cache has none.
+ type runPreparer interface {
+ 	// prepareRun readies the run whose temp directory is temp, given the kind's dependency cache at cache.
++	// dependencies are the run's dependencies of the kind's language.
+ 	// It returns the entries it sets over every build and command of the run.
+-	prepareRun(temp, cache string) ([]string, error)
++	prepareRun(temp, cache string, dependencies []farmwire.Dependency) ([]string, error)
+ }
+ 
+ // markHeldDependenciesUsed records a use of each dependency of wanted that missing does not name.
+diff --git a/internal/farmserve/node.go b/internal/farmserve/node.go
+index ce518ce8b..1cf63d371 100644
+--- a/internal/farmserve/node.go
++++ b/internal/farmserve/node.go
+@@ -103,7 +103,7 @@ func (npmLockDependencies) markUsed(cache string, files []string) {
+ // prepareRun implements runPreparer.
+ // It makes the run's own npm cache below temp, with a content directory that links to the shared cache's.
+ // It returns the entry that names that cache to npm.
+-func (npmLockDependencies) prepareRun(temp, cache string) ([]string, error) {
++func (npmLockDependencies) prepareRun(temp, cache string, _ []farmwire.Dependency) ([]string, error) {
+ 	runCache := filepath.Join(temp, npmRunCacheName)
+ 	link := filepath.Join(runCache, filepath.FromSlash(farmwire.NPMContentDir))
+ 	if err := os.MkdirAll(filepath.Dir(link), 0o700); err != nil {
+diff --git a/internal/farmserve/npmlock_integration_test.go b/internal/farmserve/npmlock_integration_test.go
+index 79ab138fa..196534f21 100644
+--- a/internal/farmserve/npmlock_integration_test.go
++++ b/internal/farmserve/npmlock_integration_test.go
+@@ -187,7 +187,7 @@ func TestNPMLockInstallsOfflineFromTheRunsOwnCache(t *testing.T) {
+ 	cache := lang.dependencyCache(root)
+ 	mustDo(t, receiveDependencies(bytes.NewReader(stream), int64(len(stream)), filepath.Join(work, "staging"), cache, "typescript"))
+ 	makeReadOnly(t, cache)
+-	prepared, err := lang.prepareRun(temp, root)
++	prepared, err := lang.prepareRun(temp, root, nil)
+ 	mustDo(t, err)
+ 	env = append(env, prepared...)
+ 
+diff --git a/internal/farmserve/runner.go b/internal/farmserve/runner.go
+index 37b670cf6..913072bb0 100644
+--- a/internal/farmserve/runner.go
++++ b/internal/farmserve/runner.go
+@@ -63,13 +63,20 @@ type RunnerOptions struct {
+ 	Result io.Writer
+ }
+ 
++// runnerRequest is what a runner reads from its input: the caller's run request and what the farm adds to it.
++type runnerRequest struct {
++	farmwire.RunRequest
++	// Dependencies are the dependencies the run's lease names, of every language of the run.
++	Dependencies []farmwire.Dependency `json:"dependencies"`
++}
++
+ // RunRunner runs the one attempt that the request on opts.Input asks for and writes how it ended to opts.Result.
+ // An attempt that cannot run, such as one whose toolchain the farm lacks, writes a result that names the refusal.
+ // Input that ends once the request is read ends the commands' process tree, and no result is written then.
+ // It returns an error, with no result written, for a request that does not decode or a run it cannot set up.
+ // A read of opts.Input that is still blocked when it returns stays behind.
+ func RunRunner(ctx context.Context, opts RunnerOptions) error {
+-	var request farmwire.RunRequest
++	var request runnerRequest
+ 	if err := json.NewDecoder(opts.Input).Decode(&request); err != nil {
+ 		return fmt.Errorf("farmserve: decode the run request: %w", err)
+ 	}
+@@ -104,7 +111,7 @@ func RunRunner(ctx context.Context, opts RunnerOptions) error {
+ // It also appends those languages' flags to its GOFLAGS, so neither a sent entry nor the tier's env undoes any of these.
+ // A prebuild, which builds lym, runs only for a language that prebuilds.
+ // A request that names a build key copies the tree into the run directory once its first command, the build, passed.
+-func runRequest(ctx context.Context, opts RunnerOptions, request farmwire.RunRequest) (farmwire.RunResult, error) {
++func runRequest(ctx context.Context, opts RunnerOptions, request runnerRequest) (farmwire.RunResult, error) {
+ 	lang, binary, refusal := findToolchain(opts.ToolchainParent, request.Toolchain)
+ 	if refusal != "" {
+ 		return farmwire.RunResult{Refusal: refusal}, nil
+@@ -162,7 +169,13 @@ func runRequest(ctx context.Context, opts RunnerOptions, request farmwire.RunReq
+ 		prepared = append(prepared, extra.lang)
+ 	}
+ 	for _, preparedLang := range prepared {
+-		settings, err := preparedLang.prepareRun(temp, root)
++		var dependencies []farmwire.Dependency
++		for _, dependency := range request.Dependencies {
++			if dependency.LanguageIn(lang.name) == preparedLang.name {
++				dependencies = append(dependencies, dependency)
++			}
++		}
++		settings, err := preparedLang.prepareRun(temp, root, dependencies)
+ 		if err != nil {
+ 			return farmwire.RunResult{}, fmt.Errorf("farmserve: prepare the run's %s dependencies: %w", preparedLang.name, err)
+ 		}
+@@ -176,6 +189,13 @@ func runRequest(ctx context.Context, opts RunnerOptions, request farmwire.RunReq
+ 	runSettings := []string{gaterun.EnclosingGateEnv + "=" + strconv.Itoa(os.Getpid()), farmwire.RunEnv + "=1"}
+ 	if request.AsksForJUnitFile() {
+ 		runSettings = append(runSettings, farmwire.JUnitFileEnv+"="+junitFilePath(opts.RunDir))
++		if request.ResultsConfig != nil {
++			config, refusal, err := writeResultsConfig(opts.RunDir, *request.ResultsConfig)
++			if refusal != "" || err != nil {
++				return farmwire.RunResult{Refusal: refusal}, err
++			}
++			runSettings = append(runSettings, farmwire.ResultsConfigEnv+"="+config)
++		}
+ 	}
+ 	final := gaterun.FinalEnv{
+ 		Set: slices.Concat(homeSettings(opts.Home, temp), languageSettings,
+diff --git a/internal/farmserve/runner_integration_linux_test.go b/internal/farmserve/runner_integration_linux_test.go
+index 0318ad9b3..e08f44809 100644
+--- a/internal/farmserve/runner_integration_linux_test.go
++++ b/internal/farmserve/runner_integration_linux_test.go
+@@ -214,7 +214,8 @@ func TestRunnerMode(t *testing.T) {
+ 		sentPath := filepath.Dir(goBinary) + ":/usr/bin:/bin"
+ 		// The shell's parent is the runner's commands process, whose pid marks the run's processes.
+ 		line := `env; echo "PPID=$PPID"; if [ -e /proc/$$/fd/3 ]; then echo fd3-open; fi; ` +
+-			`echo "PARENT_MARKS=$(tr '\0' '\n' </proc/$PPID/environ | grep -c '^LYM_GATE_TEST_PID=')"`
++			`echo "PARENT_MARKS=$(tr '\0' '\n' </proc/$PPID/environ | grep -c '^LYM_GATE_TEST_PID=')"; ` +
++			`cat "$LYM_RESULTS_CONFIG_FILE"`
+ 		// The runner's own environment stands in for the caller's session, which no command sees.
+ 		// Its run marker stands in for that of an enclosing run, which the commands process must not carry.
+ 		runner := startRunner(t, bin, runDir, "SESSION_ONLY=1", "LYM_LOG_LEVEL=info", "LYM_GATE_TEST_PID=1")
+@@ -222,8 +223,10 @@ func TestRunnerMode(t *testing.T) {
+ 		request := runRequestOf(runDir, line,
+ 			"HOME=/elsewhere", "GOCACHE=/elsewhere", "LYM_GATE_TEST_PID=1", "SENT_ONLY=kept", "REPLACED=run",
+ 			"GOFLAGS=-count=1 -trimpath", "XDG_RUNTIME_DIR=/run/user/1000", "GOTMPDIR=/elsewhere", "PATH="+sentPath,
+-			farmwire.JUnitFileEnv+"=/elsewhere")
++			farmwire.JUnitFileEnv+"=/elsewhere", farmwire.ResultsConfigEnv+"=/elsewhere")
+ 		request.ResultsFormat = langtable.ResultsJUnit.String()
++		// The farm writes the results config file beside the JUnit file, its placeholder replaced by that file's path.
++		request.ResultsConfig = &farmwire.ResultsConfig{Name: "results.cfg", Text: "RESULTS_CONFIG_JUNIT=" + farmwire.JUnitFilePlaceholder + "\n"}
+ 		// The command's own entries replace the run's, and the run's settings still win over both.
+ 		request.Commands[0].Env = []string{"REPLACED=command", "HOME=/command"}
+ 		output, result := runner.complete(t, request)
+@@ -239,27 +242,29 @@ func TestRunnerMode(t *testing.T) {
+ 		home := filepath.Join(runDir, "home")
+ 		moduleCache := filepath.Join(ramRoot, "gomodcache")
+ 		want := map[string]string{
+-			"HOME":                home,
+-			farmwire.JUnitFileEnv: filepath.Join(runDir, lymdirs.FarmRunTmpName, "junit.xml"),
+-			"XDG_CONFIG_HOME":     filepath.Join(home, ".config"),
+-			"XDG_CACHE_HOME":      filepath.Join(home, ".cache"),
+-			"XDG_DATA_HOME":       filepath.Join(home, ".local", "share"),
+-			"XDG_STATE_HOME":      filepath.Join(home, ".local", "state"),
+-			"GOENV":               "off",
+-			"GOCACHE":             filepath.Join(ramRoot, "gocache"),
+-			"GOMODCACHE":          moduleCache,
+-			"GOPROXY":             "file://" + filepath.Join(moduleCache, "cache", "download"),
+-			"GOSUMDB":             "off",
+-			"GOTOOLCHAIN":         "local",
+-			"GOTELEMETRY":         "off",
+-			"GOFLAGS":             "-count=1 -trimpath -mod=readonly",
+-			"PATH":                sentPath,
+-			"SHELL":               "/bin/bash",
+-			"LANG":                "C.UTF-8",
+-			"LYM_GATE_TEST_PID":   vars["PPID"],
+-			"SENT_ONLY":           "kept",
+-			"REPLACED":            "command",
+-			"PARENT_MARKS":        "0",
++			"HOME":                    home,
++			farmwire.JUnitFileEnv:     filepath.Join(runDir, lymdirs.FarmRunTmpName, "junit.xml"),
++			farmwire.ResultsConfigEnv: filepath.Join(runDir, lymdirs.FarmRunTmpName, "results.cfg"),
++			"RESULTS_CONFIG_JUNIT":    filepath.Join(runDir, lymdirs.FarmRunTmpName, "junit.xml"),
++			"XDG_CONFIG_HOME":         filepath.Join(home, ".config"),
++			"XDG_CACHE_HOME":          filepath.Join(home, ".cache"),
++			"XDG_DATA_HOME":           filepath.Join(home, ".local", "share"),
++			"XDG_STATE_HOME":          filepath.Join(home, ".local", "state"),
++			"GOENV":                   "off",
++			"GOCACHE":                 filepath.Join(ramRoot, "gocache"),
++			"GOMODCACHE":              moduleCache,
++			"GOPROXY":                 "file://" + filepath.Join(moduleCache, "cache", "download"),
++			"GOSUMDB":                 "off",
++			"GOTOOLCHAIN":             "local",
++			"GOTELEMETRY":             "off",
++			"GOFLAGS":                 "-count=1 -trimpath -mod=readonly",
++			"PATH":                    sentPath,
++			"SHELL":                   "/bin/bash",
++			"LANG":                    "C.UTF-8",
++			"LYM_GATE_TEST_PID":       vars["PPID"],
++			"SENT_ONLY":               "kept",
++			"REPLACED":                "command",
++			"PARENT_MARKS":            "0",
+ 		}
+ 		for name, value := range want {
+ 			if got, set := vars[name]; !set || got != value {
+diff --git a/internal/farmserve/runsession.go b/internal/farmserve/runsession.go
+index be9a5df78..9845ee3f9 100644
+--- a/internal/farmserve/runsession.go
++++ b/internal/farmserve/runsession.go
+@@ -8,10 +8,12 @@ import (
+ 	"errors"
+ 	"fmt"
+ 	"io"
++	"io/fs"
+ 	"os"
+ 	"os/exec"
+ 	"path/filepath"
+ 	"slices"
++	"strings"
+ 	"syscall"
+ 	"time"
+ 
+@@ -36,6 +38,21 @@ func junitFilePath(runDir string) string {
+ 	return filepath.Join(runDir, lymdirs.FarmRunTmpName, junitFileName)
+ }
+ 
++// writeResultsConfig writes config into the run's temporary directory, beside the JUnit file of the run in runDir.
++// Each farmwire.JUnitFilePlaceholder of its text becomes that JUnit file's path.
++// It returns the file's path, or a refusal for a name that is no plain base name other than the JUnit file's.
++func writeResultsConfig(runDir string, config farmwire.ResultsConfig) (string, string, error) {
++	if !fs.ValidPath(config.Name) || strings.ContainsAny(config.Name, `/\`) || strings.HasPrefix(config.Name, ".") || config.Name == junitFileName {
++		return "", fmt.Sprintf("farm runner: the results config file is named %q; way forward: run the gate with a lym of the farm's build", config.Name), nil
++	}
++	file := filepath.Join(runDir, lymdirs.FarmRunTmpName, config.Name)
++	text := strings.ReplaceAll(config.Text, farmwire.JUnitFilePlaceholder, junitFilePath(runDir))
++	if err := os.WriteFile(file, []byte(text), 0o600); err != nil {
++		return "", "", fmt.Errorf("farmserve: write the results config file: %w", err)
++	}
++	return file, "", nil
++}
++
+ // resultsFileChunks reads the JUnit results file of the run in runDir.
+ // It splits the file into chunks of at most farmwire.MaxChunkBytes, the last one marked;
+ // an empty file gives one chunk with no data.
+@@ -88,6 +105,8 @@ type runSession struct {
+ 	launch launch
+ 	// output takes what the runner writes to its stdout.
+ 	output io.Writer
++	// dependencies are the dependencies the run's lease names, which the runner readies the run with.
++	dependencies []farmwire.Dependency
+ 	// root is the RAM root, whose dependency cache of the run's language keeps the dependencies a run sends.
+ 	root string
+ 	// freeMB yields the free space of the directory the run works in.
+@@ -276,7 +295,7 @@ func (s *runSession) runCommands(ctx context.Context, request farmwire.RunReques
+ 
+ 	go func() {
+ 		// The input stays open afterwards, since its end is what ends the run.
+-		if err := json.NewEncoder(stdin).Encode(request); err != nil {
++		if err := json.NewEncoder(stdin).Encode(runnerRequest{RunRequest: request, Dependencies: s.dependencies}); err != nil {
+ 			logger.Debug("farmserve: the runner did not take its request", "dir", s.dir.path, "err", err)
+ 		}
+ 	}()
+diff --git a/internal/farmserve/rust.go b/internal/farmserve/rust.go
+new file mode 100644
+index 000000000..70cc85ddd
+--- /dev/null
++++ b/internal/farmserve/rust.go
+@@ -0,0 +1,196 @@
++// rust.go holds the farm's code for the rustup toolchain kind and the cargo-lock dependency kind:
++// a rustup toolchain directory, and the crates.io crates a cargo directory source holds unpacked.
++
++package farmserve
++
++import (
++	"errors"
++	"fmt"
++	"io/fs"
++	"os"
++	"path"
++	"path/filepath"
++	"strings"
++	"time"
++	"unicode"
++
++	"github.com/Knatte18/loomyard/internal/farmwire"
++	"github.com/Knatte18/loomyard/internal/fslink"
++	"github.com/Knatte18/loomyard/internal/langtable"
++	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/lymdirs"
++)
++
++// rustupToolchain is a rustup toolchain directory with rustc at the row's program path, cargo beside it,
++// and the caller's cargo-nextest in its bin directory.
++// It keeps no cache and no home directory of its own: cargo's home is the run's, and its build output lies in the tree.
++type rustupToolchain struct{}
++
++// cacheDirNames implements serverToolchain: none.
++func (rustupToolchain) cacheDirNames() []string {
++	return nil
++}
++
++// homeDirs implements serverToolchain: none.
++func (rustupToolchain) homeDirs() []string {
++	return nil
++}
++
++// settings implements serverToolchain: none.
++// The rust row's run settings and the cargo-lock dependency kind state each of cargo's settings.
++func (rustupToolchain) settings(string, string, string) []string {
++	return nil
++}
++
++// crashReportPattern implements serverToolchain: none.
++func (rustupToolchain) crashReportPattern() string {
++	return ""
++}
++
++// cacheItems implements serverToolchain: none.
++func (rustupToolchain) cacheItems(string) ([]cacheItem, error) {
++	return nil, nil
++}
++
++// cargoLockDependencies is the dependency kind of the crates.io crates a Cargo.lock names.
++// Its directory under the farm's dependency root holds each crate unpacked, as a cargo directory source lays it out.
++// A crate's checksum file marks it whole, and the crate's directory's modification time is its last use.
++// Each run gets its own directory source of links to the crates it names that are held whole.
++// It also gets a cargo home whose config replaces crates.io with that source.
++// A crate the farm is still receiving so never reaches a run's cargo.
++type cargoLockDependencies struct{}
++
++// cargoLockDirName is the shared crates' path under the RAM root.
++var cargoLockDirName = filepath.Join(lymdirs.FarmDependencyRootName, langtable.DependenciesCargoLock.String())
++
++// The run's own cargo directories, below the run's temp directory.
++const (
++	// cargoRunHomeName is the run's cargo home, which holds its config.
++	cargoRunHomeName = "cargo-home"
++	// cargoRunCratesName is the run's directory source: a link to each of the run's crates held whole.
++	cargoRunCratesName = "cargo-crates"
++)
++
++// cargoConfigName is the config file of a cargo home.
++const cargoConfigName = "config.toml"
++
++// cargoHomeSetting is the environment entry that names cargo's home.
++const cargoHomeSetting = "CARGO_HOME"
++
++// cargoCratesSource is the name of the source that replaces crates.io in a run's cargo config.
++const cargoCratesSource = "lym-farm-crates"
++
++// cacheDirNames implements serverDependencies: the shared crates.
++func (cargoLockDependencies) cacheDirNames() []string {
++	return []string{cargoLockDirName}
++}
++
++// cache implements serverDependencies: the shared crates.
++func (cargoLockDependencies) cache(root string) string {
++	return filepath.Join(root, cargoLockDirName)
++}
++
++// cachePath implements serverDependencies: a crate's file lies in the shared crates as the caller names it.
++func (cargoLockDependencies) cachePath(name string) string {
++	return name
++}
++
++// settings implements serverDependencies: none.
++// cargo's home is the run's own, which prepareRun makes and names, since the settings get no run's temp directory.
++func (cargoLockDependencies) settings(string) []string {
++	return nil
++}
++
++// cacheItems implements serverDependencies: each crate's directory is one item, and any other file there is one.
++func (d cargoLockDependencies) cacheItems(root string) ([]cacheItem, error) {
++	dir := d.cache(root)
++	entries, err := os.ReadDir(dir)
++	if errors.Is(err, fs.ErrNotExist) {
++		return nil, nil
++	}
++	if err != nil {
++		return nil, err
++	}
++	var items []cacheItem
++	for _, entry := range entries {
++		path := filepath.Join(dir, entry.Name())
++		if entry.IsDir() {
++			item, err := dirItem(path, entry)
++			if errors.Is(err, fs.ErrNotExist) {
++				continue
++			}
++			if err != nil {
++				return nil, err
++			}
++			items = append(items, item)
++			continue
++		}
++		item, ok, err := regularFileItem(path, entry)
++		if err != nil {
++			return nil, err
++		}
++		if ok {
++			items = append(items, item)
++		}
++	}
++	return items, nil
++}
++
++// markUsed implements usageMarker: it sets the modification time of the directory of each crate among files to now.
++// A grant calls it while its run holds slots, so no trim runs meanwhile.
++// A directory that cannot be touched keeps its time, and the crate is then evicted as if used no later.
++func (cargoLockDependencies) markUsed(cache string, files []string) {
++	now := time.Now()
++	for _, file := range files {
++		dir := path.Dir(file)
++		if err := os.Chtimes(filepath.Join(cache, filepath.FromSlash(dir)), now, now); err != nil {
++			logger.Warn("farmserve: a held crate's last use was not recorded", "crate", dir, "err", err)
++		}
++	}
++}
++
++// prepareRun implements runPreparer.
++// It makes the run's directory source below temp, with a link to each crate of dependencies that cache holds whole.
++// Any other crate of the cache stays out, since cargo loads every manifest of its directory source.
++// It makes the run's cargo home below temp, whose config replaces crates.io with that directory source.
++// It returns the entry that names that home to cargo.
++func (cargoLockDependencies) prepareRun(temp, cache string, dependencies []farmwire.Dependency) ([]string, error) {
++	home := filepath.Join(temp, cargoRunHomeName)
++	crates := filepath.Join(temp, cargoRunCratesName)
++	for _, dir := range []string{home, crates} {
++		if err := os.MkdirAll(dir, 0o700); err != nil {
++			return nil, fmt.Errorf("create the run's cargo directory: %w", err)
++		}
++	}
++	for _, dependency := range dependencies {
++		crate, ok := farmwire.CrateDir(dependency)
++		if !ok {
++			continue
++		}
++		held := filepath.Join(cache, crate)
++		if !isRegularFile(filepath.Join(held, farmwire.CrateChecksumName)) {
++			continue
++		}
++		if err := fslink.CreateDirLink(filepath.Join(crates, crate), held); err != nil {
++			return nil, fmt.Errorf("link the run's directory source to the farm's crate %s: %w", crate, err)
++		}
++	}
++	config, err := cargoSourceConfig(crates)
++	if err != nil {
++		return nil, err
++	}
++	if err := os.WriteFile(filepath.Join(home, cargoConfigName), []byte(config), 0o600); err != nil {
++		return nil, fmt.Errorf("write the run's cargo config: %w", err)
++	}
++	return []string{cargoHomeSetting + "=" + home}, nil
++}
++
++// cargoSourceConfig returns the cargo config that replaces crates.io with the directory source at crates.
++// The path goes into a TOML literal string, so one holding a quote or a control character is an error.
++func cargoSourceConfig(crates string) (string, error) {
++	if strings.ContainsFunc(crates, func(r rune) bool { return r == '\'' || unicode.IsControl(r) }) {
++		return "", fmt.Errorf("the run's directory source %q is no path a TOML literal string can hold", crates)
++	}
++	return "[source.crates-io]\nreplace-with = '" + cargoCratesSource + "'\n\n" +
++		"[source." + cargoCratesSource + "]\ndirectory = '" + crates + "'\n", nil
++}
+diff --git a/internal/farmserve/rust_test.go b/internal/farmserve/rust_test.go
+new file mode 100644
+index 000000000..287f21899
+--- /dev/null
++++ b/internal/farmserve/rust_test.go
+@@ -0,0 +1,184 @@
++// rust_test.go covers the cargo-lock dependency kind: a run's directory source and cargo home.
++// It also covers the crate directories a trim sees, and the record of a crate's use.
++
++package farmserve
++
++import (
++	"maps"
++	"os"
++	"path/filepath"
++	"slices"
++	"strings"
++	"testing"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/farmwire"
++	"github.com/Knatte18/loomyard/internal/lymdirs"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// cargoLockDir is the cargo-lock kind's directory source, by slash path below the RAM root.
++const cargoLockDir = lymdirs.FarmDependencyRootName + "/cargo-lock"
++
++// writeFiles writes each file of files, a map from slash path below dir to content, below dir.
++func writeFiles(t *testing.T, dir string, files map[string]string) {
++	t.Helper()
++	for name, content := range files {
++		path := filepath.Join(dir, filepath.FromSlash(name))
++		mustDo(t, os.MkdirAll(filepath.Dir(path), 0o755))
++		mustDo(t, os.WriteFile(path, []byte(content), 0o644))
++	}
++}
++
++func TestCargoLockPrepareRun(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	tests := []struct {
++		name string
++		// files are the contents of the files, by slash path below the farm's crates.
++		files map[string]string
++		// named are the crates of the run, each at version 1.0.0.
++		named []string
++		// linked are the crate directories the run's directory source must hold, in name order.
++		linked []string
++	}{
++		{"AWholeCrateIsLinked", map[string]string{
++			"serde-1.0.0/.cargo-checksum.json": "{}",
++			"serde-1.0.0/src/lib.rs":           "pub fn f() {}",
++		}, []string{"serde"}, []string{"serde-1.0.0"}},
++		{"ACrateWithoutItsChecksumFileIsLeftOut", map[string]string{
++			"serde-1.0.0/.cargo-checksum.json": "{}",
++			"tokio-1.0.0/src/lib.rs":           "pub fn g() {}",
++		}, []string{"serde", "tokio"}, []string{"serde-1.0.0"}},
++		{"AHeldCrateTheRunDoesNotNameIsLeftOut", map[string]string{
++			"serde-1.0.0/.cargo-checksum.json": "{}",
++			"tokio-1.0.0/.cargo-checksum.json": "{}",
++		}, []string{"serde"}, []string{"serde-1.0.0"}},
++		{"AnAbsentCacheGivesAnEmptyDirectorySource", nil, []string{"serde"}, nil},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			temp, root := t.TempDir(), t.TempDir()
++			cache := filepath.Join(root, filepath.FromSlash(cargoLockDir))
++			writeFiles(t, cache, tt.files)
++			crates := filepath.Join(temp, "cargo-crates")
++
++			var dependencies []farmwire.Dependency
++			for _, name := range tt.named {
++				dependencies = append(dependencies, farmwire.Dependency{Name: name, Version: "1.0.0"})
++			}
++
++			got, err := mustLanguage(t, "rust").prepareRun(temp, root, dependencies)
++
++			if err != nil {
++				t.Fatalf("prepareRun() error = %v; want nil", err)
++			}
++			if want := []string{"CARGO_HOME=" + filepath.Join(temp, "cargo-home")}; !slices.Equal(got, want) {
++				t.Errorf("prepareRun() = %q; want %q", got, want)
++			}
++			entries, err := os.ReadDir(crates)
++			mustDo(t, err)
++			var names []string
++			for _, entry := range entries {
++				names = append(names, entry.Name())
++			}
++			if !slices.Equal(names, tt.linked) {
++				t.Errorf("the run's directory source holds %q; want %q", names, tt.linked)
++			}
++			for name, content := range tt.files {
++				if dir, _, _ := strings.Cut(name, "/"); !slices.Contains(tt.linked, dir) {
++					continue
++				}
++				viaLink, err := os.ReadFile(filepath.Join(crates, filepath.FromSlash(name)))
++				mustDo(t, err)
++				if string(viaLink) != content {
++					t.Errorf("the run's directory source holds %s with %q; want %q", name, viaLink, content)
++				}
++			}
++			config, err := os.ReadFile(filepath.Join(temp, "cargo-home", "config.toml"))
++			mustDo(t, err)
++			wantConfig := "[source.crates-io]\nreplace-with = 'lym-farm-crates'\n\n" +
++				"[source.lym-farm-crates]\ndirectory = '" + crates + "'\n"
++			if string(config) != wantConfig {
++				t.Errorf("the run's cargo config = %q; want %q", config, wantConfig)
++			}
++		})
++	}
++}
++
++func TestCargoLockCacheItemsAndMarking(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	type item struct {
++		kind  int
++		bytes int64
++	}
++
++	t.Run("EachCrateDirectoryIsOneItemOfItsFilesBytesAndEachLooseFileOne", func(t *testing.T) {
++		t.Parallel()
++		root := t.TempDir()
++		writeFiles(t, filepath.Join(root, filepath.FromSlash(cargoLockDir)), map[string]string{
++			"serde-1.0.0/.cargo-checksum.json": "{}",
++			"serde-1.0.0/src/lib.rs":           "12345678",
++			"tokio-1.0.0/Cargo.toml":           "abc",
++			"stray.txt":                        "xyz",
++		})
++
++		items, err := mustLanguage(t, "rust").cacheItems(root)
++
++		if err != nil {
++			t.Fatalf("cacheItems() error = %v; want nil", err)
++		}
++		got := map[string]item{}
++		for _, held := range items {
++			relative, err := filepath.Rel(root, held.path)
++			mustDo(t, err)
++			got[filepath.ToSlash(relative)] = item{held.kind, held.bytes}
++		}
++		want := map[string]item{
++			cargoLockDir + "/serde-1.0.0": {itemModuleDir, 10},
++			cargoLockDir + "/tokio-1.0.0": {itemModuleDir, 3},
++			cargoLockDir + "/stray.txt":   {itemFile, 3},
++		}
++		if !maps.Equal(got, want) {
++			t.Errorf("cacheItems() kinds and bytes by path = %v; want %v", got, want)
++		}
++	})
++
++	t.Run("AnAbsentCacheHoldsNoItem", func(t *testing.T) {
++		t.Parallel()
++
++		items, err := mustLanguage(t, "rust").cacheItems(t.TempDir())
++
++		if err != nil || len(items) != 0 {
++			t.Errorf("cacheItems() = %v, %v; want no item and no error", items, err)
++		}
++	})
++
++	t.Run("MarkingUsedMovesTheNamedCratesDirectoryTimeAlone", func(t *testing.T) {
++		t.Parallel()
++		old := time.Unix(60, 0)
++		root := t.TempDir()
++		cache := filepath.Join(root, filepath.FromSlash(cargoLockDir))
++		writeFiles(t, cache, map[string]string{
++			"serde-1.0.0/.cargo-checksum.json": "{}",
++			"tokio-1.0.0/.cargo-checksum.json": "{}",
++		})
++		for _, crate := range []string{"serde-1.0.0", "tokio-1.0.0"} {
++			mustDo(t, os.Chtimes(filepath.Join(cache, crate), old, old))
++		}
++		serde := farmwire.Dependency{Name: "serde", Version: "1.0.0"}
++		tokio := farmwire.Dependency{Name: "tokio", Version: "1.0.0"}
++
++		markHeldDependenciesUsed("rust", root, []farmwire.Dependency{serde, tokio}, []farmwire.Dependency{tokio})
++
++		for crate, wantUsed := range map[string]bool{"serde-1.0.0": true, "tokio-1.0.0": false} {
++			info, err := os.Stat(filepath.Join(cache, crate))
++			mustDo(t, err)
++			if used := info.ModTime().After(old); used != wantUsed {
++				t.Errorf("modification time of %s advanced = %v; want %v", crate, used, wantUsed)
++			}
++		}
++	})
++}
+diff --git a/internal/farmserve/trim.go b/internal/farmserve/trim.go
+index 2ac70f0a6..f5db8cabf 100644
+--- a/internal/farmserve/trim.go
++++ b/internal/farmserve/trim.go
+@@ -28,7 +28,7 @@ const trimTargetQuarters = 3
+ const (
+ 	// itemFile is a file, removed whole.
+ 	itemFile = iota
+-	// itemModuleDir is a dependency a cache holds extracted: a Go module or a NuGet package version.
++	// itemModuleDir is a dependency a cache holds extracted, such as a Go module, a NuGet package version or a Rust crate.
+ 	// It is removed whole once its read-only directories are opened.
+ 	itemModuleDir
+ 	// itemLog is the server's log, which stays open and is emptied in place.
+@@ -53,7 +53,8 @@ type cacheItem struct {
+ 	kind  int
+ 	bytes int64
+ 	// lastUse is the item's modification time.
+-	// The build cache and the prebuilt binaries mark a use by setting it; an extracted dependency is marked when extracted.
++	// The build cache and the prebuilt binaries mark a use by setting it.
++	// An extracted dependency is marked when extracted, and a dependency kind that records each use marks it on use.
+ 	lastUse time.Time
+ 	// inUse marks a binary a live process runs, which a trim never removes.
+ 	inUse bool
+diff --git a/internal/farmwire/dependency.go b/internal/farmwire/dependency.go
+index e05b48b28..da6e793bf 100644
+--- a/internal/farmwire/dependency.go
++++ b/internal/farmwire/dependency.go
+@@ -29,7 +29,7 @@ type Toolchain struct {
+ }
+ 
+ // Dependency is one version of a library a run's builds may need from the farm's dependency cache:
+-// a Go module, a NuGet package, a Python package or an npm package.
++// a Go module, a NuGet package, a Python package, an npm package or a Rust crate.
+ type Dependency struct {
+ 	Name string `json:"name"`
+ 	// Version is the dependency's version.
+@@ -52,7 +52,8 @@ func (d Dependency) LanguageIn(run Language) Language {
+ 
+ // The dependency file root of a dependency kind is the directory its dependency files lie below.
+ // Both ends name its files by the same slash paths.
+-// It is a Go module cache's download directory, a NuGet global packages folder, a Python wheel root or an npm cache.
++// It is a Go module cache's download directory, a NuGet global packages folder or a Python wheel root.
++// It is an npm cache or a cargo directory source too.
+ 
+ // DependencyLayout is how one dependency kind's file root lays out a dependency's files.
+ type DependencyLayout struct {
+@@ -72,7 +73,8 @@ var dependencyLayouts = map[langtable.DependencyKind]DependencyLayout{
+ 	langtable.DependenciesNuGetLock: {heldFiles: packageHeldFiles, isFile: IsNuGetPackageFile, isMarker: isNuGetMarker},
+ 	langtable.DependenciesUVLock:    {heldFiles: wheelHeldFiles, isFile: isWheelRootFile, isMarker: isWheelHeldMarker},
+ 	// A tarball is written whole under its digest, so its content file is its own marker.
+-	langtable.DependenciesNPMLock: {heldFiles: npmHeldFiles, isFile: isNPMContentFile, isMarker: isNPMContentFile},
++	langtable.DependenciesNPMLock:   {heldFiles: npmHeldFiles, isFile: isNPMContentFile, isMarker: isNPMContentFile},
++	langtable.DependenciesCargoLock: {heldFiles: crateHeldFiles, isFile: isCrateFile, isMarker: isCrateMarker},
+ }
+ 
+ // LayoutOf returns the layout of the dependency kind kind, which both ends of a farm run read.
+@@ -393,3 +395,51 @@ func isNPMContentFile(name string) bool {
+ 	parts := strings.Split(rest, "/")
+ 	return len(parts) == 3 && len(parts[0]) == 2 && len(parts[1]) == 2 && sha512HexPattern.MatchString(strings.Join(parts, ""))
+ }
++
++// A cargo directory source keeps each crate unpacked in a directory of its own, `<name>-<version>`, beside the others.
++// cargo reads every directory there that holds a manifest, whatever its name.
++// CrateChecksumName in a crate's directory names the SHA-256 of the crate's archive, which cargo checks against the lock.
++const CrateChecksumName = ".cargo-checksum.json"
++
++// crateNamePattern is the form of a crate name as crates.io accepts one.
++var crateNamePattern = regexp.MustCompile(`^[A-Za-z0-9_][A-Za-z0-9_-]*$`)
++
++// crateVersionPattern is the form of a crate version as a Cargo.lock spells it.
++var crateVersionPattern = regexp.MustCompile(`^[0-9][0-9A-Za-z.+-]*$`)
++
++// crateDirPattern is the form of a crate's directory name in a directory source.
++var crateDirPattern = regexp.MustCompile(`^[A-Za-z0-9_][A-Za-z0-9_.+-]*$`)
++
++// CrateDir returns the slash path, under a cargo directory source, of the directory of the crate dep.
++// It reports false for a name or version of another form.
++func CrateDir(dep Dependency) (string, bool) {
++	if !crateNamePattern.MatchString(dep.Name) || !crateVersionPattern.MatchString(dep.Version) {
++		return "", false
++	}
++	dir := dep.Name + "-" + dep.Version
++	if !fs.ValidPath(dir) {
++		return "", false
++	}
++	return dir, true
++}
++
++// crateHeldFiles returns the checksum file that marks the crate dep unpacked whole, below a cargo directory source.
++func crateHeldFiles(dep Dependency) ([]string, bool) {
++	dir, ok := CrateDir(dep)
++	if !ok {
++		return nil, false
++	}
++	return []string{dir + "/" + CrateChecksumName}, true
++}
++
++// isCrateFile reports whether the slash path name is a file of a crate's directory under a cargo directory source.
++func isCrateFile(name string) bool {
++	dir, rest, nested := strings.Cut(name, "/")
++	return nested && rest != "" && fs.ValidPath(name) && crateDirPattern.MatchString(dir)
++}
++
++// isCrateMarker reports whether the slash path name is the checksum file of a crate's directory.
++func isCrateMarker(name string) bool {
++	dir, base, nested := strings.Cut(name, "/")
++	return nested && base == CrateChecksumName && crateDirPattern.MatchString(dir)
++}
+diff --git a/internal/farmwire/dependency_test.go b/internal/farmwire/dependency_test.go
+index f570f87a8..fb65e2238 100644
+--- a/internal/farmwire/dependency_test.go
++++ b/internal/farmwire/dependency_test.go
+@@ -31,7 +31,7 @@ func TestLayoutOf_CoversEveryDependencyKind(t *testing.T) {
+ func TestHeldFiles(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+-	goSum, nugetLock := langtable.DependenciesGoSum, langtable.DependenciesNuGetLock
++	goSum, nugetLock, cargoLock := langtable.DependenciesGoSum, langtable.DependenciesNuGetLock, langtable.DependenciesCargoLock
+ 	tests := []struct {
+ 		name   string
+ 		kind   langtable.DependencyKind
+@@ -68,6 +68,17 @@ func TestHeldFiles(t *testing.T) {
+ 		{"NPMNoDigest", langtable.DependenciesNPMLock, farmwire.Dependency{Name: "a", Version: "1.0.0"}, nil, false},
+ 		{"NPMAVersionWithAParentStep", langtable.DependenciesNPMLock, farmwire.Dependency{Name: "a", Version: "../1/" + sha512Hex}, nil, false},
+ 		{"NPMNoName", langtable.DependenciesNPMLock, farmwire.Dependency{Version: "1.0.0/" + sha512Hex}, nil, false},
++		{"CargoACrateDirectoryHoldsItsChecksumFile", cargoLock, farmwire.Dependency{Name: "serde", Version: "1.0.0"},
++			[]string{"serde-1.0.0/.cargo-checksum.json"}, true},
++		{"CargoAPrereleaseVersion", cargoLock, farmwire.Dependency{Name: "serde", Version: "1.0.0-rc.1"},
++			[]string{"serde-1.0.0-rc.1/.cargo-checksum.json"}, true},
++		{"CargoAnUnderscoreInTheName", cargoLock, farmwire.Dependency{Name: "tokio_util", Version: "0.7.10"},
++			[]string{"tokio_util-0.7.10/.cargo-checksum.json"}, true},
++		{"CargoNoName", cargoLock, farmwire.Dependency{Version: "1.0.0"}, nil, false},
++		{"CargoAVersionWithAParentStep", cargoLock, farmwire.Dependency{Name: "serde", Version: "../1"}, nil, false},
++		{"CargoAVersionWithASlash", cargoLock, farmwire.Dependency{Name: "serde", Version: "1/x"}, nil, false},
++		{"CargoANameWithASlash", cargoLock, farmwire.Dependency{Name: "a/b", Version: "1.0.0"}, nil, false},
++		{"CargoAVersionThatDoesNotStartWithADigit", cargoLock, farmwire.Dependency{Name: "serde", Version: "v1.0.0"}, nil, false},
+ 		{"AKindThatKeepsNoDependency", langtable.DependenciesNone, farmwire.Dependency{Name: "a", Version: "1.0.0"}, nil, false},
+ 	}
+ 	for _, tt := range tests {
+@@ -84,7 +95,7 @@ func TestHeldFiles(t *testing.T) {
+ func TestIsDependencyFile(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+-	goSum, nugetLock := langtable.DependenciesGoSum, langtable.DependenciesNuGetLock
++	goSum, nugetLock, cargoLock := langtable.DependenciesGoSum, langtable.DependenciesNuGetLock, langtable.DependenciesCargoLock
+ 	tests := []struct {
+ 		name   string
+ 		kind   langtable.DependencyKind
+@@ -118,6 +129,12 @@ func TestIsDependencyFile(t *testing.T) {
+ 		{"NPMADigestSplitOtherwise", langtable.DependenciesNPMLock, "_cacache/content-v2/sha512/0f1/e/" + sha512Hex[4:], false, false},
+ 		{"NPMAShortDigest", langtable.DependenciesNPMLock, "_cacache/content-v2/sha512/0f/1e/" + sha512Hex[4:64], false, false},
+ 		{"NPMAFileBelowATarball", langtable.DependenciesNPMLock, "_cacache/content-v2/sha512/0f/1e/" + sha512Hex[4:] + "/x", false, false},
++		{"CargoASourceFile", cargoLock, "serde-1.0.0/src/lib.rs", true, false},
++		{"CargoTheChecksumFile", cargoLock, "serde-1.0.0/.cargo-checksum.json", true, true},
++		{"CargoAChecksumFileBelowASubdirectory", cargoLock, "serde-1.0.0/sub/.cargo-checksum.json", true, false},
++		{"CargoACrateDirectoryAlone", cargoLock, "serde-1.0.0", false, false},
++		{"CargoAParentStepBeforeTheCrateDirectory", cargoLock, "../serde-1.0.0/x", false, false},
++		{"CargoAParentStepAfterTheCrateDirectory", cargoLock, "serde-1.0.0/../x", false, false},
+ 		{"AKindThatKeepsNoDependencyTakesNoFile", langtable.DependenciesNone, "example.com/m/@v/v1.0.0.zip", false, false},
+ 	}
+ 	for _, tt := range tests {
+diff --git a/internal/farmwire/doc.go b/internal/farmwire/doc.go
+index c94d0bb50..e56b85cfd 100644
+--- a/internal/farmwire/doc.go
++++ b/internal/farmwire/doc.go
+@@ -42,6 +42,8 @@
+ //
+ // A Mux shares one connection between runs by the run id of their data, results chunk and end frames.
+ // A run that asked for its JUnit results file gets it back in FrameResultsChunk frames ahead of its end frame.
++// Such a run's request may carry a ResultsConfig, which the farm writes beside the JUnit file before the first command.
++// A test runner that reads the JUnit file's path from a config file alone reads it.
+ // Each holds a ResultsChunk of at most MaxChunkBytes, in order from offset 0, and the last chunk is marked.
+ // The farm sends a file of at most MaxResultsFileBytes only.
+ // Every other frame is a control frame, which goes to one receiver whatever its run id.
+diff --git a/internal/farmwire/messages.go b/internal/farmwire/messages.go
+index 5e9beb6d9..a40fd4045 100644
+--- a/internal/farmwire/messages.go
++++ b/internal/farmwire/messages.go
+@@ -3,7 +3,7 @@
+ package farmwire
+ 
+ // ProtocolVersion is the version of the protocol past its frozen part.
+-const ProtocolVersion = 13
++const ProtocolVersion = 14
+ 
+ // HandshakeVersion is the version of the frozen part: the handshake, a stored pairing and a handoff.
+ const HandshakeVersion = 1
+diff --git a/internal/farmwire/pairing_test.go b/internal/farmwire/pairing_test.go
+index ed924f9d0..2a95ae5bf 100644
+--- a/internal/farmwire/pairing_test.go
++++ b/internal/farmwire/pairing_test.go
+@@ -196,7 +196,7 @@ func TestDecodePairing(t *testing.T) {
+ 				"memory_guarding", "pipe_wait_delay_ns", "timeout_seconds", "grace_seconds", "prebuild",
+ 				"prebuild_parallel", "revision", "modified", "info_exclude", "excludes_file", "toolchain", "extra_toolchains",
+ 				"dependency_bytes", "extra_dependencies", "base_tree", "pack_bytes", "removed", "build_key,omitempty",
+-				"results_format,omitempty",
++				"results_format,omitempty", "results_config,omitempty",
+ 			}},
+ 			{farmwire.GuardKill{}, []string{"line", "slice_pressure", "binary", "pid", "dir", "filter", "held_mb"}},
+ 			{farmwire.RunResult{}, []string{
+diff --git a/internal/farmwire/runmessages.go b/internal/farmwire/runmessages.go
+index 0d6f06636..594ee1b34 100644
+--- a/internal/farmwire/runmessages.go
++++ b/internal/farmwire/runmessages.go
+@@ -16,6 +16,22 @@ const RunEnv = "LYM_FARM_RUN"
+ // and the hub renders into the command line of a run that asks for the file.
+ const JUnitFileEnv = "LYM_JUNIT_FILE"
+ 
++// ResultsConfigEnv names the variable the farm sets to the path of the results config file a run's request carries,
++// and the hub renders into the command line of a run whose test runner reads the JUnit file's path from such a file.
++const ResultsConfigEnv = "LYM_RESULTS_CONFIG_FILE"
++
++// JUnitFilePlaceholder stands, in the text of a results config file, for the path of the run's JUnit file on the farm.
++const JUnitFilePlaceholder = "{junit_file}"
++
++// ResultsConfig is a config file the farm writes beside a run's JUnit file before the run's first command.
++// A test runner that takes its JUnit file's path from a config file alone, as cargo-nextest does, reads it.
++type ResultsConfig struct {
++	// Name is the file's base name.
++	Name string `json:"name"`
++	// Text is the file's content, with each JUnitFilePlaceholder standing for the JUnit file's path.
++	Text string `json:"text"`
++}
++
+ // LeaseRequest asks the farm for slots for one run.
+ type LeaseRequest struct {
+ 	// RunID is picked by the caller, and every run frame of this run carries it.
+@@ -34,7 +50,8 @@ type LeaseRequest struct {
+ 	// Language is the language of the caller's runs, whose dependency cache Dependencies are looked up in.
+ 	Language Language `json:"language"`
+ 	// Dependencies are the dependencies the caller's worktree names, which the run's builds may need:
+-	// the module versions of its go.sum, or the NuGet packages of its lock and assets files.
++	// the module versions of its go.sum, the NuGet packages of its lock and assets files or the crates of its Cargo.lock.
++	// A Rust run's cargo reads the crates named here alone.
+ 	// A dependency that names its own Language is one of a language whose toolchain the run gets beside its own.
+ 	Dependencies []Dependency `json:"dependencies"`
+ }
+@@ -134,6 +151,10 @@ type RunRequest struct {
+ 	// The JUnit format asks the farm to set JUnitFileEnv to a file outside the tree.
+ 	// The farm sends that file back in ResultsChunk frames ahead of the run's end frame.
+ 	ResultsFormat string `json:"results_format,omitempty"`
++	// ResultsConfig is the config file the farm writes beside the JUnit file and names in ResultsConfigEnv;
++	// nil for a run whose words name the JUnit file itself.
++	// The farm reads it only for a request that names the JUnit format.
++	ResultsConfig *ResultsConfig `json:"results_config,omitempty"`
+ }
+ 
+ // AsksForJUnitFile reports whether the request names the JUnit results format.
+diff --git a/internal/gatecli/counterkinds.go b/internal/gatecli/counterkinds.go
+index 7d622234c..d7d1e8332 100644
+--- a/internal/gatecli/counterkinds.go
++++ b/internal/gatecli/counterkinds.go
+@@ -9,6 +9,7 @@ import (
+ 	"io"
+ 	"strings"
+ 
++	"github.com/Knatte18/loomyard/internal/farmwire"
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
+ 	"github.com/Knatte18/loomyard/internal/langtable"
+ )
+@@ -24,6 +25,10 @@ type counterKind struct {
+ 	resultsWords func(path string) []string
+ 	// prepareResults writes, before an invocation runs, the files its results words name beside the results at path.
+ 	prepareResults func(path string) error
++	// farmResults returns the results words of an invocation on the farm,
++	// and the config file the farm writes beside the run's JUnit file, which the words name.
++	// It is nil for a kind whose results words name the JUnit file itself, which a farm run names as shell text.
++	farmResults func() ([]string, farmwire.ResultsConfig)
+ 	// shareWords follow the results words in the {args} of an invocation that runs a narrowed share of the tier.
+ 	shareWords []string
+ 	// ownedResultsWord returns the first word of args that sets the results file the gate sets itself.
+diff --git a/internal/gatecli/countersdoc.go b/internal/gatecli/countersdoc.go
+index f66e3bb00..1b9e35ca6 100644
+--- a/internal/gatecli/countersdoc.go
++++ b/internal/gatecli/countersdoc.go
+@@ -65,7 +65,9 @@
+ // The counts and failed tests come from the file as a `pytest` tier's do.
+ // Exit code 4, which cargo-nextest ends with when it selected no test, is judged as 0 when the file holds no test,
+ // and any other non-zero exit fails the tier.
+-// A `nextest` tier stays on this machine, since no farm run reads the tool config file.
++// On the farm the farm writes the tool config file beside the run's JUnit file, from the text the run's request carries,
++// and the words name it as `"$LYM_RESULTS_CONFIG_FILE"`.
++// A `nextest` tier with more than one invocation stays on this machine.
+ //
+ // A `go-json` tier under the `go` scoper fails with exit 1 when a package holding a test under the tier's tag ran none;
+ // the tier's command then lacks its tag.
+diff --git a/internal/gatecli/farmattempt.go b/internal/gatecli/farmattempt.go
+index f5cf2280f..a598e1a0b 100644
+--- a/internal/gatecli/farmattempt.go
++++ b/internal/gatecli/farmattempt.go
+@@ -285,6 +285,8 @@ type farmBuildStep struct {
+ // No command gets a variable that reaches a user session bus.
+ // A tier with `results: junit` puts its counter kind's results words at the front of its command's {args}.
+ // They name the file as `"$LYM_JUNIT_FILE"`, as pytest's `--junit-xml="$LYM_JUNIT_FILE"` does.
++// A kind whose runner reads the file's path from a config file alone names that config file instead.
++// Its words name it as `"$LYM_RESULTS_CONFIG_FILE"`, and the request carries the config file for the farm to write.
+ // An invocation of a narrowed share takes its kind's share words after them.
+ // The words sit outside the quoting, so the farm's shell expands the variable the farm sets.
+ // The request names the tier's results format, which asks for that file.
+@@ -324,7 +326,12 @@ func farmRunRequest(ctx context.Context, run tierRun, env []string, request test
+ 	}
+ 	kind, format := counterKindOf(run.tier), run.tier.ResultsFormat()
+ 	var resultsWords []string
+-	if format == langtable.ResultsJUnit {
++	var resultsConfig *farmwire.ResultsConfig
++	switch {
++	case format == langtable.ResultsJUnit && kind.farmResults != nil:
++		words, config := kind.farmResults()
++		resultsWords, resultsConfig = words, &config
++	case format == langtable.ResultsJUnit:
+ 		resultsWords = kind.resultsWords(`"$` + farmwire.JUnitFileEnv + `"`)
+ 	}
+ 	for _, invocation := range run.invocations {
+@@ -370,6 +377,7 @@ func farmRunRequest(ctx context.Context, run tierRun, env []string, request test
+ 		Modified:         identity.Modified,
+ 		BuildKey:         buildKey,
+ 		ResultsFormat:    format.String(),
++		ResultsConfig:    resultsConfig,
+ 	}, commands, ""
+ }
+ 
+diff --git a/internal/gatecli/farmattempt_test.go b/internal/gatecli/farmattempt_test.go
+index 8795e3255..04acc0c0b 100644
+--- a/internal/gatecli/farmattempt_test.go
++++ b/internal/gatecli/farmattempt_test.go
+@@ -368,6 +368,20 @@ func TestFarmRunRequest(t *testing.T) {
+ 			got.Commands, got.ResultsFormat, reason, wantVitestCommands)
+ 	}
+ 
++	// A nextest tier's words name the tool config file the farm writes, and the request carries that file.
++	nextestRun := junitRun
++	nextestRun.tier.Command, nextestRun.tier.Counter = "cargo nextest run {args}", counterNextest
++	got, _, reason = farmRunRequest(context.Background(), nextestRun, env, request, farmBuildStep{}, treeDir, identity)
++	wantNextestCommands := []farmwire.TierCommand{
++		{Line: `cargo nextest run --tool-config-file=lym:"$LYM_RESULTS_CONFIG_FILE" --profile=lym-gate '-k' 'a b'`, Dir: "/farm/tree/sub"},
++	}
++	wantNextestConfig := &farmwire.ResultsConfig{Name: "nextest-tool.toml", Text: "[profile.lym-gate.junit]\npath = '{junit_file}'\n"}
++	if reason != "" || !reflect.DeepEqual(got.Commands, wantNextestCommands) || got.ResultsFormat != resultsJUnit ||
++		!reflect.DeepEqual(got.ResultsConfig, wantNextestConfig) {
++		t.Errorf("farmRunRequest(nextest tier) = commands %+v, results format %q, results config %+v, reason %q; want %+v, results format junit, %+v and no reason",
++			got.Commands, got.ResultsFormat, got.ResultsConfig, reason, wantNextestCommands, wantNextestConfig)
++	}
++
+ 	run.invocations = []invocation{{dir: other}}
+ 	got, _, reason = farmRunRequest(context.Background(), run, env, request, farmBuildStep{}, treeDir, identity)
+ 	if !strings.Contains(reason, other) || len(got.Commands) != 0 {
+diff --git a/internal/gatecli/farmdoc.go b/internal/gatecli/farmdoc.go
+index f2c5fbea3..153a3f89c 100644
+--- a/internal/gatecli/farmdoc.go
++++ b/internal/gatecli/farmdoc.go
+@@ -153,11 +153,13 @@
+ // With the farm on, a `lym gate test` call in a hub starts the listener unless one is live, draining or not.
+ // A start that fails prints its cause, and the call goes on.
+ // Such a call may send a tier run that takes its own slots, runs no `--copies` and holds no `-overlay` flag to the farm.
+-// Its tier must count with `go-json`, `vstest`, `pytest` or `vitest`.
++// Its tier must count with `go-json`, `vstest`, `pytest`, `vitest` or `nextest`.
+ // A `vstest` tier asks for no TRX file and runs one invocation at most.
+-// A `pytest` or `vitest` tier runs one invocation at most, and its JUnit XML file comes back from the farm.
++// A `pytest`, `vitest` or `nextest` tier runs one invocation at most, and its JUnit XML file comes back from the farm.
++// A `nextest` run's request carries the tool config file that names that JUnit file, which the farm writes.
+ // The tier must not set `gate.tiers.<tier>.memory_mb`, and a `shared_build` run of the build alone stays local.
+-// The hub's `gate.scoper` names the language of its farm runs through its row of the language table: Go, .NET or Python.
++// The hub's `gate.scoper` names the language of its farm runs through its row of the language table:
++// Go, .NET, Python, TypeScript or Rust.
+ // A tier with `gate.tiers.<tier>.farm: false` stays on this machine unless the call's own `--host` names the farm,
+ // or the call runs the `gateslot.UpkeepGateKey` key with no `--host`.
+ // A run on a temp checkout stays local too, as does a call in a plain git worktree of the hub's repository.
+@@ -213,6 +215,9 @@
+ // A TypeScript hub's request names the registry tarballs of its package-lock.json that an install on the farm takes.
+ // This machine fetches a tarball the farm lacks into the npm-lock kind's directory of the fetch root.
+ // It checks the tarball against the lock's SHA-512.
++// A Rust hub's request names the crates.io crates of its Cargo.lock.
++// This machine fetches a crate the farm lacks from crates.io and checks it against the lock's SHA-256.
++// It unpacks the crate in the cargo-lock kind's directory of the fetch root.
+ // It also names those the worktree names in each other language of `gate.farm.toolchains`.
+ // When this machine cannot read or send such a language's, the run goes without all of that language's, with a warning.
+ // The grant names those the farm lacks, which the run sends from this machine's dependency cache before the tree.
+@@ -226,6 +231,8 @@
+ // or that reaches a package from git or a URL, or one with no wheel that fits the farm.
+ // So does a TypeScript hub's package-lock.json that cannot be read or is of version 1,
+ // or that takes an entry with no https registry source or no SHA-512 integrity.
++// So does a Rust hub's Cargo.lock that cannot be read or that names a package from git or another registry.
++// So does one that names a crates.io package with no checksum.
+ // A registry that refuses a tarball's fetch as unauthorized or forbidden runs the tier here.
+ // Its line names the lock entry and the registry's host.
+ // An attempt whose worktree toolchain the farm neither holds nor is provisioned with runs here before it sends.
+diff --git a/internal/gatecli/nextest.go b/internal/gatecli/nextest.go
+index 5a9472446..2c37597f8 100644
+--- a/internal/gatecli/nextest.go
++++ b/internal/gatecli/nextest.go
+@@ -10,6 +10,8 @@ import (
+ 	"path/filepath"
+ 	"strings"
+ 	"unicode"
++
++	"github.com/Knatte18/loomyard/internal/farmwire"
+ )
+ 
+ // nextestRunner is cargo-nextest, which ends with exit code 4 when no test was selected to run.
+@@ -30,9 +32,11 @@ const nextestToolConfigName = "nextest-tool.toml"
+ 
+ // nextestCounterKind returns the nextest counter kind's code:
+ // the JUnit counter, with a tool config file written before each invocation.
++// On the farm the farm writes that file, from the text the run's request carries.
+ func nextestCounterKind() counterKind {
+ 	kind := junitCounterKind(nextestRunner, nextestResultsWords, nextestOwnedResultsWord, nil)
+ 	kind.prepareResults = writeNextestToolConfig
++	kind.farmResults = nextestFarmResults
+ 	return kind
+ }
+ 
+@@ -44,19 +48,38 @@ func nextestToolConfigPath(file string) string {
+ // nextestResultsWords returns the words that make cargo-nextest write its JUnit XML file at file:
+ // the tool config file writeNextestToolConfig writes for file, and the profile it declares.
+ func nextestResultsWords(file string) []string {
+-	return []string{"--tool-config-file=" + nextestToolName + ":" + nextestToolConfigPath(file), "--profile=" + nextestProfile}
++	return nextestConfigWords(nextestToolConfigPath(file))
++}
++
++// nextestConfigWords returns the words that make cargo-nextest read the tool config file at config.
++// The run then takes the profile that file declares.
++// config may be shell text the farm's shell expands, as one part of a word.
++func nextestConfigWords(config string) []string {
++	return []string{"--tool-config-file=" + nextestToolName + ":" + config, "--profile=" + nextestProfile}
++}
++
++// nextestToolConfig returns the tool config file that declares the gate's profile with file as its JUnit path.
++// The path goes into a TOML literal string, which holds no quote and no control character.
++func nextestToolConfig(file string) string {
++	return "[profile." + nextestProfile + ".junit]\npath = '" + file + "'\n"
+ }
+ 
+ // writeNextestToolConfig writes the tool config file that declares the gate's profile with file as its JUnit path.
+ // cargo-nextest joins that path onto its store directory, and an absolute path replaces the directory.
+-// The path goes into a TOML literal string.
+ // A relative path, or one holding a quote or a control character, is an error.
+ func writeNextestToolConfig(file string) error {
+ 	if !filepath.IsAbs(file) || strings.ContainsFunc(file, func(r rune) bool { return r == '\'' || unicode.IsControl(r) }) {
+ 		return fmt.Errorf("the JUnit file %q is no absolute path a TOML literal string can hold", file)
+ 	}
+-	config := "[profile." + nextestProfile + ".junit]\npath = '" + file + "'\n"
+-	return os.WriteFile(nextestToolConfigPath(file), []byte(config), 0o600)
++	return os.WriteFile(nextestToolConfigPath(file), []byte(nextestToolConfig(file)), 0o600)
++}
++
++// nextestFarmResults returns the results words of a farm run and the tool config file the farm writes for them.
++// The words name the file by the variable the farm sets to its path.
++// The file's JUnit path is the placeholder the farm replaces with its own JUnit file's path.
++func nextestFarmResults() ([]string, farmwire.ResultsConfig) {
++	words := nextestConfigWords(`"$` + farmwire.ResultsConfigEnv + `"`)
++	return words, farmwire.ResultsConfig{Name: nextestToolConfigName, Text: nextestToolConfig(farmwire.JUnitFilePlaceholder)}
+ }
+ 
+ // nextestOwnedResultsWord returns the first word of args that picks a profile or a tool config file.
+diff --git a/internal/langtable/counters.go b/internal/langtable/counters.go
+index 0dac00f12..78faaf618 100644
+--- a/internal/langtable/counters.go
++++ b/internal/langtable/counters.go
+@@ -65,12 +65,11 @@ type Counter struct {
+ 
+ // counterDeclarations are the counter kinds' declarations, indexed by kind.
+ var counterDeclarations = []Counter{
+-	CounterGoJSON: {Results: ResultsNone, TestCache: true},
+-	CounterVSTest: {Results: ResultsTRX, ResultsOptional: true, CountsPerInvocation: true, ResultsFileStaysLocal: true},
+-	CounterPytest: {Results: ResultsJUnit, OneInvocationPerResultsFile: true},
+-	CounterVitest: {Results: ResultsJUnit, OneInvocationPerResultsFile: true},
+-	// The tool config file that names the JUnit file is written on the calling machine, where no farm run reads it.
+-	CounterNextest: {Results: ResultsJUnit, ResultsFileStaysLocal: true, OneInvocationPerResultsFile: true},
++	CounterGoJSON:  {Results: ResultsNone, TestCache: true},
++	CounterVSTest:  {Results: ResultsTRX, ResultsOptional: true, CountsPerInvocation: true, ResultsFileStaysLocal: true},
++	CounterPytest:  {Results: ResultsJUnit, OneInvocationPerResultsFile: true},
++	CounterVitest:  {Results: ResultsJUnit, OneInvocationPerResultsFile: true},
++	CounterNextest: {Results: ResultsJUnit, OneInvocationPerResultsFile: true},
+ }
+ 
+ // CounterKinds returns every counter kind: the names a tier may spell, and the kinds a registry must cover.
+diff --git a/internal/langtable/langtable.go b/internal/langtable/langtable.go
+index 4d5246f12..d7a2ef871 100644
+--- a/internal/langtable/langtable.go
++++ b/internal/langtable/langtable.go
+@@ -116,10 +116,13 @@ const (
+ 	// the root two levels above the resolved `node` program.
+ 	// A distribution sent to a farm keeps `node` and npm alone.
+ 	ToolchainNodeDist
++	// ToolchainRustup is a toolchain directory rustup installs: the sysroot `rustc --print sysroot` names in a worktree.
++	// A distribution sent to a farm carries the caller's cargo-nextest in its bin directory.
++	ToolchainRustup
+ )
+ 
+ // toolchainKindNames are the toolchain kinds' names in the table file, indexed by kind.
+-var toolchainKindNames = []string{"go-env", "dotnet-sdk", "uv-python", "node-dist"}
++var toolchainKindNames = []string{"go-env", "dotnet-sdk", "uv-python", "node-dist", "rustup"}
+ 
+ // DependencyKind names the code that finds the dependencies a worktree names, sends them and keeps them on a farm.
+ type DependencyKind int
+@@ -139,10 +142,13 @@ const (
+ 	// DependenciesNPMLock names the registry tarballs of the worktree's package-lock.json that an install on a farm takes.
+ 	// A farm keeps them by digest in an npm cache's content directory, which each run's own npm cache links to.
+ 	DependenciesNPMLock
++	// DependenciesCargoLock names the crates.io crates of the worktree's Cargo.lock.
++	// A farm keeps them unpacked as a cargo directory source, which each run's cargo reads in place of crates.io.
++	DependenciesCargoLock
+ )
+ 
+ // dependencyKindNames are the dependency kinds' names in the table file, indexed by kind.
+-var dependencyKindNames = []string{"none", "go-sum", "nuget-lock", "uv-lock", "npm-lock"}
++var dependencyKindNames = []string{"none", "go-sum", "nuget-lock", "uv-lock", "npm-lock", "cargo-lock"}
+ 
+ // PlanKind names the plan-language code a language's plans turn on:
+ // its plan checks, beside the checks every glyph alphabet shares, and the card-target seeding a test scoper reads.
+diff --git a/internal/langtable/langtable_test.go b/internal/langtable/langtable_test.go
+index 7ccf3a0d1..f975986fe 100644
+--- a/internal/langtable/langtable_test.go
++++ b/internal/langtable/langtable_test.go
+@@ -40,7 +40,7 @@ func TestShipped_RowsKeepTheGateFactsOfEachLanguage(t *testing.T) {
+ 			Scope: langtable.ScopeTypeScriptTestFiles, OwnAsDiff: true, TestUnit: "test file", RedFirst: langtable.RedFirstTypeScriptCheckout,
+ 			FarmLanguage: "typescript",
+ 		}},
+-		{"rust", langtable.Gate{Scope: langtable.ScopeWhole, OwnAsDiff: true, RedFirst: langtable.RedFirstNone}},
++		{"rust", langtable.Gate{Scope: langtable.ScopeWhole, OwnAsDiff: true, RedFirst: langtable.RedFirstNone, FarmLanguage: "rust"}},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+@@ -211,12 +211,9 @@ func TestShipped_SessionSettingsOfEachRow(t *testing.T) {
+ func TestShipped_FarmBlocksOfEachFarmLanguage(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+-	if got, want := langtable.Shipped().FarmLanguages(), []string{"go", "dotnet", "python", "typescript"}; !cmp.Equal(got, want) {
++	if got, want := langtable.Shipped().FarmLanguages(), []string{"go", "dotnet", "python", "typescript", "rust"}; !cmp.Equal(got, want) {
+ 		t.Errorf("Shipped().FarmLanguages() = %v; want %v", got, want)
+ 	}
+-	if rust, _ := langtable.Shipped().Lookup("rust"); rust.Farm != nil {
+-		t.Errorf("Shipped().Lookup(\"rust\").Farm = %+v; want nil, since the rust row's tier runs stay on this machine", rust.Farm)
+-	}
+ 	type farmFacts struct {
+ 		Toolchain    langtable.ToolchainKind
+ 		Programs     []string
+@@ -231,6 +228,7 @@ func TestShipped_FarmBlocksOfEachFarmLanguage(t *testing.T) {
+ 		{"dotnet", farmFacts{langtable.ToolchainDotnetSDK, []string{"dotnet"}, langtable.DependenciesNuGetLock}},
+ 		{"python", farmFacts{langtable.ToolchainUVPython, []string{"python3", "uv"}, langtable.DependenciesUVLock}},
+ 		{"typescript", farmFacts{langtable.ToolchainNodeDist, []string{"node", "npm"}, langtable.DependenciesNPMLock}},
++		{"rust", farmFacts{langtable.ToolchainRustup, []string{"rustc", "cargo", "cargo-nextest"}, langtable.DependenciesCargoLock}},
+ 	}
+ 	for _, tt := range tests {
+ 		row, _ := langtable.Shipped().Lookup(tt.row)
+@@ -243,15 +241,27 @@ func TestShipped_FarmBlocksOfEachFarmLanguage(t *testing.T) {
+ 			t.Errorf("Shipped().Lookup(%q).Farm mismatch (-want +got):\n%s", tt.row, diff)
+ 		}
+ 	}
+-	python, _ := langtable.Shipped().FarmOf("python")
+-	for _, version := range []string{"3.12.7+uv0.13.9", "3.14.0rc1+uv0.13.9"} {
+-		if !python.VersionPattern.MatchString(version) {
+-			t.Errorf("the python farm block's version pattern refuses %q; want it taken", version)
+-		}
+-	}
+-	for _, version := range []string{"3.12.7", "uv0.13.9", "3.12+uv0.13.9"} {
+-		if python.VersionPattern.MatchString(version) {
+-			t.Errorf("the python farm block's version pattern takes %q; want it refused", version)
++	versions := []struct {
++		row     string
++		version string
++		want    bool
++	}{
++		{"python", "3.12.7+uv0.13.9", true},
++		{"python", "3.14.0rc1+uv0.13.9", true},
++		{"python", "3.12.7", false},
++		{"python", "uv0.13.9", false},
++		{"python", "3.12+uv0.13.9", false},
++		{"rust", "1.83.0+nextest0.9.85", true},
++		{"rust", "1.84.0-beta.4.2024-12-07+nextest0.9.85", true},
++		{"rust", "1.85.0-nightly.2024-12-18+nextest0.9.85", true},
++		{"rust", "1.83.0", false},
++		{"rust", "1.85.0-nightly+nextest0.9.85", false},
++		{"rust", "stable+nextest0.9.85", false},
++	}
++	for _, tt := range versions {
++		farm, _ := langtable.Shipped().FarmOf(tt.row)
++		if got := farm.VersionPattern.MatchString(tt.version); got != tt.want {
++			t.Errorf("the %s farm block's version pattern takes %q = %t; want %t", tt.row, tt.version, got, tt.want)
+ 		}
+ 	}
+ }
+@@ -441,7 +451,7 @@ func TestParse_RefusesAMalformedTable(t *testing.T) {
+ 		{"AFarmReferenceToNoRow", "languages:\n" + validRow + "    farm_from: missing\n", `its farm_from names "missing"`},
+ 		{"AFarmBlockAndAFarmReference", "languages:\n" + strings.Replace(farmRows, "    farm:\n", "    farm_from: user\n    farm:\n", 1), "has a farm block and names the farm_from"},
+ 		{"AnUndeclaredToolchainKind", "languages:\n" + strings.Replace(farmRows, "toolchain: dotnet-sdk", "toolchain: cargo", 1), `its farm toolchain kind "cargo"`},
+-		{"AnUndeclaredDependencyKind", "languages:\n" + strings.Replace(farmRows, "dependencies: none", "dependencies: cargo-lock", 1), `its farm dependencies kind "cargo-lock"`},
++		{"AnUndeclaredDependencyKind", "languages:\n" + strings.Replace(farmRows, "dependencies: none", "dependencies: gem-lock", 1), `its farm dependencies kind "gem-lock"`},
+ 		{"AFarmBlockWithNoProgram", "languages:\n" + strings.Replace(farmRows, "[tool, helper]", "[]", 1), "want at least one program name"},
+ 		{"AVersionPatternThatDoesNotCompile", "languages:\n" + strings.Replace(farmRows, "'^[0-9]+$'", "'^[0-9+$'", 1), "does not compile"},
+ 		{"AnEmptyVersionPattern", "languages:\n" + strings.Replace(farmRows, "'^[0-9]+$'", "''", 1), "version_pattern is empty"},
+diff --git a/internal/langtable/languages.yaml b/internal/langtable/languages.yaml
+index 3d86f4f6f..5eef29d42 100644
+--- a/internal/langtable/languages.yaml
++++ b/internal/langtable/languages.yaml
+@@ -336,6 +336,20 @@ languages:
+       # No glyph alphabet, since quarry parses no Rust,
+       # and no test-file patterns, since a Rust unit test sits in the source file it tests.
+       formatter: rustfmt
++    farm:
++      toolchain: rustup
++      programs: [rustc, cargo, cargo-nextest]
++      # rustc's release as `rustc -V` prints it, a pre-release's commit date after it,
++      # then `+nextest` and cargo-nextest's version.
++      version_pattern: '^[0-9]+\.[0-9]+\.[0-9]+(-(beta(\.[0-9]+)?|nightly)\.[0-9]{4}-[0-9]{2}-[0-9]{2})?\+nextest[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$'
++      program_path: bin/rustc
++      # cargo reads no network: the cargo-lock dependency kind points crates.io at the farm's unpacked crates.
++      run_settings: [CARGO_NET_OFFLINE=true]
++      go_flags: []
++      prebuilds: false
++      # rustc links a test binary with the system's cc, which needs the C library's startup files.
++      system_packages: [gcc, libc6-dev]
++      dependencies: cargo-lock
+     # rustup, not cargo: apt's cargo on PATH would read present and keep rustup's installer from running.
+     # rustup's installer puts a rustfmt proxy in .cargo/bin whatever the profile, so rustfmt's probe runs it.
+     # apt's Rust is too old to build cargo-nextest.
+diff --git a/internal/langtable/literalscan_enforcement_test.go b/internal/langtable/literalscan_enforcement_test.go
+index 516814c6f..2073aa32a 100644
+--- a/internal/langtable/literalscan_enforcement_test.go
++++ b/internal/langtable/literalscan_enforcement_test.go
+@@ -30,6 +30,7 @@ var literalExemptions = []scankit.Entry{
+ 	{Key: "internal/gatecli/only.go", Why: "the //lym:only markers of the go gate extras kind"},
+ 	{Key: "internal/farmlisten/dependencies.go", Why: "the go-sum and nuget-lock dependency kinds"},
+ 	{Key: "internal/farmlisten/npmlock.go", Why: "the npm-lock dependency kind"},
++	{Key: "internal/farmlisten/cargolock.go", Why: "the cargo-lock dependency kind"},
+ 	{Key: "internal/farmwire/dependency.go", Why: "the dependency kind registry"},
+ 	{Key: "internal/planparser/exportname.go", Why: "the Go unit read of the go plan kind"},
+ 	{Key: "internal/planparser/targetdirs.go", Why: "the Go target directory reads of the go plan kind"},
