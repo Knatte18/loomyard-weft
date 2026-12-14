@@ -1,7 +1,7 @@
 # Card 10 — a run another machine owns shows its pushed records, with its actions disabled
 
 **Create:**
-- `plan:internal/pairteardown#RunListing.ReadPushed` -> `func (l *RunListing) ReadPushed(slug string) (runfsm.Records, runfsm.Inputs, error)`
+- `internal/pairteardown#RunListing.ReadPushed`
 
 **Edit:**
 - `internal/hubview#HubRun`

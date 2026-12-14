@@ -84,3 +84,16 @@ Reads:
 - `internal/hubview/actions.go`: actionTable, checkAction with its switch path, throttleKey and childEnv
 - `internal/viewcli/hubs.go` lines 20-70: listHubs and readHub, where a Hub's seams are filled; readHub takes the state dir
 - `internal/viewcli/farm_linux_integration_test.go`: pairFarmMachine through the real verbs and the farm panel test
+
+## Batch 10-hubview-runs-owned-elsewhere, attempt 1
+
+Card 10 is done with the planned names; card and batch gate passed (tier2 and up did not run).
+InboxItem.Owner is set only for a run another machine owns, unlike HubRun.Owner, which every run carries.
+A test that pushes a pair's seeded records commits them first in fabricengine.RecordsWorktreePath.
+loomshed.Seed refuses an existing status, so a second drive of a seeded child builds its own shedengine.Shed over the same paths.
+
+Reads:
+- `internal/viewcli/runs.go` lines 42-150: readRuns, pushedRecords and readPushedAt
+- `internal/hubview/inbox.go` lines 66-165: InboxItem, ownerRefusal and InboxItems
+- `internal/hubview/actions.go` lines 259-335: checkAction with the owner refusal, and childEnv
+- `internal/viewcli/hubs_test.go`: TestListHubs with the run owned elsewhere, and seedHaltedRun

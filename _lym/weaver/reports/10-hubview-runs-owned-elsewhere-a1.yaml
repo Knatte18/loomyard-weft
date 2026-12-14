@@ -1,0 +1,19 @@
+status: OK
+head_sha: dfb98f1d07464eb4e8be8b47c7e95d7a7c0b4e90
+journal: |
+  Card 10 is done with the planned names; card and batch gate passed (tier2 and up did not run).
+  InboxItem.Owner is set only for a run another machine owns, unlike HubRun.Owner, which every run carries.
+  A test that pushes a pair's seeded records commits them first in fabricengine.RecordsWorktreePath.
+  loomshed.Seed refuses an existing status, so a second drive of a seeded child builds its own shedengine.Shed over the same paths.
+reads:
+  - path: internal/viewcli/runs.go
+    lines: "42-150"
+    holds: "readRuns, pushedRecords and readPushedAt"
+  - path: internal/hubview/inbox.go
+    lines: "66-165"
+    holds: "InboxItem, ownerRefusal and InboxItems"
+  - path: internal/hubview/actions.go
+    lines: "259-335"
+    holds: "checkAction with the owner refusal, and childEnv"
+  - path: internal/viewcli/hubs_test.go
+    holds: "TestListHubs with the run owned elsewhere, and seedHaltedRun"
