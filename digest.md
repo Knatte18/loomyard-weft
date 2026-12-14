@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T11:19:53Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T11:19:54Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T11 gate-runs-view
 
+- 12-14 11:19 board-write by ly:orch: changed T11 gate-runs-view: released, status draft → none, because release-draft at full: motif task from note gate-runs-view
 - 12-14 11:19 board-write by ly:orch: changed T11 gate-runs-view: depends_on, because triage line waits, plus farm-two-machine-builds released since, sharing gate and farm
 - 12-14 11:19 board-write by ly:triage: changed T11 gate-runs-view: body, handle E3 → T11, kind note → task, profile none → light, recipe none → motif, status none → draft, because triage agent: note gate-runs-view needs a Discussion on which view holds the section before any code, so a group of one becomes a motif task
 - 12-14 11:18 board-write by ly:orch: created E3 gate-runs-view (note)
