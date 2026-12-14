@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T12:07:14Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T12:10:31Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## machine-setup-helper
@@ -716,9 +716,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 14:26 board-write by operator: removed T5 remove-closed-area
 - 12-13 14:21 settle by lym: driver landing-rerun at blocked of Finalize: a landing halt of a transient kind, the first of its row's visit, that the settlement table gives lym: re-run the landing once
 - 12-13 13:23 run-start by ly:DOBBY: started the run's first pass
-- 12-13 12:09 board-write by ly:orch: changed T5 remove-closed-area: released, status draft → none
-- 12-13 12:09 board-write by ly:orch: changed T5 remove-closed-area: depends_on
-- 12-13 12:08 board-write by ly:orch: created T5 remove-closed-area (task)
 
 ## agents-never-write-autorun-files
 
@@ -841,12 +838,9 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-13 12:25 landing by ly:DOBBY: tented-verbs-via-broker: landed as 3cad2e90179a
 
-## F1 whole-lym-in-tent
-
-- 12-13 12:07 board-write by ly:orch: removed F1 whole-lym-in-tent
-
 ## Events with no entry
 
+- 12-14 12:10 board-write by operator: changed T17 review-misses-later-ruling: depends_on; removed T3 fork-audit-git-dir-probe
 - 12-14 12:06 board-write by operator: created T18 machine-setup-report (task); created T19 machine-setup-install (task)
 - 12-14 12:04 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `rust-gate-plan-glyphs`; notes gone: none, because rust-gate-plan-glyphs carries depends_on qry:rust-glyphs, so the triage rules leave it out of every group and no board write was made; the board listing shows that dependency as "(gone)".
 - 12-14 12:03 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
