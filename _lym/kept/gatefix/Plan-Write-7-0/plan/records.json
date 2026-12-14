@@ -1,0 +1,16 @@
+[
+  {
+    "strandGuid": "634ce5fdd55ef1c5d2dc2b78f3b2adb1",
+    "sessionId": "8b356c70-53b7-4da8-86cd-710cad2303f2",
+    "engine": "claude",
+    "spawnedAt": "2026-12-14T13:04:41Z",
+    "shuttleRunDir": "/home/knatte/Code/loomyard-LYMHUB/release-sign-install/.lym/shuttle/a01c3da6ef97de84c29792cc94d2794a",
+    "eventsPath": "/home/knatte/Code/loomyard-LYMHUB/release-sign-install/.lym/shuttle/a01c3da6ef97de84c29792cc94d2794a/events.jsonl",
+    "eventsOffset": 2188,
+    "reportPath": "/home/knatte/Code/loomyard-LYMHUB/release-sign-install/_lym/kept/gatefix/Plan-Write-7-0/plan/report-1.md",
+    "replyPath": "/home/knatte/Code/loomyard-LYMHUB/release-sign-install/_lym/kept/gatefix/Plan-Write-7-0/plan/reply-1.md",
+    "status": "done",
+    "endedAt": "2026-12-14T13:05:19Z",
+    "verdict": "passed"
+  }
+]
