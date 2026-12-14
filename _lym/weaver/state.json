@@ -1,7 +1,7 @@
 {
   "runGuid": "9ab028c223453f0e724a46ea116d1d34",
   "planRecordsCommit": "b3b655b6143629189c52b571ec9b181b58bffa8c",
-  "planFingerprint": "71d28bc0a802242a7de115d113b8cf98bc4a6ee35b010d10b3e6fe28c9d99912",
+  "planFingerprint": "7854c03861d73f0d6e88d9b6ce4e5c5b09ede662084999ac2ac29204ed49b418",
   "planFileHashes": {
     "00-overview.md": "b4f50aad4ca33daebbce14bc260be555c429031a3945d2db7dc119dba030b010",
     "01-release-dir-names.md": "638c4e2b1999e47251794ffd3bebb5bcea27aa532a2a1f2b82bc36e61f82beda",
@@ -12,7 +12,7 @@
     "06-quarry-probe.md": "c0a92a33e96e9ca71fc581164391f44afaaa998e7433cab7c06e5c2ce198475d",
     "07-release-frames.md": "112332c94c8fd33150dc88dac2a3b8f0656a37b8ff90432bf7750b573657f31c",
     "08-release-install.md": "c97d2e4d095a1f77ebceee3b5421e4078b8dfeaeb900f6eb1ebabfb205055ec1",
-    "09-listener-release.md": "aee05f2a72fecf0eba941d0a040a8741746d9ebad21c70485fbc468ef17ab2bc",
+    "09-listener-release.md": "5e051ae257908c7f5645f1dc560070583cf68b3916b144e7f4979ff8cee4f1a8",
     "10-replacing-start.md": "999a02e005af55b94423730a3a2a03e5e5faff857a15b880c58b5e188879f278",
     "11-static-lym-build.md": "48d67d0f051ea5e77d1b8a01b6096a7e1168e73943ead10b1466d47a58526953",
     "12-signed-deploy.md": "375771ae88eb1d4409c4d4124b532df0d0a4de27b3b6262cf37cfb479e7495a0"
@@ -671,6 +671,36 @@
       "cardShas": [
         "457c9e045c1396869043cb26fa27a4e47e9c78fc"
       ]
+    },
+    "9": {
+      "slug": "listener-release",
+      "cards": [
+        "09-listener-release"
+      ],
+      "cardHashes": {
+        "09-listener-release": "5e051ae257908c7f5645f1dc560070583cf68b3916b144e7f4979ff8cee4f1a8"
+      },
+      "startSha": "457c9e045c1396869043cb26fa27a4e47e9c78fc",
+      "kind": "strand",
+      "spawnedAt": "2026-12-14T14:05:02Z",
+      "begunAt": "2026-12-14T14:05:02Z",
+      "endedAt": "2026-12-14T14:12:57Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "09-listener-release",
+        "status": "done",
+        "head_sha": "959ed5034aaa8781e4173e5e5887ab7d62c79ede",
+        "deviations": [
+          "internal/farmlisten/accept.go",
+          "internal/farmlisten/release.go",
+          "internal/farmlisten/release_probe_test.go",
+          "internal/farmlisten/release_test.go"
+        ]
+      },
+      "cardShas": [
+        "959ed5034aaa8781e4173e5e5887ab7d62c79ede"
+      ]
     }
   },
   "attempts": [
@@ -743,6 +773,16 @@
       "strandName": "ly:release-sign-install:weaver",
       "outcome": "done",
       "beganAt": "2026-12-14T13:58:26Z"
+    },
+    {
+      "batch": 9,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/release-sign-install/_lym/weaver/reports/09-listener-release-a1.yaml",
+      "strandGuid": "d9b725e7921987c1c1dc9f30349c0108",
+      "strandName": "ly:release-sign-install:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-14T14:05:02Z"
     }
   ],
   "batchEnds": {
@@ -752,7 +792,8 @@
     "4": "8f2c08f93238d46dd54707f6895ed8e513fb2c8b",
     "5": "3cd108262d62dbbe902550f50a23920e97aee8ca",
     "6": "a0228d926a67db9f3c6f44fe464f01707f1dca66",
-    "7": "457c9e045c1396869043cb26fa27a4e47e9c78fc"
+    "7": "457c9e045c1396869043cb26fa27a4e47e9c78fc",
+    "9": "959ed5034aaa8781e4173e5e5887ab7d62c79ede"
   },
-  "lastEnd": "457c9e045c1396869043cb26fa27a4e47e9c78fc"
+  "lastEnd": "959ed5034aaa8781e4173e5e5887ab7d62c79ede"
 }

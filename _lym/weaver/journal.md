@@ -101,3 +101,20 @@ Reads:
 - `internal/lymrelease/runprobe.go`: RunProbe
 - `internal/lymrelease/release.go`: NextSerial, ReadRelease, ReleaseSerial, WriteRelease
 - `internal/lymrelease/manifest.go`: PluginRef, Manifest, Signed, ThisPlatform, Sign, Verify
+
+## Batch 09-listener-release, attempt 1
+
+farmlisten.Options gained BinarySHA256, Release (*lymrelease.Machine), RecordEvent and ReleaseFetchBound; Run ignores offers while Release is nil.
+The caller that builds Options in internal/gatecli/farm.go sets none of them yet.
+ReplaceListenerVerb is declared in farmlisten and nothing uses it yet.
+A listener takes one offer at a time and drops another meanwhile, during the decision as well as the fetch and install.
+Install runs under context.Background(), since offer receives no context to detach from.
+greetAs in update_test.go now takes a whole farmwire.Hello.
+The packages that import farmlisten were built, but the main packages and the cmd/lym tree checks the card gate skips were not run.
+
+Reads:
+- `internal/farmlisten/release.go`: offer, receiveChunk, the release spool, the install wait, and the dev and refused causes
+- `internal/farmlisten/run.go` lines 25-95: ReplaceListenerVerb and Options with the release fields
+- `internal/farmlisten/state.go` lines 44-215: State.BinarySHA256, DownReason and Farm with ReleaseSerials and ReleaseDown
+- `internal/farmlisten/release_test.go` lines 30-160: newReceiver, releaseOf, offerOf, listenForReleases and the farm-end helpers
+- `internal/gatecli/farm.go` lines 190-240: where the listen verb builds farmlisten.Options and calls Run

@@ -1,12 +1,12 @@
 # Card 9 — listener-release
 
 **Create:**
-- `plan:internal/farmlisten#ReplaceListenerVerb` -> `const ReplaceListenerVerb = "replace-listener"`
-- `plan:internal/farmlisten#ReleaseFetchBound` -> `const ReleaseFetchBound = 10 * time.Minute`
-- `plan:internal/farmlisten#hub.offer` -> `func (h *hub) offer(held *heldFarm, body []byte)`
-- `plan:internal/farmlisten#hub.receiveChunk` -> `func (h *hub) receiveChunk(held *heldFarm, body []byte)`
-- `plan:internal/farmlisten_test#TestAReleaseOfferShortOfTheProbeInstallsNothing` -> `func TestAReleaseOfferShortOfTheProbeInstallsNothing(t *testing.T)`
-- `plan:internal/farmlisten_test#TestAProbedReleaseIsInstalled` -> `func TestAProbedReleaseIsInstalled(t *testing.T)`
+- `internal/farmlisten#ReplaceListenerVerb`
+- `internal/farmlisten#ReleaseFetchBound`
+- `internal/farmlisten#hub.offer`
+- `internal/farmlisten#hub.receiveChunk`
+- `internal/farmlisten_test#TestAReleaseOfferShortOfTheProbeInstallsNothing`
+- `internal/farmlisten_test#TestAProbedReleaseIsInstalled`
 
 **Edit:**
 - `internal/farmlisten#Options`
