@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T20:10:56Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T20:11:36Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## harness-cost-bench
 
+- 12-14 20:11 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-14 20:10 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8184 to ly:harness-cost-bench:darn, because the orch answered the forward of the question
 - 12-14 20:10 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-14 20:10 settle by ly:orch: decision add: The plain arm's bench pairs, brief and gate calls, because Bench worktrees by lym fabric add are the hub's route for benches, and their branches are lym's own and removed after. The standing lines match how a plain Claude session runs on this machine, with skills loaded, and no-gate is the body's no-gate-before-done. Six calls covers each package the two inputs touched.
