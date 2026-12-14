@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T17:03:13Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T17:03:14Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## hub-view-now-followup-802cd0
+
+- 12-14 17:03 landing by ly:DOBBY: hub-view-now-followup-802cd0: landed as 28dabdb571c5
+- 12-14 16:44 run-start by ly:DOBBY: started the run's first pass
+- 12-14 16:24 board-write by ly:orch: changed T4 hub-view-now-followup-802cd0: released, status draft → none
+- 12-14 16:24 board-write by ly:orch: changed T4 hub-view-now-followup-802cd0: depends_on
+- 12-14 16:24 board-write by ly:orch: changed T4 hub-view-now-followup-802cd0: recipe motif → darn
+- 12-14 16:23 board-write by ly:triage: changed T4 hub-view-now-followup-802cd0: handle E2 → T4, kind note → task, profile none → light, recipe none → motif, status none → draft, because triage: note E2 alone; its body says a decision on PATTERN-github-auth is needed before any code, so it takes the motif rule for a note that needs a Discussion
+- 12-14 16:23 board-write by operator: created E2 hub-view-now-followup-802cd0 (note)
 
 ## U1 release-trust-hand-steps
 
@@ -54,15 +64,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 16:22 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling F6: accept the split A5 coverage (landingshed TestReadPullRequestFacts over records pullrequest.WriteRecord writes, plus hubview TestInboxPanel); PATTERN-github-auth bars a test-support writer serving viewcli, so viewcli's readPullRequest glue stays untested and a board note follows up. Continue, not accept: the round's judge verdict is CONTINUE on gating MEDIUM design findings F2, F3 and F5, whose fixes (several fixed differently) no reviewer has yet checked; F1 is verified closed.
 - 12-14 15:33 run-start by ly:DOBBY: started the run's first pass
 - 12-14 15:33 run-start by ly:DOBBY: started the run's first pass
-
-## hub-view-now-followup-802cd0
-
-- 12-14 16:44 run-start by ly:DOBBY: started the run's first pass
-- 12-14 16:24 board-write by ly:orch: changed T4 hub-view-now-followup-802cd0: released, status draft → none
-- 12-14 16:24 board-write by ly:orch: changed T4 hub-view-now-followup-802cd0: depends_on
-- 12-14 16:24 board-write by ly:orch: changed T4 hub-view-now-followup-802cd0: recipe motif → darn
-- 12-14 16:23 board-write by ly:triage: changed T4 hub-view-now-followup-802cd0: handle E2 → T4, kind note → task, profile none → light, recipe none → motif, status none → draft, because triage: note E2 alone; its body says a decision on PATTERN-github-auth is needed before any code, so it takes the motif rule for a note that needs a Discussion
-- 12-14 16:23 board-write by operator: created E2 hub-view-now-followup-802cd0 (note)
 
 ## hub-view-actions
 
