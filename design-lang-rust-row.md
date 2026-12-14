@@ -1,6 +1,6 @@
 # Add a Rust language row that runs on this machine
 
-`lang-rust-row` · Task · enhancement, gate, lenses, docs · landing · Finalize
+`lang-rust-row` · Task · enhancement, gate, lenses, docs · done
 
 ## Aim
 
