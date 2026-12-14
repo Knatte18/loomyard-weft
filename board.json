@@ -690,9 +690,9 @@
       ],
       "isolated": false,
       "brief": "",
-      "body": "The operator's hand steps before Neve's first signed deploy, once release-sign-install has landed:\n\n1. Deploy lym by hand on each receiving machine, so it runs a build that can verify a signed release.\n2. Run `lym machine release trust` on each receiving machine, pinning Neve's release key.\n3. Deploy by hand on every machine paired with the farm, so the farm and its hubs run builds that know the signed swap.\n\nClose this note done once a signed deploy from Neve has installed on a receiving machine.\n",
+      "body": "The operator's hand steps before Neve's first signed deploy, once release-sign-install has landed:\n\n1. Run `lym machine release key` on Neve, so Neve holds the release key that `trust` pins.\n2. Deploy lym by hand on each receiving machine, so it runs a build that can verify a signed release.\n3. Run `lym machine release trust` on each receiving machine, pinning Neve's release key.\n4. Deploy by hand on every machine paired with the farm, so the farm and its hubs run builds that know the signed swap.\n\nClose this note done once a signed deploy from Neve has installed on a receiving machine.\n",
       "created": "2026-12-14T12:33:07Z",
-      "revised": "2026-12-14T12:33:07Z",
+      "revised": "2026-12-14T12:42:08Z",
       "triage_skip": "triage agent 2026-12-14: operator hand steps on the receiving and farm-paired machines; a user note never runs and is never promoted."
     }
   ],
