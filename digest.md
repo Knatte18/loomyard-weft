@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T14:23:06Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T14:23:18Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## farm-tier1-cmd-lym-oom
 
+- 12-14 14:23 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8085 to ly:farm-tier1-cmd-lym-oom:fixer, because the orch answered the forward of the question
 - 12-14 14:23 settle by ly:AUTONOMY: handed question #8085 on to ly:orch, because the answerer escalated: The records do not answer this. The decision record covers the C# fixture compile (the "No test seam" entry and the two arbiter rulings on finding F1) and says nothing about a failing landing gate, TestSmokeTentedGitReachesTheHostThroughTheShim or brokerKeepWarmCap. Its Constraints, Open risks and Acceptance criteria sections are empty, and the board entry is silent too. Choosing between (a) raising the cap with a Loosened-Check trailer, (b) landing over a red gate and filing a follow-up, and (c) tracing the daemon-side broker-git path is a choice the record leaves open. (a) and (c) would widen the run's scope, and judging (b) needs a view across runs (whether the failure is known or also hits the merge base and other runs). The fixer recommends (b). Its claim that the test fails on the merge base the same way is not shown in the question, which reports only that the branch and main since d9c0253a0 do not touch the code involved, so check it before relying on it.
 - 12-14 14:23 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-14 14:23 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
