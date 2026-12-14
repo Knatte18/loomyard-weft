@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T11:21:54Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T11:25:26Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## tent-git-grants-drop
+
+- 12-14 11:25 run-start by ly:DOBBY: started the run's first pass
+- 12-14 07:41 board-write by ly:orch: changed T7 tent-git-grants-drop: record_body_sha256; replaced the decision record of T7 tent-git-grants-drop
+- 12-13 20:02 board-write by ly:orch: changed T7 tent-git-grants-drop: body
+- 12-13 16:57 board-write by ly:orch: changed T7 tent-git-grants-drop: depends_on
 
 ## tent-git-shim-broker
 
@@ -210,12 +217,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 19:51 run-start by ly:DOBBY: started the run's first pass
 - 12-13 19:51 board-write by ly:orch: changed T3 farm-throttle-switch: released, status draft → none
 - 12-13 19:51 board-write by ly:orch: created T3 farm-throttle-switch (task)
-
-## T7 tent-git-grants-drop
-
-- 12-14 07:41 board-write by ly:orch: changed T7 tent-git-grants-drop: record_body_sha256; replaced the decision record of T7 tent-git-grants-drop
-- 12-13 20:02 board-write by ly:orch: changed T7 tent-git-grants-drop: body
-- 12-13 16:57 board-write by ly:orch: changed T7 tent-git-grants-drop: depends_on
 
 ## sampler-start-at-once
 
@@ -680,9 +681,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 12:58 board-write by operator: changed S1 weft-archive-tag-expiry: handle T4 → S1, kind task → note, labels, profile light → none, recipe motif → none, status running · Discussion-Bouncer → none
 - 12-13 12:58 board-write by operator: changed T4 weft-archive-tag-expiry: discussed, record_body_sha256
 - 12-13 12:24 run-start by ly:DOBBY: started the run's first pass
-- 12-13 11:22 board-write by ly:orch: changed T4 weft-archive-tag-expiry: released, status draft → none
-- 12-13 11:22 board-write by ly:orch: changed T4 weft-archive-tag-expiry: depends_on
-- 12-13 11:22 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 
 ## gate-format-switch
 
