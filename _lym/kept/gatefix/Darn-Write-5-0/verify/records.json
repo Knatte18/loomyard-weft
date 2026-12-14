@@ -1,0 +1,30 @@
+[
+  {
+    "strandGuid": "3e205fb4ac78c8600a096b2d3869e4f7",
+    "sessionId": "e64b32ce-4699-4c59-9885-cb9a70984c83",
+    "engine": "claude",
+    "spawnedAt": "2026-12-14T07:05:20Z",
+    "shuttleRunDir": "/home/knatte/Code/loomyard-LYMHUB/farm-throttle-switch/.lym/shuttle/f0976c1fc46e1c9289e8a70d6ed732cc",
+    "eventsPath": "/home/knatte/Code/loomyard-LYMHUB/farm-throttle-switch/.lym/shuttle/f0976c1fc46e1c9289e8a70d6ed732cc/events.jsonl",
+    "eventsOffset": 2188,
+    "reportPath": "/home/knatte/Code/loomyard-LYMHUB/farm-throttle-switch/_lym/kept/gatefix/Darn-Write-5-0/verify/report-1.md",
+    "replyPath": "/home/knatte/Code/loomyard-LYMHUB/farm-throttle-switch/_lym/kept/gatefix/Darn-Write-5-0/verify/reply-1.md",
+    "status": "done",
+    "endedAt": "2026-12-14T07:06:35Z",
+    "verdict": "passed"
+  },
+  {
+    "strandGuid": "e339ad7caf5acd26830392a046d5f0f6",
+    "sessionId": "ceb6d871-bd61-4434-bdac-200104c34eeb",
+    "engine": "claude",
+    "spawnedAt": "2026-12-14T07:07:01Z",
+    "shuttleRunDir": "/home/knatte/Code/loomyard-LYMHUB/farm-throttle-switch/.lym/shuttle/822d15b1b1cbaa3b540884603d917ed4",
+    "eventsPath": "/home/knatte/Code/loomyard-LYMHUB/farm-throttle-switch/.lym/shuttle/822d15b1b1cbaa3b540884603d917ed4/events.jsonl",
+    "eventsOffset": 2188,
+    "reportPath": "/home/knatte/Code/loomyard-LYMHUB/farm-throttle-switch/_lym/kept/gatefix/Darn-Write-5-0/verify/report-2.md",
+    "replyPath": "/home/knatte/Code/loomyard-LYMHUB/farm-throttle-switch/_lym/kept/gatefix/Darn-Write-5-0/verify/reply-2.md",
+    "status": "done",
+    "endedAt": "2026-12-14T07:08:40Z",
+    "verdict": "handed-back"
+  }
+]
