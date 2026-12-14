@@ -625,6 +625,25 @@
         "377805af5698a927dc030feda1f559d63177acd4"
       ]
     },
+    "13": {
+      "slug": "broker-run-host-kinds",
+      "cards": [
+        "13-broker-run-host-kinds",
+        "14-fabriccli-in-tent-code-store",
+        "17-tented-merge-task-e2e"
+      ],
+      "cardHashes": {
+        "13-broker-run-host-kinds": "e535851684c85d81a9c3ca804eb3ecf95a37180352329e296b9fe4d962b7540e",
+        "14-fabriccli-in-tent-code-store": "e4ac49fd39658e0f2e1a3ec9b0470ed7aad2215b80c13acc493f90e50cfd347e",
+        "17-tented-merge-task-e2e": "851221b2a69d4d5dcb5a7af8e47d56fab8e5be1bf7bdd0ff8680c93907bea9a6"
+      },
+      "startSha": "377805af5698a927dc030feda1f559d63177acd4",
+      "kind": "strand",
+      "spawnedAt": "2026-12-13T19:55:55Z",
+      "begunAt": "2026-12-13T19:55:55Z",
+      "terminal": false,
+      "status": ""
+    },
     "3": {
       "slug": "gitrepo-own-branch-plumbing",
       "cards": [
@@ -870,6 +889,16 @@
       "strandName": "ly:tent-git-host-runs:weaver",
       "outcome": "done",
       "beganAt": "2026-12-13T19:40:03Z"
+    },
+    {
+      "batch": 13,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/tent-git-host-runs/_lym/weaver/reports/13-broker-run-host-kinds-a1.yaml",
+      "strandGuid": "29ad91db109edd84b4f20041b5fd8e19",
+      "strandName": "ly:tent-git-host-runs:weaver",
+      "inFlight": true,
+      "beganAt": "2026-12-13T19:55:55Z"
     }
   ],
   "batchEnds": {
