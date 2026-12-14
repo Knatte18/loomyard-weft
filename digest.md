@@ -6,6 +6,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## hub-view
 
 - 12-14 13:26 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-14 13:26 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-14 13:26 board-write by operator: changed T1 hub-view: status running · Raddle-File → done
 - 12-14 13:26 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8058 to ly:hub-view:raddle, because the orch answered the forward of the question
 - 12-14 13:26 settle by ly:AUTONOMY: handed question #8058 on to ly:orch, because the answerer escalated: The question asks to approve the raddle proposal for hub-view, or to name what to change in it. A raddle split's approval is the orch's alone, so the run's records cannot answer it. The proposal also leaves a choice for the approver: accept the open risk on the D2/D15 bounds in hub-view-actions, or require a decision that keeps run agents out of the actions.
