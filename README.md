@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-14 14:51 UTC; every age below is as of then.
+Rendered 2026-12-14 14:52 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -52,23 +52,18 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 
 Owner `neve`
 
-### Running (7)
+### Running (8)
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T2 | **Hub view frame: lym view server, trust boundary, hubs and layouts** | [`hub-view-frame`](design-hub-view-frame.md)<br>[Sketch](decision-hub-view-frame.md) | arras · solid | Weave · Weaver | neve | `B [2]` | 1h<br>1h | config, cwd, heddle, docs |
-| T4 | **Log where a placed window ended** | [`kwinplace-log-placed-outcome`](design-kwinplace-log-placed-outcome.md) | darn · light | Code-Burler-Fix | neve | `B [2]` | 15m<br>15m | termwindow |
+| T4 | **Log where a placed window ended** | [`kwinplace-log-placed-outcome`](design-kwinplace-log-placed-outcome.md) | darn · light | Code-Bouncer | neve | `A [1]` | 16m<br>15m | termwindow |
 | T5 | **Sign a release at a production deploy and install a verified release on a receiving machine** | [`release-sign-install`](design-release-sign-install.md)<br>[Sketch](decision-release-sign-install.md) | arras · solid | Code-Burler-Review | neve | `B [2]` | 2h<br>2h | deploy, farm, gate, cwd, cli, quarry |
 | T13 | **Farm tier1 gate kills the cmd/lym test binary at the memory limit** | [`farm-tier1-cmd-lym-oom`](design-farm-tier1-cmd-lym-oom.md) | darn · light | halted · Finalize | neve | `A [1]` | 3h<br>1h | farm, gate, dotnet |
 | T15 | **Prescribed research follow-up slug exceeds the board's 32-character limit** | [`followup-slug-over-limit`](design-followup-slug-over-limit.md) | darn · light | halted · Finalize | neve | `A [1]` | 3h<br>1h | darn, stencil, board |
 | T16 | **Entry scoping accepts a whole-tree tier2 call that the gate refuses a run agent** | [`scoping-whole-tree-tier2`](design-scoping-whole-tree-tier2.md) | darn · light | Code-Burler-Review | neve | `B [2]` | 3h<br>1h | board, gate, darn |
+| T17 | **Review round asks for a build that a later decision ruling rejected** | [`review-misses-later-ruling`](design-review-misses-later-ruling.md) | darn · light | starting · Worktree-Create | neve |  | 3h<br>3h | burler, loom |
 | T20 | **Tented creel smoke tests time out under gate load** | [`creel-smoke-load-timeouts`](design-creel-smoke-load-timeouts.md) | darn · light | Code-Burler-Fix | neve | `B [2]` | 41m<br>28m | creel, shuttle |
-
-### Ready (1)
-
-| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T17 | **Review round asks for a build that a later decision ruling rejected** | [`review-misses-later-ruling`](design-review-misses-later-ruling.md) | darn · light |  | 1 |  | 3h<br>3h | burler, loom |
 
 ### Layer A (3)
 
@@ -76,7 +71,7 @@ Owner `neve`
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T3 | **Hub view Now panels: hub run counts, gate runs and the inbox read** | [`hub-view-now`](design-hub-view-now.md)<br>[Sketch](decision-hub-view-now.md) | darn · light | T2 |  |  | 1h<br>1h | gate, landing, config, docs |
 | T8 | **Narrow Rust gate scope by cargo metadata** | [`rust-gate-scope-narrowing`](design-rust-gate-scope-narrowing.md) | darn · light | T16 |  |  | 2h<br>1h | gate, quarry |
-| T19 | **Bring the cmd/lym tier1 test binary under the farm memory limit** | [`cmd-lym-tier1-memory`](design-cmd-lym-tier1-memory.md) | darn · light | T13 |  |  | 45m<br>45m | gate, farm |
+| T19 | **Bring the cmd/lym tier1 test binary under the farm memory limit** | [`cmd-lym-tier1-memory`](design-cmd-lym-tier1-memory.md) | darn · light | T13 |  |  | 46m<br>45m | gate, farm |
 
 ### Layer B (3)
 
