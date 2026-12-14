@@ -177,10 +177,10 @@
     },
     {
       "id": 2817,
-      "handle": "F1",
+      "handle": "T2",
       "slug": "tent-records-git-via-broker",
       "title": "Route a tented session's records and board git writes through the broker",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "feature"
       ],
@@ -189,6 +189,7 @@
       "isolated": false,
       "brief": "Close Bolt's common dir objects, refs and logs grants, the gap the code store's read-only grants leave",
       "body": "## The gap\n\nThe shipped agent policy, `internal/tenting/agentpolicy/grants.yaml`, no longer grants a tented session any write on the code store's `objects`, `refs` or `logs`:\nthe session's code-store git goes through lym's git shim and the strand broker, and the host runs it on the session's own branch.\n\nThe records store keeps its write grants.\nThe policy still grants `[read, write]` on Bolt's common dir's `objects`, `refs` and `logs`\n(the `bolt-git-objects`, `bolt-git-refs` and `bolt-git-logs` grants, under the `bolt_git_common_dir` placeholder).\nSo a tented session can still move, delete or forge any branch of the records store, Bolt's own included,\nand make an existing object id read as content it chose, which git outside every tent then reads.\n\n## Why it is a design of its own\n\nlym's own verbs write the records store from inside a tent every day: `lym board`, `lym loom decision add` and the records commits of a run.\nClosing these grants therefore means routing those verbs' records and board git writes through the broker to the host,\nas the code store's writes now go, rather than a change to the policy alone.\n\n## Change\n\nRoute a tented session's records and board git writes through the broker, run on the host,\nthen drop the `bolt-git-objects`, `bolt-git-refs` and `bolt-git-logs` grants from the shipped agent policy and tenter's matching test data,\nand add those three directories to the paths the tent check probes for writing.\n",
+      "status": "draft",
       "created": "2026-12-14T11:35:44Z",
       "revised": "2026-12-14T12:01:58Z",
       "project": "closed-area",
