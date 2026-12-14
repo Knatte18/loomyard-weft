@@ -1,18 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T12:33:13Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T12:33:22Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T10 farm-release-swap
+## T3 farm-two-machine-builds
 
-- 12-14 12:33 board-write by ly:orch: changed T10 farm-release-swap: depends_on
-
-## U1 release-trust-hand-steps
-
-- 12-14 12:33 board-write by ly:orch: created U1 release-trust-hand-steps (note)
-
-## farm-two-machine-builds
-
+- 12-14 12:33 board-write by operator: removed T3 farm-two-machine-builds
 - 12-14 12:32 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-14 12:32 board-write by operator: changed T3 farm-two-machine-builds: status running · Raddle-File → done
 - 12-14 12:32 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8039 to ly:farm-two-machine-builds:raddle, because the orch answered the forward of the question
@@ -38,6 +31,14 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 11:19 board-write by ly:orch: changed T10 farm-two-machine-builds: depends_on, because triage line: shares the gate label with lang-rust-row
 - 12-14 11:18 board-write by ly:triage: changed T10 farm-two-machine-builds: handle B1 → T10, kind note → task, profile none → light, recipe none → motif, status none → draft, because triage of B1 farm-two-machine-builds: a note whose work needs a Discussion before code (serve several farm builds or keep one shared build) becomes a motif task of its own
 - 12-14 11:18 board-write by ly:orch: created B1 farm-two-machine-builds (note)
+
+## T10 farm-release-swap
+
+- 12-14 12:33 board-write by ly:orch: changed T10 farm-release-swap: depends_on
+
+## U1 release-trust-hand-steps
+
+- 12-14 12:33 board-write by ly:orch: created U1 release-trust-hand-steps (note)
 
 ## tent-git-grants-drop
 
