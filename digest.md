@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T11:50:25Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T11:50:49Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## fork-audit-git-dir-probe
@@ -796,6 +796,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-14 11:50 board-write by operator: changed T3 fork-audit-git-dir-probe: depends_on; changed T17 review-misses-later-ruling: depends_on; removed T6 burler-git-tag-list-mutating
 - 12-14 11:49 settle by ly:triage: the triage agent settled its line: tasks made: `review-misses-later-ruling` (`review-misses-later-ruling`); notes skipped: none; notes waiting: none; notes gone: none, because B6 was the only listed note and needs no Discussion, so it became one draft darn task (profile light, priority normal, no project) as a group of one.
 - 12-14 11:49 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 - 12-14 11:48 settle by ly:triage: the triage agent settled its line: tasks made: `dependency-await-board-lock` (`dependency-await-board-lock`), `scoped-gates-miss-breaks` (`card-gate-tier2-unrun`, `farm-gate-skips-pass`, `scoped-gates-miss-breaks`), `farm-tier1-cmd-lym-oom` (`farm-tier1-cmd-lym-oom`), `followup-slug-over-limit` (`followup-slug-over-limit`), `scoping-whole-tree-tier2` (`scoping-whole-tree-tier2`); notes skipped: none; notes waiting: none; notes gone: none, because Made five draft darn tasks, grouped by the package each fix touches: the three internal/gatecli notes as one solid bundle, and each of the other four notes as a light task of its own.
