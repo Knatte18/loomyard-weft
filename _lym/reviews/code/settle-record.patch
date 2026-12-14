@@ -1,0 +1,225 @@
+diff --git a/cmd/lym/ghguard_test.go b/cmd/lym/ghguard_test.go
+index eff8e704b..059fec005 100644
+--- a/cmd/lym/ghguard_test.go
++++ b/cmd/lym/ghguard_test.go
+@@ -115,7 +115,7 @@ var pullRequestImportAllowlist = []scankit.Entry{
+ 	{Key: "internal/loomcli/", Why: "wires the producers' seams and owns the pr-continue verb"},
+ 	{Key: "internal/beamcli/", Why: "`lym beam pr`, and `lym beam ready` under a review pull request mode, open, edit and reopen a beam's pull request and never merge one"},
+ 	{Key: "internal/testkit/envkit/", Why: "its LandingDeps stub names pullrequest.API in the API seam's func literal"},
+-	{Key: "internal/testkit/prkit/", Why: "the shared fake of pullrequest.API"},
++	{Key: "internal/testkit/prkit/", Why: "the shared fake of pullrequest.API and the seed of a run's pull-request record for a reader's tests"},
+ }
+ 
+ // pullRequestImportLine is the import line of internal/pullrequest.
+diff --git a/docs/research/no-fake-other-modules.md b/docs/research/no-fake-other-modules.md
+index a3bd81e27..76f11282a 100644
+--- a/docs/research/no-fake-other-modules.md
++++ b/docs/research/no-fake-other-modules.md
+@@ -65,7 +65,7 @@ Each per-area file gives every stand-in found one verdict.
+ | `shuttlefake` | Provider engines and `reedengine` | `real`; the golden `TokencountRunReads` moves to `claudeengine` |
+ | `shedfake` | The shuttle, burler, seat, merge and webster run seams | The fakes go; `CallOK` and `RequireOutcome` stay |
+ | `creelfake` | `creelcli`'s delivery, hub directory and Slack bridge | `real`; its `Clock` stays |
+-| `prkit` | `pullrequest.API` | `goes`: callers drive the real client over recorded GitHub answers |
++| `prkit` | `pullrequest.API` | `goes`: callers drive the real client over recorded GitHub answers; the record seed stays |
+ | `indexkit` | `planglyph` | `goes` |
+ | `envkit` | Every seam of the recipe `Env` and landing deps | `real`; `NilSeams` stays |
+ | `boardkit` | `WriteBoard` frames `board.json` itself | `WriteBoard` writes through `boardengine`; the rest stays |
+diff --git a/docs/research/no-fake-other-modules/loom-landing.md b/docs/research/no-fake-other-modules/loom-landing.md
+index 4ecf5c822..2c819c67d 100644
+--- a/docs/research/no-fake-other-modules/loom-landing.md
++++ b/docs/research/no-fake-other-modules/loom-landing.md
+@@ -184,7 +184,7 @@ The rule and its terms are in [PATTERN-test-stand-ins](../../../pattern/PATTERN-
+ 
+ | Stand-in | Test files | Simulates (owner) | Verdict | What replaces it |
+ | --- | --- | --- | --- | --- |
+-| `API`, `Answer` | `prkit.go` | `pullrequest.API` (`pullrequest`) | `goes` | Deleted; callers drive `pullrequest.Client` over a kit holding recorded GitHub answers. Done for `internal/loomcli/prreview_mail_integration_test.go`: its client runs over `ghrec`'s `pull-request-edit` recording |
++| `API`, `Answer` | `prkit.go` | `pullrequest.API` (`pullrequest`) | `goes` | Deleted; callers drive `pullrequest.Client` over a kit holding recorded GitHub answers. Done for `internal/loomcli/prreview_mail_integration_test.go`: its client runs over `ghrec`'s `pull-request-edit` recording. `SeedRecord` and `RecordSeed` stay: they write the record through its own writer and are no stand-in |
+ 
+ ## `testkit/envkit`
+ 
+diff --git a/internal/testkit/prkit/doc.go b/internal/testkit/prkit/doc.go
+index cf3f905f1..d8bc180f6 100644
+--- a/internal/testkit/prkit/doc.go
++++ b/internal/testkit/prkit/doc.go
+@@ -1,4 +1,7 @@
+ // Package prkit is a scripted fake of pullrequest.API, shared by tests that drive GitHub through one stub.
+ // Each method has one scripted answer list and one recorded call list, guarded by a mutex.
+ // It asserts nothing.
++//
++// It also seeds a run's pull-request record through the record's own writer,
++// so the tests of a package barred from importing that writer still read real records.
+ package prkit
+diff --git a/internal/testkit/prkit/record.go b/internal/testkit/prkit/record.go
+new file mode 100644
+index 000000000..0f847cc19
+--- /dev/null
++++ b/internal/testkit/prkit/record.go
+@@ -0,0 +1,29 @@
++// record.go holds SeedRecord, which writes a run's pull-request record for a reader's tests.
++
++package prkit
++
++import (
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/pullrequest"
++)
++
++// RecordSeed is the part of a run's pull-request record that a reader of the record decides on.
++type RecordSeed struct {
++	// Number is the pull request's number.
++	Number int
++	// URL is the pull request's web address.
++	URL string
++	// ReviewEnded records that the review ended, so the pull request no longer waits for the operator's word.
++	ReviewEnded bool
++}
++
++// SeedRecord writes seed as the pull-request record at path, under the lock at lockPath, through the record's own writer.
++// It replaces a record already there, and fails t when the write fails.
++func SeedRecord(t testing.TB, path, lockPath string, seed RecordSeed) {
++	t.Helper()
++	record := pullrequest.Record{Number: seed.Number, URL: seed.URL, ReviewEnded: seed.ReviewEnded}
++	if err := pullrequest.WriteRecord(path, lockPath, record); err != nil {
++		t.Fatal(err)
++	}
++}
+diff --git a/internal/viewcli/hubs_test.go b/internal/viewcli/hubs_test.go
+index 3836a6ba2..70fff35d9 100644
+--- a/internal/viewcli/hubs_test.go
++++ b/internal/viewcli/hubs_test.go
+@@ -27,6 +27,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/shedengine"
+ 	"github.com/Knatte18/loomyard/internal/shedrun"
+ 	"github.com/Knatte18/loomyard/internal/stopclass"
++	"github.com/Knatte18/loomyard/internal/testkit/prkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ 	"github.com/Knatte18/loomyard/internal/yamlengine"
+ )
+@@ -68,7 +69,16 @@ func TestListHubs(t *testing.T) {
+ 	two := newForgedHub("two")
+ 	hubB := two.Path
+ 	record(hubB, "two")
+-	haltedName := seedHaltedRun(t, two, "halted-run")
++	haltedName, haltedPair := seedHaltedRun(t, two, "halted-run")
++	reviewName, reviewPair := seedRun(t, two, "review-run", "Review run", loomshed.NamePRReview, shedengine.Yield)
++	seedPullRequest := func(pair *lymcwd.Location, seed prkit.RecordSeed) {
++		t.Helper()
++		prkit.SeedRecord(t, shedrun.PullRequestRecord(pair, shedrun.SelfRunID), shedrun.PullRequestRecordLock(pair, shedrun.SelfRunID), seed)
++	}
++	const pullRequestURL = "https://github.com/o/r/pull/7"
++	// The halted run stands at Code-Review, so its record gives no item.
++	seedPullRequest(haltedPair, prkit.RecordSeed{Number: 6, URL: "https://github.com/o/r/pull/6"})
++	seedPullRequest(reviewPair, prkit.RecordSeed{Number: 7, URL: pullRequestURL})
+ 	noPrime := t.TempDir()
+ 	if err := os.Mkdir(fabriclayout.BoltDir(noPrime), 0o755); err != nil {
+ 		t.Fatal(err)
+@@ -125,7 +135,7 @@ func TestListHubs(t *testing.T) {
+ 		t.Errorf("the hubs panel = %s; want it to hold the cause %q", panel, cause)
+ 	}
+ 	for _, want := range []string{
+-		`<a class="inbox-count due" href="/h/two/l/now">inbox 1</a>`,
++		`<a class="inbox-count due" href="/h/two/l/now">inbox 2</a>`,
+ 		`<span class="state-halted">halted 1</span>`,
+ 		`<p class="run halted"><b>` + haltedName + `</b> Halted run · Code-Review · halted</p>`,
+ 		`<a class="inbox-count" href="/h/one/l/now">inbox 0</a>`,
+@@ -135,6 +145,19 @@ func TestListHubs(t *testing.T) {
+ 		}
+ 	}
+ 
++	const inboxPanel = "/h/two/p/inbox?l=now&w=8&h=4"
++	inbox := get(inboxPanel, http.StatusOK)
++	pullRequestItem := `<b>` + reviewName + `</b> Review run · pull request #7 waits for your word at PR-Review` +
++		` <a href="` + pullRequestURL + `" target="_blank" rel="noopener">open</a>`
++	if !strings.Contains(inbox, pullRequestItem) || strings.Contains(inbox, "pull request #6") {
++		t.Errorf("the inbox panel = %s; want it to hold %q and no pull request of the halted run", inbox, pullRequestItem)
++	}
++	seedPullRequest(reviewPair, prkit.RecordSeed{Number: 7, URL: pullRequestURL, ReviewEnded: true})
++	inbox = get(inboxPanel, http.StatusOK)
++	if !strings.Contains(inbox, "<b>"+haltedName+"</b>") || strings.Contains(inbox, "pull request #7") {
++		t.Errorf("the inbox panel = %s; want the halted run's item and none for a pull request whose review ended", inbox)
++	}
++
+ 	wantPaths("the picker", get("/h/two/l/now", http.StatusOK), []string{hubA, hubD}, nil)
+ 	wantPaths("/h/one", get("/h/one", http.StatusConflict), []string{hubA, hubD}, []string{hubB, hubC})
+ 
+@@ -152,18 +175,36 @@ func (p verdictProducer) Call(context.Context) (shedengine.Outcome, shedengine.O
+ 
+ // seedHaltedRun gives h a batten run of slug whose child halted at Code-Review on a step only the operator takes.
+ // The hub's autonomy level is halts, so the operator settles the halt.
+-// It returns the name the run shows under: its board entry's handle, or its slug when the entry has none.
+-func seedHaltedRun(t *testing.T, h *hubforge.Hub, slug string) string {
++// It returns the name the run shows under and the run's task worktree.
++func seedHaltedRun(t *testing.T, h *hubforge.Hub, slug string) (string, *lymcwd.Location) {
+ 	t.Helper()
+ 	level := []yamlengine.KV{{Key: dobbyengine.AutonomyKey, Value: beamsetting.AutonomyHalts}}
+ 	if _, err := configengine.Set(fabricengine.ConfigDirs(h.Location), dobbyengine.ConfigSpec(), configengine.LayerDefault, level); err != nil {
+ 		t.Fatal(err)
+ 	}
++	name, pair := seedRun(t, h, slug, "Halted run", "Code-Review", shedengine.Stuck)
++	facts := shedengine.HaltFacts{
++		Class: string(stopclass.ClassOperatorStep), Settle: string(stopclass.VerdictOperator), HaltsAtRow: 1, Halt: "halt-1",
++	}
++	recorded, err := shedengine.RecordHaltFacts(
++		shedrun.StatusFile(pair, shedrun.SelfRunID), shedrun.StatusLock(pair, shedrun.SelfRunID), 0, "Code-Review", facts)
++	if err != nil || !recorded {
++		t.Fatalf("RecordHaltFacts() = %v, %v; want the facts on the halt's entry", recorded, err)
++	}
++	return name, pair
++}
++
++// seedRun gives h a batten run of slug, titled title, whose child stopped at row on verdict.
++// A yield records no verdict, so the child stays running at row, and a stuck verdict blocks it there.
++// It returns the run's name and task worktree.
++// The name is the board entry's handle, or the slug when the entry has none.
++func seedRun(t *testing.T, h *hubforge.Hub, slug, title, row string, verdict shedengine.Outcome) (string, *lymcwd.Location) {
++	t.Helper()
+ 	board, err := boardengine.OpenHub(h.Path)
+ 	if err != nil {
+ 		t.Fatal(err)
+ 	}
+-	task, err := board.UpsertTask(map[string]any{"slug": slug, "title": "Halted run", "kind": "task", "labels": []string{"bug"}})
++	task, err := board.UpsertTask(map[string]any{"slug": slug, "title": title, "kind": "task", "labels": []string{"bug"}})
+ 	if err != nil {
+ 		t.Fatal(err)
+ 	}
+@@ -190,19 +231,11 @@ func seedHaltedRun(t *testing.T, h *hubforge.Hub, slug string) string {
+ 			t.Fatal(err)
+ 		}
+ 	}
+-	// A yield records no verdict, so batten's run stays running at its row, and a stuck one blocks the child at its own.
++	// A yield records no verdict, so batten's run stays running at its row.
+ 	runRow(h.Location, slug, "Run-Shed", shedengine.Yield)
+-	runRow(pair, shedrun.SelfRunID, "Code-Review", shedengine.Stuck)
+-	facts := shedengine.HaltFacts{
+-		Class: string(stopclass.ClassOperatorStep), Settle: string(stopclass.VerdictOperator), HaltsAtRow: 1, Halt: "halt-1",
+-	}
+-	recorded, err := shedengine.RecordHaltFacts(
+-		shedrun.StatusFile(pair, shedrun.SelfRunID), shedrun.StatusLock(pair, shedrun.SelfRunID), 0, "Code-Review", facts)
+-	if err != nil || !recorded {
+-		t.Fatalf("RecordHaltFacts() = %v, %v; want the facts on the halt's entry", recorded, err)
+-	}
++	runRow(pair, shedrun.SelfRunID, row, verdict)
+ 	if task.Handle != "" {
+-		return task.Handle
++		return task.Handle, pair
+ 	}
+-	return slug
++	return slug, pair
+ }
+diff --git a/pattern/PATTERN-github-auth.md b/pattern/PATTERN-github-auth.md
+index 6a4f9eedf..c00b70a3e 100644
+--- a/pattern/PATTERN-github-auth.md
++++ b/pattern/PATTERN-github-auth.md
+@@ -18,6 +18,10 @@ Rule: Opening, reopening, editing, merging or closing a pull request: only PR-Re
+ - Closing an issue through go-github appears only there and in `internal/hubissues`,
+   since closing a pull request's issue closes the pull request.
+ 
+-Rule: Importing `internal/pullrequest`: only the packages behind those callers, with the wiring and the test fakes that serve them, whatever the call, a read-only one included.
++Rule: Importing `internal/pullrequest`: only the packages behind those callers, with the wiring and the test fakes that serve them, whatever the call, a read-only one included;
++the rule holds for tests too.
++The guard in `cmd/lym/ghguard_test.go` reads production files alone, so review holds a test to the rule.
+ 
+ - A read-only pull request call anywhere else, such as a head lookup, reads GitHub through `githubclient` directly.
++- A package that reads the run's pull-request record through `landingshed`, such as the hub view, seeds it in its tests through `prkit`'s record seed,
++  which writes through the record's own writer, and never imports `internal/pullrequest`.
