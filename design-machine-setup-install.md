@@ -1,6 +1,6 @@
 # Let lym machine setup install what is missing after a yes at a terminal
 
-`machine-setup-install` · Task · feature, cli, docs · running · Code-Bouncer
+`machine-setup-install` · Task · feature, cli, docs · running · Describe
 
 Decision record: [Sketch](decision-machine-setup-install.md)
 
