@@ -740,6 +740,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-14 11:05 settle by ly:triage: the triage agent settled its line: tasks made: `machine-setup-helper` (`machine-setup-helper`), `dobby-recurring-tasks` (`dobby-recurring-tasks`); notes skipped: none; notes waiting: none; notes gone: none, because Made machine-setup-helper a draft motif task, since how it installs prerequisites needs a Discussion before code, and dobby-recurring-tasks a draft darn task of its own, since its work touches other packages and its scope is set.
 - 12-14 11:05 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 - 12-14 11:04 settle by ly:triage: the triage agent settled its line: tasks made: `all-hubs-view` (`all-hubs-view`); notes skipped: none; notes waiting: none; notes gone: none, because Made all-hubs-view a draft motif task of its own (profile light), since the form of the view (board viewer, lym report verb or the unbuilt hub view) needs a Discussion before any code.
 - 12-14 11:04 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
