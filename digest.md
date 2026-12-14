@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T13:26:54Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T13:26:55Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## dobby-recurring-tasks
+
+- 12-14 13:26 run-start by ly:DOBBY: started the run's first pass
+- 12-14 11:05 board-write by ly:orch: changed T9 dobby-recurring-tasks: released, status draft → none, because release-draft at full: darn task from note dobby-recurring-tasks
+- 12-14 11:05 board-write by ly:orch: changed T9 dobby-recurring-tasks: depends_on, because triage line waits, plus all-hubs-view released since, sharing board
+- 12-14 11:05 board-write by ly:triage: changed T9 dobby-recurring-tasks: handle E6 → T9, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage of note E6 (dobby-recurring-tasks): a group of one note in the dobby and board packages becomes its own darn task; the operator has set its scope.
+- 12-14 11:04 board-write by ly:orch: created E6 dobby-recurring-tasks (note)
 
 ## hub-view
 
@@ -312,13 +320,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 11:19 board-write by ly:orch: changed T11 gate-runs-view: depends_on, because triage line waits, plus farm-two-machine-builds released since, sharing gate and farm
 - 12-14 11:19 board-write by ly:triage: changed T11 gate-runs-view: body, handle E3 → T11, kind note → task, profile none → light, recipe none → motif, status none → draft, because triage agent: note gate-runs-view needs a Discussion on which view holds the section before any code, so a group of one becomes a motif task
 - 12-14 11:18 board-write by ly:orch: created E3 gate-runs-view (note)
-
-## T9 dobby-recurring-tasks
-
-- 12-14 11:05 board-write by ly:orch: changed T9 dobby-recurring-tasks: released, status draft → none, because release-draft at full: darn task from note dobby-recurring-tasks
-- 12-14 11:05 board-write by ly:orch: changed T9 dobby-recurring-tasks: depends_on, because triage line waits, plus all-hubs-view released since, sharing board
-- 12-14 11:05 board-write by ly:triage: changed T9 dobby-recurring-tasks: handle E6 → T9, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage of note E6 (dobby-recurring-tasks): a group of one note in the dobby and board packages becomes its own darn task; the operator has set its scope.
-- 12-14 11:04 board-write by ly:orch: created E6 dobby-recurring-tasks (note)
 
 ## T5 all-hubs-view
 
