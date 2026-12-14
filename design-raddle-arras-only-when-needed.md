@@ -1,4 +1,4 @@
-# Raddle chooses arras only when darn cannot build the part, and arras defaults to light
+# Raddle chooses arras only when darn cannot build the part, and an arras part always takes light
 
 `raddle-arras-only-when-needed` · Task · enhancement, stencil, loom, board, profiles · draft
 
@@ -21,5 +21,8 @@ Two causes in the code:
 Choose `arras` only when a `darn` part cannot build the work: a part past the 2,000-line `darn` cap with no seam,
 or work whose cards a single `darn` writer cannot hold in one session.
 Make the part's `cost_line` name which of those holds, and have the raddle checks refuse an `arras` part whose `cost_line` names neither.
-Give an `arras` part the profile `lean` or `light` by the same data-risk rule as a `darn` part,
-and lower the `arras` recipe default from `solid` to `light`.
+## Profile of an `arras` part (operator, 2026-12-14)
+
+An `arras` part raddle files always takes the profile `light`, a standing rule from earlier.
+The raddle template states it, raddle's checks refuse an `arras` part with any other profile,
+and the `arras` recipe default drops from `solid` to `light`.
