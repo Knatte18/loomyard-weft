@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## triage-intake-note-quiet
 
+- 12-14 13:08 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-14 13:08 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-14 13:08 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter: F2 is settled by the board entry's dated operator line (a note a run files is triaged at once; only the intake agent, a driver run or another burst filer waits). Ruled in scope: narrow FiledByRun/FilerInFlight to a filer task whose run profile is driver (runprofile.DriverProfile), so an ordinary run's note goes at once under immediate. F1 resolved; no open BLOCKING finding.
 - 12-14 12:42 run-start by ly:DOBBY: started the run's first pass
