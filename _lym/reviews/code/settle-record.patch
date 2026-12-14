@@ -1,0 +1,3206 @@
+diff --git a/PATTERN.md b/PATTERN.md
+index 4e6a6e145..f36186cc5 100644
+--- a/PATTERN.md
++++ b/PATTERN.md
+@@ -18,7 +18,7 @@
+ 
+ ## CLI and config
+ 
+-- `PATTERN-cli-cobra` — Adding or wiring a CLI module: a cobra subtree under one root in `cmd/lym/main.go`; standalone wiring only through `internal/cliwire`; the farm server `cmd/lymfarm` (new) is the one other program. (test) — [background](pattern/PATTERN-cli-cobra.md)
++- `PATTERN-cli-cobra` — Adding or wiring a CLI module: a cobra subtree under one root in `cmd/lym/main.go`; standalone wiring only through `internal/cliwire`; the gate farm server's modes, `lym farm` (new), run ahead of that root. (test) — [background](pattern/PATTERN-cli-cobra.md)
+ - `PATTERN-config-layers` — Changing config: layers only via `configengine`; a hub base file holds only tuned units; a meaning change ships a reinterpretation, a key move a move table, across modules too, run by `hubreconcile`; a per-task setting is read only via `dobbyengine`'s lookup up the project chain. — [background](pattern/PATTERN-config-layers.md)
+ - `PATTERN-config-key-names` — Naming a config key in a message, comment, doc or stencil: in full, `<module>.<dotted path>`, rendered in Go by `configengine`'s one key-name helper from named constants. (test)
+ - `PATTERN-refusal-way-forward` — Adding webster, shed or loom refusal: message names the way forward; broad tests reach refusals, never one test per refusal; no refusal, stencil or spec names a step agents' settings deny. (test) — [background](pattern/PATTERN-refusal-way-forward.md)
+diff --git a/cmd/lym/cloexec_unix.go b/cmd/lym/cloexec_unix.go
+new file mode 100644
+index 000000000..78ef6e778
+--- /dev/null
++++ b/cmd/lym/cloexec_unix.go
+@@ -0,0 +1,12 @@
++//go:build !windows
++
++// cloexec_unix.go keeps a file descriptor from passing to the programs a farm mode starts.
++
++package main
++
++import "syscall"
++
++// closeOnExec marks fd to be closed in every program this process starts.
++func closeOnExec(fd int) {
++	syscall.CloseOnExec(fd)
++}
+diff --git a/cmd/lym/cloexec_windows.go b/cmd/lym/cloexec_windows.go
+new file mode 100644
+index 000000000..ac6748752
+--- /dev/null
++++ b/cmd/lym/cloexec_windows.go
+@@ -0,0 +1,6 @@
++// cloexec_windows.go stands in where file descriptors do not pass to the programs a process starts.
++
++package main
++
++// closeOnExec does nothing: Windows hands a started program no numbered file descriptor.
++func closeOnExec(int) {}
+diff --git a/cmd/lym/farm.go b/cmd/lym/farm.go
+new file mode 100644
+index 000000000..7a4ec72a7
+--- /dev/null
++++ b/cmd/lym/farm.go
+@@ -0,0 +1,385 @@
++// farm.go runs the gate farm server's modes, `lym farm <mode>`, on the farm machine, ahead of the cobra root.
++
++package main
++
++import (
++	"bytes"
++	"context"
++	"errors"
++	"flag"
++	"fmt"
++	"io"
++	"os"
++	"os/signal"
++	"path/filepath"
++	"runtime"
++	"slices"
++	"strings"
++	"syscall"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/farmserve"
++	"github.com/Knatte18/loomyard/internal/farmwire"
++	"github.com/Knatte18/loomyard/internal/lymdirs"
++	"github.com/Knatte18/loomyard/internal/machinename"
++)
++
++// The farm server's modes, each the word after `lym farm`.
++const (
++	farmServeMode    = farmwire.ServeMode
++	farmProbeMode    = farmwire.ProbeMode
++	farmRunMode      = farmserve.RunnerMode
++	farmCommandsMode = farmserve.CommandsMode
++)
++
++// farmTestRAMRootName is the RAM root's directory under the directory the test root flag names.
++const farmTestRAMRootName = "ram"
++
++// farmTestToolchainsName is the toolchain parent under the directory the test root flag names.
++const farmTestToolchainsName = "toolchains"
++
++// farmTestSelfCheckMismatchFlag is the probe mode's test-only flag that makes its handshake self-check fail.
++const farmTestSelfCheckMismatchFlag = "-test-self-check-mismatch"
++
++// farmTestBackoffFloor is the least wait the test-only backoff flag gives the dial loop.
++const farmTestBackoffFloor = time.Second
++
++// farmTestFailStartFlag is the serve mode's test-only flag that fails the start probes of the build it names.
++const farmTestFailStartFlag = "test-fail-start"
++
++// farmResultDescriptor is the file descriptor the run and commands modes write their result to.
++const farmResultDescriptor = 3
++
++// The exit codes of the farm modes past success.
++const (
++	farmExitFailure = 1
++	farmExitUsage   = 2
++	farmExitRunning = 3
++	// farmExitMachine says the machine failed a start probe.
++	farmExitMachine = farmwire.ProbeMachineExit
++	// farmExitBinary says the binary failed its own self-check.
++	farmExitBinary = farmwire.ProbeBinaryExit
++)
++
++// farmModeArgs returns the farm mode words and flags args holds, and whether args names a farm mode.
++// `lym farm <mode> ...` names one.
++// So do the bare serve and probe modes, with no `farm` ahead of them.
++// A farm server of the separate lymfarm program that lym replaced probes and restarts a lym it takes as an update so.
++// A farm server of lym restarts in the bare serve form too, so a lymfarm binary it puts back still starts.
++func farmModeArgs(args []string) ([]string, bool) {
++	switch {
++	case len(args) > 0 && args[0] == farmwire.FarmCommand:
++		return args[1:], true
++	case len(args) > 0 && (args[0] == farmServeMode || args[0] == farmProbeMode):
++		return args, true
++	}
++	return nil, false
++}
++
++// runFarm runs the farm mode that args names, whose first element is the mode word, and ends the process.
++// The modes run on the farm machine as its unprivileged farm user, and none of the cobra root's wiring runs for them.
++//
++// `lym farm serve` reads one pairing from stdin and serves every stored pairing until SIGINT or SIGTERM.
++// The directory of its own executable is its install directory.
++// It first sets its core file size to 1, soft and hard, so neither it nor any process it starts writes a core dump.
++// It may not raise a hard limit, so a hard limit below 1 ends it with that cause.
++// Only the test-only mode keeps such a limit, such as the 0 of a `ulimit -c 0` shell, as both limits instead.
++// It then takes the install directory's lock.
++// Holding it, it runs every start probe of the machine and refuses to start on one that fails, naming each cause:
++// a server run as root fails one.
++// Once its RAM root is ready it logs to a file there, and before that to its standard error.
++// A start that finds the lock held hands its pairing to the running server and exits 0 once that server serves it.
++// That server drains when it speaks another handshake version.
++// It drains too when the start's -slots names more slots than it offers.
++// The start then waits for it to exit and serves.
++// It exits 3 when the running server's handoff socket does not answer.
++// It exits 4 when the machine fails a start probe, and 1 on any other failure.
++// It also exits 0 once it has drained for a later start.
++// A caller of another build updates it.
++// The server probes the caller's binary and puts it in place, keeping its own as the previous binary.
++// It then restarts as the new binary with `-swapped`.
++// `-swapped` starts a server that reads no pairing and serves the stored ones.
++// When its start probes fail it puts the previous binary back and restarts as it.
++//
++// `lym farm --probe` checks the binary and the machine without starting a server.
++// It runs the handshake between a farm end and a caller end of this binary over a fixed test token.
++// It then runs every start probe of the machine.
++// It prints the handshake version alone on a line once both pass.
++// It exits 5 when the binary fails its self-check, and 4, naming each cause, when the machine fails a start probe.
++// It takes the serve mode's `-test-` flags, and `-test-self-check-mismatch`, which makes the self-check fail.
++//
++// `lym farm run [flags] <run directory>` runs one attempt in that directory.
++// It runs as the init of the PID namespace the server starts it in.
++// Its flags, which the server writes, name the mount steps.
++// It takes the mount steps and installs the run's seccomp filter.
++// It then starts `lym farm commands <run directory> <toolchain parent>` to run the attempt, and reaps every orphan.
++// Its `-toolchain-parent` flag names that toolchain parent, which holds each language's toolchain directory.
++// With `-probe` in place of the run directory it ends once the filter is installed: the start probes run it so.
++// The commands process reads the request from stdin.
++// It writes the commands' output to stdout and the result as JSON to file descriptor 3.
++// Stdin that ends once the request is read ends the run, which then writes no result.
++// Both modes exit 0 once the run is over, a failing command's run included, and 1 when they cannot run the request;
++// `run` also exits 1 when a mount step or the filter fails.
++//
++// Every mode exits 2 on a command line it does not know.
++//
++// The serve and probe modes take `-slots <n>`, the run slots the server offers, which a start script passes.
++// A count of 0 or less, or none, keeps two slots per 16 hardware threads, and at least one.
++// A start that hands its pairing to a running server leaves that server's count as it is, unless it names more slots.
++// So hubs that name different counts never replace each other's server: the larger count holds.
++//
++// The serve mode's `-test-` flags exist for tests alone.
++// Tests run the server inside a user and mount namespace of their own.
++// `-test-root <dir>` selects that mode, puts the RAM root at `<dir>/ram` and the toolchain parent at `<dir>/toolchains`.
++// The mode's runners bind each `-test-read-only` path onto itself, and keep a hard core file size limit below 1.
++// Beside it `-test-toolchains <dir>` puts the toolchain parent at `<dir>`, which test servers of one test binary share.
++// `-test-caches <dir>` keeps every language's caches in `<dir>` in the same way, and the RAM root links to each.
++// `-test-size <size>` replaces the root's size.
++// `-test-bound <MB>` replaces the bound on what the root's caches hold.
++// `-test-mask <path>`, repeatable, replaces the runners' masked paths, which are none without it.
++// `-test-read-only <path>`, repeatable, names a path each runner binds onto itself and remounts read-only.
++// `-test-owned-copy <dir>`, repeatable, replaces the directories each runner covers with copies its user owns.
++// They are none without it.
++// `-test-swaps <path>`, `-test-mounts <path>` and `-test-wsl-conf <path>` replace the files the start probes read:
++// the swap table, the mount table and the WSL settings.
++// `-test-closed-port <address>` replaces the closed loopback port they connect to,
++// and `-test-refuse-within <duration>` the bound on its refusal.
++// `-test-handshake-version <n>` makes the server speak, and the probe print, handshake version n instead of its own.
++// `-test-dpkg-status <path>` replaces the dpkg status file it reads the installed packages from.
++// `-test-backoff <duration>` replaces the dial loop's backoff, its first wait and its ceiling alike.
++// A positive duration below one second counts as one second, with a warning on standard error.
++// `-test-fail-start <sha256>` fails the start probes of a server whose own build id it names.
++// A broken update's start fails them the same way.
++func runFarm(args []string) {
++	switch {
++	case len(args) > 0 && args[0] == farmServeMode:
++		farmServeCommand(args)
++	case len(args) > 0 && args[0] == farmProbeMode:
++		farmProbeCommand(args)
++	case len(args) > 1 && args[0] == farmRunMode:
++		farmInitCommand(args)
++	case len(args) == 3 && args[0] == farmCommandsMode:
++		farmCommandsCommand(args[1], args[2])
++	default:
++		farmExitUnknown(args)
++	}
++	os.Exit(0)
++}
++
++// farmFail prints err as the farm modes' one line on stderr and exits with code.
++func farmFail(code int, err ...any) {
++	fmt.Fprintln(os.Stderr, append([]any{"lym farm:"}, err...)...)
++	os.Exit(code)
++}
++
++// farmExitUnknown ends the process on a farm command line it does not know.
++func farmExitUnknown(args []string) {
++	fmt.Fprintf(os.Stderr, "lym farm: unknown mode %q; way forward: run `lym farm %s`, `lym farm %s`, "+
++		"`lym farm %s <run directory>` or `lym farm %s <run directory> <toolchain parent>`\n",
++		args, farmServeMode, farmProbeMode, farmRunMode, farmCommandsMode)
++	os.Exit(farmExitUsage)
++}
++
++// farmServeCommand runs the serve mode over args, whose first element is the mode word.
++func farmServeCommand(args []string) {
++	opts, failStart := farmServeOptions(args)
++	// Only the test-only mode may keep a lower hard limit: a production runner may not raise one in its user namespace,
++	// so a server under one exits here with that cause instead of failing every runner.
++	if err := farmserve.LimitCoreDumps(opts.StandIns); err != nil {
++		farmFail(farmExitFailure, err)
++	}
++	if err := farmServe(opts, failStart); err != nil {
++		switch {
++		case errors.Is(err, farmserve.ErrRunning):
++			farmFail(farmExitRunning, err)
++		case errors.Is(err, farmserve.ErrMachineProbe):
++			farmFail(farmExitMachine, err)
++		}
++		farmFail(farmExitFailure, err)
++	}
++}
++
++// farmProbeCommand runs the probe mode over args, whose first element is the mode's flag.
++// It runs the handshake's self-check and then every start probe, and prints the handshake version once both pass.
++func farmProbeCommand(args []string) {
++	// The flag is for tests: it hands the self-check a caller token that differs from the farm's, so the self-check fails.
++	callerToken := bytes.Clone(farmserve.SelfCheckToken)
++	if mismatch := slices.Index(args, farmTestSelfCheckMismatchFlag); mismatch >= 0 {
++		callerToken[0] ^= 0xff
++		args = slices.Delete(slices.Clone(args), mismatch, mismatch+1)
++	}
++	opts, _ := farmServeOptions(args)
++	if err := farmserve.SelfCheck(context.Background(), callerToken); err != nil {
++		farmFail(farmExitBinary, err)
++	}
++	executable, err := os.Executable()
++	if err != nil {
++		farmFail(farmExitBinary, "find the executable:", err)
++	}
++	opts.RunnerBinary = executable
++	if err := farmserve.ProbeMachine(opts); err != nil {
++		farmFail(farmExitMachine, err)
++	}
++	fmt.Println(opts.HandshakeVersion)
++}
++
++// farmServeOptions returns the options of a server from the flags in args, whose first element is the mode word or flag.
++// It also returns the build id whose start probes the test-only flag fails, "" without the flag.
++// It ends the process on a command line it does not know.
++func farmServeOptions(args []string) (farmserve.Options, string) {
++	flags := flag.NewFlagSet(args[0], flag.ContinueOnError)
++	// A start script passes the slot count and tests the rest, so no usage text lists them.
++	flags.SetOutput(io.Discard)
++	slots := flags.Int(strings.TrimPrefix(farmwire.SlotsFlag, "-"), 0, "")
++	testRoot := flags.String("test-root", "", "")
++	testToolchains := flags.String(strings.TrimPrefix(farmwire.TestToolchainsFlag, "-"), "", "")
++	testCaches := flags.String(strings.TrimPrefix(farmwire.TestCachesFlag, "-"), "", "")
++	testSize := flags.String("test-size", "", "")
++	testBound := flags.Int64("test-bound", 0, "")
++	var testSteps farmserve.MountSteps
++	flags.Func("test-mask", "", func(path string) error {
++		testSteps.Masks = append(testSteps.Masks, path)
++		return nil
++	})
++	flags.Func("test-read-only", "", func(path string) error {
++		testSteps.ReadOnly = append(testSteps.ReadOnly, path)
++		return nil
++	})
++	flags.Func("test-owned-copy", "", func(dir string) error {
++		testSteps.OwnedCopies = append(testSteps.OwnedCopies, dir)
++		return nil
++	})
++	probes := farmserve.DefaultProbes()
++	flags.StringVar(&probes.Swaps, "test-swaps", probes.Swaps, "")
++	flags.StringVar(&probes.Mounts, "test-mounts", probes.Mounts, "")
++	flags.StringVar(&probes.WSLConf, "test-wsl-conf", probes.WSLConf, "")
++	flags.StringVar(&probes.ClosedPort, "test-closed-port", probes.ClosedPort, "")
++	flags.DurationVar(&probes.RefuseWithin, "test-refuse-within", probes.RefuseWithin, "")
++	handshakeVersion := flags.Int("test-handshake-version", farmwire.HandshakeVersion, "")
++	dpkgStatus := flags.String("test-dpkg-status", "", "")
++	testBackoff := flags.Duration("test-backoff", 0, "")
++	failStart := flags.String(farmTestFailStartFlag, "", "")
++	swapped := flags.Bool(strings.TrimPrefix(farmwire.SwappedFlag, "-"), false, "")
++	if flags.Parse(args[1:]) != nil || flags.NArg() != 0 {
++		farmExitUnknown(args)
++	}
++	opts := farmserve.Options{
++		RAMRoot:          lymdirs.FarmRAMRootDir,
++		RAMRootSize:      lymdirs.FarmRAMRootSize,
++		Slots:            farmserve.DefaultSlots(runtime.NumCPU()),
++		Threads:          runtime.NumCPU(),
++		Steps:            farmserve.DefaultMountSteps(),
++		Probes:           probes,
++		HandshakeVersion: *handshakeVersion,
++		DpkgStatus:       *dpkgStatus,
++		Args:             slices.Clone(args[1:]),
++		Swapped:          *swapped,
++		Backoff:          farmserve.DefaultBackoff(),
++	}
++	if *slots > 0 {
++		opts.Slots, opts.NamedSlots = *slots, *slots
++	}
++	if *testBackoff > 0 {
++		if *testBackoff < farmTestBackoffFloor {
++			fmt.Fprintf(os.Stderr, "lym farm: -test-backoff %s is below the floor, so %s stands\n", *testBackoff, farmTestBackoffFloor)
++		}
++		wait := max(*testBackoff, farmTestBackoffFloor)
++		opts.Backoff = farmserve.Backoff{First: wait, Max: wait}
++	}
++	if *testRoot != "" {
++		opts.RAMRoot, opts.StandIns, opts.Steps = filepath.Join(*testRoot, farmTestRAMRootName), true, testSteps
++		opts.ToolchainParent = filepath.Join(*testRoot, farmTestToolchainsName)
++		if *testToolchains != "" {
++			opts.ToolchainParent = *testToolchains
++		}
++		opts.SharedCaches = *testCaches
++		if *testSize != "" {
++			opts.RAMRootSize = *testSize
++		}
++		opts.CacheBoundMB = *testBound
++	}
++	return opts, *failStart
++}
++
++// farmInitCommand runs the run mode over args, whose first element is the mode word.
++func farmInitCommand(args []string) {
++	opts, err := farmserve.ParseRunnerArgs(args[1:])
++	if err != nil {
++		fmt.Fprintln(os.Stderr, "lym farm:", err)
++		farmExitUnknown(args)
++	}
++	// Only the commands process, which gets it as its own descriptor 3, is to hold the descriptor.
++	closeOnExec(farmResultDescriptor)
++	opts.Input, opts.Output, opts.Result = os.Stdin, os.Stdout, os.NewFile(farmResultDescriptor, "result")
++	code, err := farmserve.RunInit(opts)
++	if err != nil {
++		farmFail(farmExitFailure, err)
++	}
++	os.Exit(code)
++}
++
++// farmCommandsCommand runs the commands mode in the run directory runDir.
++// The run's toolchain directories lie under toolchains.
++func farmCommandsCommand(runDir, toolchains string) {
++	// A command would otherwise inherit the descriptor, and so would every process it leaves behind.
++	closeOnExec(farmResultDescriptor)
++	if err := farmRunAttempt(runDir, toolchains); err != nil {
++		farmFail(farmExitFailure, err)
++	}
++}
++
++// farmRunAttempt gives this process the HOME and TMPDIR of the run at runDir and runs the run's attempt.
++// The attempt takes its toolchain distribution from the toolchain directories under toolchains.
++func farmRunAttempt(runDir, toolchains string) error {
++	home := filepath.Join(runDir, lymdirs.FarmRunHomeName)
++	tmp := filepath.Join(runDir, lymdirs.FarmRunTmpName)
++	// Set before anything asks for a temp directory, since the first such call fixes it for the process.
++	if err := errors.Join(os.Setenv("HOME", home), os.Setenv("TMPDIR", tmp)); err != nil {
++		return fmt.Errorf("set the run's environment: %w", err)
++	}
++	return farmserve.RunRunner(context.Background(), farmserve.RunnerOptions{
++		RunDir:          runDir,
++		Home:            home,
++		Tmp:             tmp,
++		ToolchainParent: toolchains,
++		Input:           os.Stdin,
++		Output:          os.Stdout,
++		Result:          os.NewFile(farmResultDescriptor, "result"),
++	})
++}
++
++// farmServe runs the serve mode of opts from the directory of this executable, which serves as its runner too.
++// It refuses to start on a machine that fails a start probe, and otherwise runs until a signal ends it.
++// A start that finds another server running hands it the pairing instead.
++// failStart, when it names this executable's build id, fails the start probes.
++func farmServe(opts farmserve.Options, failStart string) error {
++	executable, err := os.Executable()
++	if err != nil {
++		return fmt.Errorf("find the executable: %w", err)
++	}
++	opts.RunnerBinary = executable
++	buildID, err := farmserve.BuildID(executable)
++	if err != nil {
++		return fmt.Errorf("read the executable: %w", err)
++	}
++	probed := opts
++	opts.Probe = func() error {
++		if failStart != "" && failStart == buildID {
++			return fmt.Errorf("%w: -%s names this build", farmserve.ErrMachineProbe, farmTestFailStartFlag)
++		}
++		return farmserve.ProbeMachine(probed)
++	}
++	opts.Notices = os.Stderr
++	machine, err := machinename.Name()
++	if err != nil {
++		return err
++	}
++	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
++	defer stop()
++	opts.InstallDir = filepath.Dir(executable)
++	opts.Pairing = os.Stdin
++	opts.BuildID = buildID
++	opts.Machine = machine
++	opts.Timing = farmwire.DefaultTiming()
++	return farmserve.Run(ctx, opts)
++}
+diff --git a/cmd/lym/farm_test.go b/cmd/lym/farm_test.go
+new file mode 100644
+index 000000000..cbcb38a07
+--- /dev/null
++++ b/cmd/lym/farm_test.go
+@@ -0,0 +1,37 @@
++// farm_test.go checks which command lines lym takes as a farm server mode, ahead of the cobra root.
++
++package main
++
++import (
++	"slices"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++func TestFarmModeArgs(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	tests := []struct {
++		name   string
++		args   []string
++		want   []string
++		wantOK bool
++	}{
++		{"FarmWordIsStripped", []string{"farm", "serve", "-slots", "2"}, []string{"serve", "-slots", "2"}, true},
++		{"BareServeIsKept", []string{"serve", "-slots", "1", "-swapped"}, []string{"serve", "-slots", "1", "-swapped"}, true},
++		{"BareProbeIsKept", []string{"--probe", "-test-root", "/x"}, []string{"--probe", "-test-root", "/x"}, true},
++		{"FarmWordAlone", []string{"farm"}, []string{}, true},
++		{"FarmAfterAnotherVerb", []string{"gate", "farm", "listen"}, nil, false},
++		{"NoArguments", []string{}, nil, false},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			got, ok := farmModeArgs(tt.args)
++			if ok != tt.wantOK || !slices.Equal(got, tt.want) {
++				t.Errorf("farmModeArgs(%q) = %q, %v; want %q, %v", tt.args, got, ok, tt.want, tt.wantOK)
++			}
++		})
++	}
++}
+diff --git a/cmd/lym/main.go b/cmd/lym/main.go
+index 7372fb40e..5e37af34f 100644
+--- a/cmd/lym/main.go
++++ b/cmd/lym/main.go
+@@ -1,10 +1,14 @@
+-// main.go holds the lym process entry point and its dispatch of tenter's command.
++// main.go holds the lym process entry point and its dispatch of tenter's command and of the farm server's modes.
+ // It also holds the run function the entry point and the tests share, and the cobra root builder.
+ 
+ // Package main is the cobra root for the lym CLI.
+ // It assembles each module's Command() into a single root and mounts the shortcuts of internal/shortcutcli on it.
+ // It installs --json help and delegates execution to cobra via clihelp.RunRoot.
+ // A first argument `tenter` runs tenter's own command in place of that root, so none of the root's wiring runs.
++// A first argument `farm` runs the gate farm server's modes on the farm machine in the same way.
++// So does a bare first argument `serve` or `--probe`.
++// A farm server of the separate lymfarm program runs an update in those forms.
++// A farm server of lym restarts in the bare `serve` form too.
+ package main
+ 
+ import (
+@@ -80,6 +84,11 @@ func main() {
+ 	if len(os.Args) > 1 && os.Args[1] == tenting.Program {
+ 		os.Exit(runTenter(os.Args[1:], os.Stderr))
+ 	}
++	// The farm modes run on a farm machine with no hub, and the run mode runs as the init of a PID namespace.
++	// So none of the root's hooks, flags, log setup or exit steps run for them either.
++	if args, ok := farmModeArgs(os.Args[1:]); ok {
++		runFarm(args)
++	}
+ 	gitexec.SetKillReporter(logGitKill)
+ 	// Callers of the production binary expect stdout and stderr split.
+ 	code := run(os.Args[1:], os.Stdout, os.Stderr)
+diff --git a/cmd/lymfarm/cloexec_unix.go b/cmd/lymfarm/cloexec_unix.go
+deleted file mode 100644
+index 55b60c233..000000000
+--- a/cmd/lymfarm/cloexec_unix.go
++++ /dev/null
+@@ -1,12 +0,0 @@
+-//go:build !windows
+-
+-// cloexec_unix.go keeps a file descriptor from passing to the programs this process starts.
+-
+-package main
+-
+-import "syscall"
+-
+-// closeOnExec marks fd to be closed in every program this process starts.
+-func closeOnExec(fd int) {
+-	syscall.CloseOnExec(fd)
+-}
+diff --git a/cmd/lymfarm/cloexec_windows.go b/cmd/lymfarm/cloexec_windows.go
+deleted file mode 100644
+index ac6748752..000000000
+--- a/cmd/lymfarm/cloexec_windows.go
++++ /dev/null
+@@ -1,6 +0,0 @@
+-// cloexec_windows.go stands in where file descriptors do not pass to the programs a process starts.
+-
+-package main
+-
+-// closeOnExec does nothing: Windows hands a started program no numbered file descriptor.
+-func closeOnExec(int) {}
+diff --git a/cmd/lymfarm/main.go b/cmd/lymfarm/main.go
+deleted file mode 100644
+index e96d4ff1e..000000000
+--- a/cmd/lymfarm/main.go
++++ /dev/null
+@@ -1,368 +0,0 @@
+-// Command lymfarm is the farm server: the program on the farm machine that holds a connection to each paired caller.
+-// It is a binary of its own, and is built with CGO_ENABLED=0 so it is static.
+-//
+-// `lymfarm serve` reads one pairing from stdin and serves every stored pairing until SIGINT or SIGTERM.
+-// The directory of its own executable is its install directory.
+-// It runs as the farm machine's unprivileged farm user.
+-// It first sets its core file size to 1, soft and hard, so neither it nor any process it starts writes a core dump.
+-// It may not raise a hard limit, so a hard limit below 1 ends it with that cause.
+-// Only the test-only mode keeps such a limit, such as the 0 of a `ulimit -c 0` shell, as both limits instead.
+-// It then takes the install directory's lock.
+-// Holding it, it runs every start probe of the machine and refuses to start on one that fails, naming each cause:
+-// a server run as root fails one.
+-// Once its RAM root is ready it logs to a file there, and before that to its standard error.
+-// A start that finds the lock held hands its pairing to the running server and exits 0 once that server serves it.
+-// That server drains when it speaks another handshake version.
+-// It drains too when the start's -slots names more slots than it offers.
+-// The start then waits for it to exit and serves.
+-// It exits 3 when the running server's handoff socket does not answer.
+-// It exits 4 when the machine fails a start probe, and 1 on any other failure.
+-// It also exits 0 once it has drained for a later start.
+-// A caller of another build updates it.
+-// The server probes the caller's binary and puts it in place, keeping its own as the previous binary.
+-// It then restarts as the new binary with `-swapped`.
+-// `-swapped` starts a server that reads no pairing and serves the stored ones.
+-// When its start probes fail it puts the previous binary back and restarts as it.
+-//
+-// `lymfarm --probe` checks the binary and the machine without starting a server.
+-// It runs the handshake between a farm end and a caller end of this binary over a fixed test token.
+-// It then runs every start probe of the machine.
+-// It prints the handshake version alone on a line once both pass.
+-// It exits 5 when the binary fails its self-check, and 4, naming each cause, when the machine fails a start probe.
+-// It takes the serve mode's `-test-` flags, and `-test-self-check-mismatch`, which makes the self-check fail.
+-//
+-// `lymfarm run [flags] <run directory>` runs one attempt in that directory.
+-// It runs as the init of the PID namespace the server starts it in.
+-// Its flags, which the server writes, name the mount steps.
+-// It takes the mount steps and installs the run's seccomp filter.
+-// It then starts `lymfarm commands <run directory> <toolchain parent>` to run the attempt, and reaps every orphan.
+-// Its `-toolchain-parent` flag names that toolchain parent, which holds each language's toolchain directory.
+-// With `-probe` in place of the run directory it ends once the filter is installed: the start probes run it so.
+-// The commands process reads the request from stdin.
+-// It writes the commands' output to stdout and the result as JSON to file descriptor 3.
+-// Stdin that ends once the request is read ends the run, which then writes no result.
+-// Both modes exit 0 once the run is over, a failing command's run included, and 1 when they cannot run the request;
+-// `run` also exits 1 when a mount step or the filter fails.
+-//
+-// Every mode exits 2 on a command line it does not know.
+-//
+-// The serve and probe modes take `-slots <n>`, the run slots the server offers, which a start script passes.
+-// A count of 0 or less, or none, keeps two slots per 16 hardware threads, and at least one.
+-// A start that hands its pairing to a running server leaves that server's count as it is, unless it names more slots.
+-// So hubs that name different counts never replace each other's server: the larger count holds.
+-//
+-// The serve mode's `-test-` flags exist for tests alone.
+-// Tests run the server inside a user and mount namespace of their own.
+-// `-test-root <dir>` selects that mode, puts the RAM root at `<dir>/ram` and the toolchain parent at `<dir>/toolchains`.
+-// The mode's runners bind each `-test-read-only` path onto itself, and keep a hard core file size limit below 1.
+-// Beside it `-test-toolchains <dir>` puts the toolchain parent at `<dir>`, which test servers of one test binary share.
+-// `-test-caches <dir>` keeps every language's caches in `<dir>` in the same way, and the RAM root links to each.
+-// `-test-size <size>` replaces the root's size.
+-// `-test-bound <MB>` replaces the bound on what the root's caches hold.
+-// `-test-mask <path>`, repeatable, replaces the runners' masked paths, which are none without it.
+-// `-test-read-only <path>`, repeatable, names a path each runner binds onto itself and remounts read-only.
+-// `-test-owned-copy <dir>`, repeatable, replaces the directories each runner covers with copies its user owns.
+-// They are none without it.
+-// `-test-swaps <path>`, `-test-mounts <path>` and `-test-wsl-conf <path>` replace the files the start probes read:
+-// the swap table, the mount table and the WSL settings.
+-// `-test-closed-port <address>` replaces the closed loopback port they connect to,
+-// and `-test-refuse-within <duration>` the bound on its refusal.
+-// `-test-handshake-version <n>` makes the server speak, and the probe print, handshake version n instead of its own.
+-// `-test-dpkg-status <path>` replaces the dpkg status file it reads the installed packages from.
+-// `-test-backoff <duration>` replaces the dial loop's backoff, its first wait and its ceiling alike.
+-// A positive duration below one second counts as one second, with a warning on standard error.
+-// `-test-fail-start <sha256>` fails the start probes of a server whose own build id it names.
+-// A broken update's start fails them the same way.
+-package main
+-
+-import (
+-	"bytes"
+-	"context"
+-	"errors"
+-	"flag"
+-	"fmt"
+-	"io"
+-	"os"
+-	"os/signal"
+-	"path/filepath"
+-	"runtime"
+-	"slices"
+-	"strings"
+-	"syscall"
+-	"time"
+-
+-	"github.com/Knatte18/loomyard/internal/farmserve"
+-	"github.com/Knatte18/loomyard/internal/farmwire"
+-	"github.com/Knatte18/loomyard/internal/lymdirs"
+-	"github.com/Knatte18/loomyard/internal/machinename"
+-)
+-
+-// The modes of the program.
+-const (
+-	serveMode    = farmwire.ServeMode
+-	probeMode    = farmwire.ProbeMode
+-	runMode      = farmserve.RunnerMode
+-	commandsMode = farmserve.CommandsMode
+-)
+-
+-// testRAMRootName is the RAM root's directory under the directory the test root flag names.
+-const testRAMRootName = "ram"
+-
+-// testToolchainsName is the toolchain parent under the directory the test root flag names.
+-const testToolchainsName = "toolchains"
+-
+-// testSelfCheckMismatchFlag is the probe mode's test-only flag that makes its handshake self-check fail.
+-const testSelfCheckMismatchFlag = "-test-self-check-mismatch"
+-
+-// testBackoffFloor is the least wait the test-only backoff flag gives the dial loop.
+-const testBackoffFloor = time.Second
+-
+-// testFailStartFlag is the serve mode's test-only flag that fails the start probes of the build it names.
+-const testFailStartFlag = "test-fail-start"
+-
+-// resultDescriptor is the file descriptor the run and commands modes write their result to.
+-const resultDescriptor = 3
+-
+-// The exit codes of the program past success.
+-const (
+-	exitFailure = 1
+-	exitUsage   = 2
+-	exitRunning = 3
+-	// exitMachine says the machine failed a start probe.
+-	exitMachine = farmwire.ProbeMachineExit
+-	// exitBinary says the binary failed its own self-check.
+-	exitBinary = farmwire.ProbeBinaryExit
+-)
+-
+-func main() {
+-	args := os.Args[1:]
+-	switch {
+-	case len(args) > 0 && args[0] == serveMode:
+-		serveCommand(args)
+-	case len(args) > 0 && args[0] == probeMode:
+-		probeCommand(args)
+-	case len(args) > 1 && args[0] == runMode:
+-		initCommand(args)
+-	case len(args) == 3 && args[0] == commandsMode:
+-		commandsCommand(args[1], args[2])
+-	default:
+-		exitUnknown(args)
+-	}
+-}
+-
+-// exitUnknown ends the program on a command line it does not know.
+-func exitUnknown(args []string) {
+-	fmt.Fprintf(os.Stderr, "lymfarm: unknown mode %q; way forward: run `lymfarm %s`, `lymfarm %s`, "+
+-		"`lymfarm %s <run directory>` or `lymfarm %s <run directory> <toolchain parent>`\n", args, serveMode, probeMode, runMode, commandsMode)
+-	os.Exit(exitUsage)
+-}
+-
+-// serveCommand runs the serve mode over args, whose first element is the mode word.
+-func serveCommand(args []string) {
+-	opts, failStart := serveOptions(args)
+-	// Only the test-only mode may keep a lower hard limit: a production runner may not raise one in its user namespace,
+-	// so a server under one exits here with that cause instead of failing every runner.
+-	if err := farmserve.LimitCoreDumps(opts.StandIns); err != nil {
+-		fmt.Fprintln(os.Stderr, "lymfarm:", err)
+-		os.Exit(exitFailure)
+-	}
+-	if err := serve(opts, failStart); err != nil {
+-		fmt.Fprintln(os.Stderr, "lymfarm:", err)
+-		switch {
+-		case errors.Is(err, farmserve.ErrRunning):
+-			os.Exit(exitRunning)
+-		case errors.Is(err, farmserve.ErrMachineProbe):
+-			os.Exit(exitMachine)
+-		}
+-		os.Exit(exitFailure)
+-	}
+-}
+-
+-// probeCommand runs the probe mode over args, whose first element is the mode's flag.
+-// It runs the handshake's self-check and then every start probe, and prints the handshake version once both pass.
+-func probeCommand(args []string) {
+-	// The flag is for tests: it hands the self-check a caller token that differs from the farm's, so the self-check fails.
+-	callerToken := bytes.Clone(farmserve.SelfCheckToken)
+-	if mismatch := slices.Index(args, testSelfCheckMismatchFlag); mismatch >= 0 {
+-		callerToken[0] ^= 0xff
+-		args = slices.Delete(slices.Clone(args), mismatch, mismatch+1)
+-	}
+-	opts, _ := serveOptions(args)
+-	if err := farmserve.SelfCheck(context.Background(), callerToken); err != nil {
+-		fmt.Fprintln(os.Stderr, "lymfarm:", err)
+-		os.Exit(exitBinary)
+-	}
+-	executable, err := os.Executable()
+-	if err != nil {
+-		fmt.Fprintln(os.Stderr, "lymfarm: find the executable:", err)
+-		os.Exit(exitBinary)
+-	}
+-	opts.RunnerBinary = executable
+-	if err := farmserve.ProbeMachine(opts); err != nil {
+-		fmt.Fprintln(os.Stderr, "lymfarm:", err)
+-		os.Exit(exitMachine)
+-	}
+-	fmt.Println(opts.HandshakeVersion)
+-}
+-
+-// serveOptions returns the options of a server from the flags in args, whose first element is the mode word or flag.
+-// It also returns the build id whose start probes the test-only flag fails, "" without the flag.
+-// It ends the program on a command line it does not know.
+-func serveOptions(args []string) (farmserve.Options, string) {
+-	flags := flag.NewFlagSet(args[0], flag.ContinueOnError)
+-	// A start script passes the slot count and tests the rest, so no usage text lists them.
+-	flags.SetOutput(io.Discard)
+-	slots := flags.Int(strings.TrimPrefix(farmwire.SlotsFlag, "-"), 0, "")
+-	testRoot := flags.String("test-root", "", "")
+-	testToolchains := flags.String(strings.TrimPrefix(farmwire.TestToolchainsFlag, "-"), "", "")
+-	testCaches := flags.String(strings.TrimPrefix(farmwire.TestCachesFlag, "-"), "", "")
+-	testSize := flags.String("test-size", "", "")
+-	testBound := flags.Int64("test-bound", 0, "")
+-	var testSteps farmserve.MountSteps
+-	flags.Func("test-mask", "", func(path string) error {
+-		testSteps.Masks = append(testSteps.Masks, path)
+-		return nil
+-	})
+-	flags.Func("test-read-only", "", func(path string) error {
+-		testSteps.ReadOnly = append(testSteps.ReadOnly, path)
+-		return nil
+-	})
+-	flags.Func("test-owned-copy", "", func(dir string) error {
+-		testSteps.OwnedCopies = append(testSteps.OwnedCopies, dir)
+-		return nil
+-	})
+-	probes := farmserve.DefaultProbes()
+-	flags.StringVar(&probes.Swaps, "test-swaps", probes.Swaps, "")
+-	flags.StringVar(&probes.Mounts, "test-mounts", probes.Mounts, "")
+-	flags.StringVar(&probes.WSLConf, "test-wsl-conf", probes.WSLConf, "")
+-	flags.StringVar(&probes.ClosedPort, "test-closed-port", probes.ClosedPort, "")
+-	flags.DurationVar(&probes.RefuseWithin, "test-refuse-within", probes.RefuseWithin, "")
+-	handshakeVersion := flags.Int("test-handshake-version", farmwire.HandshakeVersion, "")
+-	dpkgStatus := flags.String("test-dpkg-status", "", "")
+-	testBackoff := flags.Duration("test-backoff", 0, "")
+-	failStart := flags.String(testFailStartFlag, "", "")
+-	swapped := flags.Bool(strings.TrimPrefix(farmwire.SwappedFlag, "-"), false, "")
+-	if flags.Parse(args[1:]) != nil || flags.NArg() != 0 {
+-		exitUnknown(args)
+-	}
+-	opts := farmserve.Options{
+-		RAMRoot:          lymdirs.FarmRAMRootDir,
+-		RAMRootSize:      lymdirs.FarmRAMRootSize,
+-		Slots:            farmserve.DefaultSlots(runtime.NumCPU()),
+-		Threads:          runtime.NumCPU(),
+-		Steps:            farmserve.DefaultMountSteps(),
+-		Probes:           probes,
+-		HandshakeVersion: *handshakeVersion,
+-		DpkgStatus:       *dpkgStatus,
+-		Args:             slices.Clone(args[1:]),
+-		Swapped:          *swapped,
+-		Backoff:          farmserve.DefaultBackoff(),
+-	}
+-	if *slots > 0 {
+-		opts.Slots, opts.NamedSlots = *slots, *slots
+-	}
+-	if *testBackoff > 0 {
+-		if *testBackoff < testBackoffFloor {
+-			fmt.Fprintf(os.Stderr, "lymfarm: -test-backoff %s is below the floor, so %s stands\n", *testBackoff, testBackoffFloor)
+-		}
+-		wait := max(*testBackoff, testBackoffFloor)
+-		opts.Backoff = farmserve.Backoff{First: wait, Max: wait}
+-	}
+-	if *testRoot != "" {
+-		opts.RAMRoot, opts.StandIns, opts.Steps = filepath.Join(*testRoot, testRAMRootName), true, testSteps
+-		opts.ToolchainParent = filepath.Join(*testRoot, testToolchainsName)
+-		if *testToolchains != "" {
+-			opts.ToolchainParent = *testToolchains
+-		}
+-		opts.SharedCaches = *testCaches
+-		if *testSize != "" {
+-			opts.RAMRootSize = *testSize
+-		}
+-		opts.CacheBoundMB = *testBound
+-	}
+-	return opts, *failStart
+-}
+-
+-// initCommand runs the run mode over args, whose first element is the mode word.
+-func initCommand(args []string) {
+-	opts, err := farmserve.ParseRunnerArgs(args[1:])
+-	if err != nil {
+-		fmt.Fprintln(os.Stderr, "lymfarm:", err)
+-		exitUnknown(args)
+-	}
+-	// Only the commands process, which gets it as its own descriptor 3, is to hold the descriptor.
+-	closeOnExec(resultDescriptor)
+-	opts.Input, opts.Output, opts.Result = os.Stdin, os.Stdout, os.NewFile(resultDescriptor, "result")
+-	code, err := farmserve.RunInit(opts)
+-	if err != nil {
+-		fmt.Fprintln(os.Stderr, "lymfarm:", err)
+-		os.Exit(exitFailure)
+-	}
+-	os.Exit(code)
+-}
+-
+-// commandsCommand runs the commands mode in the run directory runDir, with the toolchain directories under toolchains.
+-func commandsCommand(runDir, toolchains string) {
+-	// A command would otherwise inherit the descriptor, and so would every process it leaves behind.
+-	closeOnExec(resultDescriptor)
+-	if err := runAttempt(runDir, toolchains); err != nil {
+-		fmt.Fprintln(os.Stderr, "lymfarm:", err)
+-		os.Exit(exitFailure)
+-	}
+-}
+-
+-// runAttempt gives this process the HOME and TMPDIR of the run at runDir and runs the run's attempt.
+-// The attempt takes its toolchain distribution from the toolchain directories under toolchains.
+-func runAttempt(runDir, toolchains string) error {
+-	home := filepath.Join(runDir, lymdirs.FarmRunHomeName)
+-	tmp := filepath.Join(runDir, lymdirs.FarmRunTmpName)
+-	// Set before anything asks for a temp directory, since the first such call fixes it for the process.
+-	if err := errors.Join(os.Setenv("HOME", home), os.Setenv("TMPDIR", tmp)); err != nil {
+-		return fmt.Errorf("set the run's environment: %w", err)
+-	}
+-	return farmserve.RunRunner(context.Background(), farmserve.RunnerOptions{
+-		RunDir:          runDir,
+-		Home:            home,
+-		Tmp:             tmp,
+-		ToolchainParent: toolchains,
+-		Input:           os.Stdin,
+-		Output:          os.Stdout,
+-		Result:          os.NewFile(resultDescriptor, "result"),
+-	})
+-}
+-
+-// serve runs the serve mode of opts from the directory of this executable, which serves as its runner too.
+-// It refuses to start on a machine that fails a start probe, and otherwise runs until a signal ends it.
+-// A start that finds another server running hands it the pairing instead.
+-// failStart, when it names this executable's build id, fails the start probes.
+-func serve(opts farmserve.Options, failStart string) error {
+-	executable, err := os.Executable()
+-	if err != nil {
+-		return fmt.Errorf("find the executable: %w", err)
+-	}
+-	opts.RunnerBinary = executable
+-	buildID, err := farmserve.BuildID(executable)
+-	if err != nil {
+-		return fmt.Errorf("read the executable: %w", err)
+-	}
+-	probed := opts
+-	opts.Probe = func() error {
+-		if failStart != "" && failStart == buildID {
+-			return fmt.Errorf("%w: -%s names this build", farmserve.ErrMachineProbe, testFailStartFlag)
+-		}
+-		return farmserve.ProbeMachine(probed)
+-	}
+-	opts.Notices = os.Stderr
+-	machine, err := machinename.Name()
+-	if err != nil {
+-		return err
+-	}
+-	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
+-	defer stop()
+-	opts.InstallDir = filepath.Dir(executable)
+-	opts.Pairing = os.Stdin
+-	opts.BuildID = buildID
+-	opts.Machine = machine
+-	opts.Timing = farmwire.DefaultTiming()
+-	return farmserve.Run(ctx, opts)
+-}
+diff --git a/docs/gate-farm.md b/docs/gate-farm.md
+index a6572b449..e98e0c2f7 100644
+--- a/docs/gate-farm.md
++++ b/docs/gate-farm.md
+@@ -2,9 +2,9 @@
+ 
+ A gate farm is a second machine that runs the hub's gate tier runs.
+ This page is the one-time setup of a farm that is a Windows machine running WSL2 with an Ubuntu distribution.
+-The farm server, `lymfarm`, runs inside that distribution as the unprivileged farm user `lymfarm`.
++The farm server is `lym` itself, as `lym farm serve`, and runs inside that distribution as the unprivileged farm user `lymfarm`.
+ The operator runs one script on the farm machine, and lym on the hub's machine does the rest over SSH as that user:
+-it installs or updates `lymfarm` in the distribution and starts it there, and the server dials the hub's listener.
++it installs or updates `lym` in the distribution and starts its farm server there, and the server dials the hub's listener.
+ 
+ The hub never logs in as root.
+ Root in a WSL2 distribution can mount any Windows drive and turn interop back on, so root there reaches the Windows host's files,
+@@ -24,7 +24,7 @@ lym gate farm pair --ssh ssh://lymfarm@<farm machine>:2222
+ `--ssh` writes `gate.farm.ssh` to the machine layer: the destination the hub's machine reaches the distribution at, as the farm user.
+ It refuses a destination that logs in as any other user, root above all, and names `ssh://lymfarm@...` as the way forward.
+ The port is the one the distribution's sshd is to take; it must not be one Windows itself serves.
+-The verb creates the hub's farm token when there is none, keeps the `lymfarm` installed beside `lym`,
++The verb creates the hub's farm token when there is none, keeps its own `lym` as the farm's server,
+ starts the hub's listener and writes the farm machine's setup script, whose path it prints.
+ The hub's machine pairs with a farm machine once: the setup script is one per farm machine,
+ shared by every hub on the hub's machine that reaches the farm machine at that SSH host and port.
+@@ -88,14 +88,14 @@ Once the farm machine answers `ssh <destination>`, `lym gate farm pair` or `lym
+ and so does any gate call that may send tier runs to the farm while no farm is connected, at most once a minute.
+ A changed host key, a refused key or a failed start on the farm machine is a refusal naming its cause.
+ A start writes the hub's start script into `/var/lib/lymfarm` in the distribution and starts it in a session of its own, as the farm user.
+-While no farm server runs there, an installed `lymfarm` of another build than the hub's makes the script fetch the hub's first,
++While no farm server runs there, an installed `lym` of another build than the hub's makes the script fetch the hub's first,
+ from the hub's listener by its SHA-256, unless the farm refused that build.
+ Once its probe passes, it takes the installed one's place, which is kept as `lymfarm.previous`,
+ so a farm whose installed server fails its probe takes a fixed build with no step on the farm machine.
+-Otherwise the script runs the installed `lymfarm`, or else the kept previous one, once its probe passes,
++Otherwise the script runs the installed `lym`, or else the kept previous one, once its probe passes,
+ and otherwise fetches the server from the hub's listener.
+ A fetched build whose probe fails on the machine stops the script when no installed or previous server exists.
+-Each start keeps the hub's `lymfarm` in `.lym/farm/lymfarm-bin/` and removes the builds there that no connected farm runs.
++Each start keeps the hub's `lym` in `.lym/farm/lymfarm-bin/` and removes the builds there that no connected farm runs.
+ A start that finds a farm server running hands it the pairing.
+ The start's output goes to `/var/lib/lymfarm/start-<hub>.log` in the distribution,
+ and a gate call's background start logs to `.lym/farm/start.log` in the hub.
+@@ -391,7 +391,9 @@ A `shared_build` tier's run goes to the farm.
+ The call's first such run there runs the hub's build first, and the farm keeps the tree a passing build left,
+ so the call's later runs there skip the build,
+ while a run of the build alone, whose scope selected no test class, stays on the hub's machine.
+-It updates its own server: a farm of another build than the hub's takes the hub's `lymfarm` once its active runs end and the binary's probe passes.
++It updates its own server: a farm of another build than the hub's takes the hub's `lym` once its active runs end and the binary's probe passes.
++A farm that still runs the separate `lymfarm` program of an earlier pairing takes the hub's `lym` the same way at its next update,
++with no step on the farm machine.
+ 
+ ## Parallel settings on the farm
+ 
+diff --git a/docs/languages.md b/docs/languages.md
+index a71de04ac..9229b67e8 100644
+--- a/docs/languages.md
++++ b/docs/languages.md
+@@ -173,7 +173,7 @@ a `run_settings` entry that sets cargo offline, and the C compiler and library a
+ [rust-hub.md](rust-hub.md) sets up a hub of the `rust` row, its gate and farm.
+ 
+ The farm server reads the table built into its own binary and runs exactly the rows that own a block.
+-A `lymfarm` older than its `lym` refuses a language its table lacks, naming the language.
++A farm server of an older `lym` than the hub's refuses a language its table lacks, naming the language.
+ 
+ ## Kinds
+ 
+diff --git a/docs/overview.md b/docs/overview.md
+index 1c828c530..f31aa47ef 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -298,8 +298,8 @@ Records paths are computed on demand from geometry and do not require a registry
+ ```
+ github.com/Knatte18/loomyard/
+ ├── cmd/lym/
+-│   └── main.go                   entrypoint: routes the <module> argument to a module
+-├── cmd/lymfarm/                  the farm server binary, whose `serve` mode runs on the farm machine and whose `run` mode runs one attempt of a tier there
++│   ├── main.go                   entrypoint: routes the <module> argument to a module
++│   └── farm.go                   the gate farm server's modes, run ahead of the root: `lym farm serve` on the farm machine and `lym farm run` for one attempt of a tier there
+ ├── internal/adoptcli/            the adopt CLI command (`lym adopt`, the takeover of beam projects or root, and the runs under them, from another machine)
+ ├── internal/agentconfig/         the hub-wide `agents.yaml` config: the skills each role lym starts loads, and the effort of its Claude sessions and their subagents by role and model, a leaf
+ ├── internal/agentname/           the sole former, parser and validator of agent names (`<shortname>:<slug>:<role>`), a stdlib-only leaf
+@@ -1296,9 +1296,9 @@ User-facing modules each get one `lym <module>` namespace:
+   and authorizes the paired hubs' public keys for the farm user alone; the farm server runs as that user and refuses to start as root.
+   `lym gate farm start`, which a gate call runs in the background while no farm is connected, writes the hub's start script on the farm machine over SSH and starts it.
+   A gate call inside a tent runs none, and logs a warning when one was due.
+-  The start script runs the installed `lymfarm` once its probe passes, and otherwise fetches it from the listener by its SHA-256 and checks it first;
++  The start script runs the installed `lym` farm server once its probe passes, and otherwise fetches it from the listener by its SHA-256 and checks it first;
+   a start that finds a farm server running hands that server its pairing.
+-  At each connection the listener sends a farm of another build the `lymfarm` beside `lym`,
++  At each connection the listener sends a farm of another build the hub's own `lym`,
+   and the farm puts it in place once its active runs end and its probe passes, keeping its own binary as the previous one until it has connected again.
+   `lym gate farm listen` serves the hub's farm on the `gate.farm.listen` address, holding the connection of one farm that proves it holds the hub's token
+   and relaying gate calls' runs to it over a unix socket in the hub,
+diff --git a/docs/sandbox-howto.md b/docs/sandbox-howto.md
+index 2d1279caa..74e22528c 100644
+--- a/docs/sandbox-howto.md
++++ b/docs/sandbox-howto.md
+@@ -63,7 +63,7 @@ go test ./...
+ 
+ ### 2. Deploy a fresh dev `lym.exe`
+ 
+-Rebuilds `lymfarm` and `lym` from the current checkout and installs both into the derived `.dev-bin` directory at the repo root, overwriting the old dev binaries.
++Rebuilds `lym` from the current checkout and installs it into the derived `.dev-bin` directory at the repo root, overwriting the old dev binary.
+ This never touches the production `lym` in the Go bin dir — `deploy-dev.cmd` and `update-plugins.cmd` are independent targets.
+ 
+ ```cmd
+diff --git a/internal/farmlisten/doc.go b/internal/farmlisten/doc.go
+index 9f57ac69e..7e99411db 100644
+--- a/internal/farmlisten/doc.go
++++ b/internal/farmlisten/doc.go
+@@ -71,7 +71,7 @@
+ //
+ // # Update
+ //
+-// At each connection the listener reads the SHA-256 of the farm server binary installed beside this hub's lym.
++// At each connection the listener reads the SHA-256 of this hub's own lym binary, which the farm runs as its server.
+ // A farm whose Hello names another build id is sent that binary in place of a Provision, and is down for the hub,
+ // so no run is leased of it.
+ // The farm takes the binary once its active runs end, restarts as it and connects again.
+diff --git a/internal/farmlisten/relay.go b/internal/farmlisten/relay.go
+index 903a22a06..6e512e2f9 100644
+--- a/internal/farmlisten/relay.go
++++ b/internal/farmlisten/relay.go
+@@ -125,7 +125,7 @@ func (h *hub) newRelay(client io.Writer) (*runRelay, error) {
+ 	}
+ 	if held.farm.Protocol != farmwire.ProtocolVersion {
+ 		return nil, fmt.Errorf("farmlisten: the farm on %s speaks protocol %d and this listener protocol %d; "+
+-			"way forward: run `lym gate farm pair` from the prime, which hands the farm a fresh pairing over SSH, so it runs this build's `lymfarm`",
++			"way forward: run `lym gate farm pair` from the prime, which hands the farm a fresh pairing over SSH, so it runs this build's `lym`",
+ 			held.farm.Machine, held.farm.Protocol, farmwire.ProtocolVersion)
+ 	}
+ 	held.lastRunID++
+diff --git a/internal/farmlisten/relay_test.go b/internal/farmlisten/relay_test.go
+index 3f61a4d7c..b1bbf148c 100644
+--- a/internal/farmlisten/relay_test.go
++++ b/internal/farmlisten/relay_test.go
+@@ -70,14 +70,14 @@ func TestLeaseOfAFarmThatIsDownNamesItsCauseBeforeTheProtocol(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+ 	farms := newHub(Options{}, State{})
+-	farms.held = &heldFarm{farm: Farm{Machine: "septim", Protocol: 1, Down: "the farm runs lymfarm build aaaa"}}
++	farms.held = &heldFarm{farm: Farm{Machine: "septim", Protocol: 1, Down: "the farm runs lym build aaaa"}}
+ 
+ 	relay, _, err := farms.lease(context.Background(), farmwire.LeaseRequest{Slots: 1}, io.Discard)
+ 
+ 	if relay != nil || err == nil {
+ 		t.Fatalf("lease() = %+v, %v; want a refusal", relay, err)
+ 	}
+-	if !strings.Contains(err.Error(), "the farm runs lymfarm build aaaa") || strings.Contains(err.Error(), "speaks protocol") {
++	if !strings.Contains(err.Error(), "the farm runs lym build aaaa") || strings.Contains(err.Error(), "speaks protocol") {
+ 		t.Errorf("lease() error = %q; want it to name the down cause and not the protocol", err)
+ 	}
+ }
+diff --git a/internal/farmlisten/release.go b/internal/farmlisten/release.go
+index 476693148..a5e39a5e7 100644
+--- a/internal/farmlisten/release.go
++++ b/internal/farmlisten/release.go
+@@ -263,7 +263,7 @@ func newReleaseFetch(held *heldFarm) (*releaseFetch, error) {
+ 		return nil, fmt.Errorf("farmlisten: make the release spool: %w", err)
+ 	}
+ 	fetch := &releaseFetch{held: held, dir: dir, outcome: make(chan error, 1), pending: map[string]*partSpool{}}
+-	for _, part := range []string{farmwire.ReleasePartLym, farmwire.ReleasePartFarm, farmwire.ReleasePartPlugin} {
++	for _, part := range []string{farmwire.ReleasePartLym, farmwire.ReleasePartPlugin} {
+ 		file, err := os.OpenFile(filepath.Join(dir, part), os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0o600)
+ 		if err != nil {
+ 			fetch.discard()
+@@ -277,9 +277,8 @@ func newReleaseFetch(held *heldFarm) (*releaseFetch, error) {
+ // parts names the spooled files.
+ func (f *releaseFetch) parts() lymrelease.Parts {
+ 	return lymrelease.Parts{
+-		Lym:     filepath.Join(f.dir, farmwire.ReleasePartLym),
+-		Lymfarm: filepath.Join(f.dir, farmwire.ReleasePartFarm),
+-		Plugin:  filepath.Join(f.dir, farmwire.ReleasePartPlugin),
++		Lym:    filepath.Join(f.dir, farmwire.ReleasePartLym),
++		Plugin: filepath.Join(f.dir, farmwire.ReleasePartPlugin),
+ 	}
+ }
+ 
+diff --git a/internal/farmlisten/release_probe_test.go b/internal/farmlisten/release_probe_test.go
+index ee8b19b54..2e9935e35 100644
+--- a/internal/farmlisten/release_probe_test.go
++++ b/internal/farmlisten/release_probe_test.go
+@@ -98,9 +98,6 @@ func TestAProbedReleaseIsInstalled(t *testing.T) {
+ 				t.Fatal("the release's lym was never installed")
+ 			}
+ 		}
+-		if got, err := os.ReadFile(receiving.machine.Lymfarm); err != nil || string(got) != "new lymfarm" {
+-			t.Errorf("the installed lymfarm holds %q, %v; want the release's", got, err)
+-		}
+ 	})
+ 
+ 	t.Run("AFailedProbeRefusesTheReleaseForThisAndLaterConnections", func(t *testing.T) {
+diff --git a/internal/farmlisten/release_test.go b/internal/farmlisten/release_test.go
+index dde46a2c8..805bf10c6 100644
+--- a/internal/farmlisten/release_test.go
++++ b/internal/farmlisten/release_test.go
+@@ -26,7 +26,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+-// receiver is a machine holding old binaries that pins the key of signer.
++// receiver is a machine holding an old lym that pins the key of signer.
+ type receiver struct {
+ 	machine lymrelease.Machine
+ 	signer  ed25519.PrivateKey
+@@ -40,15 +40,12 @@ func newReceiver(t *testing.T) receiver {
+ 		machine: lymrelease.Machine{
+ 			Dirs:       lymrelease.Dirs{State: state, Credential: filepath.Join(state, lymdirs.CredentialDirName)},
+ 			Lym:        filepath.Join(bin, "lym"),
+-			Lymfarm:    filepath.Join(bin, "lymfarm"),
+ 			Home:       t.TempDir(),
+ 			Production: true,
+ 		},
+ 	}
+-	for path, content := range map[string]string{r.machine.Lym: "old lym", r.machine.Lymfarm: "old lymfarm"} {
+-		if err := os.WriteFile(path, []byte(content), 0o755); err != nil {
+-			t.Fatal(err)
+-		}
++	if err := os.WriteFile(r.machine.Lym, []byte("old lym"), 0o755); err != nil {
++		t.Fatal(err)
+ 	}
+ 	pin := lymrelease.Pin{Machine: "signer", PublicKey: r.signer.Public().(ed25519.PublicKey)}
+ 	if err := lymrelease.WritePin(r.machine.Dirs, pin); err != nil {
+@@ -67,7 +64,6 @@ func releaseOf(t *testing.T, serial uint64, commit string, lym []byte) (lymrelea
+ 	}
+ 	parts := map[string][]byte{
+ 		farmwire.ReleasePartLym:    lym,
+-		farmwire.ReleasePartFarm:   []byte("new lymfarm"),
+ 		farmwire.ReleasePartPlugin: plugin.Bytes(),
+ 	}
+ 	digest := func(part string) string {
+@@ -76,7 +72,7 @@ func releaseOf(t *testing.T, serial uint64, commit string, lym []byte) (lymrelea
+ 	}
+ 	return lymrelease.Manifest{
+ 		Commit: commit, Serial: serial, Platform: lymrelease.ThisPlatform(), PluginTreeHash: lymrelease.TreeHash(nil),
+-		LymSHA256: digest(farmwire.ReleasePartLym), LymfarmSHA256: digest(farmwire.ReleasePartFarm),
++		LymSHA256: digest(farmwire.ReleasePartLym),
+ 	}, parts
+ }
+ 
+diff --git a/internal/farmlisten/run.go b/internal/farmlisten/run.go
+index 6544d9522..d8e89e017 100644
+--- a/internal/farmlisten/run.go
++++ b/internal/farmlisten/run.go
+@@ -49,7 +49,7 @@ type Options struct {
+ 	// Each is kept under its SHA-256 in hex.
+ 	// The bootstrap request is answered from it; empty answers none.
+ 	Binaries string
+-	// FarmBinary is the farm server binary installed beside this hub's lym.
++	// FarmBinary is this hub's own lym binary, which a farm runs as its server.
+ 	// A farm whose Hello names another build id is sent it; empty sends none.
+ 	FarmBinary string
+ 	// Register records the running listener process; it is called once the lock is held.
+diff --git a/internal/farmlisten/server_linux_test.go b/internal/farmlisten/server_linux_test.go
+index 27e1fe36b..38bf003e7 100644
+--- a/internal/farmlisten/server_linux_test.go
++++ b/internal/farmlisten/server_linux_test.go
+@@ -14,6 +14,7 @@ import (
+ 	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/farmlisten"
++	"github.com/Knatte18/loomyard/internal/farmwire"
+ 	"github.com/Knatte18/loomyard/internal/testkit/farmkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/lymbin"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+@@ -41,13 +42,13 @@ func exitStatus(t *testing.T, cmd *exec.Cmd) int {
+ // Its start probes pass.
+ func serveArgv(t *testing.T, binary string) []string {
+ 	t.Helper()
+-	return append([]string{binary, "serve", "-test-root", t.TempDir()}, farmkit.ProbeFlags(t)...)
++	return append([]string{binary, farmwire.FarmCommand, farmwire.ServeMode, "-test-root", t.TempDir()}, farmkit.ProbeFlags(t)...)
+ }
+ 
+ func TestServerDialsTheNextCandidateAndFollowsAMovedListener(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+-	binary := lymbin.InstallFarm(t, lymbin.BuildFarm(t))
++	binary := lymbin.InstallFarm(t, lymbin.Build(t))
+ 	closed := freeAddress(t)
+ 	pathsA, pathsB := farmlisten.NewPaths(t.TempDir()), farmlisten.NewPaths(t.TempDir())
+ 	// The second listener starts first, since the first one's candidates name its address.
+@@ -90,13 +91,13 @@ func TestServerDialsTheNextCandidateAndFollowsAMovedListener(t *testing.T) {
+ 	waitState(t, pathsC, held)
+ 
+ 	var unknownStderr bytes.Buffer
+-	unknown := lymbin.StartFarm(t, []string{binary, "nonsense"}, nil, &unknownStderr)
++	unknown := lymbin.StartFarm(t, []string{binary, farmwire.FarmCommand, "nonsense"}, nil, &unknownStderr)
+ 	if status := exitStatus(t, unknown); status != 2 || !strings.Contains(unknownStderr.String(), "serve") {
+-		t.Errorf("lymfarm nonsense = exit %d, stderr %q; want exit 2 naming serve", status, unknownStderr.String())
++		t.Errorf("lym farm nonsense = exit %d, stderr %q; want exit 2 naming serve", status, unknownStderr.String())
+ 	}
+ 
+ 	// An install directory of its own, since the first server holds the lock of its own.
+-	other := lymbin.InstallFarm(t, lymbin.BuildFarm(t))
++	other := lymbin.InstallFarm(t, lymbin.Build(t))
+ 	var malformedStderr bytes.Buffer
+ 	malformed := lymbin.StartFarm(t, serveArgv(t, other), []byte("{"), &malformedStderr)
+ 	if status := exitStatus(t, malformed); status != 1 {
+diff --git a/internal/farmlisten/socket_integration_linux_test.go b/internal/farmlisten/socket_integration_linux_test.go
+index 6681d7734..aa1d02a7b 100644
+--- a/internal/farmlisten/socket_integration_linux_test.go
++++ b/internal/farmlisten/socket_integration_linux_test.go
+@@ -36,7 +36,7 @@ type startedFarm = farmkit.Farm[*exec.Cmd]
+ // startFarm starts a listener and a built farm server of slots run slots.
+ func startFarm(t *testing.T, slots int, configure ...func(*farmlisten.Options)) startedFarm {
+ 	t.Helper()
+-	binary := lymbin.InstallFarm(t, lymbin.BuildFarm(t))
++	binary := lymbin.InstallFarm(t, lymbin.Build(t))
+ 	return farmkit.ConnectFarm(t, binary, slots, lymbin.StartFarm, configure...)
+ }
+ 
+diff --git a/internal/farmlisten/state.go b/internal/farmlisten/state.go
+index 85b3d394e..eb47bfaf6 100644
+--- a/internal/farmlisten/state.go
++++ b/internal/farmlisten/state.go
+@@ -145,7 +145,7 @@ func (s State) DownReason(live bool) string {
+ 	case len(s.Farms) == 0:
+ 		return "no farm is connected; way forward: it connects once `lym gate farm start`, or a gate call while the farm machine answers over SSH, starts its server; " +
+ 			"when the start's log on the farm machine names a failed start probe, fix the cause it names, " +
+-			"and `lymfarm --probe` on the farm lists every cause"
++			"and the installed `lym farm --probe` on the farm lists every cause"
+ 	case s.Farms[0].ReleaseDown != "":
+ 		return fmt.Sprintf("the farm on %s takes no run of this hub: %s", s.Farms[0].Machine, s.Farms[0].ReleaseDown)
+ 	// A farm that takes no run, as one that updates, names its own cause, whatever protocol it speaks.
+diff --git a/internal/farmlisten/state_test.go b/internal/farmlisten/state_test.go
+index 4c07579ee..2a0b00f8d 100644
+--- a/internal/farmlisten/state_test.go
++++ b/internal/farmlisten/state_test.go
+@@ -21,7 +21,7 @@ func TestDownReason(t *testing.T) {
+ 	connected := []farmlisten.Farm{{Machine: "septim", Protocol: farmwire.ProtocolVersion}}
+ 	otherProtocol := []farmlisten.Farm{{Machine: "septim", Protocol: 1}}
+ 	down := []farmlisten.Farm{{Machine: "septim", Protocol: farmwire.ProtocolVersion, Down: "the farm could not install jq"}}
+-	updating := []farmlisten.Farm{{Machine: "septim", Protocol: 1, Down: "the farm runs lymfarm build aaaa"}}
++	updating := []farmlisten.Farm{{Machine: "septim", Protocol: 1, Down: "the farm runs lym build aaaa"}}
+ 	releaseDown := []farmlisten.Farm{{Machine: "septim", Protocol: farmwire.ProtocolVersion, ReleaseDown: "this lym is a dev build"}}
+ 	tests := []struct {
+ 		name   string
+@@ -44,7 +44,7 @@ func TestDownReason(t *testing.T) {
+ 		{"SocketCause", farmlisten.State{Farms: connected, SocketCause: "no socket"}, true, "no socket"},
+ 		{"AnotherProtocol", farmlisten.State{Farms: otherProtocol}, true, "the farm on septim speaks protocol 1 and this lym protocol " + strconv.Itoa(farmwire.ProtocolVersion)},
+ 		{"AFailedInstall", farmlisten.State{Farms: down}, true, "the farm on septim takes no run of this hub: the farm could not install jq"},
+-		{"AnUpdateOfAFarmOfAnotherProtocol", farmlisten.State{Farms: updating}, true, "takes no run of this hub: the farm runs lymfarm build aaaa"},
++		{"AnUpdateOfAFarmOfAnotherProtocol", farmlisten.State{Farms: updating}, true, "takes no run of this hub: the farm runs lym build aaaa"},
+ 		{"AReleaseCause", farmlisten.State{Farms: releaseDown}, true, "the farm on septim takes no run of this hub: this lym is a dev build"},
+ 		{"Up", farmlisten.State{Farms: connected}, true, ""},
+ 	}
+diff --git a/internal/farmlisten/update.go b/internal/farmlisten/update.go
+index 0b14d6b27..7360faead 100644
+--- a/internal/farmlisten/update.go
++++ b/internal/farmlisten/update.go
+@@ -33,14 +33,14 @@ func (h *hub) update(held *heldFarm, hello farmwire.Hello) bool {
+ 		build, err = digestOf(binary)
+ 	}
+ 	if err != nil {
+-		h.markDown(held, fmt.Sprintf("this hub cannot read the lymfarm installed beside its lym: %v; "+
++		h.markDown(held, fmt.Sprintf("this hub cannot read its own lym binary: %v; "+
+ 			"way forward: run `go run ./tools/deploy` in lym's repository", err))
+ 		return true
+ 	}
+ 	if build == hello.BuildID {
+ 		return false
+ 	}
+-	h.markDown(held, fmt.Sprintf("the farm runs lymfarm build %s and this hub's is build %s; "+
++	h.markDown(held, fmt.Sprintf("the farm runs lym build %s and this hub's is build %s; "+
+ 		"way forward: the farm takes this hub's build once its active runs end, and then connects again",
+ 		shortBuild(hello.BuildID), shortBuild(build)))
+ 	logger.Info("farmlisten: sending a farm this hub's farm server binary", "machine", held.farm.Machine, "build", build)
+diff --git a/internal/farmlisten/update_test.go b/internal/farmlisten/update_test.go
+index db506176a..aac1a766c 100644
+--- a/internal/farmlisten/update_test.go
++++ b/internal/farmlisten/update_test.go
+@@ -1,4 +1,4 @@
+-// update_test.go covers what the listener sends a farm whose build differs from the farm server binary beside its lym.
++// update_test.go covers what the listener sends a farm whose build differs from the hub's own lym.
+ // The farm end is in the test.
+ 
+ package farmlisten_test
+@@ -75,7 +75,7 @@ func receiveBinary(t *testing.T, conn *farmwire.Conn) (string, []byte) {
+ 	}
+ }
+ 
+-func TestAFarmIsSentTheFarmServerBinaryBesideLymWhenItsBuildDiffers(t *testing.T) {
++func TestAFarmIsSentThisHubsLymWhenItsBuildDiffers(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+ 	// Two whole chunks and a part of a third, so the chunks' offsets and the last one's mark are each read.
+@@ -132,6 +132,6 @@ func TestAFarmIsSentTheFarmServerBinaryBesideLymWhenItsBuildDiffers(t *testing.T
+ 
+ 		greetAs(t, address, helloOf(build))
+ 
+-		waitState(t, paths, downWith("cannot read the lymfarm installed beside its lym"))
++		waitState(t, paths, downWith("cannot read its own lym binary"))
+ 	})
+ }
+diff --git a/internal/farmserve/connection.go b/internal/farmserve/connection.go
+index 936e39497..f8cde9a11 100644
+--- a/internal/farmserve/connection.go
++++ b/internal/farmserve/connection.go
+@@ -162,7 +162,7 @@ func (c *connection) requestUpdate(body []byte) {
+ 		return
+ 	}
+ 	c.mu.Lock()
+-	c.mismatch = fmt.Sprintf("the farm runs lymfarm build %s and the caller's is build %s, so it grants the caller no run; "+
++	c.mismatch = fmt.Sprintf("the farm runs lym build %s and the caller's is build %s, so it grants the caller no run; "+
+ 		"way forward: the farm takes the caller's build once its active runs end", shortBuild(own), shortBuild(request.SHA256))
+ 	c.mu.Unlock()
+ 	incoming, refusal := c.dialer.updates.begin(c, request.SHA256)
+diff --git a/internal/farmserve/crashreport_integration_linux_test.go b/internal/farmserve/crashreport_integration_linux_test.go
+index 111a939ff..9b4b8a1a6 100644
+--- a/internal/farmserve/crashreport_integration_linux_test.go
++++ b/internal/farmserve/crashreport_integration_linux_test.go
+@@ -36,7 +36,7 @@ func TestRunnerCopiesTheCrashReportOfACrashedDotnetRuntime(t *testing.T) {
+ 		t.Fatalf("dotnet --version: %v", err)
+ 	}
+ 	major, _, _ := strings.Cut(strings.TrimSpace(string(version)), ".")
+-	bin := lymbin.BuildFarm(t)
++	bin := lymbin.Build(t)
+ 	runDir := newRunDirectory(t, t.TempDir(), "ab12")
+ 	for file, content := range map[string]string{
+ 		".gitignore":   "bin/\nobj/\nout/\n",
+diff --git a/internal/farmserve/handoff.go b/internal/farmserve/handoff.go
+index a9b7a9e27..ec8b24779 100644
+--- a/internal/farmserve/handoff.go
++++ b/internal/farmserve/handoff.go
+@@ -78,12 +78,12 @@ func handOff(ctx context.Context, opts Options, pairing farmwire.Pairing, lockPa
+ 		holder := describeHolder(lockPath, pidPath)
+ 		switch {
+ 		case answer.Joined:
+-			fmt.Fprintf(opts.Notices, "lymfarm: the farm server already running here, %s, serves the pairing of hub %s from now on\n",
++			fmt.Fprintf(opts.Notices, "lym farm: the farm server already running here, %s, serves the pairing of hub %s from now on\n",
+ 				holder, pairing.Hub)
+ 			return nil, nil
+ 		case answer.Draining:
+ 			if !draining {
+-				fmt.Fprintf(opts.Notices, "lymfarm: the farm server already running here, %s, speaks another handshake version "+
++				fmt.Fprintf(opts.Notices, "lym farm: the farm server already running here, %s, speaks another handshake version "+
+ 					"or offers fewer slots, so it drains; this server starts once that one has ended its active runs and exited\n", holder)
+ 				draining = true
+ 			} else {
+diff --git a/internal/farmserve/handoff_integration_linux_test.go b/internal/farmserve/handoff_integration_linux_test.go
+index d84d106f9..55e01473e 100644
+--- a/internal/farmserve/handoff_integration_linux_test.go
++++ b/internal/farmserve/handoff_integration_linux_test.go
+@@ -39,7 +39,7 @@ func startSecond(t *testing.T, binary string, version int, flags ...string) (far
+ 		t.Fatal(err)
+ 	}
+ 	t.Cleanup(func() { stderr.Close() })
+-	argv := append(append([]string{binary, "serve", "-test-root", farmkit.ShortDir(t)}, farmkit.ProbeFlags(t)...), flags...)
++	argv := append(append([]string{binary, farmwire.FarmCommand, farmwire.ServeMode, "-test-root", farmkit.ShortDir(t)}, farmkit.ProbeFlags(t)...), flags...)
+ 	server := lymbin.StartFarm(t, argv, pairing, stderr)
+ 	return second.Paths, server, func() string {
+ 		data, err := os.ReadFile(stderr.Name())
+@@ -75,7 +75,7 @@ func exitCode(t *testing.T, cmd *exec.Cmd) int {
+ func TestHandoff(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+-	bin := lymbin.BuildFarm(t)
++	bin := lymbin.Build(t)
+ 	connected := func(s farmlisten.State) bool { return len(s.Farms) == 1 }
+ 
+ 	t.Run("ASecondStartJoinsItsPairingToTheRunningServerAndExitsLeavingItsLiveRun", func(t *testing.T) {
+diff --git a/internal/farmserve/launch.go b/internal/farmserve/launch.go
+index 42e6037d3..62bd23c02 100644
+--- a/internal/farmserve/launch.go
++++ b/internal/farmserve/launch.go
+@@ -8,6 +8,7 @@ import (
+ 	"io"
+ 	"os"
+ 
++	"github.com/Knatte18/loomyard/internal/farmwire"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/lymdirs"
+ )
+@@ -145,9 +146,9 @@ func (l launch) startInNamespaces(start func(nested bool) error) error {
+ 	return nil
+ }
+ 
+-// modeArgs returns the mode word and the flags of the runner mode, which name the mount steps.
++// modeArgs returns the farm command word, the runner mode's word and its flags, which name the mount steps.
+ func (l launch) modeArgs() []string {
+-	args := []string{RunnerMode}
++	args := []string{farmwire.FarmCommand, RunnerMode}
+ 	for _, path := range l.steps.Masks {
+ 		args = append(args, "-"+runnerFlagMask, path)
+ 	}
+diff --git a/internal/farmserve/namespace_integration_linux_test.go b/internal/farmserve/namespace_integration_linux_test.go
+index 0bb5ed96c..6f14f9556 100644
+--- a/internal/farmserve/namespace_integration_linux_test.go
++++ b/internal/farmserve/namespace_integration_linux_test.go
+@@ -18,6 +18,7 @@ import (
+ 
+ 	"golang.org/x/sys/unix"
+ 
++	"github.com/Knatte18/loomyard/internal/farmwire"
+ 	"github.com/Knatte18/loomyard/internal/lymdirs"
+ 	"github.com/Knatte18/loomyard/internal/testkit/farmkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/lymbin"
+@@ -108,7 +109,7 @@ func TestRunnerNamespacesAndMounts(t *testing.T) {
+ 	} else {
+ 		t.Log("no directory looked in holds a root-owned file this test may read, so no owned copy is checked")
+ 	}
+-	binary := lymbin.InstallFarm(t, lymbin.BuildFarm(t))
++	binary := lymbin.InstallFarm(t, lymbin.Build(t))
+ 	farm := farmkit.ConnectFarm(t, binary, 1, func(tb testing.TB, argv []string, stdin []byte, stderr io.Writer) *exec.Cmd {
+ 		return lymbin.StartFarm(tb, append(argv, farmArgs...), stdin, stderr)
+ 	})
+@@ -151,8 +152,9 @@ func TestRunnerNamespacesAndMounts(t *testing.T) {
+ 			facts[key] = value
+ 		}
+ 	}
+-	if !strings.HasPrefix(facts["init"], binary+" "+RunnerMode+" ") {
+-		t.Errorf("init = %q; want the runner, %s %s, as its PID namespace's init", facts["init"], binary, RunnerMode)
++	if !strings.HasPrefix(facts["init"], binary+" "+farmwire.FarmCommand+" "+RunnerMode+" ") {
++		t.Errorf("init = %q; want the runner, %s %s %s, as its PID namespace's init",
++			facts["init"], binary, farmwire.FarmCommand, RunnerMode)
+ 	}
+ 	links := strings.Split(strings.TrimSuffix(facts["links"], "|"), "|")
+ 	if len(links) != 1 || !strings.Contains(links[0], " lo: ") || !strings.Contains(links[0], ",UP") {
+diff --git a/internal/farmserve/namespace_linux.go b/internal/farmserve/namespace_linux.go
+index a1fdc4856..f79150f60 100644
+--- a/internal/farmserve/namespace_linux.go
++++ b/internal/farmserve/namespace_linux.go
+@@ -15,6 +15,7 @@ import (
+ 
+ 	"golang.org/x/sys/unix"
+ 
++	"github.com/Knatte18/loomyard/internal/farmwire"
+ 	"github.com/Knatte18/loomyard/internal/gaterun"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ )
+@@ -258,7 +259,7 @@ func RunInit(opts InitOptions) (int, error) {
+ 	if opts.Probe {
+ 		return 0, nil
+ 	}
+-	cmd := exec.Command(selfExecutable, CommandsMode, opts.RunDir, opts.ToolchainParent)
++	cmd := exec.Command(selfExecutable, farmwire.FarmCommand, CommandsMode, opts.RunDir, opts.ToolchainParent)
+ 	cmd.Stdin, cmd.Stdout, cmd.Stderr = opts.Input, opts.Output, os.Stderr
+ 	// A pid repeats across PID namespaces, so an inherited run marker could name the commands process's own pid,
+ 	// and the process cap of its run would then count and kill it.
+diff --git a/internal/farmserve/pairings.go b/internal/farmserve/pairings.go
+index f9feebcba..3ac42c2bf 100644
+--- a/internal/farmserve/pairings.go
++++ b/internal/farmserve/pairings.go
+@@ -30,8 +30,8 @@ func readNewPairing(r io.Reader, version int) (farmwire.Pairing, error) {
+ // checkServable returns an error naming the field of pairing that a server of handshake version cannot serve.
+ func checkServable(pairing farmwire.Pairing, version int) error {
+ 	if pairing.HandshakeVersion != version {
+-		return fmt.Errorf("farmserve: pairing field handshake_version is %d, and this lymfarm speaks %d; "+
+-			"way forward: run `lym gate farm pair` on the hub's machine from a lym installed beside this lymfarm",
++		return fmt.Errorf("farmserve: pairing field handshake_version is %d, and this farm server speaks %d; "+
++			"way forward: run `lym gate farm pair` on the hub's machine from a lym of this farm server's build",
+ 			pairing.HandshakeVersion, version)
+ 	}
+ 	// The hub name becomes a file name, so it must not reach outside the pairings directory.
+diff --git a/internal/farmserve/probe_integration_linux_test.go b/internal/farmserve/probe_integration_linux_test.go
+index 4b54eba1d..06455246b 100644
+--- a/internal/farmserve/probe_integration_linux_test.go
++++ b/internal/farmserve/probe_integration_linux_test.go
+@@ -19,6 +19,7 @@ import (
+ 	"golang.org/x/sys/unix"
+ 
+ 	"github.com/Knatte18/loomyard/internal/farmserve"
++	"github.com/Knatte18/loomyard/internal/farmwire"
+ 	"github.com/Knatte18/loomyard/internal/testkit/farmkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/lymbin"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+@@ -87,7 +88,7 @@ func farmExit(t *testing.T, cmd *exec.Cmd) int {
+ func TestStartProbes(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+-	binary := lymbin.InstallFarm(t, lymbin.BuildFarm(t))
++	binary := lymbin.InstallFarm(t, lymbin.Build(t))
+ 	recordings := farmkit.Probes(t)
+ 	pairing := farmkit.Pairing(t, farmkit.Token, filepath.Dir(binary), farmkit.FreeAddress(t))
+ 	tests := []struct {
+@@ -143,24 +144,24 @@ func TestStartProbes(t *testing.T) {
+ 			var probeOutput bytes.Buffer
+ 			// The shell sends the probe mode's standard output to its standard error, which the buffer takes.
+ 			probe := start(t,
+-				append([]string{"bash", "-c", `exec "$@" >&2`, "bash", binary, "--probe"}, testFlags...), nil, &probeOutput)
++				append([]string{"bash", "-c", `exec "$@" >&2`, "bash", binary, farmwire.FarmCommand, farmwire.ProbeMode}, testFlags...), nil, &probeOutput)
+ 			code := farmExit(t, probe)
+ 
+ 			if tt.wantCause == "" {
+ 				lines := strings.Split(probeOutput.String(), "\n")
+ 				if code != 0 || !slices.Contains(lines, "1") {
+-					t.Errorf("lymfarm --probe = exit %d, output %q; want exit 0 and the handshake version 1 on a line",
++					t.Errorf("lym farm --probe = exit %d, output %q; want exit 0 and the handshake version 1 on a line",
+ 						code, probeOutput.String())
+ 				}
+ 				return
+ 			}
+ 			if code != 4 || !strings.Contains(probeOutput.String(), tt.wantCause) {
+-				t.Errorf("lymfarm --probe = exit %d, output %q; want exit 4 naming %q", code, probeOutput.String(), tt.wantCause)
++				t.Errorf("lym farm --probe = exit %d, output %q; want exit 4 naming %q", code, probeOutput.String(), tt.wantCause)
+ 			}
+ 			var serveOutput bytes.Buffer
+-			server := lymbin.StartFarm(t, append([]string{binary, "serve"}, testFlags...), pairing, &serveOutput)
++			server := lymbin.StartFarm(t, append([]string{binary, farmwire.FarmCommand, farmwire.ServeMode}, testFlags...), pairing, &serveOutput)
+ 			if code := farmExit(t, server); code != 4 || !strings.Contains(serveOutput.String(), tt.wantCause) {
+-				t.Errorf("lymfarm serve = exit %d, stderr %q; want exit 4 naming %q", code, serveOutput.String(), tt.wantCause)
++				t.Errorf("lym farm serve = exit %d, stderr %q; want exit 4 naming %q", code, serveOutput.String(), tt.wantCause)
+ 			}
+ 		})
+ 	}
+@@ -170,14 +171,16 @@ func TestStartProbes(t *testing.T) {
+ func TestProbeSelfCheckThatFailsExitsFive(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+-	binary := lymbin.InstallFarm(t, lymbin.BuildFarm(t))
++	binary := lymbin.InstallFarm(t, lymbin.Build(t))
+ 	var probeOutput bytes.Buffer
+ 	probe := lymbin.StartFarm(t,
+-		append([]string{"bash", "-c", `exec "$@" >&2`, "bash", binary, "--probe", "-test-root", t.TempDir(), "-test-self-check-mismatch"},
+-			farmkit.ProbeFlags(t)...), nil, &probeOutput)
++		append([]string{
++			"bash", "-c", `exec "$@" >&2`, "bash", binary, farmwire.FarmCommand, farmwire.ProbeMode,
++			"-test-root", t.TempDir(), "-test-self-check-mismatch",
++		}, farmkit.ProbeFlags(t)...), nil, &probeOutput)
+ 	const wantLine = "the farm server binary failed its handshake self-check"
+ 	if code := farmExit(t, probe); code != 5 || !strings.Contains(probeOutput.String(), wantLine) {
+-		t.Errorf("lymfarm --probe -test-self-check-mismatch = exit %d, output %q; want exit 5 naming %q",
++		t.Errorf("lym farm --probe -test-self-check-mismatch = exit %d, output %q; want exit 5 naming %q",
+ 			code, probeOutput.String(), wantLine)
+ 	}
+ }
+diff --git a/internal/farmserve/provision_integration_linux_test.go b/internal/farmserve/provision_integration_linux_test.go
+index 5cea261ca..de3323193 100644
+--- a/internal/farmserve/provision_integration_linux_test.go
++++ b/internal/farmserve/provision_integration_linux_test.go
+@@ -34,7 +34,7 @@ func provisioned(t *testing.T, paths farmlisten.Paths) farmlisten.Farm {
+ func TestProvisionSendsTheCallersGoAndTheNextRunUsesIt(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+-	bin := lymbin.BuildFarm(t)
++	bin := lymbin.Build(t)
+ 	dir := t.TempDir()
+ 	goRoot := filepath.Join(dir, "goroot")
+ 	mustDo(t, os.MkdirAll(filepath.Join(goRoot, "bin"), 0o755))
+diff --git a/internal/farmserve/ramroot_integration_linux_test.go b/internal/farmserve/ramroot_integration_linux_test.go
+index baf93c726..740130a02 100644
+--- a/internal/farmserve/ramroot_integration_linux_test.go
++++ b/internal/farmserve/ramroot_integration_linux_test.go
+@@ -43,7 +43,7 @@ log=$testroot/server.log
+ trap 'kill -9 $(jobs -p) 2>/dev/null || true' EXIT
+ 
+ start() {
+-	"$server" serve -test-root "$testroot" "${probes[@]}" "$@" <"$pairing" 2>"$log" &
++	"$server" ` + farmwire.FarmCommand + ` ` + farmwire.ServeMode + ` -test-root "$testroot" "${probes[@]}" "$@" <"$pairing" 2>"$log" &
+ 	pid=$!
+ 	tries=0
+ 	# A killed server's pid file stays behind, so only the new pid says the new server is up.
+@@ -82,7 +82,7 @@ stop
+ func TestServerReusesItsRAMRoot(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+-	server := lymbin.InstallFarm(t, lymbin.BuildFarm(t))
++	server := lymbin.InstallFarm(t, lymbin.Build(t))
+ 	// The mount table names resolved paths, which the script compares against.
+ 	testRoot, err := filepath.EvalSymlinks(t.TempDir())
+ 	if err != nil {
+@@ -143,7 +143,7 @@ func TestServerReusesItsRAMRoot(t *testing.T) {
+ func TestServerLogsToItsRAMRoot(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+-	bin := lymbin.BuildFarm(t)
++	bin := lymbin.Build(t)
+ 	var standardError bytes.Buffer
+ 	farm := farmkit.ConnectFarm(t, lymbin.InstallFarm(t, bin), 1,
+ 		func(tb testing.TB, argv []string, stdin []byte, stderr io.Writer) *exec.Cmd {
+@@ -214,7 +214,7 @@ func TestServerLogsToItsRAMRoot(t *testing.T) {
+ // connectWithFlags connects a built farm server of slots run slots, started with flags beside the kit's own.
+ func connectWithFlags(t *testing.T, slots int, flags ...string) farmkit.Farm[*exec.Cmd] {
+ 	t.Helper()
+-	return farmkit.ConnectFarm(t, lymbin.InstallFarm(t, lymbin.BuildFarm(t)), slots,
++	return farmkit.ConnectFarm(t, lymbin.InstallFarm(t, lymbin.Build(t)), slots,
+ 		func(tb testing.TB, argv []string, stdin []byte, stderr io.Writer) *exec.Cmd {
+ 			return lymbin.StartFarm(tb, append(argv, flags...), stdin, stderr)
+ 		})
+diff --git a/internal/farmserve/restart_linux.go b/internal/farmserve/restart_linux.go
+index 9a0e764c7..3b2dfd5f7 100644
+--- a/internal/farmserve/restart_linux.go
++++ b/internal/farmserve/restart_linux.go
+@@ -15,6 +15,7 @@ import (
+ // The process keeps its pid, its namespaces and its RAM root; every descriptor Go opened closes.
+ // It returns only when the exec fails.
+ func restartAs(binary string, args []string) error {
++	// Bare, with no `farm` word, so a restored binary of the separate lymfarm program that lym replaced restarts too.
+ 	argv := append(append([]string{binary, farmwire.ServeMode}, withoutFlag(args, farmwire.SwappedFlag)...), farmwire.SwappedFlag)
+ 	logger.Info("farmserve: restarting as the binary an update put in place", "binary", binary)
+ 	return fmt.Errorf("farmserve: restart as %s: %w", binary, syscall.Exec(binary, argv, os.Environ()))
+diff --git a/internal/farmserve/runner_integration_linux_test.go b/internal/farmserve/runner_integration_linux_test.go
+index e08f44809..38b091b54 100644
+--- a/internal/farmserve/runner_integration_linux_test.go
++++ b/internal/farmserve/runner_integration_linux_test.go
+@@ -35,7 +35,7 @@ import (
+ // runnerDeadline bounds a runner that hangs; no passing run comes near it.
+ const runnerDeadline = 3 * time.Minute
+ 
+-// runnerProcess is one started `lymfarm run` and its ends of the process's pipes.
++// runnerProcess is one started `lym farm run` and its ends of the process's pipes.
+ type runnerProcess struct {
+ 	cmd    *exec.Cmd
+ 	stdin  io.WriteCloser
+@@ -67,7 +67,7 @@ func startRunner(t *testing.T, bin, runDir string, env ...string) *runnerProcess
+ 	t.Helper()
+ 	ctx, cancel := context.WithTimeout(context.Background(), runnerDeadline)
+ 	t.Cleanup(cancel)
+-	cmd := exec.CommandContext(ctx, bin, farmserve.RunnerMode, farmserve.StandInsRunnerFlag, runDir)
++	cmd := exec.CommandContext(ctx, bin, farmwire.FarmCommand, farmserve.RunnerMode, farmserve.StandInsRunnerFlag, runDir)
+ 	cmd.SysProcAttr = farmserve.RunnerAttributes()
+ 	cmd.Env = append(os.Environ(), env...)
+ 	log := &bytes.Buffer{}
+@@ -200,7 +200,7 @@ func killExecutablesUnder(t *testing.T, dir string) {
+ func TestRunnerMode(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+-	bin := lymbin.BuildFarm(t)
++	bin := lymbin.Build(t)
+ 
+ 	t.Run("ACommandGetsTheRunsEnvironmentOverTheSentOne", func(t *testing.T) {
+ 		t.Parallel()
+diff --git a/internal/farmserve/runsession.go b/internal/farmserve/runsession.go
+index 9845ee3f9..5eef7c37a 100644
+--- a/internal/farmserve/runsession.go
++++ b/internal/farmserve/runsession.go
+@@ -23,10 +23,10 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/lymdirs"
+ )
+ 
+-// RunnerMode is the argument that starts the runner binary on one run directory, as its PID namespace's init.
++// RunnerMode is the farm mode word that starts the runner binary on one run directory, as its PID namespace's init.
+ const RunnerMode = "run"
+ 
+-// CommandsMode is the argument with which a runner's init starts the process that runs the run's commands.
++// CommandsMode is the farm mode word with which a runner's init starts the process that runs the run's commands.
+ const CommandsMode = "commands"
+ 
+ // junitFileName is the name of a run's JUnit results file in the run's temporary directory.
+diff --git a/internal/farmserve/runsession_integration_linux_test.go b/internal/farmserve/runsession_integration_linux_test.go
+index f5a970b6b..b80b48774 100644
+--- a/internal/farmserve/runsession_integration_linux_test.go
++++ b/internal/farmserve/runsession_integration_linux_test.go
+@@ -285,7 +285,7 @@ func exists(path string) bool {
+ func TestRunSession(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+-	bin := lymbin.BuildFarm(t)
++	bin := lymbin.Build(t)
+ 
+ 	outside := func(t *testing.T) (dir, file string) {
+ 		t.Helper()
+@@ -728,7 +728,7 @@ func checkLostClientsRunEndsBeforeTheNextGrant(t *testing.T, bin string) {
+ 	stray := startedAs(readMarker(t, marker))
+ 	waitUntil(t, "the stray's start", func() bool { return len(farmkit.ProcessesWhere(t, stray)) > 0 })
+ 	runner := func(argv []string) bool {
+-		return len(argv) > 2 && argv[1] == RunnerMode && argv[len(argv)-1] == runDir
++		return len(argv) > 3 && argv[2] == RunnerMode && argv[len(argv)-1] == runDir
+ 	}
+ 	if pids := farmkit.ProcessesWhere(t, runner); len(pids) != 1 {
+ 		t.Fatalf("runners over %s = %v; want one", runDir, pids)
+diff --git a/internal/farmserve/update.go b/internal/farmserve/update.go
+index 99c1184e9..d54dcdc45 100644
+--- a/internal/farmserve/update.go
++++ b/internal/farmserve/update.go
+@@ -27,7 +27,6 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/lymdirs"
+ 	"github.com/Knatte18/loomyard/internal/proc"
+-	"github.com/Knatte18/loomyard/internal/selfexec"
+ 	"github.com/Knatte18/loomyard/internal/state"
+ )
+ 
+@@ -53,7 +52,7 @@ const shortBuildDigits = 12
+ // refusedWayForward is the way forward of a refused build.
+ // The farm takes that build again only once the caller's build changes.
+ const refusedWayForward = "the farm takes this build again only once the caller's build changes: " +
+-	"fix each cause it names, then deploy a new lym and lymfarm"
++	"fix each cause it names, then deploy a new lym"
+ 
+ // maxRefusedBuilds bounds how many refused builds the update record keeps; a further refusal drops the oldest.
+ const maxRefusedBuilds = 8
+@@ -210,7 +209,7 @@ func (u *updater) begin(c *connection, build string) (*incomingUpdate, string) {
+ 	}
+ 	if u.pending != nil {
+ 		u.blocked = append(u.blocked, c)
+-		return nil, fmt.Sprintf("the farm takes lymfarm build %s from another caller; "+
++		return nil, fmt.Sprintf("the farm takes lym build %s from another caller; "+
+ 			"way forward: this caller asks for its build again at its next connection, once that update has ended",
+ 			shortBuild(u.pending.build))
+ 	}
+@@ -225,7 +224,7 @@ func (u *updater) begin(c *connection, build string) (*incomingUpdate, string) {
+ 		whole: make(chan struct{}), over: make(chan struct{}),
+ 	}
+ 	u.pending = p
+-	idle := u.sched.holdForUpdate("update: the farm takes lymfarm build " + shortBuild(build) +
++	idle := u.sched.holdForUpdate("update: the farm takes lym build " + shortBuild(build) +
+ 		" once its active runs end; new runs wait for it")
+ 	logger.Info("farmserve: taking an update", "hub", c.dialer.hub, "build", build)
+ 	u.goroutines.Go(func() { u.await(p, idle) })
+@@ -260,7 +259,7 @@ func (u *updater) receive(p *incomingUpdate, body []byte) {
+ 	if cause != "" {
+ 		logger.Warn("farmserve: gave up an update", "build", p.build, "cause", cause)
+ 		p.conn.dialer.running.Go(func() {
+-			u.giveUp(p, "the farm received no whole lymfarm build "+shortBuild(p.build)+": "+cause+
++			u.giveUp(p, "the farm received no whole lym build "+shortBuild(p.build)+": "+cause+
+ 				"; way forward: the caller's next connection sends it again")
+ 			p.conn.conn.Close()
+ 		})
+@@ -391,13 +390,13 @@ func (u *updater) swap(p *incomingUpdate) (binary, refusal string, retryAt time.
+ 		if u.ctx.Err() != nil {
+ 			return "", "", time.Time{}
+ 		}
+-		refusal = "the farm refused lymfarm build " + shortBuild(p.build) + ": " + cause
++		refusal = "the farm refused lym build " + shortBuild(p.build) + ": " + cause
+ 		changeUpdateRecord(u.opts.InstallDir, func(record *updateRecord) { record.refuse(p.build, refusal) })
+ 		logger.Warn("farmserve: refused an update", "build", p.build, "cause", cause)
+ 		return "", refusal, time.Time{}
+ 	}
+ 	own := u.opts.RunnerBinary
+-	installed := filepath.Join(u.opts.InstallDir, selfexec.FarmBinaryName)
++	installed := filepath.Join(u.opts.InstallDir, lymdirs.FarmServerName)
+ 	previous := filepath.Join(u.opts.InstallDir, lymdirs.FarmPreviousServerName)
+ 	// A server that the start script started as the previous binary is that binary already.
+ 	keepsOwn := own != previous
+@@ -415,7 +414,7 @@ func (u *updater) swap(p *incomingUpdate) (binary, refusal string, retryAt time.
+ 			}
+ 		}
+ 		clause, at := u.retryClause()
+-		return "", fmt.Sprintf("the farm could not put lymfarm build %s in place: %v; "+
++		return "", fmt.Sprintf("the farm could not put lym build %s in place: %v; "+
+ 			"way forward: fix the cause on the farm machine; %s", shortBuild(p.build), err, clause), at
+ 	}
+ 	logger.Info("farmserve: put an update in place", "build", p.build, "previous", previous)
+@@ -443,8 +442,8 @@ func (u *updater) probe(path string) string {
+ 		return fmt.Sprintf("its start probes fail on this machine: %s; way forward: %s", output, refusedWayForward)
+ 	}
+ 	return fmt.Sprintf("its probe failed: %v: %s; "+
+-		"way forward: deploy a lym and lymfarm whose `lymfarm %s` passes, and the caller's next connection sends it",
+-		err, output, farmwire.ProbeMode)
++		"way forward: deploy a lym whose `lym %s %s` passes, and the caller's next connection sends it",
++		err, output, farmwire.FarmCommand, farmwire.ProbeMode)
+ }
+ 
+ // runProbeUntilStarted runs the probe mode of the binary at path, and returns what it printed on stdout and stderr.
+@@ -457,7 +456,8 @@ func (u *updater) runProbeUntilStarted(ctx context.Context, path string) (printe
+ 	delay := probeBusyFirstDelay
+ 	for attempt := 1; ; attempt++ {
+ 		var stdout, stderr bytes.Buffer
+-		cmd := exec.CommandContext(ctx, path, append([]string{farmwire.ProbeMode}, withoutFlag(u.opts.Args, farmwire.SwappedFlag)...)...)
++		cmd := exec.CommandContext(ctx, path,
++			append([]string{farmwire.FarmCommand, farmwire.ProbeMode}, withoutFlag(u.opts.Args, farmwire.SwappedFlag)...)...)
+ 		cmd.Stdout, cmd.Stderr = &stdout, &stderr
+ 		cmd.WaitDelay = updateProbeOutputDelay
+ 		logger.Info("farmserve: spawn the probe of an update", "binary", path, "attempt", attempt)
+@@ -484,7 +484,7 @@ func restorePrevious(opts Options, cause error) (string, error) {
+ 	if _, err := os.Stat(previous); errors.Is(err, fs.ErrNotExist) {
+ 		return "", nil
+ 	}
+-	refusal := fmt.Sprintf("the farm refused lymfarm build %s: its start probes failed once it was put in place: %v; "+
++	refusal := fmt.Sprintf("the farm refused lym build %s: its start probes failed once it was put in place: %v; "+
+ 		"way forward: %s", shortBuild(opts.BuildID), cause, refusedWayForward)
+ 	changeUpdateRecord(opts.InstallDir, func(record *updateRecord) { record.refuse(opts.BuildID, refusal) })
+ 	if err := os.Rename(previous, opts.RunnerBinary); err != nil {
+diff --git a/internal/farmserve/update_integration_linux_test.go b/internal/farmserve/update_integration_linux_test.go
+index 0627af8e5..66ae4b917 100644
+--- a/internal/farmserve/update_integration_linux_test.go
++++ b/internal/farmserve/update_integration_linux_test.go
+@@ -88,7 +88,7 @@ func serveUpdatingFarm(t *testing.T, opts farmlisten.Options, stop func(), insta
+ 			t.Logf("farm server stderr:\n%s", stderr)
+ 		}
+ 	})
+-	argv := append(append([]string{installed, "serve", "-test-root", farmkit.ShortDir(t), farmwire.SlotsFlag, "1"},
++	argv := append(append([]string{installed, farmwire.FarmCommand, farmwire.ServeMode, "-test-root", farmkit.ShortDir(t), farmwire.SlotsFlag, "1"},
+ 		farmkit.ProbeFlags(t)...), flags...)
+ 	server := lymbin.StartFarm(t, argv, farmkit.Pairing(t, farmkit.Token, filepath.Dir(installed), opts.Addr), stderr)
+ 	return updatingFarm{listener: opts, stopListener: stop, server: server, installed: installed}
+@@ -145,7 +145,7 @@ func joinHub(t *testing.T, installed, callerBinary string) farmlisten.Paths {
+ 		t.Fatal(err)
+ 	}
+ 	var stderr bytes.Buffer
+-	argv := append([]string{installed, "serve", "-test-root", farmkit.ShortDir(t)}, farmkit.ProbeFlags(t)...)
++	argv := append([]string{installed, farmwire.FarmCommand, farmwire.ServeMode, "-test-root", farmkit.ShortDir(t)}, farmkit.ProbeFlags(t)...)
+ 	if code := exitCode(t, lymbin.StartFarm(t, argv, pairing, &stderr)); code != 0 {
+ 		t.Fatalf("the handing start = exit %d, stderr %q; want exit 0", code, stderr.String())
+ 	}
+@@ -266,7 +266,7 @@ func TestACallerWhoseUpdateTheFarmCannotPutInPlaceIsClosedWhenTheRefusalLifts(t
+ func TestUpdate(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+-	bin := lymbin.BuildFarm(t)
++	bin := lymbin.Build(t)
+ 	built := buildIDOf(t, bin)
+ 
+ 	t.Run("ACallerOfAnotherBuildUpdatesTheFarmOnceItsActiveRunEndsAndHoldsEveryNewGrantTillThen", func(t *testing.T) {
+@@ -290,7 +290,7 @@ func TestUpdate(t *testing.T) {
+ 
+ 		farmkit.WaitState(t, second, farmOf(built, "takes this hub's build once its active runs end"))
+ 		held := farmkit.WaitState(t, first.listener.Paths, func(s farmlisten.State) bool { return s.Queue != nil && s.Queue.Hold != "" })
+-		if !strings.HasPrefix(held.Queue.Hold, "update: the farm takes lymfarm build "+dirtyBuild[:12]) {
++		if !strings.HasPrefix(held.Queue.Hold, "update: the farm takes lym build "+dirtyBuild[:12]) {
+ 			t.Errorf("queue report hold = %q; want the update", held.Queue.Hold)
+ 		}
+ 		type answered struct {
+@@ -343,7 +343,7 @@ func TestUpdate(t *testing.T) {
+ 
+ 		farm := startUpdatingFarm(t, installed, broken)
+ 
+-		record := farmkit.WaitState(t, farm.listener.Paths, farmOf(built, "the farm refused lymfarm build"))
++		record := farmkit.WaitState(t, farm.listener.Paths, farmOf(built, "the farm refused lym build"))
+ 		for _, want := range []string{"its probe failed: exit status 5: the binary is broken", "way forward"} {
+ 			if !strings.Contains(record.Farms[0].Down, want) {
+ 				t.Errorf("down cause = %q; want it to name %q", record.Farms[0].Down, want)
+@@ -404,6 +404,14 @@ func TestUpdate(t *testing.T) {
+ 		farmkit.WaitState(t, farm.listener.Paths, farmOf(built, "its start probes failed once it was put in place"))
+ 
+ 		checkInstalled(t, installed, built)
++		// The restored binary may be of the separate lymfarm program, which takes the serve mode only as its first argument.
++		cmdline, err := os.ReadFile(filepath.Join("/proc", strconv.Itoa(farm.server.Process.Pid), "cmdline"))
++		if err != nil {
++			t.Fatal(err)
++		}
++		if argv := strings.Split(string(cmdline), "\x00"); len(argv) < 2 || argv[1] != farmwire.ServeMode {
++			t.Errorf("restored server command line = %q; want %q as its first argument", argv, farmwire.ServeMode)
++		}
+ 		// The caller's build changes back to the farm's, as a deploy of another build does.
+ 		farm.stopListener()
+ 		opts := farm.listener
+diff --git a/internal/farmserve/update_test.go b/internal/farmserve/update_test.go
+index 933ece3c6..0c485842f 100644
+--- a/internal/farmserve/update_test.go
++++ b/internal/farmserve/update_test.go
+@@ -125,7 +125,7 @@ func TestACallerOfAnotherBuildIsGrantedNoRun(t *testing.T) {
+ 	t.Run("ARefusedUpdateRefusesTheCallersLeasesAndSaysWhy", func(t *testing.T) {
+ 		t.Parallel()
+ 		installDir := t.TempDir()
+-		cause := "the farm refused lymfarm build bbbbbbbbbbbb: its probe failed"
++		cause := "the farm refused lym build bbbbbbbbbbbb: its probe failed"
+ 		changeUpdateRecord(installDir, func(record *updateRecord) { record.refuse(other, cause) })
+ 		farmEnd, callerEnd := callerPair(t)
+ 		c := connectionOn(farmEnd, &machine{toolchains: t.TempDir()})
+@@ -144,7 +144,7 @@ func TestACallerOfAnotherBuildIsGrantedNoRun(t *testing.T) {
+ 		var state farmwire.ProvisionState
+ 		mustDo(t, json.Unmarshal(frames[farmwire.FrameLeaseAnswer].Body, &answer))
+ 		mustDo(t, json.Unmarshal(frames[farmwire.FrameProvisionState].Body, &state))
+-		if answer.Granted || answer.RunID != 7 || !strings.Contains(answer.Refusal, "lymfarm build") {
++		if answer.Granted || answer.RunID != 7 || !strings.Contains(answer.Refusal, "lym build") {
+ 			t.Errorf("lease answer = %+v; want run 7 refused for the caller's build", answer)
+ 		}
+ 		if state.Ready || state.Down != cause {
+diff --git a/internal/farmwire/doc.go b/internal/farmwire/doc.go
+index 971b224bf..378130f2e 100644
+--- a/internal/farmwire/doc.go
++++ b/internal/farmwire/doc.go
+@@ -122,7 +122,7 @@
+ // A farm offers a signed release to its caller in a FrameReleaseOffer holding a ReleaseOffer.
+ // A caller that wants it sends a FrameReleaseFetch holding a ReleaseFetch, which names the offered serial.
+ // The farm answers with FrameReleaseChunk frames, each a ReleaseChunk of at most MaxChunkBytes of one part.
+-// The parts are ReleasePartLym, ReleasePartFarm and ReleasePartPlugin.
++// The parts are ReleasePartLym and ReleasePartPlugin.
+ // Every part travels in order from offset 0, and its last chunk is marked.
+ // A part holds at most MaxReleasePartBytes, and a caller ends the fetch of a longer one.
+ // These frames carry no run id and are frozen, so a farm of a later build offers a release to any caller that knows them.
+diff --git a/internal/farmwire/messages.go b/internal/farmwire/messages.go
+index 8ce991eb6..994bf3516 100644
+--- a/internal/farmwire/messages.go
++++ b/internal/farmwire/messages.go
+@@ -27,7 +27,6 @@ const UpdateProbeBound = 2 * time.Minute
+ // The parts of a release, as a ReleaseChunk names them.
+ const (
+ 	ReleasePartLym    = "lym"
+-	ReleasePartFarm   = "lymfarm"
+ 	ReleasePartPlugin = "plugin"
+ )
+ 
+diff --git a/internal/farmwire/pairing.go b/internal/farmwire/pairing.go
+index 22b2cb774..fdcb6ace1 100644
+--- a/internal/farmwire/pairing.go
++++ b/internal/farmwire/pairing.go
+@@ -1,5 +1,6 @@
+ // pairing.go declares a farm's stored pairing with one hub, with its sole parser and the parser of a handoff.
+-// It also declares what a start script relies on too: the server's modes, probe exit codes and the bootstrap request.
++// It also declares what a start script relies on: the server's command word, modes and probe exit codes.
++// The bootstrap request is one of them too.
+ // A test flag of the serve mode, which only a test binary passes, is declared here too.
+ 
+ package farmwire
+@@ -12,9 +13,11 @@ import (
+ 	"path"
+ )
+ 
+-// The farm server's modes and probe exit codes that a start script relies on.
++// The farm server's command word, modes and probe exit codes that a start script relies on.
+ // A start script stays on the farm machine across builds, so none of them changes in a later build.
+ const (
++	// FarmCommand is the lym command word ahead of a farm server mode, as in `lym farm serve`.
++	FarmCommand = "farm"
+ 	// ServeMode starts the server, which reads its pairing from stdin.
+ 	ServeMode = "serve"
+ 	// ProbeMode checks the binary and the machine, and prints the binary's handshake version once both pass.
+diff --git a/internal/farmwire/pairing_test.go b/internal/farmwire/pairing_test.go
+index 1a4758917..259cd221f 100644
+--- a/internal/farmwire/pairing_test.go
++++ b/internal/farmwire/pairing_test.go
+@@ -135,8 +135,8 @@ func TestDecodePairing(t *testing.T) {
+ 	// A start script written by an earlier build calls a later one, so what it relies on is fixed.
+ 	t.Run("StartScriptContract", func(t *testing.T) {
+ 		t.Parallel()
+-		got := []any{farmwire.ServeMode, farmwire.ProbeMode, farmwire.ProbeMachineExit, farmwire.ProbeBinaryExit, farmwire.BootstrapRequest}
+-		if want := []any{"serve", "--probe", 4, 5, "lymfarm-bootstrap "}; !slices.Equal(got, want) {
++		got := []any{farmwire.FarmCommand, farmwire.ServeMode, farmwire.ProbeMode, farmwire.ProbeMachineExit, farmwire.ProbeBinaryExit, farmwire.BootstrapRequest}
++		if want := []any{"farm", "serve", "--probe", 4, 5, "lymfarm-bootstrap "}; !slices.Equal(got, want) {
+ 			t.Errorf("start script contract = %v; want %v", got, want)
+ 		}
+ 	})
+diff --git a/internal/farmwire/route_enforcement_test.go b/internal/farmwire/route_enforcement_test.go
+index e6179d225..60c93667e 100644
+--- a/internal/farmwire/route_enforcement_test.go
++++ b/internal/farmwire/route_enforcement_test.go
+@@ -17,10 +17,10 @@ import (
+ const farmwirePackage = "internal/farmwire"
+ 
+ // farmRoutePackages are the packages whose production files may import the protocol:
+-// the farm's server and its program, and the hub's listener;
++// the farm's server, lym's main package that runs its modes, and the hub's listener;
+ // the gate that asks for a farm run and its lease, and their test kit.
+ var farmRoutePackages = []string{
+-	"cmd/lymfarm",
++	"cmd/lym",
+ 	"internal/farmlisten",
+ 	"internal/farmserve",
+ 	"internal/gatecli",
+diff --git a/internal/gatecli/farm.go b/internal/gatecli/farm.go
+index e63bc810a..c7984dd6b 100644
+--- a/internal/gatecli/farm.go
++++ b/internal/gatecli/farm.go
+@@ -224,16 +224,12 @@ func farmReleaseMachine() (*lymrelease.Machine, error) {
+ 	if err != nil {
+ 		return nil, err
+ 	}
+-	lymfarm, err := selfexec.FarmBinary()
+-	if err != nil {
+-		return nil, err
+-	}
+ 	home, err := os.UserHomeDir()
+ 	if err != nil {
+ 		return nil, err
+ 	}
+ 	machine := &lymrelease.Machine{
+-		Dirs: dirs, Lym: lym, Lymfarm: lymfarm, Home: home,
++		Dirs: dirs, Lym: lym, Home: home,
+ 		Production: buildinfo.IsProduction(),
+ 		ProbeBound: farmwire.UpdateProbeBound,
+ 	}
+@@ -397,9 +393,9 @@ func runFarmListen(ctx context.Context, out io.Writer, candidates []string) int
+ 		}
+ 		return listenerDrainCause(binary.Replaced(), latest, cfg.Farm.Listen, farmForwardDestination(cfg.Farm), boundDigest, latestDigest, toolchain, anchor)
+ 	}
+-	farmBinary, err := selfexec.FarmBinary()
++	farmBinary, err := selfexec.LymBinary()
+ 	if err != nil {
+-		logger.Warn("gate farm listen: the farm is not brought up to this build, since the lymfarm beside lym is not found", "err", err)
++		logger.Warn("gate farm listen: the farm is not brought up to this build, since this lym binary's path does not resolve", "err", err)
+ 	}
+ 	release, err := farmReleaseMachine()
+ 	if err != nil {
+diff --git a/internal/gatecli/farm_integration_linux_test.go b/internal/gatecli/farm_integration_linux_test.go
+index d012ae92b..6f9de7e86 100644
+--- a/internal/gatecli/farm_integration_linux_test.go
++++ b/internal/gatecli/farm_integration_linux_test.go
+@@ -228,7 +228,6 @@ func TestFarmListenAuthenticatesTheFarm(t *testing.T) {
+ 	t.Parallel()
+ 	holdHeavyTree(t, lightTreeUnits)
+ 	lym := lymbin.Build(t)
+-	built := lymbin.BuildFarm(t)
+ 	h := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
+ 	tmuxkit.KillPushersOnCleanup(t, h.Path)
+ 	prime := h.PrimeWorktree()
+@@ -271,7 +270,7 @@ func TestFarmListenAuthenticatesTheFarm(t *testing.T) {
+ 		return cmd, read
+ 	}
+ 	startServer := func(value string) (*exec.Cmd, string, func() string) {
+-		binary := lymbin.InstallFarm(t, built)
++		binary := lymbin.InstallFarm(t, lym)
+ 		key, err := hex.DecodeString(value)
+ 		if err != nil {
+ 			t.Fatal(err)
+@@ -280,7 +279,7 @@ func TestFarmListenAuthenticatesTheFarm(t *testing.T) {
+ 		stderr, read := captureStderr(t)
+ 		root := t.TempDir()
+ 		argv := slices.Concat(
+-			[]string{binary, "serve", "-test-root", root, "-test-backoff", farmTestWait},
++			[]string{binary, farmwire.FarmCommand, farmwire.ServeMode, "-test-root", root, "-test-backoff", farmTestWait},
+ 			sharedFarmFlags(t, false), farmkit.ProbeFlags(t),
+ 		)
+ 		server := lymbin.StartFarm(t, argv, pairing, stderr)
+diff --git a/internal/gatecli/farmdoc.go b/internal/gatecli/farmdoc.go
+index 1289d0dea..9480ce4cb 100644
+--- a/internal/gatecli/farmdoc.go
++++ b/internal/gatecli/farmdoc.go
+@@ -7,14 +7,15 @@
+ // A bare call prints help.
+ //
+ // `lym gate farm pair [--ssh <destination>]` pairs a farm machine with the hub over SSH.
+-// It refuses outside every hub, with `gate.farm.enabled` false and with no `lymfarm` beside `lym`.
++// It refuses outside every hub and with `gate.farm.enabled` false.
+ // `--ssh` writes `gate.farm.ssh`, the farm machine's SSH destination, to the machine layer.
+ // It writes it only once the two checks below pass.
+ // It refuses while `gate.farm.ssh` is empty.
+ // It refuses when `ssh -G` resolves it to a user other than the farm user `lymfarm`, root above all.
+ // It also refuses when no identity file ssh offers there has a public key file beside it.
+ // It refuses a package the setup script is to install that has no Debian package name.
+-// It creates the hub's token once, and keeps that `lymfarm` in the hub's farm directory under its SHA-256.
++// It creates the hub's token once.
++// It keeps the running `lym` in the hub's farm directory under its SHA-256, as the farm's server.
+ // It keeps the host `--listen` names, or else the host of a written `gate.farm.listen`.
+ // It uses the wildcard host only when neither names one.
+ // Under `gate.farm.transport` ssh it uses this machine's loopback instead, which the listener's SSH session forwards to.
+diff --git a/internal/gatecli/farmrun_integration_linux_test.go b/internal/gatecli/farmrun_integration_linux_test.go
+index e620924d8..85539c3f4 100644
+--- a/internal/gatecli/farmrun_integration_linux_test.go
++++ b/internal/gatecli/farmrun_integration_linux_test.go
+@@ -117,7 +117,7 @@ const farmFixturePackage = "github.com/Knatte18/loomyard/pkg"
+ // farmPassingTest is the fixture package's one passing test.
+ const farmPassingTest = "package pkg\n\nimport \"testing\"\n\nfunc TestPasses(t *testing.T) {}\n"
+ 
+-// farmRig is a hub, the `lym` and `lymfarm` its calls run, and the directory its farm server keeps runs in.
++// farmRig is a hub, the `lym` its calls run and its farm server runs as, and the directory its farm server keeps runs in.
+ type farmRig struct {
+ 	hub              *hubforge.Hub
+ 	prime, lym, farm string
+@@ -170,9 +170,7 @@ func newShortHub(t *testing.T) *hubforge.Hub {
+ func newFarmRig(t *testing.T) *farmRig {
+ 	t.Helper()
+ 	holdHeavyTree(t, farmTreeUnits)
+-	farm := lymbin.InstallFarm(t, lymbin.BuildFarm(t))
+-	lym := filepath.Join(filepath.Dir(farm), "lym")
+-	lymbin.CopyExecutable(t, lymbin.Build(t), lym)
++	farm := lymbin.InstallFarm(t, lymbin.Build(t))
+ 	h := newShortHub(t)
+ 	testRoot := newFarmTestRoot(t)
+ 	machine, err := machinename.Name()
+@@ -180,7 +178,7 @@ func newFarmRig(t *testing.T) *farmRig {
+ 		t.Fatal(err)
+ 	}
+ 	rig := &farmRig{
+-		hub: h, prime: h.PrimeWorktree(), lym: lym, farm: farm, testRoot: testRoot,
++		hub: h, prime: h.PrimeWorktree(), lym: farm, farm: farm, testRoot: testRoot,
+ 		ramRoot: filepath.Join(testRoot, "ram"), paths: farmPaths(h.Location), machine: machine,
+ 	}
+ 	if len(rig.paths.Socket) > farmSocketLimit {
+@@ -313,7 +311,7 @@ func (r *farmRig) startServer(t *testing.T, binary, testRoot string, port int, f
+ 	t.Helper()
+ 	pairing, stderr := r.serverInput(t, binary, port)
+ 	argv := slices.Concat(
+-		[]string{binary, "serve", "-test-root", testRoot, "-test-backoff", farmTestWait},
++		[]string{binary, farmwire.FarmCommand, farmwire.ServeMode, "-test-root", testRoot, "-test-backoff", farmTestWait},
+ 		sharedFarmFlags(t, r.ownCaches), farmkit.ProbeFlags(t), flags,
+ 	)
+ 	if r.serverUmask != "" {
+diff --git a/internal/gatecli/farmssh.go b/internal/gatecli/farmssh.go
+index 5b69a37be..7cfecd202 100644
+--- a/internal/gatecli/farmssh.go
++++ b/internal/gatecli/farmssh.go
+@@ -444,9 +444,9 @@ func startFarmOverSSH(ctx context.Context, location *lymcwd.Location, cfg gatesl
+ 	if err != nil {
+ 		return "", err
+ 	}
+-	binary, err := selfexec.FarmBinary()
++	binary, err := selfexec.LymBinary()
+ 	if err != nil {
+-		return "", fmt.Errorf("locate %s: %w", selfexec.FarmBinaryName, err)
++		return "", fmt.Errorf("locate the running lym: %w", err)
+ 	}
+ 	digest, err := keepFarmServer(binary, farmServerBinDir(location))
+ 	if err != nil {
+@@ -513,10 +513,10 @@ func farmStartCmd() *cobra.Command {
+ 		Short:       "start the farm's server over SSH unless a farm is connected",
+ 		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceOperator},
+ 		Long: `start reaches the farm machine at ` + keyName(gateslot.FarmSSHKey) + ` over SSH as the farm user, writes this hub's start script there and starts it.
+-While no farm server runs there, the script first fetches this hub's lymfarm from the listener by its SHA-256
++While no farm server runs there, the script first fetches this hub's lym from the listener by its SHA-256
+ when the installed one is another build the farm did not refuse, and runs it once its probe passes.
+-Otherwise it runs the installed lymfarm once its probe passes, and otherwise fetches this hub's.
+-start keeps this hub's lymfarm build, and removes the kept builds that no connected farm runs.
++Otherwise it runs the installed lym once its probe passes, and otherwise fetches this hub's.
++start keeps this hub's lym build, and removes the kept builds that no connected farm runs.
+ A farm server already running there takes the pairing beside the ones it serves.
+ Under ` + keyName(gateslot.FarmTransportKey) + ` ssh, start first waits for the listener's SSH forward to hold,
+ since the farm dials and fetches through it; a forward that does not hold is a refusal naming its cause.
+diff --git a/internal/gatecli/pair.go b/internal/gatecli/pair.go
+index 3a772b1de..799763689 100644
+--- a/internal/gatecli/pair.go
++++ b/internal/gatecli/pair.go
+@@ -91,7 +91,7 @@ It refuses a destination that logs in as any other user, root above all.
+ The farm is told to dial that address alone.
+ Without --listen the host ` + keyName(gateslot.FarmListenKey) + ` holds is kept, and a first pairing serves every address of this machine.
+ Under ` + keyName(gateslot.FarmTransportKey) + ` ssh a first pairing serves this machine's loopback alone, which the SSH forward reaches.
+-It creates the hub's farm token when there is none, keeps the lymfarm installed beside lym, writes ` + keyName(gateslot.FarmListenKey) + ` and starts the hub's listener.
++It creates the hub's farm token when there is none, keeps this lym as the farm's server, writes ` + keyName(gateslot.FarmListenKey) + ` and starts the hub's listener.
+ It writes the farm machine's setup script, one per farm machine for every hub on this machine, into the per-user lym state directory and names it.
+ The script does every step there that needs root.
+ pair then logs in to the farm machine over SSH as the farm user and asks which of this hub's packages it holds.
+@@ -126,7 +126,7 @@ type pairSeams struct {
+ 	random io.Reader
+ 	// bind opens a listener on an address, to try whether its port is free.
+ 	bind func(address string) (net.Listener, error)
+-	// farmBinary returns the path of the farm server binary to keep.
++	// farmBinary returns the path of the lym binary to keep as the farm's server.
+ 	farmBinary func() (string, error)
+ 	// startListener starts the hub's farm listener.
+ 	startListener func(location *lymcwd.Location) error
+@@ -146,7 +146,7 @@ func runFarmPair(ctx context.Context, out io.Writer, destination, listenHost str
+ 		seams.bind = func(address string) (net.Listener, error) { return net.Listen("tcp", address) }
+ 	}
+ 	if seams.farmBinary == nil {
+-		seams.farmBinary = selfexec.FarmBinary
++		seams.farmBinary = selfexec.LymBinary
+ 	}
+ 	if seams.startBound == 0 {
+ 		seams.startBound = listenerStartBound
+@@ -188,10 +188,10 @@ func runFarmPair(ctx context.Context, out io.Writer, destination, listenHost str
+ 	const deploy = "; way forward: run `go run ./tools/deploy` in lym's repository, then re-run the same command"
+ 	binary, err := seams.farmBinary()
+ 	if err != nil {
+-		return refuse("cannot locate %s: %v%s", selfexec.FarmBinaryName, err, deploy)
++		return refuse("cannot locate the running lym: %v%s", err, deploy)
+ 	}
+ 	if _, err := os.Stat(binary); err != nil {
+-		return refuse("no farm server at %s: %v%s", binary, err, deploy)
++		return refuse("no lym at %s: %v%s", binary, err, deploy)
+ 	}
+ 	hubName, found := fabricengine.ReadShortname(dirs.Board)
+ 	if !found {
+@@ -669,7 +669,7 @@ trap '[ -z "$partial" ] || rm -f "$partial"' EXIT
+ 
+ # stop prints its cause and exits with the code $2.
+ stop() {
+-	echo "lymfarm: $1" >&2
++	echo "lym farm: $1" >&2
+ 	exit "$2"
+ }
+ 
+@@ -678,7 +678,7 @@ stop() {
+ # It returns 2 when the probe fails on the machine, and 1 when it fails otherwise.
+ probe() {
+ 	local printed
+-	printed=$("$1" "$probe_mode" "${args[@]}")
++	printed=$("$1" "$farm_command" "$probe_mode" "${args[@]}")
+ 	case $? in
+ 	0) [ "$printed" = "$version" ] ;;
+ 	"$machine_exit") return 2 ;;
+@@ -757,11 +757,11 @@ if [ "$installed" != "$sha256" ] && [ -z "$refused" ] && unlocked true; then
+ 		probed=$?
+ 		if [ "$probed" = 0 ]; then
+ 			if unlocked install_fetched; then
+-				exec "$server" "$serve_mode" "${args[@]}" <<<"$pairing"
++				exec "$server" "$farm_command" "$serve_mode" "${args[@]}" <<<"$pairing"
+ 			fi
+ 			uninstalled=1
+ 		elif [ -x "$server" ] || [ -x "$previous" ]; then
+-			echo "lymfarm: the farm server of SHA-256 $sha256 failed its start probe, so an installed one starts instead" >&2
++			echo "lym farm: the farm server of SHA-256 $sha256 failed its start probe, so an installed one starts instead" >&2
+ 		elif [ "$probed" = 2 ]; then
+ 			stop "the machine failed a start probe of $partial; way forward: fix each cause named above, then start the farm again" "$machine_exit"
+ 		fi
+@@ -772,12 +772,12 @@ fi
+ 
+ for binary in "$server" "$previous"; do
+ 	if [ -x "$binary" ] && probe_or_stop "$binary"; then
+-		exec "$binary" "$serve_mode" "${args[@]}" <<<"$pairing"
++		exec "$binary" "$farm_command" "$serve_mode" "${args[@]}" <<<"$pairing"
+ 	fi
+ done
+ 
+ if [ -z "$tried" ] && fetch && probe_or_stop "$partial"; then
+-	mv -f "$partial" "$server" && exec "$server" "$serve_mode" "${args[@]}" <<<"$pairing"
++	mv -f "$partial" "$server" && exec "$server" "$farm_command" "$serve_mode" "${args[@]}" <<<"$pairing"
+ fi
+ [ -z "$uninstalled" ] || stop "the fetched farm server of SHA-256 $sha256 could not be put in place, and the installed one fails its start probe; way forward: free the install directory of whatever blocks the install, then start the farm again" 1
+ [ -z "$fetched" ] || stop "neither the farm server of SHA-256 $sha256 nor an installed one passes its start probe; way forward: fix each cause named above, then start the farm again" 1
+@@ -808,13 +808,14 @@ func renderStartScript(pairing farmwire.Pairing, slots int) string {
+ 		"# and otherwise fetching it when no installed one passes its probe.",
+ 		"set -u",
+ 		"dir=" + quote(pairing.InstallDir),
+-		"server=" + quote(path.Join(pairing.InstallDir, selfexec.FarmBinaryName)),
++		"server=" + quote(path.Join(pairing.InstallDir, lymdirs.FarmServerName)),
+ 		"previous=" + quote(path.Join(pairing.InstallDir, lymdirs.FarmPreviousServerName)),
+ 		"record=" + quote(path.Join(pairing.InstallDir, lymdirs.FarmUpdateRecordName)),
+ 		"lock=" + quote(path.Join(pairing.InstallDir, lymdirs.FarmServerLockName)),
+ 		"sha256=" + quote(pairing.SHA256),
+ 		"version=" + strconv.Itoa(pairing.HandshakeVersion),
+ 		"request=" + quote(farmwire.BootstrapRequest),
++		"farm_command=" + quote(farmwire.FarmCommand),
+ 		"serve_mode=" + quote(farmwire.ServeMode),
+ 		"probe_mode=" + quote(farmwire.ProbeMode),
+ 		"machine_exit=" + strconv.Itoa(farmwire.ProbeMachineExit),
+diff --git a/internal/gatecli/pair_integration_linux_test.go b/internal/gatecli/pair_integration_linux_test.go
+index 7116de3b1..4733a99ba 100644
+--- a/internal/gatecli/pair_integration_linux_test.go
++++ b/internal/gatecli/pair_integration_linux_test.go
+@@ -33,7 +33,6 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/lymdirs"
+ 	"github.com/Knatte18/loomyard/internal/proc"
+ 	"github.com/Knatte18/loomyard/internal/runproc"
+-	"github.com/Knatte18/loomyard/internal/selfexec"
+ 	"github.com/Knatte18/loomyard/internal/shell"
+ 	"github.com/Knatte18/loomyard/internal/standalonestate"
+ 	"github.com/Knatte18/loomyard/internal/testkit/farmkit"
+@@ -95,7 +94,7 @@ type startScriptRig struct {
+ func newStartScriptRig(t *testing.T) startScriptRig {
+ 	t.Helper()
+ 	holdHeavyTree(t, lightTreeUnits)
+-	built, err := os.ReadFile(lymbin.BuildFarm(t))
++	built, err := os.ReadFile(lymbin.Build(t))
+ 	if err != nil {
+ 		t.Fatal(err)
+ 	}
+@@ -134,7 +133,7 @@ func (r startScriptRig) start(t *testing.T, flags ...string) (*exec.Cmd, func()
+ 
+ // installed returns the path of the server the script installs.
+ func (r startScriptRig) installed() string {
+-	return filepath.Join(r.pairing.InstallDir, selfexec.FarmBinaryName)
++	return filepath.Join(r.pairing.InstallDir, lymdirs.FarmServerName)
+ }
+ 
+ // requireInstalled checks that the installed server is the built one and no fetched file is left beside it.
+@@ -526,14 +525,9 @@ func TestFarmPair(t *testing.T) {
+ 	t.Parallel()
+ 	// No farm server answers the pairings, so no run builds anything.
+ 	holdHeavyTree(t, lightTreeUnits)
+-	installLym := func(dir string) string {
+-		path := filepath.Join(dir, "lym")
+-		lymbin.CopyExecutable(t, lymbin.Build(t), path)
+-		return path
+-	}
+-	farm := lymbin.InstallFarm(t, lymbin.BuildFarm(t))
+-	lym := installLym(filepath.Dir(farm))
+-	lymAlone := installLym(t.TempDir())
++	// The pairing sends the running lym as the farm server, so the installed copy is both.
++	farm := lymbin.InstallFarm(t, lymbin.Build(t))
++	lym := farm
+ 
+ 	h := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
+ 	tmuxkit.KillPushersOnCleanup(t, h.Path)
+@@ -548,7 +542,6 @@ func TestFarmPair(t *testing.T) {
+ 	requireRefusal(t, lym, t.TempDir(), "pair", "from a directory inside the hub's worktrees")
+ 	requireRefusal(t, lym, prime, "pair", "lym config gate --set farm.enabled=true")
+ 	setGateKey(t, h, configengine.LayerDefault, gateslot.FarmEnabledKey, "true")
+-	requireRefusal(t, lymAlone, prime, "pair", "go run ./tools/deploy")
+ 	// The envelope escapes the angle brackets of the destination's placeholder, so the text before it is matched.
+ 	requireRefusal(t, lym, prime, "pair", "gate.farm.ssh is empty; way forward: run `lym gate farm pair --ssh ssh://lymfarm@")
+ 	// A destination that logs in as root is refused before pair writes anything, whatever the operator's ssh config says.
+diff --git a/internal/lymdirs/dirs.go b/internal/lymdirs/dirs.go
+index bfbdffd14..f4683de2a 100644
+--- a/internal/lymdirs/dirs.go
++++ b/internal/lymdirs/dirs.go
+@@ -417,7 +417,7 @@ const FarmDirName = "farm"
+ // The token is this machine's alone and the file has mode 0600.
+ const FarmTokenFileName = "token"
+ 
+-// FarmServerBinDirName is the directory under the farm directory that holds the kept farm server binaries.
++// FarmServerBinDirName is the directory under the farm directory that holds the lym binaries kept for the farm's server.
+ // It sits on the calling machine, and each binary is named by its SHA-256.
+ const FarmServerBinDirName = "lymfarm-bin"
+ 
+@@ -529,6 +529,10 @@ const FarmServerPidName = "lymfarm.pid"
+ // A newly started farm server reaches the running one over it.
+ const FarmHandoffSocketName = "handoff.sock"
+ 
++// FarmServerName is the file under the farm's install directory that holds the installed farm server, a lym binary.
++// The server and each run's runner are its farm modes.
++const FarmServerName = "lym"
++
+ // FarmPreviousServerName is the file under the farm's install directory.
+ // It keeps the farm server an update or a start's install replaced.
+ // A start script tries it when the installed server fails its probe.
+diff --git a/internal/lymrelease/doc.go b/internal/lymrelease/doc.go
+index 1647e9d5b..69487b355 100644
+--- a/internal/lymrelease/doc.go
++++ b/internal/lymrelease/doc.go
+@@ -1,9 +1,9 @@
+ // Package lymrelease builds, signs, verifies, stores and installs a release.
+ // A receiver checks a release against a trusted key, so whoever carries it need not be trusted.
+ //
+-// A release is a signed manifest, the two binaries it names by hash, and a tar of the plugin's tracked files.
++// A release is a signed manifest, the lym binary it names by hash, and a tar of the plugin's tracked files.
+ // The manifest names the commit, a serial, the platform (GOOS/GOARCH) and the plugin's marketplace, name and version.
+-// It also names the SHA-256 of lym and of lymfarm, and the plugin tree hash.
++// It also names lym's SHA-256 and the plugin tree hash.
+ // The signature is ed25519 over the manifest's JSON bytes.
+ //
+ // The plugin tree hash is the SHA-256 of a listing with one line per file, sorted by relative path.
+@@ -25,19 +25,18 @@
+ // A machine with neither is not linked.
+ // A release whose probe failed is recorded as refused beside the pin, until the pin changes or another replaces it.
+ //
+-// A machine holds a verified release when the manifest verifies and the installed lym and lymfarm hash to its values.
++// A machine holds a verified release when the manifest verifies and the installed lym hashes to its value.
+ // The plugin counts when Claude Code's installed-plugins record names it at the manifest's version:
+ // its cache version directory must then match the plugin tree hash.
+ // The markers Claude Code itself writes at the top of that directory do not count.
+ // A plugin the record does not name counts as matching, so a skipped plugin leaves the release verified.
+-// A dev build or a later hand deploy changes the installed binaries, so the machine then holds none.
++// A dev build or a later hand deploy changes the installed lym, so the machine then holds none.
+ //
+ // An install probes a new lym before it replaces the installed one, by running `lym quarry probe`.
+ // The probe parses a source file the binary carries and exits non-zero unless the parse is right.
+ // On a pass it answers with a JSON envelope whose commit key holds the build's commit.
+ //
+-// An install replaces these: lym and lymfarm, installed beside each other;
+-// the plugin's cache version directory; and the release directory.
++// An install replaces these: lym, the plugin's cache version directory and the release directory.
+ // It keeps user and hub config, stencils, heddle layers and the credential directory.
+ // It also keeps all state outside the plugin's cache version directory, as a hand deploy does.
+ // It renames lym last, so an install that dies part way leaves a machine that holds no release and installs again.
+diff --git a/internal/lymrelease/holds.go b/internal/lymrelease/holds.go
+index 8af4500a4..ab6aacbdc 100644
+--- a/internal/lymrelease/holds.go
++++ b/internal/lymrelease/holds.go
+@@ -12,9 +12,8 @@ import (
+ // Machine holds the facts of a machine that signs or receives releases.
+ type Machine struct {
+ 	Dirs Dirs
+-	// Lym and Lymfarm are the paths of the installed binaries.
+-	Lym     string
+-	Lymfarm string
++	// Lym is the path of the installed lym binary.
++	Lym string
+ 	// Home is the home directory that holds Claude Code's files.
+ 	Home string
+ 	// Production says the receiving lym is production-stamped, and only such a machine installs releases.
+@@ -28,19 +27,13 @@ type Machine struct {
+ 
+ // Holds reports whether machine has the release of manifest installed.
+ // The manifest must already be verified.
+-// Both installed binaries must hash to the manifest's values.
++// The installed lym must hash to the manifest's value.
+ // The plugin must match its tree hash when Claude Code's record names it, and counts as matching when it does not.
+ // A missing binary or plugin directory is a mismatch, not an error.
+ func Holds(machine Machine, manifest Manifest) (bool, error) {
+-	binaries := []struct{ path, sha256 string }{
+-		{machine.Lym, manifest.LymSHA256},
+-		{machine.Lymfarm, manifest.LymfarmSHA256},
+-	}
+-	for _, binary := range binaries {
+-		matches, err := fileHashesTo(binary.path, binary.sha256)
+-		if err != nil || !matches {
+-			return false, err
+-		}
++	matches, err := fileHashesTo(machine.Lym, manifest.LymSHA256)
++	if err != nil || !matches {
++		return false, err
+ 	}
+ 	installed, err := PluginInstalled(machine.Home, manifest.Plugin)
+ 	if err != nil || !installed {
+diff --git a/internal/lymrelease/holds_test.go b/internal/lymrelease/holds_test.go
+index c39adf21f..4f0bdf639 100644
+--- a/internal/lymrelease/holds_test.go
++++ b/internal/lymrelease/holds_test.go
+@@ -18,11 +18,8 @@ var pluginRef = lymrelease.PluginRef{Marketplace: "loomyard", Name: "ly", Versio
+ 
+ const installedRecord = `{"version":2,"plugins":{"ly@loomyard":[{"version":"1.0.0"}]}}`
+ 
+-// The SHA-256 of the binary contents "lym build" and "lymfarm build".
+-const (
+-	lymBuildSHA256     = "4ba46e3c4bd68fc1c446030f93320a1be83259203b173bd64ea4b3fd785f53ce"
+-	lymfarmBuildSHA256 = "161cdd59aa2530039ae96413333cc275e4771aa9206becff46d806585a594315"
+-)
++// lymBuildSHA256 is the SHA-256 of the binary contents "lym build".
++const lymBuildSHA256 = "4ba46e3c4bd68fc1c446030f93320a1be83259203b173bd64ea4b3fd785f53ce"
+ 
+ func writeFile(t *testing.T, file, content string, mode os.FileMode) {
+ 	t.Helper()
+@@ -81,14 +78,12 @@ func installRelease(t *testing.T) (lymrelease.Machine, lymrelease.Manifest) {
+ 	mirrorTar(t, archive, home)
+ 	writeFile(t, filepath.Join(home, lymrelease.InstalledPluginsPath), installedRecord, 0o644)
+ 
+-	machine := lymrelease.Machine{Lym: filepath.Join(bin, "lym"), Lymfarm: filepath.Join(bin, "lymfarm"), Home: home}
++	machine := lymrelease.Machine{Lym: filepath.Join(bin, "lym"), Home: home}
+ 	writeFile(t, machine.Lym, "lym build", 0o755)
+-	writeFile(t, machine.Lymfarm, "lymfarm build", 0o755)
+ 	manifest := lymrelease.Manifest{
+ 		Plugin:         pluginRef,
+ 		PluginTreeHash: lymrelease.TreeHash(hashed),
+ 		LymSHA256:      lymBuildSHA256,
+-		LymfarmSHA256:  lymfarmBuildSHA256,
+ 	}
+ 	return machine, manifest
+ }
+diff --git a/internal/lymrelease/install.go b/internal/lymrelease/install.go
+index 241df2df2..fbd81fba6 100644
+--- a/internal/lymrelease/install.go
++++ b/internal/lymrelease/install.go
+@@ -19,8 +19,7 @@ import (
+ 
+ // Parts names the files that hold the fetched parts of a release.
+ type Parts struct {
+-	Lym     string
+-	Lymfarm string
++	Lym string
+ 	// Plugin is the tar of the plugin's tracked files.
+ 	Plugin string
+ }
+@@ -80,9 +79,6 @@ func installParts(ctx context.Context, machine Machine, manifest Manifest, signe
+ 	}
+ 	// Removing fails harmlessly once the rename has moved the file.
+ 	defer os.Remove(stagedLym)
+-	if err := checkPart(parts.Lymfarm, manifest.LymfarmSHA256); err != nil {
+-		return err
+-	}
+ 	extracted, err := lymtemp.MkdirTemp("lym-release-plugin-*")
+ 	if err != nil {
+ 		return err
+@@ -105,9 +101,6 @@ func installParts(ctx context.Context, machine Machine, manifest Manifest, signe
+ 	if err := mirrorPlugin(machine.Home, manifest, extracted, pluginFiles); err != nil {
+ 		return err
+ 	}
+-	if err := replaceLymfarm(machine.Lymfarm, parts.Lymfarm, manifest.LymfarmSHA256); err != nil {
+-		return err
+-	}
+ 	if err := storeRelease(machine.Dirs.ReleaseDir(), signed, parts.Plugin); err != nil {
+ 		return err
+ 	}
+@@ -222,23 +215,6 @@ func mirrorPlugin(home string, manifest Manifest, extracted string, files []stri
+ 	return nil
+ }
+ 
+-// replaceLymfarm renames a checked copy of the part over dest, unless dest already hashes to want.
+-func replaceLymfarm(dest, part, want string) error {
+-	matches, err := fileHashesTo(dest, want)
+-	if err != nil || matches {
+-		return err
+-	}
+-	staged, err := stageBinary(part, dest, want)
+-	if err != nil {
+-		return err
+-	}
+-	defer os.Remove(staged)
+-	if err := os.Rename(staged, dest); err != nil {
+-		return fmt.Errorf("install lymfarm: %w", err)
+-	}
+-	return nil
+-}
+-
+ // storeRelease writes the release into the release directory, unless the directory already holds signed.
+ func storeRelease(dir string, signed Signed, tarPath string) error {
+ 	stored, found, err := ReadRelease(dir)
+diff --git a/internal/lymrelease/install_test.go b/internal/lymrelease/install_test.go
+index 829c52497..093a5b549 100644
+--- a/internal/lymrelease/install_test.go
++++ b/internal/lymrelease/install_test.go
+@@ -45,14 +45,13 @@ func newOffer(t *testing.T) *offer {
+ 	bin, home, spool := t.TempDir(), t.TempDir(), t.TempDir()
+ 	o := &offer{
+ 		signer:      ed25519.NewKeyFromSeed(bytes.Repeat([]byte{2}, ed25519.SeedSize)),
+-		parts:       lymrelease.Parts{Lym: filepath.Join(spool, "lym"), Lymfarm: filepath.Join(spool, "lymfarm"), Plugin: filepath.Join(spool, "plugin.tar")},
++		parts:       lymrelease.Parts{Lym: filepath.Join(spool, "lym"), Plugin: filepath.Join(spool, "plugin.tar")},
+ 		archive:     archive,
+ 		probeCommit: offeredCommit,
+ 	}
+ 	o.machine = lymrelease.Machine{
+ 		Dirs:       tempDirs(t),
+ 		Lym:        filepath.Join(bin, "lym"),
+-		Lymfarm:    filepath.Join(bin, "lymfarm"),
+ 		Home:       home,
+ 		Production: true,
+ 		Probe: func(context.Context, string) (string, error) {
+@@ -61,11 +60,9 @@ func newOffer(t *testing.T) *offer {
+ 		},
+ 	}
+ 	writeFile(t, o.machine.Lym, "old lym", 0o755)
+-	writeFile(t, o.machine.Lymfarm, "old lymfarm", 0o755)
+ 	writeFile(t, filepath.Join(home, lymrelease.InstalledPluginsPath), installedRecord, 0o644)
+ 	writeFile(t, filepath.Join(lymrelease.PluginCacheDir(home, pluginRef), "old.md"), "old\n", 0o644)
+ 	writeFile(t, o.parts.Lym, "lym build", 0o644)
+-	writeFile(t, o.parts.Lymfarm, "lymfarm build", 0o644)
+ 	writeFile(t, o.parts.Plugin, string(archive), 0o644)
+ 	o.manifest = lymrelease.Manifest{
+ 		Commit:         offeredCommit,
+@@ -74,7 +71,6 @@ func newOffer(t *testing.T) *offer {
+ 		Plugin:         pluginRef,
+ 		PluginTreeHash: lymrelease.TreeHash(hashed),
+ 		LymSHA256:      lymBuildSHA256,
+-		LymfarmSHA256:  lymfarmBuildSHA256,
+ 	}
+ 	o.signed = o.sign(t, o.manifest)
+ 	o.pin(t, o.signer.Public().(ed25519.PublicKey))
+@@ -121,11 +117,11 @@ func (o *offer) install() error {
+ 	return lymrelease.Install(context.Background(), o.machine, o.signed, o.parts)
+ }
+ 
+-// installedFiles stats the installed binaries and a file of the plugin's cache, to tell a replaced file from a kept one.
++// installedFiles stats the installed lym and a file of the plugin's cache, to tell a replaced file from a kept one.
+ func (o *offer) installedFiles(t *testing.T, more ...string) map[string]fs.FileInfo {
+ 	t.Helper()
+ 	files := map[string]fs.FileInfo{}
+-	for _, file := range append([]string{o.machine.Lym, o.machine.Lymfarm}, more...) {
++	for _, file := range append([]string{o.machine.Lym}, more...) {
+ 		info, err := os.Stat(file)
+ 		if err != nil {
+ 			t.Fatal(err)
+@@ -168,12 +164,12 @@ func assertNoRefusal(t *testing.T, o *offer) {
+ 	}
+ }
+ 
+-// assertNoStagedFile fails when anything but the two installed binaries is left beside them.
++// assertNoStagedFile fails when anything but the installed lym is left beside it.
+ func assertNoStagedFile(t *testing.T, o *offer) {
+ 	t.Helper()
+ 	entries, err := os.ReadDir(filepath.Dir(o.machine.Lym))
+-	if err != nil || len(entries) != 2 {
+-		t.Errorf("the install directory holds %v, %v; want lym and lymfarm alone", entries, err)
++	if err != nil || len(entries) != 1 {
++		t.Errorf("the install directory holds %v, %v; want lym alone", entries, err)
+ 	}
+ }
+ 
+@@ -216,7 +212,6 @@ func TestDecide(t *testing.T) {
+ 		{"DevBuild", func(_ *testing.T, o *offer) { o.machine.Production = false }, lymrelease.DecisionDev, "production deploy"},
+ 		{"Current", func(t *testing.T, o *offer) {
+ 			writeFile(t, o.machine.Lym, "lym build", 0o755)
+-			writeFile(t, o.machine.Lymfarm, "lymfarm build", 0o755)
+ 			mirrorTar(t, o.archive, o.machine.Home)
+ 		}, lymrelease.DecisionCurrent, ""},
+ 		{"Install", func(*testing.T, *offer) {}, lymrelease.DecisionInstall, ""},
+@@ -252,7 +247,6 @@ func TestInstall(t *testing.T) {
+ 		}
+ 		assertHolds(t, o)
+ 		assertContent(t, o.machine.Lym, "lym build")
+-		assertContent(t, o.machine.Lymfarm, "lymfarm build")
+ 		cache := lymrelease.PluginCacheDir(o.machine.Home, pluginRef)
+ 		assertContent(t, filepath.Join(cache, "SKILL.md"), "skill\n")
+ 		stored, found, err := lymrelease.ReadRelease(o.machine.Dirs.ReleaseDir())
+@@ -275,7 +269,6 @@ func TestInstall(t *testing.T) {
+ 		t.Parallel()
+ 		o := newOffer(t)
+ 		o.storeSerial(t, offeredSerial-1)
+-		writeFile(t, o.machine.Lymfarm, "lymfarm build", 0o755)
+ 		mirrorTar(t, o.archive, o.machine.Home)
+ 		kept := o.installedFiles(t, filepath.Join(lymrelease.PluginCacheDir(o.machine.Home, pluginRef), "SKILL.md"))
+ 		delete(kept, o.machine.Lym)
+@@ -378,7 +371,6 @@ func TestInstall(t *testing.T) {
+ 		content string
+ 	}{
+ 		{"LymDiffers", func(parts lymrelease.Parts) string { return parts.Lym }, "another build"},
+-		{"LymfarmDiffers", func(parts lymrelease.Parts) string { return parts.Lymfarm }, "another build"},
+ 		// An empty tar unpacks to a tree with no file.
+ 		{"PluginDiffers", func(parts lymrelease.Parts) string { return parts.Plugin }, string(make([]byte, 1024))},
+ 		{"PluginEntryLeavesItsDirectory", func(parts lymrelease.Parts) string { return parts.Plugin }, escaping.String()},
+diff --git a/internal/lymrelease/manifest.go b/internal/lymrelease/manifest.go
+index 315aa1a8c..581f797a6 100644
+--- a/internal/lymrelease/manifest.go
++++ b/internal/lymrelease/manifest.go
+@@ -22,12 +22,11 @@ type Manifest struct {
+ 	Commit string `json:"commit"`
+ 	// Serial orders releases, a higher one being newer.
+ 	Serial uint64 `json:"serial"`
+-	// Platform is the GOOS/GOARCH the binaries are built for.
++	// Platform is the GOOS/GOARCH lym is built for.
+ 	Platform string    `json:"platform"`
+ 	Plugin   PluginRef `json:"plugin"`
+-	// LymSHA256 and LymfarmSHA256 are the binaries' SHA-256 in hex.
+-	LymSHA256     string `json:"lym_sha256"`
+-	LymfarmSHA256 string `json:"lymfarm_sha256"`
++	// LymSHA256 is the lym binary's SHA-256 in hex.
++	LymSHA256 string `json:"lym_sha256"`
+ 	// PluginTreeHash covers the plugin's tracked files: their paths, git modes and contents.
+ 	PluginTreeHash string `json:"plugin_tree_hash"`
+ }
+diff --git a/internal/lymrelease/manifest_test.go b/internal/lymrelease/manifest_test.go
+index 845cec025..e12f33943 100644
+--- a/internal/lymrelease/manifest_test.go
++++ b/internal/lymrelease/manifest_test.go
+@@ -32,7 +32,6 @@ func TestSignAndVerify(t *testing.T) {
+ 		Platform:       lymrelease.ThisPlatform(),
+ 		Plugin:         lymrelease.PluginRef{Marketplace: "market", Name: "plugin", Version: "1.2.3"},
+ 		LymSHA256:      "1111",
+-		LymfarmSHA256:  "2222",
+ 		PluginTreeHash: "3333",
+ 	}
+ 	signed, err := lymrelease.Sign(manifest, private)
+diff --git a/internal/selfexec/binary.go b/internal/selfexec/binary.go
+index 1335d8fe4..b6ff6fb56 100644
+--- a/internal/selfexec/binary.go
++++ b/internal/selfexec/binary.go
+@@ -1,42 +1,13 @@
+-// binary.go resolves the path of the running lym binary for a command that another process runs later,
+-// and the path of the farm server binary installed beside it.
++// binary.go resolves the path of the running lym binary for a command that another process runs later.
+ 
+ package selfexec
+ 
+ import (
+ 	"errors"
+ 	"os"
+-	"path/filepath"
+-	"runtime"
+ 	"testing"
+ )
+ 
+-// FarmBinaryName is the file name of the farm server program, without a platform's executable suffix.
+-const FarmBinaryName = "lymfarm"
+-
+-// FarmBinary returns the path of the farm server binary installed beside the running lym binary.
+-// It does not check that the file exists.
+-// Under go test it returns ErrTestBinary.
+-func FarmBinary() (string, error) {
+-	return ResolveFarmBinary(os.Executable)
+-}
+-
+-// ResolveFarmBinary returns the farm server binary's path beside the lym binary that executable resolves.
+-// On Windows the file name ends in `.exe`.
+-// It does not check that the file exists.
+-// It returns ErrTestBinary when executable names the running test binary, and a resolve error as it is.
+-func ResolveFarmBinary(executable func() (string, error)) (string, error) {
+-	lym, err := ResolveLymBinary(executable)
+-	if err != nil {
+-		return "", err
+-	}
+-	name := FarmBinaryName
+-	if runtime.GOOS == "windows" {
+-		name += ".exe"
+-	}
+-	return filepath.Join(filepath.Dir(lym), name), nil
+-}
+-
+ // ErrTestBinary refuses a resolved path that names the running test binary.
+ var ErrTestBinary = errors.New("selfexec: the binary is the running go test binary, which no pinned or spawned lym command may run")
+ 
+diff --git a/internal/selfexec/binary_test.go b/internal/selfexec/binary_test.go
+index 38f4b4e83..cb142d04d 100644
+--- a/internal/selfexec/binary_test.go
++++ b/internal/selfexec/binary_test.go
+@@ -5,8 +5,6 @@ package selfexec_test
+ import (
+ 	"errors"
+ 	"os"
+-	"path/filepath"
+-	"runtime"
+ 	"testing"
+ 
+ 	"github.com/Knatte18/loomyard/internal/selfexec"
+@@ -50,19 +48,3 @@ func TestResolveLymBinary(t *testing.T) {
+ 		})
+ 	}
+ }
+-
+-func TestResolveFarmBinary(t *testing.T) {
+-	tiergate.Require(t, 0)
+-	t.Parallel()
+-	lym := filepath.Join("opt", "lym", "bin", "lym")
+-	want := filepath.Join("opt", "lym", "bin", "lymfarm")
+-	if runtime.GOOS == "windows" {
+-		want += ".exe"
+-	}
+-
+-	path, err := selfexec.ResolveFarmBinary(func() (string, error) { return lym, nil })
+-
+-	if path != want || err != nil {
+-		t.Errorf("ResolveFarmBinary() = %q, %v; want %q, nil", path, err, want)
+-	}
+-}
+diff --git a/internal/selfexec/doc.go b/internal/selfexec/doc.go
+index 284b7f06a..be166abe5 100644
+--- a/internal/selfexec/doc.go
++++ b/internal/selfexec/doc.go
+@@ -11,9 +11,6 @@
+ // ResolveLymBinary applies the same refusal to an injectable lookup, so a test's stand-in path still passes.
+ // A lookup that only reads the binary, such as a build identity or a commit label, calls os.Executable itself.
+ //
+-// The farm server is a program of its own, installed beside lym.
+-// FarmBinaryName names it once, and FarmBinary finds it in the directory of the binary LymBinary names.
+-//
+ // New resolves the process's executable path once and records that path with the file's identity.
+ // Check re-stats the recorded path and never re-resolves it.
+ // This is because on Linux a replaced binary's /proc/self/exe names a deleted file.
+diff --git a/internal/testkit/farmkit/farmkit.go b/internal/testkit/farmkit/farmkit.go
+index 4a02805b6..53db6be74 100644
+--- a/internal/testkit/farmkit/farmkit.go
++++ b/internal/testkit/farmkit/farmkit.go
+@@ -293,7 +293,7 @@ func ConnectFarm[P any](
+ 			t.Logf("farm server stderr:\n%s", stderr)
+ 		}
+ 	})
+-	argv := append([]string{binary, "serve", "-test-root", testRoot, farmwire.SlotsFlag, strconv.Itoa(slots)}, ProbeFlags(t)...)
++	argv := append([]string{binary, farmwire.FarmCommand, farmwire.ServeMode, "-test-root", testRoot, farmwire.SlotsFlag, strconv.Itoa(slots)}, ProbeFlags(t)...)
+ 	server := serve(t, argv, Pairing(t, Token, filepath.Dir(binary), opts.Addr), stderr)
+ 	WaitState(t, opts.Paths, func(s farmlisten.State) bool { return len(s.Farms) == 1 })
+ 	return Farm[P]{Paths: opts.Paths, Server: server, TestRoot: testRoot}
+diff --git a/internal/testkit/lymbin/lymbin.go b/internal/testkit/lymbin/lymbin.go
+index cfebed79e..0a4316e8c 100644
+--- a/internal/testkit/lymbin/lymbin.go
++++ b/internal/testkit/lymbin/lymbin.go
+@@ -1,11 +1,11 @@
+ // Package lymbin builds the `lym` binary from `./cmd/lym` for `integration`, `tmux` and `llm` tests.
+-// It also builds and starts the farm server `lymfarm` for tests.
++// It also installs and starts that binary as the farm server, `lym farm serve`, for tests.
+ //
+ // It is exempt from the Testkit Invariant's spawn-import rule, within these bounds.
+-// It runs the `go build` of ./cmd/lym and of ./cmd/lymfarm.
++// It runs the `go build` of ./cmd/lym.
+ // It runs the built `lym` under group kill.
+ // It approves a tenter config directory with a copy of `lym` named `tenter`, on a pseudo-terminal and under group kill.
+-// It starts a built `lymfarm` or its start script and ends it at cleanup.
++// It starts an installed farm server or its start script and ends it at cleanup.
+ // That start runs in an unprivileged user and mount namespace, or as the test's own user with no capability.
+ // A test binary builds `lym` at most once.
+ // Without ldflags it skips the build when `gateslot.PrebuiltLymEnv` names a gate-run binary built from the same tree.
+@@ -29,9 +29,9 @@ import (
+ 	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
++	"github.com/Knatte18/loomyard/internal/lymdirs"
+ 	"github.com/Knatte18/loomyard/internal/lymtemp"
+ 	"github.com/Knatte18/loomyard/internal/proc"
+-	"github.com/Knatte18/loomyard/internal/selfexec"
+ 	"github.com/Knatte18/loomyard/internal/testkit/scankit"
+ )
+ 
+@@ -249,43 +249,8 @@ func PutFirstOnPath(t *testing.T) {
+ 	t.Setenv("PATH", dir+string(os.PathListSeparator)+os.Getenv("PATH"))
+ }
+ 
+-// farmBuild is the one cached build of the farm server, for the life of the test binary.
+-var farmBuild buildResult
+-
+-// BuildFarm returns the farm server binary, built static from `./cmd/lymfarm` at most once per test binary.
+-// The binary outlives the calling test.
+-func BuildFarm(tb testing.TB) string {
+-	tb.Helper()
+-	farmBuild.once.Do(func() {
+-		farmBuild.path, farmBuild.err = compileFarm()
+-	})
+-	if farmBuild.err != nil {
+-		tb.Fatalf("%v", farmBuild.err)
+-	}
+-	return farmBuild.path
+-}
+-
+-// compileFarm builds the farm server into a fresh temp directory, with CGO_ENABLED=0 and -trimpath.
+-func compileFarm() (string, error) {
+-	dir, err := lymtemp.MkdirTemp("lymbin-")
+-	if err != nil {
+-		return "", err
+-	}
+-	root, err := scankit.ModuleRoot()
+-	if err != nil {
+-		return "", fmt.Errorf("lymbin: locate the module root: %w", err)
+-	}
+-	bin := filepath.Join(dir, selfexec.FarmBinaryName)
+-	cmd := exec.Command("go", "build", "-trimpath", "-o", bin, "./cmd/lymfarm")
+-	cmd.Dir = root
+-	cmd.Env = append(os.Environ(), "CGO_ENABLED=0")
+-	if out, err := cmd.CombinedOutput(); err != nil {
+-		return "", fmt.Errorf("go build ./cmd/lymfarm: %w\n%s", err, out)
+-	}
+-	return bin, nil
+-}
+-
+-// InstallFarm copies the farm server binary bin into a fresh temp install directory and returns the installed path.
++// InstallFarm copies the lym binary bin into a fresh temp install directory as the farm server and returns its path.
++// The copy takes the name a farm's install directory gives the server.
+ // The directory's path is short, so the server's handoff socket in it stays within the system's limit.
+ func InstallFarm(tb testing.TB, bin string) string {
+ 	tb.Helper()
+@@ -294,7 +259,7 @@ func InstallFarm(tb testing.TB, bin string) string {
+ 		tb.Fatal(err)
+ 	}
+ 	tb.Cleanup(func() { os.RemoveAll(dir) })
+-	installed := filepath.Join(dir, filepath.Base(bin))
++	installed := filepath.Join(dir, lymdirs.FarmServerName)
+ 	CopyExecutable(tb, bin, installed)
+ 	return installed
+ }
+diff --git a/pattern/PATTERN-cli-cobra.md b/pattern/PATTERN-cli-cobra.md
+index 801879557..8a95b5927 100644
+--- a/pattern/PATTERN-cli-cobra.md
++++ b/pattern/PATTERN-cli-cobra.md
+@@ -1,6 +1,6 @@
+ # PATTERN-cli-cobra
+ 
+-Adding or wiring a CLI module: a cobra subtree under one root in `cmd/lym/main.go`; standalone wiring only through `internal/cliwire`; the farm server `cmd/lymfarm` (new) is the one other program.
++Adding or wiring a CLI module: a cobra subtree under one root in `cmd/lym/main.go`; standalone wiring only through `internal/cliwire`; the gate farm server's modes, `lym farm` (new), run ahead of that root.
+ 
+ ## Cobra subtree
+ 
+@@ -38,10 +38,15 @@ Every lym CLI module is a cobra subtree assembled under one root in `cmd/lym/mai
+   Without it, an operator verb on a terminal prints its readable summary.
+   A command's own local `--envelope` flag, such as `lym creel read`, shadows it.
+ 
+-`cmd/lymfarm` is the farm server's own program.
+-It parses its own flags and mounts no cobra tree,
+-so `newRoot`'s checks do not walk it and `cmd/lym/registration_test.go` names no package of it.
+-The rule's set of programs is held by review; no test enforces it.
++`lym farm <mode>` runs the gate farm server's modes, such as `lym farm serve`, on the farm machine.
++`main` in `cmd/lym/main.go` runs them from `cmd/lym/farm.go` for a first argument `farm`, before `newRoot` is built:
++the farm machine holds no hub, and the run mode runs as the init of a PID namespace.
++The modes parse their own flags and mount no cobra tree,
++so none of the root's hooks, flags, log setup or exit steps run there, and `newRoot`'s checks do not walk them.
++`main` runs the bare `serve` and `--probe` modes the same way,
++since a farm server of the separate `lymfarm` program lym replaced probes and restarts a lym it takes as an update so.
++A farm server of lym restarts in the bare `serve` form too, so a `lymfarm` binary it puts back still starts.
++That lym is the one program is held by review; no test enforces it.
+ 
+ `lym tenter` is tenter's own command, from the tenter module's `cli` package, and no lym module.
+ `main` in `cmd/lym/main.go` runs it for a first argument `tenter`, before `newRoot` is built,
+diff --git a/pattern/PATTERN-gate-farm.md b/pattern/PATTERN-gate-farm.md
+index ea8b2b426..ced5399d0 100644
+--- a/pattern/PATTERN-gate-farm.md
++++ b/pattern/PATTERN-gate-farm.md
+@@ -10,7 +10,7 @@ Rule: Sending a gate tier run to a farm: only via `farmlisten` and `farmserve` o
+ Each clause below names what holds it.
+ 
+ - Only via `farmlisten` and `farmserve` over `farmwire`: `TestFarmRunRoute` in `internal/farmwire` holds it.
+-  Besides the two ends and the farm's program, its allowed list admits the packages that take part in the route:
++  Besides the two ends and `cmd/lym`, which runs the farm's modes, its allowed list admits the packages that take part in the route:
+   `internal/gatecli` asks for a run, `internal/gateslot` holds the lease and talks to the listener,
+   and `internal/testkit/farmkit` drives both ends in tests.
+ - `/run` masked: `TestFarmRunRoute` also holds that the runner's default mount steps mask `/run`.
+diff --git a/pattern/PATTERN-test-isolation.md b/pattern/PATTERN-test-isolation.md
+index a4de7f5e2..cf5908837 100644
+--- a/pattern/PATTERN-test-isolation.md
++++ b/pattern/PATTERN-test-isolation.md
+@@ -189,14 +189,13 @@ The kits that hold one, such as `shedfake`, predate it and last until a sweep re
+ - No non-test file under `internal/testkit/` imports `os/exec`, `internal/gitexec` or `internal/gitkit`.
+   None imports `internal/hubforge`, `internal/testkit/lymbin`, `internal/testkit/tmuxkit` or `internal/testkit/llmkit`.
+   - `internal/testkit/lymbin` is exempt from the `os/exec` ban alone.
+-    The exemption covers `go build` of `./cmd/lym` and of `./cmd/lymfarm`, running the built `lym` under group kill,
+-    and starting a built `lymfarm` or its start script, ended at cleanup:
++    The exemption covers `go build` of `./cmd/lym`, running the built `lym` under group kill,
++    and starting an installed `lym` as the farm server, or its start script, ended at cleanup:
+     in an unprivileged user and mount namespace, or as the test's own user with no capability.
+     It builds `lym` at most once per test binary and per ldflags, or returns the binary `gateslot.PrebuiltLymEnv` names.
+-    It builds `lymfarm` at most once per test binary.
+     A gate run builds the `lym` binary once for every package of a tagged run.
+     A test starts a farm server or its start script only through `lymbin.StartFarm` or `lymbin.StartUnprivilegedFarm`.
+-    A `farmserve` test may start the runner mode `lymfarm run` from `lymbin.BuildFarm` itself,
++    A `farmserve` test may start the runner mode `lym farm run` from `lymbin.Build` itself,
+     or through the `runSession` under test, and ends it at cleanup.
+     Banning its import keeps the kit-on-kit exemption from handing another kit a transitive `go build`.
+   - `internal/testkit/tmuxkit` is also exempt from the `os/exec` ban alone, bounded to these uses:
+diff --git a/tools/deploy/build_test.go b/tools/deploy/build_test.go
+deleted file mode 100644
+index fc76395ad..000000000
+--- a/tools/deploy/build_test.go
++++ /dev/null
+@@ -1,38 +0,0 @@
+-// build_test.go runs the deploy's go build of the farm server and reads the built binary's settings.
+-
+-package main
+-
+-import (
+-	"debug/buildinfo"
+-	"path/filepath"
+-	"runtime/debug"
+-	"slices"
+-	"testing"
+-
+-	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+-	"github.com/Knatte18/loomyard/tools/internal/devbin"
+-)
+-
+-// TestBuildCommand_FarmIsStatic verifies the farm server is built without cgo.
+-func TestBuildCommand_FarmIsStatic(t *testing.T) {
+-	tiergate.Require(t, 1)
+-	t.Parallel()
+-	root, err := devbin.RepoRoot()
+-	if err != nil {
+-		t.Fatal(err)
+-	}
+-	farm := programs(false)[0]
+-	out := filepath.Join(t.TempDir(), farm.name)
+-
+-	if output, err := buildCommand(root, out, "", farm).CombinedOutput(); err != nil {
+-		t.Fatalf("go build %s: %v\n%s", farm.pkg, err, output)
+-	}
+-
+-	info, err := buildinfo.ReadFile(out)
+-	if err != nil {
+-		t.Fatal(err)
+-	}
+-	if !slices.Contains(info.Settings, debug.BuildSetting{Key: "CGO_ENABLED", Value: "0"}) {
+-		t.Errorf("settings of %s = %v; want CGO_ENABLED=0", info.Path, info.Settings)
+-	}
+-}
+diff --git a/tools/deploy/doc.go b/tools/deploy/doc.go
+index a9671cf56..b8927b12f 100644
+--- a/tools/deploy/doc.go
++++ b/tools/deploy/doc.go
+@@ -4,16 +4,16 @@
+ // it puts the checked-out, committed code into production in one step.
+ // It refuses a dirty working tree or a HEAD that is not pushed to origin/main;
+ // it mirrors every installed loomyard plugin's git-tracked files into the Claude Code plugin cache,
+-// and it builds lymfarm, the static farm server, and then lym into the Go bin dir (`go env GOBIN`, else GOPATH/bin).
+-// lymfarm is installed first, so an installed lym never finds an older lymfarm beside it.
++// and it builds lym into the Go bin dir (`go env GOBIN`, else GOPATH/bin).
+ // Outside macOS the production lym is linked statically,
+ // so it runs on a machine whose C library differs from the builder's.
+-// Every deploy installs a binary by building it beside its target and renaming it over the target,
++// A gate farm machine runs it as its farm server.
++// Every deploy installs lym by building it beside its target and renaming it over the target,
+ // so a process starting it while it deploys never finds the file open for writing.
+ // No pointer on origin records the deployed commit, since machines take a new build at different times.
+ //
+ // On a machine that holds a release key, a production deploy also signs a release:
+-// a manifest naming the commit, the binaries' digests and the `ly` plugin's tree hash, with the plugin's files.
++// a manifest naming the commit, lym's digest and the `ly` plugin's tree hash, with the plugin's files.
+ // The key is the release's authority.
+ // A linked machine that pinned its public half installs the release its farm listener is offered.
+ // The deploy then brings the farm listener of each hub whose farm is on onto the new lym.
+@@ -21,10 +21,10 @@
+ // A machine without a key writes no release.
+ //
+ // -dev (deploy-dev / deploy-dev.cmd) builds the working tree as-is for internal tests:
+-// it writes lymfarm and lym into <repoRoot>/.dev-bin (see tools/internal/devbin) and touches nothing else.
++// it writes lym into <repoRoot>/.dev-bin (see tools/internal/devbin) and touches nothing else.
+ //
+-//	go run ./tools/deploy        # production: plugins + lymfarm and lym into the Go bin dir
+-//	go run ./tools/deploy -dev   # dev: lymfarm and lym into <repoRoot>/.dev-bin
++//	go run ./tools/deploy        # production: plugins + lym into the Go bin dir
++//	go run ./tools/deploy -dev   # dev: lym into <repoRoot>/.dev-bin
+ //
+ // Run it from anywhere — it locates the module root itself.
+ package main
+diff --git a/tools/deploy/main.go b/tools/deploy/main.go
+index 1308baf00..7475c744b 100644
+--- a/tools/deploy/main.go
++++ b/tools/deploy/main.go
+@@ -1,4 +1,4 @@
+-// main.go builds and installs the binaries, mirrors the plugins and gates a production deploy.
++// main.go builds and installs lym, mirrors the plugins and gates a production deploy.
+ 
+ package main
+ 
+@@ -15,7 +15,6 @@ import (
+ 	"strings"
+ 
+ 	"github.com/Knatte18/loomyard/internal/lymrelease"
+-	"github.com/Knatte18/loomyard/internal/selfexec"
+ 	"github.com/Knatte18/loomyard/tools/internal/devbin"
+ )
+ 
+@@ -81,8 +80,10 @@ func run(dev bool) error {
+ 	if dev {
+ 		ldflags = "-X github.com/Knatte18/loomyard/internal/buildinfo.Channel=dev"
+ 	}
+-	err = installPrograms(destDir, programs(dev), func(program buildProgram, out string) error {
+-		fmt.Printf("Building %s @ %s -> %s\n", program.name, tag, filepath.Join(destDir, program.name))
++	program := lymProgram(dev)
++	dest := filepath.Join(destDir, program.name)
++	err = installBinary(dest, func(out string) error {
++		fmt.Printf("Building %s @ %s -> %s\n", program.name, tag, dest)
+ 		build := buildCommand(root, out, ldflags, program)
+ 		build.Stdout, build.Stderr = os.Stdout, os.Stderr
+ 		if err := build.Run(); err != nil {
+@@ -93,15 +94,11 @@ func run(dev bool) error {
+ 	if err != nil {
+ 		return err
+ 	}
+-
+-	for _, program := range programs(dev) {
+-		dest := filepath.Join(destDir, program.name)
+-		info, err := os.Stat(dest)
+-		if err != nil {
+-			return fmt.Errorf("stat built binary: %w", err)
+-		}
+-		fmt.Printf("Deployed %s @ %s  (%d KB)  %s\n", program.name, tag, info.Size()/1024, dest)
++	info, err := os.Stat(dest)
++	if err != nil {
++		return fmt.Errorf("stat built binary: %w", err)
+ 	}
++	fmt.Printf("Deployed %s @ %s  (%d KB)  %s\n", program.name, tag, info.Size()/1024, dest)
+ 
+ 	if dev {
+ 		return nil
+@@ -119,7 +116,7 @@ func run(dev bool) error {
+ 		return nil
+ 	}
+ 	if err := writeRelease(root, releaseDirs, destDir, hubs); err != nil {
+-		return fmt.Errorf("the binaries are installed and no release is written: %w", err)
++		return fmt.Errorf("lym is installed and no release is written: %w", err)
+ 	}
+ 	startListeners(os.Stdout, hubs, func(dir string, argv []string) (string, error) {
+ 		start := exec.Command(filepath.Join(destDir, name), argv...)
+@@ -130,7 +127,7 @@ func run(dev bool) error {
+ 	return nil
+ }
+ 
+-// buildProgram is one program the deploy installs: its main package, installed file name and CGO_ENABLED value.
++// buildProgram is the program the deploy installs: its main package, installed file name and CGO_ENABLED value.
+ // A program with build tags is built with them and with -trimpath, and its link flags follow the deploy's own.
+ type buildProgram struct {
+ 	pkg        string
+@@ -147,9 +144,9 @@ const (
+ 	staticLinkFlags = "-linkmode external -extldflags -static"
+ )
+ 
+-// programs returns the programs a deploy installs, in install order; dev selects the dev build of each.
+-// The farm server comes first, so an installed lym never finds an older farm server beside it.
+-func programs(dev bool) []buildProgram {
++// lymProgram returns the lym build a deploy installs; dev selects the dev build.
++// The production build also serves as the gate farm's server, which runs it on a machine whose C library may differ.
++func lymProgram(dev bool) buildProgram {
+ 	// lym links quarry's tree-sitter grammars through cgo, so cgo is pinned on:
+ 	// an environment that has disabled it must fail at the compiler, not produce a binary silently missing that linkage.
+ 	lym := buildProgram{pkg: "./cmd/lym", name: binaryName(), cgoEnabled: "1"}
+@@ -157,11 +154,7 @@ func programs(dev bool) []buildProgram {
+ 	if !dev && runtime.GOOS != "darwin" {
+ 		lym.buildTags, lym.linkFlags = staticBuildTags, staticLinkFlags
+ 	}
+-	return []buildProgram{
+-		// The farm server is static, so it needs no C library on the farm machine.
+-		{pkg: "./cmd/lymfarm", name: farmBinaryName(), cgoEnabled: "0"},
+-		lym,
+-	}
++	return lym
+ }
+ 
+ // buildCommand returns the `go build` of program in the module at root, writing the binary to out.
+@@ -179,19 +172,6 @@ func buildCommand(root, out, ldflags string, program buildProgram) *exec.Cmd {
+ 	return build
+ }
+ 
+-// installPrograms installs each of progs into destDir in order, and stops at the first one that fails.
+-func installPrograms(destDir string, progs []buildProgram, build func(program buildProgram, out string) error) error {
+-	for _, program := range progs {
+-		err := installBinary(filepath.Join(destDir, program.name), func(out string) error {
+-			return build(program, out)
+-		})
+-		if err != nil {
+-			return err
+-		}
+-	}
+-	return nil
+-}
+-
+ // installBinary has build write the binary to a temporary file beside dest and renames it over dest,
+ // so a process starting or running the old binary never finds dest open for writing, which exec refuses with ETXTBSY.
+ // The rename stays on dest's filesystem, where it replaces the directory entry at once,
+@@ -217,13 +197,6 @@ func binaryName() string {
+ 	return "lym"
+ }
+ 
+-func farmBinaryName() string {
+-	if runtime.GOOS == "windows" {
+-		return selfexec.FarmBinaryName + ".exe"
+-	}
+-	return selfexec.FarmBinaryName
+-}
+-
+ // dirtyError refuses a production deploy from a working tree with any change git reports:
+ // production must be exactly a commit.
+ func dirtyError(porcelain string) error {
+diff --git a/tools/deploy/main_test.go b/tools/deploy/main_test.go
+index 5d0d7126a..de1976f19 100644
+--- a/tools/deploy/main_test.go
++++ b/tools/deploy/main_test.go
+@@ -237,66 +237,8 @@ func declaresExportedVar(file *ast.File, name string) bool {
+ 	return false
+ }
+ 
+-// TestInstallPrograms_WritesTheFarmFirstAndStopsOnAFailedBuild verifies the programs a deploy installs and their order.
+-// A failed farm build leaves lym unbuilt.
+-func TestInstallPrograms_WritesTheFarmFirstAndStopsOnAFailedBuild(t *testing.T) {
+-	tiergate.Require(t, 0)
+-	t.Parallel()
+-	farm, lym := "lymfarm", "lym"
+-	if runtime.GOOS == "windows" {
+-		farm, lym = "lymfarm.exe", "lym.exe"
+-	}
+-	buildErr := errors.New("build failed")
+-	tests := []struct {
+-		name      string
+-		farmErr   error
+-		wantErr   error
+-		wantBuilt []string
+-		wantFiles []string
+-	}{
+-		{"BothBuild", nil, nil, []string{farm + " 0", lym + " 1"}, []string{lym, farm}},
+-		{"TheFarmBuildFails", buildErr, buildErr, []string{farm + " 0"}, nil},
+-	}
+-	for _, tt := range tests {
+-		t.Run(tt.name, func(t *testing.T) {
+-			t.Parallel()
+-			dir := t.TempDir()
+-			var built []string
+-
+-			err := installPrograms(dir, programs(false), func(program buildProgram, out string) error {
+-				built = append(built, program.name+" "+program.cgoEnabled)
+-				if err := os.WriteFile(out, []byte("new"), 0o755); err != nil {
+-					return err
+-				}
+-				if program.name == farm {
+-					return tt.farmErr
+-				}
+-				return nil
+-			})
+-
+-			if !errors.Is(err, tt.wantErr) {
+-				t.Errorf("installPrograms() error = %v; want %v", err, tt.wantErr)
+-			}
+-			if !slices.Equal(built, tt.wantBuilt) {
+-				t.Errorf("built = %q; want %q", built, tt.wantBuilt)
+-			}
+-			entries, err := os.ReadDir(dir)
+-			if err != nil {
+-				t.Fatal(err)
+-			}
+-			var files []string
+-			for _, entry := range entries {
+-				files = append(files, entry.Name())
+-			}
+-			if !slices.Equal(files, tt.wantFiles) {
+-				t.Errorf("destination = %q; want %q", files, tt.wantFiles)
+-			}
+-		})
+-	}
+-}
+-
+ // TestBuildCommand_ProductionLymLinksStatically verifies the build flags that link the production lym statically.
+-// It also verifies that the dev lym and the farm server carry none of them.
++// It also verifies that the dev lym carries none of them.
+ // It checks the flags only: that the static lym parses source on an older userland is checked by hand.
+ // That check runs on a machine with a container tool, in the image buildpack-deps:bullseye-scm.
+ // The image is an older userland that holds the git the query needs.
+@@ -319,26 +261,17 @@ func TestBuildCommand_ProductionLymLinksStatically(t *testing.T) {
+ 	tests := []struct {
+ 		name     string
+ 		dev      bool
+-		pkg      string
+ 		wantArgs []string
+ 		wantCgo  string
+ 	}{
+-		{"ProductionLym", false, "./cmd/lym", productionArgs, "CGO_ENABLED=1"},
+-		{"DevLym", true, "./cmd/lym",
+-			[]string{"go", "build", "-o", "out", "-ldflags", stamp, "./cmd/lym"}, "CGO_ENABLED=1"},
+-		{"ProductionFarm", false, "./cmd/lymfarm",
+-			[]string{"go", "build", "-o", "out", "-ldflags", stamp, "./cmd/lymfarm"}, "CGO_ENABLED=0"},
++		{"ProductionLym", false, productionArgs, "CGO_ENABLED=1"},
++		{"DevLym", true, []string{"go", "build", "-o", "out", "-ldflags", stamp, "./cmd/lym"}, "CGO_ENABLED=1"},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+-			progs := programs(tt.dev)
+-			i := slices.IndexFunc(progs, func(p buildProgram) bool { return p.pkg == tt.pkg })
+-			if i < 0 {
+-				t.Fatalf("programs(%t) holds no %s", tt.dev, tt.pkg)
+-			}
+ 
+-			build := buildCommand("", "out", stamp, progs[i])
++			build := buildCommand("", "out", stamp, lymProgram(tt.dev))
+ 
+ 			if !slices.Equal(build.Args, tt.wantArgs) {
+ 				t.Errorf("argv = %q; want %q", build.Args, tt.wantArgs)
+diff --git a/tools/deploy/release.go b/tools/deploy/release.go
+index 1ad5c2d0a..5ca5d3abd 100644
+--- a/tools/deploy/release.go
++++ b/tools/deploy/release.go
+@@ -98,7 +98,6 @@ type releaseInput struct {
+ 	platform       string
+ 	plugin         lymrelease.PluginRef
+ 	lymSHA256      string
+-	lymfarmSHA256  string
+ 	pluginTreeHash string
+ 	// releaseSerial is the serial the release directory's manifest names, 0 when it holds none.
+ 	releaseSerial uint64
+@@ -140,12 +139,11 @@ func signRelease(in releaseInput) (lymrelease.Signed, error) {
+ 		Platform:       in.platform,
+ 		Plugin:         in.plugin,
+ 		LymSHA256:      in.lymSHA256,
+-		LymfarmSHA256:  in.lymfarmSHA256,
+ 		PluginTreeHash: in.pluginTreeHash,
+ 	}, in.key)
+ }
+ 
+-// writeRelease signs a release of the commit checked out at root and of the binaries installed in destDir.
++// writeRelease signs a release of the commit checked out at root and of the lym installed in destDir.
+ // It writes the release into the release directory of dirs.
+ func writeRelease(root string, dirs lymrelease.Dirs, destDir string, hubs []hubFarm) error {
+ 	in := releaseInput{now: time.Now(), platform: lymrelease.ThisPlatform(), hubs: hubs}
+@@ -199,9 +197,6 @@ func writeRelease(root string, dirs lymrelease.Dirs, destDir string, hubs []hubF
+ 	if in.lymSHA256, err = lymrelease.FileSHA256(lym); err != nil {
+ 		return fmt.Errorf("hash the installed lym: %w", err)
+ 	}
+-	if in.lymfarmSHA256, err = lymrelease.FileSHA256(filepath.Join(destDir, farmBinaryName())); err != nil {
+-		return fmt.Errorf("hash the installed lymfarm: %w", err)
+-	}
+ 	if in.releaseSerial, _, err = lymrelease.ReleaseSerial(dirs.ReleaseDir()); err != nil {
+ 		return err
+ 	}
