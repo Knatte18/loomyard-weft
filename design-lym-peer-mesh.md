@@ -6,6 +6,8 @@
 
 A gate farm today is a separate server, `lymfarm`, that a hub's machine pairs with once over SSH (`docs/gate-farm.md`):
 the hub installs and starts it on the farm machine, and the farm dials back to the hub's listener.
+A machine that takes no inbound connection sets `gate.farm.transport: ssh`,
+and its own SSH session's reverse forward carries the farm's dial, so only outbound SSH leaves it.
 Creel already carries mail between machines (`<machine>::<hub>:<role>`),
 but only a paired farm takes work from another machine.
 
@@ -30,7 +32,8 @@ The operator sees this as close to a cluster: it opens much, and much can go wro
 ## Open questions
 
 - How the SSH links are coordinated: which machine dials which, who holds which keys,
-  and what happens where one machine cannot reach another, as a work machine behind its employer's network may not be reached.
+  and what happens where one machine cannot reach another;
+  the farm's SSH transport already lets a machine that takes no inbound connection reach a farm.
 - Whether the peer link replaces the farm's SSH pairing or builds on it,
   and what keeps a peer's work off the host's user and root as the farm user does now.
 - What a peer may run: gate tiers alone, or runs and agents too.
