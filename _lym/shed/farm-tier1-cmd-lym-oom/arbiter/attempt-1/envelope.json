@@ -1,0 +1,28 @@
+{
+  "verdict": "resume",
+  "reason": "Cause `decision`, round 1, below the hard cap, scope closed, rulings open at `full`.\nF1 is the round's only decision finding. I checked its facts against the three farm gate logs it names.\nEach kill line puts lym.test itself at 3032-3055 MB and its 8 child processes at 1135-1154 MB\n(link 646-659 MB, dotnet 176 MB, csc 95-113 MB) against the 4096 MB limit.\nSo the dotnet compile the record decision bounds is not what passes the limit.\nThe goal allows two fixes: raise the farm limit or bound the compile.\nThe record decision picked bounding the compile. Raising the limit means writing gate.memory_quit_mb\nthrough `lym config gate` from the prime, and no run agent can do that.\nThe ruling keeps the task within its goal. It keeps the change in the diff, accepts the gap,\nand files the limit or test-memory work as a follow-up.\nThat leaves the fixer one piece of F1 work: a new commit (not an amend) whose Root-Cause trailer\nnames the cause the kill lines show. That replaces cf9a7794's false claim that memory scaled with the processor count.\nF2 and F3 were already fixed in round 1 (commits 1e0661ed5 and 53948e18b, and _lym/landing/summary.md).\nI ruled F1 in scope and continued.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling continue farm-tier1-cmd-lym-oom --in-scope F1 --why \"Arbiter ruling on F1: keep the two compile settings the record decision prescribes, accept that they do not bring the farm's cmd/lym tree under 4096 MB, and file the cause the kill lines name (lym.test itself at about 3 GB plus a Go link process) as a follow-up for raising gate.memory_quit_mb for cmd/lym or bounding that test memory; the fixer's one remaining F1 work is a new commit whose Root-Cause trailer names that cause in place of cf9a7794's processor-count claim.\""
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/farm-tier1-cmd-lym-oom/_lym/shed/farm-tier1-cmd-lym-oom/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/farm-tier1-cmd-lym-oom/_lym/shed/farm-tier1-cmd-lym-oom/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step farm-tier1-cmd-lym-oom --until-stop --arbiter-attempt 1",
+  "rulings": [
+    {
+      "finding": "F1",
+      "call": "Option (b): keep -maxcpucount:1 and DOTNET_gcServer=0 as the record decision prescribes and accept that they leave the farm tree over the limit; the fixer adds a new commit, never an amend, with a Root-Cause trailer naming lym.test's own ~3 GB plus a Go link process (646-659 MB) as what passes 4096 MB, and the change description and comments claim no memory bound.",
+      "follow_up": {
+        "title": "Bring the cmd/lym tier1 test binary under the farm memory limit",
+        "body": "On the farm, the memory guard killed lym.test of cmd/lym three times at 4168-4209 MB, over gate.memory_quit_mb's 4096 MB (_bolt/.lym/gate/runs/20261214T074050Z-tier1-4126245.log, 20261214T074914Z-tier1-100817.log, 20261214T113545Z-tier1-2645478.log). The binary held 3032-3055 MB itself and its child processes 1135-1154 MB, mostly a Go link at 646-659 MB; the dotnet compile held under 300 MB. Task farm-tier1-cmd-lym-oom kept its compile settings and left this cause open. Either raise gate.memory_quit_mb for cmd/lym through lym config gate from the prime, or find which cmd/lym tests hold the binary's ~3 GB and run the Go linker and bound them. The linker candidates were found by grep only and are unverified: crosscompile_test.go, main_integration_test.go, tierpurity_test.go, spawnobservability_test.go and treesitterlink_integration_test.go.",
+        "labels": [
+          "gate",
+          "farm"
+        ]
+      }
+    }
+  ]
+}
