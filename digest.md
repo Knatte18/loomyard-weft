@@ -3,16 +3,17 @@
 The important events of the 24 hours up to 2026-12-14T16:23:05Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## E2 hub-view-now-followup-802cd0
-
-- 12-14 16:23 board-write by operator: created E2 hub-view-now-followup-802cd0 (note)
-
 ## hub-view-now
 
+- 12-14 16:23 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-14 16:23 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-14 16:22 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling F6: accept the split A5 coverage (landingshed TestReadPullRequestFacts over records pullrequest.WriteRecord writes, plus hubview TestInboxPanel); PATTERN-github-auth bars a test-support writer serving viewcli, so viewcli's readPullRequest glue stays untested and a board note follows up. Continue, not accept: the round's judge verdict is CONTINUE on gating MEDIUM design findings F2, F3 and F5, whose fixes (several fixed differently) no reviewer has yet checked; F1 is verified closed.
 - 12-14 15:33 run-start by ly:DOBBY: started the run's first pass
 - 12-14 15:33 run-start by ly:DOBBY: started the run's first pass
+
+## E2 hub-view-now-followup-802cd0
+
+- 12-14 16:23 board-write by operator: created E2 hub-view-now-followup-802cd0 (note)
 
 ## rust-gate-plan-glyphs
 
