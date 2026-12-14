@@ -1,0 +1,176 @@
+diff --git a/internal/kwinplace/apply.js b/internal/kwinplace/apply.js
+index 92c3d2915..f70a28560 100644
+--- a/internal/kwinplace/apply.js
++++ b/internal/kwinplace/apply.js
+@@ -131,6 +131,7 @@ const input = __LYM_KWINPLACE_INPUT__;
+             desktops: w.desktops.map(function (d) {
+                 return d.id;
+             }),
++            output: w.output ? w.output.name : "",
+             zone: zone,
+             tiled: held[id] === true,
+             frameGeometry: rectOf(w.frameGeometry)
+diff --git a/internal/kwinplace/contract_test.go b/internal/kwinplace/contract_test.go
+index 8855e4f28..730073fb7 100644
+--- a/internal/kwinplace/contract_test.go
++++ b/internal/kwinplace/contract_test.go
+@@ -301,8 +301,8 @@ func TestContract_TheRealKWinAppliesAsRecorded(t *testing.T) {
+ 			t.Fatalf("moved window %d is not reported", i)
+ 		}
+ 		got := report.Windows[at]
+-		if !slices.Equal(got.Desktops, []string{target}) || got.Frame == (Rect{}) {
+-			t.Errorf("moved window %d = %+v; want it on %s alone with a frame", i, got, target)
++		if !slices.Equal(got.Desktops, []string{target}) || got.Output != tilingOutput || got.Frame == (Rect{}) {
++			t.Errorf("moved window %d = %+v; want it on %s alone, on %s, with a frame", i, got, target, tilingOutput)
+ 		}
+ 	}
+ 	if got := report.Windows[slices.IndexFunc(report.Windows, func(w AppliedWindow) bool { return w.InternalID == ids[0] })]; got.Zone != 0 || !got.Tiled {
+diff --git a/internal/kwinplace/doc.go b/internal/kwinplace/doc.go
+index b5c68b41d..09b0988ed 100644
+--- a/internal/kwinplace/doc.go
++++ b/internal/kwinplace/doc.go
+@@ -75,6 +75,7 @@
+ // A window left where it opened therefore says why.
+ // It then takes the placement lock, kwinplace.lock beside the script lock.
+ // Under that lock it queries, plans, applies and records.
++// A placement that moved its window logs the desktop, output and tile KWin then reports it in, beside the planned ones.
+ // A placement that fails because the window did not appear or a lock stayed taken is tried again a few times.
+ // A process holding the placement lock takes the script lock inside it for each run, never the other way round.
+ // The wait for the window happens outside the placement lock, so a placement never holds it while waiting on another.
+diff --git a/internal/kwinplace/flow.go b/internal/kwinplace/flow.go
+index 594ab8399..5e0530d63 100644
+--- a/internal/kwinplace/flow.go
++++ b/internal/kwinplace/flow.go
+@@ -10,6 +10,7 @@ import (
+ 	"maps"
+ 	"path/filepath"
+ 	"slices"
++	"strings"
+ 	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/beamsetting"
+@@ -351,9 +352,30 @@ func (f Flow) placeLocked(ctx context.Context, run *flowRun) error {
+ 		return err
+ 	}
+ 	run.applied = true
++	logPlaced(snap, req.Worktree, run.tilingOutput, plan, window.InternalID, report)
+ 	return run.record(reportUpdateFrom(snap, run.tilingOutput, report, places, req, plan, false, f.now()))
+ }
+ 
++// logPlaced logs the desktops, output and tile the apply's report shows the moved window in, beside the planned ones.
++// The log thereby tells a placement KWin carried out from one it did not.
++// A tile is an index among the target desktop's tiles, -1 for none of them.
++// tiled reports whether any tile of any desktop of the tiling screen holds the window.
++// A window on every desktop is logged on "all", and one the report leaves out on "not reported".
++func logPlaced(snap Snapshot, worktree, tilingOutput string, plan Placement, windowID string, report ApplyReport) {
++	desktop, output, tile, tiled := "not reported", "not reported", -1, false
++	if i := slices.IndexFunc(report.Windows, func(w AppliedWindow) bool { return w.InternalID == windowID }); i >= 0 {
++		placed := report.Windows[i]
++		labels := []string{}
++		for _, id := range placed.Desktops {
++			labels = append(labels, snap.desktopLabel(id))
++		}
++		desktop, output, tile, tiled = cmp.Or(strings.Join(labels, ","), "all"), placed.Output, placed.Zone, placed.Tiled
++	}
++	logger.Info("kwinplace: placed the window",
++		"worktree", worktree, "desktop", desktop, "output", output, "tile", tile, "tiled", tiled,
++		"planned_desktop", snap.desktopLabel(plan.Target), "planned_output", tilingOutput, "planned_tile", plan.Tile)
++}
++
+ // orchAnchor returns the desktop of the parent orch's window as snap shows it, and "" with the reason when none is found.
+ func (f Flow) orchAnchor(req Request, snap Snapshot) (desktop, why string) {
+ 	clients, err := req.ParentClients()
+diff --git a/internal/kwinplace/flow_test.go b/internal/kwinplace/flow_test.go
+index 72dbd0fb7..c23b3cbda 100644
+--- a/internal/kwinplace/flow_test.go
++++ b/internal/kwinplace/flow_test.go
+@@ -32,11 +32,22 @@ func TestFlow_PlaceCountsFromTheParentOrchWindow(t *testing.T) {
+ 		setup func(h *flowHarness)
+ 		// wantTarget is the desktop the window is moved to and homed on, "" when it is left where it opened.
+ 		wantTarget string
+-		// wantLog is what the log says of a window left where it opened.
++		// wantLog is what the log says of where the window was moved, or of why it was left where it opened.
+ 		wantLog string
+ 	}{
+-		{name: "NextStartsAfterTheOrchsDesktop", mode: "next", wantTarget: "d2"},
+-		{name: "SameStartsOnTheOrchsDesktop", mode: "same", wantTarget: "d1"},
++		{name: "NextStartsAfterTheOrchsDesktop", mode: "next", wantTarget: "d2",
++			wantLog: "desktop=B1 output=DP tile=0 tiled=true planned_desktop=B1 planned_output=DP planned_tile=0"},
++		{name: "SameStartsOnTheOrchsDesktop", mode: "same", wantTarget: "d1",
++			wantLog: "desktop=B0 output=DP tile=0 tiled=true planned_desktop=B0 planned_output=DP planned_tile=0"},
++		{name: "AWindowKWinLeftUntiledLogsNoTile", mode: "next", wantTarget: "d2",
++			setup: func(h *flowHarness) {
++				h.report = func(order ApplyOrder) (ApplyReport, error) {
++					report := appliedReport(order)
++					report.Windows[0].Zone, report.Windows[0].Tiled = -1, false
++					return report, nil
++				}
++			},
++			wantLog: "desktop=B1 output=DP tile=-1 tiled=false planned_desktop=B1 planned_output=DP planned_tile=0"},
+ 		{name: "AnUnlistedSessionLeavesTheWindow", mode: "next", setup: func(h *flowHarness) { h.clientsErr = errors.New("tmux broke") },
+ 			wantLog: "tmux broke"},
+ 		{name: "AnOrchWindowKWinDoesNotShowLeavesTheWindow", mode: "next", setup: func(h *flowHarness) { h.orch = nil },
+@@ -56,16 +67,17 @@ func TestFlow_PlaceCountsFromTheParentOrchWindow(t *testing.T) {
+ 				t.Fatalf("Place() error = %v", err)
+ 			}
+ 
++			if !strings.Contains(logs.String(), tt.wantLog) {
++				t.Errorf("logs = %q; want them to hold %q", logs.String(), tt.wantLog)
++			}
+ 			entry := ReadPlaces(h.path)["t1"]
+ 			if tt.wantTarget == "" {
+ 				h.wantEnded(0, 1)
+ 				if entry.Home != "" || entry.LastDesktop != "d3" {
+ 					t.Errorf("entry = %+v; want last desktop d3, where it opened, and no home", entry)
+ 				}
+-				for _, want := range []string{"the window stays where it opened", tt.wantLog} {
+-					if !strings.Contains(logs.String(), want) {
+-						t.Errorf("logs = %q; want them to hold %q", logs.String(), want)
+-					}
++				if want := "the window stays where it opened"; !strings.Contains(logs.String(), want) {
++					t.Errorf("logs = %q; want them to hold %q", logs.String(), want)
+ 				}
+ 				return
+ 			}
+@@ -268,7 +280,8 @@ func newFlowHarness(t *testing.T) *flowHarness {
+ 	return h
+ }
+ 
+-// appliedReport answers an apply with every window it moved or snapped on the order's desktop.
++// appliedReport answers an apply with every window it moved or snapped on the order's desktop and output.
++// Each snapped window stands in its tile.
+ func appliedReport(order ApplyOrder) ApplyReport {
+ 	var report ApplyReport
+ 	ids := slices.Clone(order.Moved)
+@@ -278,7 +291,11 @@ func appliedReport(order ApplyOrder) ApplyReport {
+ 		}
+ 	}
+ 	for _, id := range ids {
+-		report.Windows = append(report.Windows, AppliedWindow{InternalID: id, Desktops: []string{order.Desktop}})
++		window := AppliedWindow{InternalID: id, Desktops: []string{order.Desktop}, Output: order.TilingOutput, Zone: -1}
++		if i := slices.IndexFunc(order.Snaps, func(snap Snap) bool { return snap.Window == id }); i >= 0 {
++			window.Zone, window.Tiled = order.Snaps[i].Tile, true
++		}
++		report.Windows = append(report.Windows, window)
+ 	}
+ 	return report
+ }
+diff --git a/internal/kwinplace/snapshot.go b/internal/kwinplace/snapshot.go
+index 1e5250833..b2c5c996e 100644
+--- a/internal/kwinplace/snapshot.go
++++ b/internal/kwinplace/snapshot.go
+@@ -133,12 +133,14 @@ type ApplyOrder struct {
+ }
+ 
+ // AppliedWindow is one window as an apply reports it.
++// Output is the name of the screen it stands on, "" when KWin names none.
+ // Zone is the index of the target desktop's tile that holds it, -1 for none.
+ // Tiled reports whether any tile of any desktop holds it.
+ // Frame may lag the window's place when read right after the apply.
+ type AppliedWindow struct {
+ 	InternalID string   `json:"internalId"`
+ 	Desktops   []string `json:"desktops"`
++	Output     string   `json:"output"`
+ 	Zone       int      `json:"zone"`
+ 	Tiled      bool     `json:"tiled"`
+ 	Frame      Rect     `json:"frameGeometry"`
