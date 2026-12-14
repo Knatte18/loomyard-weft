@@ -2,7 +2,7 @@
 
 `dependency-await-board-lock` · Task · bug, loom, board
 
-Depends on: [`triage-intake-note-quiet`](design-triage-intake-note-quiet.md), [`dobby-recurring-tasks`](design-dobby-recurring-tasks.md)
+Depends on: [`dobby-recurring-tasks`](design-dobby-recurring-tasks.md)
 
 Imported from [issue #460](https://github.com/Knatte18/loomyard/issues/460).
 

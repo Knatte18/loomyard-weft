@@ -1,10 +1,8 @@
 # Hub view frame: lym view server, trust boundary, hubs and layouts
 
-`hub-view-frame` · Task · feature, config, cwd, heddle, docs
+`hub-view-frame` · Task · feature, config, cwd, heddle, docs · starting · Worktree-Create
 
 Decision record: [Sketch](decision-hub-view-frame.md)
-
-Depends on: [`triage-intake-note-quiet`](design-triage-intake-note-quiet.md)
 
 Filed from the Sketch `hub-view`.
 

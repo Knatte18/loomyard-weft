@@ -1,8 +1,6 @@
 # Let the dobby file a recurring task each period
 
-`dobby-recurring-tasks` · Task · enhancement, dobby, board
-
-Depends on: [`triage-intake-note-quiet`](design-triage-intake-note-quiet.md)
+`dobby-recurring-tasks` · Task · enhancement, dobby, board · starting · Worktree-Create
 
 ## Seen
 
