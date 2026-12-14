@@ -5,7 +5,7 @@
      It declares no marker and must stay marker-free.
      Like the driver stencil, it names no recipe and no recipe-owned command.
      Refusal text and its ways forward live in the refusal messages, never restated here.
-lym-stencil: sha256=6f884b8745c740a07dfc779d135890d844fd8efbd2e049193cd6bed557c8d9fb build=8b174ba86b6444074a05263885c3625f7298e050 time=2026-12-14T08:17:16Z -->
+lym-stencil: sha256=9199dc87ef1053436f9e31007e416307db66f3aa743a5864a46ba9a2918627df build=9f75b673558100a8c19f813773db64e7be20a7ca time=2026-12-14T11:25:12Z -->
 
 # Repair guide for a stopped run
 
@@ -52,6 +52,8 @@ Code branches only; a stranded records branch goes through `lym fabric cleanup`.
   A missing `detail`, any other `side`, a missing `remote=` for a remote delete, or a repository path that no longer exists fails the rule, and you escalate.
 - A `branch_pushed` entry alone never qualifies: it is recorded whenever an existing branch is pushed forward.
 - Never delete a branch carrying commits the trace does not attribute to the failed step.
+- Inside a tent both deletes are refused.
+  Escalate, naming the branch and the command for the operator to run from a host shell.
 
 These raw `git` calls are allowed repairs; you make no commits.
 Each deletion is a repair record like any other.
