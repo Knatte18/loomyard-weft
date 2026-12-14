@@ -3,8 +3,9 @@
 The important events of the 24 hours up to 2026-12-14T13:48:36Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T13 farm-tier1-cmd-lym-oom
+## farm-tier1-cmd-lym-oom
 
+- 12-14 13:48 run-start by ly:DOBBY: started the run's first pass
 - 12-14 13:48 board-write by ly:orch: changed T13 farm-tier1-cmd-lym-oom: depends_on
 - 12-14 11:49 board-write by ly:orch: changed T13 farm-tier1-cmd-lym-oom: released, status draft → none, because triage agent made it from notes farm-tier1-cmd-lym-oom; waits on open released tasks sharing its module labels
 - 12-14 11:49 board-write by ly:orch: changed T13 farm-tier1-cmd-lym-oom: depends_on
