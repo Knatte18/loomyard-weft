@@ -1,19 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T17:22:03Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T17:40:05Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## T1 tenting-na-without-landlock
-
-- 12-14 17:22 board-write by ly:orch: changed T1 tenting-na-without-landlock: released, status draft → none
-- 12-14 17:22 board-write by ly:orch: changed T1 tenting-na-without-landlock: profile none → solid, recipe none → darn
-- 12-14 17:22 board-write by ly:orch: changed T1 tenting-na-without-landlock: depends_on, handle F2 → T1, kind note → task, status none → draft
-- 12-14 17:21 board-write by ly:orch: changed F2 tenting-na-without-landlock: body
-- 12-13 20:02 board-write by ly:orch: changed F2 tenting-na-without-landlock: depends_on
-- 12-13 20:02 board-write by ly:orch: created F2 tenting-na-without-landlock (note)
 
 ## farm-release-swap
 
+- 12-14 17:40 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-14 17:21 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8158 to ly:farm-release-swap:plan, because the orch answered the forward of the question
 - 12-14 17:21 board-write by operator: replaced the decision record of T10 farm-release-swap
 - 12-14 17:21 settle by ly:orch: decision add: Declare PATTERN-lym-release with its final text, because About 160 bytes with the link, inside the 171 bytes of headroom.
@@ -44,6 +36,15 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 15:16 board-write by ly:orch: changed T10 farm-release-swap: depends_on
 - 12-14 13:48 board-write by ly:orch: changed T10 farm-release-swap: depends_on
 - 12-14 12:33 board-write by ly:orch: changed T10 farm-release-swap: depends_on
+
+## T1 tenting-na-without-landlock
+
+- 12-14 17:22 board-write by ly:orch: changed T1 tenting-na-without-landlock: released, status draft → none
+- 12-14 17:22 board-write by ly:orch: changed T1 tenting-na-without-landlock: profile none → solid, recipe none → darn
+- 12-14 17:22 board-write by ly:orch: changed T1 tenting-na-without-landlock: depends_on, handle F2 → T1, kind note → task, status none → draft
+- 12-14 17:21 board-write by ly:orch: changed F2 tenting-na-without-landlock: body
+- 12-13 20:02 board-write by ly:orch: changed F2 tenting-na-without-landlock: depends_on
+- 12-13 20:02 board-write by ly:orch: created F2 tenting-na-without-landlock (note)
 
 ## hub-view-now-followup-802cd0
 
@@ -707,10 +708,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 19:59 board-write by operator: removed T13 triage-agent-bundle-title
 - 12-13 19:46 run-start by ly:DOBBY: started the run's first pass
 - 12-13 19:46 run-start by ly:DOBBY: started the run's first pass
-- 12-13 17:31 board-write by ly:orch: changed T13 triage-agent-bundle-title: released, status draft → none
-- 12-13 17:31 board-write by ly:orch: changed T13 triage-agent-bundle-title: profile none → light, recipe none → darn
-- 12-13 17:31 board-write by ly:orch: changed T13 triage-agent-bundle-title: depends_on, handle B1 → T13, kind note → task, status none → draft
-- 12-13 17:31 board-write by ly:orch: created B1 triage-agent-bundle-title (note)
 
 ## E2 board-page-farm-state
 
@@ -728,10 +725,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-13 19:46 landing by ly:DOBBY: dobby-start-board-lock-retry: landed as cc4adf16d7e7
 - 12-13 19:20 run-start by ly:DOBBY: started the run's first pass
-- 12-13 17:25 board-write by ly:orch: changed T12 dobby-start-board-lock-retry: released, status draft → none
-- 12-13 17:25 board-write by ly:orch: changed T12 dobby-start-board-lock-retry: profile none → light, recipe none → darn
-- 12-13 17:25 board-write by ly:orch: changed T12 dobby-start-board-lock-retry: depends_on, handle B1 → T12, kind note → task, status none → draft
-- 12-13 17:25 board-write by ly:orch: created B1 dobby-start-board-lock-retry (note)
 
 ## triage-release-at-full
 
@@ -740,10 +733,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 19:02 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-13 19:02 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F1: in scope. The board entry's Seen case, the four drafts of 2026-12-13, were all made by the triage agent (its reports 20261213T171246Z and 20261213T171410Z), and its Idea keeps the draft offer only for drafts made outside triage, so the triage agent's drafts at full get the same-step release ask. F2-F8 were fixed in round 1 and need round 2's review.
 - 12-13 18:39 run-start by ly:DOBBY: started the run's first pass
-- 12-13 17:25 board-write by ly:orch: changed T3 triage-release-at-full: released, status draft → none
-- 12-13 17:25 board-write by ly:orch: changed T3 triage-release-at-full: profile none → light, recipe none → darn
-- 12-13 17:25 board-write by ly:orch: changed T3 triage-release-at-full: depends_on, handle E3 → T3, kind note → task, status none → draft
-- 12-13 17:24 board-write by ly:orch: created E3 triage-release-at-full (note)
 
 ## triage-quiet-period
 
@@ -755,9 +744,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 17:57 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-13 17:57 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-13 17:56 settle by arbiter: circling continue: Code-Bouncer round 1, because Budget escalation at round 1: the BLOCKING finding triage-batch-min-meaning-change-no-reinterpretation is open and not deferred; the round-1 fixer answered it with a flag-only reinterpretation (fixed-differently), which only a next review round can verify. Inputs read, live gate green, accept closed, continue open.
-- 12-13 17:23 run-start by ly:DOBBY: started the run's first pass
-- 12-13 17:23 board-write by ly:orch: changed T1 triage-quiet-period: released, status draft → none
-- 12-13 17:23 settle by ly:AUTONOMY: offered the draft offer of triage-quiet-period in one batched draft-offer item, because its entries stood unchanged for the quiet window
 
 ## autorun-files-read-only-policy
 
@@ -801,9 +787,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 17:58 landing by ly:DOBBY: sandbox-creel-exception-text: landed as 04b6ea8787fc
 - 12-13 17:45 run-start by ly:DOBBY: started the run's first pass
 - 12-13 17:44 run-start by ly:DOBBY: started the run's first pass
-- 12-13 17:23 board-write by ly:orch: changed T2 sandbox-creel-exception-text: released, status draft → none
-- 12-13 17:23 board-write by ly:orch: changed T2 sandbox-creel-exception-text: depends_on
-- 12-13 17:23 settle by ly:AUTONOMY: offered the draft offer of sandbox-creel-exception-text in one batched draft-offer item, because its entries stood unchanged for the quiet window
 
 ## burler-audit-shell-var-dir
 
@@ -817,11 +800,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## keep-warm-cap-test-seam
 
 - 12-13 17:45 landing by ly:DOBBY: keep-warm-cap-test-seam: landed as ee5f1a9ab082
-
-## kwinplace-no-use-followup-7ae50c
-
-- 12-13 17:22 landing by ly:DOBBY: kwinplace-no-use-followup-7ae50c: landed as e245245ee361
-- 12-13 17:22 board-write by operator: removed T3 kwinplace-no-use-followup-7ae50c
 
 ## Events with no entry
 
@@ -949,6 +927,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 17:52 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-13 17:51 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-13 17:45 board-write by operator: changed T2 sandbox-creel-exception-text: depends_on; removed T9 keep-warm-cap-test-seam; removed T10 fixer-commit-staged-sweep
-- 12-13 17:24 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
-- 12-13 17:23 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 
