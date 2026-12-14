@@ -166,9 +166,9 @@
       "depends_on": [],
       "isolated": false,
       "brief": "Every machine lym runs on can serve as a peer farm for machines it has approved, within limits it sets",
-      "body": "## Seen\n\nA gate farm today is a separate server, `lymfarm`, that a hub's machine pairs with once over SSH (`docs/gate-farm.md`):\nthe hub installs and starts it on the farm machine, and the farm dials back to the hub's listener.\nA machine that takes no inbound connection sets `gate.farm.transport: ssh`,\nand its own SSH session's reverse forward carries the farm's dial, so only outbound SSH leaves it.\nCreel already carries mail between machines (`\u003cmachine\u003e::\u003chub\u003e:\u003crole\u003e`),\nbut only a paired farm takes work from another machine.\n\n## Idea\n\nThe same `lym` binary runs on each of the operator's machines, OSL46, Septim and Neve,\nand each can reach the others over SSH, so they trade data and run work for each other (operator, 2026-12-14):\n\n- Any machine can run another machine's gates; Septim takes gates first.\n- A machine can keep every gate off itself.\n  Example: develop LoomYard on OSL46, where Cortex XDR holds each new binary about 10 s and scans every file opened,\n  with every one of its gates running on Neve or Septim.\n- A farm such as Septim's is the `lym` binary serving, rather than a separate `lymfarm` install.\n  A machine that is only a farm keeps a window open that shows which machine and hub runs which gate on it, and how far each has come.\n- Every machine can be a farm for the others, a hub's machine too:\n  Neve can run OSL46's gates, and OSL46 Neve's.\n- Every linked machine runs the same `lym` version, deployed from Neve over the links; tasks release-sign-install and farm-release-swap build that.\n- Two machines work together only after each has approved the other, and each states what it accepts from a peer:\n  which kinds of work, which hubs, and what limits on load.\n\nThe hub view's gate-runs panel, not yet built, leaves out the tier runs other machines send to this machine;\nthose rows wait for this work (hub view decision record, Out, 2026-12-14).\n\nSlack links the machines too, and works whether or not SSH reaches between them:\nit can carry the coordination, such as offers, approvals and results, while SSH, where it reaches, carries the data.\n\nThe operator sees this as close to a cluster: it opens much, and much can go wrong in it.\n\n## Open questions\n\n- How the SSH links are coordinated: which machine dials which, who holds which keys,\n  and what happens where one machine cannot reach another;\n  the farm's SSH transport already lets a machine that takes no inbound connection reach a farm.\n- Whether the peer link replaces the farm's SSH pairing or builds on it,\n  and what keeps a peer's work off the host's user and root as the farm user does now.\n- What a peer may run: gate tiers alone, or runs and agents too.\n- How a machine that is no WSL distribution, such as Neve, keeps a peer's runs off its own user,\n  as the farm user in Septim's distribution does now.\n- Which code may leave a machine: code from a machine with data under other rules,\n  such as OSL46's NORCE work, must never reach a peer that lacks the approval for it.\n  The operator keeps that call for each pair of machines.\n- Today's rule is no LoomYard development on OSL46; this would change it, and that is the operator's decision.\n",
+      "body": "## Seen\n\nA gate farm today is a separate server, `lymfarm`, that a hub's machine pairs with once over SSH (`docs/gate-farm.md`):\nthe hub installs and starts it on the farm machine, and the farm dials back to the hub's listener.\nA machine that takes no inbound connection sets `gate.farm.transport: ssh`,\nand its own SSH session's reverse forward carries the farm's dial, so only outbound SSH leaves it.\nCreel already carries mail between machines (`\u003cmachine\u003e::\u003chub\u003e:\u003crole\u003e`),\nbut only a paired farm takes work from another machine.\n\n## Idea\n\nThe same `lym` binary runs on each of the operator's machines, OSL46, Septim and Neve,\nand each can reach the others over SSH, so they trade data and run work for each other (operator, 2026-12-14):\n\n- `lym` is the one binary, and it does everything: a machine that is only a farm, such as Septim, runs `lym` too.\n  Task lym-farm-serve folds `lymfarm` into `lym` as a first step.\n- Every machine that runs `lym` and actively joins the cluster offers its hardware to the others.\n  A machine can opt out of serving.\n- Each hub sets whether its gates may run off its local machine.\n  The default is that every gate runs locally.\n- Any machine can run another machine's gates; Septim takes gates first.\n- A machine can keep every gate off itself.\n  Example: develop LoomYard on OSL46, where Cortex XDR holds each new binary about 10 s and scans every file opened,\n  with every one of its gates running on Neve or Septim.\n- A machine that is only a farm keeps a window open that shows which machine and hub runs which gate on it, and how far each has come.\n- Every machine can be a farm for the others, a hub's machine too:\n  Neve can run OSL46's gates, and OSL46 Neve's.\n- Every linked machine runs the same `lym` version, deployed from Neve over the links; tasks release-sign-install and farm-release-swap build that.\n- Two machines work together only after each has approved the other, and each states what it accepts from a peer:\n  which kinds of work, which hubs, and what limits on load.\n\nThe hub view's gate-runs panel, not yet built, leaves out the tier runs other machines send to this machine;\nthose rows wait for this work (hub view decision record, Out, 2026-12-14).\n\nSlack links the machines too, and works whether or not SSH reaches between them:\nit can carry the coordination, such as offers, approvals and results, while SSH, where it reaches, carries the data.\n\nThe operator sees this as close to a cluster: it opens much, and much can go wrong in it.\n\n## Open questions\n\n- How the SSH links are coordinated: which machine dials which, who holds which keys,\n  and what happens where one machine cannot reach another;\n  the farm's SSH transport already lets a machine that takes no inbound connection reach a farm.\n- Whether the peer link replaces the farm's SSH pairing or builds on it,\n  and what keeps a peer's work off the host's user and root as the farm user does now.\n- What a peer may run: gate tiers alone, or runs and agents too.\n- How a machine that is no WSL distribution, such as Neve, keeps a peer's runs off its own user,\n  as the farm user in Septim's distribution does now.\n- Which code may leave a machine: code from a machine with data under other rules,\n  such as OSL46's NORCE work, must never reach a peer that lacks the approval for it.\n  The operator keeps that call for each pair of machines.\n- Today's rule is no LoomYard development on OSL46; this would change it, and that is the operator's decision.\n",
       "created": "2026-12-14T09:36:07Z",
-      "revised": "2026-12-14T13:28:36Z"
+      "revised": "2026-12-14T15:33:53Z"
     },
     {
       "id": 2817,
@@ -232,7 +232,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\nlang-rust-row (0a0c9b06d) left the `rust` row on the `whole` scope kind, so a computed, `--base` or `--card` gate call runs every tier whole.\n\n## Build\n\nScope a Rust tier run to the crates a change touches and those depending on them, read from `cargo metadata`.\n\n- Add a scope kind for it in `internal/gatecli/scopekind.go` and name it in the `rust` row.\n- Update the Rust preset's tier command to take the targets, and `docs/rust-hub.md`.\n\n## Not in this task\n\nScoping by plan glyphs, as Go's scoper does, waits on a Rust grammar in quarry.\nThe `rust` row names no glyph alphabet, since quarry parses no Rust.\n",
-      "status": "starting · Worktree-Create",
+      "status": "running · Darn-Write",
       "created": "2026-12-14T12:02:15Z",
       "revised": "2026-12-14T13:48:40Z",
       "released": "2026-12-14T12:03:58Z",
@@ -306,13 +306,14 @@
       "issues": [],
       "recipe": "arras",
       "depends_on": [
-        "release-sign-install"
+        "release-sign-install",
+        "lym-farm-serve"
       ],
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `farm-two-machine-builds`.\n\nTakes: release-sign-install's lymrelease API, farmwire Hello serial fields with the offer and fetch frames, and the listener's offer handling and install. The record's D4, D5 and D8 whole: the farm's pin taken from the first linked listener, the repin frame and lym gate farm start --repin, the listener's serial report and push and its refusal to push a refused serial, the farm's verify, pending store, swap through today's update path, Hello serials, offer and binary fetch, the refused records and the previous-binary rules with the start script's fallbacks; D5's end of the listener sending its lymfarm, the farm refusing an update that is no newer verified release, the start script running the installed or previous release and fetching nothing, the old-frames migration by a listener holding a verified release, and the down reasons naming the two builds or the dev build; D8's glossary lines.\nDelivers: A farm that holds one pin and one stored release, swaps only to a verified newer release, offers it to every connected listener, and whose start script no longer replaces a server that runs a release; listeners that push a newer release, repin on lym gate farm start --repin and no longer send their lymfarm otherwise; the tier 1 tests of the record; docs/gate-farm.md stating the swap rule; the glossary release lines; PATTERN-lym-release in PATTERN.md and its background file.\nExports: farmwire's listener-serial, release push and repin frames: sent by farmlisten and read by farmserve in this part. The --repin flag of lym gate farm start: run by the operator and marking the listener in gatecli in this part. A lymfarm subcommand, if the start script needs one to write the refused record: run by the start script gatecli renders in this part.\n\nThe part changes these packages:\n\n- internal/farmserve (about 1250 changed lines)\n- internal/farmlisten (about 350 changed lines)\n- internal/farmwire (about 100 changed lines)\n- internal/gatecli (about 400 changed lines)\n- cmd/lymfarm (about 40 changed lines)\n- docs (about 60 changed lines)\n- internal/heddleengine (about 4 changed lines)\n- pattern (about 44 changed lines)\n",
       "created": "2026-12-14T12:32:55Z",
-      "revised": "2026-12-14T15:16:33Z",
+      "revised": "2026-12-14T15:33:57Z",
       "released": "2026-12-14T12:32:55Z",
       "profile": "solid",
       "discussed": true,
@@ -500,6 +501,31 @@
       "revised": "2026-12-14T15:23:56Z",
       "released": "2026-12-14T15:23:58Z",
       "profile": "speed"
+    },
+    {
+      "id": 2847,
+      "handle": "T2",
+      "slug": "lym-farm-serve",
+      "title": "Serve the gate farm from lym itself and retire lymfarm",
+      "kind": "task",
+      "labels": [
+        "enhancement",
+        "farm",
+        "gate",
+        "docs"
+      ],
+      "issues": [],
+      "recipe": "darn",
+      "depends_on": [
+        "release-sign-install"
+      ],
+      "isolated": false,
+      "brief": "",
+      "body": "## Problem\n\nA gate farm runs a separate program, `lymfarm` (`cmd/lymfarm`), which the hub's machine installs and starts in the farm machine's WSL2 distribution\nas the farm user (`docs/gate-farm.md`).\nThe operator wants one binary: `lym` does everything, and a machine that is only a farm, such as Septim, runs `lym` too (operator, 2026-12-14).\n\n## Design\n\n- `lym` takes `lymfarm`'s role as a verb of its own, `lym farm serve`, with the same behaviour, flags and limits as `lymfarm` today.\n- `lym gate farm pair`, the farm's install and update over SSH and the setup script install and start `lym` in the distribution,\n  still as the unprivileged farm user, never root.\n- A farm machine that still holds `lymfarm` from an earlier pairing moves to `lym` at its next update, with no step of the operator's beyond the ones a pairing asks for today.\n- `cmd/lymfarm` and every build, install and doc step for it go away; `docs/gate-farm.md` describes the farm as `lym` serving.\n",
+      "created": "2026-12-14T15:33:54Z",
+      "revised": "2026-12-14T15:33:56Z",
+      "released": "2026-12-14T15:33:58Z",
+      "profile": "solid"
     }
   ],
   "prime_owner": "neve",

@@ -4,7 +4,7 @@
 
 Decision record: [Sketch](decision-farm-release-swap.md)
 
-Depends on: [`release-sign-install`](design-release-sign-install.md)
+Depends on: [`release-sign-install`](design-release-sign-install.md), [`lym-farm-serve`](design-lym-farm-serve.md)
 
 Filed from the Sketch `farm-two-machine-builds`.
 

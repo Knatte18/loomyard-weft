@@ -16,12 +16,17 @@ but only a paired farm takes work from another machine.
 The same `lym` binary runs on each of the operator's machines, OSL46, Septim and Neve,
 and each can reach the others over SSH, so they trade data and run work for each other (operator, 2026-12-14):
 
+- `lym` is the one binary, and it does everything: a machine that is only a farm, such as Septim, runs `lym` too.
+  Task lym-farm-serve folds `lymfarm` into `lym` as a first step.
+- Every machine that runs `lym` and actively joins the cluster offers its hardware to the others.
+  A machine can opt out of serving.
+- Each hub sets whether its gates may run off its local machine.
+  The default is that every gate runs locally.
 - Any machine can run another machine's gates; Septim takes gates first.
 - A machine can keep every gate off itself.
   Example: develop LoomYard on OSL46, where Cortex XDR holds each new binary about 10 s and scans every file opened,
   with every one of its gates running on Neve or Septim.
-- A farm such as Septim's is the `lym` binary serving, rather than a separate `lymfarm` install.
-  A machine that is only a farm keeps a window open that shows which machine and hub runs which gate on it, and how far each has come.
+- A machine that is only a farm keeps a window open that shows which machine and hub runs which gate on it, and how far each has come.
 - Every machine can be a farm for the others, a hub's machine too:
   Neve can run OSL46's gates, and OSL46 Neve's.
 - Every linked machine runs the same `lym` version, deployed from Neve over the links; tasks release-sign-install and farm-release-swap build that.
