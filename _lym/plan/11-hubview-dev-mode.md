@@ -39,8 +39,8 @@
 - `internal/hubview#hubsPanel.Render`
 - `internal/hubview#gateRunsPanel.Render`
 - `plan:internal/hubview#farmPanel.Render`
-- `plan:internal/hubview#Server.serveHeader`
-- `plan:internal/hubview#Server.serveAutonomy`
+- `internal/hubview#Server.serveHeader`
+- `internal/hubview#Server.serveAutonomy`
 - `internal/hubview#lifecycle`
 - `internal/hubview#lifecycle.begin`
 - `internal/hubview#framePage`

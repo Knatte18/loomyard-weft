@@ -1,15 +1,15 @@
 # Card 8 — the header H1 to H5 with the autonomy and tenting switches
 
 **Create:**
-- `plan:internal/hubview#HeaderFacts` -> `type HeaderFacts struct`
-- `plan:internal/hubview#AccountWindow` -> `type AccountWindow struct`
-- `plan:internal/hubview#Daemon` -> `type Daemon struct`
-- `plan:internal/hubview#headerTemplate` -> `var headerTemplate *template.Template`
-- `plan:internal/hubview#Server.serveHeader` -> `func (s *Server) serveHeader(w http.ResponseWriter, r *http.Request)`
-- `plan:internal/hubview#Server.serveAutonomy` -> `func (s *Server) serveAutonomy(w http.ResponseWriter, r *http.Request)`
-- `plan:internal/viewcli#readHeader` -> `func readHeader(prime *lymcwd.Location) (hubview.HeaderFacts, error)`
-- `plan:internal/viewcli#autonomySetter` -> `func autonomySetter(prime *lymcwd.Location) func(level stopclass.Level, env []string, started func(pid int)) error`
-- `plan:internal/viewcli#TestViewHeader_SwitchesWriteTheirSettingsAndHoldTheReexec` -> `func TestViewHeader_SwitchesWriteTheirSettingsAndHoldTheReexec(t *testing.T)`
+- `internal/hubview#HeaderFacts`
+- `internal/hubview#AccountWindow`
+- `internal/hubview#Daemon`
+- `internal/hubview#headerTemplate`
+- `internal/hubview#Server.serveHeader`
+- `internal/hubview#Server.serveAutonomy`
+- `internal/viewcli#readHeader`
+- `internal/viewcli#autonomySetter`
+- `internal/viewcli#TestViewHeader_SwitchesWriteTheirSettingsAndHoldTheReexec`
 - `internal/hubview/templates/header.html`
 
 **Edit:**

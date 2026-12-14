@@ -50,3 +50,22 @@ Reads:
 - `internal/hubview/templates/inbox.html`: the status template and each inbox kind's forms
 - `internal/viewcli/actions_linux_integration_test.go`: startBuiltServer, postAction and the actions test
 - `internal/viewcli/hubs.go` lines 20-80: listHubs, readHub and worktreesOf, where a Hub's seams are filled
+
+## Batch 08-hubview-header-and-switches, attempt 1
+
+Card 8 is done with the planned names; card and batch gate passed (tier2 and up did not run).
+`startBuiltServer` now returns the state record and the server's output (`*serverLog`, safe to read while the server runs).
+An action row with an empty `kind` in `actionTable` is a hub switch: no run item, owner `runproc.HubOwner`, key equal to the action name, run in the prime.
+A new hubview fragment answers through `writeFragment`; `s.finish` records a flight's outcome and `refusalStatus` maps a begin refusal to its status.
+The frame loads `/h/<shortname>/header` into `.hub-header`, outside the `.panel` draft hold of `static/view.js`.
+The gate's comment lint rejects a comment sentence wrapped across two lines.
+
+Reads:
+- `internal/hubview/header.go`: HeaderFacts, headerPage, serveHeader, serveAutonomy and writeAutonomy
+- `internal/hubview/actions.go`: actionTable, checkAction with its switch path, childEnv
+- `internal/hubview/runaction.go`: flight, runAction, finish, writeFragment, refusalStatus, serveAction, serveEnd
+- `internal/hubview/hub.go`: Hub and its seams, ReadHeader and SetAutonomy among them
+- `internal/hubview/gateruns.go` lines 182-222: readHubGate and readFarmQueue
+- `internal/viewcli/header.go`: readHeader, readDaemon, autonomySetter
+- `internal/viewcli/hubs.go` lines 20-66: listHubs and readHub, where a Hub's seams are filled
+- `internal/viewcli/header_linux_integration_test.go`: pollUntil and the header test, which holds a child in flight with the board write lock
