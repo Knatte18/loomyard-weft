@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T07:15:32Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T07:15:36Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T5 gui-sketches
+## gui-sketches
 
+- 12-14 07:15 run-start by ly:DOBBY: started the run's first pass
 - 12-14 07:15 board-write by ly:orch: changed T5 gui-sketches: released, status draft → none
 - 12-13 19:55 board-write by ly:orch: changed T5 gui-sketches: body
 - 12-13 19:55 board-write by ly:orch: changed T5 gui-sketches: body
