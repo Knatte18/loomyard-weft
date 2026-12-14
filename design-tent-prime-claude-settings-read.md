@@ -1,6 +1,6 @@
 # Let a tented session read the whole hub directory
 
-`tent-prime-claude-settings-read` · Task · bug, shuttle, claude · running · Darn-Write
+`tent-prime-claude-settings-read` · Task · bug, shuttle, claude · running · Code-Bouncer
 
 ## What was seen
 
