@@ -1,16 +1,16 @@
 {
   "runGuid": "b29fe4d593a6734509c9d81c89302fae",
   "planRecordsCommit": "97038f4a3114b85de1aad1936e05831a9e57fbc2",
-  "planFingerprint": "1207b0aee1b2fdcd362aefcaa78699b5bb099151abf2c0ec8608c163f091f798",
+  "planFingerprint": "30043c6b12fda04977a6b788af5c6029f9161b9bd4f67f944638ecfb5847f631",
   "planFileHashes": {
     "00-overview.md": "ba0968e8513ba55e61783ce2e2ca03b4861c1fcebf82ea4097024e3cf8199dab",
     "01-prime-of-hub.md": "17b6adce562add113f0f617e40be02ea24409e596d06149876eb94ed11741431",
     "02-view-config-module.md": "0968717b7eb4085a6ee4b88020fdf298aa36d92dde9e40d3a86ebf35ca2d2adb",
     "03-hubview-layouts-panels.md": "78cc272e592fb563a1506624b1cc651e665ccfb2f2918acba241a7366f707104",
-    "04-hubview-server.md": "0b5f9192717d1200e39b4706ab689fbbd55624ec98b1b3c8e60317433075188c",
-    "05-hubview-lifecycle.md": "6b69779307b429600ce9d4d38f1fd4a12586193ac41c07091e2a132243a6ae6b",
-    "06-viewcli-hub-list.md": "535f23e4acffb424774abdf50e20c0e9ed39ca580cda757deed0b0436be5bd0c",
-    "07-viewcli-verbs.md": "1b869e33a3a5316ab63580f23d153e1f242053700cac9799e7c759f0c4837da9",
+    "04-hubview-server.md": "645ddd56b8adea135eee17583013f15acecb403abdcf49c26e3dcee5bdb5b5fc",
+    "05-hubview-lifecycle.md": "6ff761b9f5499cb9d81111b3bc1326f52f72bf839a7b9fddb84f14b72778ce99",
+    "06-viewcli-hub-list.md": "370a503c2fa2ad0bb965aa5b4b45d7baee8fede741a4e36f419e7dcf3b737a47",
+    "07-viewcli-verbs.md": "8a9e9b59bc34d5f55d2470a109f32203ac28d3251b1868328d3e547db052ed45",
     "08-glossary-hub-view.md": "846568949981f1a8aae8462528d0b9c426254bbcf334ef2cfedc54a0b8547238"
   },
   "planOverviewFrameHash": "1a311affb2ca313e6c74dc40b37f30bd1d41a78e65ea77fa4dd0e1f08d8dbeef",
@@ -160,7 +160,7 @@
         "04-hubview-server"
       ],
       "profile": "dag",
-      "estimate": 160260,
+      "estimate": 160368,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -176,12 +176,13 @@
         },
         "position": 4,
         "startup": 78600,
-        "read_union": 13296,
+        "read_union": 13404,
         "cards": [
           {
             "card": 4,
             "card_text": 1296,
             "reads": {
+              "file:internal/hubview/doc.go": 108,
               "package:internal/hubview": 2000,
               "package:internal/hubview/static": 2000,
               "package:internal/hubview/templates": 2000,
@@ -200,7 +201,7 @@
         "05-hubview-lifecycle"
       ],
       "profile": "dag",
-      "estimate": 177904,
+      "estimate": 178012,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -216,7 +217,7 @@
         },
         "position": 5,
         "startup": 78600,
-        "read_union": 23680,
+        "read_union": 23788,
         "cards": [
           {
             "card": 5,
@@ -224,6 +225,7 @@
             "reads": {
               "file:internal/boardserve/owneronly_other.go": 228,
               "file:internal/boardserve/owneronly_windows.go": 648,
+              "file:internal/hubview/doc.go": 108,
               "file:internal/lymdirs/doc.go": 504,
               "file:pattern/PATTERN-daemon-wakeups.md": 2688,
               "file:pattern/PATTERN-lym-files.md": 2508,
@@ -283,7 +285,7 @@
         "07-viewcli-verbs"
       ],
       "profile": "dag",
-      "estimate": 234198,
+      "estimate": 234210,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -299,14 +301,14 @@
         },
         "position": 7,
         "startup": 78600,
-        "read_union": 76032,
+        "read_union": 76044,
         "cards": [
           {
             "card": 7,
             "card_text": 1320,
             "reads": {
               "file:docs/design/gui/spec.md": 2808,
-              "file:docs/overview.md": 34128,
+              "file:docs/overview.md": 34140,
               "file:docs/research/README.md": 8028,
               "file:docs/research/gui-contents-research.md": 4656,
               "file:pattern/PATTERN-cli-cobra.md": 1092,
@@ -412,6 +414,35 @@
       "cardShas": [
         "af308e70d50d58f3cb68e073e522babeabd7c626"
       ]
+    },
+    "4": {
+      "slug": "hubview-server",
+      "cards": [
+        "04-hubview-server"
+      ],
+      "cardHashes": {
+        "04-hubview-server": "645ddd56b8adea135eee17583013f15acecb403abdcf49c26e3dcee5bdb5b5fc"
+      },
+      "startSha": "af308e70d50d58f3cb68e073e522babeabd7c626",
+      "kind": "strand",
+      "spawnedAt": "2026-12-14T14:21:49Z",
+      "begunAt": "2026-12-14T14:21:49Z",
+      "endedAt": "2026-12-14T14:27:02Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "04-hubview-server",
+        "status": "done",
+        "head_sha": "221fc77fdd1741ec214ee94ee9ece19006ee7bb5",
+        "deviations": [
+          "internal/hubview/pages.go",
+          "internal/hubview/server.go",
+          "internal/hubview/server_test.go"
+        ]
+      },
+      "cardShas": [
+        "221fc77fdd1741ec214ee94ee9ece19006ee7bb5"
+      ]
     }
   },
   "attempts": [
@@ -444,12 +475,23 @@
       "strandName": "ly:hub-view-frame:weaver",
       "outcome": "done",
       "beganAt": "2026-12-14T14:17:41Z"
+    },
+    {
+      "batch": 4,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/hub-view-frame/_lym/weaver/reports/04-hubview-server-a1.yaml",
+      "strandGuid": "89ea3a1898e589b479bcfb1ebe8839ad",
+      "strandName": "ly:hub-view-frame:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-14T14:21:49Z"
     }
   ],
   "batchEnds": {
     "1": "2e899978560f9f775874354769f3e1a6ff2b5634",
     "2": "d66148aa9a8db5db38cc0fcf27bcf5c7301385f6",
-    "3": "af308e70d50d58f3cb68e073e522babeabd7c626"
+    "3": "af308e70d50d58f3cb68e073e522babeabd7c626",
+    "4": "221fc77fdd1741ec214ee94ee9ece19006ee7bb5"
   },
-  "lastEnd": "af308e70d50d58f3cb68e073e522babeabd7c626"
+  "lastEnd": "221fc77fdd1741ec214ee94ee9ece19006ee7bb5"
 }

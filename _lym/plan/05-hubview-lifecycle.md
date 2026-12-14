@@ -27,9 +27,9 @@
 - `pattern/PATTERN-lym-files.md`
 
 **Uses:**
-- `plan:internal/hubview#NewServer`
-- `plan:internal/hubview#Server.lastRequest`
-- `plan:internal/hubview#Server.handed`
+- `internal/hubview#NewServer`
+- `internal/hubview#Server.lastRequest`
+- `internal/hubview#Server.handed`
 - `internal/lock#AcquireWriteLockWithin`
 - `internal/selfexec#Watcher.CheckWith`
 - `internal/boardserve/owneronly_other.go`

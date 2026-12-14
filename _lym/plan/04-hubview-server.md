@@ -9,15 +9,15 @@
 - `internal/hubview/templates/frame.html`
 - `internal/hubview/templates/auth.html`
 - `internal/hubview/templates/refusal.html`
-- `plan:internal/hubview#ServerConfig` -> `type ServerConfig struct`
-- `plan:internal/hubview#Server` -> `type Server struct`
-- `plan:internal/hubview#NewServer` -> `func NewServer(cfg ServerConfig) *Server`
-- `plan:internal/hubview#Server.ServeHTTP` -> `func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request)`
-- `plan:internal/hubview#Server.lastRequest` -> `func (s *Server) lastRequest() time.Time`
-- `plan:internal/hubview#Server.handed` -> `func (s *Server) handed() []string`
-- `plan:internal/hubview#CookieName` -> `func CookieName(port int) string`
-- `plan:internal/hubview#HubsRoute` -> `const HubsRoute = "/hubs"`
-- `plan:internal/hubview#TestServer` -> `func TestServer(t *testing.T)`
+- `internal/hubview#ServerConfig`
+- `internal/hubview#Server`
+- `internal/hubview#NewServer`
+- `internal/hubview#Server.ServeHTTP`
+- `internal/hubview#Server.lastRequest`
+- `internal/hubview#Server.handed`
+- `internal/hubview#CookieName`
+- `internal/hubview#HubsRoute`
+- `internal/hubview_test#TestServer`
 
 **Edit:**
 - `internal/hubview/doc.go`

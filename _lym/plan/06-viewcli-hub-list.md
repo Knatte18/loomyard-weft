@@ -10,7 +10,7 @@
 **Uses:**
 - `internal/hubgeom#PrimeOfHub`
 - `internal/hubview#Hub`
-- `plan:internal/hubview#NewServer`
+- `internal/hubview#NewServer`
 - `internal/hubregistry#Records.Live`
 - `internal/hubregistry#Records.Record`
 - `internal/fabricengine#ReadShortname`

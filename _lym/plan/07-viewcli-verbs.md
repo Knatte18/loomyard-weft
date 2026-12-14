@@ -36,8 +36,8 @@
 - `plan:internal/hubview#Live`
 - `plan:internal/hubview#WriteLauncher`
 - `plan:internal/hubview#ReexecEnv`
-- `plan:internal/hubview#CookieName`
-- `plan:internal/hubview#HubsRoute`
+- `internal/hubview#CookieName`
+- `internal/hubview#HubsRoute`
 - `plan:internal/lymdirs#HubViewDirName`
 - `internal/boardengine#IsRunAgentSession`
 - `internal/agentname#StrandNameEnv`

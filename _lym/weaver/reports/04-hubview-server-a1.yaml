@@ -1,0 +1,15 @@
+status: OK
+head_sha: 221fc77fdd1741ec214ee94ee9ece19006ee7bb5
+journal: |
+  internal/hubview.Server still has no caller. Its lastRequest() and handed() are unexported, for the run loop inside the package.
+  The handler asks ServerConfig.ListHubs, CheckHub and HandedChanged for everything about hubs; the CLI layer supplies all three.
+  A Hub's Cause is shown as is, followed by a generic way-forward line, so put any specific way forward into the Cause.
+  internal/hubview/layout_test.go (card 3) is not gofmt-clean; this batch left it alone, and the card gate passes with it.
+  The card gate ran tier0 only.
+reads:
+  - path: "internal/hubview/server.go"
+    holds: "ServerConfig, Server, NewServer, ServeHTTP's checks, lastRequest, handed, the auth, hubs-post and static routes, CookieName, HubsRoute"
+  - path: "internal/hubview/pages.go"
+    holds: "the hub lookup with its 404, 409 and 422 answers, the root redirect, the layout frame, stylesheet and panel routes"
+  - path: "internal/hubview/server_test.go"
+    holds: "TestServer and the send helper, which checks every response's headers and HTML"

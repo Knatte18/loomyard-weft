@@ -26,3 +26,16 @@ Reads:
 - `internal/hubview/panel.go`: panelRefresh, Size, Panel (Smallest, Render), PanelRequest (Hub, Hubs, Layout, Size, Query), panels()
 - `internal/hubview/layout.go`: gridColumns, layoutSegment, validateLayout(cfg, index) error, layoutStylesheet(layout) []byte with classes .tile-<index>
 - `internal/hubview/hubspanel.go`: hubsPanel and its embedded templates/hubs.html; its filter links build /h/<shortname>/l/<layout>
+
+## Batch 04-hubview-server, attempt 1
+
+internal/hubview.Server still has no caller. Its lastRequest() and handed() are unexported, for the run loop inside the package.
+The handler asks ServerConfig.ListHubs, CheckHub and HandedChanged for everything about hubs; the CLI layer supplies all three.
+A Hub's Cause is shown as is, followed by a generic way-forward line, so put any specific way forward into the Cause.
+internal/hubview/layout_test.go (card 3) is not gofmt-clean; this batch left it alone, and the card gate passes with it.
+The card gate ran tier0 only.
+
+Reads:
+- `internal/hubview/server.go`: ServerConfig, Server, NewServer, ServeHTTP's checks, lastRequest, handed, the auth, hubs-post and static routes, CookieName, HubsRoute
+- `internal/hubview/pages.go`: the hub lookup with its 404, 409 and 422 answers, the root redirect, the layout frame, stylesheet and panel routes
+- `internal/hubview/server_test.go`: TestServer and the send helper, which checks every response's headers and HTML
