@@ -176,7 +176,7 @@
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `tent-git-writes-via-broker`.\n\nTakes: From `tent-git-host-runs`: the own-branch `fabricengine` verbs, the stage against a private index copy, the host-git confinement and its refusal, the slug-only pair branch read, and `LYM_CODE_STORE` and `LYM_WORKTREE` in the tent's environment. The record's D1, D2, D4 and D5 whole; D3's routing in the shim; D6's placement, the `Decide` rules for the git request and the prime refusal; D7's steps the broker alone needs: the round lock and remote-refs lock tried before a ref-moving reset's swap with the floor and origin's tip read again, the detached-HEAD write as a no-follow host file write, and the daemon's one log line per operation.\nDelivers: The hidden `lym gitshim` verb and its per-binary shim directory under a `lymdirs` shim root, written by rename before each tented start and revival and put first on PATH through `tentaccount.go` and ahead of lym's install directory in the Claude env file; the shim directory stripped from PATH for every code run at `tenting.Confinement`; the one real-git resolver that `gitexec`'s spawns and the shim share; the shim's table, routing, hook runs and pathspec rewrite; creel's `git` broker verb with stage, commit and reset, its per-verb after-accept message, `Decide`'s git rules and the handler's facts; a `gitrepo` method taking the push round lock outside a push; `PATTERN-gitrepo-client-boundary` and `internal/gitexec/doc.go`.\nExports: `lym gitshim` (caller: the shim script this part writes). `strandbroker.Client.Git` and the `git` broker verb (caller: the shim, in this part). The shared real-git resolver (callers: `gitexec` and the shim, in this part). The round-lock `gitrepo` method (caller: the broker's ref-moving reset, in this part). The shim root and per-binary directory in `lymdirs` (callers: the tented start in `shuttleengine` and the code-run PATH strip in `tenting`, in this part).\n\nThe part changes these packages:\n\n- internal/gitshim (about 1700 changed lines)\n- internal/gitshimcli (about 60 changed lines)\n- cmd/lym (about 10 changed lines)\n- internal/gitexec (about 220 changed lines)\n- internal/shuttleengine (about 120 changed lines)\n- internal/shuttleengine/claudeengine (about 30 changed lines)\n- internal/tenting (about 60 changed lines)\n- internal/creelengine (about 60 changed lines)\n- internal/strandbroker (about 900 changed lines)\n- internal/fabricengine (about 500 changed lines)\n- internal/gitrepo (about 150 changed lines)\n- internal/creelcli (about 80 changed lines)\n- internal/lymdirs (about 20 changed lines)\n- pattern (about 30 changed lines)\n",
-      "status": "running · Plan-Bouncer",
+      "status": "running · Weave · Weaver",
       "created": "2026-12-13T16:54:23Z",
       "revised": "2026-12-13T16:54:23Z",
       "released": "2026-12-13T16:54:23Z",
@@ -330,37 +330,10 @@
       "depends_on": [],
       "isolated": false,
       "brief": "Farm tier2 after the throttle: one run, 87 s, back at the -p=16 median",
-      "body": "The study docs/research/farm-tier2-after-throttle.md sets whole-tree tier2 runs on Septim before, under and after the -p=2 throttle.\n\nFindings that ask for a decision:\n\n- -p explains the whole rise from 88 s to 203 s of median wall; load from other runs adds about 17 s under -p=16. Whether to keep -p=2 off the farm for good, or throttle another way (see farm-throttle-switch), is the operator's call.\n- Only one run reached the after set (87 s, empty queue), as the hub was idle past the six-hour limit. Decide whether two more whole-tree farm runs are worth reading before the figure is trusted.\n- Raising WSL2 to 16 processors left the farm at -p=16, as before, so the larger VM shows no gain in tier2 wall.\n- Every placement record names slots: 3 for the farm queue, also under the one-slot throttle, so the records do not show farm.slots. Decide whether the placement record should carry the farm's effective slots.",
+      "body": "The study docs/research/farm-tier2-after-throttle.md sets whole-tree tier2 runs on Septim before, under and after the -p=2 throttle.\n\nFindings that ask for a decision:\n\n- -p explains the whole rise from 88 s to 203 s of median wall; load from other runs adds about 17 s under -p=16. The hand-set config throttle is gone, and since a7cb7aaf9 `lym gate farm throttle on [--for \u003cduration\u003e]` holds a farm machine at one slot and -p=2 and ends by itself. Whether that throttle should keep -p=2, or hold the farm back another way, is the operator's call.\n- Only one run reached the after set (87 s, empty queue), as the hub was idle past the six-hour limit. Decide whether two more whole-tree farm runs are worth reading before the figure is trusted.\n- Raising WSL2 to 16 processors left the farm at -p=16, as before, so the larger VM shows no gain in tier2 wall.\n- Every placement record the study read names slots: 3 for the farm queue, also under the one-slot throttle. Since a7cb7aaf9 a run placed under a throttle records `throttled_until`, but the record still does not show the farm's effective slots. Decide whether it should.\n",
       "created": "2026-12-14T07:13:30Z",
-      "revised": "2026-12-14T07:13:31Z",
+      "revised": "2026-12-14T08:36:51Z",
       "filed_by": "farm-tier2-after-throttle"
-    },
-    {
-      "id": 2806,
-      "handle": "T1",
-      "slug": "tent-git-host-ru-followup-b52338",
-      "title": "Name the ungated executors in PATTERN-fabric-boundary",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "fabric",
-        "pattern"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [
-        "tent-git-shim-broker",
-        "tent-git-grants-drop"
-      ],
-      "isolated": false,
-      "brief": "",
-      "body": "PATTERN-fabric-boundary's Destruction chokepoint says every executor checks containment, ownership, dirtiness and force, with three named exceptions. destroy.go has long run ref moves and index and worktree resets outside that gate (updateLocalRef, readHeadIntoIndex, writeIndexToWorktree, checkoutClean, switchWorktree). Task tent-git-host-runs adds the host forms (moveOwnRef, resetIndexAndWorktree, removeMergeState, removeTentFile, writeDetachedHead, replaceIndex, pushOwnBranchLeased), guarded by compare-and-swap, a lease, no-follow access and confinement. The entry should say the gate binds path and branch deletions, and name the rule the ref, index and worktree primitives meet instead. The task's scope closed before this could be declared as one of its PATTERN changes.\n\nThe arbiter of run tent-git-host-runs left this work outside the run when it ruled finding F4 of round 1 at Code-Bouncer: Keep moveOwnRef, resetIndexAndWorktree, removeMergeState, removeTentFile, writeDetachedHead, replaceIndex and pushOwnBranchLeased in destroy.go, outside the pathRequest gate, as the base already leaves updateLocalRef, readHeadIntoIndex, writeIndexToWorktree and switchWorktree. The fixer states in each one's doc comment the guard it meets in place of the gate (compare-and-swap from the read tip, lease, no-follow access below a host-resolved directory, exclusive index lock, confined handle), and changes no pattern file.\n",
-      "status": "done",
-      "created": "2026-12-14T08:02:13Z",
-      "revised": "2026-12-14T08:18:53Z",
-      "released": "2026-12-14T08:18:45Z",
-      "profile": "light",
-      "project": "closed-area"
     }
   ],
   "prime_owner": "neve",

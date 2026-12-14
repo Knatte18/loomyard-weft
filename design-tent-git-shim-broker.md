@@ -1,6 +1,6 @@
 # Send a tented session's git writes through a git shim and a typed broker request
 
-`tent-git-shim-broker` · Task · feature, shuttle, claude, creel, git, fabric, cwd, cli, pattern · running · Plan-Bouncer
+`tent-git-shim-broker` · Task · feature, shuttle, claude, creel, git, fabric, cwd, cli, pattern · running · Weave · Weaver
 
 Decision record: [Sketch](decision-tent-git-shim-broker.md)
 
