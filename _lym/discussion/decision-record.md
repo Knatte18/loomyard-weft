@@ -44,6 +44,12 @@ Folding shortens the walk but does not bound it: the branch gains a commit per b
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-14): Keep the ended read under the locks, bounded
+
+Decision: Fix bullet 3 is dropped: the ended-set read stays under the board lock and the push lock, with no pre-lock split of BoltPullRule. In its place the walk must stay bounded under the locks: a slug the ledger never held must not walk the ledger file's whole first-parent history. Stop the walk once it passes the history any slug of the local Bolt commits ahead of upstream can appear in, such as the oldest of those commits' parent, and read an undecided slug as not ended; if no such bound holds, do the pre-lock split after all.
+
+Rationale: Narrower reading: the paged read fixes the cause, and a pre-lock split redesigns the replay rule. The answerer showed the walk is unbounded for a never-held slug, such as a run created locally and not yet pushed, which would bring back the spin under the locks.
+
 ## Constraints
 
 ## Auto-mode assumptions
