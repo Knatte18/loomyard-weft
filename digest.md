@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T16:55:58Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T16:55:59Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## U1 release-trust-hand-steps
+
+- 12-14 16:55 board-write by ly:orch: changed U1 release-trust-hand-steps: body, brief
+- 12-14 16:24 board-write by ly:triage: changed U1 release-trust-hand-steps: triage_skip, because triage agent: note release-trust-hand-steps, rule 8 (needs manual input from the operator and other machines), so it is skipped
+- 12-14 16:24 board-write by ly:orch: created U1 release-trust-hand-steps (note)
+- 12-14 15:16 board-write by ly:orch: removed U1 release-trust-hand-steps
+- 12-14 12:42 board-write by ly:orch: changed U1 release-trust-hand-steps: body
+- 12-14 12:33 board-write by ly:triage: changed U1 release-trust-hand-steps: triage_skip, because triage of U1 release-trust-hand-steps: skip rule for a note that needs manual operator input and work on other machines
+- 12-14 12:33 board-write by ly:orch: created U1 release-trust-hand-steps (note)
 
 ## farm-release-swap
 
@@ -87,15 +97,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 16:31 board-write by ly:orch: changed T5 dev-lym-static-farm: depends_on
 - 12-14 16:31 board-write by ly:triage: changed T5 dev-lym-static-farm: handle B1 → T5, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage of B1: a single bug note in tools/deploy, made a draft darn task with profile light
 - 12-14 16:31 board-write by ly:orch: created B1 dev-lym-static-farm (note)
-
-## U1 release-trust-hand-steps
-
-- 12-14 16:24 board-write by ly:triage: changed U1 release-trust-hand-steps: triage_skip, because triage agent: note release-trust-hand-steps, rule 8 (needs manual input from the operator and other machines), so it is skipped
-- 12-14 16:24 board-write by ly:orch: created U1 release-trust-hand-steps (note)
-- 12-14 15:16 board-write by ly:orch: removed U1 release-trust-hand-steps
-- 12-14 12:42 board-write by ly:orch: changed U1 release-trust-hand-steps: body
-- 12-14 12:33 board-write by ly:triage: changed U1 release-trust-hand-steps: triage_skip, because triage of U1 release-trust-hand-steps: skip rule for a note that needs manual operator input and work on other machines
-- 12-14 12:33 board-write by ly:orch: created U1 release-trust-hand-steps (note)
 
 ## rust-gate-scope-narrowing
 
