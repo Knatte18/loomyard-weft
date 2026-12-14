@@ -1,0 +1,1 @@
+Review segment of task `farm-two-machine-builds` needs a decision: review the brief at `/home/knatte/Code/loomyard-LYMHUB/farm-two-machine-builds/_lym/reviews/discussion/round-2-escalation.md` with a one-shot fork. Way forward: decide with "lym loom circling accept farm-two-machine-builds".
