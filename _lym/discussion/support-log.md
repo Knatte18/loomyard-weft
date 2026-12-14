@@ -42,7 +42,7 @@ Six forks reviewed the record; every fork returned a report.
 - bound-breaker 8: probe bound differs from the farm's — fixed, D6 uses the farm's bound.
 - bound-breaker 9: first gate call after an install runs locally — fixed, stated in D7's bound.
 - walkthrough 4: plugin target not in the manifest — fixed, the manifest names marketplace, plugin and version (D1).
-- board-scope 1 (decision class): dev builds on Neve lose the farm — kept as an Open risk for the parent.
+- board-scope 1 (decision class): dev builds on Neve lose the farm — settled by the board entry's design, which says a machine on another build takes no work from, and sends none to, a machine on the deployed build until it has updated (D5).
 - board-scope 2: release pin beside Slack approvals — rejected: no conflict today, and `lym-peer-mesh` is a note that may fold them later.
 - board-scope 3: OSL46's link not held when idle — rejected: D7's bound states it, and an idle machine sends the farm no work.
 - leanness 1, 2, 3, 5: notes bullet, auto-mode restatements, compliance-only PATTERN constraints, Goal summary — fixed, cut or reduced to pointers.
@@ -71,6 +71,5 @@ _No rounds yet._
 - Auto-pick: what an install replaces — `lym`, `lymfarm` and the `ly` plugin's cache version directory only; config, stencils, heddle layers and credentials stay (D6).
 - Auto-pick: a static `lym` build (D2), resting on the build tried on Neve.
 - Auto-pick: the farm's pin taken over `farmwire` from the first linked listener, replaced only by `lym gate farm start --repin` (D4); first written as set by each start, changed after the lens review.
-- Open for the parent: dev builds on Neve lose the farm while it runs the deployed build (decision record, Open risks).
 - Auto-pick: dev builds never travel and get no farm runs while the farm runs another build (D5).
 - Auto-pick: add the glossary term release (D8).
