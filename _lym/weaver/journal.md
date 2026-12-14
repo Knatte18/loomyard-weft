@@ -82,3 +82,22 @@ Reads:
 - `internal/lymrelease/probe.go`: ProbeGroup, ProbeVerb and ProbeCommitKey
 - `internal/quarrycli/probe.go`: newProbeCmd, runProbe and checkProbeParse
 - `internal/quarrycli/cli.go` lines 21-80: Command with the pre-run that skips repository resolution for the probe
+
+## Batch 07-release-frames, attempt 1
+
+`lymrelease.Machine` keeps the field names `Lym` and `Lymfarm`; card 8's text calls them LymBinary and FarmBinary.
+A receiver sets `Production`, `ProbeBound` (farmwire.UpdateProbeBound) and `Probe`, a closure over `RunProbe` with that bound.
+`Decide` returns `DecisionNone|Dev|Refused|Current|Install`; `Install` returns nil for every one but Refused and Install.
+`ProbeError.Cause` and `Error()` name no way forward, so the listener adds it; `Install` writes no hub event.
+`RunProbe` also wraps `ErrProbeInterrupted` when the caller's ctx ended or the start hit ETXTBSY, so neither records a refusal.
+`farmwire.ReleaseOffer` holds `Manifest` and `Signature`, the two fields of `lymrelease.Signed`.
+The comment lint refuses a comment line broken mid-phrase.
+
+Reads:
+- `internal/farmwire/messages.go`: MaxChunkBytes, UpdateProbeBound, the ReleasePart names, frame types, Hello and the release messages
+- `internal/lymrelease/decide.go`: Decision constants, Verdict and Decide
+- `internal/lymrelease/install.go` lines 18-75: Parts, ProbeError, ErrProbeInterrupted and Install
+- `internal/lymrelease/holds.go` lines 11-55: Machine and Holds
+- `internal/lymrelease/runprobe.go`: RunProbe
+- `internal/lymrelease/release.go`: NextSerial, ReadRelease, ReleaseSerial, WriteRelease
+- `internal/lymrelease/manifest.go`: PluginRef, Manifest, Signed, ThisPlatform, Sign, Verify

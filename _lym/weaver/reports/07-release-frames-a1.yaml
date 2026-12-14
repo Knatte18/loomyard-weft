@@ -1,0 +1,27 @@
+status: OK
+head_sha: 457c9e045c1396869043cb26fa27a4e47e9c78fc
+journal: |
+  `lymrelease.Machine` keeps the field names `Lym` and `Lymfarm`; card 8's text calls them LymBinary and FarmBinary.
+  A receiver sets `Production`, `ProbeBound` (farmwire.UpdateProbeBound) and `Probe`, a closure over `RunProbe` with that bound.
+  `Decide` returns `DecisionNone|Dev|Refused|Current|Install`; `Install` returns nil for every one but Refused and Install.
+  `ProbeError.Cause` and `Error()` name no way forward, so the listener adds it; `Install` writes no hub event.
+  `RunProbe` also wraps `ErrProbeInterrupted` when the caller's ctx ended or the start hit ETXTBSY, so neither records a refusal.
+  `farmwire.ReleaseOffer` holds `Manifest` and `Signature`, the two fields of `lymrelease.Signed`.
+  The comment lint refuses a comment line broken mid-phrase.
+reads:
+  - path: internal/farmwire/messages.go
+    holds: "MaxChunkBytes, UpdateProbeBound, the ReleasePart names, frame types, Hello and the release messages"
+  - path: internal/lymrelease/decide.go
+    holds: "Decision constants, Verdict and Decide"
+  - path: internal/lymrelease/install.go
+    lines: 18-75
+    holds: "Parts, ProbeError, ErrProbeInterrupted and Install"
+  - path: internal/lymrelease/holds.go
+    lines: 11-55
+    holds: "Machine and Holds"
+  - path: internal/lymrelease/runprobe.go
+    holds: "RunProbe"
+  - path: internal/lymrelease/release.go
+    holds: "NextSerial, ReadRelease, ReleaseSerial, WriteRelease"
+  - path: internal/lymrelease/manifest.go
+    holds: "PluginRef, Manifest, Signed, ThisPlatform, Sign, Verify"

@@ -1,16 +1,16 @@
 # Card 8 — release-install
 
 **Create:**
-- `plan:internal/lymrelease#Decision` -> `type Decision int`
-- `plan:internal/lymrelease#Verdict` -> `type Verdict struct`
-- `plan:internal/lymrelease#Decide` -> `func Decide(machine Machine, signed Signed) (Verdict, error)`
-- `plan:internal/lymrelease#Parts` -> `type Parts struct`
-- `plan:internal/lymrelease#ProbeError` -> `type ProbeError struct`
-- `plan:internal/lymrelease#ErrProbeInterrupted` -> `var ErrProbeInterrupted = errors.New("lymrelease: the probe was interrupted")`
-- `plan:internal/lymrelease#Install` -> `func Install(ctx context.Context, machine Machine, signed Signed, parts Parts) error`
-- `plan:internal/lymrelease#RunProbe` -> `func RunProbe(ctx context.Context, lym string, bound time.Duration) (string, error)`
-- `plan:internal/lymrelease#TestDecide` -> `func TestDecide(t *testing.T)`
-- `plan:internal/lymrelease#TestInstall` -> `func TestInstall(t *testing.T)`
+- `internal/lymrelease#Decision`
+- `internal/lymrelease#Verdict`
+- `internal/lymrelease#Decide`
+- `internal/lymrelease#Parts`
+- `internal/lymrelease#ProbeError`
+- `internal/lymrelease#ErrProbeInterrupted`
+- `internal/lymrelease#Install`
+- `internal/lymrelease#RunProbe`
+- `internal/lymrelease_test#TestDecide`
+- `internal/lymrelease_test#TestInstall`
 
 **Edit:**
 - `internal/lymrelease#Machine`

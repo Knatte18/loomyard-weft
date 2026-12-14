@@ -1,16 +1,16 @@
 # Card 7 — release-frames
 
 **Create:**
-- `plan:internal/farmwire#FrameReleaseOffer` -> `const FrameReleaseOffer FrameType = 18`
-- `plan:internal/farmwire#FrameReleaseFetch` -> `const FrameReleaseFetch FrameType = 19`
-- `plan:internal/farmwire#FrameReleaseChunk` -> `const FrameReleaseChunk FrameType = 20`
-- `plan:internal/farmwire#ReleaseOffer` -> `type ReleaseOffer struct`
-- `plan:internal/farmwire#ReleaseFetch` -> `type ReleaseFetch struct`
-- `plan:internal/farmwire#ReleaseChunk` -> `type ReleaseChunk struct`
-- `plan:internal/farmwire#ReleasePartLym` -> `const ReleasePartLym = "lym"`
-- `plan:internal/farmwire#ReleasePartFarm` -> `const ReleasePartFarm = "lymfarm"`
-- `plan:internal/farmwire#ReleasePartPlugin` -> `const ReleasePartPlugin = "plugin"`
-- `plan:internal/farmwire#UpdateProbeBound` -> `const UpdateProbeBound = 2 * time.Minute`
+- `internal/farmwire#FrameReleaseOffer`
+- `internal/farmwire#FrameReleaseFetch`
+- `internal/farmwire#FrameReleaseChunk`
+- `internal/farmwire#ReleaseOffer`
+- `internal/farmwire#ReleaseFetch`
+- `internal/farmwire#ReleaseChunk`
+- `internal/farmwire#ReleasePartLym`
+- `internal/farmwire#ReleasePartFarm`
+- `internal/farmwire#ReleasePartPlugin`
+- `internal/farmwire#UpdateProbeBound`
 
 **Edit:**
 - `internal/farmwire#Hello`
