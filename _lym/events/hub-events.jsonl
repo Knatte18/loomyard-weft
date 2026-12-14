@@ -6678,3 +6678,4 @@
 {"time":"2026-12-14T11:41:50.790061262Z","id":"e65f62bdf49b6f3f","machine":"neve","actor":"ly:DOBBY","slug":"lang-rust-row","kind":"landing","what":"lang-rust-row: landed as 0a0c9b06d0b4","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
 {"time":"2026-12-14T11:42:00.250944256Z","id":"a4ac81192a92a00e","machine":"neve","actor":"ly:DOBBY","slug":"farm-two-machine-builds","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-14T11:45:21.396594032Z","id":"044cebdd9a9ff9ce","machine":"neve","actor":"ly:AUTONOMY","kind":"settle","what":"mailed ly:orch the report item with its info instruction","why":"the info verdict of the item's row","class":"lym-settle"}
+{"time":"2026-12-14T11:45:21.626756698Z","id":"05778a7fb0ffd6c7","machine":"neve","actor":"ly:DOBBY","kind":"report-flush","what":"reported 4 batched events to the orch: 47a7986b45835117, 4b181b783f365e58, 3193ee59d804134d, e65f62bdf49b6f3f","why":""}
