@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## tent-git-shim-broker
 
+- 12-14 11:21 settle by lym: driver landing-rerun at blocked of Finalize: a landing halt of a transient kind, the first of its row's visit, that the settlement table gives lym: re-run the landing once
 - 12-14 11:21 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-14 08:32 settle by tackler: driver restep at failed of Plan-Burler-Fix: tackler resume
 - 12-14 08:32 settle by tackler: driver spawn at failed of Plan-Burler-Fix: tackler spawned, to attempt-1
