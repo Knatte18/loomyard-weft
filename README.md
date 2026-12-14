@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-14 08:32 UTC; every age below is as of then.
+Rendered 2026-12-14 08:33 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -33,7 +33,7 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Name the ungated executors in PATTERN-fabric-boundary** | [`tent-git-host-ru-followup-b52338`](design-tent-git-host-ru-followup-b52338.md) | darn · light | Describe | neve | `A [1]` | 30m<br>13m | fabric, pattern |
+| T1 | **Name the ungated executors in PATTERN-fabric-boundary** | [`tent-git-host-ru-followup-b52338`](design-tent-git-host-ru-followup-b52338.md) | darn · light | landing · Finalize | neve | `A [1]` | 30m<br>14m | fabric, pattern |
 | T6 | **Send a tented session's git writes through a git shim and a typed broker request** | [`tent-git-shim-broker`](design-tent-git-shim-broker.md)<br>[Sketch](decision-tent-git-shim-broker.md) | arras · solid | Plan-Burler-Fix | neve | `A [1]` | 15h<br>15h | shuttle, claude, creel, git, fabric, cwd, cli, pattern |
 
 ### Layer A (2)
