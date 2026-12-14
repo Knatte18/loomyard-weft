@@ -27,3 +27,9 @@ The operator wants one binary: `lym` does everything, and a machine that is only
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-43b7a5 -->
+- Ruled by arbiter on 2026-12-14, on finding F2, at round 1 at Code-Bouncer of run lym-farm-serve: Accept the gap: a dev hub's lym reaches the farm as built, dynamically linked, and a farm whose C library cannot run it refuses that build through its update probe and keeps its own; the production lym stays static and the dev build is unchanged.
+<!-- /lym:ruling arbiter-r1-43b7a5 -->
