@@ -1,0 +1,17 @@
+verdict: resume
+reason: |-
+  The stop is a review escalation of cause decision at Code-Review round 1, below the hard cap, with no BLOCKING finding open, no refusal and a green live gate (escalation brief: live_red false, unreadable false).
+  Its one decision finding, F2, asks whether a dev hub's lym, which a dev deploy links dynamically (tools/deploy/main.go lymProgram), may reach the farm where the separate lymfarm was always static.
+  The board entry and the decision record do not settle it, the task's scope closed at round 1, and the rulings are open at autonomy full, so I ruled it.
+  Accepting the gap keeps the task within the board entry's goal: the production lym, which a hub runs from the Go bin dir, stays statically linked outside macOS, so a production hub's farm runs exactly as before.
+  A dev hub's build that the farm machine cannot run is caught by the farm's update probe (internal/farmserve/update.go swap and probe), which refuses it with the probe's output as the cause and keeps the build it runs; the change description already names this as a design decision.
+  Building the dev lym statically would change every dev build's link and time beyond what the goal asks.
+  The round's fixer already fixed every other finding, F1 and F3 to F7 (round-1-fixer-report.md, commits up to d1e9b1e28), so the ruling leaves no fixer work, and with no BLOCKING finding and a green gate the rule is to accept rather than spend a review round.
+  I made no commit.
+verbs:
+  - |-
+    lym loom circling accept lym-farm-serve --why "Arbiter ruling F2: accept the gap that a dev hub's lym reaches the farm dynamically linked; the farm's update probe refuses a build it cannot run, naming the cause, and keeps its own, production lym stays static, and the change description records this. The round's other findings F1, F3-F7 are fixed by the round's fixer, no BLOCKING finding is open and the live gate is green."
+rulings:
+  - finding: F2
+    call: |-
+      Accept the gap: a dev hub's lym reaches the farm as built, dynamically linked, and a farm whose C library cannot run it refuses that build through its update probe and keeps its own; the production lym stays static and the dev build is unchanged.
