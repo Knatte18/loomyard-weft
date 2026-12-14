@@ -1,6 +1,6 @@
 # Tented creel smoke tests time out under gate load
 
-`creel-smoke-load-timeouts` · Task · bug, creel, shuttle · landing · Finalize
+`creel-smoke-load-timeouts` · Task · bug, creel, shuttle · done
 
 ## Seen
 
