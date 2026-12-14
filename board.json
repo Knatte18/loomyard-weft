@@ -717,13 +717,13 @@
       ],
       "issues": [],
       "depends_on": [
-        "qry:rust-glyphs"
+        "qry:rust-verbs-docs"
       ],
       "isolated": false,
       "brief": "",
       "body": "## Idea\n\nOnce quarry parses Rust, scope a Rust tier run by the plan's glyphs, as Go's scoper does.",
       "created": "2026-12-14T12:03:49Z",
-      "revised": "2026-12-14T12:03:49Z"
+      "revised": "2026-12-14T12:04:11Z"
     }
   ],
   "prime_owner": "neve",
@@ -733,8 +733,9 @@
     }
   },
   "foreign_waits": {
-    "qry:rust-glyphs": {
-      "state": "gone"
+    "qry:rust-verbs-docs": {
+      "handle": "T5",
+      "state": "open"
     }
   },
   "draft_status": true

@@ -2,7 +2,7 @@
 
 `rust-gate-plan-glyphs` · Note · enhancement, gate, quarry
 
-Depends on: `qry:rust-glyphs`
+Depends on: `qry:rust-verbs-docs`
 
 ## Idea
 
