@@ -7110,3 +7110,4 @@
 {"time":"2026-12-14T16:55:57.60285643Z","id":"4eac3a12257e91cb","machine":"neve","actor":"ly:orch","handle":"T10","slug":"farm-release-swap","kind":"board-write","what":"changed T10 farm-release-swap: depends_on","why":""}
 {"time":"2026-12-14T16:55:58.161223788Z","id":"8fba6205dde55e7f","machine":"neve","actor":"ly:DOBBY","slug":"farm-release-swap","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-14T16:55:59.110614179Z","id":"1bc10b2a03172dd1","machine":"neve","actor":"ly:orch","handle":"U1","slug":"release-trust-hand-steps","kind":"board-write","what":"changed U1 release-trust-hand-steps: body, brief","why":""}
+{"time":"2026-12-14T17:03:13.124490466Z","id":"99cfcb0db7399ac7","machine":"neve","actor":"operator","kind":"board-write","what":"changed T6 viewcli-halt-seed-config-set: depends_on; removed T4 hub-view-now-followup-802cd0","why":""}

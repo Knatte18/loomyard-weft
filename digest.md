@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T16:55:59Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T17:03:13Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## U1 release-trust-hand-steps
@@ -417,7 +417,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 11:25 run-start by ly:DOBBY: started the run's first pass
 - 12-14 07:41 board-write by ly:orch: changed T7 tent-git-grants-drop: record_body_sha256; replaced the decision record of T7 tent-git-grants-drop
 - 12-13 20:02 board-write by ly:orch: changed T7 tent-git-grants-drop: body
-- 12-13 16:57 board-write by ly:orch: changed T7 tent-git-grants-drop: depends_on
 
 ## farm-two-machine-builds
 
@@ -639,8 +638,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 17:03 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-13 17:03 settle by ly:AUTONOMY: handed question #7816 on to ly:orch, because the answerer escalated: Question (1) needs the orch. Question (2) follows from the record, and is given below so the orch can relay it. (1) PATTERN-strand-broker: the record does not say which part makes the change. Its Constraints line (decision-record.md line 247) says the broker places the caller by credentials and identity record, "D5's git request and D10's `fabric-merge` kind carry caller text, which the entry's change in `## PATTERN changes` states". This part's `## PATTERN changes` (lines 301-304) lists only PATTERN-tent-exits and PATTERN-lym-files, and Delivers (line 6, and the board entry) names only those two. pattern/PATTERN-strand-broker.md line 22 still says "No request carries caller text". Declaring the change here would add to the run's scope and needs a new pattern line that no record of this run states. Whether it rides on tent-git-shim-broker (D5) and lands first needs that run's state and the landing order, a view across runs. The asker also asks for the line to be recorded, which an answerer may not do. (2) The record supports the plan's behaviour: webster-reset takes no D6 floor. Line 229 says of webster-reset: "It is the one host run that may rewind below the pushed tip, as `lym webster reset` does outside a tent today". Line 238 bounds it to any ancestor of its own branch's tip, "below the pushed tip and on origin too". Lines 66-71 (D7) put the floor and origin-tip containment check on the ref-moving reset of the broker's handler, and line 34 makes the fabricengine verbs general ones on the own branch. So a floor supplied by the caller fits, provided that with no floor the origin-tip containment check of lines 69-70 does not refuse the rewind either. webster-reset keeps its own checks: the refusal when origin holds commits the own tip lacks and the leased push (lines 213-216), and the ancestor check against the own tip (lines 225-227). The parameter's shape is not stated by the record and is the plan's to choose.
 - 12-13 17:03 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-13 17:02 settle by ly:AUTONOMY: started an answerer for question #7816 from ly:tent-git-host-runs:plan, because the answerer-start row gives lym the start at the run's level
-- 12-13 16:58 run-start by ly:DOBBY: started the run's first pass
 
 ## farm-throttle-switch
 
@@ -797,7 +794,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 17:23 board-write by ly:orch: changed T2 sandbox-creel-exception-text: depends_on
 - 12-13 17:23 settle by ly:AUTONOMY: offered the draft offer of sandbox-creel-exception-text in one batched draft-offer item, because its entries stood unchanged for the quiet window
 - 12-13 17:13 board-write by ly:triage: changed T2 sandbox-creel-exception-text: handle E6 → T2, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage of E6 sandbox-creel-exception-text: a group of one note (config, docs) becomes a draft darn task with profile light.
-- 12-13 16:57 board-write by ly:orch: created E6 sandbox-creel-exception-text (note)
 
 ## burler-audit-shell-var-dir
 
@@ -831,12 +827,9 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 17:15 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-13 17:14 settle by ly:orch: hold lift
 
-## cross-hub-depends-on
-
-- 12-13 16:58 landing by ly:DOBBY: cross-hub-depends-on: landed as 029e760bb15f
-
 ## Events with no entry
 
+- 12-14 17:03 board-write by operator: changed T6 viewcli-halt-seed-config-set: depends_on; removed T4 hub-view-now-followup-802cd0
 - 12-14 16:55 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-14 16:46 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-14 16:45 board-write by operator: changed T7 hub-view-actions: depends_on; changed T4 hub-view-now-followup-802cd0: depends_on; changed T6 viewcli-halt-seed-config-set: depends_on; removed T3 hub-view-now
@@ -970,6 +963,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 17:13 settle by ly:triage: the triage agent settled its line: tasks made: `triage-quiet-period` (`triage-quiet-period`), `sandbox-creel-exception-text` (`sandbox-creel-exception-text`); notes skipped: none; notes waiting: none; notes gone: none, because Both notes touch different packages and need no Discussion or project, so each became its own draft darn task with profile light; no depends_on set and nothing released.
 - 12-13 17:12 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-13 17:04 settle by ly:AUTONOMY: dropped ly:tent-git-host-runs:plan's reply #7823, because its forward has no entry in the relay record
-- 12-13 16:58 board-write by operator: changed T4 tent-git-host-runs: depends_on; removed T1 cross-hub-depends-on
-- 12-13 16:57 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 
