@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T16:24:07Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T16:24:37Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## U1 release-trust-hand-steps
+
+- 12-14 16:24 board-write by ly:orch: created U1 release-trust-hand-steps (note)
+- 12-14 15:16 board-write by ly:orch: removed U1 release-trust-hand-steps
+- 12-14 12:42 board-write by ly:orch: changed U1 release-trust-hand-steps: body
+- 12-14 12:33 board-write by ly:triage: changed U1 release-trust-hand-steps: triage_skip, because triage of U1 release-trust-hand-steps: skip rule for a note that needs manual operator input and work on other machines
+- 12-14 12:33 board-write by ly:orch: created U1 release-trust-hand-steps (note)
 
 ## T4 hub-view-now-followup-802cd0
 
@@ -136,13 +144,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 11:49 board-write by ly:orch: changed T16 scoping-whole-tree-tier2: released, status draft → none, because triage agent made it from notes scoping-whole-tree-tier2; waits on open released tasks sharing its module labels
 - 12-14 11:49 board-write by ly:orch: changed T16 scoping-whole-tree-tier2: depends_on
 - 12-14 11:48 board-write by ly:triage: changed T16 scoping-whole-tree-tier2: handle E5 → T16, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: scoping-whole-tree-tier2 alone, since its fix is the run-refused step warning of internal/boardengine
-
-## U1 release-trust-hand-steps
-
-- 12-14 15:16 board-write by ly:orch: removed U1 release-trust-hand-steps
-- 12-14 12:42 board-write by ly:orch: changed U1 release-trust-hand-steps: body
-- 12-14 12:33 board-write by ly:triage: changed U1 release-trust-hand-steps: triage_skip, because triage of U1 release-trust-hand-steps: skip rule for a note that needs manual operator input and work on other machines
-- 12-14 12:33 board-write by ly:orch: created U1 release-trust-hand-steps (note)
 
 ## U2 hostgit-policy-approve
 
