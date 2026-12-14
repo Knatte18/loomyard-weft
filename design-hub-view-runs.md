@@ -1,6 +1,6 @@
 # Hub view Runs layout with the markdown renderer
 
-`hub-view-runs` · Task · feature, config, docs · starting · Seed-Child
+`hub-view-runs` · Task · feature, config, docs · starting · Open-Window
 
 Decision record: [Sketch](decision-hub-view-runs.md)
 
