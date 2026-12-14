@@ -1,7 +1,18 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T11:41:50Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T11:42:00Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## farm-two-machine-builds
+
+- 12-14 11:42 run-start by ly:DOBBY: started the run's first pass
+- 12-14 11:41 run-start by ly:DOBBY: started the run's first pass
+- 12-14 11:32 board-write by ly:orch: changed T10 farm-two-machine-builds: body
+- 12-14 11:30 board-write by ly:orch: changed T10 farm-two-machine-builds: body, title
+- 12-14 11:19 board-write by ly:orch: changed T10 farm-two-machine-builds: released, status draft → none, because release-draft at full: motif task from note farm-two-machine-builds
+- 12-14 11:19 board-write by ly:orch: changed T10 farm-two-machine-builds: depends_on, because triage line: shares the gate label with lang-rust-row
+- 12-14 11:18 board-write by ly:triage: changed T10 farm-two-machine-builds: handle B1 → T10, kind note → task, profile none → light, recipe none → motif, status none → draft, because triage of B1 farm-two-machine-builds: a note whose work needs a Discussion before code (serve several farm builds or keep one shared build) becomes a motif task of its own
+- 12-14 11:18 board-write by ly:orch: created B1 farm-two-machine-builds (note)
 
 ## lang-rust-row
 
@@ -10,16 +21,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 10:54 run-start by ly:DOBBY: started the run's first pass
 - 12-14 10:54 board-write by ly:orch: changed T3 lang-rust-row: released, status draft → none
 - 12-14 10:54 board-write by ly:orch: created T3 lang-rust-row (task), because operator 2026-12-14 picked Rust from the harness gap survey
-
-## farm-two-machine-builds
-
-- 12-14 11:41 run-start by ly:DOBBY: started the run's first pass
-- 12-14 11:32 board-write by ly:orch: changed T10 farm-two-machine-builds: body
-- 12-14 11:30 board-write by ly:orch: changed T10 farm-two-machine-builds: body, title
-- 12-14 11:19 board-write by ly:orch: changed T10 farm-two-machine-builds: released, status draft → none, because release-draft at full: motif task from note farm-two-machine-builds
-- 12-14 11:19 board-write by ly:orch: changed T10 farm-two-machine-builds: depends_on, because triage line: shares the gate label with lang-rust-row
-- 12-14 11:18 board-write by ly:triage: changed T10 farm-two-machine-builds: handle B1 → T10, kind note → task, profile none → light, recipe none → motif, status none → draft, because triage of B1 farm-two-machine-builds: a note whose work needs a Discussion before code (serve several farm builds or keep one shared build) becomes a motif task of its own
-- 12-14 11:18 board-write by ly:orch: created B1 farm-two-machine-builds (note)
 
 ## tent-git-grants-drop
 

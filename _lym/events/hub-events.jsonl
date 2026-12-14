@@ -6676,3 +6676,4 @@
 {"time":"2026-12-14T11:41:34.322804058Z","id":"1a1e1ecd457999b6","machine":"neve","actor":"ly:DOBBY","slug":"farm-two-machine-builds","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-14T11:41:46.493637662Z","id":"e858932af7eb3e4e","machine":"neve","actor":"operator","kind":"board-write","what":"changed T10 farm-two-machine-builds: depends_on; changed T11 gate-runs-view: depends_on; removed T3 lang-rust-row","why":""}
 {"time":"2026-12-14T11:41:50.790061262Z","id":"e65f62bdf49b6f3f","machine":"neve","actor":"ly:DOBBY","slug":"lang-rust-row","kind":"landing","what":"lang-rust-row: landed as 0a0c9b06d0b4","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
+{"time":"2026-12-14T11:42:00.250944256Z","id":"a4ac81192a92a00e","machine":"neve","actor":"ly:DOBBY","slug":"farm-two-machine-builds","kind":"run-start","what":"started the run's first pass","why":""}
