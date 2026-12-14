@@ -1,0 +1,16 @@
+{
+  "slug": "farm-tier2-after-throttle",
+  "handle": "T1",
+  "title": "Bench a whole-tree tier2 call on the farm after the throttle came off",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "5ecc9571dfbc1f07aebb06e3c4b46046bdcb54da",
+  "landing_time": "2026-12-14T07:14:38Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
