@@ -1,16 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T07:43:13Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T07:43:16Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## T7 tent-git-grants-drop
-
-- 12-14 07:41 board-write by ly:orch: changed T7 tent-git-grants-drop: record_body_sha256; replaced the decision record of T7 tent-git-grants-drop
-- 12-13 20:02 board-write by ly:orch: changed T7 tent-git-grants-drop: body
-- 12-13 16:57 board-write by ly:orch: changed T7 tent-git-grants-drop: depends_on
 
 ## farm-throttle-switch
 
+- 12-14 07:43 landing by ly:DOBBY: farm-throttle-switch: landed as a7cb7aaf9035
 - 12-14 07:29 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-14 07:29 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-14 07:29 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
@@ -18,6 +13,12 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 19:51 run-start by ly:DOBBY: started the run's first pass
 - 12-13 19:51 board-write by ly:orch: changed T3 farm-throttle-switch: released, status draft → none
 - 12-13 19:51 board-write by ly:orch: created T3 farm-throttle-switch (task)
+
+## T7 tent-git-grants-drop
+
+- 12-14 07:41 board-write by ly:orch: changed T7 tent-git-grants-drop: record_body_sha256; replaced the decision record of T7 tent-git-grants-drop
+- 12-13 20:02 board-write by ly:orch: changed T7 tent-git-grants-drop: body
+- 12-13 16:57 board-write by ly:orch: changed T7 tent-git-grants-drop: depends_on
 
 ## sampler-start-at-once
 
