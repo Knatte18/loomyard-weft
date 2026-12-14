@@ -2,6 +2,8 @@
 
 `raddle-arras-only-when-needed` · Task · enhancement, stencil, loom, board, profiles · draft
 
+Depends on: [`hub-view-board-cost`](design-hub-view-board-cost.md)
+
 ## Seen
 
 `lym report cost --since 2026-12-13` priced seven landed `arras` runs with profile `solid` at a mean of $53.02 and 17.19 hours each,
