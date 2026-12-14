@@ -1,6 +1,6 @@
 # Let the dobby file a recurring task each period
 
-`dobby-recurring-tasks` · Task · enhancement, dobby, board · starting · Seed-Child
+`dobby-recurring-tasks` · Task · enhancement, dobby, board · starting · Open-IDE
 
 ## Seen
 

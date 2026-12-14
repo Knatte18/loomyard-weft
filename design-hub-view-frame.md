@@ -1,6 +1,6 @@
 # Hub view frame: lym view server, trust boundary, hubs and layouts
 
-`hub-view-frame` · Task · feature, config, cwd, heddle, docs · starting · Worktree-Create
+`hub-view-frame` · Task · feature, config, cwd, heddle, docs · starting · Seed-IDE
 
 Decision record: [Sketch](decision-hub-view-frame.md)
 
