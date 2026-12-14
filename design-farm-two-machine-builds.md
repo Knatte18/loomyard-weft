@@ -1,4 +1,4 @@
-# Let callers of different lym builds share one farm
+# Deploy each lym build from Neve to every linked machine
 
 `farm-two-machine-builds` · Task · bug, farm, gate
 
@@ -13,9 +13,21 @@ the farm connection dropped three times within seconds, and the lease was refuse
 Each hub's listener sends the farm its own machine's `lymfarm` when the farm's build id differs (`internal/farmlisten/update.go`),
 so two machines whose `lym` builds differ take turns swapping the farm's binary,
 and each machine's runs go to the farm only while its build is the one running there.
-Hubs on one machine never meet this, since they share one binary.
 
-## Idea
+Today OSL46 takes a new `lym` only when the operator, on OSL46, fetches lym's repository and deploys it by hand, at each deploy.
+Once installed, a running `lym` takes the new binary at once.
 
-A farm serves callers of more than one build at once, or keeps one build that every caller's protocol accepts,
-so machines that update `lym` at different times share a farm without swapping its binary back and forth.
+## Design (operator, 2026-12-14)
+
+- Every machine linked to the others runs the same version of `lym`; the build is the one version, not one build per caller.
+- Neve is the one machine that develops `lym`.
+  A deploy there also deploys the new build to every linked machine over the SSH links the farm already holds or opens,
+  `lym`, `lymfarm` and the plugins alike, as `lymfarm` reaches the farm today.
+- A machine on another build takes no work from, and sends none to, a machine on the deployed build until it has updated.
+
+## Open for Discussion
+
+- Which link carries the build to a machine that takes no inbound connection, such as OSL46:
+  the machine pulls over its own outbound SSH, or Neve pushes over a link the machine opened.
+- What an install on the receiving machine replaces, and how it keeps that machine's own config and plugins' local state.
+- What a receiving machine checks before it installs, so only a build from an approved machine runs there.
