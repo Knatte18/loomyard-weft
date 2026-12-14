@@ -1,7 +1,22 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T12:00:37Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T12:00:38Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## fabric-pull-spins-after-rev-list
+
+- 12-14 12:00 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling F4: the decision record's pre-lock-split fallback reaches the case where the floor cannot bound the walk for the board's ordinary local commits, a chain on origin's history or a squash realign with its twin; the shapes F4 names (no shared history and no twin, two local lines on distinct outside parents on a linear board branch) keep the paged git walk unbounded as the change description states, an accepted gap with no fixer work. Continue, not accept, because the round's judge verdict was CONTINUE and the fixes of F2, F3, F5, F6 in 00ac2553a, 7c8d043cf and 71780dfa1 are not yet re-reviewed; round 2's focus carries the unsettled lock-context question.
+- 12-14 11:30 settle by ly:AUTONOMY: relayed ly:orch's answer to question #7986 to ly:fabric-pull-spins-after-rev-list:darn, because the orch answered the forward of the question
+- 12-14 11:30 settle by ly:orch: decision add: Keep the ended read under the locks, bounded, because Narrower reading: the paged read fixes the cause, and a pre-lock split redesigns the replay rule. The answerer showed the walk is unbounded for a never-held slug, such as a run created locally and not yet pushed, which would bring back the spin under the locks.
+- 12-14 11:30 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-14 11:30 settle by ly:AUTONOMY: handed question #7986 on to ly:orch, because the answerer escalated: darn asks to drop fix bullet 3, "Do not hold the board lock and the push lock across that read." (decision-record.md line 34, the same bullet as in the board entry), or else to keep it and do a pre-lock split. The record has no "Added after Discussion" entry that changes or waives that bullet. Dropping it changes what the run was asked to deliver, and weighing its gain against a redesign of the replay rule is a design choice the record does not settle. So the orch decides. One fact to weigh, read from commit 1c700aefb: the read is not always one page. EndedSetNext (internal/fabriccore/endedrun.go) stops early only once every slug is decided. A slug the ledger never held, at the tip or in history, walks the ledger file's whole first-parent history: one git log per 64 commits and one ledger blob read per commit, all under the two locks. darn says the slugs come from local Bolt commits ahead of upstream. I infer, but did not verify, that a run created locally and not yet pushed would be such a slug. darn's "now-bounded read of one git log page plus a blob per commit" therefore holds only when every slug is decided within the first page.
+- 12-14 11:30 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
+- 12-14 11:29 settle by ly:AUTONOMY: started an answerer for question #7986 from ly:fabric-pull-spins-after-rev-list:darn, because the answerer-start row gives lym the start at the run's level
+- 12-14 11:25 run-start by ly:DOBBY: started the run's first pass
+- 12-14 09:37 board-write by ly:orch: changed T1 fabric-pull-spins-after-rev-list: released, status draft → none
+- 12-14 09:37 board-write by ly:orch: changed T1 fabric-pull-spins-after-rev-list: profile none → solid, recipe none → darn
+- 12-14 09:37 board-write by ly:orch: changed T1 fabric-pull-spins-after-rev-list: depends_on, handle B1 → T1, kind note → task, status none → draft
+- 12-14 08:58 board-write by ly:orch: changed B1 fabric-pull-spins-after-rev-list: body, because operator chat 2026-12-14: cause read in replay.go, Bolt squash state, fix design
 
 ## S1 machine-setup-helper
 
@@ -112,20 +127,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 07:41 board-write by ly:orch: changed T7 tent-git-grants-drop: record_body_sha256; replaced the decision record of T7 tent-git-grants-drop
 - 12-13 20:02 board-write by ly:orch: changed T7 tent-git-grants-drop: body
 - 12-13 16:57 board-write by ly:orch: changed T7 tent-git-grants-drop: depends_on
-
-## fabric-pull-spins-after-rev-list
-
-- 12-14 11:30 settle by ly:AUTONOMY: relayed ly:orch's answer to question #7986 to ly:fabric-pull-spins-after-rev-list:darn, because the orch answered the forward of the question
-- 12-14 11:30 settle by ly:orch: decision add: Keep the ended read under the locks, bounded, because Narrower reading: the paged read fixes the cause, and a pre-lock split redesigns the replay rule. The answerer showed the walk is unbounded for a never-held slug, such as a run created locally and not yet pushed, which would bring back the spin under the locks.
-- 12-14 11:30 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-14 11:30 settle by ly:AUTONOMY: handed question #7986 on to ly:orch, because the answerer escalated: darn asks to drop fix bullet 3, "Do not hold the board lock and the push lock across that read." (decision-record.md line 34, the same bullet as in the board entry), or else to keep it and do a pre-lock split. The record has no "Added after Discussion" entry that changes or waives that bullet. Dropping it changes what the run was asked to deliver, and weighing its gain against a redesign of the replay rule is a design choice the record does not settle. So the orch decides. One fact to weigh, read from commit 1c700aefb: the read is not always one page. EndedSetNext (internal/fabriccore/endedrun.go) stops early only once every slug is decided. A slug the ledger never held, at the tip or in history, walks the ledger file's whole first-parent history: one git log per 64 commits and one ledger blob read per commit, all under the two locks. darn says the slugs come from local Bolt commits ahead of upstream. I infer, but did not verify, that a run created locally and not yet pushed would be such a slug. darn's "now-bounded read of one git log page plus a blob per commit" therefore holds only when every slug is decided within the first page.
-- 12-14 11:30 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-14 11:29 settle by ly:AUTONOMY: started an answerer for question #7986 from ly:fabric-pull-spins-after-rev-list:darn, because the answerer-start row gives lym the start at the run's level
-- 12-14 11:25 run-start by ly:DOBBY: started the run's first pass
-- 12-14 09:37 board-write by ly:orch: changed T1 fabric-pull-spins-after-rev-list: released, status draft → none
-- 12-14 09:37 board-write by ly:orch: changed T1 fabric-pull-spins-after-rev-list: profile none → solid, recipe none → darn
-- 12-14 09:37 board-write by ly:orch: changed T1 fabric-pull-spins-after-rev-list: depends_on, handle B1 → T1, kind note → task, status none → draft
-- 12-14 08:58 board-write by ly:orch: changed B1 fabric-pull-spins-after-rev-list: body, because operator chat 2026-12-14: cause read in replay.go, Bolt squash state, fix design
 
 ## F4 lym-peer-mesh
 
