@@ -1,6 +1,6 @@
 # Build the interactive hub view the GUI spec draws
 
-`hub-view` · Task · sketch, board, orch, gate, farm · starting · Open-IDE
+`hub-view` · Task · sketch, board, orch, gate, farm · running · Raddle-Write
 
 Decision record: [Sketch](decision-hub-view.md)
 
