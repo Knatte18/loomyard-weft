@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## machine-setup-helper
 
+- 12-14 12:00 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-14 12:00 settle by arbiter: driver restep at awaiting of Discussion-Bouncer: arbiter resume
 - 12-14 12:00 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-1
 - 12-14 12:00 settle by arbiter: circling accept: Discussion-Bouncer round 2, because Hard cap at round 2 with no BLOCKING open and live gate green. Open design-wrong F1 (apt cargo hides rustup; piped installers exit 0 on failed download) and F2 (no-route programs read present) are answered by the round-2 fix now in the decision record: rust row leads with rustup and bin_dir .cargo/bin, rustfmt probe, bash -o pipefail -c, PATH led by earlier bin_dirs, requires fact plus bound for no-route entries, matching acceptance rows. F3 (LOW) fixed by the toolfloor doc.go cite.
