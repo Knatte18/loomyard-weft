@@ -70,6 +70,28 @@
       "routed_to": "Run-Shed",
       "reason": "child failed → running at Plan-Burler-Fix",
       "machine": "neve"
+    },
+    {
+      "producer": "Run-Shed",
+      "outcome": "stuck",
+      "output": "child running → blocked at Finalize",
+      "at": "2026-12-14T11:21:55Z",
+      "started_at": "2026-12-14T11:21:55Z",
+      "budget_exempt": true,
+      "routed_to": "Run-Shed",
+      "reason": "child running → blocked at Finalize",
+      "machine": "neve"
+    },
+    {
+      "producer": "Run-Shed",
+      "outcome": "stuck",
+      "output": "child blocked → running at Finalize",
+      "at": "2026-12-14T11:21:56Z",
+      "started_at": "2026-12-14T11:21:56Z",
+      "budget_exempt": true,
+      "routed_to": "Run-Shed",
+      "reason": "child blocked → running at Finalize",
+      "machine": "neve"
     }
   ]
 }
