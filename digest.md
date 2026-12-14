@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T19:53:57Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T19:58:06Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E2 raddle-arras-only-when-needed
+
+- 12-14 19:58 board-write by ly:orch: created E2 raddle-arras-only-when-needed (note)
 
 ## T2 tent-records-git-via-broker
 
@@ -625,8 +629,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 08:51 settle by ly:AUTONOMY: started an answerer for question #7938 from ly:gui-sketches:sampler, because the answerer-start row gives lym the start at the run's level
 - 12-14 07:15 run-start by ly:DOBBY: started the run's first pass
 - 12-14 07:15 board-write by ly:orch: changed T5 gui-sketches: released, status draft → none
-- 12-13 19:55 board-write by ly:orch: changed T5 gui-sketches: body
-- 12-13 19:55 board-write by ly:orch: changed T5 gui-sketches: body
 
 ## F3 farm-tier2-throttle-decisions
 
@@ -675,9 +677,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## farm-tier2-after-throttle
 
 - 12-14 07:15 landing by ly:DOBBY: farm-tier2-after-throttle: landed as 5ecc9571dfbc
-- 12-13 19:54 settle by ly:AUTONOMY: relayed ly:orch's answer to question #7894 to ly:farm-tier2-after-throttle:darn, because the orch answered the forward of the question
-- 12-13 19:54 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-13 19:54 settle by ly:orch: decision add: The after figures come from other runs' whole-tree tier2 farm records, because lym refuses a run agent's whole-tree tier2 call and the orch runs no test itself; whole-tree tier2 farm calls come from every Finalize, so the same measurement needs no new call.
 
 ## triage-agent-bundle-title
 
@@ -798,5 +797,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 07:03 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-14 06:54 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-13 20:00 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
-- 12-13 19:57 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `hub-view-farm-state`; notes gone: none, because hub-view-farm-state carries depends_on (farm-throttle-switch, gui-sketches), so it joins no group; no task was made and nothing on the board changed.
 
