@@ -55,13 +55,13 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **Carry a tented agent mail to its own hub orch, which runs unconfined** | [`tent-mail-to-own-orch`](design-tent-mail-to-own-orch.md) | darn · light | Darn-Write | neve | `A [1]` | 5m<br>5m | creel, shuttle |
+| T4 | **Carry a tented agent mail to its own hub orch, which runs unconfined** | [`tent-mail-to-own-orch`](design-tent-mail-to-own-orch.md) | darn · light | Darn-Write | neve | `A [1]` | 6m<br>5m | creel, shuttle |
 
 ## Research (1)
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| R2 |  | **Trial agents under tenter on the sandbox hub lyt before any real hub**<br>• Step-by-step trial of agents under tenter on lyt, way out first | [`area-trial-lyt`](design-area-trial-lyt.md) | T4 |  | 7d<br>5m | shed, creel, slack, farm |
+| R2 |  | **Trial agents under tenter on the sandbox hub lyt before any real hub**<br>• Step-by-step trial of agents under tenter on lyt, way out first | [`area-trial-lyt`](design-area-trial-lyt.md) | T4 |  | 7d<br>6m | shed, creel, slack, farm |
 
 ## Enhancements (1)
 

@@ -1,6 +1,6 @@
 # Farm tier1 gate kills the cmd/lym test binary at the memory limit
 
-`farm-tier1-cmd-lym-oom` · Task · bug, farm, gate, dotnet · running · Code-Bouncer
+`farm-tier1-cmd-lym-oom` · Task · bug, farm, gate, dotnet · halted · Code-Bouncer
 
 Imported from [issue #457](https://github.com/Knatte18/loomyard/issues/457).
 

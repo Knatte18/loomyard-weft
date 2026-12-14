@@ -279,7 +279,7 @@
       "isolated": false,
       "brief": "",
       "body": "Imported from [issue #457](https://github.com/Knatte18/loomyard/issues/457).\n\n**What happened.** \"The tier1 gate on the farm twice killed the `cmd/lym` test binary at the 4096 MB memory limit while the C# fixture compile ran.\"\n\"The same tree passed with `--host local`.\"\n\n**Why it is abnormal.** The same tree gets a different gate verdict by host, and the farm failure says nothing about the change under test.\n\n**What to do.** Find why the `cmd/lym` tier1 binary exceeds the limit on the farm during the C# fixture compile, then raise the farm limit for it or bound the compile's memory.\n\nProvenance: tent-git-host-runs/burler-code-r1.md\n",
-      "status": "running · Code-Bouncer",
+      "status": "halted · Code-Bouncer",
       "created": "2026-12-14T11:46:30Z",
       "revised": "2026-12-14T13:48:35Z",
       "released": "2026-12-14T11:49:07Z",
