@@ -1,6 +1,6 @@
 # Run Rust gates on the farm
 
-`farm-rust-support` · Task · enhancement, farm, gate · starting · Open-Window
+`farm-rust-support` · Task · enhancement, farm, gate · starting · Open-IDE
 
 ## Seen
 
