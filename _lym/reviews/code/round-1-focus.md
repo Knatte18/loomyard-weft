@@ -1,0 +1,17 @@
+---
+round: 1
+focus:
+  - "Swap rule, all paths: trace every way the farm's server or stored release can change (old UpdateRequest, release push, migration store with no lym chunks, updater.swap, restorePrevious, the start script's branches and its no-release logic). Does each demand a release verified against the pin and newer than running and pending, except where the decision record says otherwise (internal/farmserve, internal/gatecli/pair.go)?"
+  - "Swap and store atomicity (internal/farmserve/release.go, push.go, update.go): does every failure or cut point in updater.swap, releaseStore.store, RefuseStoredRelease and the promotion renames leave installed binary, lymfarm.previous, previous-release record and stored release consistent? Are all writers, the separate refuse-release process included, under the install lock?"
+  - "Concurrency between connections (internal/farmserve): settle what happens when two pushes, a repin, a pending update's swap, offers and fetches overlap, including pin re-checks, lock order, and temporary spools or unpack directories on drop and disconnect."
+  - "Start script (card 6, internal/gatecli/pair.go startScriptRun): walk each branch against D4 and the two parent rulings on the handshake-version probe and the way forward when no binary runs the refuse mode. Check the lock-held case, the cut-short cases, refused builds never fetched, and that each stop's way forward is true."
+  - "Listener (internal/farmlisten): does every state where no Provision is sent record a down cause and refuse both new and already waiting leases, never leaving a gate call unanswered? Check the conditions to push, the refused and pin-mismatch reasons, clearing of ReleaseDown/BuildDown, and the offer and fetch handling after the edits in update.go, relay.go and provision.go."
+  - "Repin (card 7): check the tent and unlinked refusals, the tented-peer refusal on the socket, the mark's lifetime (written, re-sent, removed, or left stale so it fires later against another key), and that the farm clears refusals and drops releases only on a change of key."
+  - "Loosened checks: compare each Loosened-Check trailer on commit 4cc585ae4, and any other weakened or deleted assertion in the changed tests (deleted TestAFarmIsSentThisHubsLym..., farmserve update tests), with what card 4 and card 2 call for. Is each still testing what its name says?"
+  - "Broad and new tests against acceptance criteria 1 and 2: do TestAFarmSwapsOnlyToAVerifiedNewerReleaseAndCarriesItOn and the card 2, 3, 6 and 9 tests assert each named outcome, or can they pass without the behaviour?"
+  - "Commits after the cards: read the fix commit 1b49a381e (help text, test build streaming, git isolation) and the merge d527b0603 through git show --remerge-diff. Does the merged parent work (hub view farm panel, sshkit) interact with the new Farm state fields or farm start changes?"
+  - "Text and records: do docs/gate-farm.md, docs/overview.md, the farmwire/farmlisten/farmserve doc.go files, the glossaries, PATTERN.md and pattern/PATTERN-lym-release.md match the code, including each test the background file says holds a clause? Is any stale sentence about sending a farm the hub's own lym or fetching its build left anywhere in the repository?"
+---
+
+Seed pass: no round has been judged, so these entries only set where round 1 looks first.
+The diff is large (50 files), and most of its risk sits in failure handling across the farm server, the start script and the listener.
