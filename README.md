@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-14 14:33 UTC; every age below is as of then.
+Rendered 2026-12-14 14:34 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -59,7 +59,7 @@ Owner `neve`
 | T2 | **Hub view frame: lym view server, trust boundary, hubs and layouts** | [`hub-view-frame`](design-hub-view-frame.md)<br>[Sketch](decision-hub-view-frame.md) | arras · solid | Weave · Weaver | neve | `A [1]` | 1h<br>1h | config, cwd, heddle, docs |
 | T5 | **Sign a release at a production deploy and install a verified release on a receiving machine** | [`release-sign-install`](design-release-sign-install.md)<br>[Sketch](decision-release-sign-install.md) | arras · solid | Parent-Align | neve | `A [1]` | 2h<br>2h | deploy, farm, gate, cwd, cli, quarry |
 | T6 | **Run Rust gates on the farm** | [`farm-rust-support`](design-farm-rust-support.md) | darn · light | landing · Finalize | neve | `A [1]` | 2h<br>45m | farm, gate |
-| T12 | **Card, targeted and farm gates pass while tests that judge the change never run** | [`scoped-gates-miss-breaks`](design-scoped-gates-miss-breaks.md) | darn · solid | Describe | neve | `A [1]` | 2h<br>45m | gate, webster, farm |
+| T12 | **Card, targeted and farm gates pass while tests that judge the change never run** | [`scoped-gates-miss-breaks`](design-scoped-gates-miss-breaks.md) | darn · solid | landing · Finalize | neve | `A [1]` | 2h<br>45m | gate, webster, farm |
 | T13 | **Farm tier1 gate kills the cmd/lym test binary at the memory limit** | [`farm-tier1-cmd-lym-oom`](design-farm-tier1-cmd-lym-oom.md) | darn · light | landing · Finalize | neve | `A [1]` | 2h<br>45m | farm, gate, dotnet |
 | T14 | **Dependency-Await halts failed when a held board lock defers a push** | [`dependency-await-board-lock`](design-dependency-await-board-lock.md) | darn · light | Code-Burler-Fix | neve | `A [1]` | 2h<br>2h | loom, board |
 | T15 | **Prescribed research follow-up slug exceeds the board's 32-character limit** | [`followup-slug-over-limit`](design-followup-slug-over-limit.md) | darn · light | landing · Finalize | neve | `A [1]` | 2h<br>45m | darn, stencil, board |
