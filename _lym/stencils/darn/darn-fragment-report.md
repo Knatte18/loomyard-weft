@@ -1,7 +1,7 @@
 <!-- This is the darn writer's report passage, for a run whose darn.report_dir is set.
-     internal/darnengine's DarnTable reads it for the writer's engine, fills report_dir, report_path and report_index,
+     internal/darnengine's DarnTable reads it for the writer's engine, fills report_dir, report_path, report_index and followup_slug,
      and appends it to the writer prompt's Step 4 list; an empty darn.report_dir leaves it out.
-lym-stencil: sha256=8583abeaf837286adc6d014ecaa26d6196ede805c985af010f66c83a03d3e7d3 build=16bb18d2fe4870327e3f64daf5c9c9294f345856 time=2026-12-13T16:12:50Z -->
+lym-stencil: sha256=d0c23676b2d588d4522acaada73e1d3ad2fc6bb0e46f2864cdaf6488c8b4cc32 build=900d6e4966d45fe3a323a4bf574f61af917b37c3 time=2026-12-14T15:42:40Z -->
 
 ## The report this run commits
 
@@ -14,7 +14,7 @@ The change description summarizes the report and names its path.
 
 When the task carries the `research` type label, file one follow-up note on the board once the report is committed,
 so its result reaches the operator instead of drowning among the run lines.
-The note carries the type label `feature`, and its slug is this task's slug followed by `-decisions`,
+The note carries the type label `feature`, and its slug is `{{.followup_slug}}`, exactly as written here,
 so a later spawn rewrites the same note.
 Its body names the report's path and each of its findings that asks for a decision.
 Make it wait on this task with `lym board set-deps`, so it waits until the report lands.
