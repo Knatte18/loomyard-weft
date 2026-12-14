@@ -33,3 +33,17 @@ Reads:
 - `internal/fabricengine/hostgitrequest.go` lines 380-410: RunHostGitOperation
 - `internal/fabricengine/hostgit.go` lines 84-200: HostGit, OpenHostGit, Close
 - `internal/fabricengine/broadhostgitrequest_linux_test.go`: tier1 test of the git request's facts and run, with its nested-repository fixture
+
+## Batch 05-strandbroker-git-rules, attempt 1
+
+Card 5 is committed and the batch gate passed; nothing was renamed. tier1 and up did not run.
+For card 6: brokerVerbOf in handler.go maps no creel verb to VerbGit yet.
+The handler calls gitCallerScope(caller, facts) and checkGitRequest(req) before it opens a HostGit, then Decide, which runs both again.
+Facts.Git is fabricengine.HostGitFacts; an admitted git request answers Action.Git, a *GitRequest the handler turns into a HostGitOp.
+The git rules are in internal/strandbroker/decidegit.go.
+
+Reads:
+- `internal/strandbroker/decidegit.go`: gitCallerScope, checkGitRequest, callerScope.decideGit and the reset and commit rules
+- `internal/strandbroker/request.go` lines 12-50: the broker verbs with VerbGit, GitRequest and GitAnswer
+- `internal/strandbroker/handler.go` lines 45-130: the handler's call of Decide, brokerVerbOf and the dispatch by verb
+- `internal/fabricengine/hostgitrequest.go` lines 27-96: HostGitOpKind, HostGitOp, HostGitFacts and HostGitResult

@@ -1,0 +1,20 @@
+status: OK
+head_sha: 1622aed63d16487bf5b65d4d42afa9ffa81d41ba
+journal: |
+  Card 5 is committed and the batch gate passed; nothing was renamed. tier1 and up did not run.
+  For card 6: brokerVerbOf in handler.go maps no creel verb to VerbGit yet.
+  The handler calls gitCallerScope(caller, facts) and checkGitRequest(req) before it opens a HostGit, then Decide, which runs both again.
+  Facts.Git is fabricengine.HostGitFacts; an admitted git request answers Action.Git, a *GitRequest the handler turns into a HostGitOp.
+  The git rules are in internal/strandbroker/decidegit.go.
+reads:
+  - path: internal/strandbroker/decidegit.go
+    holds: "gitCallerScope, checkGitRequest, callerScope.decideGit and the reset and commit rules"
+  - path: internal/strandbroker/request.go
+    lines: 12-50
+    holds: "the broker verbs with VerbGit, GitRequest and GitAnswer"
+  - path: internal/strandbroker/handler.go
+    lines: 45-130
+    holds: "the handler's call of Decide, brokerVerbOf and the dispatch by verb"
+  - path: internal/fabricengine/hostgitrequest.go
+    lines: 27-96
+    holds: "HostGitOpKind, HostGitOp, HostGitFacts and HostGitResult"

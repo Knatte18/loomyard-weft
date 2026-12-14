@@ -36,7 +36,7 @@
 - `internal/fabricengine#RunHostGitOperation`
 - `internal/gitexec#StopReflogs`
 - `internal/strandbroker#checkGitRequest`
-- `plan:internal/strandbroker#gitCallerScope`
+- `internal/strandbroker#gitCallerScope`
 
 **After:**
 - `4-fabricengine-host-git-request`

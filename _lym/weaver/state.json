@@ -1,15 +1,15 @@
 {
   "runGuid": "7b0fb31b3b65cd8e133d66881b53d244",
   "planRecordsCommit": "3c1328c418c144b1596a75238022b561566f2eab",
-  "planFingerprint": "91b4c0bd45a1eb3be8bb16d95b65df0bafcbd5cc86d33678cd2e106131b74d18",
+  "planFingerprint": "43d052995b64539b907dd131edb8c3615cd4c83a1b8a1ba5ad54b9ecb8a9a7b7",
   "planFileHashes": {
     "00-overview.md": "73aaf6940aa1dbe2303aa811baa27e90b42b6b9158362e6ac4eb25ae0d2bd36f",
     "01-git-shim-paths.md": "b45ddbb8231bfdd08a5cd7c3016b8e18c6eb9037be24bf8ff6b4cdefacb803bf",
     "02-gitexec-real-git.md": "57afef130241681ae9a37ab47033faa2e66dbc109a9fce8995236c5cceec0010",
     "03-gitrepo-update-stage.md": "82fcb0858130d5cf893d0db1d00af09c65066060ebab903da04b44962d20eb74",
     "04-fabricengine-host-git-request.md": "ef9dfbd571f20799c025627116e3a2d6488e1a20a95219a9905bc82458f89dfa",
-    "05-strandbroker-git-rules.md": "5d11634398a29c48ac778580542dd091c3a2add7d798e036523182498248059d",
-    "06-broker-git-verb.md": "02a8d9dda16929a3c6025153ef7052e43727d2c70d87b4b672a786308e19386d",
+    "05-strandbroker-git-rules.md": "258acc9619ffcb23f4b32e3bd616d17f4c859c1ec99b4c2f5faf614a7208e65f",
+    "06-broker-git-verb.md": "ae67ada45b4568247f97769916213ba4f4ed2474457dada1c9ae43458a1909b7",
     "07-gitshim-reading.md": "a0a1ecd2ca2aabbd03f27204169854d810e4d9edadb53d6c48de6bcb182f4a73",
     "08-gitshim-run.md": "ac7e396deda6a7a3b503f3cc2f72f432acf50da511da3c2750ee3c70cf88fb95",
     "09-tenter-shim-grant.md": "6065419a659e931f28bd35d470347d7264a8113614acafe39cc68479a2482024",
@@ -472,6 +472,34 @@
       "cardShas": [
         "20856cf73cb7d4a092090ae42ca2666f98af92fa"
       ]
+    },
+    "5": {
+      "slug": "strandbroker-git-rules",
+      "cards": [
+        "05-strandbroker-git-rules"
+      ],
+      "cardHashes": {
+        "05-strandbroker-git-rules": "258acc9619ffcb23f4b32e3bd616d17f4c859c1ec99b4c2f5faf614a7208e65f"
+      },
+      "startSha": "20856cf73cb7d4a092090ae42ca2666f98af92fa",
+      "kind": "strand",
+      "spawnedAt": "2026-12-14T08:50:30Z",
+      "begunAt": "2026-12-14T08:50:30Z",
+      "endedAt": "2026-12-14T08:53:30Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "05-strandbroker-git-rules",
+        "status": "done",
+        "head_sha": "1622aed63d16487bf5b65d4d42afa9ffa81d41ba",
+        "deviations": [
+          "internal/strandbroker/decide_test.go",
+          "internal/strandbroker/decidegit.go"
+        ]
+      },
+      "cardShas": [
+        "1622aed63d16487bf5b65d4d42afa9ffa81d41ba"
+      ]
     }
   },
   "attempts": [
@@ -494,11 +522,22 @@
       "strandName": "ly:tent-git-shim-broker:weaver",
       "outcome": "done",
       "beganAt": "2026-12-14T08:42:15Z"
+    },
+    {
+      "batch": 5,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/tent-git-shim-broker/_lym/weaver/reports/05-strandbroker-git-rules-a1.yaml",
+      "strandGuid": "f376adc92a44008bd31d59053cc8e66c",
+      "strandName": "ly:tent-git-shim-broker:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-14T08:50:30Z"
     }
   ],
   "batchEnds": {
     "1": "f3a8e2e864e36c78cc331b3a7d2c1d0aaf70be3a",
-    "4": "20856cf73cb7d4a092090ae42ca2666f98af92fa"
+    "4": "20856cf73cb7d4a092090ae42ca2666f98af92fa",
+    "5": "1622aed63d16487bf5b65d4d42afa9ffa81d41ba"
   },
-  "lastEnd": "20856cf73cb7d4a092090ae42ca2666f98af92fa"
+  "lastEnd": "1622aed63d16487bf5b65d4d42afa9ffa81d41ba"
 }

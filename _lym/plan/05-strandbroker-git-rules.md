@@ -1,23 +1,23 @@
 # Card 5 — strandbroker-git-rules
 
 **Create:**
-- `plan:internal/strandbroker#VerbGit` -> `const VerbGit = "git"`
-- `plan:internal/strandbroker#GitRequest` -> `type GitRequest struct`
-- `plan:internal/strandbroker#GitAnswer` -> `type GitAnswer struct`
-- `plan:internal/strandbroker#RuleGitRequest` -> `const RuleGitRequest Rule = "git-request"`
-- `plan:internal/strandbroker#RuleGitPrime` -> `const RuleGitPrime Rule = "git-prime"`
-- `plan:internal/strandbroker#RuleGitOwnBranch` -> `const RuleGitOwnBranch Rule = "git-own-branch"`
-- `plan:internal/strandbroker#RuleGitHead` -> `const RuleGitHead Rule = "git-head"`
-- `plan:internal/strandbroker#RuleGitInProgress` -> `const RuleGitInProgress Rule = "git-in-progress"`
-- `plan:internal/strandbroker#RuleGitEmbedded` -> `const RuleGitEmbedded Rule = "git-embedded"`
-- `plan:internal/strandbroker#RuleGitPathspec` -> `const RuleGitPathspec Rule = "git-pathspec"`
-- `plan:internal/strandbroker#RuleGitFloor` -> `const RuleGitFloor Rule = "git-floor"`
-- `plan:internal/strandbroker#RuleGitHistory` -> `const RuleGitHistory Rule = "git-history"`
-- `plan:internal/strandbroker#RuleGitSoft` -> `const RuleGitSoft Rule = "git-soft"`
-- `plan:internal/strandbroker#checkBrokerPeer` -> `func checkBrokerPeer(facts Facts) error`
-- `plan:internal/strandbroker#gitCallerScope` -> `func gitCallerScope(caller Record, facts Facts) (callerScope, error)`
-- `plan:internal/strandbroker#callerScope.decideGit` -> `func (s callerScope) decideGit(req Request) (Action, error)`
-- `plan:internal/strandbroker#checkGitRequest` -> `func checkGitRequest(req Request) error`
+- `internal/strandbroker#VerbGit`
+- `internal/strandbroker#GitRequest`
+- `internal/strandbroker#GitAnswer`
+- `internal/strandbroker#RuleGitRequest`
+- `internal/strandbroker#RuleGitPrime`
+- `internal/strandbroker#RuleGitOwnBranch`
+- `internal/strandbroker#RuleGitHead`
+- `internal/strandbroker#RuleGitInProgress`
+- `internal/strandbroker#RuleGitEmbedded`
+- `internal/strandbroker#RuleGitPathspec`
+- `internal/strandbroker#RuleGitFloor`
+- `internal/strandbroker#RuleGitHistory`
+- `internal/strandbroker#RuleGitSoft`
+- `internal/strandbroker#checkBrokerPeer`
+- `internal/strandbroker#gitCallerScope`
+- `internal/strandbroker#callerScope.decideGit`
+- `internal/strandbroker#checkGitRequest`
 
 **Edit:**
 - `internal/strandbroker#Request`
