@@ -2,8 +2,6 @@
 
 `dependency-await-board-lock` · Task · bug, loom, board · running · Darn-Write
 
-Depends on: [`dobby-recurring-tasks`](design-dobby-recurring-tasks.md)
-
 Imported from [issue #460](https://github.com/Knatte18/loomyard/issues/460).
 
 **What happened.** A run halted `failed` at `Dependency-Await` (anomaly `producer-hard-failure`), and two halt notes with separate traces about 20 seconds apart carry the same error:

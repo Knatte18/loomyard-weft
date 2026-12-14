@@ -192,29 +192,6 @@
       "revised": "2026-12-14T13:28:36Z"
     },
     {
-      "id": 2813,
-      "handle": "T9",
-      "slug": "dobby-recurring-tasks",
-      "title": "Let the dobby file a recurring task each period",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "dobby",
-        "board"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "Support only, no recurring task filed",
-      "body": "## Seen\n\nThe dobby files no task on a schedule; the board-tidy agent runs now and then, but no other upkeep recurs.\n`docs/research/harness-gap-survey.md` ranks the gap at about 400 to 600 lines.\n\n## Idea\n\nLet a hub define a recurring task that the dobby files once each period, such as weekly upkeep.\nBuild the support only: file no recurring task with it (operator, 2026-12-14).\n",
-      "status": "done",
-      "created": "2026-12-14T11:04:37Z",
-      "revised": "2026-12-14T12:21:10Z",
-      "released": "2026-12-14T11:05:42Z",
-      "profile": "light"
-    },
-    {
       "id": 2817,
       "handle": "F1",
       "slug": "tent-records-git-via-broker",
@@ -248,9 +225,7 @@
         460
       ],
       "recipe": "darn",
-      "depends_on": [
-        "dobby-recurring-tasks"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "Imported from [issue #460](https://github.com/Knatte18/loomyard/issues/460).\n\n**What happened.** A run halted `failed` at `Dependency-Await` (anomaly `producer-hard-failure`), and two halt notes with separate traces about 20 seconds apart carry the same error:\n\n```\nloomshed: Dependency-Await: clear the plan-ahead mark: board: a held board lock deferred the push of the commit, and the board is still ahead of origin: run `lym board sync`, then re-run the verb\n```\n\n**Why it is abnormal.** A held board lock is contention that passes by itself, yet it ends the row as a hard failure that asks for a manual `lym board sync`.\n\n**What to do.** Have the row wait for the lock or retry the deferred push itself, and class the outcome as transient if it still cannot push.\n\nProvenance: tent-git-host-runs/loom-halt.md, tent-git-host-runs/loom-halt-2.md\n",
