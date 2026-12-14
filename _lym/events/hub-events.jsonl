@@ -6885,3 +6885,4 @@
 {"time":"2026-12-14T13:48:36.023959185Z","id":"590f9a0a5cc94dd2","machine":"neve","actor":"ly:orch","handle":"T13","slug":"farm-tier1-cmd-lym-oom","kind":"board-write","what":"changed T13 farm-tier1-cmd-lym-oom: depends_on","why":""}
 {"time":"2026-12-14T13:48:36.456138114Z","id":"2b9a793ab0286611","machine":"neve","actor":"ly:DOBBY","slug":"farm-tier1-cmd-lym-oom","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-14T13:48:37.28574493Z","id":"14dc6e557e3f862b","machine":"neve","actor":"ly:orch","handle":"T15","slug":"followup-slug-over-limit","kind":"board-write","what":"changed T15 followup-slug-over-limit: depends_on","why":""}
+{"time":"2026-12-14T13:48:37.841036257Z","id":"15f0b8cd13ecb4b4","machine":"neve","actor":"ly:DOBBY","slug":"followup-slug-over-limit","kind":"run-start","what":"started the run's first pass","why":""}
