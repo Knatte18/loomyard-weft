@@ -37,3 +37,7 @@ Rationale: The excess follows the farm host's processor count and memory; no tes
 - Ruled by arbiter on 2026-12-14, on finding F1, at round 1 at Code-Bouncer of run farm-tier1-cmd-lym-oom: Option (b): keep -maxcpucount:1 and DOTNET_gcServer=0 as the record decision prescribes and accept that they leave the farm tree over the limit; the fixer adds a new commit, never an amend, with a Root-Cause trailer naming lym.test's own ~3 GB plus a Go link process (646-659 MB) as what passes 4096 MB, and the change description and comments claim no memory bound.
   Follow-up work outside the run, filed as the board note farm-tier1-cmd-l-followup-4d1253 (Bring the cmd/lym tier1 test binary under the farm memory limit).
 <!-- /lym:ruling arbiter-r1-4d1253 -->
+
+<!-- lym:ruling arbiter-r2-c37209 -->
+- Ruled by arbiter on 2026-12-14, on finding F1, at round 2 at Code-Bouncer of run farm-tier1-cmd-lym-oom: Commit 08b36acaa's Root-Cause trailer meets ruling arbiter-r1-4d1253. It names lym.test (3032-3055 MB) plus the Go link process (646-659 MB) as about 3.7 GB of the 4168-4209 MB tree that passed 4096 MB. That is the correct reading of the ruling's phrase "what passes 4096 MB", since those two figures alone sum to 3678-3714 MB. F1 leaves no further fixer work.
+<!-- /lym:ruling arbiter-r2-c37209 -->
