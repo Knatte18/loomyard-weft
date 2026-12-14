@@ -118,6 +118,12 @@ Decision: ea21839df retired cmd/lymfarm: the farm runs lym farm serve, and a rel
 
 Rationale: The record predates lym-farm-serve's landing, which removed the lymfarm binary the record names.
 
+### Added after Discussion (parent, 2026-12-14): PATTERN-lym-release line, final
+
+Decision: The PATTERN-lym-release adds text is, verbatim: 'Another machine's lym installs only as a verified, newer release, probed before it runs.' It replaces the shorter line added earlier today, which overran the headroom with its link.
+
+Rationale: The planner measured the earlier line at 174 bytes with its link against 171 free; this text fits and keeps the link.
+
 ## Constraints
 
 - Root cause, from the code: three paths swap the farm's server to a caller's `lymfarm` with no check of where it came from.
