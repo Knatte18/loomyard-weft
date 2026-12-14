@@ -1,0 +1,17 @@
+{
+  "slug": "farm-tier1-cmd-lym-oom",
+  "handle": "T13",
+  "title": "Farm tier1 gate kills the cmd/lym test binary at the memory limit",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "47e0dc31164575cb9ee904585b8c28e2205cfba0",
+  "landing_time": "2026-12-14T15:13:55Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
