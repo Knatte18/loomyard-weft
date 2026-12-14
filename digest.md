@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T11:05:09Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T11:05:10Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T5 all-hubs-view
 
+- 12-14 11:05 board-write by ly:orch: changed T5 all-hubs-view: released, status draft → none, because release-draft at full: motif task from note all-hubs-view
 - 12-14 11:05 board-write by ly:orch: changed T5 all-hubs-view: depends_on, because triage line: shares board and dobby labels with them
 - 12-14 11:04 board-write by ly:triage: changed T5 all-hubs-view: handle E3 → T5, kind note → task, profile none → light, recipe none → motif, status none → draft, because triage agent: note all-hubs-view becomes a draft motif task of its own, since the form of the view (board viewer, lym report verb or the unbuilt hub view) needs a Discussion before any code
 - 12-14 11:04 board-write by ly:orch: created E3 all-hubs-view (note)
