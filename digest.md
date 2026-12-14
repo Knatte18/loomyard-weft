@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T15:14:30Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T15:16:10Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## U2 hostgit-policy-approve
+
+- 12-14 15:16 board-write by ly:orch: changed U2 hostgit-policy-approve: status none → done
+- 12-14 08:39 board-write by ly:triage: changed U2 hostgit-policy-approve: triage_skip, because triage agent: U2 is a type-user operator step, so it is skipped under rule 8
+- 12-14 08:39 board-write by ly:orch: created U2 hostgit-policy-approve (note)
 
 ## farm-tier1-cmd-lym-oom
 
@@ -495,11 +501,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-14 10:49 board-write by ly:orch: removed F3 farm-tier2-throttle-decisions, because operator 2026-12-14: no more farm tier2 runs; the throttle keeps -p=2
 
-## U2 hostgit-policy-approve
-
-- 12-14 08:39 board-write by ly:triage: changed U2 hostgit-policy-approve: triage_skip, because triage agent: U2 is a type-user operator step, so it is skipped under rule 8
-- 12-14 08:39 board-write by ly:orch: created U2 hostgit-policy-approve (note)
-
 ## tent-git-host-ru-followup-b52338
 
 - 12-14 08:36 landing by ly:DOBBY: tent-git-host-ru-followup-b52338: landed as db3364b5e2d5
@@ -833,10 +834,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## usage-records-per-fork
 
 - 12-13 15:39 landing by ly:DOBBY: usage-records-per-fork: landed as ee76369b3356
-- 12-13 15:15 run-start by ly:DOBBY: started the run's first pass
-- 12-13 15:15 board-write by ly:orch: changed T1 usage-records-per-fork: released, status draft → none
-- 12-13 15:15 board-write by ly:orch: changed T1 usage-records-per-fork: profile none → light, recipe none → darn
-- 12-13 15:15 board-write by ly:orch: changed T1 usage-records-per-fork: handle E3 → T1, kind note → task, status none → draft
 
 ## E3 sandbox-hub-writ-followup-5fdd82
 
