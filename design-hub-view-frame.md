@@ -1,6 +1,6 @@
 # Hub view frame: lym view server, trust boundary, hubs and layouts
 
-`hub-view-frame` · Task · feature, config, cwd, heddle, docs · running · Ahead-Check
+`hub-view-frame` · Task · feature, config, cwd, heddle, docs · running · Plan-Write
 
 Decision record: [Sketch](decision-hub-view-frame.md)
 
