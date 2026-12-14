@@ -3,8 +3,9 @@
 The important events of the 24 hours up to 2026-12-14T13:16:13Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## S1 hub-view
+## hub-view
 
+- 12-14 13:16 landing by ly:DOBBY: hub-view: the motif run landed and left its entry a Sketch, which runs only once promoted; lym board get hub-view shows it
 - 12-14 13:16 board-write by operator: changed S1 hub-view: handle T2 → S1, kind task → note, labels, recipe motif → none, status running · Discussion-Bouncer → none
 - 12-14 13:16 board-write by operator: changed T2 hub-view: discussed, record_body_sha256
 - 12-14 12:21 board-write by ly:orch: changed T2 hub-view: released
