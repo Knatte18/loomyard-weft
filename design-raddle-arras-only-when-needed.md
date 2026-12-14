@@ -1,0 +1,25 @@
+# Raddle chooses arras only when darn cannot build the part, and arras defaults to light
+
+`raddle-arras-only-when-needed` · Note · enhancement, stencil, loom, board
+
+## Seen
+
+`lym report cost --since 2026-12-13` priced seven landed `arras` runs with profile `solid` at a mean of $53.02 and 17.19 hours each,
+about a third of the window's spend,
+against $7.17 for a `darn` run with `light` and $14.07 for a `darn` run with `solid`.
+The operator reads raddle as too quick to choose `arras` (operator, 2026-12-14).
+
+Two causes in the code:
+
+- `contracts/stencils/raddle/raddle-template-agent.md` makes `darn` the default and keeps a part `arras` when it shares one interface or data shape a single plan must fix.
+  That test is loose: almost any part with more than one file shares some shape.
+- The template gives a `darn` part a profile rule (`light`, `solid` only on data risk) and an `arras` part none,
+  so every `arras` part takes the recipe default, `solid` (`lym board profiles` `defaults`).
+
+## Idea
+
+Choose `arras` only when a `darn` part cannot build the work: a part past the 2,000-line `darn` cap with no seam,
+or work whose cards a single `darn` writer cannot hold in one session.
+Make the part's `cost_line` name which of those holds, and have the raddle checks refuse an `arras` part whose `cost_line` names neither.
+Give an `arras` part the profile `lean` or `light` by the same data-risk rule as a `darn` part,
+and lower the `arras` recipe default from `solid` to `light`.
