@@ -1,0 +1,17 @@
+{
+  "slug": "scoped-gates-miss-breaks",
+  "handle": "T12",
+  "title": "Card, targeted and farm gates pass while tests that judge the change never run",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "bcf4eae571572a1244a7e79d642440d129867d7d",
+  "landing_time": "2026-12-14T14:34:27Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
