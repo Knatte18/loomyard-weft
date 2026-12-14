@@ -3,8 +3,9 @@
 The important events of the 24 hours up to 2026-12-14T12:32:55Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T3 farm-two-machine-builds
+## farm-two-machine-builds
 
+- 12-14 12:32 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-14 12:32 board-write by operator: changed T3 farm-two-machine-builds: status running · Raddle-File → done
 - 12-14 12:32 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8039 to ly:farm-two-machine-builds:raddle, because the orch answered the forward of the question
 - 12-14 12:32 settle by ly:AUTONOMY: handed question #8039 on to ly:orch, because the answerer escalated: The question asks to approve the raddle proposal for farm-two-machine-builds, or to name what to change in it. A raddle split's approval is the orch's alone. The proposal is at /home/knatte/Code/loomyard-LYMHUB/farm-two-machine-builds/_lym/raddle/proposal.yaml.
