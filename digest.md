@@ -825,6 +825,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-14 16:24 settle by ly:triage: the triage agent settled its line: tasks made: `hub-view-now-followup-802cd0` (`hub-view-now-followup-802cd0`); notes skipped: none; notes waiting: none; notes gone: none, because Made E2 (now T4) a draft motif task of its own, profile light, because its body says a decision on PATTERN-github-auth is needed before any code. The code it tests, internal/viewcli/runs.go, is not in this worktree yet and comes from run hub-view-now (T3), so the orch should set depends_on to it.
 - 12-14 16:24 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 - 12-14 16:21 board-write by operator: changed T1 rust-gate-plan-glyphs: depends_on; removed T8 rust-gate-scope-narrowing
 - 12-14 15:54 board-write by operator: changed T10 farm-release-swap: depends_on; changed T2 lym-farm-serve: depends_on; removed T5 release-sign-install
