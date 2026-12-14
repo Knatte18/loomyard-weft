@@ -1,0 +1,12 @@
+verdict: resume
+reason: |-
+  Escalation cause is decision, at round 1, below the hard cap. The task's scope is closed and the rulings are open at full.
+  The one decision finding, F2, asks whether a warning meets the goal's "refuse or reroute" or a refusal is required. The board entry and the decision record leave that choice open (the goal names either), so I ruled it: keep the warning.
+  Why: the board already warns rather than refuses for the steps a run's session is refused, so the gate-call warning follows the same pattern. The call detector reads body text, and the review's own Rejected list notes it also fires on a body that only quotes or forbids a call, so refusing the write would block valid bodies. At entry scoping the raddle filing's File seam (internal/loomcli/raddlewiring.go) mails each warning line to the parent, naming the reroute: name the package or one test as the proof, or move the call into the operator's or hub orch's steps. That keeps the task within the goal and leaves the fixer no work.
+  The round's only BLOCKING finding, F1, is closed: verification confirmed 4b77adcf9 fixed it, so the ledger shows it resolved. The escalation brief reports live_red false and unreadable false. The fixer fixed F3-F9 in round 1. With no open BLOCKING finding, a gate that is not red and no fixer work left, the round is accepted.
+verbs:
+  - |-
+    lym loom circling accept scoping-whole-tree-tier2 --why "Arbiter ruling on F2: keep the warning as the reroute the goal asks for; it matches the board's existing warn-not-refuse handling of steps a run's session is refused, the call detector is a text heuristic that also fires on bodies that only quote a call, and the raddle filing mails each warning line to the parent at entry scoping. F1 is closed by verification, no BLOCKING entry is open and the live gate is not red; F3-F9 were fixed in round 1."
+rulings:
+  - finding: F2
+    call: Keep the warning, with its two named ways forward, as the reroute the goal asks for. It matches the board's warn-not-refuse handling of outside-run steps, and the raddle filing mails it to the parent at entry scoping, so no refusal of the write is built.
