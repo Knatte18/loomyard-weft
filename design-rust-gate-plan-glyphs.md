@@ -1,6 +1,6 @@
 # Scope Rust gate runs by plan glyphs
 
-`rust-gate-plan-glyphs` · Task · enhancement, gate, quarry · running · Code-Burler-Fix
+`rust-gate-plan-glyphs` · Task · enhancement, gate, quarry · running · Code-Bouncer
 
 ## Idea
 
