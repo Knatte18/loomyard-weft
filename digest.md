@@ -1,17 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T11:30:50Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T11:30:54Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## burler-git-tag-list-mutating
-
-- 12-14 11:30 run-start by ly:DOBBY: started the run's first pass
-- 12-14 11:30 board-write by ly:orch: changed T6 burler-git-tag-list-mutating: released, status draft → none, because triage agent made it from note burler-git-tag-list-mutating (loomyard#452); no open released task shares the burler label
-- 12-14 11:30 board-write by ly:triage: changed T6 burler-git-tag-list-mutating: handle B1 → T6, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage of B1 burler-git-tag-list-mutating: a group of one bug note in burler becomes a draft darn task with profile light
-- 12-14 11:29 board-write by ly:orch: created B1 burler-git-tag-list-mutating (note)
 
 ## fabric-pull-spins-after-rev-list
 
+- 12-14 11:30 settle by ly:orch: decision add: Keep the ended read under the locks, bounded, because Narrower reading: the paged read fixes the cause, and a pre-lock split redesigns the replay rule. The answerer showed the walk is unbounded for a never-held slug, such as a run created locally and not yet pushed, which would bring back the spin under the locks.
 - 12-14 11:30 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-14 11:30 settle by ly:AUTONOMY: handed question #7986 on to ly:orch, because the answerer escalated: darn asks to drop fix bullet 3, "Do not hold the board lock and the push lock across that read." (decision-record.md line 34, the same bullet as in the board entry), or else to keep it and do a pre-lock split. The record has no "Added after Discussion" entry that changes or waives that bullet. Dropping it changes what the run was asked to deliver, and weighing its gain against a redesign of the replay rule is a design choice the record does not settle. So the orch decides. One fact to weigh, read from commit 1c700aefb: the read is not always one page. EndedSetNext (internal/fabriccore/endedrun.go) stops early only once every slug is decided. A slug the ledger never held, at the tip or in history, walks the ledger file's whole first-parent history: one git log per 64 commits and one ledger blob read per commit, all under the two locks. darn says the slugs come from local Bolt commits ahead of upstream. I infer, but did not verify, that a run created locally and not yet pushed would be such a slug. darn's "now-bounded read of one git log page plus a blob per commit" therefore holds only when every slug is decided within the first page.
 - 12-14 11:30 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
@@ -21,6 +15,13 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 09:37 board-write by ly:orch: changed T1 fabric-pull-spins-after-rev-list: profile none → solid, recipe none → darn
 - 12-14 09:37 board-write by ly:orch: changed T1 fabric-pull-spins-after-rev-list: depends_on, handle B1 → T1, kind note → task, status none → draft
 - 12-14 08:58 board-write by ly:orch: changed B1 fabric-pull-spins-after-rev-list: body, because operator chat 2026-12-14: cause read in replay.go, Bolt squash state, fix design
+
+## burler-git-tag-list-mutating
+
+- 12-14 11:30 run-start by ly:DOBBY: started the run's first pass
+- 12-14 11:30 board-write by ly:orch: changed T6 burler-git-tag-list-mutating: released, status draft → none, because triage agent made it from note burler-git-tag-list-mutating (loomyard#452); no open released task shares the burler label
+- 12-14 11:30 board-write by ly:triage: changed T6 burler-git-tag-list-mutating: handle B1 → T6, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage of B1 burler-git-tag-list-mutating: a group of one bug note in burler becomes a draft darn task with profile light
+- 12-14 11:29 board-write by ly:orch: created B1 burler-git-tag-list-mutating (note)
 
 ## F4 lym-peer-mesh
 
