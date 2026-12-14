@@ -42,3 +42,7 @@ The operator wants one binary: `lym` does everything, and a machine that is only
 <!-- lym:ruling arbiter-r1-43b7a5 -->
 - Ruled by arbiter on 2026-12-14, on finding F2, at round 1 at Code-Bouncer of run lym-farm-serve: Accept the gap: a dev hub's lym reaches the farm as built, dynamically linked, and a farm whose C library cannot run it refuses that build through its update probe and keeps its own; the production lym stays static and the dev build is unchanged.
 <!-- /lym:ruling arbiter-r1-43b7a5 -->
+
+<!-- lym:ruling parent-d18058 -->
+- Ruled by parent on 2026-12-14, on finding F2: Build the dev lym statically too outside macOS, so a dev hub's farm runs the same static server lymfarm was
+<!-- /lym:ruling parent-d18058 -->
