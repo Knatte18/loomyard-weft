@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## tent-mail-to-own-orch
 
+- 12-14 14:24 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-14 14:24 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-14 14:24 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling F2: keep the narrowing; a tented sender's post, reply or forward reaches its own hub's orch, while an inject (which types text or a command straight into the unconfined orch's turn) stays refused, its text form pointed at a post. Round 1 has no BLOCKING finding and no red gate; F1, F3, F4 are fixed in 29ecf0c73, d1e746579, 870b8102e.
 - 12-14 13:58 run-start by ly:DOBBY: started the run's first pass
