@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-14 07:19 UTC; every age below is as of then.
+Rendered 2026-12-14 07:23 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -14,7 +14,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Start a sampler session on the first step of its brief instead of waiting for the operator** | [`sampler-start-at-once`](design-sampler-start-at-once.md) | darn · speed | Darn-Write | neve |  | 0m<br>0m | stencil, loom |
+| T1 | **Start a sampler session on the first step of its brief instead of waiting for the operator** | [`sampler-start-at-once`](design-sampler-start-at-once.md) | darn · speed | Darn-Write | neve | `A [1]` | 4m<br>4m | stencil, loom |
 | T3 | **Throttle a farm machine for a while with one verb and a reed status-bar toggle** | [`farm-throttle-switch`](design-farm-throttle-switch.md) | darn · solid | Code-Burler-Fix | neve | `A [1]` | 11h<br>11h | gate, farm, reed |
 | T5 | **Sketch the hub view as static SVGs with the operator** | [`gui-sketches`](design-gui-sketches.md) | sampler | Sampler-Session | neve | `A [1]` | 16h<br>11h | board, docs |
 
@@ -42,4 +42,4 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | F1 |  | **Pick which harness gaps and which language the survey ranks to act on**<br>• Operator picks from the harness gap survey ranked gaps and language choice | [`harness-gap-survey-decisions`](design-harness-gap-survey-decisions.md) |  | 11h<br>11h |  |
-| F3 |  | **Decide whether the farm tier2 after figure needs more runs**<br>• Farm tier2 after the throttle: one run, 87 s, back at the -p=16 median | [`farm-tier2-throttle-decisions`](design-farm-tier2-throttle-decisions.md) |  | 5m<br>5m |  |
+| F3 |  | **Decide whether the farm tier2 after figure needs more runs**<br>• Farm tier2 after the throttle: one run, 87 s, back at the -p=16 median | [`farm-tier2-throttle-decisions`](design-farm-tier2-throttle-decisions.md) |  | 9m<br>9m |  |
