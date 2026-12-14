@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T11:05:42Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T11:05:51Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## F4 lym-peer-mesh
+
+- 12-14 11:05 board-write by ly:orch: changed F4 lym-peer-mesh: body
+- 12-14 11:04 board-write by ly:orch: changed F4 lym-peer-mesh: body
+- 12-14 09:36 board-write by ly:orch: created F4 lym-peer-mesh (note)
 
 ## T9 dobby-recurring-tasks
 
@@ -29,11 +35,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 11:04 board-write by ly:orch: removed F1 harness-gap-survey-decisions, because operator settled every gap 2026-12-14: notes all-hubs-view, machine-setup-helper, dobby-recurring-tasks; Rust task lang-rust-row; the rest dropped
 - 12-14 10:54 board-write by ly:orch: changed F1 harness-gap-survey-decisions: body
 - 12-13 19:58 board-write by ly:orch: changed F1 harness-gap-survey-decisions: body
-
-## F4 lym-peer-mesh
-
-- 12-14 11:04 board-write by ly:orch: changed F4 lym-peer-mesh: body
-- 12-14 09:36 board-write by ly:orch: created F4 lym-peer-mesh (note)
 
 ## T4 triage-intake-note-quiet
 
