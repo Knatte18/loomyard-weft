@@ -2,8 +2,6 @@
 
 `tent-records-git-via-broker` · Note · feature
 
-Depends on: [`tent-git-grants-drop`](design-tent-git-grants-drop.md)
-
 ## The gap
 
 The shipped agent policy, `internal/tenting/agentpolicy/grants.yaml`, no longer grants a tented session any write on the code store's `objects`, `refs` or `logs`:

@@ -79,9 +79,7 @@
         "farm"
       ],
       "issues": [],
-      "depends_on": [
-        "tent-git-grants-drop"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "Step-by-step trial of agents under tenter on lyt, way out first",
       "body": "## Why\n\nWhile the layered switch `shuttle.tenting` is on, lym starts each LLM session it spawns, the orch's included, through tenter,\nwhich runs as the lym binary's own `lym tenter` verb,\nand runs the worktree code its own programs start inside it, such as gate tier commands; the dobby and creel's daemon run outside it.\nA fault the tests miss could stop every agent of a hub, so the setup is tried on the sandbox hub `lyt` before any real hub turns `shuttle.tenting` on (operator, 2026-12-06).\n\n## Plan\n\nThe ly orch drives the trial on `lyt` step by step, setting `lyt`'s config and filing and releasing its tasks from a shell outside tenter,\nand stops at the first red step.\nRuns on `lyt` do the work; the orch runs no test itself.\n`lyt` reads its own `_tenter/grants.yaml`, which lym never writes,\nso before step 2 it takes the shipped agent policy of 1a67c514d or later, keeping the hub's own additions,\nand is approved with `lym tenter approve`.\nThat policy holds the `git_shim_dir` grant of the tented git shim and the `hub_dir` read grant on the whole hub directory.\nSince 8b174ba86 a tented merge step or Master's `webster reset` runs on the host under a second policy,\n`internal/tenting/hostgitpolicy/grants.yaml`, and refuses until that file is copied into `lyt`'s directory under `tenter-git`\nin lym's per-user state directory and approved with `lym tenter approve` under `TENTER_CONFIG_DIR` naming that directory.\nSince 9f75b6735 a tented session's brokered `git add`, `git commit` and `git reset` run under that policy too, and refuse the same way.\nThat also comes before step 2.\n\n1. Way out first: with `shuttle.tenting` off, `lyt`'s agents start as today; turn it on, start an agent, turn it off again,\n   and see the next agent start unconfined. No step below runs until this one is green.\n2. Start: an agent of `lyt` runs under `lym tenter` with lym's agent policy; the dobby and creel's daemon run outside it.\n3. Two runs: a small darn task that lands, and one whose gate uses the farm and a gate test.\n   Tools, git, network and the Claude login work inside each agent, and the local gate tiers run under the same policy.\n4. Closed means closed: an agent cannot read or write outside its grants, such as another hub's folder or `~/.ssh`.\n5. Daily use: pause and resume, a restart of the hub, and a landing with its deploy.\n6. Creel: an agent inside tenter posts and replies to `lyt`'s orch, itself tented.\n   Its post to ly's orch, which runs unconfined, is refused, and `CREEL` posts the refusal back naming the relaunch under tenter.\n7. Cost: compare one task's run time on `lyt` with `shuttle.tenting` on and off.\n8. Hosts: list the hosts the tented agents reached, from the proxy's events file `~/.local/state/tenter/lym-agent-events.jsonl`,\n   and mail the list to `ten:orch` for tenter's note untrusted-host-allowlist.\n\n## Outcome\n\nEach fault found becomes a task of its own.\nOnce every step is green, the README says agents under tenter are supported.\n",
@@ -134,32 +132,6 @@
       "triage_skip": "triage agent 2026-12-13: not for now and needs the operator; it waits on area-trial-lyt, and it edits the hub _tenter/ policy, not the repository, which the operator approves with lym tenter approve."
     },
     {
-      "id": 2787,
-      "handle": "T7",
-      "slug": "tent-git-grants-drop",
-      "title": "Drop the tent's code-store write grants and refuse a tent that can still write it",
-      "kind": "task",
-      "labels": [
-        "feature",
-        "shuttle",
-        "pattern"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Filed from the Sketch `tent-git-writes-via-broker`.\n\nTakes: From `tent-git-host-runs` and `tent-git-shim-broker`: every in-tent code-store write already routed to the host or refused, the shim directory and its `lymdirs` name, and the host-git policy's `tenter-git` config directory. A tenter version whose `cli/testdata/lym-agent/grants.yaml` holds D8's grant change: the parent asks the tenter hub's orch for it before this part starts, since a darn run has no Weave row for Open risk D8 to wait on.\nDelivers: D8: `internal/tenting/agentpolicy/grants.yaml` without `git-objects`, `git-refs` and `git-logs`, with `git_shim_dir` granted `[read, exec]` and its header and git grants' comment rewritten, and the `go.mod` bump to the matching tenter version. D9: `tentGuards` probing the code store's `objects`, `refs` and `logs`, the shim directory and the host-git policy's config directory, and a tented prime launch or revival refused before tenter starts. D11: the `closed-area` board note naming Bolt's common dir grants. `PATTERN-tent-git-writes` (new) and the git request section of `PATTERN-strand-broker`, the split's docs as a whole.\nExports: The `git_shim_dir` placeholder (filled by the tented start in `shuttleengine`, which `tent-git-shim-broker` builds). The prime refusal (caller: the tented launch and revival in `shuttleengine`, in this part).\n\nOperator decision (2026-12-13): a machine whose kernel lacks Landlock runs lym as normal.\nD9's probes and the prime refusal never refuse a start because tenter reports `not enforced`;\nsuch a start goes on untented.\n\nThe part changes these packages:\n\n- internal/tenting (about 180 changed lines)\n- internal/tenting/agentpolicy (about 30 changed lines)\n- . (about 4 changed lines)\n- internal/shuttleengine (about 200 changed lines)\n- pattern (about 320 changed lines)\n",
-      "status": "done",
-      "created": "2026-12-13T16:54:23Z",
-      "revised": "2026-12-13T20:02:10Z",
-      "released": "2026-12-13T16:54:23Z",
-      "profile": "light",
-      "project": "closed-area",
-      "discussed": true,
-      "record_body_sha256": "6388bae5456ac3726efd964ae4bb021f734030f727558593a65b17ef505a313b"
-    },
-    {
       "id": 2804,
       "handle": "F2",
       "slug": "tenting-na-without-landlock",
@@ -171,9 +143,7 @@
         "reed"
       ],
       "issues": [],
-      "depends_on": [
-        "tent-git-grants-drop"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "## What was seen\n\nOn a machine whose kernel lacks Landlock ABI 9 (Linux older than 7.1), such as OSL46,\na tented start goes on with tenter's `not enforced` line, and the file grants are not enforced.\nThe session looks tented but is not.\n\n## What lym does instead (operator, 2026-12-13)\n\nlym runs on such a machine as it does anywhere else, with no refusal, warning or extra step.\nTenting has three states, shown where the operator sees a session's state, such as Reed's status bar:\n\n- `on`: tenting is set and the kernel enforces it.\n- `off`: tenting is not set.\n- `n/a`: the kernel cannot enforce it; sessions start untented, whatever `shuttle.tenting` says.\n\nlym probes Landlock once per start and never starts tenter where it would not enforce.\nNo guard refuses a start for a missing Landlock: `tentGuards` and the prime refusal apply only in state `on`.\n\n## Reed switch\n\nOn a machine where tenting can be `on`, Reed has a switch between `on` and `off`,\nwhich writes `shuttle.tenting` at the layer the operator picks;\non a machine in state `n/a` the switch shows `n/a` and does nothing.\n",
@@ -305,9 +275,7 @@
         "feature"
       ],
       "issues": [],
-      "depends_on": [
-        "tent-git-grants-drop"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "Close Bolt's common dir objects, refs and logs grants, the gap the code store's read-only grants leave",
       "body": "## The gap\n\nThe shipped agent policy, `internal/tenting/agentpolicy/grants.yaml`, no longer grants a tented session any write on the code store's `objects`, `refs` or `logs`:\nthe session's code-store git goes through lym's git shim and the strand broker, and the host runs it on the session's own branch.\n\nThe records store keeps its write grants.\nThe policy still grants `[read, write]` on Bolt's common dir's `objects`, `refs` and `logs`\n(the `bolt-git-objects`, `bolt-git-refs` and `bolt-git-logs` grants, under the `bolt_git_common_dir` placeholder).\nSo a tented session can still move, delete or forge any branch of the records store, Bolt's own included,\nand make an existing object id read as content it chose, which git outside every tent then reads.\n\n## Why it is a design of its own\n\nlym's own verbs write the records store from inside a tent every day: `lym board`, `lym loom decision add` and the records commits of a run.\nClosing these grants therefore means routing those verbs' records and board git writes through the broker to the host,\nas the code store's writes now go, rather than a change to the policy alone.\n\n## Change\n\nRoute a tented session's records and board git writes through the broker, run on the host,\nthen drop the `bolt-git-objects`, `bolt-git-refs` and `bolt-git-logs` grants from the shipped agent policy and tenter's matching test data,\nand add those three directories to the paths the tent check probes for writing.\n",
@@ -693,7 +661,6 @@
       "recipe": "arras",
       "depends_on": [
         "release-sign-install",
-        "tent-git-grants-drop",
         "release-trust-hand-steps"
       ],
       "isolated": false,
