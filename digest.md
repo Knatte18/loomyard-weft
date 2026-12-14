@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T08:01:48Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T08:02:13Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## tent-git-host-runs
 
+- 12-14 08:02 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-3
 - 12-14 08:01 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F4: keep the new destroy.go host executors outside the pathRequest gate; they are host forms of primitives the base already runs ungated (updateLocalRef, readHeadIntoIndex, writeIndexToWorktree, switchWorktree), D7 places them in destroy.go with their own guards (compare-and-swap from the read tip, lease, no-follow access, confined handle). Fixer work: each new executor's doc comment states the guard it meets in place of the gate. Rewording PATTERN-fabric-boundary's Destruction chokepoint is filed as follow-up, since the task's PATTERN changes do not include that entry.
 - 12-13 18:41 settle by arbiter: driver restep at failed of Dependency-Await: arbiter resume of the tackler's hand-back, to Dependency-Await
 - 12-13 18:41 settle by arbiter: driver spawn at failed of Dependency-Await: arbiter spawned, to attempt-2
