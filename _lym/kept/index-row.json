@@ -1,0 +1,16 @@
+{
+  "slug": "scoping-whole-tree-tier2",
+  "handle": "T16",
+  "title": "Entry scoping accepts a whole-tree tier2 call that the gate refuses a run agent",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "786f5c5df2b78b83ee345678c08d45983a6b9012",
+  "landing_time": "2026-12-14T15:27:53Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
