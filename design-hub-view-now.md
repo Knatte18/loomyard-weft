@@ -1,6 +1,6 @@
 # Hub view Now panels: hub run counts, gate runs and the inbox read
 
-`hub-view-now` · Task · feature, gate, landing, config, docs · starting · Worktree-Create
+`hub-view-now` · Task · feature, gate, landing, config, docs · running · Darn-Write
 
 Decision record: [Sketch](decision-hub-view-now.md)
 
