@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T16:45:04Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T16:46:10Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## hub-view-now
@@ -828,7 +828,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## cross-hub-depends-on
 
 - 12-13 16:58 landing by ly:DOBBY: cross-hub-depends-on: landed as 029e760bb15f
-- 12-13 16:46 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 
 ## tent-git-writes-via-broker
 
@@ -844,14 +843,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 16:53 settle by ly:AUTONOMY: batched the held-turn notice #7803 of ly:tent-git-writes-via-broker:raddle, because an answerer works on its question #7802
 - 12-13 16:53 settle by ly:AUTONOMY: started an answerer for question #7802 from ly:tent-git-writes-via-broker:raddle, because the answerer-start row gives lym the start at the run's level
 - 12-13 16:53 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-13 16:45 run-start by ly:DOBBY: started the run's first pass
-- 12-13 16:45 board-write by ly:orch: changed T2 tent-git-writes-via-broker: handle S1 → T2, kind note → task, recipe none → raddle, released
-- 12-13 16:45 landing by ly:DOBBY: tent-git-writes-via-broker: the motif run landed and left its entry a Sketch, which runs only once promoted; lym board get tent-git-writes-via-broker shows it
-- 12-13 16:45 board-write by operator: changed S1 tent-git-writes-via-broker: handle T2 → S1, kind task → note, labels, recipe motif → none, status running · Discussion-Bouncer → none
-- 12-13 16:45 board-write by operator: changed T2 tent-git-writes-via-broker: discussed, record_body_sha256
 
 ## Events with no entry
 
+- 12-14 16:46 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-14 16:45 board-write by operator: changed T7 hub-view-actions: depends_on; changed T4 hub-view-now-followup-802cd0: depends_on; changed T6 viewcli-halt-seed-config-set: depends_on; removed T3 hub-view-now
 - 12-14 16:38 board-write by operator: changed T10 farm-release-swap: depends_on; changed T5 dev-lym-static-farm: depends_on; removed T2 lym-farm-serve
 - 12-14 16:31 settle by ly:triage: the triage agent settled its line: tasks made: `viewcli-halt-seed-config-set` (`viewcli-halt-seed-config-set`); notes skipped: none; notes waiting: none; notes gone: none, because The single note became draft darn task viewcli-halt-seed-config-set (profile light, no project); its seedHaltedRun is not yet on main and belongs to the unlanded task hub-view-now, so the orch should set depends_on to it.
@@ -986,5 +981,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 16:58 board-write by operator: changed T4 tent-git-host-runs: depends_on; removed T1 cross-hub-depends-on
 - 12-13 16:57 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-13 16:54 board-write by operator: created T4 tent-git-host-runs (task); created T6 tent-git-shim-broker (task); created T7 tent-git-grants-drop (task)
-- 12-13 16:45 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 
