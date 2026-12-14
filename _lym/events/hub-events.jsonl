@@ -7003,3 +7003,4 @@
 {"time":"2026-12-14T15:08:00.804968845Z","id":"e43d9471cd49962b","machine":"neve","actor":"ly:orch","slug":"farm-tier1-cmd-lym-oom","kind":"settle","what":"resume","why":""}
 {"time":"2026-12-14T15:08:03.816783555Z","id":"c1256f5de71982ef","machine":"neve","actor":"ly:orch","slug":"followup-slug-over-limit","kind":"settle","what":"resume","why":""}
 {"time":"2026-12-14T15:08:04.064921846Z","id":"562752f6a4291899","machine":"neve","actor":"ly:AUTONOMY","slug":"farm-tier1-cmd-lym-oom","kind":"settle","what":"mailed ly:orch the run-post item with its orch instruction","why":"the orch verdict of the item's row","class":"lym-settle"}
+{"time":"2026-12-14T15:08:04.278848506Z","id":"7455f71f82feefcc","machine":"neve","actor":"ly:AUTONOMY","slug":"followup-slug-over-limit","kind":"settle","what":"mailed ly:orch the run-post item with its orch instruction","why":"the orch verdict of the item's row","class":"lym-settle"}
