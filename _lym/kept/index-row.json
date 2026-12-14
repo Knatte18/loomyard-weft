@@ -1,0 +1,18 @@
+{
+  "slug": "hub-view-now",
+  "handle": "T3",
+  "title": "Hub view Now panels: hub run counts, gate runs and the inbox read",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "a8402fdcde78122ab53859a73bb74d75ece4f05f",
+  "landing_time": "2026-12-14T16:44:18Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
