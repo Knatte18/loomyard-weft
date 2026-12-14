@@ -1,6 +1,8 @@
 # Scope Rust gate runs by plan glyphs
 
-`rust-gate-plan-glyphs` · Note · enhancement, gate, quarry
+`rust-gate-plan-glyphs` · Task · enhancement, gate, quarry
+
+Depends on: [`rust-gate-scope-narrowing`](design-rust-gate-scope-narrowing.md)
 
 ## Idea
 

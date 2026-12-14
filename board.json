@@ -444,22 +444,25 @@
     },
     {
       "id": 2829,
-      "handle": "E3",
+      "handle": "T1",
       "slug": "rust-gate-plan-glyphs",
       "title": "Scope Rust gate runs by plan glyphs",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "enhancement",
         "gate",
         "quarry"
       ],
       "issues": [],
-      "depends_on": [],
+      "depends_on": [
+        "rust-gate-scope-narrowing"
+      ],
       "isolated": false,
       "brief": "",
       "body": "## Idea\n\nScope a Rust tier run by the plan's glyphs, as Go's scoper does.\n\n## Ready in quarry\n\nQuarry v0.8.0 (tag on 2384a24) parses Rust:\n`.rs` files take `glyph.Parse`, `Resolve`, `EncloseAt`, `DeltaGit` and `Name` with `--lang rust`,\nand the new kind constant `quarry.KindMacro` names a macro.\nIts round trip over ripgrep at 3e85c6c passed with no lossy files.\nlym takes v0.8.0 as part of this work.\n",
       "created": "2026-12-14T12:03:49Z",
-      "revised": "2026-12-14T13:11:29Z"
+      "revised": "2026-12-14T13:58:21Z",
+      "released": "2026-12-14T13:58:24Z"
     },
     {
       "id": 2833,
