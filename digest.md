@@ -3,8 +3,9 @@
 The important events of the 24 hours up to 2026-12-14T17:21:17Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## farm-release-swap
+## T10 farm-release-swap
 
+- 12-14 17:21 board-write by operator: replaced the decision record of T10 farm-release-swap
 - 12-14 17:21 settle by ly:orch: decision add: Declare PATTERN-lym-release with its final text, because About 160 bytes with the link, inside the 171 bytes of headroom.
 - 12-14 17:21 board-write by operator: replaced the decision record of T10 farm-release-swap
 - 12-14 17:21 settle by ly:orch: decision add: Withdraw the long PATTERN-lym-release bullet, because The declared text overruns PATTERN.md's headroom.
