@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T13:48:41Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T13:48:58Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## farm-tier1-cmd-lym-oom
+
+- 12-14 13:48 run-start by ly:DOBBY: started the run's first pass
+- 12-14 13:48 run-start by ly:DOBBY: started the run's first pass
+- 12-14 13:48 board-write by ly:orch: changed T13 farm-tier1-cmd-lym-oom: depends_on
+- 12-14 11:49 board-write by ly:orch: changed T13 farm-tier1-cmd-lym-oom: released, status draft → none, because triage agent made it from notes farm-tier1-cmd-lym-oom; waits on open released tasks sharing its module labels
+- 12-14 11:49 board-write by ly:orch: changed T13 farm-tier1-cmd-lym-oom: depends_on
+- 12-14 11:48 board-write by ly:triage: changed T13 farm-tier1-cmd-lym-oom: handle B4 → T13, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: farm-tier1-cmd-lym-oom alone, since its fix is the cmd/lym C# fixture compile or its farm memory limit, apart from the gate scoping bundle
 
 ## T8 rust-gate-scope-narrowing
 
@@ -35,14 +44,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 11:49 board-write by ly:orch: changed T15 followup-slug-over-limit: released, status draft → none, because triage agent made it from notes followup-slug-over-limit; waits on open released tasks sharing its module labels
 - 12-14 11:49 board-write by ly:orch: changed T15 followup-slug-over-limit: depends_on
 - 12-14 11:48 board-write by ly:triage: changed T15 followup-slug-over-limit: handle B5 → T15, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: followup-slug-over-limit alone, since its fix is in the darn report stencil
-
-## farm-tier1-cmd-lym-oom
-
-- 12-14 13:48 run-start by ly:DOBBY: started the run's first pass
-- 12-14 13:48 board-write by ly:orch: changed T13 farm-tier1-cmd-lym-oom: depends_on
-- 12-14 11:49 board-write by ly:orch: changed T13 farm-tier1-cmd-lym-oom: released, status draft → none, because triage agent made it from notes farm-tier1-cmd-lym-oom; waits on open released tasks sharing its module labels
-- 12-14 11:49 board-write by ly:orch: changed T13 farm-tier1-cmd-lym-oom: depends_on
-- 12-14 11:48 board-write by ly:triage: changed T13 farm-tier1-cmd-lym-oom: handle B4 → T13, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: farm-tier1-cmd-lym-oom alone, since its fix is the cmd/lym C# fixture compile or its farm memory limit, apart from the gate scoping bundle
 
 ## T10 farm-release-swap
 
