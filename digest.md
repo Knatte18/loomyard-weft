@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T17:21:17Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T17:21:50Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T10 farm-release-swap
+## farm-release-swap
 
+- 12-14 17:21 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8158 to ly:farm-release-swap:plan, because the orch answered the forward of the question
 - 12-14 17:21 board-write by operator: replaced the decision record of T10 farm-release-swap
 - 12-14 17:21 settle by ly:orch: decision add: Declare PATTERN-lym-release with its final text, because About 160 bytes with the link, inside the 171 bytes of headroom.
 - 12-14 17:21 board-write by operator: replaced the decision record of T10 farm-release-swap
@@ -790,7 +791,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## broker-test-tenter-store
 
 - 12-13 17:59 landing by ly:DOBBY: broker-test-tenter-store: landed as f22e85a25367
-- 12-13 17:21 run-start by ly:DOBBY: started the run's first pass
 
 ## sandbox-creel-exception-text
 
@@ -809,7 +809,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## fixer-commit-staged-sweep
 
 - 12-13 17:46 landing by ly:DOBBY: fixer-commit-staged-sweep: landed as 861c44fffc5c
-- 12-13 17:21 run-start by ly:DOBBY: started the run's first pass
 
 ## keep-warm-cap-test-seam
 
