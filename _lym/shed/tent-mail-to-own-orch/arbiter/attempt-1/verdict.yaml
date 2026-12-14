@@ -1,0 +1,14 @@
+verdict: resume
+reason: |-
+  Review round 1 escalated with cause decision on one finding, F2 (MEDIUM, decision): the diff lets a tented sender's post, reply or forward reach an orch of its own hub but keeps an inject refused.
+  The board entry's problem is that a tented run agent "cannot post a question to, or reply to, its own hub's orch", and its Idea asks creel to carry mail there; it leaves open whether an inject counts.
+  An inject types sender text, or a command, straight into the unconfined orch's turn, which is a far wider reach out of the tent than mail delivered as mail; a command has no form as mail at all.
+  Keeping the narrowing meets the goal (questions and replies reach the orch) without opening that path, and the fixer already points a refused text inject at a post (F3, commit 29ecf0c73).
+  The ruling keeps a change in the diff, leaves the fixer no work and stays within the board entry's goal.
+  The round holds no BLOCKING finding, its live gate is not red (live_red false), and F1, F3, F4 are fixed in 29ecf0c73, d1e746579 and 870b8102e, so I closed the segment with accept, which answered ok.
+verbs:
+  - |-
+    lym loom circling accept tent-mail-to-own-orch --why "Arbiter ruling F2: keep the narrowing; a tented sender's post, reply or forward reaches its own hub's orch, while an inject (which types text or a command straight into the unconfined orch's turn) stays refused, its text form pointed at a post. Round 1 has no BLOCKING finding and no red gate; F1, F3, F4 are fixed in 29ecf0c73, d1e746579, 870b8102e."
+rulings:
+  - finding: F2
+    call: "Keep the narrowing: only a post, reply or forward from a tented sender passes to an orch of its own hub; an inject into it stays refused, since it types text or a command straight into the unconfined orch's turn, and a refused text inject points at a post."
