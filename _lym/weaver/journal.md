@@ -40,3 +40,20 @@ Reads:
 - `internal/lymrelease/pin.go`: Pin, Refusal, ReadPin, WritePin, ClearPin, ReadRefused, RecordRefused
 - `internal/lymrelease/trust.go`: Trust, Trusted
 - `internal/lymrelease/dirs.go`: Dirs, UserDirs, ReleaseDir, PinDir
+
+## Batch 04-plugin-mirror, attempt 1
+
+`ExtractPluginTar` returns paths relative to its `dir`, and `MirrorFiles` copies only paths under `sourceRel`.
+To mirror an unpacked tree, pass `filepath.Dir(dir)` as root, `filepath.Base(dir)` as sourceRel,
+and each returned path prefixed with that base. `sourceRel` "" or "." copies nothing.
+`ExtractPluginTar` needs `dir` to exist already, and refuses a name that is not `fs.ValidPath`.
+`WritePluginTar` takes repository-relative `PluginFile` paths and returns `TreeFile`s relative to the plugin root.
+`Holds` expects a verified manifest and treats a missing binary or plugin directory as a mismatch, not an error.
+No test drives `ExtractPluginTar`'s refusals (escaping name, escaping symlink, other entry type), since the card names two tests.
+
+Reads:
+- `internal/lymrelease/plugintar.go`: PluginFile, WritePluginTar, ExtractPluginTar
+- `internal/lymrelease/holds.go`: Machine and Holds
+- `internal/lymrelease/installed.go`: InstalledPluginsPath, PluginCacheDir, PluginInstalled
+- `internal/lymrelease/mirror.go`: MirrorFiles and copyEntry
+- `tools/deploy/main.go` lines 270-335: marketplace parse and syncPlugins, which lists tracked files and mirrors them

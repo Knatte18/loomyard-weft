@@ -1,18 +1,18 @@
 # Card 4 — plugin-mirror
 
 **Create:**
-- `plan:internal/lymrelease#MirrorFiles` -> `func MirrorFiles(root, sourceRel string, files []string, target string) error`
-- `plan:internal/lymrelease#copyEntry` -> `func copyEntry(src, dst string) error`
-- `plan:internal/lymrelease#PluginFile` -> `type PluginFile struct`
-- `plan:internal/lymrelease#WritePluginTar` -> `func WritePluginTar(w io.Writer, root, sourceRel string, files []PluginFile) ([]TreeFile, error)`
-- `plan:internal/lymrelease#ExtractPluginTar` -> `func ExtractPluginTar(r io.Reader, dir string) ([]string, error)`
-- `plan:internal/lymrelease#InstalledPluginsPath` -> `const InstalledPluginsPath = ".claude/plugins/installed_plugins.json"`
-- `plan:internal/lymrelease#PluginCacheDir` -> `func PluginCacheDir(home string, ref PluginRef) string`
-- `plan:internal/lymrelease#PluginInstalled` -> `func PluginInstalled(home string, ref PluginRef) (bool, error)`
-- `plan:internal/lymrelease#Machine` -> `type Machine struct`
-- `plan:internal/lymrelease#Holds` -> `func Holds(machine Machine, manifest Manifest) (bool, error)`
-- `plan:internal/lymrelease#TestMirrorFiles_ReplacesTargetWithExactlyTheListedFiles` -> `func TestMirrorFiles_ReplacesTargetWithExactlyTheListedFiles(t *testing.T)`
-- `plan:internal/lymrelease#TestHolds` -> `func TestHolds(t *testing.T)`
+- `internal/lymrelease#MirrorFiles`
+- `internal/lymrelease#copyEntry`
+- `internal/lymrelease#PluginFile`
+- `internal/lymrelease#WritePluginTar`
+- `internal/lymrelease#ExtractPluginTar`
+- `internal/lymrelease#InstalledPluginsPath`
+- `internal/lymrelease#PluginCacheDir`
+- `internal/lymrelease#PluginInstalled`
+- `internal/lymrelease#Machine`
+- `internal/lymrelease#Holds`
+- `internal/lymrelease_test#TestMirrorFiles_ReplacesTargetWithExactlyTheListedFiles`
+- `internal/lymrelease_test#TestHolds`
 
 **Delete:**
 - `tools/deploy#mirrorFiles`

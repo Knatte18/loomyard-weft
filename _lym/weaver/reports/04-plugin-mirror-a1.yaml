@@ -1,0 +1,22 @@
+status: OK
+head_sha: 8f2c08f93238d46dd54707f6895ed8e513fb2c8b
+journal: |
+  `ExtractPluginTar` returns paths relative to its `dir`, and `MirrorFiles` copies only paths under `sourceRel`.
+  To mirror an unpacked tree, pass `filepath.Dir(dir)` as root, `filepath.Base(dir)` as sourceRel,
+  and each returned path prefixed with that base. `sourceRel` "" or "." copies nothing.
+  `ExtractPluginTar` needs `dir` to exist already, and refuses a name that is not `fs.ValidPath`.
+  `WritePluginTar` takes repository-relative `PluginFile` paths and returns `TreeFile`s relative to the plugin root.
+  `Holds` expects a verified manifest and treats a missing binary or plugin directory as a mismatch, not an error.
+  No test drives `ExtractPluginTar`'s refusals (escaping name, escaping symlink, other entry type), since the card names two tests.
+reads:
+  - path: "internal/lymrelease/plugintar.go"
+    holds: "PluginFile, WritePluginTar, ExtractPluginTar"
+  - path: "internal/lymrelease/holds.go"
+    holds: "Machine and Holds"
+  - path: "internal/lymrelease/installed.go"
+    holds: "InstalledPluginsPath, PluginCacheDir, PluginInstalled"
+  - path: "internal/lymrelease/mirror.go"
+    holds: "MirrorFiles and copyEntry"
+  - path: "tools/deploy/main.go"
+    lines: "270-335"
+    holds: "marketplace parse and syncPlugins, which lists tracked files and mirrors them"
