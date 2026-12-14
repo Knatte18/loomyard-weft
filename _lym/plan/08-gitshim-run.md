@@ -10,7 +10,6 @@
 - `plan:internal/gitshim#runCommitHooks` -> `func runCommitHooks(env Env, op Operation, message string) (string, error)`
 - `plan:internal/gitshim#cleanupMessage` -> `func cleanupMessage(message string) string`
 - `plan:internal/gitshim#execGit` -> `var execGit = syscall.Exec`
-- `plan:internal/gitshim_test#TestMain` -> `func TestMain(m *testing.M)`
 - `plan:internal/gitshim_test#TestRun_RunsTheHooksAndForwardsOrPasses` -> `func TestRun_RunsTheHooksAndForwardsOrPasses(t *testing.T)`
 - `internal/gitshimcli/doc.go`
 - `plan:internal/gitshimcli#Command` -> `func Command() *cobra.Command`
@@ -20,8 +19,12 @@
 - `cmd/lym#newRoot`
 - `PATTERN.md`
 - `pattern/PATTERN-gitrepo-client-boundary.md`
+- `pattern/PATTERN-cwd-resolution.md`
 - `cmd/lym#TestSkipStencilSeed_HonoursTheAnnotation`
 - `docs/overview.md`
+- `internal/gitshim_test#TestMain`
+- `internal/lymcwd#enforcementAllowlist`
+- `cmd/lym#excludedModules`
 
 **Uses:**
 - `internal/gitshim#Read`
@@ -38,6 +41,7 @@
 - `internal/creelcli#GitBroker`
 - `internal/tenting#CodeStoreEnv`
 - `internal/tenting#WorktreeEnv`
+- `internal/lymcwd#Getwd`
 
 **After:**
 - `2-gitexec-real-git`
@@ -48,7 +52,7 @@
 The shim's shell and the hidden `lym gitshim` verb (D1, D3, D4, D5): it runs `Read`'s decision.
 The code goes in a new file `internal/gitshim/run.go`; `internal/gitshimcli` (new) holds the cobra verb.
 
-**Run.** `Run` resolves the real git with `gitexec.RealGit` (D2), builds `Env` from the process environment (`tenting.CodeStoreEnv`, `tenting.WorktreeEnv`, the five location variables, the working directory, and `AdminDir` from `dotgit.Read` of the worktree when it is set) and `realLookups(env)`, and calls `Read`.
+**Run.** `Run` resolves the real git with `gitexec.RealGit` (D2), builds `Env` from the process environment (`tenting.CodeStoreEnv`, `tenting.WorktreeEnv`, the five location variables, the working directory read with `lymcwd.Getwd()`, and `AdminDir` from `dotgit.Read` of the worktree when it is set) and `realLookups(env)`, and calls `Read`.
 Every git read of the shim's own goes through `gitexec.RunWithEnv`, which starts the real git (card 2), logs the spawn and reports a non-zero exit as a `*gitexec.GitError`.
 The only raw spawns are the two the pattern's exception names: the exec of the agent's own argv and the hook runs.
 `realLookups` reads:
@@ -97,9 +101,19 @@ What it lets through: a forwarded call reaches the host only as a typed request 
 
 `pattern/PATTERN-gitrepo-client-boundary.md`'s opening paragraph is brought to the entry's text, and its Repository programs section, where it says a process inside a tent runs git itself, says that this git is the real git, the first `git` on PATH that is no shim, which every `gitexec` spawn resolves through `RealGit`,
 and states the shim's exception: `lym gitshim` passes the agent's own git calls through to the real git, raw, and runs the repository's commit hooks inside the tent, while the host runs none (the decision record's Review criterion).
+`pattern/PATTERN-cwd-resolution.md`'s bullet that bans raw `os.Getwd` and `git rev-parse --show-toplevel` outside `lymcwd` gains one exception: the tent's git shim reads with that flag the toplevel of the repository a call names, to compare it with `LYM_WORKTREE`, and resolves no lym root.
+Its entry line in `PATTERN.md` stays as it is.
 `docs/overview.md`'s package tree gains a line each for `internal/gitshim/` and `internal/gitshimcli/`.
 
-**Test.** `TestMain`, untagged, in a new file `internal/gitshim/testmain_test.go`, runs the package's tests under `gitkit.HermeticGitEnv()`, as `cmd/lym`'s `TestHermeticGitEnv_GitSpawningPackagesHaveTestMain` requires of a package whose tests spawn git, and, when the test binary is started with the shim's marker argument, runs `gitshim.Run` over the remaining arguments and exits with its status, so a row can run the binary as the shim.
+**Guard allowlists.** Two repo-wide guard tests each gain one entry.
+`internal/lymcwd`'s `enforcementAllowlist` gets the key `internal/gitshim/run.go`, with the reason that the shim reads the toplevel of the repository a call names, in the same read as its common dir (D3), to compare it with `LYM_WORKTREE`, and resolves no lym root.
+`run.go` keeps `--show-toplevel`: no other `rev-parse` flag replaces it to get past the scan.
+`cmd/lym`'s `excludedModules` gets the key `gitshim`, with the reason that a tented session's shim script is its one caller and a forwarded call needs a tent and a creel daemon, which no sandbox scenario builds; it is exercised by `internal/gitshim`'s and `internal/creelcli`'s own tests.
+
+**Test.** Card 7 created `internal/gitshim/testmain_test.go`, whose `TestMain` calls `os.Exit(tmuxkit.Main(m))`; this card edits it, and its header comment with it.
+When the test binary's first argument is the shim's marker, `TestMain` runs `gitshim.Run` over the remaining arguments and exits with its status, so a row can run the binary as the shim.
+This dispatch comes before `tmuxkit.Main`, which exits 2 on a positional first argument.
+Otherwise it calls `gitkit.HermeticGitEnv()`, as `cmd/lym`'s `TestHermeticGitEnv_GitSpawningPackagesHaveTestMain` requires of a package whose tests spawn git, and then `os.Exit(tmuxkit.Main(m))`.
 
 `TestRun_RunsTheHooksAndForwardsOrPasses`, tier1, in `gitshim_test`, builds a code store with a linked worktree with gitkit, sets `LYM_CODE_STORE` and `LYM_WORKTREE` with `t.Setenv` (not parallel), swaps `execGit` for one that fails the row, and hands `Run` a recording broker, so no daemon runs:
 `commit -m` forwards one commit request with the message; `commit -F -` takes stdin;
@@ -116,6 +130,6 @@ and a `commit --allow-empty -m x` run the same way from the store's worktree, wi
 `git update-ref refs/heads/x HEAD`, run the same way from the store's own git directory, exits 1 naming the host shell and creates no ref.
 It adds nothing to a tier0 run.
 
-**ImpactSummary:** A new hidden verb under the root and a new package; `newRoot` gains one subtree; the pattern entry and its background change text only.
+**ImpactSummary:** A new hidden verb under the root and a new package; `newRoot` gains one subtree; the cwd and sandbox-coverage guards each admit one new entry; one pattern entry and two pattern backgrounds change text only.
 
 **Commit:** 8: Run the git shim as the hidden lym gitshim verb
