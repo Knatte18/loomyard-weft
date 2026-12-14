@@ -1,6 +1,6 @@
 # Review round asks for a build that a later decision ruling rejected
 
-`review-misses-later-ruling` · Task · bug, burler, loom · running · Record-Write
+`review-misses-later-ruling` · Task · bug, burler, loom · running · Darn-Write
 
 Imported from [issue #453](https://github.com/Knatte18/loomyard/issues/453).
 
