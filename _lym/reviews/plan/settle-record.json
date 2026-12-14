@@ -1,12 +1,12 @@
 {
   "subject": {
     "kind": "document",
-    "hash": "51f80466a274604fe701b02ee8060051a68928c60359b0ca9540d4b1a6cb7414"
+    "hash": "d96dd3ac91e29738bcf3ef788ae0dadbda2af4e145c6acc2247c7a6de940b3c5"
   },
-  "base": "37d7f8d850578c7b8931aace1b4b48c675e609d1",
+  "base": "c9367ae80fdfe2e84203c4193cc7d992705e8e5b",
   "generation": 1,
-  "round": 3,
-  "settled_at": "2026-12-14T08:36:32Z",
-  "round_started_at": "2026-12-14T08:21:49Z",
+  "round": 4,
+  "settled_at": "2026-12-14T09:13:41Z",
+  "round_started_at": "2026-12-14T09:02:15Z",
   "settled": true
 }
