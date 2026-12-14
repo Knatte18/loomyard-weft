@@ -1,0 +1,11 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "e48a32bdf8578e3806f029720f84cd5d6d224410",
+  "added_decisions": [
+    {
+      "title": "No test seam: the farm-only dotnet memory excess",
+      "digest": "35ea4e32e7d40fe2788924dca888ac70368fb8b6ee9fd9228238ac968a4f7d61"
+    }
+  ]
+}
