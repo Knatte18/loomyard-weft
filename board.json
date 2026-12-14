@@ -144,9 +144,7 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "hub-view-actions"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "## What was seen\n\nOn a machine whose kernel lacks Landlock ABI 9 (Linux older than 7.1), such as OSL46,\na tented start goes on with tenter's `not enforced` line, and the file grants are not enforced.\nThe session looks tented but is not.\nThe code-store write probes and the prime refusal of 38da69d6a already step aside there,\nbut the older check on lym's per-user state directory can still refuse such a start.\n\n## What lym does instead (operator, 2026-12-13)\n\nlym runs on such a machine as it does anywhere else, with no refusal, warning or extra step.\nTenting has three states, shown where the operator sees a session's state, such as Reed's status bar:\n\n- `on`: tenting is set and the kernel enforces it.\n- `off`: tenting is not set.\n- `n/a`: the kernel cannot enforce it; sessions start untented, whatever `shuttle.tenting` says.\n\nlym probes Landlock once per start and never starts tenter where it would not enforce.\nNo guard refuses a start for a missing Landlock: `tentGuards` and the prime refusal apply only in state `on`.\n\n`lym machine setup` (16d7b7e7e) also judges the kernel: for a live hub with `shuttle.tenting` on,\nit reads the Landlock check as refused and exits non-zero where the kernel fails it.\nThat report takes the state `n/a` into account too.\n\n## Reed switch (operator, 2026-12-14)\n\nOn a machine where tenting can be `on`, Reed has a switch between `on` and `off`.\nIt writes `shuttle.tenting` in the hub's default layer, the one layer `configengine` takes the key in\n(`internal/configengine/layers.go`), so the switch is hub-wide.\nOn a machine in state `n/a` the switch shows `n/a` and does nothing.\nThe hub view's tenting switch writes the same layer and gains the `n/a` state with this work.\n",
@@ -229,36 +227,6 @@
       "record_body_sha256": "14d6114bd74601fd6f07421127729a051ad5e84b32718887fb782448d976f325"
     },
     {
-      "id": 2838,
-      "handle": "T7",
-      "slug": "hub-view-actions",
-      "title": "Hub view actions: verbs as children, header, farm switches, inbox actions and dev mode",
-      "kind": "task",
-      "labels": [
-        "feature",
-        "process",
-        "fabric",
-        "cwd",
-        "dobby",
-        "gate",
-        "farm",
-        "docs"
-      ],
-      "issues": [],
-      "recipe": "arras",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Filed from the Sketch `hub-view`.\n\nTakes: hub-view-frame's server and hub-view-now's panels and inbox read. D1's remaining steps: the re-exec and the idle exit held while any action is in flight (a D9 child, the D10 autonomy setter, and later D12's board writes through the same hold), one server lock over an action's start and the watch loop's checks, the closing mark and its 409 answering every new action but D9's end action, the hung autonomy child's process id named on the switch, in the 409 and in D15's waiting note, proc.ReapInheritedChildren before a child starts. D3's last step: a run another machine owns rendered from its pushed records through an export internal/fabricengine gains, with the age of its last push, and its actions disabled with a tooltip naming the owner machine. D8 whole: the farm panel, each farm machine row's throttle switch running lym gate farm throttle, the farm switch writing gate.farm.enabled and the placement picker writing the prime's beam.gate_host through lym config children with D10's --why, the beams and tasks overriding beam.gate_host listed through an export of internal/dobbyengine; the throttle record's reader moves from internal/gatecli/farmthrottle.go into internal/gateslot so hubview reads it through its owner and gatecli keeps calling it. D9 whole: the fixed action table, checked arguments, the child environment with every lym session variable dropped, 422 refusals under the item, actionChildWaitBound, the waiting goroutine keeping the outcome, the end action through runproc.EndRecord, the runproc role view-action and the record removal runproc gains, and lym fabric anchor's move waiting while an owner it ends holds a live view-action record. D10 whole: H1 to H5, the autonomy setter moved from internal/beamcli/autonomytoggle.go into internal/hubgeom taking its caller's location and --why and handing back the child's pid, reedengine.RequestBarRefresh after the write, the tenting switch in the default layer showing on and off; H1's links stay plain until hub-view-runs. D11's actions: A1's settling actions, A3's answer form, A5's pr-continue, all through D9. D15 whole: --dev on serve and open, the dev directory read per request with reload, its layouts serving every hub, the restart between modes waiting as D1's re-exec waits, the POST refusal bar /hubs, the dev header mark, the port separation and dev-marked hub paths dropped by a serve without --dev. D16: D16's part 1 is filed as hub-view-frame, hub-view-now and this part, so its Review reads the view template after this part lands, holding the Now layout alone.\nDelivers: Every action of the Now layout running as the operator through the action table; the header H1 to H5 with the autonomy and tenting switches; the farm panel with its throttle, farm and placement switches; the inbox's actions; dev mode; runproc's view-action role and record removal; the anchor move's wait; docs/hub-view.md's actions, trust bound and dev mode.\nExports: runproc's RoleViewAction and its record removal: called by hubview's action runner in this part, and the role read by fabriccli's anchor wait in this part. hubgeom's moved autonomy setter: called by beamcli's autonomy verb and by hubview's autonomy switch in this part. fabricengine's read of another machine's pushed run records with the push age: called by hubview's run read in this part. dobbyengine's listing of the beams and tasks whose own beam.gate_host overrides the prime's: called by hubview's placement picker in this part. gateslot's moved throttle record reader: called by gatecli's throttle status and by hubview's farm panel in this part. hubview's action table and child runner: called by the inbox, header and farm panel in this part, and by R8 in hub-view-runs.\n\nThe part changes these packages:\n\n- internal/hubview (about 2700 changed lines)\n- internal/viewcli (about 250 changed lines)\n- internal/runproc (about 70 changed lines)\n- internal/fabriccli (about 90 changed lines)\n- internal/fabricengine (about 150 changed lines)\n- internal/hubgeom (about 250 changed lines)\n- internal/beamcli (about 20 changed lines)\n- internal/dobbyengine (about 60 changed lines)\n- internal/gatecli (about 40 changed lines)\n- internal/gateslot (about 60 changed lines)\n- docs (about 60 changed lines)\n",
-      "status": "done",
-      "created": "2026-12-14T13:26:52Z",
-      "revised": "2026-12-14T13:26:52Z",
-      "released": "2026-12-14T13:26:52Z",
-      "profile": "solid",
-      "discussed": true,
-      "record_body_sha256": "55623ae127cacf5c012409dca8c4d3f56eefd4f689ef6503c1985087e9674b4a"
-    },
-    {
       "id": 2839,
       "handle": "T11",
       "slug": "hub-view-runs",
@@ -271,9 +239,7 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "hub-view-actions"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `hub-view`.\n\nTakes: hub-view-actions' action table and child runner and the frame's panel interface. D13 whole: goldmark as a new module dependency in go.mod, rendering no raw HTML, one renderer in internal/hubview that the Board layout of hub-view-board-cost reuses. D14's Runs steps: R1 to R5 and R8 as the spec draws them, the selected run a URL parameter, R5 rendering a run's tracked _lym/ records through D13's renderer and listing records not reached greyed, R8's actions run through D9's table. H1's counts and A4's and A6's run links become links to the Runs layout. The view template gains the Runs layout.\nDelivers: The Runs layout with the runs, run-rows, run-halts and run-records panels at the spec's smallest sizes; the markdown renderer; live H1, A4 and A6 links; docs/hub-view.md's Runs lines.\nExports: hubview's markdown renderer: called by the run-records panel in this part and by the Board panel in hub-view-board-cost.\n\nThe part changes these packages:\n\n- internal/hubview (about 1700 changed lines)\n- internal/viewconfig (about 20 changed lines)\n- . (about 4 changed lines)\n- docs (about 40 changed lines)\n",
@@ -349,8 +315,7 @@
       "issues": [],
       "recipe": "darn",
       "depends_on": [
-        "farm-release-swap",
-        "hub-view-actions"
+        "farm-release-swap"
       ],
       "isolated": false,
       "brief": "A dev hub sends its dynamically linked dev lym to the farm, which may lack its C library",
@@ -400,7 +365,6 @@
       "recipe": "darn",
       "depends_on": [
         "farm-release-swap",
-        "hub-view-actions",
         "dev-lym-static-farm"
       ],
       "isolated": false,

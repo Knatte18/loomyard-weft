@@ -4,8 +4,6 @@
 
 Decision record: [Sketch](decision-hub-view-runs.md)
 
-Depends on: [`hub-view-actions`](design-hub-view-actions.md)
-
 Filed from the Sketch `hub-view`.
 
 Takes: hub-view-actions' action table and child runner and the frame's panel interface. D13 whole: goldmark as a new module dependency in go.mod, rendering no raw HTML, one renderer in internal/hubview that the Board layout of hub-view-board-cost reuses. D14's Runs steps: R1 to R5 and R8 as the spec draws them, the selected run a URL parameter, R5 rendering a run's tracked _lym/ records through D13's renderer and listing records not reached greyed, R8's actions run through D9's table. H1's counts and A4's and A6's run links become links to the Runs layout. The view template gains the Runs layout.

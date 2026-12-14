@@ -2,7 +2,7 @@
 
 `farm-git-off-tenter-freeze` · Task · bug, farm, gate, git
 
-Depends on: [`farm-release-swap`](design-farm-release-swap.md), [`hub-view-actions`](design-hub-view-actions.md), [`dev-lym-static-farm`](design-dev-lym-static-farm.md)
+Depends on: [`farm-release-swap`](design-farm-release-swap.md), [`dev-lym-static-farm`](design-dev-lym-static-farm.md)
 
 ## Seen
 

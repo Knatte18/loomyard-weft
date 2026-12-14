@@ -2,8 +2,6 @@
 
 `tenting-na-without-landlock` · Task · feature, shuttle, reed · starting · Worktree-Create
 
-Depends on: [`hub-view-actions`](design-hub-view-actions.md)
-
 ## What was seen
 
 On a machine whose kernel lacks Landlock ABI 9 (Linux older than 7.1), such as OSL46,
