@@ -1,24 +1,27 @@
-# Name the guards of fabric's ungated ref, index and worktree primitives
+# Scope fabric's destruction gate to deletions and name the other guards
 
-The Destruction chokepoint section of `pattern/PATTERN-fabric-boundary.md` said every executor checks containment, ownership, dirtiness and force, with three named exceptions.
-`internal/fabricengine/destroy.go` has long run ref moves and index and worktree resets outside that gate,
-and the host-side git steps added more such primitives: `moveOwnRef`, `resetIndexAndWorktree`, `removeMergeState`, `removeTentFile`, `writeDetachedHead`, `replaceIndex` and `pushOwnBranchLeased`.
-The section now matches the code.
-
-- The gate binds the deletion of a path or a branch: a worktree, a pair's directory, link or leftover, and a branch, locally or on a remote.
-  The three exceptions stay as they were.
-- Primitives that move a ref, reset an index or worktree, or write or remove a git dir's file run outside the gate.
-  So do the prune of a worktree registration and the removal of a host stage directory.
-  Each meets a guard of its own, named in its doc comment.
-  The section lists the accepted guards: compare-and-swap from the read tip, a lease on the remote tip, a caller restricted to a ref lym owns,
-  a worktree state the caller ensures, git's own refusal, no-follow access below a host-resolved git dir,
-  the exclusively created index lock, a confined handle, and a lock the caller holds.
+`PATTERN-fabric-boundary` said every executor in `internal/fabricengine/destroy.go` checks containment, ownership,
+dirtiness and force, with three exceptions.
+That was not true: ref moves, index and worktree resets and several file writes and removals there run without those checks.
+This change corrects the rule text to match.
+No code behaviour changes; only the two pattern files, the package doc and doc comments are edited.
 
 ## Design decisions
 
-- The section names the guards and leaves the list of primitives to their doc comments, so a new primitive does not make the pattern file stale.
-- The one-line rule in `PATTERN.md` does not mention the gate, so it is unchanged.
-- No code changes: the doc comments of the ungated primitives already state their guard.
+- The four checks bind the deletion of a path or a branch, locally or on a remote.
+  The three existing exceptions are unchanged.
+- Some ref, index, worktree and file primitives run outside the gate.
+  Each meets a guard of its own, named in its doc comment.
+  `PATTERN-fabric-boundary` lists the kinds of guard rather than one guard per primitive.
+- The package doc and `PATTERN-fabric-core` now say an executor runs the gate or meets such a guard.
+- The doc comments of `unstageTree`, `readHeadIntoIndex`, `removeTentFile`, `removeStageIndex` and `removeStageDir`
+  now state a guard their callers hold.
+
+## To check
+
+- In the new bullet of `pattern/PATTERN-fabric-boundary.md`, check that the ungated rule does not cover gated executors.
+  It must say only "some" ref-moving and resetting primitives skip the gate,
+  since others, such as `resetHardTo` and `updateRemoteBranch` in `destroy.go`, run it.
 
 ## Merge danger
 
