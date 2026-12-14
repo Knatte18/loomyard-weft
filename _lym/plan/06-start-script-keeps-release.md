@@ -1,7 +1,7 @@
 # Card 6 — start-script-keeps-release
 
 **Create:**
-- `plan:cmd/lym#farmRefuseReleaseCommand` -> `func farmRefuseReleaseCommand(args []string)`
+- `cmd/lym#farmRefuseReleaseCommand`
 
 **Edit:**
 - `cmd/lym#runFarm`

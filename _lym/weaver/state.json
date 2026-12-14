@@ -1,15 +1,15 @@
 {
   "runGuid": "60ae0dd5a9d4ccee573c48bc4949ead0",
   "planRecordsCommit": "60aaea8b1113015ba0a8f7b97820e0625d442340",
-  "planFingerprint": "3c44e8553aaeb39c7b2e5186fc7f1ed7a5d2d42c6dd2fd542769b28cb49d773b",
+  "planFingerprint": "c00adbbc1ff2b8035326c5ecea73563acb0313f5991ae722576e6eed7a9ba138",
   "planFileHashes": {
     "00-overview.md": "847f039fbca4669dacce4eae40f1231efb8ed52a4a872df6e47691defa5e11f8",
     "01-release-wire-names.md": "8adcb5211024eecdcd2d94cd008558f54fc491aa3aecb58a39f68f4efbe5945e",
     "02-listener-reports-and-pushes.md": "d0cfebbe366901341b80e2ce01b0abc02b33c4de8d68584776aa582cb50d62e1",
     "03-farm-pin-and-records.md": "5de5cb7f03a1321248efd7809c7fdbf9d0b4f1fbfb905ff63f1aad7c2970ee4f",
     "04-farm-takes-pushed-release.md": "f318227b9e86f18909fa6ab1853f73cf57269235f83a95190ee56473c18774a4",
-    "05-farm-offers-release.md": "a99e514894263245dd6c58432dc145496c73ca51aeffa1ba5d4bac47f6ad0d08",
-    "06-start-script-keeps-release.md": "27995a2211046ec26b6a3bca68121b250793ac33c44b74122d6adb87b5b25ed1",
+    "05-farm-offers-release.md": "dd5bb00db202077b040085bc9b767bc3486284882389b64642ba93af53360a35",
+    "06-start-script-keeps-release.md": "b8843d3e5f7820aa834a90d9d58834789045a96c2929b2fdc977a8a79a19c2ea",
     "07-repin-from-start.md": "08d338215fe85ad031986192838f8801b892f34681658c2af61701a7df81d9c6",
     "08-release-docs-and-pattern.md": "e98181330f8001513635f572a87e8870a6529e3468f86551f6c8095f2af64c6c",
     "09-refuse-waiting-leases.md": "a551e9df725a090b96ab331174f2ca88875e389f854f11805eada5704959edb7"
@@ -182,7 +182,7 @@
         "06-start-script-keeps-release"
       ],
       "profile": "dag",
-      "estimate": 181548,
+      "estimate": 181680,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -198,13 +198,13 @@
         },
         "position": 5,
         "startup": 78600,
-        "read_union": 33252,
+        "read_union": 33384,
         "cards": [
           {
             "card": 5,
             "card_text": 1308,
             "reads": {
-              "file:internal/farmserve/doc.go": 4596,
+              "file:internal/farmserve/doc.go": 4728,
               "package:internal/farmserve": 2000,
               "tests:internal/farmserve": 2000
             },
@@ -455,6 +455,37 @@
       "cardShas": [
         "bb131a7874c79dfe24fbff62ae5f5581509558ff"
       ]
+    },
+    "5": {
+      "slug": "farm-offers-release",
+      "cards": [
+        "05-farm-offers-release",
+        "06-start-script-keeps-release"
+      ],
+      "cardHashes": {
+        "05-farm-offers-release": "dd5bb00db202077b040085bc9b767bc3486284882389b64642ba93af53360a35",
+        "06-start-script-keeps-release": "b8843d3e5f7820aa834a90d9d58834789045a96c2929b2fdc977a8a79a19c2ea"
+      },
+      "startSha": "bb131a7874c79dfe24fbff62ae5f5581509558ff",
+      "kind": "strand",
+      "spawnedAt": "2026-12-14T19:21:25Z",
+      "begunAt": "2026-12-14T19:21:25Z",
+      "endedAt": "2026-12-14T19:33:29Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "05-farm-offers-release",
+        "status": "done",
+        "head_sha": "9f8c478211fb525114a0f861626752719aca3012",
+        "deviations": [
+          "internal/farmserve/offer.go",
+          "internal/farmserve/update_integration_linux_test.go",
+          "internal/gatecli/pair_integration_linux_test.go"
+        ]
+      },
+      "cardShas": [
+        "9f8c478211fb525114a0f861626752719aca3012"
+      ]
     }
   },
   "attempts": [
@@ -497,13 +528,24 @@
       "strandName": "ly:farm-release-swap:weaver",
       "outcome": "done",
       "beganAt": "2026-12-14T19:12:18Z"
+    },
+    {
+      "batch": 5,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/farm-release-swap/_lym/weaver/reports/05-farm-offers-release-a1.yaml",
+      "strandGuid": "45c931b838f0e806747ae10c5e9d37eb",
+      "strandName": "ly:farm-release-swap:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-14T19:21:25Z"
     }
   ],
   "batchEnds": {
     "1": "2d8643c9b57769c34e33e6d0ed68d2bdcfdad6d0",
     "2": "deaa4364052ba641ac38cd50100a355b18363ced",
     "3": "4cc585ae4b33f6edef3e1b295c1d962f2a58692e",
-    "4": "bb131a7874c79dfe24fbff62ae5f5581509558ff"
+    "4": "bb131a7874c79dfe24fbff62ae5f5581509558ff",
+    "5": "9f8c478211fb525114a0f861626752719aca3012"
   },
-  "lastEnd": "bb131a7874c79dfe24fbff62ae5f5581509558ff"
+  "lastEnd": "9f8c478211fb525114a0f861626752719aca3012"
 }

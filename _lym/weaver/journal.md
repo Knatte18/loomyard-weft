@@ -69,3 +69,19 @@ Reads:
 - `internal/farmserve/connection.go` lines 20-240: connection fields, serveRuns, control's frame switch, takeReleaseHeld, takeRepin, requestUpdate
 - `internal/farmserve/update_integration_linux_test.go` lines 60-250: releaseMachine, storeOnFarm, startUpdatingFarm, serveUpdatingFarm, joinHub, farmOf, farmHolding, checkKeptPrevious
 - `internal/testkit/releasekit/releasekit.go`: Signer, Machine, OwnKey, Pin, Plugin, Release, Hold
+
+## Batch 05-farm-offers-release, attempt 1
+
+The farm offers its running release (internal/farmserve/offer.go), and releaseStore.store now signals releaseStore.watch.
+The start script keeps a held release and records a failed one through `lym farm refuse-release`.
+joinHub in update_integration_linux_test.go now takes optional listener option changes.
+A listener's directory for its repin mark does not exist before the listener starts, so a test that writes the mark makes it first.
+tier2, tier3 and tier4 did not run for these cards.
+
+Reads:
+- `internal/farmserve/offer.go`: offerRelease, sendRelease and sendReleasePart
+- `internal/farmserve/release.go` lines 90-300: releaseStore running, hello, take, repin and store
+- `internal/gatecli/pair.go` lines 650-920: startScriptRun and renderStartScript, the held-release branch included
+- `cmd/lym/farm.go` lines 75-215: runFarm's doc comment, its dispatch and farmRefuseReleaseCommand
+- `internal/gatecli/pair_integration_linux_test.go`: startScriptRig, the release helpers and TestStartScript
+- `internal/farmserve/update_integration_linux_test.go` lines 60-420: releaseMachine, startUpdatingFarm, joinHub, farmOf, farmHolding and the release's end-to-end test

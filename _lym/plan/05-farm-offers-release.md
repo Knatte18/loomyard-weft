@@ -1,9 +1,9 @@
 # Card 5 — farm-offers-release
 
 **Create:**
-- `plan:internal/farmserve#connection.offerRelease` -> `func (c *connection) offerRelease(held farmwire.ReleaseHeld)`
-- `plan:internal/farmserve#connection.sendRelease` -> `func (c *connection) sendRelease(body []byte)`
-- `plan:internal/farmserve#TestAFarmSwapsOnlyToAVerifiedNewerReleaseAndCarriesItOn` -> `func TestAFarmSwapsOnlyToAVerifiedNewerReleaseAndCarriesItOn(t *testing.T)`
+- `internal/farmserve#connection.offerRelease`
+- `internal/farmserve#connection.sendRelease`
+- `internal/farmserve#TestAFarmSwapsOnlyToAVerifiedNewerReleaseAndCarriesItOn`
 
 **Edit:**
 - `internal/farmserve#connection.takeReleaseHeld`
