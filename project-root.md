@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-14 20:20 UTC; every age below is as of then.
+Rendered 2026-12-14 20:21 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -14,7 +14,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T7 | **Compare a darn light run with one plain Claude session on the same two tasks**<br>• Cost and caught findings per arm, two landed darn light tasks re-done by one unreviewed session | [`harness-cost-bench`](design-harness-cost-bench.md) | darn · research | Darn-Write | neve | `A [1]` | 13m<br>13m | loom, report |
+| T7 | **Compare a darn light run with one plain Claude session on the same two tasks**<br>• Cost and caught findings per arm, two landed darn light tasks re-done by one unreviewed session | [`harness-cost-bench`](design-harness-cost-bench.md) | darn · research | Describe | neve | `A [1]` | 14m<br>14m | loom, report |
 | T10 | **Let the farm pin a release key and swap its server only to a verified, newer release** | [`farm-release-swap`](design-farm-release-swap.md)<br>[Sketch](decision-farm-release-swap.md) | arras · solid | Code-Burler-Fix | neve | `B [2]` | 7h<br>3h | farm, gate, docs, heddle, pattern |
 | T11 | **Hub view Runs layout with the markdown renderer** | [`hub-view-runs`](design-hub-view-runs.md)<br>[Sketch](decision-hub-view-runs.md) | darn · light | Describe | neve | `A [1]` | 6h<br>6h | config, docs |
 
@@ -29,8 +29,8 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | **Keep the farm server's git off tenter's freeze verb**<br>• Since lym serves the farm, its git runs through lym tenter freeze when a tenter start is registered, and the stray-file check skips silently | [`farm-git-off-tenter-freeze`](design-farm-git-off-tenter-freeze.md) | darn · light | T10<br>T5 |  |  | 45m<br>45m | farm, gate, git |
-| T4 | **Raddle chooses arras only when darn cannot build the part, and an arras task with a Sketch runs light**<br>• Arras with solid costs $53 a run against $7 for darn with light; raddle picks arras too readily and gives it solid by default | [`raddle-arras-only-when-needed`](design-raddle-arras-only-when-needed.md) | darn · light | T18 |  |  | 22m<br>18m | stencil, loom, board, profiles |
+| T3 | **Keep the farm server's git off tenter's freeze verb**<br>• Since lym serves the farm, its git runs through lym tenter freeze when a tenter start is registered, and the stray-file check skips silently | [`farm-git-off-tenter-freeze`](design-farm-git-off-tenter-freeze.md) | darn · light | T10<br>T5 |  |  | 46m<br>46m | farm, gate, git |
+| T4 | **Raddle chooses arras only when darn cannot build the part, and an arras task with a Sketch runs light**<br>• Arras with solid costs $53 a run against $7 for darn with light; raddle picks arras too readily and gives it solid by default | [`raddle-arras-only-when-needed`](design-raddle-arras-only-when-needed.md) | darn · light | T18 |  |  | 23m<br>19m | stencil, loom, board, profiles |
 | T6 | **Seed the halted run's autonomy through configengine in viewcli's test**<br>• seedHaltedRun writes beam config by hand, which PATTERN-test-stand-ins forbids | [`viewcli-halt-seed-config-set`](design-viewcli-halt-seed-config-set.md) | darn · light | T11<br>T18 |  |  | 3h<br>3h | config |
 
 ## Research (1)
@@ -49,7 +49,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| F1 |  | **Decide on Code-Review for darn light after the plain-session bench**<br>• Darn light costs 3.6x a plain session; its review fixes 8 of 12 findings the plain diff keeps | [`harness-cost-bench-decisions`](design-harness-cost-bench-decisions.md) | T7 |  | 0m<br>0m |  |
+| F1 |  | **Decide on Code-Review for darn light after the plain-session bench**<br>• Darn light costs 3.6x a plain session; its review fixes 8 of 12 findings the plain diff keeps | [`harness-cost-bench-decisions`](design-harness-cost-bench-decisions.md) | T7 |  | 1m<br>1m |  |
 | F4 |  | **Let approved lym machines trade work, the gate farm among it**<br>• Every machine lym runs on can serve as a peer farm for machines it has approved, within limits it sets | [`lym-peer-mesh`](design-lym-peer-mesh.md) |  |  | 10h<br>3h | farm, creel |
 
 ## Done (1)
