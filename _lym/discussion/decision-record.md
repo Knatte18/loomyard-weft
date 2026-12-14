@@ -184,6 +184,12 @@ Rationale: Plan-Burler-Fix F3: a card the implementer cannot carry out on Neve s
 - The static `lym`'s tree-sitter parse on another userland is not yet observed; D6's install probe guards it, so a receiver where it fails keeps its old `lym`
   and runs its gates on its own machine until a signed deploy passes the probe there (D2, D6).
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 1: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-1-review.md; fixer report: _lym/reviews/code/round-1-fixer-report.md.
+  - signed-commit-not-checked-against-built-stamp (class design, severity MEDIUM, open in rounds 1)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
 
 - A `lymrelease` unit test, tier 0, signs and verifies a manifest, refuses a changed hash, another key and another platform,
