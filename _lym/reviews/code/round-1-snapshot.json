@@ -7,5 +7,6 @@
       "title": "Formatters leave testdata fixtures alone",
       "digest": "70be5c217934b73c3f52783c0e1a92846fb0761775bf9a9807dce12cbaa18da5"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
