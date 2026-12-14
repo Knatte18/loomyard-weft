@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-14 16:22 UTC; every age below is as of then.
+Rendered 2026-12-14 16:23 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -14,8 +14,8 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Scope Rust gate runs by plan glyphs** | [`rust-gate-plan-glyphs`](design-rust-gate-plan-glyphs.md) | darn | Darn-Write | neve |  | 4h<br>2h | gate, quarry |
-| T2 | **Serve the gate farm from lym itself and retire lymfarm** | [`lym-farm-serve`](design-lym-farm-serve.md) | darn · solid | Code-Burler-Fix | neve | `A [1]` | 48m<br>48m | farm, gate, docs |
+| T1 | **Scope Rust gate runs by plan glyphs** | [`rust-gate-plan-glyphs`](design-rust-gate-plan-glyphs.md) | darn | Darn-Write | neve | `A [1]` | 4h<br>2h | gate, quarry |
+| T2 | **Serve the gate farm from lym itself and retire lymfarm** | [`lym-farm-serve`](design-lym-farm-serve.md) | darn · solid | Code-Burler-Fix | neve | `A [1]` | 49m<br>49m | farm, gate, docs |
 | T3 | **Hub view Now panels: hub run counts, gate runs and the inbox read** | [`hub-view-now`](design-hub-view-now.md)<br>[Sketch](decision-hub-view-now.md) | darn · light | halted · Code-Bouncer | neve | `A [1]` | 2h<br>2h | gate, landing, config, docs |
 
 ## Layer A (2)
@@ -23,7 +23,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T7 | **Hub view actions: verbs as children, header, farm switches, inbox actions and dev mode** | [`hub-view-actions`](design-hub-view-actions.md)<br>[Sketch](decision-hub-view-actions.md) | arras · solid | T3 |  |  | 2h<br>2h | process, fabric, cwd, dobby, gate, farm, docs |
-| T10 | `parked` **Let the farm pin a release key and swap its server only to a verified, newer release**<br>• **Parked**: waits on the operator's release trust hand steps, filed as a user note once release-sign-install lands (operator, 2026-12-14) | [`farm-release-swap`](design-farm-release-swap.md)<br>[Sketch](decision-farm-release-swap.md) | arras · solid | T2 |  |  | 3h<br>48m | farm, gate, docs, heddle, pattern |
+| T10 | `parked` **Let the farm pin a release key and swap its server only to a verified, newer release**<br>• **Parked**: waits on the operator's release trust hand steps, filed as a user note once release-sign-install lands (operator, 2026-12-14) | [`farm-release-swap`](design-farm-release-swap.md)<br>[Sketch](decision-farm-release-swap.md) | arras · solid | T2 |  |  | 3h<br>49m | farm, gate, docs, heddle, pattern |
 
 ## Layer B (1)
 
@@ -43,14 +43,15 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- | --- |
 | R1 | L | `parked` **Probe a Codex session web call before a Codex web hook**<br>• **Parked**: Codex is disabled; not now (operator, 2026-12-11) | [`codex-web-hook-probe`](design-codex-web-hook-probe.md) |  | 8d<br>7d | codex, claude |
 
-## Enhancements (1)
+## Enhancements (2)
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
+| E2 |  | **Test viewcli's A5 pull-request read end to end** | [`hub-view-now-followup-802cd0`](design-hub-view-now-followup-802cd0.md) |  |  | 0m<br>0m | landing |
 | E4 |  | **Grant loomyard tented agents its sandbox hubs** | [`loomyard-tenter-grants-lyt`](design-loomyard-tenter-grants-lyt.md) | R2 |  | 1d<br>1d | shuttle |
 
 ## Features (1)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| F4 |  | **Let approved lym machines trade work, the gate farm among it**<br>• Every machine lym runs on can serve as a peer farm for machines it has approved, within limits it sets | [`lym-peer-mesh`](design-lym-peer-mesh.md) |  | 6h<br>48m | farm, creel |
+| F4 |  | **Let approved lym machines trade work, the gate farm among it**<br>• Every machine lym runs on can serve as a peer farm for machines it has approved, within limits it sets | [`lym-peer-mesh`](design-lym-peer-mesh.md) |  | 6h<br>49m | farm, creel |
