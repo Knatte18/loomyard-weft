@@ -71,19 +71,6 @@ Add a settled term it lacks to `internal/heddleengine/glossary.md` in lym's repo
 - Keep the formal names in code, files, verbs and specs.
 ```
 
-### `user-notes` — **repo**
-
-```markdown
-## Notes of type `user`
-
-A `user` note is always a task for the operator: a step they can take now (operator, 2026-12-14).
-It stands on the board only while that holds.
-A step that waits on another entry is filed once that entry lands, never before, with no `depends_on` of its own.
-An entry that must wait on that step is parked until the step's note is filed,
-its park reason naming the step and the entry it waits on.
-Close a `user` note done on the operator's word that the step is taken.
-```
-
 ### `orch-rules` — **repo**
 
 ```markdown

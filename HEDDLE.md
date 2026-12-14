@@ -41,7 +41,6 @@ What an orch session reads at its launch: the entries aimed at `orch-prompt`, th
 | 200 | lym | `lym-orch-rules` | System prompt of every orch session | Orch rules |
 | 300 | lym | `lym-glossary` | System prompt of every orch session | lym's core glossary |
 | 900 | **repo** | `nicknames` | System prompt of every orch session | Nicknames |
-| 950 | **repo** | `user-notes` | System prompt of every orch session | Notes of type `user` |
 | 1000 | **repo** | `orch-rules` | System prompt of every orch session | Orch rules for the loomyard hub |
 
 ## `BOARD-POLICY.md`
@@ -52,7 +51,6 @@ The `board-policy` skill as a worktree receives it: lym's policy, then this hub'
 |---|---|---|---|---|
 | 400 | lym | `lym-board-policy` | `.claude/skills/board-policy/SKILL.md` | What it covers |
 | 900 | **repo** | `nicknames` | `.claude/skills/board-policy/SKILL.md` | Nicknames |
-| 950 | **repo** | `user-notes` | `.claude/skills/board-policy/SKILL.md` | Notes of type `user` |
 
 ## `CLAUDE-SETTINGS.md`
 
