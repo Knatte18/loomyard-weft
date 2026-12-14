@@ -1,67 +1,60 @@
-# Add lym machine setup, reporting what this machine lacks for lym
+# Add `lym machine setup` to report what a machine lacks
 
-`lym machine setup` checks every program, credential and kernel setting that lym and the live hubs of the machine record need on this machine.
-It prints one line per item: present, missing, below its floor or refused, the hubs that need it, and its fix.
-It exits non-zero while any item is missing, below its floor or refused, or while a live hub's config does not load.
-It installs nothing yet.
+`lym machine setup` is a new verb that reports what this machine lacks for lym and its live hubs.
+It runs from any directory, so a new or changed machine can be checked in one place.
+It installs nothing.
 
-## What it checks
+Each item is one line: its state (present, missing, below floor or refused), who needs it and its fix.
+The verb exits non-zero while an item is not present or a live hub's config does not load.
+The items are:
 
-- **lym's own programs**, one named list in `internal/machinesetup`: git and tmux, judged by `toolfloor.CheckGit` and `CheckTmux` on their version lines, so a version below the floor shows the floor;
-  `cc` (apt `build-essential`); `gh`; and `curl`, but only while a checked program installs through a command.
-- **Each live hub's programs**: the machine block of the row its `gate.scoper` names and of each row its `gate.farm.toolchains` names, read from the gate config of the hub's prime.
-  A program several hubs need is one item that lists every hub.
-  A farm toolchain that is no row is a warning naming the hub and the name.
-  A hub whose config does not load is reported with its load error as the way forward, its programs and kernel items go unchecked, the other hubs go on, and the verb exits non-zero.
-- **`--language <row>`**, repeatable, adds a row's programs for a hub not on the machine yet; a name that is no row is refused, naming the rows.
-- **Report-only items**: the `claude` program with Claude Code's install page; the GitHub token, missing ones naming `gh auth login` or `GH_TOKEN`;
-  each Claude account the machine-wide registry holds, judged by its login, with an empty registry naming `lym claude account register 1` then `lym claude login 1`;
-  and, only while a live hub's shuttle config turns tenting on, tenter's `CheckKernel` on the Landlock ABI and `CheckLegacyTIOCSTI` on `/proc/sys/dev/tty/legacy_tiocsti`, each refusal carrying tenter's way forward.
-
-A program is present when it is found on `PATH` or in its `bin_dir` under the home directory, and its probe, when it names one, exits 0.
-The probe runs the `bin_dir` copy when one is there, since the install commands put that directory first.
-A program found only in its `bin_dir` is present, with the fix "open a new shell, or add `<bin_dir>` to PATH", and does not make the verb exit non-zero.
-
-## The language table's machine block
-
-Every shipped row in `internal/langtable/languages.yaml` gains a `machine` block: each program's `name`, `docs` link, and at most one route, an `apt` package or an `install` command with its `bin_dir`.
-A program with no route names `requires`, the hub fact it must meet; its line prints that fact and the docs link whether the program is present or not.
-An optional `probe` gives the arguments a found program is run with.
-
-- `go`, `dotnet`, `node` and `npm` have no route: apt's versions are older than what a hub's `go.mod`, `global.json` or farm send needs.
-- `python` names `uv` alone, through its install script into `.local/bin`; the hub's CPython is one `uv python install` installs, which no `PATH` holds.
-- `rust` names `rustup`, `rustfmt` (probed with `--version`, since rustup's installer leaves a proxy whatever the profile) and `cargo-nextest`, each into `.cargo/bin`.
-  It names `rustup` rather than `cargo`, so apt's `cargo` on `PATH` does not read present.
-- `none` has an empty list.
-
-The parser refuses a program with both routes, one without `docs`, an `install` without `bin_dir`, one with no route and no `requires`, and an `apt` value that is no Debian package name.
-It accepts a row without the block, so hand-written test tables stay short; a tier0 test fails while a shipped row lacks it.
-The Debian package-name pattern moves from `internal/gatecli/farmssh.go` into `langtable.IsDebianPackageName`, which the farm setup's two package checks now call, since `langtable` may not import `gatecli`.
+- lym's own programs: git and tmux against their version floors, `cc`, `gh`,
+  and `curl` when a checked program installs through a command.
+- The programs of the language rows each live hub names in `gate.scoper` and `gate.farm.toolchains`.
+  `--language <row>` (repeatable) adds a row's programs for a hub not on the machine yet.
+- The `claude` program, the GitHub token and each registered Claude account's login.
+- tenter's Landlock and `dev.tty.legacy_tiocsti` checks, when a live hub has `shuttle.tenting` on.
 
 ## Design decisions
 
-- `internal/machinesetup` (new) builds the report; every outside read is a field of its `Deps`, so the tests hand in a machine of their own.
-  `HostDeps` fills the seams that read this host, and `machinecli` adds the live hubs, the hub config loads, the token check and the accounts.
-- `machinecli` loads each hub's needs from its prime's own config dirs (`primeOfHub` and `hubgeom.OwnSettingDirs`) through `gateslot.LoadConfig` and `shuttleengine.LoadConfig`.
-  Only the prime's resolved config is read, so a beam whose own layer turns tenting on while the prime's is off adds no kernel items.
-- `RunProbe` is the one runner of the programs a check starts: it logs the spawn and the end through `internal/logger`, waits, gives the program no input and kills it after ten seconds.
-  git's version line comes from `gitexec.VersionLine` instead, since running git outside `gitexec` breaks the git client boundary.
-- `githubclient.CheckToken` (new) runs the token resolution chain alone, so the token stays inside `githubclient`.
-  It may run `gh auth token` for up to five seconds and write the token cache; inside a tent it resolves nothing and names a host shell.
-- The verb's only writes are that token cache and, on a machine with no account registry, the seed its first read writes.
-- The harness gap survey's preamble and index entry record that gap 5's check landed, report-only.
-- The verb's sandbox-coverage exemption under `machine` now names `setup`, and `PATTERN-cli-cobra`'s background lists `machinesetup` among `machinecli`'s callees.
-
-## Bounds
-
-- A program with no route reads present when it is found on `PATH`, whatever its version or kind; its `requires` fact is the operator's to judge.
-- A program found only in its `bin_dir` is still missing from the `PATH` of a hub's gate calls that lack that directory; the new-shell hint is the way forward.
+- Every shipped row in `languages.yaml` now has a `machine` block, parsed in `internal/langtable`.
+  Each program has a docs link and either an apt package, an install command with its `bin_dir`,
+  or, with neither, a `requires` fact the operator judges.
+  The parser refuses a malformed entry and accepts a row without the block; a test covers both,
+  and another over the shipped table fails when a row lacks the block.
+- `go`, `dotnet`, `node` and `npm` have no install route, since apt's versions do not serve every hub.
+  Being found is enough for them to read present, whatever their version.
+- A program found only in its `bin_dir` reads present, with a hint to fix `PATH`, and does not fail the exit code.
+  A later command whose `PATH` lacks that directory still misses it.
+- Only each hub's prime config is read.
+  A beam that turns tenting on while its prime has it off adds no kernel items.
+- The report lives in the new `internal/machinesetup`, with every outside read behind a seam.
+  git's version is read through `gitexec.VersionLine` rather than the package's own probe runner,
+  a departure from that runner that follows `PATTERN-gitrepo-client-boundary`.
+- The verb's only writes are githubclient's token cache and, on a machine with no account registry,
+  the registry's first-read seed.
+- `githubclient.CheckToken` is new and reports whether a token resolves without returning it.
+- The Debian package-name check moved from `gatecli` to `langtable.IsDebianPackageName`, which both now use.
 
 ## Tests
 
-- `internal/machinesetup`: one tier0 table test of the report over a hand-parsed table and a fake machine, covering two hubs that share a program, a hub whose config does not load, an unknown farm toolchain, `--language` adding a row and `curl`, a failing probe, an unknown `--language`, git and tmux below their floors, a missing `claude`, a missing token, an account without a login, an empty registry, a present no-route program's docs and `requires`, and the kernel items with and without a tented hub.
-- `internal/langtable`: each malformed machine entry as a row of the parser's refusal test, and a shipped-table test that pins every row's block.
-- `internal/machinecli`: the verb's `--language` flag and its exit code through the command.
+A table test of the report in `internal/machinesetup`, over fake seams, covers two hubs sharing programs,
+a hub whose config does not load, `--language` and an unknown `--language`,
+the report-only and version-floor items, and kernel items only for a hub with `shuttle.tenting` on.
+
+## To check by hand
+
+- Probe wait bound, `RunProbe` in `internal/machinesetup/probe.go`:
+  confirm that a descendant holding the output pipe cannot stall a probe.
+  `WaitDelay` bounds the read, and a probe that exited 0 counts as passed.
+- The `rustfmt` probe, in `languages.yaml` and `probe.go`: running a rustup proxy can install a toolchain.
+  The probe runs in `/` with `RUSTUP_AUTO_INSTALL=0`, which a rustup older than 1.28.1 ignores.
+- The token item inside a tent, `CheckToken` and `tokenItem`:
+  confirm that it reads refused and that a host shell is the right way forward.
+- The Rust row's assumptions were not checked on a machine with rustup:
+  that rustup's installer puts a `rustfmt` proxy in `.cargo/bin` whatever the profile,
+  that a proxy without its component exits non-zero,
+  and that `-y` passes the installer's check for an existing Rust.
 
 ## Merge danger
 
