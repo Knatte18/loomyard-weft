@@ -1,0 +1,17 @@
+{
+  "slug": "tent-prime-claude-settings-read",
+  "handle": "T2",
+  "title": "Let a tented session read the whole hub directory",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "1a67c514df492ee089118e62b24d59c0ab1593bf",
+  "landing_time": "2026-12-14T11:58:19Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
