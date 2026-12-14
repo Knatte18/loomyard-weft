@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T14:54:00Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T14:54:09Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T6 kwinplace-untiled-window-covers
+
+- 12-14 14:54 board-write by ly:orch: changed T6 kwinplace-untiled-window-covers: depends_on
+- 12-14 14:53 board-write by ly:triage: changed T6 kwinplace-untiled-window-covers: handle B1 → T6, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage: note B1 is a group of one, so it becomes its own draft darn task with profile light
+- 12-14 14:53 board-write by ly:orch: created B1 kwinplace-untiled-window-covers (note)
 
 ## followup-slug-over-limit
 
@@ -42,11 +48,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 11:49 board-write by ly:orch: changed T13 farm-tier1-cmd-lym-oom: released, status draft → none, because triage agent made it from notes farm-tier1-cmd-lym-oom; waits on open released tasks sharing its module labels
 - 12-14 11:49 board-write by ly:orch: changed T13 farm-tier1-cmd-lym-oom: depends_on
 - 12-14 11:48 board-write by ly:triage: changed T13 farm-tier1-cmd-lym-oom: handle B4 → T13, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: farm-tier1-cmd-lym-oom alone, since its fix is the cmd/lym C# fixture compile or its farm memory limit, apart from the gate scoping bundle
-
-## T6 kwinplace-untiled-window-covers
-
-- 12-14 14:53 board-write by ly:triage: changed T6 kwinplace-untiled-window-covers: handle B1 → T6, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage: note B1 is a group of one, so it becomes its own draft darn task with profile light
-- 12-14 14:53 board-write by ly:orch: created B1 kwinplace-untiled-window-covers (note)
 
 ## dependency-await-board-lock
 
