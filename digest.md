@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T13:16:24Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T13:16:34Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T1 hub-view
+## hub-view
 
+- 12-14 13:16 run-start by ly:DOBBY: started the run's first pass
 - 12-14 13:16 board-write by ly:orch: changed T1 hub-view: released
 - 12-14 13:16 board-write by ly:orch: changed T1 hub-view: handle S1 → T1, kind note → task, recipe none → raddle, released
 - 12-14 13:16 landing by ly:DOBBY: hub-view: the motif run landed and left its entry a Sketch, which runs only once promoted; lym board get hub-view shows it
@@ -806,11 +807,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## tented-reed-builders-unrouted
 
 - 12-13 13:24 landing by ly:DOBBY: tented-reed-builders-unrouted: landed as b2ce647679bd
-
-## queued-compact-resent
-
-- 12-13 13:16 landing by ly:DOBBY: queued-compact-resent: landed as c2bc1d18df31
-- 12-13 13:16 board-write by operator: removed T9 queued-compact-resent
 
 ## Events with no entry
 
