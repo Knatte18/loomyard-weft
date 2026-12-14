@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T08:36:00Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T08:36:52Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## tent-git-host-ru-followup-b52338
