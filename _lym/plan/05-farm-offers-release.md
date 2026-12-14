@@ -6,7 +6,7 @@
 - `plan:internal/farmserve#TestAFarmSwapsOnlyToAVerifiedNewerReleaseAndCarriesItOn` -> `func TestAFarmSwapsOnlyToAVerifiedNewerReleaseAndCarriesItOn(t *testing.T)`
 
 **Edit:**
-- `plan:internal/farmserve#connection.takeReleaseHeld`
+- `internal/farmserve#connection.takeReleaseHeld`
 - `internal/farmserve#connection.control`
 - `internal/farmserve#connection`
 - `internal/farmserve#dialer.serveRuns`
@@ -15,8 +15,8 @@
 
 **Uses:**
 - `internal/lymrelease#ReadPin`
-- `plan:internal/farmserve#releaseStore.watch`
-- `plan:internal/farmserve#releaseStore.running`
+- `internal/farmserve#releaseStore.watch`
+- `internal/farmserve#releaseStore.running`
 - `internal/farmwire#ReleaseOffer`
 - `internal/farmwire#ReleaseFetch`
 - `internal/farmwire#ReleaseChunk`

@@ -31,3 +31,22 @@ Reads:
 - `internal/farmserve/update_integration_linux_test.go` lines 60-200: releaseMachine, holding, startUpdatingFarm, serveUpdatingFarm, joinHub, farmOf and checkInstalled
 - `internal/farmlisten/accept.go` lines 60-240: heldFarm, serve, control's frame switch and greet
 - `internal/farmwire/messages.go` lines 60-200: release frame types, Hello's release fields, ReleaseRefusal, ReleaseHeld, ReleasePush and Repin
+
+## Batch 03-farm-pin-and-records, attempt 1
+
+The farm's release records are in internal/farmserve/release.go (releaseStore, RefuseStoredRelease, keepsPrevious).
+Left for card 4: the Hello's Releases is unset, dialer.serve passes a pending serial of 0, connection.pinFailure is
+written and never read, and nothing writes the previous-release record (lymdirs.FarmPreviousReleaseDirName) on a swap.
+Left for card 5: releaseStore.watch registers a watcher and nothing signals it yet.
+updaterIn builds its store with an empty build id; a test that needs running() replaces u.releases.
+A crash inside a promotion can leave a lym-release.aside-* directory in the install directory, which nothing sweeps.
+The comment lint also fails a line wrapped mid-sentence, not only a long one.
+
+Reads:
+- `internal/farmserve/release.go`: releaseStore: running, hello, take, repin, watch, dropPrevious; RefuseStoredRelease, promotePrevious, keepsPrevious
+- `internal/farmserve/update.go` lines 64-145: updateRecord, refusedBuild with Serial, refuse, refuseRelease, changeUpdateRecord, writeUpdateRecord
+- `internal/farmserve/update.go` lines 170-535: updater with releases, begin, receive, await, connected, swap, probe, restorePrevious
+- `internal/farmserve/connection.go` lines 20-235: connection fields, control's frame switch, takeReleaseHeld, takeRepin, requestUpdate, refuseRuns
+- `internal/farmserve/dial.go` lines 185-210: dialer.serve, which fills the Hello
+- `internal/farmserve/release_test.go` lines 20-65: test helpers encodedKey, pinRelease, storeRelease, farmFrame, storedSerial
+- `internal/farmserve/update_test.go` lines 55-80: updaterIn

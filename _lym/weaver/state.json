@@ -1,17 +1,18 @@
 {
   "runGuid": "60ae0dd5a9d4ccee573c48bc4949ead0",
   "planRecordsCommit": "60aaea8b1113015ba0a8f7b97820e0625d442340",
-  "planFingerprint": "a0e2b213378d2a4f6791251a4b4940667b90e0b048a15abc35b6e3830dcf9ace",
+  "planFingerprint": "4ac005a86aca4e1f1e3c009ab98d2e24d1c46e92fb721cc48d9d3241fb740806",
   "planFileHashes": {
-    "00-overview.md": "b8724cb73781cfb2fbf173f81321293b945cb4f8dc67478774c2db1e2417497e",
+    "00-overview.md": "847f039fbca4669dacce4eae40f1231efb8ed52a4a872df6e47691defa5e11f8",
     "01-release-wire-names.md": "8adcb5211024eecdcd2d94cd008558f54fc491aa3aecb58a39f68f4efbe5945e",
     "02-listener-reports-and-pushes.md": "d0cfebbe366901341b80e2ce01b0abc02b33c4de8d68584776aa582cb50d62e1",
-    "03-farm-pin-and-records.md": "a07189de96b5720bb2252832b5cfe44f2ad66fa90892dd0849fa2533161fb26f",
-    "04-farm-takes-pushed-release.md": "fa48c6980b2a6da64f079ed549b2200919a48086421f5ebdbf970f97e7249eba",
-    "05-farm-offers-release.md": "70930f102a42435ece659aefee4223aa19b1d58d0d3961d55af3dc8edf61dfca",
-    "06-start-script-keeps-release.md": "f34db4e431dd2fa3168f4badea2b8e43564ee68db69440d592abe1fd68c9cb07",
-    "07-repin-from-start.md": "1ad5bbadcb987a671184703078676f7850bc803207ef46923ec8835de1a2ad16",
-    "08-release-docs-and-pattern.md": "e98181330f8001513635f572a87e8870a6529e3468f86551f6c8095f2af64c6c"
+    "03-farm-pin-and-records.md": "5de5cb7f03a1321248efd7809c7fdbf9d0b4f1fbfb905ff63f1aad7c2970ee4f",
+    "04-farm-takes-pushed-release.md": "8351f2a762b9493b4ba594a4b32ead8c5466934bfaed1551d9ad6f235892f077",
+    "05-farm-offers-release.md": "a9712fb9a8fe68d402a351e9dfb6f6ec810ac5c0586581b362825174aa6c61d4",
+    "06-start-script-keeps-release.md": "27995a2211046ec26b6a3bca68121b250793ac33c44b74122d6adb87b5b25ed1",
+    "07-repin-from-start.md": "08d338215fe85ad031986192838f8801b892f34681658c2af61701a7df81d9c6",
+    "08-release-docs-and-pattern.md": "e98181330f8001513635f572a87e8870a6529e3468f86551f6c8095f2af64c6c",
+    "09-refuse-waiting-leases.md": "a551e9df725a090b96ab331174f2ca88875e389f854f11805eada5704959edb7"
   },
   "planOverviewFrameHash": "1aa7c018ec8d0bce3a7418f27e7c72b4de85c1576bd0509de639a707eded505c",
   "partition": [
@@ -229,10 +230,11 @@
     },
     {
       "cards": [
-        "07-repin-from-start"
+        "07-repin-from-start",
+        "09-refuse-waiting-leases"
       ],
       "profile": "dag",
-      "estimate": 146114,
+      "estimate": 162782,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -248,13 +250,13 @@
         },
         "position": 6,
         "startup": 78600,
-        "read_union": 25616,
+        "read_union": 26588,
         "cards": [
           {
             "card": 7,
-            "card_text": 912,
+            "card_text": 948,
             "reads": {
-              "file:internal/farmlisten/doc.go": 2676,
+              "file:internal/farmlisten/doc.go": 2856,
               "file:internal/gatecli/doc.go": 10884,
               "file:internal/gatecli/farmdoc.go": 3144,
               "package:internal/farmlisten": 2000,
@@ -263,7 +265,18 @@
               "tests:internal/gatecli": 2000
             },
             "messages": 5.94,
-            "written": 41898
+            "written": 41934
+          },
+          {
+            "card": 9,
+            "card_text": 756,
+            "reads": {
+              "file:internal/farmlisten/doc.go": 2856,
+              "package:internal/farmlisten": 2000,
+              "tests:internal/farmlisten": 2000
+            },
+            "messages": 2.16,
+            "written": 15660.000000000002
           }
         ]
       }
@@ -381,6 +394,35 @@
       "cardShas": [
         "deaa4364052ba641ac38cd50100a355b18363ced"
       ]
+    },
+    "3": {
+      "slug": "farm-pin-and-records",
+      "cards": [
+        "03-farm-pin-and-records"
+      ],
+      "cardHashes": {
+        "03-farm-pin-and-records": "5de5cb7f03a1321248efd7809c7fdbf9d0b4f1fbfb905ff63f1aad7c2970ee4f"
+      },
+      "startSha": "deaa4364052ba641ac38cd50100a355b18363ced",
+      "kind": "strand",
+      "spawnedAt": "2026-12-14T19:06:11Z",
+      "begunAt": "2026-12-14T19:06:11Z",
+      "endedAt": "2026-12-14T19:12:17Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "03-farm-pin-and-records",
+        "status": "done",
+        "head_sha": "4cc585ae4b33f6edef3e1b295c1d962f2a58692e",
+        "deviations": [
+          "internal/farmserve/release.go",
+          "internal/farmserve/release_test.go",
+          "internal/farmserve/update.go"
+        ]
+      },
+      "cardShas": [
+        "4cc585ae4b33f6edef3e1b295c1d962f2a58692e"
+      ]
     }
   },
   "attempts": [
@@ -403,11 +445,22 @@
       "strandName": "ly:farm-release-swap:weaver",
       "outcome": "done",
       "beganAt": "2026-12-14T18:12:24Z"
+    },
+    {
+      "batch": 3,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/farm-release-swap/_lym/weaver/reports/03-farm-pin-and-records-a1.yaml",
+      "strandGuid": "cb915838123f6b64249ab4ed3924101b",
+      "strandName": "ly:farm-release-swap:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-14T19:06:11Z"
     }
   ],
   "batchEnds": {
     "1": "2d8643c9b57769c34e33e6d0ed68d2bdcfdad6d0",
-    "2": "deaa4364052ba641ac38cd50100a355b18363ced"
+    "2": "deaa4364052ba641ac38cd50100a355b18363ced",
+    "3": "4cc585ae4b33f6edef3e1b295c1d962f2a58692e"
   },
-  "lastEnd": "deaa4364052ba641ac38cd50100a355b18363ced"
+  "lastEnd": "4cc585ae4b33f6edef3e1b295c1d962f2a58692e"
 }

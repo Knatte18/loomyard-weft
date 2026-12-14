@@ -11,7 +11,7 @@
 - `internal/farmserve#connection.control`
 - `internal/farmserve#connection.requestUpdate`
 - `internal/farmserve#connection.requestLease`
-- `plan:internal/farmserve#connection.takeRepin`
+- `internal/farmserve#connection.takeRepin`
 - `internal/farmserve#incomingUpdate`
 - `internal/farmserve#updater.await`
 - `internal/farmserve#removeUpdateLeftovers`
@@ -40,11 +40,11 @@
 - `internal/farmserve#startUpdatingFarm`
 - `internal/farmserve#joinHub`
 - `internal/farmserve#checkInstalled`
-- `plan:internal/farmserve#releaseStore`
-- `plan:internal/farmserve#releaseStore.running`
-- `plan:internal/farmserve#releaseStore.hello`
-- `plan:internal/farmserve#keepsPrevious`
-- `plan:internal/farmserve#updateRecord.refuseRelease`
+- `internal/farmserve#releaseStore`
+- `internal/farmserve#releaseStore.running`
+- `internal/farmserve#releaseStore.hello`
+- `internal/farmserve#keepsPrevious`
+- `internal/farmserve#updateRecord.refuseRelease`
 - `internal/farmwire#ReleasePush`
 - `internal/farmwire#FrameReleasePush`
 - `internal/farmwire#FrameReleasePushChunk`
@@ -54,7 +54,7 @@
 - `internal/testkit/releasekit#Signer`
 - `internal/testkit/releasekit#Pin`
 - `internal/testkit/releasekit#Plugin`
-- `plan:internal/farmserve#newReleaseStore`
+- `internal/farmserve#newReleaseStore`
 
 **After:**
 - `2-listener-reports-and-pushes`

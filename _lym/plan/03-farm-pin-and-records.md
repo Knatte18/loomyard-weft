@@ -1,19 +1,19 @@
 # Card 3 — farm-pin-and-records
 
 **Create:**
-- `plan:internal/farmserve#releaseStore` -> `type releaseStore struct`
-- `plan:internal/farmserve#newReleaseStore` -> `func newReleaseStore(installDir, buildID string) *releaseStore`
-- `plan:internal/farmserve#releaseStore.running` -> `func (s *releaseStore) running() (lymrelease.Signed, lymrelease.Manifest, bool)`
-- `plan:internal/farmserve#releaseStore.hello` -> `func (s *releaseStore) hello(hello *farmwire.Hello, pending uint64)`
-- `plan:internal/farmserve#releaseStore.take` -> `func (s *releaseStore) take(held farmwire.ReleaseHeld) (string, error)`
-- `plan:internal/farmserve#releaseStore.repin` -> `func (s *releaseStore) repin(repin farmwire.Repin) (bool, error)`
-- `plan:internal/farmserve#releaseStore.watch` -> `func (s *releaseStore) watch() (<-chan struct{}, func())`
-- `plan:internal/farmserve#RefuseStoredRelease` -> `func RefuseStoredRelease(installDir, cause string, promote bool) error`
-- `plan:internal/farmserve#keepsPrevious` -> `func keepsPrevious(installDir string) bool`
-- `plan:internal/farmserve#updateRecord.refuseRelease` -> `func (r *updateRecord) refuseRelease(build string, serial uint64, cause string)`
-- `plan:internal/farmserve#connection.takeReleaseHeld` -> `func (c *connection) takeReleaseHeld(body []byte)`
-- `plan:internal/farmserve#connection.takeRepin` -> `func (c *connection) takeRepin(body []byte)`
-- `plan:internal/farmserve#TestFarmReleaseRecords` -> `func TestFarmReleaseRecords(t *testing.T)`
+- `internal/farmserve#releaseStore`
+- `internal/farmserve#newReleaseStore`
+- `internal/farmserve#releaseStore.running`
+- `internal/farmserve#releaseStore.hello`
+- `internal/farmserve#releaseStore.take`
+- `internal/farmserve#releaseStore.repin`
+- `internal/farmserve#releaseStore.watch`
+- `internal/farmserve#RefuseStoredRelease`
+- `internal/farmserve#keepsPrevious`
+- `internal/farmserve#updateRecord.refuseRelease`
+- `internal/farmserve#connection.takeReleaseHeld`
+- `internal/farmserve#connection.takeRepin`
+- `internal/farmserve#TestFarmReleaseRecords`
 
 **Edit:**
 - `internal/farmserve#refusedBuild`

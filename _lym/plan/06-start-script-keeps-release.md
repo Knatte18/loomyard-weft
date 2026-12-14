@@ -17,7 +17,7 @@
 - `internal/gatecli#newStartScriptRig`
 - `internal/gatecli#startScriptRig`
 - `internal/gatecli/doc.go`
-- `plan:internal/farmserve#RefuseStoredRelease`
+- `internal/farmserve#RefuseStoredRelease`
 - `internal/farmwire#RefuseReleaseMode`
 - `internal/farmwire#RefusePreviousFlag`
 - `internal/lymdirs#FarmPreviousReleaseDirName`
