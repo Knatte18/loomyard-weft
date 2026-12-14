@@ -2,8 +2,6 @@
 
 `rust-gate-plan-glyphs` · Task · enhancement, gate, quarry
 
-Depends on: [`rust-gate-scope-narrowing`](design-rust-gate-scope-narrowing.md)
-
 ## Idea
 
 Scope a Rust tier run by the plan's glyphs, as Go's scoper does.

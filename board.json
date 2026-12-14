@@ -190,29 +190,6 @@
       "filed_by": "tent-git-grants-drop"
     },
     {
-      "id": 2828,
-      "handle": "T8",
-      "slug": "rust-gate-scope-narrowing",
-      "title": "Narrow Rust gate scope by cargo metadata",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "gate",
-        "quarry"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## Seen\n\nlang-rust-row (0a0c9b06d) left the `rust` row on the `whole` scope kind, so a computed, `--base` or `--card` gate call runs every tier whole.\n\n## Build\n\nScope a Rust tier run to the crates a change touches and those depending on them, read from `cargo metadata`.\n\n- Add a scope kind for it in `internal/gatecli/scopekind.go` and name it in the `rust` row.\n- Update the Rust preset's tier command to take the targets, and `docs/rust-hub.md`.\n\n## Not in this task\n\nScoping by plan glyphs, as Go's scoper does, waits on a Rust grammar in quarry.\nThe `rust` row names no glyph alphabet, since quarry parses no Rust.\n",
-      "status": "done",
-      "created": "2026-12-14T12:02:15Z",
-      "revised": "2026-12-14T13:48:40Z",
-      "released": "2026-12-14T12:03:58Z",
-      "profile": "light"
-    },
-    {
       "id": 2829,
       "handle": "T1",
       "slug": "rust-gate-plan-glyphs",
@@ -224,9 +201,7 @@
         "quarry"
       ],
       "issues": [],
-      "depends_on": [
-        "rust-gate-scope-narrowing"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "## Idea\n\nScope a Rust tier run by the plan's glyphs, as Go's scoper does.\n\n## Ready in quarry\n\nQuarry v0.8.0 (tag on 2384a24) parses Rust:\n`.rs` files take `glyph.Parse`, `Resolve`, `EncloseAt`, `DeltaGit` and `Name` with `--lang rust`,\nand the new kind constant `quarry.KindMacro` names a macro.\nIts round trip over ripgrep at 3e85c6c passed with no lossy files.\nlym takes v0.8.0 as part of this work.\n",
