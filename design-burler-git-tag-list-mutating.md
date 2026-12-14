@@ -1,6 +1,6 @@
 # Count a bare git tag list as list-only in Burler
 
-`burler-git-tag-list-mutating` · Task · bug, burler · landing · Finalize
+`burler-git-tag-list-mutating` · Task · bug, burler · done
 
 ## Seen
 
