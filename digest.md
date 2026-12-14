@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T20:20:12Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T20:20:46Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## harness-cost-bench
 
+- 12-14 20:20 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-14 20:11 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-14 20:10 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8184 to ly:harness-cost-bench:darn, because the orch answered the forward of the question
 - 12-14 20:10 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
