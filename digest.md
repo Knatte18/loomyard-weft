@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T11:28:11Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T11:29:54Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## B1 burler-git-tag-list-mutating
+
+- 12-14 11:29 board-write by ly:orch: created B1 burler-git-tag-list-mutating (note)
 
 ## tent-git-grants-drop
 
