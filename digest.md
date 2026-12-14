@@ -6,6 +6,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## machine-setup-helper
 
 - 12-14 12:06 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-14 12:06 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-14 12:06 board-write by operator: changed T2 machine-setup-helper: status running · Raddle-File → done
 - 12-14 12:06 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8013 to ly:machine-setup-helper:raddle, because the orch answered the forward of the question
 - 12-14 12:06 settle by ly:AUTONOMY: handed question #8013 on to ly:orch, because the answerer escalated: The question asks to approve the raddle proposal for machine-setup-helper, or to name what to change in it. A raddle split's approval is the orch's alone, so the run's records cannot answer it. The proposal is at /home/knatte/Code/loomyard-LYMHUB/machine-setup-helper/_lym/raddle/proposal.yaml. I did not review the proposal or the run's records.
