@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T11:49:09Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T11:49:12Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T15 followup-slug-over-limit
 
+- 12-14 11:49 board-write by ly:orch: changed T15 followup-slug-over-limit: released, status draft → none, because triage agent made it from notes followup-slug-over-limit; waits on open released tasks sharing its module labels
 - 12-14 11:49 board-write by ly:orch: changed T15 followup-slug-over-limit: depends_on
 - 12-14 11:48 board-write by ly:triage: changed T15 followup-slug-over-limit: handle B5 → T15, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: followup-slug-over-limit alone, since its fix is in the darn report stencil
 
