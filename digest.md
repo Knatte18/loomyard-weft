@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T16:32:32Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T16:38:37Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## lym-farm-serve
@@ -850,13 +850,9 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-13 16:41 landing by ly:DOBBY: triage-lone-note-at-once: landed as 8f1c87456132
 
-## sandbox-hub-writ-followup-f53f3c
-
-- 12-13 16:38 landing by ly:DOBBY: sandbox-hub-writ-followup-f53f3c: landed as 7506da0d26eb
-- 12-13 16:38 board-write by operator: removed T4 sandbox-hub-writ-followup-f53f3c
-
 ## Events with no entry
 
+- 12-14 16:38 board-write by operator: changed T10 farm-release-swap: depends_on; changed T5 dev-lym-static-farm: depends_on; removed T2 lym-farm-serve
 - 12-14 16:31 settle by ly:triage: the triage agent settled its line: tasks made: `viewcli-halt-seed-config-set` (`viewcli-halt-seed-config-set`); notes skipped: none; notes waiting: none; notes gone: none, because The single note became draft darn task viewcli-halt-seed-config-set (profile light, no project); its seedHaltedRun is not yet on main and belongs to the unlanded task hub-view-now, so the orch should set depends_on to it.
 - 12-14 16:31 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 - 12-14 16:31 settle by ly:triage: the triage agent settled its line: tasks made: `dev-lym-static-farm` (`dev-lym-static-farm`); notes skipped: none; notes waiting: none; notes gone: none, because B1 is a single bug note in tools/deploy whose fix it describes, so it became a draft darn task with profile light; no release and no depends_on.
