@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T18:26:31Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T19:34:26Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## hub-view-actions
+
+- 12-14 19:34 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-14 16:44 run-start by ly:DOBBY: started the run's first pass
 
 ## T2 tent-records-git-via-broker
 
@@ -108,10 +113,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 16:22 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling F6: accept the split A5 coverage (landingshed TestReadPullRequestFacts over records pullrequest.WriteRecord writes, plus hubview TestInboxPanel); PATTERN-github-auth bars a test-support writer serving viewcli, so viewcli's readPullRequest glue stays untested and a board note follows up. Continue, not accept: the round's judge verdict is CONTINUE on gating MEDIUM design findings F2, F3 and F5, whose fixes (several fixed differently) no reviewer has yet checked; F1 is verified closed.
 - 12-14 15:33 run-start by ly:DOBBY: started the run's first pass
 - 12-14 15:33 run-start by ly:DOBBY: started the run's first pass
-
-## hub-view-actions
-
-- 12-14 16:44 run-start by ly:DOBBY: started the run's first pass
 
 ## lym-farm-serve
 
@@ -568,20 +569,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 08:18 settle by piecer: the piecer settled the run-notice quiet|running|1797190550000000000 with none, because The dobby's stop said no agent activity since 2026-12-13T18:40:36Z, but the run has moved on: `lym loom status` shows it running at Dependency-Await with no halt or pause, and its live trace (trace-20261214T081750Z-80beb7c38399fb57) logged commits, a staged merge and a newly opened ahead-align window at 08:18Z today. The stop is no longer as the line says, so no verb was needed.
 - 12-13 19:42 board-write by operator: replaced the decision record of T6 tent-git-shim-broker
 - 12-13 19:42 settle by ly:orch: decision add: The tenter tag for the shim grant is v0.5.0, because Names the tag the earlier decision 'The shim grant comes through tenter's lym-agent test data' left open.
-- 12-13 18:45 settle by ly:AUTONOMY: relayed ly:orch's answer to question #7875 to ly:tent-git-shim-broker:plan, because the orch answered the forward of the question
-- 12-13 18:45 settle by ly:AUTONOMY: relayed ly:orch's answer to question #7874 to ly:tent-git-shim-broker:plan, because the orch answered the forward of the question
-- 12-13 18:45 board-write by operator: replaced the decision record of T6 tent-git-shim-broker
-- 12-13 18:45 settle by ly:orch: decision add: The shim grant comes through tenter's lym-agent test data, because The narrower reading: the equality is what lets tenter's escape tests prove lym's policy, and the design already routes D8's policy changes through tenter's test data. A lym-only exception list would loosen that proof for every later change.
-- 12-13 18:45 settle by ly:AUTONOMY: handed question #7875 on to ly:orch, because the answerer escalated: The record leaves this design choice open, and option (a) also adds a dependency outside this repository. What the record settles: D1 says "The shipped policy gains a placeholder `git_shim_dir` granted `[read, exec]`, filled with that directory; the tent's write grants never cover it." Neither the board entry nor the decision record says anything about the mirror test or tenter's lym-agent test data, and the record has no `Added after Discussion` entry. The run has no plan yet. The conflict the asker describes is real in the repository: `TestAgentPolicy_MatchesTenterLymAgentTestData` in `internal/tenting/agentpolicy_test.go` compares the whole parsed policy to tenter's `cli/testdata/lym-agent/grants.yaml` at the version `go.mod` requires (v0.4.0). `internal/tenting/agentpolicy/grants.yaml` states the same equality in its header comment. For the orch to decide: (a) wait on a tenter release carrying the grant and bump `go.mod`, (b) let the test admit a named lym-only addition, `git_shim_dir` alone, or (c) something else. The asker recommends (b). It loosens the equality that the test file's header gives as the reason tenter's escape tests prove lym's policy. The asker also asks for the call to be recorded with `lym loom decision add`, which I may not run.
-- 12-13 18:45 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-13 18:45 board-write by operator: replaced the decision record of T6 tent-git-shim-broker
-- 12-13 18:45 settle by ly:orch: decision add: The git request's caller text is stated in PATTERN-strand-broker, because The record's Constraints already say the entry's change states this caller text, and D5's Bound names it; the PATTERN changes section omitted the line, which would leave PATTERN.md false once the git verb lands.
-- 12-13 18:44 settle by ly:AUTONOMY: handed question #7874 on to ly:orch, because the answerer escalated: The run's records do not settle this. The asker wants a new PATTERN change recorded, or a go-ahead to plan without one. An answerer may record no decision, and either choice needs one the record does not make (I am in doubt). What the record states: - Constraints: `PATTERN-strand-broker` says "D5's git request and D10's `fabric-merge` kind carry caller text, which the entry's change in `## PATTERN changes` states." - `## PATTERN changes` holds only `PATTERN-gitrepo-client-boundary`, and the entry's Delivers line names only `PATTERN-gitrepo-client-boundary` among PATTERN files. - D5's Bound states what the caller text is: "the message and the pathspecs are caller text." - The record has no `Added after Discussion` entry. PATTERN.md in this run's worktree still reads "no caller text, keys or command line" for `PATTERN-strand-broker`, so planning without the change would leave that line false once the git verb lands. The proposed text builds on a line that `tent-git-host-runs` adds, and that run was still in Weave on the board. Checking that its line says what the asker reports, and that this part is meant to extend it, needs another run's state.
-- 12-13 18:44 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-13 18:44 settle by ly:AUTONOMY: started an answerer for question #7875 from ly:tent-git-shim-broker:plan, because the answerer-start row gives lym the start at the run's level
-- 12-13 18:44 settle by ly:AUTONOMY: started an answerer for question #7874 from ly:tent-git-shim-broker:plan, because the answerer-start row gives lym the start at the run's level
-- 12-13 18:39 run-start by ly:DOBBY: started the run's first pass
-- 12-13 18:39 run-start by ly:DOBBY: started the run's first pass
 
 ## T11 gate-runs-view
 
@@ -649,10 +636,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 08:02 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-14 08:02 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-3
 - 12-14 08:01 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F4: keep the new destroy.go host executors outside the pathRequest gate; they are host forms of primitives the base already runs ungated (updateLocalRef, readHeadIntoIndex, writeIndexToWorktree, switchWorktree), D7 places them in destroy.go with their own guards (compare-and-swap from the read tip, lease, no-follow access, confined handle). Fixer work: each new executor's doc comment states the guard it meets in place of the gate. Rewording PATTERN-fabric-boundary's Destruction chokepoint is filed as follow-up, since the task's PATTERN changes do not include that entry.
-- 12-13 18:41 settle by arbiter: driver restep at failed of Dependency-Await: arbiter resume of the tackler's hand-back, to Dependency-Await
-- 12-13 18:41 settle by arbiter: driver spawn at failed of Dependency-Await: arbiter spawned, to attempt-2
-- 12-13 18:40 settle by tackler: driver spawn at failed of Dependency-Await: tackler spawned, to attempt-1
-- 12-13 18:40 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 
 ## farm-throttle-switch
 
@@ -710,30 +693,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## harness-gap-survey
 
 - 12-13 19:46 landing by ly:DOBBY: harness-gap-survey: landed as 00a3da6d1988
-- 12-13 19:34 run-start by ly:DOBBY: started the run's first pass
-- 12-13 19:34 board-write by ly:orch: changed T1 harness-gap-survey: released, status draft → none
-- 12-13 19:34 board-write by ly:orch: created T1 harness-gap-survey (task)
 
 ## dobby-start-board-lock-retry
 
 - 12-13 19:46 landing by ly:DOBBY: dobby-start-board-lock-retry: landed as cc4adf16d7e7
-- 12-13 19:20 run-start by ly:DOBBY: started the run's first pass
-
-## triage-release-at-full
-
-- 12-13 19:21 landing by ly:DOBBY: triage-release-at-full: landed as 5f8ba2750f1a
-- 12-13 19:02 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-13 19:02 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-13 19:02 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F1: in scope. The board entry's Seen case, the four drafts of 2026-12-13, were all made by the triage agent (its reports 20261213T171246Z and 20261213T171410Z), and its Idea keeps the draft offer only for drafts made outside triage, so the triage agent's drafts at full get the same-step release ask. F2-F8 were fixed in round 1 and need round 2's review.
-- 12-13 18:39 run-start by ly:DOBBY: started the run's first pass
-
-## triage-quiet-period
-
-- 12-13 18:39 landing by ly:DOBBY: triage-quiet-period: landed as 7fbb265ffc22
-
-## autorun-files-read-only-policy
-
-- 12-13 18:35 landing by ly:DOBBY: autorun-files-read-only-policy: landed as eb72fe67a6b1
 
 ## Events with no entry
 
@@ -848,9 +811,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 19:57 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `hub-view-farm-state`; notes gone: none, because hub-view-farm-state carries depends_on (farm-throttle-switch, gui-sketches), so it joins no group; no task was made and nothing on the board changed.
 - 12-13 19:46 board-write by operator: changed F1 harness-gap-survey-decisions: depends_on; removed T1 harness-gap-survey
 - 12-13 19:46 board-write by operator: changed T13 triage-agent-bundle-title: depends_on; removed T12 dobby-start-board-lock-retry
-- 12-13 19:21 board-write by operator: changed T12 dobby-start-board-lock-retry: depends_on; removed T3 triage-release-at-full
-- 12-13 19:13 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
-- 12-13 18:39 board-write by operator: changed T3 triage-release-at-full: depends_on; removed T1 triage-quiet-period
-- 12-13 18:36 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
-- 12-13 18:34 board-write by operator: changed T7 tent-git-grants-drop: depends_on; removed T10 autorun-files-read-only-policy
 
