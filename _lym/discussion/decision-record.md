@@ -111,3 +111,7 @@ A5 reads the pull-request facts from the run's records through `internal/landing
 - Ruled by arbiter on 2026-12-14, on finding F6, at round 1 at Code-Bouncer of run hub-view-now: Accept the split coverage (a): landingshed's TestReadPullRequestFacts over records pullrequest.WriteRecord writes, plus hubview's TestInboxPanel rendering the A5 item, together meet D11's A5 criterion; no viewcli test seeds a pull-request record, since PATTERN-github-auth bars a writer serving viewcli.
   Follow-up work outside the run, filed as the board note hub-view-now-followup-802cd0 (Test viewcli's A5 pull-request read end to end).
 <!-- /lym:ruling arbiter-r1-802cd0 -->
+
+<!-- lym:ruling arbiter-r2-7589b5 -->
+- Ruled by arbiter on 2026-12-14, on finding F6, at round 2 at Code-Bouncer of run hub-view-now: Keep the split coverage (a) as ruled in arbiter-r1-802cd0: landingshed's TestReadPullRequestFacts over records pullrequest.WriteRecord writes, plus hubview's TestInboxPanel rendering the A5 item, meet D11's A5 criterion; the end-to-end viewcli test stays with the already-filed board note hub-view-now-followup-802cd0, since PATTERN-github-auth bars a writer serving viewcli.
+<!-- /lym:ruling arbiter-r2-7589b5 -->
