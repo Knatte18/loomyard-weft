@@ -3,5 +3,6 @@
   "target_paths": [
     "_lym/plan"
   ],
-  "target_id": "9f4940e6a3125e40987c0735bf9ee14b6f38a6230d899c99baad58e2748eb41d"
+  "target_id": "9f4940e6a3125e40987c0735bf9ee14b6f38a6230d899c99baad58e2748eb41d",
+  "decisions_routed": true
 }
