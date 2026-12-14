@@ -1,6 +1,6 @@
 # Narrow Rust gate scope by cargo metadata
 
-`rust-gate-scope-narrowing` · Task · enhancement, gate, quarry · running · Describe
+`rust-gate-scope-narrowing` · Task · enhancement, gate, quarry · landing · Finalize
 
 ## Seen
 
