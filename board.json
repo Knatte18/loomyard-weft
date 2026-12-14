@@ -321,24 +321,6 @@
       "project": "closed-area"
     },
     {
-      "id": 2805,
-      "handle": "F3",
-      "slug": "farm-tier2-throttle-decisions",
-      "title": "Decide whether the farm tier2 after figure needs more runs",
-      "kind": "note",
-      "labels": [
-        "feature"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "Farm tier2 after the throttle: one run, 87 s, back at the -p=16 median",
-      "body": "The study docs/research/farm-tier2-after-throttle.md sets whole-tree tier2 runs on Septim before, under and after the -p=2 throttle.\n\nFindings that ask for a decision:\n\n- -p explains the whole rise from 88 s to 203 s of median wall; load from other runs adds about 17 s under -p=16. The hand-set config throttle is gone, and since a7cb7aaf9 `lym gate farm throttle on [--for \u003cduration\u003e]` holds a farm machine at one slot and -p=2 and ends by itself. Whether that throttle should keep -p=2, or hold the farm back another way, is the operator's call.\n- Only one run reached the after set (87 s, empty queue), as the hub was idle past the six-hour limit. Decide whether two more whole-tree farm runs are worth reading before the figure is trusted.\n- Raising WSL2 to 16 processors left the farm at -p=16, as before, so the larger VM shows no gain in tier2 wall.\n- Every placement record the study read names slots: 3 for the farm queue, also under the one-slot throttle. Since a7cb7aaf9 a run placed under a throttle records `throttled_until`, but the record still does not show the farm's effective slots. Decide whether it should.\n",
-      "created": "2026-12-14T07:13:30Z",
-      "revised": "2026-12-14T08:36:51Z",
-      "filed_by": "farm-tier2-after-throttle"
-    },
-    {
       "id": 2806,
       "handle": "U2",
       "slug": "hostgit-policy-approve",
@@ -403,6 +385,25 @@
       "body": "## Seen\n\nEach machine's lym stands alone today.\nA gate farm is a separate server, `lymfarm`, that a hub's machine pairs with once over SSH (`docs/gate-farm.md`):\nthe hub installs and starts it on the farm machine, and the farm dials back to the hub's listener.\nCreel already carries mail between machines (`\u003cmachine\u003e::\u003chub\u003e:\u003crole\u003e`),\nbut no machine can hand another machine work, such as a gate run, unless the other is a paired farm.\n\n## Idea\n\nLet the lym instances on the operator's machines know each other and trade work, the gate farm among it:\n\n- Every machine's `lym` can serve as a farm itself, so a farm such as Septim's is the `lym` binary running as a server,\n  ready to take work, rather than a separate `lymfarm` install.\n- Two machines work together only after each has approved the other, and each machine states what it accepts from a peer:\n  which kinds of work, such as gate tiers, which hubs or languages, and what limits on load.\n- A machine whose own runs are slow or held back can send every gate to a faster peer.\n  Example: develop LoomYard on OSL46, where Cortex XDR holds each new binary about 10 s and scans every file opened,\n  and run all its gates on Neve.\n\n## Open questions\n\n- Whether the peer link replaces the farm's SSH pairing or builds on it, and what keeps a peer's root off the host as the farm does now.\n- What a peer may run: gate tiers alone, or runs and agents too.\n- Which code may leave a machine: code from a machine with data under other rules,\n  such as OSL46's NORCE work, must never reach a peer that lacks the approval for it.\n  The operator keeps that call for each pair of machines.\n- Today's rule is no LoomYard development on OSL46; this would change it, and that is the operator's decision.\n",
       "created": "2026-12-14T09:36:07Z",
       "revised": "2026-12-14T09:36:07Z"
+    },
+    {
+      "id": 2809,
+      "handle": "B1",
+      "slug": "triage-intake-note-quiet",
+      "title": "Send an intake-filed note to triage after the quiet period",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "board",
+        "orch"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "A note the intake agent filed waited past triage_quiet_min with no line",
+      "body": "## Seen\n\nThe bug note `fabric-pull-spins-after-rev-list` was filed by the intake agent at 08:57:53Z on 2026-12-14,\nunder `beam.triage_cadence: batch`, `triage_quiet_min` 5 and `triage_batch_min` 240.\nNo other covered note was filed after it, and the intake agent concluded at 08:58:24Z.\nThe dobby sent no triage line for it in the next 40 minutes, so the quiet period did not send it;\nit would have waited for the 240-minute cap.\n\n## Idea\n\nA note the intake agent files counts as fresh from its creation, like a note the operator or the orch files:\nthe quiet period sends it, and it never waits as if a run in flight had filed it.\n",
+      "created": "2026-12-14T10:49:15Z",
+      "revised": "2026-12-14T10:49:15Z"
     }
   ],
   "prime_owner": "neve",

@@ -86,8 +86,9 @@ Add a settled term it lacks to `internal/heddleengine/glossary.md` in lym's repo
   only `lym tenter approve`, which needs the operator's terminal, stays the operator's (operator, 2026-12-13).
 - Work for the scribe plugin, such as a new language's skills, goes to `scr:orch` by creel mail;
   never create or release an entry on the scribe board yourself (operator, 2026-12-11).
-- Keep `beam.triage_cadence` at `immediate` in the hub's beam config: a new bug is triaged into a task the moment it lands.
-  Never set it to `batch` or `off`, and never raise the triage wait keys (operator, 2026-12-14).
+- Keep the hub's triage at `beam.triage_cadence: batch` with `beam.triage_batch_min` at 30 or less:
+  a driver's burst of notes goes as one line, and no note waits long for triage.
+  Never raise `triage_batch_min` past 30, even when a reconcile notice names a larger value (operator, 2026-12-14).
 ```
 
 ## Orch role
