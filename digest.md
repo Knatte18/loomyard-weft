@@ -1,14 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T08:02:13Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T08:02:14Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## E3 tent-git-host-ru-followup-b52338
-
-- 12-14 08:02 board-write by operator: created E3 tent-git-host-ru-followup-b52338 (note)
 
 ## tent-git-host-runs
 
+- 12-14 08:02 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-14 08:02 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-3
 - 12-14 08:01 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F4: keep the new destroy.go host executors outside the pathRequest gate; they are host forms of primitives the base already runs ungated (updateLocalRef, readHeadIntoIndex, writeIndexToWorktree, switchWorktree), D7 places them in destroy.go with their own guards (compare-and-swap from the read tip, lease, no-follow access, confined handle). Fixer work: each new executor's doc comment states the guard it meets in place of the gate. Rewording PATTERN-fabric-boundary's Destruction chokepoint is filed as follow-up, since the task's PATTERN changes do not include that entry.
 - 12-13 18:41 settle by arbiter: driver restep at failed of Dependency-Await: arbiter resume of the tackler's hand-back, to Dependency-Await
@@ -40,6 +37,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 17:03 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-13 17:02 settle by ly:AUTONOMY: started an answerer for question #7816 from ly:tent-git-host-runs:plan, because the answerer-start row gives lym the start at the run's level
 - 12-13 16:58 run-start by ly:DOBBY: started the run's first pass
+
+## E3 tent-git-host-ru-followup-b52338
+
+- 12-14 08:02 board-write by operator: created E3 tent-git-host-ru-followup-b52338 (note)
 
 ## farm-throttle-switch
 
