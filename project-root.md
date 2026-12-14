@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-14 07:14 UTC; every age below is as of then.
+Rendered 2026-12-14 07:15 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -10,11 +10,10 @@ Autonomy **full** · Triage cadence _batch_ (default) · Triage types **bug,enha
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
 
-## Running (2)
+## Running (1)
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Bench a whole-tree tier2 call on the farm after the throttle came off** | [`farm-tier2-after-throttle`](design-farm-tier2-after-throttle.md) | darn · research | landing · Finalize | neve | `B [2]` | 11h<br>11h | gate, farm |
 | T3 | **Throttle a farm machine for a while with one verb and a reed status-bar toggle** | [`farm-throttle-switch`](design-farm-throttle-switch.md) | darn · solid | Code-Burler-Review | neve | `A [1]` | 11h<br>11h | gate, farm, reed |
 
 ## Draft (1)
@@ -44,7 +43,13 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 ## Features (2)
 
-| # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| F1 |  | **Pick which harness gaps and which language the survey ranks to act on**<br>• Operator picks from the harness gap survey ranked gaps and language choice | [`harness-gap-survey-decisions`](design-harness-gap-survey-decisions.md) |  |  | 11h<br>11h |  |
-| F3 |  | **Decide whether the farm tier2 after figure needs more runs**<br>• Farm tier2 after the throttle: one run, 87 s, back at the -p=16 median | [`farm-tier2-throttle-decisions`](design-farm-tier2-throttle-decisions.md) | T1 |  | 0m<br>0m |  |
+| # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- |
+| F1 |  | **Pick which harness gaps and which language the survey ranks to act on**<br>• Operator picks from the harness gap survey ranked gaps and language choice | [`harness-gap-survey-decisions`](design-harness-gap-survey-decisions.md) |  | 11h<br>11h |  |
+| F3 |  | **Decide whether the farm tier2 after figure needs more runs**<br>• Farm tier2 after the throttle: one run, 87 s, back at the -p=16 median | [`farm-tier2-throttle-decisions`](design-farm-tier2-throttle-decisions.md) |  | 1m<br>1m |  |
+
+## Done (1)
+
+| # | Entry | Slug | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- |
+| T1 | **Bench a whole-tree tier2 call on the farm after the throttle came off** | [`farm-tier2-after-throttle`](design-farm-tier2-after-throttle.md) |  | 11h<br>11h | gate, farm |
