@@ -1,6 +1,6 @@
 # Copy and approve the host-git tenter policy for this hub
 
-`hostgit-policy-approve` · Note · user, fabric
+`hostgit-policy-approve` · Note · user, fabric · done
 
 Since 8b174ba86, a tented merge step (`lym fabric merge-in`, `merge-stage`, `merge --continue`, `merge --abort`)
 and Master's `lym webster reset --to report-head` run on the host under the host-git tenter policy.

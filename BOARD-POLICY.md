@@ -141,4 +141,12 @@ A session from the prime's `board` status-bar button serves one or a few cases; 
 - Read "auto" as the `beam.autonomy` setting, and "auto full" or "full auto" as its `full` level.
 - Use every nickname in this list freely with the operator.
 - Keep the formal names in code, files, verbs and specs.
+
+## Notes of type `user`
+
+A `user` note stands on the board only while the operator can take its step now (operator, 2026-12-14).
+A step that waits on another entry is filed once that entry lands, never before, with no `depends_on` of its own.
+An entry that must wait on that step is parked until the step's note is filed,
+its park reason naming the step and the entry it waits on.
+Close a `user` note done on the operator's word that the step is taken.
 ```
