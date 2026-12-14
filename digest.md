@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T12:39:14Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T12:40:21Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## tent-git-grants-drop
@@ -839,7 +839,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## gate-format-switch
 
 - 12-13 13:03 landing by ly:DOBBY: gate-format-switch: landed as f2dd1e5e410b
-- 12-13 12:40 settle by ly:orch: decision add: Remove the lym loom fmt verb, because Operator, 2026-12-13: the verb is a leftover. Agents were once told to run it before a gate; since 1ab8c53b5 lym formats by itself and no stencil names it, it formats Go alone, and it sits under loom, which is not where formatting belongs.
 
 ## farm-socket-peer-checks
 
