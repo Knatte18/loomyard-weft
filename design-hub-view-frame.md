@@ -1,6 +1,6 @@
 # Hub view frame: lym view server, trust boundary, hubs and layouts
 
-`hub-view-frame` · Task · feature, config, cwd, heddle, docs · running · Dependency-Await
+`hub-view-frame` · Task · feature, config, cwd, heddle, docs · running · Weave · Weaver
 
 Decision record: [Sketch](decision-hub-view-frame.md)
 
