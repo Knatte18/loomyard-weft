@@ -1,11 +1,11 @@
 {
-  "current_producer": "Dependency-Await",
+  "current_producer": "Drift-Await",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Dependency-Await",
-    "last": "Plan-Bouncer → done",
+    "now": "Drift-Await",
+    "last": "Dependency-Await → done",
     "wait": ""
   },
   "history": [
@@ -256,6 +256,13 @@
       "output": "/home/knatte/Code/loomyard-LYMHUB/tent-git-shim-broker/_lym/reviews/plan/round-3-bouncer-ledger.md",
       "at": "2026-12-14T08:36:32Z",
       "started_at": "2026-12-14T08:35:14Z"
+    },
+    {
+      "producer": "Dependency-Await",
+      "outcome": "done",
+      "output": "",
+      "at": "2026-12-14T08:36:35Z",
+      "started_at": "2026-12-14T08:36:33Z"
     }
   ],
   "product": {
