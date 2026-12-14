@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T12:24:09Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T12:24:22Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## farm-two-machine-builds
 
+- 12-14 12:24 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-1
 - 12-14 12:24 settle by arbiter: circling accept: Discussion-Bouncer round 2
 - 12-14 11:42 run-start by ly:DOBBY: started the run's first pass
 - 12-14 11:41 run-start by ly:DOBBY: started the run's first pass
