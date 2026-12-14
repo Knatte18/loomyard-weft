@@ -7,5 +7,6 @@
       "title": "No test seam: the smoke-test timeouts show only under a loaded tier-2 run",
       "digest": "2923e5dd209f73125062abaffb6f68e15415484c9145ad76c1321ec4ade340d6"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
