@@ -205,7 +205,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Idea\n\nScope a Rust tier run by the plan's glyphs, as Go's scoper does.\n\n## Ready in quarry\n\nQuarry v0.8.0 (tag on 2384a24) parses Rust:\n`.rs` files take `glyph.Parse`, `Resolve`, `EncloseAt`, `DeltaGit` and `Name` with `--lang rust`,\nand the new kind constant `quarry.KindMacro` names a macro.\nIts round trip over ripgrep at 3e85c6c passed with no lossy files.\nlym takes v0.8.0 as part of this work.\n",
-      "status": "running · Darn-Write",
+      "status": "running · Code-Bouncer",
       "created": "2026-12-14T12:03:49Z",
       "revised": "2026-12-14T13:58:21Z",
       "released": "2026-12-14T13:58:24Z"
@@ -423,22 +423,25 @@
     },
     {
       "id": 2850,
-      "handle": "B1",
+      "handle": "T5",
       "slug": "dev-lym-static-farm",
       "title": "Build the dev lym statically outside macOS",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "bug",
         "deploy",
         "farm"
       ],
       "issues": [],
+      "recipe": "darn",
       "depends_on": [],
       "isolated": false,
       "brief": "A dev hub sends its dynamically linked dev lym to the farm, which may lack its C library",
       "body": "Since the farm runs `lym farm serve`, a dev hub sends the farm its dev lym, which tools/deploy builds dynamically linked, while lymfarm was always static (CGO_ENABLED=0).\nA farm machine whose C library differs from the dev machine's can then refuse the server.\n\nIdea: in `lymProgram` (tools/deploy/main.go) set `staticBuildTags` and `staticLinkFlags` for the dev lym too whenever `runtime.GOOS != \"darwin\"`, and update the `DevLym` row of `TestBuildCommand_ProductionLymLinksStatically` and its doc comment.\nMeasure a static dev build's time against today's.\n\nSeen as finding F2 of lym-farm-serve's Code-Bouncer round 1, whose round passed before the parent's ruling reached it.",
+      "status": "draft",
       "created": "2026-12-14T16:31:07Z",
-      "revised": "2026-12-14T16:31:07Z"
+      "revised": "2026-12-14T16:31:21Z",
+      "profile": "light"
     },
     {
       "id": 2851,
