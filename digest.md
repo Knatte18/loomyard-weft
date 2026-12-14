@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T07:20:34Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T07:21:11Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## sampler-start-at-once
 
+- 12-14 07:21 settle by ly:AUTONOMY: batched the held-turn notice #7915 of ly:sampler-start-at-once:darn, because an answerer works on its question #7914
 - 12-14 07:20 settle by ly:AUTONOMY: started an answerer for question #7914 from ly:sampler-start-at-once:darn, because the answerer-start row gives lym the start at the run's level
 - 12-14 07:18 run-start by ly:DOBBY: started the run's first pass
 - 12-14 07:18 board-write by ly:orch: changed T1 sampler-start-at-once: released, status draft → none
