@@ -43,8 +43,8 @@
 - `internal/fabricengine#ReadOriginFor`
 - `internal/fabricengine#Fabric.MergeContinue`
 - `internal/gitrepo#Repo.StageIntoIndex`
-- `plan:internal/gitrepo#Repo.StageUpdateIntoIndex`
-- `plan:internal/gitrepo#Repo.HasUnmergedEntries`
+- `internal/gitrepo#Repo.StageUpdateIntoIndex`
+- `internal/gitrepo#Repo.HasUnmergedEntries`
 - `internal/gitrepo#Repo.IndexGitlinks`
 - `internal/gitrepo#Repo.Reflog`
 - `internal/gitrepo#Repo.SHAExists`

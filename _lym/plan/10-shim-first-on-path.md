@@ -25,10 +25,10 @@
 - `internal/shuttleengine/claudeengine/doc.go`
 
 **Uses:**
-- `plan:internal/tenting#GitShimDir`
-- `plan:internal/tenting#GitShimRoot`
-- `plan:internal/tenting#GitShimDirEnv`
-- `plan:internal/tenting#StripGitShimDirs`
+- `internal/tenting#GitShimDir`
+- `internal/tenting#GitShimRoot`
+- `internal/tenting#GitShimDirEnv`
+- `internal/tenting#StripGitShimDirs`
 - `internal/tenting#Confinement`
 - `internal/shuttleengine/claudeengine#envFileContentWindows`
 

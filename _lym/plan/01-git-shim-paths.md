@@ -1,14 +1,14 @@
 # Card 1 — git-shim-paths
 
 **Create:**
-- `plan:internal/lymdirs#GitShimDirName` -> `const GitShimDirName = "git-shim"`
-- `plan:internal/tenting#GitShimDirEnv` -> `const GitShimDirEnv = "LYM_GIT_SHIM_DIR"`
-- `plan:internal/tenting#GitShimRoot` -> `func GitShimRoot() (string, error)`
-- `plan:internal/tenting#GitShimDir` -> `func GitShimDir(lymBinary string) (string, error)`
-- `plan:internal/tenting#GitShimScriptHeader` -> `const GitShimScriptHeader = "#!/bin/sh\n# lym git shim\n"`
-- `plan:internal/tenting#IsGitShimDir` -> `func IsGitShimDir(dir, root string) bool`
-- `plan:internal/tenting#StripGitShimDirs` -> `func StripGitShimDirs(pathValue, root string) string`
-- `plan:internal/tenting_test#TestGitShimDirs` -> `func TestGitShimDirs(t *testing.T)`
+- `internal/lymdirs#GitShimDirName`
+- `internal/tenting#GitShimDirEnv`
+- `internal/tenting#GitShimRoot`
+- `internal/tenting#GitShimDir`
+- `internal/tenting#GitShimScriptHeader`
+- `internal/tenting#IsGitShimDir`
+- `internal/tenting#StripGitShimDirs`
+- `internal/tenting_test#TestGitShimDirs`
 
 **Extends:**
 - `internal/lymdirs/doc.go`

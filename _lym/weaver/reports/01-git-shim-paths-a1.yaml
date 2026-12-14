@@ -1,0 +1,21 @@
+status: OK
+head_sha: f3a8e2e864e36c78cc331b3a7d2c1d0aaf70be3a
+journal: |
+  Cards 1-3 are committed and the batch gate passed; nothing was renamed.
+  `tenting.GitShimDir` hashes the binary path through `standalonestate.Hash8`, which resolves symlinks,
+  so a link to a lym binary and its target share one shim directory.
+  `gitexec.RealGit` (internal/gitexec/realgit.go) is the exported resolver the shim verb shares.
+  A wrapped run still hands its wrapper the bare name `git`.
+  The gate's comment lint rejects a doc comment line broken at a non-independent clause; use one sentence per line.
+  A test file holds tests of one tier only, so gitexec's RealGit tests sit in two files.
+reads:
+  - path: internal/tenting/gitshim.go
+    holds: "GitShimDirEnv, GitShimScriptHeader, GitShimRoot, GitShimDir, IsGitShimDir, StripGitShimDirs"
+  - path: internal/gitexec/realgit.go
+    holds: "RealGit, the first git on PATH that is no shim"
+  - path: internal/gitrepo/ownbranch.go
+    lines: 110-150
+    holds: "StageIntoIndex, StageUpdateIntoIndex, HasUnmergedEntries"
+  - path: internal/lymdirs/dirs.go
+    lines: 233-242
+    holds: "BrokerRunDirName and GitShimDirName"

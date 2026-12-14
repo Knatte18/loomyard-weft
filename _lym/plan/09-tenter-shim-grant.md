@@ -16,12 +16,12 @@
 **Uses:**
 - `internal/tenting_test#TestAgentPolicy_MatchesTenterLymAgentTestData`
 - `internal/tenting#PlaceholderGitDir`
-- `plan:internal/tenting#GitShimDir`
-- `plan:internal/tenting#GitShimRoot`
-- `plan:internal/tenting#GitShimScriptHeader`
-- `plan:internal/tenting#GitShimDirEnv`
+- `internal/tenting#GitShimDir`
+- `internal/tenting#GitShimRoot`
+- `internal/tenting#GitShimScriptHeader`
+- `internal/tenting#GitShimDirEnv`
 - `internal/tenting#Inside`
-- `plan:internal/lymdirs#GitShimDirName`
+- `internal/lymdirs#GitShimDirName`
 
 **After:**
 - `1-git-shim-paths`

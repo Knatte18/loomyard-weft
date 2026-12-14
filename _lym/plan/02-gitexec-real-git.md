@@ -1,9 +1,9 @@
 # Card 2 — gitexec-real-git
 
 **Create:**
-- `plan:internal/gitexec#RealGit` -> `func RealGit() (string, error)`
-- `plan:internal/gitexec_test#TestRealGit_SkipsEveryShimDirectory` -> `func TestRealGit_SkipsEveryShimDirectory(t *testing.T)`
-- `plan:internal/gitexec_test#TestRun_NeverStartsAShimDirectorysGit` -> `func TestRun_NeverStartsAShimDirectorysGit(t *testing.T)`
+- `internal/gitexec#RealGit`
+- `internal/gitexec_test#TestRealGit_SkipsEveryShimDirectory`
+- `internal/gitexec_test#TestRun_NeverStartsAShimDirectorysGit`
 
 **Edit:**
 - `internal/gitexec#probeGitVersion`
@@ -13,9 +13,9 @@
 - `internal/gitexec/doc.go`
 
 **Uses:**
-- `plan:internal/tenting#GitShimRoot`
-- `plan:internal/tenting#IsGitShimDir`
-- `plan:internal/tenting#GitShimScriptHeader`
+- `internal/tenting#GitShimRoot`
+- `internal/tenting#IsGitShimDir`
+- `internal/tenting#GitShimScriptHeader`
 
 **After:**
 - `1-git-shim-paths`

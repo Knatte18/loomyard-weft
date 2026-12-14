@@ -1,8 +1,8 @@
 # Card 3 — gitrepo-update-stage
 
 **Create:**
-- `plan:internal/gitrepo#Repo.StageUpdateIntoIndex` -> `func (r *Repo) StageUpdateIntoIndex(indexFile string, pathspecs []string) error`
-- `plan:internal/gitrepo#Repo.HasUnmergedEntries` -> `func (r *Repo) HasUnmergedEntries() (bool, error)`
+- `internal/gitrepo#Repo.StageUpdateIntoIndex`
+- `internal/gitrepo#Repo.HasUnmergedEntries`
 
 **Edit:**
 - `cmd/lym#gitrepoPinnedRunBoundMethods`
