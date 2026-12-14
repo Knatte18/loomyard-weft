@@ -16,9 +16,9 @@
 
 **Extends:**
 - `internal/farmwire#Hello`
-- `internal/farmwire/doc.go`
 
 **Edit:**
+- `internal/farmwire/doc.go`
 - `internal/farmwire_test#TestDecodePairing`
 
 **Uses:**
@@ -56,7 +56,8 @@ Frames, each carrying no run id, values fixed on the wire:
 `lymdirs` gains, beside `FarmPreviousServerName`:
 - `FarmPreviousReleaseDirName`: the directory in the farm's install directory that keeps the record of the release whose `lym` `lymfarm.previous` holds.
 - `FarmRepinMarkName`: the mark in a hub's farm directory that a `lym gate farm start --repin` leaves for the listener (cards 2 and 7).
-The farm's pin, its stored release and its install lock reuse `lymrelease.Dirs{State: <install dir>}`, so `ReleaseDirName`, `ReleasePinDirName`, `ReleasePinFileName`, `ReleaseManifestFileName`, `ReleaseSignatureFileName`, `ReleasePluginTarFileName` and `ReleaseInstallLockName` name them under the install directory (PATTERN-lym-files).
+The farm's pin and its stored release reuse `lymrelease.Dirs{State: <install dir>}`, so `ReleaseDirName`, `ReleasePinDirName`, `ReleasePinFileName`, `ReleaseManifestFileName`, `ReleaseSignatureFileName` and `ReleasePluginTarFileName` name them under the install directory (PATTERN-lym-files).
+The farm's install lock is `ReleaseInstallLockName` in the install directory itself, beside the release directory and never inside it.
 
 `internal/farmwire/doc.go`: the `# Release` section gains the held report, the push with its frame order, the repin frame and the Hello's `Releases`, pin and refusal fields;
 the `# Update` section says a farm of this build refuses every `UpdateRequest`, which only a farm whose Hello lacks `Releases` still takes;

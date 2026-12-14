@@ -1,6 +1,6 @@
 ---
 format: 5
-approved: false
+approved: true
 language: go
 ---
 
@@ -41,7 +41,9 @@ Docs, glossary and PATTERN state the rule.
 - **The push's frame order.** A push is a `ReleasePush`, then the plugin tar in `FrameReleasePushChunk` frames, then `lym` in `UpdateChunk` frames.
   So the farm's existing updater receives the binary, and its hold, probe, swap and restart are today's update path (D4).
   A push of the release whose `lym` the farm already runs (D5's migration) sends no `lym` chunks, and the farm stores it at its checked last plugin chunk.
+  A farm that already runs that release stores nothing and closes the connection.
 - **Whom the farm offers to.** The farm offers its running release to a listener whose held serial is below it, none included.
+  It offers at the listener's report, and again to each connected listener when it stores a release.
   A listener holding a newer release is offered nothing, so its push or the farm's refusal keeps deciding its down reason.
 - **Old update frames reach no farm of this build.** A farm of this build refuses every `UpdateRequest` of another build.
   D5 refuses every update that is no verified release, and a hub on a build before this change keeps its own start script, as the record's migration constraint bounds.
@@ -51,11 +53,13 @@ Docs, glossary and PATTERN state the rule.
 - **The start script's record of a failed release.** Bash cannot safely rewrite the JSON update record, so the script records a refused release through `lym farm refuse-release`.
   The installed binary whose probe failed runs it, since the mode runs no start probe; the previous server runs it when the installed one cannot.
   The record is so written before anything runs or is fetched, and a failed write stops the script with D4's way forward.
+  A probe that passes but prints another handshake version is no failed release: the script records nothing and runs nothing.
   A previous release the script falls back to is put back at the installed path, as `restorePrevious` does, so a later start never refuses it in the failed one's place.
-- **Farm release paths.** The farm's pin, stored release and install lock reuse `lymrelease.Dirs` with the install directory as its state directory.
+- **Farm release paths.** The farm's pin and stored release reuse `lymrelease.Dirs` with the install directory as its state directory.
+  The install lock lies in the install directory itself, beside the release directory, which a promotion renames.
   The previous release's record and the repin mark get `lymdirs` names of their own (card 1).
-- **Tier0 budget.** The cards' tier0 estimates sum to about 4.3 seconds of the 60:
-  card 1 under 0.1, card 2 about 2, card 3 about 1, card 4 under 0.5, card 7 under 0.7.
+- **Tier0 budget.** The cards' tier0 estimates sum to about 4.5 seconds of the 60:
+  card 1 under 0.1, card 2 about 2.1, card 3 about 1.1, card 4 under 0.5, card 7 under 0.7.
 - **PATTERN.md headroom.** `PATTERN.md` is 15393 bytes and its headroom line (`pattern.HeadroomBytes`) is 15564, which leaves 171 bytes.
   The record's original `PATTERN-lym-release` text overran it, so the parent recorded a final shorter `adds` text after the Discussion.
   Card 8's line with its link is 166 bytes, and the background file holds the detail the short rule leaves out.

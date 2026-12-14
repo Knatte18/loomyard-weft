@@ -5,8 +5,9 @@
 - `plan:internal/farmserve#newReleaseStore` -> `func newReleaseStore(installDir, buildID string) *releaseStore`
 - `plan:internal/farmserve#releaseStore.running` -> `func (s *releaseStore) running() (lymrelease.Signed, lymrelease.Manifest, bool)`
 - `plan:internal/farmserve#releaseStore.hello` -> `func (s *releaseStore) hello(hello *farmwire.Hello, pending uint64)`
-- `plan:internal/farmserve#releaseStore.take` -> `func (s *releaseStore) take(held farmwire.ReleaseHeld) string`
+- `plan:internal/farmserve#releaseStore.take` -> `func (s *releaseStore) take(held farmwire.ReleaseHeld) (string, error)`
 - `plan:internal/farmserve#releaseStore.repin` -> `func (s *releaseStore) repin(repin farmwire.Repin) (bool, error)`
+- `plan:internal/farmserve#releaseStore.watch` -> `func (s *releaseStore) watch() (<-chan struct{}, func())`
 - `plan:internal/farmserve#RefuseStoredRelease` -> `func RefuseStoredRelease(installDir, cause string, promote bool) error`
 - `plan:internal/farmserve#keepsPrevious` -> `func keepsPrevious(installDir string) bool`
 - `plan:internal/farmserve#updateRecord.refuseRelease` -> `func (r *updateRecord) refuseRelease(build string, serial uint64, cause string)`
@@ -21,6 +22,7 @@
 - `internal/farmserve#restorePrevious`
 - `internal/farmserve#serveStored`
 - `internal/farmserve#dialer.serve`
+- `internal/farmserve#connection`
 - `internal/farmserve#connection.control`
 - `internal/farmserve/doc.go`
 - `internal/farmserve#updaterIn`
@@ -56,10 +58,13 @@ The push that fills the store comes in card 4 and the offer in card 5.
 `releaseStore` keeps the farm's release records in the install directory through `lymrelease.Dirs{State: installDir}`.
 The pin is `lymrelease.ReadPin` and `WritePin` there, and the stored release is `ReadRelease` and `WriteRelease` in its release directory.
 The record of the release whose `lym` `lymfarm.previous` holds is a release directory of its own under `lymdirs.FarmPreviousReleaseDirName`.
-Every change of the stored or previous release runs under a write lock through the `lock` package on the install directory's `lymdirs.ReleaseInstallLockName`.
+Every change of the pin and of the stored or previous release runs under a write lock through the `lock` package, the install lock.
+Its file is `<install dir>/` joined with `lymdirs.ReleaseInstallLockName`, beside `lymdirs.ReleaseDirName` and never inside it, since a promotion renames that directory.
 The start script's refuse mode (card 6) and the server never write at once (PATTERN-lym-files).
 `buildID` is `Options.BuildID`.
 
+- `watch` returns a channel that takes one pending signal for a release the store stores, and the call that ends the watch.
+  Card 5 sends the signal and watches it.
 - `running` returns the stored release when it verifies against the pin for this platform and its `LymSHA256` equals the build id; that is the release the farm runs.
   No pin, no stored release, a release that does not verify, or one whose `lym` the farm does not run gives false.
 - `hello` fills the Hello's `ReleasePin` and `ReleasePinMachine` from the pin, `ReleaseRunning` from `running`, `ReleasePending` from `pending`,
@@ -68,6 +73,8 @@ The start script's refuse mode (card 6) and the server never write at once (PATT
   This card does not set `Releases`, so no listener reports to the farm until card 4 makes it take pushes.
 - `take` handles a listener's `ReleaseHeld`.
   With no pin and a non-empty key it writes the pin from that listener (D4's first linked listener).
+  It rereads the pin under the install lock and writes there, so of two listeners' first frames one key is pinned and the other listener is refused as below.
+  Its error is that of the pin write, which the connection keeps for card 4's refusal of a push to a farm with no pin.
   With a pin and a different non-empty key it returns the refusal naming the farm's pinned key and machine, the listener's key and machine, and the way forward:
   `lym gate farm start --repin` from a machine whose key the farm is to pin.
   `connection.takeReleaseHeld` decodes the frame and, on a refusal, calls `connection.refuseRuns` aside, as `requestUpdate` sends.
@@ -89,10 +96,10 @@ The start script's refuse mode (card 6) and the server never write at once (PATT
   A call that finds no stored release but a previous-release record, as a promotion cut short between its renames leaves, finishes the promotion with `promote` and records nothing.
   It returns an error, changing nothing past the failed step, when a write fails.
   `restorePrevious` (Go) and the start script's refuse mode (card 6) both call it.
-- `restorePrevious`: when `running` names the release whose `lym` the swapped start runs, it calls `RefuseStoredRelease` with `promote` set when the previous binary exists, before it puts that binary back.
+- `restorePrevious`: when `running` names the release whose `lym` the swapped start runs, it calls `RefuseStoredRelease`, with its start-probe refusal as the cause and `promote` set when the previous binary exists, before it puts that binary back.
   So a swapped start that fails with no previous binary has recorded the release's build and serial and dropped it before it exits (D4).
   When `RefuseStoredRelease` fails, `restorePrevious` puts nothing back and returns the error, whose way forward is to free the install directory of whatever blocks the write and start the farm again; the swapped start then exits with it.
-  Otherwise it records the build as today.
+  With no release running it records the build as today; an entry `RefuseStoredRelease` wrote stays as it is, serial included.
 - `keepsPrevious` reports whether `lymfarm.previous` exists and hashes to the previous-release record's `LymSHA256`.
 - `updater.connected` keeps the previous binary at a swapped start's first connection when `keepsPrevious` holds.
   Otherwise it removes it with the previous-release record, as today (D4).
@@ -119,6 +126,7 @@ Tests:
 - `TestRestorePreviousWithNoPreviousBinaryRestoresNothing` (tier0) gains a row: its install directory stores a release whose `lym` is the start's own build, with no previous binary.
   `restorePrevious` restores nothing, the update record names the release's build and serial, and the release directory holds no release.
   Its existing row, with no stored release, holds as it stands.
+  The row adds under 0.1 seconds to one tier0 run.
 
 **ImpactSummary:** new release records in `internal/farmserve` behind the updater; `restorePrevious` and `connected` gain the release rule; Hello gains its pin and serial fields; `updaterIn` builds its updater with a store; no caller outside `farmserve` changes.
 
