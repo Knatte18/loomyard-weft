@@ -1,13 +1,13 @@
 {
   "runGuid": "7b0fb31b3b65cd8e133d66881b53d244",
   "planRecordsCommit": "3c1328c418c144b1596a75238022b561566f2eab",
-  "planFingerprint": "79cf3c74dd84652122e51d93749d212b82da7998367f369c4797c61fd2799c3a",
+  "planFingerprint": "91b4c0bd45a1eb3be8bb16d95b65df0bafcbd5cc86d33678cd2e106131b74d18",
   "planFileHashes": {
     "00-overview.md": "73aaf6940aa1dbe2303aa811baa27e90b42b6b9158362e6ac4eb25ae0d2bd36f",
     "01-git-shim-paths.md": "b45ddbb8231bfdd08a5cd7c3016b8e18c6eb9037be24bf8ff6b4cdefacb803bf",
     "02-gitexec-real-git.md": "57afef130241681ae9a37ab47033faa2e66dbc109a9fce8995236c5cceec0010",
     "03-gitrepo-update-stage.md": "82fcb0858130d5cf893d0db1d00af09c65066060ebab903da04b44962d20eb74",
-    "04-fabricengine-host-git-request.md": "b2461434efd46bb19135deebdbfe167ee307e81c5ff4c08211f7bc036da90076",
+    "04-fabricengine-host-git-request.md": "ef9dfbd571f20799c025627116e3a2d6488e1a20a95219a9905bc82458f89dfa",
     "05-strandbroker-git-rules.md": "5d11634398a29c48ac778580542dd091c3a2add7d798e036523182498248059d",
     "06-broker-git-verb.md": "02a8d9dda16929a3c6025153ef7052e43727d2c70d87b4b672a786308e19386d",
     "07-gitshim-reading.md": "a0a1ecd2ca2aabbd03f27204169854d810e4d9edadb53d6c48de6bcb182f4a73",
@@ -435,6 +435,43 @@
       "cardShas": [
         "f3a8e2e864e36c78cc331b3a7d2c1d0aaf70be3a"
       ]
+    },
+    "4": {
+      "slug": "fabricengine-host-git-request",
+      "cards": [
+        "04-fabricengine-host-git-request"
+      ],
+      "cardHashes": {
+        "04-fabricengine-host-git-request": "ef9dfbd571f20799c025627116e3a2d6488e1a20a95219a9905bc82458f89dfa"
+      },
+      "startSha": "f3a8e2e864e36c78cc331b3a7d2c1d0aaf70be3a",
+      "kind": "strand",
+      "spawnedAt": "2026-12-14T08:42:15Z",
+      "begunAt": "2026-12-14T08:42:15Z",
+      "endedAt": "2026-12-14T08:50:28Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "04-fabricengine-host-git-request",
+        "status": "done",
+        "head_sha": "20856cf73cb7d4a092090ae42ca2666f98af92fa",
+        "deviations": [
+          "internal/fabricengine/broadhostgitrequest_linux_test.go",
+          "internal/fabricengine/hostgit.go",
+          "internal/fabricengine/hostgitrequest.go"
+        ],
+        "signature_changes": [
+          {
+            "target": "internal/fabricengine#embeddedRepositories",
+            "declared": "(worktree string, pathspecs []string) ([]string, error)",
+            "built": "(confined *gitrepo.Repo, worktree string, pathspecs []string) ([]string, error)",
+            "reason": "the card has it skip ignored directories through the confined handle, which the declared parameters do not reach"
+          }
+        ]
+      },
+      "cardShas": [
+        "20856cf73cb7d4a092090ae42ca2666f98af92fa"
+      ]
     }
   },
   "attempts": [
@@ -447,10 +484,21 @@
       "strandName": "ly:tent-git-shim-broker:weaver",
       "outcome": "done",
       "beganAt": "2026-12-14T08:36:39Z"
+    },
+    {
+      "batch": 4,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/tent-git-shim-broker/_lym/weaver/reports/04-fabricengine-host-git-request-a1.yaml",
+      "strandGuid": "3e7b36dd96bab3f7513eecdcfc3b83ce",
+      "strandName": "ly:tent-git-shim-broker:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-14T08:42:15Z"
     }
   ],
   "batchEnds": {
-    "1": "f3a8e2e864e36c78cc331b3a7d2c1d0aaf70be3a"
+    "1": "f3a8e2e864e36c78cc331b3a7d2c1d0aaf70be3a",
+    "4": "20856cf73cb7d4a092090ae42ca2666f98af92fa"
   },
-  "lastEnd": "f3a8e2e864e36c78cc331b3a7d2c1d0aaf70be3a"
+  "lastEnd": "20856cf73cb7d4a092090ae42ca2666f98af92fa"
 }

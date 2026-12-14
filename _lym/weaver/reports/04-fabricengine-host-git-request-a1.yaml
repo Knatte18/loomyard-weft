@@ -1,0 +1,31 @@
+status: OK
+head_sha: 20856cf73cb7d4a092090ae42ca2666f98af92fa
+signature_changes:
+  - target: "internal/fabricengine#embeddedRepositories"
+    declared: "(worktree string, pathspecs []string) ([]string, error)"
+    built: "(confined *gitrepo.Repo, worktree string, pathspecs []string) ([]string, error)"
+    reason: "the card has it skip ignored directories through the confined handle, which the declared parameters do not reach"
+journal: |
+  Card 4 is committed and the batch gate passed; nothing was renamed. The new API is in internal/fabricengine/hostgitrequest.go.
+  For the broker and the shim (cards 5, 6, 10): a stage with `All` set runs over `.` whatever `Pathspecs` holds, as card 4 says,
+  so the shim must send `All` only without pathspecs, or `git add -A <dir>` stages the whole tree.
+  `ReadHostGitFacts` answers a failed own-branch read, of any cause, in `OwnRefusal` with a nil error.
+  A commit with nothing staged and a refused run answer in `Stderr` with exit 1.
+  `embeddedRepositories` walks level by level with `os.ReadDir`, one `check-ignore` per depth, not with `filepath.WalkDir`.
+  `hostGitFloor` reads the origin record with `readTentOrigin`, which follows no link, not with `ReadOriginFor`.
+  On this hub the farm machine skips the Landlock tests; `lym gate test` reruns them locally in the same call.
+reads:
+  - path: internal/fabricengine/hostgitrequest.go
+    lines: "20-100"
+    holds: "HostReflogMark, HostGitOp, HostGitFacts, HostGitResult"
+  - path: internal/fabricengine/hostgitrequest.go
+    lines: "101-135"
+    holds: "ReadHostGitFacts, which needs an open HostGit and refuses the prime"
+  - path: internal/fabricengine/hostgitrequest.go
+    lines: "380-410"
+    holds: "RunHostGitOperation"
+  - path: internal/fabricengine/hostgit.go
+    lines: "84-200"
+    holds: "HostGit, OpenHostGit, Close"
+  - path: internal/fabricengine/broadhostgitrequest_linux_test.go
+    holds: "tier1 test of the git request's facts and run, with its nested-repository fixture"

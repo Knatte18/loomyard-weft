@@ -1,20 +1,20 @@
 # Card 4 — fabricengine-host-git-request
 
 **Create:**
-- `plan:internal/fabricengine#hostGitFloor` -> `func hostGitFloor(host *HostGit, l *lymcwd.Location, own OwnBranch) (string, error)`
-- `plan:internal/fabricengine#HostGit.StageUpdate` -> `func (h *HostGit) StageUpdate(rec *Mutations, pathspecs []string) error`
-- `plan:internal/fabricengine#HostReflogMark` -> `const HostReflogMark = "lym host run"`
-- `plan:internal/fabricengine#HostGitOpKind` -> `type HostGitOpKind string`
-- `plan:internal/fabricengine#HostGitStage` -> `const HostGitStage HostGitOpKind = "stage"`
-- `plan:internal/fabricengine#HostGitCommit` -> `const HostGitCommit HostGitOpKind = "commit"`
-- `plan:internal/fabricengine#HostGitReset` -> `const HostGitReset HostGitOpKind = "reset"`
-- `plan:internal/fabricengine#HostGitOp` -> `type HostGitOp struct`
-- `plan:internal/fabricengine#HostGitFacts` -> `type HostGitFacts struct`
-- `plan:internal/fabricengine#ReadHostGitFacts` -> `func ReadHostGitFacts(host *HostGit, l *lymcwd.Location, op HostGitOp) (HostGitFacts, error)`
-- `plan:internal/fabricengine#HostGitResult` -> `type HostGitResult struct`
-- `plan:internal/fabricengine#RunHostGitOperation` -> `func RunHostGitOperation(host *HostGit, l *lymcwd.Location, op HostGitOp, facts HostGitFacts) HostGitResult`
-- `plan:internal/fabricengine#embeddedRepositories` -> `func embeddedRepositories(worktree string, pathspecs []string) ([]string, error)`
-- `plan:internal/fabricengine_test#TestHostGitRequest_ActsOnTheOwnBranchFromItsFacts` -> `func TestHostGitRequest_ActsOnTheOwnBranchFromItsFacts(t *testing.T)`
+- `internal/fabricengine#hostGitFloor`
+- `internal/fabricengine#HostGit.StageUpdate`
+- `internal/fabricengine#HostReflogMark`
+- `internal/fabricengine#HostGitOpKind`
+- `internal/fabricengine#HostGitStage`
+- `internal/fabricengine#HostGitCommit`
+- `internal/fabricengine#HostGitReset`
+- `internal/fabricengine#HostGitOp`
+- `internal/fabricengine#HostGitFacts`
+- `internal/fabricengine#ReadHostGitFacts`
+- `internal/fabricengine#HostGitResult`
+- `internal/fabricengine#RunHostGitOperation`
+- `internal/fabricengine#embeddedRepositories`
+- `internal/fabricengine_test#TestHostGitRequest_ActsOnTheOwnBranchFromItsFacts`
 
 **Edit:**
 - `internal/fabricengine#hostRunReason`
