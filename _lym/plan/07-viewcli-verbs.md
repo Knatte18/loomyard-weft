@@ -28,8 +28,8 @@
 - `docs/overview.md`
 
 **Uses:**
-- `plan:internal/viewcli#listHubs`
-- `plan:internal/viewcli#checkHandedHub`
+- `internal/viewcli#listHubs`
+- `internal/viewcli#checkHandedHub`
 - `internal/hubview#Run`
 - `internal/hubview#Paths`
 - `internal/hubview#ReadState`

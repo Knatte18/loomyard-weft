@@ -3,9 +3,9 @@
 **Create:**
 - `internal/viewcli/doc.go`
 - `internal/viewcli/testmain_test.go`
-- `plan:internal/viewcli#listHubs` -> `func listHubs(stateDir string, handed []string) []hubview.Hub`
-- `plan:internal/viewcli#checkHandedHub` -> `func checkHandedHub(path string) (string, error)`
-- `plan:internal/viewcli#TestListHubs` -> `func TestListHubs(t *testing.T)`
+- `internal/viewcli#listHubs`
+- `internal/viewcli#checkHandedHub`
+- `internal/viewcli#TestListHubs`
 
 **Uses:**
 - `internal/hubgeom#PrimeOfHub`

@@ -1,7 +1,7 @@
 {
   "runGuid": "b29fe4d593a6734509c9d81c89302fae",
   "planRecordsCommit": "97038f4a3114b85de1aad1936e05831a9e57fbc2",
-  "planFingerprint": "9bf5898300c506743d99465c0a3146a123a87c7a4ddc4e019df08a054e6dda2b",
+  "planFingerprint": "dd6d118fecc33bad60806963b468e0c6e6b0f599f797eb59e078713ca726cc51",
   "planFileHashes": {
     "00-overview.md": "ba0968e8513ba55e61783ce2e2ca03b4861c1fcebf82ea4097024e3cf8199dab",
     "01-prime-of-hub.md": "17b6adce562add113f0f617e40be02ea24409e596d06149876eb94ed11741431",
@@ -9,8 +9,8 @@
     "03-hubview-layouts-panels.md": "78cc272e592fb563a1506624b1cc651e665ccfb2f2918acba241a7366f707104",
     "04-hubview-server.md": "645ddd56b8adea135eee17583013f15acecb403abdcf49c26e3dcee5bdb5b5fc",
     "05-hubview-lifecycle.md": "55610ef9c8dcf2564d5264f66aa6194a8e8907f9a04a8b0fea07aa29d206cc0f",
-    "06-viewcli-hub-list.md": "370a503c2fa2ad0bb965aa5b4b45d7baee8fede741a4e36f419e7dcf3b737a47",
-    "07-viewcli-verbs.md": "d8f54f601cf11edc45b28f26f22ec606551a0d5c3101716a8ccb55b944e65595",
+    "06-viewcli-hub-list.md": "2cf32e40d7d0ece1af3c348d47d36ac1c10ae114692c132ce3b01ebbf53afbe1",
+    "07-viewcli-verbs.md": "a5bf9b714f5f2c9fb891906a610a51d625988129ae5873dbbc3de482efb0ec3e",
     "08-glossary-hub-view.md": "846568949981f1a8aae8462528d0b9c426254bbcf334ef2cfedc54a0b8547238"
   },
   "planOverviewFrameHash": "1a311affb2ca313e6c74dc40b37f30bd1d41a78e65ea77fa4dd0e1f08d8dbeef",
@@ -472,6 +472,33 @@
       "cardShas": [
         "fc5b4fe63f814a38db1ba25cd5b117241fcc1526"
       ]
+    },
+    "6": {
+      "slug": "viewcli-hub-list",
+      "cards": [
+        "06-viewcli-hub-list"
+      ],
+      "cardHashes": {
+        "06-viewcli-hub-list": "2cf32e40d7d0ece1af3c348d47d36ac1c10ae114692c132ce3b01ebbf53afbe1"
+      },
+      "startSha": "fc5b4fe63f814a38db1ba25cd5b117241fcc1526",
+      "kind": "strand",
+      "spawnedAt": "2026-12-14T14:35:10Z",
+      "begunAt": "2026-12-14T14:35:10Z",
+      "endedAt": "2026-12-14T14:43:51Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "06-viewcli-hub-list",
+        "status": "done",
+        "head_sha": "8d5dcc8f14a085e3e93fa9d27c4f89c5809cddf5",
+        "deviations": [
+          "internal/viewcli/hubs.go"
+        ]
+      },
+      "cardShas": [
+        "8d5dcc8f14a085e3e93fa9d27c4f89c5809cddf5"
+      ]
     }
   },
   "attempts": [
@@ -524,6 +551,16 @@
       "strandName": "ly:hub-view-frame:weaver",
       "outcome": "done",
       "beganAt": "2026-12-14T14:27:03Z"
+    },
+    {
+      "batch": 6,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/hub-view-frame/_lym/weaver/reports/06-viewcli-hub-list-a1.yaml",
+      "strandGuid": "476862b9c0e0d9bcb1e21323891fb580",
+      "strandName": "ly:hub-view-frame:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-14T14:35:10Z"
     }
   ],
   "batchEnds": {
@@ -531,7 +568,8 @@
     "2": "d66148aa9a8db5db38cc0fcf27bcf5c7301385f6",
     "3": "af308e70d50d58f3cb68e073e522babeabd7c626",
     "4": "221fc77fdd1741ec214ee94ee9ece19006ee7bb5",
-    "5": "fc5b4fe63f814a38db1ba25cd5b117241fcc1526"
+    "5": "fc5b4fe63f814a38db1ba25cd5b117241fcc1526",
+    "6": "8d5dcc8f14a085e3e93fa9d27c4f89c5809cddf5"
   },
-  "lastEnd": "fc5b4fe63f814a38db1ba25cd5b117241fcc1526"
+  "lastEnd": "8d5dcc8f14a085e3e93fa9d27c4f89c5809cddf5"
 }

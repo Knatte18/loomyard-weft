@@ -52,3 +52,14 @@ The card gate ran tier0, plus tier1 over the packages of the edited cmd/lym test
 Reads:
 - `internal/hubview/run.go`: Options, Run, ErrRunning, ReexecEnv and the watch loop
 - `internal/hubview/state.go`: StatePaths, Paths(stateDir), State, HandedHub, ReadState, Live and WriteLauncher(paths, st, shortname)
+
+## Batch 06-viewcli-hub-list, attempt 1
+
+internal/viewcli.listHubs and checkHandedHub have no production caller until the verbs wire them.
+The card gate skips TestTestOnlyCode_EveryProductionFunctionIsReachableFromAMain, so it did not check that.
+The card gate ran tier0 guards and tier1 over internal/viewcli; tier2 and up did not run.
+
+Reads:
+- `internal/viewcli/hubs.go`: listHubs(stateDir, handed) []hubview.Hub, the ListHubs seam, and checkHandedHub(path) (string, error), the CheckHub seam
+- `internal/viewcli/hubs_test.go`: TestListHubs (tier1): hubforge hubs, a machine record and a hubview server over listHubs
+- `internal/hubview/server.go` lines 51-104: ServerConfig and NewServer

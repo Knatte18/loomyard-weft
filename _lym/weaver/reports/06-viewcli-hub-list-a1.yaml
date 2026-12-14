@@ -1,0 +1,14 @@
+status: OK
+head_sha: 8d5dcc8f14a085e3e93fa9d27c4f89c5809cddf5
+journal: |
+  internal/viewcli.listHubs and checkHandedHub have no production caller until the verbs wire them.
+  The card gate skips TestTestOnlyCode_EveryProductionFunctionIsReachableFromAMain, so it did not check that.
+  The card gate ran tier0 guards and tier1 over internal/viewcli; tier2 and up did not run.
+reads:
+  - path: "internal/viewcli/hubs.go"
+    holds: "listHubs(stateDir, handed) []hubview.Hub, the ListHubs seam, and checkHandedHub(path) (string, error), the CheckHub seam"
+  - path: "internal/viewcli/hubs_test.go"
+    holds: "TestListHubs (tier1): hubforge hubs, a machine record and a hubview server over listHubs"
+  - path: "internal/hubview/server.go"
+    lines: "51-104"
+    holds: "ServerConfig and NewServer"
