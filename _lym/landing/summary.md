@@ -1,53 +1,47 @@
-# Let the prime's dobby file a task from each recurring note once a period
+# Let the dobby file a task from a recurring note each period
 
-A note can now carry a period, and the prime's dobby files one released task from it each period, such as a weekly upkeep task.
-Until now every recurring piece of work was filed by hand each time.
-This adds the support only; no recurring note is filed with it.
+A hub can now define upkeep that recurs.
+A note whose new `recur` field names `daily`, `weekly` or `monthly` is a recurring note,
+and the prime's dobby has the board file one released task from it for each period.
+This change adds the support only and makes no note recur.
 
-## What changes
+## Behaviour
 
-- **`boardengine`:** a note takes a new `recur` field naming `daily`, `weekly` or `monthly`.
-  `Board.FileRecurring(now)` files, for each recurring note, the task it owes the period that holds at `now`, read in UTC with ISO weeks.
-  The task's slug is the note's with the period's key appended (`-20261214`, `-2026w51`, `-202612`),
-  and it carries the note's title, brief, body, labels, recipe, run_settings, profile, account and project.
-  One write files and releases the task and stamps the period's key on the note as `recur_filed`, an output-only field.
-  A write refuses `recur` on any entry but a note, an unknown period, and a note slug longer than 23 characters,
-  which leaves room for the longest key within the 32-character slug limit.
-  Promoting a recurring note is refused the same way, so the recurrence is never dropped silently.
-- **`dobbyengine`:** a new `Deps.FileRecurring` seam runs right before the start step on each tick that schedules,
-  at most once a minute, and logs one line per task filed.
-  A failure is logged once per episode and holds no other step.
-- **`beamcli`:** the hub wiring gives that seam to the prime's dobby alone,
-  and the triage note listing leaves out recurring notes, since their work is the tasks they file.
-- **`boardcli`:** `upsert` takes `recur`, and `list` carries it, `--text` showing `recurs <period>`.
-- The board-tidy stencil tells the agent never to remove a recurring note.
+- Periods are read in UTC, and a week is an ISO week.
+  The task's slug is the note's with the period's key appended, such as `upkeep-2026w51`.
+- A note made recurring files for the current period at the dobby's next check.
+  A period the dobby was down for gets no task.
+- The task takes the note's title, brief, body, labels, recipe, run_settings, profile, account, project
+  and `outsider_text` mark.
+- A parked or done note files nothing.
+  When the board already holds the period's slug, the period is stamped and no task is filed.
+- `lym board list` carries `recur`, and `--text` shows it.
+- The triage leaves recurring notes out, and the board-tidy stencil tells the agent never to remove one.
+- A recurring note's slug is limited so that the longest period key still fits, on writes and on `lym board rename`.
+  A Sketch cannot recur.
 
 ## Design decisions
 
-- **The schedule lives on a board note, not in config.** A note is where a body is written and reviewed,
-  and the parked field already gives the operator a pause: a note under a park, its own or its project's, files nothing.
-- **Calendar periods in UTC.** Each period has one key, so the slug is fixed per period and every machine agrees on it.
-- **The period stamp is written in the same write as the task.** The check runs again under the write lock,
-  so a restarted dobby, a second call in one period or an owner moving to another machine never files a period twice.
-  If the period's slug is already on the board, the note is stamped and nothing else is written.
-- **No backfill.** A period in which the dobby never ran gets no task; the next call files the current period only.
-- **The filed task is released at once.** Defining the recurring note is the decision to run it each period;
-  a recurring note still files at every autonomy level.
-- **One write per note.** A note whose write is refused, for example over a label the vocabulary no longer holds,
-  stays owed and does not block the other notes.
-- `raddleFiled`, the critical-section result that releases the tasks a write files, is renamed `releasedFiling`,
-  since the recurring filing returns it too.
-- `boardengine/store.go`, `beamcli/dobbydeps.go` and `boardcli/cli.go` stay within their file-length ratchet entries:
-  the done-status helpers moved from `store.go` to `task.go`, and `store.go`'s entry drops to 1148.
+- **The task is filed and released in one write.**
+  `Board.FileRecurring` judges the note due again under the board lock,
+  and stamps the period on the note as `recur_filed` in that same write.
+- **Making a note recur is gated, because it releases tasks with no further act.**
+  Only the operator or an orch sets `recur`, reopens a done recurring note,
+  or changes its period or any field the filed task takes.
+  Any session may clear `recur`.
+  The intake agent therefore cannot add a recurring note or fold an issue into one.
+- **The settlement table gains a `file-recurring` row,** which gives the filing to lym at every autonomy level.
 
-## Tests
+The `beam` and `owner_machine` lines of the `lym board upsert` help move to the `internal/boardcli` package doc
+to keep the help within its length cap.
 
-- `TestFileRecurringFilesOneReleasedTaskPerPeriod` covers each period, a second call within the same period
-  and the next period, the weekly row crossing the year end from `2026w53` to `2027w01`.
-  It checks the task's fields, its released status and the note's stamp.
-- `TestFileRecurringPassesOverAParkedNoteAndATakenSlug` covers the park and a period slug already on the board.
-- `TestRecurRuleRefusesWrites` covers each write the rule refuses, the slug length at and past its limit, and the payload refusal of `recur_filed`.
-- `TestFileRecurringFilesAtMostOncePerInterval` covers the dobby step's once-a-minute bound and its log lines.
+## To check by hand
+
+- A done recurring note must not keep filing (`recurDue` and `checkRecurChanges` in `internal/boardengine/recur.go`).
+- A filed task must keep its note's outsider mark (`fileRecurringTask` in `internal/boardengine/recur.go`).
+  No test covers this.
+- A rename must not take a recurring note past its slug limit (`Store.Rename` in `internal/boardengine/rename.go`).
+- No test covers the refusal of a recurring Sketch or the intake agent's refusal of a new note with `recur`.
 
 ## Merge danger
 
