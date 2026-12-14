@@ -1,0 +1,14 @@
+{
+  "session_id": "da0e1b68-2bd0-4270-b014-15332c87b766",
+  "row": "Sampler-Session",
+  "role": "sampler",
+  "model": "claude-opus-5-5",
+  "engine": "claude",
+  "input_tokens": 248,
+  "cache_write_tokens": 1282951,
+  "cache_read_tokens": 21181903,
+  "output_tokens": 251352,
+  "cost_usd": 15.679167599999998,
+  "started": "2026-12-14T07:16:15Z",
+  "ended": "2026-12-14T10:48:51Z"
+}
