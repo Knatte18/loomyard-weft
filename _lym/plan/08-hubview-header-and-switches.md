@@ -33,7 +33,7 @@
 - `internal/viewcli#startBuiltServer`
 - `internal/viewcli#postAction`
 - `internal/viewcli#seedHaltedRun`
-- `plan:internal/hubview#ViewWhy`
+- `internal/hubview#ViewWhy`
 
 **After:**
 - `3-hubgeom-autonomy-setter`

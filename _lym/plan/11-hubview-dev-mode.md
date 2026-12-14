@@ -41,8 +41,8 @@
 - `plan:internal/hubview#farmPanel.Render`
 - `plan:internal/hubview#Server.serveHeader`
 - `plan:internal/hubview#Server.serveAutonomy`
-- `plan:internal/hubview#lifecycle`
-- `plan:internal/hubview#lifecycle.begin`
+- `internal/hubview#lifecycle`
+- `internal/hubview#lifecycle.begin`
 - `internal/hubview#framePage`
 - `internal/hubview#Server.serveLayout`
 - `internal/hubview_test#TestServer`

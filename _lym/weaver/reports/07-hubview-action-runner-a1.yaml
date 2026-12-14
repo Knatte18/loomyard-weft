@@ -1,0 +1,23 @@
+status: OK
+head_sha: 7bbbadc9adce04c5b63621e94aca42b942234b79
+journal: |
+  Card 7 is done with the planned names; card and batch gate passed.
+  A new action is a row in `actionTable`; its args func gets the InboxItem and the posted form. A switch with no run slug needs its own path in `checkAction`, which requires an item of the row's kind.
+  `runAction` sets the flight's owner from `actionRequest.owner` and refuses through `actionRefusal` (409 closing, 422 busy); the autonomy switch can reuse `s.life.begin`, `s.flights` and the `status` template in `inbox.html`, which shows an end button for every running flight.
+  `static/view.js` holds a panel's refresh while a text field holds text, a select is off its first option or an answer has an added row; a new select should list its current value first.
+  The htmx config of the frame already swaps 409 and 422 answers.
+  The card gate's lint fixer rewrote comments wrapped mid-sentence: one sentence or clause per comment line.
+reads:
+  - path: "internal/hubview/actions.go"
+    holds: "actionTable, actionSpec, actionRequest, itemKey, checkAction, childEnv"
+  - path: "internal/hubview/runaction.go"
+    holds: "flight, runAction, startChild, verbRefusal, recordOutcomes, actionStatus, serveAction, serveEnd"
+  - path: "internal/hubview/lifecycle.go"
+    holds: "lifecycle: begin, check, notes"
+  - path: "internal/hubview/templates/inbox.html"
+    holds: "the status template and each inbox kind's forms"
+  - path: "internal/viewcli/actions_linux_integration_test.go"
+    holds: "startBuiltServer, postAction and the actions test"
+  - path: "internal/viewcli/hubs.go"
+    lines: "20-80"
+    holds: "listHubs, readHub and worktreesOf, where a Hub's seams are filled"

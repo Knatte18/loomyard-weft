@@ -1,36 +1,36 @@
 # Card 7 — the hub view runs its actions as the operator's children, and the inbox offers them
 
 **Create:**
-- `plan:internal/hubview#actionChildWaitBound` -> `const actionChildWaitBound = 10 * time.Second`
-- `plan:internal/hubview#ViewWhy` -> `const ViewWhy = "the hub view"`
-- `plan:internal/hubview#sessionEnvNames` -> `var sessionEnvNames = []string{}`
-- `plan:internal/hubview#findingSeverities` -> `var findingSeverities = []string{}`
-- `plan:internal/hubview#actionSpec` -> `type actionSpec struct`
-- `plan:internal/hubview#actionTable` -> `func actionTable() map[string]actionSpec`
-- `plan:internal/hubview#actionRequest` -> `type actionRequest struct`
-- `plan:internal/hubview#itemKey` -> `func itemKey(kind InboxKind, slug string, ask int) string`
-- `plan:internal/hubview#checkAction` -> `func checkAction(name string, hub Hub, form url.Values) (actionRequest, error)`
-- `plan:internal/hubview#childEnv` -> `func childEnv(environ []string) []string`
-- `plan:internal/hubview#flight` -> `type flight struct`
-- `plan:internal/hubview#lifecycle` -> `type lifecycle struct`
-- `plan:internal/hubview#lifecycle.begin` -> `func (l *lifecycle) begin(key string, note func() string) (end func(), err error)`
-- `plan:internal/hubview#ActionOutcome` -> `type ActionOutcome struct`
-- `plan:internal/hubview#stateRecord.setOutcomes` -> `func (r *stateRecord) setOutcomes(outcomes []ActionOutcome) error`
-- `plan:internal/hubview#lifecycle.check` -> `func (l *lifecycle) check(replaced, idle, stopped bool) (closing, exit bool)`
-- `plan:internal/hubview#lifecycle.notes` -> `func (l *lifecycle) notes() []string`
-- `plan:internal/hubview#Server.runAction` -> `func (s *Server) runAction(hub Hub, request actionRequest) (*flight, error)`
-- `plan:internal/hubview#Server.serveAction` -> `func (s *Server) serveAction(w http.ResponseWriter, r *http.Request)`
-- `plan:internal/hubview#Server.serveEnd` -> `func (s *Server) serveEnd(w http.ResponseWriter, r *http.Request)`
-- `plan:internal/hubview#TestLifecycle` -> `func TestLifecycle(t *testing.T)`
-- `plan:internal/gaterun#ChildMarkerPrefix` -> `const ChildMarkerPrefix = "LYM_GATE_CHILD_"`
-- `plan:internal/gateslot#FarmRunEnvNames` -> `func FarmRunEnvNames() []string`
-- `plan:internal/viewcli#worktreesOf` -> `func worktreesOf(prime *lymcwd.Location) func(slug string) (string, bool)`
-- `plan:internal/viewcli#readRows` -> `func readRows(pair *lymcwd.Location, slug string) []string`
-- `plan:internal/viewcli#circlingActions` -> `func circlingActions(class stopclass.Class, child shedengine.Status) []string`
-- `plan:internal/viewcli#TestCirclingActions` -> `func TestCirclingActions(t *testing.T)`
-- `plan:internal/viewcli#startBuiltServer` -> `func startBuiltServer(t *testing.T, bin, stateHome string, env []string, args ...string) hubview.State`
-- `plan:internal/viewcli#postAction` -> `func postAction(t *testing.T, st hubview.State, target string, form url.Values) (int, string)`
-- `plan:internal/viewcli#TestViewActions_CheckTheirArgumentsAndKeepTheVerbsRefusal` -> `func TestViewActions_CheckTheirArgumentsAndKeepTheVerbsRefusal(t *testing.T)`
+- `internal/hubview#actionChildWaitBound`
+- `internal/hubview#ViewWhy`
+- `internal/hubview#sessionEnvNames`
+- `internal/hubview#findingSeverities`
+- `internal/hubview#actionSpec`
+- `internal/hubview#actionTable`
+- `internal/hubview#actionRequest`
+- `internal/hubview#itemKey`
+- `internal/hubview#checkAction`
+- `internal/hubview#childEnv`
+- `internal/hubview#flight`
+- `internal/hubview#lifecycle`
+- `internal/hubview#lifecycle.begin`
+- `internal/hubview#ActionOutcome`
+- `internal/hubview#stateRecord.setOutcomes`
+- `internal/hubview#lifecycle.check`
+- `internal/hubview#lifecycle.notes`
+- `internal/hubview#Server.runAction`
+- `internal/hubview#Server.serveAction`
+- `internal/hubview#Server.serveEnd`
+- `internal/hubview#TestLifecycle`
+- `internal/gaterun#ChildMarkerPrefix`
+- `internal/gateslot#FarmRunEnvNames`
+- `internal/viewcli#worktreesOf`
+- `internal/viewcli#readRows`
+- `internal/viewcli#circlingActions`
+- `internal/viewcli#TestCirclingActions`
+- `internal/viewcli#startBuiltServer`
+- `internal/viewcli#postAction`
+- `internal/viewcli#TestViewActions_CheckTheirArgumentsAndKeepTheVerbsRefusal`
 
 **Delete:**
 - `internal/gaterun#childMarkerPrefix`

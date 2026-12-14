@@ -33,3 +33,20 @@ Reads:
 - `internal/fabriccli/anchor.go` lines 385-485: moveAnchor: the passes wait, the view-action wait, the parent lock and EndDobbies
 - `internal/fabriccli/anchordeps.go` lines 82-105: hubAnchorDeps and dobbyOwner, the owner a worktree's dobby registers under
 - `internal/runproc/record.go` lines 72-205: RoleViewAction, ChildRecord, Register, Remove and List
+
+## Batch 07-hubview-action-runner, attempt 1
+
+Card 7 is done with the planned names; card and batch gate passed.
+A new action is a row in `actionTable`; its args func gets the InboxItem and the posted form. A switch with no run slug needs its own path in `checkAction`, which requires an item of the row's kind.
+`runAction` sets the flight's owner from `actionRequest.owner` and refuses through `actionRefusal` (409 closing, 422 busy); the autonomy switch can reuse `s.life.begin`, `s.flights` and the `status` template in `inbox.html`, which shows an end button for every running flight.
+`static/view.js` holds a panel's refresh while a text field holds text, a select is off its first option or an answer has an added row; a new select should list its current value first.
+The htmx config of the frame already swaps 409 and 422 answers.
+The card gate's lint fixer rewrote comments wrapped mid-sentence: one sentence or clause per comment line.
+
+Reads:
+- `internal/hubview/actions.go`: actionTable, actionSpec, actionRequest, itemKey, checkAction, childEnv
+- `internal/hubview/runaction.go`: flight, runAction, startChild, verbRefusal, recordOutcomes, actionStatus, serveAction, serveEnd
+- `internal/hubview/lifecycle.go`: lifecycle: begin, check, notes
+- `internal/hubview/templates/inbox.html`: the status template and each inbox kind's forms
+- `internal/viewcli/actions_linux_integration_test.go`: startBuiltServer, postAction and the actions test
+- `internal/viewcli/hubs.go` lines 20-80: listHubs, readHub and worktreesOf, where a Hub's seams are filled

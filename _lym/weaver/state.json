@@ -1,7 +1,7 @@
 {
   "runGuid": "77e45a39fbc1c05933d2011494250268",
   "planRecordsCommit": "415fef14af7663a0f38193d8ab6a1be5e89ecf5c",
-  "planFingerprint": "056ab1340d4f19dbaa76da9d989fbc4cb3e6728bc6f036a820bb5b01f818d3f6",
+  "planFingerprint": "e0ac96aee375c3612a38ab2023282ef9e8dfe0099af0196add9ef209f5f9bd61",
   "planFileHashes": {
     "00-overview.md": "0bab0ab1a7add1b5024f6e5ee41e9cde3db49053a3bff191630d7a6ecdee2983",
     "01-runproc-view-action-role.md": "2240312486062c6465a8febe0ad8b2ad87f2ef4e4752ec103538916b4ede3f8a",
@@ -10,11 +10,11 @@
     "04-dobbyengine-gate-host-overrides.md": "b092c79a1bec8122cd2b4eec7a58f872aa959175978d9358594c0a9db439ea00",
     "05-fabricengine-origin-push-age.md": "5dea3761f16aab18cd254861fa7b4237115c6bfbd79c1af8bdc55b3557fa7e56",
     "06-anchor-waits-for-view-actions.md": "0ff30fdfb8beb930ab6cdbf372fc727a67a09e941f935cd398e9d489f4ef91c0",
-    "07-hubview-action-runner.md": "60d2676c9dcd6a5857ee946313a9ca8a0b71cbc04cd11854904751b249d09171",
-    "08-hubview-header-and-switches.md": "ddc01a6c64396db397f2cc72ff2a90d735ddb39009727a90d8217d0162a5b130",
+    "07-hubview-action-runner.md": "a491ca2248f2323f422e2cf71c959d64dbcdcab649e556b6c9702caf6e612e9b",
+    "08-hubview-header-and-switches.md": "1a6919f05e3f650444da438abbb3df0e12882918c7190db63cc3aa856aa767a5",
     "09-hubview-farm-panel.md": "27946a469e4b1b0dcdfc3ad96d555e570cebfdfca866144cb838d47e98920af7",
     "10-hubview-runs-owned-elsewhere.md": "df9d32f5ad0f7ff9ce6fe6290dfa00a38fd1b14d367badc17ef18960f3885f8a",
-    "11-hubview-dev-mode.md": "be150753f9832c9c6759b3c9bac02bfabe5043f92342bb0d9530e74256e8df7b"
+    "11-hubview-dev-mode.md": "0df07141664cb3c2672771372b39c080b48fc84c92ab76123778f72ffca9658c"
   },
   "planOverviewFrameHash": "3eaede0fd2721523185ab4cda3cfc1e8943a91820c42740e1e1714d9be98cff4",
   "partition": [
@@ -515,6 +515,37 @@
       "cardShas": [
         "4ff962d60b0ceb46a87584595e8685fe5fb924a5"
       ]
+    },
+    "7": {
+      "slug": "hubview-action-runner",
+      "cards": [
+        "07-hubview-action-runner"
+      ],
+      "cardHashes": {
+        "07-hubview-action-runner": "a491ca2248f2323f422e2cf71c959d64dbcdcab649e556b6c9702caf6e612e9b"
+      },
+      "startSha": "4ff962d60b0ceb46a87584595e8685fe5fb924a5",
+      "kind": "strand",
+      "spawnedAt": "2026-12-14T18:02:06Z",
+      "begunAt": "2026-12-14T18:02:06Z",
+      "endedAt": "2026-12-14T18:12:32Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "07-hubview-action-runner",
+        "status": "done",
+        "head_sha": "7bbbadc9adce04c5b63621e94aca42b942234b79",
+        "deviations": [
+          "internal/hubview/actions.go",
+          "internal/hubview/lifecycle.go",
+          "internal/hubview/run.go",
+          "internal/hubview/run_test.go",
+          "internal/hubview/runaction.go"
+        ]
+      },
+      "cardShas": [
+        "7bbbadc9adce04c5b63621e94aca42b942234b79"
+      ]
     }
   },
   "attempts": [
@@ -547,12 +578,23 @@
       "strandName": "ly:hub-view-actions:weaver",
       "outcome": "done",
       "beganAt": "2026-12-14T17:58:35Z"
+    },
+    {
+      "batch": 7,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/hub-view-actions/_lym/weaver/reports/07-hubview-action-runner-a1.yaml",
+      "strandGuid": "1752e653ba6623b61c475d980a845d0b",
+      "strandName": "ly:hub-view-actions:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-14T18:02:06Z"
     }
   ],
   "batchEnds": {
     "1": "0189ebb3c4eb333734157063353b1c13f8c57bc5",
     "3": "2b19f3c711b0e9d4e828e359297ea46ec2daa2bf",
-    "6": "4ff962d60b0ceb46a87584595e8685fe5fb924a5"
+    "6": "4ff962d60b0ceb46a87584595e8685fe5fb924a5",
+    "7": "7bbbadc9adce04c5b63621e94aca42b942234b79"
   },
-  "lastEnd": "4ff962d60b0ceb46a87584595e8685fe5fb924a5"
+  "lastEnd": "7bbbadc9adce04c5b63621e94aca42b942234b79"
 }
