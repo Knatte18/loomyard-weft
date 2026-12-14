@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T17:20:33Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T17:21:06Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T10 farm-release-swap
+## farm-release-swap
 
+- 12-14 17:21 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-14 17:20 board-write by operator: replaced the decision record of T10 farm-release-swap
 - 12-14 17:20 settle by ly:orch: decision add: PATTERN-lym-release line, final, because The planner measured the earlier line at 174 bytes with its link against 171 free; this text fits and keeps the link.
 - 12-14 17:20 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
@@ -785,8 +786,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-13 17:59 landing by ly:DOBBY: broker-test-tenter-store: landed as f22e85a25367
 - 12-13 17:21 run-start by ly:DOBBY: started the run's first pass
-- 12-13 17:20 run-start by ly:DOBBY: started the run's first pass
-- 12-13 17:20 board-write by ly:orch: changed T8 broker-test-tenter-store: released, status draft → none
 
 ## sandbox-creel-exception-text
 
@@ -801,22 +800,15 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-13 17:50 landing by ly:DOBBY: burler-audit-shell-var-dir: landed as 9128f0e55bb7
 - 12-13 17:50 board-write by operator: removed T11 burler-audit-shell-var-dir
-- 12-13 17:20 run-start by ly:DOBBY: started the run's first pass
-- 12-13 17:20 board-write by ly:orch: changed T11 burler-audit-shell-var-dir: released, status draft → none
-- 12-13 17:20 board-write by ly:orch: changed T11 burler-audit-shell-var-dir: profile none → light, recipe none → darn
 
 ## fixer-commit-staged-sweep
 
 - 12-13 17:46 landing by ly:DOBBY: fixer-commit-staged-sweep: landed as 861c44fffc5c
 - 12-13 17:21 run-start by ly:DOBBY: started the run's first pass
-- 12-13 17:20 run-start by ly:DOBBY: started the run's first pass
-- 12-13 17:20 board-write by ly:orch: changed T10 fixer-commit-staged-sweep: released, status draft → none
 
 ## keep-warm-cap-test-seam
 
 - 12-13 17:45 landing by ly:DOBBY: keep-warm-cap-test-seam: landed as ee5f1a9ab082
-- 12-13 17:20 run-start by ly:DOBBY: started the run's first pass
-- 12-13 17:20 board-write by ly:orch: changed T9 keep-warm-cap-test-seam: released, status draft → none
 
 ## kwinplace-no-use-followup-7ae50c
 
@@ -952,5 +944,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 17:24 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-13 17:23 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 - 12-13 17:21 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
-- 12-13 17:20 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 
