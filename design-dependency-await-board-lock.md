@@ -1,6 +1,6 @@
 # Dependency-Await halts failed when a held board lock defers a push
 
-`dependency-await-board-lock` · Task · bug, loom, board
+`dependency-await-board-lock` · Task · bug, loom, board · starting · Worktree-Create
 
 Depends on: [`dobby-recurring-tasks`](design-dobby-recurring-tasks.md)
 
