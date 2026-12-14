@@ -6891,3 +6891,4 @@
 {"time":"2026-12-14T13:48:40.318014052Z","id":"3d00fe89fed39322","machine":"neve","actor":"ly:DOBBY","slug":"farm-rust-support","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-14T13:48:41.053639532Z","id":"031b0fe748a2e09f","machine":"neve","actor":"ly:orch","handle":"T8","slug":"rust-gate-scope-narrowing","kind":"board-write","what":"changed T8 rust-gate-scope-narrowing: depends_on","why":""}
 {"time":"2026-12-14T13:48:58.832213992Z","id":"fe6532edffe6161c","machine":"neve","actor":"ly:DOBBY","slug":"farm-tier1-cmd-lym-oom","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-14T13:52:14.809444683Z","id":"9a52928578067ccf","machine":"neve","actor":"ly:AUTONOMY","slug":"farm-tier1-cmd-lym-oom","kind":"settle","what":"started an answerer for question #8069 from ly:farm-tier1-cmd-lym-oom:darn","why":"the answerer-start row gives lym the start at the run's level","class":"lym-settle"}

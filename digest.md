@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T13:48:58Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T13:52:14Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## farm-tier1-cmd-lym-oom
 
+- 12-14 13:52 settle by ly:AUTONOMY: started an answerer for question #8069 from ly:farm-tier1-cmd-lym-oom:darn, because the answerer-start row gives lym the start at the run's level
 - 12-14 13:48 run-start by ly:DOBBY: started the run's first pass
 - 12-14 13:48 run-start by ly:DOBBY: started the run's first pass
 - 12-14 13:48 board-write by ly:orch: changed T13 farm-tier1-cmd-lym-oom: depends_on
@@ -820,11 +821,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## agents-never-write-autorun-files
 
 - 12-13 14:05 landing by ly:DOBBY: agents-never-write-autorun-files: landed as 5fb00eee6e38
-
-## archive-tag-origin-expiry
-
-- 12-13 13:51 landing by ly:DOBBY: archive-tag-origin-expiry: landed as a86320ef3e6c
-- 12-13 13:51 board-write by operator: removed T2 archive-tag-origin-expiry
 
 ## Events with no entry
 
