@@ -1,0 +1,1291 @@
+diff --git a/PATTERN.md b/PATTERN.md
+index 59e7c2ec4..6cf3a735f 100644
+--- a/PATTERN.md
++++ b/PATTERN.md
+@@ -30,6 +30,7 @@
+ - `PATTERN-fabric-core` — Deciding a fabric verb: rules only in `fabriccore`, snapshot to action list, no git or I/O, tested at tier0; `fabricengine` reads a field once a phase unless reread, one runner per action kind, under the verb's locks, broad flow tests only; seams speak fabric's vocabulary. — [background](pattern/PATTERN-fabric-core.md)
+ - `PATTERN-single-repo-hub` — Running a hub as one repository: a code store and a records store of one origin, records and the board under origin's `refs/lym/`, mapped by the records store's refspecs; only fabric reads the layout. — [background](pattern/PATTERN-single-repo-hub.md)
+ - `PATTERN-gitrepo-client-boundary` — Running git or writing remote-tracking refs: via gitexec/gitrepo, raw if pinned; lym hooks only, no repo programs (tent shim: agent git, hooks in-tent), freeze while a `git_check` start runs; fabric parses no git output, gitrepo/dotgit do; fetch/pull/push under remote-refs lock. (test) — [background](pattern/PATTERN-gitrepo-client-boundary.md)
++- `PATTERN-tent-git-writes` — Writing the code store's git from a tent: only a typed op from lym's git shim via the strand broker, run on the host in the caller's worktree on its own branch above its pushed tip, or a gated lym run; the tent holds no write grant on the store's objects, refs or logs. (test) — [background](pattern/PATTERN-tent-git-writes.md)
+ - `PATTERN-pair-remote` — Record pushes, pair teardown, tag deletion: hub-round background push per repo on milestone or max age, records then code, host outages awaited machine-wide, yields only to Bolt holds; only locked `pairteardown` tears down; only housekeeping expires archive tags, origin's leased. (test) — [background](pattern/PATTERN-pair-remote.md)
+ - `PATTERN-owner-machine` — Starting, resuming, pushing or landing a run, a Finalize past its merge included, or picking a pair's parent: only on the entry's owner machine, read via hubgeom's `ParentOf` and Bolt's machine registry; a loom pusher reconciles first; after absence, a catch-up from origin first. — [background](pattern/PATTERN-owner-machine.md)
+ - `PATTERN-landing` — Landing on a local parent branch or deciding on a pull request: only in a run's Finalize under `internal/parentlock`'s lock, alone or in a queue batch; landingshed's one resolver decides it; a pull request's review ends only on the operator's word, whatever the run's autonomy. — [background](pattern/PATTERN-landing.md)
+@@ -64,7 +65,7 @@
+ 
+ - `PATTERN-child-processes` — Starting or ending a process: logged via `internal/logger`; its starter waits on it, bar a double fork's middle; a run's processes register in and end only via `internal/runproc`, orphans via `EndProcess`; lym named via `selfexec.LymBinary`. — [background](pattern/PATTERN-child-processes.md)
+ - `PATTERN-tent-exits` — Reaching outside from a tent: network only via tenter's proxy, routes holding credentials; no lym credential readable but one an older lym writes mid-session; Slack within creel's daily budget, no mail to untented strands; no GitHub write but the host's `webster-reset` push. (test) — [background](pattern/PATTERN-tent-exits.md)
+-- `PATTERN-strand-broker` — No request carries a key, a command line, an argv or an environment, or caller text bar what its kind states: fabric-merge's step and merge-stage's paths, and the git request's commit message and pathspecs, checked against facts read on the host. None starts an orchestrator. (test) — [background](pattern/PATTERN-strand-broker.md)
++- `PATTERN-strand-broker` — Reaching reed's tmux server or code-store git from a tent: via creel's broker, for the caller its pane's identity record names; no keys or command line, caller text only in typed git and merge fields; a tent reaching a tmux socket or writing its guard directories is refused. (test) — [background](pattern/PATTERN-strand-broker.md)
+ - `PATTERN-daemon-wakeups` — Waiting: an unbounded wait wakes at most once a second and backs off while idle; a wait an agent blocks on takes its cap from the keep-warm resolver. (test) — [background](pattern/PATTERN-daemon-wakeups.md)
+ 
+ ## Testing
+diff --git a/docs/overview.md b/docs/overview.md
+index 252837b50..0f0df3667 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -811,6 +811,7 @@ User-facing modules each get one `lym <module>` namespace:
+   The launch is refused when the session could write lym's per-user state directory, which holds lym's git hooks and launch scripts.
+   A check start of tenter comes before each launch:
+   a start tenter refuses, such as one on a policy a pull changed and no one approved yet, fails the launch with `lym tenter approve` as its way forward,
++  except in the prime, where no session starts tented and the way forward is a host shell or the switch off,
+   and one tenter lets go on without some layers warns, tells the run's parent where the launching program sends it notices,
+   and names the layers on the strand's status bar button.
+   The prime's dobby also tells the orch when the policy's content changes.
+diff --git a/go.mod b/go.mod
+index 71c98c12c..5f18079b2 100644
+--- a/go.mod
++++ b/go.mod
+@@ -5,7 +5,7 @@ go 1.26
+ require (
+ 	github.com/BurntSushi/toml v1.6.0
+ 	github.com/Knatte18/quarry v0.7.0
+-	github.com/Knatte18/tenter v0.5.1
++	github.com/Knatte18/tenter v0.6.0
+ 	github.com/coder/websocket v1.8.15
+ 	github.com/fsnotify/fsnotify v1.9.0
+ 	github.com/go-git/go-billy/v5 v5.9.0
+diff --git a/go.sum b/go.sum
+index 3ad7ec9fe..b2f1e6bef 100644
+--- a/go.sum
++++ b/go.sum
+@@ -6,6 +6,8 @@ github.com/Knatte18/quarry v0.7.0 h1:PQHtM1UtcuB78iV65DPS7pUrFlNbX2mvwF28KxLdhMY
+ github.com/Knatte18/quarry v0.7.0/go.mod h1:QnsFRrR13enh62fqZoZh7kuAmOtmMcHeqrZSHvVsbuA=
+ github.com/Knatte18/tenter v0.5.1 h1:GVKRyNZ+3pkOJ3Wi9e8qpikPukedGETcdIFrtLOl0b4=
+ github.com/Knatte18/tenter v0.5.1/go.mod h1:0umSKyZWi0qgZg8QeSHbAzSFagfnaA6rReVCnroMlBc=
++github.com/Knatte18/tenter v0.6.0 h1:MSTWgmGy3erOLruXmmMCcN0RCfcrK3YNSib3SAVOHuk=
++github.com/Knatte18/tenter v0.6.0/go.mod h1:0umSKyZWi0qgZg8QeSHbAzSFagfnaA6rReVCnroMlBc=
+ github.com/Microsoft/go-winio v0.5.2/go.mod h1:WpS1mjBmmwHBEWmogvA2mj8546UReBk4v8QkMxJ6pZY=
+ github.com/Microsoft/go-winio v0.6.2 h1:F2VQgta7ecxGYO8k3ZZz3RS8fVIXVxONVUPlNERoyfY=
+ github.com/Microsoft/go-winio v0.6.2/go.mod h1:yd8OoFMLzJbo9gZq8j5qaps8bJ9aShtEA8Ipt1oGCvU=
+diff --git a/internal/shuttleengine/doc.go b/internal/shuttleengine/doc.go
+index 755acb6ab..cbb821c70 100644
+--- a/internal/shuttleengine/doc.go
++++ b/internal/shuttleengine/doc.go
+@@ -85,6 +85,15 @@
+ // A path the session could write or redirect fails the launch, and no session starts.
+ // It can redirect a path reached through a symbolic link in a directory it could write.
+ // The error names each such path and the grants file to change.
++// The probed paths also hold the git shim root and the root of the host git policies.
++// For a linked worktree they hold its code store's `objects`, `refs` and `logs` too.
++// Only the host writes these for a tented session.
++// A policy that lets a session write one is older than the shipped agent policy,
++// so the error names that policy's copy over the start's grants file and `lym tenter approve` as the way forward.
++// A launch or revival in the prime is refused whatever the probes find, and however tenter's check start fails:
++// the prime's git dir is the code store's common dir, which the policy's grant on a checkout's git dir writes.
++// That error names the host shell or `shuttle.tenting` off as the way forward.
++// Where tenter reports its landlock layer not enforced, neither the prime nor these paths refuse a start.
+ // A directory also counts when a directory or regular file at any depth beneath it could be written,
+ // so a write grant on one plugin's install directory or on `hooks/pre-commit` fails the launch too.
+ // A link the engine shares into the account's directory, such as a Claude account's plugin tree, is no such path:
+diff --git a/internal/shuttleengine/tenter.go b/internal/shuttleengine/tenter.go
+index 5603c83f4..9a19c3a90 100644
+--- a/internal/shuttleengine/tenter.go
++++ b/internal/shuttleengine/tenter.go
+@@ -2,6 +2,7 @@
+ // It refuses a launch, a code run or a revival whose tent could write a path lym runs or trusts outside every tent.
+ // It refuses one whose tent could reach a tmux server's socket of the user's, or bind a socket in a directory lym guards.
+ // It refuses a launch, a code run or a revival whose tent could read lym's or gh's credentials.
++// It refuses one whose tent could write the code store's objects, refs or logs, and a session's start in the prime.
+ // It also resolves the tenter lym's own programs run a worktree's code inside.
+ // Every start creates the hub directories a policy names read-only before tenter reads the policy.
+ // The shuttle config's tenting switch turns the sessions' tenter and the code's tenter on alike.
+@@ -14,6 +15,7 @@ import (
+ 	"io/fs"
+ 	"os"
+ 	"path/filepath"
++	"slices"
+ 	"strings"
+ 
+ 	"github.com/Knatte18/loomyard/internal/agentname"
+@@ -151,6 +153,8 @@ func codeRunConfinement(cfg Config, worktreeRoot, sessionOwner string, reader Te
+ 	if err != nil {
+ 		return tenting.Confinement{}, err
+ 	}
++	// Only a session refuses the prime: code lym runs there, such as a gate's tier commands, starts no session.
++	guard.primeGitDir = ""
+ 	report, err := checkStart(confinement, worktreeRoot, guard, seams, codeRunRefused)
+ 	if err != nil {
+ 		return tenting.Confinement{}, err
+@@ -173,6 +177,10 @@ func codeRunConfinement(cfg Config, worktreeRoot, sessionOwner string, reader Te
+ // That error names no approval: its way forward is to fix what the wrapped tenter output names.
+ // A start whose tent could read a credential path is an error naming each such path and its way forward.
+ // So is one whose tent could write or redirect a guarded path, or reach a socket the socket check names.
++// A guard's git write the tent could write names the shipped agent policy and its approval as the way forward.
++// A guard that names a prime is refused whatever the probes find, naming the host shell or the switch off.
++// A failed check start of such a guard names that way forward too, in place of the approval.
++// Where tenter reports its landlock layer not enforced, neither the prime nor a git write refuses the start.
+ // A check that cannot start tenter, or cannot resolve the credential paths, is an error too.
+ func checkStart(confinement tenting.Confinement, dir string, guard tentGuard, seams tenterSeams, stopped string) (tenting.Check, error) {
+ 	check := seams.check
+@@ -184,17 +192,36 @@ func checkStart(confinement tenting.Confinement, dir string, guard tentGuard, se
+ 		return tenting.Check{}, err
+ 	}
+ 	report, err := check(confinement, dir, guard.paths, credentials.paths())
++	// A failed check carries no report of the missing layers,
++	// so a start in the prime names the prime's way forward, which clears it on every host.
++	// A check that passes is judged below, where its report says whether landlock is missing.
++	if err != nil && guard.primeGitDir != "" {
++		return tenting.Check{}, fmt.Errorf("shuttle: %w; %s", err, primeRefusal(guard.primeGitDir, stopped))
++	}
+ 	if errors.Is(err, tenting.ErrRefused) {
+ 		return tenting.Check{}, refusedStart(confinement, err, stopped)
+ 	}
+ 	if err != nil {
+ 		return tenting.Check{}, fmt.Errorf("shuttle: check the tenter start: %w; way forward: make the lym binary %s runnable", err, confinement.Tenter)
+ 	}
++	// Without landlock no grant decides what the start writes, so neither the prime nor the git writes refuse it.
++	enforced := !report.LandlockMissing()
++	if guard.primeGitDir != "" && enforced {
++		return tenting.Check{}, fmt.Errorf("shuttle: %s", primeRefusal(guard.primeGitDir, stopped))
++	}
+ 	if len(report.Readable) > 0 {
+ 		return tenting.Check{}, credentials.refusal(confinement, report.Readable, stopped)
+ 	}
+-	if len(report.Writable) > 0 {
+-		return tenting.Check{}, fmt.Errorf("shuttle: the %s policy lets a start write or redirect %s, or a file or directory beneath, which lym runs or trusts outside every tent, so %s; way forward: list each under read_only in %s, creating first any that does not exist, or narrow the grant that reaches it; a link in a directory the policy writes cannot be made read-only, so narrow the write grant over that directory, or replace the link with the file or directory it names and list that under read_only; then approve the policy with %s from your own terminal, outside tenter", tenting.Program, strings.Join(report.Writable, ", "), stopped, confinement.GrantsFile(), confinement.ApproveLine())
++	writable := slices.Clone(report.Writable)
++	if !enforced {
++		writable = slices.DeleteFunc(writable, func(path string) bool { return slices.Contains(guard.gitWrites, path) })
++	}
++	gitWritable := slices.DeleteFunc(slices.Clone(writable), func(path string) bool { return !slices.Contains(guard.gitWrites, path) })
++	if len(gitWritable) > 0 {
++		return tenting.Check{}, fmt.Errorf("shuttle: the %s policy lets a start write %s, which only the host writes for a session inside %s, so %s; the approved policy is older than the shipped agent policy, which grants no such write; way forward: %s", tenting.Program, strings.Join(gitWritable, ", "), tenting.Program, stopped, confinement.OutdatedAgentPolicyWayForward())
++	}
++	if len(writable) > 0 {
++		return tenting.Check{}, fmt.Errorf("shuttle: the %s policy lets a start write or redirect %s, or a file or directory beneath, which lym runs or trusts outside every tent, so %s; way forward: list each under read_only in %s, creating first any that does not exist, or narrow the grant that reaches it; a link in a directory the policy writes cannot be made read-only, so narrow the write grant over that directory, or replace the link with the file or directory it names and list that under read_only; then approve the policy with %s from your own terminal, outside tenter", tenting.Program, strings.Join(writable, ", "), stopped, confinement.GrantsFile(), confinement.ApproveLine())
+ 	}
+ 	if guard.sockets == nil {
+ 		return report, nil
+@@ -212,6 +239,12 @@ func checkStart(confinement tenting.Confinement, dir string, guard tentGuard, se
+ 	return report, nil
+ }
+ 
++// primeRefusal says why a session's start in the prime, whose git dir is gitDir, is refused, and the way forward.
++// stopped names what the refusal stops.
++func primeRefusal(gitDir, stopped string) string {
++	return fmt.Sprintf("the git dir %s of this checkout is the code store's common dir, whose objects, refs and logs the %s policy's grant on a checkout's git dir writes, so %s; way forward: do the prime's work from a host shell, or turn %s off", gitDir, tenting.Program, stopped, keyName(TentingKey))
++}
++
+ // refusedStart returns the error of a check start tenter refused with err; stopped names what the refusal stops.
+ // It names the operator's approval as the way forward.
+ func refusedStart(confinement tenting.Confinement, err error, stopped string) error {
+@@ -555,6 +588,7 @@ func (r *Runner) createGoCachesAhead() {
+ // It gets the variables engine gives every start inside tenter, and that account's own.
+ // A check start of tenter comes first.
+ // A start it refuses, such as one on a config not approved, is an error naming the operator's approval.
++// In the prime that error names the host shell or the switch off instead.
+ // So is a start whose program could write or redirect a path lym runs or trusts outside every tent.
+ // So is one whose program could reach a guarded socket.
+ // That error names each such path or socket.
+@@ -626,7 +660,7 @@ func (r *Runner) checkSessionStart(tenterPath string, launch Launch, engine Engi
+ // It then makes a check start of tenter under it from the pane's working directory, probing guard from inside.
+ // It answers the confinement and what the check reported.
+ // A start tenter refuses, such as one on a config not approved, is an error matching tenting.ErrRefused.
+-// That error names the operator's approval as the way forward.
++// That error names the operator's approval as the way forward, or in the prime the host shell or the switch off.
+ // A confinement that cannot be resolved, or a check that cannot start tenter, is an error too.
+ // So is every refusal of checkStart.
+ func (r *Runner) checkTenterStart(tenterPath string, guard tentGuard, engine Engine, recordDir string) (tenting.Confinement, tenting.Check, error) {
+diff --git a/internal/shuttleengine/tenter_test.go b/internal/shuttleengine/tenter_test.go
+index d5744ebeb..a00553ad1 100644
+--- a/internal/shuttleengine/tenter_test.go
++++ b/internal/shuttleengine/tenter_test.go
+@@ -66,8 +66,12 @@ func TestRunner_StartsSessionsInTenter(t *testing.T) {
+ 	wrappedLine := func(line, vars string) string {
+ 		return `'/opt/bin/lym' tenter run -- 'env' 'LYM_TENTED=1' ` + vars + `'sh' -c '` + line + `'`
+ 	}
+-	wrappedCmd := func(worktree string) string { return wrappedLine("launch-cmd", tentVars(worktree, true)) }
+-	wrappedResumeCmd := func(worktree string) string { return wrappedLine("resume-cmd", tentVars(worktree, true)) }
++	wrappedCmd := func(worktree, codeStore string) string {
++		return wrappedLine("launch-cmd", tentVars(worktree, codeStore))
++	}
++	wrappedResumeCmd := func(worktree, codeStore string) string {
++		return wrappedLine("resume-cmd", tentVars(worktree, codeStore))
++	}
+ 	tentingCfg := fastConfig
+ 	tentingCfg.Tenting = true
+ 
+@@ -114,15 +118,18 @@ func TestRunner_StartsSessionsInTenter(t *testing.T) {
+ 	}
+ 	inGitCheckHub := inHub
+ 	inGitCheckHub.BoltDir = gitCheckBolt
+-	gitCheckLine := func(line string) func(string) string {
+-		return func(worktree string) string {
+-			return "TENTER_CONFIG_DIR='" + gitCheckConfigDir + "' " + wrappedLine(line, tentVars(worktree, true))
++	gitCheckLine := func(line string) func(string, string) string {
++		return func(worktree, codeStore string) string {
++			return "TENTER_CONFIG_DIR='" + gitCheckConfigDir + "' " + wrappedLine(line, tentVars(worktree, codeStore))
+ 		}
+ 	}
+ 	// hubLine is the pane line of a session in the hub, whose worktree is known once its fixture exists.
+-	hubLine := func(worktree, line string) string {
+-		return "TENTER_CONFIG_DIR='" + configDir + "' '/opt/bin/lym' tenter run --set 'bolt=" + bolt + "' --set 'records=" + records + "' --set 'records_git_dir=" + recordsGitDir + "' --set 'worktree=" + worktree + "' -- 'env' 'LYM_TENTED=1' " + tentVars(worktree, true) + "'sh' -c '" + line + "'"
++	hubLine := func(line string) func(string, string) string {
++		return func(worktree, codeStore string) string {
++			return "TENTER_CONFIG_DIR='" + configDir + "' '/opt/bin/lym' tenter run --set 'bolt=" + bolt + "' --set 'records=" + records + "' --set 'records_git_dir=" + recordsGitDir + "' --set 'worktree=" + worktree + "' -- 'env' 'LYM_TENTED=1' " + tentVars(worktree, codeStore) + "'sh' -c '" + line + "'"
++		}
+ 	}
++	userStateDir := filepath.Join(os.Getenv("XDG_STATE_HOME"), "lym")
+ 	refusal := errors.Join(tenting.ErrRefused, errors.New("tenter: config directory not approved"))
+ 
+ 	tests := []struct {
+@@ -133,11 +140,11 @@ func TestRunner_StartsSessionsInTenter(t *testing.T) {
+ 		required      bool
+ 		check         tenting.Check
+ 		checkErr      error
+-		wantCmd       func(worktree string) string
+-		wantResumeCmd func(worktree string) string
++		wantCmd       func(worktree, codeStore string) string
++		wantResumeCmd func(worktree, codeStore string) string
+ 		// wantGuarded answers the paths the check start probes, sorted, beside the user's tmux socket directories;
+ 		// nil asserts none.
+-		wantGuarded func(worktree string, tmuxDirs []string) []string
++		wantGuarded func(codeStore string, tmuxDirs []string) []string
+ 		wantErr     error
+ 		// wantErrText holds the texts a refusal names; empty means the session starts.
+ 		wantErrText []string
+@@ -155,16 +162,18 @@ func TestRunner_StartsSessionsInTenter(t *testing.T) {
+ 			name:          "InAHubReadsBoltsConfigWithThisMachinesPathsAndProbesTheGuardedPaths",
+ 			cfg:           inHub,
+ 			tenter:        tenter,
+-			wantCmd:       func(worktree string) string { return hubLine(worktree, "launch-cmd") },
+-			wantResumeCmd: func(worktree string) string { return hubLine(worktree, "resume-cmd") },
+-			wantGuarded: func(worktree string, tmuxDirs []string) []string {
++			wantCmd:       hubLine("launch-cmd"),
++			wantResumeCmd: hubLine("resume-cmd"),
++			wantGuarded: func(codeStore string, tmuxDirs []string) []string {
+ 				// The reed server's socket lies in the first tmux socket directory.
+ 				want := append(slices.Clone(tmuxDirs),
+ 					pluginTree,
+ 					"/opt/lym/bin",
+-					filepath.Join(os.Getenv("XDG_STATE_HOME"), "lym"),
+-					filepath.Join(os.Getenv("XDG_STATE_HOME"), "lym", lymdirs.ReedIdentityDirName),
+-					filepath.Join(os.Getenv("XDG_STATE_HOME"), "lym", lymdirs.BrokerRunDirName),
++					userStateDir,
++					filepath.Join(userStateDir, lymdirs.ReedIdentityDirName),
++					filepath.Join(userStateDir, lymdirs.BrokerRunDirName),
++					filepath.Join(userStateDir, lymdirs.GitShimDirName),
++					filepath.Join(userStateDir, lymdirs.TenterGitDirName),
+ 					filepath.Join(bolt, "_lym", "config"),
+ 					filepath.Join(bolt, ".lym", "config"),
+ 					filepath.Join(bolt, ".lym", "gate", "prebuilt"),
+@@ -173,8 +182,11 @@ func TestRunner_StartsSessionsInTenter(t *testing.T) {
+ 					filepath.Join(store, "hooks"),
+ 					filepath.Join(taskGitDir, "config.worktree"),
+ 					// The worktree has no worktree config and its repository turns none on, so none is probed.
+-					filepath.Join(worktree, ".git", "config"),
+-					filepath.Join(worktree, ".git", "hooks"),
++					filepath.Join(codeStore, "config"),
++					filepath.Join(codeStore, "hooks"),
++					filepath.Join(codeStore, "objects"),
++					filepath.Join(codeStore, "refs"),
++					filepath.Join(codeStore, "logs"),
+ 				)
+ 				slices.Sort(want)
+ 				return want
+@@ -213,9 +225,7 @@ func TestRunner_StartsSessionsInTenter(t *testing.T) {
+ 			reed := &fakeReed{AddStrandResult: reedengine.Strand{GUID: "strand-1"}}
+ 			engine := &fakeEngine{PrepareLaunch: launch}
+ 			fx := newFixture(t, reed, engine, withConfig(tt.cfg), withTenter(tt.tenter))
+-			if err := os.Mkdir(filepath.Join(fx.Worktree, ".git"), 0o755); err != nil {
+-				t.Fatalf("create the worktree's git directory: %v", err)
+-			}
++			codeStore := linkedCheckout(t, fx.Worktree)
+ 			if tt.required {
+ 				fx.Runner.RequireTenter()
+ 			}
+@@ -253,7 +263,7 @@ func TestRunner_StartsSessionsInTenter(t *testing.T) {
+ 				t.Fatalf("AddStrand calls = %d; want 1", len(reed.AddStrandCalls))
+ 			}
+ 			got := reed.AddStrandCalls[0]
+-			wantCmd, wantResumeCmd := tt.wantCmd(fx.Worktree), tt.wantResumeCmd(fx.Worktree)
++			wantCmd, wantResumeCmd := tt.wantCmd(fx.Worktree, codeStore), tt.wantResumeCmd(fx.Worktree, codeStore)
+ 			if got.Cmd != wantCmd || got.ResumeCmd != wantResumeCmd {
+ 				t.Errorf("AddStrand Cmd = %q and ResumeCmd = %q; want %q and %q", got.Cmd, got.ResumeCmd, wantCmd, wantResumeCmd)
+ 			}
+@@ -272,7 +282,7 @@ func TestRunner_StartsSessionsInTenter(t *testing.T) {
+ 			}
+ 			if tt.wantGuarded != nil {
+ 				tmuxDirs, _ := fx.Runner.tenter.tmuxSockets("")
+-				if want := tt.wantGuarded(fx.Worktree, tmuxDirs); !slices.Equal(guarded, want) {
++				if want := tt.wantGuarded(codeStore, tmuxDirs); !slices.Equal(guarded, want) {
+ 					t.Errorf("guarded paths = %q; want %q", guarded, want)
+ 				}
+ 			}
+@@ -302,8 +312,8 @@ func TestRunner_StartsSessionsInTenter(t *testing.T) {
+ 		}
+ 		got := reed.AddStrandCalls[0]
+ 		// This fixture's worktree has no git data, so the session is told no code store.
+-		wantOpen := wrappedLine("launch-cmd", tentVars(fx.Worktree, false))
+-		wantResume := wrappedLine("resume-cmd", tentVars(fx.Worktree, false))
++		wantOpen := wrappedLine("launch-cmd", tentVars(fx.Worktree, ""))
++		wantResume := wrappedLine("resume-cmd", tentVars(fx.Worktree, ""))
+ 		if !strings.HasPrefix(got.Cmd, wantOpen+"; ") || !strings.HasPrefix(got.ResumeCmd, wantResume+"; ") {
+ 			t.Errorf("AddStrand Cmd = %q and ResumeCmd = %q; want them to open with %q and %q and end the strand after", got.Cmd, got.ResumeCmd, wantOpen, wantResume)
+ 		}
+@@ -464,7 +474,7 @@ func TestRevivalLine(t *testing.T) {
+ 	records := t.TempDir()
+ 	// rewrapped is a revived line under a fresh wrap; the pane's directory has no git data.
+ 	rewrapped := func(line string) string {
+-		return `'/opt/bin/lym' tenter run -- 'env' ` + tentVars(paneDir, false) + `'sh' -c '` + line + `'`
++		return `'/opt/bin/lym' tenter run -- 'env' ` + tentVars(paneDir, "") + `'sh' -c '` + line + `'`
+ 	}
+ 	refusal := errors.Join(tenting.ErrRefused, errors.New("tenter: config directory not approved"))
+ 	tests := []struct {
+@@ -535,7 +545,7 @@ func TestRevivalLine(t *testing.T) {
+ 			inHub:  true,
+ 			tenter: tenter,
+ 			line:   "claude --resume s1",
+-			want:   "TENTER_CONFIG_DIR='" + filepath.Join(bolt, lymdirs.TenterConfigDirName) + "' '/opt/bin/lym' tenter run --set 'records=" + records + "' -- 'env' " + tentVars(paneDir, false) + "'sh' -c 'claude --resume s1'",
++			want:   "TENTER_CONFIG_DIR='" + filepath.Join(bolt, lymdirs.TenterConfigDirName) + "' '/opt/bin/lym' tenter run --set 'records=" + records + "' -- 'env' " + tentVars(paneDir, "") + "'sh' -c 'claude --resume s1'",
+ 		},
+ 		{
+ 			name:              "AGitCheckPolicyRequiresThePanesScopeWhateverTheStrandLaunchedUnder",
+@@ -838,14 +848,12 @@ func TestTentAccount(t *testing.T) {
+ 			}
+ 
+ 			worktree := t.TempDir()
+-			if err := os.Mkdir(filepath.Join(worktree, ".git"), 0o755); err != nil {
+-				t.Fatalf("create the worktree's git directory: %v", err)
+-			}
++			codeStore := linkedCheckout(t, worktree)
+ 			var got string
+ 			var err error
+ 			switch tt.start {
+ 			case session:
+-				got, worktree, err = startTentSession(t, cfg, tenter, tt.accounts)
++				got, worktree, codeStore, err = startTentSession(t, cfg, tenter, tt.accounts)
+ 			case revival:
+ 				got, _, _, err = reviveLine(shell.Posix(), cfg, worktree, worktree, root, inner[revival], nil, reader, revivalTentAccount(reader, root, anchor, tt.strand), seams)
+ 			case codeRun:
+@@ -874,9 +882,9 @@ func TestTentAccount(t *testing.T) {
+ 				if tt.wantSet != "" {
+ 					set = " --set 'account_dir=" + tt.wantSet + "'"
+ 				}
+-				vars := tentVars(worktree, true)
++				vars := tentVars(worktree, codeStore)
+ 				if tt.start == codeRun {
+-					vars = codeRunVars(worktree)
++					vars = codeRunVars(worktree, codeStore)
+ 				}
+ 				want = "TENTER_CONFIG_DIR='" + filepath.Join(bolt, lymdirs.TenterConfigDirName) + "' '/opt/bin/lym' tenter run" + set + " -- " + tt.wantEnv + " " + vars + "'sh' -c '" + inner[tt.start] + "'"
+ 			}
+@@ -888,24 +896,24 @@ func TestTentAccount(t *testing.T) {
+ }
+ 
+ // tentVars returns the words a tented session gets for its worktree, shim directory and PATH, each followed by a space.
+-// With store set, the worktree has a git directory and the words name that code store too.
+-func tentVars(worktree string, store bool) string {
++// A worktree with git data names its code store in codeStore, and the words name it too; "" is a worktree with none.
++func tentVars(worktree, codeStore string) string {
+ 	words := "'LYM_GIT_SHIM_DIR=/shim/x' 'LYM_WORKTREE=" + worktree + "' 'PATH=/shim/x':\"$PATH\" "
+-	if store {
+-		words = "'LYM_CODE_STORE=" + filepath.Join(worktree, ".git") + "' " + words
++	if codeStore != "" {
++		words = "'LYM_CODE_STORE=" + codeStore + "' " + words
+ 	}
+ 	return words
+ }
+ 
+ // codeRunVars returns the words a tented code run gets for its worktree, code store and PATH, each followed by a space.
+-func codeRunVars(worktree string) string {
+-	return "'LYM_CODE_STORE=" + filepath.Join(worktree, ".git") + "' 'LYM_WORKTREE=" + worktree + "' 'PATH=/usr/bin:/bin' "
++func codeRunVars(worktree, codeStore string) string {
++	return "'LYM_CODE_STORE=" + codeStore + "' 'LYM_WORKTREE=" + worktree + "' 'PATH=/usr/bin:/bin' "
+ }
+ 
+-// startTentSession starts a session through a Runner under cfg, in a worktree that has a git directory.
+-// It answers the pane line the session's strand runs, and that worktree.
++// startTentSession starts a session through a Runner under cfg, in a linked worktree.
++// It answers the pane line the session's strand runs, that worktree and its code store.
+ // The session's engine reads accounts through accounts, and reads none while accounts is nil.
+-func startTentSession(t *testing.T, cfg Config, tenter string, accounts *scriptedTentAccounts) (string, string, error) {
++func startTentSession(t *testing.T, cfg Config, tenter string, accounts *scriptedTentAccounts) (string, string, string, error) {
+ 	t.Helper()
+ 	runnerCfg := fastConfig
+ 	runnerCfg.Tenting, runnerCfg.BoltDir, runnerCfg.RecordsDir = cfg.Tenting, cfg.BoltDir, cfg.RecordsDir
+@@ -916,20 +924,18 @@ func startTentSession(t *testing.T, cfg Config, tenter string, accounts *scripte
+ 		engine = &tentAccountsEngine{fakeEngine: fake, scriptedTentAccounts: *accounts}
+ 	}
+ 	fx := newFixture(t, reed, engine, withConfig(runnerCfg), withTenter(tenter))
+-	if err := os.Mkdir(filepath.Join(fx.Worktree, ".git"), 0o755); err != nil {
+-		t.Fatalf("create the worktree's git directory: %v", err)
+-	}
++	codeStore := linkedCheckout(t, fx.Worktree)
+ 	fx.Runner.tenter.check = func(tenting.Confinement, string, []string, []string) (tenting.Check, error) {
+ 		return tenting.Check{}, nil
+ 	}
+ 	readyStart(reed, fake)
+ 	if _, err := fx.Runner.Start(Spec{Prompt: "x", Role: "writer", OutputFiles: []string{"out.md"}}); err != nil {
+-		return "", fx.Worktree, err
++		return "", fx.Worktree, codeStore, err
+ 	}
+ 	if len(reed.AddStrandCalls) != 1 {
+ 		t.Fatalf("AddStrand calls = %d; want 1", len(reed.AddStrandCalls))
+ 	}
+-	return reed.AddStrandCalls[0].Cmd, fx.Worktree, nil
++	return reed.AddStrandCalls[0].Cmd, fx.Worktree, codeStore, nil
+ }
+ 
+ // tentAccountsEngine is a fakeEngine with the opt-in TentAccountReader capability.
+@@ -990,6 +996,29 @@ func boltWithPolicy(t *testing.T, grants string) string {
+ }
+ 
+ // fixed returns a pane line that does not depend on the session's worktree.
+-func fixed(line string) func(string) string {
+-	return func(string) string { return line }
++func fixed(line string) func(string, string) string {
++	return func(string, string) string { return line }
++}
++
++// linkedCheckout gives dir the git data of a linked worktree of a fresh common dir, and answers that common dir.
++func linkedCheckout(t *testing.T, dir string) string {
++	t.Helper()
++	common := t.TempDir()
++	admin := filepath.Join(common, "worktrees", "wt")
++	for _, sub := range []string{filepath.Join(common, "objects"), filepath.Join(common, "refs"), filepath.Join(common, "logs"), admin} {
++		if err := os.MkdirAll(sub, 0o755); err != nil {
++			t.Fatalf("create %s: %v", sub, err)
++		}
++	}
++	writeTestFile(t, filepath.Join(admin, "commondir"), "../..\n")
++	writeTestFile(t, filepath.Join(dir, ".git"), "gitdir: "+admin+"\n")
++	return common
++}
++
++// writeTestFile writes content to path.
++func writeTestFile(t *testing.T, path, content string) {
++	t.Helper()
++	if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
++		t.Fatalf("write %s: %v", path, err)
++	}
+ }
+diff --git a/internal/shuttleengine/tenterreach.go b/internal/shuttleengine/tenterreach.go
+index ced434c72..e23b5231f 100644
+--- a/internal/shuttleengine/tenterreach.go
++++ b/internal/shuttleengine/tenterreach.go
+@@ -26,10 +26,19 @@ import (
+ type tentGuard struct {
+ 	// paths are the paths the start must not write or redirect, sorted.
+ 	paths []string
++	// gitWrites are the paths among paths that only an agent policy older than the read-only code store writes:
++	// the code store's objects, refs and logs, the git shim root and the root of the host git policies.
++	gitWrites []string
++	// primeGitDir is the git dir of a worktree that is its repository's prime checkout, which is the common dir;
++	// "" for a linked worktree or a directory that holds no git checkout.
++	primeGitDir string
+ 	// sockets is the socket check the start must pass; nil makes none.
+ 	sockets *tenting.SocketProbe
+ }
+ 
++// codeStoreWriteDirs are the directories of a git common dir that a commit, a stage or a ref-moving reset writes.
++var codeStoreWriteDirs = []string{"objects", "refs", "logs"}
++
+ // reachFunc makes a socket check of a start under a confinement from a directory.
+ // It answers each canary directory, socket and directory the start reaches.
+ type reachFunc func(confinement tenting.Confinement, dir string, probe tenting.SocketProbe) ([]string, error)
+@@ -47,6 +56,10 @@ type reachFunc func(confinement tenting.Confinement, dir string, probe tenting.S
+ // It adds that store's config and hooks, with the worktree config of every checkout of the store.
+ // A missing worktree config counts only where its repository's config turns worktree configs on.
+ // A directory that holds no git checkout adds no git path.
++// They hold the git shim root and the root of the host git policies.
++// A linked worktree at the worktree root adds its common dir's objects, refs and logs;
++// these and the two roots are the guard's git writes.
++// A prime checkout at the worktree root, whose git dir is the common dir, adds none and is named as the guard's prime.
+ // The socket check makes a canary in each tmux socket directory and in reed's, and lists the sockets each holds.
+ // It connects to each of them and to reed's server socket, and binds a socket in each socket and state directory named.
+ // A start made inside a tent makes no socket check.
+@@ -79,6 +92,16 @@ func tentGuards(cfg Config, worktreeRoot, tenterPath string, extra []string, sea
+ 	}
+ 	bindDirs = append(bindDirs, filepath.Join(userStateDir, lymdirs.ReedIdentityDirName), filepath.Join(userStateDir, lymdirs.BrokerRunDirName))
+ 
++	shimRoot, err := tenting.GitShimRoot()
++	if err != nil {
++		return tentGuard{}, fmt.Errorf("shuttle: resolve the git shim root, which a session inside %s must not write: %w", tenting.Program, err)
++	}
++	hostGitRoot, err := tenting.HostGitConfigRoot()
++	if err != nil {
++		return tentGuard{}, fmt.Errorf("shuttle: resolve the root of the host git policies, which a session inside %s must not write: %w", tenting.Program, err)
++	}
++	guard := tentGuard{gitWrites: []string{shimRoot, hostGitRoot}}
++
+ 	paths := append(slices.Clone(extra), filepath.Dir(seams.lymPath(tenterPath)), userStateDir)
+ 	paths = append(paths, bindDirs...)
+ 	checkouts := []string{worktreeRoot}
+@@ -104,9 +127,20 @@ func tentGuards(cfg Config, worktreeRoot, tenterPath string, extra []string, sea
+ 			return tentGuard{}, fmt.Errorf("shuttle: read the git data of %s, whose config and hooks a session inside %s must not write: %w", dir, tenting.Program, err)
+ 		}
+ 		paths = append(paths, gitPaths...)
++		if dir != worktreeRoot {
++			continue
++		}
++		if geometry.GitDir == geometry.CommonDir {
++			guard.primeGitDir = geometry.GitDir
++			continue
++		}
++		for _, name := range codeStoreWriteDirs {
++			guard.gitWrites = append(guard.gitWrites, filepath.Join(geometry.CommonDir, name))
++		}
+ 	}
++	paths = append(paths, guard.gitWrites...)
+ 	slices.Sort(paths)
+-	guard := tentGuard{paths: slices.Compact(paths)}
++	guard.paths = slices.Compact(paths)
+ 	if !seams.insideTent() {
+ 		guard.sockets = &tenting.SocketProbe{Canaries: socketDirs, Listed: socketDirs, Connect: connect, Bind: bindDirs}
+ 	}
+diff --git a/internal/shuttleengine/tenterreach_test.go b/internal/shuttleengine/tenterreach_test.go
+index b11f9de1f..fa7e2cd94 100644
+--- a/internal/shuttleengine/tenterreach_test.go
++++ b/internal/shuttleengine/tenterreach_test.go
+@@ -5,6 +5,7 @@
+ package shuttleengine
+ 
+ import (
++	"errors"
+ 	"os"
+ 	"path/filepath"
+ 	"slices"
+@@ -23,6 +24,10 @@ import (
+ // TestTentReach pins that a launch, a replayed line and a code run outside every tent pass a socket check.
+ // Under a policy granting the user's tmux socket directory, or one socket file in it, the start is refused naming it.
+ // So is a start under a write grant over the strand identity or broker run directory.
++// So is one that can write the code store's refs, the git shim root or the host git policies' root.
++// Those refusals name the shipped agent policy and its approval.
++// A launch or replay in the prime is refused, naming the switch, also when tenter refuses the check start.
++// Where tenter reports its landlock layer not enforced, neither the prime nor those git writes refuse.
+ // The same starts without such a grant go on, and a code run resolved inside a tent makes no socket check.
+ func TestTentReach(t *testing.T) {
+ 	tiergate.Require(t, 0)
+@@ -32,6 +37,12 @@ func TestTentReach(t *testing.T) {
+ 		launch  = "launch"
+ 		revival = "revival"
+ 		codeRun = "code run"
++		// The checkouts a start's worktree holds; none holds no git data.
++		linked = "linked"
++		prime  = "prime"
++		// noLandlock and noNamespaces are tenter's not-enforced lines without one layer.
++		noLandlock   = "landlock (the kernel lacks Landlock)"
++		noNamespaces = "namespaces (user namespaces are restricted)"
+ 	)
+ 	userStateDir, err := standalonestate.UserStateDir()
+ 	if err != nil {
+@@ -39,20 +50,52 @@ func TestTentReach(t *testing.T) {
+ 	}
+ 	identityDir := filepath.Join(userStateDir, lymdirs.ReedIdentityDirName)
+ 	brokerDir := filepath.Join(userStateDir, lymdirs.BrokerRunDirName)
+-	// grantedTmuxDir, grantedSocket and the state directories stand for the paths the fake policy grants.
++	shimRoot := filepath.Join(userStateDir, lymdirs.GitShimDirName)
++	hostGitRoot := filepath.Join(userStateDir, lymdirs.TenterGitDirName)
++	// The keys below and the state directories stand for the paths the fake policy grants or the refusal names.
+ 	const (
+ 		grantedTmuxDir = "tmux directory"
+ 		grantedSocket  = "socket"
++		codeStoreRefs  = "code store refs"
++		primeGitDir    = "prime git dir"
+ 	)
++	outdatedPolicy := []string{"internal/tenting/agentpolicy/grants.yaml", "the grants.yaml tenter finds from the start's worktree", "lym tenter approve"}
++	primeWayForward := []string{"code store's common dir", "host shell", "shuttle.tenting off"}
++	notApproved := errors.Join(tenting.ErrRefused, errors.New("tenter: config directory not approved"))
+ 	tests := []struct {
+ 		name  string
+ 		start string
++		// checkout is the git data the start's worktree holds: linked, prime or empty for none.
++		checkout string
+ 		// grants names what the policy lets the start reach or write; empty grants nothing lym guards.
+ 		grants string
+-		inside bool
++		// notEnforced is the check's not-enforced line; empty enforces every layer.
++		notEnforced string
++		// checkErr is what the check start fails with; nil lets it go on.
++		checkErr error
++		inside   bool
+ 		// wantRefused names the path the refusal names; empty wants the start to go on.
+ 		wantRefused string
++		// wantTexts are further parts of the refusal's text.
++		wantTexts []string
+ 	}{
++		{name: "ALaunchThatCanWriteTheCodeStoresRefsIsRefused", start: launch, checkout: linked, grants: codeStoreRefs, wantRefused: codeStoreRefs, wantTexts: outdatedPolicy},
++		{name: "AReplayThatCanWriteTheGitShimRootIsRefused", start: revival, grants: shimRoot, wantRefused: shimRoot, wantTexts: outdatedPolicy},
++		{name: "ACodeRunThatCanWriteTheHostGitPoliciesIsRefused", start: codeRun, grants: hostGitRoot, wantRefused: hostGitRoot, wantTexts: outdatedPolicy},
++		// The fake report lists only the code store's refs as writable,
++		// so the row pins only that the git-write probes stand down without landlock.
++		// A real host without Landlock reports lym's per-user state directory writable too,
++		// and that guard still refuses the start.
++		{name: "ALaunchThatCanWriteTheCodeStoresRefsWithoutLandlockStarts", start: launch, checkout: linked, grants: codeStoreRefs, notEnforced: noLandlock},
++		{name: "ALaunchInThePrimeIsRefused", start: launch, checkout: prime, wantRefused: primeGitDir, wantTexts: primeWayForward},
++		{name: "ALaunchInThePrimeThatTenterRefusesNamesThePrime", start: launch, checkout: prime, checkErr: notApproved, wantRefused: primeGitDir, wantTexts: primeWayForward},
++		{name: "AReplayInThePrimeWithoutNamespacesIsRefused", start: revival, checkout: prime, notEnforced: noNamespaces, wantRefused: primeGitDir, wantTexts: primeWayForward},
++		// The fake report lists nothing as writable, so the row pins only that the prime refusal stands down without landlock.
++		// A real host without Landlock reports lym's per-user state directory writable too,
++		// and that guard still refuses the start.
++		{name: "AReplayInThePrimeWithoutLandlockStarts", start: revival, checkout: prime, notEnforced: noLandlock},
++		{name: "ACodeRunInThePrimeStarts", start: codeRun, checkout: prime},
++		{name: "ALaunchInALinkedWorktreeStarts", start: launch, checkout: linked},
+ 		{name: "ALaunchUnderAGrantOnTheTmuxDirectoryIsRefused", start: launch, grants: grantedTmuxDir, wantRefused: grantedTmuxDir},
+ 		{name: "AReplayUnderAGrantOnTheTmuxDirectoryIsRefused", start: revival, grants: grantedTmuxDir, wantRefused: grantedTmuxDir},
+ 		{name: "ACodeRunUnderAGrantOnTheTmuxDirectoryIsRefused", start: codeRun, grants: grantedTmuxDir, wantRefused: grantedTmuxDir},
+@@ -86,6 +129,22 @@ func TestTentReach(t *testing.T) {
+ 				}
+ 				return key
+ 			}
++			// A write grant stands for a path the check probes; the tmux keys stand for what the socket check reaches.
++			written := func(key string) string {
++				if key == grantedTmuxDir || key == grantedSocket {
++					return key
++				}
++				return named(key)
++			}
++			// checkoutIn gives the start's worktree the git data the row names.
++			checkoutIn := func(worktree string) {
++				switch tt.checkout {
++				case linked:
++					names[codeStoreRefs] = filepath.Join(linkedCheckout(t, worktree), "refs")
++				case prime:
++					names[primeGitDir] = primeCheckout(t, worktree)
++				}
++			}
+ 			var probed *tenting.SocketProbe
+ 			seams := tenterSeams{
+ 				find:      func() string { return tenter },
+@@ -95,11 +154,11 @@ func TestTentReach(t *testing.T) {
+ 				},
+ 				inside: func() bool { return tt.inside },
+ 				check: func(_ tenting.Confinement, _ string, guarded, _ []string) (tenting.Check, error) {
+-					var report tenting.Check
+-					if slices.Contains(guarded, tt.grants) {
+-						report.Writable = []string{tt.grants}
++					report := tenting.Check{NotEnforced: tt.notEnforced}
++					if granted := written(tt.grants); slices.Contains(guarded, granted) {
++						report.Writable = []string{granted}
+ 					}
+-					return report, nil
++					return report, tt.checkErr
+ 				},
+ 				reach: func(_ tenting.Confinement, _ string, probe tenting.SocketProbe) ([]string, error) {
+ 					probed = &probe
+@@ -129,11 +188,14 @@ func TestTentReach(t *testing.T) {
+ 				engine := &fakeEngine{PrepareLaunch: Launch{Cmd: "launch-cmd", ResumeCmd: "resume-cmd", SessionID: "s1"}}
+ 				fx := newFixture(t, reed, engine, withConfig(tentingCfg), withTenter(tenter))
+ 				fx.Runner.tenter = seams
++				checkoutIn(fx.Worktree)
+ 				readyStart(reed, engine)
+ 				_, err = fx.Runner.Start(Spec{Prompt: "x", Role: "writer", OutputFiles: []string{"out.md"}})
+ 			case revival:
++				checkoutIn(root)
+ 				_, _, _, err = reviveLine(shell.Posix(), Config{Tenting: true}, root, root, root, "claude --resume s1", nil, nil, nil, seams)
+ 			case codeRun:
++				checkoutIn(root)
+ 				_, err = codeRunConfinement(Config{Tenting: true}, root, root, nil, nil, seams)
+ 			}
+ 
+@@ -141,6 +203,11 @@ func TestTentReach(t *testing.T) {
+ 				if err == nil || !strings.Contains(err.Error(), named(tt.wantRefused)) || !strings.Contains(err.Error(), "way forward") {
+ 					t.Fatalf("%s start error = %v; want a refusal naming %s and its way forward", tt.start, err, named(tt.wantRefused))
+ 				}
++				for _, text := range tt.wantTexts {
++					if !strings.Contains(err.Error(), text) {
++						t.Errorf("%s start error = %v; want it to hold %q", tt.start, err, text)
++					}
++				}
+ 				return
+ 			}
+ 			if err != nil {
+@@ -163,3 +230,13 @@ func TestTentReach(t *testing.T) {
+ 		})
+ 	}
+ }
++
++// primeCheckout gives dir the git data of a prime checkout, whose git dir is the common dir, and answers that git dir.
++func primeCheckout(t *testing.T, dir string) string {
++	t.Helper()
++	gitDir := filepath.Join(dir, ".git")
++	if err := os.Mkdir(gitDir, 0o755); err != nil {
++		t.Fatalf("create %s: %v", gitDir, err)
++	}
++	return gitDir
++}
+diff --git a/internal/tenting/agentpolicy/grants.yaml b/internal/tenting/agentpolicy/grants.yaml
+index 724f08bf5..43ef53c3b 100644
+--- a/internal/tenting/agentpolicy/grants.yaml
++++ b/internal/tenting/agentpolicy/grants.yaml
+@@ -8,9 +8,13 @@
+ # lym fills every placeholder at a start, creates each directory under its temp root that a placeholder names,
+ # creates the Go caches ~/.cache/lym-agent/go-build and ~/.cache/lym-agent/go-mod, and sets TMPDIR to ${tmpdir}.
+ #
++# The code store is read-only to a linked worktree's session, which runs git through lym's git shim on the host;
++# the records store under Bolt's common dir stays writable.
++#
+ # What a session can still reach, beyond what each grant's comment says:
+-# - every ref and object of both git common dirs, so it can move, delete or forge another worktree's branch, Bolt's
+-#   included, and make an existing object id read as content it chose, which git outside every start then reads;
++# - every ref and object of Bolt's common dir, so it can move, delete or forge the branch of any worktree of Bolt's
++#   repository, Bolt's own included, and make an existing object id read as content it chose,
++#   which git outside every start then reads;
+ # - its whole account dir, whose links settings.json, plugins and CLAUDE.md it can repoint at files it wrote,
+ #   which a Claude Code started later on that account loads, outside a start too;
+ # - every file under ${hub_dir}, the prime and other task worktrees included;
+@@ -128,30 +132,20 @@ grants:
+     kind: path
+     path: ~/go/pkg/mod/cache/download
+     access: [read]
+-  # A linked worktree commits with writes to its own admin dir and to the common dir's objects, refs and logs alone.
+-  # No grant that changes files covers the common dir's root there, so every other worktree's admin dir
+-  # and the name commondir at its root stay read-only.
++  # The code store is read-only to a linked worktree's session, which runs git through lym's git shim:
++  # its grants write the worktree's own admin dir alone, so the common dir's objects, refs and logs,
++  # every other worktree's admin dir and the name commondir at the common dir's root stay read-only.
+   # A main checkout's git dir is the common dir, which its grant writes outside the read_only entries.
+   git-common-dir:
+     kind: path
+     path: "${git_common_dir}"
+     access: [read]
+-  git-objects:
+-    kind: path
+-    path: "${git_common_dir}/objects"
+-    access: [read, write]
+-  git-refs:
+-    kind: path
+-    path: "${git_common_dir}/refs"
+-    access: [read, write]
+-  git-logs:
+-    kind: path
+-    path: "${git_common_dir}/logs"
+-    access: [read, write]
+   git-dir:
+     kind: path
+     path: "${git_dir}"
+     access: [read, write]
++  # The records store stays writable: its linked worktrees commit with writes to their own admin dir
++  # and to Bolt's common dir's objects, refs and logs, and no grant that changes files covers that common dir's root.
+   bolt-git-common-dir:
+     kind: path
+     path: "${bolt_git_common_dir}"
+@@ -378,7 +372,7 @@ read_only:
+     missing: refuse
+   # In a main checkout the git-dir grants cover the common dir's root,
+   # so each repository's config, hooks, modules and worktrees are read-only by name.
+-  # packed-refs is left out, since the refs grants already write every ref.
++  # packed-refs is left out, since the git-dir grant there already writes every ref.
+   # Host git in a linked worktree follows the commondir in its admin dir under worktrees.
+   # Each entry names the git dir, which in a main checkout is the common dir.
+   # In a linked worktree it names a path in the admin dir,
+diff --git a/internal/tenting/agentpolicy_hub_linux_test.go b/internal/tenting/agentpolicy_hub_linux_test.go
+index 916bf6bee..24b293ece 100644
+--- a/internal/tenting/agentpolicy_hub_linux_test.go
++++ b/internal/tenting/agentpolicy_hub_linux_test.go
+@@ -1,10 +1,12 @@
+-// agentpolicy_hub_linux_test.go starts a check under lym's shipped agent policy from a task worktree of a real hub.
+-// It pins what that start reads and writes in the hub's other worktrees.
++// agentpolicy_hub_linux_test.go starts a tented process under lym's shipped agent policy in a real hub's task worktree.
++// It pins what that start reads and writes in the hub's other worktrees, and in the code store.
+ 
+ package tenting_test
+ 
+ import (
++	"errors"
+ 	"os"
++	"os/exec"
+ 	"path/filepath"
+ 	"slices"
+ 	"strings"
+@@ -12,6 +14,7 @@ import (
+ 
+ 	"github.com/Knatte18/loomyard/internal/configengine"
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
++	"github.com/Knatte18/loomyard/internal/gitkit"
+ 	"github.com/Knatte18/loomyard/internal/hubforge"
+ 	"github.com/Knatte18/loomyard/internal/lymdirs"
+ 	"github.com/Knatte18/loomyard/internal/tenting"
+@@ -29,12 +32,82 @@ func TestAgentPolicy_ATaskSessionReadsTheHubAndWritesNoOtherWorktree(t *testing.
+ 	const task, sibling = "task", "sibling"
+ 	hubforge.AddPair(t, h, task)
+ 	hubforge.AddPair(t, h, sibling)
+-	worktree, records, bolt := h.PairCodeWorktree(task), h.PairRecordsSibling(task), h.BoardDir()
++	worktree := h.PairCodeWorktree(task)
+ 	primeSettings := filepath.Join(h.PrimeWorktree(), ".claude", "settings.local.json")
+ 	siblingFile := filepath.Join(h.PairCodeWorktree(sibling), "notes.txt")
+ 	writeTestFile(t, primeSettings, "{}\n")
+ 	writeTestFile(t, siblingFile, "notes\n")
++	confinement := confineTaskStart(t, h, task)
++	if hub := confinement.Values[tenting.PlaceholderHubDir]; hub != h.Path {
++		t.Fatalf("ForAgent() fills %s with %q; want the hub %q", tenting.PlaceholderHubDir, hub, h.Path)
++	}
++
++	paths := []string{primeSettings, siblingFile}
++	got, err := confinement.Check(worktree, paths, paths)
++
++	if err != nil {
++		t.Fatalf("Check() = %v", err)
++	}
++	skipUnenforced(t, got)
++	if !slices.Equal(got.Readable, paths) {
++		t.Errorf("Check().Readable = %q; want %q", got.Readable, paths)
++	}
++	if len(got.Writable) > 0 {
++		t.Errorf("Check().Writable = %q; want none", got.Writable)
++	}
++}
++
++// TestAgentPolicy_ATaskSessionWritesItsIndexAndNoRefOfTheCodeStore is not parallel:
++// it sets HOME, XDG_STATE_HOME and PATH, which are process-wide.
++// It runs the real git by its full path, past any shim, so the grants alone decide what that git writes.
++func TestAgentPolicy_ATaskSessionWritesItsIndexAndNoRefOfTheCodeStore(t *testing.T) {
++	tiergate.Require(t, 1)
++	h := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
++	const task, tracked, branch = "task", "tracked.txt", "tent-probe"
++	hubforge.AddPair(t, h, task)
++	worktree := h.PairCodeWorktree(task)
++	gitkit.CommitFile(t, worktree, tracked, "tracked\n", "add a tracked file")
++	git, err := exec.LookPath("git")
++	if err != nil {
++		t.Fatalf("LookPath(git) = %v", err)
++	}
++	confinement := confineTaskStart(t, h, task)
++	started, err := confinement.CheckLine(worktree, "true")
++	if err != nil {
++		t.Fatalf("CheckLine(true) = %v", err)
++	}
++	skipUnenforced(t, started)
++
++	_, err = confinement.CheckLine(worktree, git+" update-ref refs/heads/"+branch+" HEAD")
++
++	if !errors.Is(err, tenting.ErrRefused) || !strings.Contains(err.Error(), "refs/heads/"+branch) {
++		t.Errorf("CheckLine(git update-ref) = %v; want git's failure to write refs/heads/%s", err, branch)
++	}
++	if gitkit.BranchExists(t, worktree, branch) {
++		t.Errorf("the code store holds the branch %s after a tented update-ref; want none", branch)
++	}
++
++	if _, err := confinement.CheckLine(worktree, git+" rm --cached --quiet "+tracked); err != nil {
++		t.Fatalf("CheckLine(git rm --cached) = %v; want the worktree's own index written", err)
++	}
++	if staged := gitkit.Git(t, worktree, "diff", "--cached", "--name-status"); !strings.Contains(staged, tracked) {
++		t.Errorf("the staged changes after a tented git rm --cached = %q; want %s among them", staged, tracked)
++	}
++}
+ 
++// skipUnenforced skips the test where check says tenter enforces no confinement of file access.
++func skipUnenforced(t *testing.T, check tenting.Check) {
++	t.Helper()
++	if strings.Contains(check.NotEnforced, "namespaces") || strings.Contains(check.NotEnforced, "landlock") {
++		t.Skipf("tenter does not enforce here: %s", check.NotEnforced)
++	}
++}
++
++// confineTaskStart installs tenter and approves the shipped agent policy in h's Bolt checkout, under a test home.
++// It answers the confinement of a start in the code worktree of the pair task.
++func confineTaskStart(t *testing.T, h *hubforge.Hub, task string) tenting.Confinement {
++	t.Helper()
++	worktree, records, bolt := h.PairCodeWorktree(task), h.PairRecordsSibling(task), h.BoardDir()
+ 	// The build of tenter needs the real HOME, so it comes before the test's own.
+ 	tenterPath := lymbin.InstallTenter(t)
+ 	home := t.TempDir()
+@@ -69,25 +142,7 @@ func TestAgentPolicy_ATaskSessionReadsTheHubAndWritesNoOtherWorktree(t *testing.
+ 	if err != nil {
+ 		t.Fatalf("ForAgent() = %v", err)
+ 	}
+-	if hub := confinement.Values[tenting.PlaceholderHubDir]; hub != h.Path {
+-		t.Fatalf("ForAgent() fills %s with %q; want the hub %q", tenting.PlaceholderHubDir, hub, h.Path)
+-	}
+-
+-	paths := []string{primeSettings, siblingFile}
+-	got, err := confinement.Check(worktree, paths, paths)
+-
+-	if err != nil {
+-		t.Fatalf("Check() = %v", err)
+-	}
+-	if strings.Contains(got.NotEnforced, "namespaces") || strings.Contains(got.NotEnforced, "landlock") {
+-		t.Skipf("tenter does not enforce here: %s", got.NotEnforced)
+-	}
+-	if !slices.Equal(got.Readable, paths) {
+-		t.Errorf("Check().Readable = %q; want %q", got.Readable, paths)
+-	}
+-	if len(got.Writable) > 0 {
+-		t.Errorf("Check().Writable = %q; want none", got.Writable)
+-	}
++	return confinement
+ }
+ 
+ // writeTestFile writes content to path, creating its directory first.
+diff --git a/internal/tenting/agentpolicy_test.go b/internal/tenting/agentpolicy_test.go
+index c2f894481..0caf771e6 100644
+--- a/internal/tenting/agentpolicy_test.go
++++ b/internal/tenting/agentpolicy_test.go
+@@ -1,5 +1,6 @@
+ // agentpolicy_test.go checks that lym's agent policy parses to the same policy as tenter's lym-agent test data.
+ // It reads that data from the tenter module the build requires, so tenter's escape tests prove lym's policy.
++// It also checks that the policy grants no write on the code store.
+ 
+ package tenting_test
+ 
+@@ -8,8 +9,10 @@ import (
+ 	"errors"
+ 	"os"
+ 	"os/exec"
++	"path"
+ 	"path/filepath"
+ 	"reflect"
++	"slices"
+ 	"strings"
+ 	"testing"
+ 
+@@ -70,6 +73,30 @@ func TestAgentPolicy_MatchesTenterLymAgentTestData(t *testing.T) {
+ 	}
+ }
+ 
++// TestAgentPolicy_GrantsNoWriteOnTheCodeStore pins that no grant writes the code store's objects, refs or logs,
++// nor the common dir that holds them, and that the git shim directory is read and run alone.
++func TestAgentPolicy_GrantsNoWriteOnTheCodeStore(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++	const commonDir = "${" + tenting.PlaceholderGitCommonDir + "}"
++	policy := parsePolicyFile(t, agentPolicyPath)
++
++	for name, grant := range policy.Grants {
++		if !slices.Contains(grant.Access, "write") {
++			continue
++		}
++		granted := path.Clean(grant.Path)
++		for _, store := range []string{commonDir + "/objects", commonDir + "/refs", commonDir + "/logs"} {
++			if granted == commonDir || granted == store || strings.HasPrefix(granted, store+"/") {
++				t.Errorf("grant %s of %s writes %s; want no write grant reaching %s", name, agentPolicyPath, grant.Path, store)
++			}
++		}
++	}
++	if got, want := policy.Grants["git-shim-dir"].Access, []string{"read", "exec"}; !slices.Equal(got, want) {
++		t.Errorf("grant git-shim-dir of %s has access %q; want %q", agentPolicyPath, got, want)
++	}
++}
++
+ // indentedJSON renders value as indented JSON, which shows what a pointer field holds where %+v prints its address.
+ func indentedJSON(t *testing.T, value any) string {
+ 	t.Helper()
+diff --git a/internal/tenting/hostgit.go b/internal/tenting/hostgit.go
+index e8afdf523..2fa2014bd 100644
+--- a/internal/tenting/hostgit.go
++++ b/internal/tenting/hostgit.go
+@@ -46,18 +46,28 @@ func InCodeStore(dir string) bool {
+ 	return err == nil && filepath.Clean(geometry.CommonDir) == filepath.Clean(store)
+ }
+ 
++// HostGitConfigRoot returns the root of every hub's host git config directory, in the per-user lym state directory.
++// It creates nothing.
++func HostGitConfigRoot() (string, error) {
++	stateDir, err := standalonestate.UserStateDir()
++	if err != nil {
++		return "", fmt.Errorf("tenting: resolve the host git config root: %w", err)
++	}
++	return filepath.Join(stateDir, lymdirs.TenterGitDirName), nil
++}
++
+ // HostGitConfigDir returns the config directory the host git policy of the hub at hubPath is read from.
+ // It sits under the per-user lym state directory, one per hub, so no confined session can replace it.
+ func HostGitConfigDir(hubPath string) (string, error) {
+-	stateDir, err := standalonestate.UserStateDir()
++	root, err := HostGitConfigRoot()
+ 	if err != nil {
+-		return "", fmt.Errorf("tenting: resolve the host git config directory: %w", err)
++		return "", err
+ 	}
+ 	hash, err := standalonestate.Hash8(hubPath)
+ 	if err != nil {
+ 		return "", fmt.Errorf("tenting: name the host git config directory of the hub at %s: %w", hubPath, err)
+ 	}
+-	return filepath.Join(stateDir, lymdirs.TenterGitDirName, hash), nil
++	return filepath.Join(root, hash), nil
+ }
+ 
+ // ForHostGit returns the Confinement a host git child of the worktree at worktreeRoot runs in.
+diff --git a/internal/tenting/tenting.go b/internal/tenting/tenting.go
+index e8526594a..9839386e3 100644
+--- a/internal/tenting/tenting.go
++++ b/internal/tenting/tenting.go
+@@ -701,6 +701,30 @@ func (c Confinement) GrantsFile() string {
+ 	return filepath.Join(c.ConfigDir, grantsFileName)
+ }
+ 
++// agentPolicyFile is the shipped agent policy, relative to the root of lym's repository.
++const agentPolicyFile = "internal/tenting/agentpolicy/" + grantsFileName
++
++// OutdatedAgentPolicyWayForward returns the way forward of a start under c whose policy is older than the shipped one.
++// It installs the shipped agent policy over the start's grants file and approves it.
++// The grants file is named as the hub's when c has a config directory.
++func (c Confinement) OutdatedAgentPolicyWayForward() string {
++	target := c.GrantsFile()
++	if c.ConfigDir != "" {
++		target = "the hub's " + lymdirs.TenterConfigDirName + "/" + grantsFileName + ", " + target
++	}
++	return "from a host shell, copy " + agentPolicyFile + " of the loomyard repository, at the commit the running lym was built from, " +
++		"to " + target + ", then approve it with " + c.ApproveLine()
++}
++
++// layerLandlock is the layer tenter's `not enforced` line names when the kernel cannot restrict file access.
++const layerLandlock = "landlock"
++
++// LandlockMissing reports whether tenter's `not enforced` line names its landlock layer.
++// Without it the started program writes whatever the user writes, whatever the policy grants.
++func (c Check) LandlockMissing() bool {
++	return slices.Contains(LayerNames(c.NotEnforced), layerLandlock)
++}
++
+ // Check starts tenter under c once from dir, as a session's start from dir would.
+ // It probes guarded and readGuarded from inside it.
+ // A relative path of guarded starts at dir, and each path of readGuarded is absolute.
+diff --git a/internal/tenting/tenting_test.go b/internal/tenting/tenting_test.go
+index c42819d4a..47365cbd7 100644
+--- a/internal/tenting/tenting_test.go
++++ b/internal/tenting/tenting_test.go
+@@ -8,6 +8,7 @@ import (
+ 	"os"
+ 	"path/filepath"
+ 	"slices"
++	"strings"
+ 	"testing"
+ 	"time"
+ 
+@@ -98,6 +99,37 @@ func TestPolicyFingerprint(t *testing.T) {
+ 	})
+ }
+ 
++func TestConfinement_OutdatedAgentPolicyWayForward(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	const hubFile = "the hub's _tenter/grants.yaml"
++	tests := []struct {
++		name      string
++		configDir string
++		wantHub   bool
++	}{
++		{"InAHubItNamesTheHubsGrantsFile", "/hub/_board/_tenter", true},
++		{"OutsideAHubItNamesNoHubFile", "", false},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			confinement := tenting.Confinement{ConfigDir: tt.configDir}
++
++			got := confinement.OutdatedAgentPolicyWayForward()
++
++			if strings.Contains(got, hubFile) != tt.wantHub {
++				t.Errorf("OutdatedAgentPolicyWayForward() = %q; want it to name %q: %v", got, hubFile, tt.wantHub)
++			}
++			for _, part := range []string{confinement.GrantsFile(), confinement.ApproveLine()} {
++				if !strings.Contains(got, part) {
++					t.Errorf("OutdatedAgentPolicyWayForward() = %q; want it to hold %q", got, part)
++				}
++			}
++		})
++	}
++}
++
+ func TestConfinement_Line(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+diff --git a/pattern/PATTERN-strand-broker.md b/pattern/PATTERN-strand-broker.md
+index 3eae281f8..d3aec6b69 100644
+--- a/pattern/PATTERN-strand-broker.md
++++ b/pattern/PATTERN-strand-broker.md
+@@ -1,6 +1,6 @@
+ # PATTERN-strand-broker
+ 
+-A tented process never reaches reed's tmux server.
++A tented process never reaches reed's tmux server, and never writes the code store's git itself.
+ It asks creel's daemon, which runs outside every tent, to start, list, end or relaunch strands, or to run one git operation,
+ for the caller its pane's identity record names.
+ No request carries a key, a command line, an argv or an environment,
+@@ -37,6 +37,27 @@ Rule: The broker answers five requests, `start`, `list`, `end`, `relaunch` and `
+ 
+ Held by `TestDecide` in `internal/strandbroker/decide_test.go`.
+ 
++## The git request
++
++Rule: A `git` request carries one typed operation of a closed set;
++the daemon runs it on the host and answers with git's exit status, standard output and standard error.
++
++- The operations are a stage, with pathspecs relative to the worktree root and all or update mode;
++  a commit, with the message text and the allow-empty switch;
++  and a reset, with the mode and the target commit id the shim resolved.
++- The request carries no argv, environment, config, directory or file name.
++- Its caller text is the commit message and the pathspecs.
++  lym writes the message into a commit object, and hands the pathspecs to `git add` after `--`, run from the worktree root;
++  neither reaches a pane, a shell or a config key.
++- The gated `fabric-merge` kind carries the step and, for `merge-stage`, the paths, which the host stages as a git request's stage;
++  `merge-in` takes no branch from the caller.
++- An exchange that passes the keep-warm cap after the daemon accepted it fails naming `git log` and `git status`
++  to check whether the operation landed before a retry.
++  The shim never falls back to the real git for an operation it forwards.
++- The rules the host applies to an operation, and how it runs it, are `PATTERN-tent-git-writes`'s.
++
++Held by `TestDecide` in `internal/strandbroker/decide_test.go` and `TestClient_SpeaksTheBrokerVerbs` in `internal/strandbroker/client_test.go`.
++
+ ## The join
+ 
+ Rule: A started or relaunched run is held by a detached host runner, and a tented caller joins it and takes it as finished only on the result the runner records.
+@@ -76,6 +97,7 @@ Held by the tmux-tier test below, which drives `lym reed attach` from a tented p
+ Rule: A tent that can reach a tmux socket, reed's socket, or write the broker's guard directories is refused at each launch, revival and code-run confinement.
+ 
+ - The guard directories are creel's hub socket directory, reed's strand identity records and the broker's run directories.
++- The same check refuses a tent that can write the code store, as `PATTERN-tent-git-writes`'s start check states.
+ - A tented process that clears the tent mark reaches for a socket directly and fails on the grant the check refuses.
+ 
+ Held by `TestTentReach` in `internal/shuttleengine/tenterreach_test.go` and `TestConfinement_CheckSockets` in `internal/tenting/sockets_test.go`.
+diff --git a/pattern/PATTERN-tent-git-writes.md b/pattern/PATTERN-tent-git-writes.md
+new file mode 100644
+index 000000000..647096eb3
+--- /dev/null
++++ b/pattern/PATTERN-tent-git-writes.md
+@@ -0,0 +1,153 @@
++# PATTERN-tent-git-writes
++
++A tented session writes the code store's git only through lym:
++a typed operation lym's git shim sends through the strand broker, run on the host in the caller's worktree
++on its own branch above its pushed tip, or a gated lym run of a merge step or Master's report-head reset.
++The tent holds no write grant on the store's `objects`, `refs` or `logs`, so the real git called past the shim fails there.
++The records store, Bolt's common dir, keeps its write grants.
++
++## The shim
++
++Rule: Every LLM session a tented start or revival launches finds lym's git shim first on its PATH;
++code lym runs gets a PATH without it.
++
++- The shim directory lies under the git shim root in lym's per-user state directory, one per lym binary, keyed by its path.
++  Its one script `git` runs that binary's hidden `gitshim` verb.
++  lym writes the script by rename before each tented start, and leaves an equal one in place.
++- The agent policy grants the directory `[read, exec]` through its `git_shim_dir` placeholder, and no grant writes it.
++- Gate tiers, `lym gate test` and `lym gate card-verify` children, verify lines and every other code-run confinement
++  run with each shim directory taken off PATH.
++- The shim is a convenience, never the boundary:
++  a session that calls the real git by its full path skips it, and the grants refuse that git's writes.
++
++Held by `TestGitShimDirs` in `internal/tenting/gitshim_test.go`, `TestForAgent_FillsTheGitShimDir` in `internal/tenting/tenting_test.go`
++and `TestTentAccount` in `internal/shuttleengine/tenter_test.go`.
++
++## The real git
++
++Rule: lym's own git inside a tent is the real git, the first `git` on PATH outside the shim root;
++no `gitexec` spawn reaches a shim.
++
++- The resolver skips every directory under the shim root, whichever binary keys it,
++  and every directory whose `git` opens with the shim script's header.
++- The shim runs the real git through the same resolver.
++
++Held by `TestRealGit_SkipsEveryShimDirectory` in `internal/gitexec/realgit_test.go`
++and `TestRun_NeverStartsAShimDirectorysGit` in `internal/gitexec/realgit_spawn_test.go`.
++
++## Routing and the shim's table
++
++Rule: The shim routes only the session's code store, the common dir `LYM_CODE_STORE` names, compared by resolved real path.
++There it forwards `add`, `commit` and `reset` in closed forms, refuses a closed list of other write forms with a way forward,
++and passes every other subcommand to the real git.
++
++- Every other repository passes through untouched: the records worktree, Bolt, `.scratch/` repositories and test repositories.
++- Forwarded: `add` with pathspecs, `-A` or `-u`;
++  `commit` with `-m` or `-F`, optionally with `-a`, `--allow-empty` or `--no-verify`;
++  `reset` with `--soft`, `--mixed` or `--hard` and an optional commit.
++- Refused on a forwarded subcommand: any other flag, `commit --amend`, a commit with no message or with pathspecs,
++  a pathspec with git's `:` magic, a location option or variable, and an effective directory outside `LYM_WORKTREE`.
++  A hook's `add` into the caller's own admin dir and index is forwarded.
++- Refused outright: the write forms of `branch`, `tag`, `stash`, `worktree`, `notes`, `reflog`, `symbolic-ref`,
++  and of `checkout` or `switch` that create a branch;
++  and `update-ref`, `merge`, `rebase`, `cherry-pick`, `revert`, `am`, `fetch`, `pull`, `push`, `gc`, `repack`, `prune`,
++  and the other writers of objects and refs.
++  The list is a message aid: a write form it misses fails on the grants.
++- The shim rewrites each pathspec relative to the worktree root, reads a `-F` file or standard input itself,
++  and forwards `commit -a` as a stage and then a commit.
++- Before it forwards a commit, it runs the repository's `pre-commit`, `prepare-commit-msg` and `commit-msg` hooks inside the tent;
++  the host runs no hook, and `post-commit` does not run.
++- A `reset` given paths, and every other form that writes only the worktree, the index and the worktree's admin dir, passes through.
++
++Held by `TestRead` in `internal/gitshim/read_test.go` and `TestRun_RunsTheHooksAndForwardsOrPasses` in `internal/gitshim/run_test.go`.
++
++## Placement and rules
++
++Rule: The broker acts only in the worktree the caller's pane identity record names,
++on the pair's own branch read from its slug and the code store's local branches, never from HEAD;
++it refuses every operation in the prime.
++
++- A commit or a ref-moving reset refuses while HEAD is not a symbolic ref to the own branch,
++  or while a merge, rebase, cherry-pick or revert is in progress.
++- A ref-moving reset refuses below the floor: the tip of the branch's origin tracking ref,
++  or its merge base with the parent branch when there is none.
++  It refuses a target that is neither an ancestor of the branch's tip nor in a reflog entry the host wrote under the broker's mark.
++- A reset that moves no ref refuses while HEAD is a symbolic ref to another commit, and a `--soft` reset refuses during a merge.
++- A stage refuses a path that reaches an embedded repository or a gitlink, and a pathspec outside the worktree.
++- A session with no pane identity record, such as an operator's `lym claude run` or `lym claude login` under tenter, is not placed;
++  the broker refuses it, and such a session commits from a host shell.
++
++Held by `TestDecide` in `internal/strandbroker/decide_test.go`.
++
++## Host execution
++
++Rule: The host runs each operation through `fabricengine`'s verbs on the own branch, named with its old tip;
++no host git follows the worktree's HEAD.
++
++- Commits and ref moves are plumbing outside every confinement:
++  `commit-tree` with its parents named, and `update-ref` by compare-and-swap with the common dir as git dir.
++  Each move writes a reflog entry under the broker's mark.
++- Git that reads or writes the worktree or its index runs under the host git policy, `internal/tenting/hostgitpolicy/grants.yaml`,
++  read from its config directory under `tenter-git` in lym's per-user state directory, one per hub.
++  It grants no write on the store's `refs` or `logs`, and no network.
++  While that policy is missing or not approved, each operation refuses with nothing changed, naming the copy and `lym tenter approve`.
++- A stage runs `git add` against a private copy of the index in a stage directory under `lym-host`,
++  and refuses a gitlink under its pathspecs before and after the add.
++- The host opens a file the tent can write without following a link, and takes only a regular file.
++- A ref-moving reset takes the push round lock and the remote-refs lock without waiting,
++  then reads the floor and origin's tip of the branch again before its swap.
++
++Held by `TestHostGitRequest_ActsOnTheOwnBranchFromItsFacts` in `internal/fabricengine/broadhostgitrequest_linux_test.go`,
++`TestHostGit_RunsEachOperationOnTheOwnBranchUnderThePolicy` in `internal/fabricengine/broadhostgit_linux_test.go`,
++`TestOwnBranchPlumbing` in `internal/gitrepo/ownbranch_integration_test.go`
++and `TestForHostGit` in `internal/tenting/hostgit_test.go`.
++
++## The grants
++
++Rule: The shipped agent policy, `internal/tenting/agentpolicy/grants.yaml`, grants no write on the code store's `objects`, `refs` or `logs`;
++the worktree's own admin dir stays writable, so the index and HEAD stay the session's.
++
++- The policy parses to the same policy as tenter's `cli/testdata/lym-agent/grants.yaml` at the tenter version `go.mod` requires,
++  so tenter's escape tests prove it.
++- The records store keeps its write grants.
++- In the prime the grant on the checkout's git dir covers the common dir, which is why no session starts tented there.
++
++Held by `TestAgentPolicy_GrantsNoWriteOnTheCodeStore` and `TestAgentPolicy_MatchesTenterLymAgentTestData`
++in `internal/tenting/agentpolicy_test.go`,
++and `TestAgentPolicy_ATaskSessionWritesItsIndexAndNoRefOfTheCodeStore` in `internal/tenting/agentpolicy_hub_linux_test.go`.
++
++## The start check
++
++Rule: A tented launch, revival or code run is refused while its tent can write the code store's `objects`, `refs` or `logs`,
++the git shim root or the root of the host git policies;
++the refusal names the shipped agent policy's copy over the start's grants file and `lym tenter approve` as the way forward.
++A tented launch or revival in the prime is refused whatever the probes find, and however tenter's check start fails,
++naming the host shell or `shuttle.tenting` off.
++
++- Where tenter reports its landlock layer not enforced, neither refusal applies.
++- A code run in the prime starts no session and is not refused.
++
++Held by `TestTentReach` in `internal/shuttleengine/tenterreach_test.go`.
++
++## lym's own writes
++
++Rule: A lym verb that writes the code store inside a tent refuses before any code-store write, naming the host shell,
++reaches the host as a gated run, or writes none.
++
++- A merge task writer's `lym fabric merge-in`, `merge-stage`, `merge --continue` and `merge --abort` run as the gated kind `fabric-merge`,
++  and Master's `lym webster reset --to report-head` as `webster-reset`; each acts on the own branch alone.
++- Every other `lym fabric` verb that writes the code store refuses when the repository it acts on is `LYM_CODE_STORE`,
++  whatever the role, so a hardener's sandbox hubs still run.
++- A tented `MergeTree` writes its trees into a private object directory,
++  and `lym beam ready` and `lym beam merge-parent` take no fetch.
++
++Held by `TestSandboxedRoleGuard` in `internal/fabriccli/roleguard_test.go`,
++`TestHostMerge_StepsActOnTheOwnBranchOnly` in `internal/fabricengine/broadhostmerge_linux_test.go`,
++`TestResetForTent_MovesOnlyTheOwnBranch` in `internal/webstercli/hostreset_test.go`
++and `TestMergeTree_InsideATentLeavesTheStoreUnchanged` in `internal/gitrepo/merge_integration_test.go`.
++
++## End to end
++
++`TestSmokeTentedGitReachesTheHostThroughTheShim` in `internal/creelcli/smoke_broker_gitshim_test.go` holds a tented session's git
++on a real reed server and creel daemon,
++and `TestSmokeTentedMergeTaskRunsItsStepsOnTheHost` in `internal/creelcli/smoke_broker_hostruns_test.go` holds the two gated kinds.
