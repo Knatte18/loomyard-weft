@@ -4,7 +4,7 @@
 
 ## Seen
 
-A gate farm today is a separate server, `lymfarm`, that a hub's machine pairs with once over SSH (`docs/gate-farm.md`):
+A gate farm today is `lym farm serve` (ea21839df), a server that a hub's machine pairs with once over SSH (`docs/gate-farm.md`):
 the hub installs and starts it on the farm machine, and the farm dials back to the hub's listener.
 A machine that takes no inbound connection sets `gate.farm.transport: ssh`,
 and its own SSH session's reverse forward carries the farm's dial, so only outbound SSH leaves it.
@@ -17,7 +17,7 @@ The same `lym` binary runs on each of the operator's machines, OSL46, Septim and
 and each can reach the others over SSH, so they trade data and run work for each other (operator, 2026-12-14):
 
 - `lym` is the one binary, and it does everything: a machine that is only a farm, such as Septim, runs `lym` too.
-  Task lym-farm-serve folds `lymfarm` into `lym` as a first step.
+  The first step is built: `lymfarm` is folded into `lym` (ea21839df).
 - Every machine that runs `lym` and actively joins the cluster offers its hardware to the others.
   A machine can opt out of serving.
 - Each hub sets whether its gates may run off its local machine.
@@ -29,11 +29,12 @@ and each can reach the others over SSH, so they trade data and run work for each
 - A machine that is only a farm keeps a window open that shows which machine and hub runs which gate on it, and how far each has come.
 - Every machine can be a farm for the others, a hub's machine too:
   Neve can run OSL46's gates, and OSL46 Neve's.
-- Every linked machine runs the same `lym` version, deployed from Neve over the links; tasks release-sign-install and farm-release-swap build that.
+- Every linked machine runs the same `lym` version, deployed from Neve over the links.
+  The signed release and a receiver's verified install are built (2a08bab77); task farm-release-swap builds the farm's side.
 - Two machines work together only after each has approved the other, and each states what it accepts from a peer:
   which kinds of work, which hubs, and what limits on load.
 
-The hub view's gate-runs panel, not yet built, leaves out the tier runs other machines send to this machine;
+The hub view's gate-runs panel (a8402fdcd) leaves out the tier runs other machines send to this machine;
 those rows wait for this work (hub view decision record, Out, 2026-12-14).
 
 Slack links the machines too, and works whether or not SSH reaches between them:
