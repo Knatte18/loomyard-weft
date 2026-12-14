@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T07:26:36Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T07:29:24Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## farm-throttle-switch
+
+- 12-14 07:29 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F3: option (a). While a throttle holds, this machine's runs reach the throttled farm in slot-lock order, not by farm priority, and the farm weighing does not count lock waiters; the board entry asks only for one slot and -p=2 while a throttle holds, so priority-ordered lock waiters would add work beyond its goal. The fixer states this behaviour in the holdThrottleSlot doc comment and in the throttle section of docs/gate-farm.md. The round's verdict is CONTINUE anyway: F1 and F2 are fixed and need a re-review.
+- 12-13 19:51 run-start by ly:DOBBY: started the run's first pass
+- 12-13 19:51 board-write by ly:orch: changed T3 farm-throttle-switch: released, status draft → none
+- 12-13 19:51 board-write by ly:orch: created T3 farm-throttle-switch (task)
 
 ## sampler-start-at-once
 
@@ -84,12 +91,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-13 19:52 board-write by ly:orch: changed E2 board-page-farm-state: body, depends_on, title
 - 12-13 19:51 board-write by ly:orch: created E2 board-page-farm-state (note)
-
-## farm-throttle-switch
-
-- 12-13 19:51 run-start by ly:DOBBY: started the run's first pass
-- 12-13 19:51 board-write by ly:orch: changed T3 farm-throttle-switch: released, status draft → none
-- 12-13 19:51 board-write by ly:orch: created T3 farm-throttle-switch (task)
 
 ## harness-gap-survey
 
