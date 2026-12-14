@@ -3,6 +3,11 @@
 The important events of the 24 hours up to 2026-12-14T12:33:22Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
+## U1 release-trust-hand-steps
+
+- 12-14 12:33 board-write by ly:triage: changed U1 release-trust-hand-steps: triage_skip, because triage of U1 release-trust-hand-steps: skip rule for a note that needs manual operator input and work on other machines
+- 12-14 12:33 board-write by ly:orch: created U1 release-trust-hand-steps (note)
+
 ## T3 farm-two-machine-builds
 
 - 12-14 12:33 board-write by operator: removed T3 farm-two-machine-builds
@@ -35,10 +40,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## T10 farm-release-swap
 
 - 12-14 12:33 board-write by ly:orch: changed T10 farm-release-swap: depends_on
-
-## U1 release-trust-hand-steps
-
-- 12-14 12:33 board-write by ly:orch: created U1 release-trust-hand-steps (note)
 
 ## tent-git-grants-drop
 
