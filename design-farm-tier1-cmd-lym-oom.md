@@ -2,7 +2,7 @@
 
 `farm-tier1-cmd-lym-oom` · Task · bug, farm, gate, dotnet
 
-Depends on: [`farm-two-machine-builds`](design-farm-two-machine-builds.md), [`scoped-gates-miss-breaks`](design-scoped-gates-miss-breaks.md)
+Depends on: [`farm-release-swap`](design-farm-release-swap.md), [`scoped-gates-miss-breaks`](design-scoped-gates-miss-breaks.md)
 
 Imported from [issue #457](https://github.com/Knatte18/loomyard/issues/457).
 

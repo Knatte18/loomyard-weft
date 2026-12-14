@@ -1,6 +1,6 @@
 # Deploy each lym build from Neve to every linked machine
 
-`farm-two-machine-builds` · Task · sketch, farm, gate · running · Raddle-Write
+`farm-two-machine-builds` · Task · sketch, farm, gate · done
 
 Decision record: [Sketch](decision-farm-two-machine-builds.md)
 

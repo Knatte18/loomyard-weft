@@ -2,7 +2,7 @@
 
 `farm-rust-support` · Task · enhancement, farm, gate
 
-Depends on: [`farm-two-machine-builds`](design-farm-two-machine-builds.md), [`farm-tier1-cmd-lym-oom`](design-farm-tier1-cmd-lym-oom.md), [`scoping-whole-tree-tier2`](design-scoping-whole-tree-tier2.md), [`scoped-gates-miss-breaks`](design-scoped-gates-miss-breaks.md)
+Depends on: [`farm-release-swap`](design-farm-release-swap.md), [`farm-tier1-cmd-lym-oom`](design-farm-tier1-cmd-lym-oom.md), [`scoping-whole-tree-tier2`](design-scoping-whole-tree-tier2.md), [`scoped-gates-miss-breaks`](design-scoped-gates-miss-breaks.md)
 
 ## Seen
 
