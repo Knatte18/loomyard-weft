@@ -1,6 +1,6 @@
 # Require tenter's harden-confinement release and keep the agent policy in parity
 
-`tenter-harden-bump` · Note · enhancement, shuttle
+`tenter-harden-bump` · Task · enhancement, shuttle · draft
 
 ## Seen
 
