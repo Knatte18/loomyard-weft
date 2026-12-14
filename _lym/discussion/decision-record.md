@@ -29,3 +29,9 @@ its notes go as one line once it ends.
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-06091a -->
+- Ruled by arbiter on 2026-12-14, on finding F2, at round 1 at Code-Bouncer of run triage-intake-note-quiet: Option (b), narrowing the wait. Under the board entry's dated operator line, an ordinary run's note goes to triage at once under immediate. Only a filer task whose run profile is driver (runprofile.DriverProfile) sets FiledByRun and FilerInFlight and waits for that run. Read the profile from the filer's board entry, falling back to the recipe's default profile, or from the run's own usage record. The intake agent's notes still wait for its conclusion. Update the tests, docs/overview.md, README.md, contracts/orchrole/role-triage.md and the beam-triage-filer-wait flag text so that they say only a driver run's notes wait.
+<!-- /lym:ruling arbiter-r1-06091a -->
