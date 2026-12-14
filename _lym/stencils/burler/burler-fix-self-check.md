@@ -9,7 +9,7 @@
      {{.lens_list}} is the fixer fan's lenses as one bullet per lens in fan order;
      {{.lens_report_path}} is the path each fork's report is saved at;
      and {{.lens_report_spec_path}} is the deployed spec of that report's format.
-lym-stencil: sha256=281d619003a72585c1231c3a6f8f3509df00e9fbf5a7d7847e8d964ba4010b7a build=bbd918bc89c4c8372926878b5f33261300e96fdc time=2026-12-13T18:19:31Z -->
+lym-stencil: sha256=79b0ac75d3b8126ab58d664146f1fa0f3c721265bbce63f0cedc22a73129afce build=7629bfb8451b314ee3c99074de0e0b639b1629c9 time=2026-12-14T12:10:03Z -->
 ## Self-check of your fix by forks (BLOCKING — after every fix, before the fixer-report)
 
 Once every finding has its disposition and every change is made, and before you write the fixer-report, run this procedure once.
@@ -66,6 +66,10 @@ Copy these lines verbatim into every fork's prompt, ahead of its lens text.
   and ahead of any loop, `if`, `case`, `{` group, function, here-document or new `IFS` value.
   A later word of the command that is the variable's name alone or starts with `NAME=` forgets it,
   so pick a name no later word uses.
+  Reach a throwaway repository only through `git -C`:
+  a git write under `--git-dir` or `--work-tree` breaks this rule even when it names a throwaway repository,
+  since under `--git-dir` alone git takes the directory it runs in as the working tree,
+  and under `--work-tree` alone it finds the repository from that directory but works on the files of the named tree.
 - Before you return, remove each throwaway repository you created with `rm -r` on its literal path, since an `rm` on a path built from a variable is refused,
   and name each one you created in your report.
 - Return your findings only as your final message, each with a severity (`BLOCKING`, `MEDIUM` or `LOW`, as the rubric defines them), the changed text it concerns, a one-line summary and the evidence, and start it with the list your lens asks for, if it asks for one; return "no findings" when you have none.
