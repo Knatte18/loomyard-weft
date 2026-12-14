@@ -36,9 +36,11 @@ A machine record that cannot be read gives one entry with no shortname and no pa
 The engine is handed `ConfigDirs` and never a `lymcwd.Location`, so `internal/hubview` never imports `lymcwd`.
 
 `TestListHubs` is tier1, since it builds `hubforge` hubs, each cloned under `hubforge.TestShortname`.
-It gives each its own shortname with `fabricengine.WriteShortname` before recording it, then writes a test machine record under a temporary state directory with `Records.Record`:
-hub A as `one`, hub B as `two`, one stale entry whose path does not exist, a recorded hub directory holding only a Bolt shortname record `bad` so no prime resolves from it,
-and a fourth `hubforge` hub D rewritten to `one`, the first hub's shortname; a third `hubforge` hub C, as `three`, is handed only.
+It writes each one's Bolt shortname with `fabricengine.WriteShortname`, then writes a test machine record under a temporary state directory with `Records.Record`,
+in this order: hub A as `one`, hub B as `two`, a recorded hub directory holding only a Bolt shortname record `bad` so no prime resolves from it,
+a fourth `hubforge` hub D, whose Bolt record is written to `one`, the first hub's shortname, before D is recorded under `one`,
+and last one stale entry whose path does not exist, since a later `Record` would drop it.
+A third `hubforge` hub C, as `three`, is handed only.
 It serves `listHubs` through `hubview.NewServer` and `httptest` and asserts:
 the `hubs` panel lists the four live `hubforge` hubs' paths, and the unreadable hub's block shows `PrimeOfHub`'s cause while the others render;
 the picker lists A and D with both paths, and `/h/one` answers 409 naming exactly those two;

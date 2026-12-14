@@ -46,6 +46,7 @@ The cookie's name carries the port because a browser sends a `127.0.0.1` cookie 
 The static files and the stylesheet route need the cookie too: `auth.html` loads `/static/auth.js` from the server's own origin after the 200 that set the cookie, so a `Strict` cookie goes with that same-site request.
 Every POST needs an `Origin` equal to `http://127.0.0.1:<port>`, an absent one included, else 403 naming that a write comes only from the server's own page.
 Each request that passes the cookie check stamps the server's last authorized request, which `lastRequest` returns for the idle exit.
+`NewServer` sets that time to `Now()`, so the idle bound runs from the server's start, a re-exec'd image's own included.
 What this lets through is bounded as D2's Bound says: a same-user process that reads the owner-only state file holds the token, and only tenting keeps a run's agent from the loopback address.
 
 Routes:
@@ -53,27 +54,37 @@ Routes:
   and `templates/auth.html`, a page on the server's own origin carrying `<meta name="lym-next" content="/h/<shortname>">` and `<script src="/static/auth.js">`, which replaces the location with that URL.
   The cookie is set on a 200 page rather than a redirect, since a `Strict` cookie is not sent on a navigation a `file://` page started (Constraints).
 - `GET /` redirects 302 to `/h/<shortname>` of the first hub in `ListHubs` order that has a shortname and no `Cause`; with none it answers a page listing the hubs' causes and naming `lym view open` run from a hub's worktree as the way forward.
-- `GET /h/<shortname>` redirects to the hub's first layout, at `/h/<shortname>/l/<layoutSegment>`. When two live hubs read the shortname it answers 409 with `templates/refusal.html`, naming both paths
-  and the way forward `hubregistry`'s `Lookup` gives: remove the extra clone, since a recorded shortname never changes. An unknown shortname is 404 naming `/` as the way to the hubs.
-  A hub with a `Cause` answers 422 with the refusal page showing the cause and its way forward, and every other hub's pages render.
+- Every `/h/<shortname>...` route first resolves the shortname through one lookup, which answers these before the route's own work:
+  an unknown shortname is 404 naming `/` as the way to the hubs;
+  two live hubs reading the shortname are 409 with `templates/refusal.html`, naming both paths
+  and the way forward `hubregistry`'s `Lookup` gives: remove the extra clone, since a recorded shortname never changes;
+  a hub with a `Cause` is 422 with the refusal page showing the cause and its way forward, and every other hub's pages render.
   The input reaching the 409 is a handed hub, or a second recorded clone, whose Bolt record reads a shortname another live hub reads.
+- `GET /h/<shortname>` redirects to the hub's first layout, at `/h/<shortname>/l/<layoutSegment>`.
 - `GET /h/<shortname>/l/<layout>`: reads the hub's layouts through `viewconfig.LoadConfig(hub.ConfigDirs)` on each request and finds the layout whose `layoutSegment` is `<layout>`; an unknown layout is 404 naming the hub's first layout.
   A config that does not read answers 422 naming the key `view.layouts`, the error and the way forward to change it with `lym config view` from the prime.
   A layout `validateLayout` refuses answers 422 with the refusal page naming the layout, tile, panel, size and `view.layouts`, while the hub's other layouts still render.
   Otherwise it answers `templates/frame.html`: the header with one tab per layout, its name as the config gives it and each a plain link, and the hub picker listing every live hub with a shortname, two of one shortname each with its path;
-  `<link>`s to `/static/view.css` and to the layout's stylesheet; `<script src>`s to `/static/htmx.min.js` and `/static/view.js`;
-  the meta tag `<meta name="htmx-config" content='{"includeIndicatorStyles":false,"allowEval":false,"responseHandling":[...]}'>`
-  whose `responseHandling` swaps 409 and 422 besides htmx 2's default entries (204 no swap, other 2xx and 3xx swap, 4xx and 5xx error);
-  one element per tile with class `tile-<index>`, whose `hx-get` names the panel route with the tile's size and the page's query, `hx-trigger="load, every 5s"` from `panelRefresh`;
+  in its `<head>`, `<link>`s to `/static/view.css` and to the layout's stylesheet and `<script src>`s to `/static/htmx.min.js` and `/static/view.js`,
+  none in the body, since htmx runs the scripts of a body it swaps in;
+  the meta tag `<meta name="htmx-config" content='{"includeIndicatorStyles":false,"allowEval":false,"responseHandling":[...]}'>`,
+  whose `responseHandling` htmx reads in order, taking the first entry that matches:
+  409 and 422 with `swap` true and no `error`, then htmx 2's defaults (204 no swap, `[23]..` swap, `[45]..` no swap and error);
+  one element per tile with class `tile-<index>`, with `hx-trigger="load, every 5s"` from `panelRefresh`,
+  whose `hx-get` names the panel route `/h/<shortname>/p/<panel>?l=<layout>&w=<cols>&h=<rows>` followed by the page's query;
   and a hidden line, `<p id="gone" hidden>`, naming `lym view open`. No element carries a `style` or `hx-on` attribute.
 - `GET /h/<shortname>/s/<layout>.css` answers `layoutStylesheet` as `text/css`.
-- `GET /h/<shortname>/p/<panel>?w=<cols>&h=<rows>` renders the panel at that size with the page's query, refusing 422 a size below its smallest or a panel `panels()` lacks, naming the panel's smallest size or the known panels.
+- `GET /h/<shortname>/p/<panel>?l=<layout>&w=<cols>&h=<rows>` renders the panel at that size, refusing 422 a size below its smallest or a panel `panels()` lacks, naming the panel's smallest size or the known panels.
+  The handler moves `l`, `w` and `h` into `PanelRequest`'s `Layout` and `Size` and hands every other parameter on as `Query`.
 - `GET /static/<file>` answers the embedded files of `static/`.
 - `POST /hubs` with a form field `path`: `CheckHub` resolves it or the answer is 422 naming its cause; a path already held counts once; the list goes to `HandedChanged`, and the answer is 204.
   This lets a token holder add a hub path to the list, and the path passes only when a prime resolves from it and its Bolt record reads a shortname (D3).
 
 Static files: `htmx.min.js` is htmx 2.0.4 vendored whole from `https://unpkg.com/htmx.org@2.0.4/dist/htmx.min.js`, its Zero-Clause BSD notice in `htmx.LICENSE`;
-`view.js` listens for htmx's `htmx:sendError` and `htmx:responseError` and, once a refresh fails, removes `hidden` from `#gone`, so a page whose server ended names `lym view open` (D1);
+`view.js` listens on `document` for htmx's `htmx:sendError` and `htmx:responseError` and, once a refresh fails, removes `hidden` from `#gone`,
+so a page whose server ended names `lym view open` (D1);
+it also listens for `htmx:afterRequest` and, when `detail.successful` is true, sets `hidden` on `#gone` again,
+so a refresh that fails while a re-exec has the listener closed leaves no line behind;
 `auth.js` reads `lym-next` and calls `location.replace`;
 `view.css` is the dark frame of `docs/design/gui/spec.md`, a 12-column grid with rows of 100 px. No Node build step.
 Pages render through `html/template`, so a path or cause is escaped.
@@ -84,7 +95,9 @@ Its rows: a request without the cookie is 401, one with another Host 421, a POST
 `/auth` with the right token sets an `HttpOnly`, `SameSite=Strict` cookie named `lym_view_<port>` and answers 200 with the page whose meta names `/h/<shortname>`, and with a wrong one 401;
 `GET /` redirects to the first hub without a `Cause`, skipping one with a cause listed before it;
 the layout page `/h/<shortname>/l/now` carries `<p id="gone" hidden>` naming `lym view open` and the `view.js` script tag,
-and its `htmx-config` meta tag decodes to `includeIndicatorStyles` false, `allowEval` false and a `responseHandling` that swaps 409 and 422;
+and its `htmx-config` meta tag decodes to `includeIndicatorStyles` false, `allowEval` false and a `responseHandling`
+whose first entry matching 409, and first matching 422, has `swap` true;
+`/h/<shortname>/l/now?hubs=unreadable` renders the tile's `hx-get` carrying `hubs=unreadable`;
 every response of the run carries the exact CSP, `no-store` and `nosniff` and no `Access-Control-Allow-Origin`;
 every HTML body of the run holds no `style` attribute, `<style>` element, inline `<script>` without `src`, or `hx-on`;
 and `POST /hubs` with a path `CheckHub` accepts reaches `HandedChanged` once, a repeat adding nothing.

@@ -32,15 +32,21 @@
 The engine never imports `internal/lymcwd`, per PATTERN-cwd-resolution: the CLI layer resolves each prime and hands these fields.
 `Size` is a tile's `Width` and `Height` in grid cells.
 `Panel` is the interface every panel implements, one template and one handler: `Smallest() Size` and `Render(w io.Writer, request PanelRequest) error`;
-`PanelRequest` carries the page's `Hub`, every live `Hub` (`Hubs`), the tile's `Size` and the page's query, so a panel's filter and sort ride the URL with `hx-push-url`.
+`PanelRequest` carries the page's `Hub`, every live `Hub` (`Hubs`), `Layout` (the page's layout segment),
+the tile's `Size` and `Query`, so a panel's filter and sort ride the URL with `hx-push-url`.
+`Query` is the page's query, without the panel route's own parameters.
 `Hub.ConfigDirs` is a `configengine.Dirs` whose `Board` names the hub's Bolt checkout, as `fabricengine.ConfigDirs` of the prime sets it; a hub with a `Cause` carries a zero `ConfigDirs`, which no route reads.
 `panels()` is the one registry of panels by name; this part registers `hubs` alone.
 `panelRefresh` is the five seconds a panel's `hx-get` refreshes on, rendered as `every 5s` by the frame.
 
 `hubsPanel` lists every live hub, whatever the page's hub: one block per hub with its shortname, path and, when `Cause` is set, the cause on one line, while every other block renders.
 Its smallest size is 3×2. Its markup is `templates/hubs.html`, an embedded `html/template` file whose elements carry no `style` attribute, since D2's CSP admits none.
-Its filter is D4's filter through the URL: two links, all hubs and the hubs that cannot be read (`?hubs=unreadable`), each carrying `hx-get` on the panel's route with the filter and `hx-push-url` naming the page's URL with it,
-so the filter rides the page's URL and a bookmark keeps it; the panel reads the filter from the page's query and lists only the hubs with a `Cause` under it.
+Its filter is D4's filter through the URL: two links, all hubs and the hubs that cannot be read.
+Each link carries `hx-get` of the page's own URL, `/h/<shortname>/l/<layout>`, built from `Hub` and `Layout`,
+with `?hubs=unreadable` for the unreadable filter and no query for all hubs, and `hx-target="body"` and `hx-push-url="true"`.
+The server renders the frame again, so every tile's `hx-get` carries the filter and each later refresh keeps it,
+and a bookmark keeps it too.
+The panel reads the filter from `Query` and lists only the hubs with a `Cause` under it.
 A hub with no shortname, which stands for a machine record that cannot be read, shows as a block with its cause alone.
 D5's counts, run lines and inbox count are hub-view-now's and stay out.
 
@@ -60,7 +66,7 @@ so tile placement needs no `style` attribute (D2).
 rows with a tile below its panel's smallest size, an unknown panel, and a tile past the 12th column are each refused with a message naming the layout, the tile, the panel and `view.layouts`,
 and a config holding one such layout beside a good one refuses the bad one alone.
 A subtest of its own asserts `layoutStylesheet` of a two-tile layout gives the two classes with their exact grid lines,
-and another renders `hubsPanel` with the `unreadable` filter over one hub with a `Cause` and one without, asserting the first listed alone and the filter links carrying `hx-push-url`.
+and another renders `hubsPanel` with the `unreadable` filter over one hub with a `Cause` and one without, asserting the first listed alone and the exact `hx-get`, `hx-target` and `hx-push-url` values of the filter links.
 It adds under 0.1 seconds to one tier0 run.
 `testmain_test.go` is untagged and runs the package through `tmuxkit.Main`, per PATTERN-test-isolation.
 `doc.go` states the package's place: the machine-wide hub view's engine, handed hubs by the CLI layer, never importing `lymcwd`, and the panel model.

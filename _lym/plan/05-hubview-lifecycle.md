@@ -53,10 +53,12 @@ by `hardenFile`, declared per platform in `owneronly_other.go` and `owneronly_wi
 `KeepIdentity` lets a fresh serve keep the previous token; a process that sets `ReexecEnv` to get it already reads that token in the owner-only state file, so it lets through nothing D2's bound does not.
 `Run`:
 1. Takes `server.lock` within `LockWait`; a held lock returns `ErrRunning`, having written nothing. The input is a second `lym view serve` while one runs.
-2. Reads the previous `State`. A fresh serve keeps the handed paths that pass `CheckHub`, drops every path marked `Dev`, keeps `DevDir` and `DevPorts`, and draws a new token;
-   with `KeepIdentity` it keeps the token too. Only then does it write the state file, so a hub reached only through `open` stays listed across an idle exit.
+2. Reads the previous `State` and writes nothing. A fresh serve keeps the handed paths that pass `CheckHub`, drops every path marked `Dev`, keeps `DevDir` and `DevPorts`, and draws a new token;
+   with `KeepIdentity` it keeps the token too.
 3. Binds `127.0.0.1` on the previous `Port` when it is free and not one of `DevPorts`, otherwise on a free port that is not one of them, so a server without dev mode never binds a dev-mode server's port.
-   It never binds any other address. It writes `PID`, `Token` and `Port` to the state file and logs its pid to `Log`.
+   It never binds any other address. It then writes the whole record once, `PID`, `Token`, `Port`, the kept `Hubs`, `DevDir` and `DevPorts`, and logs its pid to `Log`.
+   No write precedes the bind, so the file never names a new token before its port is bound,
+   and a hub reached only through `open` stays listed across an idle exit.
 4. Serves `NewServer` with `HandedChanged` rewriting the state file's `Hubs`.
 5. Runs `watchServer`, the one unbounded wait: it wakes on `After` from one second, doubling to eight while no authorized request came since its previous wake, back to one second on one.
    Each wake calls `CheckBinary`; its `beforeExec` sets `ReexecEnv` through `Setenv`, writes the state file, and closes the listener, the HTTP server and the lock,
@@ -70,7 +72,8 @@ by `hardenFile`, declared per platform in `owneronly_other.go` and `owneronly_wi
 The server is no run's process and no hub's, so it registers in no `runproc` directory; its state file is its record.
 This part holds no action, so the hold of the re-exec and the idle exit on actions in flight, and the closing 409, stay hub-view-actions'.
 
-`cmd/lym/daemonwakeups_test.go`'s `unboundedWaitFiles` lists the file holding `watchServer`, and `pattern/PATTERN-daemon-wakeups.md`'s Unbounded waits gain its bullet:
+`Run` and `watchServer` live in `internal/hubview/run.go`.
+`cmd/lym/daemonwakeups_test.go`'s `unboundedWaitFiles` gains `internal/hubview/run.go`, and `pattern/PATTERN-daemon-wakeups.md`'s Unbounded waits gain its bullet:
 the hub view's watch loop in `internal/hubview`, from one second doubling to eight while no authorized request comes, each wake checking whether the binary was replaced and whether the idle bound passed; it spawns nothing.
 `doc.go` gains the lifecycle.
 
@@ -78,11 +81,12 @@ the hub view's watch loop in `internal/hubview`, from one second doubling to eig
 no row touches the process environment, so its subtests stay parallel. Its rows:
 a fresh serve over a state file naming a handed path `CheckHub` accepts, one it refuses and one marked `Dev` keeps the first alone, draws a new token and writes the file owner-only;
 a second `Run` while the first holds the lock returns `ErrRunning`;
-a `CheckBinary` that calls `beforeExec` leaves the state file with the same token and port and records `ReexecEnv` through `Setenv`, and a following `Run` with `KeepIdentity` serves on that port with that token;
-a `CheckBinary` that calls `beforeExec` and then `failed` makes `Run` return that error with the lock free;
+a `CheckBinary` that calls `beforeExec` and then `failed` makes `Run` return that error with the lock free,
+with `ReexecEnv` recorded through `Setenv` and the state file holding the same token and port,
+and a following `Run` with `KeepIdentity` serves on that port with that token;
 a previous port listed in `DevPorts` is not bound;
 `WriteLauncher` writes a file of mode 0600 whose target is exactly `http://127.0.0.1:<port>/auth?token=<token>&hub=<shortname>`;
-and the server ends once the fake clock passes `IdleBound` with no authorized request.
+and the server ends once the fake clock, started at the server's build, passes `IdleBound` with no authorized request.
 It adds under 2 seconds to one tier0 run.
 
 **ImpactSummary:** Adds one lymdirs name, one listed wait file and two PATTERN background bullets; the new lifecycle has no caller until the CLI mounts it.
