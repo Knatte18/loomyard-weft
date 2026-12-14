@@ -3,8 +3,9 @@
 The important events of the 24 hours up to 2026-12-14T12:01:16Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T2 machine-setup-helper
+## machine-setup-helper
 
+- 12-14 12:01 run-start by ly:DOBBY: started the run's first pass
 - 12-14 12:01 board-write by ly:orch: changed T2 machine-setup-helper: handle S1 → T2, kind note → task, recipe none → raddle, released
 - 12-14 12:01 landing by ly:DOBBY: machine-setup-helper: the motif run landed and left its entry a Sketch, which runs only once promoted; lym board get machine-setup-helper shows it
 - 12-14 12:00 board-write by operator: changed S1 machine-setup-helper: handle T8 → S1, kind task → note, labels, profile light → none, recipe motif → none, status running · Discussion-Bouncer → none
