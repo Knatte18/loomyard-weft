@@ -6744,3 +6744,4 @@
 {"time":"2026-12-14T12:01:16.294117729Z","id":"bf874a993ea8937e","machine":"neve","actor":"ly:orch","handle":"T2","slug":"machine-setup-helper","kind":"board-write","what":"changed T2 machine-setup-helper: handle S1 → T2, kind note → task, recipe none → raddle, released","why":""}
 {"time":"2026-12-14T12:01:16.990232772Z","id":"44bf1f8bfa6ee874","machine":"neve","actor":"ly:DOBBY","slug":"machine-setup-helper","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-14T12:01:40.156251644Z","id":"acd19b81582afc15","machine":"neve","actor":"ly:AUTONOMY","kind":"settle","what":"mailed ly:orch the notice item with its info instruction","why":"the info verdict of the item's row","class":"lym-settle"}
+{"time":"2026-12-14T12:01:58.55561771Z","id":"3d5c9448be4c2dca","machine":"neve","actor":"ly:orch","handle":"F1","slug":"tent-records-git-via-broker","kind":"board-write","what":"changed F1 tent-records-git-via-broker: depends_on","why":""}
