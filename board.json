@@ -305,6 +305,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\nlang-rust-row (0a0c9b06d) left the `rust` row on the `whole` scope kind, so a computed, `--base` or `--card` gate call runs every tier whole.\n\n## Build\n\nScope a Rust tier run to the crates a change touches and those depending on them, read from `cargo metadata`.\n\n- Add a scope kind for it in `internal/gatecli/scopekind.go` and name it in the `rust` row.\n- Update the Rust preset's tier command to take the targets, and `docs/rust-hub.md`.\n\n## Not in this task\n\nScoping by plan glyphs, as Go's scoper does, waits on a Rust grammar in quarry.\nThe `rust` row names no glyph alphabet, since quarry parses no Rust.\n",
+      "status": "starting · Worktree-Create",
       "created": "2026-12-14T12:02:15Z",
       "revised": "2026-12-14T13:48:40Z",
       "released": "2026-12-14T12:03:58Z",

@@ -1,6 +1,6 @@
 # Narrow Rust gate scope by cargo metadata
 
-`rust-gate-scope-narrowing` · Task · enhancement, gate, quarry
+`rust-gate-scope-narrowing` · Task · enhancement, gate, quarry · starting · Worktree-Create
 
 Depends on: [`scoping-whole-tree-tier2`](design-scoping-whole-tree-tier2.md)
 
