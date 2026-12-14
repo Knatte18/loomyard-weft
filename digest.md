@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T14:22:25Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T14:23:05Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## farm-tier1-cmd-lym-oom
 
+- 12-14 14:23 settle by ly:AUTONOMY: batched the held-turn notice #8086 of ly:farm-tier1-cmd-lym-oom:fixer, because an answerer works on its question #8085
 - 12-14 14:22 settle by ly:AUTONOMY: started an answerer for question #8085 from ly:farm-tier1-cmd-lym-oom:fixer, because the answerer-start row gives lym the start at the run's level
 - 12-14 14:11 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-14 14:11 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
