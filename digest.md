@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T13:58:20Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T13:58:21Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T1 rust-gate-plan-glyphs
+
+- 12-14 13:58 board-write by ly:orch: changed T1 rust-gate-plan-glyphs: depends_on, handle E3 → T1, kind note → task, status none → draft
+- 12-14 13:11 board-write by ly:orch: changed E3 rust-gate-plan-glyphs: body
+- 12-14 13:11 board-write by ly:orch: changed E3 rust-gate-plan-glyphs: body, depends_on
+- 12-14 12:04 board-write by ly:orch: changed E3 rust-gate-plan-glyphs: depends_on
+- 12-14 12:03 board-write by ly:orch: created E3 rust-gate-plan-glyphs (note)
 
 ## R2 area-trial-lyt
 
@@ -135,13 +143,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 13:15 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-14 12:47 run-start by ly:DOBBY: started the run's first pass
 - 12-14 12:47 run-start by ly:DOBBY: started the run's first pass
-
-## E3 rust-gate-plan-glyphs
-
-- 12-14 13:11 board-write by ly:orch: changed E3 rust-gate-plan-glyphs: body
-- 12-14 13:11 board-write by ly:orch: changed E3 rust-gate-plan-glyphs: body, depends_on
-- 12-14 12:04 board-write by ly:orch: changed E3 rust-gate-plan-glyphs: depends_on
-- 12-14 12:03 board-write by ly:orch: created E3 rust-gate-plan-glyphs (note)
 
 ## machine-setup-install
 
