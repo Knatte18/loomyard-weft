@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## tent-git-grants-drop
 
+- 12-14 12:25 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-14 12:25 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-14 12:25 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F4: option (a). The board entry's operator decision (2026-12-13) asks only that D9's own probes and the prime refusal never refuse a not-enforced start, which checkStart already does; the remaining refusal comes from the pre-existing userStateDir guard, whose lift is the board note tenting-na-without-landlock's work (it depends on this task). The fixer only rewords the comment of the TestTentReach row ALaunchThatCanWriteTheCodeStoresRefsWithoutLandlockStarts to say it pins the lift of D9's probes, not a start a real host without Landlock makes. Continue so round 2 reviews the F1-F5 fix commits.
 - 12-14 11:36 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
