@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-14 19:46 UTC; every age below is as of then.
+Rendered 2026-12-14 19:51 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -18,7 +18,7 @@ As read on `neve`.
 | Intake | every `60` min, triage wait `1` h; automatic, since the root's autonomy is full |
 | Default recipe | `darn` |
 | Default profiles | arras `solid`, darn `light`, motif `solid`, raddle `light`, tapestry `solid` |
-| Re-login | `A [1]` 16d left, until Dec 30 19:48 UTC; `B [2]` 13d 13h left, until Dec 28 09:40 UTC |
+| Re-login | `A [1]` 15d 23h left, until Dec 30 19:48 UTC; `B [2]` 13d 13h left, until Dec 28 09:40 UTC |
 
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
@@ -61,7 +61,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T10 | **Let the farm pin a release key and swap its server only to a verified, newer release** | [`farm-release-swap`](design-farm-release-swap.md)<br>[Sketch](decision-farm-release-swap.md) | arras · solid | Weave · Weaver | neve | `A [1]` | 7h<br>2h | farm, gate, docs, heddle, pattern |
+| T10 | **Let the farm pin a release key and swap its server only to a verified, newer release** | [`farm-release-swap`](design-farm-release-swap.md)<br>[Sketch](decision-farm-release-swap.md) | arras · solid | Parent-Align | neve | `A [1]` | 7h<br>2h | farm, gate, docs, heddle, pattern |
 | T11 | **Hub view Runs layout with the markdown renderer** | [`hub-view-runs`](design-hub-view-runs.md)<br>[Sketch](decision-hub-view-runs.md) | darn · light | Darn-Write | neve | `A [1]` | 6h<br>6h | config, docs |
 
 ### Layer A (2)
@@ -75,7 +75,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | **Keep the farm server's git off tenter's freeze verb**<br>• Since lym serves the farm, its git runs through lym tenter freeze when a tenter start is registered, and the stray-file check skips silently | [`farm-git-off-tenter-freeze`](design-farm-git-off-tenter-freeze.md) | darn · light | T10<br>T5 |  |  | 11m<br>11m | farm, gate, git |
+| T3 | **Keep the farm server's git off tenter's freeze verb**<br>• Since lym serves the farm, its git runs through lym tenter freeze when a tenter start is registered, and the stray-file check skips silently | [`farm-git-off-tenter-freeze`](design-farm-git-off-tenter-freeze.md) | darn · light | T10<br>T5 |  |  | 16m<br>16m | farm, gate, git |
 | T6 | **Seed the halted run's autonomy through configengine in viewcli's test**<br>• seedHaltedRun writes beam config by hand, which PATTERN-test-stand-ins forbids | [`viewcli-halt-seed-config-set`](design-viewcli-halt-seed-config-set.md) | darn · light | T11<br>T18 |  |  | 3h<br>3h | config |
 
 ### Research (1)
