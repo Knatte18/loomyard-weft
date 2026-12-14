@@ -1,6 +1,6 @@
 # Bring the cmd/lym tier1 test binary under the farm memory limit
 
-`cmd-lym-tier1-memory` · Task · enhancement, gate, farm · running · Darn-Write
+`cmd-lym-tier1-memory` · Task · enhancement, gate, farm · running · Code-Burler-Review
 
 ## Problem
 
