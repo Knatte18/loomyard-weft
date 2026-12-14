@@ -118,6 +118,26 @@ Decision: ea21839df retired cmd/lymfarm: the farm runs lym farm serve, and a rel
 
 Rationale: The record predates lym-farm-serve's landing, which removed the lymfarm binary the record names.
 
+### Added after Discussion (parent, 2026-12-14): PATTERN-lym-release line, final
+
+Decision: The PATTERN-lym-release adds text is, verbatim: 'Another machine's lym installs only as a verified, newer release, probed before it runs.' It replaces the shorter line added earlier today, which overran the headroom with its link.
+
+Rationale: The planner measured the earlier line at 174 bytes with its link against 171 free; this text fits and keeps the link.
+
+### Added after Discussion (parent, 2026-12-14): Withdraw the long PATTERN-lym-release bullet
+
+Decision: Strike the declared PATTERN-lym-release adds bullet; the next entry declares it again with its final text.
+
+Rationale: The declared text overruns PATTERN.md's headroom.
+
+Withdraws: `PATTERN-lym-release`
+
+### Added after Discussion (parent, 2026-12-14): Declare PATTERN-lym-release with its final text
+
+Decision: PATTERN-lym-release adds, with its background link, the text: Another machine's lym installs only as a verified, newer release, probed before it runs.
+
+Rationale: About 160 bytes with the link, inside the 171 bytes of headroom.
+
 ## Constraints
 
 - Root cause, from the code: three paths swap the farm's server to a caller's `lymfarm` with no check of where it came from.
@@ -160,5 +180,5 @@ Rationale: The record predates lym-farm-serve's landing, which removed the lymfa
 - Review: `internal/heddleengine/glossary.md` and `internal/heddleengine/glossary-core.md` carry the release lines of D8.
 
 ## PATTERN changes
+- `PATTERN-lym-release` — adds: Another machine's lym installs only as a verified, newer release, probed before it runs. — added after Discussion (parent, 2026-12-14)
 
-- `PATTERN-lym-release` — adds: Installing or relaying a lym build from another machine: only a release `lymrelease` verifies against the pinned key, newer than the one held, over `farmwire` alone; a new lym is probed before it replaces the old; a farm holding a release swaps only to such a release.
