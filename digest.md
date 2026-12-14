@@ -785,6 +785,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-14 11:49 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 - 12-14 11:48 settle by ly:triage: the triage agent settled its line: tasks made: `dependency-await-board-lock` (`dependency-await-board-lock`), `scoped-gates-miss-breaks` (`card-gate-tier2-unrun`, `farm-gate-skips-pass`, `scoped-gates-miss-breaks`), `farm-tier1-cmd-lym-oom` (`farm-tier1-cmd-lym-oom`), `followup-slug-over-limit` (`followup-slug-over-limit`), `scoping-whole-tree-tier2` (`scoping-whole-tree-tier2`); notes skipped: none; notes waiting: none; notes gone: none, because Made five draft darn tasks, grouped by the package each fix touches: the three internal/gatecli notes as one solid bundle, and each of the other four notes as a light task of its own.
 - 12-14 11:48 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 - 12-14 11:47 settle by ly:AUTONOMY: mailed ly:orch the intake item with its info instruction, because the info verdict of the item's row
