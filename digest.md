@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T14:52:03Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T14:52:04Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## dependency-await-board-lock
+
+- 12-14 14:52 landing by ly:DOBBY: dependency-await-board-lock: landed as 9551180618a5
+- 12-14 14:17 run-start by ly:DOBBY: started the run's first pass
+- 12-14 11:49 board-write by ly:orch: changed T14 dependency-await-board-lock: released, status draft → none, because triage agent made it from notes dependency-await-board-lock; waits on open released tasks sharing its module labels
+- 12-14 11:49 board-write by ly:orch: changed T14 dependency-await-board-lock: depends_on
+- 12-14 11:48 board-write by ly:triage: changed T14 dependency-await-board-lock: handle B2 → T14, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: dependency-await-board-lock alone, since its fix is in the Dependency-Await row of internal/loomshed
 
 ## review-misses-later-ruling
 
@@ -120,13 +128,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 11:05 board-write by ly:orch: changed T9 dobby-recurring-tasks: depends_on, because triage line waits, plus all-hubs-view released since, sharing board
 - 12-14 11:05 board-write by ly:triage: changed T9 dobby-recurring-tasks: handle E6 → T9, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage of note E6 (dobby-recurring-tasks): a group of one note in the dobby and board packages becomes its own darn task; the operator has set its scope.
 - 12-14 11:04 board-write by ly:orch: created E6 dobby-recurring-tasks (note)
-
-## dependency-await-board-lock
-
-- 12-14 14:17 run-start by ly:DOBBY: started the run's first pass
-- 12-14 11:49 board-write by ly:orch: changed T14 dependency-await-board-lock: released, status draft → none, because triage agent made it from notes dependency-await-board-lock; waits on open released tasks sharing its module labels
-- 12-14 11:49 board-write by ly:orch: changed T14 dependency-await-board-lock: depends_on
-- 12-14 11:48 board-write by ly:triage: changed T14 dependency-await-board-lock: handle B2 → T14, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: dependency-await-board-lock alone, since its fix is in the Dependency-Await row of internal/loomshed
 
 ## T19 cmd-lym-tier1-memory
 
