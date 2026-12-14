@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T15:33:35Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T15:33:53Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## F4 lym-peer-mesh
+
+- 12-14 15:33 board-write by ly:orch: changed F4 lym-peer-mesh: body
+- 12-14 11:30 board-write by ly:orch: changed F4 lym-peer-mesh: body
+- 12-14 11:18 board-write by ly:orch: changed F4 lym-peer-mesh: body
+- 12-14 11:06 board-write by ly:orch: changed F4 lym-peer-mesh: body
+- 12-14 11:05 board-write by ly:orch: changed F4 lym-peer-mesh: body
+- 12-14 11:04 board-write by ly:orch: changed F4 lym-peer-mesh: body
+- 12-14 09:36 board-write by ly:orch: created F4 lym-peer-mesh (note)
 
 ## hub-view-now
 
@@ -429,15 +439,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 10:54 run-start by ly:DOBBY: started the run's first pass
 - 12-14 10:54 board-write by ly:orch: changed T3 lang-rust-row: released, status draft → none
 - 12-14 10:54 board-write by ly:orch: created T3 lang-rust-row (task), because operator 2026-12-14 picked Rust from the harness gap survey
-
-## F4 lym-peer-mesh
-
-- 12-14 11:30 board-write by ly:orch: changed F4 lym-peer-mesh: body
-- 12-14 11:18 board-write by ly:orch: changed F4 lym-peer-mesh: body
-- 12-14 11:06 board-write by ly:orch: changed F4 lym-peer-mesh: body
-- 12-14 11:05 board-write by ly:orch: changed F4 lym-peer-mesh: body
-- 12-14 11:04 board-write by ly:orch: changed F4 lym-peer-mesh: body
-- 12-14 09:36 board-write by ly:orch: created F4 lym-peer-mesh (note)
 
 ## tent-git-shim-broker
 
