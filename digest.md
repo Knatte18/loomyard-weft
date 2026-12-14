@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T14:43:35Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T14:43:38Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## followup-slug-over-limit
+
+- 12-14 14:43 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-14 13:48 run-start by ly:DOBBY: started the run's first pass
+- 12-14 13:48 board-write by ly:orch: changed T15 followup-slug-over-limit: depends_on
+- 12-14 11:49 board-write by ly:orch: changed T15 followup-slug-over-limit: released, status draft → none, because triage agent made it from notes followup-slug-over-limit; waits on open released tasks sharing its module labels
+- 12-14 11:49 board-write by ly:orch: changed T15 followup-slug-over-limit: depends_on
+- 12-14 11:48 board-write by ly:triage: changed T15 followup-slug-over-limit: handle B5 → T15, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: followup-slug-over-limit alone, since its fix is in the darn report stencil
 
 ## scoped-gates-miss-breaks
 
@@ -150,14 +159,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 12:03 board-write by ly:orch: changed T8 rust-gate-scope-narrowing: title
 - 12-14 12:03 board-write by ly:triage: changed T8 rust-gate-scope-narrowing: body, handle E5 → T8, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: E5 is the only note on gate scoping, so it is a task of its own (one note, darn, light); plan-glyph scoping is left out since quarry parses no Rust
 - 12-14 12:02 board-write by ly:orch: created E5 rust-gate-scope-narrowing (note)
-
-## followup-slug-over-limit
-
-- 12-14 13:48 run-start by ly:DOBBY: started the run's first pass
-- 12-14 13:48 board-write by ly:orch: changed T15 followup-slug-over-limit: depends_on
-- 12-14 11:49 board-write by ly:orch: changed T15 followup-slug-over-limit: released, status draft → none, because triage agent made it from notes followup-slug-over-limit; waits on open released tasks sharing its module labels
-- 12-14 11:49 board-write by ly:orch: changed T15 followup-slug-over-limit: depends_on
-- 12-14 11:48 board-write by ly:triage: changed T15 followup-slug-over-limit: handle B5 → T15, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: followup-slug-over-limit alone, since its fix is in the darn report stencil
 
 ## T10 farm-release-swap
 
