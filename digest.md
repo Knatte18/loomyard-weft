@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T13:52:58Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T13:53:18Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## farm-tier1-cmd-lym-oom
 
+- 12-14 13:53 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8069 to ly:farm-tier1-cmd-lym-oom:darn, because the orch answered the forward of the question
 - 12-14 13:52 settle by ly:orch: decision add: No test seam: the farm-only dotnet memory excess, because The excess follows the farm host's processor count and memory; no test on the gate host fails on the merge base, and the changed test is the compile test itself.
 - 12-14 13:52 settle by ly:AUTONOMY: handed question #8069 on to ly:orch, because the answerer escalated: The asker wants a `No test seam` decision recorded with `lym loom decision add`, which is the run's parent's record to make, and neither the board entry nor the decision record grants it: the record's Scope, Decisions, Constraints and Acceptance criteria sections are empty, it has no `Added after Discussion` entry, and the run has no plan. The case is doubt, plus granting what the records do not state. For the orch: commit cf9a7794d in the run's worktree changes only `cmd/lym/csharpfixtures_integration_test.go`, adding `-maxcpucount:1` to the `dotnet build` call and `DOTNET_gcServer=0` to `runDotnet`'s environment. The asker's cause (the farm host's processor count and memory drive the excess, so no test fails on the merge base on the gate host) is its own account; I did not measure or verify it.
 - 12-14 13:52 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
