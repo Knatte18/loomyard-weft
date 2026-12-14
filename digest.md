@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T13:09:53Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T13:10:32Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T19 machine-setup-install
+
+- 12-14 13:10 board-write by operator: removed T19 machine-setup-install
+- 12-14 12:47 run-start by ly:DOBBY: started the run's first pass
+- 12-14 12:47 run-start by ly:DOBBY: started the run's first pass
 
 ## triage-intake-note-quiet
 
@@ -17,11 +23,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 10:49 board-write by ly:orch: created B1 triage-intake-note-quiet (note)
 
 ## release-sign-install
-
-- 12-14 12:47 run-start by ly:DOBBY: started the run's first pass
-- 12-14 12:47 run-start by ly:DOBBY: started the run's first pass
-
-## machine-setup-install
 
 - 12-14 12:47 run-start by ly:DOBBY: started the run's first pass
 - 12-14 12:47 run-start by ly:DOBBY: started the run's first pass
@@ -793,7 +794,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 13:13 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-13 13:13 settle by ly:AUTONOMY: started an answerer for question #7733 from ly:agents-never-write-autorun-files:darn, because the answerer-start row gives lym the start at the run's level
 - 12-13 13:11 run-start by ly:DOBBY: started the run's first pass
-- 12-13 13:10 run-start by ly:DOBBY: started the run's first pass
 
 ## archive-tag-origin-expiry
 
