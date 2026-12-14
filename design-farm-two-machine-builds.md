@@ -1,6 +1,8 @@
 # Let callers of different lym builds share one farm
 
-`farm-two-machine-builds` · Task · bug, farm, gate · draft
+`farm-two-machine-builds` · Task · bug, farm, gate
+
+Depends on: [`lang-rust-row`](design-lang-rust-row.md)
 
 ## Seen
 
