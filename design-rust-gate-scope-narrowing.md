@@ -1,11 +1,19 @@
 # Narrow Rust gate scope by cargo metadata and plan glyphs
 
-`rust-gate-scope-narrowing` · Note · enhancement, gate, quarry
+`rust-gate-scope-narrowing` · Task · enhancement, gate, quarry · draft
 
 ## Seen
 
-lang-rust-row (0a0c9b06d) left narrowing a Rust gate run to the affected crates, by `cargo metadata` and by plan glyphs, for later.
+lang-rust-row (0a0c9b06d) left the `rust` row on the `whole` scope kind, so a computed, `--base` or `--card` gate call runs every tier whole.
 
-## Idea
+## Build
 
-Scope a Rust tier run to the crates a change touches and those depending on them, read from `cargo metadata`, and use the plan's glyphs as Go's scoper does.
+Scope a Rust tier run to the crates a change touches and those depending on them, read from `cargo metadata`.
+
+- Add a scope kind for it in `internal/gatecli/scopekind.go` and name it in the `rust` row.
+- Update the Rust preset's tier command to take the targets, and `docs/rust-hub.md`.
+
+## Not in this task
+
+Scoping by plan glyphs, as Go's scoper does, waits on a Rust grammar in quarry.
+The `rust` row names no glyph alphabet, since quarry parses no Rust.

@@ -1,12 +1,23 @@
 # Run Rust gates on the farm
 
-`farm-rust-support` · Note · enhancement, farm, gate
+`farm-rust-support` · Task · enhancement, farm, gate · draft
 
 ## Seen
 
-lang-rust-row (0a0c9b06d) added Rust as a language row, but left farm support for Rust out: a Rust tier run stays on the caller's machine.
-Its commit also says no real `cargo`, `cargo-nextest` or `rustfmt` has run against the change.
+lang-rust-row (0a0c9b06d) added Rust as a language row without farm support:
+the `rust` row owns no farm block, so a Rust tier run stays on the caller's machine.
+A `nextest` tier never goes to the farm on any hub, since no farm run reads the tool config file the gate writes.
+No real `cargo`, `cargo-nextest` or `rustfmt` has run against that change.
 
-## Idea
+## Build
 
 The farm installs the Rust toolchain a paired hub needs and runs its Rust tiers, as it does for Go and .NET.
+
+- Give the `rust` row of `internal/langtable/languages.yaml` a farm block.
+- Add a rustup toolchain kind and a `cargo-lock` dependency kind, on the caller side and the farm side.
+- Let a `nextest` tier go to the farm, with the farm run reading the gate's nextest tool config.
+- Update `docs/rust-hub.md`.
+
+## Limit
+
+The machine this was triaged on has no `cargo` on PATH, so a test that needs real Rust tools skips there.
