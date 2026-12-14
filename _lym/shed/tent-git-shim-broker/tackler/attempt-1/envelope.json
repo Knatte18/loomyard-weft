@@ -1,0 +1,11 @@
+{
+  "verdict": "resume",
+  "reason": "The stop is a producer error from Plan-Burler-Fix round 3, attempt 3. The shed audit refused the twill fixer fork because its Bash call ran state-changing git commands (git init, commit, reset) in a throwaway repo at .scratch/gitcheck-fix-claims. The audit could not resolve the path, because the command used the variable $d and a $d/.git --git-dir form. The commands act only on a repo the fork created under .scratch, which the rules allow for checking git behaviour, and they never touch the run's worktree. Nothing needs undoing: .scratch/gitcheck-fix-claims does not exist now, and the worktree /home/knatte/Code/loomyard-LYMHUB/tent-git-shim-broker shows no reflog entry in the fork window 09:27-09:31 (its latest entries are from 09:17 and 2026-12-13), with a clean git status. Checked by reading driver.log, the trace and stderr, the drive envelope and report, and read-only git reflog, status, log and worktree list. A plain re-launch of the fix row settles the stop. Caveat: the fixer may repeat the git probe; the fixer brief should keep such checks out of the scratch repo, or run them with literal paths.",
+  "question": "",
+  "goto": "",
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/tent-git-shim-broker/_lym/shed/tent-git-shim-broker/tackler/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/tent-git-shim-broker/_lym/shed/tent-git-shim-broker/tackler/attempt-1/verdict.yaml",
+  "case_brief_path": ""
+}
