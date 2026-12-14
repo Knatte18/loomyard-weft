@@ -23,5 +23,6 @@
       "title": "Card 4 reads the own branch through NewTopology",
       "digest": "d8f8e0befb1f0139c204d390e7fc2920b0388bca63387a0af871cdfba0963c21"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
