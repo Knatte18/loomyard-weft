@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T12:41:39Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T12:42:06Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## triage-intake-note-quiet
+
+- 12-14 12:42 run-start by ly:DOBBY: started the run's first pass
+- 12-14 10:56 board-write by ly:orch: changed T4 triage-intake-note-quiet: released, status draft → none, because release-draft at full: task from note triage-intake-note-quiet
+- 12-14 10:56 board-write by ly:orch: changed T4 triage-intake-note-quiet: depends_on, because triage line: shares the board label with fabric-pull-spins-after-rev-list
+- 12-14 10:56 board-write by ly:triage: changed T4 triage-intake-note-quiet: handle E3 → T4, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: note triage-intake-note-quiet alone in its package group, so a darn task of its own with profile light
+- 12-14 10:55 board-write by ly:orch: changed E3 triage-intake-note-quiet: body, brief, handle B1 → E3, labels, title
+- 12-14 10:49 board-write by ly:orch: created B1 triage-intake-note-quiet (note)
 
 ## tent-git-grants-drop
 
@@ -285,14 +294,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 11:04 board-write by ly:orch: removed F1 harness-gap-survey-decisions, because operator settled every gap 2026-12-14: notes all-hubs-view, machine-setup-helper, dobby-recurring-tasks; Rust task lang-rust-row; the rest dropped
 - 12-14 10:54 board-write by ly:orch: changed F1 harness-gap-survey-decisions: body
 - 12-13 19:58 board-write by ly:orch: changed F1 harness-gap-survey-decisions: body
-
-## T4 triage-intake-note-quiet
-
-- 12-14 10:56 board-write by ly:orch: changed T4 triage-intake-note-quiet: released, status draft → none, because release-draft at full: task from note triage-intake-note-quiet
-- 12-14 10:56 board-write by ly:orch: changed T4 triage-intake-note-quiet: depends_on, because triage line: shares the board label with fabric-pull-spins-after-rev-list
-- 12-14 10:56 board-write by ly:triage: changed T4 triage-intake-note-quiet: handle E3 → T4, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: note triage-intake-note-quiet alone in its package group, so a darn task of its own with profile light
-- 12-14 10:55 board-write by ly:orch: changed E3 triage-intake-note-quiet: body, brief, handle B1 → E3, labels, title
-- 12-14 10:49 board-write by ly:orch: created B1 triage-intake-note-quiet (note)
 
 ## U1 kwinplace-retile-trial
 
