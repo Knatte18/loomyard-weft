@@ -1,6 +1,6 @@
 # P7 Bring tenter into lym: the agents lym spawns run confined by tenter
 
-Rendered 2026-12-14 20:19 UTC; every age below is as of then.
+Rendered 2026-12-14 20:20 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 [`closed-area`](design-closed-area.md) · Age 2w · Owner `neve`
@@ -67,7 +67,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T8 | `draft` **Require tenter's harden-confinement release and keep the agent policy in parity**<br>• lym requires tenter v0.6.0; harden-confinement refuses home reads, links under write grants and moves the store lock | [`tenter-harden-bump`](design-tenter-harden-bump.md) | darn · light |  |  |  | 9m<br>8m | shuttle |
+| T8 | `draft` **Require tenter's harden-confinement release and keep the agent policy in parity**<br>• lym requires tenter v0.6.0; harden-confinement refuses home reads, links under write grants and moves the store lock | [`tenter-harden-bump`](design-tenter-harden-bump.md) | darn · light |  |  |  | 10m<br>9m | shuttle |
 
 ## Research (1)
 
