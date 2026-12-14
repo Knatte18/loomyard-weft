@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T11:42:00Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T11:45:21Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## farm-two-machine-builds
@@ -743,10 +743,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 12:13 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-13 12:13 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-13 12:13 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-13 11:42 run-start by ly:DOBBY: started the run's first pass
-- 12-13 11:42 board-write by ly:orch: changed T11 pusher-hangs-after-wake: released
-- 12-13 11:42 board-write by ly:orch: changed T11 pusher-hangs-after-wake: released, status draft → none
-- 12-13 11:42 board-write by ly:orch: created T11 pusher-hangs-after-wake (task)
 
 ## tented-verbs-via-broker
 
@@ -761,18 +757,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-13 11:46 landing by ly:DOBBY: getting-started-setup-gaps: landed as 0f9ea6f2988b
 - 12-13 11:46 board-write by operator: removed T8 getting-started-setup-gaps
-- 12-13 11:44 run-start by ly:DOBBY: started the run's first pass
-
-## readme-current
-
-- 12-13 11:45 landing by ly:DOBBY: readme-current: landed as a07fa870a232
-
-## bolt-squash-daily
-
-- 12-13 11:45 landing by ly:DOBBY: bolt-squash-daily: landed as 1620e59267d3
 
 ## Events with no entry
 
+- 12-14 11:45 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-14 11:41 board-write by operator: changed T10 farm-two-machine-builds: depends_on; changed T11 gate-runs-view: depends_on; removed T3 lang-rust-row
 - 12-14 11:30 settle by ly:triage: the triage agent settled its line: tasks made: `burler-git-tag-list-mutating` (`burler-git-tag-list-mutating`); notes skipped: none; notes waiting: none; notes gone: none, because B1 is a single burler bug note with a concrete fix, confirmed in gitTagListsOnly on this branch, so it became a draft darn task with profile light; no project, as it had none.
 - 12-14 11:30 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
@@ -871,5 +859,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 12:11 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `bolt-squash-dail-followup-fedcc1`, `agents-never-write-autorun-files`; notes gone: none, because Both notes wait: they touch different packages (fabric and report for one, shuttle, batten and ide for the other) and neither is marked due, so no group makes a task and no board write was made.
 - 12-13 12:10 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-13 11:47 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
-- 12-13 11:45 board-write by operator: changed T6 git-under-tent-freeze: depends_on; changed T1 piecer-verdict-yaml-unread: depends_on; changed T4 weft-archive-tag-expiry: depends_on; changed T8 getting-started-setup-gaps: depends_on; removed T7 bolt-squash-daily; removed T5 readme-current
 
