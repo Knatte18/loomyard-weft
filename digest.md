@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T16:29:59Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T16:30:12Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## lym-farm-serve
+
+- 12-14 16:30 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling F2: accept the gap that a dev hub's lym reaches the farm dynamically linked; the farm's update probe refuses a build it cannot run, naming the cause, and keeps its own, production lym stays static, and the change description records this. The round's other findings F1, F3-F7 are fixed by the round's fixer, no BLOCKING finding is open and the live gate is green.
+- 12-14 15:54 run-start by ly:DOBBY: started the run's first pass
+- 12-14 15:33 board-write by ly:orch: changed T2 lym-farm-serve: released, status draft → none
+- 12-14 15:33 board-write by ly:orch: changed T2 lym-farm-serve: depends_on
+- 12-14 15:33 board-write by ly:orch: created T2 lym-farm-serve (task)
 
 ## hub-view-now
 
@@ -71,13 +79,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 13:15 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-14 12:47 run-start by ly:DOBBY: started the run's first pass
 - 12-14 12:47 run-start by ly:DOBBY: started the run's first pass
-
-## lym-farm-serve
-
-- 12-14 15:54 run-start by ly:DOBBY: started the run's first pass
-- 12-14 15:33 board-write by ly:orch: changed T2 lym-farm-serve: released, status draft → none
-- 12-14 15:33 board-write by ly:orch: changed T2 lym-farm-serve: depends_on
-- 12-14 15:33 board-write by ly:orch: created T2 lym-farm-serve (task)
 
 ## cmd-lym-tier1-memory
 
