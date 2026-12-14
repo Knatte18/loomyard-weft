@@ -1,6 +1,8 @@
 # Bring the cmd/lym tier1 test binary under the farm memory limit
 
-`farm-tier1-cmd-l-followup-4d1253` · Task · enhancement, gate, farm · draft
+`cmd-lym-tier1-memory` · Task · enhancement, gate, farm
+
+Depends on: [`farm-tier1-cmd-lym-oom`](design-farm-tier1-cmd-lym-oom.md)
 
 ## Problem
 
