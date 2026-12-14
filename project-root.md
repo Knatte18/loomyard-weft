@@ -15,13 +15,13 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T2 | **Hub view frame: lym view server, trust boundary, hubs and layouts** | [`hub-view-frame`](design-hub-view-frame.md)<br>[Sketch](decision-hub-view-frame.md) | arras · solid | Weave · Weaver | neve | `B [2]` | 1h<br>1h | config, cwd, heddle, docs |
-| T4 | **Log where a placed window ended** | [`kwinplace-log-placed-outcome`](design-kwinplace-log-placed-outcome.md) | darn · light | landing · Finalize | neve | `A [1]` | 17m<br>16m | termwindow |
+| T4 | **Log where a placed window ended** | [`kwinplace-log-placed-outcome`](design-kwinplace-log-placed-outcome.md) | darn · light | landing · Finalize | neve | `A [1]` | 17m<br>17m | termwindow |
 | T5 | **Sign a release at a production deploy and install a verified release on a receiving machine** | [`release-sign-install`](design-release-sign-install.md)<br>[Sketch](decision-release-sign-install.md) | arras · solid | Code-Burler-Review | neve | `B [2]` | 2h<br>2h | deploy, farm, gate, cwd, cli, quarry |
 | T13 | **Farm tier1 gate kills the cmd/lym test binary at the memory limit** | [`farm-tier1-cmd-lym-oom`](design-farm-tier1-cmd-lym-oom.md) | darn · light | halted · Finalize | neve | `A [1]` | 3h<br>1h | farm, gate, dotnet |
 | T15 | **Prescribed research follow-up slug exceeds the board's 32-character limit** | [`followup-slug-over-limit`](design-followup-slug-over-limit.md) | darn · light | halted · Finalize | neve | `A [1]` | 3h<br>1h | darn, stencil, board |
 | T16 | **Entry scoping accepts a whole-tree tier2 call that the gate refuses a run agent** | [`scoping-whole-tree-tier2`](design-scoping-whole-tree-tier2.md) | darn · light | Code-Burler-Review | neve | `B [2]` | 3h<br>1h | board, gate, darn |
 | T17 | **Review round asks for a build that a later decision ruling rejected** | [`review-misses-later-ruling`](design-review-misses-later-ruling.md) | darn · light | Darn-Write | neve | `A [1]` | 3h<br>3h | burler, loom |
-| T20 | **Tented creel smoke tests time out under gate load** | [`creel-smoke-load-timeouts`](design-creel-smoke-load-timeouts.md) | darn · light | Describe | neve | `A [1]` | 43m<br>29m | creel, shuttle |
+| T20 | **Tented creel smoke tests time out under gate load** | [`creel-smoke-load-timeouts`](design-creel-smoke-load-timeouts.md) | darn · light | Describe | neve | `A [1]` | 43m<br>30m | creel, shuttle |
 
 ## Layer A (3)
 
@@ -35,7 +35,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Scope Rust gate runs by plan glyphs** | [`rust-gate-plan-glyphs`](design-rust-gate-plan-glyphs.md) | darn | T8 |  |  | 2h<br>54m | gate, quarry |
+| T1 | **Scope Rust gate runs by plan glyphs** | [`rust-gate-plan-glyphs`](design-rust-gate-plan-glyphs.md) | darn | T8 |  |  | 2h<br>55m | gate, quarry |
 | T7 | **Hub view actions: verbs as children, header, farm switches, inbox actions and dev mode** | [`hub-view-actions`](design-hub-view-actions.md)<br>[Sketch](decision-hub-view-actions.md) | arras · solid | T3 |  |  | 1h<br>1h | process, fabric, cwd, dobby, gate, farm, docs |
 | T10 | **Let the farm pin a release key and swap its server only to a verified, newer release** | [`farm-release-swap`](design-farm-release-swap.md)<br>[Sketch](decision-farm-release-swap.md) | arras · solid | T5<br>U1 |  |  | 2h<br>1h | farm, gate, docs, heddle, pattern |
 
@@ -63,6 +63,12 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | R1 | L | `parked` **Probe a Codex session web call before a Codex web hook**<br>• **Parked**: Codex is disabled; not now (operator, 2026-12-11) | [`codex-web-hook-probe`](design-codex-web-hook-probe.md) |  | 8d<br>6d | codex, claude |
+
+## Bugs (1)
+
+| # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- |
+| B1 |  | **Count a tile taken when an untiled window covers it** | [`kwinplace-untiled-window-covers`](design-kwinplace-untiled-window-covers.md) |  | 0m<br>0m | termwindow |
 
 ## Enhancements (1)
 
