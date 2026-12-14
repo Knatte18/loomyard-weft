@@ -690,12 +690,38 @@
       "created": "2026-12-14T12:02:15Z",
       "revised": "2026-12-14T12:03:04Z",
       "profile": "light"
+    },
+    {
+      "id": 2829,
+      "handle": "E3",
+      "slug": "rust-gate-plan-glyphs",
+      "title": "Scope Rust gate runs by plan glyphs",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "gate",
+        "quarry"
+      ],
+      "issues": [],
+      "depends_on": [
+        "qry:rust-glyphs"
+      ],
+      "isolated": false,
+      "brief": "",
+      "body": "## Idea\n\nOnce quarry parses Rust, scope a Rust tier run by the plan's glyphs, as Go's scoper does.",
+      "created": "2026-12-14T12:03:49Z",
+      "revised": "2026-12-14T12:03:49Z"
     }
   ],
   "prime_owner": "neve",
   "machines": {
     "14834fdb4adf6d09b6ec812ed05eb818": {
       "name": "neve"
+    }
+  },
+  "foreign_waits": {
+    "qry:rust-glyphs": {
+      "state": "gone"
     }
   },
   "draft_status": true
