@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T17:46:24Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T18:26:27Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T2 tent-records-git-via-broker
+
+- 12-14 18:26 board-write by ly:orch: changed T2 tent-records-git-via-broker: handle F1 → T2, kind note → task, status none → draft
+- 12-14 12:01 board-write by ly:orch: changed F1 tent-records-git-via-broker: depends_on
 
 ## T10 farm-release-swap
 
@@ -520,10 +525,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 11:05 board-write by ly:triage: changed T8 machine-setup-helper: handle E5 → T8, kind note → task, profile none → light, recipe none → motif, status none → draft, because Triage of note E5 (machine-setup-helper): a note whose work needs a Discussion before any code becomes a motif task of its own; how the verb installs, and what it runs on the operator behalf, is undecided.
 - 12-14 11:04 board-write by ly:orch: created E5 machine-setup-helper (note)
 
-## F1 tent-records-git-via-broker
-
-- 12-14 12:01 board-write by ly:orch: changed F1 tent-records-git-via-broker: depends_on
-
 ## tent-prime-claude-settings-read
 
 - 12-14 11:59 landing by ly:DOBBY: tent-prime-claude-settings-read: landed as 1a67c514df49
@@ -649,16 +650,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 18:41 settle by arbiter: driver spawn at failed of Dependency-Await: arbiter spawned, to attempt-2
 - 12-13 18:40 settle by tackler: driver spawn at failed of Dependency-Await: tackler spawned, to attempt-1
 - 12-13 18:40 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-13 18:19 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-13 18:19 settle by ly:orch: resume
-- 12-13 18:19 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-13 18:19 settle by ly:orch: circling continue: Plan-Bouncer round 2
-- 12-13 18:19 board-write by operator: replaced the decision record of T4 tent-git-host-runs
-- 12-13 18:19 settle by ly:orch: decision add: Host git writes no reflog and follows no planted link, because A reflog append through a planted link appends to any file the user owns, such as a shell rc file, which is an escape from the tent. Dropping reflogs closes that without a new confined design (F19 part 3, option 1 narrowed); D8's grant drop lands after this part, so it cannot cover the code store here.
-- 12-13 18:18 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-13 18:18 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-13 18:18 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-13 18:18 settle by arbiter: driver spawn at awaiting of Plan-Bouncer: arbiter spawned, to attempt-1
 
 ## farm-throttle-switch
 
@@ -736,59 +727,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## triage-quiet-period
 
 - 12-13 18:39 landing by ly:DOBBY: triage-quiet-period: landed as 7fbb265ffc22
-- 12-13 18:18 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-13 18:18 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-13 18:18 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
-- 12-13 18:18 settle by arbiter: circling continue: Code-Bouncer round 2, its segment's extra round past the hard cap granted, because Budget escalation at the round-2 hard cap: the one open BLOCKING entry triage-batch-min-meaning-change-no-reinterpretation is one fixer round short of closing. The board run_settings half is built (1eba45e7b) and F2 is closed; the verifier's remaining defect is a single parse bug in FlagProfileTriageBatchCap (internal/dobbyengine/reinterpret.go), which unmarshals profiles.yaml into a four-level map, so the template's defaults block of scalar strings (defaults: {tapestry: solid}) fails the parse and applyReinterpretations fails the reconcile walk. The fix is to skip the defaults key or non-map values and pin a test row with a defaults block. Live gate green, inputs read.
-- 12-13 17:57 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-13 17:57 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-13 17:56 settle by arbiter: circling continue: Code-Bouncer round 1, because Budget escalation at round 1: the BLOCKING finding triage-batch-min-meaning-change-no-reinterpretation is open and not deferred; the round-1 fixer answered it with a flag-only reinterpretation (fixed-differently), which only a next review round can verify. Inputs read, live gate green, accept closed, continue open.
 
 ## autorun-files-read-only-policy
 
 - 12-13 18:35 landing by ly:DOBBY: autorun-files-read-only-policy: landed as eb72fe67a6b1
-- 12-13 17:52 run-start by ly:DOBBY: started the run's first pass
-- 12-13 17:52 board-write by ly:orch: changed T10 autorun-files-read-only-policy: released, status draft → none
-- 12-13 17:52 board-write by ly:orch: changed T10 autorun-files-read-only-policy: profile none → solid, recipe none → darn
-- 12-13 17:52 board-write by ly:orch: changed T10 autorun-files-read-only-policy: handle E5 → T10, kind note → task, status none → draft
-- 12-13 17:52 board-write by ly:orch: changed E5 autorun-files-read-only-policy: triage_skip
-
-## git-under-tent-f-followup-1aebb4
-
-- 12-13 18:25 landing by ly:DOBBY: git-under-tent-f-followup-1aebb4: landed as 292a8ffc5853
-- 12-13 17:54 run-start by ly:DOBBY: started the run's first pass
-- 12-13 17:54 board-write by ly:orch: changed T11 git-under-tent-f-followup-1aebb4: body
-- 12-13 17:54 run-start by ly:DOBBY: started the run's first pass
-- 12-13 17:54 board-write by ly:orch: changed T11 git-under-tent-f-followup-1aebb4: released, status draft → none
-- 12-13 17:54 board-write by ly:orch: changed T11 git-under-tent-f-followup-1aebb4: profile none → light, recipe none → darn
-- 12-13 17:54 board-write by ly:orch: changed T11 git-under-tent-f-followup-1aebb4: handle E2 → T11, kind note → task, status none → draft
-- 12-13 17:54 board-write by ly:orch: changed E2 git-under-tent-f-followup-1aebb4: body, triage_skip
-- 12-13 17:54 board-write by ly:orch: changed E2 git-under-tent-f-followup-1aebb4: triage_skip
-- 12-13 17:54 board-write by ly:orch: changed E2 git-under-tent-f-followup-1aebb4: depends_on
-- 12-13 17:52 board-write by ly:orch: changed E2 git-under-tent-f-followup-1aebb4: triage_skip
-- 12-13 17:52 board-write by ly:orch: changed E2 git-under-tent-f-followup-1aebb4: depends_on
-
-## burler-push-redirect-var-key
-
-- 12-13 18:25 landing by ly:DOBBY: burler-push-redirect-var-key: landed as bbd918bc89c4
-- 12-13 17:52 run-start by ly:DOBBY: started the run's first pass
-- 12-13 17:52 board-write by ly:orch: changed T9 burler-push-redirect-var-key: released, status draft → none
-- 12-13 17:52 board-write by ly:orch: changed T9 burler-push-redirect-var-key: profile none → light, recipe none → darn
-- 12-13 17:52 board-write by ly:orch: changed T9 burler-push-redirect-var-key: handle B1 → T9, kind note → task, status none → draft
-- 12-13 17:52 board-write by ly:orch: created B1 burler-push-redirect-var-key (note)
-
-## broker-test-tenter-store
-
-- 12-13 17:59 landing by ly:DOBBY: broker-test-tenter-store: landed as f22e85a25367
-
-## sandbox-creel-exception-text
-
-- 12-13 17:58 landing by ly:DOBBY: sandbox-creel-exception-text: landed as 04b6ea8787fc
-
-## burler-audit-shell-var-dir
-
-- 12-13 17:50 landing by ly:DOBBY: burler-audit-shell-var-dir: landed as 9128f0e55bb7
-- 12-13 17:50 board-write by operator: removed T11 burler-audit-shell-var-dir
 
 ## Events with no entry
 
@@ -908,12 +850,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 18:39 board-write by operator: changed T3 triage-release-at-full: depends_on; removed T1 triage-quiet-period
 - 12-13 18:36 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-13 18:34 board-write by operator: changed T7 tent-git-grants-drop: depends_on; removed T10 autorun-files-read-only-policy
-- 12-13 18:25 board-write by operator: removed T11 git-under-tent-f-followup-1aebb4; removed T9 burler-push-redirect-var-key
-- 12-13 18:13 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
-- 12-13 17:58 board-write by operator: removed T2 sandbox-creel-exception-text; removed T8 broker-test-tenter-store
-- 12-13 17:54 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
-- 12-13 17:52 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `git-under-tent-f-followup-1aebb4`; notes gone: none, because git-under-tent-f-followup-1aebb4 carries depends_on qry:git-runner, so it joins no group and I wrote nothing to the board. `lym board list --text` marks that dependency gone, so the orch may want to check whether quarry has tagged a release with the runner.
-- 12-13 17:52 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
-- 12-13 17:52 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
-- 12-13 17:51 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 
