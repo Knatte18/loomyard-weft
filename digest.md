@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T15:22:01Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T15:22:02Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## scoping-whole-tree-tier2
 
+- 12-14 15:22 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-14 15:22 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-14 15:21 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling on F2: keep the warning as the reroute the goal asks for; it matches the board's existing warn-not-refuse handling of steps a run's session is refused, the call detector is a text heuristic that also fires on bodies that only quote a call, and the raddle filing mails each warning line to the parent at entry scoping. F1 is closed by verification, no BLOCKING entry is open and the live gate is not red; F3-F9 were fixed in round 1.
 - 12-14 14:38 run-start by ly:DOBBY: started the run's first pass
