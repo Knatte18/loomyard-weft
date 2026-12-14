@@ -1,0 +1,18 @@
+{
+  "slug": "release-sign-install",
+  "handle": "T5",
+  "title": "Sign a release at a production deploy and install a verified release on a receiving machine",
+  "recipe": "arras",
+  "parent_branch": "main",
+  "landing_commit": "2a08bab77e371f1337dfed56e23ceacdb4dfbbfd",
+  "landing_time": "2026-12-14T15:54:04Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
