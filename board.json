@@ -379,6 +379,25 @@
       "created": "2026-12-14T08:57:53Z",
       "revised": "2026-12-14T08:58:50Z",
       "outsider_text": true
+    },
+    {
+      "id": 2808,
+      "handle": "F4",
+      "slug": "lym-peer-mesh",
+      "title": "Let approved lym machines trade work, the gate farm among it",
+      "kind": "note",
+      "labels": [
+        "feature",
+        "farm",
+        "creel"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "Every machine lym runs on can serve as a peer farm for machines it has approved, within limits it sets",
+      "body": "## Seen\n\nEach machine's lym stands alone today.\nA gate farm is a separate server, `lymfarm`, that a hub's machine pairs with once over SSH (`docs/gate-farm.md`):\nthe hub installs and starts it on the farm machine, and the farm dials back to the hub's listener.\nCreel already carries mail between machines (`\u003cmachine\u003e::\u003chub\u003e:\u003crole\u003e`),\nbut no machine can hand another machine work, such as a gate run, unless the other is a paired farm.\n\n## Idea\n\nLet the lym instances on the operator's machines know each other and trade work, the gate farm among it:\n\n- Every machine's `lym` can serve as a farm itself, so a farm such as Septim's is the `lym` binary running as a server,\n  ready to take work, rather than a separate `lymfarm` install.\n- Two machines work together only after each has approved the other, and each machine states what it accepts from a peer:\n  which kinds of work, such as gate tiers, which hubs or languages, and what limits on load.\n- A machine whose own runs are slow or held back can send every gate to a faster peer.\n  Example: develop LoomYard on OSL46, where Cortex XDR holds each new binary about 10 s and scans every file opened,\n  and run all its gates on Neve.\n\n## Open questions\n\n- Whether the peer link replaces the farm's SSH pairing or builds on it, and what keeps a peer's root off the host as the farm does now.\n- What a peer may run: gate tiers alone, or runs and agents too.\n- Which code may leave a machine: code from a machine with data under other rules,\n  such as OSL46's NORCE work, must never reach a peer that lacks the approval for it.\n  The operator keeps that call for each pair of machines.\n- Today's rule is no LoomYard development on OSL46; this would change it, and that is the operator's decision.\n",
+      "created": "2026-12-14T09:36:07Z",
+      "revised": "2026-12-14T09:36:07Z"
     }
   ],
   "prime_owner": "neve",
