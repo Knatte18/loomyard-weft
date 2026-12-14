@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T12:43:04Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T12:45:36Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## fabric-pull-spins-after-rev-list
@@ -804,11 +804,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 13:05 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-13 13:05 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-13 13:05 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter rulings: F2, F3, F7, F8 accepted as stated gaps, no fixer work. Continue because the judge's CONTINUE on F1 stands: round 1's fixer rewrote the queued reading differently from the review's proposal, and round 2 reviews that and the F9 change.
-- 12-13 12:45 run-start by ly:DOBBY: started the run's first pass
-- 12-13 12:45 board-write by ly:orch: changed T9 queued-compact-resent: released, status draft → none
-- 12-13 12:44 board-write by ly:orch: changed T9 queued-compact-resent: profile none → light, recipe none → darn
-- 12-13 12:44 board-write by ly:orch: changed T9 queued-compact-resent: handle B2 → T9, kind note → task, status none → draft
-- 12-13 12:43 board-write by ly:orch: created B2 queued-compact-resent (note)
 
 ## git-under-tent-freeze
 
@@ -857,6 +852,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-14 12:45 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-14 12:43 board-write by operator: changed T4 triage-intake-note-quiet: depends_on; changed T9 dobby-recurring-tasks: depends_on; changed T14 dependency-await-board-lock: depends_on; changed T15 followup-slug-over-limit: depends_on; changed T16 scoping-whole-tree-tier2: depends_on; removed T1 fabric-pull-spins-after-rev-list
 - 12-14 12:41 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-14 12:39 board-write by operator: changed R2 area-trial-lyt: depends_on; changed F2 tenting-na-without-landlock: depends_on; changed F1 tent-records-git-via-broker: depends_on; changed T10 farm-release-swap: depends_on; removed T7 tent-git-grants-drop
