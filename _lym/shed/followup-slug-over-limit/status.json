@@ -1,11 +1,11 @@
 {
-  "current_producer": "Code-Burler-Review",
+  "current_producer": "Code-Burler-Fix",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Code-Burler-Review",
-    "last": "Code-Bouncer → bounced to Code-Burler-Review",
+    "now": "Code-Burler-Fix",
+    "last": "Code-Burler-Review → bounced to Code-Burler-Fix",
     "wait": ""
   },
   "history": [
@@ -98,6 +98,30 @@
       "at": "2026-12-14T13:53:39Z",
       "started_at": "2026-12-14T13:53:17Z",
       "routed_to": "Code-Burler-Review"
+    },
+    {
+      "producer": "Code-Burler-Review",
+      "outcome": "stuck",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/followup-slug-over-limit/_lym/reviews/code/round-1-review.md",
+      "at": "2026-12-14T13:56:32Z",
+      "started_at": "2026-12-14T13:53:40Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "review",
+          "kind": "gate",
+          "start": "2026-12-14T13:56:31.938466322Z",
+          "end": "2026-12-14T13:56:31.939244978Z"
+        },
+        {
+          "gate": "round",
+          "kind": "gate",
+          "start": "2026-12-14T13:56:32.034518822Z",
+          "end": "2026-12-14T13:56:32.034761887Z"
+        }
+      ],
+      "budget_exempt": true,
+      "routed_to": "Code-Burler-Fix"
     }
   ],
   "product": {
