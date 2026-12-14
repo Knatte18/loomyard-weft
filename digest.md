@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## farm-tier1-cmd-lym-oom
 
+- 12-14 14:11 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-14 14:11 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
 - 12-14 14:10 settle by arbiter: circling continue: Code-Bouncer round 2, its segment's extra round past the hard cap granted, because Arbiter grants the segment's extra round: round 2's review (15:06) predates fixer commit 08b36acaa (15:08), which adds the Root-Cause trailer ruling arbiter-r1-4d1253 asks for, so F1 looks one review round short of closing. Ruling on F1: 08b36acaa's trailer meets arbiter-r1-4d1253; its wording, lym.test plus the Go link process as about 3.7 GB of the 4168-4209 MB tree that passed 4096 MB, is the correct reading of the ruling, since the two figures sum to 3678-3714 MB and do not pass 4096 MB by themselves; no further fixer work on F1.
 - 12-14 14:05 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
