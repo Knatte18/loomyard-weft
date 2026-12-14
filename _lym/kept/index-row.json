@@ -1,0 +1,16 @@
+{
+  "slug": "user-note-only-when-actionable",
+  "handle": "T4",
+  "title": "File a user note only for a step the operator can take now",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "e120d14ac017dd3fcf35fc8070dbedbadaef142a",
+  "landing_time": "2026-12-14T15:27:53Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
