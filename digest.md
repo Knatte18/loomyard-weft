@@ -1,7 +1,19 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T12:23:48Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T12:24:09Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## farm-two-machine-builds
+
+- 12-14 12:24 settle by arbiter: circling accept: Discussion-Bouncer round 2
+- 12-14 11:42 run-start by ly:DOBBY: started the run's first pass
+- 12-14 11:41 run-start by ly:DOBBY: started the run's first pass
+- 12-14 11:32 board-write by ly:orch: changed T10 farm-two-machine-builds: body
+- 12-14 11:30 board-write by ly:orch: changed T10 farm-two-machine-builds: body, title
+- 12-14 11:19 board-write by ly:orch: changed T10 farm-two-machine-builds: released, status draft → none, because release-draft at full: motif task from note farm-two-machine-builds
+- 12-14 11:19 board-write by ly:orch: changed T10 farm-two-machine-builds: depends_on, because triage line: shares the gate label with lang-rust-row
+- 12-14 11:18 board-write by ly:triage: changed T10 farm-two-machine-builds: handle B1 → T10, kind note → task, profile none → light, recipe none → motif, status none → draft, because triage of B1 farm-two-machine-builds: a note whose work needs a Discussion before code (serve several farm builds or keep one shared build) becomes a motif task of its own
+- 12-14 11:18 board-write by ly:orch: created B1 farm-two-machine-builds (note)
 
 ## fabric-pull-spins-after-rev-list
 
@@ -149,17 +161,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 11:49 board-write by ly:orch: changed T14 dependency-await-board-lock: released, status draft → none, because triage agent made it from notes dependency-await-board-lock; waits on open released tasks sharing its module labels
 - 12-14 11:49 board-write by ly:orch: changed T14 dependency-await-board-lock: depends_on
 - 12-14 11:48 board-write by ly:triage: changed T14 dependency-await-board-lock: handle B2 → T14, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: dependency-await-board-lock alone, since its fix is in the Dependency-Await row of internal/loomshed
-
-## farm-two-machine-builds
-
-- 12-14 11:42 run-start by ly:DOBBY: started the run's first pass
-- 12-14 11:41 run-start by ly:DOBBY: started the run's first pass
-- 12-14 11:32 board-write by ly:orch: changed T10 farm-two-machine-builds: body
-- 12-14 11:30 board-write by ly:orch: changed T10 farm-two-machine-builds: body, title
-- 12-14 11:19 board-write by ly:orch: changed T10 farm-two-machine-builds: released, status draft → none, because release-draft at full: motif task from note farm-two-machine-builds
-- 12-14 11:19 board-write by ly:orch: changed T10 farm-two-machine-builds: depends_on, because triage line: shares the gate label with lang-rust-row
-- 12-14 11:18 board-write by ly:triage: changed T10 farm-two-machine-builds: handle B1 → T10, kind note → task, profile none → light, recipe none → motif, status none → draft, because triage of B1 farm-two-machine-builds: a note whose work needs a Discussion before code (serve several farm builds or keep one shared build) becomes a motif task of its own
-- 12-14 11:18 board-write by ly:orch: created B1 farm-two-machine-builds (note)
 
 ## lang-rust-row
 
@@ -782,7 +783,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 12:57 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-13 12:57 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-13 12:57 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling F3: accept the gap that quarry's delta read (planglyph.Delta) spawns its own git outside gitexec and so runs unfrozen; the gap predates this task (that spawn already ran without lym's hooks and config overrides), closing it needs quarry to take an injectable git runner, and it is filed as a follow-up; the Bound line in internal/gitexec/doc.go and the summary's bullet stand. Continue so the next round's fixer takes the gating design findings F1 (EAGAIN start retry under the freeze verb) and F2 (freeze hold counted against the stall bound) and the text findings F4-F9.
-- 12-13 12:24 run-start by ly:DOBBY: started the run's first pass
 
 ## weft-archive-tag-expiry
 
@@ -801,7 +801,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 12:58 landing by ly:DOBBY: weft-archive-tag-expiry: the motif run landed and left its entry a Sketch, which runs only once promoted; lym board get weft-archive-tag-expiry shows it
 - 12-13 12:58 board-write by operator: changed S1 weft-archive-tag-expiry: handle T4 → S1, kind task → note, labels, profile light → none, recipe motif → none, status running · Discussion-Bouncer → none
 - 12-13 12:58 board-write by operator: changed T4 weft-archive-tag-expiry: discussed, record_body_sha256
-- 12-13 12:24 run-start by ly:DOBBY: started the run's first pass
 
 ## gate-format-switch
 
@@ -820,7 +819,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 12:27 settle by ly:AUTONOMY: handed question #7702 on to ly:orch, because the answerer escalated: The question asks design choices the record leaves open, and the answerer is not allowed to record a decision. The decision record's Scope, Decisions, Constraints and Acceptance criteria sections are empty, and the support log says it "was written from the board entry, with no interview". The run has no plan. 1) Worktree check. The entry says "Read the peer by SO_PEERCRED and refuse a LeaseRequest whose worktree is not the peer's own". It does not say how to find the peer's own worktree. The strand-broker placement, the new reed dependencies in farmlisten, and leaving untented peers unchecked are all open. Exempting untented peers also narrows the entry's refusal. 2) Command rendering. The entry asks the run to "weigh what the command check bounds against the farm sandbox before taking it on". It asks for the weighing but does not say who settles the outcome or what it should be. Declining drops half of the entry's idea and of its title ("render its tier commands in the listener"), so it is a scope decision for the orch. The asker's alternative (decline both and only document the bound) would drop the whole idea.
 - 12-13 12:27 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-13 12:27 settle by ly:AUTONOMY: started an answerer for question #7702 from ly:farm-socket-peer-checks:darn, because the answerer-start row gives lym the start at the run's level
-- 12-13 12:24 run-start by ly:DOBBY: started the run's first pass
 
 ## E5 quarry-delta-git-frozen
 
@@ -829,7 +827,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## piecer-verdict-yaml-unread
 
 - 12-13 12:50 landing by ly:DOBBY: piecer-verdict-yaml-unread: landed as 03c507f52a0f
-- 12-13 12:24 run-start by ly:DOBBY: started the run's first pass
 
 ## pusher-hangs-after-wake
 

@@ -6784,3 +6784,4 @@
 {"time":"2026-12-14T12:21:17.804113932Z","id":"b9de3a206f9902e9","machine":"neve","actor":"ly:DOBBY","slug":"hub-view","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-14T12:21:20.727831788Z","id":"00f4b38158ea8ade","machine":"neve","actor":"ly:orch","handle":"T2","slug":"hub-view","kind":"board-write","what":"changed T2 hub-view: released","why":""}
 {"time":"2026-12-14T12:23:48.643631421Z","id":"51401877bfef7868","machine":"neve","actor":"ly:AUTONOMY","slug":"fabric-pull-spins-after-rev-list","kind":"settle","what":"started an answerer for question #8027 from ly:fabric-pull-spins-after-rev-list:fixer","why":"the answerer-start row gives lym the start at the run's level","class":"lym-settle"}
+{"time":"2026-12-14T12:24:09.181163599Z","id":"0841c032e44c1d6a","machine":"neve","actor":"arbiter","slug":"farm-two-machine-builds","kind":"settle","what":"circling accept: Discussion-Bouncer round 2","why":"","class":"lym-settle"}
