@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T16:30:14Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T16:30:27Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## lym-farm-serve
+
+- 12-14 16:30 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-14 16:30 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling F2: accept the gap that a dev hub's lym reaches the farm dynamically linked; the farm's update probe refuses a build it cannot run, naming the cause, and keeps its own, production lym stays static, and the change description records this. The round's other findings F1, F3-F7 are fixed by the round's fixer, no BLOCKING finding is open and the live gate is green.
+- 12-14 15:54 run-start by ly:DOBBY: started the run's first pass
+- 12-14 15:33 board-write by ly:orch: changed T2 lym-farm-serve: released, status draft → none
+- 12-14 15:33 board-write by ly:orch: changed T2 lym-farm-serve: depends_on
+- 12-14 15:33 board-write by ly:orch: created T2 lym-farm-serve (task)
 
 ## hub-view-now
 
@@ -14,14 +23,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 16:22 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling F6: accept the split A5 coverage (landingshed TestReadPullRequestFacts over records pullrequest.WriteRecord writes, plus hubview TestInboxPanel); PATTERN-github-auth bars a test-support writer serving viewcli, so viewcli's readPullRequest glue stays untested and a board note follows up. Continue, not accept: the round's judge verdict is CONTINUE on gating MEDIUM design findings F2, F3 and F5, whose fixes (several fixed differently) no reviewer has yet checked; F1 is verified closed.
 - 12-14 15:33 run-start by ly:DOBBY: started the run's first pass
 - 12-14 15:33 run-start by ly:DOBBY: started the run's first pass
-
-## lym-farm-serve
-
-- 12-14 16:30 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling F2: accept the gap that a dev hub's lym reaches the farm dynamically linked; the farm's update probe refuses a build it cannot run, naming the cause, and keeps its own, production lym stays static, and the change description records this. The round's other findings F1, F3-F7 are fixed by the round's fixer, no BLOCKING finding is open and the live gate is green.
-- 12-14 15:54 run-start by ly:DOBBY: started the run's first pass
-- 12-14 15:33 board-write by ly:orch: changed T2 lym-farm-serve: released, status draft → none
-- 12-14 15:33 board-write by ly:orch: changed T2 lym-farm-serve: depends_on
-- 12-14 15:33 board-write by ly:orch: created T2 lym-farm-serve (task)
 
 ## rust-gate-plan-glyphs
 
