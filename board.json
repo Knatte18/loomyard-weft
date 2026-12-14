@@ -605,51 +605,6 @@
       "profile": "light"
     },
     {
-      "id": 2843,
-      "handle": "T20",
-      "slug": "creel-smoke-load-timeouts",
-      "title": "Tented creel smoke tests time out under gate load",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "creel",
-        "shuttle"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## Seen\n\nOn Neve, two landing gates whose branches change no creel, broker, shim, tenting or shuttle code failed on `internal/creelcli` smoke subtests:\n\n- dobby-recurring-tasks (head ba68af938):\n  `TestSmokeTentedGitReachesTheHostThroughTheShim/AFailingPreCommitHookStopsTheCommit` and `.../APreCommitHooksStageLandsInTheCommit`,\n  the daemon socket giving no answer within its 5 s wait;\n  and `TestSmokeTentedMergeTaskRunsItsStepsOnTheHost/AMergeNeverMovesTheBranchHeadNames`,\n  shuttle: the join cap passed before the run recorded its result.\n- farm-tier1-cmd-lym-oom: `TestSmokeTentedGitReachesTheHostThroughTheShim/TheShimsFigures` (one of 20 timed commits),\n  and on a re-run alone through the gate `.../APreCommitHooksStageLandsInTheCommit`;\n  the daemon log showed the stage served but no commit within 5 s.\n\nRun alone through tier 2, the shim test once passed with its first failing subtest at 4.35 s against the 5 s wait.\nThe 5 s is `brokerKeepWarmCap` in `internal/creelcli/smoke_broker_test.go`,\nand it also bounds each broker answer, since creelengine's `Broker` sets the connection deadline to its retry cap.\nThese tests run on the local machine because the farm skips them (no Landlock), alongside the rest of tier 2.\n\n## Design\n\nFirst trace whether the failure is a slow host-side commit under load or a stall in the daemon's broker-git path.\nA stall is fixed in the daemon.\nA slow commit gets a test margin that holds under a loaded tier-2 run, or a wait on a readiness signal instead of a fixed time,\nwithout slowing the broker tests that wait out the cap.\n",
-      "status": "done",
-      "created": "2026-12-14T14:10:17Z",
-      "revised": "2026-12-14T14:23:25Z",
-      "released": "2026-12-14T14:11:02Z",
-      "profile": "light"
-    },
-    {
-      "id": 2844,
-      "handle": "T4",
-      "slug": "kwinplace-log-placed-outcome",
-      "title": "Log where a placed window ended",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "termwindow"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## Seen\n\nA placement that succeeds logs only `kwinplace: planned the window's place` with its plan, and nothing once it has moved the window.\nOn osl46 a report that placement does not work could not be told apart from a success in the logs: the plan said B2 tile 1, and no later line says where the window stood.\n\n## Idea\n\nLog one Info line when a placement ends, naming the desktop, output and tile the window stands in after the move, as KWin reports it, beside the planned ones.\n",
-      "status": "done",
-      "created": "2026-12-14T14:35:43Z",
-      "revised": "2026-12-14T14:36:21Z",
-      "released": "2026-12-14T14:36:41Z",
-      "profile": "light"
-    },
-    {
       "id": 2845,
       "handle": "T6",
       "slug": "kwinplace-untiled-window-covers",
@@ -661,9 +616,7 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "kwinplace-log-placed-outcome"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\nOn osl46 a placed task window landed on top of the orch window in tile 1 of desktop B2.\nB2's tiling had gone from 2 tiles to 4, and the orch window stood over tile 1 without KWin holding it in that tile.\n`freeTiles` in `internal/kwinplace/snapshot.go` counts a tile taken only when the tile's `windows` list names an open window, so tile 1 read as free.\nOnce the operator snapped the orch window into tile 1 with KWin's shortcuts, the next window went into tile 2, as planned.\n\n## Design\n\nA tile is also taken when an open, non-minimized window on that desktop and output, held in no tile, covers it:\nits frame geometry overlaps more than half of the tile's absolute geometry.\nThe snapshot already carries each window's `frameGeometry` and each tile's `absoluteGeometry`.\nThe package doc's rule for a free tile changes with it.\nA retile follows the same rule.\n",

@@ -2,8 +2,6 @@
 
 `kwinplace-untiled-window-covers` · Task · bug, termwindow · starting · Worktree-Create
 
-Depends on: [`kwinplace-log-placed-outcome`](design-kwinplace-log-placed-outcome.md)
-
 ## Seen
 
 On osl46 a placed task window landed on top of the orch window in tile 1 of desktop B2.
