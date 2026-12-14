@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-12-14T11:26:48Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/fabric-pull-spins-after-rev-list/_lym/landing/summary.md",
+      "at": "2026-12-14T11:37:12Z",
+      "started_at": "2026-12-14T11:26:48Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-14T11:34:56.862489123Z",
+          "end": "2026-12-14T11:34:56.890930664Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-14T11:34:56.982281881Z",
+          "end": "2026-12-14T11:37:10.011692675Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-14T11:37:10.076964066Z",
+          "end": "2026-12-14T11:37:11.360377254Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-14T11:37:11.473549287Z",
+          "end": "2026-12-14T11:37:11.670638175Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-14T11:37:11.775079778Z",
+          "end": "2026-12-14T11:37:11.775268592Z"
+        }
+      ]
     }
   ],
   "product": {
