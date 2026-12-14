@@ -1,0 +1,18 @@
+{
+  "slug": "hub-view-actions",
+  "handle": "T7",
+  "title": "Hub view actions: verbs as children, header, farm switches, inbox actions and dev mode",
+  "recipe": "arras",
+  "parent_branch": "main",
+  "landing_commit": "87eb9563362cc73a3dba6f3a49bb749524ea0b28",
+  "landing_time": "2026-12-14T19:38:05Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
