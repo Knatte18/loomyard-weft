@@ -1,0 +1,19 @@
+status: OK
+head_sha: 4ff962d60b0ceb46a87584595e8685fe5fb924a5
+journal: |
+  Card 6 is done with the planned names.
+  A live `view-action` record's `Argv[1:]` is what `lym fabric anchor` prints as the verb it waits on, so Argv[0] must be the lym binary.
+  The gate's comment lint rejects a doc comment sentence wrapped mid-phrase across two lines.
+reads:
+  - path: internal/fabriccli/anchor.go
+    lines: 100-170
+    holds: "anchorDeps seams, ViewActions among them"
+  - path: internal/fabriccli/anchor.go
+    lines: 385-485
+    holds: "moveAnchor: the passes wait, the view-action wait, the parent lock and EndDobbies"
+  - path: internal/fabriccli/anchordeps.go
+    lines: 82-105
+    holds: "hubAnchorDeps and dobbyOwner, the owner a worktree's dobby registers under"
+  - path: internal/runproc/record.go
+    lines: 72-205
+    holds: "RoleViewAction, ChildRecord, Register, Remove and List"

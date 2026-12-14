@@ -21,3 +21,15 @@ Reads:
 - `internal/hubgeom/autonomyset.go`: SetAutonomy(location, level, why, lymBinary, env, started) and its lock name
 - `internal/beamcli/autonomytoggle.go` lines 38-90: reed's click verb, the caller of SetAutonomy
 - `internal/dobbyengine/tasksetting.go` lines 158-182: GateHostOverride and GateHostOverrides
+
+## Batch 06-anchor-waits-for-view-actions, attempt 1
+
+Card 6 is done with the planned names.
+A live `view-action` record's `Argv[1:]` is what `lym fabric anchor` prints as the verb it waits on, so Argv[0] must be the lym binary.
+The gate's comment lint rejects a doc comment sentence wrapped mid-phrase across two lines.
+
+Reads:
+- `internal/fabriccli/anchor.go` lines 100-170: anchorDeps seams, ViewActions among them
+- `internal/fabriccli/anchor.go` lines 385-485: moveAnchor: the passes wait, the view-action wait, the parent lock and EndDobbies
+- `internal/fabriccli/anchordeps.go` lines 82-105: hubAnchorDeps and dobbyOwner, the owner a worktree's dobby registers under
+- `internal/runproc/record.go` lines 72-205: RoleViewAction, ChildRecord, Register, Remove and List

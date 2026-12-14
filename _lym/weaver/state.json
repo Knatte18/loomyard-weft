@@ -487,6 +487,34 @@
       "cardShas": [
         "2b19f3c711b0e9d4e828e359297ea46ec2daa2bf"
       ]
+    },
+    "6": {
+      "slug": "anchor-waits-for-view-actions",
+      "cards": [
+        "06-anchor-waits-for-view-actions"
+      ],
+      "cardHashes": {
+        "06-anchor-waits-for-view-actions": "0ff30fdfb8beb930ab6cdbf372fc727a67a09e941f935cd398e9d489f4ef91c0"
+      },
+      "startSha": "2b19f3c711b0e9d4e828e359297ea46ec2daa2bf",
+      "kind": "strand",
+      "spawnedAt": "2026-12-14T17:58:35Z",
+      "begunAt": "2026-12-14T17:58:35Z",
+      "endedAt": "2026-12-14T18:02:04Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "06-anchor-waits-for-view-actions",
+        "status": "done",
+        "head_sha": "4ff962d60b0ceb46a87584595e8685fe5fb924a5",
+        "deviations": [
+          "internal/fabriccli/anchor.go",
+          "internal/fabriccli/anchor_integration_test.go"
+        ]
+      },
+      "cardShas": [
+        "4ff962d60b0ceb46a87584595e8685fe5fb924a5"
+      ]
     }
   },
   "attempts": [
@@ -509,11 +537,22 @@
       "strandName": "ly:hub-view-actions:weaver",
       "outcome": "done",
       "beganAt": "2026-12-14T17:53:51Z"
+    },
+    {
+      "batch": 6,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/hub-view-actions/_lym/weaver/reports/06-anchor-waits-for-view-actions-a1.yaml",
+      "strandGuid": "fd433434afee99c5107dc7bcac41c783",
+      "strandName": "ly:hub-view-actions:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-14T17:58:35Z"
     }
   ],
   "batchEnds": {
     "1": "0189ebb3c4eb333734157063353b1c13f8c57bc5",
-    "3": "2b19f3c711b0e9d4e828e359297ea46ec2daa2bf"
+    "3": "2b19f3c711b0e9d4e828e359297ea46ec2daa2bf",
+    "6": "4ff962d60b0ceb46a87584595e8685fe5fb924a5"
   },
-  "lastEnd": "2b19f3c711b0e9d4e828e359297ea46ec2daa2bf"
+  "lastEnd": "4ff962d60b0ceb46a87584595e8685fe5fb924a5"
 }
