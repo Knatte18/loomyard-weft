@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T15:43:25Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T15:44:36Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## hub-view-frame
+
+- 12-14 15:44 landing by ly:DOBBY: hub-view-frame: landed as 0cfa0a248ba2
+- 12-14 13:26 run-start by ly:DOBBY: started the run's first pass
 
 ## followup-slug-over-limit
 
@@ -279,10 +284,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 10:56 board-write by ly:triage: changed T4 triage-intake-note-quiet: handle E3 → T4, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: note triage-intake-note-quiet alone in its package group, so a darn task of its own with profile light
 - 12-14 10:55 board-write by ly:orch: changed E3 triage-intake-note-quiet: body, brief, handle B1 → E3, labels, title
 - 12-14 10:49 board-write by ly:orch: created B1 triage-intake-note-quiet (note)
-
-## hub-view-frame
-
-- 12-14 13:26 run-start by ly:DOBBY: started the run's first pass
 
 ## T5 release-sign-install
 
