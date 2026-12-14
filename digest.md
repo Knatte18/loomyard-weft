@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T13:04:17Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T13:04:54Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## release-sign-install
@@ -824,12 +824,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 13:05 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-13 13:04 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-13 13:04 board-write by operator: changed T1 weft-archive-tag-expiry: status running · Raddle-File → done
-- 12-13 13:04 settle by ly:AUTONOMY: relayed ly:orch's answer to question #7723 to ly:weft-archive-tag-expiry:raddle, because the orch answered the forward of the question
-- 12-13 13:04 settle by ly:AUTONOMY: handed question #7723 on to ly:orch, because the answerer escalated: The question asks to approve the raddle proposal of weft-archive-tag-expiry, or to name what to change in it. A raddle split's approval is the orch's alone, so the run's records cannot grant it. The proposal is at /home/knatte/Code/loomyard-LYMHUB/weft-archive-tag-expiry/_lym/raddle/proposal.yaml.
-- 12-13 13:04 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 
 ## Events with no entry
 
+- 12-14 13:04 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `rust-gate-plan-glyphs`; notes gone: none, because rust-gate-plan-glyphs carries depends_on qry:rust-verbs-docs, so it joins no group; I made no task and wrote nothing to the board.
 - 12-14 12:47 board-write by operator: changed T19 machine-setup-install: depends_on; changed T5 release-sign-install: depends_on; removed T18 machine-setup-report
 - 12-14 12:45 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-14 12:43 board-write by operator: changed T4 triage-intake-note-quiet: depends_on; changed T9 dobby-recurring-tasks: depends_on; changed T14 dependency-await-board-lock: depends_on; changed T15 followup-slug-over-limit: depends_on; changed T16 scoping-whole-tree-tier2: depends_on; removed T1 fabric-pull-spins-after-rev-list
