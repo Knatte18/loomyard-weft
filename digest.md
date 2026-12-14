@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T11:06:37Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T11:18:08Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## F4 lym-peer-mesh
 
+- 12-14 11:18 board-write by ly:orch: changed F4 lym-peer-mesh: body
 - 12-14 11:06 board-write by ly:orch: changed F4 lym-peer-mesh: body
 - 12-14 11:05 board-write by ly:orch: changed F4 lym-peer-mesh: body
 - 12-14 11:04 board-write by ly:orch: changed F4 lym-peer-mesh: body
@@ -611,7 +612,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 11:37 board-write by ly:orch: changed T10 tented-reed-builders-unrouted: released, status draft → none
 - 12-13 11:37 board-write by ly:orch: changed T10 tented-reed-builders-unrouted: labels, profile none → solid, recipe none → darn, triage_skip
 - 12-13 11:37 board-write by ly:orch: changed T10 tented-reed-builders-unrouted: depends_on, handle E2 → T10, kind note → task, status none → draft
-- 12-13 11:12 board-write by ly:orch: changed E2 tented-reed-builders-unrouted: triage_skip
 
 ## queued-compact-resent
 
@@ -667,7 +667,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 11:22 board-write by ly:orch: changed T4 weft-archive-tag-expiry: released, status draft → none
 - 12-13 11:22 board-write by ly:orch: changed T4 weft-archive-tag-expiry: depends_on
 - 12-13 11:22 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-- 12-13 11:10 board-write by ly:triage: changed T4 weft-archive-tag-expiry: handle E3 → T4, kind note → task, labels, profile none → light, recipe none → motif, status none → draft, because triage: E3 is due; expiring tags on origin reverses the Archive tags are kept rule and deletes history for good, so it needs a Discussion first and becomes a draft motif task
 
 ## gate-format-switch
 
@@ -839,6 +838,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 11:45 board-write by operator: changed T6 git-under-tent-freeze: depends_on; changed T1 piecer-verdict-yaml-unread: depends_on; changed T4 weft-archive-tag-expiry: depends_on; changed T8 getting-started-setup-gaps: depends_on; removed T7 bolt-squash-daily; removed T5 readme-current
 - 12-13 11:41 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-13 11:32 settle by ly:triage: the triage agent settled its line: tasks made: `git-under-tent-freeze` (`git-under-tent-freeze`); notes skipped: none; notes waiting: none; notes gone: none, because git-under-tent-freeze was a note at my first read and was already a draft darn task (T6, profile solid, project closed-area, revised 2026-12-13T11:32:31Z) when I read the board again, by a write that was not mine, so I left it out and changed nothing on the board.
-- 12-13 11:12 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `tented-reed-builders-unrouted`; notes waiting: none; notes gone: none, because tented-reed-builders-unrouted (E2) already holds a triage_skip reason (the orch's, 2026-12-13: it waits on tented-verbs-via-broker), so it is left out; no board write was made.
-- 12-13 11:12 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 
