@@ -1,7 +1,33 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T11:19:54Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T11:21:54Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## tent-git-shim-broker
+
+- 12-14 11:21 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-14 08:32 settle by tackler: driver restep at failed of Plan-Burler-Fix: tackler resume
+- 12-14 08:32 settle by tackler: driver spawn at failed of Plan-Burler-Fix: tackler spawned, to attempt-1
+- 12-14 08:31 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-14 08:21 board-write by operator: replaced the decision record of T6 tent-git-shim-broker
+- 12-14 08:18 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-14 08:18 settle by piecer: the piecer settled the run-notice quiet|running|1797190550000000000 with none, because The dobby's stop said no agent activity since 2026-12-13T18:40:36Z, but the run has moved on: `lym loom status` shows it running at Dependency-Await with no halt or pause, and its live trace (trace-20261214T081750Z-80beb7c38399fb57) logged commits, a staged merge and a newly opened ahead-align window at 08:18Z today. The stop is no longer as the line says, so no verb was needed.
+- 12-13 19:42 board-write by operator: replaced the decision record of T6 tent-git-shim-broker
+- 12-13 19:42 settle by ly:orch: decision add: The tenter tag for the shim grant is v0.5.0, because Names the tag the earlier decision 'The shim grant comes through tenter's lym-agent test data' left open.
+- 12-13 18:45 settle by ly:AUTONOMY: relayed ly:orch's answer to question #7875 to ly:tent-git-shim-broker:plan, because the orch answered the forward of the question
+- 12-13 18:45 settle by ly:AUTONOMY: relayed ly:orch's answer to question #7874 to ly:tent-git-shim-broker:plan, because the orch answered the forward of the question
+- 12-13 18:45 board-write by operator: replaced the decision record of T6 tent-git-shim-broker
+- 12-13 18:45 settle by ly:orch: decision add: The shim grant comes through tenter's lym-agent test data, because The narrower reading: the equality is what lets tenter's escape tests prove lym's policy, and the design already routes D8's policy changes through tenter's test data. A lym-only exception list would loosen that proof for every later change.
+- 12-13 18:45 settle by ly:AUTONOMY: handed question #7875 on to ly:orch, because the answerer escalated: The record leaves this design choice open, and option (a) also adds a dependency outside this repository. What the record settles: D1 says "The shipped policy gains a placeholder `git_shim_dir` granted `[read, exec]`, filled with that directory; the tent's write grants never cover it." Neither the board entry nor the decision record says anything about the mirror test or tenter's lym-agent test data, and the record has no `Added after Discussion` entry. The run has no plan yet. The conflict the asker describes is real in the repository: `TestAgentPolicy_MatchesTenterLymAgentTestData` in `internal/tenting/agentpolicy_test.go` compares the whole parsed policy to tenter's `cli/testdata/lym-agent/grants.yaml` at the version `go.mod` requires (v0.4.0). `internal/tenting/agentpolicy/grants.yaml` states the same equality in its header comment. For the orch to decide: (a) wait on a tenter release carrying the grant and bump `go.mod`, (b) let the test admit a named lym-only addition, `git_shim_dir` alone, or (c) something else. The asker recommends (b). It loosens the equality that the test file's header gives as the reason tenter's escape tests prove lym's policy. The asker also asks for the call to be recorded with `lym loom decision add`, which I may not run.
+- 12-13 18:45 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
+- 12-13 18:45 board-write by operator: replaced the decision record of T6 tent-git-shim-broker
+- 12-13 18:45 settle by ly:orch: decision add: The git request's caller text is stated in PATTERN-strand-broker, because The record's Constraints already say the entry's change states this caller text, and D5's Bound names it; the PATTERN changes section omitted the line, which would leave PATTERN.md false once the git verb lands.
+- 12-13 18:44 settle by ly:AUTONOMY: handed question #7874 on to ly:orch, because the answerer escalated: The run's records do not settle this. The asker wants a new PATTERN change recorded, or a go-ahead to plan without one. An answerer may record no decision, and either choice needs one the record does not make (I am in doubt). What the record states: - Constraints: `PATTERN-strand-broker` says "D5's git request and D10's `fabric-merge` kind carry caller text, which the entry's change in `## PATTERN changes` states." - `## PATTERN changes` holds only `PATTERN-gitrepo-client-boundary`, and the entry's Delivers line names only `PATTERN-gitrepo-client-boundary` among PATTERN files. - D5's Bound states what the caller text is: "the message and the pathspecs are caller text." - The record has no `Added after Discussion` entry. PATTERN.md in this run's worktree still reads "no caller text, keys or command line" for `PATTERN-strand-broker`, so planning without the change would leave that line false once the git verb lands. The proposed text builds on a line that `tent-git-host-runs` adds, and that run was still in Weave on the board. Checking that its line says what the asker reports, and that this part is meant to extend it, needs another run's state.
+- 12-13 18:44 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
+- 12-13 18:44 settle by ly:AUTONOMY: started an answerer for question #7875 from ly:tent-git-shim-broker:plan, because the answerer-start row gives lym the start at the run's level
+- 12-13 18:44 settle by ly:AUTONOMY: started an answerer for question #7874 from ly:tent-git-shim-broker:plan, because the answerer-start row gives lym the start at the run's level
+- 12-13 18:39 run-start by ly:DOBBY: started the run's first pass
+- 12-13 18:39 run-start by ly:DOBBY: started the run's first pass
 
 ## T11 gate-runs-view
 
@@ -130,31 +156,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 08:18 board-write by ly:orch: changed T1 tent-git-host-ru-followup-b52338: released, status draft → none
 - 12-14 08:07 board-write by ly:triage: changed T1 tent-git-host-ru-followup-b52338: handle E3 → T1, kind note → task, profile none → light, recipe none → darn, status none → draft, because note tent-git-host-ru-followup-b52338: a group of one note in package fabric/pattern, made a draft darn task with profile light by the triage rule
 - 12-14 08:02 board-write by operator: created E3 tent-git-host-ru-followup-b52338 (note)
-
-## tent-git-shim-broker
-
-- 12-14 08:32 settle by tackler: driver restep at failed of Plan-Burler-Fix: tackler resume
-- 12-14 08:32 settle by tackler: driver spawn at failed of Plan-Burler-Fix: tackler spawned, to attempt-1
-- 12-14 08:31 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-14 08:21 board-write by operator: replaced the decision record of T6 tent-git-shim-broker
-- 12-14 08:18 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-14 08:18 settle by piecer: the piecer settled the run-notice quiet|running|1797190550000000000 with none, because The dobby's stop said no agent activity since 2026-12-13T18:40:36Z, but the run has moved on: `lym loom status` shows it running at Dependency-Await with no halt or pause, and its live trace (trace-20261214T081750Z-80beb7c38399fb57) logged commits, a staged merge and a newly opened ahead-align window at 08:18Z today. The stop is no longer as the line says, so no verb was needed.
-- 12-13 19:42 board-write by operator: replaced the decision record of T6 tent-git-shim-broker
-- 12-13 19:42 settle by ly:orch: decision add: The tenter tag for the shim grant is v0.5.0, because Names the tag the earlier decision 'The shim grant comes through tenter's lym-agent test data' left open.
-- 12-13 18:45 settle by ly:AUTONOMY: relayed ly:orch's answer to question #7875 to ly:tent-git-shim-broker:plan, because the orch answered the forward of the question
-- 12-13 18:45 settle by ly:AUTONOMY: relayed ly:orch's answer to question #7874 to ly:tent-git-shim-broker:plan, because the orch answered the forward of the question
-- 12-13 18:45 board-write by operator: replaced the decision record of T6 tent-git-shim-broker
-- 12-13 18:45 settle by ly:orch: decision add: The shim grant comes through tenter's lym-agent test data, because The narrower reading: the equality is what lets tenter's escape tests prove lym's policy, and the design already routes D8's policy changes through tenter's test data. A lym-only exception list would loosen that proof for every later change.
-- 12-13 18:45 settle by ly:AUTONOMY: handed question #7875 on to ly:orch, because the answerer escalated: The record leaves this design choice open, and option (a) also adds a dependency outside this repository. What the record settles: D1 says "The shipped policy gains a placeholder `git_shim_dir` granted `[read, exec]`, filled with that directory; the tent's write grants never cover it." Neither the board entry nor the decision record says anything about the mirror test or tenter's lym-agent test data, and the record has no `Added after Discussion` entry. The run has no plan yet. The conflict the asker describes is real in the repository: `TestAgentPolicy_MatchesTenterLymAgentTestData` in `internal/tenting/agentpolicy_test.go` compares the whole parsed policy to tenter's `cli/testdata/lym-agent/grants.yaml` at the version `go.mod` requires (v0.4.0). `internal/tenting/agentpolicy/grants.yaml` states the same equality in its header comment. For the orch to decide: (a) wait on a tenter release carrying the grant and bump `go.mod`, (b) let the test admit a named lym-only addition, `git_shim_dir` alone, or (c) something else. The asker recommends (b). It loosens the equality that the test file's header gives as the reason tenter's escape tests prove lym's policy. The asker also asks for the call to be recorded with `lym loom decision add`, which I may not run.
-- 12-13 18:45 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-13 18:45 board-write by operator: replaced the decision record of T6 tent-git-shim-broker
-- 12-13 18:45 settle by ly:orch: decision add: The git request's caller text is stated in PATTERN-strand-broker, because The record's Constraints already say the entry's change states this caller text, and D5's Bound names it; the PATTERN changes section omitted the line, which would leave PATTERN.md false once the git verb lands.
-- 12-13 18:44 settle by ly:AUTONOMY: handed question #7874 on to ly:orch, because the answerer escalated: The run's records do not settle this. The asker wants a new PATTERN change recorded, or a go-ahead to plan without one. An answerer may record no decision, and either choice needs one the record does not make (I am in doubt). What the record states: - Constraints: `PATTERN-strand-broker` says "D5's git request and D10's `fabric-merge` kind carry caller text, which the entry's change in `## PATTERN changes` states." - `## PATTERN changes` holds only `PATTERN-gitrepo-client-boundary`, and the entry's Delivers line names only `PATTERN-gitrepo-client-boundary` among PATTERN files. - D5's Bound states what the caller text is: "the message and the pathspecs are caller text." - The record has no `Added after Discussion` entry. PATTERN.md in this run's worktree still reads "no caller text, keys or command line" for `PATTERN-strand-broker`, so planning without the change would leave that line false once the git verb lands. The proposed text builds on a line that `tent-git-host-runs` adds, and that run was still in Weave on the board. Checking that its line says what the asker reports, and that this part is meant to extend it, needs another run's state.
-- 12-13 18:44 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-13 18:44 settle by ly:AUTONOMY: started an answerer for question #7875 from ly:tent-git-shim-broker:plan, because the answerer-start row gives lym the start at the run's level
-- 12-13 18:44 settle by ly:AUTONOMY: started an answerer for question #7874 from ly:tent-git-shim-broker:plan, because the answerer-start row gives lym the start at the run's level
-- 12-13 18:39 run-start by ly:DOBBY: started the run's first pass
-- 12-13 18:39 run-start by ly:DOBBY: started the run's first pass
 
 ## tent-git-host-runs
 
