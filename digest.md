@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T17:19:29Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T17:19:47Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## farm-release-swap
 
+- 12-14 17:19 settle by ly:orch: decision add: Shorter PATTERN-lym-release line, because PATTERN.md has about 171 bytes of headroom, which the record's line with its link overruns; the rule fits about 100 bytes of text and loses nothing the background file does not hold.
 - 12-14 17:19 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-14 17:19 settle by ly:AUTONOMY: started an answerer for question #8151 from ly:farm-release-swap:plan, because the answerer-start row gives lym the start at the run's level
 - 12-14 16:55 run-start by ly:DOBBY: started the run's first pass
