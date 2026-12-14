@@ -1,0 +1,117 @@
+diff --git a/internal/fabricengine/destroy.go b/internal/fabricengine/destroy.go
+index cf3a01466..a87cf23a7 100644
+--- a/internal/fabricengine/destroy.go
++++ b/internal/fabricengine/destroy.go
+@@ -1103,7 +1103,7 @@ func pruneWorktreeRegistrations(repoDir string) error {
+ 
+ // unstageTree removes every index entry under root, a repository-relative slash path, of the checkout at repoDir.
+ // It leaves the files on disk.
+-// Its caller holds the weft write lock and checks nothing more.
++// Its caller holds the weft write lock, or runs it on a worktree it just added with no checkout.
+ func unstageTree(repoDir, root string) error {
+ 	_, err := gitexec.Run([]string{"rm", "-r", "--cached", "-q", "--", root}, repoDir)
+ 	return err
+@@ -1111,7 +1111,7 @@ func unstageTree(repoDir, root string) error {
+ 
+ // readHeadIntoIndex replaces the index of the checkout at dir with HEAD's tree, leaving the working tree alone.
+ // With merge, entries whose stat data still matches keep it, as `read-tree -m` does.
+-// Its caller runs it on a worktree with nothing staged.
++// Its caller runs it on a worktree it just added with no checkout.
+ func readHeadIntoIndex(dir string, merge bool) error {
+ 	args := []string{"read-tree", "HEAD"}
+ 	if merge {
+@@ -1663,7 +1663,7 @@ func removeMergeState(rec *Mutations, gitDir string) error {
+ 	return nil
+ }
+ 
+-// removeTentFile removes the file name below dir, following no symlink, and tolerates its absence.
++// removeTentFile removes the file name, if present, below dir, a directory the host resolved, following no symlink.
+ func removeTentFile(rec *Mutations, dir, name string) error {
+ 	file, err := fsx.OpenBelow(dir, name, os.O_RDONLY, 0)
+ 	if errors.Is(err, fs.ErrNotExist) {
+@@ -1746,7 +1746,7 @@ func replaceIndex(rec *Mutations, gitDir string, lock *os.File, copyPath string)
+ 	return nil
+ }
+ 
+-// removeStageIndex removes what stands at the index's name in the stage directory dir, a link included.
++// removeStageIndex removes the index's name, a link included, from stage directory dir, whose lock its caller holds.
+ func removeStageIndex(dir string) error {
+ 	return fsx.RemoveBelow(dir, indexFileName)
+ }
+@@ -1756,7 +1756,7 @@ func releaseIndexLock(gitDir string, lock *os.File) error {
+ 	return errors.Join(lock.Close(), fsx.RemoveBelow(gitDir, indexLockFileName))
+ }
+ 
+-// removeStageDir removes the stage directory dir and its lock file; the caller holds that lock.
++// removeStageDir removes stage directory dir and its lock; the caller holds that lock, or made dir and failed to take it.
+ func removeStageDir(rec *Mutations, dir string) error {
+ 	_, statErr := os.Lstat(dir)
+ 	if err := os.RemoveAll(dir); err != nil {
+diff --git a/internal/fabricengine/doc.go b/internal/fabricengine/doc.go
+index 2b1318420..181ea9042 100644
+--- a/internal/fabricengine/doc.go
++++ b/internal/fabricengine/doc.go
+@@ -50,8 +50,9 @@
+ // a removal of a path, a worktree, a link or a branch;
+ // a branch delete or leased force push on a remote;
+ // a hard reset of a checkout.
+-// Each executor there checks containment, ownership, dirtiness and force against live state, then acts itself,
+-// so a raw primitive is bannable everywhere else.
++// Each executor there either runs the gate or meets a guard its doc comment names.
++// The gate checks containment, ownership, dirtiness and force against live state.
++// The executor then acts itself, so a raw primitive is bannable everywhere else.
+ // Another file may remove fabric's own bookkeeping, scratch or generated files, or a directory it has just emptied.
+ // A local archive tag that origin holds at the same commit is no primitive: its tip stays fetchable from origin.
+ // A local copy of a tag origin's expiry already deleted follows that expiry.
+diff --git a/pattern/PATTERN-fabric-boundary.md b/pattern/PATTERN-fabric-boundary.md
+index 8e4c6757f..626e574b5 100644
+--- a/pattern/PATTERN-fabric-boundary.md
++++ b/pattern/PATTERN-fabric-boundary.md
+@@ -101,7 +101,10 @@ The allowlisted leased push of `boltsquash.go` rewrites the board branch's histo
+ The leased delete of the records store's archive tags on origin in `housekeeping.go` passes the destructive guard
+ through a token-scoped exemption, which admits that one call and no other banned token.
+ 
+-- Every executor checks, in order, stopping at the first failure: containment, ownership, dirtiness, force.
++- The gate binds the deletion of a path or a branch:
++  a worktree, a pair's directory, link or leftover, and a branch, locally or on a remote.
++  Every executor of such a deletion checks, in order, stopping at the first failure:
++  containment, ownership, dirtiness, force.
+   There are three exceptions.
+   `removeWorktreeLeftover` keeps containment through `os.Root`,
+   and it takes ownership and dirtiness from the gated `git worktree remove` its caller just ran on the same target.
+@@ -118,6 +121,22 @@ through a token-scoped exemption, which admits that one call and no other banned
+   the proof is `git check-ignore` ignoring every file under it;
+   the function refuses a registered linked worktree and a directory holding a `.git` entry at any depth,
+   and `--force` and dirtiness do not apply.
++- Some primitives that move or delete a ref, reset an index or a worktree,
++  or write or remove a file below a directory the host resolved itself, such as a git dir, run outside the gate.
++  So do the prune of a worktree registration and the removal of a host stage directory or of a file in one,
++  none of which holds work.
++  Each such primitive meets a guard of its own in the gate's place, and its doc comment names that guard.
++  The guard is one of these:
++  - a compare-and-swap of a branch from the tip its caller read;
++  - a lease on the remote tip, for a push of the run's own branch;
++  - a caller that writes or deletes only a ref lym owns, such as a run's held-records ref;
++  - a state of its target that its caller ensures,
++    such as no files yet, no uncommitted file or a directory the caller just made;
++  - git's own refusal to lose a tracked change, or its rule that prunes only a registration whose directory is gone;
++  - no-follow access below a directory the host resolved itself;
++  - the git dir's index lock, created exclusively;
++  - a confined handle, whose git writes only what the host git policy grants;
++  - a lock its caller holds, such as the records store's write lock or the stage directory's lock.
+ - `--force` answers dirtiness only, never containment or ownership.
+ - A gate refusal is never silently discarded.
+ - The executor records in `fabricengine.Mutations` the entries today's code records for the same effect, kind for kind,
+diff --git a/pattern/PATTERN-fabric-core.md b/pattern/PATTERN-fabric-core.md
+index dfb28adfe..38a8de826 100644
+--- a/pattern/PATTERN-fabric-core.md
++++ b/pattern/PATTERN-fabric-core.md
+@@ -43,7 +43,7 @@ Rule: The core's output is an action list of typed effects, and the list ends at
+ Rule: Guards, locks and the mutation record sit in the engine, at execution.
+ 
+ - A destructive action runs only through `internal/fabricengine/destroy.go`,
+-  which checks containment, ownership, dirtiness and force against live state.
++  which runs the gate, or meets a guard of a kind `PATTERN-fabric-boundary` lists, named in the executor's doc comment.
+   The one exception is the board branch's leased history push in `internal/fabricengine/boltsquash.go`,
+   as the declared `PATTERN-fabric-boundary` text states it.
+   The core's action never replaces a probe made just before acting.
