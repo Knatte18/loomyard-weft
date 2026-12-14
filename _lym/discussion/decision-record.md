@@ -50,6 +50,12 @@ Decision: Fix bullet 3 is dropped: the ended-set read stays under the board lock
 
 Rationale: Narrower reading: the paged read fixes the cause, and a pre-lock split redesigns the replay rule. The answerer showed the walk is unbounded for a never-held slug, such as a run created locally and not yet pushed, which would bring back the spin under the locks.
 
+### Added after Discussion (parent, 2026-12-14): Pre-lock split once the floor bound fails
+
+Decision: Split BoltPullRule ahead of the locks: the floor at the oldest local commit's parent does not bound the walk for a stamped run origin pruned before the floor and a local commit re-adds. No commit-date bound; no unbounded walk under the locks.
+
+Rationale: The record's fallback names the pre-lock split when no bound holds; a commit-date bound adds a clock and a margin the record does not state, and the Rationale rejects the unbounded walk.
+
 ## Constraints
 
 ## Auto-mode assumptions
