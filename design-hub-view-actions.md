@@ -1,6 +1,6 @@
 # Hub view actions: verbs as children, header, farm switches, inbox actions and dev mode
 
-`hub-view-actions` · Task · feature, process, fabric, cwd, dobby, gate, farm, docs · running · Code-Burler-Review
+`hub-view-actions` · Task · feature, process, fabric, cwd, dobby, gate, farm, docs · running · Code-Burler-Fix
 
 Decision record: [Sketch](decision-hub-view-actions.md)
 
