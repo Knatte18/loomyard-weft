@@ -1,0 +1,1 @@
+Review segment of task `machine-setup-helper` needs a decision: review the brief at `/home/knatte/Code/loomyard-LYMHUB/machine-setup-helper/_lym/reviews/discussion/round-2-escalation.md` with a one-shot fork. Way forward: decide with "lym loom circling accept machine-setup-helper".
