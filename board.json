@@ -381,7 +381,7 @@
       "isolated": false,
       "brief": "Find and install missing prerequisites",
       "body": "## Seen\n\nA new machine needs the programs lym and its hubs' languages use, and nothing in lym checks or installs them.\nThe farm's setup script installs a farm machine's packages, but a hub's own machine gets no such help.\n`docs/research/harness-gap-survey.md` ranks the gap at about 300 to 500 lines.\n\n## Idea\n\nA verb that finds what a new machine lacks for lym and its hubs and helps install it, not only reports it:\nthe operator sees little use in a check alone (operator, 2026-12-14).\n",
-      "status": "running · Discussion-Bouncer",
+      "status": "running · Discussion-Burler-Review",
       "created": "2026-12-14T11:04:36Z",
       "revised": "2026-12-14T11:05:38Z",
       "released": "2026-12-14T11:05:39Z",
