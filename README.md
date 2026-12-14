@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-14 18:58 UTC; every age below is as of then.
+Rendered 2026-12-14 18:59 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -62,7 +62,7 @@ Owner `neve`
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T7 | **Hub view actions: verbs as children, header, farm switches, inbox actions and dev mode** | [`hub-view-actions`](design-hub-view-actions.md)<br>[Sketch](decision-hub-view-actions.md) | arras · solid | Code-Burler-Fix | neve | `B [2]` | 5h<br>5h | process, fabric, cwd, dobby, gate, farm, docs |
-| T10 | **Let the farm pin a release key and swap its server only to a verified, newer release** | [`farm-release-swap`](design-farm-release-swap.md)<br>[Sketch](decision-farm-release-swap.md) | arras · solid | Plan-Burler-Review | neve | `B [2]` | 6h<br>2h | farm, gate, docs, heddle, pattern |
+| T10 | **Let the farm pin a release key and swap its server only to a verified, newer release** | [`farm-release-swap`](design-farm-release-swap.md)<br>[Sketch](decision-farm-release-swap.md) | arras · solid | Plan-Burler-Fix | neve | `B [2]` | 6h<br>2h | farm, gate, docs, heddle, pattern |
 
 ### Layer A (2)
 
