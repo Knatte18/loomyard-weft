@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T11:41:46Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T11:41:50Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## lang-rust-row
+
+- 12-14 11:41 landing by ly:DOBBY: lang-rust-row: landed as 0a0c9b06d0b4
+- 12-14 10:54 run-start by ly:DOBBY: started the run's first pass
+- 12-14 10:54 run-start by ly:DOBBY: started the run's first pass
+- 12-14 10:54 board-write by ly:orch: changed T3 lang-rust-row: released, status draft → none
+- 12-14 10:54 board-write by ly:orch: created T3 lang-rust-row (task), because operator 2026-12-14 picked Rust from the harness gap survey
 
 ## farm-two-machine-builds
 
@@ -155,13 +163,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-14 10:55 board-write by ly:orch: removed E3 triage-drop-immediate, because operator 2026-12-14: keep immediate
 - 12-14 10:54 board-write by ly:orch: created E3 triage-drop-immediate (note)
-
-## lang-rust-row
-
-- 12-14 10:54 run-start by ly:DOBBY: started the run's first pass
-- 12-14 10:54 run-start by ly:DOBBY: started the run's first pass
-- 12-14 10:54 board-write by ly:orch: changed T3 lang-rust-row: released, status draft → none
-- 12-14 10:54 board-write by ly:orch: created T3 lang-rust-row (task), because operator 2026-12-14 picked Rust from the harness gap survey
 
 ## gui-sketches
 
@@ -870,5 +871,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 12:10 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-13 11:47 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-13 11:45 board-write by operator: changed T6 git-under-tent-freeze: depends_on; changed T1 piecer-verdict-yaml-unread: depends_on; changed T4 weft-archive-tag-expiry: depends_on; changed T8 getting-started-setup-gaps: depends_on; removed T7 bolt-squash-daily; removed T5 readme-current
-- 12-13 11:41 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 
