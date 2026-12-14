@@ -2,6 +2,8 @@
 
 `fork-audit-git-dir-probe` · Task · bug, burler · draft
 
+Depends on: [`burler-git-tag-list-mutating`](design-burler-git-tag-list-mutating.md)
+
 Imported from [issue #461](https://github.com/Knatte18/loomyard/issues/461).
 
 ## Problem
