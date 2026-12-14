@@ -1,6 +1,6 @@
 # Run untented with tenting n/a on a machine without Landlock, and switch tenting in Reed
 
-`tenting-na-without-landlock` · Task · feature, shuttle, reed · starting · Worktree-Create
+`tenting-na-without-landlock` · Task · feature, shuttle, reed · starting · Open-Window
 
 ## What was seen
 
