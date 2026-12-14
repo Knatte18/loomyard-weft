@@ -1,6 +1,6 @@
 # Drop the tent's code-store write grants and refuse a tent that can still write it
 
-`tent-git-grants-drop` · Task · feature, shuttle, pattern · running · Code-Bouncer
+`tent-git-grants-drop` · Task · feature, shuttle, pattern · halted · Code-Bouncer
 
 Decision record: [Sketch](decision-tent-git-grants-drop.md)
 

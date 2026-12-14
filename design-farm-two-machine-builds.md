@@ -1,6 +1,6 @@
 # Deploy each lym build from Neve to every linked machine
 
-`farm-two-machine-builds` · Note · sketch, farm, gate
+`farm-two-machine-builds` · Task · sketch, farm, gate · starting · Worktree-Create
 
 Decision record: [Sketch](decision-farm-two-machine-builds.md)
 
