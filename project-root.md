@@ -10,17 +10,12 @@ Autonomy **full** · Triage cadence _batch_ (default) · Triage types **bug,enha
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
 
-## Running (1)
+## Running (2)
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T3 | **Throttle a farm machine for a while with one verb and a reed status-bar toggle** | [`farm-throttle-switch`](design-farm-throttle-switch.md) | darn · solid | Code-Burler-Review | neve | `A [1]` | 11h<br>11h | gate, farm, reed |
-
-## Draft (1)
-
-| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T5 | `draft` **Sketch the hub view as static SVGs with the operator** | [`gui-sketches`](design-gui-sketches.md) | sampler |  |  |  | 16h<br>11h | board, docs |
+| T5 | **Sketch the hub view as static SVGs with the operator** | [`gui-sketches`](design-gui-sketches.md) | sampler | starting · Worktree-Create | neve |  | 16h<br>11h | board, docs |
 
 ## Operator steps (1)
 
@@ -46,10 +41,4 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | F1 |  | **Pick which harness gaps and which language the survey ranks to act on**<br>• Operator picks from the harness gap survey ranked gaps and language choice | [`harness-gap-survey-decisions`](design-harness-gap-survey-decisions.md) |  | 11h<br>11h |  |
-| F3 |  | **Decide whether the farm tier2 after figure needs more runs**<br>• Farm tier2 after the throttle: one run, 87 s, back at the -p=16 median | [`farm-tier2-throttle-decisions`](design-farm-tier2-throttle-decisions.md) |  | 1m<br>1m |  |
-
-## Done (1)
-
-| # | Entry | Slug | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- |
-| T1 | **Bench a whole-tree tier2 call on the farm after the throttle came off** | [`farm-tier2-after-throttle`](design-farm-tier2-after-throttle.md) |  | 11h<br>11h | gate, farm |
+| F3 |  | **Decide whether the farm tier2 after figure needs more runs**<br>• Farm tier2 after the throttle: one run, 87 s, back at the -p=16 median | [`farm-tier2-throttle-decisions`](design-farm-tier2-throttle-decisions.md) |  | 2m<br>2m |  |

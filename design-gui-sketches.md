@@ -1,6 +1,6 @@
 # Sketch the hub view as static SVGs with the operator
 
-`gui-sketches` · Task · feature, board, docs · draft
+`gui-sketches` · Task · feature, board, docs · starting · Worktree-Create
 
 ## Aim
 

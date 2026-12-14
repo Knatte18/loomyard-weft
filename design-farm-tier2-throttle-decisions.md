@@ -2,8 +2,6 @@
 
 `farm-tier2-throttle-decisions` · Note · feature
 
-Depends on: [`farm-tier2-after-throttle`](design-farm-tier2-after-throttle.md)
-
 The study docs/research/farm-tier2-after-throttle.md sets whole-tree tier2 runs on Septim before, under and after the -p=2 throttle.
 
 Findings that ask for a decision:

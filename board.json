@@ -127,9 +127,10 @@
       "isolated": false,
       "brief": "",
       "body": "## Aim\n\nDraw static SVG sketches of the hub view that `docs/research/gui-contents-research.md` lists, together with the operator, one view at a time.\nThe sketches are the template for the later build: layout, hierarchy, and which figures sit where.\n\n## How\n\n- One SVG per view of the report, starting with its must items: header, attention inbox, runs in flight with run detail, board, cost.\n- Dummy data that looks like a real hub's, never read from a live hub.\n- The operator opens each SVG in a browser or VS Code and says what to change; the agent draws it again.\n- Interaction the SVG cannot show, such as filters, drill-downs and writes, goes as short notes in a spec beside the sketches.\n\nThe stack is decided and shapes what the sketches may assume:\nthe view is part of lym, served by lym's Go server, with Go templates, htmx and SVG charts drawn in Go.\nGo comes first; a small amount of JavaScript or TypeScript is allowed where htmx falls short,\nsuch as dragging or resizing tiles, served as plain files with no Node build step (operator, 2026-12-13).\n\n## A tiling view of panels\n\nThe operator wants the view easy to change, both its layout and what it holds (2026-12-13).\nThe sketches draw it as tiles of panels, and the spec states this frame for the build that follows:\n\n- The layout is a config file, such as a `lym config` module: a grid naming which panel sits in which tile and how large it is.\n  Changing the layout edits that file, never code.\n- Each panel is one Go template and one data handler, and knows nothing of the others.\n  A new panel is one template and one handler; the farm state with its throttle toggle is one such panel.\n- No build step: the server reads the layout and the templates from disk in a development mode,\n  and the page reloads when either changes, so a sampler session can change the view live while the operator watches.\n- The sketches draw each panel so it works at more than one tile size, and the spec names each panel's smallest size.\n\n## Lands\n\nThe SVGs and the spec under `docs/design/gui/`. No code.\n",
-      "status": "draft",
+      "status": "starting · Worktree-Create",
       "created": "2026-12-13T14:56:27Z",
-      "revised": "2026-12-13T19:55:50Z"
+      "revised": "2026-12-13T19:55:50Z",
+      "released": "2026-12-14T07:15:32Z"
     },
     {
       "id": 2776,
@@ -313,29 +314,6 @@
       "project": "closed-area"
     },
     {
-      "id": 2801,
-      "handle": "T1",
-      "slug": "farm-tier2-after-throttle",
-      "title": "Bench a whole-tree tier2 call on the farm after the throttle came off",
-      "kind": "task",
-      "labels": [
-        "research",
-        "gate",
-        "farm"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## Why\n\nFrom 2026-12-11 21:33 to 2026-12-13 the hub's gate config held the farm at one slot and `-p=2` for tier1 and tier2 on `septim`\n(`farm.slots` and `farm.tier_parallel.septim`), to keep a game on Septim smooth.\nA whole-tree tier2 call on the farm rose from about 75 s of wall to about 200 s.\nThe operator then removed both keys and raised Septim's WSL to 16 processors (`.wslconfig`).\nThis bench measures tier2 on the farm as it stands now.\n\n## Method\n\n- The darn writer runs, from its own pane in its own worktree at its base commit with no local change,\n  `lym gate test --tier 2 --host farm ./...` three times, one call at a time, with no other call of its own in between.\n- A call counts only when its run record under `_bolt/.lym/gate/runs` names `host: septim`\n  and its log's first line shows the `-p` the farm built with.\n- From each record and log: wall, slot wait, the farm's queue at placement, the `-p` value, and the five slowest packages.\n- As the before figures, the writer reads the existing whole-tree tier2 farm records of 2026-12-11 (`-p=16`)\n  and 2026-12-13 (`-p=2`) from the same directory, without running them again.\n\n## Caps\n\n- Three gate calls, tier2 alone, on the farm alone; no other tier, no local run, no repeat beyond three.\n- The writer changes no production code and no config; it writes the report alone.\n- When a call fails or lands off the farm, the writer records that call as it was and makes no fourth one.\n\n## Report\n\n`docs/research/farm-tier2-after-throttle.md`, with the research index's yaml header:\na table of the three calls beside the medians of the two before sets,\nand a short reading of what share of the change `-p` explains, set against load from other calls named in the queue at placement.\n",
-      "status": "done",
-      "created": "2026-12-13T19:50:28Z",
-      "revised": "2026-12-13T19:50:28Z",
-      "released": "2026-12-13T19:50:30Z",
-      "profile": "research"
-    },
-    {
       "id": 2802,
       "handle": "T3",
       "slug": "farm-throttle-switch",
@@ -413,9 +391,7 @@
         "feature"
       ],
       "issues": [],
-      "depends_on": [
-        "farm-tier2-after-throttle"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "Farm tier2 after the throttle: one run, 87 s, back at the -p=16 median",
       "body": "The study docs/research/farm-tier2-after-throttle.md sets whole-tree tier2 runs on Septim before, under and after the -p=2 throttle.\n\nFindings that ask for a decision:\n\n- -p explains the whole rise from 88 s to 203 s of median wall; load from other runs adds about 17 s under -p=16. Whether to keep -p=2 off the farm for good, or throttle another way (see farm-throttle-switch), is the operator's call.\n- Only one run reached the after set (87 s, empty queue), as the hub was idle past the six-hour limit. Decide whether two more whole-tree farm runs are worth reading before the figure is trusted.\n- Raising WSL2 to 16 processors left the farm at -p=16, as before, so the larger VM shows no gain in tier2 wall.\n- Every placement record names slots: 3 for the farm queue, also under the one-slot throttle, so the records do not show farm.slots. Decide whether the placement record should carry the farm's effective slots.",
