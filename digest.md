@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T11:30:34Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T11:30:36Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## F4 lym-peer-mesh
+
+- 12-14 11:30 board-write by ly:orch: changed F4 lym-peer-mesh: body
+- 12-14 11:18 board-write by ly:orch: changed F4 lym-peer-mesh: body
+- 12-14 11:06 board-write by ly:orch: changed F4 lym-peer-mesh: body
+- 12-14 11:05 board-write by ly:orch: changed F4 lym-peer-mesh: body
+- 12-14 11:04 board-write by ly:orch: changed F4 lym-peer-mesh: body
+- 12-14 09:36 board-write by ly:orch: created F4 lym-peer-mesh (note)
 
 ## T10 farm-two-machine-builds
 
@@ -90,14 +99,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 11:19 board-write by ly:orch: changed T11 gate-runs-view: depends_on, because triage line waits, plus farm-two-machine-builds released since, sharing gate and farm
 - 12-14 11:19 board-write by ly:triage: changed T11 gate-runs-view: body, handle E3 → T11, kind note → task, profile none → light, recipe none → motif, status none → draft, because triage agent: note gate-runs-view needs a Discussion on which view holds the section before any code, so a group of one becomes a motif task
 - 12-14 11:18 board-write by ly:orch: created E3 gate-runs-view (note)
-
-## F4 lym-peer-mesh
-
-- 12-14 11:18 board-write by ly:orch: changed F4 lym-peer-mesh: body
-- 12-14 11:06 board-write by ly:orch: changed F4 lym-peer-mesh: body
-- 12-14 11:05 board-write by ly:orch: changed F4 lym-peer-mesh: body
-- 12-14 11:04 board-write by ly:orch: changed F4 lym-peer-mesh: body
-- 12-14 09:36 board-write by ly:orch: created F4 lym-peer-mesh (note)
 
 ## T9 dobby-recurring-tasks
 
