@@ -1,0 +1,26 @@
+status: OK
+head_sha: 6fa0cdd2debf9f4d6fe9a6b2234944b6ef37d6ea
+journal: |
+  The repin lives in internal/farmlisten/repin.go (MarkRepin, AskRepin, hub.answerRepin, hub.repinHeld).
+  heldFarm.takesReleases is new, so a repin goes only to a farm whose Hello sets Releases.
+  `lym gate farm start --repin` also refuses while another start holds the start lock; the mark is already written by then.
+  hub.provision now refuses the waiting leases of a farm it sends no Provision, with causeRefusal's wording.
+  tier2, tier3 and tier4 did not run for these cards.
+reads:
+  - path: "internal/farmlisten/repin.go"
+    holds: "MarkRepin, AskRepin and the listener's handling of a repin request"
+  - path: "internal/farmlisten/socket.go"
+    lines: "126-215"
+    holds: "serveClient: the first message's dispatch and the lease checks"
+  - path: "internal/farmlisten/update.go"
+    lines: "31-219"
+    holds: "update, report and repin"
+  - path: "internal/farmlisten/relay.go"
+    lines: "74-160"
+    holds: "lease, causeRefusal, newRelay and forget"
+  - path: "internal/farmlisten/provision.go"
+    lines: "140-210"
+    holds: "hub.provision, with the refusal of waiting leases"
+  - path: "internal/gatecli/farmssh.go"
+    lines: "508-650"
+    holds: "farmStartCmd and runFarmStart with --repin"

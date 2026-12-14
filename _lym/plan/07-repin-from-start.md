@@ -1,10 +1,10 @@
 # Card 7 — repin-from-start
 
 **Create:**
-- `plan:internal/farmlisten#MarkRepin` -> `func MarkRepin(paths Paths) error`
-- `plan:internal/farmlisten#AskRepin` -> `func AskRepin(ctx context.Context, paths Paths) error`
-- `plan:internal/farmlisten#hub.repinHeld` -> `func (h *hub) repinHeld()`
-- `plan:internal/gatecli#TestFarmStartRepinRefuses` -> `func TestFarmStartRepinRefuses(t *testing.T)`
+- `internal/farmlisten#MarkRepin`
+- `internal/farmlisten#AskRepin`
+- `internal/farmlisten#hub.repinHeld`
+- `internal/gatecli#TestFarmStartRepinRefuses`
 
 **Edit:**
 - `internal/farmlisten#hub.serveClient`

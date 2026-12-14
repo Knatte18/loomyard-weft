@@ -1,7 +1,7 @@
 {
   "runGuid": "60ae0dd5a9d4ccee573c48bc4949ead0",
   "planRecordsCommit": "60aaea8b1113015ba0a8f7b97820e0625d442340",
-  "planFingerprint": "c00adbbc1ff2b8035326c5ecea73563acb0313f5991ae722576e6eed7a9ba138",
+  "planFingerprint": "1e5771806f6aa2d75957831393dcca9b9cf0fe60ac49934b4f9c0e986e4380f8",
   "planFileHashes": {
     "00-overview.md": "847f039fbca4669dacce4eae40f1231efb8ed52a4a872df6e47691defa5e11f8",
     "01-release-wire-names.md": "8adcb5211024eecdcd2d94cd008558f54fc491aa3aecb58a39f68f4efbe5945e",
@@ -10,9 +10,9 @@
     "04-farm-takes-pushed-release.md": "f318227b9e86f18909fa6ab1853f73cf57269235f83a95190ee56473c18774a4",
     "05-farm-offers-release.md": "dd5bb00db202077b040085bc9b767bc3486284882389b64642ba93af53360a35",
     "06-start-script-keeps-release.md": "b8843d3e5f7820aa834a90d9d58834789045a96c2929b2fdc977a8a79a19c2ea",
-    "07-repin-from-start.md": "08d338215fe85ad031986192838f8801b892f34681658c2af61701a7df81d9c6",
+    "07-repin-from-start.md": "b4c28d7135ded5610b772bd2f309275e1bee0e99c0981dce66b7838a0688570c",
     "08-release-docs-and-pattern.md": "e98181330f8001513635f572a87e8870a6529e3468f86551f6c8095f2af64c6c",
-    "09-refuse-waiting-leases.md": "a551e9df725a090b96ab331174f2ca88875e389f854f11805eada5704959edb7"
+    "09-refuse-waiting-leases.md": "cbb5668e2a4c56c04d35a2ab3e742e429f126c1663eaed85667ef3ba9a9af45e"
   },
   "planOverviewFrameHash": "1aa7c018ec8d0bce3a7418f27e7c72b4de85c1576bd0509de639a707eded505c",
   "partition": [
@@ -234,7 +234,7 @@
         "09-refuse-waiting-leases"
       ],
       "profile": "dag",
-      "estimate": 162782,
+      "estimate": 162818,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -250,7 +250,7 @@
         },
         "position": 6,
         "startup": 78600,
-        "read_union": 26588,
+        "read_union": 26624,
         "cards": [
           {
             "card": 7,
@@ -258,7 +258,7 @@
             "reads": {
               "file:internal/farmlisten/doc.go": 2856,
               "file:internal/gatecli/doc.go": 10884,
-              "file:internal/gatecli/farmdoc.go": 3144,
+              "file:internal/gatecli/farmdoc.go": 3180,
               "package:internal/farmlisten": 2000,
               "package:internal/gatecli": 2000,
               "tests:internal/farmlisten": 2000,
@@ -486,6 +486,36 @@
       "cardShas": [
         "9f8c478211fb525114a0f861626752719aca3012"
       ]
+    },
+    "7": {
+      "slug": "repin-from-start",
+      "cards": [
+        "07-repin-from-start",
+        "09-refuse-waiting-leases"
+      ],
+      "cardHashes": {
+        "07-repin-from-start": "b4c28d7135ded5610b772bd2f309275e1bee0e99c0981dce66b7838a0688570c",
+        "09-refuse-waiting-leases": "cbb5668e2a4c56c04d35a2ab3e742e429f126c1663eaed85667ef3ba9a9af45e"
+      },
+      "startSha": "9f8c478211fb525114a0f861626752719aca3012",
+      "kind": "strand",
+      "spawnedAt": "2026-12-14T19:33:30Z",
+      "begunAt": "2026-12-14T19:33:30Z",
+      "endedAt": "2026-12-14T19:40:52Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "07-repin-from-start",
+        "status": "done",
+        "head_sha": "6fa0cdd2debf9f4d6fe9a6b2234944b6ef37d6ea",
+        "deviations": [
+          "internal/farmlisten/accept.go",
+          "internal/farmlisten/repin.go"
+        ]
+      },
+      "cardShas": [
+        "6fa0cdd2debf9f4d6fe9a6b2234944b6ef37d6ea"
+      ]
     }
   },
   "attempts": [
@@ -538,6 +568,16 @@
       "strandName": "ly:farm-release-swap:weaver",
       "outcome": "done",
       "beganAt": "2026-12-14T19:21:25Z"
+    },
+    {
+      "batch": 7,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/farm-release-swap/_lym/weaver/reports/07-repin-from-start-a1.yaml",
+      "strandGuid": "b5513d144441d73f0e5043caa94c23e5",
+      "strandName": "ly:farm-release-swap:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-14T19:33:30Z"
     }
   ],
   "batchEnds": {
@@ -545,7 +585,8 @@
     "2": "deaa4364052ba641ac38cd50100a355b18363ced",
     "3": "4cc585ae4b33f6edef3e1b295c1d962f2a58692e",
     "4": "bb131a7874c79dfe24fbff62ae5f5581509558ff",
-    "5": "9f8c478211fb525114a0f861626752719aca3012"
+    "5": "9f8c478211fb525114a0f861626752719aca3012",
+    "7": "6fa0cdd2debf9f4d6fe9a6b2234944b6ef37d6ea"
   },
-  "lastEnd": "9f8c478211fb525114a0f861626752719aca3012"
+  "lastEnd": "6fa0cdd2debf9f4d6fe9a6b2234944b6ef37d6ea"
 }

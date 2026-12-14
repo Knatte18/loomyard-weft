@@ -1,8 +1,8 @@
 # Card 9 — refuse-waiting-leases
 
 **Create:**
-- `plan:internal/farmlisten#causeRefusal` -> `func causeRefusal(farm Farm) string`
-- `plan:internal/farmlisten_test#TestALeaseRelayedBeforeTheDownCauseIsRecordedIsRefused` -> `func TestALeaseRelayedBeforeTheDownCauseIsRecordedIsRefused(t *testing.T)`
+- `internal/farmlisten#causeRefusal`
+- `internal/farmlisten_test#TestALeaseRelayedBeforeTheDownCauseIsRecordedIsRefused`
 
 **Edit:**
 - `internal/farmlisten#hub.provision`
