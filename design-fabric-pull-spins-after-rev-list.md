@@ -1,6 +1,6 @@
 # fabric pull spins minutes in process after the Bolt rev-list, holding the board lock
 
-`fabric-pull-spins-after-rev-list` · Task · bug, fabric, git, board · halted · Code-Bouncer
+`fabric-pull-spins-after-rev-list` · Task · bug, fabric, git, board · running · Code-Bouncer
 
 ## What happens
 
