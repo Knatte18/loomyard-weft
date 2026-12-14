@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-14 10:54 UTC; every age below is as of then.
+Rendered 2026-12-14 10:55 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -33,7 +33,7 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T6 | **Send a tented session's git writes through a git shim and a typed broker request** | [`tent-git-shim-broker`](design-tent-git-shim-broker.md)<br>[Sketch](decision-tent-git-shim-broker.md) | arras · solid | Code-Burler-Review | neve | `A [1]` | 18h<br>18h | shuttle, claude, creel, git, fabric, cwd, cli, pattern |
+| T6 | **Send a tented session's git writes through a git shim and a typed broker request** | [`tent-git-shim-broker`](design-tent-git-shim-broker.md)<br>[Sketch](decision-tent-git-shim-broker.md) | arras · solid | Code-Burler-Fix | neve | `A [1]` | 18h<br>18h | shuttle, claude, creel, git, fabric, cwd, cli, pattern |
 
 ### Layer A (2)
 
@@ -68,7 +68,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | **Add a Rust language row that runs on this machine**<br>• Rust row, nextest JUnit counter and rustfmt, whole scope; farm and glyphs later | [`lang-rust-row`](design-lang-rust-row.md) | darn · solid | Darn-Write | neve |  | 0m<br>0m | gate, lenses, docs |
+| T3 | **Add a Rust language row that runs on this machine**<br>• Rust row, nextest JUnit counter and rustfmt, whole scope; farm and glyphs later | [`lang-rust-row`](design-lang-rust-row.md) | darn · solid | Darn-Write | neve | `A [1]` | 1m<br>1m | gate, lenses, docs |
 
 ### Layer A (1)
 
@@ -100,7 +100,7 @@ Owner `neve`
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | E2 |  | **Show the farm state and its throttle toggle in the hub view** | [`hub-view-farm-state`](design-hub-view-farm-state.md) |  |  | 15h<br>15h | board, farm |
-| E3 |  | **Drop the immediate triage cadence**<br>• batch with the quiet period covers what immediate gave | [`triage-drop-immediate`](design-triage-drop-immediate.md) |  |  | 0m<br>0m | dobby, config |
+| E3 |  | **Drop the immediate triage cadence**<br>• batch with the quiet period covers what immediate gave | [`triage-drop-immediate`](design-triage-drop-immediate.md) |  |  | 1m<br>1m | dobby, config |
 | E4 |  | **Grant loomyard tented agents its sandbox hubs** | [`loomyard-tenter-grants-lyt`](design-loomyard-tenter-grants-lyt.md) | R2 |  | 19h<br>18h | shuttle |
 
 ### Features (2)
