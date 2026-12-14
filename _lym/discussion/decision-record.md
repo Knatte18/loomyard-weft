@@ -96,6 +96,14 @@ A5 reads the pull-request facts from the run's records through `internal/landing
 
 ## Open risks
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 2: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-2-review.md; fixer report: _lym/reviews/code/round-2-fixer-report.md.
+  - F15 (class design, severity BLOCKING, open in rounds 2)
+  - F6 (class decision, severity MEDIUM, open in rounds 2)
+  - a5-pull-request-read-untested (class decision, severity MEDIUM, open in rounds 1, 2)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
 
 - D5: the D3 test's `hubs` panel shows per hub its counts by state, one line per run in flight with halted runs marked, and the inbox count linked to that hub's Now layout.
