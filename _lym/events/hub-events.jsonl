@@ -6593,3 +6593,4 @@
 {"time":"2026-12-14T10:54:29.632489007Z","id":"3711d4096228e5be","machine":"neve","actor":"ly:orch","handle":"F1","slug":"harness-gap-survey-decisions","kind":"board-write","what":"changed F1 harness-gap-survey-decisions: body","why":""}
 {"time":"2026-12-14T10:55:22.182656477Z","id":"f55ddcc91dc3f560","machine":"neve","actor":"ly:orch","kind":"config-change","what":"beam.triage_cadence absent → immediate in the default layer","why":""}
 {"time":"2026-12-14T10:55:24.953226195Z","id":"0af60fb31bdd1277","machine":"neve","actor":"ly:orch","handle":"E3","slug":"triage-drop-immediate","kind":"board-write","what":"removed E3 triage-drop-immediate","why":"operator 2026-12-14: keep immediate"}
+{"time":"2026-12-14T10:55:26.400678341Z","id":"139a6c1397f70127","machine":"neve","actor":"ly:orch","handle":"E3","slug":"triage-intake-note-quiet","kind":"board-write","what":"changed E3 triage-intake-note-quiet: body, brief, handle B1 → E3, labels, title","why":""}
