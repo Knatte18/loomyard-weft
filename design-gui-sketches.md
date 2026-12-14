@@ -1,6 +1,6 @@
 # Sketch the hub view as static SVGs with the operator
 
-`gui-sketches` · Task · feature, board, docs · landing · Finalize
+`gui-sketches` · Task · feature, board, docs · done
 
 ## Aim
 
