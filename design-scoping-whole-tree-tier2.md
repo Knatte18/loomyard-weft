@@ -1,6 +1,6 @@
 # Entry scoping accepts a whole-tree tier2 call that the gate refuses a run agent
 
-`scoping-whole-tree-tier2` · Task · enhancement, board, gate, darn · landing · Finalize
+`scoping-whole-tree-tier2` · Task · enhancement, board, gate, darn · done
 
 Imported from [issue #455](https://github.com/Knatte18/loomyard/issues/455).
 
