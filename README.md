@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-14 13:19 UTC; every age below is as of then.
+Rendered 2026-12-14 13:20 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -33,7 +33,7 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| R2 |  | **Trial agents under tenter on the sandbox hub lyt before any real hub**<br>• Step-by-step trial of agents under tenter on lyt, way out first | [`area-trial-lyt`](design-area-trial-lyt.md) |  | 7d<br>39m | shed, creel, slack, farm |
+| R2 |  | **Trial agents under tenter on the sandbox hub lyt before any real hub**<br>• Step-by-step trial of agents under tenter on lyt, way out first | [`area-trial-lyt`](design-area-trial-lyt.md) |  | 7d<br>40m | shed, creel, slack, farm |
 
 ### Enhancements (1)
 
@@ -46,7 +46,7 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | F1 |  | **Route a tented session's records and board git writes through the broker**<br>• Close Bolt's common dir objects, refs and logs grants, the gap the code store's read-only grants leave | [`tent-records-git-via-broker`](design-tent-records-git-via-broker.md) |  | 1h<br>1h |  |
-| F2 |  | **Run untented with tenting n/a on a machine without Landlock, and switch tenting in Reed** | [`tenting-na-without-landlock`](design-tenting-na-without-landlock.md) |  | 17h<br>39m | shuttle, reed |
+| F2 |  | **Run untented with tenting n/a on a machine without Landlock, and switch tenting in Reed** | [`tenting-na-without-landlock`](design-tenting-na-without-landlock.md) |  | 17h<br>40m | shuttle, reed |
 
 ## [P0 Root: entries under no project](project-root.md) (19)
 
@@ -56,29 +56,29 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Build the interactive hub view the GUI spec draws**<br>• One live view from docs/design/gui/spec.md, holding every hub on the machine, gate runs and the farm state | [`hub-view`](design-hub-view.md)<br>[Sketch](decision-hub-view.md) | raddle | Raddle-Write | neve | `A [1]` | 17h<br>3m | board, orch, gate, farm |
+| T1 | **Build the interactive hub view the GUI spec draws**<br>• One live view from docs/design/gui/spec.md, holding every hub on the machine, gate runs and the farm state | [`hub-view`](design-hub-view.md)<br>[Sketch](decision-hub-view.md) | raddle | Raddle-Write | neve | `A [1]` | 17h<br>4m | board, orch, gate, farm |
 | T4 | **Triage an intake pass notes together once the pass ends**<br>• Intake notes wait for the pass to end, then go to triage as one line at once | [`triage-intake-note-quiet`](design-triage-intake-note-quiet.md) | darn · light | Describe | neve | `A [1]` | 2h<br>2h | board, dobby |
-| T5 | **Sign a release at a production deploy and install a verified release on a receiving machine** | [`release-sign-install`](design-release-sign-install.md)<br>[Sketch](decision-release-sign-install.md) | arras · solid | Plan-Burler-Fix | neve | `A [1]` | 47m<br>47m | deploy, farm, gate, cwd, cli, quarry |
+| T5 | **Sign a release at a production deploy and install a verified release on a receiving machine** | [`release-sign-install`](design-release-sign-install.md)<br>[Sketch](decision-release-sign-install.md) | arras · solid | Plan-Bouncer | neve | `A [1]` | 47m<br>47m | deploy, farm, gate, cwd, cli, quarry |
 
 ### Layer A (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T9 | **Let the dobby file a recurring task each period**<br>• Support only, no recurring task filed | [`dobby-recurring-tasks`](design-dobby-recurring-tasks.md) | darn · light | T4 |  |  | 2h<br>58m | dobby, board |
+| T9 | **Let the dobby file a recurring task each period**<br>• Support only, no recurring task filed | [`dobby-recurring-tasks`](design-dobby-recurring-tasks.md) | darn · light | T4 |  |  | 2h<br>59m | dobby, board |
 
 ### Layer B (2)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T10 | **Let the farm pin a release key and swap its server only to a verified, newer release** | [`farm-release-swap`](design-farm-release-swap.md)<br>[Sketch](decision-farm-release-swap.md) | arras · solid | T5<br>U1 |  |  | 47m<br>46m | farm, gate, docs, heddle, pattern |
-| T14 | **Dependency-Await halts failed when a held board lock defers a push** | [`dependency-await-board-lock`](design-dependency-await-board-lock.md) | darn · light | T4<br>T9 |  |  | 1h<br>58m | loom, board |
+| T10 | **Let the farm pin a release key and swap its server only to a verified, newer release** | [`farm-release-swap`](design-farm-release-swap.md)<br>[Sketch](decision-farm-release-swap.md) | arras · solid | T5<br>U1 |  |  | 47m<br>47m | farm, gate, docs, heddle, pattern |
+| T14 | **Dependency-Await halts failed when a held board lock defers a push** | [`dependency-await-board-lock`](design-dependency-await-board-lock.md) | darn · light | T4<br>T9 |  |  | 1h<br>59m | loom, board |
 
 ### Layer C (3)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T12 | **Card, targeted and farm gates pass while tests that judge the change never run** | [`scoped-gates-miss-breaks`](design-scoped-gates-miss-breaks.md) | darn · solid | T10 |  |  | 1h<br>47m | gate, webster, farm |
-| T15 | **Prescribed research follow-up slug exceeds the board's 32-character limit** | [`followup-slug-over-limit`](design-followup-slug-over-limit.md) | darn · light | T4<br>T9<br>T14 |  |  | 1h<br>58m | darn, stencil, board |
+| T15 | **Prescribed research follow-up slug exceeds the board's 32-character limit** | [`followup-slug-over-limit`](design-followup-slug-over-limit.md) | darn · light | T4<br>T9<br>T14 |  |  | 1h<br>59m | darn, stencil, board |
 | T17 | **Review round asks for a build that a later decision ruling rejected** | [`review-misses-later-ruling`](design-review-misses-later-ruling.md) | darn · light | T14 |  |  | 1h<br>1h | burler, loom |
 
 ### Layer D (1)
@@ -109,7 +109,7 @@ Owner `neve`
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| U1 |  | **Deploy by hand and trust Neve release key on each receiving machine** | [`release-trust-hand-steps`](design-release-trust-hand-steps.md) | T5 |  | 46m<br>37m | deploy, farm |
+| U1 |  | **Deploy by hand and trust Neve release key on each receiving machine** | [`release-trust-hand-steps`](design-release-trust-hand-steps.md) | T5 |  | 47m<br>38m | deploy, farm |
 | U2 |  | **Copy and approve the host-git tenter policy for this hub** | [`hostgit-policy-approve`](design-hostgit-policy-approve.md) |  |  | 4h<br>1h | fabric |
 
 ### Research (1)
@@ -122,11 +122,11 @@ Owner `neve`
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| E3 |  | **Scope Rust gate runs by plan glyphs** | [`rust-gate-plan-glyphs`](design-rust-gate-plan-glyphs.md) |  |  | 1h<br>8m | gate, quarry |
+| E3 |  | **Scope Rust gate runs by plan glyphs** | [`rust-gate-plan-glyphs`](design-rust-gate-plan-glyphs.md) |  |  | 1h<br>9m | gate, quarry |
 | E4 |  | **Grant loomyard tented agents its sandbox hubs** | [`loomyard-tenter-grants-lyt`](design-loomyard-tenter-grants-lyt.md) | R2 |  | 22h<br>21h | shuttle |
 
 ### Features (1)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| F4 |  | **Let approved lym machines trade work, the gate farm among it**<br>• Every machine lym runs on can serve as a peer farm for machines it has approved, within limits it sets | [`lym-peer-mesh`](design-lym-peer-mesh.md) |  | 3h<br>39m | farm, creel |
+| F4 |  | **Let approved lym machines trade work, the gate farm among it**<br>• Every machine lym runs on can serve as a peer farm for machines it has approved, within limits it sets | [`lym-peer-mesh`](design-lym-peer-mesh.md) |  | 3h<br>40m | farm, creel |
