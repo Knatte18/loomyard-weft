@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T15:00:09Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T15:00:24Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## kwinplace-untiled-window-covers
@@ -823,7 +823,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 15:00 run-start by ly:DOBBY: started the run's first pass
 - 12-13 15:00 board-write by ly:orch: changed T6 sandbox-hub-writes-from-runs: released, status draft → none
 - 12-13 15:00 board-write by ly:orch: changed T6 sandbox-hub-writes-from-runs: profile none → light, recipe none → darn
-- 12-13 15:00 board-write by ly:orch: changed T6 sandbox-hub-writes-from-runs: handle F1 → T6, kind note → task, status none → draft
 
 ## usage-records-per-fork
 
@@ -846,20 +845,9 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-13 15:08 landing by ly:DOBBY: cost-report-role-model: landed as fca3d21eb097
 
-## B2 deploy-cell-silent-accept
-
-- 12-13 15:00 board-write by ly:orch: removed B2 deploy-cell-silent-accept
-
-## B1 state-home-after-area
-
-- 12-13 15:00 board-write by ly:orch: removed B1 state-home-after-area
-
-## B3 child-processes-bullet
-
-- 12-13 15:00 board-write by ly:orch: removed B3 child-processes-bullet
-
 ## Events with no entry
 
+- 12-14 15:00 board-write by operator: changed T6 kwinplace-untiled-window-covers: depends_on; removed T20 creel-smoke-load-timeouts; removed T4 kwinplace-log-placed-outcome
 - 12-14 14:54 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-14 14:54 settle by ly:triage: the triage agent settled its line: tasks made: `kwinplace-untiled-window-covers` (`kwinplace-untiled-window-covers`); notes skipped: none; notes waiting: none; notes gone: none, because Note B1 `kwinplace-untiled-window-covers` is a group of one with a decided design in `internal/kwinplace`, so I made it a draft darn task (now T6) with profile `light`, with no `depends_on` and not released.
 - 12-14 14:54 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
