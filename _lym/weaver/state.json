@@ -1,7 +1,7 @@
 {
   "runGuid": "9ab028c223453f0e724a46ea116d1d34",
   "planRecordsCommit": "b3b655b6143629189c52b571ec9b181b58bffa8c",
-  "planFingerprint": "de7009b328943da344730454e6cc6c590eaf8c7d835e4cb10cb48ea6b37225d3",
+  "planFingerprint": "c685489482acb3b96356709ead10e399b4cbe94492c3bb74e5c487d19c00b054",
   "planFileHashes": {
     "00-overview.md": "b4f50aad4ca33daebbce14bc260be555c429031a3945d2db7dc119dba030b010",
     "01-release-dir-names.md": "638c4e2b1999e47251794ffd3bebb5bcea27aa532a2a1f2b82bc36e61f82beda",
@@ -9,7 +9,7 @@
     "03-release-keys.md": "32da1c4b16373e9e84fa394eccc930e2e2f3e4f9a793b72fd7e564995c870a7e",
     "04-plugin-mirror.md": "a5c5c328b2d6065ae4f89289c511d14599a571abb4d0a01f5491f0cbfe4be121",
     "05-machine-release-verbs.md": "7ad8eb066eda7804d1e03a972bc28ded489b8bf5cb9f1bb88ea90a1c32c24fbe",
-    "06-quarry-probe.md": "a587b7ac70e56c5c9f5abd883b45c4e475c65b2e815ebad90689d0ef556633ee",
+    "06-quarry-probe.md": "c0a92a33e96e9ca71fc581164391f44afaaa998e7433cab7c06e5c2ce198475d",
     "07-release-frames.md": "ad89e04c031f403498a3613c98fd03e623e2a0342c9ba8165012073352ec39fb",
     "08-release-install.md": "56e461fc05c1a5f8da732b1f7335cf6a47ba98c59c29fe2673cb59188621eed4",
     "09-listener-release.md": "aee05f2a72fecf0eba941d0a040a8741746d9ebad21c70485fbc468ef17ab2bc",
@@ -241,7 +241,7 @@
         "06-quarry-probe"
       ],
       "profile": "dag",
-      "estimate": 172210,
+      "estimate": 172246,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -257,13 +257,13 @@
         },
         "position": 6,
         "startup": 78600,
-        "read_union": 52072,
+        "read_union": 52108,
         "cards": [
           {
             "card": 6,
             "card_text": 552,
             "reads": {
-              "file:docs/overview.md": 34032,
+              "file:docs/overview.md": 34068,
               "file:internal/lymrelease/doc.go": 396,
               "file:pattern/PATTERN-cli-cobra.md": 1092,
               "package:docs": 2000,
@@ -378,7 +378,7 @@
         "10-replacing-start"
       ],
       "profile": "dag",
-      "estimate": 209480,
+      "estimate": 209516,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -394,13 +394,13 @@
         },
         "position": 9,
         "startup": 78600,
-        "read_union": 70520,
+        "read_union": 70556,
         "cards": [
           {
             "card": 10,
             "card_text": 744,
             "reads": {
-              "file:docs/overview.md": 34032,
+              "file:docs/overview.md": 34068,
               "file:internal/farmcore/doc.go": 108,
               "file:internal/gatecli/doc.go": 11952,
               "file:internal/hubevents/doc.go": 1068,
@@ -428,7 +428,7 @@
         "12-signed-deploy"
       ],
       "profile": "dag",
-      "estimate": 166928,
+      "estimate": 166964,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -444,13 +444,13 @@
         },
         "position": 10,
         "startup": 78600,
-        "read_union": 42824,
+        "read_union": 42860,
         "cards": [
           {
             "card": 12,
             "card_text": 792,
             "reads": {
-              "file:docs/overview.md": 34032,
+              "file:docs/overview.md": 34068,
               "package:docs": 2000,
               "package:tools/deploy": 2000,
               "tests:docs": 2000,
@@ -610,6 +610,33 @@
       "cardShas": [
         "3cd108262d62dbbe902550f50a23920e97aee8ca"
       ]
+    },
+    "6": {
+      "slug": "quarry-probe",
+      "cards": [
+        "06-quarry-probe"
+      ],
+      "cardHashes": {
+        "06-quarry-probe": "c0a92a33e96e9ca71fc581164391f44afaaa998e7433cab7c06e5c2ce198475d"
+      },
+      "startSha": "3cd108262d62dbbe902550f50a23920e97aee8ca",
+      "kind": "strand",
+      "spawnedAt": "2026-12-14T13:55:02Z",
+      "begunAt": "2026-12-14T13:55:02Z",
+      "endedAt": "2026-12-14T13:58:24Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "06-quarry-probe",
+        "status": "done",
+        "head_sha": "a0228d926a67db9f3c6f44fe464f01707f1dca66",
+        "deviations": [
+          "internal/quarrycli/probe.go"
+        ]
+      },
+      "cardShas": [
+        "a0228d926a67db9f3c6f44fe464f01707f1dca66"
+      ]
     }
   },
   "attempts": [
@@ -662,6 +689,16 @@
       "strandName": "ly:release-sign-install:weaver",
       "outcome": "done",
       "beganAt": "2026-12-14T13:51:29Z"
+    },
+    {
+      "batch": 6,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/release-sign-install/_lym/weaver/reports/06-quarry-probe-a1.yaml",
+      "strandGuid": "ed47cb31a2a9f39984dfee86b758961f",
+      "strandName": "ly:release-sign-install:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-14T13:55:02Z"
     }
   ],
   "batchEnds": {
@@ -669,7 +706,8 @@
     "2": "f80ebf85f4ccfb71b5cf0cf5957ed9f035362c95",
     "3": "9dcc468e2a5e97ce7a17ab39407593b5ae817310",
     "4": "8f2c08f93238d46dd54707f6895ed8e513fb2c8b",
-    "5": "3cd108262d62dbbe902550f50a23920e97aee8ca"
+    "5": "3cd108262d62dbbe902550f50a23920e97aee8ca",
+    "6": "a0228d926a67db9f3c6f44fe464f01707f1dca66"
   },
-  "lastEnd": "3cd108262d62dbbe902550f50a23920e97aee8ca"
+  "lastEnd": "a0228d926a67db9f3c6f44fe464f01707f1dca66"
 }

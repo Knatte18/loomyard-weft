@@ -1,12 +1,12 @@
 # Card 6 — quarry-probe
 
 **Create:**
-- `plan:internal/lymrelease#ProbeGroup` -> `const ProbeGroup = "quarry"`
-- `plan:internal/lymrelease#ProbeVerb` -> `const ProbeVerb = "probe"`
-- `plan:internal/lymrelease#ProbeCommitKey` -> `const ProbeCommitKey = "commit"`
-- `plan:internal/quarrycli#newProbeCmd` -> `func newProbeCmd() *cobra.Command`
-- `plan:internal/quarrycli#runProbe` -> `func runProbe(out io.Writer) int`
-- `plan:internal/quarrycli#TestProbe` -> `func TestProbe(t *testing.T)`
+- `internal/lymrelease#ProbeGroup`
+- `internal/lymrelease#ProbeVerb`
+- `internal/lymrelease#ProbeCommitKey`
+- `internal/quarrycli#newProbeCmd`
+- `internal/quarrycli#runProbe`
+- `internal/quarrycli#TestProbe`
 
 **Edit:**
 - `internal/quarrycli#Command`

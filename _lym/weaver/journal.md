@@ -70,3 +70,15 @@ Reads:
 - `internal/machinecli/release.go`: runReleaseKey and runReleaseTrust with the tent refusal
 - `internal/lymrelease/pin.go` lines 35-73: ReadPin, WritePin, ClearPin
 - `internal/lymrelease/trust.go`: Trust and Trusted
+
+## Batch 06-quarry-probe, attempt 1
+
+An install runs the probe as `lym` + `lymrelease.ProbeGroup` + `lymrelease.ProbeVerb`; it answers `{"ok": true, "commit": "<revision>"}`
+and exits non-zero on a failed parse. The commit is empty for a build without a VCS stamp.
+quarry gives a Go file at the root of its tree no symbols, so the probe parses `probe/probe.go` inside its temporary directory.
+The `cmd/lym` tree checks over the new verb that the card gate skips were not run.
+
+Reads:
+- `internal/lymrelease/probe.go`: ProbeGroup, ProbeVerb and ProbeCommitKey
+- `internal/quarrycli/probe.go`: newProbeCmd, runProbe and checkProbeParse
+- `internal/quarrycli/cli.go` lines 21-80: Command with the pre-run that skips repository resolution for the probe
