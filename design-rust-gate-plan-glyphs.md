@@ -1,6 +1,6 @@
 # Scope Rust gate runs by plan glyphs
 
-`rust-gate-plan-glyphs` · Task · enhancement, gate, quarry · landing · Finalize
+`rust-gate-plan-glyphs` · Task · enhancement, gate, quarry · done
 
 ## Idea
 
