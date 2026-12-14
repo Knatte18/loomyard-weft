@@ -7180,3 +7180,4 @@
 {"time":"2026-12-14T20:06:53.757485293Z","id":"a11f0ea6c126479d","machine":"neve","actor":"ly:DOBBY","slug":"harness-cost-bench","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-14T20:06:58.666452898Z","id":"baad8eff7351286a","machine":"neve","actor":"ly:orch","handle":"T7","slug":"harness-cost-bench","kind":"board-write","what":"changed T7 harness-cost-bench: body","why":""}
 {"time":"2026-12-14T20:09:44.566754697Z","id":"05a04aee92723c9d","machine":"neve","actor":"ly:orch","handle":"E2","slug":"tenter-harden-bump","kind":"board-write","what":"created E2 tenter-harden-bump (note)","why":""}
+{"time":"2026-12-14T20:09:49.78868925Z","id":"33cbbc0e2612df3c","machine":"neve","actor":"ly:AUTONOMY","slug":"harness-cost-bench","kind":"settle","what":"started an answerer for question #8184 from ly:harness-cost-bench:darn","why":"the answerer-start row gives lym the start at the run's level","class":"lym-settle"}

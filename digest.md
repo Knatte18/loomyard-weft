@@ -1,18 +1,19 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T20:09:44Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T20:09:49Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## E2 tenter-harden-bump
+## harness-cost-bench
 
-- 12-14 20:09 board-write by ly:orch: created E2 tenter-harden-bump (note)
-
-## T7 harness-cost-bench
-
+- 12-14 20:09 settle by ly:AUTONOMY: started an answerer for question #8184 from ly:harness-cost-bench:darn, because the answerer-start row gives lym the start at the run's level
 - 12-14 20:06 board-write by ly:orch: changed T7 harness-cost-bench: body
 - 12-14 20:06 run-start by ly:DOBBY: started the run's first pass
 - 12-14 20:06 board-write by ly:orch: changed T7 harness-cost-bench: released, status draft → none
 - 12-14 20:06 board-write by ly:orch: created T7 harness-cost-bench (task)
+
+## E2 tenter-harden-bump
+
+- 12-14 20:09 board-write by ly:orch: created E2 tenter-harden-bump (note)
 
 ## T4 raddle-arras-only-when-needed
 
