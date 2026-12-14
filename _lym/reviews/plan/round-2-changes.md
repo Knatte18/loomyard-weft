@@ -1,0 +1,9 @@
+_lym/plan/01-release-dir-names.md
+_lym/plan/02-release-manifest.md
+_lym/plan/05-machine-release-verbs.md
+_lym/plan/06-quarry-probe.md
+_lym/plan/08-release-install.md
+_lym/plan/09-listener-release.md
+_lym/plan/10-replacing-start.md
+_lym/plan/11-static-lym-build.md
+_lym/plan/12-signed-deploy.md
