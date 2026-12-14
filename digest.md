@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T11:29:54Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T11:29:59Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## fabric-pull-spins-after-rev-list
+
+- 12-14 11:29 settle by ly:AUTONOMY: started an answerer for question #7986 from ly:fabric-pull-spins-after-rev-list:darn, because the answerer-start row gives lym the start at the run's level
+- 12-14 11:25 run-start by ly:DOBBY: started the run's first pass
+- 12-14 09:37 board-write by ly:orch: changed T1 fabric-pull-spins-after-rev-list: released, status draft → none
+- 12-14 09:37 board-write by ly:orch: changed T1 fabric-pull-spins-after-rev-list: profile none → solid, recipe none → darn
+- 12-14 09:37 board-write by ly:orch: changed T1 fabric-pull-spins-after-rev-list: depends_on, handle B1 → T1, kind note → task, status none → draft
+- 12-14 08:58 board-write by ly:orch: changed B1 fabric-pull-spins-after-rev-list: body, because operator chat 2026-12-14: cause read in replay.go, Bolt squash state, fix design
 
 ## B1 burler-git-tag-list-mutating
 
@@ -65,14 +74,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 11:05 board-write by ly:orch: changed T8 machine-setup-helper: depends_on, because triage line: shares the cli label
 - 12-14 11:05 board-write by ly:triage: changed T8 machine-setup-helper: handle E5 → T8, kind note → task, profile none → light, recipe none → motif, status none → draft, because Triage of note E5 (machine-setup-helper): a note whose work needs a Discussion before any code becomes a motif task of its own; how the verb installs, and what it runs on the operator behalf, is undecided.
 - 12-14 11:04 board-write by ly:orch: created E5 machine-setup-helper (note)
-
-## fabric-pull-spins-after-rev-list
-
-- 12-14 11:25 run-start by ly:DOBBY: started the run's first pass
-- 12-14 09:37 board-write by ly:orch: changed T1 fabric-pull-spins-after-rev-list: released, status draft → none
-- 12-14 09:37 board-write by ly:orch: changed T1 fabric-pull-spins-after-rev-list: profile none → solid, recipe none → darn
-- 12-14 09:37 board-write by ly:orch: changed T1 fabric-pull-spins-after-rev-list: depends_on, handle B1 → T1, kind note → task, status none → draft
-- 12-14 08:58 board-write by ly:orch: changed B1 fabric-pull-spins-after-rev-list: body, because operator chat 2026-12-14: cause read in replay.go, Bolt squash state, fix design
 
 ## T11 gate-runs-view
 
