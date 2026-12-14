@@ -6860,3 +6860,4 @@
 {"time":"2026-12-14T13:16:22.467274055Z","id":"9385bdfca1312855","machine":"neve","actor":"ly:orch","handle":"T1","slug":"hub-view","kind":"board-write","what":"changed T1 hub-view: handle S1 → T1, kind note → task, recipe none → raddle, released","why":""}
 {"time":"2026-12-14T13:16:24.703970428Z","id":"cfe33eb79bd0954f","machine":"neve","actor":"ly:orch","handle":"T1","slug":"hub-view","kind":"board-write","what":"changed T1 hub-view: released","why":""}
 {"time":"2026-12-14T13:16:34.759553814Z","id":"57f96e528712c697","machine":"neve","actor":"ly:DOBBY","slug":"hub-view","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-14T13:25:46.801563762Z","id":"9af66cdd8ece28ef","machine":"neve","actor":"ly:AUTONOMY","slug":"hub-view","kind":"settle","what":"mailed ly:orch the run-post item with its orch instruction","why":"the orch verdict of the item's row","class":"lym-settle"}

@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T13:16:34Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T13:25:46Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## hub-view
 
+- 12-14 13:25 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-14 13:16 run-start by ly:DOBBY: started the run's first pass
 - 12-14 13:16 board-write by ly:orch: changed T1 hub-view: released
 - 12-14 13:16 board-write by ly:orch: changed T1 hub-view: handle S1 → T1, kind note → task, recipe none → raddle, released
@@ -789,7 +790,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 14:26 landing by ly:DOBBY: remove-closed-area: landed as 3f489b06d5ad
 - 12-13 14:26 board-write by operator: removed T5 remove-closed-area
 - 12-13 14:21 settle by lym: driver landing-rerun at blocked of Finalize: a landing halt of a transient kind, the first of its row's visit, that the settlement table gives lym: re-run the landing once
-- 12-13 13:23 run-start by ly:DOBBY: started the run's first pass
 
 ## agents-never-write-autorun-files
 
@@ -803,10 +803,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-13 13:51 landing by ly:DOBBY: archive-tag-origin-expiry: landed as a86320ef3e6c
 - 12-13 13:51 board-write by operator: removed T2 archive-tag-origin-expiry
-
-## tented-reed-builders-unrouted
-
-- 12-13 13:24 landing by ly:DOBBY: tented-reed-builders-unrouted: landed as b2ce647679bd
 
 ## Events with no entry
 
@@ -922,6 +918,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 14:12 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `pusher-stall-stack-capture`, `tent-git-writes-via-broker`, `git-under-tent-f-followup-1aebb4`, `autorun-files-read-only-policy`; notes gone: none, because No task made and no skip set: none of the four notes is due and no two share a group (B1 the stalled pusher, E4 the tent git shim, which needs a Discussion and so groups alone, E2 the quarry delta git, E5 the autorun read-only grants), so each waits for a later line.
 - 12-13 14:11 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-13 14:05 board-write by operator: changed E5 autorun-files-read-only-policy: depends_on; removed T7 agents-never-write-autorun-files
-- 12-13 13:24 board-write by operator: changed T5 remove-closed-area: depends_on; removed T10 tented-reed-builders-unrouted
-- 12-13 13:18 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 
