@@ -1,10 +1,8 @@
 # Hub view actions: verbs as children, header, farm switches, inbox actions and dev mode
 
-`hub-view-actions` · Task · feature, process, fabric, cwd, dobby, gate, farm, docs · starting · Worktree-Create
+`hub-view-actions` · Task · feature, process, fabric, cwd, dobby, gate, farm, docs · starting · Seed-IDE
 
 Decision record: [Sketch](decision-hub-view-actions.md)
-
-Depends on: [`hub-view-now`](design-hub-view-now.md)
 
 Filed from the Sketch `hub-view`.
 
