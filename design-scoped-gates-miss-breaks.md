@@ -1,6 +1,8 @@
 # Card, targeted and farm gates pass while tests that judge the change never run
 
-`scoped-gates-miss-breaks` · Task · bug, enhancement, gate, webster, farm · draft
+`scoped-gates-miss-breaks` · Task · bug, enhancement, gate, webster, farm
+
+Depends on: [`farm-two-machine-builds`](design-farm-two-machine-builds.md), [`gate-runs-view`](design-gate-runs-view.md)
 
 A green gate is read as the commit being sound while tests that judge the change never ran.
 The work is in the gate (`internal/gatecli`).

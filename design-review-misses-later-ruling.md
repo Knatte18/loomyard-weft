@@ -1,6 +1,8 @@
 # Review round asks for a build that a later decision ruling rejected
 
-`review-misses-later-ruling` · Note · bug, burler, loom
+`review-misses-later-ruling` · Task · bug, burler, loom
+
+Depends on: [`burler-git-tag-list-mutating`](design-burler-git-tag-list-mutating.md), [`fork-audit-git-dir-probe`](design-fork-audit-git-dir-probe.md), [`dependency-await-board-lock`](design-dependency-await-board-lock.md)
 
 Imported from [issue #453](https://github.com/Knatte18/loomyard/issues/453).
 

@@ -1,6 +1,8 @@
 # Dependency-Await halts failed when a held board lock defers a push
 
-`dependency-await-board-lock` · Task · bug, loom, board · draft
+`dependency-await-board-lock` · Task · bug, loom, board
+
+Depends on: [`fabric-pull-spins-after-rev-list`](design-fabric-pull-spins-after-rev-list.md), [`triage-intake-note-quiet`](design-triage-intake-note-quiet.md), [`all-hubs-view`](design-all-hubs-view.md), [`dobby-recurring-tasks`](design-dobby-recurring-tasks.md), [`gate-runs-view`](design-gate-runs-view.md)
 
 Imported from [issue #460](https://github.com/Knatte18/loomyard/issues/460).
 
