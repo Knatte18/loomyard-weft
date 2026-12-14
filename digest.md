@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T12:06:24Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T12:06:33Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## machine-setup-helper
 
+- 12-14 12:06 settle by ly:AUTONOMY: started an answerer for question #8013 from ly:machine-setup-helper:raddle, because the answerer-start row gives lym the start at the run's level
 - 12-14 12:06 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-14 12:01 run-start by ly:DOBBY: started the run's first pass
 - 12-14 12:01 board-write by ly:orch: changed T2 machine-setup-helper: handle S1 → T2, kind note → task, recipe none → raddle, released
@@ -831,7 +832,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## F1 whole-lym-in-tent
 
 - 12-13 12:07 board-write by ly:orch: removed F1 whole-lym-in-tent
-- 12-13 12:06 board-write by ly:orch: created F1 whole-lym-in-tent (note)
 
 ## Events with no entry
 
