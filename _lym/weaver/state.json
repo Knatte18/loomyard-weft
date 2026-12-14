@@ -1,7 +1,7 @@
 {
   "runGuid": "7b0fb31b3b65cd8e133d66881b53d244",
   "planRecordsCommit": "3c1328c418c144b1596a75238022b561566f2eab",
-  "planFingerprint": "0774ea85cc173aeba39586196b15f519c16ff22401084633b76aca8e689b2e13",
+  "planFingerprint": "bb4158f00071cdbcad51c5412d3e5225dd8631456685d65fe1dca7a259cd8c83",
   "planFileHashes": {
     "00-overview.md": "73aaf6940aa1dbe2303aa811baa27e90b42b6b9158362e6ac4eb25ae0d2bd36f",
     "01-git-shim-paths.md": "b45ddbb8231bfdd08a5cd7c3016b8e18c6eb9037be24bf8ff6b4cdefacb803bf",
@@ -11,7 +11,7 @@
     "05-strandbroker-git-rules.md": "258acc9619ffcb23f4b32e3bd616d17f4c859c1ec99b4c2f5faf614a7208e65f",
     "06-broker-git-verb.md": "c0fa068d852a6f2a3971d6ffdc2a584399c9e72f0c8a8f1790ff52f84f4d63bb",
     "07-gitshim-reading.md": "57abbc2a62cf70dc15c417a2512d4c3f39651a7e935e51e8cbaa42b2ab5769e3",
-    "08-gitshim-run.md": "ac7e396deda6a7a3b503f3cc2f72f432acf50da511da3c2750ee3c70cf88fb95",
+    "08-gitshim-run.md": "0eb5f7feb4e14f11dab9a1605a93994b0858c7fa4083cebb821a99178849c209",
     "09-tenter-shim-grant.md": "6065419a659e931f28bd35d470347d7264a8113614acafe39cc68479a2482024",
     "10-shim-first-on-path.md": "6e6a8e242fdfe91231bb5198c02a6abcb87942837f4b57d7845d85b3dc06365d",
     "11-tented-git-e2e.md": "6d6672f29839ca3873cb5a4aecbce163b257054f8441fd007648c4f0ffae071c"
@@ -256,7 +256,7 @@
         "08-gitshim-run"
       ],
       "profile": "dag",
-      "estimate": 212502,
+      "estimate": 228784,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -272,30 +272,34 @@
         },
         "position": 6,
         "startup": 78600,
-        "read_union": 61656,
+        "read_union": 66592,
         "cards": [
           {
             "card": 8,
-            "card_text": 1452,
+            "card_text": 1620,
             "reads": {
               "file:PATTERN.md": 900,
               "file:docs/overview.md": 33852,
+              "file:internal/gitshim/doc.go": 108,
+              "file:pattern/PATTERN-cwd-resolution.md": 660,
               "file:pattern/PATTERN-gitrepo-client-boundary.md": 1452,
               "package:.": 2000,
               "package:cmd/lym": 2000,
               "package:docs": 2000,
               "package:internal/gitshim": 2000,
               "package:internal/gitshimcli": 2000,
+              "package:internal/lymcwd": 2000,
               "package:pattern": 2000,
               "tests:.": 2000,
               "tests:cmd/lym": 2000,
               "tests:docs": 2000,
               "tests:internal/gitshim": 2000,
               "tests:internal/gitshimcli": 2000,
+              "tests:internal/lymcwd": 2000,
               "tests:pattern": 2000
             },
-            "messages": 10.260000000000002,
-            "written": 72246.00000000001
+            "messages": 11.88,
+            "written": 83592
           }
         ]
       }
@@ -306,7 +310,7 @@
         "11-tented-git-e2e"
       ],
       "profile": "dag",
-      "estimate": 193440,
+      "estimate": 193548,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -322,7 +326,7 @@
         },
         "position": 7,
         "startup": 78600,
-        "read_union": 68712,
+        "read_union": 68820,
         "cards": [
           {
             "card": 9,
@@ -349,6 +353,7 @@
             "card_text": 648,
             "reads": {
               "file:internal/creelcli/doc.go": 1392,
+              "file:internal/gitshim/doc.go": 108,
               "package:internal/creelcli": 2000,
               "package:internal/gitshim": 2000,
               "tests:internal/creelcli": 2000,
@@ -557,6 +562,38 @@
       "cardShas": [
         "eb8ffa988c8a3be21c313df325c545d323ecb426"
       ]
+    },
+    "8": {
+      "slug": "gitshim-run",
+      "cards": [
+        "08-gitshim-run"
+      ],
+      "cardHashes": {
+        "08-gitshim-run": "0eb5f7feb4e14f11dab9a1605a93994b0858c7fa4083cebb821a99178849c209"
+      },
+      "startSha": "eb8ffa988c8a3be21c313df325c545d323ecb426",
+      "kind": "strand",
+      "spawnedAt": "2026-12-14T09:13:53Z",
+      "begunAt": "2026-12-14T09:13:53Z",
+      "endedAt": "2026-12-14T09:19:06Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "08-gitshim-run",
+        "status": "done",
+        "head_sha": "8786c3e634b0942dcbe62d9a644602d5036f3595",
+        "deviations": [
+          "internal/gitshim/export_test.go",
+          "internal/gitshim/run.go",
+          "internal/gitshim/run_test.go",
+          "internal/gitshim/testmain_test.go",
+          "internal/gitshimcli/cli.go",
+          "pattern/PATTERN-cli-cobra.md"
+        ]
+      },
+      "cardShas": [
+        "8786c3e634b0942dcbe62d9a644602d5036f3595"
+      ]
     }
   },
   "attempts": [
@@ -609,6 +646,16 @@
       "strandName": "ly:tent-git-shim-broker:weaver",
       "outcome": "done",
       "beganAt": "2026-12-14T08:57:13Z"
+    },
+    {
+      "batch": 8,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/tent-git-shim-broker/_lym/weaver/reports/08-gitshim-run-a1.yaml",
+      "strandGuid": "cc982481f82e1aaa513afb76f1d8608f",
+      "strandName": "ly:tent-git-shim-broker:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-14T09:13:53Z"
     }
   ],
   "batchEnds": {
@@ -616,7 +663,8 @@
     "4": "20856cf73cb7d4a092090ae42ca2666f98af92fa",
     "5": "1622aed63d16487bf5b65d4d42afa9ffa81d41ba",
     "6": "562e734229129a568a84f67dbe65d0748aa0a3ca",
-    "7": "eb8ffa988c8a3be21c313df325c545d323ecb426"
+    "7": "eb8ffa988c8a3be21c313df325c545d323ecb426",
+    "8": "8786c3e634b0942dcbe62d9a644602d5036f3595"
   },
-  "lastEnd": "eb8ffa988c8a3be21c313df325c545d323ecb426"
+  "lastEnd": "8786c3e634b0942dcbe62d9a644602d5036f3595"
 }

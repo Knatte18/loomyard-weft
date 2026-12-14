@@ -80,3 +80,16 @@ table subcommand is refused like any other flag or write form.
 Reads:
 - `internal/gitshim/read.go` lines 18-135: Decision, Operation, Env, Repo, RepoAt, Lookups and the builtins set
 - `internal/strandbroker/request.go` lines 26-49: GitRequest and GitAnswer
+
+## Batch 08-gitshim-run, attempt 1
+
+Card 8 is committed and the batch gate passed (tier0, tier1); nothing was renamed. tier2 did not run.
+For card 9: the script execs `lym gitshim "$@"`; the verb takes every argument unparsed and reads LYM_CODE_STORE and LYM_WORKTREE.
+Two files beyond the card's list: internal/gitshim/export_test.go (the test's swap of execGit) and run_test.go (the card's test),
+and one line in pattern/PATTERN-cli-cobra.md's package-naming deviations for gitshimcli.
+The gate's comment lint rejects a comment line broken at ", since" or ", and"; use one sentence per line.
+
+Reads:
+- `internal/gitshim/run.go` lines 25-110: Streams, Broker, Run and processEnv
+- `internal/gitshimcli/cli.go`: the hidden gitshim verb and its broker dial
+- `internal/gitshim/testmain_test.go`: the marker that runs the test binary as the shim

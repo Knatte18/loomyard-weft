@@ -1,18 +1,18 @@
 # Card 8 — gitshim-run
 
 **Create:**
-- `plan:internal/gitshim#Streams` -> `type Streams struct`
-- `plan:internal/gitshim#Broker` -> `type Broker interface`
-- `plan:internal/gitshim#Run` -> `func Run(args []string, streams Streams, dial func() (Broker, error)) int`
-- `plan:internal/gitshim#realLookups` -> `func realLookups(env Env) Lookups`
-- `plan:internal/gitshim#hooksDir` -> `func hooksDir(env Env) (string, error)`
-- `plan:internal/gitshim#commitMessage` -> `func commitMessage(op Operation, dir string, stdin io.Reader) (string, error)`
-- `plan:internal/gitshim#runCommitHooks` -> `func runCommitHooks(env Env, op Operation, message string) (string, error)`
-- `plan:internal/gitshim#cleanupMessage` -> `func cleanupMessage(message string) string`
-- `plan:internal/gitshim#execGit` -> `var execGit = syscall.Exec`
-- `plan:internal/gitshim_test#TestRun_RunsTheHooksAndForwardsOrPasses` -> `func TestRun_RunsTheHooksAndForwardsOrPasses(t *testing.T)`
+- `internal/gitshim#Streams`
+- `internal/gitshim#Broker`
+- `internal/gitshim#Run`
+- `internal/gitshim#realLookups`
+- `internal/gitshim#hooksDir`
+- `internal/gitshim#commitMessage`
+- `internal/gitshim#runCommitHooks`
+- `internal/gitshim#cleanupMessage`
+- `internal/gitshim#execGit`
+- `internal/gitshim_test#TestRun_RunsTheHooksAndForwardsOrPasses`
 - `internal/gitshimcli/doc.go`
-- `plan:internal/gitshimcli#Command` -> `func Command() *cobra.Command`
+- `internal/gitshimcli#Command`
 
 **Edit:**
 - `internal/gitshim/doc.go`

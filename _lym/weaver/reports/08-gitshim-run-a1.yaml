@@ -1,0 +1,16 @@
+status: OK
+head_sha: 8786c3e634b0942dcbe62d9a644602d5036f3595
+journal: |
+  Card 8 is committed and the batch gate passed (tier0, tier1); nothing was renamed. tier2 did not run.
+  For card 9: the script execs `lym gitshim "$@"`; the verb takes every argument unparsed and reads LYM_CODE_STORE and LYM_WORKTREE.
+  Two files beyond the card's list: internal/gitshim/export_test.go (the test's swap of execGit) and run_test.go (the card's test),
+  and one line in pattern/PATTERN-cli-cobra.md's package-naming deviations for gitshimcli.
+  The gate's comment lint rejects a comment line broken at ", since" or ", and"; use one sentence per line.
+reads:
+  - path: "internal/gitshim/run.go"
+    lines: "25-110"
+    holds: "Streams, Broker, Run and processEnv"
+  - path: "internal/gitshimcli/cli.go"
+    holds: "the hidden gitshim verb and its broker dial"
+  - path: "internal/gitshim/testmain_test.go"
+    holds: "the marker that runs the test binary as the shim"
