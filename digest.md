@@ -1,7 +1,22 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T10:51:45Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T10:51:46Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## gui-sketches
+
+- 12-14 10:51 landing by ly:DOBBY: gui-sketches: landed as d51c8237e8e6
+- 12-14 08:53 settle by ly:AUTONOMY: relayed ly:orch's answer to question #7938 to ly:gui-sketches:sampler, because the orch answered the forward of the question
+- 12-14 08:52 settle by ly:AUTONOMY: handed question #7938 on to ly:orch, because the answerer escalated: The records do not answer this. The operator asks for a fresh review of the redrawn sketches, from the recipient of the sampler's earlier mail, which an answerer started cold is not. What should change is a design choice the record leaves open: the decision record's Scope, Decisions and Acceptance criteria sections are empty, and the board entry says the operator views each SVG and says what to change. It also asks for your judgment on whether the work is complete. One fact for that review: the entry says "The sketches draw each panel so it works at more than one tile size", while the "Panel sizes" table in docs/design/gui/spec.md lists two sketched sizes only for inbox and farm, and one for every other panel. The SVGs themselves were not checked.
+- 12-14 08:52 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
+- 12-14 08:51 settle by ly:AUTONOMY: started an answerer for question #7938 from ly:gui-sketches:sampler, because the answerer-start row gives lym the start at the run's level
+- 12-14 07:15 run-start by ly:DOBBY: started the run's first pass
+- 12-14 07:15 board-write by ly:orch: changed T5 gui-sketches: released, status draft → none
+- 12-13 19:55 board-write by ly:orch: changed T5 gui-sketches: body
+- 12-13 19:55 board-write by ly:orch: changed T5 gui-sketches: body
+- 12-13 15:06 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
+- 12-13 14:56 board-write by ly:orch: changed T5 gui-sketches: labels
+- 12-13 14:56 board-write by ly:orch: created T5 gui-sketches (task)
 
 ## F3 farm-tier2-throttle-decisions
 
@@ -27,20 +42,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 08:55 board-write by ly:orch: changed R2 area-trial-lyt: depends_on
 - 12-13 15:45 board-write by ly:orch: changed R2 area-trial-lyt: depends_on
 - 12-13 14:52 board-write by ly:orch: changed R2 area-trial-lyt: body, parked
-
-## gui-sketches
-
-- 12-14 08:53 settle by ly:AUTONOMY: relayed ly:orch's answer to question #7938 to ly:gui-sketches:sampler, because the orch answered the forward of the question
-- 12-14 08:52 settle by ly:AUTONOMY: handed question #7938 on to ly:orch, because the answerer escalated: The records do not answer this. The operator asks for a fresh review of the redrawn sketches, from the recipient of the sampler's earlier mail, which an answerer started cold is not. What should change is a design choice the record leaves open: the decision record's Scope, Decisions and Acceptance criteria sections are empty, and the board entry says the operator views each SVG and says what to change. It also asks for your judgment on whether the work is complete. One fact for that review: the entry says "The sketches draw each panel so it works at more than one tile size", while the "Panel sizes" table in docs/design/gui/spec.md lists two sketched sizes only for inbox and farm, and one for every other panel. The SVGs themselves were not checked.
-- 12-14 08:52 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-14 08:51 settle by ly:AUTONOMY: started an answerer for question #7938 from ly:gui-sketches:sampler, because the answerer-start row gives lym the start at the run's level
-- 12-14 07:15 run-start by ly:DOBBY: started the run's first pass
-- 12-14 07:15 board-write by ly:orch: changed T5 gui-sketches: released, status draft → none
-- 12-13 19:55 board-write by ly:orch: changed T5 gui-sketches: body
-- 12-13 19:55 board-write by ly:orch: changed T5 gui-sketches: body
-- 12-13 15:06 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-- 12-13 14:56 board-write by ly:orch: changed T5 gui-sketches: labels
-- 12-13 14:56 board-write by ly:orch: created T5 gui-sketches (task)
 
 ## U2 hostgit-policy-approve
 
