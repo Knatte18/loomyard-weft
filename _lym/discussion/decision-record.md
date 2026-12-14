@@ -22,4 +22,12 @@ Build the support only: file no recurring task with it (operator, 2026-12-14).
 
 ## Open risks
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 1: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-1-review.md; fixer report: _lym/reviews/code/round-1-fixer-report.md.
+  - done-recurring-note-keeps-filing (class design, severity MEDIUM, open in rounds 1)
+  - filed-task-drops-outsider-mark (class design, severity MEDIUM, open in rounds 1)
+  - rename-skips-recurring-slug-limit (class design, severity MEDIUM, open in rounds 1)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
