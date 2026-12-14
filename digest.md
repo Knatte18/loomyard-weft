@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T12:01:58Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T12:02:13Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E3 farm-rust-support
+
+- 12-14 12:02 board-write by ly:orch: created E3 farm-rust-support (note)
 
 ## F1 tent-records-git-via-broker
 
