@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T13:58:21Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T13:58:24Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T1 rust-gate-plan-glyphs
 
+- 12-14 13:58 board-write by ly:orch: changed T1 rust-gate-plan-glyphs: released, status draft → none, because operator 2026-12-14: Rust scoping runs locally now, after rust-gate-scope-narrowing
 - 12-14 13:58 board-write by ly:orch: changed T1 rust-gate-plan-glyphs: depends_on, handle E3 → T1, kind note → task, status none → draft
 - 12-14 13:11 board-write by ly:orch: changed E3 rust-gate-plan-glyphs: body
 - 12-14 13:11 board-write by ly:orch: changed E3 rust-gate-plan-glyphs: body, depends_on
