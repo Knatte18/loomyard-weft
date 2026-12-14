@@ -1,0 +1,76 @@
+diff --git a/cmd/lym/crosscompile_test.go b/cmd/lym/crosscompile_test.go
+index 07d424405..15ac01087 100644
+--- a/cmd/lym/crosscompile_test.go
++++ b/cmd/lym/crosscompile_test.go
+@@ -49,8 +49,13 @@ func TestCrossCompileLinux(t *testing.T) {
+ 		t.Skip("host is not linux/amd64 and CC is unset: no linux/amd64 C cross-toolchain is configured, and quarry hard-requires CGO_ENABLED=1")
+ 	}
+ 
++	// The build links every main package of the module, each link holding hundreds of megabytes.
++	// The binaries are discarded, so the links write no DWARF, which lowers each link's peak.
++	heavyMemoryTurn.Lock()
++	defer heavyMemoryTurn.Unlock()
++
+ 	// quarry's internal/cgoguard refuses CGO_ENABLED=0, so the build sets CGO_ENABLED=1.
+-	cmd := exec.Command("go", "build", "-o", os.DevNull, "./...")
++	cmd := exec.Command("go", "build", "-ldflags=-w", "-o", os.DevNull, "./...")
+ 	cmd.Dir = scankit.Root(t)
+ 	cmd.Env = append(os.Environ(), "GOOS=linux", "GOARCH=amd64", "CGO_ENABLED=1")
+ 	buildOut, err := cmd.CombinedOutput()
+diff --git a/cmd/lym/memoryturn_test.go b/cmd/lym/memoryturn_test.go
+new file mode 100644
+index 000000000..a47a16666
+--- /dev/null
++++ b/cmd/lym/memoryturn_test.go
+@@ -0,0 +1,10 @@
++// memoryturn_test.go holds the turn the package's most memory-hungry tests take one at a time.
++// Their peaks so never stack in one test binary.
++
++package main
++
++import "sync"
++
++// heavyMemoryTurn is held by a test for the span in which it, or a build it spawns, holds the most memory.
++// Two such spans at once take the test binary and the processes it starts past the memory limit a test run is held to.
++var heavyMemoryTurn sync.Mutex
+diff --git a/cmd/lym/testonlycode_linux_test.go b/cmd/lym/testonlycode_linux_test.go
+index ee14cccbe..f7450fe93 100644
+--- a/cmd/lym/testonlycode_linux_test.go
++++ b/cmd/lym/testonlycode_linux_test.go
+@@ -10,6 +10,7 @@ import (
+ 	"go/ast"
+ 	"go/token"
+ 	"go/types"
++	"runtime/debug"
+ 	"strings"
+ 	"testing"
+ 
+@@ -68,6 +69,9 @@ var testOnlyCodeAllowed = []scankit.Entry{
+ // testOnlyCodeMinFunctions is the vacuous-scan floor for the functions of production files the guard examines.
+ const testOnlyCodeMinFunctions = 1000
+ 
++// testOnlyCodeGCPercent is the GC target the guard's whole-module load runs under.
++const testOnlyCodeGCPercent = 25
++
+ // unreachableFunction is one function of a production file that no main package reaches.
+ type unreachableFunction struct {
+ 	// key names the function as `<directory>.<Func>` or `<directory>.<Type>.<Method>`.
+@@ -86,6 +90,18 @@ func TestTestOnlyCode_EveryProductionFunctionIsReachableFromAMain(t *testing.T)
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+ 
++	// The whole-module load holds over a gigabyte live, and the default GC target lets the heap grow to twice that.
++	// A lower target keeps the peak near the live size;
++	// it changes only how often the collector runs, so the test stays parallel.
++	// The runtime keeps a freed heap from the system, so the test hands it back before the next heavy test takes the turn.
++	heavyMemoryTurn.Lock()
++	previousGCPercent := debug.SetGCPercent(testOnlyCodeGCPercent)
++	t.Cleanup(func() {
++		debug.SetGCPercent(previousGCPercent)
++		debug.FreeOSMemory()
++		heavyMemoryTurn.Unlock()
++	})
++
+ 	unreachable, examined := unreachableProductionFunctions(t, scankit.Root(t))
+ 	scankit.RequireFloor(t, examined, testOnlyCodeMinFunctions, "test-only code guard")
+ 
