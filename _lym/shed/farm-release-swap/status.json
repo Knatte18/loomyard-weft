@@ -1,11 +1,11 @@
 {
-  "current_producer": "Dependency-Await",
+  "current_producer": "Drift-Await",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Dependency-Await",
-    "last": "Plan-Bouncer → done",
+    "now": "Drift-Await",
+    "last": "Dependency-Await → done",
     "wait": ""
   },
   "history": [
@@ -276,6 +276,13 @@
       "output": "/home/knatte/Code/loomyard-LYMHUB/farm-release-swap/_lym/reviews/plan/round-3-bouncer-ledger.md",
       "at": "2026-12-14T19:05:59Z",
       "started_at": "2026-12-14T19:04:23Z"
+    },
+    {
+      "producer": "Dependency-Await",
+      "outcome": "done",
+      "output": "",
+      "at": "2026-12-14T19:06:09Z",
+      "started_at": "2026-12-14T19:06:00Z"
     }
   ],
   "product": {
