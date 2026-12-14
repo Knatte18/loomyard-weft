@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T12:03:57Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T12:03:59Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T8 rust-gate-scope-narrowing
 
+- 12-14 12:03 board-write by ly:orch: changed T8 rust-gate-scope-narrowing: released, status draft → none, because triage made it from note rust-gate-scope-narrowing; glyph half split to note rust-gate-plan-glyphs (triage option 1)
 - 12-14 12:03 board-write by ly:orch: changed T8 rust-gate-scope-narrowing: depends_on
 - 12-14 12:03 board-write by ly:orch: changed T8 rust-gate-scope-narrowing: title
 - 12-14 12:03 board-write by ly:triage: changed T8 rust-gate-scope-narrowing: body, handle E5 → T8, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: E5 is the only note on gate scoping, so it is a task of its own (one note, darn, light); plan-glyph scoping is left out since quarry parses no Rust
