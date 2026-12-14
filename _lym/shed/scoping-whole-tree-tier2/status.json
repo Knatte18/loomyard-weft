@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-12-14T14:39:54Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/scoping-whole-tree-tier2/_lym/landing/summary.md",
+      "at": "2026-12-14T14:48:58Z",
+      "started_at": "2026-12-14T14:39:54Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-14T14:46:25.185903906Z",
+          "end": "2026-12-14T14:46:25.197217929Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-14T14:46:25.250475306Z",
+          "end": "2026-12-14T14:48:56.779678956Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-14T14:48:56.880417146Z",
+          "end": "2026-12-14T14:48:56.88723058Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-14T14:48:56.990979502Z",
+          "end": "2026-12-14T14:48:57.188837945Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-14T14:48:57.272988167Z",
+          "end": "2026-12-14T14:48:57.27316105Z"
+        }
+      ]
     }
   ],
   "product": {
