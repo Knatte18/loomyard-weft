@@ -257,6 +257,16 @@ The view lands in four parts, each usable on its own, each shipping in the `view
   and a writer of a dev directory reads every panel the dev-mode server shows.
   The record accepts both; the parent decides whether to accept them or to require a decision that keeps run agents out of the actions.
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 1: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-1-review.md; fixer report: _lym/reviews/code/round-1-fixer-report.md.
+  - cli-cobra-viewcli-line-stale (class consistency, severity MEDIUM, open in rounds 1)
+  - dev-dir-symlink-escape (class design, severity MEDIUM, open in rounds 1)
+  - dobby-pass-cut-during-view-action-wait (class design, severity MEDIUM, open in rounds 1)
+  - tierpurity-allowlist-without-loosened-check (class consistency, severity MEDIUM, open in rounds 1)
+  - windows-cancel-refuses-own-record (class design, severity MEDIUM, open in rounds 1)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
 
 - D1: a tier1 test replaces the server's binary and sees the server answer again on the same port with the same token;
