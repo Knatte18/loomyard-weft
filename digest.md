@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T07:15:14Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T07:15:32Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T5 gui-sketches
+
+- 12-14 07:15 board-write by ly:orch: changed T5 gui-sketches: released, status draft → none
+- 12-13 19:55 board-write by ly:orch: changed T5 gui-sketches: body
+- 12-13 19:55 board-write by ly:orch: changed T5 gui-sketches: body
+- 12-13 15:06 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
+- 12-13 14:56 board-write by ly:orch: changed T5 gui-sketches: labels
+- 12-13 14:56 board-write by ly:orch: created T5 gui-sketches (task)
 
 ## farm-tier2-after-throttle
 
@@ -50,14 +59,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## F1 harness-gap-survey-decisions
 
 - 12-13 19:58 board-write by ly:orch: changed F1 harness-gap-survey-decisions: body
-
-## T5 gui-sketches
-
-- 12-13 19:55 board-write by ly:orch: changed T5 gui-sketches: body
-- 12-13 19:55 board-write by ly:orch: changed T5 gui-sketches: body
-- 12-13 15:06 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-- 12-13 14:56 board-write by ly:orch: changed T5 gui-sketches: labels
-- 12-13 14:56 board-write by ly:orch: created T5 gui-sketches (task)
 
 ## E2 hub-view-farm-state
 
