@@ -150,6 +150,12 @@ Decision: F9 (a): keep D4's stop, but its way forward for this case reads 'remov
 
 Rationale: The script never deletes a release on its own guess; the stop names the step that clears it.
 
+### Added after Discussion (parent, 2026-12-14): The listener-without-release start is tested in TestStartScript
+
+Decision: F17 (a): acceptance criterion 2's start of the farm by a listener without a release is covered by card 6's TestStartScript subtest, not the farmserve broad test.
+
+Rationale: The start script is rendered by unexported gatecli code that no farmserve test reaches; the operator wants few broad tests over contorted ones.
+
 ## Constraints
 
 - Root cause, from the code: three paths swap the farm's server to a caller's `lymfarm` with no check of where it came from.
