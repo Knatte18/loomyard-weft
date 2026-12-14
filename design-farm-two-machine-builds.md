@@ -1,6 +1,6 @@
 # Deploy each lym build from Neve to every linked machine
 
-`farm-two-machine-builds` · Task · bug, farm, gate · running · Discussion-Write
+`farm-two-machine-builds` · Task · bug, farm, gate · running · Discussion-Bouncer
 
 ## Seen
 
