@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-14 14:52 UTC; every age below is as of then.
+Rendered 2026-12-14 14:53 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -15,7 +15,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T2 | **Hub view frame: lym view server, trust boundary, hubs and layouts** | [`hub-view-frame`](design-hub-view-frame.md)<br>[Sketch](decision-hub-view-frame.md) | arras · solid | Weave · Weaver | neve | `B [2]` | 1h<br>1h | config, cwd, heddle, docs |
-| T4 | **Log where a placed window ended** | [`kwinplace-log-placed-outcome`](design-kwinplace-log-placed-outcome.md) | darn · light | Describe | neve | `A [1]` | 17m<br>16m | termwindow |
+| T4 | **Log where a placed window ended** | [`kwinplace-log-placed-outcome`](design-kwinplace-log-placed-outcome.md) | darn · light | landing · Finalize | neve | `A [1]` | 17m<br>16m | termwindow |
 | T5 | **Sign a release at a production deploy and install a verified release on a receiving machine** | [`release-sign-install`](design-release-sign-install.md)<br>[Sketch](decision-release-sign-install.md) | arras · solid | Code-Burler-Review | neve | `B [2]` | 2h<br>2h | deploy, farm, gate, cwd, cli, quarry |
 | T13 | **Farm tier1 gate kills the cmd/lym test binary at the memory limit** | [`farm-tier1-cmd-lym-oom`](design-farm-tier1-cmd-lym-oom.md) | darn · light | halted · Finalize | neve | `A [1]` | 3h<br>1h | farm, gate, dotnet |
 | T15 | **Prescribed research follow-up slug exceeds the board's 32-character limit** | [`followup-slug-over-limit`](design-followup-slug-over-limit.md) | darn · light | halted · Finalize | neve | `A [1]` | 3h<br>1h | darn, stencil, board |
@@ -29,7 +29,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T3 | **Hub view Now panels: hub run counts, gate runs and the inbox read** | [`hub-view-now`](design-hub-view-now.md)<br>[Sketch](decision-hub-view-now.md) | darn · light | T2 |  |  | 1h<br>1h | gate, landing, config, docs |
 | T8 | **Narrow Rust gate scope by cargo metadata** | [`rust-gate-scope-narrowing`](design-rust-gate-scope-narrowing.md) | darn · light | T16 |  |  | 2h<br>1h | gate, quarry |
-| T19 | **Bring the cmd/lym tier1 test binary under the farm memory limit** | [`cmd-lym-tier1-memory`](design-cmd-lym-tier1-memory.md) | darn · light | T13 |  |  | 46m<br>46m | gate, farm |
+| T19 | **Bring the cmd/lym tier1 test binary under the farm memory limit** | [`cmd-lym-tier1-memory`](design-cmd-lym-tier1-memory.md) | darn · light | T13 |  |  | 47m<br>46m | gate, farm |
 
 ## Layer B (3)
 

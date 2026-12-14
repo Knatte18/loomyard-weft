@@ -1,6 +1,6 @@
 # Log where a placed window ended
 
-`kwinplace-log-placed-outcome` · Task · enhancement, termwindow · running · Describe
+`kwinplace-log-placed-outcome` · Task · enhancement, termwindow · landing · Finalize
 
 ## Seen
 
