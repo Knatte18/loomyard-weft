@@ -101,3 +101,13 @@ Reads:
 - `internal/farmlisten/relay.go` lines 74-160: lease, causeRefusal, newRelay and forget
 - `internal/farmlisten/provision.go` lines 140-210: hub.provision, with the refusal of waiting leases
 - `internal/gatecli/farmssh.go` lines 508-650: farmStartCmd and runFarmStart with --repin
+
+## Batch 08-release-docs-and-pattern, attempt 1
+
+Card 8 is prose only. The card gate ran tier0; tier1-4 did not run.
+
+Reads:
+- `docs/gate-farm.md` lines 88-105: What a start runs and fetches, with and without a held release
+- `docs/gate-farm.md` lines 397-405: How the farm updates its own server: release, pin, repin and the down reason
+- `docs/overview.md` lines 1298-1315: Overview's farm start, swap rule and release install sentences
+- `pattern/PATTERN-lym-release.md`: The release install rule, the tests that hold each clause and what lies outside it

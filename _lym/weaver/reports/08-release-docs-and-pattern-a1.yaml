@@ -1,0 +1,16 @@
+status: OK
+head_sha: 44a5e188bd6e0e90875e1cee11d7dddf1a83fba5
+journal: |
+  Card 8 is prose only. The card gate ran tier0; tier1-4 did not run.
+reads:
+  - path: "docs/gate-farm.md"
+    lines: "88-105"
+    holds: "What a start runs and fetches, with and without a held release"
+  - path: "docs/gate-farm.md"
+    lines: "397-405"
+    holds: "How the farm updates its own server: release, pin, repin and the down reason"
+  - path: "docs/overview.md"
+    lines: "1298-1315"
+    holds: "Overview's farm start, swap rule and release install sentences"
+  - path: "pattern/PATTERN-lym-release.md"
+    holds: "The release install rule, the tests that hold each clause and what lies outside it"

@@ -516,6 +516,30 @@
       "cardShas": [
         "6fa0cdd2debf9f4d6fe9a6b2234944b6ef37d6ea"
       ]
+    },
+    "8": {
+      "slug": "release-docs-and-pattern",
+      "cards": [
+        "08-release-docs-and-pattern"
+      ],
+      "cardHashes": {
+        "08-release-docs-and-pattern": "e98181330f8001513635f572a87e8870a6529e3468f86551f6c8095f2af64c6c"
+      },
+      "startSha": "6fa0cdd2debf9f4d6fe9a6b2234944b6ef37d6ea",
+      "kind": "strand",
+      "spawnedAt": "2026-12-14T19:40:52Z",
+      "begunAt": "2026-12-14T19:40:52Z",
+      "endedAt": "2026-12-14T19:42:27Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "08-release-docs-and-pattern",
+        "status": "done",
+        "head_sha": "44a5e188bd6e0e90875e1cee11d7dddf1a83fba5"
+      },
+      "cardShas": [
+        "44a5e188bd6e0e90875e1cee11d7dddf1a83fba5"
+      ]
     }
   },
   "attempts": [
@@ -578,6 +602,16 @@
       "strandName": "ly:farm-release-swap:weaver",
       "outcome": "done",
       "beganAt": "2026-12-14T19:33:30Z"
+    },
+    {
+      "batch": 8,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/farm-release-swap/_lym/weaver/reports/08-release-docs-and-pattern-a1.yaml",
+      "strandGuid": "13be2b930a077d4361c8259a41b6bba3",
+      "strandName": "ly:farm-release-swap:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-14T19:40:53Z"
     }
   ],
   "batchEnds": {
@@ -586,7 +620,8 @@
     "3": "4cc585ae4b33f6edef3e1b295c1d962f2a58692e",
     "4": "bb131a7874c79dfe24fbff62ae5f5581509558ff",
     "5": "9f8c478211fb525114a0f861626752719aca3012",
-    "7": "6fa0cdd2debf9f4d6fe9a6b2234944b6ef37d6ea"
+    "7": "6fa0cdd2debf9f4d6fe9a6b2234944b6ef37d6ea",
+    "8": "44a5e188bd6e0e90875e1cee11d7dddf1a83fba5"
   },
-  "lastEnd": "6fa0cdd2debf9f4d6fe9a6b2234944b6ef37d6ea"
+  "lastEnd": "44a5e188bd6e0e90875e1cee11d7dddf1a83fba5"
 }
