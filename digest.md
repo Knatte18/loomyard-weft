@@ -1,17 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T14:36:44Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T14:36:55Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## kwinplace-log-placed-outcome
-
-- 12-14 14:36 run-start by ly:DOBBY: started the run's first pass
-- 12-14 14:36 board-write by ly:orch: changed T4 kwinplace-log-placed-outcome: released, status draft → none
-- 12-14 14:36 board-write by ly:triage: changed T4 kwinplace-log-placed-outcome: handle E2 → T4, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: E2 is a group of one (termwindow enhancement, no Discussion needed), made a draft darn task with profile light
-- 12-14 14:35 board-write by ly:orch: created E2 kwinplace-log-placed-outcome (note)
 
 ## creel-smoke-load-timeouts
 
+- 12-14 14:36 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8094 to ly:creel-smoke-load-timeouts:darn, because the orch answered the forward of the question
 - 12-14 14:36 settle by ly:orch: decision add: No test seam: the smoke-test timeouts show only under a loaded tier-2 run, because The trace shows the brokered git path slow under load, not stalled: idle commits take about 200 ms, failures fell on three separate daemon paths and the daemon log shows each op served. The failures appear only under a loaded tier-2 run, which no test reproduces deterministically, and the changed tests pass on an idle machine.
 - 12-14 14:36 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-14 14:36 settle by ly:AUTONOMY: handed question #8094 on to ly:orch, because the answerer escalated: darn asks the parent to record a decision with `lym loom decision add`, titled 'No test seam'. The answerer may not record a decision or grant what the records do not state. Neither the board entry nor the decision record says the bug has no test seam: the record has no `Added after Discussion` entry, and its Decisions section is empty. The case that holds is "You are in doubt", and the record is the parent's to make. For the orch's judgment: - Commit 2a354a808 changes only test files in internal/creelcli. It gives the shim test's writer role and the merge test's writer and Master roles a 30 s cap, and keeps the broker caller's 5 s. It widens brokerCallWindow from 45 s to 120 s. - The fix takes the shape the entry's Design section allows: "A slow commit gets a test margin that holds under a loaded tier-2 run, or a wait on a readiness signal instead of a fixed time," "without slowing the broker tests that wait out the cap." - darn's trace (slow under load, not stalled; 201 ms idle median; daemon log shows ops served) was not verified here.
@@ -23,6 +17,13 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 14:11 board-write by ly:orch: changed T20 creel-smoke-load-timeouts: depends_on
 - 12-14 14:10 board-write by ly:triage: changed T20 creel-smoke-load-timeouts: handle B1 → T20, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: B1 creel-smoke-load-timeouts is a single-note group (bug, creel smoke tests), made a draft darn task with profile light; no dependency set, not released
 - 12-14 14:10 board-write by ly:orch: created B1 creel-smoke-load-timeouts (note)
+
+## kwinplace-log-placed-outcome
+
+- 12-14 14:36 run-start by ly:DOBBY: started the run's first pass
+- 12-14 14:36 board-write by ly:orch: changed T4 kwinplace-log-placed-outcome: released, status draft → none
+- 12-14 14:36 board-write by ly:triage: changed T4 kwinplace-log-placed-outcome: handle E2 → T4, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: E2 is a group of one (termwindow enhancement, no Discussion needed), made a draft darn task with profile light
+- 12-14 14:35 board-write by ly:orch: created E2 kwinplace-log-placed-outcome (note)
 
 ## tent-mail-to-own-orch
 
