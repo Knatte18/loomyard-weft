@@ -6836,3 +6836,4 @@
 {"time":"2026-12-14T12:47:14.942762524Z","id":"93787d0bff2c8e25","machine":"neve","actor":"operator","kind":"board-write","what":"changed T19 machine-setup-install: depends_on; changed T5 release-sign-install: depends_on; removed T18 machine-setup-report","why":""}
 {"time":"2026-12-14T12:47:16.131549436Z","id":"e1c380a7c1dc930f","machine":"neve","actor":"ly:DOBBY","slug":"machine-setup-report","kind":"landing","what":"machine-setup-report: landed as 16d7b7e7ed49","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
 {"time":"2026-12-14T12:47:26.219786214Z","id":"abcc68eaaca4653c","machine":"neve","actor":"ly:DOBBY","slug":"machine-setup-install","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-14T12:47:26.621941416Z","id":"e49c3b9d2ce78707","machine":"neve","actor":"ly:DOBBY","slug":"release-sign-install","kind":"run-start","what":"started the run's first pass","why":""}
