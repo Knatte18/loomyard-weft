@@ -93,3 +93,20 @@ Reads:
 - `internal/gitshim/run.go` lines 25-110: Streams, Broker, Run and processEnv
 - `internal/gitshimcli/cli.go`: the hidden gitshim verb and its broker dial
 - `internal/gitshim/testmain_test.go`: the marker that runs the test binary as the shim
+
+## Batch 09-tenter-shim-grant, attempt 1
+
+Cards 9 and 11 are committed and the batch gate passed (tier0, tier1); nothing was renamed.
+tier2 ran by hand over internal/creelcli's two broker tests (the new one and the tented-caller one) and both passed;
+septim lacks Landlock, so lym gate test reran them on Neve in the same call. The other tier2 tests did not run.
+go.mod now requires tenter v0.5.0.
+The shipped agent policy gained git_shim_dir, so a hub's approved _tenter/grants.yaml copy needs the grant copied in and approved again.
+forAgent writes the shim directory only for a policy that declares git_shim_dir; nothing puts it on PATH yet.
+Measured medians are in internal/gitshim/doc.go: rev-parse 14 ms against 1 ms, brokered commit 201 ms against 5 ms.
+The gate's comment lint wants one sentence per comment line in test files too.
+
+Reads:
+- `internal/tenting/gitshim.go`: GitShimDir, EnsureGitShimDir, gitShimScript, IsGitShimDir, StripGitShimDirs
+- `internal/tenting/tenting.go` lines 395-570: ForAgent's contract, forAgent's placeholder filling and declaredGitShimDir
+- `internal/creelcli/smoke_broker_gitshim_test.go`: the tmux-tier test of a tented session's git through the shim, and its latency figures
+- `internal/creelcli/smoke_broker_hostruns_test.go` lines 106-163: tentedStrandIn and approveHostGitPolicy

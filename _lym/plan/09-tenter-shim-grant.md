@@ -1,10 +1,10 @@
 # Card 9 — tenter-shim-grant
 
 **Create:**
-- `plan:internal/tenting#PlaceholderGitShimDir` -> `const PlaceholderGitShimDir = "git_shim_dir"`
-- `plan:internal/tenting#EnsureGitShimDir` -> `func EnsureGitShimDir(lymBinary string) (string, error)`
-- `plan:internal/tenting#gitShimScript` -> `func gitShimScript(lymBinary string) string`
-- `plan:internal/tenting_test#TestForAgent_FillsTheGitShimDir` -> `func TestForAgent_FillsTheGitShimDir(t *testing.T)`
+- `internal/tenting#PlaceholderGitShimDir`
+- `internal/tenting#EnsureGitShimDir`
+- `internal/tenting#gitShimScript`
+- `internal/tenting_test#TestForAgent_FillsTheGitShimDir`
 
 **Edit:**
 - `go.mod`

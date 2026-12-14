@@ -1,7 +1,7 @@
 # Card 11 — tented-git-e2e
 
 **Create:**
-- `plan:internal/creelcli#TestSmokeTentedGitReachesTheHostThroughTheShim` -> `func TestSmokeTentedGitReachesTheHostThroughTheShim(t *testing.T)`
+- `internal/creelcli#TestSmokeTentedGitReachesTheHostThroughTheShim`
 
 **Edit:**
 - `internal/creelcli#brokerHub.startBuiltDaemon`
@@ -17,7 +17,7 @@
 - `internal/creelcli#brokerHub.approveTenter`
 - `internal/creelcli#TestSmokeTentedCallerReachesReedOnlyThroughTheBroker`
 - `internal/testkit/lymbin#ApproveTenter`
-- `plan:internal/tenting#EnsureGitShimDir`
+- `internal/tenting#EnsureGitShimDir`
 - `internal/tenting#CodeStoreEnv`
 - `internal/tenting#WorktreeEnv`
 - `internal/creelcli/doc.go`

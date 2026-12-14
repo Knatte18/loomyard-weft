@@ -1,7 +1,7 @@
 {
   "runGuid": "7b0fb31b3b65cd8e133d66881b53d244",
   "planRecordsCommit": "3c1328c418c144b1596a75238022b561566f2eab",
-  "planFingerprint": "bb4158f00071cdbcad51c5412d3e5225dd8631456685d65fe1dca7a259cd8c83",
+  "planFingerprint": "535488df2196dbf65d4e5db182c68fc9b67f6ff6b68d7e1e426c0cd53f80ab4c",
   "planFileHashes": {
     "00-overview.md": "73aaf6940aa1dbe2303aa811baa27e90b42b6b9158362e6ac4eb25ae0d2bd36f",
     "01-git-shim-paths.md": "b45ddbb8231bfdd08a5cd7c3016b8e18c6eb9037be24bf8ff6b4cdefacb803bf",
@@ -12,9 +12,9 @@
     "06-broker-git-verb.md": "c0fa068d852a6f2a3971d6ffdc2a584399c9e72f0c8a8f1790ff52f84f4d63bb",
     "07-gitshim-reading.md": "57abbc2a62cf70dc15c417a2512d4c3f39651a7e935e51e8cbaa42b2ab5769e3",
     "08-gitshim-run.md": "0eb5f7feb4e14f11dab9a1605a93994b0858c7fa4083cebb821a99178849c209",
-    "09-tenter-shim-grant.md": "6065419a659e931f28bd35d470347d7264a8113614acafe39cc68479a2482024",
+    "09-tenter-shim-grant.md": "70079f564d6905cbcf4f377fd9f1a347c23e7c9eeda3941219d83d6a13e7d408",
     "10-shim-first-on-path.md": "6e6a8e242fdfe91231bb5198c02a6abcb87942837f4b57d7845d85b3dc06365d",
-    "11-tented-git-e2e.md": "6d6672f29839ca3873cb5a4aecbce163b257054f8441fd007648c4f0ffae071c"
+    "11-tented-git-e2e.md": "70e4ffc11b9a5469f5a0758ed521b8f32ef97d2d8672080526ffe64a87db5ef1"
   },
   "planOverviewFrameHash": "06e588135fa40e464dce246f640248b89fb2a958946e69d3115d53bf7d1a6808",
   "partition": [
@@ -310,7 +310,7 @@
         "11-tented-git-e2e"
       ],
       "profile": "dag",
-      "estimate": 193548,
+      "estimate": 193692,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -326,13 +326,13 @@
         },
         "position": 7,
         "startup": 78600,
-        "read_union": 68820,
+        "read_union": 68964,
         "cards": [
           {
             "card": 9,
             "card_text": 768,
             "reads": {
-              "file:docs/overview.md": 33852,
+              "file:docs/overview.md": 33876,
               "file:go.mod": 648,
               "file:go.sum": 2052,
               "file:internal/tenting/agentpolicy/grants.yaml": 5352,
@@ -353,7 +353,7 @@
             "card_text": 648,
             "reads": {
               "file:internal/creelcli/doc.go": 1392,
-              "file:internal/gitshim/doc.go": 108,
+              "file:internal/gitshim/doc.go": 228,
               "package:internal/creelcli": 2000,
               "package:internal/gitshim": 2000,
               "tests:internal/creelcli": 2000,
@@ -370,7 +370,7 @@
         "10-shim-first-on-path"
       ],
       "profile": "dag",
-      "estimate": 206076,
+      "estimate": 206100,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -386,13 +386,13 @@
         },
         "position": 8,
         "startup": 78600,
-        "read_union": 59628,
+        "read_union": 59652,
         "cards": [
           {
             "card": 10,
             "card_text": 780,
             "reads": {
-              "file:docs/overview.md": 33852,
+              "file:docs/overview.md": 33876,
               "file:internal/shuttleengine/claudeengine/doc.go": 7380,
               "file:internal/shuttleengine/doc.go": 5616,
               "package:docs": 2000,
@@ -594,6 +594,38 @@
       "cardShas": [
         "8786c3e634b0942dcbe62d9a644602d5036f3595"
       ]
+    },
+    "9": {
+      "slug": "tenter-shim-grant",
+      "cards": [
+        "09-tenter-shim-grant",
+        "11-tented-git-e2e"
+      ],
+      "cardHashes": {
+        "09-tenter-shim-grant": "70079f564d6905cbcf4f377fd9f1a347c23e7c9eeda3941219d83d6a13e7d408",
+        "11-tented-git-e2e": "70e4ffc11b9a5469f5a0758ed521b8f32ef97d2d8672080526ffe64a87db5ef1"
+      },
+      "startSha": "8786c3e634b0942dcbe62d9a644602d5036f3595",
+      "kind": "strand",
+      "spawnedAt": "2026-12-14T09:19:07Z",
+      "begunAt": "2026-12-14T09:19:07Z",
+      "endedAt": "2026-12-14T09:31:22Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "09-tenter-shim-grant",
+        "status": "done",
+        "head_sha": "9380584bff5f8a8c561da77516d61bf8b808935a",
+        "deviations": [
+          "internal/creelcli/smoke_broker_gitshim_test.go",
+          "internal/shuttleengine/doc.go",
+          "internal/tenting/gitshim.go",
+          "internal/tenting/tenting.go"
+        ]
+      },
+      "cardShas": [
+        "9380584bff5f8a8c561da77516d61bf8b808935a"
+      ]
     }
   },
   "attempts": [
@@ -656,6 +688,16 @@
       "strandName": "ly:tent-git-shim-broker:weaver",
       "outcome": "done",
       "beganAt": "2026-12-14T09:13:53Z"
+    },
+    {
+      "batch": 9,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/tent-git-shim-broker/_lym/weaver/reports/09-tenter-shim-grant-a1.yaml",
+      "strandGuid": "2cca5955d0a8fa4843a2a92b126ecfcc",
+      "strandName": "ly:tent-git-shim-broker:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-14T09:19:07Z"
     }
   ],
   "batchEnds": {
@@ -664,7 +706,8 @@
     "5": "1622aed63d16487bf5b65d4d42afa9ffa81d41ba",
     "6": "562e734229129a568a84f67dbe65d0748aa0a3ca",
     "7": "eb8ffa988c8a3be21c313df325c545d323ecb426",
-    "8": "8786c3e634b0942dcbe62d9a644602d5036f3595"
+    "8": "8786c3e634b0942dcbe62d9a644602d5036f3595",
+    "9": "9380584bff5f8a8c561da77516d61bf8b808935a"
   },
-  "lastEnd": "8786c3e634b0942dcbe62d9a644602d5036f3595"
+  "lastEnd": "9380584bff5f8a8c561da77516d61bf8b808935a"
 }
