@@ -1,0 +1,16 @@
+{
+  "slug": "gui-sketches",
+  "handle": "T5",
+  "title": "Sketch the hub view as static SVGs with the operator",
+  "recipe": "sampler",
+  "parent_branch": "main",
+  "landing_commit": "d51c8237e8e65916fab8079e55ba76b7198accc7",
+  "landing_time": "2026-12-14T10:51:18Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
