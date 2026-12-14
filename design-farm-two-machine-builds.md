@@ -1,6 +1,8 @@
 # Deploy each lym build from Neve to every linked machine
 
-`farm-two-machine-builds` · Task · bug, farm, gate · halted · Discussion-Bouncer
+`farm-two-machine-builds` · Note · sketch, farm, gate
+
+Decision record: [Sketch](decision-farm-two-machine-builds.md)
 
 ## Seen
 
