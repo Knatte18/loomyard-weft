@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-14 13:16 UTC; every age below is as of then.
+Rendered 2026-12-14 13:17 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -14,7 +14,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Build the interactive hub view the GUI spec draws**<br>• One live view from docs/design/gui/spec.md, holding every hub on the machine, gate runs and the farm state | [`hub-view`](design-hub-view.md)<br>[Sketch](decision-hub-view.md) | raddle | starting · Seed-Child | neve |  | 17h<br>0m | board, orch, gate, farm |
+| T1 | **Build the interactive hub view the GUI spec draws**<br>• One live view from docs/design/gui/spec.md, holding every hub on the machine, gate runs and the farm state | [`hub-view`](design-hub-view.md)<br>[Sketch](decision-hub-view.md) | raddle | starting · Open-IDE | neve |  | 17h<br>0m | board, orch, gate, farm |
 | T4 | **Triage an intake pass notes together once the pass ends**<br>• Intake notes wait for the pass to end, then go to triage as one line at once | [`triage-intake-note-quiet`](design-triage-intake-note-quiet.md) | darn · light | Code-Burler-Fix | neve | `B [2]` | 2h<br>2h | board, dobby |
 | T5 | **Sign a release at a production deploy and install a verified release on a receiving machine** | [`release-sign-install`](design-release-sign-install.md)<br>[Sketch](decision-release-sign-install.md) | arras · solid | Plan-Burler-Fix | neve | `A [1]` | 44m<br>44m | deploy, farm, gate, cwd, cli, quarry |
 
