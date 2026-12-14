@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T19:35:09Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T19:35:10Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T3 farm-git-off-tenter-freeze
 
+- 12-14 19:35 board-write by ly:orch: changed T3 farm-git-off-tenter-freeze: released, status draft → none
 - 12-14 19:35 board-write by ly:orch: changed T3 farm-git-off-tenter-freeze: depends_on
 - 12-14 19:34 board-write by ly:triage: changed T3 farm-git-off-tenter-freeze: handle B1 → T3, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: note B1 farm-git-off-tenter-freeze is alone in its group (farm), so it becomes a draft darn task with profile light
 - 12-14 19:34 board-write by ly:orch: created B1 farm-git-off-tenter-freeze (note)
