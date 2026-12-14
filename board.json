@@ -511,10 +511,10 @@
     },
     {
       "id": 2819,
-      "handle": "B2",
+      "handle": "T14",
       "slug": "dependency-await-board-lock",
       "title": "Dependency-Await halts failed when a held board lock defers a push",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "bug",
         "loom",
@@ -523,19 +523,22 @@
       "issues": [
         460
       ],
+      "recipe": "darn",
       "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "Imported from [issue #460](https://github.com/Knatte18/loomyard/issues/460).\n\n**What happened.** A run halted `failed` at `Dependency-Await` (anomaly `producer-hard-failure`), and two halt notes with separate traces about 20 seconds apart carry the same error:\n\n```\nloomshed: Dependency-Await: clear the plan-ahead mark: board: a held board lock deferred the push of the commit, and the board is still ahead of origin: run `lym board sync`, then re-run the verb\n```\n\n**Why it is abnormal.** A held board lock is contention that passes by itself, yet it ends the row as a hard failure that asks for a manual `lym board sync`.\n\n**What to do.** Have the row wait for the lock or retry the deferred push itself, and class the outcome as transient if it still cannot push.\n\nProvenance: tent-git-host-runs/loom-halt.md, tent-git-host-runs/loom-halt-2.md\n",
+      "status": "draft",
       "created": "2026-12-14T11:46:14Z",
-      "revised": "2026-12-14T11:46:14Z"
+      "revised": "2026-12-14T11:48:09Z",
+      "profile": "light"
     },
     {
       "id": 2822,
-      "handle": "B4",
+      "handle": "T13",
       "slug": "farm-tier1-cmd-lym-oom",
       "title": "Farm tier1 gate kills the cmd/lym test binary at the memory limit",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "bug",
         "farm",
@@ -545,19 +548,22 @@
       "issues": [
         457
       ],
+      "recipe": "darn",
       "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "Imported from [issue #457](https://github.com/Knatte18/loomyard/issues/457).\n\n**What happened.** \"The tier1 gate on the farm twice killed the `cmd/lym` test binary at the 4096 MB memory limit while the C# fixture compile ran.\"\n\"The same tree passed with `--host local`.\"\n\n**Why it is abnormal.** The same tree gets a different gate verdict by host, and the farm failure says nothing about the change under test.\n\n**What to do.** Find why the `cmd/lym` tier1 binary exceeds the limit on the farm during the C# fixture compile, then raise the farm limit for it or bound the compile's memory.\n\nProvenance: tent-git-host-runs/burler-code-r1.md\n",
+      "status": "draft",
       "created": "2026-12-14T11:46:30Z",
-      "revised": "2026-12-14T11:46:30Z"
+      "revised": "2026-12-14T11:48:07Z",
+      "profile": "light"
     },
     {
       "id": 2823,
-      "handle": "B5",
+      "handle": "T15",
       "slug": "followup-slug-over-limit",
       "title": "Prescribed research follow-up slug exceeds the board's 32-character limit",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "bug",
         "darn",
@@ -567,19 +573,22 @@
       "issues": [
         456
       ],
+      "recipe": "darn",
       "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "Imported from [issue #456](https://github.com/Knatte18/loomyard/issues/456).\n\n**What happened.** \"The research follow-up note's prescribed slug, the task slug with `-decisions`, is 35 characters and the board refuses slugs over 32\", so the agent filed the note under a slug of its own choosing.\n\n**Why it is abnormal.** lym's instructions prescribe a slug that lym's board refuses whenever the task slug is long, and whatever looks the note up by the prescribed slug will not find it.\n\n**What to do.** Make the prescribed follow-up slug fit the limit (shorten the suffix or define a truncation), or cap task slugs so the suffixed form always fits.\n\nProvenance: farm-tier2-after-throttle/Darn-Write.md\n",
+      "status": "draft",
       "created": "2026-12-14T11:46:36Z",
-      "revised": "2026-12-14T11:46:36Z"
+      "revised": "2026-12-14T11:48:11Z",
+      "profile": "light"
     },
     {
       "id": 2824,
-      "handle": "E5",
+      "handle": "T16",
       "slug": "scoping-whole-tree-tier2",
       "title": "Entry scoping accepts a whole-tree tier2 call that the gate refuses a run agent",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "enhancement",
         "board",
@@ -589,12 +598,15 @@
       "issues": [
         455
       ],
+      "recipe": "darn",
       "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "Imported from [issue #455](https://github.com/Knatte18/loomyard/issues/455).\n\n**What happened.** A task's Method asked the darn writer to run `lym gate test --tier 2 --host farm ./...` three times.\nThe gate refuses a run agent's tier2 call that names no package, so the Method could not run as written.\nThe parent replaced it with reading other runs' records, \"which cost a wait of more than eleven hours for a single qualifying run.\"\n\n**Why it is abnormal.** The task was scoped and started with a step its own agents are never allowed to take.\n\n**What to do.** Check at entry scoping for whole-tree tmux-tier calls asked of a run agent, and refuse or reroute them there.\n\nProvenance: farm-tier2-after-throttle/Darn-Write.md\n",
+      "status": "draft",
       "created": "2026-12-14T11:46:41Z",
-      "revised": "2026-12-14T11:46:41Z"
+      "revised": "2026-12-14T11:48:13Z",
+      "profile": "light"
     },
     {
       "id": 2825,
