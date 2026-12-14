@@ -57,11 +57,3 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | F4 |  | **Let approved lym machines trade work, the gate farm among it**<br>• Every machine lym runs on can serve as a peer farm for machines it has approved, within limits it sets | [`lym-peer-mesh`](design-lym-peer-mesh.md) |  | 6h<br>9m | farm, creel |
-
-## Done (3)
-
-| # | Entry | Slug | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- |
-| T4 | **File a user note only for a step the operator can take now** | [`user-note-only-when-actionable`](design-user-note-only-when-actionable.md) |  | 19m<br>19m | heddle, board |
-| T6 | **Count a tile taken when an untiled window covers it** | [`kwinplace-untiled-window-covers`](design-kwinplace-untiled-window-covers.md) |  | 49m<br>48m | termwindow |
-| T15 | **Prescribed research follow-up slug exceeds the board's 32-character limit** | [`followup-slug-over-limit`](design-followup-slug-over-limit.md) |  | 3h<br>1h | darn, stencil, board |
