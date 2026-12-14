@@ -844,6 +844,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-14 14:06 settle by ly:triage: the triage agent settled its line: tasks made: `farm-tier1-cmd-l-followup-4d1253` (`farm-tier1-cmd-l-followup-4d1253`); notes skipped: none; notes waiting: none; notes gone: none, because Note E2 was a group of one, so it became a draft darn task, profile light, scoped to the test-side fix; raising gate.memory_quit_mb is left to the operator or orch.
 - 12-14 14:06 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 - 12-14 13:58 settle by ly:triage: the triage agent settled its line: tasks made: `rust-gate-plan-glyphs` (`rust-gate-plan-glyphs`), `tent-mail-to-own-orch` (`tent-mail-to-own-orch`); notes skipped: none; notes waiting: none; notes gone: none, because B1 is a single creel bug with its design stated, so it became a draft darn task with profile light; E3 is no longer a note, since it is already the task rust-gate-plan-glyphs, so nothing was written for it.
 - 12-14 13:58 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
