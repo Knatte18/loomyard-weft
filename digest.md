@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T10:49:15Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T10:49:16Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## F3 farm-tier2-throttle-decisions
+
+- 12-14 10:49 board-write by ly:orch: removed F3 farm-tier2-throttle-decisions, because operator 2026-12-14: no more farm tier2 runs; the throttle keeps -p=2
 
 ## B1 triage-intake-note-quiet
 
