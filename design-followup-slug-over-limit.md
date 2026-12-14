@@ -1,6 +1,6 @@
 # Prescribed research follow-up slug exceeds the board's 32-character limit
 
-`followup-slug-over-limit` · Task · bug, darn, stencil, board · starting · Open-Window
+`followup-slug-over-limit` · Task · bug, darn, stencil, board · starting · Seed-IDE
 
 Imported from [issue #456](https://github.com/Knatte18/loomyard/issues/456).
 
