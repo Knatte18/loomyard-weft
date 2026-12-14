@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T12:24:23Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T12:24:24Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T10 farm-two-machine-builds
+## S1 farm-two-machine-builds
 
+- 12-14 12:24 board-write by operator: changed S1 farm-two-machine-builds: handle T10 → S1, kind task → note, labels, profile light → none, recipe motif → none, status running · Discussion-Bouncer → none
 - 12-14 12:24 board-write by operator: changed T10 farm-two-machine-builds: discussed, record_body_sha256
 - 12-14 12:24 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-14 12:24 settle by arbiter: driver restep at awaiting of Discussion-Bouncer: arbiter resume
