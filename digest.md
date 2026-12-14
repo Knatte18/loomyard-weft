@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T12:47:05Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T12:47:14Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## release-sign-install
@@ -860,6 +860,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-14 12:47 board-write by operator: changed T19 machine-setup-install: depends_on; changed T5 release-sign-install: depends_on; removed T18 machine-setup-report
 - 12-14 12:45 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-14 12:43 board-write by operator: changed T4 triage-intake-note-quiet: depends_on; changed T9 dobby-recurring-tasks: depends_on; changed T14 dependency-await-board-lock: depends_on; changed T15 followup-slug-over-limit: depends_on; changed T16 scoping-whole-tree-tier2: depends_on; removed T1 fabric-pull-spins-after-rev-list
 - 12-14 12:41 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
