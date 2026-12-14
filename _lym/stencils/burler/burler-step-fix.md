@@ -13,7 +13,7 @@
      There are no {{if}}/{{range}} conditionals in this file:
      a required marker inside a conditional branch would render silently blank when present-but-empty
      (see internal/stencil/stencil.go).
-lym-stencil: sha256=994a5d0dff75940d57f39aa554fe243ffe2df025df0070d96c2aab92cb5e1fe3 build=6bcf86f08c21f7eff1e67e8e80c3a30226a967a7 time=2026-12-01T19:33:38Z -->
+lym-stencil: sha256=550317001b53a25219b891e23a99b7862dfa035ebb811fe224876b959874c368 build=e120d14ac017dd3fcf35fc8070dbedbadaef142a time=2026-12-14T15:27:53Z -->
 
 {{.friction_directive}}
 
@@ -94,12 +94,17 @@ Prose on the `**Door:**` or `**Blast radius:**` line is one such text.
 Give the finding its disposition in the order above;
 when you fix it, mark it fixed differently and write a form the validator accepts.
 
-## Parent ruling rule — a ruling on a `decision`-class finding that reaches you this round
+## Parent ruling rule — a ruling on a finding of this review that reaches you this round
 
-A ruling is a message from your parent, or a decision notice, that settles a `decision`-class finding of this review;
-your parent directive names both kinds of message.
+A ruling is a message from your parent, or a decision or ruling notice, that settles a `decision`-class finding of this review
+or narrows what another finding of it asks for;
+your parent directive names these kinds of message.
 It overrides the rule that you neither fix nor report the `decision`-class findings your parent holds:
 the ruled finding becomes your work, with the ruling in place of its `fix` key, until you end your turn.
+A ruling that narrows another finding leaves you that finding's `fix` less what the ruling rejects.
+Such a finding's disposition is never `ruling`:
+it is `fixed-differently` with the ruling as its `reason`, or `deferred` with that `reason` when the ruling leaves no change to make.
+Its entry still goes in the `Rulings` section.
 A ruling that reaches you after you wrote the fixer-report adds its entry to the report.
 
 1. **Carry out the ruling** inside your write surface, with the same git discipline as every other fix.
