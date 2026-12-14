@@ -1,0 +1,100 @@
+diff --git a/internal/creelcli/smoke_broker_gitshim_test.go b/internal/creelcli/smoke_broker_gitshim_test.go
+index 02cb3e27b..b5136728d 100644
+--- a/internal/creelcli/smoke_broker_gitshim_test.go
++++ b/internal/creelcli/smoke_broker_gitshim_test.go
+@@ -36,13 +36,14 @@ func TestSmokeTentedGitReachesTheHostThroughTheShim(t *testing.T) {
+ 	tiergate.Require(t, 2)
+ 	hub := newBrokerHub(t)
+ 	hub.approveHostGitPolicy(t)
++	hub.loadedCapFor(t, brokerWriterRole)
+ 	hub.startBuiltDaemon(t)
+ 	shimDir, err := tenting.EnsureGitShimDir(hub.lym)
+ 	if err != nil {
+ 		t.Fatalf("EnsureGitShimDir() = %v", err)
+ 	}
+ 	shimPath := "PATH=" + shimDir + string(os.PathListSeparator) + os.Getenv("PATH")
+-	session := hub.tentedStrandIn(t, brokerPairSlug, "darn")
++	session := hub.tentedStrandIn(t, brokerPairSlug, brokerWriterRole)
+ 	session.env = append(session.env, shimPath)
+ 
+ 	worktree := hub.hub.PairCodeWorktree(brokerPairSlug)
+diff --git a/internal/creelcli/smoke_broker_hostruns_test.go b/internal/creelcli/smoke_broker_hostruns_test.go
+index b071f4511..857573f23 100644
+--- a/internal/creelcli/smoke_broker_hostruns_test.go
++++ b/internal/creelcli/smoke_broker_hostruns_test.go
+@@ -23,6 +23,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/reedengine/render"
+ 	"github.com/Knatte18/loomyard/internal/runplan"
+ 	"github.com/Knatte18/loomyard/internal/runproc"
++	"github.com/Knatte18/loomyard/internal/shuttleengine/claudeengine"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengines"
+ 	"github.com/Knatte18/loomyard/internal/strandbroker"
+ 	"github.com/Knatte18/loomyard/internal/tenting"
+@@ -32,6 +33,9 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/websterengine"
+ )
+ 
++// brokerWriterRole is the role of the strand whose tented git and merge steps reach the host.
++const brokerWriterRole = "darn"
++
+ // addWorktreeStrand adds a shell strand under role to the reed session of the pair of slug, and answers its name.
+ // It boots that pair's session on the first strand of a pair other than the rig's own.
+ func (h *brokerHub) addWorktreeStrand(t *testing.T, slug, role string) string {
+@@ -162,6 +166,17 @@ func (h *brokerHub) approveHostGitPolicy(t *testing.T) {
+ 	lymbin.ApproveTenter(t, h.lym, hostrunkit.InstallHostGitPolicy(t, h.pair.HubPath))
+ }
+ 
++// loadedCapFor gives each of roles the keep-warm cap brokerLoadedCap, so a host operation slowed by load ends its call.
++// A role left out keeps the short cap that a test waiting out the cap needs.
++func (h *brokerHub) loadedCapFor(t *testing.T, roles ...string) {
++	t.Helper()
++	var pairs []string
++	for _, role := range roles {
++		pairs = append(pairs, "keep_warm_cap_roles."+role, brokerLoadedCap.String())
++	}
++	h.setConfig(t, claudeengine.ConfigSpec(), pairs...)
++}
++
+ // writeTestFile writes content to the file at path, making its directories.
+ func writeTestFile(t *testing.T, path, content string) {
+ 	t.Helper()
+@@ -199,6 +214,7 @@ func TestSmokeTentedMergeTaskRunsItsStepsOnTheHost(t *testing.T) {
+ 	tiergate.Require(t, 2)
+ 	hub := newBrokerHub(t)
+ 	hub.approveHostGitPolicy(t)
++	hub.loadedCapFor(t, brokerWriterRole, websterengine.MerriamStrandRole)
+ 	hub.startBuiltDaemon(t)
+ 
+ 	const beam, task, conflicted = "beam", "beam-merge-in", "conflict.txt"
+@@ -209,7 +225,7 @@ func TestSmokeTentedMergeTaskRunsItsStepsOnTheHost(t *testing.T) {
+ 	records := hub.hub.PairRecordsSibling(task)
+ 	recordPath := filepath.Join(gitkit.Git(t, records, "rev-parse", "--absolute-git-dir"), "fabric-merge.json")
+ 	gitDir := gitkit.Git(t, code, "rev-parse", "--absolute-git-dir")
+-	writer := hub.tentedStrandIn(t, task, "darn")
++	writer := hub.tentedStrandIn(t, task, brokerWriterRole)
+ 	other := hub.tentedStrandIn(t, task, "code-fix")
+ 
+ 	tip := func(t *testing.T, branch string) string {
+diff --git a/internal/creelcli/smoke_broker_test.go b/internal/creelcli/smoke_broker_test.go
+index 9f9339c08..9d523df8a 100644
+--- a/internal/creelcli/smoke_broker_test.go
++++ b/internal/creelcli/smoke_broker_test.go
+@@ -48,11 +48,15 @@ import (
+ const (
+ 	// brokerHelperEnv names the request the test binary runs as an in-pane broker client, before any test starts.
+ 	brokerHelperEnv = "LYM_TEST_BROKER_HELPER"
+-	// brokerKeepWarmCap is the keep-warm cap of every tented call.
++	// brokerKeepWarmCap is the default keep-warm cap of a tented call, short so a test that waits out the cap stays fast.
+ 	// The built binary is stamped with it as its keep-warm floor, since an unstamped build refuses a cap this short.
+ 	brokerKeepWarmCap = 5 * time.Second
+-	// brokerCallWindow bounds a tented call that waits out the keep-warm cap more than once over, and the tent's own start.
+-	brokerCallWindow = 3*brokerKeepWarmCap + 30*time.Second
++	// brokerLoadedCap is the keep-warm cap of a role whose tented calls must end on the host's answer, never at a cap.
++	// The cap also bounds each broker answer and a gated run's join,
++	// and a brokered commit that takes a fifth of a second on an idle machine passes 5 s under a loaded test run.
++	brokerLoadedCap = 30 * time.Second
++	// brokerCallWindow bounds a tented call that waits out a keep-warm cap more than once over, and the tent's own start.
++	brokerCallWindow = 3*brokerLoadedCap + 30*time.Second
+ 	// brokerPollTick is the interval at which the test polls a file or a pane that has no event to wait on.
+ 	brokerPollTick = 200 * time.Millisecond
+ 	// brokerPairSlug is the task pair every tented caller lives in.
