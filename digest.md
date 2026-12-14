@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T08:18:52Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T08:18:53Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## tent-git-host-ru-followup-b52338
+## T1 tent-git-host-ru-followup-b52338
 
+- 12-14 08:18 board-write by ly:orch: changed T1 tent-git-host-ru-followup-b52338: depends_on
 - 12-14 08:18 run-start by ly:DOBBY: started the run's first pass
 - 12-14 08:18 board-write by ly:orch: changed T1 tent-git-host-ru-followup-b52338: released, status draft → none
 - 12-14 08:07 board-write by ly:triage: changed T1 tent-git-host-ru-followup-b52338: handle E3 → T1, kind note → task, profile none → light, recipe none → darn, status none → draft, because note tent-git-host-ru-followup-b52338: a group of one note in package fabric/pattern, made a draft darn task with profile light by the triage rule
