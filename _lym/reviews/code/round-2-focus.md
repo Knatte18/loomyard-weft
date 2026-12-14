@@ -1,0 +1,10 @@
+---
+round: 2
+focus:
+  - "In the committed diff from 5873bc568a340389197e19b38cb6c93717a983ae to HEAD, look at the verified-release check (treeHashesTo and Holds in internal/lymrelease/holds.go, DiskTree in internal/lymrelease/tree.go, mirrorPlugin in internal/lymrelease/install.go). Claude Code writes its own files, such as .in_use/<pid> and possibly .orphaned_at, into a plugin cache version directory. Settle whether a correctly installed release stays held while such files exist, whether a tracked plugin file that was changed, added or removed is still detected, and whether the tests and internal/lymrelease/doc.go say what the code does."
+  - "Look at how the deploy chooses the commit it signs (writeRelease and signRelease in tools/deploy/release.go) and how a receiver checks it (probeStagedLym in internal/lymrelease/install.go, which compares against buildvcs.Running().Revision). Settle whether a signed manifest can name a commit the built lym does not carry, for example a build from a linked worktree where .git is a file, or one with -buildvcs=false, and whether the deploy's refusal names a way forward that works."
+  - "Look at any change to the probe's interrupted-versus-refused split (internal/lymrelease/runprobe.go), to the release spool in internal/farmlisten/release.go and its wire contract in internal/farmwire, and to the listener replacing start (internal/gatecli/farm.go, internal/gatecli/pair.go). Settle whether a machine fault can be recorded as a refused serial, whether a limit on the spool rejects no legitimate release, whether the start lock is taken once on each path and never re-entered, and whether the changed code still compiles for the targets the tree supports."
+  - "Look at the stalled-fetch row in internal/farmlisten/release_test.go. Settle whether it still fails when the fetch bound does not abandon a stalled fetch, and whether it depends on the fetches or listeners of parallel sibling rows."
+---
+
+The entries point the next reviewer at the two areas that keep the loop open and at the places where a fix would add new behaviour or new test text.
