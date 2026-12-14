@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T11:30:12Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T11:30:34Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T10 farm-two-machine-builds
+
+- 12-14 11:30 board-write by ly:orch: changed T10 farm-two-machine-builds: body, title
+- 12-14 11:19 board-write by ly:orch: changed T10 farm-two-machine-builds: released, status draft → none, because release-draft at full: motif task from note farm-two-machine-builds
+- 12-14 11:19 board-write by ly:orch: changed T10 farm-two-machine-builds: depends_on, because triage line: shares the gate label with lang-rust-row
+- 12-14 11:18 board-write by ly:triage: changed T10 farm-two-machine-builds: handle B1 → T10, kind note → task, profile none → light, recipe none → motif, status none → draft, because triage of B1 farm-two-machine-builds: a note whose work needs a Discussion before code (serve several farm builds or keep one shared build) becomes a motif task of its own
+- 12-14 11:18 board-write by ly:orch: created B1 farm-two-machine-builds (note)
 
 ## T6 burler-git-tag-list-mutating
 
@@ -82,13 +90,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 11:19 board-write by ly:orch: changed T11 gate-runs-view: depends_on, because triage line waits, plus farm-two-machine-builds released since, sharing gate and farm
 - 12-14 11:19 board-write by ly:triage: changed T11 gate-runs-view: body, handle E3 → T11, kind note → task, profile none → light, recipe none → motif, status none → draft, because triage agent: note gate-runs-view needs a Discussion on which view holds the section before any code, so a group of one becomes a motif task
 - 12-14 11:18 board-write by ly:orch: created E3 gate-runs-view (note)
-
-## T10 farm-two-machine-builds
-
-- 12-14 11:19 board-write by ly:orch: changed T10 farm-two-machine-builds: released, status draft → none, because release-draft at full: motif task from note farm-two-machine-builds
-- 12-14 11:19 board-write by ly:orch: changed T10 farm-two-machine-builds: depends_on, because triage line: shares the gate label with lang-rust-row
-- 12-14 11:18 board-write by ly:triage: changed T10 farm-two-machine-builds: handle B1 → T10, kind note → task, profile none → light, recipe none → motif, status none → draft, because triage of B1 farm-two-machine-builds: a note whose work needs a Discussion before code (serve several farm builds or keep one shared build) becomes a motif task of its own
-- 12-14 11:18 board-write by ly:orch: created B1 farm-two-machine-builds (note)
 
 ## F4 lym-peer-mesh
 
@@ -769,7 +770,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 11:45 landing by ly:DOBBY: bolt-squash-daily: landed as 1620e59267d3
 - 12-13 11:30 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-13 11:30 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-13 11:30 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter rulings at the decision escalation of round 1, whose one BLOCKING finding F1 the verifier closed. F3: accept the loss of folded board history to lym report, which folding the board branch (D1, D2, confirmed by the operator) implies, and make docs/overview.md and the # Raddle section of internal/reportengine/doc.go state that limit; the operator weighs it before turning fabric.bolt_squash on. F8: accept the gap of a read tip that itself folds, which keeps D6's ordinary replay, and record it in the Squash doc comment in internal/fabricengine/boltsquash.go; D2's cutoff rule stays unchanged.
 
 ## Events with no entry
 
