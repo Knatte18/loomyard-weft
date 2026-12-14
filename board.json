@@ -644,7 +644,7 @@
   "foreign_waits": {
     "qry:rust-verbs-docs": {
       "handle": "T5",
-      "state": "open"
+      "state": "done"
     }
   },
   "draft_status": true
