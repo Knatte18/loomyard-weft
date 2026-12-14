@@ -206,7 +206,7 @@
       "isolated": false,
       "brief": "Intake notes wait for the pass to end, then go to triage as one line at once",
       "body": "## Seen\n\nUnder `beam.triage_cadence: immediate` each covered note goes to triage the moment it is filed.\nAn intake pass over the hub's GitHub issues files one note per issue, so under `immediate` each would be triaged on its own line,\nand under `batch` the notes split across lines as the pass runs.\nOn 2026-12-14 a bug note the intake agent filed at 08:57:53Z, under `batch` with `beam.triage_quiet_min` 5,\nreached no triage line in the next 40 minutes: it waited as if a run in flight had filed it.\n\n## Idea\n\nThe hub runs `immediate`, so a note the operator, the orch or a run files is triaged at once (operator, 2026-12-14).\nThe notes an intake pass files are the exception:\nthey wait until the intake agent concludes, then go to triage together as one line, at once, under every cadence but `off`.\nThe same holds for a driver run or any other agent that files notes in a burst:\nits notes go as one line once it ends.\n",
-      "status": "landing · Finalize",
+      "status": "done",
       "created": "2026-12-14T10:49:15Z",
       "revised": "2026-12-14T10:56:30Z",
       "released": "2026-12-14T10:56:31Z",
@@ -521,7 +521,7 @@
       "isolated": false,
       "brief": "One live view from docs/design/gui/spec.md, holding every hub on the machine, gate runs and the farm state",
       "body": "## Seen\n\n`docs/design/gui/spec.md` and its SVG sketches (d51c8237e) design an interactive hub view, and nothing builds it.\nThe board viewer (`internal/boardserve`) serves the board alone.\nThree wishes wait on the same view:\n\n- every hub on the machine in one view, with their running runs, their halts and what waits for the operator;\n- the gate tier runs in flight and just ended, with worktree, tier, host and result,\n  for runs started here, whether they run here or on a farm,\n  and for runs other machines send here once a machine can farm for its peers (`lym-peer-mesh`);\n- the farm state reed's status bar shows: whether a farm is connected, the `beam.gate_host` mode,\n  and an active throttle with its end time, with a toggle running the same verb as `lym gate farm throttle`.\n\n## Design (operator, 2026-12-14)\n\nBuild the hub view the spec draws, as one view served by lym's own server, its panels refreshing themselves live.\nThe three wishes above are panels or pages of that view, never views of their own.\nReaching hubs on other machines, as through Slack, is out of scope (operator, 2026-12-14).\n\n## For the Discussion\n\n- Whether the view grows out of the board viewer's server or is a server of its own, and what becomes of the board viewer.\n- How the view reads every hub on the machine, and whether one server serves them all.\n- What \"how far it has come\" shows for a gate run.\n- The order of the parts, so a first part lands a usable view.\n",
-      "status": "running · Raddle-Write",
+      "status": "done",
       "created": "2026-12-13T19:51:41Z",
       "revised": "2026-12-14T13:16:22Z",
       "released": "2026-12-14T11:05:41Z",
@@ -608,6 +608,149 @@
       "created": "2026-12-14T12:33:07Z",
       "revised": "2026-12-14T12:42:08Z",
       "triage_skip": "triage agent 2026-12-14: operator hand steps on the receiving and farm-paired machines; a user note never runs and is never promoted."
+    },
+    {
+      "id": 2836,
+      "handle": "T2",
+      "slug": "hub-view-frame",
+      "title": "Hub view frame: lym view server, trust boundary, hubs and layouts",
+      "kind": "task",
+      "labels": [
+        "feature",
+        "config",
+        "cwd",
+        "heddle",
+        "docs"
+      ],
+      "issues": [],
+      "recipe": "arras",
+      "depends_on": [
+        "triage-intake-note-quiet"
+      ],
+      "isolated": false,
+      "brief": "",
+      "body": "Filed from the Sketch `hub-view`.\n\nTakes: The record's D1 bar the hold of the re-exec and the idle exit on actions in flight, the closing 409 and the named process id of a hung autonomy child, which hub-view-actions builds: here the cobra subtree lym view with open and serve, the single-instance lock, the owner-only state file with pid, token, its own port, every dev-mode port and the handed hub paths with their dev marks (read and kept across a fresh serve as D1 says, written by this part with no dev mode yet), the bind rule, the re-exec onto a replaced binary through internal/selfexec keeping port and token, the idle exit, the watch loop under PATTERN-daemon-wakeups and its listing with the other unbounded waits, the served script's lym view open mark, the run-agent refusal of both verbs, and the logged spawn named by selfexec.LymBinary. D2 whole: the launcher page, /auth, the cookie, Host and Origin checks, the response headers and CSP, the per-layout stylesheet route, vendored htmx 2 with its htmx-config meta tag. D3 bar the rendering of a run another machine owns, which hub-view-actions builds: the hub list from hubregistry's Live read and the paths handed through POST /hubs, primeOfHub moved from internal/machinecli/forget.go into internal/hubgeom and called by machinecli and viewcli, the engine handed the prime's location and never importing lymcwd, the one-line cause of a hub that cannot be read. D4 whole: /h/\u003cshortname\u003e/l/\u003clayout\u003e, the redirect of /, the header's layout tabs and hub picker, the two-hubs-one-shortname refusal, the hub-wide config module view with key view.layouts whose template ships the Now layout, per-request validation, a panel as one template and handler refreshing every five seconds, filters through hx-push-url. The hubs panel is built here as D3 needs it, one block per live hub with its name, path and cause; D5's counts, run lines and inbox count come in hub-view-now. D17: the glossary line. Writes the first docs/hub-view.md and adds internal/hubview and internal/viewcli to docs/overview.md, steps of D18 that hub-view-board-cost completes.\nDelivers: lym view open and lym view serve; a machine-wide loopback server with lock, state file, re-exec and idle exit under a new lymdirs directory; the auth flow, request checks, headers and CSP; the Now layout with the hubs panel listing every live hub; the view config module registered in configreg; primeOfHub in hubgeom; the glossary line; docs/hub-view.md and the overview lines.\nExports: hubview's server Run and its state-file read: called by viewcli's serve and open in this part. hubgeom's moved primeOfHub: called by machinecli's forget, setup and cli and by viewcli in this part. The view config module's LoadConfig, ConfigTemplate and ConfigSpec in internal/viewconfig (new), modelled on hibernateconfig: called by configreg's module list and by hubview's layout read in this part. The lymdirs name of the view's state directory: read by viewcli and hubview in this part. The panel interface, a template and handler handed its tile size: implemented by the hubs panel in this part.\n\nThe part changes these packages:\n\n- internal/hubview (about 2600 changed lines)\n- internal/viewcli (about 700 changed lines)\n- internal/viewconfig (about 150 changed lines)\n- internal/hubgeom (about 60 changed lines)\n- internal/machinecli (about 10 changed lines)\n- internal/lymdirs (about 10 changed lines)\n- internal/configreg (about 15 changed lines)\n- cmd/lym (about 10 changed lines)\n- internal/heddleengine (about 2 changed lines)\n- docs (about 120 changed lines)\n",
+      "created": "2026-12-14T13:26:52Z",
+      "revised": "2026-12-14T13:26:52Z",
+      "released": "2026-12-14T13:26:52Z",
+      "profile": "solid",
+      "discussed": true,
+      "record_body_sha256": "dc312fa7faedbdede1d1aa74fc32390dee9bd28f564bd768b10280788f27411a"
+    },
+    {
+      "id": 2837,
+      "handle": "T3",
+      "slug": "hub-view-now",
+      "title": "Hub view Now panels: hub run counts, gate runs and the inbox read",
+      "kind": "task",
+      "labels": [
+        "feature",
+        "gate",
+        "landing",
+        "config",
+        "docs"
+      ],
+      "issues": [],
+      "recipe": "darn",
+      "depends_on": [
+        "hub-view-frame"
+      ],
+      "isolated": false,
+      "brief": "",
+      "body": "Filed from the Sketch `hub-view`.\n\nTakes: hub-view-frame's server, hub list, panel interface and Now layout. D5 whole: the hubs panel's run counts by runfsm state, one line per run in flight, halted runs in red, the count of inbox items the operator settles linked to that hub's Now layout, smallest tile 4x2. D6 whole, with gateslot.Waiter gaining the waiting holder's worktree copied by waiterOf in internal/gateslot/pool.go, an older ticket showing its pid. D7 whole: the local expected time is the median gateslot's chooser reads, which is unexported today (runHistory and medianWall in internal/gateslot/chooser.go), so this part exports it from gateslot rather than copying it. D11's read and render: the inbox panel's items A1 to A6 grouped by kind, oldest first, with the kind filter in the URL, A1 and A2 split by the stopclass verdict at the autonomy level of the run's own beam, A2 muted and uncounted; A5's pull-request facts read through internal/landingshed, which gains the exported read it lacks today, never internal/pullrequest, with no GitHub call; A4's and A6's run links plain text. D11's actions on the items (settling, the answer form, pr-continue) come in hub-view-actions. A run another machine owns shows here from the local records alone until hub-view-actions reads its pushed records.\nDelivers: The Now layout's hubs panel with counts, run lines and inbox count, the gate-runs panel with D7's progress, and the inbox panel without its actions; the view template's Now layout with those tiles; docs/hub-view.md's lines for these panels.\nExports: gateslot's expected-time read (the chooser's median by tier and gate key): called by hubview's gate-runs panel in this part, and by the chooser itself. Waiter's worktree field: written by waiterOf and read by hubview's gate-runs panel in this part. landingshed's read of a run's pull-request facts: called by hubview's inbox in this part. hubview's inbox item read and its operator-settled count: called by the hubs panel in this part and by the header's H5 in hub-view-actions.\n\nThe part changes these packages:\n\n- internal/hubview (about 1600 changed lines)\n- internal/gateslot (about 110 changed lines)\n- internal/landingshed (about 90 changed lines)\n- internal/viewconfig (about 10 changed lines)\n- docs (about 40 changed lines)\n",
+      "created": "2026-12-14T13:26:52Z",
+      "revised": "2026-12-14T13:26:52Z",
+      "released": "2026-12-14T13:26:52Z",
+      "profile": "light",
+      "discussed": true,
+      "record_body_sha256": "ed42c2f356a0ea6e964e2b1c6aa0a93b63f59fa97db504171b08f4b443aca20f"
+    },
+    {
+      "id": 2838,
+      "handle": "T7",
+      "slug": "hub-view-actions",
+      "title": "Hub view actions: verbs as children, header, farm switches, inbox actions and dev mode",
+      "kind": "task",
+      "labels": [
+        "feature",
+        "process",
+        "fabric",
+        "cwd",
+        "dobby",
+        "gate",
+        "farm",
+        "docs"
+      ],
+      "issues": [],
+      "recipe": "arras",
+      "depends_on": [
+        "hub-view-now"
+      ],
+      "isolated": false,
+      "brief": "",
+      "body": "Filed from the Sketch `hub-view`.\n\nTakes: hub-view-frame's server and hub-view-now's panels and inbox read. D1's remaining steps: the re-exec and the idle exit held while any action is in flight (a D9 child, the D10 autonomy setter, and later D12's board writes through the same hold), one server lock over an action's start and the watch loop's checks, the closing mark and its 409 answering every new action but D9's end action, the hung autonomy child's process id named on the switch, in the 409 and in D15's waiting note, proc.ReapInheritedChildren before a child starts. D3's last step: a run another machine owns rendered from its pushed records through an export internal/fabricengine gains, with the age of its last push, and its actions disabled with a tooltip naming the owner machine. D8 whole: the farm panel, each farm machine row's throttle switch running lym gate farm throttle, the farm switch writing gate.farm.enabled and the placement picker writing the prime's beam.gate_host through lym config children with D10's --why, the beams and tasks overriding beam.gate_host listed through an export of internal/dobbyengine; the throttle record's reader moves from internal/gatecli/farmthrottle.go into internal/gateslot so hubview reads it through its owner and gatecli keeps calling it. D9 whole: the fixed action table, checked arguments, the child environment with every lym session variable dropped, 422 refusals under the item, actionChildWaitBound, the waiting goroutine keeping the outcome, the end action through runproc.EndRecord, the runproc role view-action and the record removal runproc gains, and lym fabric anchor's move waiting while an owner it ends holds a live view-action record. D10 whole: H1 to H5, the autonomy setter moved from internal/beamcli/autonomytoggle.go into internal/hubgeom taking its caller's location and --why and handing back the child's pid, reedengine.RequestBarRefresh after the write, the tenting switch in the default layer showing on and off; H1's links stay plain until hub-view-runs. D11's actions: A1's settling actions, A3's answer form, A5's pr-continue, all through D9. D15 whole: --dev on serve and open, the dev directory read per request with reload, its layouts serving every hub, the restart between modes waiting as D1's re-exec waits, the POST refusal bar /hubs, the dev header mark, the port separation and dev-marked hub paths dropped by a serve without --dev. D16: D16's part 1 is filed as hub-view-frame, hub-view-now and this part, so its Review reads the view template after this part lands, holding the Now layout alone.\nDelivers: Every action of the Now layout running as the operator through the action table; the header H1 to H5 with the autonomy and tenting switches; the farm panel with its throttle, farm and placement switches; the inbox's actions; dev mode; runproc's view-action role and record removal; the anchor move's wait; docs/hub-view.md's actions, trust bound and dev mode.\nExports: runproc's RoleViewAction and its record removal: called by hubview's action runner in this part, and the role read by fabriccli's anchor wait in this part. hubgeom's moved autonomy setter: called by beamcli's autonomy verb and by hubview's autonomy switch in this part. fabricengine's read of another machine's pushed run records with the push age: called by hubview's run read in this part. dobbyengine's listing of the beams and tasks whose own beam.gate_host overrides the prime's: called by hubview's placement picker in this part. gateslot's moved throttle record reader: called by gatecli's throttle status and by hubview's farm panel in this part. hubview's action table and child runner: called by the inbox, header and farm panel in this part, and by R8 in hub-view-runs.\n\nThe part changes these packages:\n\n- internal/hubview (about 2700 changed lines)\n- internal/viewcli (about 250 changed lines)\n- internal/runproc (about 70 changed lines)\n- internal/fabriccli (about 90 changed lines)\n- internal/fabricengine (about 150 changed lines)\n- internal/hubgeom (about 250 changed lines)\n- internal/beamcli (about 20 changed lines)\n- internal/dobbyengine (about 60 changed lines)\n- internal/gatecli (about 40 changed lines)\n- internal/gateslot (about 60 changed lines)\n- docs (about 60 changed lines)\n",
+      "created": "2026-12-14T13:26:52Z",
+      "revised": "2026-12-14T13:26:52Z",
+      "released": "2026-12-14T13:26:52Z",
+      "profile": "solid",
+      "discussed": true,
+      "record_body_sha256": "55623ae127cacf5c012409dca8c4d3f56eefd4f689ef6503c1985087e9674b4a"
+    },
+    {
+      "id": 2839,
+      "handle": "T11",
+      "slug": "hub-view-runs",
+      "title": "Hub view Runs layout with the markdown renderer",
+      "kind": "task",
+      "labels": [
+        "feature",
+        "config",
+        "docs"
+      ],
+      "issues": [],
+      "recipe": "darn",
+      "depends_on": [
+        "hub-view-actions"
+      ],
+      "isolated": false,
+      "brief": "",
+      "body": "Filed from the Sketch `hub-view`.\n\nTakes: hub-view-actions' action table and child runner and the frame's panel interface. D13 whole: goldmark as a new module dependency in go.mod, rendering no raw HTML, one renderer in internal/hubview that the Board layout of hub-view-board-cost reuses. D14's Runs steps: R1 to R5 and R8 as the spec draws them, the selected run a URL parameter, R5 rendering a run's tracked _lym/ records through D13's renderer and listing records not reached greyed, R8's actions run through D9's table. H1's counts and A4's and A6's run links become links to the Runs layout. The view template gains the Runs layout.\nDelivers: The Runs layout with the runs, run-rows, run-halts and run-records panels at the spec's smallest sizes; the markdown renderer; live H1, A4 and A6 links; docs/hub-view.md's Runs lines.\nExports: hubview's markdown renderer: called by the run-records panel in this part and by the Board panel in hub-view-board-cost.\n\nThe part changes these packages:\n\n- internal/hubview (about 1700 changed lines)\n- internal/viewconfig (about 20 changed lines)\n- . (about 4 changed lines)\n- docs (about 40 changed lines)\n",
+      "created": "2026-12-14T13:26:52Z",
+      "revised": "2026-12-14T13:26:52Z",
+      "released": "2026-12-14T13:26:52Z",
+      "profile": "light",
+      "discussed": true,
+      "record_body_sha256": "4e37e3c6a7d9714e747380e41f27f05837132f478a97c4ea19905399ad23873a"
+    },
+    {
+      "id": 2840,
+      "handle": "T18",
+      "slug": "hub-view-board-cost",
+      "title": "Hub view Board and Cost layouts, retiring the board server",
+      "kind": "task",
+      "labels": [
+        "feature",
+        "board",
+        "report",
+        "process",
+        "config",
+        "docs",
+        "pattern"
+      ],
+      "issues": [],
+      "recipe": "arras",
+      "depends_on": [
+        "hub-view-runs"
+      ],
+      "isolated": false,
+      "brief": "",
+      "body": "Filed from the Sketch `hub-view`.\n\nTakes: The Runs layout's markdown renderer, hub-view-actions' action hold that D12's board writes join, and the frame's panel interface. D12 whole: the Board layout as one panel laid out as the board README with B1 to B5, its writes in process through the board's exported methods (Board.Expecting, UpsertTaskReporting, MoveInQueue; park, unpark and priority through the upsert under checkParkChanges), the revision check under the write lock and the 409 answer showing the fresh entry beside the edit, the write handling and checks of internal/boardserve moved into hubview rather than rewritten, lym board open opening the hub's Board layout, internal/boardserve, lym board serve and board.html's served mode removed with runproc's RoleBoardServer kept for an older binary's record, board.html's file mode kept. D14's Cost steps: C1, C2, C3, C5 and C6 read through internal/reportengine, which gains the aggregate of cost by day and model with unknown-cost sessions apart, charts as SVG drawn in Go with a title on each mark. PATTERN-hub-view's entry in PATTERN.md and its tier0 scan, landing with the board server's removal as the record says. D18 whole: docs/hub-view.md completed, docs/design/gui/spec.md, docs/overview.md dropping internal/boardserve, the research study's preamble and index entry.\nDelivers: The Board and Cost layouts in the view template; every board write the board server had plus queue move, park, unpark and priority; the board server, its verb and served mode gone; the reportengine daily aggregate; PATTERN-hub-view with its scan; the docs of the whole split.\nExports: reportengine's cost by day and model: called by hubview's cost-daily panel in this part. hubview's board write handler: called by the Board panel's forms in this part. hubview's Board layout URL: opened by boardcli's lym board open in this part.\n\nThe part changes these packages:\n\n- internal/hubview (about 2800 changed lines)\n- internal/boardcli (about 150 changed lines)\n- internal/boardengine (about 60 changed lines)\n- internal/reportengine (about 250 changed lines)\n- internal/runproc (about 5 changed lines)\n- internal/viewconfig (about 30 changed lines)\n- docs (about 250 changed lines)\n- . (about 3 changed lines)\n",
+      "created": "2026-12-14T13:26:52Z",
+      "revised": "2026-12-14T13:26:52Z",
+      "released": "2026-12-14T13:26:52Z",
+      "profile": "solid",
+      "discussed": true,
+      "record_body_sha256": "9f6ae4263a8e6ec9f49e6600215a898ff3f1313d227bd8fe18f2b2e4057cbf63"
     }
   ],
   "prime_owner": "neve",

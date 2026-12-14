@@ -1,6 +1,6 @@
 # Triage an intake pass notes together once the pass ends
 
-`triage-intake-note-quiet` · Task · enhancement, board, dobby · landing · Finalize
+`triage-intake-note-quiet` · Task · enhancement, board, dobby · done
 
 ## Seen
 
