@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T06:54:52Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T06:55:55Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T2 tent-prime-claude-settings-read
+
+- 12-14 06:55 board-write by ly:orch: changed T2 tent-prime-claude-settings-read: body
+- 12-13 19:45 board-write by ly:orch: changed T2 tent-prime-claude-settings-read: body, title
+- 12-13 19:43 board-write by ly:orch: changed T2 tent-prime-claude-settings-read: body
+- 12-13 19:42 board-write by ly:orch: changed T2 tent-prime-claude-settings-read: released, status draft → none
+- 12-13 19:42 board-write by ly:orch: created T2 tent-prime-claude-settings-read (task)
 
 ## F2 tenting-na-without-landlock
 
@@ -80,13 +88,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 17:25 board-write by ly:orch: changed T12 dobby-start-board-lock-retry: profile none → light, recipe none → darn
 - 12-13 17:25 board-write by ly:orch: changed T12 dobby-start-board-lock-retry: depends_on, handle B1 → T12, kind note → task, status none → draft
 - 12-13 17:25 board-write by ly:orch: created B1 dobby-start-board-lock-retry (note)
-
-## T2 tent-prime-claude-settings-read
-
-- 12-13 19:45 board-write by ly:orch: changed T2 tent-prime-claude-settings-read: body, title
-- 12-13 19:43 board-write by ly:orch: changed T2 tent-prime-claude-settings-read: body
-- 12-13 19:42 board-write by ly:orch: changed T2 tent-prime-claude-settings-read: released, status draft → none
-- 12-13 19:42 board-write by ly:orch: created T2 tent-prime-claude-settings-read (task)
 
 ## T6 tent-git-shim-broker
 
