@@ -1,0 +1,1235 @@
+diff --git a/cmd/lym/filelength_test.go b/cmd/lym/filelength_test.go
+index 6906341b9..309cf4cc7 100644
+--- a/cmd/lym/filelength_test.go
++++ b/cmd/lym/filelength_test.go
+@@ -29,9 +29,9 @@ var fileLengthRatchet = map[string]int{
+ 	"internal/battencli/wire.go":              1772,
+ 	"internal/battenshed/innerrun.go":         1273,
+ 	"internal/beamcli/dobbydeps.go":           1303,
+-	"internal/boardcli/cli.go":                1529,
++	"internal/boardcli/cli.go":                1527,
+ 	"internal/boardengine/render.go":          1075,
+-	"internal/boardengine/store.go":           1155,
++	"internal/boardengine/store.go":           1148,
+ 	"internal/creelengine/verbs.go":           1398,
+ 	"internal/driftengine/verify.go":          1319,
+ 	"internal/fabriccli/fabric.go":            1030,
+diff --git a/contracts/stencils/beam/beam-template-board-tidy.md b/contracts/stencils/beam/beam-template-board-tidy.md
+index a14d82962..d968c3b97 100644
+--- a/contracts/stencils/beam/beam-template-board-tidy.md
++++ b/contracts/stencils/beam/beam-template-board-tidy.md
+@@ -35,6 +35,7 @@ These tasks landed since the last tidy:
+    Remove a note whose whole work a landed task's commit already did:
+    `lym board remove '{"slug":"<slug>","why":"<why>"}'`, the why naming the commit.
+    Remove only an entry of kind `note`: never a task, a project, a Sketch, a parked entry or one carrying `outsider_text`.
++   Never remove a recurring note, one carrying `recur`, either: no landing finishes its work, since it files a task each period.
+    A note whose work is only partly done stays, and the report lists it.
+ {{- end}}
+ {{.upkeep}}
+diff --git a/docs/overview.md b/docs/overview.md
+index becc91b19..86ac88bb0 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -534,6 +534,12 @@ User-facing modules each get one `lym <module>` namespace:
+   and marks `outsider_text` on an entry holding text from an issue an outsider wrote to.
+   While the prime's `beam.autonomy` is full, the prime's dobby lists the open issues every `beam.intake_interval_min`
+   and starts the agent over the issues written wholly by the hub's own token; at every level it concludes the agent.
++  A note whose `recur` names a period, `daily`, `weekly` or `monthly`, is a recurring note.
++  At every level the prime's dobby has the board file one released task from it for each UTC period,
++  a week being an ISO week, and the task's slug is the note's with the period's key appended, such as `upkeep-2026w51`.
++  A parked or done note files none, a period the dobby was down for gets none, and the triage leaves a recurring note out.
++  Only the operator or an orch sets `recur`, reopens a done recurring note or changes what one files.
++  Any session clears `recur`.
+   The README renders tasks in sections by Running, Ready (waiting on nothing open) and dependency layer.
+   The entries of one dependency layer can run in parallel.
+   It then renders one section per note type label, Operator steps and then Sketches first,
+@@ -2588,6 +2594,7 @@ and each of its rules that leaves a step to the operator names the table row by
+ | `darn-from-triage` | hand triaged notes to the triage agent, to bundle into a darn task | operator | operator | lym | text: contracts/orchrole/role-triage.md |
+ | `darn-from-note` | hand a note triage did not take to the triage agent, to bundle into a darn task | operator | operator | lym | text: contracts/orchrole/role-triage.md |
+ | `release-draft` | release a draft task the autonomy module offers or a triage line asks to release, when its body records no operator hold and it carries no `feature` label | operator | operator | orch, reports | text: internal/heddleengine/board-policy.md |
++| `file-recurring` | file and release the task a recurring note owes its period | lym | lym | lym | code |
+ | `queue-move` | move a task in the start queue | operator | orch, reports | orch, reports | text: contracts/orchrole/orch-role.md |
+ | `promote-sketch` | promote a motif run's Sketch to its raddle run | operator | orch | orch | text: contracts/orchrole/orch-role.md |
+ | `discussion` | run a Discussion with no operator interview; motif.discussion.interactive decides at the level off | setting: motif.discussion.interactive | lym | lym | code |
+diff --git a/internal/beamcli/dobbydeps.go b/internal/beamcli/dobbydeps.go
+index f6774b993..2b5c5115e 100644
+--- a/internal/beamcli/dobbydeps.go
++++ b/internal/beamcli/dobbydeps.go
+@@ -631,7 +631,7 @@ func hubDobbyDepsStarting(prime *lymcwd.Location, geom dobbyengine.Geometry, sta
+ 		}
+ 		deps.Tick = primeTick(prime, module, carrier, startPusher)
+ 		deps.CheckBinary = holdReexec(carrier.HoldsReexec, deps.CheckBinary)
+-		deps.PushSummary = hubPushSummary(prime)
++		deps.PushSummary, deps.FileRecurring, deps.FileRecurringLevel = hubPushSummary(prime), hubFileRecurring(prime), autonomyReader(prime, "")
+ 		if intake, err := hubIntakeDeps(prime, boardDir); err != nil {
+ 			logger.Warn("beamcli: the intake agent's model or shuttle does not resolve; the dobby's intake is off", "error", err)
+ 		} else {
+diff --git a/internal/beamcli/dobbyintake.go b/internal/beamcli/dobbyintake.go
+index 1c70bd9cd..b2a48cbf2 100644
+--- a/internal/beamcli/dobbyintake.go
++++ b/internal/beamcli/dobbyintake.go
+@@ -1,4 +1,4 @@
+-// dobbyintake.go fills the seams of the prime's dobby's issue intake over a hub.
++// dobbyintake.go fills the seams of the prime's dobby's issue intake and recurring filing over a hub.
+ // It also holds the read of a worktree's autonomy level that the intake and every dobby's triage take.
+ 
+ package beamcli
+@@ -53,6 +53,18 @@ func hubIntakeDeps(prime *lymcwd.Location, boardDir string) (dobbyengine.IntakeD
+ 	}, nil
+ }
+ 
++// hubFileRecurring returns the recurring filing of the prime's dobby over the hub of prime:
++// each call opens the hub's board and files the tasks its recurring notes owe the period at now.
++func hubFileRecurring(prime *lymcwd.Location) func(now time.Time) ([]string, error) {
++	return func(now time.Time) ([]string, error) {
++		board, err := boardengine.OpenHub(prime.HubPath)
++		if err != nil {
++			return nil, err
++		}
++		return board.FileRecurring(now)
++	}
++}
++
+ // autonomyReader returns a read of the beam.autonomy the worktree of slug resolves to over the hub of prime.
+ // The empty slug means the prime.
+ // A failed read is an error, never a level.
+diff --git a/internal/beamcli/dobbytriage.go b/internal/beamcli/dobbytriage.go
+index a4fbb5a5f..5e59214b3 100644
+--- a/internal/beamcli/dobbytriage.go
++++ b/internal/beamcli/dobbytriage.go
+@@ -58,6 +58,7 @@ func hubTriageDeps(prime, worktree *lymcwd.Location, beam, boardDir string, dirs
+ }
+ 
+ // triageNotes reads every open note on the board at boardDir, whatever its labels.
++// It leaves out a recurring note, whose work is the tasks it files.
+ // Each note carries the beam it belongs to and its labels, its module labels being those vocabulary reports as no type.
+ // It carries the open tasks that share a module label with it, run or stand released and do not wait on it.
+ // It also carries the beam.autonomy, cell overrides and triage settings its board chain resolves to.
+@@ -77,7 +78,7 @@ func triageNotes(prime *lymcwd.Location, boardDir string, vocabulary boardengine
+ 	waitsOn := boardengine.NewDependencies(tasks).WaitEdges()
+ 	var notes []dobbyengine.NoteView
+ 	for _, task := range tasks {
+-		if task.Kind != boardengine.KindNote || boardengine.IsDoneStatus(task.Status) {
++		if task.Kind != boardengine.KindNote || boardengine.IsDoneStatus(task.Status) || task.Recur != "" {
+ 			continue
+ 		}
+ 		level := dobbyengine.AutonomyOff
+diff --git a/internal/beamcli/doc.go b/internal/beamcli/doc.go
+index 5d9da2321..7bc6112b9 100644
+--- a/internal/beamcli/doc.go
++++ b/internal/beamcli/doc.go
+@@ -29,6 +29,7 @@
+ // and a feature note is not covered while the feature-note row keeps it for the operator.
+ // Nor is a research note the research-note row gives the orch.
+ // A note with a `triage_skip` reason is not covered.
++// A recurring note, one carrying `recur`, is not listed.
+ // The post fails while that orch is not live and never walks up to an ancestor orch.
+ // The notes then stay fresh for a later tick.
+ // The triage seams also start the triage agent, which takes a line at `full` in place of the orch.
+diff --git a/internal/boardcli/cli.go b/internal/boardcli/cli.go
+index b8bf2a706..3c2442ab6 100644
+--- a/internal/boardcli/cli.go
++++ b/internal/boardcli/cli.go
+@@ -705,7 +705,7 @@ func storeVerbs(board func() *boardengine.Board, checks entrySettingsChecks, rec
+ 	// upsert subcommand: create or update a single task.
+ 	var bodyFile, recordFile string
+ 	upsertCmd := &cobra.Command{
+-		Use:         "upsert {slug, title?, brief?, body?, depends_on?, isolated?, status?, kind?, labels?, recipe?, priority?, short_name?, issues?, created?, revised?, run_settings?, profile?, account?, owner_machine?, project?, order?, lane?, beam?, front?, on_land?, discussed?, parked?, triage_skip?, why?}",
++		Use:         "upsert {slug, title?, brief?, body?, depends_on?, isolated?, status?, kind?, labels?, recipe?, priority?, short_name?, issues?, created?, revised?, run_settings?, profile?, account?, owner_machine?, project?, order?, lane?, beam?, front?, on_land?, discussed?, parked?, triage_skip?, recur?, why?}",
+ 		Short:       "create or update a single task",
+ 		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceOperator},
+ 		Long: `Create or update the task its slug names.
+@@ -728,17 +728,15 @@ Optional fields:
+   "short_name" string — display label; default the slug
+   "issues"     array  — hub issue numbers
+   "created", "revised" string — RFC 3339 creation and scope change
+-  "run_settings" object — module name to config keys; {} clears it;
+-    beam.pull_request, beam.land_notice, beam.autonomy, beam.run_watch,
+-    beam.window_placement, beam.plan_ahead and beam.gate_host are per task
++  "run_settings" object — module name to config keys; {} clears it; beam.pull_request, beam.land_notice,
++    beam.autonomy, beam.run_watch, beam.window_placement, beam.plan_ahead and beam.gate_host are per task
+   "profile"    string — a "lym board profiles" name; "" clears
+   "account"    string — "auto" or a letter of claude.account_letters; "" clears
+-  "owner_machine" string — the effective owner only; "lym adopt" moves it
+   "project"    string — slug of its open project; "" leaves none
+   "order"      array  — a project's member slugs, in order
+   "lane"       string — a project's lane, "fast" to start its tasks first; "" clears
+-  "beam"       bool   — a project's beam flag, set only by "lym beam"
+   "parked", "triage_skip" string — park and triage-skip reasons; "" clears
++  "recur"      string — a note's "daily", "weekly" or "monthly": a task filed each period; "" clears
+ 
+ Example:
+   lym board upsert '{"slug":"my-task","title":"My Task","kind":"task","labels":["enhancement"]}'` + slugLimitNote(),
+diff --git a/internal/boardcli/doc.go b/internal/boardcli/doc.go
+index 3c90ac28e..09dc5a4f7 100644
+--- a/internal/boardcli/doc.go
++++ b/internal/boardcli/doc.go
+@@ -23,10 +23,16 @@
+ // A payload argument that is a bare handle reads as `{"handle":…}`, and any other bare slug as `{"slug":…}`.
+ // `upsert` takes `front`, `on_land` and `discussed` only as the entry's stored values, since only lym writes them.
+ // They mark a front task, its land action and an approved Discussion.
++// `upsert` takes `beam`, a project's beam flag, which only `lym beam` sets.
++// `upsert` takes `owner_machine` from the effective owner only, and `lym adopt` moves it.
+ // `upsert` takes `parked`, the operator's reason for a park, from the operator or an orch strand alone;
+ // `list` carries the park each entry stands under as `parked` and the parked entry as `parked_by`, and `--text` shows it.
+ // `upsert` takes `triage_skip` from any session: a note's reason full autonomy's triage leaves it out.
+ // `list` carries it.
++// `upsert` takes `recur` on a note: the period, daily, weekly or monthly, the prime's dobby files a task from it for.
++// `list` carries it too, and `--text` shows it.
++// Only the operator or an orch strand sets it, reopens a done such note or changes what it files.
++// Any session clears it.
+ // `get` and `list` carry an entry's `parent_beam`, `root` when the prime is the parent.
+ // `list` names the machine that owns the hub's prime as `prime_owner`.
+ // `list` carries each released task's place in its parent's release queue as `queue`, and `queue` moves a task in it.
+diff --git a/internal/boardcli/text.go b/internal/boardcli/text.go
+index 872d6af8b..804703919 100644
+--- a/internal/boardcli/text.go
++++ b/internal/boardcli/text.go
+@@ -108,6 +108,9 @@ func RenderCompact(tasks []boardengine.BriefTask, accounts map[string]string, no
+ 		if t.TriageSkip != "" {
+ 			line += columnGap + "triage skip: " + t.TriageSkip
+ 		}
++		if t.Recur != "" {
++			line += columnGap + "recurs " + t.Recur
++		}
+ 		target := &sb
+ 		if boardengine.IsSketch(t.Kind, t.Labels) {
+ 			target = &sketches
+diff --git a/internal/boardengine/board.go b/internal/boardengine/board.go
+index 5cd049e58..c48ab10ff 100644
+--- a/internal/boardengine/board.go
++++ b/internal/boardengine/board.go
+@@ -118,7 +118,7 @@ func (b *Board) boardCriticalSection(fn func(store *Store) (any, error), afterSa
+ // It takes the write lock and loads the store.
+ // A board made by Expecting then checks its entry's revision and refuses a stale one before anything is written.
+ // It then calls fn to mutate the store,
+-// and it gives a new task the draft status except a promoted raddle task and a task a raddle filing releases.
++// and it gives a new task the draft status bar a promoted raddle task and a task a raddle or recurring filing releases.
+ // It releases each never-released draft task the raddle store lists as filed whose park the write lifts.
+ // A part held for a beam stays draft while its project is no beam.
+ // It refuses a write that lifts a park over a never-released draft task while that store is unreadable.
+@@ -128,6 +128,7 @@ func (b *Board) boardCriticalSection(fn func(store *Store) (any, error), afterSa
+ // It refuses a new wait on a raddle task, and a new wait on another hub's entry of a hub `lym creel hubs` does not list.
+ // It records what that hub's board holds of each new wait it passes.
+ // It refuses a change to a park from any session but the operator's or an orch's, and the release of a task under a park.
++// From any such session it also refuses making a note recur, reopening a done recurring note and changing what one files.
+ // It refuses an intake strand's net change its listing does not allow.
+ // It marks what that strand writes when its listing holds outsider text.
+ // It refuses a triage strand's net change its record does not allow.
+@@ -208,7 +209,7 @@ func (b *Board) boardCriticalSectionRollingBack(fn func(store *Store) (any, erro
+ 		}
+ 		result = p.task
+ 	}
+-	if r, ok := result.(raddleFiled); ok {
++	if r, ok := result.(releasedFiling); ok {
+ 		released = r.released
+ 		result = nil
+ 	}
+@@ -279,6 +280,9 @@ func (b *Board) boardCriticalSectionRollingBack(fn func(store *Store) (any, erro
+ 	if err := checkParkChanges(b.strandName, loaded, store.Tasks()); err != nil {
+ 		return nil, "", err
+ 	}
++	if err := checkRecurChanges(b.strandName, loaded, store.Tasks()); err != nil {
++		return nil, "", err
++	}
+ 	if err := checkParkedReleases(loaded, store.Tasks()); err != nil {
+ 		return nil, "", err
+ 	}
+diff --git a/internal/boardengine/brieftask.go b/internal/boardengine/brieftask.go
+index 1cd7d2197..5dbda9a24 100644
+--- a/internal/boardengine/brieftask.go
++++ b/internal/boardengine/brieftask.go
+@@ -47,6 +47,8 @@ type BriefTask struct {
+ 	ParkedBy string `json:"parked_by,omitempty"`
+ 	// TriageSkip is the reason full autonomy's triage leaves the note out; empty when the note is not skipped.
+ 	TriageSkip string `json:"triage_skip,omitempty"`
++	// Recur is the period a recurring note files a task for; empty for every other entry.
++	Recur string `json:"recur,omitempty"`
+ }
+ 
+ // IsDone reports whether the entry is done, the state that sorts it after every open entry.
+diff --git a/internal/boardengine/doc.go b/internal/boardengine/doc.go
+index 9b34a45ad..5d3e2d1d8 100644
+--- a/internal/boardengine/doc.go
++++ b/internal/boardengine/doc.go
+@@ -356,6 +356,24 @@
+ // Any session sets or clears it, and a write that makes the entry a task or a project drops it.
+ // The replay merges it as a field.
+ //
++// # Recurring notes
++//
++// A note whose recur field names a period, daily, weekly or monthly, is a recurring note.
++// Board.FileRecurring files one task from it for the period that holds when it is called, read in UTC.
++// A week is an ISO week, and a period no call fell in gets no task.
++// The task's slug is the note's with the period's key appended, such as `-20261214`, `-2026w51` or `-202612`.
++// It takes the note's title, brief, body, labels, recipe, run_settings, profile, account, project and outsider mark,
++// and the one write that files it releases it and stamps the period's key on the note as recur_filed.
++// A note that is done or under a park files nothing,
++// and a period whose slug the board already holds is stamped with no task filed.
++// A write refuses recur on any entry but a note, on a Sketch, a period of another name,
++// and a note whose slug leaves no room within MaxSlugLength for the longest key, a rename to such a slug included.
++// A recurring note releases tasks with no further act.
++// Only the operator or an orch therefore sets recur or reopens a done recurring note.
++// The same holds for a change to its period or a filed field.
++// Any session clears recur.
++// recur_filed is output only and cleared with recur, and the replay merges both fields.
++//
+ // # Release queue
+ //
+ // The released tasks of one parent, a beam or the prime, form its release queue, and its dobby starts them in that order.
+@@ -421,6 +439,7 @@
+ // An import sets it from the read that fetched the text, the caller passing the verdict in.
+ // Every entry an intake strand writes takes it while the strand's listing holds an untrusted issue.
+ // A merge sets it on the kept entry when any merged entry carries it.
++// A recurring filing sets it on the task when its note carries it.
+ // No write clears it, and a payload naming it is refused as an unknown field.
+ // The replay merges it as sticky: a side that set it wins.
+ //
+diff --git a/internal/boardengine/intakeguard.go b/internal/boardengine/intakeguard.go
+index 535ef0891..12696f796 100644
+--- a/internal/boardengine/intakeguard.go
++++ b/internal/boardengine/intakeguard.go
+@@ -127,8 +127,8 @@ func (b *Board) judgeIntakeAdd(task Task, listing IntakeListing) error {
+ 			"way forward: name the issue of the listing the note comes from", b.strandName, task.Slug, listing.numbers())
+ 	}
+ 	if task.Status != nil || len(task.RunSettings) > 0 || len(task.DependsOn) > 0 ||
+-		task.Project != "" || task.Lane != "" || len(task.Order) > 0 || task.Recipe != "" || task.Priority != "" || task.Front || task.Discussed {
+-		return fmt.Errorf("the intake strand %s's new note %q may carry no status, run_settings, depends_on, project, lane, order, recipe, priority, front or discussed; %s",
++		task.Project != "" || task.Lane != "" || len(task.Order) > 0 || task.Recipe != "" || task.Priority != "" || task.Front || task.Discussed || task.Recur != "" {
++		return fmt.Errorf("the intake strand %s's new note %q may carry no status, run_settings, depends_on, project, lane, order, recipe, priority, front, discussed or recur; %s",
+ 			b.strandName, task.Slug, intakeOutcomes)
+ 	}
+ 	return nil
+@@ -136,6 +136,7 @@ func (b *Board) judgeIntakeAdd(task Task, listing IntakeListing) error {
+ 
+ // judgeIntakeChange refuses a change the intake strand makes to an existing entry.
+ // It passes one that adds module labels to a note or is the import of importedIssue folded into a note.
++// Passing here does not let such a change through to a recurring note, whose filed fields the strand may not change.
+ func (b *Board) judgeIntakeChange(prior, task Task, importedIssue int) error {
+ 	if task.Kind == KindTask && prior.Kind != KindTask {
+ 		return b.intakeTaskRefusal(task.Slug)
+diff --git a/internal/boardengine/raddlefile.go b/internal/boardengine/raddlefile.go
+index 641787874..a6324b482 100644
+--- a/internal/boardengine/raddlefile.go
++++ b/internal/boardengine/raddlefile.go
+@@ -85,8 +85,9 @@ type RaddleFiling struct {
+ 	ReleaseParts bool
+ }
+ 
+-// raddleFiled is the result of a raddle filing that releases the tasks it files; released lists their slugs.
+-type raddleFiled struct {
++// releasedFiling is the result of a write that files tasks and releases them in the same write;
++// released lists their slugs.
++type releasedFiling struct {
+ 	released []string
+ }
+ 
+@@ -156,7 +157,7 @@ func (b *Board) FileRaddle(f RaddleFiling) (string, error) {
+ 		}
+ 		stepsWarning = b.filedStepsWarning(store, filed)
+ 		if f.ReleaseParts {
+-			return raddleFiled{released: unparkedParts(store, f.Parts)}, nil
++			return releasedFiling{released: unparkedParts(store, f.Parts)}, nil
+ 		}
+ 		return nil, nil
+ 	}, func() error {
+diff --git a/internal/boardengine/recur.go b/internal/boardengine/recur.go
+new file mode 100644
+index 000000000..a2de646ad
+--- /dev/null
++++ b/internal/boardengine/recur.go
+@@ -0,0 +1,206 @@
++// recur.go files the tasks the board's recurring notes owe, one per period, and judges the recur field a write sets.
++
++package boardengine
++
++import (
++	"errors"
++	"fmt"
++	"slices"
++	"strings"
++	"time"
++)
++
++// The periods a recurring note's recur field names.
++const (
++	RecurDaily   = "daily"
++	RecurWeekly  = "weekly"
++	RecurMonthly = "monthly"
++)
++
++// recurKey is the board.json and upsert payload key of Task.Recur.
++const recurKey = "recur"
++
++// recurFiledKey is the board.json key of Task.RecurFiled.
++const recurFiledKey = "recur_filed"
++
++// recurPeriods lists every period a recurring note may name, in the order a refusal names them.
++var recurPeriods = []string{RecurDaily, RecurWeekly, RecurMonthly}
++
++// recurSuffixLength is the most characters a filed task's slug appends to its note's: a dash and the longest period key.
++var recurSuffixLength = 1 + len(recurPeriodKey(RecurDaily, time.Time{}))
++
++// recurPeriodKey returns the key of the period named period that holds at, read in UTC, in slug characters:
++// the date for daily, the ISO week-numbering year and week for weekly, and the year and month for monthly.
++// A period this build does not know returns "".
++func recurPeriodKey(period string, at time.Time) string {
++	at = at.UTC()
++	switch period {
++	case RecurDaily:
++		return at.Format("20060102")
++	case RecurWeekly:
++		year, week := at.ISOWeek()
++		return fmt.Sprintf("%dw%02d", year, week)
++	case RecurMonthly:
++		return at.Format("200601")
++	}
++	return ""
++}
++
++// recurGuardedFields names the board.json fields that decide how often a recurring note files a task and what it holds.
++var recurGuardedFields = []string{recurKey, "title", "brief", "body", "labels", "recipe", "run_settings", "profile", "account", "project"}
++
++// checkRecurChanges judges a write from the session strandName against the recurring notes it leaves.
++// It refuses one that makes a note recur, takes such a note out of done, or changes its period or a filed field.
++// Such a note files a released task with no further act, so only the operator, who writes with no strand name,
++// and an orch thread pass.
++// Clearing recur passes for every session.
++// It returns the first refusal in after's order.
++func checkRecurChanges(strandName string, loaded, after []Task) error {
++	if isOperatorOrOrchSession(strandName) {
++		return nil
++	}
++	loadedBySlug := make(map[string]Task, len(loaded))
++	for _, task := range loaded {
++		loadedBySlug[task.Slug] = task
++	}
++	guarded := func(field string) bool { return slices.Contains(recurGuardedFields, field) }
++	for _, task := range after {
++		if task.Recur == "" {
++			continue
++		}
++		before, existed := loadedBySlug[task.Slug]
++		reopened := isDone(before) && !isDone(task)
++		if existed && !reopened && !slices.ContainsFunc(changedFields(before, task), guarded) {
++			continue
++		}
++		return fmt.Errorf("the session %s cannot set recur on note %q, reopen it or change what it files: "+
++			"only the operator, or an orch on the operator's word, does that, since the note files a released task each period; "+
++			"way forward: leave the note as it stands, and name the change to the operator", strandName, task.Slug)
++	}
++	return nil
++}
++
++// checkRecur refuses a recurring entry that is no note or names a period this build does not know.
++// It also refuses a recurring Sketch,
++// and a recurring note whose slug leaves no room within MaxSlugLength for the slug of a task it files.
++func checkRecur(t Task) error {
++	if t.Recur == "" {
++		return nil
++	}
++	if t.Kind != KindNote {
++		return fmt.Errorf("%s %q has recur %q, and only a note recurs, filing a task each period; way forward: set \"recur\": \"\" to clear it, or file a note that recurs",
++			t.Kind, t.Slug, t.Recur)
++	}
++	if !slices.Contains(recurPeriods, t.Recur) {
++		return fmt.Errorf("note %q has recur %q, and a period is one of %s; way forward: set one of those, or \"\" to clear it",
++			t.Slug, t.Recur, strings.Join(recurPeriods, ", "))
++	}
++	if IsSketch(t.Kind, t.Labels) {
++		return fmt.Errorf("note %q is a Sketch and has recur %q, and only a raddle run's entry is a Sketch made a task; way forward: replace its %s label with another type label, or set \"recur\": \"\" to clear it",
++			t.Slug, t.Recur, SketchType)
++	}
++	if limit := MaxSlugLength - recurSuffixLength; len(t.Slug) > limit {
++		return fmt.Errorf("note %q recurs, and its slug leaves no room for the period a task it files appends: a recurring note's slug holds at most %d characters; way forward: rename it with `lym board rename`",
++			t.Slug, limit)
++	}
++	return nil
++}
++
++// recurDue returns the key of the period at now that note owes a task, and whether it owes one.
++// It owes one when it is a note, not done, naming a period this build knows and standing under no park in parks.
++// Its stamp must also name another period.
++func recurDue(note Task, parks Parks, now time.Time) (string, bool) {
++	if note.Kind != KindNote || isDone(note) {
++		return "", false
++	}
++	key := recurPeriodKey(note.Recur, now)
++	if key == "" || key == note.RecurFiled {
++		return "", false
++	}
++	if _, parkedBy := parks.Of(note.Slug); parkedBy != "" {
++		return "", false
++	}
++	return key, true
++}
++
++// FileRecurring files the task each recurring note owes the period that holds at now, one write per note.
++// It returns the slugs of the tasks it filed.
++// A period no call fell in gets no task.
++// A note whose write is refused stays owed, and the refusals are returned joined once every other note's write ran.
++func (b *Board) FileRecurring(now time.Time) ([]string, error) {
++	tasks, err := b.ListTasksFull()
++	if err != nil {
++		return nil, err
++	}
++	parks := NewParks(tasks)
++	var filed []string
++	var refusals []error
++	for _, note := range tasks {
++		if _, due := recurDue(note, parks, now); !due {
++			continue
++		}
++		slug, err := b.fileRecurringTask(note.Slug, now)
++		switch {
++		case err != nil:
++			refusals = append(refusals, fmt.Errorf("recurring note %q: %w", note.Slug, err))
++		case slug != "":
++			filed = append(filed, slug)
++		}
++	}
++	return filed, errors.Join(refusals...)
++}
++
++// fileRecurringTask files the task the recurring note noteSlug owes the period at now, in one write.
++// It returns the task's slug, or "" when it filed none.
++// The write judges the note due again under the board lock and writes nothing when it no longer is.
++// It stamps the period on the note, and it files and releases the task unless the board already holds its slug.
++// The task carries the note's outsider mark.
++func (b *Board) fileRecurringTask(noteSlug string, now time.Time) (string, error) {
++	filed := ""
++	why := fmt.Sprintf("recurring note %s owes a task for the period at %s", noteSlug, now.UTC().Format(time.RFC3339))
++	_, _, err := b.WithWhy(why).boardCriticalSection(func(store *Store) (any, error) {
++		index, found := store.index(noteSlug)
++		if !found {
++			return noWrite{}, nil
++		}
++		note := store.tasks[index]
++		key, due := recurDue(note, NewParks(store.tasks), now)
++		if !due {
++			return noWrite{}, nil
++		}
++		store.tasks[index].RecurFiled = key
++		slug := note.Slug + "-" + key
++		if _, taken := store.GetTask(slug); taken {
++			return nil, nil
++		}
++		if _, err := store.UpsertTask(recurringTaskFields(note, slug)); err != nil {
++			return nil, err
++		}
++		// The mark is no upsert payload key, so it is set on the stored entry.
++		created, _ := store.index(slug)
++		store.tasks[created].OutsiderText = note.OutsiderText
++		filed = slug
++		return releasedFiling{released: []string{slug}}, nil
++	}, nil)
++	if err != nil {
++		return "", err
++	}
++	return filed, nil
++}
++
++// recurringTaskFields returns the upsert fields of the task slug that note files:
++// a task with the note's title, brief, body, labels, recipe, run_settings, profile, account and project.
++func recurringTaskFields(note Task, slug string) map[string]any {
++	fields := map[string]any{
++		"slug": slug, "kind": KindTask, "title": note.Title, "brief": note.Brief, "body": note.Body, "labels": slices.Clone(note.Labels),
++	}
++	for key, value := range map[string]string{"recipe": note.Recipe, "profile": note.Profile, "account": note.Account, "project": note.Project} {
++		if value != "" {
++			fields[key] = value
++		}
++	}
++	if len(note.RunSettings) > 0 {
++		fields["run_settings"] = cloneSettings(note.RunSettings)
++	}
++	return fields
++}
+diff --git a/internal/boardengine/recur_test.go b/internal/boardengine/recur_test.go
+new file mode 100644
+index 000000000..805ae3d99
+--- /dev/null
++++ b/internal/boardengine/recur_test.go
+@@ -0,0 +1,235 @@
++// recur_test.go — tests for the recurring notes: the tasks FileRecurring files and the writes the recur rule refuses.
++
++package boardengine_test
++
++import (
++	"slices"
++	"strings"
++	"testing"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/boardengine"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// recurringNote is the upsert payload of the recurring note slug with period.
++func recurringNote(slug, period string) map[string]any {
++	return map[string]any{
++		"slug": slug, "title": "Weekly upkeep", "brief": "Upkeep", "body": "Run the upkeep.", "labels": bugLabels,
++		"recipe": "darn", "profile": "driver", "recur": period,
++	}
++}
++
++// utc parses an RFC 3339 time or fails the test.
++func utc(t *testing.T, text string) time.Time {
++	t.Helper()
++	at, err := time.Parse(time.RFC3339, text)
++	if err != nil {
++		t.Fatalf("time.Parse(%q) = %v", text, err)
++	}
++	return at
++}
++
++func TestFileRecurringFilesOneReleasedTaskPerPeriod(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	tests := []struct {
++		name   string
++		period string
++		// first and samePeriod fall in one period, and next in the period after it.
++		first, samePeriod, next string
++		wantFirst, wantNext     string
++	}{
++		{"Daily", boardengine.RecurDaily, "2026-12-14T00:00:00Z", "2026-12-14T23:59:59Z", "2026-12-15T00:00:00Z", "upkeep-20261214", "upkeep-20261215"},
++		{"Weekly_AcrossAYearEnd", boardengine.RecurWeekly, "2026-12-28T00:00:00Z", "2027-01-03T23:59:59Z", "2027-01-04T00:00:00Z", "upkeep-2026w53", "upkeep-2027w01"},
++		{"Monthly", boardengine.RecurMonthly, "2026-12-01T00:00:00Z", "2026-12-31T23:59:59Z", "2027-01-01T00:00:00Z", "upkeep-202612", "upkeep-202701"},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			b, _ := newTestBoard(t)
++			if _, err := b.UpsertTask(recurringNote("upkeep", tt.period)); err != nil {
++				t.Fatalf("UpsertTask(recurring note) = %v; want nil", err)
++			}
++			steps := []struct {
++				at   string
++				want []string
++			}{{tt.first, []string{tt.wantFirst}}, {tt.samePeriod, nil}, {tt.next, []string{tt.wantNext}}}
++			for _, step := range steps {
++				filed, err := b.FileRecurring(utc(t, step.at))
++				if err != nil || !slices.Equal(filed, step.want) {
++					t.Errorf("FileRecurring(%s) = %v, %v; want %v, nil", step.at, filed, err, step.want)
++				}
++			}
++			task, found, err := b.GetTask(tt.wantNext)
++			if err != nil || !found {
++				t.Fatalf("GetTask(%q) = %v, %v; want the filed task", tt.wantNext, found, err)
++			}
++			if task.Kind != boardengine.KindTask || task.Status != nil || task.Title != "Weekly upkeep" || task.Brief != "Upkeep" ||
++				task.Body != "Run the upkeep." || task.Recipe != "darn" || task.Profile != "driver" || !slices.Equal(task.Labels, bugLabels) || task.Recur != "" {
++				t.Errorf("GetTask(%q) = %+v; want a released task carrying the note's fields and no recur", tt.wantNext, task)
++			}
++			note, _, err := b.GetTask("upkeep")
++			wantStamp := strings.TrimPrefix(tt.wantNext, "upkeep-")
++			if err != nil || note.Kind != boardengine.KindNote || note.RecurFiled != wantStamp {
++				t.Errorf("GetTask(upkeep) = %+v, %v; want the note stamped %q", note, err, wantStamp)
++			}
++		})
++	}
++}
++
++func TestFileRecurringPassesOverAParkedOrDoneNoteAndATakenSlug(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	tests := []struct {
++		name string
++		// note is the recurring note's payload, and taken an entry written before it, nil for none.
++		note, taken map[string]any
++		wantStamp   string
++	}{
++		{"ParkedNote", map[string]any{"slug": "upkeep", "title": "Upkeep", "labels": bugLabels, "recur": boardengine.RecurDaily, "parked": "not now"}, nil, ""},
++		{"DoneNote", map[string]any{"slug": "upkeep", "title": "Upkeep", "labels": bugLabels, "recur": boardengine.RecurDaily, "status": "done"}, nil, ""},
++		{"PeriodSlugTaken", recurringNote("upkeep", boardengine.RecurDaily),
++			map[string]any{"slug": "upkeep-20261214", "title": "By hand", "kind": boardengine.KindTask, "labels": bugLabels}, "20261214"},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			b, _ := newTestBoard(t)
++			for _, payload := range []map[string]any{tt.taken, tt.note} {
++				if payload == nil {
++					continue
++				}
++				if _, err := b.UpsertTask(payload); err != nil {
++					t.Fatalf("UpsertTask(%v) = %v; want nil", payload["slug"], err)
++				}
++			}
++			before, err := b.ListTasksFull()
++			if err != nil {
++				t.Fatalf("ListTasksFull() = %v; want nil", err)
++			}
++			filed, err := b.FileRecurring(utc(t, "2026-12-14T12:00:00Z"))
++			if err != nil || len(filed) != 0 {
++				t.Errorf("FileRecurring() = %v, %v; want no task filed and nil", filed, err)
++			}
++			after, err := b.ListTasksFull()
++			if err != nil || len(after) != len(before) {
++				t.Fatalf("ListTasksFull() = %d entries, %v; want the %d entries before", len(after), err, len(before))
++			}
++			note, _, _ := b.GetTask("upkeep")
++			if note.RecurFiled != tt.wantStamp {
++				t.Errorf("GetTask(upkeep).RecurFiled = %q; want %q", note.RecurFiled, tt.wantStamp)
++			}
++			if tt.taken != nil {
++				kept, _, _ := b.GetTask("upkeep-20261214")
++				if kept.Title != "By hand" || kept.Status == nil || *kept.Status != "draft" {
++					t.Errorf("GetTask(upkeep-20261214) = %+v; want the draft entry written by hand, unchanged", kept)
++				}
++			}
++		})
++	}
++}
++
++func TestRecurRuleRefusesWrites(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	tests := []struct {
++		name  string
++		write func(b *boardengine.Board) error
++		// wantErr is a fragment of the refusal, empty for a write that goes through.
++		wantErr string
++	}{
++		{"OnATask", func(b *boardengine.Board) error {
++			_, err := b.UpsertTask(map[string]any{"slug": "upkeep", "title": "Upkeep", "kind": boardengine.KindTask, "labels": bugLabels, "recur": boardengine.RecurDaily})
++			return err
++		}, "only a note recurs"},
++		{"UnknownPeriod", func(b *boardengine.Board) error {
++			_, err := b.UpsertTask(recurringNote("upkeep", "hourly"))
++			return err
++		}, "a period is one of daily, weekly, monthly"},
++		{"SlugAtTheLimit", func(b *boardengine.Board) error {
++			_, err := b.UpsertTask(recurringNote("abcdefghijklmnopqrstuvw", boardengine.RecurDaily))
++			return err
++		}, ""},
++		{"SlugPastTheLimit", func(b *boardengine.Board) error {
++			_, err := b.UpsertTask(recurringNote("abcdefghijklmnopqrstuvwx", boardengine.RecurDaily))
++			return err
++		}, "holds at most 23 characters"},
++		{"PromoteARecurringNote", func(b *boardengine.Board) error {
++			if _, err := b.UpsertTask(recurringNote("upkeep", boardengine.RecurWeekly)); err != nil {
++				return err
++			}
++			_, err := b.PromoteTo("upkeep", "", "", nil)
++			return err
++		}, "only a note recurs"},
++		{"RenamePastTheLimit", func(b *boardengine.Board) error {
++			if _, err := b.UpsertTask(recurringNote("upkeep", boardengine.RecurWeekly)); err != nil {
++				return err
++			}
++			_, err := b.Rename("upkeep", "abcdefghijklmnopqrstuvwx")
++			return err
++		}, "holds at most 23 characters"},
++		{"RecurFiledInPayload", func(b *boardengine.Board) error {
++			payload := recurringNote("upkeep", boardengine.RecurWeekly)
++			payload["recur_filed"] = "2026w51"
++			_, err := b.UpsertTask(payload)
++			return err
++		}, `unknown field: "recur_filed"`},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			b, _ := newTestBoard(t)
++			err := tt.write(b)
++			switch {
++			case tt.wantErr == "" && err != nil:
++				t.Errorf("write = %v; want nil", err)
++			case tt.wantErr != "" && (err == nil || !strings.Contains(err.Error(), tt.wantErr)):
++				t.Errorf("write = %v; want a refusal containing %q", err, tt.wantErr)
++			}
++		})
++	}
++}
++
++func TestRecurIsSetByTheOperatorOrAnOrchAlone(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	const runAgent, orch = "ly:other:darn", "ly:orch"
++	tests := []struct {
++		name, strandName string
++		// write is the upsert the session makes over a board holding the weekly note upkeep, done when done is set.
++		write         map[string]any
++		done, refused bool
++	}{
++		{"RunAgentAddsARecurringNote", runAgent, recurringNote("chores", boardengine.RecurDaily), false, true},
++		{"RunAgentChangesThePeriod", runAgent, map[string]any{"slug": "upkeep", "recur": boardengine.RecurDaily}, false, true},
++		{"RunAgentChangesTheFiledBody", runAgent, map[string]any{"slug": "upkeep", "body": "Do something else."}, false, true},
++		{"RunAgentReopensADoneNote", runAgent, map[string]any{"slug": "upkeep", "status": nil}, true, true},
++		{"RunAgentSkipsItInTriage", runAgent, map[string]any{"slug": "upkeep", "triage_skip": "upkeep"}, false, false},
++		{"RunAgentClearsRecur", runAgent, map[string]any{"slug": "upkeep", "recur": ""}, false, false},
++		{"OrchAddsARecurringNote", orch, recurringNote("chores", boardengine.RecurDaily), false, false},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			operator, path := newTestBoard(t)
++			if _, err := operator.UpsertTask(recurringNote("upkeep", boardengine.RecurWeekly)); err != nil {
++				t.Fatalf("UpsertTask(recurring note) = %v; want nil", err)
++			}
++			if tt.done {
++				if _, err := operator.UpsertTask(map[string]any{"slug": "upkeep", "status": "done"}); err != nil {
++					t.Fatalf("UpsertTask(done) = %v; want nil", err)
++				}
++			}
++			session := boardengine.New(boardengine.Config{Path: path, Readme: "Home.md", DesignPrefix: "proposal-",
++				Types: testTypes, Labels: testLabels, SkipGit: true, StrandName: tt.strandName})
++			_, err := session.UpsertTask(tt.write)
++			switch {
++			case !tt.refused && err != nil:
++				t.Errorf("UpsertTask() = %v; want nil", err)
++			case tt.refused && (err == nil || !strings.Contains(err.Error(), "cannot set recur")):
++				t.Errorf("UpsertTask() = %v; want the recur refusal", err)
++			}
++		})
++	}
++}
+diff --git a/internal/boardengine/rename.go b/internal/boardengine/rename.go
+index 28afeb929..3508d76e9 100644
+--- a/internal/boardengine/rename.go
++++ b/internal/boardengine/rename.go
+@@ -30,7 +30,7 @@ type RenameResult struct {
+ // The entry keeps its id, handle, position and every other field, and no entry's dates are revised by the rename.
+ // It refuses an absent entry, an entry a run holds, a front task, a beam, or an entry whose pair exists.
+ // It also refuses a target that is empty, longer than MaxSlugLength, or already an entry's slug.
+-// So it does a target holding a path separator or "..".
++// So it does a target holding a path separator or "..", and one too long for the recurring note it renames.
+ // Body and brief text is never rewritten; the result names the entries that still mention the old slug.
+ // Every refusal still comes before the save.
+ // The entry's decision record file follows it.
+@@ -55,7 +55,7 @@ func (b *Board) Rename(selector any, to string) (RenameResult, error) {
+ // It rewrites every other entry's depends_on, ahead_of, project and order to match.
+ // It refuses an absent entry, an entry a run holds, a front task, a beam, or an entry whose pair exists.
+ // It also refuses a target that is empty, longer than MaxSlugLength, or already an entry's slug.
+-// So it does a target holding a path separator or "..".
++// So it does a target holding a path separator or "..", and one too long for the recurring note it renames.
+ // The run-held refusal is a *RunLockedError.
+ func (s *Store) Rename(selector any, to string) (RenameResult, error) {
+ 	current, found := s.GetTask(selector)
+@@ -80,6 +80,10 @@ func (s *Store) Rename(selector any, to string) (RenameResult, error) {
+ 	if err := validateSlugLength(to); err != nil {
+ 		return RenameResult{}, fmt.Errorf("%w: pick a shorter target slug", err)
+ 	}
++	if limit := MaxSlugLength - recurSuffixLength; current.Recur != "" && len(to) > limit {
++		return RenameResult{}, fmt.Errorf("entry %q recurs, and a recurring note's slug holds at most %d characters, leaving room for the period a task it files appends: pick a shorter target slug",
++			current.Slug, limit)
++	}
+ 	if err := validateSlugIsFileName(to); err != nil {
+ 		return RenameResult{}, err
+ 	}
+diff --git a/internal/boardengine/replay.go b/internal/boardengine/replay.go
+index fb4088cf4..7517bc056 100644
+--- a/internal/boardengine/replay.go
++++ b/internal/boardengine/replay.go
+@@ -229,6 +229,8 @@ var replayFields = entrymerge.Table[Task]{
+ 		{Name: "released", Get: func(t Task) any { return t.Released }, Set: func(dst *Task, src Task) { dst.Released = src.Released }},
+ 		{Name: parkedKey, Get: func(t Task) any { return t.Parked }, Set: func(dst *Task, src Task) { dst.Parked = src.Parked }},
+ 		{Name: TriageSkipKey, Get: func(t Task) any { return t.TriageSkip }, Set: func(dst *Task, src Task) { dst.TriageSkip = src.TriageSkip }},
++		{Name: recurKey, Get: func(t Task) any { return t.Recur }, Set: func(dst *Task, src Task) { dst.Recur = src.Recur }},
++		{Name: recurFiledKey, Get: func(t Task) any { return t.RecurFiled }, Set: func(dst *Task, src Task) { dst.RecurFiled = src.RecurFiled }},
+ 		// The outsider mark is sticky: a side that set it wins, since no write clears it.
+ 		{Name: outsiderTextKey, Get: func(t Task) any { return t.OutsiderText }, Set: func(dst *Task, src Task) { dst.OutsiderText = dst.OutsiderText || src.OutsiderText }},
+ 	},
+diff --git a/internal/boardengine/store.go b/internal/boardengine/store.go
+index a9930ab8f..1479e7110 100644
+--- a/internal/boardengine/store.go
++++ b/internal/boardengine/store.go
+@@ -327,9 +327,12 @@ func nextIDIn(tasks []Task) int {
+ }
+ 
+ // validateWrite checks incoming against snapshot for dangling dependencies and isolated constraints,
+-// and it checks cycles, the kind rules and, when the store has a vocabulary, the labels.
++// and it checks cycles, the kind rules, the recur rule and, when the store has a vocabulary, the labels.
+ // snapshot is the projected state after any pending removals.
+ func (s *Store) validateWrite(snapshot []Task, incoming Task) error {
++	if err := checkRecur(incoming); err != nil {
++		return err
++	}
+ 	snapshotIndex := make(map[string]*Task)
+ 	for i := range snapshot {
+ 		snapshotIndex[snapshot[i].Slug] = &snapshot[i]
+@@ -399,18 +402,6 @@ func (s *Store) validateWrite(snapshot []Task, incoming Task) error {
+ 	return nil
+ }
+ 
+-// StatusDone is the status of an entry whose work landed, or that was marked done by hand.
+-const StatusDone = "done"
+-
+-// IsDoneStatus reports whether status is StatusDone.
+-func IsDoneStatus(status *string) bool {
+-	return status != nil && *status == StatusDone
+-}
+-
+-func isDone(t Task) bool {
+-	return IsDoneStatus(t.Status)
+-}
+-
+ // MergeStatusUpdate carries the resolved set_status step for a MergeTasks call.
+ // Selector identifies the task: a Go string for a slug, a float64 for a numeric id, or a Handle for a handle.
+ // JSON numbers decode as float64, so a numeric id arrives in that type.
+@@ -430,12 +421,14 @@ type MergeStatusUpdate struct {
+ // "record_body_sha256" is output only in the same way: a write that stores the entry's decision record stamps it.
+ // "released" is output only too: a write that releases a task stamps it, and `lym board queue` moves it.
+ // "ahead_of" is output only as well: only SetAheadOf writes it, and an upsert naming it is refused as an unknown field.
+-// "outsider_text" is output only too: an intake import, an intake strand's write and a merge set it.
++// "outsider_text" is output only too: an intake import, an intake strand's write, a merge and a recurring filing set it.
+ // "filed_by" is output only as well: the write that adds a note from one of the hub's own run agents stamps it.
+ // "parked" is accepted; the write critical section lets only the operator's or an orch's session change it.
+ // "triage_skip" is accepted from any session: a note's reason full autonomy's triage leaves it out, "" clearing it.
++// "recur" is accepted on a note alone: the period it files a task for, "" clearing it.
++// "recur_filed" is output only as well: the write that files a recurring note's task stamps it.
+ func UpsertPayloadKeys() (required, optional []string) {
+-	return []string{"slug"}, []string{"title", "brief", "body", "depends_on", "isolated", "status", "kind", "labels", "recipe", "priority", "short_name", "issues", "created", "revised", "run_settings", "profile", "account", "owner_machine", "project", "order", "lane", "beam", "front", onLandKey, "discussed", parkedKey, TriageSkipKey}
++	return []string{"slug"}, []string{"title", "brief", "body", "depends_on", "isolated", "status", "kind", "labels", "recipe", "priority", "short_name", "issues", "created", "revised", "run_settings", "profile", "account", "owner_machine", "project", "order", "lane", "beam", "front", onLandKey, "discussed", parkedKey, TriageSkipKey, recurKey}
+ }
+ 
+ // upsertAllowedKeys is the set of field names every upsert path accepts, enforced at the store boundary.
+@@ -779,7 +772,7 @@ func (s *Store) ListTasksBrief(labels []string) []BriefTask {
+ 			ParentBeam:   parentBeam,
+ 		}
+ 		brief.Parked, brief.ParkedBy = parks.Of(t.Slug)
+-		brief.TriageSkip, brief.Driven = t.TriageSkip, DrivenText(t)
++		brief.TriageSkip, brief.Driven, brief.Recur = t.TriageSkip, DrivenText(t), t.Recur
+ 		result = append(result, brief)
+ 	}
+ 	return result
+diff --git a/internal/boardengine/task.go b/internal/boardengine/task.go
+index 39e59a32b..6317a1107 100644
+--- a/internal/boardengine/task.go
++++ b/internal/boardengine/task.go
+@@ -94,7 +94,7 @@ type Task struct {
+ 	// Only a write that stores the record sets it, and a payload naming it is refused as an unknown field.
+ 	RecordBodySHA256 string `json:"record_body_sha256,omitempty"`
+ 	// OutsiderText marks an entry holding text from a GitHub issue whose author, or a commenter, is not the hub's own token.
+-	// Only an intake import, an intake strand's write and a merge set it; no write clears it,
++	// Only an intake import, an intake strand's write, a merge and a recurring filing set it; no write clears it,
+ 	// and a payload naming it is refused as an unknown field.
+ 	OutsiderText bool `json:"outsider_text,omitempty"`
+ 	// Parked is the operator's reason for parking the entry, empty when it is not parked.
+@@ -104,6 +104,12 @@ type Task struct {
+ 	// TriageSkip is the reason full autonomy's triage leaves the note out, empty when the note is not skipped.
+ 	// Only a note carries it, and any session may set or clear it.
+ 	TriageSkip string `json:"triage_skip,omitempty"`
++	// Recur is the period a recurring note files a task for: RecurDaily, RecurWeekly or RecurMonthly; empty for none.
++	// Only a note carries it.
++	Recur string `json:"recur,omitempty"`
++	// RecurFiled is the key of the last period a task was filed for from the recurring note, empty before the first.
++	// Only the write that files that task stamps it, and a payload naming it is refused as an unknown field.
++	RecurFiled string `json:"recur_filed,omitempty"`
+ 	// FiledBy is the slug in the session name of the agent, of a run of the board's hub, that added the note.
+ 	// It is empty for a note any other session added.
+ 	// Only the write that adds the note stamps it, and no write changes it.
+@@ -328,6 +334,18 @@ const (
+ 	KindProject = "project"
+ )
+ 
++// StatusDone is the status of an entry whose work landed, or that was marked done by hand.
++const StatusDone = "done"
++
++// IsDoneStatus reports whether status is StatusDone.
++func IsDoneStatus(status *string) bool {
++	return status != nil && *status == StatusDone
++}
++
++func isDone(t Task) bool {
++	return IsDoneStatus(t.Status)
++}
++
+ // The priority values a note accepts; a task carries none.
+ // A normal priority is stored as the empty value, so a write of PriorityNormal stores no key.
+ const (
+@@ -363,7 +381,7 @@ func CheckAccount(value string) error {
+ // A normal priority and empty run settings are stored as the empty value,
+ // and the dates are stored in whole UTC seconds.
+ // A park's reason and a note's triage skip reason are stored trimmed.
+-// An entry that is not a note holds no triage skip.
++// An entry that is not a note holds no triage skip, and one that does not recur holds no recur_filed.
+ // The owner and beam color are cleared unless t is a beam project.
+ // An entry with no run status holds no ahead_of.
+ // Only a project carries order, beam or lane, and a task's recipe is never the project recipe.
+@@ -387,6 +405,9 @@ func normalizeTask(t *Task) error {
+ 	if t.Kind != KindNote {
+ 		t.TriageSkip = ""
+ 	}
++	if t.Recur == "" {
++		t.RecurFiled = ""
++	}
+ 	if t.Kind != KindProject || !t.Beam {
+ 		t.OwnerMachine = ""
+ 		t.BeamColor = ""
+diff --git a/internal/dobbyengine/doc.go b/internal/dobbyengine/doc.go
+index b622461fa..6986d0976 100644
+--- a/internal/dobbyengine/doc.go
++++ b/internal/dobbyengine/doc.go
+@@ -349,8 +349,7 @@
+ //     has no envelope and recorded no strand or is past its deadline,
+ //     while no driver holds the stop's driver lock
+ //     and no arbiter strand of the run reads live through KnockOff.ArbiterLive.
+-//     It is chased once it has stood the driver-dead notice's start grace of awake time,
+-//     with no `beam.halt_chase_min` wait.
++//     It is chased once it has stood the driver-dead notice's start grace of awake time, with no `beam.halt_chase_min` wait.
+ //   - An unsettled-halt stall is a halted stop with no settle stamp, no driver holding its lock and no live arbiter strand.
+ //     It is chased once it has stood `beam.halt_chase_min` of awake time; no declared wait holds a halt off.
+ //   - Under full autonomy either is posted as a knock-off once its chase has stood `beam.halt_chase_min` of awake time.
+@@ -459,8 +458,7 @@
+ //   - LookupAutonomy answers an AutonomyLevel: off, halts or full.
+ //     An earlier binary wrote off as false and halts as true, which are refused with the level written in their place.
+ //     A binary before full called that level unattended; ReinterpretAutonomyFull, ReinterpretProfileAutonomyFull,
+-//     RenameRunSettingsValues and CarryAutonomyFull carry a hub's files, board entries and local layers
+-//     across that rename.
++//     RenameRunSettingsValues and CarryAutonomyFull carry a hub's files, board entries and local layers across that rename.
+ //     ReinterpretAutonomyLevels, ReinterpretProfileAutonomyLevels, RenameRunSettingsValues and CarryAutonomyLevels
+ //     carry them across the rename of false and true to off and halts the same way, and match a YAML or JSON boolean
+ //     as they match text.
+@@ -518,8 +516,7 @@
+ //     an event whose class it lists is batched, and every other wakes the orch.
+ //   - A batched event is recorded in the hub's event record and no line goes;
+ //     every event records its class, the dobby's worktree as its beam, and its delivery, batched or wake.
+-//   - Every dobby runs the flush on its scheduling ticks, whatever its own level,
+-//     at most once per `beam.report_batch_min`.
++//   - Every dobby runs the flush on its scheduling ticks, whatever its own level, at most once per `beam.report_batch_min`.
+ //     It sends nothing while no batched event of its scope is unreported,
+ //     so an event batched before the level changed, or by a run at full under a dobby at another level, still goes.
+ //   - The scope is the events of the runs whose nearest open parent beam on the board is the dobby's worktree,
+@@ -608,8 +605,7 @@
+ //   - Each tick records every Land Done that names this machine as counted in the state record,
+ //     so a restart counts none twice and a record read for the first time counts every earlier landing as seen.
+ //     While a tidy agent is in flight nothing is counted.
+-//   - At every `beam.board_tidy_every` landings, 0 meaning never,
+-//     dobby spawns the board-tidy agent unless one is in flight.
++//   - At every `beam.board_tidy_every` landings, 0 meaning never, dobby spawns the board-tidy agent unless one is in flight.
+ //     The agent's one output is the report `.lym/beam/tidy/<UTC timestamp>.md`, which dobby posts to the nearest live orch.
+ //     Past `beam.board_tidy_timeout_min` dobby ends the agent and posts a no-report line.
+ //     The time the agent waited at usage limits counts toward neither that bound nor the describer's.
+@@ -697,8 +693,7 @@
+ //   - A due attempt starts only with the origin retention on, which Deps.ArchiveTagExpiry.Enabled reads,
+ //     the root not read as owned by another machine through Deps.Owner, and no hub pause.
+ //   - An attempt that listed origin's tags and branches ends the day whatever the outcomes of its deletes.
+-//     One that could not list them, or a pause or a shutdown stopped before its deletes,
+-//     is tried again at most hourly.
++//     One that could not list them, or a pause or a shutdown stopped before its deletes, is tried again at most hourly.
+ //   - The verb runs on its own goroutine, one attempt at a time, and its outcome is finished at a later tick.
+ //     The binary check waits for an attempt in flight, so a re-exec never cuts one short.
+ //   - A finished attempt writes one dobby log line naming its outcome.
+@@ -862,10 +857,15 @@
+ //     An issue an agent reported failed is left out until a listing no longer shows it open.
+ //   - A conclusion, and a listing that started no agent, owes the triage a line, at every level.
+ //
++// The recurring filing:
++//
++//   - Only the dobby wired with Deps.FileRecurring, the prime's, runs it, before the start step of a scheduling tick.
++//     At most once a minute, where the file-recurring row answers lym, the board files each due note's task and logs it.
++//
+ // The triage:
+ //
+ //   - Every dobby runs it, through Deps.Triage, once at the end of each tick and only while no adopt hold stands.
+-//     Triage.Notes reads every open board note with its board chain's reading,
++//     Triage.Notes reads every open board note but a recurring one, with its board chain's reading,
+ //     Triage.Level the dobby's own `beam.autonomy`,
+ //     and the hub wiring hands the line Triage.Post carries to the autonomy module,
+ //     which sends it to the dobby's own worktree's orch alone.
+@@ -880,7 +880,7 @@
+ //     nor is a feature note while the feature-note row answers operator at the note's level,
+ //     nor a research note while the research-note row, under the note's cell overrides, answers orch.
+ //   - State.Triage keeps the seen and held sets, the first triage's stamp, and every tick's start, end, level,
+-//     covered notes and read notes, the read notes being every open note under the beam whose chain read.
++//     covered notes and read notes, the read notes being every open non-recurring note under the beam whose chain read.
+ //     A note whose chain did not read at a tick is recorded as the last recorded tick recorded it,
+ //     is not listed at that tick, and changes no set.
+ //     A record written before the first-triage key counts as no triage yet, and its first tick holds every covered note.
+diff --git a/internal/dobbyengine/loop.go b/internal/dobbyengine/loop.go
+index d582e5258..e1fcca34f 100644
+--- a/internal/dobbyengine/loop.go
++++ b/internal/dobbyengine/loop.go
+@@ -265,6 +265,12 @@ type Deps struct {
+ 	// Intake are the seams of the issue intake, which the hub wiring gives to the prime's dobby alone.
+ 	// A nil Intake.Level runs none.
+ 	Intake IntakeDeps
++	// FileRecurring has the board file the task each recurring note owes the period at now, and returns the tasks filed.
++	// The hub wiring gives it to the prime's dobby alone; a nil FileRecurring files none.
++	FileRecurring func(now time.Time) (filed []string, err error)
++	// FileRecurringLevel reads the beam.autonomy the prime's own chain resolves to.
++	// It is wired with FileRecurring, and a failed read is an error, never a level.
++	FileRecurringLevel func() (AutonomyLevel, error)
+ 	// Triage are the seams of the covered-note triage, which the hub wiring gives to every dobby.
+ 	// A nil Triage.Notes runs none.
+ 	Triage TriageDeps
+@@ -633,6 +639,9 @@ type daemon struct {
+ 	// lastLoginKeep is when the hub's logins were last kept, and loginKeepFailures guards that step.
+ 	lastLoginKeep     time.Time
+ 	loginKeepFailures logger.Episode
++	// lastRecurCheck is when the recurring filing last ran, and recurFailures guards that step.
++	lastRecurCheck time.Time
++	recurFailures  logger.Episode
+ 	// boltSquash delivers the outcome of the board squash in flight, nil when none is; boltSquashFailures guards its step.
+ 	boltSquash         <-chan boltSquashOutcome
+ 	boltSquashFailures logger.Episode
+@@ -810,6 +819,7 @@ func (d *daemon) standingMove() string {
+ // An error of the description, tidy or friction reflection step is logged once per episode.
+ // It holds none of the steps after it.
+ // The intake step runs on every tick but under the adopt hold, and its error is logged once per episode too.
++// So is the recurring filing's, which runs right before the start step on a tick that schedules.
+ // So is the build cache trim's, which runs after the landing count on every tick whatever hold stands,
+ // and a tick an earlier step failed skips it.
+ // The triage step runs at every dobby as a deferred call, so the tick it read is recorded at the tick's end.
+@@ -880,6 +890,7 @@ func (d *daemon) tick(ctx context.Context, now time.Time) error {
+ 		if err := d.resumeParkedRuns(ctx, now); err != nil {
+ 			return err
+ 		}
++		stepFailed(&d.recurFailures, d.geom.WorktreeName, "file the recurring tasks", d.fileRecurring(now))
+ 		if err := d.startReady(ctx, now); err != nil {
+ 			return err
+ 		}
+diff --git a/internal/dobbyengine/recur.go b/internal/dobbyengine/recur.go
+new file mode 100644
+index 000000000..99f53952b
+--- /dev/null
++++ b/internal/dobbyengine/recur.go
+@@ -0,0 +1,32 @@
++// recur.go runs the prime's dobby's recurring filing, which has the board file the tasks its recurring notes owe.
++
++package dobbyengine
++
++import (
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/stopclass"
++)
++
++// recurCheckInterval is the shortest gap between two recurring filings, each of which reads the whole board.
++const recurCheckInterval = time.Minute
++
++// fileRecurring has Deps.FileRecurring file the board's recurring tasks, at most once per recurCheckInterval.
++// It files only while the settlement table gives the filing to lym at the level Deps.FileRecurringLevel reads.
++// It logs one dobby line for each task filed and returns the filing's error.
++func (d *daemon) fileRecurring(now time.Time) error {
++	if d.deps.FileRecurring == nil || (!d.lastRecurCheck.IsZero() && now.Sub(d.lastRecurCheck) < recurCheckInterval) {
++		return nil
++	}
++	d.lastRecurCheck = now
++	level, levelErr := d.deps.FileRecurringLevel()
++	// A level that does not read answers the row's unread verdict, so its error fails no step.
++	if stopclass.Decide(stopclass.ActionFileRecurring, stopclass.Reading{Level: level, Read: levelErr == nil}) != stopclass.VerdictLym {
++		return nil
++	}
++	filed, err := d.deps.FileRecurring(now)
++	for _, slug := range filed {
++		d.logLine(now, "recurring task "+slug+" filed")
++	}
++	return err
++}
+diff --git a/internal/dobbyengine/recur_test.go b/internal/dobbyengine/recur_test.go
+new file mode 100644
+index 000000000..22e2ae972
+--- /dev/null
++++ b/internal/dobbyengine/recur_test.go
+@@ -0,0 +1,39 @@
++// recur_test.go pins how often the prime's dobby has the board file its recurring tasks, and the lines it logs.
++
++package dobbyengine
++
++import (
++	"slices"
++	"testing"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++func TestFileRecurringFilesAtMostOncePerInterval(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	start := time.Date(2026, 12, 14, 9, 0, 0, 0, time.UTC)
++	var calls []time.Time
++	var lines []string
++	d := &daemon{deps: Deps{
++		FileRecurring: func(now time.Time) ([]string, error) {
++			calls = append(calls, now)
++			return []string{"upkeep-2026w51"}, nil
++		},
++		FileRecurringLevel: func() (AutonomyLevel, error) { return AutonomyOff, nil },
++		Log:                func(_, line string, _ bool) { lines = append(lines, line) },
++	}}
++	for _, at := range []time.Time{start, start.Add(59 * time.Second), start.Add(time.Minute)} {
++		if err := d.fileRecurring(at); err != nil {
++			t.Fatalf("fileRecurring(%s) = %v; want nil", at.Format(time.TimeOnly), err)
++		}
++	}
++	if want := []time.Time{start, start.Add(time.Minute)}; !slices.Equal(calls, want) {
++		t.Errorf("FileRecurring calls = %v; want %v", calls, want)
++	}
++	want := []string{"2026-12-14T09:00:00Z recurring task upkeep-2026w51 filed", "2026-12-14T09:01:00Z recurring task upkeep-2026w51 filed"}
++	if !slices.Equal(lines, want) {
++		t.Errorf("logged lines = %q; want %q", lines, want)
++	}
++}
+diff --git a/internal/dobbyengine/triage.go b/internal/dobbyengine/triage.go
+index 4fb05dda7..4b9e81874 100644
+--- a/internal/dobbyengine/triage.go
++++ b/internal/dobbyengine/triage.go
+@@ -32,7 +32,7 @@ func triageGapBound(probe time.Duration) time.Duration {
+ // TriageDeps are the seams of a dobby's triage, which the hub wiring gives to every dobby.
+ // A nil Notes runs no triage.
+ type TriageDeps struct {
+-	// Notes reads every open board note, each with the triage reading of its board chain.
++	// Notes reads every open board note but a recurring one, each with the triage reading of its board chain.
+ 	Notes func() ([]NoteView, error)
+ 	// Level reads the beam.autonomy the dobby's own worktree resolves to; a failed read is an error, never a level.
+ 	Level func() (AutonomyLevel, error)
+@@ -161,7 +161,7 @@ type TriageTick struct {
+ 	Level AutonomyLevel `json:"level"`
+ 	// Covered holds the notes covered at the tick.
+ 	Covered []string `json:"covered,omitempty"`
+-	// Read holds every open note under the dobby's beam whose chain read at the tick, whatever its labels.
++	// Read holds each open, non-recurring note under the dobby's beam whose chain read at the tick, whatever its labels.
+ 	// A note whose chain did not read is recorded in Covered and Read as the previous recorded tick recorded it.
+ 	Read []string `json:"read,omitempty"`
+ }
+diff --git a/internal/stopclass/actions.go b/internal/stopclass/actions.go
+index dba1888af..732c5451e 100644
+--- a/internal/stopclass/actions.go
++++ b/internal/stopclass/actions.go
+@@ -49,6 +49,8 @@ const (
+ 	// A triage line there also asks the orch to release each task it makes in the same step.
+ 	// A line of several notes asks so only where the orch takes it for the project bundled fixes go to as well.
+ 	ActionReleaseDraft Action = "release-draft"
++	// ActionFileRecurring is filing and releasing the task a recurring note owes its period.
++	ActionFileRecurring Action = "file-recurring"
+ 	// ActionQueueMove is moving a task in the start queue.
+ 	ActionQueueMove Action = "queue-move"
+ 	// ActionPromoteSketch is promoting a motif run's Sketch to its raddle run.
+@@ -242,7 +244,7 @@ var actionOrder = []Action{
+ 	ActionResume, ActionDecisionAdd, ActionDesignQuestion, ActionAcceptClean, ActionAcceptHeld, ActionBudgetAccept,
+ 	ActionBlockingEscalate,
+ 	ActionScopeNote, ActionCancel, ActionHold, ActionDarnFromTriage, ActionDarnFromNote, ActionReleaseDraft,
+-	ActionQueueMove, ActionPromoteSketch, ActionDiscussion, ActionRaddleProposal,
++	ActionFileRecurring, ActionQueueMove, ActionPromoteSketch, ActionDiscussion, ActionRaddleProposal,
+ 	ActionMotifFromNote, ActionTaskFromNote, ActionFeatureNote, ActionResearchNote, ActionNoteRemoveMerge, ActionProjectOrWide,
+ 	ActionProfileOrProject,
+ 	ActionProfileTriageKeys, ActionSetAutonomy, ActionSetTriageKeys, ActionSetOtherKey, ActionSetCapacity, ActionSetHubWideKey, ActionHeddleRule,
+@@ -322,6 +324,11 @@ var actionTable = map[Action]actionRow{
+ 		off: VerdictOperator, halts: VerdictOperator, full: VerdictOrch, reports: true, unread: VerdictOperator,
+ 		enforcedBy: enforcedByBoardPolicy,
+ 	},
++	ActionFileRecurring: {
++		text: "file and release the task a recurring note owes its period",
++		off:  VerdictLym, halts: VerdictLym, full: VerdictLym, unread: VerdictLym,
++		enforcedBy: enforcedByCode,
++	},
+ 	ActionQueueMove: {
+ 		text: "move a task in the start queue",
+ 		off:  VerdictOperator, halts: VerdictOrch, full: VerdictOrch, reports: true, unread: VerdictOperator,
+diff --git a/internal/stopclass/stopclass_test.go b/internal/stopclass/stopclass_test.go
+index 906e31efd..e15fd4a45 100644
+--- a/internal/stopclass/stopclass_test.go
++++ b/internal/stopclass/stopclass_test.go
+@@ -167,6 +167,7 @@ func TestDecide_ActionRows(t *testing.T) {
+ 		{stopclass.ActionDarnFromTriage, operator, operator, lym, operator, closedCells, false},
+ 		{stopclass.ActionDarnFromNote, operator, operator, lym, operator, closedCells, false},
+ 		{stopclass.ActionReleaseDraft, operator, operator, orch, operator, openCells, true},
++		{stopclass.ActionFileRecurring, lym, lym, lym, lym, closedCells, false},
+ 		{stopclass.ActionQueueMove, operator, orch, orch, operator, openCells, true},
+ 		{stopclass.ActionPromoteSketch, operator, orch, orch, operator, openCells, false},
+ 		{stopclass.ActionDiscussion, setting, lym, lym, setting, closedCells, false},
