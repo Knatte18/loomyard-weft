@@ -10,7 +10,7 @@
 - `internal/farmserve#connection.control`
 - `internal/farmserve#connection`
 - `internal/farmserve#dialer.serveRuns`
-- `plan:internal/farmserve#releaseStore.store`
+- `internal/farmserve#releaseStore.store`
 - `internal/farmserve/doc.go`
 
 **Uses:**

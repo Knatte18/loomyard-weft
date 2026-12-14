@@ -50,3 +50,22 @@ Reads:
 - `internal/farmserve/dial.go` lines 185-210: dialer.serve, which fills the Hello
 - `internal/farmserve/release_test.go` lines 20-65: test helpers encodedKey, pinRelease, storeRelease, farmFrame, storedSerial
 - `internal/farmserve/update_test.go` lines 55-80: updaterIn
+
+## Batch 04-farm-takes-pushed-release, attempt 1
+
+The farm now sets Hello.Releases and takes a new lym only as a push (internal/farmserve/push.go).
+releaseStore.store is the one place a pushed release becomes stored, from the migration store and from updater.swap;
+it signals no watcher yet, so releaseStore.watch still never fires.
+A push refused because its serial is not above the pending one leaves that caller refused until its next connection,
+which the restart after the swap forces; it is not added to updater.blocked.
+Integration helpers changed: releaseMachine(t, lym, serial), startUpdatingFarm(t, installed, callerBinary, serial),
+new storeOnFarm(t, installDir, lym, serial) and farmHolding(build, serial).
+A farm that runs own's lym stores the pushed release and closes the connection, so wait with farmHolding before leasing.
+
+Reads:
+- `internal/farmserve/push.go`: incomingRelease, verifyPushed, pushRefusal, takeReleasePush, receivePlugin, storeRunningRelease, takeReleaseUpdate
+- `internal/farmserve/release.go` lines 90-365: releaseStore: running, hello, take, repin, store, keepStoredAsPrevious, watch, dropPrevious
+- `internal/farmserve/update.go` lines 175-540: updater: begin, receive, await, pendingSerial, dropUnpinned, giveUp, connected, swap
+- `internal/farmserve/connection.go` lines 20-240: connection fields, serveRuns, control's frame switch, takeReleaseHeld, takeRepin, requestUpdate
+- `internal/farmserve/update_integration_linux_test.go` lines 60-250: releaseMachine, storeOnFarm, startUpdatingFarm, serveUpdatingFarm, joinHub, farmOf, farmHolding, checkKeptPrevious
+- `internal/testkit/releasekit/releasekit.go`: Signer, Machine, OwnKey, Pin, Plugin, Release, Hold

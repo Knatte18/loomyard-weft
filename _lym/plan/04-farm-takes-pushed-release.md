@@ -1,10 +1,10 @@
 # Card 4 — farm-takes-pushed-release
 
 **Create:**
-- `plan:internal/farmserve#incomingRelease` -> `type incomingRelease struct`
-- `plan:internal/farmserve#connection.takeReleasePush` -> `func (c *connection) takeReleasePush(body []byte)`
-- `plan:internal/farmserve#connection.receivePlugin` -> `func (c *connection) receivePlugin(body []byte)`
-- `plan:internal/farmserve#releaseStore.store` -> `func (s *releaseStore) store(release *incomingRelease, keepPrevious bool) error`
+- `internal/farmserve#incomingRelease`
+- `internal/farmserve#connection.takeReleasePush`
+- `internal/farmserve#connection.receivePlugin`
+- `internal/farmserve#releaseStore.store`
 
 **Edit:**
 - `internal/farmserve#connection`
