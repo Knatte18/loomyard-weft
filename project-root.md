@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-14 15:21 UTC; every age below is as of then.
+Rendered 2026-12-14 15:22 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -14,11 +14,11 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Hub view frame: lym view server, trust boundary, hubs and layouts** | [`hub-view-frame`](design-hub-view-frame.md)<br>[Sketch](decision-hub-view-frame.md) | arras · solid | Code-Burler-Fix | neve | `A [1]` | 1h<br>1h | config, cwd, heddle, docs |
+| T2 | **Hub view frame: lym view server, trust boundary, hubs and layouts** | [`hub-view-frame`](design-hub-view-frame.md)<br>[Sketch](decision-hub-view-frame.md) | arras · solid | Code-Bouncer | neve | `A [1]` | 1h<br>1h | config, cwd, heddle, docs |
 | T5 | **Sign a release at a production deploy and install a verified release on a receiving machine** | [`release-sign-install`](design-release-sign-install.md)<br>[Sketch](decision-release-sign-install.md) | arras · solid | Code-Burler-Fix | neve | `A [1]` | 2h<br>2h | deploy, farm, gate, cwd, cli, quarry |
-| T6 | **Count a tile taken when an untiled window covers it** | [`kwinplace-untiled-window-covers`](design-kwinplace-untiled-window-covers.md) | darn · light | Code-Burler-Fix | neve | `A [1]` | 28m<br>27m | termwindow |
+| T6 | **Count a tile taken when an untiled window covers it** | [`kwinplace-untiled-window-covers`](design-kwinplace-untiled-window-covers.md) | darn · light | Code-Burler-Fix | neve | `A [1]` | 28m<br>28m | termwindow |
 | T15 | **Prescribed research follow-up slug exceeds the board's 32-character limit** | [`followup-slug-over-limit`](design-followup-slug-over-limit.md) | darn · light | landing · Finalize | neve | `B [2]` | 3h<br>1h | darn, stencil, board |
-| T16 | **Entry scoping accepts a whole-tree tier2 call that the gate refuses a run agent** | [`scoping-whole-tree-tier2`](design-scoping-whole-tree-tier2.md) | darn · light | halted · Code-Bouncer | neve | `B [2]` | 3h<br>1h | board, gate, darn |
+| T16 | **Entry scoping accepts a whole-tree tier2 call that the gate refuses a run agent** | [`scoping-whole-tree-tier2`](design-scoping-whole-tree-tier2.md) | darn · light | Describe | neve | `B [2]` | 3h<br>1h | board, gate, darn |
 | T17 | **Review round asks for a build that a later decision ruling rejected** | [`review-misses-later-ruling`](design-review-misses-later-ruling.md) | darn · light | Describe | neve | `B [2]` | 3h<br>3h | burler, loom |
 | T19 | **Bring the cmd/lym tier1 test binary under the farm memory limit** | [`cmd-lym-tier1-memory`](design-cmd-lym-tier1-memory.md) | darn · light | Darn-Write | neve | `B [2]` | 1h<br>1h | gate, farm |
 
