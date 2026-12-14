@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T12:00:41Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T12:00:57Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## fabric-pull-spins-after-rev-list
 
+- 12-14 12:00 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-14 12:00 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling F4: the decision record's pre-lock-split fallback reaches the case where the floor cannot bound the walk for the board's ordinary local commits, a chain on origin's history or a squash realign with its twin; the shapes F4 names (no shared history and no twin, two local lines on distinct outside parents on a linear board branch) keep the paged git walk unbounded as the change description states, an accepted gap with no fixer work. Continue, not accept, because the round's judge verdict was CONTINUE and the fixes of F2, F3, F5, F6 in 00ac2553a, 7c8d043cf and 71780dfa1 are not yet re-reviewed; round 2's focus carries the unsettled lock-context question.
 - 12-14 11:30 settle by ly:AUTONOMY: relayed ly:orch's answer to question #7986 to ly:fabric-pull-spins-after-rev-list:darn, because the orch answered the forward of the question
 - 12-14 11:30 settle by ly:orch: decision add: Keep the ended read under the locks, bounded, because Narrower reading: the paged read fixes the cause, and a pre-lock split redesigns the replay rule. The answerer showed the walk is unbounded for a never-held slug, such as a run created locally and not yet pushed, which would bring back the spin under the locks.
