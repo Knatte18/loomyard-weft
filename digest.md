@@ -3,8 +3,9 @@
 The important events of the 24 hours up to 2026-12-14T13:16:03Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T2 hub-view
+## S1 hub-view
 
+- 12-14 13:16 board-write by operator: changed S1 hub-view: handle T2 → S1, kind task → note, labels, recipe motif → none, status running · Discussion-Bouncer → none
 - 12-14 13:16 board-write by operator: changed T2 hub-view: discussed, record_body_sha256
 - 12-14 12:21 board-write by ly:orch: changed T2 hub-view: released
 - 12-14 12:21 run-start by ly:DOBBY: started the run's first pass
