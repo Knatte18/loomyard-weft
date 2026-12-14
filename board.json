@@ -305,7 +305,7 @@
       "isolated": false,
       "brief": "",
       "body": "Imported from [issue #455](https://github.com/Knatte18/loomyard/issues/455).\n\n**What happened.** A task's Method asked the darn writer to run `lym gate test --tier 2 --host farm ./...` three times.\nThe gate refuses a run agent's tier2 call that names no package, so the Method could not run as written.\nThe parent replaced it with reading other runs' records, \"which cost a wait of more than eleven hours for a single qualifying run.\"\n\n**Why it is abnormal.** The task was scoped and started with a step its own agents are never allowed to take.\n\n**What to do.** Check at entry scoping for whole-tree tmux-tier calls asked of a run agent, and refuse or reroute them there.\n\nProvenance: farm-tier2-after-throttle/Darn-Write.md\n",
-      "status": "running · Darn-Write",
+      "status": "running · Code-Bouncer",
       "created": "2026-12-14T11:46:41Z",
       "revised": "2026-12-14T13:48:38Z",
       "released": "2026-12-14T11:49:16Z",
