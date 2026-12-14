@@ -1,0 +1,913 @@
+diff --git a/cmd/lym/gitrepoboundary_test.go b/cmd/lym/gitrepoboundary_test.go
+index cce21fdb3..c10ec6706 100644
+--- a/cmd/lym/gitrepoboundary_test.go
++++ b/cmd/lym/gitrepoboundary_test.go
+@@ -48,6 +48,7 @@ var gitrepoPinnedRunBoundMethods = []string{
+ 	"DeleteRemoteBranch",
+ 	"DropRemoteTracking",
+ 	"CommitsNotIn",
++	"FirstParentsNotIn",
+ 	"AncestorSHAs",
+ 	"BlameLines",
+ 	"mergeWithoutCommit",
+diff --git a/internal/fabriccore/boltrealign.go b/internal/fabriccore/boltrealign.go
+index 06ea54596..234dca4d9 100644
+--- a/internal/fabriccore/boltrealign.go
++++ b/internal/fabriccore/boltrealign.go
+@@ -40,7 +40,9 @@ type RealignFacts struct {
+ 	LastHeldDay string
+ 	// Twin reports that origin's first-parent chain holds a twin of LastHeld:
+ 	// a commit with its tree, message, author and dates, whatever its SHA and parents.
+-	Twin bool
++	// TwinCommit is that twin's SHA, once Twin is set.
++	Twin       bool
++	TwinCommit string
+ 	// Folded reports that origin's first-parent chain has folded LastHeldDay.
+ 	// It is read only when Head equals LastHeld.
+ 	Folded bool
+@@ -101,7 +103,10 @@ func GatherRealignFacts(head, originTip string, values []string, reads RealignRe
+ 		return RealignFacts{}, err
+ 	}
+ 	lastHeld := heldChain[len(heldChain)-1]
+-	facts.Twin = slices.ContainsFunc(originChain, func(commit ChainCommit) bool { return twins(commit, lastHeld) })
++	twin := slices.IndexFunc(originChain, func(commit ChainCommit) bool { return twins(commit, lastHeld) })
++	if facts.Twin = twin >= 0; facts.Twin {
++		facts.TwinCommit = originChain[twin].SHA
++	}
+ 	if head == facts.LastHeld {
+ 		facts.LastHeldDay = EffectiveDays(heldChain, now)[len(heldChain)-1]
+ 		facts.Folded = ChainFoldsDay(originChain, EffectiveDays(originChain, now), facts.LastHeldDay)
+diff --git a/internal/fabriccore/boltrealign_test.go b/internal/fabriccore/boltrealign_test.go
+index 13fcc6ed2..07056db0b 100644
+--- a/internal/fabriccore/boltrealign_test.go
++++ b/internal/fabriccore/boltrealign_test.go
+@@ -105,15 +105,16 @@ func TestRealignVerdict(t *testing.T) {
+ 		wantBase   string
+ 		wantLocal  []string
+ 		wantFolded bool
++		wantTwin   string
+ 	}{
+-		{"ASquashWithLocalCommitsReplaysThemFromTheTwin", "L", "Tw", []string{"Tw", "T", "o2"}, fabriccore.RealignReplay, "T", []string{"L"}, false},
+-		{"ASquashWithNoLocalCommitAndTheTipsTwinOnOriginMoves", "T", "S2", []string{"S2", "T", "o2"}, fabriccore.RealignMove, "T", nil, false},
+-		{"ASquashWithNoLocalCommitAndTheTipsDayFoldedMoves", "T", "N", []string{"N", "T", "o2"}, fabriccore.RealignMove, "T", nil, true},
+-		{"TheSquashingMachineRealignsFromTheTipItReadBeforeItsPush", "T", "Tw", []string{"Tw", "T", "o2"}, fabriccore.RealignMove, "T", nil, false},
+-		{"AnOrdinaryDivergenceAfterAnEarlierSquashKeepsTheReplay", "L2", "S2", []string{"S2", "Tw", "T", "o2"}, fabriccore.RealignKeep, "", nil, false},
+-		{"ARollbackToAnOlderSquashedTipStaysDiverged", "T", "R", []string{"R", "T", "o2"}, fabriccore.RealignKeep, "", nil, false},
+-		{"AnAbsentBoltWithCommitsPastTheWindowStaysDiverged", "L", "N", []string{"N", "T", "o2"}, fabriccore.RealignKeep, "", []string{"L"}, false},
+-		{"AHeadHoldingNoReflogValueKeepsTheReplay", "L2", "S2", []string{"R", "N"}, fabriccore.RealignKeep, "", nil, false},
++		{"ASquashWithLocalCommitsReplaysThemFromTheTwin", "L", "Tw", []string{"Tw", "T", "o2"}, fabriccore.RealignReplay, "T", []string{"L"}, false, "Tw"},
++		{"ASquashWithNoLocalCommitAndTheTipsTwinOnOriginMoves", "T", "S2", []string{"S2", "T", "o2"}, fabriccore.RealignMove, "T", nil, false, "Tw"},
++		{"ASquashWithNoLocalCommitAndTheTipsDayFoldedMoves", "T", "N", []string{"N", "T", "o2"}, fabriccore.RealignMove, "T", nil, true, ""},
++		{"TheSquashingMachineRealignsFromTheTipItReadBeforeItsPush", "T", "Tw", []string{"Tw", "T", "o2"}, fabriccore.RealignMove, "T", nil, false, "Tw"},
++		{"AnOrdinaryDivergenceAfterAnEarlierSquashKeepsTheReplay", "L2", "S2", []string{"S2", "Tw", "T", "o2"}, fabriccore.RealignKeep, "", nil, false, ""},
++		{"ARollbackToAnOlderSquashedTipStaysDiverged", "T", "R", []string{"R", "T", "o2"}, fabriccore.RealignKeep, "", nil, false, ""},
++		{"AnAbsentBoltWithCommitsPastTheWindowStaysDiverged", "L", "N", []string{"N", "T", "o2"}, fabriccore.RealignKeep, "", []string{"L"}, false, ""},
++		{"AHeadHoldingNoReflogValueKeepsTheReplay", "L2", "S2", []string{"R", "N"}, fabriccore.RealignKeep, "", nil, false, ""},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+@@ -134,6 +135,9 @@ func TestRealignVerdict(t *testing.T) {
+ 			if !slices.Equal(facts.Local, tt.wantLocal) {
+ 				t.Errorf("GatherRealignFacts(%s, %s) Local = %v; want %v", tt.head, tt.origin, facts.Local, tt.wantLocal)
+ 			}
++			if facts.TwinCommit != tt.wantTwin {
++				t.Errorf("GatherRealignFacts(%s, %s) TwinCommit = %q; want %q", tt.head, tt.origin, facts.TwinCommit, tt.wantTwin)
++			}
+ 		})
+ 	}
+ }
+diff --git a/internal/fabriccore/endedrun.go b/internal/fabriccore/endedrun.go
+index 638fe0c1c..169188b30 100644
+--- a/internal/fabriccore/endedrun.go
++++ b/internal/fabriccore/endedrun.go
+@@ -1,5 +1,6 @@
+ // endedrun.go holds the rules of the runs origin has ended:
+-// which runs the run ledger on origin ends, and whether this machine's own landing of one has reached its Finalize.
++// which runs the run ledger on origin ends, and how far down the ledger's history that is searched.
++// It also judges whether this machine's own landing of one has reached its Finalize.
+ 
+ package fabriccore
+ 
+@@ -21,8 +22,8 @@ const (
+ const (
+ 	// FieldEndedTip is the ledger's runs at origin's Bolt tip.
+ 	FieldEndedTip Field = "ended_tip"
+-	// FieldEndedHistory is the history of the ledger's file on the first read,
+-	// and the runs of its next commit on each later one.
++	// FieldEndedHistory is the next page of the ledger file's history, newest first, once every commit read so far is judged,
++	// and the runs of the next commit read but not yet judged otherwise.
+ 	FieldEndedHistory Field = "ended_history"
+ )
+ 
+@@ -48,9 +49,15 @@ type EndedSetFacts struct {
+ 	// TipRuns are the ledger's runs at Tip, once TipRead is set.
+ 	TipRuns []fabriclayout.LedgerRun
+ 	TipRead bool
+-	// History are the commits that changed the ledger's file up to Tip, newest first, once HistoryRead is set.
+-	History     []string
+-	HistoryRead bool
++	// History are the commits read so far that changed the ledger's file up to Tip, newest first.
++	// HistoryEnded is set once History holds every such commit.
++	History      []string
++	HistoryEnded bool
++	// Floor is the commit of origin's history the local commits asked about start from, empty when none is known.
++	// Its ledger stands for every older commit, so the history stops at Floor, which History holds last once it ends;
++	// a slug its ledger does not hold is read as not ended.
++	// A slug with no created stamp that TipRuns does not hold lifts that bound.
++	Floor string
+ 	// HistoryRuns holds the ledger's runs of each commit of History read so far, in History's order.
+ 	HistoryRuns [][]fabriclayout.LedgerRun
+ }
+@@ -104,6 +111,7 @@ func JudgeEndedInHistory(absent []string, localCreated map[string]string, runs [
+ }
+ 
+ // EndedSetNext names the read that deciding the ended set needs next, given facts.
++// The history is read a page at a time, newest first, so a slug decided near the tip ends the walk there.
+ // It answers done, with the ended set, in either of two cases.
+ // One is that no slug is absent from every ledger read; the other is that the history holds no further commit.
+ func EndedSetNext(facts EndedSetFacts) (read Field, ended map[string]string, done bool) {
+@@ -111,21 +119,53 @@ func EndedSetNext(facts EndedSetFacts) (read Field, ended map[string]string, don
+ 		return FieldEndedTip, nil, false
+ 	}
+ 	ended, absent := JudgeEndedAtTip(facts.Slugs, facts.Created, facts.TipRuns)
+-	if len(absent) == 0 {
+-		return "", ended, true
+-	}
+-	if !facts.HistoryRead {
+-		return FieldEndedHistory, nil, false
+-	}
+ 	for _, runs := range facts.HistoryRuns {
++		if len(absent) == 0 {
++			break
++		}
+ 		absent = JudgeEndedInHistory(absent, facts.Created, runs, ended)
+ 	}
+-	if len(absent) == 0 || len(facts.HistoryRuns) == len(facts.History) {
++	if len(absent) == 0 || (facts.HistoryEnded && len(facts.HistoryRuns) == len(facts.History)) {
+ 		return "", ended, true
+ 	}
+ 	return FieldEndedHistory, nil, false
+ }
+ 
++// EndedWalkFloor returns the commit of origin's history the local commits start from, empty when none is known.
++// start, when set, is a commit already known to be that one, and is returned.
++// Otherwise firstParents maps each local commit to its first parent, empty for a root commit,
++// and the floor is the one parent there that is no local commit.
++// With no such parent, or with more than one, the floor is empty.
++func EndedWalkFloor(firstParents map[string]string, start string) string {
++	if start != "" {
++		return start
++	}
++	floor := ""
++	for _, parent := range firstParents {
++		_, local := firstParents[parent]
++		switch {
++		case parent == "" || local || parent == floor:
++		case floor != "":
++			return ""
++		default:
++			floor = parent
++		}
++	}
++	return floor
++}
++
++// EndedHistoryFloor returns the commit the history walk of facts stops at, empty when nothing bounds it.
++// It is the floor of facts, unless a slug the ledger at Tip does not hold has no created stamp:
++// such a slug matches a run of any age, so only the whole history decides it.
++// The ledger's runs at Tip must already be read.
++func EndedHistoryFloor(facts EndedSetFacts) string {
++	_, absent := JudgeEndedAtTip(facts.Slugs, facts.Created, facts.TipRuns)
++	if slices.ContainsFunc(absent, func(slug string) bool { return facts.Created[slug] == "" }) {
++		return ""
++	}
++	return facts.Floor
++}
++
+ // ledgerRunOf returns the run of slug among runs, and whether runs holds one.
+ func ledgerRunOf(runs []fabriclayout.LedgerRun, slug string) (fabriclayout.LedgerRun, bool) {
+ 	index := slices.IndexFunc(runs, func(run fabriclayout.LedgerRun) bool { return run.Slug == slug })
+diff --git a/internal/fabriccore/endedrun_test.go b/internal/fabriccore/endedrun_test.go
+index a05070f15..b77c009a7 100644
+--- a/internal/fabriccore/endedrun_test.go
++++ b/internal/fabriccore/endedrun_test.go
+@@ -1,4 +1,4 @@
+-// endedrun_test.go tests which runs origin has ended and which read that decision asks next.
++// endedrun_test.go tests which runs origin has ended and how its history is read to decide it.
+ // It also tests which status rows show a landing past its Finalize merge.
+ 
+ package fabriccore_test
+@@ -79,7 +79,12 @@ func TestEndedRuns(t *testing.T) {
+ 	}
+ 	inHistory := func(commits []string, runs ...[]fabriclayout.LedgerRun) fabriccore.EndedSetFacts {
+ 		read := atTip()
+-		read.HistoryRead, read.History, read.HistoryRuns = true, commits, runs
++		read.HistoryEnded, read.History, read.HistoryRuns = true, commits, runs
++		return read
++	}
++	inPage := func(commits []string, runs ...[]fabriclayout.LedgerRun) fabriccore.EndedSetFacts {
++		read := inHistory(commits, runs...)
++		read.HistoryEnded = false
+ 		return read
+ 	}
+ 	next := []struct {
+@@ -95,6 +100,9 @@ func TestEndedRuns(t *testing.T) {
+ 		{"AnotherCommitIsAskedWhileASlugIsAbsent", inHistory([]string{"new", "old"}, nil), fabriccore.FieldEndedHistory, nil, false},
+ 		{"AFoundSlugEndsTheHistoryRead", inHistory([]string{"new", "old"}, []fabriclayout.LedgerRun{live}), "", map[string]string{"a": "removed"}, true},
+ 		{"NoFurtherCommitIsDoneWithTheSlugAbsent", inHistory([]string{"only"}, nil), "", nil, true},
++		{"AJudgedPageAsksTheNextWhileTheHistoryRunsOn", inPage([]string{"new"}, nil), fabriccore.FieldEndedHistory, nil, false},
++		{"AFoundSlugEndsTheWalkBeforeTheHistoryEnds", inPage([]string{"new", "old"}, []fabriclayout.LedgerRun{ended}), "", map[string]string{"a": "done"}, true},
++		{"AnEmptyLastPageIsDoneWithTheSlugAbsent", inHistory(nil), "", nil, true},
+ 	}
+ 	for _, tt := range next {
+ 		t.Run("Next_"+tt.name, func(t *testing.T) {
+@@ -107,6 +115,53 @@ func TestEndedRuns(t *testing.T) {
+ 	}
+ }
+ 
++func TestEndedWalkFloor(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	chain := map[string]string{"l1": "p", "l2": "l1"}
++	tests := []struct {
++		name         string
++		firstParents map[string]string
++		start        string
++		want         string
++	}{
++		{"AKnownStartWinsOverAParent", chain, "twin", "twin"},
++		{"ALinearChainStopsAtItsOutsideParent", chain, "", "p"},
++		{"LinesFromOneParentStopThere", map[string]string{"l1": "p", "l2": "p"}, "", "p"},
++		{"TwoOutsideParentsGiveNone", map[string]string{"l1": "p", "l2": "q"}, "", ""},
++		{"ARootAndItsChildGiveNone", map[string]string{"l1": "", "l2": "l1"}, "", ""},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			if got := fabriccore.EndedWalkFloor(tt.firstParents, tt.start); got != tt.want {
++				t.Errorf("EndedWalkFloor() = %q; want %q", got, tt.want)
++			}
++		})
++	}
++
++	history := []struct {
++		name    string
++		created map[string]string
++		tip     []fabriclayout.LedgerRun
++		want    string
++	}{
++		{"AStampedSlugKeepsTheFloor", map[string]string{"a": "2026-01-02T03:04:05Z"}, nil, "f"},
++		{"AStamplessSlugAbsentAtTheTipLiftsIt", nil, nil, ""},
++		{"AStamplessSlugTheTipHoldsKeepsIt", nil, []fabriclayout.LedgerRun{{Slug: "a"}}, "f"},
++	}
++	for _, tt := range history {
++		t.Run("History_"+tt.name, func(t *testing.T) {
++			t.Parallel()
++			facts := fabriccore.EndedSetFacts{Slugs: []string{"a"}, Created: tt.created, TipRuns: tt.tip, TipRead: true, Floor: "f"}
++			if got := fabriccore.EndedHistoryFloor(facts); got != tt.want {
++				t.Errorf("EndedHistoryFloor() = %q; want %q", got, tt.want)
++			}
++		})
++	}
++}
++
+ func TestFinalizeEntered(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+diff --git a/internal/fabricengine/bolt.go b/internal/fabricengine/bolt.go
+index dd4a9cd5c..a46efef38 100644
+--- a/internal/fabricengine/bolt.go
++++ b/internal/fabricengine/bolt.go
+@@ -461,7 +461,8 @@ func (s *boltPullRead) readSides(reader *snapshotReader) (err error) {
+ 
+ func (s *boltPullRead) readEndedCandidates(reader *snapshotReader) error {
+ 	repo := reader.repo(s.b.path)
+-	slugs, created, err := localLedgerRuns(repo, s.facts.Head, fabriccore.BoltLocalCommits(s.facts))
++	local := fabriccore.BoltLocalCommits(s.facts)
++	slugs, created, err := localLedgerRuns(repo, s.facts.Head, local)
+ 	if err != nil || len(slugs) == 0 {
+ 		return err
+ 	}
+@@ -472,20 +473,33 @@ func (s *boltPullRead) readEndedCandidates(reader *snapshotReader) error {
+ 	if err != nil {
+ 		return fmt.Errorf("read the ended set: %w", err)
+ 	}
+-	s.ended = fabriccore.EndedSetFacts{Slugs: slugs, Created: created, Tip: tip}
++	twin := ""
++	if fabriccore.RealignBase(s.facts.Realign) != "" {
++		twin = s.facts.Realign.TwinCommit
++	}
++	floor, err := endedWalkFloor(repo, local, twin)
++	if err != nil {
++		return fmt.Errorf("read the ended set: %w", err)
++	}
++	s.ended = fabriccore.EndedSetFacts{Slugs: slugs, Created: created, Tip: tip, Floor: floor}
+ 	return nil
+ }
+ 
+-// endedByOrigin reads which of the runs the local commits ahead of upstream change origin has ended.
++// endedByOrigin reads which of the runs that local, the board's own commits the replay carries, change origin has ended.
++// twin, when set, is origin's twin of the tip local was realigned from.
+ // It also returns the hub location the replay reads this machine's landing state through.
+ // It returns no location and an empty set when none is ended, and when the hub's location cannot be resolved,
+ // so a doubt never sets aside this machine's own commits.
+-func (b *Bolt) endedByOrigin(repo *gitrepo.Repo, head, upstream string, ahead []string) (*lymcwd.Location, EndedSet, error) {
+-	slugs, created, err := localLedgerRuns(repo, head, ahead)
++func (b *Bolt) endedByOrigin(repo *gitrepo.Repo, head, upstream string, local []string, twin string) (*lymcwd.Location, EndedSet, error) {
++	slugs, created, err := localLedgerRuns(repo, head, local)
+ 	if err != nil || len(slugs) == 0 {
+ 		return nil, nil, err
+ 	}
+-	ended, err := readEndedSet(repo, upstream, slugs, created)
++	floor, err := endedWalkFloor(repo, local, twin)
++	if err != nil {
++		return nil, nil, fmt.Errorf("read the ended set: %w", err)
++	}
++	ended, err := readEndedSet(repo, upstream, slugs, created, floor)
+ 	if err != nil || len(ended) == 0 {
+ 		return nil, nil, err
+ 	}
+diff --git a/internal/fabricengine/boltrealign.go b/internal/fabricengine/boltrealign.go
+index ba24b8232..1867605a4 100644
+--- a/internal/fabricengine/boltrealign.go
++++ b/internal/fabricengine/boltrealign.go
+@@ -133,7 +133,7 @@ func realignOrReplayBoltOntoUpstream(rec *Mutations, repo *gitrepo.Repo, boardDi
+ 	}
+ 
+ 	bolt := NewBolt(boardDir)
+-	location, ended, err := bolt.endedByOrigin(repo, head, upstream, facts.Local)
++	location, ended, err := bolt.endedByOrigin(repo, head, upstream, facts.Local, facts.TwinCommit)
+ 	if err != nil {
+ 		return false, err
+ 	}
+diff --git a/internal/fabricengine/broadsync_test.go b/internal/fabricengine/broadsync_test.go
+index 9bec77a25..06f377e06 100644
+--- a/internal/fabricengine/broadsync_test.go
++++ b/internal/fabricengine/broadsync_test.go
+@@ -7,6 +7,7 @@ package fabricengine_test
+ 
+ import (
+ 	"errors"
++	"fmt"
+ 	"os"
+ 	"path/filepath"
+ 	"slices"
+@@ -283,7 +284,7 @@ func TestPull_FastForwardsBothSidesAndHandlesARewrittenOrigin(t *testing.T) {
+ // endedLedgerFile is the Bolt file endedLedger reads its runs from.
+ const endedLedgerFile = "ended-runs.txt"
+ 
+-// endedLedger is a run ledger whose file names one ended run a line.
++// endedLedger is a run ledger whose file names one ended run a line, as a slug or as slug@<RFC 3339 created stamp>.
+ type endedLedger struct{}
+ 
+ func (endedLedger) Name() string { return "broad-ended-ledger" }
+@@ -298,18 +299,41 @@ func (endedLedger) File() string { return endedLedgerFile }
+ 
+ func (endedLedger) Runs(data []byte) ([]fabriclayout.LedgerRun, error) {
+ 	var runs []fabriclayout.LedgerRun
+-	for _, slug := range strings.Fields(string(data)) {
+-		runs = append(runs, fabriclayout.LedgerRun{Slug: slug, Ended: true})
++	for _, field := range strings.Fields(string(data)) {
++		slug, stamp, stamped := strings.Cut(field, "@")
++		run := fabriclayout.LedgerRun{Slug: slug, Ended: true}
++		if stamped {
++			created, err := time.Parse(time.RFC3339, stamp)
++			if err != nil {
++				return nil, fmt.Errorf("parse the created stamp of %s: %w", slug, err)
++			}
++			run.Created = created
++		}
++		runs = append(runs, run)
+ 	}
+ 	return runs, nil
+ }
+ 
+-func (endedLedger) CommitRuns(_, _ []byte, _ []string) ([]string, error) { return nil, nil }
++// CommitRuns implements the run ledger's diff: the slugs whose line one version of the file holds and the other lacks.
++func (endedLedger) CommitRuns(before, after []byte, _ []string) ([]string, error) {
++	old, updated := strings.Fields(string(before)), strings.Fields(string(after))
++	var changed []string
++	for _, field := range slices.Concat(old, updated) {
++		if slices.Contains(old, field) != slices.Contains(updated, field) {
++			slug, _, _ := strings.Cut(field, "@")
++			changed = append(changed, slug)
++		}
++	}
++	return changed, nil
++}
+ 
+ // TestPushPairAnchored_LandsBothSidesAndClassifiesEachRejection drives PushPairAnchored on a pair, one hub per row.
+ // A landing sends both sides and records a push of each, and a records side that diverged without conflict is replayed.
+ // A replay keeps the local commit of a run origin ended under a set-aside tag instead of sending it.
+-// It stops, sending nothing, while origin's board tip cannot be read.
++// A run can have its ended line, in origin's ledger history, only behind where the local board commits start.
++// Its commit is then kept.
++// That row also drives Pull on the pair and Pull and Push on the board, each of which reads its own floor.
++// A replay stops, sending nothing, while origin's board tip cannot be read.
+ // The row for it needs a run ledger, which the test registers in the process-wide replayer registry.
+ // Each rejection row asserts the error's class, the record the hub keeps, and that no commit was lost:
+ // the local heads stay as they were and origin holds only what it held or what another machine pushed.
+@@ -330,6 +354,10 @@ func TestPushPairAnchored_LandsBothSidesAndClassifiesEachRejection(t *testing.T)
+ 		{"ReplaySetsAsideTheCommitOfARunOriginEnded", func(t *testing.T, p syncPair) {
+ 			board := fabriclayout.BoltDir(p.hub.Location.HubPath)
+ 			commitFile(t, board, endedLedgerFile, "ended-run\n")
++			// The engine reads the ledger's history 64 commits a page, so the run's line lies on the third page.
++			for i := range 130 {
++				commitFile(t, board, endedLedgerFile, fmt.Sprintf("later-run-%d\n", i))
++			}
+ 			mustGit(board, "push", "--quiet", "origin", "HEAD")
+ 			const endedRecord = "_lym/shed/ended-run/notes.md"
+ 			aside := commitFile(t, p.records, endedRecord, "notes\n")
+@@ -345,6 +373,62 @@ func TestPushPairAnchored_LandsBothSidesAndClassifiesEachRejection(t *testing.T)
+ 			requireStands(t, filepath.Join(p.records, "local.md"), true)
+ 			requireSyncTip(t, p.hub.RecordsBare, "refs/heads/"+p.recordsBranch, refAt(t, p.records, "HEAD"))
+ 		}},
++		{"ReplayReadsNoLedgerHistoryBehindTheLocalBoardCommits", func(t *testing.T, p syncPair) {
++			board := fabriclayout.BoltDir(p.hub.Location.HubPath)
++			const staleRun = "stale@2026-01-02T03:04:05Z\n"
++			commitFile(t, board, endedLedgerFile, staleRun)
++			commitFile(t, board, endedLedgerFile, "other\n")
++			mustGit(board, "push", "--quiet", "origin", "HEAD")
++			// The unpushed commit stamps the run, so the walk has a floor at origin's tip.
++			commitFile(t, board, endedLedgerFile, "other\n"+staleRun)
++			const staleRecord = "_lym/shed/stale/notes.md"
++			commitFile(t, p.records, staleRecord, "notes\n")
++			pushCommitToOrigin(t, p.hub.RecordsBare, p.recordsBranch)
++
++			if _, err := syncPush(t, p); err != nil {
++				t.Fatalf("PushPairAnchored() error = %v", err)
++			}
++
++			requireNotSetAside := func(step, checkout string) {
++				t.Helper()
++				if tags := syncGit(t, checkout, "tag", "--list", "set-aside/stale/*"); tags != "" {
++					t.Errorf("set-aside tags of stale after %s = %q; want none", step, tags)
++				}
++			}
++			requireNotSetAside("the pair's push", p.records)
++			requireStands(t, filepath.Join(p.records, filepath.FromSlash(staleRecord)), true)
++			requireSyncTip(t, p.hub.RecordsBare, "refs/heads/"+p.recordsBranch, refAt(t, p.records, "HEAD"))
++
++			f, err := fabricengine.Open(p.location)
++			if err != nil {
++				t.Fatalf("Open() error = %v", err)
++			}
++			const laterRecord = "_lym/shed/stale/later.md"
++			commitFile(t, p.records, laterRecord, "later\n")
++			syncForceOrigin(t, p.hub.RecordsBare, p.recordsBranch, "HEAD", "from-origin.md", "origin\n")
++			if _, err := f.Pull(fabricengine.SyncOptions{}); err != nil {
++				t.Fatalf("Pull() error = %v", err)
++			}
++			requireNotSetAside("the pair's pull", p.records)
++			requireStands(t, filepath.Join(p.records, filepath.FromSlash(laterRecord)), true)
++
++			boardBare, boardBranch := syncGit(t, board, "remote", "get-url", "origin"), headBranch(t, board)
++			syncForceOrigin(t, boardBare, boardBranch, "HEAD", "from-origin.txt", "origin\n")
++			bolt := fabricengine.NewBolt(board)
++			if skip, detail, err := bolt.Pull(fabricengine.SyncOptions{}, fabricengine.NewMutations("")); err != nil || skip != "" {
++				t.Fatalf("Bolt Pull() = %q, %q, %v; want the board brought up to date", skip, detail, err)
++			}
++			requireNotSetAside("the board's pull", board)
++
++			// The test ledger's replay writes nothing, so the push needs a local commit of the run of its own.
++			syncGit(t, board, "reset", "--quiet", "--hard", "@{upstream}")
++			commitFile(t, board, endedLedgerFile, "other\n"+staleRun)
++			syncForceOrigin(t, boardBare, boardBranch, "HEAD", "from-origin-again.txt", "origin\n")
++			if _, err := bolt.Push(syncPushOptions()); err != nil {
++				t.Fatalf("Bolt Push() error = %v", err)
++			}
++			requireNotSetAside("the board's push", board)
++		}},
+ 		{"ReplayStopsWhileOriginsBoardTipIsUnreadable", func(t *testing.T, p syncPair) {
+ 			board := fabriclayout.BoltDir(p.hub.Location.HubPath)
+ 			local := commitFile(t, p.records, "_lym/shed/ended-run/notes.md", "notes\n")
+diff --git a/internal/fabricengine/committedfile.go b/internal/fabricengine/committedfile.go
+index 8bacc6a3b..8ddd357d7 100644
+--- a/internal/fabricengine/committedfile.go
++++ b/internal/fabricengine/committedfile.go
+@@ -78,7 +78,7 @@ func AnchoredFileFirstParentHistory(l *lymcwd.Location, relPath string) ([]fabri
+ 	}
+ 
+ 	scoped := filepath.ToSlash(fabriclayout.ScopedPathspec(l.AnchorRel, []string{relPath})[0])
+-	changed, err := repo.FirstParentPathCommits(line[0], scoped)
++	changed, err := repo.FirstParentPathCommits(line[0], scoped, 0, "")
+ 	if err != nil {
+ 		return nil, fmt.Errorf("fabricengine: list commits that changed %s: %w", relPath, err)
+ 	}
+diff --git a/internal/fabricengine/landing.go b/internal/fabricengine/landing.go
+index b78d9715e..470fee8fa 100644
+--- a/internal/fabricengine/landing.go
++++ b/internal/fabricengine/landing.go
+@@ -187,7 +187,7 @@ func landingRunDone(reader *snapshotReader, hubPath, slug string) (bool, error)
+ 			}
+ 		}
+ 	}
+-	ended, err := readEndedSet(reader.repo(boardDir), "HEAD", []string{slug}, nil)
++	ended, err := readEndedSet(reader.repo(boardDir), "HEAD", []string{slug}, nil, "")
+ 	if err != nil {
+ 		return false, err
+ 	}
+diff --git a/internal/fabricengine/originreconcilemoves.go b/internal/fabricengine/originreconcilemoves.go
+index e4cfc9a4d..c13ad3bdd 100644
+--- a/internal/fabricengine/originreconcilemoves.go
++++ b/internal/fabricengine/originreconcilemoves.go
+@@ -622,7 +622,7 @@ func readOriginEnded(reader *snapshotReader, l *lymcwd.Location, targets []fabri
+ 	if err := addLocalCreatedStamps(board, slugs, created); err != nil {
+ 		return nil, err
+ 	}
+-	ended, err := readEndedSet(board, outcomes[boltIndex].OriginHead, slugs, created)
++	ended, err := readEndedSet(board, outcomes[boltIndex].OriginHead, slugs, created, "")
+ 	if err != nil {
+ 		return nil, err
+ 	}
+diff --git a/internal/fabricengine/pull.go b/internal/fabricengine/pull.go
+index fc488099b..128d308af 100644
+--- a/internal/fabricengine/pull.go
++++ b/internal/fabricengine/pull.go
+@@ -470,7 +470,7 @@ func (s *pullRead) readWeftEnded(reader *snapshotReader) error {
+ 	if err != nil {
+ 		return fmt.Errorf("read the ended set: %w", err)
+ 	}
+-	s.ended = fabriccore.EndedSetFacts{Slugs: candidates.slugs, Created: candidates.created, Tip: tip}
++	s.ended = fabriccore.EndedSetFacts{Slugs: candidates.slugs, Created: candidates.created, Tip: tip, Floor: candidates.floor}
+ 	return nil
+ }
+ 
+@@ -667,7 +667,7 @@ func (f *Fabric) weftEndedByOrigin(reader *snapshotReader, l *lymcwd.Location, a
+ 	if err != nil || len(candidates.slugs) == 0 {
+ 		return nil, err
+ 	}
+-	return readEndedSet(candidates.board, candidates.boltTip, candidates.slugs, candidates.created)
++	return readEndedSet(candidates.board, candidates.boltTip, candidates.slugs, candidates.created, candidates.floor)
+ }
+ 
+ type endedCandidates struct {
+@@ -677,9 +677,12 @@ type endedCandidates struct {
+ 	slugs []string
+ 	// created maps a slug to the created stamp the local run ledger holds for it.
+ 	created map[string]string
++	// floor bounds the walk of the ledger's history, empty when nothing does.
++	floor string
+ }
+ 
+-// weftEndedCandidates reads the runs the local weft commits ahead touch, with their local created stamps.
++// weftEndedCandidates reads the runs the local weft commits ahead touch.
++// With them it reads their local created stamps and the floor of the walk that decides them.
+ // It returns no slug for a hub with no Bolt checkout or no upstream, and reads no network.
+ // A failed read of origin's board tip is returned when a local commit touches a run.
+ // Going on without it would send that commit even when origin ended the run.
+@@ -727,7 +730,18 @@ func (f *Fabric) weftEndedCandidates(l *lymcwd.Location, ahead []string, repoAt
+ 	if err := addLedgerCreatedStamps(boardRepo, ledger, head, created, true, func(slug string) bool { return slices.Contains(slugs, slug) }); err != nil {
+ 		return none, err
+ 	}
+-	return endedCandidates{boardDir: boardDir, board: boardRepo, boltTip: boltTip, slugs: slugs, created: created}, nil
++	// One git read, since a board whose origin history was squashed holds its whole old history as its own commits.
++	firstParents, err := boardRepo.FirstParentsNotIn(head, boltTip)
++	if err != nil {
++		return none, err
++	}
++	// A head whose every commit origin holds is itself where the board's own commits start.
++	start := ""
++	if len(firstParents) == 0 {
++		start = head
++	}
++	floor := fabriccore.EndedWalkFloor(firstParents, start)
++	return endedCandidates{boardDir: boardDir, board: boardRepo, boltTip: boltTip, slugs: slugs, created: created, floor: floor}, nil
+ }
+ 
+ func weftRunSlug(l *lymcwd.Location, path string) (string, bool) {
+diff --git a/internal/fabricengine/pushclassified.go b/internal/fabricengine/pushclassified.go
+index 0709d1c60..e5daa65de 100644
+--- a/internal/fabricengine/pushclassified.go
++++ b/internal/fabricengine/pushclassified.go
+@@ -833,7 +833,7 @@ func goneEntryEnded(reader *snapshotReader, hubPath, branch string) (bool, error
+ 			created[slug] = run.Created.UTC().Format(time.RFC3339)
+ 		}
+ 	}
+-	ended, err := readEndedSet(board, upstream, []string{slug}, created)
++	ended, err := readEndedSet(board, upstream, []string{slug}, created, "")
+ 	if err != nil {
+ 		return false, err
+ 	}
+@@ -1071,7 +1071,7 @@ func replayBoltOntoUpstream(rec *Mutations, repo *gitrepo.Repo, boardDir string)
+ 	}
+ 
+ 	bolt := NewBolt(boardDir)
+-	location, ended, err := bolt.endedByOrigin(repo, head, upstream, ahead)
++	location, ended, err := bolt.endedByOrigin(repo, head, upstream, ahead, "")
+ 	if err != nil {
+ 		return false, err
+ 	}
+diff --git a/internal/fabricengine/replay.go b/internal/fabricengine/replay.go
+index 1170d31dd..90f2caf25 100644
+--- a/internal/fabricengine/replay.go
++++ b/internal/fabricengine/replay.go
+@@ -91,8 +91,9 @@ func ledgerRunsAt(repo *gitrepo.Repo, ledger RunLedger, rev string) ([]fabriclay
+ // readEndedSet reads which of slugs origin has ended, as of boltRef, origin's Bolt tip as last fetched in repo.
+ // A slug with a stamp in localCreated matches only a run carrying the same stamp,
+ // so a pruned slug reused by a run only the local ledger holds is never ended.
++// A non-empty floor bounds the walk of the ledger's history, as fabriccore.EndedSetFacts.Floor states.
+ // It runs no network call and returns ErrReplayerMissing when no run ledger is registered.
+-func readEndedSet(repo *gitrepo.Repo, boltRef string, slugs []string, localCreated map[string]string) (EndedSet, error) {
++func readEndedSet(repo *gitrepo.Repo, boltRef string, slugs []string, localCreated map[string]string, floor string) (EndedSet, error) {
+ 	ledger, _, err := runLedger()
+ 	if err != nil {
+ 		return nil, err
+@@ -101,7 +102,7 @@ func readEndedSet(repo *gitrepo.Repo, boltRef string, slugs []string, localCreat
+ 	if err != nil {
+ 		return nil, fmt.Errorf("read the ended set: %w", err)
+ 	}
+-	facts := fabriccore.EndedSetFacts{Slugs: slugs, Created: localCreated, Tip: tip}
++	facts := fabriccore.EndedSetFacts{Slugs: slugs, Created: localCreated, Tip: tip, Floor: floor}
+ 	for {
+ 		read, ended, done := fabriccore.EndedSetNext(facts)
+ 		if done {
+@@ -113,6 +114,10 @@ func readEndedSet(repo *gitrepo.Repo, boltRef string, slugs []string, localCreat
+ 	}
+ }
+ 
++// endedHistoryPageSize is how many commits of the ledger file's history one read of the ended set takes.
++// The walk stops at the first page that decides every slug, however long the board branch has grown.
++const endedHistoryPageSize = 64
++
+ // readEndedStep reads into facts the one ledger read the ended-set decision asked for.
+ func readEndedStep(repo *gitrepo.Repo, ledger RunLedger, read fabriccore.Field, facts *fabriccore.EndedSetFacts) error {
+ 	switch {
+@@ -122,15 +127,8 @@ func readEndedStep(repo *gitrepo.Repo, ledger RunLedger, read fabriccore.Field,
+ 			return fmt.Errorf("read the ended set: %s at %s: %w", ledger.File(), facts.Tip, err)
+ 		}
+ 		facts.TipRuns, facts.TipRead = runs, true
+-	case !facts.HistoryRead:
+-		history, err := repo.Log(facts.Tip, gitrepo.LogQuery{PathPrefix: ledger.File()})
+-		if err != nil {
+-			return fmt.Errorf("read the ended set: history of %s at %s: %w", ledger.File(), facts.Tip, err)
+-		}
+-		for _, commit := range history {
+-			facts.History = append(facts.History, commit.SHA)
+-		}
+-		facts.HistoryRead = true
++	case len(facts.HistoryRuns) == len(facts.History):
++		return readEndedHistoryPage(repo, ledger, facts)
+ 	default:
+ 		sha := facts.History[len(facts.HistoryRuns)]
+ 		runs, err := ledgerRunsAt(repo, ledger, sha)
+@@ -142,6 +140,42 @@ func readEndedStep(repo *gitrepo.Repo, ledger RunLedger, read fabriccore.Field,
+ 	return nil
+ }
+ 
++// readEndedHistoryPage appends to facts the next page of the commits that changed the ledger's file, newest first.
++// A page shorter than endedHistoryPageSize ends the history, and the floor, when facts names one, is appended last.
++func readEndedHistoryPage(repo *gitrepo.Repo, ledger RunLedger, facts *fabriccore.EndedSetFacts) error {
++	// A later page starts its walk at the last commit read, which changed the file and so heads the page and is dropped.
++	start, limit, overlap := facts.Tip, endedHistoryPageSize, 0
++	if read := len(facts.History); read > 0 {
++		start, limit, overlap = facts.History[read-1], endedHistoryPageSize+1, 1
++	}
++	floor := fabriccore.EndedHistoryFloor(*facts)
++	page, err := repo.FirstParentPathCommits(start, ledger.File(), limit, floor)
++	if err != nil {
++		return fmt.Errorf("read the ended set: history of %s at %s: %w", ledger.File(), start, err)
++	}
++	page = page[overlap:]
++	facts.History = append(facts.History, page...)
++	if facts.HistoryEnded = len(page) < endedHistoryPageSize; facts.HistoryEnded && floor != "" {
++		facts.History = append(facts.History, floor)
++	}
++	return nil
++}
++
++// endedWalkFloor returns the commit of origin's history that the board's own commits, local, start from.
++// It is empty when none is known.
++// start is empty unless that commit is already known.
++func endedWalkFloor(repo *gitrepo.Repo, local []string, start string) (string, error) {
++	firstParents := make(map[string]string, len(local))
++	for _, sha := range local {
++		parent, err := firstParent(repo, sha)
++		if err != nil {
++			return "", err
++		}
++		firstParents[sha] = parent
++	}
++	return fabriccore.EndedWalkFloor(firstParents, start), nil
++}
++
+ func warnFinalizeUnread(slug string, err error) {
+ 	logger.Warn("fabricengine: the run's Finalize state could not be read, so its landing counts as entered", "slug", slug, "error", err)
+ }
+@@ -416,11 +450,13 @@ func commitLedgerRuns(repo *gitrepo.Repo, ledger RunLedger, sha, parent string,
+ 	return slugs, nil
+ }
+ 
+-// localLedgerRuns returns the sorted slugs of the runs the local commits ahead change, and the created stamps at head.
++// localLedgerRuns returns the sorted slugs of the runs the local commits ahead change, and their created stamps.
++// A stamp is the one the ledger holds at head, or else at one of those commits.
+ // With no run ledger registered, a commit that touches a path a registered replayer claims returns ErrReplayerMissing.
+ func localLedgerRuns(repo *gitrepo.Repo, head string, ahead []string) (slugs []string, created map[string]string, err error) {
+ 	ledger, _, ledgerErr := runLedger()
+ 	seen := map[string]bool{}
++	var ledgerCommits []string
+ 	for _, sha := range ahead {
+ 		detail, err := repo.CommitDetail(sha)
+ 		if err != nil {
+@@ -444,6 +480,9 @@ func localLedgerRuns(repo *gitrepo.Repo, head string, ahead []string) (slugs []s
+ 		for _, slug := range changed {
+ 			seen[slug] = true
+ 		}
++		if slices.Contains(claimed, ledger.File()) {
++			ledgerCommits = append(ledgerCommits, sha)
++		}
+ 	}
+ 	for slug := range seen {
+ 		slugs = append(slugs, slug)
+@@ -454,9 +493,20 @@ func localLedgerRuns(repo *gitrepo.Repo, head string, ahead []string) (slugs []s
+ 	}
+ 
+ 	created = map[string]string{}
+-	if err := addLedgerCreatedStamps(repo, ledger, head, created, true, func(slug string) bool { return seen[slug] }); err != nil {
++	changedHere := func(slug string) bool { return seen[slug] }
++	if err := addLedgerCreatedStamps(repo, ledger, head, created, true, changedHere); err != nil {
+ 		return nil, nil, err
+ 	}
++	// A run the local commits created and then removed is stamped only by a commit that held it.
++	// Without a stamp it would match any older run of its slug.
++	for _, sha := range ledgerCommits {
++		if len(created) == len(slugs) {
++			break
++		}
++		if err := addLedgerCreatedStamps(repo, ledger, sha, created, false, changedHere); err != nil {
++			return nil, nil, err
++		}
++	}
+ 	return slugs, created, nil
+ }
+ 
+diff --git a/internal/gitrepo/ancestry.go b/internal/gitrepo/ancestry.go
+index e1545b8dc..3525bdf63 100644
+--- a/internal/gitrepo/ancestry.go
++++ b/internal/gitrepo/ancestry.go
+@@ -1,5 +1,5 @@
+ // ancestry.go implements the reachability queries that rebase detection and the nearest-older anchor walk need.
+-// IsAncestor, AncestorSHAs, AheadBehind and CommitsNotIn run git, because object existence does not show reachability.
++// The reads of which commits reach which run git, because object existence does not show reachability.
+ // A commit's object can stay in the store after a rebase walks it off history.
+ // MergeBase reads the object store through go-git.
+ 
+@@ -111,6 +111,32 @@ func (r *Repo) AheadBehind(a, b string) (AheadBehind, error) {
+ 	return counts, nil
+ }
+ 
++// FirstParentsNotIn maps each commit reachable from tip and not from base to its first parent, empty for a root commit.
++// One git run reads them all, however many there are.
++// tip and base are validated before reaching git, returning ErrInvalidSHA.
++func (r *Repo) FirstParentsNotIn(tip, base string) (map[string]string, error) {
++	if !validSHA(tip) || !validSHA(base) {
++		return nil, ErrInvalidSHA
++	}
++
++	stdout, err := r.runChecked("rev-list", "--parents", base+".."+tip)
++	if err != nil {
++		return nil, fmt.Errorf("gitrepo: rev-list --parents %s..%s in %s: %w", base, tip, r.path, err)
++	}
++	parents := map[string]string{}
++	for _, line := range strings.Split(stdout, "\n") {
++		// A line is the commit followed by its parents.
++		switch fields := strings.Fields(line); len(fields) {
++		case 0:
++		case 1:
++			parents[fields[0]] = ""
++		default:
++			parents[fields[0]] = fields[1]
++		}
++	}
++	return parents, nil
++}
++
+ // CommitsNotIn returns the SHAs of the commits reachable from tip and not from base, newest first.
+ // An empty slice means tip adds nothing over base.
+ // tip and base are validated before reaching git, returning ErrInvalidSHA;
+diff --git a/internal/gitrepo/firstparentreads.go b/internal/gitrepo/firstparentreads.go
+index 3022694b9..153508084 100644
+--- a/internal/gitrepo/firstparentreads.go
++++ b/internal/gitrepo/firstparentreads.go
+@@ -100,14 +100,25 @@ func (r *Repo) FirstParentSHAs(tip string) ([]string, error) {
+ // A commit changes the path when the path, or a file under it, differs from the commit's first parent;
+ // a deletion counts, and a root commit changes every path it holds.
+ // relPath is slash-separated and repo-relative, and is matched literally, never as a glob.
+-// tip must be a valid hex object name, else ErrInvalidSHA.
+-func (r *Repo) FirstParentPathCommits(tip, relPath string) ([]string, error) {
+-	if !validSHA(tip) {
++// A positive limit returns at most that many of the newest, and git stops its walk once it has found them;
++// a limit of zero returns them all.
++// A non-empty floor leaves out every commit reachable from it, so the walk stops there.
++// tip and a non-empty floor must be valid hex object names, else ErrInvalidSHA.
++func (r *Repo) FirstParentPathCommits(tip, relPath string, limit int, floor string) ([]string, error) {
++	if !validSHA(tip) || (floor != "" && !validSHA(floor)) {
+ 		return nil, ErrInvalidSHA
+ 	}
+ 
+ 	// A user's log.showSignature would print signature lines among the SHAs.
+-	stdout, err := r.runChecked("log", "--first-parent", "--no-show-signature", "--format=%H", tip, "--", ":(literal)"+relPath)
++	args := []string{"log", "--first-parent", "--no-show-signature", "--format=%H"}
++	if limit > 0 {
++		args = append(args, "--max-count="+strconv.Itoa(limit))
++	}
++	args = append(args, tip)
++	if floor != "" {
++		args = append(args, "^"+floor)
++	}
++	stdout, err := r.runChecked(append(args, "--", ":(literal)"+relPath)...)
+ 	if err != nil {
+ 		return nil, fmt.Errorf("gitrepo: log --first-parent %s -- %s in %s: %w", tip, relPath, r.path, err)
+ 	}
+diff --git a/internal/gitrepo/firstparentreads_integration_test.go b/internal/gitrepo/firstparentreads_integration_test.go
+index 4be3785e9..e907243e3 100644
+--- a/internal/gitrepo/firstparentreads_integration_test.go
++++ b/internal/gitrepo/firstparentreads_integration_test.go
+@@ -1,5 +1,5 @@
+ // firstparentreads_integration_test.go covers the first-parent history walks by SHA, path and message.
+-// It also covers the read of a whole first-parent chain.
++// It also covers the read of a whole first-parent chain and of the first parents of a range.
+ // The walks run over a real repository whose main line merges a side branch.
+ // A second repository holds a signed commit, and its config shows signatures.
+ 
+@@ -7,6 +7,7 @@ package gitrepo_test
+ 
+ import (
+ 	"errors"
++	"maps"
+ 	"os"
+ 	"os/exec"
+ 	"path/filepath"
+@@ -80,25 +81,43 @@ func TestFirstParentReads(t *testing.T) {
+ 		}
+ 	})
+ 
++	t.Run("FirstParentsOfARange", func(t *testing.T) {
++		t.Parallel()
++		side := resolveRevOrFatal(t, dir, "side")
++		got, err := repo.FirstParentsNotIn(m3, m1)
++		if want := map[string]string{m3: m2, m2: merge, merge: m1, side: root}; err != nil || !maps.Equal(got, want) {
++			t.Errorf("FirstParentsNotIn(m3, m1) = (%v, %v); want (%v, nil)", got, err, want)
++		}
++		orphan := strings.TrimSpace(gitkit.Git(t, dir, "commit-tree", "-m", "orphan", m3+"^{tree}"))
++		got, err = repo.FirstParentsNotIn(orphan, m3)
++		if want := map[string]string{orphan: ""}; err != nil || !maps.Equal(got, want) {
++			t.Errorf("FirstParentsNotIn(orphan, m3) = (%v, %v); want (%v, nil)", got, err, want)
++		}
++	})
++
+ 	t.Run("PathCommits", func(t *testing.T) {
+ 		t.Parallel()
+ 		tests := []struct {
+-			name string
+-			path string
+-			want []string
++			name  string
++			path  string
++			limit int
++			floor string
++			want  []string
+ 		}{
+-			{"AFileTakesTheMergeAndTheDeletion_NotTheSideCommit", "dir/b.txt", []string{m3, m2, merge}},
+-			{"ADirectoryCountsTheChangesUnderIt", "dir", []string{m3, m2, merge}},
+-			{"TheRootCommitChangesEveryPathItHolds", "a.txt", []string{root}},
+-			{"AGlobIsMatchedLiterally", "*.txt", nil},
+-			{"ANeverTouchedPathHasNone", "never.txt", nil},
++			{"AFileTakesTheMergeAndTheDeletion_NotTheSideCommit", "dir/b.txt", 0, "", []string{m3, m2, merge}},
++			{"ADirectoryCountsTheChangesUnderIt", "dir", 0, "", []string{m3, m2, merge}},
++			{"TheRootCommitChangesEveryPathItHolds", "a.txt", 0, "", []string{root}},
++			{"AGlobIsMatchedLiterally", "*.txt", 0, "", nil},
++			{"ANeverTouchedPathHasNone", "never.txt", 0, "", nil},
++			{"ALimitKeepsTheNewest", "dir/b.txt", 2, "", []string{m3, m2}},
++			{"AFloorLeavesOutItselfAndEveryOlderCommit", "dir/b.txt", 0, merge, []string{m3, m2}},
+ 		}
+ 		for _, tt := range tests {
+ 			t.Run(tt.name, func(t *testing.T) {
+ 				t.Parallel()
+-				got, err := repo.FirstParentPathCommits(m3, tt.path)
++				got, err := repo.FirstParentPathCommits(m3, tt.path, tt.limit, tt.floor)
+ 				if err != nil || !slices.Equal(got, tt.want) {
+-					t.Errorf("FirstParentPathCommits(m3, %q) = (%v, %v); want (%v, nil)", tt.path, got, err, tt.want)
++					t.Errorf("FirstParentPathCommits(m3, %q, %d, %q) = (%v, %v); want (%v, nil)", tt.path, tt.limit, tt.floor, got, err, tt.want)
+ 				}
+ 			})
+ 		}
+@@ -164,7 +183,7 @@ func TestFirstParentReads(t *testing.T) {
+ 		gitkit.Git(t, signedDir, "commit", "-S", "-m", "signed\n\nKey: signed")
+ 		tip := resolveRevOrFatal(t, signedDir, "HEAD")
+ 
+-		got, err := signedRepo.FirstParentPathCommits(tip, "a.txt")
++		got, err := signedRepo.FirstParentPathCommits(tip, "a.txt", 0, "")
+ 		if want := []string{tip}; err != nil || !slices.Equal(got, want) {
+ 			t.Errorf("FirstParentPathCommits(tip, a.txt) = (%q, %v); want (%q, nil)", got, err, want)
+ 		}
+@@ -184,7 +203,7 @@ func TestFirstParentReads(t *testing.T) {
+ 		if _, err := repo.FirstParentSHAs(tip); !errors.Is(err, gitrepo.ErrInvalidSHA) {
+ 			t.Errorf("FirstParentSHAs(%q) error = %v; want ErrInvalidSHA", tip, err)
+ 		}
+-		if _, err := repo.FirstParentPathCommits(tip, "a.txt"); !errors.Is(err, gitrepo.ErrInvalidSHA) {
++		if _, err := repo.FirstParentPathCommits(tip, "a.txt", 0, ""); !errors.Is(err, gitrepo.ErrInvalidSHA) {
+ 			t.Errorf("FirstParentPathCommits(%q) error = %v; want ErrInvalidSHA", tip, err)
+ 		}
+ 		if _, err := repo.FirstParentMessagesContaining(tip, "Key:"); !errors.Is(err, gitrepo.ErrInvalidSHA) {
