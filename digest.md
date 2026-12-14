@@ -1,7 +1,21 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T13:27:22Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T13:27:25Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## triage-intake-note-quiet
+
+- 12-14 13:27 landing by ly:DOBBY: triage-intake-note-quiet: landed as d9c0253a0f76
+- 12-14 13:08 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-14 13:08 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-14 13:08 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-14 13:08 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter: F2 is settled by the board entry's dated operator line (a note a run files is triaged at once; only the intake agent, a driver run or another burst filer waits). Ruled in scope: narrow FiledByRun/FilerInFlight to a filer task whose run profile is driver (runprofile.DriverProfile), so an ordinary run's note goes at once under immediate. F1 resolved; no open BLOCKING finding.
+- 12-14 12:42 run-start by ly:DOBBY: started the run's first pass
+- 12-14 10:56 board-write by ly:orch: changed T4 triage-intake-note-quiet: released, status draft → none, because release-draft at full: task from note triage-intake-note-quiet
+- 12-14 10:56 board-write by ly:orch: changed T4 triage-intake-note-quiet: depends_on, because triage line: shares the board label with fabric-pull-spins-after-rev-list
+- 12-14 10:56 board-write by ly:triage: changed T4 triage-intake-note-quiet: handle E3 → T4, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: note triage-intake-note-quiet alone in its package group, so a darn task of its own with profile light
+- 12-14 10:55 board-write by ly:orch: changed E3 triage-intake-note-quiet: body, brief, handle B1 → E3, labels, title
+- 12-14 10:49 board-write by ly:orch: created B1 triage-intake-note-quiet (note)
 
 ## hub-view-frame
 
@@ -57,19 +71,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 13:10 board-write by operator: removed T19 machine-setup-install
 - 12-14 12:47 run-start by ly:DOBBY: started the run's first pass
 - 12-14 12:47 run-start by ly:DOBBY: started the run's first pass
-
-## triage-intake-note-quiet
-
-- 12-14 13:08 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-14 13:08 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-14 13:08 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-14 13:08 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter: F2 is settled by the board entry's dated operator line (a note a run files is triaged at once; only the intake agent, a driver run or another burst filer waits). Ruled in scope: narrow FiledByRun/FilerInFlight to a filer task whose run profile is driver (runprofile.DriverProfile), so an ordinary run's note goes at once under immediate. F1 resolved; no open BLOCKING finding.
-- 12-14 12:42 run-start by ly:DOBBY: started the run's first pass
-- 12-14 10:56 board-write by ly:orch: changed T4 triage-intake-note-quiet: released, status draft → none, because release-draft at full: task from note triage-intake-note-quiet
-- 12-14 10:56 board-write by ly:orch: changed T4 triage-intake-note-quiet: depends_on, because triage line: shares the board label with fabric-pull-spins-after-rev-list
-- 12-14 10:56 board-write by ly:triage: changed T4 triage-intake-note-quiet: handle E3 → T4, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: note triage-intake-note-quiet alone in its package group, so a darn task of its own with profile light
-- 12-14 10:55 board-write by ly:orch: changed E3 triage-intake-note-quiet: body, brief, handle B1 → E3, labels, title
-- 12-14 10:49 board-write by ly:orch: created B1 triage-intake-note-quiet (note)
 
 ## machine-setup-report
 
