@@ -1,6 +1,6 @@
 # Help a new machine install what lym and its hubs need
 
-`machine-setup-helper` · Note · sketch, cli, tools
+`machine-setup-helper` · Task · sketch, cli, tools
 
 Decision record: [Sketch](decision-machine-setup-helper.md)
 
