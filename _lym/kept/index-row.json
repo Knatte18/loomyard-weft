@@ -1,0 +1,16 @@
+{
+  "slug": "lym-farm-serve",
+  "handle": "T2",
+  "title": "Serve the gate farm from lym itself and retire lymfarm",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "ea21839df9dce27b1de8eb2ea51eb1a417dd2314",
+  "landing_time": "2026-12-14T16:34:19Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
