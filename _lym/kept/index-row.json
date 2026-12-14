@@ -1,0 +1,16 @@
+{
+  "slug": "tent-git-host-ru-followup-b52338",
+  "handle": "T1",
+  "title": "Name the ungated executors in PATTERN-fabric-boundary",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "db3364b5e2d54efecc639d57d9f70938d925ff06",
+  "landing_time": "2026-12-14T08:35:36Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
