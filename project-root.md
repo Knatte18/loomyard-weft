@@ -10,37 +10,32 @@ Autonomy **full** · Triage cadence **immediate** · Triage types **bug,enhancem
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
 
-## Running (3)
+## Running (4)
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T1 | **fabric pull spins minutes in process after the Bolt rev-list, holding the board lock** | [`fabric-pull-spins-after-rev-list`](design-fabric-pull-spins-after-rev-list.md) | darn · solid | Code-Burler-Fix | neve | `B [2]` | 2h<br>2h | fabric, git, board |
-| T8 | **Help a new machine install what lym and its hubs need**<br>• Find and install missing prerequisites | [`machine-setup-helper`](design-machine-setup-helper.md) | motif · light | Discussion-Burler-Review | neve | `A [1]` | 45m<br>44m | cli, tools |
+| T3 | **Fork git audit halts a run over a probe in a throwaway repository under .scratch** | [`fork-audit-git-dir-probe`](design-fork-audit-git-dir-probe.md) | darn · light | starting · Worktree-Create | neve |  | 4m<br>3m | burler |
+| T8 | **Help a new machine install what lym and its hubs need**<br>• Find and install missing prerequisites | [`machine-setup-helper`](design-machine-setup-helper.md) | motif · light | Discussion-Burler-Review | neve | `A [1]` | 46m<br>45m | cli, tools |
 | T10 | **Deploy each lym build from Neve to every linked machine**<br>• Two machines with different lym builds swap the farm binary back and forth | [`farm-two-machine-builds`](design-farm-two-machine-builds.md) | motif · light | Discussion-Write | neve | `B [2]` | 32m<br>18m | farm, gate |
-
-## Ready (1)
-
-| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | **Fork git audit halts a run over a probe in a throwaway repository under .scratch** | [`fork-audit-git-dir-probe`](design-fork-audit-git-dir-probe.md) | darn · light |  | 1 |  | 4m<br>3m | burler |
 
 ## Layer A (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **Triage an intake pass notes together once the pass ends**<br>• Intake notes wait for the pass to end, then go to triage as one line at once | [`triage-intake-note-quiet`](design-triage-intake-note-quiet.md) | darn · light | T1 |  |  | 1h<br>53m | board, dobby |
+| T4 | **Triage an intake pass notes together once the pass ends**<br>• Intake notes wait for the pass to end, then go to triage as one line at once | [`triage-intake-note-quiet`](design-triage-intake-note-quiet.md) | darn · light | T1 |  |  | 1h<br>54m | board, dobby |
 
 ## Layer B (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T5 | **Show every hub on the machine in one view**<br>• Runs, halts and operator waits across the machine hubs | [`all-hubs-view`](design-all-hubs-view.md) | motif · light | T1<br>T4 |  |  | 45m<br>45m | board, orch |
+| T5 | **Show every hub on the machine in one view**<br>• Runs, halts and operator waits across the machine hubs | [`all-hubs-view`](design-all-hubs-view.md) | motif · light | T1<br>T4 |  |  | 46m<br>45m | board, orch |
 
 ## Layer C (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T9 | **Let the dobby file a recurring task each period**<br>• Support only, no recurring task filed | [`dobby-recurring-tasks`](design-dobby-recurring-tasks.md) | darn · light | T1<br>T4<br>T5 |  |  | 45m<br>44m | dobby, board |
+| T9 | **Let the dobby file a recurring task each period**<br>• Support only, no recurring task filed | [`dobby-recurring-tasks`](design-dobby-recurring-tasks.md) | darn · light | T1<br>T4<br>T5 |  |  | 46m<br>44m | dobby, board |
 
 ## Layer D (1)
 
@@ -59,9 +54,9 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T13 | **Farm tier1 gate kills the cmd/lym test binary at the memory limit** | [`farm-tier1-cmd-lym-oom`](design-farm-tier1-cmd-lym-oom.md) | darn · light | T10<br>T11<br>T12 |  |  | 3m<br>1m | farm, gate, dotnet |
-| T15 | **Prescribed research follow-up slug exceeds the board's 32-character limit** | [`followup-slug-over-limit`](design-followup-slug-over-limit.md) | darn · light | T1<br>T4<br>T5<br>T9<br>T11<br>T14 |  |  | 3m<br>1m | darn, stencil, board |
-| T17 | **Review round asks for a build that a later decision ruling rejected** | [`review-misses-later-ruling`](design-review-misses-later-ruling.md) | darn · light | T3<br>T14 |  |  | 3m<br>0m | burler, loom |
+| T13 | **Farm tier1 gate kills the cmd/lym test binary at the memory limit** | [`farm-tier1-cmd-lym-oom`](design-farm-tier1-cmd-lym-oom.md) | darn · light | T10<br>T11<br>T12 |  |  | 4m<br>1m | farm, gate, dotnet |
+| T15 | **Prescribed research follow-up slug exceeds the board's 32-character limit** | [`followup-slug-over-limit`](design-followup-slug-over-limit.md) | darn · light | T1<br>T4<br>T5<br>T9<br>T11<br>T14 |  |  | 4m<br>1m | darn, stencil, board |
+| T17 | **Review round asks for a build that a later decision ruling rejected** | [`review-misses-later-ruling`](design-review-misses-later-ruling.md) | darn · light | T3<br>T14 |  |  | 3m<br>1m | burler, loom |
 
 ## Layer G (1)
 
@@ -92,7 +87,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| F4 |  | **Let approved lym machines trade work, the gate farm among it**<br>• Every machine lym runs on can serve as a peer farm for machines it has approved, within limits it sets | [`lym-peer-mesh`](design-lym-peer-mesh.md) |  | 2h<br>19m | farm, creel |
+| F4 |  | **Let approved lym machines trade work, the gate farm among it**<br>• Every machine lym runs on can serve as a peer farm for machines it has approved, within limits it sets | [`lym-peer-mesh`](design-lym-peer-mesh.md) |  | 2h<br>20m | farm, creel |
 
 ## Done (1)
 
