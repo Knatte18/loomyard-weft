@@ -1,0 +1,27 @@
+{
+  "verdict": "resume",
+  "reason": "Round 1 escalated at cause decision on F6 alone. F1, the only BLOCKING finding, is closed: the verifier confirmed commit 0834b225c, and the live gate is not red.\nF6 asks how D11's A5 acceptance criterion is covered. I ruled it, because neither the board entry nor the record settles it.\nOption (b) needs a test-support writer of the pull-request record that viewcli's test can reach. PATTERN-github-auth lets internal/pullrequest be imported only by the PR-Review, Finalize, beam pr/ready and pair-teardown packages, \"with the wiring and the test fakes that serve them\". viewcli is not one of those, so (b) needs a change to the pattern, which is outside this run.\nOption (a) keeps the task within its goal. landingshed's TestReadPullRequestFacts reads records that pullrequest's own writer wrote, and hubview's TestInboxPanel renders the A5 item. Both run at tier 0 with no GitHub client.\nThe gap left is viewcli's readPullRequest glue: its PR-Review gate and record paths. A board note follows that up.\nI chose continue over accept although F6 leaves no fixer work. The judge's verdict for the round is CONTINUE because of the gating MEDIUM design findings F2, F3 and F5. The fixer then changed F2 through F14, several of them in a different way than the review proposed. No reviewer has checked those fixes yet, and round 2's focus is already written for them. Round 1 is below the hard cap.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling continue hub-view-now --why \"Arbiter ruling F6: accept the split A5 coverage (landingshed TestReadPullRequestFacts over records pullrequest.WriteRecord writes, plus hubview TestInboxPanel); PATTERN-github-auth bars a test-support writer serving viewcli, so viewcli's readPullRequest glue stays untested and a board note follows up. Continue, not accept: the round's judge verdict is CONTINUE on gating MEDIUM design findings F2, F3 and F5, whose fixes (several fixed differently) no reviewer has yet checked; F1 is verified closed.\""
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/hub-view-now/_lym/shed/hub-view-now/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/hub-view-now/_lym/shed/hub-view-now/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step hub-view-now --until-stop --arbiter-attempt 1",
+  "rulings": [
+    {
+      "finding": "F6",
+      "call": "Accept the split coverage (a): landingshed's TestReadPullRequestFacts over records pullrequest.WriteRecord writes, plus hubview's TestInboxPanel rendering the A5 item, together meet D11's A5 criterion; no viewcli test seeds a pull-request record, since PATTERN-github-auth bars a writer serving viewcli.",
+      "follow_up": {
+        "title": "Test viewcli's A5 pull-request read end to end",
+        "body": "No test runs internal/viewcli/runs.go readPullRequest. Its PR-Review gate, its AwaitsWord filter and its record paths are untested, because pullrequest.WriteRecord is the record's only writer and PATTERN-github-auth bars viewcli, tests included, from importing internal/pullrequest. Closing the gap first needs a decision on the pattern: either a test-support writer of the run's pull-request record that a view test may reach, or a landingshed export of one. A test can then seed a run at PR-Review in TestListHubs and assert its A5 line on the inbox panel.",
+        "labels": [
+          "landing"
+        ]
+      }
+    }
+  ]
+}
