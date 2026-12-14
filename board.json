@@ -486,10 +486,10 @@
     },
     {
       "id": 2818,
-      "handle": "B1",
+      "handle": "T3",
       "slug": "fork-audit-git-dir-probe",
       "title": "Fork git audit halts a run over a probe in a throwaway repository under .scratch",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "bug",
         "burler"
@@ -497,12 +497,15 @@
       "issues": [
         461
       ],
+      "recipe": "darn",
       "depends_on": [],
       "isolated": false,
       "brief": "",
-      "body": "Imported from [issue #461](https://github.com/Knatte18/loomyard/issues/461).\n\n**What happened.** A run halted `failed` at `Plan-Burler-Fix` (anomaly `producer-hard-failure`).\nThe fixer fork probed git behaviour in a throwaway repository it created under `.scratch/`, addressing it through shell variables (`git -C $d ...`, `git --git-dir=$a ...`).\nThe audit reported:\n\n```\nburler: twill fixer fork ran a git-mutating command (...), counted as a state-changing git command outside every repository the fork created, run in a directory the audit cannot resolve, after --git-dir, --work-tree, a bare cd or cd - — a fork must never run a state-mutating git command that may change a repository it did not create; way forward: inspect the target's working tree, HEAD, branches, tags and remotes for what the fork changed, undo it, and resume the run\n```\n\nThe command's opening was `d=.scratch/gitcheck-fix-claims; git init -q $d; git -C $d ... commit -q --allow-empty -m one`, and it later ran `a=$d/.git; git --git-dir=$a reset --soft HEAD~1`.\n\n**Why it is abnormal.** Agents are told that a throwaway repository under `.scratch/` for checking git behaviour is allowed.\nThe audit could not resolve a variable assigned in the same command, so an allowed probe ended the row.\n\n**What to do.** Resolve literal assignments made earlier in the same command in the fork audit, or refuse the command before it runs with a message naming the literal-path form, instead of halting the run afterwards.\n\nProvenance: tent-git-shim-broker/loom-halt-2.md\n",
+      "body": "Imported from [issue #461](https://github.com/Knatte18/loomyard/issues/461).\n\n## Problem\n\nA `Plan-Burler-Fix` run halted `failed` (`producer-hard-failure`) because the burler fork audit counted a probe\nin a throwaway repository under `.scratch/` as a git write outside every repository the fork created.\nThe command set `d=.scratch/gitcheck-fix-claims`, ran `git init -q $d` and `git -C $d ... commit`,\nand later set `a=$d/.git` and ran `git --git-dir=$a reset --soft HEAD~1`.\n\n## State on main\n\n- `9128f0e55` resolves variables set in the same command, which covers the `git -C $d` calls.\n- A call with `--git-dir` or `--work-tree` still counts whatever it names:\n  see `parseGitInvocation` and `gitRepositoryOptions` in `internal/burlerengine/cluster.go`.\n  So `git --git-dir=$a reset` on a repository the fork created still fails the round.\n\n## What to build\n\nClose the `--git-dir` gap, by one of:\n\n- resolve the path `--git-dir` and `--work-tree` name, and let the call pass when every repository and working tree\n  it can reach is one the fork created; an unresolvable path still counts, or\n- keep them counting, and state the allowed form (`git -C \u003cdir\u003e`) in the fork prompts\n  `contracts/stencils/burler/burler-cluster-fan.md` and `contracts/stencils/burler/burler-fix-self-check.md`\n  and in the audit's error.\n\nProvenance: tent-git-shim-broker/loom-halt-2.md\n",
+      "status": "draft",
       "created": "2026-12-14T11:46:09Z",
-      "revised": "2026-12-14T11:46:09Z"
+      "revised": "2026-12-14T11:46:42Z",
+      "profile": "light"
     },
     {
       "id": 2819,
@@ -610,6 +613,28 @@
       "body": "Imported from [issue #456](https://github.com/Knatte18/loomyard/issues/456).\n\n**What happened.** \"The research follow-up note's prescribed slug, the task slug with `-decisions`, is 35 characters and the board refuses slugs over 32\", so the agent filed the note under a slug of its own choosing.\n\n**Why it is abnormal.** lym's instructions prescribe a slug that lym's board refuses whenever the task slug is long, and whatever looks the note up by the prescribed slug will not find it.\n\n**What to do.** Make the prescribed follow-up slug fit the limit (shorten the suffix or define a truncation), or cap task slugs so the suffixed form always fits.\n\nProvenance: farm-tier2-after-throttle/Darn-Write.md\n",
       "created": "2026-12-14T11:46:36Z",
       "revised": "2026-12-14T11:46:36Z"
+    },
+    {
+      "id": 2824,
+      "handle": "E5",
+      "slug": "scoping-whole-tree-tier2",
+      "title": "Entry scoping accepts a whole-tree tier2 call that the gate refuses a run agent",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "board",
+        "gate",
+        "darn"
+      ],
+      "issues": [
+        455
+      ],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "Imported from [issue #455](https://github.com/Knatte18/loomyard/issues/455).\n\n**What happened.** A task's Method asked the darn writer to run `lym gate test --tier 2 --host farm ./...` three times.\nThe gate refuses a run agent's tier2 call that names no package, so the Method could not run as written.\nThe parent replaced it with reading other runs' records, \"which cost a wait of more than eleven hours for a single qualifying run.\"\n\n**Why it is abnormal.** The task was scoped and started with a step its own agents are never allowed to take.\n\n**What to do.** Check at entry scoping for whole-tree tmux-tier calls asked of a run agent, and refuse or reroute them there.\n\nProvenance: farm-tier2-after-throttle/Darn-Write.md\n",
+      "created": "2026-12-14T11:46:41Z",
+      "revised": "2026-12-14T11:46:41Z"
     }
   ],
   "prime_owner": "neve",

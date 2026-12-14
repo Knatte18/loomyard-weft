@@ -1,22 +1,31 @@
 # Fork git audit halts a run over a probe in a throwaway repository under .scratch
 
-`fork-audit-git-dir-probe` · Note · bug, burler
+`fork-audit-git-dir-probe` · Task · bug, burler · draft
 
 Imported from [issue #461](https://github.com/Knatte18/loomyard/issues/461).
 
-**What happened.** A run halted `failed` at `Plan-Burler-Fix` (anomaly `producer-hard-failure`).
-The fixer fork probed git behaviour in a throwaway repository it created under `.scratch/`, addressing it through shell variables (`git -C $d ...`, `git --git-dir=$a ...`).
-The audit reported:
+## Problem
 
-```
-burler: twill fixer fork ran a git-mutating command (...), counted as a state-changing git command outside every repository the fork created, run in a directory the audit cannot resolve, after --git-dir, --work-tree, a bare cd or cd - — a fork must never run a state-mutating git command that may change a repository it did not create; way forward: inspect the target's working tree, HEAD, branches, tags and remotes for what the fork changed, undo it, and resume the run
-```
+A `Plan-Burler-Fix` run halted `failed` (`producer-hard-failure`) because the burler fork audit counted a probe
+in a throwaway repository under `.scratch/` as a git write outside every repository the fork created.
+The command set `d=.scratch/gitcheck-fix-claims`, ran `git init -q $d` and `git -C $d ... commit`,
+and later set `a=$d/.git` and ran `git --git-dir=$a reset --soft HEAD~1`.
 
-The command's opening was `d=.scratch/gitcheck-fix-claims; git init -q $d; git -C $d ... commit -q --allow-empty -m one`, and it later ran `a=$d/.git; git --git-dir=$a reset --soft HEAD~1`.
+## State on main
 
-**Why it is abnormal.** Agents are told that a throwaway repository under `.scratch/` for checking git behaviour is allowed.
-The audit could not resolve a variable assigned in the same command, so an allowed probe ended the row.
+- `9128f0e55` resolves variables set in the same command, which covers the `git -C $d` calls.
+- A call with `--git-dir` or `--work-tree` still counts whatever it names:
+  see `parseGitInvocation` and `gitRepositoryOptions` in `internal/burlerengine/cluster.go`.
+  So `git --git-dir=$a reset` on a repository the fork created still fails the round.
 
-**What to do.** Resolve literal assignments made earlier in the same command in the fork audit, or refuse the command before it runs with a message naming the literal-path form, instead of halting the run afterwards.
+## What to build
+
+Close the `--git-dir` gap, by one of:
+
+- resolve the path `--git-dir` and `--work-tree` name, and let the call pass when every repository and working tree
+  it can reach is one the fork created; an unresolvable path still counts, or
+- keep them counting, and state the allowed form (`git -C <dir>`) in the fork prompts
+  `contracts/stencils/burler/burler-cluster-fan.md` and `contracts/stencils/burler/burler-fix-self-check.md`
+  and in the audit's error.
 
 Provenance: tent-git-shim-broker/loom-halt-2.md
