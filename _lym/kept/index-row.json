@@ -1,0 +1,18 @@
+{
+  "slug": "dobby-recurring-tasks",
+  "handle": "T9",
+  "title": "Let the dobby file a recurring task each period",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "f903fedf904b9cb8ca3e9dcdd1b1a37e55e346ed",
+  "landing_time": "2026-12-14T14:17:37Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
