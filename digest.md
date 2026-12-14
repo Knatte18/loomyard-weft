@@ -3,8 +3,9 @@
 The important events of the 24 hours up to 2026-12-14T17:19:48Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## farm-release-swap
+## T10 farm-release-swap
 
+- 12-14 17:19 board-write by operator: replaced the decision record of T10 farm-release-swap
 - 12-14 17:19 settle by ly:orch: decision add: The farm runs lym, not lymfarm, because The record predates lym-farm-serve's landing, which removed the lymfarm binary the record names.
 - 12-14 17:19 board-write by operator: changed T10 farm-release-swap: record_body_sha256; replaced the decision record of T10 farm-release-swap
 - 12-14 17:19 settle by ly:orch: decision add: Shorter PATTERN-lym-release line, because PATTERN.md has about 171 bytes of headroom, which the record's line with its link overruns; the rule fits about 100 bytes of text and loses nothing the background file does not hold.
