@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T10:56:23Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T10:56:30Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T4 triage-intake-note-quiet
+
+- 12-14 10:56 board-write by ly:orch: changed T4 triage-intake-note-quiet: depends_on, because triage line: shares the board label with fabric-pull-spins-after-rev-list
+- 12-14 10:56 board-write by ly:triage: changed T4 triage-intake-note-quiet: handle E3 → T4, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: note triage-intake-note-quiet alone in its package group, so a darn task of its own with profile light
+- 12-14 10:55 board-write by ly:orch: changed E3 triage-intake-note-quiet: body, brief, handle B1 → E3, labels, title
+- 12-14 10:49 board-write by ly:orch: created B1 triage-intake-note-quiet (note)
 
 ## U1 kwinplace-retile-trial
 
@@ -14,12 +21,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-14 10:56 board-write by ly:triage: changed E2 hub-view-farm-state: triage_skip, because triage agent: note hub-view-farm-state has nothing to build until the hub view is built (skip rule: not for now)
 - 12-13 19:52 board-write by ly:orch: renamed board-page-farm-state to hub-view-farm-state
-
-## T4 triage-intake-note-quiet
-
-- 12-14 10:56 board-write by ly:triage: changed T4 triage-intake-note-quiet: handle E3 → T4, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: note triage-intake-note-quiet alone in its package group, so a darn task of its own with profile light
-- 12-14 10:55 board-write by ly:orch: changed E3 triage-intake-note-quiet: body, brief, handle B1 → E3, labels, title
-- 12-14 10:49 board-write by ly:orch: created B1 triage-intake-note-quiet (note)
 
 ## E3 triage-drop-immediate
 
