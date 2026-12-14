@@ -1,0 +1,22 @@
+# Relevant files
+
+- `docs/design/gui/spec.md` — the frame, panels, actions and smallest sizes the view builds
+- `docs/research/gui-contents-research.md` — item ids, data sources per item and the stack's hard spots
+- `internal/boardserve/doc.go` — the board server's routes, checks, writes and lifecycle that the view takes over
+- `internal/hubregistry/doc.go` — the machine record of hubs the view reads every hub from
+- `internal/hubregistry/hubregistry.go` `Records.Live` — lists the live hubs
+- `internal/gateslot/pool.go` `Holder` — slot holder record: worktree, tier, gate key, start
+- `internal/gateslot/runlog.go` `RunRecord` — ended tier-run record: host, start, end, outcome
+- `internal/farmwire/runmessages.go` `QueueHolder`, `QueueReport` — farm holders with expected seconds
+- `internal/farmlisten/doc.go` — the listener state record holding farm connection and active runs
+- `internal/gatecli/farmthrottle.go` `FarmBarLine`, `farmBarText`, `throttleEnd` — reed's farm field and the throttle state
+- `internal/beamcli/autonomytoggle.go` `setAutonomy` — child-process config write the view's switches follow
+- `internal/runfsm/state.go` `Derive` — run state per run
+- `internal/stopclass/stopclass.go` `Settle` — who settles a halt at an autonomy level
+- `internal/boardengine/viewer.go` `ViewerPage` — the embedded board page the Board layout replaces
+- `internal/boardengine/render.go` — writes the static board.html and board-data.js that stay
+- `internal/shuttleengine/config.go` — the `shuttle.tenting` key the tenting switch writes
+- `internal/selfexec/binary.go` `LymBinary` — names the lym binary for child processes
+- `internal/agentname/agentname.go` `StrandNameEnv` — the session variable D9's children run without
+- `internal/loomcli/parentreview.go` `parentAnswerCallerRefusal` — admits the operator's unnamed shell as a caller
+- `internal/loomcli/decisioncmd.go` — `--by operator` and the callers decision add admits
