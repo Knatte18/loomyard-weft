@@ -22,8 +22,8 @@
 - `internal/gatecli#farmStartFromHost`
 - `internal/gatecli/doc.go`
 - `plan:internal/farmlisten#hub.report`
-- `plan:internal/farmwire#FrameRepin`
-- `plan:internal/farmwire#Repin`
+- `internal/farmwire#FrameRepin`
+- `internal/farmwire#Repin`
 
 **After:**
 - `2-listener-reports-and-pushes`

@@ -45,9 +45,9 @@
 - `plan:internal/farmserve#releaseStore.hello`
 - `plan:internal/farmserve#keepsPrevious`
 - `plan:internal/farmserve#updateRecord.refuseRelease`
-- `plan:internal/farmwire#ReleasePush`
-- `plan:internal/farmwire#FrameReleasePush`
-- `plan:internal/farmwire#FrameReleasePushChunk`
+- `internal/farmwire#ReleasePush`
+- `internal/farmwire#FrameReleasePush`
+- `internal/farmwire#FrameReleasePushChunk`
 - `plan:internal/testkit/releasekit#Release`
 - `plan:internal/testkit/releasekit#Hold`
 - `plan:internal/testkit/releasekit#Machine`

@@ -1,0 +1,361 @@
+{
+  "runGuid": "60ae0dd5a9d4ccee573c48bc4949ead0",
+  "planRecordsCommit": "60aaea8b1113015ba0a8f7b97820e0625d442340",
+  "planFingerprint": "c5c573994bbe8f7de0c3d0e93a9fb684ac64b4463d9c9bd823597255f0181e28",
+  "planFileHashes": {
+    "00-overview.md": "b8724cb73781cfb2fbf173f81321293b945cb4f8dc67478774c2db1e2417497e",
+    "01-release-wire-names.md": "8adcb5211024eecdcd2d94cd008558f54fc491aa3aecb58a39f68f4efbe5945e",
+    "02-listener-reports-and-pushes.md": "88e530fc68ec492dbe6d1623eedf257c54b2c5be6d01a68c786d3f9162dd070c",
+    "03-farm-pin-and-records.md": "dd1c0f6fecf94be3cdaf07066dff83204e44002767528a8947e2a338de74980b",
+    "04-farm-takes-pushed-release.md": "1f70d93c2a2a8ec1172cf11458540dfc8afa80e4ce2aff81790e2e1704c5a12d",
+    "05-farm-offers-release.md": "bc41baae5aa953df4be58fc3831d902c69456d46a622b28b866919244bc9441b",
+    "06-start-script-keeps-release.md": "74abb042a1330a4b5621e650367c7177407ffa2b78f2c1746e3d053fc725d34e",
+    "07-repin-from-start.md": "3172872dcfd2613850fca77f3390a176579998d5591475b4dd30cce588ee395b",
+    "08-release-docs-and-pattern.md": "e98181330f8001513635f572a87e8870a6529e3468f86551f6c8095f2af64c6c"
+  },
+  "planOverviewFrameHash": "1aa7c018ec8d0bce3a7418f27e7c72b4de85c1576bd0509de639a707eded505c",
+  "partition": [
+    {
+      "cards": [
+        "01-release-wire-names"
+      ],
+      "profile": "dag",
+      "estimate": 146618,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 1,
+        "startup": 78600,
+        "read_union": 11252,
+        "cards": [
+          {
+            "card": 1,
+            "card_text": 876,
+            "reads": {
+              "file:internal/farmwire/doc.go": 1860,
+              "file:internal/lymdirs/doc.go": 516,
+              "package:internal/farmwire": 2000,
+              "package:internal/lymdirs": 2000,
+              "tests:internal/farmwire": 2000,
+              "tests:internal/lymdirs": 2000
+            },
+            "messages": 8.100000000000001,
+            "written": 56766.00000000001
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "02-listener-reports-and-pushes"
+      ],
+      "profile": "dag",
+      "estimate": 243236,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 2,
+        "startup": 78600,
+        "read_union": 35756,
+        "cards": [
+          {
+            "card": 2,
+            "card_text": 2196,
+            "reads": {
+              "file:internal/farmlisten/doc.go": 2676,
+              "file:internal/gatecli/doc.go": 10884,
+              "package:internal/farmlisten": 2000,
+              "package:internal/farmserve": 2000,
+              "package:internal/gatecli": 2000,
+              "package:internal/lymrelease": 2000,
+              "package:internal/testkit/releasekit": 2000,
+              "tests:internal/farmlisten": 2000,
+              "tests:internal/farmserve": 2000,
+              "tests:internal/gatecli": 2000,
+              "tests:internal/lymrelease": 2000,
+              "tests:internal/testkit/releasekit": 2000
+            },
+            "messages": 18.36,
+            "written": 128880
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "03-farm-pin-and-records"
+      ],
+      "profile": "dag",
+      "estimate": 179596,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 3,
+        "startup": 78600,
+        "read_union": 9976,
+        "cards": [
+          {
+            "card": 3,
+            "card_text": 1596,
+            "reads": {
+              "file:internal/farmserve/doc.go": 4380,
+              "package:internal/farmserve": 2000,
+              "tests:internal/farmserve": 2000
+            },
+            "messages": 12.96,
+            "written": 91020
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "04-farm-takes-pushed-release"
+      ],
+      "profile": "dag",
+      "estimate": 176782,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 4,
+        "startup": 78600,
+        "read_union": 10432,
+        "cards": [
+          {
+            "card": 4,
+            "card_text": 2052,
+            "reads": {
+              "file:internal/farmserve/doc.go": 4380,
+              "package:internal/farmserve": 2000,
+              "tests:internal/farmserve": 2000
+            },
+            "messages": 12.420000000000002,
+            "written": 87750.00000000001
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "05-farm-offers-release",
+        "06-start-script-keeps-release"
+      ],
+      "profile": "dag",
+      "estimate": 181332,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 5,
+        "startup": 78600,
+        "read_union": 33036,
+        "cards": [
+          {
+            "card": 5,
+            "card_text": 1308,
+            "reads": {
+              "file:internal/farmserve/doc.go": 4380,
+              "package:internal/farmserve": 2000,
+              "tests:internal/farmserve": 2000
+            },
+            "messages": 4.86,
+            "written": 34842
+          },
+          {
+            "card": 6,
+            "card_text": 1320,
+            "reads": {
+              "file:internal/gatecli/doc.go": 10884,
+              "file:internal/gatecli/farmdoc.go": 3144,
+              "package:cmd/lym": 2000,
+              "package:internal/gatecli": 2000,
+              "tests:cmd/lym": 2000,
+              "tests:internal/gatecli": 2000
+            },
+            "messages": 4.86,
+            "written": 34854
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "07-repin-from-start"
+      ],
+      "profile": "dag",
+      "estimate": 146114,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 6,
+        "startup": 78600,
+        "read_union": 25616,
+        "cards": [
+          {
+            "card": 7,
+            "card_text": 912,
+            "reads": {
+              "file:internal/farmlisten/doc.go": 2676,
+              "file:internal/gatecli/doc.go": 10884,
+              "file:internal/gatecli/farmdoc.go": 3144,
+              "package:internal/farmlisten": 2000,
+              "package:internal/gatecli": 2000,
+              "tests:internal/farmlisten": 2000,
+              "tests:internal/gatecli": 2000
+            },
+            "messages": 5.94,
+            "written": 41898
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "08-release-docs-and-pattern"
+      ],
+      "profile": "dag",
+      "estimate": 160684,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 7,
+        "startup": 78600,
+        "read_union": 58948,
+        "cards": [
+          {
+            "card": 8,
+            "card_text": 780,
+            "reads": {
+              "file:PATTERN.md": 912,
+              "file:docs/gate-farm.md": 5748,
+              "file:docs/overview.md": 34500,
+              "file:internal/heddleengine/glossary-core.md": 300,
+              "file:internal/heddleengine/glossary.md": 708,
+              "package:.": 2000,
+              "package:docs": 2000,
+              "package:internal/heddleengine": 2000,
+              "package:pattern": 2000,
+              "tests:.": 2000,
+              "tests:docs": 2000,
+              "tests:internal/heddleengine": 2000,
+              "tests:pattern": 2000
+            },
+            "messages": 3.24,
+            "written": 23136
+          }
+        ]
+      }
+    }
+  ],
+  "batches": {
+    "1": {
+      "slug": "release-wire-names",
+      "cards": [
+        "01-release-wire-names"
+      ],
+      "cardHashes": {
+        "01-release-wire-names": "8adcb5211024eecdcd2d94cd008558f54fc491aa3aecb58a39f68f4efbe5945e"
+      },
+      "startSha": "0a5fbb8bc669069debf53d8d5d95cdf5e5ccd61b",
+      "kind": "strand",
+      "spawnedAt": "2026-12-14T18:08:37Z",
+      "begunAt": "2026-12-14T18:08:37Z",
+      "endedAt": "2026-12-14T18:12:22Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "01-release-wire-names",
+        "status": "done",
+        "head_sha": "2d8643c9b57769c34e33e6d0ed68d2bdcfdad6d0"
+      },
+      "cardShas": [
+        "2d8643c9b57769c34e33e6d0ed68d2bdcfdad6d0"
+      ]
+    }
+  },
+  "attempts": [
+    {
+      "batch": 1,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/farm-release-swap/_lym/weaver/reports/01-release-wire-names-a1.yaml",
+      "strandGuid": "1057f946d140a3c3971a04a7b2def8a5",
+      "strandName": "ly:farm-release-swap:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-14T18:08:37Z"
+    }
+  ],
+  "batchEnds": {
+    "1": "2d8643c9b57769c34e33e6d0ed68d2bdcfdad6d0"
+  },
+  "lastEnd": "2d8643c9b57769c34e33e6d0ed68d2bdcfdad6d0"
+}

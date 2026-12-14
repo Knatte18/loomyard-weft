@@ -1,0 +1,19 @@
+status: OK
+head_sha: 2d8643c9b57769c34e33e6d0ed68d2bdcfdad6d0
+journal: |
+  The names exist now: frames 21-24, ReleaseHeld, ReleasePush, Repin, ReleaseRefusal, the Hello's appended fields,
+  RefuseReleaseMode, RefusePreviousFlag, FarmPreviousReleaseDirName and FarmRepinMarkName.
+  internal/farmwire/doc.go already states that a farm setting Releases refuses every UpdateRequest; later cards build that behaviour.
+  The gate runs a comment lint over the diff (lym loom lint-comments --base <sha>) that rejects long or mid-sentence-wrapped comment lines.
+reads:
+  - path: internal/farmwire/messages.go
+    holds: "Frame type constants, the Hello and every message struct, the release ones included"
+  - path: internal/farmwire/pairing.go
+    lines: "16-60"
+    holds: "Start script constants: modes, mode flags, probe exit codes"
+  - path: internal/farmwire/doc.go
+    lines: "105-165"
+    holds: "Update, Release, Frozen messages and Start script sections"
+  - path: internal/lymdirs/dirs.go
+    lines: "520-560"
+    holds: "The farm install directory's file and directory names"

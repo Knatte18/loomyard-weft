@@ -18,9 +18,9 @@
 - `internal/gatecli#startScriptRig`
 - `internal/gatecli/doc.go`
 - `plan:internal/farmserve#RefuseStoredRelease`
-- `plan:internal/farmwire#RefuseReleaseMode`
-- `plan:internal/farmwire#RefusePreviousFlag`
-- `plan:internal/lymdirs#FarmPreviousReleaseDirName`
+- `internal/farmwire#RefuseReleaseMode`
+- `internal/farmwire#RefusePreviousFlag`
+- `internal/lymdirs#FarmPreviousReleaseDirName`
 - `plan:internal/testkit/releasekit#Signer`
 - `plan:internal/testkit/releasekit#Release`
 - `plan:internal/testkit/releasekit#Plugin`

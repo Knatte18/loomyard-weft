@@ -1,18 +1,18 @@
 # Card 1 — release-wire-names
 
 **Create:**
-- `plan:internal/farmwire#FrameReleaseHeld` -> `const FrameReleaseHeld FrameType = 21`
-- `plan:internal/farmwire#FrameReleasePush` -> `const FrameReleasePush FrameType = 22`
-- `plan:internal/farmwire#FrameReleasePushChunk` -> `const FrameReleasePushChunk FrameType = 23`
-- `plan:internal/farmwire#FrameRepin` -> `const FrameRepin FrameType = 24`
-- `plan:internal/farmwire#ReleaseHeld` -> `type ReleaseHeld struct`
-- `plan:internal/farmwire#ReleasePush` -> `type ReleasePush struct`
-- `plan:internal/farmwire#Repin` -> `type Repin struct`
-- `plan:internal/farmwire#ReleaseRefusal` -> `type ReleaseRefusal struct`
-- `plan:internal/farmwire#RefuseReleaseMode` -> `const RefuseReleaseMode = "refuse-release"`
-- `plan:internal/farmwire#RefusePreviousFlag` -> `const RefusePreviousFlag = "-previous"`
-- `plan:internal/lymdirs#FarmPreviousReleaseDirName` -> `const FarmPreviousReleaseDirName = "lym-release.previous"`
-- `plan:internal/lymdirs#FarmRepinMarkName` -> `const FarmRepinMarkName = "repin"`
+- `internal/farmwire#FrameReleaseHeld`
+- `internal/farmwire#FrameReleasePush`
+- `internal/farmwire#FrameReleasePushChunk`
+- `internal/farmwire#FrameRepin`
+- `internal/farmwire#ReleaseHeld`
+- `internal/farmwire#ReleasePush`
+- `internal/farmwire#Repin`
+- `internal/farmwire#ReleaseRefusal`
+- `internal/farmwire#RefuseReleaseMode`
+- `internal/farmwire#RefusePreviousFlag`
+- `internal/lymdirs#FarmPreviousReleaseDirName`
+- `internal/lymdirs#FarmRepinMarkName`
 
 **Extends:**
 - `internal/farmwire#Hello`

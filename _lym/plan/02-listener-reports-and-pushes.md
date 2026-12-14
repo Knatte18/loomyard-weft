@@ -58,14 +58,14 @@
 - `internal/testkit/llmkit#Claude`
 - `internal/gateslot#RequestFarmLease`
 - `internal/lymrelease#PluginInstalled`
-- `plan:internal/farmwire#FrameReleaseHeld`
-- `plan:internal/farmwire#FrameReleasePush`
-- `plan:internal/farmwire#FrameReleasePushChunk`
-- `plan:internal/farmwire#FrameRepin`
-- `plan:internal/farmwire#ReleaseHeld`
-- `plan:internal/farmwire#ReleasePush`
-- `plan:internal/farmwire#Repin`
-- `plan:internal/lymdirs#FarmRepinMarkName`
+- `internal/farmwire#FrameReleaseHeld`
+- `internal/farmwire#FrameReleasePush`
+- `internal/farmwire#FrameReleasePushChunk`
+- `internal/farmwire#FrameRepin`
+- `internal/farmwire#ReleaseHeld`
+- `internal/farmwire#ReleasePush`
+- `internal/farmwire#Repin`
+- `internal/lymdirs#FarmRepinMarkName`
 
 **After:**
 - `1-release-wire-names`
