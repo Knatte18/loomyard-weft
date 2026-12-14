@@ -26,6 +26,12 @@ The operator wants a sampler to start the work its brief sets out at once.
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-14): No test seam: the fix is stencil prose only
+
+Decision: The change rewrites the sampler stencil's Start and Working prose and samplerengine's doc comment; no Go behaviour changes, so it lands without a red-first test.
+
+Rationale: A test of the stencil's wording would pin prompt prose, which tests here never do.
+
 ## Constraints
 
 ## Auto-mode assumptions
