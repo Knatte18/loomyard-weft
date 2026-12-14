@@ -4,7 +4,7 @@
 
 Decision record: [Sketch](decision-farm-release-swap.md)
 
-Depends on: [`release-sign-install`](design-release-sign-install.md), [`tent-git-grants-drop`](design-tent-git-grants-drop.md)
+Depends on: [`release-sign-install`](design-release-sign-install.md), [`tent-git-grants-drop`](design-tent-git-grants-drop.md), [`release-trust-hand-steps`](design-release-trust-hand-steps.md)
 
 Filed from the Sketch `farm-two-machine-builds`.
 
