@@ -52,7 +52,7 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| F1 |  | **Route a tented session's records and board git writes through the broker**<br>• Close Bolt's common dir objects, refs and logs grants, the gap the code store's read-only grants leave | [`tent-records-git-via-broker`](design-tent-records-git-via-broker.md) |  |  | 7m<br>7m |  |
+| F1 |  | **Route a tented session's records and board git writes through the broker**<br>• Close Bolt's common dir objects, refs and logs grants, the gap the code store's read-only grants leave | [`tent-records-git-via-broker`](design-tent-records-git-via-broker.md) |  |  | 8m<br>8m |  |
 | F2 |  | **Run untented with tenting n/a on a machine without Landlock, and switch tenting in Reed** | [`tenting-na-without-landlock`](design-tenting-na-without-landlock.md) | T7 |  | 15h<br>15h | shuttle, reed |
 
 ## [P0 Root: entries under no project](project-root.md) (13)
@@ -64,7 +64,7 @@ Owner `neve`
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T1 | **fabric pull spins minutes in process after the Bolt rev-list, holding the board lock** | [`fabric-pull-spins-after-rev-list`](design-fabric-pull-spins-after-rev-list.md) | darn · solid | Code-Burler-Fix | neve | `B [2]` | 2h<br>2h | fabric, git, board |
-| T6 | **Count a bare git tag list as list-only in Burler** | [`burler-git-tag-list-mutating`](design-burler-git-tag-list-mutating.md) | darn · light | Code-Burler-Fix | neve | `B [2]` | 13m<br>13m | burler |
+| T6 | **Count a bare git tag list as list-only in Burler** | [`burler-git-tag-list-mutating`](design-burler-git-tag-list-mutating.md) | darn · light | Code-Bouncer | neve | `B [2]` | 13m<br>13m | burler |
 | T8 | **Help a new machine install what lym and its hubs need**<br>• Find and install missing prerequisites | [`machine-setup-helper`](design-machine-setup-helper.md) | motif · light | Discussion-Burler-Fix | neve | `B [2]` | 39m<br>38m | cli, tools |
 | T10 | **Deploy each lym build from Neve to every linked machine**<br>• Two machines with different lym builds swap the farm binary back and forth | [`farm-two-machine-builds`](design-farm-two-machine-builds.md) | motif · light | Discussion-Write | neve | `B [2]` | 25m<br>11m | farm, gate |
 
