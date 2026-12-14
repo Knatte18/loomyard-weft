@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T11:50:56Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T11:59:13Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## burler-git-tag-list-mutating
@@ -686,7 +686,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 12:26 board-write by ly:orch: changed T7 agents-never-write-autorun-files: released, status draft → none
 - 12-13 12:26 board-write by ly:orch: changed T7 agents-never-write-autorun-files: depends_on, handle E2 → T7, kind note → task, status none → draft
 - 12-13 12:26 board-write by ly:orch: changed E2 agents-never-write-autorun-files: profile none → light, recipe none → darn
-- 12-13 11:55 board-write by ly:orch: created E2 agents-never-write-autorun-files (note)
 
 ## archive-tag-origin-expiry
 
@@ -797,6 +796,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-14 11:59 board-write by operator: changed R2 area-trial-lyt: depends_on; removed T2 tent-prime-claude-settings-read
 - 12-14 11:50 board-write by operator: changed T3 fork-audit-git-dir-probe: depends_on; changed T17 review-misses-later-ruling: depends_on; removed T6 burler-git-tag-list-mutating
 - 12-14 11:49 settle by ly:triage: the triage agent settled its line: tasks made: `review-misses-later-ruling` (`review-misses-later-ruling`); notes skipped: none; notes waiting: none; notes gone: none, because B6 was the only listed note and needs no Discussion, so it became one draft darn task (profile light, priority normal, no project) as a group of one.
 - 12-14 11:49 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
