@@ -1,0 +1,1574 @@
+diff --git a/docs/gate-farm.md b/docs/gate-farm.md
+index d56feab54..9d108787a 100644
+--- a/docs/gate-farm.md
++++ b/docs/gate-farm.md
+@@ -355,7 +355,9 @@ A call's own `--host` replaces that placement.
+ 
+ On any other call, a passing farm run whose tests skipped for a program or host capability the farm lacks
+ stands for its other tests, and only the skipped tests run again on the hub's machine.
+-A skip counts so when its reason says a program is not on PATH, or names Landlock or the user bus.
++A skip counts so when its reason says a program is not on PATH, or names Landlock, the user bus or tenter's approval store.
++It counts too when its reason says the test was skipped inside a farm run, whose sandbox keeps the test from judging its code.
++So does a reason saying that tenter does not enforce one of its layers here.
+ The call's output names every test it moved, and the tier fails when one of them fails or cannot run there.
+ A tier whose counter cannot select tests by name, or whose command takes no targets or no `{args}`, runs again whole instead.
+ Only the `go-json` counter selects tests, with `-run`.
+diff --git a/docs/overview.md b/docs/overview.md
+index becc91b19..2cf8e132b 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -1254,7 +1254,8 @@ User-facing modules each get one `lym <module>` namespace:
+   once a run has ended, a call over a changed tree starts a fresh one;
+   `--wait`, and a call with no strand, run in-process and block until the slots free and the tiers end (`internal/gatecli`; `lym gate test [-C <dir>] [--gate <key>] [--tier N]... [--all] [--guards] [--wait] [<targets>...] [-- <args>]`;
+   `--gate <key>` runs the tiers and scope `gate.yaml`'s gate key names,
+-  and with `--guards` the verb also runs every `//lym:guard` test of the module under the command of the tier its file belongs to).
++  and with `--guards` the verb also runs every `//lym:guard` test of the module under the command of the tier its file belongs to;
++  beside explicit targets, `--guards` also compiles the packages the branch's change reaches and runs their recording replays).
+   `lym gate card-verify <card id>` runs a plan card's `**Verify:**` line through the shared `internal/cardverify` runner and exits with the line's code.
+   `gate.farm.enabled`, false in the hub's template, lets the hub send tier runs to a farm,
+   and `gate.farm.listen` is the machine's farm listener address, which `lym gate farm pair` writes.
+diff --git a/internal/gatecli/carddependents_integration_test.go b/internal/gatecli/carddependents_integration_test.go
+index 6e84c2401..3ffed23fd 100644
+--- a/internal/gatecli/carddependents_integration_test.go
++++ b/internal/gatecli/carddependents_integration_test.go
+@@ -1,4 +1,6 @@
+-// carddependents_integration_test.go covers a --card scope's module whose dependent packages cannot be listed.
++// carddependents_integration_test.go covers what a narrowed call reads of the packages its change reaches:
++// a --card scope's module whose dependent packages cannot be listed, the importers of the change's packages,
++// and the recording tests the guard step runs beside the guard tests.
+ // It spawns `go list` in a temp directory, so it is Tier 1.
+ 
+ package gatecli
+@@ -6,10 +8,12 @@ package gatecli
+ import (
+ 	"bytes"
+ 	"context"
++	"reflect"
+ 	"slices"
+ 	"strings"
+ 	"testing"
+ 
++	"github.com/Knatte18/loomyard/internal/gatecore"
+ 	"github.com/Knatte18/loomyard/internal/planparser"
+ 	"github.com/Knatte18/loomyard/internal/testkit/plankit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+@@ -32,3 +36,48 @@ func TestCardDependents_UnlistableModuleKeepsTheCardsPackagesAndSaysSo(t *testin
+ 		t.Errorf("cardDependents() stderr = %q; want it to open with %q", got, want)
+ 	}
+ }
++
++func TestImportersOf_NamesThePackagesWhoseBuildOrTestsImportTheChange(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++
++	root := t.TempDir()
++	plankit.WriteTree(t, root, map[string]string{
++		"go.mod":              "module example.com/m\n\ngo 1.22\n",
++		"lib/lib.go":          "package lib\n\nconst X = 1\n",
++		"user/user.go":        "package user\n\nimport \"example.com/m/lib\"\n\nvar Y = lib.X\n",
++		"other/other.go":      "package other\n",
++		"other/other_test.go": "package other\n\nimport (\n\t\"testing\"\n\n\t\"example.com/m/lib\"\n)\n\nfunc TestX(t *testing.T) { _ = lib.X }\n",
++		"alone/alone.go":      "package alone\n",
++	})
++	var stderr bytes.Buffer
++
++	got := importersOf(context.Background(), root, []moduleTargets{{dir: ".", targets: []string{"./lib"}}}, &stderr)
++	if want := []moduleTargets{{dir: ".", targets: []string{"./other", "./user"}}}; !reflect.DeepEqual(got, want) {
++		t.Errorf("importersOf() = %+v; want %+v", got, want)
++	}
++	if got, want := stderr.String(), "gate test: go vet compiles other, user, whose build or tests import the change's packages, with their tests\n"; got != want {
++		t.Errorf("importersOf() stderr = %q; want %q", got, want)
++	}
++}
++
++func TestScanGuards_RunsTheRecordingTestsBesideTheGuardTests(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++
++	root := t.TempDir()
++	plankit.WriteTree(t, root, map[string]string{
++		"go.mod":      "module example.com/m\n\ngo 1.22\n",
++		"a/a_test.go": "package a\n\nimport \"testing\"\n\n//lym:guard\nfunc TestGuard(t *testing.T) {}\n",
++		"b/b_test.go": "package b\n\nimport \"testing\"\n\nfunc TestReplay(t *testing.T) {}\n",
++	})
++	sc := scope{form: scopeTargets, guardDir: ".", recordings: map[string][]gatecore.GuardTest{"b": {{Name: "TestReplay", Tier: 0}}}}
++
++	got, err := scanGuards(sc, root)
++	if err != nil {
++		t.Fatalf("scanGuards() error = %v", err)
++	}
++	if want := map[int]map[string][]string{0: {"a": {"TestGuard"}, "b": {"TestReplay"}}}; !reflect.DeepEqual(got.guards, want) {
++		t.Errorf("scanGuards() guards = %v; want %v", got.guards, want)
++	}
++}
+diff --git a/internal/gatecli/cardtiers.go b/internal/gatecli/cardtiers.go
+index 1106546b8..b25dcd810 100644
+--- a/internal/gatecli/cardtiers.go
++++ b/internal/gatecli/cardtiers.go
+@@ -1,6 +1,7 @@
+ // cardtiers.go picks the tiers a --card scope's files bring into a call beyond its listed tiers.
+ // One kind is the tiers whose build tag adds a file to a scope package, which the vet step compiles.
+-// The other is tier1, which runs over the scope packages that hold tier1 tests where the change edits a test file.
++// Another is tier1, which runs over the scope packages that hold tier1 tests where the change edits a test file.
++// The tests of the change's test files that no run of the call reaches are named, with the call that runs them.
+ 
+ package gatecli
+ 
+@@ -10,6 +11,7 @@ import (
+ 	"go/build"
+ 	"go/parser"
+ 	"go/token"
++	"maps"
+ 	"os"
+ 	"path"
+ 	"path/filepath"
+@@ -104,12 +106,7 @@ func withEditedTiers(cfg gateslot.Config, request testRequest, root string, sc s
+ 		return sc
+ 	}
+ 
+-	packages := map[string]scopePackage{}
+-	for i, module := range sc.modules {
+-		for _, target := range module.targets {
+-			packages[path.Join(module.dir, strings.TrimPrefix(target, "./"))] = scopePackage{module: i, target: target}
+-		}
+-	}
++	packages := scopePackages(sc)
+ 	edited := map[scopePackage]bool{}
+ 	visited := map[scopePackage]bool{}
+ 	for _, changed := range sc.changed {
+@@ -149,6 +146,152 @@ func withEditedTiers(cfg gateslot.Config, request testRequest, root string, sc s
+ 	return sc
+ }
+ 
++// scopePackages maps the worktree-relative directory of each package of sc's modules to that package.
++func scopePackages(sc scope) map[string]scopePackage {
++	packages := map[string]scopePackage{}
++	for i, module := range sc.modules {
++		for _, target := range module.targets {
++			packages[path.Join(module.dir, strings.TrimPrefix(target, "./"))] = scopePackage{module: i, target: target}
++		}
++	}
++	return packages
++}
++
++// unrunEditedTestLines returns the lines naming the tests the call leaves unrun in the changed test files of sc.
++// sc is a --card scope with its guard tests scanned, and plan holds the runs the call reached.
++// A test counts when neither plan nor the guard step runs it and its tier is declared and not manual.
++// A manual tier is left out since only a call that names it runs it.
++// Only a changed `_test.go` file in a package of the scope counts.
++// One line per tier and package names the tests and the call that runs them through their own tier.
++// It returns none when sc's changes were not read.
++func unrunEditedTestLines(cfg gateslot.Config, root string, sc scope, plan []tierRun) []string {
++	if !sc.changesRead {
++		return nil
++	}
++	packages := scopePackages(sc)
++	unrun := map[int]map[string][]string{}
++	for _, changed := range sc.changed {
++		dir := path.Dir(changed)
++		if _, inScope := packages[dir]; !inScope || !strings.HasSuffix(changed, "_test.go") {
++			continue
++		}
++		for number, names := range testFunctionTiers(filepath.Join(root, filepath.FromSlash(changed))) {
++			if tier, declared := cfg.Tiers[tierName(number)]; !declared || tier.Manual {
++				continue
++			}
++			for _, name := range names {
++				if callRunsTest(plan, sc, number, sc.modules[packages[dir].module].dir, dir, name) {
++					continue
++				}
++				if unrun[number] == nil {
++					unrun[number] = map[string][]string{}
++				}
++				unrun[number][dir] = append(unrun[number][dir], name)
++			}
++		}
++	}
++	var lines []string
++	for _, number := range slices.Sorted(maps.Keys(unrun)) {
++		for _, dir := range slices.Sorted(maps.Keys(unrun[number])) {
++			names := slices.Compact(slices.Sorted(slices.Values(unrun[number][dir])))
++			pkg := packages[dir]
++			lines = append(lines, fmt.Sprintf("gate test: the change adds or edits %s tests in %s that this call does not run: %s; way forward: %s",
++				tierName(number), dir, strings.Join(names, ", "), tierTestsCall(cfg, number, sc.modules[pkg.module].dir, pkg.target, names)))
++		}
++	}
++	return lines
++}
++
++// callRunsTest reports whether the call runs the test name of tier number.
++// The test's package is in the worktree-relative directory dir of the module at moduleDir.
++// A guard run of plan for that tier runs it when the guard tests of sc list it.
++// A listed run of plan does when it is or covers the tier, holds the package and does not skip the test as held.
++func callRunsTest(plan []tierRun, sc scope, number int, moduleDir, dir, name string) bool {
++	guarded := false
++	for guardPackage, names := range sc.guards[number] {
++		guarded = guarded || (path.Join(sc.guardDir, guardPackage) == dir && slices.Contains(names, name))
++	}
++	return slices.ContainsFunc(plan, func(run tierRun) bool {
++		switch {
++		case run.vetStep:
++			return false
++		case run.guardStep:
++			return guarded && run.number == number
++		}
++		return (run.number == number || slices.Contains(run.tier.Covers, number)) && !slices.Contains(run.held, name) &&
++			slices.ContainsFunc(run.invocations, func(call invocation) bool { return invocationHolds(call, moduleDir, dir) })
++	})
++}
++
++// invocationHolds reports whether the targets of call name the package in the directory dir of the module at moduleDir.
++// Both directories are worktree-relative, and an invocation with no targets holds every package.
++// A wildcard holds no package of a module nested below the directory the call runs in.
++func invocationHolds(call invocation, moduleDir, dir string) bool {
++	if len(call.targets) == 0 {
++		return true
++	}
++	return slices.ContainsFunc(call.targets, func(target string) bool {
++		tree, wildcard := strings.CutSuffix(target, "...")
++		if !wildcard {
++			return path.Join(call.dir, target) == dir
++		}
++		return dirWithin(dir, path.Join(call.dir, tree)) && dirWithin(path.Join(call.dir), path.Join(moduleDir))
++	})
++}
++
++// dirWithin reports whether the cleaned relative directory dir is base or lies below it.
++func dirWithin(dir, base string) bool {
++	return base == "." || base == "" || dir == base || strings.HasPrefix(dir, base+"/")
++}
++
++// tierTestsCall returns the `lym gate test` call that runs the tests names through tier number.
++// They are tests of the package target in the module at moduleDir.
++// A tier whose command takes no targets cannot narrow to them, so the call runs the tier whole.
++// One whose command takes targets but no {args} narrows to the package alone.
++func tierTestsCall(cfg gateslot.Config, number int, moduleDir, target string, names []string) string {
++	tier := cfg.Tiers[tierName(number)]
++	if !gateslot.HoldsTargets(tier.Command) {
++		return fmt.Sprintf("lym gate test --tier %d", number)
++	}
++	inModule := ""
++	if moduleDir != "." {
++		inModule = "-C " + moduleDir + " "
++	}
++	call := fmt.Sprintf("lym gate test %s--tier %d %s", inModule, number, target)
++	if !strings.Contains(tier.Command, "{args}") {
++		return call
++	}
++	return fmt.Sprintf("%s -- -run '^(%s)$'", call, strings.Join(names, "|"))
++}
++
++// testFunctionTiers maps each tier to the names of the top-level tests in the test file at file that run in it.
++// A file that is gone or does not parse has none.
++func testFunctionTiers(file string) map[int][]string {
++	parsed, err := parser.ParseFile(token.NewFileSet(), file, nil, parser.ParseComments)
++	if err != nil {
++		return nil
++	}
++	return parsedTestTiers(parsed)
++}
++
++// parsedTestTiers maps each tier to the names of the top-level tests of the parsed test file that run in it.
++// A test runs in the tier its opening `tiergate.Require` call names, else in the tier the file's build constraint names.
++func parsedTestTiers(parsed *ast.File) map[int][]string {
++	tiers := map[int][]string{}
++	for _, decl := range parsed.Decls {
++		fn, ok := decl.(*ast.FuncDecl)
++		if !ok || fn.Recv != nil || !strings.HasPrefix(fn.Name.Name, "Test") || fn.Name.Name == "TestMain" {
++			continue
++		}
++		tier, required := impactset.RequiredTier(parsed, fn)
++		if !required {
++			tier = impactset.FileTier(parsed)
++		}
++		tiers[tier] = append(tiers[tier], fn.Name.Name)
++	}
++	return tiers
++}
++
+ // packageTestTiers returns the tiers, ascending, of the `_test.go` files directly in dir.
+ // A directory that cannot be read has none.
+ func packageTestTiers(dir string) []int {
+diff --git a/internal/gatecli/cardtiers_test.go b/internal/gatecli/cardtiers_test.go
+index 22750fd78..a16d6b563 100644
+--- a/internal/gatecli/cardtiers_test.go
++++ b/internal/gatecli/cardtiers_test.go
+@@ -183,3 +183,132 @@ func TestWithEditedTiers(t *testing.T) {
+ 		})
+ 	}
+ }
++
++func TestUnrunEditedTestLines(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	tier := func(command string) gateslot.Tier {
++		return gateslot.Tier{Command: command, Dir: ".", AllTargets: "./...", TimeoutMin: 1, Counter: "go-json", Parallel: 1, Slots: 1}
++	}
++	manual := tier("go test {targets} {args}")
++	manual.Manual = true
++	cfg := gateslot.Config{
++		Scoper:    "go",
++		Languages: langtable.Shipped(),
++		Tiers: map[string]gateslot.Tier{
++			"tier0": tier("go test {targets} {args}"),
++			"tier1": tier("go test {targets} {args}"),
++			"tier2": tier("go test {targets} {args}"),
++			"tier3": manual,
++			"tier4": tier("go test {targets}"),
++			"tier6": tier("go test ./..."),
++		},
++	}
++	modules := []moduleTargets{{dir: ".", targets: []string{"./a", "./b"}}, {dir: "nested", targets: []string{"."}}}
++	listed := []invocation{{dir: ".", targets: []string{"./a", "./b"}}, {dir: "nested", targets: []string{"."}}}
++	tier0Run := tierRun{number: 0, invocations: listed}
++	lineOfTier1 := func(dir string) string {
++		return fmt.Sprintf("gate test: the change adds or edits tier1 tests in %[1]s that this call does not run: TestTier1; way forward: lym gate test --tier 1 ./%[1]s -- -run '^(TestTier1)$'", dir)
++	}
++
++	tests := []struct {
++		name    string
++		files   map[string]string
++		changed []string
++		// unread marks a scope whose changes could not be read.
++		unread bool
++		// plan are the call's runs; nil stands for tier0 and tier1 runs over every package of the scope.
++		plan     []tierRun
++		guardDir string
++		guards   map[int]map[string][]string
++		want     []string
++	}{
++		{
++			name: "a changed test file's tests of a tier no run reaches are named per tier and package with the call that runs them",
++			files: map[string]string{
++				"a/x_test.go": requireFile(2, 4, 6), "a/y_test.go": requireFile(2),
++				"nested/n_test.go": requireFile(2), "b/t_test.go": taggedFile(2),
++			},
++			changed: []string{"nested/n_test.go", "a/y_test.go", "b/t_test.go", "a/x_test.go"},
++			want: []string{
++				"gate test: the change adds or edits tier2 tests in a that this call does not run: TestTier2; way forward: lym gate test --tier 2 ./a -- -run '^(TestTier2)$'",
++				"gate test: the change adds or edits tier2 tests in b that this call does not run: TestTagged; way forward: lym gate test --tier 2 ./b -- -run '^(TestTagged)$'",
++				"gate test: the change adds or edits tier2 tests in nested that this call does not run: TestTier2; way forward: lym gate test -C nested --tier 2 . -- -run '^(TestTier2)$'",
++				"gate test: the change adds or edits tier4 tests in a that this call does not run: TestTier4; way forward: lym gate test --tier 4 ./a",
++				"gate test: the change adds or edits tier6 tests in a that this call does not run: TestTier6; way forward: lym gate test --tier 6",
++			},
++		},
++		{
++			name:    "a test of a tier whose run does not hold its package is named",
++			files:   map[string]string{"a/x_test.go": requireFile(1), "b/y_test.go": requireFile(1)},
++			changed: []string{"a/x_test.go", "b/y_test.go"},
++			plan:    []tierRun{{number: 1, invocations: []invocation{{dir: ".", targets: []string{"./b"}}}}},
++			want:    []string{lineOfTier1("a")},
++		},
++		{
++			name:    "a test the tier's run holds back is named",
++			files:   map[string]string{"a/x_test.go": requireFile(1)},
++			changed: []string{"a/x_test.go"},
++			plan:    []tierRun{{number: 1, invocations: listed, held: []string{"TestTier1"}}},
++			want:    []string{lineOfTier1("a")},
++		},
++		{
++			name:    "a covering tier's run over a wildcard runs the covered tier's tests, a nested module's left out",
++			files:   map[string]string{"a/x_test.go": requireFile(1), "nested/n_test.go": requireFile(1)},
++			changed: []string{"a/x_test.go", "nested/n_test.go"},
++			plan:    []tierRun{{number: 2, tier: gateslot.Tier{Covers: []int{1}}, invocations: []invocation{{dir: ".", targets: []string{"./..."}}}}},
++			want: []string{
++				"gate test: the change adds or edits tier1 tests in nested that this call does not run: TestTier1; way forward: lym gate test -C nested --tier 1 . -- -run '^(TestTier1)$'",
++			},
++		},
++		{
++			name:     "a test the guard step runs is not named, in the guard module's own packages alone",
++			files:    map[string]string{"nested/n_test.go": requireFile(1), "a/x_test.go": requireFile(1)},
++			changed:  []string{"nested/n_test.go", "a/x_test.go"},
++			plan:     []tierRun{tier0Run, {number: 1, guardStep: true}},
++			guardDir: "nested",
++			guards:   map[int]map[string][]string{1: {".": {"TestTier1"}}},
++			want:     []string{lineOfTier1("a")},
++		},
++		{
++			name:    "a guard test whose guard run the call never reached is named",
++			files:   map[string]string{"a/x_test.go": requireFile(1)},
++			changed: []string{"a/x_test.go"},
++			plan:    []tierRun{tier0Run},
++			guards:  map[int]map[string][]string{1: {"a": {"TestTier1"}}},
++			want:    []string{lineOfTier1("a")},
++		},
++		{
++			name:    "tests of a tier the call runs, of a manual tier, outside the scope or in a file that is no test are not named",
++			files:   map[string]string{"a/x_test.go": requireFile(0, 1, 3), "a/a.go": "package a\n", "other/o_test.go": requireFile(2)},
++			changed: []string{"a/x_test.go", "a/a.go", "other/o_test.go"},
++		},
++		{
++			name:    "a deleted test file and one that does not parse name nothing",
++			files:   map[string]string{"a/bad_test.go": "package a\n\nfunc (\n"},
++			changed: []string{"a/gone_test.go", "a/bad_test.go"},
++		},
++		{
++			name:    "a scope whose changes were not read names nothing",
++			files:   map[string]string{"a/x_test.go": requireFile(2)},
++			changed: []string{"a/x_test.go"},
++			unread:  true,
++		},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			root := t.TempDir()
++			plankit.WriteTree(t, root, tt.files)
++			sc := scope{form: scopeCard, modules: modules, changed: tt.changed, changesRead: !tt.unread, guardDir: tt.guardDir, guards: tt.guards}
++			plan := tt.plan
++			if plan == nil {
++				plan = []tierRun{tier0Run, {number: 1, invocations: listed}}
++			}
++			if got := unrunEditedTestLines(cfg, root, sc, plan); !slices.Equal(got, tt.want) {
++				t.Errorf("unrunEditedTestLines() = %q; want %q", got, tt.want)
++			}
++		})
++	}
++}
+diff --git a/internal/gatecli/changereach.go b/internal/gatecli/changereach.go
+new file mode 100644
+index 000000000..5bc743bce
+--- /dev/null
++++ b/internal/gatecli/changereach.go
+@@ -0,0 +1,203 @@
++// changereach.go widens a targeted call to what its change can break beyond the packages its listed runs hold.
++// A vet run compiles the packages, with their tests, whose build or tests import the change's packages.
++// A --guards call over explicit targets also runs the tests that replay a recording in the packages the change reaches.
++// It reads the change as the diff from the merge base with the parent branch.
++
++package gatecli
++
++import (
++	"context"
++	"errors"
++	"fmt"
++	"io"
++	"maps"
++	"path"
++	"slices"
++	"strings"
++
++	"github.com/Knatte18/loomyard/internal/fabricengine"
++	"github.com/Knatte18/loomyard/internal/gateslot"
++	"github.com/Knatte18/loomyard/internal/impactset"
++	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/lymcwd"
++	"github.com/Knatte18/loomyard/internal/planparser"
++)
++
++// cardDependents returns module's packages and every package of that module whose build or tests reach one of them.
++// A test outside the cards' packages that asserts on what a card changes then runs in the same call.
++// When the module's packages cannot be listed it returns the cards' packages alone.
++// It then names the narrowing and its cause in the log and on stderr.
++func cardDependents(ctx context.Context, root string, module planparser.ModulePackages, stderr io.Writer) []string {
++	dependents, err := impactset.DependentPackages(ctx, resolveRunDir(root, module.Dir), module.Packages)
++	if err != nil {
++		logger.Warn("gate test: could not list the packages that depend on the cards' packages; the card scope holds the cards' packages alone", "module", module.Dir, "cause", err)
++		printLine(stderr, fmt.Sprintf("gate test: the card scope holds the cards' packages alone: cannot list the packages that depend on them in %s: %v", module.Dir, err))
++		return module.Packages
++	}
++	return dependents
++}
++
++// importersOf returns, per module of own, the packages whose build or tests reach a package of own, own's left out.
++// Test imports count, so a package whose test files alone import a changed package is among them.
++// own's targets are module-relative package arguments, and a module may appear in own more than once.
++// A module whose packages cannot be listed adds none, and a line on stderr says so.
++// A line on stderr names the packages returned, which a vet run compiles with their tests.
++func importersOf(ctx context.Context, root string, own []moduleTargets, stderr io.Writer) []moduleTargets {
++	var dirs []string
++	byDir := map[string][]string{}
++	for _, module := range own {
++		if _, seen := byDir[module.dir]; !seen {
++			dirs = append(dirs, module.dir)
++		}
++		byDir[module.dir] = append(byDir[module.dir], module.targets...)
++	}
++	var importers []moduleTargets
++	for _, dir := range dirs {
++		dependents, err := impactset.DependentPackages(ctx, resolveRunDir(root, dir), byDir[dir])
++		if err != nil {
++			logger.Warn("gate test: could not list the packages that import the change's packages; no vet run compiles them", "module", dir, "cause", err)
++			printLine(stderr, fmt.Sprintf("gate test: no vet run compiles the packages that import the change's packages in %s: cannot list them: %v", dir, err))
++			continue
++		}
++		if outside := packagesOutside(dependents, byDir[dir]); len(outside) > 0 {
++			importers = append(importers, moduleTargets{dir: dir, targets: outside})
++		}
++	}
++	if named := packageDirs(importers); len(named) > 0 {
++		printLine(stderr, fmt.Sprintf("gate test: go vet compiles %s, whose build or tests import the change's packages, with their tests", renderTargetList(named, ", ", "packages")))
++	}
++	return importers
++}
++
++// packagesOutside returns the package arguments of packages that own does not name, compared by their cleaned spelling.
++func packagesOutside(packages, own []string) []string {
++	var outside []string
++	for _, pkg := range packages {
++		if !slices.ContainsFunc(own, func(named string) bool { return path.Clean(named) == path.Clean(pkg) }) {
++			outside = append(outside, pkg)
++		}
++	}
++	return outside
++}
++
++// packageDirs returns the worktree-relative directory of each package of modules, in order.
++func packageDirs(modules []moduleTargets) []string {
++	var dirs []string
++	for _, module := range modules {
++		for _, target := range module.targets {
++			dirs = append(dirs, path.Join(module.dir, strings.TrimPrefix(target, "./")))
++		}
++	}
++	return dirs
++}
++
++// changedModules returns the per-module packages of a derived target set as a scope's per-module targets.
++func changedModules(modules []impactset.ModuleTargets) []moduleTargets {
++	converted := make([]moduleTargets, len(modules))
++	for i, module := range modules {
++		converted[i] = moduleTargets{dir: module.Dir, targets: module.Packages}
++	}
++	return converted
++}
++
++// targetsReach returns the scope of a --guards call over explicit targets, widened to what the task's change reaches.
++// The change is the diff from the merge base with the parent branch to the working tree, untracked files included.
++// Its impacted set counts within the module of the guard step alone.
++// A vet run compiles each package of that set the targets do not name, with its tests.
++// The guard step also runs the tests of that set that replay a recording, which only a replay shows stale.
++// A hub off the go scoper widens nothing.
++// A worktree with no parent branch, an unreadable merge base and a set that cannot be narrowed widen nothing either,
++// and a line on stderr says so.
++// A guard or watch scan error refuses with its file, line and way forward.
++func targetsReach(ctx context.Context, cfg gateslot.Config, location *lymcwd.Location, root string, request testRequest) (scope, error) {
++	sc := scope{form: scopeTargets}
++	if !cfg.GoExtras() {
++		return sc, nil
++	}
++	const notWidened = "gate test: --guards over explicit targets runs no test of the packages the change reaches"
++	base, ok, err := parentMergeBase(location)
++	switch {
++	case err != nil:
++		printLine(request.stderr, fmt.Sprintf("%s: cannot read the merge base with the parent branch: %v", notWidened, err))
++		return sc, nil
++	case !ok:
++		printLine(request.stderr, notWidened+": the worktree has no parent branch to diff from")
++		return sc, nil
++	}
++	impacted, err := impactset.DeriveTargets(ctx, root, base)
++	if err != nil {
++		if impactset.IsGuardScanError(err) {
++			return scope{}, errors.New(guardScanRefusal(root, err))
++		}
++		printLine(request.stderr, fmt.Sprintf("%s: cannot derive them from the diff from %s: %v", notWidened, base, err))
++		return sc, nil
++	}
++	if impacted.Whole {
++		printLine(request.stderr, fmt.Sprintf("%s: the diff from %s does not narrow: %s", notWidened, base, impacted.Fallback))
++		return sc, nil
++	}
++	guardDir, err := guardScanDir(cfg, request, sc)
++	if err != nil {
++		return scope{}, err
++	}
++	key := moduleKey(root, guardDir)
++	for _, module := range impacted.Modules {
++		if module.Dir != key {
++			continue
++		}
++		if outside := packagesOutside(module.Packages, request.targets); len(outside) > 0 {
++			sc.importers = []moduleTargets{{dir: module.Dir, targets: outside}}
++		}
++		sc.recordings = recordingTests(resolveRunDir(root, guardDir), module.Packages)
++	}
++	if named := packageDirs(sc.importers); len(named) > 0 {
++		printLine(request.stderr, fmt.Sprintf("gate test: go vet compiles %s, which the change reaches outside the targets, with their tests", renderTargetList(named, ", ", "packages")))
++	}
++	if len(sc.recordings) > 0 {
++		printLine(request.stderr, fmt.Sprintf("gate test: the guard step also runs the tests that replay a recording in %s, which the change reaches", renderTargetList(slices.Sorted(maps.Keys(sc.recordings)), ", ", "packages")))
++	}
++	return sc, nil
++}
++
++// cardChanges returns the worktree-relative paths that differ from the parent branch's merge base.
++// The comparison is against the working tree.
++// It reports false when the worktree has no parent branch or the diff cannot be read.
++// Every watched test of the scope then runs.
++func cardChanges(ctx context.Context, location *lymcwd.Location, root string) ([]string, bool) {
++	base, ok, err := parentMergeBase(location)
++	if err != nil {
++		logger.Warn("gate test: could not read the merge base with the parent branch; every watched test of the card scope runs", "cause", err)
++		return nil, false
++	}
++	if !ok {
++		return nil, false
++	}
++	paths, err := impactset.ChangedPaths(ctx, root, base)
++	if err != nil {
++		logger.Warn("gate test: could not read the files changed since the merge base; every watched test of the card scope runs", "base", base, "cause", err)
++		return nil, false
++	}
++	return paths, true
++}
++
++// parentMergeBase returns the merge base of HEAD with the parent branch the pair's fabric origin record names.
++// A worktree with no origin record or no parent branch, such as the prime on main, reports false.
++func parentMergeBase(location *lymcwd.Location) (string, bool, error) {
++	origin, found, err := fabricengine.ReadOrigin(location)
++	if err != nil {
++		return "", false, err
++	}
++	if !found || origin.ParentBranch == "" {
++		logger.Info("gate test: no parent branch to diff from", "worktree", location.WorktreePath())
++		return "", false, nil
++	}
++	fabric, err := fabricengine.Open(location)
++	if err != nil {
++		return "", false, err
++	}
++	base, err := fabric.MergeBase(origin.ParentBranch)
++	if err != nil {
++		return "", false, fmt.Errorf("merge base with %s: %w", origin.ParentBranch, err)
++	}
++	return base, true, nil
++}
+diff --git a/internal/gatecli/counters.go b/internal/gatecli/counters.go
+index 5f507c8fb..a8c8a87ca 100644
+--- a/internal/gatecli/counters.go
++++ b/internal/gatecli/counters.go
+@@ -91,7 +91,10 @@ var missingToolSkip = regexp.MustCompile(`\bnot (?:found )?(?:on|in) \$?PATH\b|\
+ // missingCapabilitySkip matches the line a test prints when it skips for a host capability the kernel or session lacks.
+ // Such a line names Landlock, as `an area needs Landlock ABI 9, and this kernel answers ABI 3`,
+ // or the user bus, as `an area needs the user bus, which busctl --user cannot reach`.
+-var missingCapabilitySkip = regexp.MustCompile(`\bLandlock\b|\buser bus\b`)
++// It may name tenter's approval store, which the test found no writable directory to hold.
++// It may also say the test was `skipped inside a farm run`, whose sandbox keeps it from judging its code.
++// It may say `tenter does not enforce here`, followed by the layers the host lacks.
++var missingCapabilitySkip = regexp.MustCompile(`\bLandlock\b|\buser bus\b|\bapproval store\b|\bskipped inside a farm run\b|\btenter does not enforce here\b`)
+ 
+ // missingProgramPatterns read the missing program's name out of a line missingToolSkip matches, tried in order.
+ // Each one's first group is the name, perhaps quoted.
+diff --git a/internal/gatecli/counters_test.go b/internal/gatecli/counters_test.go
+index 4f5833a4a..616119023 100644
+--- a/internal/gatecli/counters_test.go
++++ b/internal/gatecli/counters_test.go
+@@ -224,21 +224,30 @@ func TestCounters(t *testing.T) {
+ 				goEvent("run", "TestE", ""), goEvent("output", "TestE", "    e_test.go:6: tmux not found: exec: \"tmux\": executable file not found in $PATH\n"), goEvent("skip", "TestE", ""),
+ 				goEvent("run", "TestF", ""), goEvent("output", "TestF", "    f_test.go:7: an area needs Landlock ABI 9, and this kernel answers ABI 3 (<nil>)\n"), goEvent("skip", "TestF", ""),
+ 				goEvent("run", "TestG", ""), goEvent("output", "TestG", "    g_test.go:8: an area needs the user bus, which busctl --user cannot reach: exit status 1\n"), goEvent("skip", "TestG", ""),
++				goEvent("run", "TestH", ""), goEvent("output", "TestH", "    h_test.go:9: no directory outside lym's temp root to hold the home, the state directory and the approval store: mkdir /var/tmp/lym-broker-1: read-only file system\n"), goEvent("skip", "TestH", ""),
++				goEvent("run", "TestI", ""), goEvent("output", "TestI", "    i_test.go:10: skipped inside a farm run: the farm run's own namespaces stand between this test and the host\n"), goEvent("skip", "TestI", ""),
++				goEvent("run", "TestJ", ""), goEvent("output", "TestJ", "    j_test.go:11: tenter does not enforce here: namespaces (user namespaces are restricted)\n"), goEvent("skip", "TestJ", ""),
+ 			}, "\n") + "\n"},
+ 			wantOut: "    a_test.go:9: dotnet is not on PATH\n--- SKIP: TestA (0.00s)\n    b_test.go:4: needs tier1\n" +
+ 				"    c_test.go:2: git is not on PATH, falling back\n    c_test.go:3: needs tier1\n" +
+ 				"    d_test.go:5: tmux not found on PATH; set LYM_LOOM_TMUX to override\n" +
+ 				"    e_test.go:6: tmux not found: exec: \"tmux\": executable file not found in $PATH\n" +
+ 				"    f_test.go:7: an area needs Landlock ABI 9, and this kernel answers ABI 3 (<nil>)\n" +
+-				"    g_test.go:8: an area needs the user bus, which busctl --user cannot reach: exit status 1\n",
+-			wantCounts:   tierCounts{discovered: 7, skipped: 7},
+-			wantTestsRun: map[string]int{"example.com/p": 7},
++				"    g_test.go:8: an area needs the user bus, which busctl --user cannot reach: exit status 1\n" +
++				"    h_test.go:9: no directory outside lym's temp root to hold the home, the state directory and the approval store: mkdir /var/tmp/lym-broker-1: read-only file system\n" +
++				"    i_test.go:10: skipped inside a farm run: the farm run's own namespaces stand between this test and the host\n" +
++				"    j_test.go:11: tenter does not enforce here: namespaces (user namespaces are restricted)\n",
++			wantCounts:   tierCounts{discovered: 10, skipped: 10},
++			wantTestsRun: map[string]int{"example.com/p": 10},
+ 			wantToolSkips: []toolSkip{
+ 				{pkg: "example.com/p", test: "TestA", reason: "a_test.go:9: dotnet is not on PATH"},
+ 				{pkg: "example.com/p", test: "TestD", reason: "d_test.go:5: tmux not found on PATH; set LYM_LOOM_TMUX to override"},
+ 				{pkg: "example.com/p", test: "TestE", reason: "e_test.go:6: tmux not found: exec: \"tmux\": executable file not found in $PATH"},
+ 				{pkg: "example.com/p", test: "TestF", reason: "f_test.go:7: an area needs Landlock ABI 9, and this kernel answers ABI 3 (<nil>)"},
+ 				{pkg: "example.com/p", test: "TestG", reason: "g_test.go:8: an area needs the user bus, which busctl --user cannot reach: exit status 1"},
++				{pkg: "example.com/p", test: "TestH", reason: "h_test.go:9: no directory outside lym's temp root to hold the home, the state directory and the approval store: mkdir /var/tmp/lym-broker-1: read-only file system"},
++				{pkg: "example.com/p", test: "TestI", reason: "i_test.go:10: skipped inside a farm run: the farm run's own namespaces stand between this test and the host"},
++				{pkg: "example.com/p", test: "TestJ", reason: "j_test.go:11: tenter does not enforce here: namespaces (user namespaces are restricted)"},
+ 			},
+ 		},
+ 		{
+diff --git a/internal/gatecli/doc.go b/internal/gatecli/doc.go
+index 77f7f0ff8..6dc8db16a 100644
+--- a/internal/gatecli/doc.go
++++ b/internal/gatecli/doc.go
+@@ -84,7 +84,7 @@
+ // On every key of scope `all`, one touching `gate.risk.high_paths` narrows none.
+ // A change of inert files alone leaves every tier of the key that carries nothing to run, this one included.
+ // It runs whole with no parent branch, when the share falls back, under `--no-carry` and when it takes no targets.
+-// A key of scope `marked` runs only the tests marked for it, as Held tests below says.
++// A key of scope `marked` runs only the tests marked for it, as the Held tests section says.
+ // Explicit `<targets>` beside `--gate` replace the key's scope, bar a key of scope `marked`, whose call they narrow.
+ // Each run record carries the key as `gate_key`.
+ // `--gate` opens no flag combination the manual flags lack, except the key's lint steps.
+@@ -185,7 +185,8 @@
+ // A command holding neither `{targets}` nor `{test_targets}` runs once, whole, under any scope, and says so on stderr.
+ // Explicit targets that no listed tier's command takes are refused before any slot.
+ // When every such command holds `{args}`, the refusal also names a filter after `--` as the way to select tests.
+-// Beside a `--gate` key of scope `marked`, explicit targets instead narrow its guard step, as Held tests below says.
++// Beside a `--gate` key of scope `marked`, explicit targets instead narrow its guard step.
++// The Held tests section says how.
+ // A stderr line or slot label that names a list of targets or packages names a short list whole.
+ // A longer one reads as its count and, per directory below the list's common directory, how many lie there,
+ // so an agent reading the line over a wide scope pays for a few words, not every target.
+@@ -378,109 +379,6 @@
+ // A run of the build alone, whose scope selected no test class, stays on this machine.
+ // A tier rerun on this machine after its farm attempt runs the call's build first, unless the call already ran it.
+ //
+-// # Vet step
+-//
+-// Under the `go` scoper a `--card` scope also plans vet runs, after the listed tiers and before the guard step.
+-// Each declared tier whose tag `tierN` adds a `.go` file to a card-scope package gets a `go vet -tags tierN` run.
+-// The run covers the card scope's packages, once per module.
+-// A listed tier and a tier a listed tier covers get none.
+-// So a card that breaks the compile under another tier's tag fails at its own gate.
+-// The run holds one slot, takes part in the green record under its own fingerprint, and stops no later run.
+-// Bound: it does not vet a break visible only under a combination of tags.
+-// Nor does it vet one visible only under a tag that adds no file to a package of the card scope;
+-// the batch gate finds both.
+-//
+-// # Edited tiers
+-//
+-// Under the `go` scoper a `--card` scope also runs tier1 over the packages that hold tier1 tests.
+-// Only a package where the change edits a test file counts.
+-// So a card that edits a package's tests, support files included, runs the package's tier1 tests at its gate.
+-// That holds though the gate lists only tier0, and a tier1 test the card breaks in the package fails there.
+-// The change is the diff from the merge base with the parent branch, untracked files included.
+-// A call that cannot read it adds no such run.
+-// A test file's tiers are those its functions name in an opening `tiergate.Require` call.
+-// A file with no such call has the one `tierN` tag its build constraint names.
+-// Tier1 is not manual, and no listed tier is or covers it.
+-// Its run must narrow to packages, so it is left out when its command takes no targets or it sets `carry: false`.
+-// It is also left out under `--no-carry`, and when the call has words after `--` and its command holds no `{args}`.
+-// It runs after the listed tiers and before the vet runs.
+-// Its packages are those of the scope where the change edits a test file and some test file holds a tier1 test.
+-// A stderr line names tier1 and its packages.
+-// Bound: a tier1 test in a package where the change edits no test file waits for the batch gate.
+-//
+-// # Guard step
+-//
+-// The verb runs the guard step after the listed tiers when given `--guards`.
+-// Under the `go` scoper it also runs after any computed, `--base` or `--card` scope.
+-// So it does after a `--gate` call of scope `all` that narrows tier0 or a `gate.tiers.<tier>.diff_only` tier.
+-// It covers the module's `//lym:guard` tests outside the scope, so a narrower gate keeps full guard coverage.
+-// A `--gate card` call without `--guards` takes only the guard tests of the tiers its listed runs are or cover:
+-// a card's gate catches a break of a cheap repository-wide guard before its commit,
+-// and a higher tier's guard tests, whose runs build and vet the whole module, wait for the `--gate batch` call.
+-// It also covers a scope package's guard test whose tier no listed tier is or covers, which the listed runs skip:
+-// under `--card` for the cards' scope, and under a computed or `--base` scope for each base's impacted set and tiers.
+-// Under `--card` the step also takes a dependent package's guard test.
+-// It does so when the listed run of the test's tier holds the cards' packages alone.
+-// A guard test's tier comes from its file's `tierN` build tag, a file naming none counting as `tier0`.
+-// The step plans one run per tier holding guard tests, ascending.
+-// Each run is the tier's command with the group's packages as `{targets}`;
+-// `-run '^(<names>)$'` follows any words from `--`, so the guard's own pattern wins.
+-// It acquires its slots after the last listed tier and vet run released theirs, and a failed run stops no later run.
+-// A group is skipped when the call ran its tier, or a tier covering it, whole.
+-// A group whose tier the green record holds green carries.
+-// A group is refused before any slot when its tier is undeclared.
+-// It is also refused when its command lacks `{args}`, or lacks both `{targets}` and `{test_targets}`.
+-// A scan error refuses the call before any slot, naming the file, the line when there is one and a way forward.
+-// `--guards` under any scoper but `go` is refused, since the scan is Go's.
+-// A module with no marked test runs no guard step and logs so.
+-//
+-// # Watched tests
+-//
+-// A top-level test marked `//lym:watch <pattern>...` guards only the files its patterns name.
+-// An example is a cross-compile that matters only when a `_linux.go` file changes.
+-// Under the `go` scoper a narrowed computed or `--base` share and a `--card` scope skip such a test;
+-// it is skipped when no changed file matches a pattern and its own file did not change.
+-// A `--card` scope reads its changes as the diff from the merge base with the parent branch, and skips none without one.
+-// A listed tier's run gets `-skip '^(<names>)$'` after the words from `--`, and the guard step leaves such a test out.
+-// A call whose words after `--` carry a filter flag, and a tier whose command holds no `{args}`, get no skip.
+-// A whole scope and explicit targets skip nothing.
+-// A misplaced or malformed watch marker refuses the call, as a guard scan error does.
+-// Bound: `-skip` matches by name in every package of the run, so a test of the same name elsewhere is skipped too.
+-//
+-// # Held tests
+-//
+-// A top-level test marked `//lym:only <key>...` runs only in a `--gate` call whose key the marker names,
+-// so a slow whole-repository check runs at the gate key that needs it and leaves the others.
+-// Under the `go` scoper every `--gate` call scans the module of its guard step for the markers.
+-// A call holds back each marked test whose marker does not name its key, under every scope form.
+-// Each listed tier's run gets it in its `-skip` after the words from `--`, beside the watched tests.
+-// A line names it, and the guard step leaves it out.
+-// A call whose words after `--` carry a filter flag, and a tier whose command holds no `{args}`, hold nothing back.
+-// A call without `--gate` holds nothing back, so a hand run reaches every test.
+-// A marker that names a key `gate.gates` does not hold refuses the call, naming the test and the key.
+-// A directory with no `go.mod` holds nothing back.
+-// A module whose packages `go list` cannot list holds nothing back and says so on stderr, so its tiers report the break.
+-//
+-// A key of scope `marked` runs no package in its listed tiers, under any flag or tier setting.
+-// Its guard step runs every test marked for the key under its file's tier, the guard step's way.
+-// The key's tiers play no part in that, so no hub sets them to reach its marked tests, except for a manual tier:
+-// its marked tests run only when the key lists that tier or one that covers it, and any other call is refused.
+-// A marked test of a tier the hub does not declare refuses the call, as a guard test of such a tier does.
+-// Explicit targets narrow the call to the marked tests in the packages they name, each still under its file's tier.
+-// A target names a package by its path relative to the scanned module.
+-// A target ending in `/...` names that package and the packages below it.
+-// Targets that name no package holding a test marked for the key refuse the call.
+-// The refusal names the call that runs a test the key does not reach:
+-// `lym gate test --tier <its tier> <its package> -- -run '^<its name>$'`.
+-// A narrowed call names on stderr the tests it keeps and each target that names no package holding one.
+-// The guard step's `-run` replaces a `-run` among the words after `--`,
+-// and that line then says so and names the same call.
+-// `--copies` beside such a key is refused, since the guard step runs no copies.
+-// In a hub that declares tiers, a call that would run no test is refused too:
+-// no test is marked for the key, or the scanned directory holds no `go.mod`.
+-// The scope needs the `go` scoper, and a listing failure refuses the call, since the scope would run nothing.
+-// The template's `gateslot.UpkeepGateKey` is such a key.
+-//
+ // # Farm pairing
+ //
+ // `lym gate farm pair` writes the farm machine's setup script,
+diff --git a/internal/gatecli/farmdoc.go b/internal/gatecli/farmdoc.go
+index f2c5fbea3..04a2b5ef2 100644
+--- a/internal/gatecli/farmdoc.go
++++ b/internal/gatecli/farmdoc.go
+@@ -246,6 +246,8 @@
+ // the program of the hub's language, or of another language whose toolchain the farm's run result names the run got.
+ // A language `gate.farm.toolchains` names counts only when the listener gave the run its toolchain.
+ // A test skips so when its skip reason, such as a lookup error it prints, says the program is not on PATH.
+-// A host capability is missing when the reason names Landlock or the user bus.
++// A host capability is missing when the reason names Landlock, the user bus or tenter's approval store.
++// It is missing too when the reason says the test was skipped inside a farm run,
++// or that tenter does not enforce one of its layers here.
+ // That rerun is the tier's one rerun in the call.
+ package gatecli
+diff --git a/internal/gatecli/guardscan.go b/internal/gatecli/guardscan.go
+index d75c1a933..c20208285 100644
+--- a/internal/gatecli/guardscan.go
++++ b/internal/gatecli/guardscan.go
+@@ -1,19 +1,171 @@
+ // guardscan.go finds the //lym:guard tests a call's guard step runs:
+ // the module it scans, the guard tests its listed runs leave out, and the watched ones its changes leave alone.
++// It also finds the tests that replay a recording, which the guard step runs beside them.
+ 
+ package gatecli
+ 
+ import (
++	"cmp"
+ 	"errors"
+ 	"fmt"
++	"go/ast"
++	"go/parser"
++	"go/token"
+ 	"maps"
++	"os"
++	"path"
++	"path/filepath"
+ 	"slices"
++	"strconv"
++	"strings"
+ 
+ 	"github.com/Knatte18/loomyard/internal/gatecore"
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
+ 	"github.com/Knatte18/loomyard/internal/impactset"
+ )
+ 
++// recordingKits are the module-relative import paths of the kits whose tests replay a recording of an outside program.
++// A change to what the code sends that program leaves the recording stale, and only a replay shows it.
++var recordingKits = []string{"internal/testkit/tmuxrec", "internal/testkit/ghrec"}
++
++// guardTierCap is the highest tier whose tests the guard step runs as guards; a higher tier's test drives a real program.
++const guardTierCap = 1
++
++// recordingTests returns, per module-relative package directory, the tests of packages that replay a recording.
++// packages are module-relative package arguments of the module at moduleDir.
++// A test replays one when its tier is at most guardTierCap and its file imports a recording kit,
++// or it calls a helper of the directory's test files that reaches a kit.
++// Each directory's tests are sorted by name.
++// A directory or test file that cannot be read or parsed adds none.
++func recordingTests(moduleDir string, packages []string) map[string][]gatecore.GuardTest {
++	recordings := map[string][]gatecore.GuardTest{}
++	for _, pkg := range packages {
++		dir := path.Clean(pkg)
++		files := parseTestFiles(filepath.Join(moduleDir, filepath.FromSlash(dir)))
++		helpers := kitReachingHelpers(files)
++		var tests []gatecore.GuardTest
++		for _, parsed := range files {
++			imports := len(recordingKitNames(parsed)) > 0
++			replaying := map[string]bool{}
++			for _, decl := range parsed.Decls {
++				if fn, ok := decl.(*ast.FuncDecl); ok && fn.Recv == nil && fn.Body != nil && (imports || callsAny(fn.Body, helpers)) {
++					replaying[fn.Name.Name] = true
++				}
++			}
++			for tier, names := range parsedTestTiers(parsed) {
++				if tier > guardTierCap {
++					continue
++				}
++				for _, name := range names {
++					if replaying[name] {
++						tests = append(tests, gatecore.GuardTest{Name: name, Tier: tier})
++					}
++				}
++			}
++		}
++		if len(tests) > 0 {
++			slices.SortFunc(tests, func(a, b gatecore.GuardTest) int { return cmp.Or(strings.Compare(a.Name, b.Name), a.Tier-b.Tier) })
++			recordings[dir] = tests
++		}
++	}
++	return recordings
++}
++
++// parseTestFiles parses the `_test.go` files directly in dir, leaving out what cannot be read or parsed.
++func parseTestFiles(dir string) []*ast.File {
++	entries, err := os.ReadDir(dir)
++	if err != nil {
++		return nil
++	}
++	var files []*ast.File
++	for _, entry := range entries {
++		if entry.IsDir() || !strings.HasSuffix(entry.Name(), "_test.go") {
++			continue
++		}
++		if parsed, err := parser.ParseFile(token.NewFileSet(), filepath.Join(dir, entry.Name()), nil, parser.ParseComments); err == nil {
++			files = append(files, parsed)
++		}
++	}
++	return files
++}
++
++// kitReachingHelpers returns the names of the top-level non-test functions of files that reach a recording kit.
++// A function reaches one when its body names a kit's package, or calls a function that reaches one.
++func kitReachingHelpers(files []*ast.File) map[string]bool {
++	helpers := map[string]*ast.BlockStmt{}
++	reaching := map[string]bool{}
++	for _, parsed := range files {
++		kits := recordingKitNames(parsed)
++		for _, decl := range parsed.Decls {
++			fn, ok := decl.(*ast.FuncDecl)
++			if !ok || fn.Recv != nil || fn.Body == nil || strings.HasPrefix(fn.Name.Name, "Test") {
++				continue
++			}
++			helpers[fn.Name.Name] = fn.Body
++			if selectsFrom(fn.Body, kits) {
++				reaching[fn.Name.Name] = true
++			}
++		}
++	}
++	for grew := true; grew; {
++		grew = false
++		for name, body := range helpers {
++			if !reaching[name] && callsAny(body, reaching) {
++				reaching[name], grew = true, true
++			}
++		}
++	}
++	return reaching
++}
++
++// recordingKitNames returns the names under which the parsed file imports recording kits.
++func recordingKitNames(parsed *ast.File) map[string]bool {
++	names := map[string]bool{}
++	for _, spec := range parsed.Imports {
++		imported, err := strconv.Unquote(spec.Path.Value)
++		if err != nil {
++			continue
++		}
++		if !slices.ContainsFunc(recordingKits, func(kit string) bool { return imported == kit || strings.HasSuffix(imported, "/"+kit) }) {
++			continue
++		}
++		name := path.Base(imported)
++		if spec.Name != nil {
++			name = spec.Name.Name
++		}
++		names[name] = true
++	}
++	return names
++}
++
++// selectsFrom reports whether body selects a member of one of the packages named.
++func selectsFrom(body *ast.BlockStmt, packages map[string]bool) bool {
++	found := false
++	ast.Inspect(body, func(node ast.Node) bool {
++		if selector, ok := node.(*ast.SelectorExpr); ok {
++			if operand, ok := selector.X.(*ast.Ident); ok && packages[operand.Name] {
++				found = true
++			}
++		}
++		return !found
++	})
++	return found
++}
++
++// callsAny reports whether body calls one of the functions named by their plain name.
++func callsAny(body *ast.BlockStmt, functions map[string]bool) bool {
++	found := false
++	ast.Inspect(body, func(node ast.Node) bool {
++		if call, ok := node.(*ast.CallExpr); ok {
++			if callee, ok := call.Fun.(*ast.Ident); ok && functions[callee.Name] {
++				found = true
++			}
++		}
++		return !found
++	})
++	return found
++}
++
+ // guardScanDir returns the directory of the module the guard scan lists, relative to the worktree root unless absolute:
+ // the scope's own guard directory, else the -C directory of explicit targets, else tier0's dir.
+ func guardScanDir(cfg gateslot.Config, request testRequest, sc scope) (string, error) {
+@@ -35,6 +187,7 @@ func guardScanDir(cfg gateslot.Config, request testRequest, sc scope) (string, e
+ // It scans the module at sc.guardDir.
+ // A whole scope and an explicit-targets scope hold no package of that module, so every guard test counts as left out.
+ // A guard test of a tier outside sc.guardTiers is dropped, when the scope names those tiers.
++// The tests of sc.recordings join them.
+ // It scans the guard packages for `//lym:watch` markers too.
+ // When the scope read its changes, it drops each watched guard test those changes leave alone.
+ // A scan error is returned as the refusal.
+@@ -45,6 +198,13 @@ func scanGuards(sc scope, root string) (scope, error) {
+ 		return scope{}, errors.New(guardScanRefusal(moduleDir, err))
+ 	}
+ 	leftOut := gatecore.GuardsLeftOut(sc.guardTiers, sc.listedPackages, coreGuards(all))
++	for dir, tests := range sc.recordings {
++		for _, test := range tests {
++			if !slices.Contains(leftOut[dir], test) {
++				leftOut[dir] = append(leftOut[dir], test)
++			}
++		}
++	}
+ 	watched, err := impactset.FindWatchedTests(moduleDir, slices.Sorted(maps.Keys(leftOut)))
+ 	if err != nil {
+ 		return scope{}, errors.New(guardScanRefusal(moduleDir, err))
+diff --git a/internal/gatecli/run.go b/internal/gatecli/run.go
+index 0b51501e8..80ae31eb4 100644
+--- a/internal/gatecli/run.go
++++ b/internal/gatecli/run.go
+@@ -246,6 +246,8 @@ func runTest(ctx context.Context, out io.Writer, request testRequest) int {
+ 	// That holds even when the change under test did not cause the failure.
+ 	var failed callFailures
+ 	var budget budgetRuns
++	// reached are the runs of the plan the call got to, which --stop-on-fail cuts short.
++	reached := plan
+ 	for i, run := range plan {
+ 		var end runEnd
+ 		if run.guardStep {
+@@ -270,6 +272,7 @@ func runTest(ctx context.Context, out io.Writer, request testRequest) int {
+ 				failed = "build"
+ 			}
+ 			printLine(request.stderr, stopOnFailLine(failed, plan[i+1:]))
++			reached = plan[:i+1]
+ 			break
+ 		}
+ 	}
+@@ -288,8 +291,11 @@ func runTest(ctx context.Context, out io.Writer, request testRequest) int {
+ 	}
+ 	budget.printLine(request.stderr)
+ 	code := failed.code
+-	if code == 0 && sc.form == scopeCard {
+-		printNotRunTiers(request.stderr, notRunTiers(cfg, plan))
++	if sc.form == scopeCard {
++		printLines(request.stderr, unrunEditedTestLines(cfg, request.root, sc, reached))
++		if code == 0 {
++			printNotRunTiers(request.stderr, notRunTiers(cfg, plan))
++		}
+ 	}
+ 	if closingLines := scopeKindOf(cfg).closingLines; closingLines != nil {
+ 		for _, line := range closingLines(cfg, plan, sc) {
+diff --git a/internal/gatecli/scope.go b/internal/gatecli/scope.go
+index 0b66ff989..34c2366f7 100644
+--- a/internal/gatecli/scope.go
++++ b/internal/gatecli/scope.go
+@@ -19,7 +19,6 @@ import (
+ 	"strings"
+ 
+ 	"github.com/Knatte18/loomyard/internal/dotnetimpact"
+-	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/gatecore"
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
+ 	"github.com/Knatte18/loomyard/internal/gitrepo"
+@@ -95,6 +94,12 @@ type scope struct {
+ 	// tagTiers are the declared tiers, ascending, whose build tag adds a file to a --card scope's package.
+ 	// A build without tags leaves that file out, so the vet step is planned over these tiers.
+ 	tagTiers []int
++	// importers are the packages per module that the change can break and no listed run holds:
++	// those whose build or tests import the change's packages. A vet run compiles them with their tests.
++	importers []moduleTargets
++	// recordings maps each guard module's package directory to its tests that replay a recording.
++	// The guard step runs them beside the guard tests.
++	recordings map[string][]gatecore.GuardTest
+ 	// editedTiers holds tier1 when a --card scope runs it beside its listed tiers, over its share in tiers:
+ 	// no listed tier is or covers tier1, and a package of the scope holds tier1 tests where the change edits a test file.
+ 	editedTiers []int
+@@ -277,6 +282,9 @@ func printLines(w io.Writer, lines []string) {
+ // With no parent branch or an unreadable diff it skips none.
+ // A narrowed share's guard step also takes each guard test inside its set whose tier no tier of its base is or covers.
+ // A --gate key of scope marked takes markedScope instead, whatever the scoper and explicit targets included.
++// A --guards call over explicit targets takes targetsReach's widening to the packages the task's change reaches.
++// A scope that runs the change's packages alone names their importers, which a vet run compiles:
++// a --card scope under the card key, a key of scope own, and a key a low-risk change narrows.
+ // A guard or watch scan error refuses with its file, line and way forward.
+ // ctx bounds the derivation, so a stalled `go list` is killed when it ends.
+ func computeScope(ctx context.Context, cfg gateslot.Config, location *lymcwd.Location, root string, request testRequest, green *greenRun) (scope, error) {
+@@ -289,6 +297,9 @@ func computeScope(ctx context.Context, cfg gateslot.Config, location *lymcwd.Loc
+ 		if request.tier0Base != "" {
+ 			printLine(request.stderr, fmt.Sprintf("gate test: explicit targets replace the scope of --gate %s, so --%s narrows nothing", request.gate, gateslot.Tier0BaseFlag))
+ 		}
++		if request.guards {
++			return targetsReach(ctx, cfg, location, root, request)
++		}
+ 		return scope{form: scopeTargets}, nil
+ 	case request.all:
+ 		sc := allScope(ctx, cfg, location, root, request)
+@@ -347,6 +358,7 @@ func goPackagesScope(ctx context.Context, cfg gateslot.Config, location *lymcwd.
+ 		own = withMainPackages(own, mainsDir, mains)
+ 		sc := scope{form: form, modules: modules, guardStep: true, guardDir: tier0.Dir, tagTiers: tagTiers(cfg, root, modules)}
+ 		if ownOnly {
++			sc.importers = importersOf(ctx, root, own, request.stderr)
+ 			guardsRun := "every guard test"
+ 			if !request.guards {
+ 				sc.guardTiers = slices.Compact(slices.Sorted(slices.Values(runTiers(cfg, keptTiers(cfg, request)))))
+@@ -382,9 +394,11 @@ func goPackagesScope(ctx context.Context, cfg gateslot.Config, location *lymcwd.
+ 	groups, wholeTiers := diffBaseGroups(cfg, location, root, request, form, green)
+ 	derive := impactset.DeriveTargets
+ 	ownScope := request.gate != "" && cfg.Gates[request.gate].Scope == gateslot.ScopeOwn && !cfg.Language().Gate.OwnAsDiff && !highRiskChange(ctx, cfg, location, root, request)
+-	if ownScope || lowRiskChange(ctx, cfg, location, root, request) {
++	changedOnly := ownScope || lowRiskChange(ctx, cfg, location, root, request)
++	if changedOnly {
+ 		derive = impactset.DeriveChangedTargets
+ 	}
++	var changed []moduleTargets
+ 	ownLinePending := true
+ 	outcomes := make([]gatecore.GroupOutcome, 0, len(groups))
+ 	for _, group := range groups {
+@@ -400,6 +414,9 @@ func goPackagesScope(ctx context.Context, cfg gateslot.Config, location *lymcwd.
+ 				return scope{}, fmt.Errorf("gate test: cannot derive the scope of the diff from %s: %w; way forward: re-run the same command", group.Base, err)
+ 			}
+ 			facts.Derived = coreDerivation(targets, coreGuards(skippedInside(cfg, group.Tiers, targets.InsideGuards)))
++			if changedOnly && !targets.Whole {
++				changed = append(changed, changedModules(targets.Modules)...)
++			}
+ 		}
+ 		outcome := gatecore.FoldGroup(facts)
+ 		printLines(request.stderr, outcome.Lines)
+@@ -410,7 +427,11 @@ func goPackagesScope(ctx context.Context, cfg gateslot.Config, location *lymcwd.
+ 	if fold.Whole {
+ 		return scope{form: form, whole: true, guardStep: true, guardDir: fold.GuardDir}, nil
+ 	}
+-	return scope{form: form, tiers: scopeShares(fold.Shares), guardStep: true, guardDir: fold.GuardDir, guards: fold.Guards}, nil
++	sc := scope{form: form, tiers: scopeShares(fold.Shares), guardStep: true, guardDir: fold.GuardDir, guards: fold.Guards}
++	if changedOnly {
++		sc.importers = importersOf(ctx, root, changed, request.stderr)
++	}
++	return sc, nil
+ }
+ 
+ // highRiskChange reports whether the task's change touches a path a gate.risk.high_paths pattern matches.
+@@ -477,20 +498,6 @@ func taskChangePaths(ctx context.Context, location *lymcwd.Location, root string
+ 	return paths, true
+ }
+ 
+-// cardDependents returns module's packages and every package of that module whose build or tests reach one of them.
+-// A test outside the cards' packages that asserts on what a card changes then runs in the same call.
+-// When the module's packages cannot be listed it returns the cards' packages alone.
+-// It then names the narrowing and its cause in the log and on stderr.
+-func cardDependents(ctx context.Context, root string, module planparser.ModulePackages, stderr io.Writer) []string {
+-	dependents, err := impactset.DependentPackages(ctx, resolveRunDir(root, module.Dir), module.Packages)
+-	if err != nil {
+-		logger.Warn("gate test: could not list the packages that depend on the cards' packages; the card scope holds the cards' packages alone", "module", module.Dir, "cause", err)
+-		printLine(stderr, fmt.Sprintf("gate test: the card scope holds the cards' packages alone: cannot list the packages that depend on them in %s: %v", module.Dir, err))
+-		return module.Packages
+-	}
+-	return dependents
+-}
+-
+ // ownPackageTiers returns the kept listed tiers of a batch key call that run the cards' packages alone, ascending.
+ // They are the tiers above tier0 that do not cover tier0, so tier0 alone runs the packages that depend on the cards.
+ // The slower tests of the dependent packages are left to the runs over the whole tree.
+@@ -896,27 +903,6 @@ func skipNames(unwatched map[string][]string) []string {
+ 	return slices.Compact(names)
+ }
+ 
+-// cardChanges returns the worktree-relative paths that differ from the parent branch's merge base.
+-// The comparison is against the working tree.
+-// It reports false when the worktree has no parent branch or the diff cannot be read.
+-// Every watched test of the scope then runs.
+-func cardChanges(ctx context.Context, location *lymcwd.Location, root string) ([]string, bool) {
+-	base, ok, err := parentMergeBase(location)
+-	if err != nil {
+-		logger.Warn("gate test: could not read the merge base with the parent branch; every watched test of the card scope runs", "cause", err)
+-		return nil, false
+-	}
+-	if !ok {
+-		return nil, false
+-	}
+-	paths, err := impactset.ChangedPaths(ctx, root, base)
+-	if err != nil {
+-		logger.Warn("gate test: could not read the files changed since the merge base; every watched test of the card scope runs", "base", base, "cause", err)
+-		return nil, false
+-	}
+-	return paths, true
+-}
+-
+ // moduleRelative returns the paths of changed that lie under the module at dir, made relative to it.
+ // changed and the result are slash-separated, and dir resolves against root.
+ func moduleRelative(root, dir string, changed []string) []string {
+@@ -974,25 +960,3 @@ func readCards(location *lymcwd.Location, ids []string) (*planparser.Plan, []pla
+ func cardMatches(card planparser.Card, id string) bool {
+ 	return gatecore.CardMatches(card.Number, card.Slug, id)
+ }
+-
+-// parentMergeBase returns the merge base of HEAD with the parent branch the pair's fabric origin record names.
+-// A worktree with no origin record or no parent branch, such as the prime on main, reports false.
+-func parentMergeBase(location *lymcwd.Location) (string, bool, error) {
+-	origin, found, err := fabricengine.ReadOrigin(location)
+-	if err != nil {
+-		return "", false, err
+-	}
+-	if !found || origin.ParentBranch == "" {
+-		logger.Info("gate test: no parent branch to diff from", "worktree", location.WorktreePath())
+-		return "", false, nil
+-	}
+-	fabric, err := fabricengine.Open(location)
+-	if err != nil {
+-		return "", false, err
+-	}
+-	base, err := fabric.MergeBase(origin.ParentBranch)
+-	if err != nil {
+-		return "", false, fmt.Errorf("merge base with %s: %w", origin.ParentBranch, err)
+-	}
+-	return base, true, nil
+-}
+diff --git a/internal/gatecli/scope_test.go b/internal/gatecli/scope_test.go
+index fb113ee1b..1d3d8e61e 100644
+--- a/internal/gatecli/scope_test.go
++++ b/internal/gatecli/scope_test.go
+@@ -1,19 +1,54 @@
+ // scope_test.go covers how a --card scope joins a module's main packages to the cards' packages.
+ // It also covers which watched guard tests the guard step drops when the changes leave them alone.
++// It covers which tests the guard step finds replaying a recording too.
+ // It needs no process and no hub.
+ 
+ package gatecli
+ 
+ import (
++	"fmt"
+ 	"reflect"
+ 	"slices"
+ 	"testing"
+ 
+ 	"github.com/Knatte18/loomyard/internal/gatecore"
+ 	"github.com/Knatte18/loomyard/internal/impactset"
++	"github.com/Knatte18/loomyard/internal/testkit/plankit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
++func TestRecordingTests(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	replaying := fmt.Sprintf("package a\n\nimport (\n\t\"testing\"\n\n\t%q\n\t\"example.com/m/internal/testkit/tmuxrec\"\n)\n\n"+
++		"func TestReplay(t *testing.T) {\n\ttiergate.Require(t, 0)\n\t_ = tmuxrec.Shortname\n}\n\n"+
++		"func TestRecordReal(t *testing.T) {\n\ttiergate.Require(t, 2)\n}\n\n"+
++		"func TestMain(m *testing.M) {}\n", impactset.RequireImportPath)
++	root := t.TempDir()
++	plankit.WriteTree(t, root, map[string]string{
++		"a/replay_test.go": replaying,
++		"a/plain_test.go":  "package a\n\nimport \"testing\"\n\nfunc TestPlain(t *testing.T) {}\n",
++		"b/gh_test.go":     "//go:build tier1\n\npackage b\n\nimport (\n\t\"testing\"\n\n\t\"example.com/m/internal/testkit/ghrec\"\n)\n\nfunc TestGitHub(t *testing.T) { _ = ghrec.X }\n",
++		"b/bad_test.go":    "package b\n\nfunc (\n",
++		"c/replay_test.go": replaying,
++		"d/helper_test.go": "package d\n\nimport recording \"example.com/m/internal/testkit/tmuxrec\"\n\nfunc world() { _ = recording.X }\n\nfunc plain() {}\n",
++		"d/mid_test.go":    "package d\n\nfunc fixture() { world() }\n",
++		"d/user_test.go": "package d\n\nimport \"testing\"\n\nfunc TestCallsTheHelper(t *testing.T) { world() }\n\n" +
++			"func TestCallsThroughAnotherHelper(t *testing.T) { fixture() }\n\nfunc TestCallsAPlainHelper(t *testing.T) { plain() }\n",
++	})
++
++	got := recordingTests(root, []string{"./a", "./b", "./d", "./gone"})
++	want := map[string][]gatecore.GuardTest{
++		"a": {{Name: "TestReplay", Tier: 0}},
++		"b": {{Name: "TestGitHub", Tier: 1}},
++		"d": {{Name: "TestCallsTheHelper", Tier: 0}, {Name: "TestCallsThroughAnotherHelper", Tier: 0}},
++	}
++	if !reflect.DeepEqual(got, want) {
++		t.Errorf("recordingTests() = %+v; want %+v", got, want)
++	}
++}
++
+ func TestDropUnconcernedWatched(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+diff --git a/internal/gatecli/scopes_integration_test.go b/internal/gatecli/scopes_integration_test.go
+index 6b9a341d5..46f9377bb 100644
+--- a/internal/gatecli/scopes_integration_test.go
++++ b/internal/gatecli/scopes_integration_test.go
+@@ -591,7 +591,8 @@ func TestGateTest_ScopeFlows(t *testing.T) {
+ 		// The pass above is on this tree, so the next call needs a record of its own to run.
+ 		f.removeGreen(t)
+ 		keyed := f.gate(t, f.pair, nil, "--gate", "card", "--card", "1")
+-		f.wantArgs(t, keyed, []string{"./lib"}, []string{"."}, []string{"./lib"}, []string{"vet", "-tags", "tier1", "./lib"}, []string{"vet", "-tags", "tier1", "."}, scopesGuardInvocation)
++		// The card key runs the card's packages alone, so a last vet run compiles the package that imports them.
++		f.wantArgs(t, keyed, []string{"./lib"}, []string{"."}, []string{"./lib"}, []string{"vet", "-tags", "tier1", "./lib"}, []string{"vet", "-tags", "tier1", "."}, []string{"vet", "-tags", "tier0", "./user"}, scopesGuardInvocation)
+ 		if run, _ := runRecordOf(t, keyed.stdout.String(), 0); run.ScopeForm != "card" || run.GateKey != "card" {
+ 			t.Errorf("tier0 run record = %+v; want the card scope form and gate key card", run)
+ 		}
+diff --git a/internal/gatecli/stepsdoc.go b/internal/gatecli/stepsdoc.go
+new file mode 100644
+index 000000000..cbbd4cb40
+--- /dev/null
++++ b/internal/gatecli/stepsdoc.go
+@@ -0,0 +1,141 @@
++// stepsdoc.go holds the package documentation's sections on what a call adds to or holds back from its listed tiers:
++// the vet, importer, edited-tier and guard runs, and the watched and held tests.
++
++// # Vet step
++//
++// Under the `go` scoper a `--card` scope also plans vet runs, after the listed tiers and before the guard step.
++// Each declared tier whose tag `tierN` adds a `.go` file to a card-scope package gets a `go vet -tags tierN` run.
++// The run covers the card scope's packages, once per module.
++// A listed tier and a tier a listed tier covers get none.
++// So a card that breaks the compile under another tier's tag fails at its own gate.
++// The run holds one slot, takes part in the green record under its own fingerprint, and stops no later run.
++// Bound: it does not vet a break visible only under a combination of tags.
++// Nor does it vet one visible only under a tag that adds no file to a package of the card scope;
++// the batch gate finds both.
++//
++// # Importers
++//
++// Under the `go` scoper a scope whose listed runs hold the change's packages alone also compiles their importers.
++// Such a scope is a `--gate card` call's, a `--gate` key of scope `own`'s, and that of a key a low-risk change narrows.
++// The importers are every package of the module whose build or tests reach a changed package, test imports included.
++// For a key the changed packages are those of its derivation, and for the card key the cards' packages.
++// A vet run, `go vet -tags tier0`, compiles them and their tests, after the listed tiers and before the guard step.
++// So a change that closes an import cycle through another package's test files fails its own gate.
++// The run holds one slot, takes part in the green record under its own fingerprint, and stops no later run.
++// A stderr line names the importers, and a module whose packages cannot be listed adds none and says so.
++// Bound: it compiles the files a build without a tier tag holds; a test file a tier tag adds waits for that tier.
++//
++// `--guards` beside explicit targets reads the change: the diff from the merge base with the parent branch.
++// Within the guard step's module, the vet run compiles each package of the change's impacted set the targets do not name.
++// The guard step also runs the tests of the impacted set that replay a recording, beside the guard tests.
++// Such a test's file imports `internal/testkit/tmuxrec` or `internal/testkit/ghrec`,
++// or the test calls a helper of its package's test files that uses one, directly or through other helpers.
++// Its tier is tier0 or tier1.
++// So a change that leaves such a test's recording stale fails a targeted call that asks for the guards.
++// Bound: the scan follows plain calls of functions in the package's own test files.
++// A replay reached through a method or through another package is not found.
++// A worktree with no parent branch, and a change the derivation cannot narrow, add neither; a stderr line says so.
++//
++// # Edited tiers
++//
++// Under the `go` scoper a `--card` scope also runs tier1 over the packages that hold tier1 tests.
++// Only a package where the change edits a test file counts.
++// So a card that edits a package's tests, support files included, runs the package's tier1 tests at its gate.
++// That holds though the gate lists only tier0, and a tier1 test the card breaks in the package fails there.
++// The change is the diff from the merge base with the parent branch, untracked files included.
++// A call that cannot read it adds no such run.
++// A test file's tiers are those its functions name in an opening `tiergate.Require` call.
++// A file with no such call has the one `tierN` tag its build constraint names.
++// Tier1 is not manual, and no listed tier is or covers it.
++// Its run must narrow to packages, so it is left out when its command takes no targets or it sets `carry: false`.
++// It is also left out under `--no-carry`, and when the call has words after `--` and its command holds no `{args}`.
++// It runs after the listed tiers and before the vet runs.
++// Its packages are those of the scope where the change edits a test file and some test file holds a tier1 test.
++// A stderr line names tier1 and its packages.
++// Bound: a tier1 test in a package where the change edits no test file waits for the batch gate.
++//
++// A `--card` call then names the tests of the change's test files that it leaves unrun, passing or failing.
++// A test counts when its file is a changed `_test.go` file in a package of the scope.
++// Its tier must also be declared and not manual, and the call must not run it.
++// A run of its tier, or of a covering tier, runs it when it holds the test's package and does not skip it as held,
++// and the guard step runs it when it lists it under that tier.
++// Its tier is the one its opening `tiergate.Require` call names, else the one its file's build constraint names.
++// One stderr line per tier and package names the tests and the call that runs them through their tier:
++// `lym gate test --tier <n> <package> -- -run '^(<names>)$'`.
++// A command that takes targets and no `{args}` gets `--tier <n> <package>`.
++// One that takes no targets gets `--tier <n>` alone.
++// So a card whose own test is tier2 never reads its card gate as having run that test.
++//
++// # Guard step
++//
++// The verb runs the guard step after the listed tiers when given `--guards`.
++// Under the `go` scoper it also runs after any computed, `--base` or `--card` scope.
++// So it does after a `--gate` call of scope `all` that narrows tier0 or a `gate.tiers.<tier>.diff_only` tier.
++// It covers the module's `//lym:guard` tests outside the scope, so a narrower gate keeps full guard coverage.
++// A `--gate card` call without `--guards` takes only the guard tests of the tiers its listed runs are or cover:
++// a card's gate catches a break of a cheap repository-wide guard before its commit,
++// and a higher tier's guard tests, whose runs build and vet the whole module, wait for the `--gate batch` call.
++// It also covers a scope package's guard test whose tier no listed tier is or covers, which the listed runs skip:
++// under `--card` for the cards' scope, and under a computed or `--base` scope for each base's impacted set and tiers.
++// Under `--card` the step also takes a dependent package's guard test.
++// It does so when the listed run of the test's tier holds the cards' packages alone.
++// A guard test's tier comes from its file's `tierN` build tag, a file naming none counting as `tier0`.
++// The step plans one run per tier holding guard tests, ascending.
++// Each run is the tier's command with the group's packages as `{targets}`;
++// `-run '^(<names>)$'` follows any words from `--`, so the guard's own pattern wins.
++// It acquires its slots after the last listed tier and vet run released theirs, and a failed run stops no later run.
++// A group is skipped when the call ran its tier, or a tier covering it, whole.
++// A group whose tier the green record holds green carries.
++// A group is refused before any slot when its tier is undeclared.
++// It is also refused when its command lacks `{args}`, or lacks both `{targets}` and `{test_targets}`.
++// A scan error refuses the call before any slot, naming the file, the line when there is one and a way forward.
++// `--guards` under any scoper but `go` is refused, since the scan is Go's.
++// A module with no marked test runs no guard step and logs so.
++//
++// # Watched tests
++//
++// A top-level test marked `//lym:watch <pattern>...` guards only the files its patterns name.
++// An example is a cross-compile that matters only when a `_linux.go` file changes.
++// Under the `go` scoper a narrowed computed or `--base` share and a `--card` scope skip such a test;
++// it is skipped when no changed file matches a pattern and its own file did not change.
++// A `--card` scope reads its changes as the diff from the merge base with the parent branch, and skips none without one.
++// A listed tier's run gets `-skip '^(<names>)$'` after the words from `--`, and the guard step leaves such a test out.
++// A call whose words after `--` carry a filter flag, and a tier whose command holds no `{args}`, get no skip.
++// A whole scope and explicit targets skip nothing.
++// A misplaced or malformed watch marker refuses the call, as a guard scan error does.
++// Bound: `-skip` matches by name in every package of the run, so a test of the same name elsewhere is skipped too.
++//
++// # Held tests
++//
++// A top-level test marked `//lym:only <key>...` runs only in a `--gate` call whose key the marker names,
++// so a slow whole-repository check runs at the gate key that needs it and leaves the others.
++// Under the `go` scoper every `--gate` call scans the module of its guard step for the markers.
++// A call holds back each marked test whose marker does not name its key, under every scope form.
++// Each listed tier's run gets it in its `-skip` after the words from `--`, beside the watched tests.
++// A line names it, and the guard step leaves it out.
++// A call whose words after `--` carry a filter flag, and a tier whose command holds no `{args}`, hold nothing back.
++// A call without `--gate` holds nothing back, so a hand run reaches every test.
++// A marker that names a key `gate.gates` does not hold refuses the call, naming the test and the key.
++// A directory with no `go.mod` holds nothing back.
++// A module whose packages `go list` cannot list holds nothing back and says so on stderr, so its tiers report the break.
++//
++// A key of scope `marked` runs no package in its listed tiers, under any flag or tier setting.
++// Its guard step runs every test marked for the key under its file's tier, the guard step's way.
++// The key's tiers play no part in that, so no hub sets them to reach its marked tests, except for a manual tier:
++// its marked tests run only when the key lists that tier or one that covers it, and any other call is refused.
++// A marked test of a tier the hub does not declare refuses the call, as a guard test of such a tier does.
++// Explicit targets narrow the call to the marked tests in the packages they name, each still under its file's tier.
++// A target names a package by its path relative to the scanned module.
++// A target ending in `/...` names that package and the packages below it.
++// Targets that name no package holding a test marked for the key refuse the call.
++// The refusal names the call that runs a test the key does not reach:
++// `lym gate test --tier <its tier> <its package> -- -run '^<its name>$'`.
++// A narrowed call names on stderr the tests it keeps and each target that names no package holding one.
++// The guard step's `-run` replaces a `-run` among the words after `--`,
++// and that line then says so and names the same call.
++// `--copies` beside such a key is refused, since the guard step runs no copies.
++// In a hub that declares tiers, a call that would run no test is refused too:
++// no test is marked for the key, or the scanned directory holds no `go.mod`.
++// The scope needs the `go` scoper, and a listing failure refuses the call, since the scope would run nothing.
++// The template's `gateslot.UpkeepGateKey` is such a key.
++package gatecli
+diff --git a/internal/gatecli/test_integration_test.go b/internal/gatecli/test_integration_test.go
+index b618aa349..e476b2e1a 100644
+--- a/internal/gatecli/test_integration_test.go
++++ b/internal/gatecli/test_integration_test.go
+@@ -566,7 +566,7 @@ func processGone(pid int) bool {
+ 	return state == "Z"
+ }
+ 
+-// summaryLogPath returns the log path the last summary line of tier in output names, a guard group's line apart.
++// summaryLogPath returns the log path the last summary line of tier in output names, guard and vet lines apart.
+ // The gate helper hands the verb's stdout as its error stream, so the summary lines are in stdout.
+ func summaryLogPath(t *testing.T, output string, tier int) string {
+ 	t.Helper()
+@@ -578,7 +578,7 @@ func summaryLogPath(t *testing.T, output string, tier int) string {
+ type summaryKind int
+ 
+ const (
+-	// summaryTier is a tier's own summary line, a guard group's apart.
++	// summaryTier is a tier's own summary line, a guard group's and a vet run's apart.
+ 	summaryTier summaryKind = iota
+ 	// summaryGuard is a guard group's summary line.
+ 	summaryGuard
+@@ -603,6 +603,9 @@ func summaryLogPathOf(t *testing.T, output string, tier int, kind summaryKind) s
+ 		if kind != summaryBuild && strings.HasPrefix(line[len(prefix):], "guard ") != (kind == summaryGuard) {
+ 			continue
+ 		}
++		if kind == summaryTier && strings.HasPrefix(line[len(prefix):], "vet ") {
++			continue
++		}
+ 		summary = line
+ 	}
+ 	_, logPath, found := strings.Cut(summary, " log ")
+@@ -620,7 +623,7 @@ func buildRunRecordOf(t *testing.T, output string, tier int) (record gateslot.Ru
+ }
+ 
+ // runRecordOf reads the run record and log that the last summary line of tier in output names.
+-// It skips a guard group's line.
++// It skips a guard group's line and a vet run's.
+ func runRecordOf(t *testing.T, output string, tier int) (record gateslot.RunRecord, log string) {
+ 	t.Helper()
+ 
+@@ -1481,8 +1484,14 @@ func TestGateTest_LiveFlowsOverOneHub(t *testing.T) {
+ 			OK    bool   `json:"ok"`
+ 			Error string `json:"error"`
+ 		}
+-		if err := json.Unmarshal(refused.stdout.Bytes(), &envelope); err != nil {
+-			t.Fatalf("stdout %q is not a JSON envelope: %v", refused.stdout.String(), err)
++		// The prime has no parent branch, so the call says it widens to no change before it refuses.
++		notice := "gate test: --guards over explicit targets runs no test of the packages the change reaches: the worktree has no parent branch to diff from\n"
++		rest, found := strings.CutPrefix(refused.stdout.String(), notice)
++		if !found {
++			t.Errorf("stdout = %q; want it to open with %q", refused.stdout.String(), notice)
++		}
++		if err := json.Unmarshal([]byte(rest), &envelope); err != nil {
++			t.Fatalf("stdout %q does not hold a JSON envelope after the notice: %v", refused.stdout.String(), err)
+ 		}
+ 		if code != 1 || envelope.OK {
+ 			t.Errorf("gate = exit %d, %+v; want exit 1 and ok false", code, envelope)
+diff --git a/internal/gatecli/tiers.go b/internal/gatecli/tiers.go
+index f7c30d21c..d15d2f3c0 100644
+--- a/internal/gatecli/tiers.go
++++ b/internal/gatecli/tiers.go
+@@ -60,7 +60,8 @@ type tierRun struct {
+ 	junitFile string
+ 	// guardStep marks the run of a tier's command over the guard tests of the files that belong to that tier.
+ 	guardStep bool
+-	// vetStep marks the run of `go vet` under a tier's build tag over a --card scope's packages.
++	// vetStep marks a run of go vet under a tier's build tag.
++	// It runs over a --card scope's packages, or over the packages a change can break that no listed run holds.
+ 	vetStep bool
+ 	// buildOnly marks a shared_build tier whose share selected no test: it runs only the build step.
+ 	buildOnly bool
+@@ -117,6 +118,7 @@ func filterInPlaceOfTargets(numbers []int, tiers map[int]gateslot.Tier) string {
+ // each runs over its own share of the scope, which a diff scope derives per base.
+ // The edited tier of sc.editedTiers follows them, over its own share.
+ // For a --card scope under the go scoper, it adds one vet run per tier of sc.tagTiers that no listed tier is or covers.
++// It adds a tier0 vet run over sc.importers when there are any.
+ // It adds the guard step when --guards or the scope's form asks for it:
+ // one guard run per tier that sc.guards holds guard tests for, ascending.
+ // It leaves out a tier the listed tiers already ran whole.
+@@ -248,6 +250,13 @@ func planTierRuns(cfg gateslot.Config, request testRequest, sc scope) ([]tierRun
+ 			runs = append(runs, run)
+ 		}
+ 	}
++	if len(sc.importers) > 0 {
++		run, err := vetStepRun(cfg, 0, request.goBinary, sc.importers)
++		if err != nil {
++			return nil, err
++		}
++		runs = append(runs, run)
++	}
+ 
+ 	if !request.guards && !sc.guardStep {
+ 		printRunWholeNotices(request, wholeTiers)
+diff --git a/internal/gatecli/tiers_test.go b/internal/gatecli/tiers_test.go
+index a24d9275f..659c3dd72 100644
+--- a/internal/gatecli/tiers_test.go
++++ b/internal/gatecli/tiers_test.go
+@@ -110,6 +110,8 @@ func TestPlanTierRuns(t *testing.T) {
+ 	edited := cardOfTier0And1
+ 	edited.editedTiers = []int{1}
+ 	edited.tiers = map[int]tierScope{1: {modules: []moduleTargets{{dir: ".", targets: []string{"./a"}}}}}
++	importing := narrower
++	importing.importers = []moduleTargets{{dir: ".", targets: []string{"./c"}}}
+ 	dotnet := func(cfg *gateslot.Config) {
+ 		cfg.Scoper = "dotnet"
+ 		t1 := cfg.Tiers["tier1"]
+@@ -386,6 +388,11 @@ func TestPlanTierRuns(t *testing.T) {
+ 			scope: edited,
+ 			want:  []string{"tier0 card dir=. ./a ./b share | dir=nested . share", "tier1 card dir=. ./a share", "tier1 vet dir=. ./a ./b | dir=nested .", "tier1 guard dir=. guard"},
+ 		},
++		{
++			name:  "a scope naming the change's importers vets them under tier0 after the listed tiers and before the guard group",
++			scope: importing,
++			want:  []string{"tier0 computed dir=. ./a ./b share | dir=nested . share", "tier0 vet dir=. ./c", "tier1 guard dir=. guard"},
++		},
+ 		{
+ 			name:   "a --card scope under the none scoper plans no vet run",
+ 			mutate: func(cfg *gateslot.Config) { cfg.Scoper = "none" },
