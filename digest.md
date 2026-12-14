@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T20:01:25Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T20:06:51Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T7 harness-cost-bench
+
+- 12-14 20:06 board-write by ly:orch: created T7 harness-cost-bench (task)
 
 ## T4 raddle-arras-only-when-needed
 
@@ -49,8 +53,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 17:22 board-write by ly:orch: changed T1 tenting-na-without-landlock: profile none → solid, recipe none → darn
 - 12-14 17:22 board-write by ly:orch: changed T1 tenting-na-without-landlock: depends_on, handle F2 → T1, kind note → task, status none → draft
 - 12-14 17:21 board-write by ly:orch: changed F2 tenting-na-without-landlock: body
-- 12-13 20:02 board-write by ly:orch: changed F2 tenting-na-without-landlock: depends_on
-- 12-13 20:02 board-write by ly:orch: created F2 tenting-na-without-landlock (note)
 
 ## hub-view-runs
 
@@ -490,7 +492,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 11:27 settle by ly:AUTONOMY: started an answerer for question #7980 from ly:tent-git-grants-drop:darn, because the answerer-start row gives lym the start at the run's level
 - 12-14 11:25 run-start by ly:DOBBY: started the run's first pass
 - 12-14 07:41 board-write by ly:orch: changed T7 tent-git-grants-drop: record_body_sha256; replaced the decision record of T7 tent-git-grants-drop
-- 12-13 20:02 board-write by ly:orch: changed T7 tent-git-grants-drop: body
 
 ## farm-two-machine-builds
 
