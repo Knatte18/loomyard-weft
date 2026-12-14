@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T13:53:18Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T13:58:09Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## P7 closed-area
+
+- 12-14 13:58 board-write by ly:orch: changed P7 closed-area: body
+- 12-14 08:18 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 
 ## farm-tier1-cmd-lym-oom
 
@@ -449,10 +454,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 17:03 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-13 17:02 settle by ly:AUTONOMY: started an answerer for question #7816 from ly:tent-git-host-runs:plan, because the answerer-start row gives lym the start at the run's level
 - 12-13 16:58 run-start by ly:DOBBY: started the run's first pass
-
-## closed-area
-
-- 12-14 08:18 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 
 ## farm-throttle-switch
 
