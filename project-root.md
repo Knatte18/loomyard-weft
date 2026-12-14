@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-14 16:28 UTC; every age below is as of then.
+Rendered 2026-12-14 16:29 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -15,7 +15,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T1 | **Scope Rust gate runs by plan glyphs** | [`rust-gate-plan-glyphs`](design-rust-gate-plan-glyphs.md) | darn | Darn-Write | neve | `A [1]` | 4h<br>2h | gate, quarry |
-| T2 | **Serve the gate farm from lym itself and retire lymfarm** | [`lym-farm-serve`](design-lym-farm-serve.md) | darn · solid | Code-Burler-Fix | neve | `A [1]` | 55m<br>55m | farm, gate, docs |
+| T2 | **Serve the gate farm from lym itself and retire lymfarm** | [`lym-farm-serve`](design-lym-farm-serve.md) | darn · solid | Code-Bouncer | neve | `A [1]` | 55m<br>55m | farm, gate, docs |
 | T3 | **Hub view Now panels: hub run counts, gate runs and the inbox read** | [`hub-view-now`](design-hub-view-now.md)<br>[Sketch](decision-hub-view-now.md) | darn · light | Code-Bouncer | neve | `A [1]` | 3h<br>3h | gate, landing, config, docs |
 
 ## Layer A (3)
