@@ -1,6 +1,6 @@
 # Let callers of different lym builds share one farm
 
-`farm-two-machine-builds` · Note · bug, farm, gate
+`farm-two-machine-builds` · Task · bug, farm, gate · draft
 
 ## Seen
 
