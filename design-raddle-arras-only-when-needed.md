@@ -1,6 +1,6 @@
 # Raddle chooses arras only when darn cannot build the part, and arras defaults to light
 
-`raddle-arras-only-when-needed` · Note · enhancement, stencil, loom, board
+`raddle-arras-only-when-needed` · Task · enhancement, stencil, loom, board, profiles · draft
 
 ## Seen
 
