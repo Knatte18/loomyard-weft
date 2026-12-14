@@ -6644,3 +6644,4 @@
 {"time":"2026-12-14T11:25:26.064029704Z","id":"0ea349d325ee6411","machine":"neve","actor":"ly:DOBBY","slug":"tent-git-grants-drop","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-14T11:25:26.411618101Z","id":"484e9e5b9c41d0a9","machine":"neve","actor":"ly:DOBBY","slug":"tent-prime-claude-settings-read","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-14T11:25:26.983566124Z","id":"39b01f9fcf60c257","machine":"neve","actor":"ly:DOBBY","slug":"fabric-pull-spins-after-rev-list","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-14T11:25:27.3189038Z","id":"7bca4a1df6eca4e9","machine":"neve","actor":"ly:DOBBY","slug":"machine-setup-helper","kind":"run-start","what":"started the run's first pass","why":""}
