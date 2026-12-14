@@ -1,6 +1,8 @@
 # Triage an intake pass notes together once the pass ends
 
-`triage-intake-note-quiet` · Task · enhancement, board, dobby · draft
+`triage-intake-note-quiet` · Task · enhancement, board, dobby
+
+Depends on: [`fabric-pull-spins-after-rev-list`](design-fabric-pull-spins-after-rev-list.md)
 
 ## Seen
 
