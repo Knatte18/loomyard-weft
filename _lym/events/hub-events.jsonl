@@ -6643,3 +6643,4 @@
 {"time":"2026-12-14T11:21:54.544708409Z","id":"ef9dbd15040ddf02","machine":"neve","actor":"lym","slug":"tent-git-shim-broker","kind":"settle","what":"driver landing-rerun at blocked of Finalize: a landing halt of a transient kind, the first of its row's visit, that the settlement table gives lym: re-run the landing once","why":"","class":"lym-settle"}
 {"time":"2026-12-14T11:25:26.064029704Z","id":"0ea349d325ee6411","machine":"neve","actor":"ly:DOBBY","slug":"tent-git-grants-drop","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-14T11:25:26.411618101Z","id":"484e9e5b9c41d0a9","machine":"neve","actor":"ly:DOBBY","slug":"tent-prime-claude-settings-read","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-14T11:25:26.983566124Z","id":"39b01f9fcf60c257","machine":"neve","actor":"ly:DOBBY","slug":"fabric-pull-spins-after-rev-list","kind":"run-start","what":"started the run's first pass","why":""}

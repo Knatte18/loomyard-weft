@@ -3,6 +3,14 @@
 The important events of the 24 hours up to 2026-12-14T11:25:26Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
+## fabric-pull-spins-after-rev-list
+
+- 12-14 11:25 run-start by ly:DOBBY: started the run's first pass
+- 12-14 09:37 board-write by ly:orch: changed T1 fabric-pull-spins-after-rev-list: released, status draft → none
+- 12-14 09:37 board-write by ly:orch: changed T1 fabric-pull-spins-after-rev-list: profile none → solid, recipe none → darn
+- 12-14 09:37 board-write by ly:orch: changed T1 fabric-pull-spins-after-rev-list: depends_on, handle B1 → T1, kind note → task, status none → draft
+- 12-14 08:58 board-write by ly:orch: changed B1 fabric-pull-spins-after-rev-list: body, because operator chat 2026-12-14: cause read in replay.go, Bolt squash state, fix design
+
 ## tent-prime-claude-settings-read
 
 - 12-14 11:25 run-start by ly:DOBBY: started the run's first pass
@@ -145,13 +153,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## F3 farm-tier2-throttle-decisions
 
 - 12-14 10:49 board-write by ly:orch: removed F3 farm-tier2-throttle-decisions, because operator 2026-12-14: no more farm tier2 runs; the throttle keeps -p=2
-
-## T1 fabric-pull-spins-after-rev-list
-
-- 12-14 09:37 board-write by ly:orch: changed T1 fabric-pull-spins-after-rev-list: released, status draft → none
-- 12-14 09:37 board-write by ly:orch: changed T1 fabric-pull-spins-after-rev-list: profile none → solid, recipe none → darn
-- 12-14 09:37 board-write by ly:orch: changed T1 fabric-pull-spins-after-rev-list: depends_on, handle B1 → T1, kind note → task, status none → draft
-- 12-14 08:58 board-write by ly:orch: changed B1 fabric-pull-spins-after-rev-list: body, because operator chat 2026-12-14: cause read in replay.go, Bolt squash state, fix design
 
 ## R2 area-trial-lyt
 
