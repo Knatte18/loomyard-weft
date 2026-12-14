@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T13:58:24Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T13:58:41Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T4 tent-mail-to-own-orch
+
+- 12-14 13:58 board-write by ly:triage: changed T4 tent-mail-to-own-orch: handle B1 → T4, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage of B1 tent-mail-to-own-orch: a group of one note becomes a draft darn task, profile light
+- 12-14 13:58 board-write by ly:orch: created B1 tent-mail-to-own-orch (note)
 
 ## T1 rust-gate-plan-glyphs
 
@@ -19,10 +24,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 08:55 board-write by ly:orch: changed R2 area-trial-lyt: depends_on
 - 12-13 15:45 board-write by ly:orch: changed R2 area-trial-lyt: depends_on
 - 12-13 14:52 board-write by ly:orch: changed R2 area-trial-lyt: body, parked
-
-## B1 tent-mail-to-own-orch
-
-- 12-14 13:58 board-write by ly:orch: created B1 tent-mail-to-own-orch (note)
 
 ## P7 closed-area
 
