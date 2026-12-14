@@ -1,6 +1,6 @@
 # P7 Bring tenter into lym: the agents lym spawns run confined by tenter
 
-Rendered 2026-12-14 13:57 UTC; every age below is as of then.
+Rendered 2026-12-14 13:58 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 [`closed-area`](design-closed-area.md) · Age 2w · Owner `neve`
@@ -19,8 +19,9 @@ The study `docs/research/llm-code-run-unconfined.md` maps every such path.
   lym's own Landlock and seccomp code is gone (662f724f2).
 - lym is built with tenter as a Go module and runs it as its own `lym tenter` verb (63ab82d29).
 - The layered switch `shuttle.tenting`, off by default, decides whether lym confines.
-- While it is on, every LLM session lym starts, the orch's included, runs inside tenter, and so do `lym claude run` and `login`,
+- While it is on, every LLM session lym starts in a task worktree runs inside tenter, and so do `lym claude run` and `login`,
   all reading one `_tenter/` in Bolt.
+  The orch and every other session in the prime run unconfined, since a tented start there is refused (operator, 2026-12-14).
 - lym's programs that run no LLM and no agent-written code, such as the dobby and creel's daemon, run outside tenter,
   and lym never wraps itself.
 - lym inside a confinement can never widen its own grants; only the operator does, from a host shell.
