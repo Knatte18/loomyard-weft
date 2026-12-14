@@ -1,6 +1,6 @@
 # Count a tile taken when an untiled window covers it
 
-`kwinplace-untiled-window-covers` · Task · bug, termwindow · running · Code-Burler-Review
+`kwinplace-untiled-window-covers` · Task · bug, termwindow · running · Code-Burler-Fix
 
 ## Seen
 
