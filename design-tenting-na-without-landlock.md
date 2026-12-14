@@ -7,6 +7,8 @@
 On a machine whose kernel lacks Landlock ABI 9 (Linux older than 7.1), such as OSL46,
 a tented start goes on with tenter's `not enforced` line, and the file grants are not enforced.
 The session looks tented but is not.
+The code-store write probes and the prime refusal of 38da69d6a already step aside there,
+but the older check on lym's per-user state directory can still refuse such a start.
 
 ## What lym does instead (operator, 2026-12-13)
 

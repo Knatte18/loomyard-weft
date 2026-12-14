@@ -24,7 +24,7 @@ and each can reach the others over SSH, so they trade data and run work for each
   A machine that is only a farm keeps a window open that shows which machine and hub runs which gate on it, and how far each has come.
 - Every machine can be a farm for the others, a hub's machine too:
   Neve can run OSL46's gates, and OSL46 Neve's.
-- Every linked machine runs the same `lym` version, deployed from Neve over the links; task farm-two-machine-builds builds that.
+- Every linked machine runs the same `lym` version, deployed from Neve over the links; tasks release-sign-install and farm-release-swap build that.
 - Two machines work together only after each has approved the other, and each states what it accepts from a peer:
   which kinds of work, which hubs, and what limits on load.
 
