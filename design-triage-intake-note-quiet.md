@@ -1,8 +1,6 @@
 # Triage an intake pass notes together once the pass ends
 
-`triage-intake-note-quiet` · Task · enhancement, board, dobby · starting · Open-Window
-
-Depends on: [`fabric-pull-spins-after-rev-list`](design-fabric-pull-spins-after-rev-list.md)
+`triage-intake-note-quiet` · Task · enhancement, board, dobby · starting · Open-IDE
 
 ## Seen
 

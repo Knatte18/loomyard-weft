@@ -2,7 +2,7 @@
 
 `dobby-recurring-tasks` · Task · enhancement, dobby, board
 
-Depends on: [`fabric-pull-spins-after-rev-list`](design-fabric-pull-spins-after-rev-list.md), [`triage-intake-note-quiet`](design-triage-intake-note-quiet.md)
+Depends on: [`triage-intake-note-quiet`](design-triage-intake-note-quiet.md)
 
 ## Seen
 
