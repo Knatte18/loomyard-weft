@@ -1,6 +1,6 @@
 # Fork git audit halts a run over a probe in a throwaway repository under .scratch
 
-`fork-audit-git-dir-probe` · Task · bug, burler · running · Code-Bouncer
+`fork-audit-git-dir-probe` · Task · bug, burler · running · Describe
 
 Imported from [issue #461](https://github.com/Knatte18/loomyard/issues/461).
 
