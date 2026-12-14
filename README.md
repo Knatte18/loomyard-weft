@@ -57,13 +57,13 @@ Owner `neve`
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T2 | **Hub view frame: lym view server, trust boundary, hubs and layouts** | [`hub-view-frame`](design-hub-view-frame.md)<br>[Sketch](decision-hub-view-frame.md) | arras · solid | Weave · Weaver | neve | `B [2]` | 1h<br>1h | config, cwd, heddle, docs |
-| T4 | **Log where a placed window ended** | [`kwinplace-log-placed-outcome`](design-kwinplace-log-placed-outcome.md) | darn · light | Code-Bouncer | neve | `B [2]` | 8m<br>8m | termwindow |
+| T4 | **Log where a placed window ended** | [`kwinplace-log-placed-outcome`](design-kwinplace-log-placed-outcome.md) | darn · light | Code-Burler-Review | neve | `B [2]` | 9m<br>8m | termwindow |
 | T5 | **Sign a release at a production deploy and install a verified release on a receiving machine** | [`release-sign-install`](design-release-sign-install.md)<br>[Sketch](decision-release-sign-install.md) | arras · solid | Parent-Align | neve | `B [2]` | 2h<br>2h | deploy, farm, gate, cwd, cli, quarry |
 | T13 | **Farm tier1 gate kills the cmd/lym test binary at the memory limit** | [`farm-tier1-cmd-lym-oom`](design-farm-tier1-cmd-lym-oom.md) | darn · light | halted · Finalize | neve | `A [1]` | 2h<br>56m | farm, gate, dotnet |
 | T14 | **Dependency-Await halts failed when a held board lock defers a push** | [`dependency-await-board-lock`](design-dependency-await-board-lock.md) | darn · light | Describe | neve | `B [2]` | 2h<br>2h | loom, board |
 | T15 | **Prescribed research follow-up slug exceeds the board's 32-character limit** | [`followup-slug-over-limit`](design-followup-slug-over-limit.md) | darn · light | halted · Finalize | neve | `A [1]` | 2h<br>56m | darn, stencil, board |
 | T16 | **Entry scoping accepts a whole-tree tier2 call that the gate refuses a run agent** | [`scoping-whole-tree-tier2`](design-scoping-whole-tree-tier2.md) | darn · light | Darn-Write | neve | `B [2]` | 2h<br>56m | board, gate, darn |
-| T20 | **Tented creel smoke tests time out under gate load** | [`creel-smoke-load-timeouts`](design-creel-smoke-load-timeouts.md) | darn · light | Code-Bouncer | neve | `B [2]` | 34m<br>21m | creel, shuttle |
+| T20 | **Tented creel smoke tests time out under gate load** | [`creel-smoke-load-timeouts`](design-creel-smoke-load-timeouts.md) | darn · light | Code-Burler-Review | neve | `B [2]` | 34m<br>21m | creel, shuttle |
 
 ### Layer A (4)
 
@@ -72,7 +72,7 @@ Owner `neve`
 | T3 | **Hub view Now panels: hub run counts, gate runs and the inbox read** | [`hub-view-now`](design-hub-view-now.md)<br>[Sketch](decision-hub-view-now.md) | darn · light | T2 |  |  | 1h<br>1h | gate, landing, config, docs |
 | T8 | **Narrow Rust gate scope by cargo metadata** | [`rust-gate-scope-narrowing`](design-rust-gate-scope-narrowing.md) | darn · light | T16 |  |  | 2h<br>56m | gate, quarry |
 | T17 | **Review round asks for a build that a later decision ruling rejected** | [`review-misses-later-ruling`](design-review-misses-later-ruling.md) | darn · light | T14 |  |  | 2h<br>2h | burler, loom |
-| T19 | **Bring the cmd/lym tier1 test binary under the farm memory limit** | [`cmd-lym-tier1-memory`](design-cmd-lym-tier1-memory.md) | darn · light | T13 |  |  | 38m<br>38m | gate, farm |
+| T19 | **Bring the cmd/lym tier1 test binary under the farm memory limit** | [`cmd-lym-tier1-memory`](design-cmd-lym-tier1-memory.md) | darn · light | T13 |  |  | 39m<br>38m | gate, farm |
 
 ### Layer B (3)
 
