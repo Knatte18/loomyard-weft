@@ -1,56 +1,63 @@
-# Widen targeted gate calls to what a change can break
+# gatecli: close gaps where a passing targeted or farm run misses tests
 
-A targeted `lym gate test` call could pass while tests that judge the change never ran.
-This change closes four such gaps in `internal/gatecli`.
+A passing `lym gate test` could be read as the commit being sound while tests that judge the change never ran.
+This widens what targeted calls build and run, names what a card call leaves unrun,
+and sends more farm skips back to the hub's machine.
+The vet, replay and unrun-test additions apply under the `go` scoper only.
 
-## Importers of the changed packages are compiled
+Closes #454
+Closes #459
+Closes #458
 
-A `--gate card` call, a key of scope `own` and a `diff` key that a low-risk change narrows run the change's packages alone.
-A change that closed an import cycle through another package's test files therefore passed them, and the cycle showed only at a later call.
-Such a scope now names the packages whose build or tests import the changed packages, test imports included, through `impactset.DependentPackages`.
-A `go vet -tags tier0` run over those packages compiles them with their tests, after the listed tiers and before the guard step, and a stderr line names them.
-It reuses the existing vet step's run shape, so it holds one slot, takes part in the green record and stops no later run.
+## Targeted calls
 
-## `--guards` beside explicit targets reaches the branch's change
+- **Importers are vetted.**
+  A call whose listed runs hold the changed packages alone now adds a `go vet -tags tier0` run over their importers,
+  test imports included.
+  These are `--gate card`, a key of scope `own`, and a key a low-risk change narrows.
+  An import cycle closed through another package's test files then fails the change's own call,
+  when a `tier0` build holds those files; a test file that a higher tier's tag adds is not compiled.
+  If a module's packages cannot be listed, the call says so on stderr and vets none of its importers.
+- **`--guards` beside explicit targets reads the branch diff.**
+  Within the guard step's module, it vets the impacted packages the targets do not name,
+  and the guard step also runs the impacted tier0 and tier1 tests that replay a `tmuxrec` or `ghrec` recording.
+  A replay is found when the test's own file imports the kit,
+  or the test reaches it through plain function calls within its package's test files.
+  A stale recording that one of the found tests replays now fails the targeted call.
+  With no parent branch, or a diff that cannot be narrowed, nothing is added and stderr says so.
 
-`lym gate test --guards ./internal/gatecli` ran every `//lym:guard` test, but no test of the packages the branch's change reaches.
-A branch whose tmux recordings were stale passed it, and only `--guards` with no target, which takes its scope from the whole diff, failed.
-`--guards` beside explicit targets now derives the impacted set of the diff from the merge base with the parent branch (`targetsReach` in the new `changereach.go`).
-Within the guard step's module, the vet run compiles the impacted packages the targets leave out.
-The guard step also runs the impacted packages' tier0 and tier1 tests whose file imports `internal/testkit/tmuxrec` or `internal/testkit/ghrec`, beside the guard tests.
-A worktree with no parent branch, or a diff that does not narrow, adds neither and says so on stderr.
+## Card calls name the tests they leave unrun
 
-## A card gate names the card's tests it does not run
+A `--card` call now prints the tests it did not run from the changed `_test.go` files in its scope's packages,
+such as tier2 tests, with the `lym gate test` call that runs them.
+Tests of a manual or undeclared tier are never named, nor are changed tests outside the card scope,
+so a silent call does not mean every changed test ran.
+The card gate does not run those tier2 tests itself, and the report does not fail the call.
+The printed call names a package whenever the tier's command takes targets,
+so a run agent is not handed a tmux-tier call that would be refused.
 
-A card whose own test belonged to a tier its gate neither runs nor covers, such as tier2, passed with that test never run.
-A `--card` call now prints one stderr line per tier and package naming the tests of the change's test files that no run of the call reaches.
-Each line carries the call that runs them through their tier, `lym gate test --tier <n> <package> -- -run '^(<names>)$'`, which a run agent's tmux-tier call accepts.
-Manual tiers are left out, since only a call that names them runs them.
+## Farm skips
 
-## Farm passes over approval-store and farm-sandbox skips
+Skips that name tenter's approval store, say the test was `skipped inside a farm run`,
+or say `tenter does not enforce here` now count as a missing host capability.
+Those tests run again on the hub's machine, as Landlock and user-bus skips already did.
+The last of these was needed because tenter names its layers in lower case, which the `Landlock` match missed.
 
-The farm gate already reran, on this machine, the tests a passing farm attempt skipped for a missing host capability, but only when the skip reason named Landlock or the user bus.
-The Landlock case therefore already held on the current tree.
-A test that found no writable directory for tenter's approval store, such as the strand broker smoke test, and a test that skipped itself through `farmkit.SkipInsideFarmRun`, passed the farm unrun.
-`missingCapabilitySkip` now matches `approval store` and `skipped inside a farm run` too, so those tests run on this machine after the farm pass, and a local pass with such a skip is not recorded green.
+## Code moves
 
-## Design decisions
+`cardDependents`, `cardChanges` and `parentMergeBase` move from `scope.go` to the new `changereach.go`.
+The step sections of the package documentation move from `doc.go` to the new `stepsdoc.go`.
 
-- The importer compile is a vet run, not a `go test` run: `go vet` type-checks test files and reports import cycles without linking or running a test binary per importer.
-- It compiles under the tier0 tag only. A test file that only another tier's build tag adds waits for that tier's run, as the existing vet step's bound states.
-- The recording tests are found by import of a recording kit, the way the prebuilt-binary check finds `internal/testkit/lymbin`, and are capped at tier1, so a test that records against a real tmux or GitHub never joins a guard step.
-- The unrun-test report names tests rather than running them, so a card gate never starts a tmux tier on its own.
-- `cardDependents`, `cardChanges` and `parentMergeBase` moved from `scope.go` into `changereach.go` to keep `scope.go` under the file-length cap.
+## To check by hand
 
-## Tests
-
-- `TestCounters` gains the approval-store and farm-sandbox skip reasons as tool skips; it fails on the base.
-- `TestUnrunEditedTestLines` covers the unrun-test lines.
-- `TestRecordingTests` covers which tests replay a recording.
-- `TestPlanTierRuns` gains the importer vet run's place in the plan.
-- `TestImportersOf_NamesThePackagesWhoseBuildOrTestsImportTheChange` and `TestScanGuards_RunsTheRecordingTestsBesideTheGuardTests` cover the importer listing and the guard step's recording tests over a temp module.
+- Recording tests reached through a helper in another test file, in `recordingTests` (`internal/gatecli/guardscan.go`).
+  The scan now follows plain function calls through the package's own test files.
+  It does not follow a method call or a helper in another package,
+  so a replay reached only that way is still not run by `--guards` beside targets.
+- The new skip matches are tested in `TestCounters` on constructed output lines.
+  Confirm on a farm host that the real skips are moved to the hub's machine.
 
 ## Merge danger
 
 **Door:** two-way
-**Blast radius:** gate
+**Blast radius:** gatecli
