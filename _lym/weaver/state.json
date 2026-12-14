@@ -1,7 +1,7 @@
 {
   "runGuid": "9ab028c223453f0e724a46ea116d1d34",
   "planRecordsCommit": "b3b655b6143629189c52b571ec9b181b58bffa8c",
-  "planFingerprint": "7854c03861d73f0d6e88d9b6ce4e5c5b09ede662084999ac2ac29204ed49b418",
+  "planFingerprint": "c7a1a403146d3803a628cef1f451bb586b3ef27542433471f5ea63db75c0adab",
   "planFileHashes": {
     "00-overview.md": "b4f50aad4ca33daebbce14bc260be555c429031a3945d2db7dc119dba030b010",
     "01-release-dir-names.md": "638c4e2b1999e47251794ffd3bebb5bcea27aa532a2a1f2b82bc36e61f82beda",
@@ -13,7 +13,7 @@
     "07-release-frames.md": "112332c94c8fd33150dc88dac2a3b8f0656a37b8ff90432bf7750b573657f31c",
     "08-release-install.md": "c97d2e4d095a1f77ebceee3b5421e4078b8dfeaeb900f6eb1ebabfb205055ec1",
     "09-listener-release.md": "5e051ae257908c7f5645f1dc560070583cf68b3916b144e7f4979ff8cee4f1a8",
-    "10-replacing-start.md": "999a02e005af55b94423730a3a2a03e5e5faff857a15b880c58b5e188879f278",
+    "10-replacing-start.md": "da45243c783496c899d9b78eeb68277409a05da9d42e08b16953cad1a51edd82",
     "11-static-lym-build.md": "48d67d0f051ea5e77d1b8a01b6096a7e1168e73943ead10b1466d47a58526953",
     "12-signed-deploy.md": "375771ae88eb1d4409c4d4124b532df0d0a4de27b3b6262cf37cfb479e7495a0"
   },
@@ -493,6 +493,35 @@
         "0e0ac4b1d1dfc99cd3ab6ed464e79ce45e99c52f"
       ]
     },
+    "10": {
+      "slug": "replacing-start",
+      "cards": [
+        "10-replacing-start"
+      ],
+      "cardHashes": {
+        "10-replacing-start": "da45243c783496c899d9b78eeb68277409a05da9d42e08b16953cad1a51edd82"
+      },
+      "startSha": "959ed5034aaa8781e4173e5e5887ab7d62c79ede",
+      "kind": "strand",
+      "spawnedAt": "2026-12-14T14:12:58Z",
+      "begunAt": "2026-12-14T14:12:58Z",
+      "endedAt": "2026-12-14T14:22:43Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "10-replacing-start",
+        "status": "done",
+        "head_sha": "867d9fb56eb916e65ecb6a845e1b0299100ad0f8",
+        "deviations": [
+          "internal/farmcore/listener.go",
+          "internal/gatecli/farm.go",
+          "internal/gatecli/farmrun_integration_linux_test.go"
+        ]
+      },
+      "cardShas": [
+        "867d9fb56eb916e65ecb6a845e1b0299100ad0f8"
+      ]
+    },
     "2": {
       "slug": "release-manifest",
       "cards": [
@@ -783,10 +812,21 @@
       "strandName": "ly:release-sign-install:weaver",
       "outcome": "done",
       "beganAt": "2026-12-14T14:05:02Z"
+    },
+    {
+      "batch": 10,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/release-sign-install/_lym/weaver/reports/10-replacing-start-a1.yaml",
+      "strandGuid": "d82dd310b9409541537cf013c862f749",
+      "strandName": "ly:release-sign-install:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-14T14:12:58Z"
     }
   ],
   "batchEnds": {
     "1": "0e0ac4b1d1dfc99cd3ab6ed464e79ce45e99c52f",
+    "10": "867d9fb56eb916e65ecb6a845e1b0299100ad0f8",
     "2": "f80ebf85f4ccfb71b5cf0cf5957ed9f035362c95",
     "3": "9dcc468e2a5e97ce7a17ab39407593b5ae817310",
     "4": "8f2c08f93238d46dd54707f6895ed8e513fb2c8b",
@@ -795,5 +835,5 @@
     "7": "457c9e045c1396869043cb26fa27a4e47e9c78fc",
     "9": "959ed5034aaa8781e4173e5e5887ab7d62c79ede"
   },
-  "lastEnd": "959ed5034aaa8781e4173e5e5887ab7d62c79ede"
+  "lastEnd": "867d9fb56eb916e65ecb6a845e1b0299100ad0f8"
 }

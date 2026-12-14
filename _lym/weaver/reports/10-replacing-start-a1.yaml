@@ -1,0 +1,20 @@
+status: OK
+head_sha: 867d9fb56eb916e65ecb6a845e1b0299100ad0f8
+journal: |
+  `lym gate farm replace-listener` exists and prints `listener`: nothing, start, end-and-start or leave.
+  An unpaired hub (no listen address) counts as farm off, so it prints nothing.
+  `replaceFarmListener` takes no start lock of its own, since `startFarmListener` takes it.
+  It repeats that function's address, token and forward match, so a change to one needs the other.
+  A refused release is recorded with the actor `<shortname>:FARM`.
+  TestFarmListenerLifeCycle is skipped by the card gate; it passed when run alone at tier 1.
+reads:
+  - path: "internal/gatecli/farm.go"
+    holds: "farmCmd, the replace-listener verb, replaceFarmListener, runFarmListen with its release options"
+  - path: "internal/gatecli/pair.go"
+    lines: 513-583
+    holds: "startFarmListener"
+  - path: "internal/farmcore/listener.go"
+    holds: "ReplaceFacts and ReplaceListener beside the other listener decisions"
+  - path: "internal/farmlisten/run.go"
+    lines: 25-85
+    holds: "ReplaceListenerVerb and Options"

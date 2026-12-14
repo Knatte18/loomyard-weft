@@ -1,13 +1,13 @@
 # Card 10 — replacing-start
 
 **Create:**
-- `plan:internal/farmcore#ReplaceFacts` -> `type ReplaceFacts struct`
-- `plan:internal/farmcore#Replace` -> `type Replace int`
-- `plan:internal/farmcore#ReplaceListener` -> `func ReplaceListener(facts ReplaceFacts) Replace`
-- `plan:internal/farmcore_test#TestReplaceListener` -> `func TestReplaceListener(t *testing.T)`
-- `plan:internal/gatecli#farmReplaceListenerCmd` -> `func farmReplaceListenerCmd() *cobra.Command`
-- `plan:internal/gatecli#replaceFarmListener` -> `func replaceFarmListener(location *lymcwd.Location, bound time.Duration) (farmcore.Replace, error)`
-- `plan:internal/hubevents#KindReleaseRefused` -> `const KindReleaseRefused = "release-refused"`
+- `internal/farmcore#ReplaceFacts`
+- `internal/farmcore#Replace`
+- `internal/farmcore#ReplaceListener`
+- `internal/farmcore_test#TestReplaceListener`
+- `internal/gatecli#farmReplaceListenerCmd`
+- `internal/gatecli#replaceFarmListener`
+- `internal/hubevents#KindReleaseRefused`
 
 **Edit:**
 - `internal/gatecli#farmCmd`

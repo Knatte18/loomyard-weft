@@ -118,3 +118,18 @@ Reads:
 - `internal/farmlisten/state.go` lines 44-215: State.BinarySHA256, DownReason and Farm with ReleaseSerials and ReleaseDown
 - `internal/farmlisten/release_test.go` lines 30-160: newReceiver, releaseOf, offerOf, listenForReleases and the farm-end helpers
 - `internal/gatecli/farm.go` lines 190-240: where the listen verb builds farmlisten.Options and calls Run
+
+## Batch 10-replacing-start, attempt 1
+
+`lym gate farm replace-listener` exists and prints `listener`: nothing, start, end-and-start or leave.
+An unpaired hub (no listen address) counts as farm off, so it prints nothing.
+`replaceFarmListener` takes no start lock of its own, since `startFarmListener` takes it.
+It repeats that function's address, token and forward match, so a change to one needs the other.
+A refused release is recorded with the actor `<shortname>:FARM`.
+TestFarmListenerLifeCycle is skipped by the card gate; it passed when run alone at tier 1.
+
+Reads:
+- `internal/gatecli/farm.go`: farmCmd, the replace-listener verb, replaceFarmListener, runFarmListen with its release options
+- `internal/gatecli/pair.go` lines 513-583: startFarmListener
+- `internal/farmcore/listener.go`: ReplaceFacts and ReplaceListener beside the other listener decisions
+- `internal/farmlisten/run.go` lines 25-85: ReplaceListenerVerb and Options
