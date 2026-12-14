@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T17:40:19Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T17:40:20Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T10 farm-release-swap
+## farm-release-swap
 
+- 12-14 17:40 settle by ly:orch: decision add: The listener-without-release start is tested in TestStartScript, because The start script is rendered by unexported gatecli code that no farmserve test reaches; the operator wants few broad tests over contorted ones.
 - 12-14 17:40 board-write by operator: replaced the decision record of T10 farm-release-swap
 - 12-14 17:40 settle by ly:orch: decision add: A start with no binary able to run the refuse mode stops with a true way forward, because The script never deletes a release on its own guess; the stop names the step that clears it.
 - 12-14 17:40 board-write by operator: replaced the decision record of T10 farm-release-swap
