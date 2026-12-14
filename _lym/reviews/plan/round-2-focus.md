@@ -1,0 +1,12 @@
+---
+round: 2
+focus:
+  - "Card 6 (_lym/plan/06-start-script-keeps-release.md), start script branch for an installed release: for each probe outcome (machine exit, other non-zero exit, exit 0 printing another handshake version, see probe in internal/gatecli/pair.go), what is recorded, dropped, run or fetched, whether that matches decision D4, and whether the refuse step runs safely while a live server holds the lock?"
+  - "Card 6 fallback and recovery paths: what happens when neither the installed nor the previous binary can run the refuse mode, when lymfarm.previous exists with no previous-release record, and when a promotion was cut short between RefuseStoredRelease's renames while the installed lym still passes? Does each stop name a way forward that works, and can the card's TestStartScript rig reach these, given the refuse mode takes its install directory from os.Executable (cmd/lym/farm.go)?"
+  - "Card 4 (_lym/plan/04-farm-takes-pushed-release.md), updater.swap: is the order and the outcome of every failing step stated, and does any path remove the running server's own binary or leave an installed lym that is not the stored release's? Check against the keepsOwn guard in internal/farmserve/update.go."
+  - "Card 4 against existing tests: read internal/farmserve/update_integration_linux_test.go whole, and for each test that drives begin, receive or swap, or waits in checkInstalled, settle whether it still passes under cards 2 to 4 and whether a card lists its change."
+  - "Cards 2 and 5: can the BuildDown rule in card 2's report step be decided from what the listener holds at that moment (the Hello carries serials only), what happens with an empty FarmBinary or a nil Options.Release (internal/farmlisten/update.go, internal/gatecli/farm.go), and can card 5's receivers be built through joinHub as card 2 leaves it, given lymrelease.Decide never installs on an own-key machine?"
+  - "Cards 1, 3 and 4, farm release records: two listeners racing to write the first pin, a repin while an update is pending or incoming under the old key, the install lock's path relative to directories that get renamed (internal/lymrelease/install.go), removal of the plugin spool and unpack directory on every drop, and whether a push refusal for a farm with no pin has a source for the cause it names."
+---
+
+The entries follow where the plan's behaviour is least settled: the start script, the farm's swap and records, and the listener's report.
