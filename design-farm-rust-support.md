@@ -1,6 +1,8 @@
 # Run Rust gates on the farm
 
-`farm-rust-support` · Task · enhancement, farm, gate · draft
+`farm-rust-support` · Task · enhancement, farm, gate
+
+Depends on: [`farm-two-machine-builds`](design-farm-two-machine-builds.md), [`gate-runs-view`](design-gate-runs-view.md), [`farm-tier1-cmd-lym-oom`](design-farm-tier1-cmd-lym-oom.md), [`scoping-whole-tree-tier2`](design-scoping-whole-tree-tier2.md), [`scoped-gates-miss-breaks`](design-scoped-gates-miss-breaks.md)
 
 ## Seen
 
