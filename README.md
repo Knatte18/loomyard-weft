@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-14 20:07 UTC; every age below is as of then.
+Rendered 2026-12-14 20:09 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -23,7 +23,7 @@ As read on `neve`.
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
 
-## [P7 Bring tenter into lym: the agents lym spawns run confined by tenter](project-closed-area.md) (4)
+## [P7 Bring tenter into lym: the agents lym spawns run confined by tenter](project-closed-area.md) (5)
 
 [`closed-area`](design-closed-area.md) · Age 2w · Owner `neve`
 
@@ -47,11 +47,12 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 | --- | --- | --- | --- | --- | --- | --- |
 | R2 |  | **Trial agents under tenter on the sandbox hub lyt before any real hub**<br>• Step-by-step trial of agents under tenter on lyt, way out first | [`area-trial-lyt`](design-area-trial-lyt.md) |  | 8d<br>5h | shed, creel, slack, farm |
 
-### Enhancements (1)
+### Enhancements (2)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | E1 |  | `parked` **Give a tented Codex session a chatgpt trusted route**<br>• **Parked**: Codex is disabled; not now (operator, 2026-12-11)<br>• chatgpt route, base URL on the command line, pinned token file under a placeholder lym fills | [`tented-codex-route`](design-tented-codex-route.md) |  | 3d<br>3d | codex, shuttle |
+| E2 |  | **Require tenter's harden-confinement release and keep the agent policy in parity**<br>• lym requires tenter v0.6.0; harden-confinement refuses home reads, links under write grants and moves the store lock | [`tenter-harden-bump`](design-tenter-harden-bump.md) |  | 0m<br>0m | shuttle |
 
 ## [P0 Root: entries under no project](project-root.md) (11)
 
@@ -61,7 +62,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T7 | **Compare a darn light run with one plain Claude session on the same two tasks**<br>• Cost and caught findings per arm, two landed darn light tasks re-done by one unreviewed session | [`harness-cost-bench`](design-harness-cost-bench.md) | darn · research | Darn-Write | neve |  | 0m<br>0m | loom, report |
+| T7 | **Compare a darn light run with one plain Claude session on the same two tasks**<br>• Cost and caught findings per arm, two landed darn light tasks re-done by one unreviewed session | [`harness-cost-bench`](design-harness-cost-bench.md) | darn · research | Darn-Write | neve | `A [1]` | 2m<br>2m | loom, report |
 | T10 | **Let the farm pin a release key and swap its server only to a verified, newer release** | [`farm-release-swap`](design-farm-release-swap.md)<br>[Sketch](decision-farm-release-swap.md) | arras · solid | Code-Burler-Fix | neve | `B [2]` | 7h<br>3h | farm, gate, docs, heddle, pattern |
 | T11 | **Hub view Runs layout with the markdown renderer** | [`hub-view-runs`](design-hub-view-runs.md)<br>[Sketch](decision-hub-view-runs.md) | darn · light | Code-Burler-Fix | neve | `B [2]` | 6h<br>6h | config, docs |
 
@@ -76,8 +77,8 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | **Keep the farm server's git off tenter's freeze verb**<br>• Since lym serves the farm, its git runs through lym tenter freeze when a tenter start is registered, and the stray-file check skips silently | [`farm-git-off-tenter-freeze`](design-farm-git-off-tenter-freeze.md) | darn · light | T10<br>T5 |  |  | 32m<br>32m | farm, gate, git |
-| T4 | **Raddle chooses arras only when darn cannot build the part, and an arras task with a Sketch runs light**<br>• Arras with solid costs $53 a run against $7 for darn with light; raddle picks arras too readily and gives it solid by default | [`raddle-arras-only-when-needed`](design-raddle-arras-only-when-needed.md) | darn · light | T18 |  |  | 9m<br>6m | stencil, loom, board, profiles |
+| T3 | **Keep the farm server's git off tenter's freeze verb**<br>• Since lym serves the farm, its git runs through lym tenter freeze when a tenter start is registered, and the stray-file check skips silently | [`farm-git-off-tenter-freeze`](design-farm-git-off-tenter-freeze.md) | darn · light | T10<br>T5 |  |  | 35m<br>34m | farm, gate, git |
+| T4 | **Raddle chooses arras only when darn cannot build the part, and an arras task with a Sketch runs light**<br>• Arras with solid costs $53 a run against $7 for darn with light; raddle picks arras too readily and gives it solid by default | [`raddle-arras-only-when-needed`](design-raddle-arras-only-when-needed.md) | darn · light | T18 |  |  | 11m<br>8m | stencil, loom, board, profiles |
 | T6 | **Seed the halted run's autonomy through configengine in viewcli's test**<br>• seedHaltedRun writes beam config by hand, which PATTERN-test-stand-ins forbids | [`viewcli-halt-seed-config-set`](design-viewcli-halt-seed-config-set.md) | darn · light | T11<br>T18 |  |  | 3h<br>3h | config |
 
 ### Research (1)
