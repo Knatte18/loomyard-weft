@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T20:10:20Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T20:10:21Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## harness-cost-bench
@@ -696,6 +696,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-14 20:10 settle by ly:triage: the triage agent settled its line: tasks made: `tenter-harden-bump` (`tenter-harden-bump`); notes skipped: none; notes waiting: none; notes gone: none, because E2 was a group of one, so it is now draft darn task tenter-harden-bump (T8, profile light, project closed-area). Do not release it yet: it needs a tenter release holding 9dd6a60, the newest tag read is v0.6.0, and tenter's board lists no entry that makes the release, so the orch needs one to set depends_on on.
 - 12-14 20:10 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 - 12-14 19:58 settle by ly:triage: the triage agent settled its line: tasks made: `raddle-arras-only-when-needed` (`raddle-arras-only-when-needed`); notes skipped: none; notes waiting: none; notes gone: none, because E2 was the only listed note; it needs no Discussion, so it became the draft darn task T4 with profile light, with the profiles label added because it changes a default profile.
 - 12-14 19:58 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
