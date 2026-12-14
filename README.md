@@ -9,7 +9,7 @@ As read on `neve`.
 
 | Beam | Autonomy | Triage cadence | Triage types | PR setting | Window | Max runs | Account | Tasks' account | Hub max runs |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| P0 | **full** · [table](AUTONOMY.md) | _batch_ (default) | **bug,enhancement,research** | **off** | _next_ (machine) | **9** | **A** | **auto** | `9` |
+| P0 | **full** · [table](AUTONOMY.md) | **immediate** | **bug,enhancement,research** | **off** | _next_ (machine) | **9** | **A** | **auto** | `9` |
 
 | Hub setting | Value |
 | --- | --- |
@@ -93,7 +93,7 @@ Owner `neve`
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| B1 |  | **Send an intake-filed note to triage after the quiet period**<br>• A note the intake agent filed waited past triage_quiet_min with no line | [`triage-intake-note-quiet`](design-triage-intake-note-quiet.md) |  | 5m<br>5m | board, orch |
+| B1 |  | **Send an intake-filed note to triage after the quiet period**<br>• A note the intake agent filed waited past triage_quiet_min with no line | [`triage-intake-note-quiet`](design-triage-intake-note-quiet.md) |  | 6m<br>6m | board, orch |
 
 ### Enhancements (3)
 
