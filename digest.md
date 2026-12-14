@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T14:38:53Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T14:38:55Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## farm-rust-support
+
+- 12-14 14:38 landing by ly:DOBBY: farm-rust-support: landed as 146b08b51227
+- 12-14 13:48 run-start by ly:DOBBY: started the run's first pass
+- 12-14 13:48 board-write by ly:orch: changed T6 farm-rust-support: depends_on
+- 12-14 12:03 board-write by ly:orch: changed T6 farm-rust-support: released, status draft → none, because triage made it from note farm-rust-support; waits on open gate and farm tasks
+- 12-14 12:03 board-write by ly:orch: changed T6 farm-rust-support: depends_on
+- 12-14 12:03 board-write by ly:triage: changed T6 farm-rust-support: body, handle E3 → T6, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: E3 is the only note on the farm package, so it is a task of its own (one note, darn, light)
+- 12-14 12:02 board-write by ly:orch: created E3 farm-rust-support (note)
 
 ## scoping-whole-tree-tier2
 
@@ -131,15 +141,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 12:03 board-write by ly:orch: changed T8 rust-gate-scope-narrowing: title
 - 12-14 12:03 board-write by ly:triage: changed T8 rust-gate-scope-narrowing: body, handle E5 → T8, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: E5 is the only note on gate scoping, so it is a task of its own (one note, darn, light); plan-glyph scoping is left out since quarry parses no Rust
 - 12-14 12:02 board-write by ly:orch: created E5 rust-gate-scope-narrowing (note)
-
-## farm-rust-support
-
-- 12-14 13:48 run-start by ly:DOBBY: started the run's first pass
-- 12-14 13:48 board-write by ly:orch: changed T6 farm-rust-support: depends_on
-- 12-14 12:03 board-write by ly:orch: changed T6 farm-rust-support: released, status draft → none, because triage made it from note farm-rust-support; waits on open gate and farm tasks
-- 12-14 12:03 board-write by ly:orch: changed T6 farm-rust-support: depends_on
-- 12-14 12:03 board-write by ly:triage: changed T6 farm-rust-support: body, handle E3 → T6, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: E3 is the only note on the farm package, so it is a task of its own (one note, darn, light)
-- 12-14 12:02 board-write by ly:orch: created E3 farm-rust-support (note)
 
 ## followup-slug-over-limit
 
