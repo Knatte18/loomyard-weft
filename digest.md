@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T08:35:55Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T08:36:00Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T1 tent-git-host-ru-followup-b52338
+## tent-git-host-ru-followup-b52338
 
+- 12-14 08:36 landing by ly:DOBBY: tent-git-host-ru-followup-b52338: landed as db3364b5e2d5
 - 12-14 08:35 board-write by operator: removed T1 tent-git-host-ru-followup-b52338
 - 12-14 08:18 board-write by ly:orch: changed T1 tent-git-host-ru-followup-b52338: depends_on
 - 12-14 08:18 run-start by ly:DOBBY: started the run's first pass
