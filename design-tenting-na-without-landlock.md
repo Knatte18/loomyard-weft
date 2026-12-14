@@ -1,6 +1,8 @@
 # Run untented with tenting n/a on a machine without Landlock, and switch tenting in Reed
 
-`tenting-na-without-landlock` · Note · feature, shuttle, reed
+`tenting-na-without-landlock` · Task · feature, shuttle, reed
+
+Depends on: [`hub-view-actions`](design-hub-view-actions.md)
 
 ## What was seen
 
@@ -26,13 +28,10 @@ No guard refuses a start for a missing Landlock: `tentGuards` and the prime refu
 it reads the Landlock check as refused and exits non-zero where the kernel fails it.
 That report takes the state `n/a` into account too.
 
-## Reed switch
+## Reed switch (operator, 2026-12-14)
 
-On a machine where tenting can be `on`, Reed has a switch between `on` and `off`,
-which writes `shuttle.tenting` at the layer the operator picks;
-on a machine in state `n/a` the switch shows `n/a` and does nothing.
-
-`configengine` takes `shuttle.tenting`, a confinement key, only in the hub's default layer
-(`internal/configengine/layers.go`), so there is no other layer to pick today.
-The hub view's tenting switch, not yet built, writes that layer and shows only `on` and `off`;
-it gains the `n/a` state with this work.
+On a machine where tenting can be `on`, Reed has a switch between `on` and `off`.
+It writes `shuttle.tenting` in the hub's default layer, the one layer `configengine` takes the key in
+(`internal/configengine/layers.go`), so the switch is hub-wide.
+On a machine in state `n/a` the switch shows `n/a` and does nothing.
+The hub view's tenting switch writes the same layer and gains the `n/a` state with this work.
