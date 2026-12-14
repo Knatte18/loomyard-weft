@@ -1,0 +1,913 @@
+diff --git a/docs/languages.md b/docs/languages.md
+index 3d8c3f646..5648729aa 100644
+--- a/docs/languages.md
++++ b/docs/languages.md
+@@ -62,6 +62,8 @@ The `plan` group, each key absent for a language whose plans have none:
+   A row without one turns a plan's glyph checks off.
+   The `typescript` row names quarry's `typescript` alphabet, whose unit is a file's repository-relative path:
+   a file's self glyph is the file, and a member glyph such as `src/shop/cart.ts#Cart.add` names a declaration in it.
++  The `rust` row names quarry's `rust` alphabet, whose unit is a file's repository-relative path too:
++  `src/ring.rs#Ring.push` names the method `push` of an `impl Ring` block in `src/ring.rs`.
+ - `test_files` names the language's test files by `name_suffixes`, suffixes of a file's base name,
+   `name_prefixes`, prefixes of a source file's base name,
+   and `dir_suffixes`, suffixes of a directory a source file of the language sits under.
+@@ -73,7 +75,7 @@ The `plan` group, each key absent for a language whose plans have none:
+   Before a run's verify gate, and once a build row is done,
+   lym formats each file the task branch changed with the kind of the row whose source extensions hold the file's extension,
+   and commits the rewrite.
+-  That step leaves a Go file under a `testdata` directory as it is.
++  That step leaves a file of any language under a `testdata` directory as it is.
+   A hub turns the step off with `gate.format: false`, set by `lym config gate --set format=false`;
+   it is on by default.
+   lym ships no verb that formats files on demand:
+diff --git a/docs/research/README.md b/docs/research/README.md
+index 8241dec4d..cc246e396 100644
+--- a/docs/research/README.md
++++ b/docs/research/README.md
+@@ -534,7 +534,7 @@ and leaves the rest of the report as it was.
+ - [pocock-skills-2026-11-19](survey/pocock-skills-2026-11-19/report.md) — what LoomYard could take from Matt Pocock's skills repository: each candidate's landing place, gain, cost and verdict, with the three best written as board notes.
+   Outcome: merge danger and the tautological-test finding (`6d3a916f4`) and the red-first bug gate (`d35c62607`) were built; the four "Adapt" candidates are still open.
+ - [harness-gap-survey](harness-gap-survey.md) — what OpenHands, Aider, Codex cloud, Claude Code's multi-agent features and Vibe Kanban offer that lym lacks in ten areas, the gaps worth closing ranked with a size in code, those not worth it, and Rust as the first language to add.
+-  Outcome: open; a Rust row that runs on this machine landed (`lang-rust-row`), and gap 5 was acted on by `lym machine setup`, which reports what a machine lacks and installs it after the operator's yes at a terminal; the other ranked gaps and the Rust farm and narrowing are still open.
++  Outcome: open; a Rust row that runs on this machine landed (`lang-rust-row`), and gap 5 was acted on by `lym machine setup`, which reports what a machine lacks and installs it after the operator's yes at a terminal; Rust plans now cite code by glyph through quarry v0.8.0's rust alphabet, and a Rust `--card` scope follows them, narrowed to the crates a change reaches; the other ranked gaps and the Rust farm are still open.
+ 
+ ## testing — test practice
+ 
+diff --git a/docs/research/harness-gap-survey.md b/docs/research/harness-gap-survey.md
+index 970507be3..48a8c7205 100644
+--- a/docs/research/harness-gap-survey.md
++++ b/docs/research/harness-gap-survey.md
+@@ -10,7 +10,9 @@ outcome: >-
+   the whole scope, the nextest counter, the rustfmt formatter, a preset, a lens set and docs/rust-hub.md;
+   gap 5 was acted on: `lym machine setup` reports what a machine lacks
+   and installs what has a route, through apt or the language table's install commands, after the operator's yes at a terminal;
+-  the other ranked gaps and the Rust farm and narrowing are still open.
++  Rust plans now cite code by glyph through quarry v0.8.0's rust alphabet, and a Rust `--card` scope follows them,
++  narrowed to the crates a change reaches;
++  the other ranked gaps and the Rust farm are still open.
+ ```
+ 
+ A comparison of lym with five coding-agent harnesses in ten areas:
+diff --git a/docs/rust-hub.md b/docs/rust-hub.md
+index 658dd8fe4..6a2ed39cd 100644
+--- a/docs/rust-hub.md
++++ b/docs/rust-hub.md
+@@ -31,7 +31,7 @@ and a target file beside its manifest, such as `build.rs`.
+ A target's source file selects its member wherever it lies, along with the member whose directory holds it.
+ The tier's `{targets}` takes one `--package=<name>@<version>` word per crate,
+ and a whole run takes `gate.tiers.<tier>.all_targets`, `--workspace`.
+-A `--card` scope starts from the files the cards name by path.
++A `--card` scope starts from the files the cards name by path or by a glyph, whose unit is the file's path.
+ 
+ A change runs every tier whole, naming the reason, in these cases:
+ it touches `Cargo.toml`, `Cargo.lock` or `rust-toolchain.toml` at the workspace root;
+@@ -173,8 +173,13 @@ No rename tool ships for Rust.
+ 
+ ## Plans
+ 
+-The rust row names no glyph alphabet, since quarry parses no Rust, so a plan of the row runs no glyph check.
+-It names no test-file patterns either, since a Rust unit test sits in the source file it tests,
++The rust row names quarry's `rust` glyph alphabet, so a plan of the row runs the glyph checks every alphabet shares.
++A Rust glyph's unit is a file's repository-relative path, and `src/ring.rs#` is the file itself.
++Its member is an item's name, owned by the inline modules, traits and `impl` blocks it sits in:
++`src/ring.rs#Ring.push` is the method `push` of an `impl Ring` block,
++`src/token.rs#Token.Display.fmt` the method `fmt` of `impl Display for Token`, and `src/lib.rs#vec_of!` a `macro_rules!` macro.
++The row's plan kind is `none`, so a plan runs no check of its own beside them.
++The row names no test-file patterns, since a Rust unit test sits in the source file it tests,
+ so the landing's fixer cap reads every path of a Rust plan as a test file.
+ 
+ ## The farm
+diff --git a/go.mod b/go.mod
+index 5f18079b2..b00d372d2 100644
+--- a/go.mod
++++ b/go.mod
+@@ -4,7 +4,7 @@ go 1.26
+ 
+ require (
+ 	github.com/BurntSushi/toml v1.6.0
+-	github.com/Knatte18/quarry v0.7.0
++	github.com/Knatte18/quarry v0.8.0
+ 	github.com/Knatte18/tenter v0.6.0
+ 	github.com/coder/websocket v1.8.15
+ 	github.com/fsnotify/fsnotify v1.9.0
+@@ -45,6 +45,7 @@ require (
+ 	github.com/tree-sitter/tree-sitter-c-sharp v0.23.5 // indirect
+ 	github.com/tree-sitter/tree-sitter-go v0.25.0 // indirect
+ 	github.com/tree-sitter/tree-sitter-python v0.25.0 // indirect
++	github.com/tree-sitter/tree-sitter-rust v0.24.2 // indirect
+ 	github.com/tree-sitter/tree-sitter-typescript v0.23.2 // indirect
+ 	github.com/xanzy/ssh-agent v0.3.3 // indirect
+ 	golang.org/x/crypto v0.50.0 // indirect
+diff --git a/go.sum b/go.sum
+index b2f1e6bef..15c328d64 100644
+--- a/go.sum
++++ b/go.sum
+@@ -2,10 +2,8 @@ dario.cat/mergo v1.0.0 h1:AGCNq9Evsj31mOgNPcLyXc+4PNABt905YmuqPYYpBWk=
+ dario.cat/mergo v1.0.0/go.mod h1:uNxQE+84aUszobStD9th8a29P2fMDhsBdgRYvZOxGmk=
+ github.com/BurntSushi/toml v1.6.0 h1:dRaEfpa2VI55EwlIW72hMRHdWouJeRF7TPYhI+AUQjk=
+ github.com/BurntSushi/toml v1.6.0/go.mod h1:ukJfTF/6rtPPRCnwkur4qwRxa8vTRFBF0uk2lLoLwho=
+-github.com/Knatte18/quarry v0.7.0 h1:PQHtM1UtcuB78iV65DPS7pUrFlNbX2mvwF28KxLdhMY=
+-github.com/Knatte18/quarry v0.7.0/go.mod h1:QnsFRrR13enh62fqZoZh7kuAmOtmMcHeqrZSHvVsbuA=
+-github.com/Knatte18/tenter v0.5.1 h1:GVKRyNZ+3pkOJ3Wi9e8qpikPukedGETcdIFrtLOl0b4=
+-github.com/Knatte18/tenter v0.5.1/go.mod h1:0umSKyZWi0qgZg8QeSHbAzSFagfnaA6rReVCnroMlBc=
++github.com/Knatte18/quarry v0.8.0 h1:tTSO7wNlrXzYxuQch12V9UUhLY3CCsAo62QvQR8AnME=
++github.com/Knatte18/quarry v0.8.0/go.mod h1:Ufl1xyN7uWaUarxJ4D7jb8UXaeBZIZcXjiElPcg7goY=
+ github.com/Knatte18/tenter v0.6.0 h1:MSTWgmGy3erOLruXmmMCcN0RCfcrK3YNSib3SAVOHuk=
+ github.com/Knatte18/tenter v0.6.0/go.mod h1:0umSKyZWi0qgZg8QeSHbAzSFagfnaA6rReVCnroMlBc=
+ github.com/Microsoft/go-winio v0.5.2/go.mod h1:WpS1mjBmmwHBEWmogvA2mj8546UReBk4v8QkMxJ6pZY=
+@@ -124,8 +122,8 @@ github.com/tree-sitter/tree-sitter-python v0.25.0 h1:O6XD9v8U1LOcRc3cNj9nM7Xufrt
+ github.com/tree-sitter/tree-sitter-python v0.25.0/go.mod h1:cpdthSy/Yoa28aJFBscFHlGiU+cnSiSh1kuDVtI8YeM=
+ github.com/tree-sitter/tree-sitter-ruby v0.23.1 h1:T/NKHUA+iVbHM440hFx+lzVOzS4dV6z8Qw8ai+72bYo=
+ github.com/tree-sitter/tree-sitter-ruby v0.23.1/go.mod h1:kUS4kCCQloFcdX6sdpr8p6r2rogbM6ZjTox5ZOQy8cA=
+-github.com/tree-sitter/tree-sitter-rust v0.23.2 h1:6AtoooCW5GqNrRpfnvl0iUhxTAZEovEmLKDbyHlfw90=
+-github.com/tree-sitter/tree-sitter-rust v0.23.2/go.mod h1:hfeGWic9BAfgTrc7Xf6FaOAguCFJRo3RBbs7QJ6D7MI=
++github.com/tree-sitter/tree-sitter-rust v0.24.2 h1:NL4nF67ib21RMzzfvkmXlVwe45vvhW10DVyO+D0z/W0=
++github.com/tree-sitter/tree-sitter-rust v0.24.2/go.mod h1:hfeGWic9BAfgTrc7Xf6FaOAguCFJRo3RBbs7QJ6D7MI=
+ github.com/tree-sitter/tree-sitter-typescript v0.23.2 h1:/Odvphn18PniVixb9e97X0DbNVsU6Qocv9mfkyzdXwU=
+ github.com/tree-sitter/tree-sitter-typescript v0.23.2/go.mod h1:zjzMXT/Ulffel2xfOcAkQQkiAkmgnbtPGlFQw/5X4xA=
+ github.com/xanzy/ssh-agent v0.3.3 h1:+/15pJfg/RsTxqYcX6fHqOXZwwMP+2VyYWJeWM2qQFM=
+diff --git a/internal/langtable/langtable_test.go b/internal/langtable/langtable_test.go
+index 3167832f2..a85bd213c 100644
+--- a/internal/langtable/langtable_test.go
++++ b/internal/langtable/langtable_test.go
+@@ -110,7 +110,7 @@ func TestShipped_PlanFactsResolveEachPlanLanguage(t *testing.T) {
+ 		{"csharp", planFacts{"dotnet", "csharp", langtable.PlanCSharp, langtable.FormatterDotnetWhitespace}},
+ 		{"python", planFacts{"python", "python", langtable.PlanPython, langtable.FormatterRuffFormat}},
+ 		{"typescript", planFacts{"typescript", "typescript", langtable.PlanNone, langtable.FormatterNodePackage}},
+-		{"rust", planFacts{"rust", "", langtable.PlanNone, langtable.FormatterRustfmt}},
++		{"rust", planFacts{"rust", "rust", langtable.PlanNone, langtable.FormatterRustfmt}},
+ 	}
+ 	for _, tt := range tests {
+ 		row, ok := langtable.Shipped().PlanRow(tt.language)
+diff --git a/internal/langtable/languages.yaml b/internal/langtable/languages.yaml
+index 86f24bf68..febc51085 100644
+--- a/internal/langtable/languages.yaml
++++ b/internal/langtable/languages.yaml
+@@ -333,8 +333,11 @@ languages:
+       build_cache: none
+       extras: none
+     plan:
+-      # No glyph alphabet, since quarry parses no Rust,
+-      # and no test-file patterns, since a Rust unit test sits in the source file it tests.
++      # quarry's Rust alphabet, whose unit is a file's path, so a file's self glyph is the file.
++      glyph_alphabet: rust
++      # No test-file patterns, since a Rust unit test sits in the source file it tests.
++      # A card names a Rust file by its path or by a glyph whose unit is that path; the none kind seeds that file.
++      kind: none
+       formatter: rustfmt
+     farm:
+       toolchain: rustup
+diff --git a/internal/planglyph/alphabet.go b/internal/planglyph/alphabet.go
+index 0648d4c9b..9a8700d35 100644
+--- a/internal/planglyph/alphabet.go
++++ b/internal/planglyph/alphabet.go
+@@ -93,6 +93,17 @@ var alphabetCodes = map[glyph.Language]alphabetCode{
+ 		rejectedBodyWay:   "spell the handle plan:<file path>#<owner.member> in the TypeScript alphabet, with no parameter list",
+ 		selfGlyphHolds:    noUnitHold,
+ 	},
++	glyph.Rust: {
++		displayName:       "Rust",
++		declarationOwner:  dottedOwner,
++		renameDeclaration: rustRenameDeclaration,
++		interfaceMethod:   noInterfaceMethod,
++		resignAccepted:    resignNamesTarget,
++		resignWay:         rustResignWay,
++		nameFailureWay:    noNameFailureWay,
++		rejectedBodyWay:   "spell the handle plan:<file path>#<owner.member> in the Rust alphabet, with no parameter list",
++		selfGlyphHolds:    noUnitHold,
++	},
+ }
+ 
+ // codeOf returns the code of the glyph alphabet lang.
+@@ -110,7 +121,8 @@ func noDeclarationOwner(glyph.Glyph, string) string {
+ 	return ""
+ }
+ 
+-// dottedOwner returns g's owner chain dotted, the declarations a head sits in, such as Python or TypeScript classes.
++// dottedOwner returns g's owner chain dotted: the declarations a head sits in, such as Python classes.
++// Rust impl blocks are owners too.
+ // It serves an alphabet whose head never states its own owner.
+ func dottedOwner(g glyph.Glyph, _ string) string {
+ 	return strings.Join(g.Owner, ".")
+@@ -150,7 +162,12 @@ func typeScriptResignWay(*planparser.Plan, glyph.Glyph, string, quarry.NameResul
+ 	return "write the member's new declaration head, without its class, which the member's glyph supplies"
+ }
+ 
+-// noUnitHold reports false: a Go or TypeScript unit is a path, which a file scope covers,
++// rustResignWay is the way forward for a Rust re-sign head that does not name its member.
++func rustResignWay(*planparser.Plan, glyph.Glyph, string, quarry.NameResult) string {
++	return "write the member's new declaration head, without its impl or trait block, which the member's glyph supplies"
++}
++
++// noUnitHold reports false: a Go, TypeScript or Rust unit is a path, which a file scope covers,
+ // and a C# namespace spans files across directories, so it holds no member by its unit.
+ func noUnitHold(glyph.Glyph, glyph.Glyph) bool {
+ 	return false
+diff --git a/internal/planglyph/alphabetscan_enforcement_test.go b/internal/planglyph/alphabetscan_enforcement_test.go
+index 27609887d..0516c01b7 100644
+--- a/internal/planglyph/alphabetscan_enforcement_test.go
++++ b/internal/planglyph/alphabetscan_enforcement_test.go
+@@ -29,6 +29,7 @@ var scannedAlphabets = map[string]glyph.Language{
+ 	"CSharp":     glyph.CSharp,
+ 	"Python":     glyph.Python,
+ 	"TypeScript": glyph.TypeScript,
++	"Rust":       glyph.Rust,
+ }
+ 
+ // alphabetExemptions are the files that may name a scanned alphabet constant.
+diff --git a/internal/planglyph/glyphchain_rust_test.go b/internal/planglyph/glyphchain_rust_test.go
+new file mode 100644
+index 000000000..bc799b792
+--- /dev/null
++++ b/internal/planglyph/glyphchain_rust_test.go
+@@ -0,0 +1,213 @@
++// glyphchain_rust_test.go drives rust plans over a Rust fixture through the glyph chain:
++// resolve, both plan gates, the done-checks, drift detection and the scope guard.
++
++package planglyph
++
++import (
++	"os"
++	"path/filepath"
++	"slices"
++	"strings"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/planparser"
++	"github.com/Knatte18/loomyard/internal/testkit/plankit"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++	"github.com/Knatte18/quarry/quarry"
++)
++
++// rustCartFile is the fixture file that declares the Cart struct and its impl blocks.
++// It also declares the total function and the cart_of macro.
++const rustCartFile = "src/shop/cart.rs"
++
++// TestGlyphChain_Rust runs rust plans over a copy of the Rust fixture.
++// It asserts the exact findings of each step.
++// A Rust glyph parses, resolves, names a handle and is judged through its own alphabet.
++// Its unit is the file's repository-relative path, so a file's self glyph is the file.
++func TestGlyphChain_Rust(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	notFound := []findingKey{{"glyph-not-found", "1-card1", SeverityBlocking}}
++
++	t.Run("gates and done-checks", func(t *testing.T) {
++		t.Parallel()
++		tests := []struct {
++			name         string
++			cards        []string
++			sections     []plankit.Section
++			planFindings []findingKey
++			dispatch     []findingKey
++			// canonical is the handle card 1's file must hold once the plan gate has canonicalized it, when set.
++			canonical string
++			// build is the code change the cards describe, applied to the fixture copy after both gates.
++			build []codeEdit
++			// doneChecks is the exact finding set DoneChecks reports over every card once build is applied.
++			// DoneChecks runs when either field is set.
++			doneChecks []findingKey
++		}{
++			{
++				name: "an impl method, a trait impl method, a struct, a function and a macro resolve found",
++				cards: []string{editCard(rustCartFile+"#Cart.add", rustCartFile+"#Cart.Display.fmt", rustCartFile+"#Cart",
++					rustCartFile+"#total", rustCartFile+"#cart_of!")},
++			},
++			{
++				name:  "a file resolves found as a path and as a self glyph",
++				cards: []string{editCard(rustCartFile, "src/shop/price.rs#")},
++			},
++			{
++				name:         "a method no impl block of its type declares is glyph-not-found at both gates",
++				cards:        []string{editCard(rustCartFile + "#Cart.missing")},
++				planFindings: notFound,
++				dispatch:     notFound,
++			},
++			{
++				name:      "a Create handle of a method canonicalizes to a method of its type and passes its done-check once built",
++				cards:     []string{createCard(&createLeg{draft: "plan:" + rustCartFile + "#Cart.draft", head: "pub fn remove(&mut self, item: &str)"})},
++				canonical: "plan:" + rustCartFile + "#Cart.remove",
++				build: []codeEdit{replaceText(rustCartFile, "    pub fn count(&self) -> usize {",
++					"    pub fn remove(&mut self, item: &str) {\n        self.items.retain(|kept| kept != item);\n    }\n\n    pub fn count(&self) -> usize {")},
++			},
++			{
++				name:         "a Create handle body the Rust alphabet rejects is handle-name-failed",
++				cards:        []string{createCard(&createLeg{draft: "plan:" + rustCartFile + "#Cart.remove()", head: "pub fn remove(&mut self, item: &str)"})},
++				planFindings: []findingKey{{"handle-name-failed", "1-card1", SeverityBlocking}},
++				dispatch:     []findingKey{{"handle-name-failed", "1-card1", SeverityBlocking}},
++			},
++			{
++				name:      "a method renames to the canonical handle on its type and passes its done-check once renamed",
++				cards:     []string{renameCard(rustCartFile+"#Cart.add", "plan:"+rustCartFile+"#put")},
++				sections:  []plankit.Section{renameMechanic},
++				canonical: "plan:" + rustCartFile + "#Cart.put",
++				build:     []codeEdit{replaceText(rustCartFile, "pub fn add(&mut self, item: &str) {", "pub fn put(&mut self, item: &str) {")},
++			},
++			{
++				name:      "a method whose attribute holds its name renames the method",
++				cards:     []string{renameCard(rustCartFile+"#Cart.clear", "plan:"+rustCartFile+"#empty")},
++				sections:  []plankit.Section{renameMechanic},
++				canonical: "plan:" + rustCartFile + "#Cart.empty",
++			},
++			{
++				name:      "a macro renames to the canonical handle and passes its done-check once renamed",
++				cards:     []string{renameCard(rustCartFile+"#cart_of!", "plan:"+rustCartFile+"#basket_of!")},
++				sections:  []plankit.Section{renameMechanic},
++				canonical: "plan:" + rustCartFile + "#basket_of!",
++				build:     []codeEdit{replaceText(rustCartFile, "macro_rules! cart_of {", "macro_rules! basket_of {")},
++			},
++			{
++				name:       "a function still declared is delete-not-done",
++				cards:      []string{deleteCard(rustCartFile + "#total")},
++				doneChecks: []findingKey{{"delete-not-done", "1-card1", SeverityBlocking}},
++			},
++			{
++				name:  "a method re-signed with an arrow validates clean",
++				cards: []string{resignCard(resignLeg{rustCartFile + "#Cart.add", "pub fn add(&mut self, item: &str, count: usize)"})},
++			},
++			{
++				name:         "a method re-signed with a head that renames it is resign-head-mismatch at both gates",
++				cards:        []string{resignCard(resignLeg{rustCartFile + "#Cart.add", "pub fn put(&mut self, item: &str)"})},
++				planFindings: []findingKey{{"resign-head-mismatch", "1-card1", SeverityBlocking}},
++				dispatch:     []findingKey{{"resign-head-mismatch", "1-card1", SeverityBlocking}},
++			},
++		}
++		for _, tt := range tests {
++			t.Run(tt.name, func(t *testing.T) {
++				t.Parallel()
++				root := copyRustChainFixture(t)
++				dir, plan := writeLanguagePlan(t, "rust", tt.cards, tt.sections...)
++				assertPlanGate(t, plan, root, tt.planFindings)
++				assertDispatch(t, plan, root, tt.dispatch)
++				if tt.canonical != "" {
++					if got := readCardFile(t, dir, 1, "card1"); !strings.Contains(got, "`"+tt.canonical+"`") {
++						t.Errorf("card 1 lacks the canonical handle %q: %s", tt.canonical, got)
++					}
++				}
++				if tt.build == nil && tt.doneChecks == nil {
++					return
++				}
++				applyEdits(t, root, tt.build)
++				canonical, err := planparser.ParsePlan(dir)
++				if err != nil {
++					t.Fatalf("ParsePlan(%q) after canonicalization returned error: %v", dir, err)
++				}
++				findings, err := DoneChecks(canonical, canonical.Cards, root)
++				if err != nil {
++					t.Fatalf("DoneChecks(...) returned error: %v", err)
++				}
++				want := tt.doneChecks
++				if want == nil {
++					want = []findingKey{}
++				}
++				if got := sortedKeys(findings); !slices.Equal(got, want) {
++					t.Errorf("DoneChecks findings = %+v; want %+v", got, want)
++				}
++			})
++		}
++	})
++
++	t.Run("drift", func(t *testing.T) {
++		t.Parallel()
++		root := copyRustChainFixture(t)
++		applyEdits(t, root, []codeEdit{replaceText(rustCartFile, "pub fn add(&mut self, item: &str) {", "pub fn put(&mut self, item: &str) {")})
++		dir, plan := writeLanguagePlan(t, "rust", []string{editCard(rustCartFile + "#Cart.add")})
++		delta := quarry.DeltaAnswer{Renamed: []quarry.RenamedPair{{
++			From: quarry.Symbol{ID: rustCartFile + "#Cart.add", File: rustCartFile},
++			To:   quarry.Symbol{ID: rustCartFile + "#Cart.put", File: rustCartFile},
++		}}}
++		findings, err := DetectDrift(plan, plan, dir, root, quarry.GitDeltaAnswer{DeltaAnswer: delta}, nil, "deadbeef", driftTestTimestamp)
++		if err != nil {
++			t.Fatalf("DetectDrift(...) returned error: %v", err)
++		}
++		if got := sortedKeys(findings); len(got) != 0 {
++			t.Errorf("DetectDrift findings = %+v; want none", got)
++		}
++		if got := readCardFile(t, dir, 1, "card1"); !strings.Contains(got, "`"+rustCartFile+"#Cart.put`") {
++			t.Errorf("card 1 = %q; want it rewritten to `%s#Cart.put`", got, rustCartFile)
++		}
++	})
++
++	t.Run("scope guard", func(t *testing.T) {
++		t.Parallel()
++		created := quarry.Symbol{ID: rustCartFile + "#Cart.remove", File: rustCartFile}
++		tests := []struct {
++			name    string
++			targets []string
++			// want is the files of the scope-outside-plan findings, nil when the targets cover the created symbol.
++			want []string
++		}{
++			{name: "the method's own glyph covers it", targets: []string{rustCartFile + "#Cart.remove"}},
++			{name: "its file path covers it", targets: []string{rustCartFile}},
++			{name: "its file self glyph covers it", targets: []string{rustCartFile + "#"}},
++			{name: "its directory self glyph covers it", targets: []string{"src/shop#"}},
++			{name: "another member of its file does not cover it", targets: []string{rustCartFile + "#total"}, want: []string{rustCartFile}},
++			{name: "another file does not cover it", targets: []string{"src/shop/price.rs#"}, want: []string{rustCartFile}},
++		}
++		for _, tt := range tests {
++			t.Run(tt.name, func(t *testing.T) {
++				t.Parallel()
++				delta := quarry.GitDeltaAnswer{DeltaAnswer: quarry.DeltaAnswer{Created: []quarry.Symbol{created}}}
++				cards := []planparser.Card{{Number: 1, Slug: "one", Targets: tt.targets}}
++				var got []string
++				for _, f := range ScopeGuard(&planparser.Plan{Language: "rust"}, cards, delta) {
++					if f.Check != "scope-outside-plan" || f.Severity != SeverityInformational {
++						t.Errorf("finding = %+v; want an informational scope-outside-plan", f)
++					}
++					got = append(got, f.File)
++				}
++				if !slices.Equal(got, tt.want) {
++					t.Errorf("ScopeGuard files = %v; want %v", got, tt.want)
++				}
++			})
++		}
++	})
++}
++
++// copyRustChainFixture copies the committed Rust fixture into a fresh temporary directory and returns it.
++func copyRustChainFixture(t *testing.T) string {
++	t.Helper()
++	dst := t.TempDir()
++	if err := os.CopyFS(dst, os.DirFS(filepath.Join("testdata", "rustchain"))); err != nil {
++		t.Fatalf("CopyFS(rustchain fixture) failed: %v", err)
++	}
++	return dst
++}
+diff --git a/internal/planglyph/handle.go b/internal/planglyph/handle.go
+index 562ecd18a..521961882 100644
+--- a/internal/planglyph/handle.go
++++ b/internal/planglyph/handle.go
+@@ -140,7 +140,7 @@ func goRenameDeclaration(_ *planparser.Plan, card, oldRef, newHandle string, sym
+ // It reports ok false with a rename-old-unresolved Finding when the new handle carries no member name.
+ // It does the same when sym's head does not hold sym's identifier.
+ func headRenameDeclaration(_ *planparser.Plan, card, oldRef, newHandle string, sym quarry.Symbol) (quarry.Declaration, Finding, bool) {
+-	return renameHeadFrom(card, oldRef, newHandle, sym, 0)
++	return renameHeadFrom(card, oldRef, newHandle, sym, 0, "")
+ }
+ 
+ // typeScriptRenameDeclaration derives the to-side declaration of a TypeScript Rename pair from sym, its old side.
+@@ -149,18 +149,36 @@ func headRenameDeclaration(_ *planparser.Plan, card, oldRef, newHandle string, s
+ // It reports ok false with a rename-old-unresolved Finding when the new handle carries no member name.
+ // It does the same when sym's head does not hold sym's identifier past its decorators.
+ func typeScriptRenameDeclaration(_ *planparser.Plan, card, oldRef, newHandle string, sym quarry.Symbol) (quarry.Declaration, Finding, bool) {
+-	return renameHeadFrom(card, oldRef, newHandle, sym, typeScriptDecoratorsEnd(sym.Signature))
++	return renameHeadFrom(card, oldRef, newHandle, sym, typeScriptDecoratorsEnd(sym.Signature), "")
++}
++
++// rustMacroNameSuffix ends the glyph name of a Rust macro, which its `macro_rules!` head does not write after the name.
++const rustMacroNameSuffix = "!"
++
++// rustRenameDeclaration derives the to-side declaration of a Rust Rename pair from sym, its old side.
++// It takes sym's head verbatim, with its declared identifier swapped for the new handle's.
++// A head opens at its first outer attribute,
++// so the identifier is searched past the leading attributes and a restricted visibility, which may hold it too.
++// A macro's head holds its name without the glyph's trailing `!`.
++// It reports ok false with a rename-old-unresolved Finding when the new handle carries no member name.
++// It does the same when sym's head does not hold sym's identifier past its attributes and visibility.
++func rustRenameDeclaration(_ *planparser.Plan, card, oldRef, newHandle string, sym quarry.Symbol) (quarry.Declaration, Finding, bool) {
++	searchFrom := rustVisibilityEnd(sym.Signature, rustAttributesEnd(sym.Signature))
++	return renameHeadFrom(card, oldRef, newHandle, sym, searchFrom, rustMacroNameSuffix)
+ }
+ 
+ // renameHeadFrom derives a Rename pair's to-side declaration by swapping sym's identifier in sym's head.
+ // The identifier is searched from the offset searchFrom, and the head before it is kept as it is.
++// nameSuffix is cut from the end of both names before the swap.
++// It serves a glyph name that carries a suffix its head does not write.
+ // The declaration sits under sym's own unit and the declarations sym sits in.
+-func renameHeadFrom(card, oldRef, newHandle string, sym quarry.Symbol, searchFrom int) (quarry.Declaration, Finding, bool) {
++func renameHeadFrom(card, oldRef, newHandle string, sym quarry.Symbol, searchFrom int, nameSuffix string) (quarry.Declaration, Finding, bool) {
+ 	identifier, finding, ok := renameIdentifier(card, newHandle)
+ 	if !ok {
+ 		return quarry.Declaration{}, finding, false
+ 	}
+-	tail, renamed := renameSignature(sym.Signature[searchFrom:], sym.Glyph.Name, identifier)
++	oldName, newName := strings.TrimSuffix(sym.Glyph.Name, nameSuffix), strings.TrimSuffix(identifier, nameSuffix)
++	tail, renamed := renameSignature(sym.Signature[searchFrom:], oldName, newName)
+ 	if !renamed {
+ 		return quarry.Declaration{}, renameSignatureUnrenamed(card, oldRef, sym), false
+ 	}
+diff --git a/internal/planglyph/handle_test.go b/internal/planglyph/handle_test.go
+index 1a77c5768..9d9de16fc 100644
+--- a/internal/planglyph/handle_test.go
++++ b/internal/planglyph/handle_test.go
+@@ -331,6 +331,54 @@ func TestTypeScriptDecoratorsEnd(t *testing.T) {
+ 	}
+ }
+ 
++// TestRustAttributesEnd pins where a Rust head's leading outer attributes end.
++// Each row's want is the head from that offset on.
++func TestRustAttributesEnd(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	tests := []struct {
++		name string
++		head string
++		want string
++	}{
++		{"no attribute", "pub fn clear(&mut self)", "pub fn clear(&mut self)"},
++		{"a macro head", "macro_rules! cart_of", "macro_rules! cart_of"},
++		{"several attributes and comments", "#[inline]\n// clear\n#[cfg_attr(test, allow(clear))] /* clear */ pub fn clear(&mut self)", "pub fn clear(&mut self)"},
++		{"brackets inside a string", "#[doc = \"]\\\"]\"] fn clear()", "fn clear()"},
++		{"brackets and quotes inside a raw string", "#[doc = r#\"a\"]\"#] fn clear()", "fn clear()"},
++		{"a bracket in a character literal", "#[x(']', '\\'')] fn clear()", "fn clear()"},
++		{"a lifetime is no character literal", "#[x(for<'a> Fn(&'a [u8]))] fn clear()", "fn clear()"},
++		{"unclosed attribute", "#[a(", ""},
++		{"nested block comments in and between attributes", "#[a(/* /* */ ] */ x)] /* x /* ] */ z */ fn clear()", "fn clear()"},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			if got := tt.head[rustAttributesEnd(tt.head):]; got != tt.want {
++				t.Errorf("rustAttributesEnd(%q) leaves %q; want %q", tt.head, got, tt.want)
++			}
++		})
++	}
++}
++
++// TestRustRenameDeclaration_KeepsAVisibilityPathHoldingTheName covers a visibility that holds the old name.
++// The rename swaps the declared identifier and leaves the path.
++func TestRustRenameDeclaration_KeepsAVisibilityPathHoldingTheName(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	sym := quarry.Symbol{
++		Signature: "#[inline] pub(in crate::add) fn add(&self)",
++		Glyph:     glyph.Glyph{Lang: glyph.Rust, Unit: "src/add.rs", Name: "add"},
++	}
++	decl, finding, ok := rustRenameDeclaration(nil, "card1", "src/add.rs#add", "plan:src/add.rs#put", sym)
++	if !ok {
++		t.Fatalf("rustRenameDeclaration(%q) finding = %+v; want a declaration", sym.Signature, finding)
++	}
++	if want := "#[inline] pub(in crate::add) fn put(&self)"; decl.Decl != want {
++		t.Errorf("rustRenameDeclaration(%q).Decl = %q; want %q", sym.Signature, decl.Decl, want)
++	}
++}
++
+ // TestRenameCSharpDecl pins the exact heads a C# rename derives.
+ // The glyph-chain rows see those heads only through the minted id.
+ func TestRenameCSharpDecl(t *testing.T) {
+diff --git a/internal/planglyph/rust_attributes.go b/internal/planglyph/rust_attributes.go
+new file mode 100644
+index 000000000..3477f0a74
+--- /dev/null
++++ b/internal/planglyph/rust_attributes.go
+@@ -0,0 +1,143 @@
++// rust_attributes.go finds where the leading outer attributes and the visibility of a Rust declaration head end.
++
++package planglyph
++
++import (
++	"strings"
++	"unicode"
++	"unicode/utf8"
++)
++
++// rustAttributesEnd returns the offset in head past its leading outer attributes and the comments among them.
++// It is len(head) when an attribute or comment never closes.
++func rustAttributesEnd(head string) int {
++	at := 0
++	for {
++		at = skipRustSpaceAndComments(head, at)
++		if !strings.HasPrefix(head[at:], "#[") {
++			return at
++		}
++		at = skipRustAttribute(head, at+1)
++	}
++}
++
++// rustVisibilityEnd returns the offset in head past the restricted visibility, such as `pub(in a::b)`, that opens at at.
++// It returns at when none opens there; a bare `pub` holds no path and is not skipped.
++func rustVisibilityEnd(head string, at int) int {
++	if !strings.HasPrefix(head[at:], "pub") {
++		return at
++	}
++	group := skipRustSpaceAndComments(head, at+len("pub"))
++	if !strings.HasPrefix(head[group:], "(") {
++		return at
++	}
++	// The group holds a keyword or a path, so no parenthesis nests in it.
++	return skipPast(head, group+1, ")")
++}
++
++// skipRustSpaceAndComments returns the offset past the whitespace and comments that start at at.
++func skipRustSpaceAndComments(source string, at int) int {
++	for at < len(source) {
++		r, size := utf8.DecodeRuneInString(source[at:])
++		switch {
++		case unicode.IsSpace(r):
++			at += size
++		case strings.HasPrefix(source[at:], "//"):
++			at = skipPast(source, at+2, "\n")
++		case strings.HasPrefix(source[at:], "/*"):
++			at = skipRustBlockComment(source, at)
++		default:
++			return at
++		}
++	}
++	return at
++}
++
++// skipRustBlockComment returns the offset past the block comment whose `/*` stands at at.
++// Block comments nest, so it ends at the `*/` that balances that `/*`.
++func skipRustBlockComment(source string, at int) int {
++	depth := 0
++	for at < len(source) {
++		switch {
++		case strings.HasPrefix(source[at:], "/*"):
++			depth++
++			at += 2
++		case strings.HasPrefix(source[at:], "*/"):
++			depth--
++			at += 2
++			if depth == 0 {
++				return at
++			}
++		default:
++			at++
++		}
++	}
++	return len(source)
++}
++
++// skipRustAttribute returns the offset past the `]` that balances the `[` at at.
++// Brackets in strings, character literals and comments do not count.
++func skipRustAttribute(source string, at int) int {
++	depth := 0
++	for at < len(source) {
++		at = skipRustSpaceAndComments(source, at)
++		if at == len(source) {
++			break
++		}
++		switch source[at] {
++		case '"':
++			at = skipRustString(source, at)
++		case '\'':
++			at = skipRustQuote(source, at)
++		case '[':
++			depth++
++			at++
++		case ']':
++			depth--
++			at++
++			if depth == 0 {
++				return at
++			}
++		default:
++			at++
++		}
++	}
++	return len(source)
++}
++
++// skipRustString returns the offset past the string literal whose opening quote stands at at.
++// A raw string opens with `r` and any number of `#` before the quote.
++// It has no escapes and closes at a quote followed by as many `#`.
++// In any other string a backslash escapes the next byte.
++func skipRustString(source string, at int) int {
++	hashes := 0
++	for at-hashes > 0 && source[at-hashes-1] == '#' {
++		hashes++
++	}
++	if at-hashes > 0 && source[at-hashes-1] == 'r' {
++		return skipPast(source, at+1, `"`+strings.Repeat("#", hashes))
++	}
++	for at++; at < len(source); at++ {
++		switch source[at] {
++		case '\\':
++			at++
++		case '"':
++			return at + 1
++		}
++	}
++	return len(source)
++}
++
++// skipRustQuote returns the offset past the character literal that opens at at.
++// A lifetime opens with the same `'` and closes nothing, so for one it returns the offset past the `'` alone.
++func skipRustQuote(source string, at int) int {
++	next := at + 1
++	if strings.HasPrefix(source[next:], `\`) {
++		return skipPast(source, min(next+2, len(source)), "'")
++	}
++	_, size := utf8.DecodeRuneInString(source[next:])
++	if strings.HasPrefix(source[next+size:], "'") {
++		return next + size + 1
++	}
++	return next
++}
+diff --git a/internal/planglyph/testdata/rustchain/src/shop/cart.rs b/internal/planglyph/testdata/rustchain/src/shop/cart.rs
+new file mode 100644
+index 000000000..ef7fa2111
+--- /dev/null
++++ b/internal/planglyph/testdata/rustchain/src/shop/cart.rs
+@@ -0,0 +1,37 @@
++use std::fmt;
++
++pub struct Cart {
++    items: Vec<String>,
++}
++
++impl Cart {
++    pub fn add(&mut self, item: &str) {
++        self.items.push(item.to_string());
++    }
++
++    pub fn count(&self) -> usize {
++        self.items.len()
++    }
++
++    #[deprecated(note = "clear")]
++    pub fn clear(&mut self) {
++        self.items.clear();
++    }
++}
++
++impl fmt::Display for Cart {
++    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
++        write!(f, "{} items", self.items.len())
++    }
++}
++
++pub fn total(prices: &[u32]) -> u32 {
++    prices.iter().sum()
++}
++
++#[macro_export]
++macro_rules! cart_of {
++    ($($item:expr),*) => {
++        vec![$($item.to_string()),*]
++    };
++}
+diff --git a/internal/planglyph/testdata/rustchain/src/shop/price.rs b/internal/planglyph/testdata/rustchain/src/shop/price.rs
+new file mode 100644
+index 000000000..9f43c23f8
+--- /dev/null
++++ b/internal/planglyph/testdata/rustchain/src/shop/price.rs
+@@ -0,0 +1,3 @@
++pub struct Price {
++    pub amount: u32,
++}
+diff --git a/internal/planglyph/typescript_decorators.go b/internal/planglyph/typescript_decorators.go
+index 558476021..17c3bbd6e 100644
+--- a/internal/planglyph/typescript_decorators.go
++++ b/internal/planglyph/typescript_decorators.go
+@@ -18,7 +18,7 @@ var exportBeforeDecorator = regexp.MustCompile(`^export\s+(default\s+)?@`)
+ func typeScriptDecoratorsEnd(head string) int {
+ 	at := 0
+ 	for {
+-		at = skipTypeScriptTrivia(head, at)
++		at = skipSpaceAndComments(head, at)
+ 		if keywords := exportBeforeDecorator.FindString(head[at:]); keywords != "" {
+ 			at += len(keywords) - 1
+ 		}
+@@ -29,8 +29,8 @@ func typeScriptDecoratorsEnd(head string) int {
+ 	}
+ }
+ 
+-// skipTypeScriptTrivia returns the offset of the first byte at or after at that is neither whitespace nor in a comment.
+-func skipTypeScriptTrivia(source string, at int) int {
++// skipSpaceAndComments returns the offset of the first byte at or after at that is neither whitespace nor in a comment.
++func skipSpaceAndComments(source string, at int) int {
+ 	for at < len(source) {
+ 		r, size := utf8.DecodeRuneInString(source[at:])
+ 		switch {
+@@ -69,7 +69,7 @@ func skipTypeScriptDecorator(source string, at int) int {
+ 		at += size
+ 	}
+ 	for {
+-		next := skipTypeScriptTrivia(source, at)
++		next := skipSpaceAndComments(source, at)
+ 		switch {
+ 		case strings.HasPrefix(source[next:], "("):
+ 			at = skipTypeScriptList(source, next, '(', ')')
+@@ -88,7 +88,7 @@ func skipTypeScriptList(source string, at int, opening, closing byte) int {
+ 	// previous is the last byte of code read, which tells a regular expression's `/` from a division.
+ 	var previous byte
+ 	for at < len(source) {
+-		at = skipTypeScriptTrivia(source, at)
++		at = skipSpaceAndComments(source, at)
+ 		if at == len(source) {
+ 			break
+ 		}
+diff --git a/internal/planparser/doc.go b/internal/planparser/doc.go
+index fcee39f04..07ce3a006 100644
+--- a/internal/planparser/doc.go
++++ b/internal/planparser/doc.go
+@@ -127,7 +127,7 @@
+ // The row's plan kind picks the code a plan runs beside the shared glyph checks.
+ // That code sits in this package's registry of plan kinds.
+ //
+-// Under csharp, python and typescript, ParseRef returns a ref the plan's alphabet accepts as that alphabet's glyph.
++// Under csharp, python, typescript and rust, ParseRef returns a ref the plan's alphabet accepts as that alphabet's glyph.
+ // It returns a ref only the Go alphabet accepts only when it is a self glyph.
+ // It returns any other ref as the plan alphabet's parse error.
+ // A slash-free self glyph such as `Glyphchain.Sharp#` reads as a namespace under csharp and as a module under python.
+diff --git a/internal/planparser/glyphref_test.go b/internal/planparser/glyphref_test.go
+index ac3f10263..db4e4380c 100644
+--- a/internal/planparser/glyphref_test.go
++++ b/internal/planparser/glyphref_test.go
+@@ -72,7 +72,7 @@ func TestPlanGlyphLanguage(t *testing.T) {
+ 		{name: "csharp", language: "csharp", want: true},
+ 		{name: "none opts out", language: "none", want: false},
+ 		{name: "python", language: "python", want: true},
+-		{name: "unrecognized value opts out", language: "rust", want: false},
++		{name: "unrecognized value opts out", language: "cobol", want: false},
+ 	}
+ 
+ 	for _, tt := range tests {
+diff --git a/internal/planparser/seed_test.go b/internal/planparser/seed_test.go
+index 1d28a3982..ebf86384f 100644
+--- a/internal/planparser/seed_test.go
++++ b/internal/planparser/seed_test.go
+@@ -161,6 +161,18 @@ func TestCardSeeds(t *testing.T) {
+ 				{Ref: "src/lib#"},
+ 			},
+ 		},
++		{
++			name: "ARustPlanSeedsTheFileOfAPathOrAGlyphOnARustHub", hub: "rust", language: "rust",
++			cards: edit("src/ring.rs", "src/ring.rs#Ring.push", "src/token.rs#Token.Display.fmt", "src/lib.rs#", "plan:src/ring.rs#draft", "crates/ring/src#"),
++			want: []planparser.Seed{
++				{Ref: "src/ring.rs", File: "src/ring.rs"},
++				{Ref: "src/ring.rs#Ring.push", File: "src/ring.rs"},
++				{Ref: "src/token.rs#Token.Display.fmt", File: "src/token.rs"},
++				{Ref: "src/lib.rs#", File: "src/lib.rs"},
++				{Ref: "plan:src/ring.rs#draft", File: "src/ring.rs"},
++				{Ref: "crates/ring/src#"},
++			},
++		},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+diff --git a/internal/sourceformat/doc.go b/internal/sourceformat/doc.go
+index ac7ddad88..54f75eb50 100644
+--- a/internal/sourceformat/doc.go
++++ b/internal/sourceformat/doc.go
+@@ -17,7 +17,7 @@
+ //
+ // A program comes from the worktree's own environment or, for `dotnet` and `rustfmt`, from PATH; nothing is downloaded.
+ // The repository's own formatter config decides the style.
+-// A Go file under a `testdata` directory is a fixture a test reads, so it is never rewritten.
++// A file of any language under a `testdata` directory is a fixture a test reads, so it is never rewritten.
+ // A missing program skips its language, and the outcome names the skip.
+ // A program that fails leaves its files as it left them and adds a note; formatting never fails its caller.
+ // Each program runs from the worktree root inside the tenter the caller names, bounded by a timeout.
+diff --git a/internal/sourceformat/format.go b/internal/sourceformat/format.go
+index e65b9e7ab..a3caf3dbc 100644
+--- a/internal/sourceformat/format.go
++++ b/internal/sourceformat/format.go
+@@ -41,14 +41,12 @@ type formatter struct {
+ 	// runs splits files into the runs of tool's program, each with the arguments it adds ahead of its files;
+ 	// nil runs the program once over all of them.
+ 	runs func(root string, files []string) []toolRun
+-	// skip reports whether the kind leaves the file at the slash path alone; nil skips none.
+-	skip func(file string) bool
+ }
+ 
+ // formatters maps each formatter kind to the code that formats a source file of it.
+ var formatters = map[langtable.FormatterKind]formatter{
+ 	langtable.FormatterNone:             {},
+-	langtable.FormatterGoFormat:         {source: format.Source, skip: underTestdata},
++	langtable.FormatterGoFormat:         {source: format.Source},
+ 	langtable.FormatterRuffFormat:       {tool: ruffTool},
+ 	langtable.FormatterNodePackage:      {tool: nodePackageTool},
+ 	langtable.FormatterDotnetWhitespace: {tool: dotnetWhitespaceTool},
+@@ -101,7 +99,7 @@ type languageFiles struct {
+ 
+ // Format rewrites each file of request in place to its language's canonical formatting and reports what changed.
+ // A file whose extension no row holds, or whose row ships no formatter, is left alone.
+-// So is a Go file under a `testdata` directory.
++// So is a file of any language under a `testdata` directory.
+ // A file an in-process formatter cannot parse is left alone with a note.
+ // A language whose program is missing or fails gets a note; a failed program's rewrites so far stand.
+ // Format returns no error: formatting never fails its caller.
+@@ -111,10 +109,7 @@ func Format(ctx context.Context, request Request) Outcome {
+ 	byRow := map[string]*languageFiles{}
+ 	for _, file := range request.Files {
+ 		row, ok := request.Languages.RowOfSourceExtension(path.Ext(file))
+-		if !ok || row.Plan.Formatter == langtable.FormatterNone {
+-			continue
+-		}
+-		if skip := formatters[row.Plan.Formatter].skip; skip != nil && skip(file) {
++		if !ok || row.Plan.Formatter == langtable.FormatterNone || underTestdata(file) {
+ 			continue
+ 		}
+ 		source, ok := readRegular(filepath.Join(request.Root, filepath.FromSlash(file)))
+diff --git a/internal/sourceformat/format_test.go b/internal/sourceformat/format_test.go
+index a0a89ba55..0035603f4 100644
+--- a/internal/sourceformat/format_test.go
++++ b/internal/sourceformat/format_test.go
+@@ -49,10 +49,10 @@ func TestFormat(t *testing.T) {
+ 			wantFiles:     map[string]string{"a.go": formattedGo, "sub/b.go": formattedGo},
+ 		},
+ 		{
+-			name:      "GoFileUnderTestdata_IsAFixtureLeftAsItIs",
+-			files:     map[string]string{"sub/testdata/a.go": misformattedGo},
+-			request:   []string{"sub/testdata/a.go"},
+-			wantFiles: map[string]string{"sub/testdata/a.go": misformattedGo},
++			name:      "FilesUnderTestdata_AreFixturesLeftAsTheyAre",
++			files:     map[string]string{"sub/testdata/a.go": misformattedGo, "sub/testdata/a.rs": "fn  f( ) {}\n"},
++			request:   []string{"sub/testdata/a.go", "sub/testdata/a.rs"},
++			wantFiles: map[string]string{"sub/testdata/a.go": misformattedGo, "sub/testdata/a.rs": "fn  f( ) {}\n"},
+ 		},
+ 		{
+ 			name:             "GoFileThatDoesNotParse_IsLeftWithANote",
