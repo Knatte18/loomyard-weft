@@ -1,0 +1,1229 @@
+diff --git a/docs/languages.md b/docs/languages.md
+index a71de04ac..3d8c3f646 100644
+--- a/docs/languages.md
++++ b/docs/languages.md
+@@ -185,7 +185,7 @@ bar the scope kinds' packages, the test kits and lym's own Go tooling that runs
+ 
+ | Concern | Kinds | Registry |
+ |---|---|---|
+-| scope | `whole` narrows nothing; `go-packages`, `dotnet-projects`, `python-test-files` and `typescript-test-files` narrow to the Go packages, .NET test projects and classes, pytest test files or vitest test files a change reaches | `scopeKinds` in `internal/gatecli/scopekind.go` |
++| scope | `whole` narrows nothing; `go-packages`, `dotnet-projects`, `python-test-files`, `typescript-test-files` and `rust-crates` narrow to the Go packages, .NET test projects and classes, pytest test files, vitest test files or Cargo workspace crates a change reaches, the last with the crates depending on them | `scopeKinds` in `internal/gatecli/scopekind.go` |
+ | red-first | `none` leaves the tests unjudged; `go-overlay` runs them under an overlay of the base's production files; `dotnet-checkout` runs them in a checkout of the base; `python-checkout` runs them by node id in a checkout of the base, with the worktree's `.venv` linked in, and judges each tier run from its JUnit file; `typescript-checkout` runs the changed test files in a checkout of the base, with the worktree's `node_modules` linked in, and judges each vitest tier run from its JUnit file; both build in the worktree first when it holds no linked directory, and run no shared build in the checkout while the row's `red_first_shared_build` is false | `redFirstKinds` in `internal/gatecli/redfirst.go` |
+ | gate extras | `none` adds no step; `go` adds the guard step, the `//lym:only` markers, the comment lint of the row's source files, the carry-over of a green package entry and the tmux tier's prebuild | `goExtrasByKind` in `internal/gateslot/language.go` |
+ | build cache | `none` keeps no cache; `go` trims the go command's build cache | `trims` in `internal/buildcache/buildcache.go` |
+diff --git a/docs/overview.md b/docs/overview.md
+index 829110ad7..03b64de74 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -456,6 +456,7 @@ github.com/Knatte18/loomyard/
+ ├── internal/importimpact/       the import closure every import-reading scope kind shares: a diff's or seeds' test files by the hub's row and a language's import reader, the drops of tool output and the whole fallbacks
+ ├── internal/pythonimpact/       the `python` scoper's import reader over `internal/importimpact`: the modules a Python file imports, read with its own lexer, and the pytest test functions a diff changes
+ ├── internal/typescriptimpact/   the `typescript` scoper's import reader over `internal/importimpact`: the specifiers a TypeScript file imports, read with its own lexer, resolved as TypeScript's bundler resolution does through the tier's tsconfig paths, and the tree settings that run a derivation whole
++├── internal/rustimpact/         the `rust` scoper's derivation: the Cargo workspace members a Rust diff or a card's files touch and the members depending on them, read from `cargo metadata`, or a fallback reason to run the tier whole
+ ├── internal/runplan/            the run-plan state and batch machinery an implementer embeds and calls: plan fingerprint and file hashes, recorded partition, batch records, the batch report contract, dispatch re-resolution and plan-conflict record, post-batch checks, suspect-path checks, digest, card gates, report await and verify-failure record, told its paths and each refusal's way forward by the implementer
+ ├── internal/weaverengine/       Weaver, the cold-start implementer with model escalation
+ ├── internal/weavercli/          Weaver's cobra module, mounted on the root: `lym weaver reset`
+@@ -1332,6 +1333,7 @@ User-facing modules each get one `lym <module>` namespace:
+   The `dotnet` scoper narrows a C# hub's computed, `--base` and `--card` scopes to the test projects and classes that name a changed type, rendered into the tier's `{filter}` placeholder (`internal/dotnetimpact`),
+   the `python` scoper narrows a computed, `--base` or `--card` scope to the pytest test files the diff's imports reach, a `--card` scope starting from the cards' Python files and modules (`internal/pythonimpact` over `internal/importimpact`),
+   the `typescript` scoper narrows them to the vitest test files the diff's imports reach, a `--card` scope starting from the files the cards name (`internal/typescriptimpact` over `internal/importimpact`),
++  the `rust` scoper narrows them to the Cargo workspace crates the change touches and the crates depending on them, read from `cargo metadata` (`internal/rustimpact`),
+   and a hub's `build` step runs once per call inside the slots of the first tier that sets `shared_build`, with its own summary line and run record,
+   and once per call on the farm, as the first command of the call's first such tier run sent there, whose built tree the farm keeps for the call's later runs.
+   A build on this machine that crashes runs once more.
+diff --git a/docs/rust-hub.md b/docs/rust-hub.md
+index 0d27eefc0..658dd8fe4 100644
+--- a/docs/rust-hub.md
++++ b/docs/rust-hub.md
+@@ -19,9 +19,39 @@ Each key the preset names replaces the value the hub file held, and each module'
+ 
+ ## The rust scoper
+ 
+-`gate.scoper: rust` names the `whole` scope kind, which narrows nothing.
+-A computed, `--base` or `--card` scope runs every tier whole, bar a diff of inert paths alone, which runs nothing.
++`gate.scoper: rust` names the `rust-crates` scope kind,
++which narrows a computed, `--base` or `--card` scope to the crates of the workspace a change reaches.
++The gate reads the workspace from `cargo metadata --no-deps`, run in the tier's directory, `gate.tiers.<tier>.dir`,
++and runs a tier over the members that own a changed file and every member that depends on one of them,
++through a path dependency of any kind, dev and build dependencies included.
++A dependency that names a member without a path, as one redirected by `[patch]` does, counts too.
++A member owns the files under its manifest's directory, and of several the deepest one owns a file.
++A package at the workspace root owns only the directories of its targets' source files,
++and a target file beside its manifest, such as `build.rs`.
++A target's source file selects its member wherever it lies, along with the member whose directory holds it.
++The tier's `{targets}` takes one `--package=<name>@<version>` word per crate,
++and a whole run takes `gate.tiers.<tier>.all_targets`, `--workspace`.
++A `--card` scope starts from the files the cards name by path.
++
++A change runs every tier whole, naming the reason, in these cases:
++it touches `Cargo.toml`, `Cargo.lock` or `rust-toolchain.toml` at the workspace root;
++it touches a file no member owns, such as one under `.cargo`;
++a card target names no file;
++or `cargo metadata` fails.
++A diff of inert paths and files under the root's `target` directory alone runs nothing.
++A key of scope `all` narrows a tier that sets `gate.tiers.<tier>.diff_only` the same way,
++as it does every tier of `gate.gates.finalize` for a change `gate.risk` ranks low.
+ The scope `own` runs as scope `diff`.
++A tier whose command holds no `{targets}` runs whole under every scope.
++
++Bound: the scope selects crates, not tests,
++and misses a crate that reads another crate's files by path outside its dependencies.
++A module file beside a target source kept outside its member's directory goes to the member whose directory holds it.
++The keys of scope `all` catch both.
++A member that shares both name and version with another package of the resolved graph makes cargo refuse the selection.
++
++A hub set up before the scoper narrowed keeps a tier command with `--workspace` and no `{targets}`, which runs whole;
++the reconcile that brings the change names each such tier and the way to narrow it.
+ 
+ ## The build step
+ 
+@@ -42,7 +72,7 @@ Keep the build output out of git:
+ target/
+ ```
+ 
+-The rust row's `tool_paths` name `target` too, so a change inside it is no change of the scope.
++The rust row's `tool_paths` name `target` too, so a change inside that directory at the root is no change of the scope.
+ 
+ ## Tiers
+ 
+@@ -51,8 +81,9 @@ A tier runs cargo-nextest, with `gate.tiers.<tier>.counter` nextest and `gate.ti
+ ```yaml
+ tiers:
+   tier0:
+-    about: the workspace's tests under cargo-nextest
+-    command: cargo nextest run --workspace --locked {args}
++    about: the tests of the crates a change reaches under cargo-nextest
++    command: cargo nextest run --locked {targets} {args}
++    all_targets: "--workspace"
+     counter: nextest
+     results: junit
+     shared_build: true
+@@ -118,7 +149,7 @@ gates:
+   adopt: {tiers: [0], scope: all}
+ ```
+ 
+-Under the whole scope every key but a diff of inert paths runs the whole tier.
++The keys of scope `card`, `diff` and `own` run the crates a change reaches, and those of scope `all` the whole tier.
+ 
+ ## Refusing raw test runs
+ 
+diff --git a/internal/configcli/preset_test.go b/internal/configcli/preset_test.go
+index 82e68fbfd..7a521878c 100644
+--- a/internal/configcli/preset_test.go
++++ b/internal/configcli/preset_test.go
+@@ -74,7 +74,7 @@ func TestApplyPreset(t *testing.T) {
+ 			wantCommits: 2,
+ 			wantWritten: []string{"gate", "lenses"},
+ 			wantBuild:   "cargo test --workspace --locked --no-run",
+-			wantTier0:   "cargo nextest run --workspace --locked {args}",
++			wantTier0:   "cargo nextest run --locked {targets} {args}",
+ 		},
+ 		{name: "a row with no preset is refused naming the languages that have one", language: "go", wantCode: 1, wantErr: "one of python, typescript, rust"},
+ 		{name: "a language the table lacks is refused", language: "zig", wantCode: 1, wantErr: `the language "zig" has no preset`},
+diff --git a/internal/configreg/configreg.go b/internal/configreg/configreg.go
+index 4d7eb21c0..4d58a918a 100644
+--- a/internal/configreg/configreg.go
++++ b/internal/configreg/configreg.go
+@@ -171,7 +171,7 @@ func Modules() []Module {
+ 		{Name: "drift", Template: driftengine.ConfigTemplate, OpenMaps: driftengine.ConfigOpenMaps(), HubWide: true, CheckLoad: checkLoad(driftengine.LoadConfig), CheckDirs: driftengine.CheckDirs, Spec: driftengine.ConfigSpec},
+ 		{Name: "env", Template: envconfig.ConfigTemplate, PerNameMaps: envconfig.ConfigPerNameMaps(), HubWide: true, CheckLoad: checkLoad(envconfig.LoadConfig), Spec: envconfig.ConfigSpec},
+ 		{Name: "fabric", Template: fabricengine.ConfigTemplate, HubWide: true, CheckLoad: checkLoad(fabricengine.LoadConfig), Reinterpretations: []Reinterpretation{{ID: fabricengine.TemplateExcludePathsReinterpretationID, Rewrite: fabricengine.AddTemplateExcludePaths}}, Spec: fabricengine.ConfigSpec},
+-		{Name: "gate", Template: gateslot.ConfigTemplate, OpenMaps: gateslot.ConfigOpenMaps(), PerNameMaps: gateslot.ConfigPerNameMaps(), HubWide: true, CheckLoad: checkLoad(gateslot.LoadConfig), CheckDirs: gateslot.CheckDirs, Reinterpretations: []Reinterpretation{{ID: gateslot.RetiredCopiesReinterpretationID, Rewrite: gateslot.RetireHardenLiveCopies}, {ID: gateslot.OwnScopeReinterpretationID, Rewrite: gateslot.MoveWriterKeysToOwnScope}, {ID: gateslot.RiskProfileSettingsReinterpretationID, Rewrite: gateslot.FlagRiskProfileSettings}, {ID: gateslot.FarmTierParallelPerFarmReinterpretationID, Rewrite: gateslot.FlagFarmTierParallelPerTier}, {ID: gateslot.DiffOnlyNarrowingReinterpretationID, Rewrite: gateslot.FlagDiffOnlyNarrowing}}, Spec: gateslot.ConfigSpec},
++		{Name: "gate", Template: gateslot.ConfigTemplate, OpenMaps: gateslot.ConfigOpenMaps(), PerNameMaps: gateslot.ConfigPerNameMaps(), HubWide: true, CheckLoad: checkLoad(gateslot.LoadConfig), CheckDirs: gateslot.CheckDirs, Reinterpretations: []Reinterpretation{{ID: gateslot.RetiredCopiesReinterpretationID, Rewrite: gateslot.RetireHardenLiveCopies}, {ID: gateslot.OwnScopeReinterpretationID, Rewrite: gateslot.MoveWriterKeysToOwnScope}, {ID: gateslot.RiskProfileSettingsReinterpretationID, Rewrite: gateslot.FlagRiskProfileSettings}, {ID: gateslot.FarmTierParallelPerFarmReinterpretationID, Rewrite: gateslot.FlagFarmTierParallelPerTier}, {ID: gateslot.DiffOnlyNarrowingReinterpretationID, Rewrite: gateslot.FlagDiffOnlyNarrowing}, {ID: gateslot.RustCratesNarrowingReinterpretationID, Rewrite: gateslot.FlagRustCratesNarrowing}}, Spec: gateslot.ConfigSpec},
+ 		{Name: hardenshed.ConfigModule, Template: hardenshed.ConfigTemplate, OpenMaps: hardenshed.ConfigOpenMaps(), HubWide: true, CheckValues: hardenshed.CheckValues, CheckLoad: checkLoadNamed(hardenshed.LoadConfig, hardenshed.ConfigModule), Spec: hardenshed.ConfigSpec},
+ 		{Name: "heddle", Template: heddleengine.ConfigTemplate, HubWide: true, CheckLoad: checkLoad(heddleengine.LoadConfig), Spec: heddleengine.ConfigSpec},
+ 		{Name: "hibernate", Template: hibernateconfig.ConfigTemplate, HubWide: true, CheckLoad: checkLoad(hibernateconfig.LoadConfig), Spec: hibernateconfig.ConfigSpec},
+diff --git a/internal/configreg/configreg_test.go b/internal/configreg/configreg_test.go
+index 9284777a2..6dfc29c45 100644
+--- a/internal/configreg/configreg_test.go
++++ b/internal/configreg/configreg_test.go
+@@ -64,7 +64,7 @@ func TestLookup_GateCarriesTheOwnScopeReinterpretationAfterTheRetiredCopiesOne(t
+ 	for _, change := range module.Reinterpretations {
+ 		ids = append(ids, change.ID)
+ 	}
+-	want := []string{gateslot.RetiredCopiesReinterpretationID, gateslot.OwnScopeReinterpretationID, gateslot.RiskProfileSettingsReinterpretationID, gateslot.FarmTierParallelPerFarmReinterpretationID, gateslot.DiffOnlyNarrowingReinterpretationID}
++	want := []string{gateslot.RetiredCopiesReinterpretationID, gateslot.OwnScopeReinterpretationID, gateslot.RiskProfileSettingsReinterpretationID, gateslot.FarmTierParallelPerFarmReinterpretationID, gateslot.DiffOnlyNarrowingReinterpretationID, gateslot.RustCratesNarrowingReinterpretationID}
+ 	if !slices.Equal(ids, want) {
+ 		t.Errorf("Lookup(gate).Reinterpretations IDs = %q; want %q", ids, want)
+ 	}
+diff --git a/internal/gatecli/doc.go b/internal/gatecli/doc.go
+index c5a265d6a..b5213ff3e 100644
+--- a/internal/gatecli/doc.go
++++ b/internal/gatecli/doc.go
+@@ -299,6 +299,14 @@
+ // Its shares, fallbacks and refusals are those of the `python` scoper.
+ // A `--card` scope starts the import closure from the files the cards name by path.
+ //
++// Under the `rust` scoper the forms are derived through `rustimpact` over the crates of a Cargo workspace.
++// It reads the workspace from `cargo metadata`.
++// A share holds the members owning a changed file and every member depending on one of them.
++// A narrowed share runs each tier once in its `dir`, its `{targets}` one `--package=<name>@<version>` word per crate.
++// A derivation that falls back gives its tiers a whole share and prints the reason.
++// A `--card` scope starts from the files the cards name by path.
++// The scope plans no guard step and no vet step, and `--guards` is refused, naming the scoper.
++//
+ // Each scoper is a row of the language table in `internal/langtable`.
+ // Every choice above that differs by scoper reads that row and the code kept here behind the kinds it names.
+ //
+diff --git a/internal/gatecli/rustscope.go b/internal/gatecli/rustscope.go
+new file mode 100644
+index 000000000..c1b6a6a26
+--- /dev/null
++++ b/internal/gatecli/rustscope.go
+@@ -0,0 +1,61 @@
++// rustscope.go computes the scope of a call under the rust scoper: the crates each listed tier narrows to.
++
++package gatecli
++
++import (
++	"context"
++	"fmt"
++
++	"github.com/Knatte18/loomyard/internal/gateslot"
++	"github.com/Knatte18/loomyard/internal/rustimpact"
++)
++
++// deriveRustScope returns the computed, --base or --card scope over the crates of a Cargo workspace a change reaches.
++// A computed or --base scope groups the listed tiers by base and derives once per base and tier directory;
++// a --card scope derives once per tier directory from the files the named cards seed.
++// A --card call whose plan seeds nothing on the hub's row runs whole and names the reason.
++// A derivation that cannot narrow gives its tiers a whole share, naming the reason on the call's stderr.
++// A narrowed share runs a tier once in its directory, over the `--package` words of the crates it reaches.
++// The scope plans no guard step and no vet step.
++// A cancelled ctx is returned as the derivation's error.
++func deriveRustScope(ctx context.Context, call scopeCall) (scope, error) {
++	seeds, whole, err := cardSeeds(call)
++	if err != nil {
++		return scope{}, err
++	}
++	if whole {
++		return scope{form: call.form, whole: true}, nil
++	}
++	if call.form == scopeCard {
++		shares := map[int]tierScope{}
++		for _, group := range groupByDir(call.cfg, keptTiers(call.cfg, call.request)) {
++			derived, err := rustimpact.DeriveCards(ctx, call.root, group.dir, seeds, call.cfg.Language(), call.cfg.Inert)
++			if err != nil {
++				return scope{}, fmt.Errorf("gate test: cannot derive the crates of the cards: %w; way forward: re-run the same command", err)
++			}
++			assignShare(shares, group, rustShare(group.dir, derived), call.request)
++		}
++		return scope{form: call.form, tiers: shares}, nil
++	}
++	return diffScopeByDir(ctx, call.cfg, call.location, call.root, call.request, call.form, call.green, func(ctx context.Context, dir, base string) (derivedShare, error) {
++		return rustDiffShare(ctx, call.cfg, call.root, dir, base)
++	})
++}
++
++// rustDiffShare returns the share of the tiers that run in dir from the crates the diff from base reaches.
++func rustDiffShare(ctx context.Context, cfg gateslot.Config, root, dir, base string) (derivedShare, error) {
++	derived, err := rustimpact.DeriveDiff(ctx, root, dir, base, cfg.Language(), cfg.Inert)
++	return rustShare(dir, derived), err
++}
++
++// rustShare returns the share of the tiers that run in dir, from a crate derivation.
++// A narrowed share holds dir as its one module, with the reached crates' `--package` words as its targets.
++func rustShare(dir string, derived rustimpact.Scope) derivedShare {
++	switch {
++	case derived.Whole:
++		return derivedShare{share: tierScope{whole: true}, fallback: derived.Fallback}
++	case len(derived.Packages) == 0:
++		return derivedShare{}
++	}
++	return derivedShare{share: tierScope{modules: []moduleTargets{{dir: dir, targets: derived.Targets()}}}}
++}
+diff --git a/internal/gatecli/scope.go b/internal/gatecli/scope.go
+index 34c2366f7..bdd7a7986 100644
+--- a/internal/gatecli/scope.go
++++ b/internal/gatecli/scope.go
+@@ -37,11 +37,12 @@ const (
+ 
+ // moduleTargets holds the targets one module runs in a narrower scope.
+ // They are its Go package arguments, or what a derivation that selects tests names.
+-// That is the test project of a dotnet share, or the test files of a python share.
++// That is the test project of a dotnet share, the test files of a python share, or the crates of a rust share.
+ type moduleTargets struct {
+ 	// dir is the module directory relative to the worktree root, "." for the root module.
+ 	dir string
+ 	// targets are relative to dir: package arguments, a dotnet share's one project path, or a python share's test files.
++	// A rust share's targets are cargo's `--package=<name>@<version>` words.
+ 	targets []string
+ 	// terms are the class filter terms of a dotnet share's project; nil under every other scoper.
+ 	terms []string
+@@ -255,6 +256,7 @@ func printLines(w io.Writer, lines []string) {
+ // There, the tiers of a computed or --base group whose diff is inert-only get the empty share.
+ // That share plans no guard step.
+ // Under the dotnet scoper dotnetScope derives them, and under a scoper that narrows by import closure importScope does.
++// Under the rust scoper they are the crates of a Cargo workspace a change reaches.
+ // Under the go scoper a computed or --base scope is the impacted set of the diff from its base.
+ // The set is derived once per base and shared by the tiers that land on it.
+ // Under a --gate key of scope own the set is the changed packages alone, and request.stderr says so;
+diff --git a/internal/gatecli/scopekind.go b/internal/gatecli/scopekind.go
+index 92dc93391..f4275e4b4 100644
+--- a/internal/gatecli/scopekind.go
++++ b/internal/gatecli/scopekind.go
+@@ -62,6 +62,7 @@ var scopeKinds = map[langtable.ScopeKind]scopeKind{
+ 	langtable.ScopeDotnetProjects:      {derive: deriveDotnetScope, diffShare: dotnetDiffShare, wholeAcrossProjects: true, closingLines: unrunProjectLines},
+ 	langtable.ScopePythonTestFiles:     importScopeKind(importDerivations{cards: pythonimpact.DeriveCards, diff: pythonimpact.DeriveDiff}),
+ 	langtable.ScopeTypeScriptTestFiles: importScopeKind(importDerivations{cards: typescriptimpact.DeriveCards, diff: typescriptimpact.DeriveDiff}),
++	langtable.ScopeRustCrates:          {derive: deriveRustScope, diffShare: rustDiffShare},
+ }
+ 
+ // importScopeKind returns the gate's code for a scope kind that narrows by import closure through derivations.
+diff --git a/internal/gateslot/keynames.go b/internal/gateslot/keynames.go
+index 270a58b5f..193d2b8fb 100644
+--- a/internal/gateslot/keynames.go
++++ b/internal/gateslot/keynames.go
+@@ -19,6 +19,12 @@ const tiersKey = "tiers"
+ // TierDiffOnlyLeaf is the key of one tier's mapping that narrows the tier to its change under a gate key of scope all.
+ const TierDiffOnlyLeaf = "diff_only"
+ 
++// tierCommandLeaf is the key of one tier's mapping that holds the tier's command.
++const tierCommandLeaf = "command"
++
++// tierAllTargetsLeaf is the key of one tier's mapping that holds the targets of a whole run.
++const tierAllTargetsLeaf = "all_targets"
++
+ // GatesKey is the gate.yaml key that holds the gate keys.
+ const GatesKey = "gates"
+ 
+diff --git a/internal/gateslot/reinterpret.go b/internal/gateslot/reinterpret.go
+index c5255f774..f566a6be1 100644
+--- a/internal/gateslot/reinterpret.go
++++ b/internal/gateslot/reinterpret.go
+@@ -3,6 +3,7 @@
+ // It also carries the file across the widening of the risk profile keys from the bounce budget to every loom.code key.
+ // It also flags a farm tier_parallel entry left in the shape that keyed counts by tier alone.
+ // It also flags the risk paths and gate.tiers.<tier>.diff_only tiers whose narrowing of a gate key of scope all grew.
++// It also flags the tiers of a hub under the rust scoper, which began to narrow to the crates a change reaches.
+ 
+ package gateslot
+ 
+@@ -278,6 +279,10 @@ func FlagDiffOnlyNarrowing(existing []byte, _ []configengine.HubWorktree) (rewri
+ 	if tiers == nil || tiers.Kind != yaml.MappingNode || row.Gate.Scope == langtable.ScopeGoPackages {
+ 		return existing, nil, flagged, nil
+ 	}
++	reached := "tests"
++	if row.Gate.Scope == langtable.ScopeRustCrates {
++		reached = "crates"
++	}
+ 	for i := 0; i+1 < len(tiers.Content); i += 2 {
+ 		name, tier := tiers.Content[i].Value, tiers.Content[i+1]
+ 		var diffOnly bool
+@@ -286,9 +291,67 @@ func FlagDiffOnlyNarrowing(existing []byte, _ []configengine.HubWorktree) (rewri
+ 		}
+ 		path := tiersKey + "." + name + "." + TierDiffOnlyLeaf
+ 		flagged = append(flagged, fmt.Sprintf(
+-			"%s is true, and under the %s scoper a gate key of scope all now runs the tier over the tests the diff from the merge base reaches, no longer whole; "+
++			"%s is true, and under the %s scoper a gate key of scope all now runs the tier over the %s the diff from the merge base reaches, no longer whole; "+
+ 				"way forward: when the tier should run whole, unset it with `lym config gate --unset %s` from the prime",
+-			keyName(path), row.Name, path))
++			keyName(path), row.Name, reached, path))
++	}
++	return existing, nil, flagged, nil
++}
++
++// RustCratesNarrowingReinterpretationID names the change that made the rust scoper narrow a tier to crates.
++const RustCratesNarrowingReinterpretationID = "gate-rust-scoper-narrows-to-crates"
++
++// FlagRustCratesNarrowing flags the values of a hub gate.yaml whose meaning changed when its scoper began to narrow.
++// It acts under a scoper whose row names the rust-crates scope kind, which used to run every tier whole.
++// That scoper now narrows a computed, --base or --card call to the crates the change reaches;
++// a tier whose command takes no targets still runs whole.
++// It flags each tier with a command: a tier that takes targets as now narrowed, any other as still whole.
++// It also flags the risk paths and the gate.tiers.<tier>.diff_only tiers.
++// Their narrowing of a gate key of scope all now reaches the scoper's tiers too.
++// The file is never rewritten, since each value is a valid choice under the new meaning.
++// A file under any other scoper is returned unchanged with nothing flagged.
++func FlagRustCratesNarrowing(existing []byte, worktrees []configengine.HubWorktree) (rewritten []byte, rewrote, flagged []string, err error) {
++	var document yaml.Node
++	if err := yaml.Unmarshal(existing, &document); err != nil {
++		return nil, nil, nil, fmt.Errorf("parse the gate config: %w", err)
++	}
++	if document.Kind != yaml.DocumentNode || len(document.Content) == 0 || document.Content[0].Kind != yaml.MappingNode {
++		return existing, nil, nil, nil
++	}
++	root := document.Content[0]
++	scoper := mappingValue(root, ScoperKey)
++	if scoper == nil {
++		return existing, nil, nil, nil
++	}
++	row, known := langtable.Shipped().Lookup(scoper.Value)
++	if !known || row.Gate.Scope != langtable.ScopeRustCrates {
++		return existing, nil, nil, nil
++	}
++	if _, _, flagged, err = FlagDiffOnlyNarrowing(existing, worktrees); err != nil {
++		return nil, nil, nil, err
++	}
++	tiers := mappingValue(root, tiersKey)
++	if tiers == nil || tiers.Kind != yaml.MappingNode {
++		return existing, nil, flagged, nil
++	}
++	for i := 0; i+1 < len(tiers.Content); i += 2 {
++		name, tier := tiers.Content[i].Value, tiers.Content[i+1]
++		var command string
++		if tier.Kind != yaml.MappingNode || mappingValue(tier, tierCommandLeaf) == nil || mappingValue(tier, tierCommandLeaf).Decode(&command) != nil {
++			continue
++		}
++		commandKey := keyName(tiersKey + "." + name + "." + tierCommandLeaf)
++		if HoldsTargets(command) {
++			flagged = append(flagged, fmt.Sprintf(
++				"%s takes targets, and under the %s scoper a computed, --base or --card call now runs the tier over the crates the change reaches, no longer whole; "+
++					"way forward: when the tier should run whole, put the value of %s in place of its targets placeholder with `lym config gate` from the prime",
++				commandKey, row.Name, keyName(tiersKey+"."+name+"."+tierAllTargetsLeaf)))
++			continue
++		}
++		flagged = append(flagged, fmt.Sprintf(
++			"%s takes no targets, so under the %s scoper the tier still runs whole where a computed, --base or --card call now narrows to the crates the change reaches; "+
++				"way forward: to narrow it, put {targets} in place of --workspace in the command and set %s to --workspace with `lym config gate` from the prime",
++			commandKey, row.Name, keyName(tiersKey+"."+name+"."+tierAllTargetsLeaf)))
+ 	}
+ 	return existing, nil, flagged, nil
+ }
+diff --git a/internal/gateslot/reinterpret_test.go b/internal/gateslot/reinterpret_test.go
+index 91a0db611..a4e896d12 100644
+--- a/internal/gateslot/reinterpret_test.go
++++ b/internal/gateslot/reinterpret_test.go
+@@ -276,6 +276,59 @@ func TestFlagDiffOnlyNarrowing(t *testing.T) {
+ 	}
+ }
+ 
++// TestFlagRustCratesNarrowing pins which tiers, risk paths and diff_only tiers of a rust hub the reinterpretation flags.
++// It also pins that the file is never rewritten, and that a hub under another scoper is not flagged again.
++func TestFlagRustCratesNarrowing(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	const narrowedLine = "gate.tiers.tier0.command takes targets, and under the rust scoper a computed, --base or --card call now runs the tier over the crates the change reaches, " +
++		"no longer whole; way forward: when the tier should run whole, put the value of gate.tiers.tier0.all_targets in place of its targets placeholder"
++	const wholeLine = "gate.tiers.tier0.command takes no targets, so under the rust scoper the tier still runs whole " +
++		"where a computed, --base or --card call now narrows to the crates the change reaches; way forward: to narrow it, " +
++		"put {targets} in place of --workspace in the command and set gate.tiers.tier0.all_targets to --workspace"
++	tests := []struct {
++		name        string
++		input       string
++		wantFlagged []string
++	}{
++		{"ATierTakingTargetsIsFlaggedAsNarrowed", "scoper: rust\ntiers:\n  tier0: {command: \"cargo nextest run --locked {targets} {args}\", all_targets: \"--workspace\"}\n", []string{narrowedLine}},
++		{"ATierTakingNoTargetsIsFlaggedAsWhole", "scoper: rust\ntiers:\n  tier0: {command: \"cargo nextest run --workspace --locked {args}\"}\n", []string{wholeLine}},
++		{
++			"RiskPathsAndADiffOnlyTierAreFlagged", "scoper: rust\nrisk:\n  low_paths: [\"docs/*\"]\ntiers:\n  tier0: {command: \"x {targets}\", diff_only: true}\n",
++			[]string{
++				"gate.risk.low_paths now also makes gate.gates.finalize run every tier over the diff",
++				"gate.tiers.tier0.diff_only is true, and under the rust scoper a gate key of scope all now runs the tier over the crates",
++				narrowedLine,
++			},
++		},
++		{"AnotherScopersDiffOnlyTierIsUnflagged", "scoper: python\ntiers:\n  tier1: {command: x, diff_only: true}\n", nil},
++		{"NoScoperIsUnflagged", "tiers:\n  tier0: {command: x}\n", nil},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			got, rewrote, flagged, err := gateslot.FlagRustCratesNarrowing([]byte(tt.input), nil)
++			if err != nil {
++				t.Fatalf("FlagRustCratesNarrowing() error = %v; want nil", err)
++			}
++			if string(got) != tt.input {
++				t.Errorf("FlagRustCratesNarrowing() rewrote the file to %q; want it unchanged", got)
++			}
++			if len(rewrote) != 0 {
++				t.Errorf("FlagRustCratesNarrowing() rewrote %q; want none", rewrote)
++			}
++			if len(flagged) != len(tt.wantFlagged) {
++				t.Fatalf("FlagRustCratesNarrowing() flagged %d lines; want %d: %v", len(flagged), len(tt.wantFlagged), flagged)
++			}
++			for i, want := range tt.wantFlagged {
++				if !strings.Contains(flagged[i], want) {
++					t.Errorf("flagged line = %q; want it to hold %q", flagged[i], want)
++				}
++			}
++		})
++	}
++}
++
+ // TestMoveWriterKeysToOwnScope pins which darn-write and code-burler-fix entries the rewrite moves to scope own.
+ func TestMoveWriterKeysToOwnScope(t *testing.T) {
+ 	tiergate.Require(t, 0)
+diff --git a/internal/gateslot/template.yaml b/internal/gateslot/template.yaml
+index f37d861ff..9ee35bf65 100644
+--- a/internal/gateslot/template.yaml
++++ b/internal/gateslot/template.yaml
+@@ -16,7 +16,7 @@ package_budget_exempt: []
+ # A gate.tiers.<tier> entry holds command (with {targets}, {test_targets}, {parallel}, {args} and {test_timeout} placeholders; {test_targets} is {targets} narrowed to the packages holding a test of the tier, for go test), timeout_min (at least 1) and counter (go-json, vstest, pytest, vitest or nextest), and all_targets when the command holds {targets} or {test_targets}.
+ # It may also hold about, dir (absolute or relative to the worktree root, the base drift.capture.dir uses too; default the worktree's anchor; a hub write refuses one that is no existing directory in the prime), env, parallel (at least 1, default 1), covers (lower tier numbers whose tests its run executes too), slots (a count of at least 1, or all; default 1), prebuilt_lym and manual (true keeps a tier above tier0 out of lym gate test --upto, so it runs only when --tier names it).
+ # More keys: filter (the tier's own test-filter expression, allowed only when the command holds {filter}), shared_build (true runs the hub's gate.build step first, once per call on this machine, once more there when it crashes, and once per call on the farm, as the first command of the call's first such run sent there), carry (false keeps a green run from being carried over an unchanged tree; default true), test_timeout_min (the minutes {test_timeout} renders as, such as 20m for go test -timeout {test_timeout}, at least 1, allowed only when the command holds {test_timeout}; default 20), memory_mb (the megabytes the tier's command may hold with every process it starts, its builds and test binaries together, before the kernel kills the largest of them and the run fails; at least 1; default no cap of the tier's own, so the command keeps the cap of the session that runs it; on a host whose user manager cannot cap a scope, each process gets memory_mb alone as its data segment limit, nothing is killed and no cap line prints), test_cache (true lets go test keep and reuse the tier's test results instead of running every test with -count=1, each tier under a cache entry of its own; a tier whose covers names this one runs each package whose tests all belong to this tier under this tier's command and env, so it reuses the same results, when this tier's command holds {targets} and {args}, bar an invocation whose packages would all go so, which runs unsplit under the covering tier's command; a carry: false or manual tier, the billed tier, a --no-carry call, a --copies call and a call of a gate key with reuse: false still run with -count=1; only with a counter that may keep a test cache, which is go-json; default false) and farm (false keeps the tier's runs on the calling machine whatever beam.gate_host says, while a call's --host farm, or a call of the upkeep key with no --host, still sends them to the farm; default true).
+-# A tier may hold gate.tiers.<tier>.diff_only: true, which makes a gate key of scope all run it over the scoper's share of the diff from the merge base with the parent branch, never over the whole tree: the impacted Go packages, or the test projects and classes or test files the change reaches; a share that selects no test runs the tier not at all, though under the dotnet, python and typescript scopers a tier with gate.tiers.<tier>.shared_build still runs its build, so there a compile break is caught only by a tier that runs whole or has that key (a --diff call takes the computed scope's rule instead, under which those scopers run a tier without gate.tiers.<tier>.shared_build whole over a share that selects no test); under the dotnet scoper a share that selects classes in more than one test project counts as a shared-type change and keeps its tiers whole, a rule a --diff call does not apply, and a tier whose gate.tiers.<tier>.filter, or the call's own --filter, may select none of the test classes the change reaches runs no test; such a call runs it whole under the none or rust scoper, when that share cannot be derived, when its command takes no targets, under --no-carry and for a change gate.risk.high_paths ranks high; refused beside gate.tiers.<tier>.carry: false; default false; it fits a slow tier, or one whose tests reach a network service, listed on gate.gates.finalize so it runs only on a landing whose change reaches its tests.
++# A tier may hold gate.tiers.<tier>.diff_only: true, which makes a gate key of scope all run it over the scoper's share of the diff from the merge base with the parent branch, never over the whole tree: the impacted Go packages, the Cargo workspace crates, or the test projects and classes or test files the change reaches; a share that selects no test runs the tier not at all, though under the dotnet, python and typescript scopers a tier with gate.tiers.<tier>.shared_build still runs its build, so there a compile break is caught only by a tier that runs whole or has that key (a --diff call takes the computed scope's rule instead, under which those scopers run a tier without gate.tiers.<tier>.shared_build whole over a share that selects no test); under the dotnet scoper a share that selects classes in more than one test project counts as a shared-type change and keeps its tiers whole, a rule a --diff call does not apply, and a tier whose gate.tiers.<tier>.filter, or the call's own --filter, may select none of the test classes the change reaches runs no test; such a call runs it whole under the none scoper, when that share cannot be derived, when its command takes no targets, under --no-carry and for a change gate.risk.high_paths ranks high; refused beside gate.tiers.<tier>.carry: false; default false; it fits a slow tier, or one whose tests reach a network service, listed on gate.gates.finalize so it runs only on a landing whose change reaches its tests.
+ # A tier with counter vstest and {args} in its command may hold results: trx, which makes the gate put the options that write a TRX results file at the front of {args} and take the run's counts, failed tests and a crashed test host's cause from that file; a call's own words after -- may then hold no results directory and no trx logger.
+ # A tier with counter pytest must set results: junit and hold {args} in its command; the gate then puts --junit-xml=<file> at the front of {args} and takes the run's counts and failed tests, collection errors included, from that file; a call's own words after -- may then hold no --junit-xml or --junitxml option.
+ # A tier with counter vitest must set results: junit and hold {args} in its command; the gate then puts --reporter=default --reporter=junit --outputFile.junit=<file> at the front of {args}, adds --passWithNoTests on a narrowed share of the tier's test files, and takes the run's counts and failed tests from that file; a call's own words after -- may then hold no --outputFile option.
+@@ -53,7 +53,7 @@ gates:
+   pr-review: {tiers: [0], scope: diff}
+   upkeep: {tiers: [0], scope: marked}
+ 
+-# The hub's language row, one of go, dotnet, python, typescript, rust and none; it decides how a computed, base or card scope maps to {targets} and how lym gate red-first runs the changed tests on the base: go derives the impacted Go packages per module, dotnet derives the impacted C# test projects and classes from the type-name closure over test classes, python and typescript derive the pytest or vitest test files a change's import closure reaches, rust and none run every tier whole and leave red-first unjudged.
++# The hub's language row, one of go, dotnet, python, typescript, rust and none; it decides how a computed, base or card scope maps to {targets} and how lym gate red-first runs the changed tests on the base: go derives the impacted Go packages per module, dotnet derives the impacted C# test projects and classes from the type-name closure over test classes, python and typescript derive the pytest or vitest test files a change's import closure reaches, rust derives the Cargo workspace crates a change reaches and the crates depending on them, and none runs every tier whole; rust and none leave red-first unjudged.
+ scoper: none
+ 
+ # The build a gate.tiers.<tier> entry with shared_build runs once per call on this machine, once more there when it crashes, and once per call on the farm, as the first command of the call's first such run sent there; {} declares none.
+diff --git a/internal/langtable/langtable.go b/internal/langtable/langtable.go
+index d7a2ef871..72a2fb8b9 100644
+--- a/internal/langtable/langtable.go
++++ b/internal/langtable/langtable.go
+@@ -39,10 +39,12 @@ const (
+ 	ScopePythonTestFiles
+ 	// ScopeTypeScriptTestFiles narrows to the vitest test files a change's imports reach.
+ 	ScopeTypeScriptTestFiles
++	// ScopeRustCrates narrows to the Cargo workspace members a change touches and the members depending on them.
++	ScopeRustCrates
+ )
+ 
+ // scopeKindNames are the scope kinds' names in the table file, indexed by kind.
+-var scopeKindNames = []string{"whole", "go-packages", "dotnet-projects", "python-test-files", "typescript-test-files"}
++var scopeKindNames = []string{"whole", "go-packages", "dotnet-projects", "python-test-files", "typescript-test-files", "rust-crates"}
+ 
+ // RedFirstKind names the code that runs a diff's changed tests on the diff's base.
+ type RedFirstKind int
+diff --git a/internal/langtable/langtable_test.go b/internal/langtable/langtable_test.go
+index f975986fe..3167832f2 100644
+--- a/internal/langtable/langtable_test.go
++++ b/internal/langtable/langtable_test.go
+@@ -40,7 +40,7 @@ func TestShipped_RowsKeepTheGateFactsOfEachLanguage(t *testing.T) {
+ 			Scope: langtable.ScopeTypeScriptTestFiles, OwnAsDiff: true, TestUnit: "test file", RedFirst: langtable.RedFirstTypeScriptCheckout,
+ 			FarmLanguage: "typescript",
+ 		}},
+-		{"rust", langtable.Gate{Scope: langtable.ScopeWhole, OwnAsDiff: true, RedFirst: langtable.RedFirstNone, FarmLanguage: "rust"}},
++		{"rust", langtable.Gate{Scope: langtable.ScopeRustCrates, OwnAsDiff: true, RedFirst: langtable.RedFirstNone, FarmLanguage: "rust"}},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+@@ -436,7 +436,7 @@ func TestParse_RefusesAMalformedTable(t *testing.T) {
+ 		{"ARowKeyNamingACounter", "languages:\n" + validRow + "      counter: go-json\n", "field counter not found"},
+ 		{"ARowKeyNamingAResultFormat", "languages:\n" + validRow + "      results: junit\n", "field results not found"},
+ 		{"ADuplicateRowName", "languages:\n" + validRow + strings.ReplaceAll(validRow, ".ex", ".ey"), `row "extra" appears twice`},
+-		{"AnUndeclaredScopeKind", "languages:\n" + strings.Replace(validRow, "scope: whole", "scope: rust-crates", 1), `its scope kind "rust-crates" is no kind lym declares`},
++		{"AnUndeclaredScopeKind", "languages:\n" + strings.Replace(validRow, "scope: whole", "scope: zig-modules", 1), `its scope kind "zig-modules" is no kind lym declares`},
+ 		{"AnUndeclaredRedFirstKind", "languages:\n" + strings.Replace(validRow, "red_first: none", "red_first: overlay", 1), `its red_first kind "overlay"`},
+ 		{"AnUndeclaredBuildCacheKind", "languages:\n" + strings.Replace(validRow, "build_cache: none", "build_cache: cargo", 1), `its build_cache kind "cargo"`},
+ 		{"AnUndeclaredExtrasKind", "languages:\n" + strings.Replace(validRow, "extras: none", "extras: rust", 1), `its extras kind "rust"`},
+diff --git a/internal/langtable/languages.yaml b/internal/langtable/languages.yaml
+index 5eef29d42..86f24bf68 100644
+--- a/internal/langtable/languages.yaml
++++ b/internal/langtable/languages.yaml
+@@ -324,7 +324,7 @@ languages:
+         base_names: [Cargo.toml, Cargo.lock, rust-toolchain.toml]
+         extensions: []
+     gate:
+-      scope: whole
++      scope: rust-crates
+       own_as_diff: true
+       card_as_diff: false
+       test_unit: ""
+@@ -369,7 +369,8 @@ languages:
+         docs: https://nexte.st/docs/installation/from-source/
+         install: cargo install --locked cargo-nextest
+         bin_dir: .cargo/bin
+-    # docs/rust-hub.md's setup: the workspace's tests built from Cargo.lock and run by cargo-nextest in one tier.
++    # docs/rust-hub.md's setup: the workspace's tests built from Cargo.lock and run by cargo-nextest in one tier,
++    # over the crates a change reaches or, run whole, the workspace.
+     preset:
+       gate:
+         scoper: rust
+@@ -378,8 +379,9 @@ languages:
+           command: cargo test --workspace --locked --no-run
+           timeout_min: 20
+         tiers.tier0:
+-          about: the workspace's tests under cargo-nextest
+-          command: cargo nextest run --workspace --locked {args}
++          about: the tests of the crates a change reaches under cargo-nextest
++          command: cargo nextest run --locked {targets} {args}
++          all_targets: "--workspace"
+           counter: nextest
+           results: junit
+           shared_build: true
+diff --git a/internal/rustimpact/derive.go b/internal/rustimpact/derive.go
+new file mode 100644
+index 000000000..ae8f0e6f7
+--- /dev/null
++++ b/internal/rustimpact/derive.go
+@@ -0,0 +1,190 @@
++// derive.go derives the crates a diff or a plan's seeds reach over a Cargo workspace's member graph.
++
++package rustimpact
++
++import (
++	"context"
++	"fmt"
++	"maps"
++	"path"
++	"slices"
++	"strings"
++
++	"github.com/Knatte18/loomyard/internal/impactset"
++	"github.com/Knatte18/loomyard/internal/langtable"
++	"github.com/Knatte18/loomyard/internal/planparser"
++)
++
++// Scope is the crates a tier narrowed to a change runs.
++// The zero Scope is the empty scope: nothing testable changed, so the tier runs nothing.
++type Scope struct {
++	// Whole means the tier runs whole, for the reason Fallback names.
++	Whole    bool
++	Fallback string
++	// Packages are the workspace members the change reaches, sorted.
++	// Each is the `name@version` spec cargo's `--package` selects it by.
++	Packages []string
++}
++
++// packageOption is cargo's option that selects one package by its spec, written joined to the spec.
++const packageOption = "--package="
++
++// Targets returns the words that select the Scope's packages on a cargo or cargo-nextest command line, one per package.
++func (s Scope) Targets() []string {
++	targets := make([]string, len(s.Packages))
++	for i, spec := range s.Packages {
++		targets[i] = packageOption + spec
++	}
++	return targets
++}
++
++// DeriveDiff derives the Scope of the diff between base and the working tree in worktree, untracked files included.
++// dir is the tier's directory, relative to worktree, and row the hub's language row.
++// inert reports whether a worktree-relative path is inert.
++// A fallback is the Whole Scope with its reason and is no error; the one error is a cancelled context.
++func DeriveDiff(ctx context.Context, worktree, dir, base string, row langtable.Row, inert func(rel string) bool) (Scope, error) {
++	if base == "" {
++		return wholeScope("no base commit to diff from"), nil
++	}
++	if err := ctx.Err(); err != nil {
++		return Scope{}, err
++	}
++	resolved, ancestor := impactset.AncestorBase(worktree, base)
++	if !ancestor {
++		return wholeScope(fmt.Sprintf("base %s is not an ancestor of HEAD", base)), nil
++	}
++	changed, err := impactset.ChangedPaths(ctx, worktree, resolved)
++	if err != nil {
++		if ctxErr := ctx.Err(); ctxErr != nil {
++			return Scope{}, ctxErr
++		}
++		return wholeScope(fmt.Sprintf("read failed: %v", err)), nil
++	}
++	return deriveFromWorkspace(ctx, worktree, dir, changed, row, inert)
++}
++
++// DeriveCards derives the Scope of a plan's seeds, each a file a card names, as DeriveDiff does a diff's files.
++// It reads no git, and a seed that names no file runs whole.
++// The one error is a cancelled context.
++func DeriveCards(ctx context.Context, worktree, dir string, seeds []planparser.Seed, row langtable.Row, inert func(rel string) bool) (Scope, error) {
++	if err := ctx.Err(); err != nil {
++		return Scope{}, err
++	}
++	var files []string
++	for _, seed := range seeds {
++		if seed.File == "" {
++			return wholeScope(fmt.Sprintf("%s names no file", seed.Ref)), nil
++		}
++		files = append(files, seed.File)
++	}
++	return deriveFromWorkspace(ctx, worktree, dir, files, row, inert)
++}
++
++// deriveFromWorkspace derives the Scope of the changed worktree-relative paths over the workspace cargo reads in dir.
++// A change left empty by the drops is the empty scope, and cargo does not run.
++func deriveFromWorkspace(ctx context.Context, worktree, dir string, changed []string, row langtable.Row, inert func(rel string) bool) (Scope, error) {
++	// The workspace root is unread until cargo runs, so the tier's dir stands for it here.
++	if len(keptPaths(changed, dir, row, inert)) == 0 {
++		return Scope{}, nil
++	}
++	workspace, err := ReadWorkspace(ctx, worktree, dir)
++	if err != nil {
++		if ctxErr := ctx.Err(); ctxErr != nil {
++			return Scope{}, ctxErr
++		}
++		return wholeScope(fmt.Sprintf("cargo metadata failed: %v", err)), nil
++	}
++	return DeriveChanges(workspace, changed, row, inert), nil
++}
++
++// DeriveChanges derives the Scope of the changed worktree-relative paths over workspace.
++// It drops the inert paths and those under a tool path of the row at the worktree root or the workspace root;
++// a change left empty is the empty scope.
++// The Scope holds each member that owns a changed file, and every member that depends on one of them, transitively.
++// It is Whole, naming the reason, when a changed file lies in no member.
++// It is Whole too when a changed file is one of the row's build configuration files at the workspace root.
++func DeriveChanges(workspace Workspace, changed []string, row langtable.Row, inert func(rel string) bool) Scope {
++	reached := map[string]bool{}
++	for _, changedPath := range keptPaths(changed, workspace.Root, row, inert) {
++		if path.Dir(changedPath) == workspace.Root && slices.Contains(row.Files.BuildConfig.BaseNames, path.Base(changedPath)) {
++			return wholeScope(fmt.Sprintf("%s configures the whole workspace", changedPath))
++		}
++		owners := workspace.owners(changedPath)
++		if len(owners) == 0 {
++			return wholeScope(fmt.Sprintf("%s lies in no workspace member", changedPath))
++		}
++		for _, owner := range owners {
++			reached[owner] = true
++		}
++	}
++	if len(reached) == 0 {
++		return Scope{}
++	}
++	dependents := map[string][]string{}
++	for _, member := range workspace.Members {
++		for _, dependency := range member.Dependencies {
++			dependents[dependency] = append(dependents[dependency], member.Name)
++		}
++	}
++	pending := slices.Collect(maps.Keys(reached))
++	for len(pending) > 0 {
++		name := pending[len(pending)-1]
++		pending = pending[:len(pending)-1]
++		for _, dependent := range dependents[name] {
++			if !reached[dependent] {
++				reached[dependent] = true
++				pending = append(pending, dependent)
++			}
++		}
++	}
++	var packages []string
++	for _, member := range workspace.Members {
++		if reached[member.Name] {
++			packages = append(packages, member.Name+"@"+member.Version)
++		}
++	}
++	slices.Sort(packages)
++	return Scope{Packages: packages}
++}
++
++// owners returns the names of the members that own the worktree-relative path rel, none when no claim holds it.
++// Every member claiming rel itself owns it, and so does the member with the longest claim on a directory above it.
++func (w Workspace) owners(rel string) []string {
++	var owners []string
++	deepest, longest := "", -1
++	for _, member := range w.Members {
++		for _, claim := range member.Claims {
++			switch {
++			case rel == claim:
++				owners = append(owners, member.Name)
++			case strings.HasPrefix(rel, claim+"/") && len(claim) > longest:
++				deepest, longest = member.Name, len(claim)
++			}
++		}
++	}
++	if longest >= 0 {
++		owners = append(owners, deepest)
++	}
++	return owners
++}
++
++// keptPaths returns the changed paths that are not inert and lie under no tool path of the row.
++// A tool path counts at the worktree root and at buildRoot alone: a directory of that name elsewhere is source.
++func keptPaths(changed []string, buildRoot string, row langtable.Row, inert func(rel string) bool) []string {
++	var kept []string
++	for _, changedPath := range changed {
++		isToolOutput := slices.ContainsFunc(row.Files.ToolPaths, func(tool string) bool {
++			return strings.HasPrefix(changedPath, tool+"/") || strings.HasPrefix(changedPath, path.Join(buildRoot, tool)+"/")
++		})
++		if isToolOutput || inert(changedPath) {
++			continue
++		}
++		kept = append(kept, changedPath)
++	}
++	return kept
++}
++
++// wholeScope returns the Whole Scope with its reason.
++func wholeScope(reason string) Scope {
++	return Scope{Whole: true, Fallback: reason}
++}
+diff --git a/internal/rustimpact/derive_test.go b/internal/rustimpact/derive_test.go
+new file mode 100644
+index 000000000..d3e5ef871
+--- /dev/null
++++ b/internal/rustimpact/derive_test.go
+@@ -0,0 +1,83 @@
++// derive_test.go covers the crates a change selects over a workspace built by hand, and the words that select them.
++
++package rustimpact_test
++
++import (
++	"slices"
++	"testing"
++
++	"github.com/google/go-cmp/cmp"
++
++	"github.com/Knatte18/loomyard/internal/rustimpact"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++func TestDeriveChanges(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	workspace := rustimpact.Workspace{Root: ".", Members: []rustimpact.Member{
++		{Name: "app", Version: "0.1.0", Claims: []string{"src", "tests", "build.rs"}, Dependencies: []string{"shapes"}},
++		{Name: "shapes", Version: "0.1.0", Claims: []string{"crates/shapes"}, Dependencies: []string{"units"}},
++		{Name: "units", Version: "0.2.0", Claims: []string{"crates/units"}},
++		{Name: "tools", Version: "0.1.0", Claims: []string{"crates/tools"}, Dependencies: []string{"units"}},
++		{Name: "nested", Version: "0.1.0", Claims: []string{"crates/shapes/nested", "crates/tools/shared/x.rs"}},
++	}}
++	tests := []struct {
++		name    string
++		changed []string
++		want    rustimpact.Scope
++		// wantTargets are the cargo words a narrowed tier's {targets} takes, unchecked when nil.
++		wantTargets []string
++	}{
++		{
++			name:    "ALeafCrate_SelectsItAndEveryDependent",
++			changed: []string{"crates/units/src/lib.rs"},
++			want:    rustimpact.Scope{Packages: []string{"app@0.1.0", "shapes@0.1.0", "tools@0.1.0", "units@0.2.0"}},
++			wantTargets: []string{
++				"--package=app@0.1.0", "--package=shapes@0.1.0", "--package=tools@0.1.0", "--package=units@0.2.0",
++			},
++		},
++		{name: "ATopCrate_SelectsItAlone", changed: []string{"src/main.rs", "tests/it.rs"}, want: rustimpact.Scope{Packages: []string{"app@0.1.0"}}},
++		{name: "ARootBuildScript_SelectsTheRootPackage", changed: []string{"build.rs"}, want: rustimpact.Scope{Packages: []string{"app@0.1.0"}}},
++		{
++			name:    "AMemberManifestOrFixture_SelectsTheMember",
++			changed: []string{"crates/tools/Cargo.toml", "crates/tools/fixtures/data.json"},
++			want:    rustimpact.Scope{Packages: []string{"tools@0.1.0"}},
++		},
++		{name: "ANestedMember_OwnsItsOwnFiles", changed: []string{"crates/shapes/nested/src/lib.rs"}, want: rustimpact.Scope{Packages: []string{"nested@0.1.0"}}},
++		{
++			name:    "AFileClaimedUnderAnotherMember_SelectsBoth",
++			changed: []string{"crates/tools/shared/x.rs"},
++			want:    rustimpact.Scope{Packages: []string{"nested@0.1.0", "tools@0.1.0"}},
++		},
++		{name: "AModuleNamedLikeAToolPath_IsSource", changed: []string{"src/target/mod.rs"}, want: rustimpact.Scope{Packages: []string{"app@0.1.0"}}},
++		{
++			name:    "TheWorkspaceLock_Whole",
++			changed: []string{"src/lib.rs", "Cargo.lock"},
++			want:    rustimpact.Scope{Whole: true, Fallback: "Cargo.lock configures the whole workspace"},
++		},
++		{
++			name:    "TheWorkspaceManifest_Whole",
++			changed: []string{"Cargo.toml"},
++			want:    rustimpact.Scope{Whole: true, Fallback: "Cargo.toml configures the whole workspace"},
++		},
++		{
++			name:    "AFileNoMemberOwns_Whole",
++			changed: []string{".cargo/config.toml"},
++			want:    rustimpact.Scope{Whole: true, Fallback: ".cargo/config.toml lies in no workspace member"},
++		},
++		{name: "ToolOutputAndInertFiles_Empty", changed: []string{"target/debug/build/out.rs", "crates/units/README.md"}},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			got := rustimpact.DeriveChanges(workspace, tt.changed, rustRow, isMarkdown)
++			if diff := cmp.Diff(tt.want, got); diff != "" {
++				t.Errorf("DeriveChanges(%q) mismatch (-want +got):\n%s", tt.changed, diff)
++			}
++			if tt.wantTargets != nil && !slices.Equal(got.Targets(), tt.wantTargets) {
++				t.Errorf("DeriveChanges(%q).Targets() = %q; want %q", tt.changed, got.Targets(), tt.wantTargets)
++			}
++		})
++	}
++}
+diff --git a/internal/rustimpact/doc.go b/internal/rustimpact/doc.go
+new file mode 100644
+index 000000000..990cf2afb
+--- /dev/null
++++ b/internal/rustimpact/doc.go
+@@ -0,0 +1,35 @@
++// Package rustimpact derives the crates of a Cargo workspace that a `lym gate test` run over a Rust tier must cover.
++// It serves the `rust` scoper, is told absolute paths and resolves no cwd.
++//
++// It reads the workspace from `cargo metadata --no-deps`, which it runs in the tier's directory.
++// That lists the workspace's members with no registry read and no lock resolution.
++// A member's dependencies on other members are its path dependencies of every kind, dev and build ones included,
++// and every dependency that names a member without a path, as one redirected by `[patch]` does.
++// A member owns the files under its manifest's directory.
++// A member at the workspace root owns only the directories of its targets' source files,
++// and a target file in the member's own directory, such as `build.rs`, alone.
++// A file under several members belongs to the one whose directory lies deepest.
++// A target's source file selects its member wherever it lies, along with the member whose directory holds it.
++//
++// DeriveDiff diffs a base to the working tree, untracked files included;
++// DeriveCards takes the files a plan's card seeds name.
++// Both drop the inert paths and those under one of the row's tool paths, such as cargo's `target`, at the root.
++// A change left with no path is the empty scope, read before cargo runs.
++// Otherwise the Scope's packages are the members that own a changed file.
++// Every member depending on one of them joins them, transitively.
++// Its Targets are the cargo `--package=<name>@<version>` words that select them.
++// A tier command's `{targets}` takes those words.
++// The Scope is Whole, with the reason, when:
++// the base is empty or is not an ancestor of HEAD;
++// a changed file is one of the row's build configuration files at the workspace root, such as `Cargo.lock`;
++// a changed file lies in no member, such as a file of `.cargo` at a workspace root;
++// a seed names no file;
++// or a git read, cargo or the parse of its output fails.
++// A cancelled ctx is the one error.
++//
++// Bound: the scope selects crates, not tests, so it never reports a change that selects no test.
++// A member that reads a file of another member by path, outside the dependency graph, is missed.
++// A module file beside a target source kept outside its member's directory goes to the member whose directory holds it.
++// The whole gates catch both.
++// A member that shares both name and version with another package of the resolved graph makes cargo refuse the selection.
++package rustimpact
+diff --git a/internal/rustimpact/export_test.go b/internal/rustimpact/export_test.go
+new file mode 100644
+index 000000000..a66c76ff7
+--- /dev/null
++++ b/internal/rustimpact/export_test.go
+@@ -0,0 +1,6 @@
++// export_test.go exposes the parse of cargo's output, which the public surface reaches through a real cargo alone.
++
++package rustimpact
++
++// ParseMetadata is parseMetadata, for the external tests.
++var ParseMetadata = parseMetadata
+diff --git a/internal/rustimpact/fixture_test.go b/internal/rustimpact/fixture_test.go
+new file mode 100644
+index 000000000..57fd754c9
+--- /dev/null
++++ b/internal/rustimpact/fixture_test.go
+@@ -0,0 +1,17 @@
++// fixture_test.go holds the row and inert predicate the derivation tests of every tier share.
++
++package rustimpact_test
++
++import (
++	"strings"
++
++	"github.com/Knatte18/loomyard/internal/langtable"
++)
++
++// rustRow is the shipped rust row, whose tool paths and build configuration names the derivation reads.
++var rustRow, _ = langtable.Shipped().Lookup("rust")
++
++// isMarkdown is the inert predicate of the tests: a Markdown file is inert.
++func isMarkdown(rel string) bool {
++	return strings.HasSuffix(rel, ".md")
++}
+diff --git a/internal/rustimpact/testmain_test.go b/internal/rustimpact/testmain_test.go
+new file mode 100644
+index 000000000..0e268ffd9
+--- /dev/null
++++ b/internal/rustimpact/testmain_test.go
+@@ -0,0 +1,18 @@
++// testmain_test.go runs the test binary under the hermetic git environment and tmux isolation.
++// It carries no build tag, so it compiles into every tag set.
++
++package rustimpact_test
++
++import (
++	"os"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/gitkit"
++	"github.com/Knatte18/loomyard/internal/testkit/tmuxkit"
++)
++
++// TestMain installs the hermetic git environment and runs the tests under tmuxkit.Main.
++func TestMain(m *testing.M) {
++	gitkit.HermeticGitEnv()
++	os.Exit(tmuxkit.Main(m))
++}
+diff --git a/internal/rustimpact/workspace.go b/internal/rustimpact/workspace.go
+new file mode 100644
+index 000000000..a1e180225
+--- /dev/null
++++ b/internal/rustimpact/workspace.go
+@@ -0,0 +1,169 @@
++// workspace.go reads a Cargo workspace from `cargo metadata`.
++// It names each member, the files it owns and the members it depends on.
++
++package rustimpact
++
++import (
++	"context"
++	"encoding/json"
++	"errors"
++	"fmt"
++	"os/exec"
++	"path/filepath"
++	"slices"
++	"strings"
++
++	"github.com/Knatte18/loomyard/internal/logger"
++)
++
++// cargoProgram is the program whose metadata subcommand lists a workspace's members.
++const cargoProgram = "cargo"
++
++// Workspace is a Cargo workspace as the derivation reads it.
++type Workspace struct {
++	// Root is the workspace root's slash path relative to the worktree, "." for the worktree root.
++	Root string
++	// Members are the workspace's packages.
++	Members []Member
++}
++
++// Member is one package of a Cargo workspace.
++type Member struct {
++	// Name is the package's name.
++	Name string
++	// Version is the package's version.
++	Version string
++	// Claims are the worktree-relative slash paths whose files the member owns: directories, or single files.
++	Claims []string
++	// Dependencies are the names of the members it depends on, through a dependency of any kind.
++	Dependencies []string
++}
++
++// cargoMetadata is the part of `cargo metadata --format-version 1` output the derivation reads.
++type cargoMetadata struct {
++	WorkspaceRoot string         `json:"workspace_root"`
++	Packages      []cargoPackage `json:"packages"`
++}
++
++// cargoPackage is one package of `cargo metadata` output, its paths absolute.
++type cargoPackage struct {
++	Name         string            `json:"name"`
++	Version      string            `json:"version"`
++	ManifestPath string            `json:"manifest_path"`
++	Dependencies []cargoDependency `json:"dependencies"`
++	Targets      []cargoTarget     `json:"targets"`
++}
++
++// cargoDependency is one dependency of a package.
++// Name is the depended-on package's name, and Path is set for a path dependency alone.
++type cargoDependency struct {
++	Name string `json:"name"`
++	Path string `json:"path"`
++}
++
++// cargoTarget is one build target of a package, such as its library, a binary or an integration test.
++type cargoTarget struct {
++	SrcPath string `json:"src_path"`
++}
++
++// ReadWorkspace runs `cargo metadata --no-deps --offline` in the tier's dir under worktree and returns its workspace.
++// dir is relative to worktree.
++// ctx bounds the spawn: a cancelled ctx kills a stalled cargo.
++// A cargo that fails, output that does not parse and a member outside worktree are returned as the error.
++func ReadWorkspace(ctx context.Context, worktree, dir string) (Workspace, error) {
++	// cargo prints the paths of the directory it runs in with symbolic links resolved,
++	// so they are made relative to the resolved worktree.
++	resolved, err := filepath.EvalSymlinks(worktree)
++	if err != nil {
++		return Workspace{}, err
++	}
++	runDir := filepath.Join(resolved, filepath.FromSlash(dir))
++	cmd := exec.CommandContext(ctx, cargoProgram, "metadata", "--format-version", "1", "--no-deps", "--offline")
++	cmd.Dir = runDir
++	logger.Info("rustimpact: spawning cargo metadata", "dir", runDir)
++	output, err := cmd.Output()
++	logger.Info("rustimpact: cargo metadata exited", "dir", runDir, "err", err)
++	if err != nil {
++		var exitErr *exec.ExitError
++		if errors.As(err, &exitErr) {
++			return Workspace{}, fmt.Errorf("%w: %s", err, strings.TrimSpace(string(exitErr.Stderr)))
++		}
++		return Workspace{}, err
++	}
++	return parseMetadata(output, resolved)
++}
++
++// parseMetadata returns the workspace `cargo metadata --no-deps` output describes, its paths relative to worktree.
++func parseMetadata(output []byte, worktree string) (Workspace, error) {
++	var metadata cargoMetadata
++	if err := json.Unmarshal(output, &metadata); err != nil {
++		return Workspace{}, fmt.Errorf("parse the cargo metadata output: %w", err)
++	}
++	relative := func(absolute string) (string, error) {
++		rel, err := filepath.Rel(worktree, absolute)
++		if err != nil || rel == ".." || strings.HasPrefix(rel, ".."+string(filepath.Separator)) {
++			return "", fmt.Errorf("cargo metadata names %s, which lies outside the worktree %s", absolute, worktree)
++		}
++		return filepath.ToSlash(rel), nil
++	}
++	root, err := relative(metadata.WorkspaceRoot)
++	if err != nil {
++		return Workspace{}, err
++	}
++	memberOfDir := map[string]string{}
++	isMember := map[string]bool{}
++	for _, pkg := range metadata.Packages {
++		memberOfDir[filepath.Dir(pkg.ManifestPath)] = pkg.Name
++		isMember[pkg.Name] = true
++	}
++	workspace := Workspace{Root: root}
++	for _, pkg := range metadata.Packages {
++		dir := filepath.Dir(pkg.ManifestPath)
++		claims := []string{dir}
++		if dir == filepath.Clean(metadata.WorkspaceRoot) {
++			claims = rootMemberClaims(dir, pkg.Targets)
++		}
++		// A target's source file may lie under another member's directory, so each is claimed by itself too.
++		for _, target := range pkg.Targets {
++			claims = append(claims, target.SrcPath)
++		}
++		member := Member{Name: pkg.Name, Version: pkg.Version}
++		for _, claim := range claims {
++			rel, err := relative(claim)
++			if err != nil {
++				return Workspace{}, err
++			}
++			if !slices.Contains(member.Claims, rel) {
++				member.Claims = append(member.Claims, rel)
++			}
++		}
++		for _, dependency := range pkg.Dependencies {
++			// A dependency with no path may still be a member, redirected onto its path by `[patch]`,
++			// so a member's name alone makes the edge.
++			name, ok := dependency.Name, isMember[dependency.Name]
++			if dependency.Path != "" {
++				name, ok = memberOfDir[filepath.Clean(dependency.Path)]
++			}
++			if ok && !slices.Contains(member.Dependencies, name) {
++				member.Dependencies = append(member.Dependencies, name)
++			}
++		}
++		workspace.Members = append(workspace.Members, member)
++	}
++	return workspace, nil
++}
++
++// rootMemberClaims returns the absolute paths a member whose manifest sits in the workspace root dir owns.
++// That directory holds the whole workspace, so the member owns the directory of each target's source file.
++// Of a target file in dir itself, it owns that file alone.
++func rootMemberClaims(dir string, targets []cargoTarget) []string {
++	var claims []string
++	for _, target := range targets {
++		claim := filepath.Dir(target.SrcPath)
++		if claim == dir {
++			claim = target.SrcPath
++		}
++		claims = append(claims, claim)
++	}
++	return claims
++}
+diff --git a/internal/rustimpact/workspace_integration_test.go b/internal/rustimpact/workspace_integration_test.go
+new file mode 100644
+index 000000000..9fdb1a14e
+--- /dev/null
++++ b/internal/rustimpact/workspace_integration_test.go
+@@ -0,0 +1,76 @@
++// workspace_integration_test.go drives DeriveDiff over real git repositories holding a Cargo workspace.
++// It reads the workspace through a real cargo.
++
++package rustimpact_test
++
++import (
++	"os/exec"
++	"testing"
++
++	"github.com/google/go-cmp/cmp"
++
++	"github.com/Knatte18/loomyard/internal/gitkit"
++	"github.com/Knatte18/loomyard/internal/rustimpact"
++	"github.com/Knatte18/loomyard/internal/testkit/plankit"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// cargoWorkspace is a workspace whose root package app depends on the member shapes.
++// Its member tools depends on shapes for its tests alone.
++func cargoWorkspace() map[string]string {
++	return map[string]string{
++		"Cargo.toml": "[package]\nname = \"app\"\nversion = \"0.1.0\"\nedition = \"2021\"\n\n" +
++			"[dependencies]\nshapes = { path = \"crates/shapes\" }\n\n" +
++			"[workspace]\nmembers = [\"crates/shapes\", \"crates/tools\"]\n",
++		"src/lib.rs":               "pub fn area() -> u32 { shapes::side() }\n",
++		"notes.txt":                "notes\n",
++		"README.md":                "readme\n",
++		"crates/shapes/Cargo.toml": "[package]\nname = \"shapes\"\nversion = \"0.1.0\"\nedition = \"2021\"\n",
++		"crates/shapes/src/lib.rs": "pub fn side() -> u32 { 2 }\n",
++		"crates/tools/Cargo.toml": "[package]\nname = \"tools\"\nversion = \"0.1.0\"\nedition = \"2021\"\n\n" +
++			"[dev-dependencies]\nshapes = { path = \"../shapes\" }\n",
++		"crates/tools/src/lib.rs": "pub fn tool() {}\n",
++	}
++}
++
++// TestDeriveDiff_ReadsTheWorkspaceFromCargo pins the members, claims and dependencies read from cargo's own output.
++// It skips when cargo is missing.
++func TestDeriveDiff_ReadsTheWorkspaceFromCargo(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++	if _, err := exec.LookPath("cargo"); err != nil {
++		t.Skip("cargo is not on PATH")
++	}
++	tests := []struct {
++		name string
++		edit map[string]string
++		want rustimpact.Scope
++	}{
++		{
++			"ADependencyChanged_SelectsItAndItsDependentsOfEveryKind", map[string]string{"crates/shapes/src/lib.rs": "pub fn side() -> u32 { 3 }\n"},
++			rustimpact.Scope{Packages: []string{"app@0.1.0", "shapes@0.1.0", "tools@0.1.0"}},
++		},
++		{"TheRootLibraryChanged_SelectsTheRootPackageAlone", map[string]string{"src/lib.rs": "pub fn area() -> u32 { 4 }\n"}, rustimpact.Scope{Packages: []string{"app@0.1.0"}}},
++		{"ARootFileOutsideEveryTarget_Whole", map[string]string{"notes.txt": "more\n"}, rustimpact.Scope{Whole: true, Fallback: "notes.txt lies in no workspace member"}},
++		{"AnInertChange_Empty", map[string]string{"README.md": "more\n"}, rustimpact.Scope{}},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			worktree := plankit.Repo(t, cargoWorkspace())
++			gitkit.Git(t, worktree, "init", "-q")
++			gitkit.Git(t, worktree, "add", "-A")
++			gitkit.Git(t, worktree, "commit", "-q", "-m", "base")
++			base := gitkit.Git(t, worktree, "rev-parse", "HEAD")
++			plankit.WriteTree(t, worktree, tt.edit)
++
++			got, err := rustimpact.DeriveDiff(t.Context(), worktree, ".", base, rustRow, isMarkdown)
++			if err != nil {
++				t.Fatalf("DeriveDiff() error = %v; want nil", err)
++			}
++			if diff := cmp.Diff(tt.want, got); diff != "" {
++				t.Errorf("DeriveDiff() mismatch (-want +got):\n%s", diff)
++			}
++		})
++	}
++}
+diff --git a/internal/rustimpact/workspace_test.go b/internal/rustimpact/workspace_test.go
+new file mode 100644
+index 000000000..92cbb2826
+--- /dev/null
++++ b/internal/rustimpact/workspace_test.go
+@@ -0,0 +1,38 @@
++// workspace_test.go covers the workspace read from literal `cargo metadata` output, with no cargo.
++
++package rustimpact_test
++
++import (
++	"testing"
++
++	"github.com/google/go-cmp/cmp"
++
++	"github.com/Knatte18/loomyard/internal/rustimpact"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// TestParseMetadata pins each member's version, claims and dependencies as read from cargo's output.
++// Its member app keeps a target under shapes' directory, and depends on shapes by name alone and on tools by path.
++func TestParseMetadata(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	const output = `{"workspace_root": "/repo", "packages": [
++		{"name": "app", "version": "0.1.0", "manifest_path": "/repo/app/Cargo.toml",
++		 "dependencies": [{"name": "shapes"}, {"name": "tools", "path": "/repo/tools"}, {"name": "serde"}],
++		 "targets": [{"src_path": "/repo/app/../shapes/shared/x.rs"}]},
++		{"name": "shapes", "version": "0.2.0", "manifest_path": "/repo/shapes/Cargo.toml", "dependencies": [], "targets": []},
++		{"name": "tools", "version": "0.3.0", "manifest_path": "/repo/tools/Cargo.toml", "dependencies": [], "targets": []}
++	]}`
++	want := rustimpact.Workspace{Root: ".", Members: []rustimpact.Member{
++		{Name: "app", Version: "0.1.0", Claims: []string{"app", "shapes/shared/x.rs"}, Dependencies: []string{"shapes", "tools"}},
++		{Name: "shapes", Version: "0.2.0", Claims: []string{"shapes"}},
++		{Name: "tools", Version: "0.3.0", Claims: []string{"tools"}},
++	}}
++	got, err := rustimpact.ParseMetadata([]byte(output), "/repo")
++	if err != nil {
++		t.Fatalf("ParseMetadata() error = %v; want nil", err)
++	}
++	if diff := cmp.Diff(want, got); diff != "" {
++		t.Errorf("ParseMetadata() mismatch (-want +got):\n%s", diff)
++	}
++}
