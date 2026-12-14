@@ -1,0 +1,13 @@
+verdict: resume
+reason: |-
+  Round 2 is at the hard cap and escalated at cause decision on F6 alone. Its Refusal section names none.
+  F15, the round's only BLOCKING finding, is closed: the verifier confirmed commit ae732320b, where seedHaltedRun sets the autonomy level through configengine.Set. The ledger holds no open BLOCKING entry, and the live gate is not red. The extra round is closed.
+  F6 is the finding I ruled at round 1 (arbiter-r1-802cd0). The review carried it only because no parent entry settled it, and neither the board entry nor the decision record settles it. The ruling's premise still holds in the code. landingshed's TestReadPullRequestFacts (internal/landingshed/prfacts_test.go) and hubview's TestInboxPanel (internal/hubview/inbox_test.go) exist, and the review says they pass. PATTERN-github-auth still bars viewcli from importing internal/pullrequest, so option (b) would change the pattern, which is outside this run's scope.
+  I ruled F6 again as split coverage. The ruling leaves the fixer no work. The end-to-end test stays with the board note hub-view-now-followup-802cd0, which was already filed, so this ruling adds no new follow-up.
+  At the hard cap, with no open BLOCKING finding and the gate not red, I accepted.
+verbs:
+  - |-
+    lym loom circling accept hub-view-now --why "Arbiter ruling F6 at the hard cap: keep the split A5 coverage already ruled (arbiter-r1-802cd0) — landingshed TestReadPullRequestFacts over records pullrequest.WriteRecord writes, plus hubview TestInboxPanel rendering the A5 item, meet D11's A5 criterion; PATTERN-github-auth bars a pull-request record writer serving viewcli, and the end-to-end test stays with board note hub-view-now-followup-802cd0. The ruling leaves no fixer work. F15, the round's only BLOCKING finding, is closed by the verifier at ae732320b and the live gate is not red."
+rulings:
+  - finding: F6
+    call: "Keep the split coverage (a) as ruled in arbiter-r1-802cd0: landingshed's TestReadPullRequestFacts over records pullrequest.WriteRecord writes, plus hubview's TestInboxPanel rendering the A5 item, meet D11's A5 criterion; the end-to-end viewcli test stays with the already-filed board note hub-view-now-followup-802cd0, since PATTERN-github-auth bars a writer serving viewcli."
