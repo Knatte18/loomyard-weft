@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-12-14T12:43:25Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/triage-intake-note-quiet/_lym/landing/summary.md",
+      "at": "2026-12-14T12:50:08Z",
+      "started_at": "2026-12-14T12:43:25Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-14T12:49:05.73749098Z",
+          "end": "2026-12-14T12:49:05.753961914Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-14T12:49:05.810118413Z",
+          "end": "2026-12-14T12:50:06.990241478Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-14T12:50:07.04087313Z",
+          "end": "2026-12-14T12:50:07.043936131Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-14T12:50:07.102929476Z",
+          "end": "2026-12-14T12:50:07.247680549Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-14T12:50:07.308046532Z",
+          "end": "2026-12-14T12:50:07.308188548Z"
+        }
+      ]
     }
   ],
   "product": {
