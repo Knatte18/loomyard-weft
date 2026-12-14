@@ -1,0 +1,1490 @@
+diff --git a/README.md b/README.md
+index 6e182fe07..5d905c47b 100644
+--- a/README.md
++++ b/README.md
+@@ -241,7 +241,7 @@ Everything is driven through `lym`, whose [Cobra](https://github.com/spf13/cobra
+ - [`docs/research/`](docs/research/README.md): studies of LoomYard's own runs and of other projects, indexed by topic.
+ - [`PATTERN.md`](PATTERN.md): the structural rules of the code, most of them enforced by tests.
+ - [`contracts/`](contracts/): the recipes, the on-disk format specs and the prompts every agent reads.
+-- Setting up a hub by language: [.NET](docs/dotnet-hub.md), [Python](docs/python-hub.md), [TypeScript](docs/typescript-hub.md).
++- Setting up a hub by language: [.NET](docs/dotnet-hub.md), [Python](docs/python-hub.md), [TypeScript](docs/typescript-hub.md), [Rust](docs/rust-hub.md).
+ - [`plugins/ly/skills/`](plugins/ly/skills/INDEX.md): the Claude Code plugin's skills, such as the one for the board.
+ - [scribe](https://github.com/Knatte18/scribe): the plugin with the shared writing and code conventions the agents follow.
+ - Each package's `doc.go`: the durable detail of that package.
+diff --git a/docs/languages.md b/docs/languages.md
+index e42fb723e..1fba14bcd 100644
+--- a/docs/languages.md
++++ b/docs/languages.md
+@@ -110,8 +110,9 @@ Each module is one committed write.
+ A module's write that its loader refuses stops the verb there,
+ so a preset holds only values every hub of the row may take.
+ A value that depends on the project, such as `gate.tiers.<tier>.all_targets`, is a common default the operator then sets.
+-The `python` and `typescript` rows hold one each.
+-Each holds the setup its hub doc gives, [python-hub.md](python-hub.md) or [typescript-hub.md](typescript-hub.md).
++The `python`, `typescript` and `rust` rows hold one each.
++Each holds the setup its hub doc gives, [python-hub.md](python-hub.md), [typescript-hub.md](typescript-hub.md)
++or [rust-hub.md](rust-hub.md).
+ 
+ ## The farm group
+ 
+@@ -162,9 +163,9 @@ bar the scope kinds' packages, the test kits and lym's own Go tooling that runs
+ | build cache | `none` keeps no cache; `go` trims the go command's build cache | `trims` in `internal/buildcache/buildcache.go` |
+ | farm toolchain | `go-env` reads the toolchain `go env` names and keeps its build cache on the farm; `dotnet-sdk` reads the SDK `dotnet --version` names, sends that one SDK of the distribution and sets `DOTNET_ROOT` from the program a run uses; `uv-python` reads the uv-managed CPython install the interpreter `uv python find` prints resolves into, and sends it with this machine's `uv` in its `bin`; `node-dist` reads the official Node.js tarball two levels above the resolved `node`, keeps a system node, a version manager's shim or another layout local, and sends `node` and npm's package alone, with `npm` and `npx` written as scripts that run npm's own files with that `node` | `hubToolchains` in `internal/farmlisten/language.go`; `serverToolchains` in `internal/farmserve/language.go` |
+ | plan | `none` runs no check of its own and seeds a `--card` scope through the hub row's plan kind, or, on a hub whose kind is `none` too, from the files a card names by path or by a glyph whose unit is a source file of the hub's row; `go` runs the checks that read Go source or the Go toolchain, the method signature check among them; `csharp` rebinds a re-signed C# member to its minted glyph, and a re-sign draws a batch boundary; `python` runs no check of its own and seeds a `--card` scope from the Python files and modules a card names | `planKinds` in `internal/planparser/plankind.go` |
+-| formatter | `none` ships no formatter; `go-format` rewrites a Go file to its go/format form in-process; `ruff-format` runs `ruff format` from the worktree's `.venv`; `node-package` runs prettier, else `biome format`, whichever the worktree's `package.json` declares, from its `node_modules`, and nothing when it declares neither; `dotnet-whitespace` runs `dotnet format whitespace` in folder mode | `formatters` in `internal/sourceformat/format.go` |
++| formatter | `none` ships no formatter; `go-format` rewrites a Go file to its go/format form in-process; `ruff-format` runs `ruff format` from the worktree's `.venv`; `node-package` runs prettier, else `biome format`, whichever the worktree's `package.json` declares, from its `node_modules`, and nothing when it declares neither; `dotnet-whitespace` runs `dotnet format whitespace` in folder mode; `rustfmt` runs `rustfmt` from PATH once per crate edition, taking each file's edition from its nearest `Cargo.toml` | `formatters` in `internal/sourceformat/format.go` |
+ | farm dependencies | `none` names none; `go-sum` sends the module versions of the go.sum into the farm's module cache; `nuget-lock` sends the NuGet packages of the lock and assets files into the farm's global packages folder; `uv-lock` sends the wheels that fit the farm of the registry packages an install from the worktree's `uv.lock` reaches, fetched from the lock's URLs, into the farm's flat wheel directory; `npm-lock` sends the registry tarballs of the worktree's `package-lock.json` that an install on the farm takes, fetched from the lock's URLs and checked against its SHA-512, into an npm cache's content directory by digest, and gives each run its own npm cache linked to it | `dependencyLayouts` in `internal/farmwire/dependency.go`; `hubDependencyKinds` in `internal/farmlisten/language.go`; `serverDependencyKinds` in `internal/farmserve/language.go` |
+-| counter | a hub's tier names the kind, not a row; `go-json` reads `go test -json` events; `vstest` reads VSTest's console summaries, or its TRX files with `results: trx`; `pytest` and `vitest` read the JUnit XML file their tier asks for with `results: junit` | `counterKinds` in `internal/gatecli/counterkinds.go` |
++| counter | a hub's tier names the kind, not a row; `go-json` reads `go test -json` events; `vstest` reads VSTest's console summaries, or its TRX files with `results: trx`; `pytest` and `vitest` read the JUnit XML file their tier asks for with `results: junit`; `nextest` reads the JUnit XML file cargo-nextest writes with `results: junit`, under a profile the gate declares in a tool config file, and keeps its tier on this machine | `counterKinds` in `internal/gatecli/counterkinds.go` |
+ 
+ ## Adding a language
+ 
+diff --git a/docs/research/README.md b/docs/research/README.md
+index fcce4c092..7f3ca7470 100644
+--- a/docs/research/README.md
++++ b/docs/research/README.md
+@@ -534,7 +534,7 @@ and leaves the rest of the report as it was.
+ - [pocock-skills-2026-11-19](survey/pocock-skills-2026-11-19/report.md) — what LoomYard could take from Matt Pocock's skills repository: each candidate's landing place, gain, cost and verdict, with the three best written as board notes.
+   Outcome: merge danger and the tautological-test finding (`6d3a916f4`) and the red-first bug gate (`d35c62607`) were built; the four "Adapt" candidates are still open.
+ - [harness-gap-survey](harness-gap-survey.md) — what OpenHands, Aider, Codex cloud, Claude Code's multi-agent features and Vibe Kanban offer that lym lacks in ten areas, the gaps worth closing ranked with a size in code, those not worth it, and Rust as the first language to add.
+-  Outcome: open; nothing has yet acted on the study.
++  Outcome: open; a Rust row that runs on this machine landed (`lang-rust-row`); the ranked gaps and the Rust farm and narrowing are still open.
+ 
+ ## testing — test practice
+ 
+diff --git a/docs/research/harness-gap-survey.md b/docs/research/harness-gap-survey.md
+index 727222705..67be50e07 100644
+--- a/docs/research/harness-gap-survey.md
++++ b/docs/research/harness-gap-survey.md
+@@ -6,7 +6,9 @@ commit: 5f8ba2750
+ by: harness-gap-survey, darn writer on claude-opus-5-5
+ status: open
+ outcome: >-
+-  open; nothing has yet acted on the study.
++  open; a Rust row that runs on this machine landed (`lang-rust-row`):
++  the whole scope, the nextest counter, the rustfmt formatter, a preset, a lens set and docs/rust-hub.md;
++  the ranked gaps and the Rust farm and narrowing are still open.
+ ```
+ 
+ A comparison of lym with five coding-agent harnesses in ten areas:
+diff --git a/docs/rust-hub.md b/docs/rust-hub.md
+new file mode 100644
+index 000000000..ae56a647a
+--- /dev/null
++++ b/docs/rust-hub.md
+@@ -0,0 +1,152 @@
++# Setting up a Rust hub
++
++This guide sets a hub up so its gate builds a Cargo workspace's unit and integration tests
++and runs them with cargo-nextest on this machine.
++lym's side of a Rust hub is the language table's `rust` row in `internal/langtable/languages.yaml`.
++The hub's side is its `gate.yaml` and `lenses.yaml`.
++The operator sets them from the prime, and lym writes them only when asked, through the preset below.
++lym supports one setup: a Cargo workspace or package with a `Cargo.lock` at the worktree root, tested by cargo-nextest.
++The machine needs `cargo` and `cargo-nextest` on PATH, and `rustfmt` for the format step.
++
++## The preset
++
++`lym config preset rust`, run from the hub's prime, writes this guide's setup into the hub's config:
++`gate.scoper`, the build step, the `tier0` tier, `gate.gates.webster` at scope `diff`, `gate.inert_paths`,
++`gate.refuse_raw` and `lenses.lens_set`.
++The other gate keys keep the template's tiers and scopes.
++Those are the ones [below](#inert-paths-and-gate-keys) recommends.
++Each key the preset names replaces the value the hub file held, and each module's write is committed as a `--set` is.
++
++## The rust scoper
++
++`gate.scoper: rust` names the `whole` scope kind, which narrows nothing.
++A computed, `--base` or `--card` scope runs every tier whole, bar a diff of inert paths alone, which runs nothing.
++The scope `own` runs as scope `diff`.
++
++## The build step
++
++Each worktree keeps cargo's own `target` directory, and every tier reaches it through `gate.tiers.<tier>.shared_build` set to true.
++The build step compiles the workspace's test binaries from the lock:
++
++```yaml
++build:
++  about: build the workspace's test binaries from Cargo.lock
++  command: cargo test --workspace --locked --no-run
++  timeout_min: 20
++```
++
++`--locked` refuses a build that would change `Cargo.lock`, so a dependency change lands with its lock.
++Keep the build output out of git:
++
++```
++target/
++```
++
++The rust row's `tool_paths` name `target` too, so a change inside it is no change of the scope.
++
++## Tiers
++
++A tier runs cargo-nextest, with `gate.tiers.<tier>.counter` nextest and `gate.tiers.<tier>.results` junit:
++
++```yaml
++tiers:
++  tier0:
++    about: the workspace's tests under cargo-nextest
++    command: cargo nextest run --workspace --locked {args}
++    counter: nextest
++    results: junit
++    shared_build: true
++    timeout_min: 20
++```
++
++cargo-nextest takes no option for its JUnit file's path, only a profile's `junit.path` in a config file.
++So before each run the gate writes a tool config file beside its JUnit file,
++declaring the profile `lym-gate` with that file as its `junit.path`,
++and puts `--tool-config-file=lym:<config> --profile=lym-gate` at the front of the `{args}` words.
++The profile inherits the settings of the repository's default profile in `.config/nextest.toml`, such as retries and timeouts;
++the settings of another profile, such as `ci`, do not reach the gate's runs.
++A call whose words after `--` hold `--profile`, `-P` or `--tool-config-file` is refused, since the gate owns them,
++and a tier command that names a profile of its own makes cargo-nextest refuse the second one.
++The gate reads the run's counts and failed tests from the JUnit file.
++cargo-nextest's exit code 4, no test selected, reads as a pass with zero tests when the file holds none.
++A tier chooses its tests with a filterset in its command, such as `-E 'not test(slow)'`.
++
++Bound: cargo-nextest writes no skipped test into its JUnit file by default,
++so an `#[ignore]` test counts nowhere.
++
++Bound: cargo-nextest runs no doctests, and the build step's `cargo test --no-run` compiles none,
++so no tier the preset writes runs a crate's doctests.
++A hub that relies on them runs `cargo test --doc` by hand or in CI.
++
++## Red-first
++
++The rust row names the red-first kind `none`, so `lym gate red-first` leaves a Rust run's tests unjudged.
++
++## Formatting
++
++The row's formatter kind is `rustfmt`.
++Before a run's verify gate, lym runs `rustfmt` from PATH over the `.rs` files the task branch changed and commits the rewrite.
++Run on files alone, rustfmt parses them as the 2015 edition,
++so lym passes `--edition` per crate and runs `rustfmt` once per edition.
++A file's edition is the one the nearest `Cargo.toml` above it names in its `[package]` table;
++a package that sets `edition.workspace = true` takes the one in the root manifest's `[workspace.package]` table.
++A manifest that names none leaves the edition to rustfmt and the repository's `rustfmt.toml`.
++rustfmt also formats the files a changed file declares as modules, and the step puts those back.
++A machine with no `rustfmt` on PATH formats no Rust file, and the step names the skip.
++
++## Inert paths and gate keys
++
++`gate.inert_paths` lists glob patterns of files no test reads, as on any hub:
++
++```yaml
++inert_paths: ["*.md", "docs/*"]
++```
++
++The recommended keys keep the whole suite to the landing gates where a key's scope allows it:
++
++```yaml
++gates:
++  card: {tiers: [0], scope: card}
++  batch: {tiers: [0], scope: card}
++  webster: {tiers: [0], scope: diff}
++  webster-fix: {tiers: [0], scope: diff}
++  darn-write: {tiers: [0], scope: own}
++  code-burler-fix: {tiers: [0], scope: own}
++  pr-review: {tiers: [0], scope: diff}
++  parent-align: {tiers: [0], scope: all}
++  finalize: {tiers: [0], scope: all}
++  adopt: {tiers: [0], scope: all}
++```
++
++Under the whole scope every key but a diff of inert paths runs the whole tier.
++
++## Refusing raw test runs
++
++```yaml
++refuse_raw: ["cargo test", "cargo nextest"]
++```
++
++With `gate.refuse_raw` listing them, the shell guard refuses an agent's raw cargo test run.
++It steers the agent to `lym gate test`.
++
++## Skills, lenses and rename tools
++
++The scribe plugin ships no Rust skills, so the preset sets no `language.skills`, and the code roles load their own skills alone.
++
++`lenses.lens_set: rust` picks the Rust language layer of the review lenses.
++It replaces the base entries named `error-handling`, `test-gaps`, `performance`, `api-design` and `concurrency`
++with Rust's.
++
++No rename tool ships for Rust.
++`language.rename_tools` stays empty, which means no tool, so a plan with a symbol Rename pair is refused.
++
++## Plans
++
++The rust row names no glyph alphabet, since quarry parses no Rust, so a plan of the row runs no glyph check.
++It names no test-file patterns either, since a Rust unit test sits in the source file it tests,
++so the landing's fixer cap reads every path of a Rust plan as a test file.
++
++## The farm
++
++The rust row owns no farm block, so a Rust hub's tier runs stay on this machine.
++A `nextest` tier stays here on any hub, since no farm run reads the tool config file the gate writes.
+diff --git a/internal/configcli/preset_test.go b/internal/configcli/preset_test.go
+index c70092fa8..82e68fbfd 100644
+--- a/internal/configcli/preset_test.go
++++ b/internal/configcli/preset_test.go
+@@ -68,8 +68,16 @@ func TestApplyPreset(t *testing.T) {
+ 			wantTier0:   `.venv/bin/python -m pytest {targets} -m "not slow" {args}`,
+ 			wantSkills:  []string{"scribe:python-comments", "scribe:python-testing", "scribe:python-build"},
+ 		},
+-		{name: "a row with no preset is refused naming the languages that have one", language: "go", wantCode: 1, wantErr: "one of python, typescript"},
+-		{name: "a language the table lacks is refused", language: "rust", wantCode: 1, wantErr: `the language "rust" has no preset`},
++		{
++			name:        "the rust preset sets the nextest gate and the rust lenses",
++			language:    "rust",
++			wantCommits: 2,
++			wantWritten: []string{"gate", "lenses"},
++			wantBuild:   "cargo test --workspace --locked --no-run",
++			wantTier0:   "cargo nextest run --workspace --locked {args}",
++		},
++		{name: "a row with no preset is refused naming the languages that have one", language: "go", wantCode: 1, wantErr: "one of python, typescript, rust"},
++		{name: "a language the table lacks is refused", language: "zig", wantCode: 1, wantErr: `the language "zig" has no preset`},
+ 		{name: "a worktree of no hub is refused", language: "typescript", noHub: true, wantCode: 1, wantErr: "belongs to no hub"},
+ 		{
+ 			name:     "a write the guard refuses writes nothing",
+diff --git a/internal/farmcore/placement.go b/internal/farmcore/placement.go
+index 09e3fd871..f239042d8 100644
+--- a/internal/farmcore/placement.go
++++ b/internal/farmcore/placement.go
+@@ -29,7 +29,7 @@ const (
+ 	BarInheritedSlot
+ 	// BarCopies says the call runs copies of its tiers.
+ 	BarCopies
+-	// BarResultsFile says a tier asks for a results file of a kind the farm would keep.
++	// BarResultsFile says a tier asks for a results file of a kind a farm run cannot write or send back.
+ 	BarResultsFile
+ 	// BarCountedInvocations says a tier runs more than one invocation, whose outputs its counter counts apart.
+ 	// The farm sends those outputs back as one.
+@@ -70,7 +70,7 @@ type RunFacts struct {
+ 	ResultsFile bool
+ 	// CountsPerInvocation says the tier's counter kind counts each invocation's output apart.
+ 	CountsPerInvocation bool
+-	// ResultsFileStaysLocal says the tier's counter kind reads a results file the farm does not send back.
++	// ResultsFileStaysLocal says the tier's counter kind reads a results file a farm run cannot write or send back.
+ 	ResultsFileStaysLocal bool
+ 	// OneInvocationPerResultsFile says the tier's counter kind reads a results file that holds one invocation.
+ 	OneInvocationPerResultsFile bool
+diff --git a/internal/farmcore/placement_test.go b/internal/farmcore/placement_test.go
+index c561bfd9b..66cae105c 100644
+--- a/internal/farmcore/placement_test.go
++++ b/internal/farmcore/placement_test.go
+@@ -30,7 +30,7 @@ func TestRunBar(t *testing.T) {
+ 		{"ACallInsideAnEnclosingSlotStaysLocal", func(f *farmcore.RunFacts) { f.Inherited = true }, farmcore.BarInheritedSlot},
+ 		{"ACallWithCopiesStaysLocal", func(f *farmcore.RunFacts) { f.Copies = true }, farmcore.BarCopies},
+ 		{"ACountedPerInvocationTierWithNoResultsFileGoes", func(f *farmcore.RunFacts) { f.CountsPerInvocation, f.ResultsFileStaysLocal = true, true }, farmcore.BarNone},
+-		{"AResultsFileTheFarmKeepsStaysLocal", func(f *farmcore.RunFacts) { f.ResultsFileStaysLocal, f.ResultsFile = true, true }, farmcore.BarResultsFile},
++		{"AResultsFileNoFarmRunCanSendBackStaysLocal", func(f *farmcore.RunFacts) { f.ResultsFileStaysLocal, f.ResultsFile = true, true }, farmcore.BarResultsFile},
+ 		{"ACountedPerInvocationTierWithTwoInvocationsStaysLocal", func(f *farmcore.RunFacts) { f.CountsPerInvocation, f.Invocations = true, 2 }, farmcore.BarCountedInvocations},
+ 		{"AGoJSONTierWithTwoInvocationsGoes", func(f *farmcore.RunFacts) { f.Invocations = 2 }, farmcore.BarNone},
+ 		{"AOneInvocationResultsFileWithOneInvocationGoes", func(f *farmcore.RunFacts) { f.ResultsFile, f.OneInvocationPerResultsFile = true, true }, farmcore.BarNone},
+diff --git a/internal/gatecli/counterkinds.go b/internal/gatecli/counterkinds.go
+index bcfb17230..7d622234c 100644
+--- a/internal/gatecli/counterkinds.go
++++ b/internal/gatecli/counterkinds.go
+@@ -22,6 +22,8 @@ type counterKind struct {
+ 	// the directory of the TRX files of a kind that reads TRX, the file of one that reads JUnit.
+ 	// The words hold path as one part of a word, never apart, so path may be shell text the farm's shell expands.
+ 	resultsWords func(path string) []string
++	// prepareResults writes, before an invocation runs, the files its results words name beside the results at path.
++	prepareResults func(path string) error
+ 	// shareWords follow the results words in the {args} of an invocation that runs a narrowed share of the tier.
+ 	shareWords []string
+ 	// ownedResultsWord returns the first word of args that sets the results file the gate sets itself.
+@@ -79,8 +81,9 @@ var counterKinds = map[langtable.CounterKind]counterKind{
+ 		},
+ 		namesEmptyInvocation: true,
+ 	},
+-	langtable.CounterPytest: junitCounterKind(pytestRunner, func(file string) []string { return []string{pytestJUnitArg + file} }, pytestOwnedResultsWord, nil),
+-	langtable.CounterVitest: junitCounterKind(vitestRunner, vitestResultsWords, vitestOwnedResultsWord, []string{vitestPassWithNoTests}),
++	langtable.CounterPytest:  junitCounterKind(pytestRunner, func(file string) []string { return []string{pytestJUnitArg + file} }, pytestOwnedResultsWord, nil),
++	langtable.CounterVitest:  junitCounterKind(vitestRunner, vitestResultsWords, vitestOwnedResultsWord, []string{vitestPassWithNoTests}),
++	langtable.CounterNextest: nextestCounterKind(),
+ }
+ 
+ // junitCounterKind returns the code of a counter kind that reads the JUnit XML file runner writes.
+diff --git a/internal/gatecli/counters_test.go b/internal/gatecli/counters_test.go
+index 64380b57a..4f5833a4a 100644
+--- a/internal/gatecli/counters_test.go
++++ b/internal/gatecli/counters_test.go
+@@ -20,12 +20,13 @@ import (
+ 
+ // The counter and results values the tests' tiers set, as a hub's gate.yaml spells them.
+ const (
+-	counterGoJSON = "go-json"
+-	counterVSTest = "vstest"
+-	counterPytest = "pytest"
+-	counterVitest = "vitest"
+-	resultsTRX    = "trx"
+-	resultsJUnit  = "junit"
++	counterGoJSON  = "go-json"
++	counterVSTest  = "vstest"
++	counterPytest  = "pytest"
++	counterVitest  = "vitest"
++	counterNextest = "nextest"
++	resultsTRX     = "trx"
++	resultsJUnit   = "junit"
+ )
+ 
+ // buildEvent renders one `go test -json` event line of a package's build, without its newline.
+diff --git a/internal/gatecli/countersdoc.go b/internal/gatecli/countersdoc.go
+index 084cc9ad0..f66e3bb00 100644
+--- a/internal/gatecli/countersdoc.go
++++ b/internal/gatecli/countersdoc.go
+@@ -5,7 +5,7 @@
+ //
+ // A tier's output goes through its counter, of a counter kind `internal/langtable` declares.
+ // The counter passes the text on and counts its tests.
+-// The `pytest` and `vitest` counters parse none of that text and count from JUnit XML files instead.
++// The `pytest`, `vitest` and `nextest` counters parse none of that text and count from JUnit XML files instead.
+ // The `vstest` counter reads the summary of every console logger verbosity:
+ // the minimal one's `Passed!` or `Failed!` line, and the normal and detailed ones' `Total tests:` block.
+ // Each counter kind's code is an entry of `counterKinds`, keyed by the declared kinds:
+@@ -55,6 +55,18 @@
+ // A file that is missing or unreadable fails the tier, on the farm as on this machine,
+ // and a `vitest` tier with more than one invocation stays on this machine.
+ //
++// A `nextest` tier sets `results: junit`.
++// cargo-nextest takes no option for its JUnit file's path, only a profile's `junit.path` in a config file.
++// So before each invocation the gate writes a tool config file beside the JUnit file.
++// The config declares the profile `lym-gate` with the JUnit file as its `junit.path`.
++// It puts `--tool-config-file=lym:<config> --profile=lym-gate` at the front of the tier's `{args}`.
++// The profile inherits the settings of the repository's own default profile.
++// The gate owns both, so a call whose own words hold `--profile`, `-P` or `--tool-config-file` is refused.
++// The counts and failed tests come from the file as a `pytest` tier's do.
++// Exit code 4, which cargo-nextest ends with when it selected no test, is judged as 0 when the file holds no test,
++// and any other non-zero exit fails the tier.
++// A `nextest` tier stays on this machine, since no farm run reads the tool config file.
++//
+ // A `go-json` tier under the `go` scoper fails with exit 1 when a package holding a test under the tier's tag ran none;
+ // the tier's command then lacks its tag.
+ // The line names the tier, the package and `lym config gate`.
+diff --git a/internal/gatecli/farmroute.go b/internal/gatecli/farmroute.go
+index 4614db58b..a93badb09 100644
+--- a/internal/gatecli/farmroute.go
++++ b/internal/gatecli/farmroute.go
+@@ -205,7 +205,7 @@ func farmBar(cfg gateslot.Config, run tierRun, e *execution) (cause string, prin
+ 	case farmcore.BarCopies:
+ 		return "the call runs --copies", false
+ 	case farmcore.BarResultsFile:
+-		return tierKeyName(tier, tierResultsLeaf) + " asks for a results file, which the farm would keep", false
++		return tierKeyName(tier, tierResultsLeaf) + " asks for a results file, which no farm run can write or send back", false
+ 	case farmcore.BarCountedInvocations:
+ 		return fmt.Sprintf("the run has %d invocations, and the farm counts the output of every invocation together", len(run.invocations)), false
+ 	case farmcore.BarResultsInvocations:
+diff --git a/internal/gatecli/farmroute_test.go b/internal/gatecli/farmroute_test.go
+index e0c05e834..c7e843e63 100644
+--- a/internal/gatecli/farmroute_test.go
++++ b/internal/gatecli/farmroute_test.go
+@@ -102,7 +102,7 @@ func TestFarmBar(t *testing.T) {
+ 			"the run has 2 invocations, and the farm counts the output of every invocation together", false},
+ 		{"a go-json tier with two invocations goes", on, nil, "", false, goJSON, 2, false, "", "", "", false, 0, nil, "", false},
+ 		{"a vstest tier with a TRX results file stays local", on, nil, "", false, gateslot.Tier{Counter: counterVSTest, Results: resultsTRX}, 1, false, "", "", "", false, 0, nil,
+-			"gate.tiers.tier0.results asks for a results file, which the farm would keep", false},
++			"gate.tiers.tier0.results asks for a results file, which no farm run can write or send back", false},
+ 		{"a junit tier with one invocation goes", on, nil, "", false, junit, 1, false, "", "", "", false, 0, nil, "", false},
+ 		{"a junit tier with two invocations stays local", on, nil, "", false, junit, 2, false, "", "", "", false, 0, nil,
+ 			"the run has 2 invocations, and one results file would hold the runs of every invocation", false},
+diff --git a/internal/gatecli/invocationresults.go b/internal/gatecli/invocationresults.go
+index c79497f31..66502d4c8 100644
+--- a/internal/gatecli/invocationresults.go
++++ b/internal/gatecli/invocationresults.go
+@@ -41,8 +41,10 @@ type invocationResults struct {
+ // Otherwise it writes them to gate.xml in a fresh temp directory.
+ // share marks an invocation that runs a narrowed share of the tier, whose {args} then take the kind's share words too.
+ // It refuses nothing: a call whose own args hold a word the gate owns is refused before the run.
++// A kind that prepares its results, as nextest writes a tool config file, does so once the path is known.
+ // It returns the args the command renders with.
+-// A directory that cannot be made is logged, and the invocation runs with no results words.
++// A directory that cannot be made, or results that cannot be prepared, is logged,
++// and the invocation runs with no results words.
+ // A vstest run then keeps its console counts, and a JUnit run fails for want of a results file.
+ func startInvocationResults(run tierRun, counter counter, share bool) (invocationResults, []string) {
+ 	results := invocationResults{tier: tierName(run.number), kind: counterKindOf(run.tier), format: run.tier.ResultsFormat()}
+@@ -74,6 +76,12 @@ func startInvocationResults(run tierRun, counter counter, share bool) (invocatio
+ 	default:
+ 		return results, args
+ 	}
++	if results.kind.prepareResults != nil {
++		if err := results.kind.prepareResults(results.path); err != nil {
++			logger.Warn("gate test: could not write the files the results words name; the run has no results file", "tier", results.tier, "cause", err)
++			return results, args
++		}
++	}
+ 	return results, slices.Concat(results.kind.resultsWords(results.path), args)
+ }
+ 
+diff --git a/internal/gatecli/junit_integration_test.go b/internal/gatecli/junit_integration_test.go
+index 96840516f..1d4594c93 100644
+--- a/internal/gatecli/junit_integration_test.go
++++ b/internal/gatecli/junit_integration_test.go
+@@ -1,5 +1,6 @@
+ // junit_integration_test.go pins the recordings the JUnit reader is tested on to a real pytest's and vitest's output.
+ // It runs each real runner over a copy of its fixture suite.
++// It also runs a real cargo-nextest with the gate's words and reads the JUnit file it writes.
+ 
+ package gatecli
+ 
+@@ -159,6 +160,56 @@ func TestVitestJUnitContract(t *testing.T) {
+ 	}
+ }
+ 
++// TestNextestJUnitContract runs a real cargo-nextest over a crate of one passing and one failing test.
++// The run takes the tool config file and words the nextest counter kind gives an invocation.
++// It pins that cargo-nextest writes its JUnit file at the gate's path, and that the reader counts that file.
++// It skips when cargo or cargo-nextest is missing.
++func TestNextestJUnitContract(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++
++	if _, err := exec.LookPath("cargo"); err != nil {
++		t.Skip("cargo is not on PATH")
++	}
++	crate := t.TempDir()
++	if output, err := runInDir(t, crate, "cargo", "nextest", "--version"); err != nil {
++		t.Skip("cargo-nextest is not installed: " + output)
++	}
++	sources := map[string]string{
++		"Cargo.toml": "[package]\nname = \"suite\"\nversion = \"0.1.0\"\nedition = \"2021\"\n",
++		"src/lib.rs": "#[cfg(test)]\nmod tests {\n    #[test]\n    fn passes() {}\n\n    #[test]\n    fn fails() {\n        assert_eq!(1, 2);\n    }\n}\n",
++	}
++	for name, content := range sources {
++		path := filepath.Join(crate, filepath.FromSlash(name))
++		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
++			t.Fatal(err)
++		}
++		if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
++			t.Fatal(err)
++		}
++	}
++	file := filepath.Join(t.TempDir(), junitFileName)
++	if err := writeNextestToolConfig(file); err != nil {
++		t.Fatalf("writeNextestToolConfig(%s) = %v; want nil", file, err)
++	}
++
++	output, runErr := runInDir(t, crate, "cargo", slices.Concat([]string{"nextest", "run", "--no-fail-fast"}, nextestResultsWords(file))...)
++
++	if exit := exitCodeOf(runErr); exit != 100 {
++		t.Errorf("cargo nextest run exit = %d; want 100, the code of a failed test; output: %s", exit, output)
++	}
++	got, err := readJUnitResults(file)
++	if err != nil {
++		t.Fatalf("readJUnitResults(%s) = %v; want the file cargo-nextest wrote; output: %s", file, err, output)
++	}
++	if want := (tierCounts{discovered: 2, passed: 1, failed: 1}); got.counts != want {
++		t.Errorf("counts = %+v; want %+v", got.counts, want)
++	}
++	if names := failedTestNames(got); len(names) != 1 || !strings.HasSuffix(names[0], ".tests::fails") {
++		t.Errorf("failed tests = %q; want the one test tests::fails, after its binary's name", names)
++	}
++}
++
+ // recordJUnitFile writes freshFile over the recording named file and returns the recording's line of sources.txt.
+ func recordJUnitFile(t *testing.T, file, freshFile, command string, exit int, version string) string {
+ 	t.Helper()
+diff --git a/internal/gatecli/junitcounter.go b/internal/gatecli/junitcounter.go
+index ba76c268c..3f29522ed 100644
+--- a/internal/gatecli/junitcounter.go
++++ b/internal/gatecli/junitcounter.go
+@@ -1,4 +1,5 @@
+-// junitcounter.go counts a tier's run from the JUnit XML files its invocations write, as pytest and vitest do.
++// junitcounter.go counts a tier's run from the JUnit XML files its invocations write.
++// pytest, vitest and cargo-nextest write such files.
+ // The counter passes the console output through and reads none of it.
+ 
+ package gatecli
+diff --git a/internal/gatecli/nextest.go b/internal/gatecli/nextest.go
+new file mode 100644
+index 000000000..5a9472446
+--- /dev/null
++++ b/internal/gatecli/nextest.go
+@@ -0,0 +1,72 @@
++// nextest.go holds the nextest counter kind's code: cargo-nextest's exit codes,
++// and the tool config file and words that make it write its JUnit XML file where the gate reads it.
++// cargo-nextest takes no command-line option for that file's path, only a profile's `junit.path`.
++
++package gatecli
++
++import (
++	"fmt"
++	"os"
++	"path/filepath"
++	"strings"
++	"unicode"
++)
++
++// nextestRunner is cargo-nextest, which ends with exit code 4 when no test was selected to run.
++var nextestRunner = junitRunner{
++	name: "cargo-nextest", noTestsExit: 4,
++	exitMeanings: map[int]string{94: "an invalid filterset", 96: "a setup error", 101: "a build failure", 104: "a failure to list the tests"},
++}
++
++// nextestProfile is the profile the gate's tool config file declares with the JUnit file as its path.
++// Like every nextest profile, it inherits the settings the repository's own default profile sets.
++const nextestProfile = "lym-gate"
++
++// nextestToolName names the gate as the tool whose config file cargo-nextest reads.
++const nextestToolName = "lym"
++
++// nextestToolConfigName is the base name of the tool config file the gate writes beside the JUnit file.
++const nextestToolConfigName = "nextest-tool.toml"
++
++// nextestCounterKind returns the nextest counter kind's code:
++// the JUnit counter, with a tool config file written before each invocation.
++func nextestCounterKind() counterKind {
++	kind := junitCounterKind(nextestRunner, nextestResultsWords, nextestOwnedResultsWord, nil)
++	kind.prepareResults = writeNextestToolConfig
++	return kind
++}
++
++// nextestToolConfigPath returns the path of the tool config file that names file as the JUnit file.
++func nextestToolConfigPath(file string) string {
++	return filepath.Join(filepath.Dir(file), nextestToolConfigName)
++}
++
++// nextestResultsWords returns the words that make cargo-nextest write its JUnit XML file at file:
++// the tool config file writeNextestToolConfig writes for file, and the profile it declares.
++func nextestResultsWords(file string) []string {
++	return []string{"--tool-config-file=" + nextestToolName + ":" + nextestToolConfigPath(file), "--profile=" + nextestProfile}
++}
++
++// writeNextestToolConfig writes the tool config file that declares the gate's profile with file as its JUnit path.
++// cargo-nextest joins that path onto its store directory, and an absolute path replaces the directory.
++// The path goes into a TOML literal string.
++// A relative path, or one holding a quote or a control character, is an error.
++func writeNextestToolConfig(file string) error {
++	if !filepath.IsAbs(file) || strings.ContainsFunc(file, func(r rune) bool { return r == '\'' || unicode.IsControl(r) }) {
++		return fmt.Errorf("the JUnit file %q is no absolute path a TOML literal string can hold", file)
++	}
++	config := "[profile." + nextestProfile + ".junit]\npath = '" + file + "'\n"
++	return os.WriteFile(nextestToolConfigPath(file), []byte(config), 0o600)
++}
++
++// nextestOwnedResultsWord returns the first word of args that picks a profile or a tool config file.
++// Such a word is the option alone or with `=<value>`, or `-P` with its profile joined.
++// Either takes the run off the profile that names the gate's JUnit file, and cargo-nextest refuses a second profile.
++func nextestOwnedResultsWord(args []string) string {
++	for _, arg := range args {
++		if name, _, _ := splitOptionWord(arg); name == "--profile" || name == "--tool-config-file" || strings.HasPrefix(arg, "-P") {
++			return arg
++		}
++	}
++	return ""
++}
+diff --git a/internal/gatecli/scopekind_test.go b/internal/gatecli/scopekind_test.go
+index f1ea6738a..5d4b31db1 100644
+--- a/internal/gatecli/scopekind_test.go
++++ b/internal/gatecli/scopekind_test.go
+@@ -1,10 +1,12 @@
+ // scopekind_test.go covers the gate's kind registries and a language row the gate learns from a table it is handed.
+-// It also covers the words the vitest counter kind opens an invocation's {args} with.
++// It also covers the words the vitest and nextest counter kinds open an invocation's {args} with.
+ 
+ package gatecli
+ 
+ import (
+ 	"io"
++	"os"
++	"path/filepath"
+ 	"reflect"
+ 	"testing"
+ 
+@@ -34,8 +36,9 @@ func TestKindRegistries_CoverEveryDeclaredKind(t *testing.T) {
+ 	}
+ }
+ 
+-// TestStartInvocationResults_OpensTheArgsWithTheKindsWords pins the words a vitest tier puts before the call's own.
++// TestStartInvocationResults_OpensTheArgsWithTheKindsWords pins the words a counter kind puts before a call's own.
+ // A narrowed share of a vitest tier also passes with no test; a whole invocation never does.
++// A nextest invocation names a tool config file that the call writes beside the JUnit file, naming that file.
+ func TestStartInvocationResults_OpensTheArgsWithTheKindsWords(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+@@ -70,6 +73,31 @@ func TestStartInvocationResults_OpensTheArgsWithTheKindsWords(t *testing.T) {
+ 			}
+ 		})
+ 	}
++
++	t.Run("ANextestInvocationWritesTheToolConfigFileItsWordsName", func(t *testing.T) {
++		t.Parallel()
++		tier := gateslot.Tier{Counter: counterNextest, Results: resultsJUnit}
++		counter, err := newCounter(tier.Counter, io.Discard)
++		if err != nil {
++			t.Fatalf("newCounter(%q) error = %v; want nil", tier.Counter, err)
++		}
++		dir := t.TempDir()
++		junit := filepath.Join(dir, "gate.xml")
++		run := tierRun{tier: tier, args: []string{"-E", "test(x)"}, junitFile: junit}
++		results, got := startInvocationResults(run, counter, false)
++		results.discard()
++		config := filepath.Join(dir, "nextest-tool.toml")
++		if want := []string{"--tool-config-file=lym:" + config, "--profile=lym-gate", "-E", "test(x)"}; !reflect.DeepEqual(got, want) {
++			t.Errorf("startInvocationResults(nextest) args = %q; want %q", got, want)
++		}
++		data, err := os.ReadFile(config)
++		if err != nil {
++			t.Fatalf("read the tool config file: %v", err)
++		}
++		if want := "[profile.lym-gate.junit]\npath = '" + junit + "'\n"; string(data) != want {
++			t.Errorf("tool config file = %q; want %q", data, want)
++		}
++	})
+ }
+ 
+ // TestLanguageRow_AnExtraRowRunsAsItSays hands the gate a parsed table with an extra row.
+diff --git a/internal/gatecli/trx_test.go b/internal/gatecli/trx_test.go
+index 5129d77eb..2f90a5e81 100644
+--- a/internal/gatecli/trx_test.go
++++ b/internal/gatecli/trx_test.go
+@@ -135,6 +135,7 @@ func TestResultsArgsRefusal(t *testing.T) {
+ 	trxTier := gateslot.Tier{Counter: counterVSTest, Results: resultsTRX}
+ 	junitTier := gateslot.Tier{Counter: counterPytest, Results: resultsJUnit}
+ 	vitestTier := gateslot.Tier{Counter: counterVitest, Results: resultsJUnit}
++	nextestTier := gateslot.Tier{Counter: counterNextest, Results: resultsJUnit}
+ 	tests := []struct {
+ 		name string
+ 		tier gateslot.Tier
+@@ -158,6 +159,10 @@ func TestResultsArgsRefusal(t *testing.T) {
+ 		{name: "the other junit spelling", tier: junitTier, args: []string{"--junitxml=out.xml"}, want: refusal("--junitxml=out.xml")},
+ 		{name: "a junit tier lets a trx logger word pass", tier: junitTier, args: []string{"--logger", "trx"}},
+ 		{name: "a trx tier lets a junit option pass", tier: trxTier, args: []string{"--junit-xml=out.xml"}},
++		{name: "a nextest profile", tier: nextestTier, args: []string{"--profile", "ci"}, want: refusal("--profile")},
++		{name: "a short nextest profile joined to its name", tier: nextestTier, args: []string{"-Pci"}, want: refusal("-Pci")},
++		{name: "a nextest tool config file", tier: nextestTier, args: []string{"--tool-config-file=x:/c.toml"}, want: refusal("--tool-config-file=x:/c.toml")},
++		{name: "a nextest filterset is not refused", tier: nextestTier, args: []string{"-E", "test(parse)"}},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+diff --git a/internal/gateslot/config_test.go b/internal/gateslot/config_test.go
+index ce875be89..695f20563 100644
+--- a/internal/gateslot/config_test.go
++++ b/internal/gateslot/config_test.go
+@@ -471,8 +471,8 @@ func TestLoadConfig(t *testing.T) {
+ 		{"tier without command", baseKeys + `tiers: {tier0: {timeout_min: 5, counter: vstest}}`, Config{}, `config key "gate.tiers.tier0.command": missing; want the shell command a run executes` + fixIt},
+ 		{"tier without timeout_min", baseKeys + `tiers: {tier0: {command: x, counter: vstest}}`, Config{}, `config key "gate.tiers.tier0.timeout_min": missing; want at least 1` + fixIt},
+ 		{"tier with timeout_min 0", baseKeys + `tiers: {tier0: {command: x, timeout_min: 0, counter: vstest}}`, Config{}, `config key "gate.tiers.tier0.timeout_min": 0; want at least 1` + fixIt},
+-		{"tier without counter", baseKeys + `tiers: {tier0: {command: x, timeout_min: 5}}`, Config{}, `config key "gate.tiers.tier0.counter": missing; want go-json, vstest, pytest or vitest` + fixIt},
+-		{"tier with an unknown counter", baseKeys + `tiers: {tier0: {command: x, timeout_min: 5, counter: tap}}`, Config{}, `config key "gate.tiers.tier0.counter": "tap"; want go-json, vstest, pytest or vitest` + fixIt},
++		{"tier without counter", baseKeys + `tiers: {tier0: {command: x, timeout_min: 5}}`, Config{}, `config key "gate.tiers.tier0.counter": missing; want go-json, vstest, pytest, vitest or nextest` + fixIt},
++		{"tier with an unknown counter", baseKeys + `tiers: {tier0: {command: x, timeout_min: 5, counter: tap}}`, Config{}, `config key "gate.tiers.tier0.counter": "tap"; want go-json, vstest, pytest, vitest or nextest` + fixIt},
+ 		{"command with {targets} and no all_targets", baseKeys + `tiers: {tier0: {command: "go test {targets}", timeout_min: 5, counter: go-json}}`, Config{}, `config key "gate.tiers.tier0.all_targets": missing; want the targets of a whole run, since the command holds {targets} or {test_targets}` + fixIt},
+ 		{"command with {test_targets} alone and no all_targets", baseKeys + `tiers: {tier0: {command: "go test {test_targets}", timeout_min: 5, counter: go-json}}`, Config{}, `config key "gate.tiers.tier0.all_targets": missing; want the targets of a whole run, since the command holds {targets} or {test_targets}` + fixIt},
+ 		{"tier with parallel 0", baseKeys + `tiers: {tier0: {command: x, timeout_min: 5, counter: vstest, parallel: 0}}`, Config{}, `config key "gate.tiers.tier0.parallel": 0; want at least 1` + fixIt},
+@@ -481,7 +481,7 @@ func TestLoadConfig(t *testing.T) {
+ 		{"tier key whose number overflows int", baseKeys + `tiers: {tier99999999999999999999: {command: x, timeout_min: 5, counter: vstest}}`, Config{}, `config key "gate.tiers.tier99999999999999999999": want a tier number that fits an int, such as tier0` + fixIt},
+ 		{"covers a tier that is not lower", baseKeys + `tiers: {tier1: {command: x, timeout_min: 5, counter: vstest, covers: [1]}}`, Config{}, `config key "gate.tiers.tier1.covers": 1; want tier numbers lower than 1` + fixIt},
+ 		{"tier key not spelled tier<N>", baseKeys + `tiers: {fast: {command: x, timeout_min: 5, counter: vstest}}`, Config{}, `config key "gate.tiers.fast": want a name spelled tier<N>, such as tier0` + fixIt},
+-		{"unknown scoper", baseKeys + "scoper: rust\n", Config{}, `config key "gate.scoper": "rust"; want go, none, dotnet, python or typescript` + fixIt},
++		{"unknown scoper", baseKeys + "scoper: ruby\n", Config{}, `config key "gate.scoper": "ruby"; want go, none, dotnet, python, typescript or rust` + fixIt},
+ 		{"scoper dotnet", baseKeys + "scoper: dotnet\n", hubWith(func(c *Config) { c.Scoper = "dotnet" }), ""},
+ 		{"scoper python", baseKeys + "scoper: python\n", hubWith(func(c *Config) { c.Scoper = "python" }), ""},
+ 		{"farm enabled", baseKeys + "farm: {enabled: true}\n", hubWith(func(c *Config) { c.Farm.Enabled = true }), ""},
+diff --git a/internal/gateslot/template.yaml b/internal/gateslot/template.yaml
+index 67d623e36..f37d861ff 100644
+--- a/internal/gateslot/template.yaml
++++ b/internal/gateslot/template.yaml
+@@ -13,13 +13,14 @@ package_budget_exempt: []
+ 
+ # The hub's test tiers, keyed tier0, tier1, and so on; the template declares none.
+ # A tier is written whole with one flow mapping: lym config gate --set 'tiers.tier0={command: "go test -json {targets} {args}", all_targets: ./..., timeout_min: 60, counter: go-json}'
+-# A gate.tiers.<tier> entry holds command (with {targets}, {test_targets}, {parallel}, {args} and {test_timeout} placeholders; {test_targets} is {targets} narrowed to the packages holding a test of the tier, for go test), timeout_min (at least 1) and counter (go-json, vstest, pytest or vitest), and all_targets when the command holds {targets} or {test_targets}.
++# A gate.tiers.<tier> entry holds command (with {targets}, {test_targets}, {parallel}, {args} and {test_timeout} placeholders; {test_targets} is {targets} narrowed to the packages holding a test of the tier, for go test), timeout_min (at least 1) and counter (go-json, vstest, pytest, vitest or nextest), and all_targets when the command holds {targets} or {test_targets}.
+ # It may also hold about, dir (absolute or relative to the worktree root, the base drift.capture.dir uses too; default the worktree's anchor; a hub write refuses one that is no existing directory in the prime), env, parallel (at least 1, default 1), covers (lower tier numbers whose tests its run executes too), slots (a count of at least 1, or all; default 1), prebuilt_lym and manual (true keeps a tier above tier0 out of lym gate test --upto, so it runs only when --tier names it).
+ # More keys: filter (the tier's own test-filter expression, allowed only when the command holds {filter}), shared_build (true runs the hub's gate.build step first, once per call on this machine, once more there when it crashes, and once per call on the farm, as the first command of the call's first such run sent there), carry (false keeps a green run from being carried over an unchanged tree; default true), test_timeout_min (the minutes {test_timeout} renders as, such as 20m for go test -timeout {test_timeout}, at least 1, allowed only when the command holds {test_timeout}; default 20), memory_mb (the megabytes the tier's command may hold with every process it starts, its builds and test binaries together, before the kernel kills the largest of them and the run fails; at least 1; default no cap of the tier's own, so the command keeps the cap of the session that runs it; on a host whose user manager cannot cap a scope, each process gets memory_mb alone as its data segment limit, nothing is killed and no cap line prints), test_cache (true lets go test keep and reuse the tier's test results instead of running every test with -count=1, each tier under a cache entry of its own; a tier whose covers names this one runs each package whose tests all belong to this tier under this tier's command and env, so it reuses the same results, when this tier's command holds {targets} and {args}, bar an invocation whose packages would all go so, which runs unsplit under the covering tier's command; a carry: false or manual tier, the billed tier, a --no-carry call, a --copies call and a call of a gate key with reuse: false still run with -count=1; only with a counter that may keep a test cache, which is go-json; default false) and farm (false keeps the tier's runs on the calling machine whatever beam.gate_host says, while a call's --host farm, or a call of the upkeep key with no --host, still sends them to the farm; default true).
+-# A tier may hold gate.tiers.<tier>.diff_only: true, which makes a gate key of scope all run it over the scoper's share of the diff from the merge base with the parent branch, never over the whole tree: the impacted Go packages, or the test projects and classes or test files the change reaches; a share that selects no test runs the tier not at all, though under the dotnet, python and typescript scopers a tier with gate.tiers.<tier>.shared_build still runs its build, so there a compile break is caught only by a tier that runs whole or has that key (a --diff call takes the computed scope's rule instead, under which those scopers run a tier without gate.tiers.<tier>.shared_build whole over a share that selects no test); under the dotnet scoper a share that selects classes in more than one test project counts as a shared-type change and keeps its tiers whole, a rule a --diff call does not apply, and a tier whose gate.tiers.<tier>.filter, or the call's own --filter, may select none of the test classes the change reaches runs no test; such a call runs it whole under the none scoper, when that share cannot be derived, when its command takes no targets, under --no-carry and for a change gate.risk.high_paths ranks high; refused beside gate.tiers.<tier>.carry: false; default false; it fits a slow tier, or one whose tests reach a network service, listed on gate.gates.finalize so it runs only on a landing whose change reaches its tests.
++# A tier may hold gate.tiers.<tier>.diff_only: true, which makes a gate key of scope all run it over the scoper's share of the diff from the merge base with the parent branch, never over the whole tree: the impacted Go packages, or the test projects and classes or test files the change reaches; a share that selects no test runs the tier not at all, though under the dotnet, python and typescript scopers a tier with gate.tiers.<tier>.shared_build still runs its build, so there a compile break is caught only by a tier that runs whole or has that key (a --diff call takes the computed scope's rule instead, under which those scopers run a tier without gate.tiers.<tier>.shared_build whole over a share that selects no test); under the dotnet scoper a share that selects classes in more than one test project counts as a shared-type change and keeps its tiers whole, a rule a --diff call does not apply, and a tier whose gate.tiers.<tier>.filter, or the call's own --filter, may select none of the test classes the change reaches runs no test; such a call runs it whole under the none or rust scoper, when that share cannot be derived, when its command takes no targets, under --no-carry and for a change gate.risk.high_paths ranks high; refused beside gate.tiers.<tier>.carry: false; default false; it fits a slow tier, or one whose tests reach a network service, listed on gate.gates.finalize so it runs only on a landing whose change reaches its tests.
+ # A tier with counter vstest and {args} in its command may hold results: trx, which makes the gate put the options that write a TRX results file at the front of {args} and take the run's counts, failed tests and a crashed test host's cause from that file; a call's own words after -- may then hold no results directory and no trx logger.
+ # A tier with counter pytest must set results: junit and hold {args} in its command; the gate then puts --junit-xml=<file> at the front of {args} and takes the run's counts and failed tests, collection errors included, from that file; a call's own words after -- may then hold no --junit-xml or --junitxml option.
+ # A tier with counter vitest must set results: junit and hold {args} in its command; the gate then puts --reporter=default --reporter=junit --outputFile.junit=<file> at the front of {args}, adds --passWithNoTests on a narrowed share of the tier's test files, and takes the run's counts and failed tests from that file; a call's own words after -- may then hold no --outputFile option.
++# A tier with counter nextest must set results: junit and hold {args} in its command; before each invocation the gate writes a tool config file beside its JUnit file, puts --tool-config-file=lym:<config> --profile=lym-gate at the front of {args} and takes the run's counts and failed tests from the JUnit file; a call's own words after -- may then hold no --profile, -P or --tool-config-file option; such a tier stays on the calling machine.
+ # Inside the mapping a value holding a brace, comma or bracket is a double-quoted string.
+ # One key of a declared tier is set alone with its dotted path: lym config gate --set tiers.tier0.env.LYM_TEST_TIER=0
+ tiers: {}
+@@ -52,7 +53,7 @@ gates:
+   pr-review: {tiers: [0], scope: diff}
+   upkeep: {tiers: [0], scope: marked}
+ 
+-# The hub's language row, one of go, dotnet, python, typescript and none; it decides how a computed, base or card scope maps to {targets} and how lym gate red-first runs the changed tests on the base: go derives the impacted Go packages per module, dotnet derives the impacted C# test projects and classes from the type-name closure over test classes, python and typescript derive the pytest or vitest test files a change's import closure reaches, none runs every tier whole and leaves red-first unjudged.
++# The hub's language row, one of go, dotnet, python, typescript, rust and none; it decides how a computed, base or card scope maps to {targets} and how lym gate red-first runs the changed tests on the base: go derives the impacted Go packages per module, dotnet derives the impacted C# test projects and classes from the type-name closure over test classes, python and typescript derive the pytest or vitest test files a change's import closure reaches, rust and none run every tier whole and leave red-first unjudged.
+ scoper: none
+ 
+ # The build a gate.tiers.<tier> entry with shared_build runs once per call on this machine, once more there when it crashes, and once per call on the farm, as the first command of the call's first such run sent there; {} declares none.
+diff --git a/internal/langtable/counters.go b/internal/langtable/counters.go
+index c67745a58..0dac00f12 100644
+--- a/internal/langtable/counters.go
++++ b/internal/langtable/counters.go
+@@ -19,10 +19,12 @@ const (
+ 	CounterPytest
+ 	// CounterVitest reads the JUnit XML file vitest's junit reporter writes.
+ 	CounterVitest
++	// CounterNextest reads the JUnit XML file cargo-nextest writes under a profile the gate declares in a tool config file.
++	CounterNextest
+ )
+ 
+ // counterKindNames are the counter kinds' names as a tier's counter spells them, indexed by kind.
+-var counterKindNames = []string{"go-json", "vstest", "pytest", "vitest"}
++var counterKindNames = []string{"go-json", "vstest", "pytest", "vitest", "nextest"}
+ 
+ // ResultsFormat names the results file a tier asks its test runner for, which the tier's counter then reads.
+ type ResultsFormat int
+@@ -53,7 +55,7 @@ type Counter struct {
+ 	// CountsPerInvocation says the kind counts each invocation's output apart.
+ 	// A farm run sends its output back as one stream, so a run of more than one invocation stays on the calling machine.
+ 	CountsPerInvocation bool
+-	// ResultsFileStaysLocal says a results file of the kind is one the farm does not send back,
++	// ResultsFileStaysLocal says a results file of the kind is one a farm run cannot write or send back,
+ 	// so a tier that asks for one stays on the calling machine.
+ 	ResultsFileStaysLocal bool
+ 	// OneInvocationPerResultsFile says the kind's results file holds one invocation,
+@@ -67,6 +69,8 @@ var counterDeclarations = []Counter{
+ 	CounterVSTest: {Results: ResultsTRX, ResultsOptional: true, CountsPerInvocation: true, ResultsFileStaysLocal: true},
+ 	CounterPytest: {Results: ResultsJUnit, OneInvocationPerResultsFile: true},
+ 	CounterVitest: {Results: ResultsJUnit, OneInvocationPerResultsFile: true},
++	// The tool config file that names the JUnit file is written on the calling machine, where no farm run reads it.
++	CounterNextest: {Results: ResultsJUnit, ResultsFileStaysLocal: true, OneInvocationPerResultsFile: true},
+ }
+ 
+ // CounterKinds returns every counter kind: the names a tier may spell, and the kinds a registry must cover.
+diff --git a/internal/langtable/langtable.go b/internal/langtable/langtable.go
+index 9eafd3a84..2dfb5b59e 100644
+--- a/internal/langtable/langtable.go
++++ b/internal/langtable/langtable.go
+@@ -181,10 +181,12 @@ const (
+ 	FormatterNodePackage
+ 	// FormatterDotnetWhitespace rewrites C# source files with `dotnet format whitespace`, which changes only whitespace.
+ 	FormatterDotnetWhitespace
++	// FormatterRustfmt rewrites Rust source files with the `rustfmt` on PATH, in each file's crate edition.
++	FormatterRustfmt
+ )
+ 
+ // formatterKindNames are the formatter kinds' names in the table file, indexed by kind.
+-var formatterKindNames = []string{"none", "go-format", "ruff-format", "node-package", "dotnet-whitespace"}
++var formatterKindNames = []string{"none", "go-format", "ruff-format", "node-package", "dotnet-whitespace", "rustfmt"}
+ 
+ // ScopeKinds returns every scope kind: the names a row may spell, and the kinds a registry must cover.
+ func ScopeKinds() []ScopeKind {
+diff --git a/internal/langtable/langtable_test.go b/internal/langtable/langtable_test.go
+index 65f6c508b..ce3dfc081 100644
+--- a/internal/langtable/langtable_test.go
++++ b/internal/langtable/langtable_test.go
+@@ -40,6 +40,7 @@ func TestShipped_RowsKeepTheGateFactsOfEachLanguage(t *testing.T) {
+ 			Scope: langtable.ScopeTypeScriptTestFiles, OwnAsDiff: true, TestUnit: "test file", RedFirst: langtable.RedFirstTypeScriptCheckout,
+ 			FarmLanguage: "typescript",
+ 		}},
++		{"rust", langtable.Gate{Scope: langtable.ScopeWhole, OwnAsDiff: true, RedFirst: langtable.RedFirstNone}},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+@@ -70,8 +71,10 @@ func TestShipped_FilesFactsFeedTheSitesThatReadEveryRow(t *testing.T) {
+ 		what      string
+ 		got, want []string
+ 	}{
+-		{"shell guard extensions", shellGuard, []string{".go", ".mod", ".sum", ".cs", ".csproj", ".sln", ".props", ".targets", ".py", ".ts", ".tsx", ".mts", ".cts"}},
+-		{"build config base names", buildNames, []string{"go.mod", "go.sum", "go.work", "package.json", "package-lock.json", "tsconfig.json"}},
++		{"shell guard extensions", shellGuard, []string{".go", ".mod", ".sum", ".cs", ".csproj", ".sln", ".props", ".targets", ".py", ".ts", ".tsx", ".mts", ".cts", ".rs"}},
++		{"build config base names", buildNames, []string{
++			"go.mod", "go.sum", "go.work", "package.json", "package-lock.json", "tsconfig.json", "Cargo.toml", "Cargo.lock", "rust-toolchain.toml",
++		}},
+ 		{"build config extensions", buildExtensions, []string{".csproj", ".sln", ".props", ".targets"}},
+ 		{"source extensions of go-packages", langtable.Shipped().SourceExtensionsOf(langtable.ScopeGoPackages), []string{".go"}},
+ 	}
+@@ -80,7 +83,7 @@ func TestShipped_FilesFactsFeedTheSitesThatReadEveryRow(t *testing.T) {
+ 			t.Errorf("shipped %s mismatch (-want +got):\n%s", check.what, diff)
+ 		}
+ 	}
+-	if got, want := langtable.Shipped().Names(), []string{"go", "none", "dotnet", "python", "typescript"}; !cmp.Equal(got, want) {
++	if got, want := langtable.Shipped().Names(), []string{"go", "none", "dotnet", "python", "typescript", "rust"}; !cmp.Equal(got, want) {
+ 		t.Errorf("Shipped().Names() = %v; want %v", got, want)
+ 	}
+ }
+@@ -107,6 +110,7 @@ func TestShipped_PlanFactsResolveEachPlanLanguage(t *testing.T) {
+ 		{"csharp", planFacts{"dotnet", "csharp", langtable.PlanCSharp, langtable.FormatterDotnetWhitespace}},
+ 		{"python", planFacts{"python", "python", langtable.PlanPython, langtable.FormatterRuffFormat}},
+ 		{"typescript", planFacts{"typescript", "typescript", langtable.PlanNone, langtable.FormatterNodePackage}},
++		{"rust", planFacts{"rust", "", langtable.PlanNone, langtable.FormatterRustfmt}},
+ 	}
+ 	for _, tt := range tests {
+ 		row, ok := langtable.Shipped().PlanRow(tt.language)
+@@ -119,10 +123,10 @@ func TestShipped_PlanFactsResolveEachPlanLanguage(t *testing.T) {
+ 			t.Errorf("Shipped().PlanRow(%q) mismatch (-want +got):\n%s", tt.language, diff)
+ 		}
+ 	}
+-	if row, ok := langtable.Shipped().PlanRow("rust"); ok {
+-		t.Errorf("Shipped().PlanRow(\"rust\") = %q; want no row", row.Name)
++	if row, ok := langtable.Shipped().PlanRow("zig"); ok {
++		t.Errorf("Shipped().PlanRow(\"zig\") = %q; want no row", row.Name)
+ 	}
+-	if got, want := langtable.Shipped().PlanLanguages(), []string{"go", "none", "dotnet", "csharp", "python", "typescript"}; !cmp.Equal(got, want) {
++	if got, want := langtable.Shipped().PlanLanguages(), []string{"go", "none", "dotnet", "csharp", "python", "typescript", "rust"}; !cmp.Equal(got, want) {
+ 		t.Errorf("Shipped().PlanLanguages() = %v; want %v", got, want)
+ 	}
+ 
+@@ -148,6 +152,7 @@ func TestShipped_PlanFactsResolveEachPlanLanguage(t *testing.T) {
+ 		{"typescript .test.ts suffix", "typescript", "src/math.test.ts", true},
+ 		{"typescript .spec.tsx suffix", "typescript", "src/view.spec.tsx", true},
+ 		{"typescript source file", "typescript", "src/math.ts", false},
++		{"rust names no pattern, so it reads every path as a test file", "rust", "src/lib.rs", true},
+ 	}
+ 	for _, tt := range files {
+ 		row, _ := langtable.Shipped().PlanRow(tt.language)
+@@ -165,6 +170,7 @@ func TestShipped_PlanFactsResolveEachPlanLanguage(t *testing.T) {
+ 		{"internal/x/foo.go", false},
+ 		{"tests/test_app.py", true},
+ 		{"src/app.py", false},
++		{"src/lib.rs", false},
+ 	}
+ 	for _, tt := range union {
+ 		if got := langtable.Shipped().IsAnyTestFile(tt.path); got != tt.want {
+@@ -186,6 +192,7 @@ func TestShipped_SessionSettingsOfEachRow(t *testing.T) {
+ 		{"dotnet", nil},
+ 		{"python", nil},
+ 		{"typescript", map[string]string{"npm_config_yes": "false", "npm_config_cache": "~/.npm/agent-sessions"}},
++		{"rust", nil},
+ 	}
+ 	for _, tt := range tests {
+ 		row, ok := langtable.Shipped().Lookup(tt.row)
+@@ -207,6 +214,9 @@ func TestShipped_FarmBlocksOfEachFarmLanguage(t *testing.T) {
+ 	if got, want := langtable.Shipped().FarmLanguages(), []string{"go", "dotnet", "python", "typescript"}; !cmp.Equal(got, want) {
+ 		t.Errorf("Shipped().FarmLanguages() = %v; want %v", got, want)
+ 	}
++	if rust, _ := langtable.Shipped().Lookup("rust"); rust.Farm != nil {
++		t.Errorf("Shipped().Lookup(\"rust\").Farm = %+v; want nil, since the rust row's tier runs stay on this machine", rust.Farm)
++	}
+ 	type farmFacts struct {
+ 		Toolchain    langtable.ToolchainKind
+ 		Programs     []string
+@@ -382,7 +392,7 @@ func TestParse_RefusesAMalformedTable(t *testing.T) {
+ 		{"ASessionSettingNamedTwice", "languages:\n" + validRow + "    session: {settings: [A=1, A=2]}\n", "its session settings name A twice"},
+ 		{"TwoYAMLDocuments", "languages:\n" + validRow + "---\nlanguages:\n" + validRow, "more than one YAML document"},
+ 		{"AnUndeclaredPlanKind", "languages:\n" + validRow + "    plan: {kind: rust}\n", `its plan kind "rust"`},
+-		{"AnUndeclaredFormatterKind", "languages:\n" + validRow + "    plan: {formatter: rustfmt}\n", `its formatter kind "rustfmt"`},
++		{"AnUndeclaredFormatterKind", "languages:\n" + validRow + "    plan: {formatter: clang-format}\n", `its formatter kind "clang-format"`},
+ 		{"AGlyphAlphabetTwoRowsShare", "languages:\n" + validRow + "    plan: {glyph_alphabet: ex}\n" +
+ 			strings.ReplaceAll(strings.Replace(validRow, "name: extra", "name: other", 1), ".ex", ".ey") + "    plan: {glyph_alphabet: ex}\n",
+ 			`rows "extra" and "other" both name the glyph alphabet "ex"`},
+diff --git a/internal/langtable/languages.yaml b/internal/langtable/languages.yaml
+index f853a751c..c6f0b400f 100644
+--- a/internal/langtable/languages.yaml
++++ b/internal/langtable/languages.yaml
+@@ -284,3 +284,47 @@ languages:
+         lens_set: typescript
+       language:
+         skills: [scribe:typescript-comments, scribe:typescript-testing, scribe:typescript-build]
++
++  - name: rust
++    files:
++      source_extensions: [.rs]
++      fixture_dirs: []
++      # cargo's build directory, which no test reads.
++      tool_paths: [target]
++      shell_guard_extensions: [.rs]
++      build_config:
++        base_names: [Cargo.toml, Cargo.lock, rust-toolchain.toml]
++        extensions: []
++    gate:
++      scope: whole
++      own_as_diff: true
++      card_as_diff: false
++      test_unit: ""
++      red_first: none
++      red_first_shared_build: false
++      build_cache: none
++      extras: none
++    plan:
++      # No glyph alphabet, since quarry parses no Rust,
++      # and no test-file patterns, since a Rust unit test sits in the source file it tests.
++      formatter: rustfmt
++    # docs/rust-hub.md's setup: the workspace's tests built from Cargo.lock and run by cargo-nextest in one tier.
++    preset:
++      gate:
++        scoper: rust
++        build:
++          about: build the workspace's test binaries from Cargo.lock
++          command: cargo test --workspace --locked --no-run
++          timeout_min: 20
++        tiers.tier0:
++          about: the workspace's tests under cargo-nextest
++          command: cargo nextest run --workspace --locked {args}
++          counter: nextest
++          results: junit
++          shared_build: true
++          timeout_min: 20
++        gates.webster.scope: diff
++        inert_paths: ["*.md", "docs/*"]
++        refuse_raw: [cargo test, cargo nextest]
++      lenses:
++        lens_set: rust
+diff --git a/internal/langtable/literalscan_enforcement_test.go b/internal/langtable/literalscan_enforcement_test.go
+index 46aa93624..516814c6f 100644
+--- a/internal/langtable/literalscan_enforcement_test.go
++++ b/internal/langtable/literalscan_enforcement_test.go
+@@ -36,6 +36,7 @@ var literalExemptions = []scankit.Entry{
+ 	{Key: "internal/planparser/nestedmodules.go", Why: "the nested Go module check of the go plan kind"},
+ 	{Key: "internal/planparser/verifypackage.go", Why: "the verify-package check of the go plan kind"},
+ 	{Key: "internal/sourceformat/nodepackage.go", Why: "the package manifest read of the node-package formatter kind"},
++	{Key: "internal/sourceformat/rustfmt.go", Why: "the manifest edition read of the rustfmt formatter kind"},
+ 	{Key: "internal/planglyph/buildenv.go", Why: "the build environment reference check of the go plan kind"},
+ 	{Key: "internal/planglyph/callercoverage.go", Why: "the caller coverage reference check of the go plan kind"},
+ 	{Key: "internal/planglyph/deleteorder.go", Why: "the delete order reference check of the go plan kind"},
+diff --git a/internal/lenses/config_test.go b/internal/lenses/config_test.go
+index dde5989ee..eb4ea6d8e 100644
+--- a/internal/lenses/config_test.go
++++ b/internal/lenses/config_test.go
+@@ -493,7 +493,7 @@ func TestConfigTemplate_DecodesAndIsSelfConsistent(t *testing.T) {
+ 			}
+ 		}
+ 	}
+-	for _, want := range []string{"go", "csharp", "python", "typescript"} {
++	for _, want := range []string{"go", "csharp", "python", "typescript", "rust"} {
+ 		if _, ok := lensSets()[want]; !ok {
+ 			t.Errorf("lensSets() lacks the %s layer", want)
+ 		}
+diff --git a/internal/lenses/sets/rust.yaml b/internal/lenses/sets/rust.yaml
+new file mode 100644
+index 000000000..8eee13e1c
+--- /dev/null
++++ b/internal/lenses/sets/rust.yaml
+@@ -0,0 +1,45 @@
++# rust.yaml — the Rust language layer of lenses.yaml, picked with lens_set: rust.
++# Its lenses replace the base's by name.
++
++lenses:
++  error-handling: |
++    Focus on how failures are handled in Rust: unwrap, expect and indexing
++    that can panic on input the code does not control, a panic in library
++    code where a Result serves, errors propagated with ? that lose the
++    context the caller needs, a Result discarded with let _ =, error types
++    that erase the cause a caller would match on, and failure paths that
++    leave state inconsistent. Report anything else you notice too —
++    emphasis, never exclusion.
++  test-gaps: |
++    Focus on test coverage in the cargo test style, kept to few broad tests:
++    a behavior that broke before or guards something critical (a break that
++    lands wrong code, loses data, or corrupts a record or run state) with no
++    test that would catch its break, narrow tests one table of cases could
++    hold, tests that share files, environment or global state and so fail
++    when run in parallel, and assertions weak enough to pass even if the code
++    under test regressed. A missing test for any other single case, branch
++    or edge is no finding. Report anything else you notice too — emphasis,
++    never exclusion.
++  performance: |
++    Focus on runtime performance: clones and allocations in a hot loop where
++    a borrow serves, a collect into a Vec only to iterate it once, a Vec or
++    String grown without a capacity its final size is known for, quadratic
++    work over growing collections such as contains on a Vec inside a loop,
++    blocking I/O on an async path, and whole files read where a buffered
++    reader streams. Report anything else you notice too — emphasis, never
++    exclusion.
++  api-design: |
++    Focus on the public surface and its types: ownership in signatures, such
++    as String taken where &str serves or a clone forced on every caller, pub
++    items and fields that expose internals, an error type callers cannot
++    match on, a bool or an Option standing in for an enum, compatibility of
++    a changed public item for its dependents, and whether parameter shapes
++    make the common call easy and misuse hard. Report anything else you
++    notice too — emphasis, never exclusion.
++  concurrency: |
++    Focus on concurrency: a lock held across an await or a blocking call,
++    locks taken in different orders, Arc<Mutex> shared where a channel or
++    ownership serves, blocking work on an async runtime's threads, a spawned
++    task or thread whose failure is never joined or observed, and unsafe code
++    whose Send or Sync claim the type does not uphold. Report anything else
++    you notice too — emphasis, never exclusion.
+diff --git a/internal/loomcli/formatstep.go b/internal/loomcli/formatstep.go
+index e9157cbe5..e5070cb64 100644
+--- a/internal/loomcli/formatstep.go
++++ b/internal/loomcli/formatstep.go
+@@ -17,6 +17,7 @@ import (
+ 
+ // formatStepOf returns the format step over the files the task branch changed since base.
+ // The step answers one note per language or file it left unformatted.
++// It also answers one per file a formatter changed without being asked that stays changed.
+ // It formats with every row of the shipped table, inside the tenter the worktree's code runs inside.
+ // It records the formatted trees in the gate directory the worktree's green record lives in.
+ // It formats nothing while the hub's `gate.format` is false.
+diff --git a/internal/sourceformat/doc.go b/internal/sourceformat/doc.go
+index bbe77b16d..ac7ddad88 100644
+--- a/internal/sourceformat/doc.go
++++ b/internal/sourceformat/doc.go
+@@ -12,8 +12,10 @@
+ //   - `node-package` runs the formatter the worktree's package manifest declares:
+ //     prettier, else Biome's formatter, from the worktree's `node_modules`; a manifest that declares neither formats nothing.
+ //   - `dotnet-whitespace` runs `dotnet format whitespace` in folder mode, which changes only whitespace.
++//   - `rustfmt` runs `rustfmt` once per crate edition:
++//     each file takes the edition its nearest `Cargo.toml` names, when it names one.
+ //
+-// A program comes from the worktree's own environment or, for `dotnet`, from PATH; nothing is downloaded.
++// A program comes from the worktree's own environment or, for `dotnet` and `rustfmt`, from PATH; nothing is downloaded.
+ // The repository's own formatter config decides the style.
+ // A Go file under a `testdata` directory is a fixture a test reads, so it is never rewritten.
+ // A missing program skips its language, and the outcome names the skip.
+@@ -25,6 +27,8 @@
+ // Step formats the files a branch changed since a base, as a step of its own where a row ends.
+ // It runs only on a clean worktree and commits every rewritten file in one commit.
+ // A rewrite it cannot commit is put back.
++// So is a tracked source file a program rewrote without being asked.
++// A module rustfmt follows from a file it was given is one such file.
+ // It records the tree before that commit and the tree after it in the formatted-trees record.
+ // A gate reads the record to carry a pass of the earlier tree to the later one.
+ // The two differ by formatting alone, and a formatter keeps behaviour.
+diff --git a/internal/sourceformat/format.go b/internal/sourceformat/format.go
+index 1745a1478..e65b9e7ab 100644
+--- a/internal/sourceformat/format.go
++++ b/internal/sourceformat/format.go
+@@ -38,6 +38,9 @@ type formatter struct {
+ 	// and the arguments that come before the files.
+ 	// An empty program formats nothing, and a non-empty reason then names why the language was skipped.
+ 	tool func(root string) (program string, args []string, reason string)
++	// runs splits files into the runs of tool's program, each with the arguments it adds ahead of its files;
++	// nil runs the program once over all of them.
++	runs func(root string, files []string) []toolRun
+ 	// skip reports whether the kind leaves the file at the slash path alone; nil skips none.
+ 	skip func(file string) bool
+ }
+@@ -49,6 +52,14 @@ var formatters = map[langtable.FormatterKind]formatter{
+ 	langtable.FormatterRuffFormat:       {tool: ruffTool},
+ 	langtable.FormatterNodePackage:      {tool: nodePackageTool},
+ 	langtable.FormatterDotnetWhitespace: {tool: dotnetWhitespaceTool},
++	langtable.FormatterRustfmt:          {tool: rustfmtTool, runs: rustfmtEditionRuns},
++}
++
++// toolRun is one run of a formatting program.
++type toolRun struct {
++	// args come after the program's own arguments and before the files.
++	args  []string
++	files []string
+ }
+ 
+ // underTestdata reports whether the slash path file has a `testdata` element.
+@@ -127,9 +138,7 @@ func Format(ctx context.Context, request Request) Outcome {
+ 			outcome.Notes = append(outcome.Notes, formatInProcess(request.Root, group.files, before, code.source)...)
+ 			continue
+ 		}
+-		if note := runTool(ctx, request, group, code.tool); note != "" {
+-			outcome.Notes = append(outcome.Notes, note)
+-		}
++		outcome.Notes = append(outcome.Notes, runTool(ctx, request, group, code)...)
+ 	}
+ 	for _, file := range request.Files {
+ 		source, held := before[file]
+@@ -180,22 +189,39 @@ func formatInProcess(root string, files []string, before map[string][]byte, form
+ 	return notes
+ }
+ 
+-// runTool runs the program tool answers over group's files from request's root, inside request's tenter.
+-// It returns the note that names a skip or a failure, empty when the program ran clean or none was declared.
+-func runTool(ctx context.Context, request Request, group *languageFiles, tool func(root string) (string, []string, string)) string {
+-	program, args, reason := tool(request.Root)
++// runTool runs the program code answers over group's files from request's root, inside request's tenter.
++// It returns the notes that name a skip or a failure, none when every run was clean or no program was declared.
++func runTool(ctx context.Context, request Request, group *languageFiles, code formatter) []string {
++	program, args, reason := code.tool(request.Root)
+ 	if program == "" {
+ 		if reason == "" {
+-			return ""
++			return nil
++		}
++		return []string{fmt.Sprintf("%s: %s, so no %s file was formatted", group.row.Name, reason, group.row.Name)}
++	}
++	runs := []toolRun{{files: group.files}}
++	if code.runs != nil {
++		runs = code.runs(request.Root, group.files)
++	}
++	var notes []string
++	for _, run := range runs {
++		words := slices.Concat([]string{program}, args, run.args, run.files)
++		if note := runProgram(ctx, request, group.row.Name, words, len(run.files)); note != "" {
++			notes = append(notes, note)
+ 		}
+-		return fmt.Sprintf("%s: %s, so no %s file was formatted", group.row.Name, reason, group.row.Name)
+ 	}
+-	words := append(append([]string{program}, args...), group.files...)
++	return slices.Compact(notes)
++}
++
++// runProgram runs words, a formatting program and its arguments over fileCount files of language.
++// It returns the note that names a failure, empty when the program ran clean.
++func runProgram(ctx context.Context, request Request, language string, words []string, fileCount int) string {
++	program := words[0]
+ 	quoted := make([]string, 0, len(words))
+ 	for _, word := range words {
+ 		q, err := verifyrun.QuoteArg(runtime.GOOS, word)
+ 		if err != nil {
+-			return fmt.Sprintf("%s: %v, so no %s file was formatted", group.row.Name, err, group.row.Name)
++			return fmt.Sprintf("%s: %v, so %d %s files were not formatted", language, err, fileCount, language)
+ 		}
+ 		quoted = append(quoted, q)
+ 	}
+@@ -203,15 +229,15 @@ func runTool(ctx context.Context, request Request, group *languageFiles, tool fu
+ 	ctx, cancel := context.WithTimeout(ctx, toolTimeout)
+ 	defer cancel()
+ 	var out bytes.Buffer
+-	logger.Info("sourceformat: running a formatter", "language", group.row.Name, "program", program, "files", len(group.files))
++	logger.Info("sourceformat: running a formatter", "language", language, "program", program, "files", fileCount)
+ 	code, err := verifyrun.Run(ctx, line, request.Root, nil, &out)
+-	logger.Info("sourceformat: the formatter ended", "language", group.row.Name, "program", program, "exitCode", code)
++	logger.Info("sourceformat: the formatter ended", "language", language, "program", program, "exitCode", code)
+ 	switch {
+ 	case err != nil:
+-		return fmt.Sprintf("%s: %s did not run to an end: %v", group.row.Name, program, err)
++		return fmt.Sprintf("%s: %s did not run to an end: %v", language, program, err)
+ 	case code != 0:
+-		logger.Warn("sourceformat: a formatter failed", "language", group.row.Name, "program", program, "output", outputTail(out.Bytes()))
+-		return fmt.Sprintf("%s: %s exited %d", group.row.Name, program, code)
++		logger.Warn("sourceformat: a formatter failed", "language", language, "program", program, "output", outputTail(out.Bytes()))
++		return fmt.Sprintf("%s: %s exited %d", language, program, code)
+ 	}
+ 	return ""
+ }
+diff --git a/internal/sourceformat/rustfmt.go b/internal/sourceformat/rustfmt.go
+new file mode 100644
+index 000000000..d626c5f98
+--- /dev/null
++++ b/internal/sourceformat/rustfmt.go
+@@ -0,0 +1,95 @@
++// rustfmt.go implements the rustfmt formatter kind: `rustfmt` from PATH.
++// It runs the program once per edition, with the edition each file's crate manifest names.
++
++package sourceformat
++
++import (
++	"os/exec"
++	"path"
++	"path/filepath"
++	"slices"
++
++	"github.com/BurntSushi/toml"
++)
++
++// rustfmtProgram is the name of Rust's formatter, which rustup puts on PATH as a proxy that honours rust-toolchain.toml.
++const rustfmtProgram = "rustfmt"
++
++// cargoManifestName is the base name of a Cargo manifest.
++const cargoManifestName = "Cargo.toml"
++
++// cargoManifest is the part of a Cargo manifest that decides an edition.
++type cargoManifest struct {
++	Package *struct {
++		// Edition is the edition's string, or the table that inherits the workspace's.
++		Edition any `toml:"edition"`
++	} `toml:"package"`
++	Workspace struct {
++		Package struct {
++			Edition string `toml:"edition"`
++		} `toml:"package"`
++	} `toml:"workspace"`
++}
++
++// rustfmtTool answers `rustfmt` from PATH.
++func rustfmtTool(string) (string, []string, string) {
++	program, err := exec.LookPath(rustfmtProgram)
++	if err != nil {
++		return "", nil, "no " + rustfmtProgram + " program is on PATH"
++	}
++	return program, nil, ""
++}
++
++// rustfmtEditionRuns groups the slash paths files under root by their crate's edition, one run per edition.
++// Run on files alone, rustfmt parses them as the 2015 edition unless a rustfmt.toml names another,
++// so each run passes its edition; files whose manifest names none leave the choice to rustfmt and its config.
++func rustfmtEditionRuns(root string, files []string) []toolRun {
++	var runs []toolRun
++	for _, file := range files {
++		var args []string
++		if edition := crateEdition(root, file); edition != "" {
++			args = []string{"--edition", edition}
++		}
++		at := slices.IndexFunc(runs, func(run toolRun) bool { return slices.Equal(run.args, args) })
++		if at < 0 {
++			runs = append(runs, toolRun{args: args})
++			at = len(runs) - 1
++		}
++		runs[at].files = append(runs[at].files, file)
++	}
++	return runs
++}
++
++// crateEdition returns the edition the nearest manifest above the slash path file under root names.
++// A package that inherits its edition takes the `[workspace.package]` one of root's manifest.
++// It returns "" when no manifest is found or the nearest one names no edition.
++func crateEdition(root, file string) string {
++	for dir := path.Dir(file); ; dir = path.Dir(dir) {
++		manifest, found := readCargoManifest(filepath.Join(root, filepath.FromSlash(dir), cargoManifestName))
++		if !found {
++			if dir == "." {
++				return ""
++			}
++			continue
++		}
++		if manifest.Package == nil {
++			return manifest.Workspace.Package.Edition
++		}
++		switch edition := manifest.Package.Edition.(type) {
++		case string:
++			return edition
++		case map[string]any:
++			if edition["workspace"] == true {
++				workspace, _ := readCargoManifest(filepath.Join(root, cargoManifestName))
++				return workspace.Workspace.Package.Edition
++			}
++		}
++		return ""
++	}
++}
++
++// readCargoManifest reads the manifest at path; found is false when it cannot be read as TOML.
++func readCargoManifest(path string) (manifest cargoManifest, found bool) {
++	_, err := toml.DecodeFile(path, &manifest)
++	return manifest, err == nil
++}
+diff --git a/internal/sourceformat/rustfmt_test.go b/internal/sourceformat/rustfmt_test.go
+new file mode 100644
+index 000000000..05c7bfcd6
+--- /dev/null
++++ b/internal/sourceformat/rustfmt_test.go
+@@ -0,0 +1,91 @@
++// rustfmt_test.go covers how the rustfmt formatter kind groups files by the edition their crate manifests name.
++
++package sourceformat
++
++import (
++	"os"
++	"path/filepath"
++	"reflect"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++func TestRustfmtEditionRuns(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	edition := func(edition string, files ...string) toolRun {
++		return toolRun{args: []string{"--edition", edition}, files: files}
++	}
++	tests := []struct {
++		name string
++		// manifests are the text of each Cargo.toml, by its directory.
++		manifests map[string]string
++		files     []string
++		want      []toolRun
++	}{
++		{
++			name:      "APackageEdition_CoversTheFilesBelowIt",
++			manifests: map[string]string{".": "[package]\nname = \"app\"\nedition = \"2021\"\n"},
++			files:     []string{"build.rs", "src/a/b.rs"},
++			want:      []toolRun{edition("2021", "build.rs", "src/a/b.rs")},
++		},
++		{
++			name: "AVirtualWorkspace_TakesEachMembersOwnEdition",
++			manifests: map[string]string{
++				".": "[workspace]\nmembers = [\"a\", \"b\"]\n",
++				"a": "[package]\nedition = \"2021\"\n",
++				"b": "[package]\nedition = \"2018\"\n",
++			},
++			files: []string{"a/src/lib.rs", "b/src/lib.rs", "a/src/x.rs"},
++			want:  []toolRun{edition("2021", "a/src/lib.rs", "a/src/x.rs"), edition("2018", "b/src/lib.rs")},
++		},
++		{
++			name: "AMembersEdition_BeatsTheRootPackages",
++			manifests: map[string]string{
++				".": "[package]\nedition = \"2024\"\n\n[workspace]\nmembers = [\"a\"]\n",
++				"a": "[package]\nedition = \"2021\"\n",
++			},
++			files: []string{"src/lib.rs", "a/src/lib.rs"},
++			want:  []toolRun{edition("2024", "src/lib.rs"), edition("2021", "a/src/lib.rs")},
++		},
++		{
++			name: "AnInheritedEdition_IsTheRootWorkspacePackages",
++			manifests: map[string]string{
++				".": "[workspace]\nmembers = [\"a\"]\n\n[workspace.package]\n  edition = '2024'\n",
++				"a": "[package]\nedition.workspace = true\n",
++			},
++			files: []string{"a/src/lib.rs", "tools.rs"},
++			want:  []toolRun{edition("2024", "a/src/lib.rs", "tools.rs")},
++		},
++		{
++			name:      "AManifestWithNoEdition_AndAnInheritedOneNobodySets_NameNone",
++			manifests: map[string]string{".": "[workspace]\n", "a": "[package]\nname = \"a\"\n", "b": "[package]\nedition = { workspace = true }\n"},
++			files:     []string{"a/lib.rs", "b/lib.rs"},
++			want:      []toolRun{{files: []string{"a/lib.rs", "b/lib.rs"}}},
++		},
++		{
++			name:  "NoManifest",
++			files: []string{"src/lib.rs"},
++			want:  []toolRun{{files: []string{"src/lib.rs"}}},
++		},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			root := t.TempDir()
++			for dir, manifest := range tt.manifests {
++				full := filepath.Join(root, dir)
++				if err := os.MkdirAll(full, 0o755); err != nil {
++					t.Fatal(err)
++				}
++				if err := os.WriteFile(filepath.Join(full, cargoManifestName), []byte(manifest), 0o644); err != nil {
++					t.Fatal(err)
++				}
++			}
++			if got := rustfmtEditionRuns(root, tt.files); !reflect.DeepEqual(got, tt.want) {
++				t.Errorf("rustfmtEditionRuns(%q) = %v; want %v", tt.files, got, tt.want)
++			}
++		})
++	}
++}
+diff --git a/internal/sourceformat/step.go b/internal/sourceformat/step.go
+index 079ecc07f..b3fb85c88 100644
+--- a/internal/sourceformat/step.go
++++ b/internal/sourceformat/step.go
+@@ -6,7 +6,9 @@ import (
+ 	"context"
+ 	"fmt"
+ 	"os"
++	"path"
+ 	"path/filepath"
++	"slices"
+ 	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/gitrepo"
+@@ -37,7 +39,8 @@ type Report struct {
+ 	Commit string
+ 	// Rewritten are the files the commit holds.
+ 	Rewritten []string
+-	// Notes name each language or file whose formatting was skipped or failed.
++	// Notes name each language or file whose formatting was skipped or failed,
++	// and each source file a program changed without being asked that was not put back.
+ 	Notes []string
+ }
+ 
+@@ -47,6 +50,8 @@ type Report struct {
+ // A commit records the tree before it and the tree it made in the formatted-trees record;
+ // a failed record write is logged and costs only a re-run of a carried pass.
+ // Every note is logged.
++// A tracked source file a program rewrote without being asked is written back to its content at HEAD;
++// one that cannot be written back gets a note.
+ // A rewrite that is not committed is put back, so the step leaves the worktree as it found it.
+ // An error is a git read or commit failure.
+ func (s Step) Run(ctx context.Context, base string) (Report, error) {
+@@ -77,6 +82,12 @@ func (s Step) Run(ctx context.Context, base string) (Report, error) {
+ 		logger.Warn("sourceformat: the format step skipped a language", "note", note)
+ 	}
+ 	report := Report{Notes: outcome.Notes}
++	unasked, err := s.putBackUnasked(repo, outcome.Rewritten)
++	if err != nil {
++		s.putBack(repo, outcome)
++		return report, err
++	}
++	report.Notes = append(report.Notes, unasked...)
+ 	if len(outcome.Rewritten) == 0 {
+ 		return report, nil
+ 	}
+@@ -123,6 +134,44 @@ func (s Step) putBack(repo *gitrepo.Repo, outcome Outcome) {
+ 	}
+ }
+ 
++// putBackUnasked writes each dirty source file outside rewritten back to its content at HEAD.
++// It is for a worktree that was clean before the formatting, where such a file is one a program changed unasked.
++// A source file is one a formatter's language holds; any other dirty file is left, since no formatter writes it.
++// It returns a note per file it left changed: one HEAD does not hold, or one that cannot be written back.
++func (s Step) putBackUnasked(repo *gitrepo.Repo, rewritten []string) ([]string, error) {
++	dirty, err := verifytree.DirtyPaths(s.Root)
++	if err != nil {
++		return nil, fmt.Errorf("sourceformat: read the worktree's status after formatting: %w", err)
++	}
++	var notes []string
++	for _, file := range dirty {
++		row, ok := s.Languages.RowOfSourceExtension(path.Ext(file))
++		if !ok || row.Plan.Formatter == langtable.FormatterNone || slices.Contains(rewritten, file) {
++			continue
++		}
++		// The filtered content is what a checkout writes, with the repository's line-ending rules applied.
++		content, held, err := repo.FilteredFileAt("HEAD", file)
++		if err == nil && held {
++			err = os.WriteFile(filepath.Join(s.Root, filepath.FromSlash(file)), content, 0o644)
++		}
++		var outcome string
++		switch {
++		case err != nil:
++			logger.Warn("sourceformat: could not put a file rewritten unasked back", "file", file, "cause", err)
++			outcome = "and it could not be put back"
++		case !held:
++			outcome = "and HEAD holds no such file, so it was left"
++		default:
++			logger.Info("sourceformat: put back a file a formatter rewrote without being asked", "language", row.Name, "file", file)
++			continue
++		}
++		note := fmt.Sprintf("%s: %s changed %s without being asked, %s", row.Name, row.Plan.Formatter, file, outcome)
++		logger.Warn("sourceformat: a formatter changed a file it was not given", "note", note)
++		notes = append(notes, note)
++	}
++	return notes, nil
++}
++
+ // headTree returns HEAD's tree in repo.
+ func headTree(repo *gitrepo.Repo) (string, error) {
+ 	head, err := repo.CurrentSHA()
+diff --git a/internal/sourceformat/step_integration_test.go b/internal/sourceformat/step_integration_test.go
+index caba61375..a6b49a1d0 100644
+--- a/internal/sourceformat/step_integration_test.go
++++ b/internal/sourceformat/step_integration_test.go
+@@ -137,6 +137,53 @@ func TestStepRun(t *testing.T) {
+ 		}
+ 	})
+ 
++	for _, tt := range []struct {
++		name string
++		// script writes files from the worktree root.
++		// Its b.py is one the branch never changed.
++		// The stand-in also writes notes.txt, which no formatter's language holds.
++		script        string
++		wantRewritten []string
++	}{
++		{"AFileRewrittenUnaskedBesideTheRequest_IsPutBack", "echo 'x = 1' > a.py\necho 'y = 2' > b.py\n", []string{"a.py"}},
++		{"AFileRewrittenUnaskedWithTheRequestUnchanged_IsPutBack", "echo 'y = 2' > b.py\n", nil},
++	} {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			if runtime.GOOS == "windows" {
++				t.Skip("the stand-in formatter is a shell script")
++			}
++			root, _, step := newBranch(t)
++			base := gitkit.CommitFile(t, root, "b.py", "y=2\n", "add b")
++			gitkit.CommitFile(t, root, "a.py", "x=1\n", "add a")
++			program := filepath.Join(root, ".venv", "bin", "ruff")
++			if err := os.MkdirAll(filepath.Dir(program), 0o755); err != nil {
++				t.Fatalf("MkdirAll: %v", err)
++			}
++			if err := os.WriteFile(program, []byte("#!/bin/sh\necho n > notes.txt\n"+tt.script), 0o755); err != nil {
++				t.Fatalf("WriteFile: %v", err)
++			}
++			if err := os.WriteFile(filepath.Join(root, ".git", "info", "exclude"), []byte(".venv/\n"), 0o644); err != nil {
++				t.Fatalf("WriteFile: %v", err)
++			}
++
++			report, err := step.Run(context.Background(), base)
++
++			if err != nil || !slices.Equal(report.Rewritten, tt.wantRewritten) {
++				t.Errorf("Run() = rewritten %v, error %v; want %v and no error", report.Rewritten, err, tt.wantRewritten)
++			}
++			if len(report.Notes) != 0 {
++				t.Errorf("Run().Notes = %q; want none for a file put back", report.Notes)
++			}
++			if got := read(t, root, "b.py"); got != "y=2\n" {
++				t.Errorf("b.py = %q; want %q", got, "y=2\n")
++			}
++			if status := strings.TrimSpace(gitkit.GitStatusPorcelain(t, root)); status != "?? notes.txt" {
++				t.Errorf("git status after Run = %q; want notes.txt alone left", status)
++			}
++		})
++	}
++
+ 	t.Run("ADirtyWorktree_IsNotFormatted", func(t *testing.T) {
+ 		t.Parallel()
+ 		root, base, step := newBranch(t)
