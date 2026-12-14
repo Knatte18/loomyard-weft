@@ -36,6 +36,7 @@ That also comes before step 2.
 5. Daily use: pause and resume, a restart of the hub, and a landing with its deploy.
 6. Creel: an agent inside tenter posts and replies to `lyt`'s own orch, which runs unconfined in the prime,
    and its post to ly's orch, on another hub, is refused, with `CREEL` posting the refusal back.
+   lym carries the post and the reply since 5873bc568; an inject into the orch stays refused.
 7. Cost: compare one task's run time on `lyt` with `shuttle.tenting` on and off.
 8. Hosts: list the hosts the tented agents reached, from the proxy's events file `~/.local/state/tenter/lym-agent-events.jsonl`,
    and mail the list to `ten:orch` for tenter's note untrusted-host-allowlist.
