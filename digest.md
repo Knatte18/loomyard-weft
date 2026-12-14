@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T19:59:25Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T20:01:25Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T4 raddle-arras-only-when-needed
 
+- 12-14 20:01 board-write by ly:orch: changed T4 raddle-arras-only-when-needed: body, title
 - 12-14 19:59 board-write by ly:orch: changed T4 raddle-arras-only-when-needed: released, status draft → none
 - 12-14 19:59 board-write by ly:orch: changed T4 raddle-arras-only-when-needed: depends_on
 - 12-14 19:59 board-write by ly:orch: changed T4 raddle-arras-only-when-needed: body, title
@@ -681,10 +682,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-14 07:15 landing by ly:DOBBY: farm-tier2-after-throttle: landed as 5ecc9571dfbc
 
-## triage-agent-bundle-title
-
-- 12-13 19:59 landing by ly:DOBBY: triage-agent-bundle-title: landed as 3b248e465131
-
 ## Events with no entry
 
 - 12-14 19:58 settle by ly:triage: the triage agent settled its line: tasks made: `raddle-arras-only-when-needed` (`raddle-arras-only-when-needed`); notes skipped: none; notes waiting: none; notes gone: none, because E2 was the only listed note; it needs no Discussion, so it became the draft darn task T4 with profile light, with the profiles label added because it changes a default profile.
@@ -800,5 +797,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 07:03 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `hub-view-farm-state`; notes gone: none, because hub-view-farm-state carries depends_on (farm-throttle-switch, gui-sketches), so it joins no group; I made no board write.
 - 12-14 07:03 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-14 06:54 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
-- 12-13 20:00 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 
