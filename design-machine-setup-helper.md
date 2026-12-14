@@ -1,6 +1,6 @@
 # Help a new machine install what lym and its hubs need
 
-`machine-setup-helper` · Task · enhancement, cli, tools · running · Discussion-Write
+`machine-setup-helper` · Task · enhancement, cli, tools · running · Discussion-Bouncer
 
 ## Seen
 
