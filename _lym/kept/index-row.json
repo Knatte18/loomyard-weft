@@ -1,0 +1,18 @@
+{
+  "slug": "lang-rust-row",
+  "handle": "T3",
+  "title": "Add a Rust language row that runs on this machine",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "0a0c9b06d0b40fcff9d49cc7878658e858a57760",
+  "landing_time": "2026-12-14T11:41:18Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
