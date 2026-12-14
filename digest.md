@@ -852,6 +852,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-14 16:31 settle by ly:triage: the triage agent settled its line: tasks made: `viewcli-halt-seed-config-set` (`viewcli-halt-seed-config-set`); notes skipped: none; notes waiting: none; notes gone: none, because The single note became draft darn task viewcli-halt-seed-config-set (profile light, no project); its seedHaltedRun is not yet on main and belongs to the unlanded task hub-view-now, so the orch should set depends_on to it.
 - 12-14 16:31 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 - 12-14 16:31 settle by ly:triage: the triage agent settled its line: tasks made: `dev-lym-static-farm` (`dev-lym-static-farm`); notes skipped: none; notes waiting: none; notes gone: none, because B1 is a single bug note in tools/deploy whose fix it describes, so it became a draft darn task with profile light; no release and no depends_on.
 - 12-14 16:31 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
