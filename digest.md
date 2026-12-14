@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T11:26:17Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T11:26:33Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## tent-prime-claude-settings-read
+
+- 12-14 11:26 run-start by ly:DOBBY: started the run's first pass
+- 12-14 11:25 run-start by ly:DOBBY: started the run's first pass
+- 12-14 06:55 board-write by ly:orch: changed T2 tent-prime-claude-settings-read: body
+- 12-13 19:45 board-write by ly:orch: changed T2 tent-prime-claude-settings-read: body, title
+- 12-13 19:43 board-write by ly:orch: changed T2 tent-prime-claude-settings-read: body
+- 12-13 19:42 board-write by ly:orch: changed T2 tent-prime-claude-settings-read: released, status draft → none
+- 12-13 19:42 board-write by ly:orch: created T2 tent-prime-claude-settings-read (task)
 
 ## tent-git-shim-broker
 
@@ -46,15 +56,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 09:37 board-write by ly:orch: changed T1 fabric-pull-spins-after-rev-list: profile none → solid, recipe none → darn
 - 12-14 09:37 board-write by ly:orch: changed T1 fabric-pull-spins-after-rev-list: depends_on, handle B1 → T1, kind note → task, status none → draft
 - 12-14 08:58 board-write by ly:orch: changed B1 fabric-pull-spins-after-rev-list: body, because operator chat 2026-12-14: cause read in replay.go, Bolt squash state, fix design
-
-## tent-prime-claude-settings-read
-
-- 12-14 11:25 run-start by ly:DOBBY: started the run's first pass
-- 12-14 06:55 board-write by ly:orch: changed T2 tent-prime-claude-settings-read: body
-- 12-13 19:45 board-write by ly:orch: changed T2 tent-prime-claude-settings-read: body, title
-- 12-13 19:43 board-write by ly:orch: changed T2 tent-prime-claude-settings-read: body
-- 12-13 19:42 board-write by ly:orch: changed T2 tent-prime-claude-settings-read: released, status draft → none
-- 12-13 19:42 board-write by ly:orch: created T2 tent-prime-claude-settings-read (task)
 
 ## tent-git-grants-drop
 
