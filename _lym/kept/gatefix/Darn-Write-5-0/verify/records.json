@@ -1,0 +1,16 @@
+[
+  {
+    "strandGuid": "5f7a345523ec6317ff21ba3707e8bc60",
+    "sessionId": "6a057609-ab5c-41f4-82f8-8551ef01b663",
+    "engine": "claude",
+    "spawnedAt": "2026-12-14T13:39:53Z",
+    "shuttleRunDir": "/home/knatte/Code/loomyard-LYMHUB/dobby-recurring-tasks/.lym/shuttle/1fd41996d2072ac276ce5b73cf79c911",
+    "eventsPath": "/home/knatte/Code/loomyard-LYMHUB/dobby-recurring-tasks/.lym/shuttle/1fd41996d2072ac276ce5b73cf79c911/events.jsonl",
+    "eventsOffset": 2196,
+    "reportPath": "/home/knatte/Code/loomyard-LYMHUB/dobby-recurring-tasks/_lym/kept/gatefix/Darn-Write-5-0/verify/report-1.md",
+    "replyPath": "/home/knatte/Code/loomyard-LYMHUB/dobby-recurring-tasks/_lym/kept/gatefix/Darn-Write-5-0/verify/reply-1.md",
+    "status": "done",
+    "endedAt": "2026-12-14T13:41:23Z",
+    "verdict": "passed"
+  }
+]
