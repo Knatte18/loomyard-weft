@@ -206,7 +206,7 @@
       "isolated": false,
       "brief": "Intake notes wait for the pass to end, then go to triage as one line at once",
       "body": "## Seen\n\nUnder `beam.triage_cadence: immediate` each covered note goes to triage the moment it is filed.\nAn intake pass over the hub's GitHub issues files one note per issue, so under `immediate` each would be triaged on its own line,\nand under `batch` the notes split across lines as the pass runs.\nOn 2026-12-14 a bug note the intake agent filed at 08:57:53Z, under `batch` with `beam.triage_quiet_min` 5,\nreached no triage line in the next 40 minutes: it waited as if a run in flight had filed it.\n\n## Idea\n\nThe hub runs `immediate`, so a note the operator, the orch or a run files is triaged at once (operator, 2026-12-14).\nThe notes an intake pass files are the exception:\nthey wait until the intake agent concludes, then go to triage together as one line, at once, under every cadence but `off`.\nThe same holds for a driver run or any other agent that files notes in a burst:\nits notes go as one line once it ends.\n",
-      "status": "running · Code-Bouncer",
+      "status": "running · Describe",
       "created": "2026-12-14T10:49:15Z",
       "revised": "2026-12-14T10:56:30Z",
       "released": "2026-12-14T10:56:31Z",
