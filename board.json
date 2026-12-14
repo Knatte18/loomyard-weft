@@ -227,18 +227,18 @@
       "issues": [],
       "recipe": "arras",
       "depends_on": [
-        "lym-farm-serve"
+        "lym-farm-serve",
+        "release-trust-hand-steps"
       ],
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `farm-two-machine-builds`.\n\nTakes: release-sign-install's lymrelease API, farmwire Hello serial fields with the offer and fetch frames, and the listener's offer handling and install. The record's D4, D5 and D8 whole: the farm's pin taken from the first linked listener, the repin frame and lym gate farm start --repin, the listener's serial report and push and its refusal to push a refused serial, the farm's verify, pending store, swap through today's update path, Hello serials, offer and binary fetch, the refused records and the previous-binary rules with the start script's fallbacks; D5's end of the listener sending its lymfarm, the farm refusing an update that is no newer verified release, the start script running the installed or previous release and fetching nothing, the old-frames migration by a listener holding a verified release, and the down reasons naming the two builds or the dev build; D8's glossary lines.\nDelivers: A farm that holds one pin and one stored release, swaps only to a verified newer release, offers it to every connected listener, and whose start script no longer replaces a server that runs a release; listeners that push a newer release, repin on lym gate farm start --repin and no longer send their lymfarm otherwise; the tier 1 tests of the record; docs/gate-farm.md stating the swap rule; the glossary release lines; PATTERN-lym-release in PATTERN.md and its background file.\nExports: farmwire's listener-serial, release push and repin frames: sent by farmlisten and read by farmserve in this part. The --repin flag of lym gate farm start: run by the operator and marking the listener in gatecli in this part. A lymfarm subcommand, if the start script needs one to write the refused record: run by the start script gatecli renders in this part.\n\nThe part changes these packages:\n\n- internal/farmserve (about 1250 changed lines)\n- internal/farmlisten (about 350 changed lines)\n- internal/farmwire (about 100 changed lines)\n- internal/gatecli (about 400 changed lines)\n- cmd/lymfarm (about 40 changed lines)\n- docs (about 60 changed lines)\n- internal/heddleengine (about 4 changed lines)\n- pattern (about 44 changed lines)\n",
       "created": "2026-12-14T12:32:55Z",
-      "revised": "2026-12-14T15:33:57Z",
+      "revised": "2026-12-14T16:24:39Z",
       "released": "2026-12-14T12:32:55Z",
       "profile": "solid",
       "discussed": true,
-      "record_body_sha256": "157e534b0847c0e586279579993a58d20eb2569cef59903db54fa8b5e164ff48",
-      "parked": "waits on the operator's release trust hand steps, filed as a user note once release-sign-install lands (operator, 2026-12-14)"
+      "record_body_sha256": "157e534b0847c0e586279579993a58d20eb2569cef59903db54fa8b5e164ff48"
     },
     {
       "id": 2837,
@@ -389,14 +389,16 @@
         "landing"
       ],
       "issues": [],
-      "recipe": "motif",
-      "depends_on": [],
+      "recipe": "darn",
+      "depends_on": [
+        "hub-view-now"
+      ],
       "isolated": false,
       "brief": "",
       "body": "No test runs internal/viewcli/runs.go readPullRequest. Its PR-Review gate, its AwaitsWord filter and its record paths are untested, because pullrequest.WriteRecord is the record's only writer and PATTERN-github-auth bars viewcli, tests included, from importing internal/pullrequest. Closing the gap first needs a decision on the pattern: either a test-support writer of the run's pull-request record that a view test may reach, or a landingshed export of one. A test can then seed a run at PR-Review in TestListHubs and assert its A5 line on the inbox panel.\n\nThe arbiter of run hub-view-now left this work outside the run when it ruled finding F6 of round 1 at Code-Bouncer: Accept the split coverage (a): landingshed's TestReadPullRequestFacts over records pullrequest.WriteRecord writes, plus hubview's TestInboxPanel rendering the A5 item, together meet D11's A5 criterion; no viewcli test seeds a pull-request record, since PATTERN-github-auth bars a writer serving viewcli.\n",
-      "status": "draft",
       "created": "2026-12-14T16:23:05Z",
-      "revised": "2026-12-14T16:23:34Z",
+      "revised": "2026-12-14T16:24:44Z",
+      "released": "2026-12-14T16:24:45Z",
       "profile": "light"
     },
     {
