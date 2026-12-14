@@ -17,11 +17,13 @@ The ly orch drives the trial on `lyt` step by step, setting `lyt`'s config and f
 and stops at the first red step.
 Runs on `lyt` do the work; the orch runs no test itself.
 `lyt` reads its own `_tenter/grants.yaml`, which lym never writes,
-so before step 2 it takes the shipped agent policy of eb72fe67a, keeping the hub's own additions,
+so before step 2 it takes the shipped agent policy of 1a67c514d or later, keeping the hub's own additions,
 and is approved with `lym tenter approve`.
+That policy holds the `git_shim_dir` grant of the tented git shim and the `hub_dir` read grant on the whole hub directory.
 Since 8b174ba86 a tented merge step or Master's `webster reset` runs on the host under a second policy,
 `internal/tenting/hostgitpolicy/grants.yaml`, and refuses until that file is copied into `lyt`'s directory under `tenter-git`
 in lym's per-user state directory and approved with `lym tenter approve` under `TENTER_CONFIG_DIR` naming that directory.
+Since 9f75b6735 a tented session's brokered `git add`, `git commit` and `git reset` run under that policy too, and refuse the same way.
 That also comes before step 2.
 
 1. Way out first: with `shuttle.tenting` off, `lyt`'s agents start as today; turn it on, start an agent, turn it off again,

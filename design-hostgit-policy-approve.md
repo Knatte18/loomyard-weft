@@ -4,6 +4,8 @@
 
 Since 8b174ba86, a tented merge step (`lym fabric merge-in`, `merge-stage`, `merge --continue`, `merge --abort`)
 and Master's `lym webster reset --to report-head` run on the host under the host-git tenter policy.
+Since 9f75b6735, so do a tented session's `git add`, `git commit` and `git reset` (one given no paths) on its own code store,
+which lym's git shim sends to the strand broker.
 Until that policy is in place for this hub, each of them refuses with nothing changed, naming the copy and the approval.
 
 The operator's step, from a host shell on each machine that runs this hub's tented sessions:
@@ -13,4 +15,4 @@ The operator's step, from a host shell on each machine that runs this hub's tent
    (`tenting.HostGitConfigDir`); the refusal names the exact path.
 2. Approve it with `lym tenter approve`, run with `TENTER_CONFIG_DIR` naming that directory.
 
-Close this note done once a tented merge step or Master reset on this hub passes.
+Close this note done once a tented merge step, Master reset or brokered commit on this hub passes.
