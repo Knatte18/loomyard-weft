@@ -54,6 +54,12 @@ naming Bolt's common dir's `objects`, `refs` and `logs` grants as the gap D8 lea
 
 Rationale: in-tent lym writes that store daily, so closing it routes lym's own verbs, a design of its own.
 
+### Added after Discussion (parent, 2026-12-14): Wait for T2 before the tenter v0.6.0 bump
+
+Decision: Option B: this run lands after tent-prime-claude-settings-read (T2), which brings tenter v0.5.1 with f13f2ab's hub_dir placeholder and grant and its fill in tenting. This run takes none of T2's change; once T2 lands it merges main and bumps go.mod v0.5.1 -> v0.6.0 on top. The run is held until T2 lands.
+
+Rationale: Narrower reading: A and C widen this run's scope with T2's hub_dir change, which the record and entry do not name; T2 is already writing code.
+
 ## Constraints
 
 - `PATTERN-strand-broker`: the broker places the caller by credentials and identity record, never by a name it sends; D5's git request and D10's `fabric-merge` kind carry caller text, which the entry's change in `## PATTERN changes` states.
