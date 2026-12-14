@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T16:24:40Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T16:24:42Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T4 hub-view-now-followup-802cd0
+
+- 12-14 16:24 board-write by ly:orch: changed T4 hub-view-now-followup-802cd0: recipe motif → darn
+- 12-14 16:23 board-write by ly:triage: changed T4 hub-view-now-followup-802cd0: handle E2 → T4, kind note → task, profile none → light, recipe none → motif, status none → draft, because triage: note E2 alone; its body says a decision on PATTERN-github-auth is needed before any code, so it takes the motif rule for a note that needs a Discussion
+- 12-14 16:23 board-write by operator: created E2 hub-view-now-followup-802cd0 (note)
 
 ## T10 farm-release-swap
 
@@ -20,11 +26,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 12:42 board-write by ly:orch: changed U1 release-trust-hand-steps: body
 - 12-14 12:33 board-write by ly:triage: changed U1 release-trust-hand-steps: triage_skip, because triage of U1 release-trust-hand-steps: skip rule for a note that needs manual operator input and work on other machines
 - 12-14 12:33 board-write by ly:orch: created U1 release-trust-hand-steps (note)
-
-## T4 hub-view-now-followup-802cd0
-
-- 12-14 16:23 board-write by ly:triage: changed T4 hub-view-now-followup-802cd0: handle E2 → T4, kind note → task, profile none → light, recipe none → motif, status none → draft, because triage: note E2 alone; its body says a decision on PATTERN-github-auth is needed before any code, so it takes the motif rule for a note that needs a Discussion
-- 12-14 16:23 board-write by operator: created E2 hub-view-now-followup-802cd0 (note)
 
 ## hub-view-now
 
