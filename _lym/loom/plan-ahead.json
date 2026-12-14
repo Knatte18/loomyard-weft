@@ -12,5 +12,6 @@
   "realigned_titles": [
     "Card 4 builds the reflog mark into hostRunReason",
     "Card 4 reads the own branch through NewTopology"
-  ]
+  ],
+  "merged": true
 }
