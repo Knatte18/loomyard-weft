@@ -112,6 +112,12 @@ Decision: The PATTERN-lym-release adds text is, verbatim: 'A lym from another ma
 
 Rationale: PATTERN.md has about 171 bytes of headroom, which the record's line with its link overruns; the rule fits about 100 bytes of text and loses nothing the background file does not hold.
 
+### Added after Discussion (parent, 2026-12-14): The farm runs lym, not lymfarm
+
+Decision: ea21839df retired cmd/lymfarm: the farm runs lym farm serve, and a release carries lym and the plugin alone. Read every lymfarm in this record as the farm's lym, its build id the SHA-256 of that lym, and both binaries as lym. The cmd/lymfarm changes go to the lym farm command instead.
+
+Rationale: The record predates lym-farm-serve's landing, which removed the lymfarm binary the record names.
+
 ## Constraints
 
 - Root cause, from the code: three paths swap the farm's server to a caller's `lymfarm` with no check of where it came from.
