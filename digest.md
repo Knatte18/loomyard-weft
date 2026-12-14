@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T11:30:44Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T11:30:49Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T6 burler-git-tag-list-mutating
+
+- 12-14 11:30 board-write by ly:orch: changed T6 burler-git-tag-list-mutating: released, status draft → none, because triage agent made it from note burler-git-tag-list-mutating (loomyard#452); no open released task shares the burler label
+- 12-14 11:30 board-write by ly:triage: changed T6 burler-git-tag-list-mutating: handle B1 → T6, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage of B1 burler-git-tag-list-mutating: a group of one bug note in burler becomes a draft darn task with profile light
+- 12-14 11:29 board-write by ly:orch: created B1 burler-git-tag-list-mutating (note)
 
 ## fabric-pull-spins-after-rev-list
 
@@ -31,11 +37,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 11:19 board-write by ly:orch: changed T10 farm-two-machine-builds: depends_on, because triage line: shares the gate label with lang-rust-row
 - 12-14 11:18 board-write by ly:triage: changed T10 farm-two-machine-builds: handle B1 → T10, kind note → task, profile none → light, recipe none → motif, status none → draft, because triage of B1 farm-two-machine-builds: a note whose work needs a Discussion before code (serve several farm builds or keep one shared build) becomes a motif task of its own
 - 12-14 11:18 board-write by ly:orch: created B1 farm-two-machine-builds (note)
-
-## T6 burler-git-tag-list-mutating
-
-- 12-14 11:30 board-write by ly:triage: changed T6 burler-git-tag-list-mutating: handle B1 → T6, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage of B1 burler-git-tag-list-mutating: a group of one bug note in burler becomes a draft darn task with profile light
-- 12-14 11:29 board-write by ly:orch: created B1 burler-git-tag-list-mutating (note)
 
 ## tent-git-grants-drop
 
@@ -605,7 +606,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-13 14:35 board-write by ly:orch: removed E3 bolt-squash-dail-followup-fedcc1
 - 12-13 13:11 board-write by ly:triage: changed E3 bolt-squash-dail-followup-fedcc1: triage_skip, because Triage of note bolt-squash-dail-followup-fedcc1: rule 8, the note needs the operator's input before any work.
-- 12-13 11:30 board-write by operator: created E3 bolt-squash-dail-followup-fedcc1 (note)
 
 ## remove-closed-area
 
@@ -772,8 +772,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## bolt-squash-daily
 
 - 12-13 11:45 landing by ly:DOBBY: bolt-squash-daily: landed as 1620e59267d3
-- 12-13 11:30 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-13 11:30 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 
 ## Events with no entry
 
