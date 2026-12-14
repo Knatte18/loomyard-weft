@@ -1,0 +1,27 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "fbf1ea98f7f4fbc8c0521a73289aa435a44e9d1c",
+  "added_decisions": [
+    {
+      "title": "This part makes the strand-broker pattern change for fabric-merge",
+      "digest": "f08b1d0c5787ff2bf66a4dfca2dfc95855bd8a6654cd192fe8a8a70d7e76dc62"
+    },
+    {
+      "title": "Wrapped host-git runs stay under the freeze",
+      "digest": "1ffeb366fc221195159805ce4fa65fb90f7c882748bee1e7405359d6eb74b694"
+    },
+    {
+      "title": "ResetMoving takes its floor from the caller",
+      "digest": "286c1981042a0ae3f1f9acac242f2bda35b33ebd6771a1954a3a6e149693f40a"
+    },
+    {
+      "title": "The host runner logs each operation",
+      "digest": "781581e289325a82867b78c65576e7a6d65194f2f7e3254a16167081997bb76b"
+    },
+    {
+      "title": "Host git writes no reflog and follows no planted link",
+      "digest": "45067637bdcbcbb262a626fdcad7ee00aa4d9bce9da71d8e0a98353d21397b6f"
+    }
+  ]
+}
