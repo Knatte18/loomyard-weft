@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T18:26:29Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T18:26:31Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T2 tent-records-git-via-broker
 
+- 12-14 18:26 board-write by ly:orch: changed T2 tent-records-git-via-broker: released, status draft → none
 - 12-14 18:26 board-write by ly:orch: changed T2 tent-records-git-via-broker: depends_on
 - 12-14 18:26 board-write by ly:orch: changed T2 tent-records-git-via-broker: profile none → solid, recipe none → darn
 - 12-14 18:26 board-write by ly:orch: changed T2 tent-records-git-via-broker: handle F1 → T2, kind note → task, status none → draft
