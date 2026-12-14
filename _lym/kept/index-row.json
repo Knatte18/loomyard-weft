@@ -1,0 +1,16 @@
+{
+  "slug": "machine-setup-report",
+  "handle": "T18",
+  "title": "Add lym machine setup reporting what this machine lacks for lym and its hubs",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "16d7b7e7ed49d589e47893fe6b0e2a480653a971",
+  "landing_time": "2026-12-14T12:46:48Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
