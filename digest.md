@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T15:54:46Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T15:54:47Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## release-sign-install
+
+- 12-14 15:54 landing by ly:DOBBY: release-sign-install: landed as 2a08bab77e37
+- 12-14 13:15 board-write by operator: replaced the decision record of T5 release-sign-install
+- 12-14 13:15 settle by ly:orch: decision add: D2's container check runs off the run, because Plan-Burler-Fix F3: a card the implementer cannot carry out on Neve stalls the run; installing a container tool widens what the machine runs and is the operator's call.
+- 12-14 13:15 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-14 12:47 run-start by ly:DOBBY: started the run's first pass
+- 12-14 12:47 run-start by ly:DOBBY: started the run's first pass
 
 ## lym-farm-serve
 
@@ -289,14 +298,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 10:56 board-write by ly:triage: changed T4 triage-intake-note-quiet: handle E3 → T4, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: note triage-intake-note-quiet alone in its package group, so a darn task of its own with profile light
 - 12-14 10:55 board-write by ly:orch: changed E3 triage-intake-note-quiet: body, brief, handle B1 → E3, labels, title
 - 12-14 10:49 board-write by ly:orch: created B1 triage-intake-note-quiet (note)
-
-## T5 release-sign-install
-
-- 12-14 13:15 board-write by operator: replaced the decision record of T5 release-sign-install
-- 12-14 13:15 settle by ly:orch: decision add: D2's container check runs off the run, because Plan-Burler-Fix F3: a card the implementer cannot carry out on Neve stalls the run; installing a container tool widens what the machine runs and is the operator's call.
-- 12-14 13:15 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-14 12:47 run-start by ly:DOBBY: started the run's first pass
-- 12-14 12:47 run-start by ly:DOBBY: started the run's first pass
 
 ## machine-setup-install
 
