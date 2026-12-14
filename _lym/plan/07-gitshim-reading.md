@@ -29,10 +29,10 @@ The package `internal/gitshim` (new) holds it in `read.go`; card 8 adds the shel
 
 **Inputs.**
 - `Env` holds the effective directory before `-C` (`Cwd`), the variables `GIT_DIR`, `GIT_WORK_TREE`, `GIT_INDEX_FILE`, `GIT_OBJECT_DIRECTORY` and `GIT_COMMON_DIR` as set (a set empty value counts as set), `CodeStore` (`LYM_CODE_STORE`), `Worktree` (`LYM_WORKTREE`) and `AdminDir`, the worktree's admin dir, which the shell reads with `dotgit.Read(Worktree)`.
-- `Lookups` holds the functions the shell fills and the test fakes with literals; `dir` is the effective directory after `-C`:
-  `Alias(dir, name) (expansion string, found bool, err error)`, the `alias.<name>` config read;
-  `Repo(at RepoAt) (Repo, error)`, one read giving `Repo`'s `CommonDir`, `Toplevel` and `Prefix`, with `RealPath` applied to `CommonDir` and `Toplevel`, never to the relative `Prefix`, any of the three empty where git gives none, where `RepoAt` holds the effective directory and the call's `--git-dir` and `--work-tree` values, which the read hands on, so a call that names another repository by those options is routed by the repository it names;
-  `IsCommit(dir, rev) bool`, whether rev names a commit, for `reset`'s commit-or-path choice;
+- `Lookups` holds the functions the shell fills and the test fakes with literals; `RepoAt` holds the effective directory after `-C` and the call's `--git-dir`, `--work-tree`, `-c` and `--config-env` options:
+  `Alias(at RepoAt, name) (expansion string, found bool, err error)`, the `alias.<name>` config read, which hands on all of those options, so it finds an alias of the repository the call names and one the call itself sets;
+  `Repo(at RepoAt) (Repo, error)`, one read giving `Repo`'s `CommonDir`, `Toplevel` and `Prefix`, with `RealPath` applied to `CommonDir` and `Toplevel`, never to the relative `Prefix`, any of the three empty where git gives none, where the read hands on `--git-dir` and `--work-tree`, so a call that names another repository by those options is routed by the repository it names;
+  `IsCommit(at RepoAt, rev) bool`, whether rev names a commit in the repository the call names, for `reset`'s commit-or-path choice;
   and `RealPath(path) string`, which the shell fills with `filepath.EvalSymlinks` falling back to the cleaned path.
 - `builtins` is the set of git 2.53.0's builtin subcommand names (`git --list-cmds=builtins` at that version, written as a literal), so a builtin costs no config read.
 
@@ -57,7 +57,12 @@ So `git --git-dir=<code store> commit -m x` from `/tmp` routes as the code store
   - `add` with pathspecs, `-A`/`--all`, `-u`/`--update`, `-q`/`--quiet` and `--`; `add` with neither pathspecs nor a mode passes, since git writes nothing for it;
   - `commit` with `-m`/`--message` (repeatable, `-m<msg>` and `--message=<msg>` too), `-F`/`--file` (`-F -` for stdin), `-a`/`--all`, `-q`, `--allow-empty`, `-n`/`--no-verify`, and the combined short forms such as `-am`, `-qm`, `-qam`, the cluster's `m` or `F` taking the rest of the cluster or the next word;
     `commit -a` answers two operations in order, a stage in update mode over the whole tree, then the commit (D4);
-  - `reset` with `--soft`, `--mixed` or `--hard`, an optional commit and `-q`; with no mode it is `--mixed`, as git takes it, so `git reset HEAD~1` forwards a mixed reset and never passes to move the branch; one positional with no `--` that `IsCommit` names is the commit form, and any other positional, or `--`, is the path form, which passes (D4: it writes only the admin dir's index).
+  - `reset` with `--soft`, `--mixed` or `--hard`, an optional commit and `-q`; with no mode it is `--mixed`, as git takes it, so `git reset HEAD~1` forwards a mixed reset and never passes to move the branch.
+    A reset that names at least one path is the path form, which passes (D4: it writes only the admin dir's index).
+    A path is a word after `--`, a positional after the first, or, with `--mixed` or no mode and no `--`, a sole positional that `IsCommit` does not name.
+    Every other reset is the commit form, its commit the positional, or `HEAD` with none.
+    So with `--soft` or `--hard` a sole positional is the commit with no lookup, since git takes no path with them,
+    and a commit followed by a `--` with nothing after it is the commit form.
 - Refused, with `Refusal` naming the form, the reason and the way forward that progresses from the call:
   - `commit --amend` (way forward: make a new commit, as lym's shell guard says); a commit with neither `-m` nor `-F`, or with both (way forward: give the message with `-m` or `-F` alone); a commit with pathspecs (way forward: `git add` the paths, then commit); `add -f` (way forward: lym never force-adds, keep the file out of `.gitignore` or leave it untracked); `add -p`, `-i`, `-e`, `-N` (way forward: stage whole files by path); any other flag on a forwarded subcommand, `reset --merge` and `--keep` among them (way forward: the forms D4 lists);
   - a pathspec opening `:` (git's magic), or a pathspec option among the global options (way forward: name the path plainly, relative to the current directory);
@@ -79,11 +84,15 @@ With `CodeStore` set, `AdminDir` lies in the code store by construction, so such
 `TestRead`, tier0, in `gitshim_test`, feeds argv, `Env` and literal lookups, and asserts the decision and its operations exactly; rows:
 each forwarded form of D4 with its operations (`add` paths, `-A`, `-u`; `commit -m`, repeated `-m`, `-F file`, `-F -`, `-am`, `-qm`, `-qam`, `--allow-empty`, `--no-verify`; `reset --soft HEAD~1`, `--mixed`, `--hard` with no commit, and `reset HEAD~1` with no mode forwarded as mixed);
 `--git-dir=<code store> commit -m x` from a directory outside every repository refused, naming `--git-dir`;
+`--git-dir=<code store> reset --soft HEAD~1` and `--git-dir=<code store> reset HEAD~1` from there refused the same way,
+with `IsCommit` faked to answer true only for a `RepoAt` holding that `--git-dir`;
+`reset --hard HEAD~1 --` and `reset HEAD~1 --` forwarded as a hard and a mixed reset;
 `commit -a` as a stage then a commit;
 a pathspec given from a subdirectory rewritten relative to the root;
 `-C` routing into the code store and out of it;
 an effective directory through a symlink into another checkout of the store refused, naming it;
 an alias expanding to `commit -m`, forwarded, and a `!` alias passing;
+`--git-dir=<code store> ci -m x` from outside every repository and `-c alias.ci=commit ci -m x` refused, naming the option, with `Alias` faked to find `ci` only for a `RepoAt` holding that option;
 a repository other than the code store passing, with `Repo` called and nothing forwarded;
 an `update-ref` where `Repo` answers no `CommonDir` passing;
 a call with `CodeStore` unset passing with no lookup called;

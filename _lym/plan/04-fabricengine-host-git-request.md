@@ -17,7 +17,7 @@
 - `plan:internal/fabricengine_test#TestHostGitRequest_ActsOnTheOwnBranchFromItsFacts` -> `func TestHostGitRequest_ActsOnTheOwnBranchFromItsFacts(t *testing.T)`
 
 **Edit:**
-- `internal/fabricengine#moveOwnRef`
+- `internal/fabricengine#hostRunReason`
 - `internal/fabricengine#HostGit.Stage`
 - `internal/fabricengine#HostGit.ResetMoving`
 - `internal/fabricengine#ResetMoveOptions`
@@ -35,6 +35,9 @@
 - `internal/fabricengine#OwnBranch`
 - `internal/fabricengine#Topology.PairOwnBranch`
 - `internal/fabricengine#ReadTentFile`
+- `internal/fabricengine#LoadConfig`
+- `internal/fabricengine#ConfigDirs`
+- `internal/fabricengine#NewTopology`
 - `internal/fabricengine#Open`
 - `internal/fabricengine#NewMutations`
 - `internal/fabricengine#ReadOriginFor`
@@ -67,7 +70,7 @@ The new code goes in a new file `internal/fabricengine/hostgitrequest.go`.
 **The operation.** `HostGitOp` holds `Kind HostGitOpKind`, `Pathspecs []string` (relative to the worktree root, the shim having rewritten them), `All` and `Update bool` (a stage's `-A` and `-u`), `Message string` and `AllowEmpty bool` (a commit's), and `Mode ResetMode` and `Target string` (a reset's, the full commit id the shim resolved).
 
 **The facts.** `ReadHostGitFacts` reads, for the worktree at l, what `Decide` needs, each from lym's records, the code store's refs or the admin dir, never by following HEAD to choose the branch (D6):
-- `OwnName`, `OwnTip`: the pair's branch from the slug, as the host merge entries read it (`Open` the pair at l, then `PairOwnBranch(l, l.WorktreeName)`), with no HEAD read; when that read refuses (none found, or several) `OwnRefusal` holds its text and nothing else is read.
+- `OwnName`, `OwnTip`: the pair's branch from the slug, as the host merge entries read it (`LoadConfig(ConfigDirs(l))`, then `NewTopology(cfg).PairOwnBranch(l, l.WorktreeName)`), with no HEAD read and no `Open` of the pair; when that read refuses (none found, or several) `OwnRefusal` holds its text and nothing else is read.
 - `HeadRef` and `HeadCommit`: the admin dir's `HEAD` read with `ReadTentFile`, `HeadRef` the branch a `ref: refs/heads/<name>` line names, empty when HEAD is detached, and `HeadCommit` that branch's tip read by its full name on the common-dir handle, or the detached id.
 - `InProgress []string`: which of `MERGE_HEAD`, `rebase-merge`, `rebase-apply`, `CHERRY_PICK_HEAD` and `REVERT_HEAD` the admin dir holds, each found with `os.Lstat`, which follows no link; `MergeInProgress` reports `MERGE_HEAD` alone.
 - `Unmerged`, read for a `--soft` reset alone, the one rule that needs it: whether the index holds an unmerged entry, from `HasUnmergedEntries` (card 3, a read of the index alone that runs no filter) through the confined handle.
@@ -85,8 +88,11 @@ The new code goes in a new file `internal/fabricengine/hostgitrequest.go`.
 A failed read is the error; a missing policy is never reached here, since the caller holds an open `HostGit`.
 The prime has no slug, so `ReadHostGitFacts` refuses it as a fail-loud wiring guard: the broker decides a prime refusal before it reads facts (card 5's rule), so no input reaches it.
 
-**The mark.** `HostReflogMark` names the text every host ref move's reflog message opens with, which D6's trusted reflog keeps.
-`moveOwnRef` builds its reason from the constant in place of its literal `lym host run`, so the text the reflog read keeps and the text the moves write are one constant.
+**The mark.** `HostReflogMark` holds `lym host run`, the text every host ref move's reflog message opens with, which D6's trusted reflog keeps.
+`hostRunReason` in `internal/fabricengine/hostgit.go` becomes `HostReflogMark + ": "`,
+so the text the trusted reflog keeps and the text every host ref move writes come from one constant; `moveOwnRef` stays as it is.
+The trusted reflog then also lists the own branch's moves made by the host merge-in and by webster's host reset,
+which D6 counts, since the host wrote them.
 
 **The run.** `RunHostGitOperation` runs the admitted operation and answers `HostGitResult`: `ExitCode`, `Stdout` and `Stderr`, which the shim prints and exits with (D5).
 Each run records into `NewMutations(l.HubPath)`.
@@ -124,6 +130,6 @@ On a hub from `newBroadHub` with a pair from `addBroadPair` whose code store has
   the same untracked repository under an ignored directory is not listed.
 It adds nothing to a tier0 run.
 
-**ImpactSummary:** New types and functions with no caller before card 6; `moveOwnRef` writes the same reason text through a constant; `Stage` behaves as before through the shared body, and `ResetMoving` with no `ReadFloor` behaves as before.
+**ImpactSummary:** New types and functions with no caller before card 6; `hostRunReason` keeps its text through the constant; `Stage` behaves as before through the shared body, and `ResetMoving` with no `ReadFloor` behaves as before.
 
 **Commit:** 4: Read the git request's facts and run it on the own branch in fabricengine

@@ -52,7 +52,8 @@ The code goes in a new file `internal/gitshim/run.go`; `internal/gitshimcli` (ne
 Every git read of the shim's own goes through `gitexec.RunWithEnv`, which starts the real git (card 2), logs the spawn and reports a non-zero exit as a `*gitexec.GitError`.
 The only raw spawns are the two the pattern's exception names: the exec of the agent's own argv and the hook runs.
 `realLookups` reads:
-`Alias` as `config --get alias.<name>`, exit status 1 meaning no alias; `Repo` as one `rev-parse --path-format=absolute --git-common-dir --show-toplevel --show-prefix`, with the call's options in their `=` form (D3: the common dir and the toplevel in one read); `IsCommit` as `rev-parse --verify --quiet <rev>^{commit}`.
+`Alias` as `config --get alias.<name>`, with the call's `-c`, `--config-env`, `--git-dir` and `--work-tree` options, the long ones in their `=` form (gitexec reads the word after a long option as the subcommand), exit status 1 meaning no alias; `Repo` as one `rev-parse --path-format=absolute --git-common-dir --show-toplevel --show-prefix`, with the call's `--git-dir` and `--work-tree` in their `=` form (D3: the common dir and the toplevel in one read); `IsCommit`, with those two options too, as `rev-parse --verify --quiet <rev>` and then `rev-parse --verify --quiet <id>^{commit}` on the id it prints.
+The two steps are needed because `:/<text>` takes the rest of the argument as the text to search, an appended `^{commit}` included.
 `Repo` returns an error only for a failure that is no `*gitexec.GitError`.
 On a `*gitexec.GitError` it answers `Toplevel` and `Prefix` empty, with the `CommonDir` from the first stdout line when git printed one, as it does inside a git directory, and an empty `CommonDir` otherwise, as in a bare repository found from the current directory.
 `RealPath` is applied to `CommonDir` and `Toplevel` when non-empty, and never to the relative `Prefix`.
@@ -62,7 +63,7 @@ Beside these reads gitexec starts its `--version` probe once per process and, fo
   `execGit` is a package variable only so the tests' in-process rows can swap it for one that fails the row, since a real exec would replace the test process.
 - Refuse: the refusal on stderr, exit 1.
 - Forward: `dial` builds the broker once; each operation in order becomes a `strandbroker.GitRequest`, sent with `Git`; the answer's stdout and stderr are printed, and a non-zero exit status ends the run with it.
-  A reset first resolves `Rev` to a full commit id with `rev-parse --verify <rev>^{commit}` through `gitexec.RunWithEnv` in the tent.
+  A reset first resolves `Rev` to a full commit id in `IsCommit`'s two steps, through `gitexec.RunWithEnv` in the tent.
   A commit first builds its message with `commitMessage`: the `-m` values joined by a blank line, or the `-F` file read inside the tent relative to the effective directory, or stdin for `-F -` (D4: the host reads no file the agent names).
   It writes the message to `COMMIT_EDITMSG` in the admin dir, runs `runCommitHooks`, reads the file back as the hooks left it, applies `cleanupMessage` (git's `whitespace` cleanup for `-m` and `-F`: trailing whitespace, leading and trailing blank lines and repeated blank lines dropped) and refuses an empty result as git does (`Aborting commit due to empty commit message`).
   For `commit -a` the update-mode stage goes first and the hooks run after it, so they see the index the commit writes (D4).
@@ -102,6 +103,7 @@ and states the shim's exception: `lym gitshim` passes the agent's own git calls 
 
 `TestRun_RunsTheHooksAndForwardsOrPasses`, tier1, in `gitshim_test`, builds a code store with a linked worktree with gitkit, sets `LYM_CODE_STORE` and `LYM_WORKTREE` with `t.Setenv` (not parallel), swaps `execGit` for one that fails the row, and hands `Run` a recording broker, so no daemon runs:
 `commit -m` forwards one commit request with the message; `commit -F -` takes stdin;
+`reset :/<subject>` forwards a mixed reset to that commit's full id;
 `commit -am` forwards a stage in update mode, then a commit, and its `pre-commit` hook, which records the recording broker's calls so far, sees the stage already sent;
 a failing `pre-commit` forwards nothing and exits with the hook's status; `--no-verify` skips it, while `prepare-commit-msg` still runs;
 a `core.hooksPath` set to a relative directory in the store's config runs that directory's `pre-commit`;
