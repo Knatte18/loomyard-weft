@@ -1,0 +1,17 @@
+{
+  "slug": "sampler-start-at-once",
+  "handle": "T1",
+  "title": "Start a sampler session on the first step of its brief instead of waiting for the operator",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "f078d3757ade5c15b77e406b16880417e46079ed",
+  "landing_time": "2026-12-14T07:26:16Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
