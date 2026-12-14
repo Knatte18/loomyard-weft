@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T10:54:21Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T10:54:29Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## F1 harness-gap-survey-decisions
+
+- 12-14 10:54 board-write by ly:orch: changed F1 harness-gap-survey-decisions: body
+- 12-13 19:58 board-write by ly:orch: changed F1 harness-gap-survey-decisions: body
 
 ## lang-rust-row
 
@@ -206,10 +211,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 17:31 board-write by ly:orch: changed T13 triage-agent-bundle-title: profile none → light, recipe none → darn
 - 12-13 17:31 board-write by ly:orch: changed T13 triage-agent-bundle-title: depends_on, handle B1 → T13, kind note → task, status none → draft
 - 12-13 17:31 board-write by ly:orch: created B1 triage-agent-bundle-title (note)
-
-## F1 harness-gap-survey-decisions
-
-- 12-13 19:58 board-write by ly:orch: changed F1 harness-gap-survey-decisions: body
 
 ## E2 hub-view-farm-state
 

@@ -6590,3 +6590,4 @@
 {"time":"2026-12-14T10:54:04.657830484Z","id":"5e77d68bb7f0bcba","machine":"neve","actor":"ly:DOBBY","slug":"lang-rust-row","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-14T10:54:05.447099034Z","id":"28eb1011a1078fce","machine":"neve","actor":"ly:orch","handle":"E3","slug":"triage-drop-immediate","kind":"board-write","what":"created E3 triage-drop-immediate (note)","why":""}
 {"time":"2026-12-14T10:54:21.413014321Z","id":"0ca3bce2905a98d8","machine":"neve","actor":"ly:DOBBY","slug":"lang-rust-row","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-14T10:54:29.632489007Z","id":"3711d4096228e5be","machine":"neve","actor":"ly:orch","handle":"F1","slug":"harness-gap-survey-decisions","kind":"board-write","what":"changed F1 harness-gap-survey-decisions: body","why":""}
