@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-13 20:02 UTC; every age below is as of then.
+Rendered 2026-12-14 07:03 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -18,7 +18,7 @@ As read on `neve`.
 | Intake | every `60` min, triage wait `1` h; automatic, since the root's autonomy is full |
 | Default recipe | `darn` |
 | Default profiles | arras `solid`, darn `light`, motif `solid`, raddle `light`, tapestry `solid` |
-| Re-login | `A [1]` 16d 23h left, until Dec 30 19:48 UTC; `B [2]` 14d 13h left, until Dec 28 09:40 UTC |
+| Re-login | `A [1]` 16d 12h left, until Dec 30 19:48 UTC; `B [2]` 14d 2h left, until Dec 28 09:40 UTC |
 
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
@@ -33,21 +33,21 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **Run tented merge steps and Master's reset on the host on the own branch** | [`tent-git-host-runs`](design-tent-git-host-runs.md)<br>[Sketch](decision-tent-git-host-runs.md) | arras · solid | Weave · Weaver | neve | `B [2]` | 3h<br>3h | fabric, git, creel, loom, webster, shuttle, cwd, pattern, stencil |
-| T6 | **Send a tented session's git writes through a git shim and a typed broker request** | [`tent-git-shim-broker`](design-tent-git-shim-broker.md)<br>[Sketch](decision-tent-git-shim-broker.md) | arras · solid | Dependency-Await · parked ahead of tent-git-host-runs | neve | `A [1]` | 3h<br>3h | shuttle, claude, creel, git, fabric, cwd, cli, pattern |
+| T4 | **Run tented merge steps and Master's reset on the host on the own branch** | [`tent-git-host-runs`](design-tent-git-host-runs.md)<br>[Sketch](decision-tent-git-host-runs.md) | arras · solid | Weave · Weaver | neve | `B [2]` | 14h<br>14h | fabric, git, creel, loom, webster, shuttle, cwd, pattern, stencil |
+| T6 | **Send a tented session's git writes through a git shim and a typed broker request** | [`tent-git-shim-broker`](design-tent-git-shim-broker.md)<br>[Sketch](decision-tent-git-shim-broker.md) | arras · solid | Dependency-Await · parked ahead of tent-git-host-runs | neve | `A [1]` | 14h<br>14h | shuttle, claude, creel, git, fabric, cwd, cli, pattern |
 
 ### Layer A (2)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Let a tented session read the whole hub directory** | [`tent-prime-claude-settings-read`](design-tent-prime-claude-settings-read.md) | darn · light | T6 |  |  | 19m<br>16m | shuttle, claude |
-| T7 | **Drop the tent's code-store write grants and refuse a tent that can still write it** | [`tent-git-grants-drop`](design-tent-git-grants-drop.md)<br>[Sketch](decision-tent-git-grants-drop.md) | darn · light | T4<br>T6 |  |  | 3h<br>0m | shuttle, pattern |
+| T2 | **Let a tented session read the whole hub directory** | [`tent-prime-claude-settings-read`](design-tent-prime-claude-settings-read.md) | darn · light | T6 |  |  | 11h<br>7m | shuttle, claude |
+| T7 | **Drop the tent's code-store write grants and refuse a tent that can still write it** | [`tent-git-grants-drop`](design-tent-git-grants-drop.md)<br>[Sketch](decision-tent-git-grants-drop.md) | darn · light | T4<br>T6 |  |  | 14h<br>11h | shuttle, pattern |
 
 ### Research (1)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| R2 |  | **Trial agents under tenter on the sandbox hub lyt before any real hub**<br>• Step-by-step trial of agents under tenter on lyt, way out first | [`area-trial-lyt`](design-area-trial-lyt.md) |  | 7d<br>1h | shed, creel, slack, farm |
+| R2 |  | **Trial agents under tenter on the sandbox hub lyt before any real hub**<br>• Step-by-step trial of agents under tenter on lyt, way out first | [`area-trial-lyt`](design-area-trial-lyt.md) |  | 7d<br>12h | shed, creel, slack, farm |
 
 ### Enhancements (1)
 
@@ -59,7 +59,7 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| F2 |  | **Run untented with tenting n/a on a machine without Landlock, and switch tenting in Reed** | [`tenting-na-without-landlock`](design-tenting-na-without-landlock.md) | T7 |  | 0m<br>0m | shuttle, reed |
+| F2 |  | **Run untented with tenting n/a on a machine without Landlock, and switch tenting in Reed** | [`tenting-na-without-landlock`](design-tenting-na-without-landlock.md) | T7 |  | 11h<br>11h | shuttle, reed |
 
 ## [P0 Root: entries under no project](project-root.md) (8)
 
@@ -69,20 +69,20 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Bench a whole-tree tier2 call on the farm after the throttle came off** | [`farm-tier2-after-throttle`](design-farm-tier2-after-throttle.md) | darn · research | Darn-Write | neve | `B [2]` | 11m<br>11m | gate, farm |
-| T3 | **Throttle a farm machine for a while with one verb and a reed status-bar toggle** | [`farm-throttle-switch`](design-farm-throttle-switch.md) | darn · solid | Darn-Write | neve | `B [2]` | 10m<br>10m | gate, farm, reed |
+| T1 | **Bench a whole-tree tier2 call on the farm after the throttle came off** | [`farm-tier2-after-throttle`](design-farm-tier2-after-throttle.md) | darn · research | Darn-Write | neve | `B [2]` | 11h<br>11h | gate, farm |
+| T3 | **Throttle a farm machine for a while with one verb and a reed status-bar toggle** | [`farm-throttle-switch`](design-farm-throttle-switch.md) | darn · solid | Darn-Write | neve | `B [2]` | 11h<br>11h | gate, farm, reed |
 
 ### Draft (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T5 | `draft` **Sketch the hub view as static SVGs with the operator** | [`gui-sketches`](design-gui-sketches.md) | sampler |  |  |  | 5h<br>6m | board, docs |
+| T5 | `draft` **Sketch the hub view as static SVGs with the operator** | [`gui-sketches`](design-gui-sketches.md) | sampler |  |  |  | 16h<br>11h | board, docs |
 
 ### Operator steps (1)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| U1 |  | **Run lym reed retile on osl46 and check the panes tile**<br>• Trial 2 of the kwinplace session-bus proof, left out of its run. | [`kwinplace-retile-trial`](design-kwinplace-retile-trial.md) |  | 2h<br>2h | reed |
+| U1 |  | **Run lym reed retile on osl46 and check the panes tile**<br>• Trial 2 of the kwinplace session-bus proof, left out of its run. | [`kwinplace-retile-trial`](design-kwinplace-retile-trial.md) |  | 13h<br>13h | reed |
 
 ### Research (1)
 
@@ -94,11 +94,11 @@ Owner `neve`
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| E2 |  | **Show the farm state and its throttle toggle in the hub view** | [`hub-view-farm-state`](design-hub-view-farm-state.md) | T3<br>T5 |  | 10m<br>9m | board, farm |
-| E4 |  | **Grant loomyard tented agents its sandbox hubs** | [`loomyard-tenter-grants-lyt`](design-loomyard-tenter-grants-lyt.md) | R2 |  | 5h<br>3h | shuttle |
+| E2 |  | **Show the farm state and its throttle toggle in the hub view** | [`hub-view-farm-state`](design-hub-view-farm-state.md) | T3<br>T5 |  | 11h<br>11h | board, farm |
+| E4 |  | **Grant loomyard tented agents its sandbox hubs** | [`loomyard-tenter-grants-lyt`](design-loomyard-tenter-grants-lyt.md) | R2 |  | 16h<br>14h | shuttle |
 
 ### Features (1)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| F1 |  | **Pick which harness gaps and which language the survey ranks to act on**<br>• Operator picks from the harness gap survey ranked gaps and language choice | [`harness-gap-survey-decisions`](design-harness-gap-survey-decisions.md) |  | 20m<br>3m |  |
+| F1 |  | **Pick which harness gaps and which language the survey ranks to act on**<br>• Operator picks from the harness gap survey ranked gaps and language choice | [`harness-gap-survey-decisions`](design-harness-gap-survey-decisions.md) |  | 11h<br>11h |  |

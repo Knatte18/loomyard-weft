@@ -18,14 +18,13 @@ and the shipped agent policy grants nothing on the prime.
 The operator decided (2026-12-13) that a tented session may read the whole hub directory and write only what it writes today.
 The hub directory holds no credential: lym's tokens live in `~/.local/state/lym/lym-credentials`, which stays closed.
 
-- The shipped agent policy, `internal/tenting/agentpolicy/grants.yaml`, takes tenter's new placeholder for the hub directory,
+- The shipped agent policy, `internal/tenting/agentpolicy/grants.yaml`, takes tenter's placeholder `hub_dir` (kind `dir`),
   the directory that holds the hub's prime, its `_bolt` and every task worktree,
-  and grants `[read]` alone on it.
-  No write grant changes, and every read-only and `forbid` entry keeps its force.
+  and one grant on `${hub_dir}` with access `[read]` alone.
+  No write grant changes, and every `read_only` and `forbid` entry keeps its force.
 - lym fills the placeholder where it fills the policy's other placeholders.
 - The policy must stay equal to tenter's `cli/testdata/lym-agent/grants.yaml` at the version `go.mod` requires.
-  tenter v0.5.1 adds the placeholder and the grant, named in ten:orch's reply to ly:orch; this task bumps `go.mod` to v0.5.1.
-  If v0.5.1 is not tagged when the run reaches its bump, the writer asks ly:orch.
+  tenter v0.5.1 (tag on ec35088, holding f13f2ab) adds the placeholder and the grant; this task bumps `go.mod` to v0.5.1.
 - A test checks that a tented start from a linked worktree can read the prime's `.claude/settings.local.json`
   and another worktree's file, and can write neither.
 
