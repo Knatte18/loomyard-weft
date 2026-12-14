@@ -3,6 +3,17 @@
 The important events of the 24 hours up to 2026-12-14T14:53:58Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
+## followup-slug-over-limit
+
+- 12-14 14:53 settle by ly:AUTONOMY: mailed ly:orch the chase item with its orch instruction, because the orch verdict of the item's row
+- 12-14 14:43 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-14 14:43 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-14 13:48 run-start by ly:DOBBY: started the run's first pass
+- 12-14 13:48 board-write by ly:orch: changed T15 followup-slug-over-limit: depends_on
+- 12-14 11:49 board-write by ly:orch: changed T15 followup-slug-over-limit: released, status draft → none, because triage agent made it from notes followup-slug-over-limit; waits on open released tasks sharing its module labels
+- 12-14 11:49 board-write by ly:orch: changed T15 followup-slug-over-limit: depends_on
+- 12-14 11:48 board-write by ly:triage: changed T15 followup-slug-over-limit: handle B5 → T15, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: followup-slug-over-limit alone, since its fix is in the darn report stencil
+
 ## farm-tier1-cmd-lym-oom
 
 - 12-14 14:53 settle by ly:AUTONOMY: mailed ly:orch the chase item with its orch instruction, because the orch verdict of the item's row
@@ -51,16 +62,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 11:49 board-write by ly:orch: changed T17 review-misses-later-ruling: released, status draft → none, because triage agent made it from note review-misses-later-ruling; waits on the open burler and loom tasks
 - 12-14 11:49 board-write by ly:orch: changed T17 review-misses-later-ruling: depends_on
 - 12-14 11:48 board-write by ly:triage: changed T17 review-misses-later-ruling: handle B6 → T17, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: B6 is the only note of the triage line; one note becomes one darn task with profile light
-
-## followup-slug-over-limit
-
-- 12-14 14:43 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-14 14:43 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-14 13:48 run-start by ly:DOBBY: started the run's first pass
-- 12-14 13:48 board-write by ly:orch: changed T15 followup-slug-over-limit: depends_on
-- 12-14 11:49 board-write by ly:orch: changed T15 followup-slug-over-limit: released, status draft → none, because triage agent made it from notes followup-slug-over-limit; waits on open released tasks sharing its module labels
-- 12-14 11:49 board-write by ly:orch: changed T15 followup-slug-over-limit: depends_on
-- 12-14 11:48 board-write by ly:triage: changed T15 followup-slug-over-limit: handle B5 → T15, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: followup-slug-over-limit alone, since its fix is in the darn report stencil
 
 ## scoped-gates-miss-breaks
 
