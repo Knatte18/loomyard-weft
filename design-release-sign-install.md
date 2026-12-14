@@ -1,6 +1,6 @@
 # Sign a release at a production deploy and install a verified release on a receiving machine
 
-`release-sign-install` · Task · feature, deploy, farm, gate, cwd, cli, quarry · running · Weave · Weaver
+`release-sign-install` · Task · feature, deploy, farm, gate, cwd, cli, quarry · running · Parent-Align
 
 Decision record: [Sketch](decision-release-sign-install.md)
 
