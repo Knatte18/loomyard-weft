@@ -118,3 +118,9 @@ Rationale: Narrower reading: A and C widen this run's scope with T2's hub_dir ch
 
 - `PATTERN-tent-git-writes` — adds: Writing the code store's git from a tent: only a typed op from lym's git shim via the strand broker, run on the host in the caller's worktree on its own branch above its pushed tip, or a gated lym run; the tent holds no write grant on the store's objects, refs or logs. (test)
 - `PATTERN-strand-broker` — changes: Reaching reed's tmux server or code-store git from a tent: via creel's broker, for the caller its pane's identity record names; no keys or command line, caller text only in typed git and merge fields; a tent reaching a tmux socket or writing its guard directories is refused. (test)
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-849c26 -->
+- Ruled by arbiter on 2026-12-14, on finding F4, at round 1 at Code-Bouncer of run tent-git-grants-drop: Option (a): accept that a host without Landlock is still refused, through the pre-existing userStateDir guard; D9's own probes and the prime refusal already step aside there, as the operator decision asks. The fixer rewords the comment of the TestTentReach row ALaunchThatCanWriteTheCodeStoresRefsWithoutLandlockStarts to say it pins only the lift of D9's probes, not a start a real host without Landlock makes. Making such a host start untented stays with the existing board note tenting-na-without-landlock.
+<!-- /lym:ruling arbiter-r1-849c26 -->
