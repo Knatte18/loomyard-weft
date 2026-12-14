@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T12:47:16Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T12:47:26Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## machine-setup-install
+
+- 12-14 12:47 run-start by ly:DOBBY: started the run's first pass
+- 12-14 12:47 run-start by ly:DOBBY: started the run's first pass
 
 ## machine-setup-report
 
@@ -9,10 +14,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 12:06 run-start by ly:DOBBY: started the run's first pass
 
 ## release-sign-install
-
-- 12-14 12:47 run-start by ly:DOBBY: started the run's first pass
-
-## machine-setup-install
 
 - 12-14 12:47 run-start by ly:DOBBY: started the run's first pass
 
