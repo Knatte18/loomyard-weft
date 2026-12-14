@@ -63,7 +63,7 @@ Owner `neve`
 | T15 | **Prescribed research follow-up slug exceeds the board's 32-character limit** | [`followup-slug-over-limit`](design-followup-slug-over-limit.md) | darn · light | landing · Finalize | neve | `B [2]` | 3h<br>1h | darn, stencil, board |
 | T16 | **Entry scoping accepts a whole-tree tier2 call that the gate refuses a run agent** | [`scoping-whole-tree-tier2`](design-scoping-whole-tree-tier2.md) | darn · light | landing · Finalize | neve | `B [2]` | 3h<br>1h | board, gate, darn |
 | T17 | **Review round asks for a build that a later decision ruling rejected** | [`review-misses-later-ruling`](design-review-misses-later-ruling.md) | darn · light | landing · Finalize | neve | `B [2]` | 3h<br>3h | burler, loom |
-| T19 | **Bring the cmd/lym tier1 test binary under the farm memory limit** | [`cmd-lym-tier1-memory`](design-cmd-lym-tier1-memory.md) | darn · light | Code-Burler-Review | neve | `B [2]` | 1h<br>1h | gate, farm |
+| T19 | **Bring the cmd/lym tier1 test binary under the farm memory limit** | [`cmd-lym-tier1-memory`](design-cmd-lym-tier1-memory.md) | darn · light | Code-Burler-Fix | neve | `B [2]` | 1h<br>1h | gate, farm |
 
 ### Layer A (3)
 
