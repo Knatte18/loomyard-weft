@@ -1,8 +1,8 @@
 # Card 13 — broker-run-host-kinds
 
 **Create:**
-- `plan:internal/loomcli#runBrokeredFabricMerge` -> `func runBrokeredFabricMerge(location *lymcwd.Location, step string, paths []string) strandbroker.RunResult`
-- `plan:internal/loomcli#runBrokeredWebsterReset` -> `func runBrokeredWebsterReset(location *lymcwd.Location, batch int) strandbroker.RunResult`
+- `internal/loomcli#runBrokeredFabricMerge`
+- `internal/loomcli#runBrokeredWebsterReset`
 
 **Edit:**
 - `internal/loomcli#loomCLI.runBrokered`

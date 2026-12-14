@@ -1,8 +1,8 @@
 # Card 17 — tented-merge-task-e2e
 
 **Create:**
-- `plan:internal/creelcli#brokerHub.addWorktreeStrand` -> `func (h *brokerHub) addWorktreeStrand(t *testing.T, slug, role string) string`
-- `plan:internal/creelcli#TestSmokeTentedMergeTaskRunsItsStepsOnTheHost` -> `func TestSmokeTentedMergeTaskRunsItsStepsOnTheHost(t *testing.T)`
+- `internal/creelcli#brokerHub.addWorktreeStrand`
+- `internal/creelcli#TestSmokeTentedMergeTaskRunsItsStepsOnTheHost`
 
 **Uses:**
 - `internal/creelcli#newBrokerHub`

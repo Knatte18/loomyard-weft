@@ -135,3 +135,26 @@ Reads:
 - `internal/fabricengine/hostreset.go`: HostHeadOnOwn and HostResetOwnBranch
 - `internal/fabricengine/pushanchored.go` lines 200-420: PushPairAnchored, with the records-only push of PairPush.RecordsBranch
 - `internal/webstercli/hostreset_test.go`: a tier1 flow test of the host reset with tenter approval, origins and a planted transcript
+
+## Batch 13-broker-run-host-kinds, attempt 1
+
+- Departure from card 14 (trailer on the fix commit): fabriccli does not import creelcli, since creelcli's tests reach
+  fabriccli through hubforge. cmd/lym calls fabriccli.InstallBrokerDial(creelcli.BrokerDial); a test that runs a tented
+  merge step in process has to install a dial first.
+- TestSmokeTentedMergeTaskRunsItsStepsOnTheHost (tier2) passed with `--tier 2 --host local`; on the farm host it skips,
+  so a farm run does not cover it. No card or batch gate runs it.
+- TestTestOnlyCode_EveryProductionFunctionIsReachableFromAMain was skipped by the card and batch gates and was not run.
+- The tent's guard in `lym fabric` runs only when the command is mounted under a parent, as the role guard does,
+  so configcli's in-process `sync` is not refused inside a tent.
+- Beyond the cards: the guard resolves the cwd to its worktree root, and a records sibling to its code worktree;
+  a tented `merge --continue -m` refuses, since the request carries no message; a tented merge-in keeps the in-flight warning.
+- A tented merge step's envelope carries an empty mutation record and no "refusal" or "unresolved" field.
+- The host runner's per-operation log line is written by runBrokered, not inside the two declared functions,
+  whose signatures carry no starter.
+
+Reads:
+- `internal/loomcli/brokerrun.go` lines 89-230: runBrokered's kind switch, runBrokeredFabricMerge, runBrokeredWebsterReset and logHostOperation
+- `internal/fabriccli/tented.go`: the in-tent code-store refusal, InstallBrokerDial and the tented merge step
+- `internal/fabriccli/weft_verbs.go` lines 60-80: the fabric root's pre-run, where the tent guard runs before the role guard
+- `internal/creelcli/smoke_broker_hostruns_test.go`: the tier2 rig for further pairs' strands and tented gated calls, and the end-to-end test
+- `internal/creelcli/smoke_broker_test.go` lines 85-260: brokerHub, newBrokerHub and approveTenter

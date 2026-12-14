@@ -1,8 +1,8 @@
 # Card 14 — fabriccli-in-tent-code-store
 
 **Create:**
-- `plan:internal/fabriccli#tentedCodeStoreRefusal` -> `func tentedCodeStoreRefusal(cmd *cobra.Command) string`
-- `plan:internal/fabriccli#runMergeStepTented` -> `func runMergeStepTented(cmd *cobra.Command, loc *lymcwd.Location, step string, paths []string) error`
+- `internal/fabriccli#tentedCodeStoreRefusal`
+- `internal/fabriccli#runMergeStepTented`
 
 **Edit:**
 - `internal/fabriccli#addWeftVerbs`
