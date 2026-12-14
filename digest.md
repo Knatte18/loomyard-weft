@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T19:38:20Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T19:38:21Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## tenting-na-without-landlock
+
+- 12-14 19:38 run-start by ly:DOBBY: started the run's first pass
+- 12-14 17:22 board-write by ly:orch: changed T1 tenting-na-without-landlock: released, status draft → none
+- 12-14 17:22 board-write by ly:orch: changed T1 tenting-na-without-landlock: profile none → solid, recipe none → darn
+- 12-14 17:22 board-write by ly:orch: changed T1 tenting-na-without-landlock: depends_on, handle F2 → T1, kind note → task, status none → draft
+- 12-14 17:21 board-write by ly:orch: changed F2 tenting-na-without-landlock: body
+- 12-13 20:02 board-write by ly:orch: changed F2 tenting-na-without-landlock: depends_on
+- 12-13 20:02 board-write by ly:orch: created F2 tenting-na-without-landlock (note)
 
 ## hub-view-runs
 
@@ -66,15 +76,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 15:16 board-write by ly:orch: changed T10 farm-release-swap: depends_on
 - 12-14 13:48 board-write by ly:orch: changed T10 farm-release-swap: depends_on
 - 12-14 12:33 board-write by ly:orch: changed T10 farm-release-swap: depends_on
-
-## T1 tenting-na-without-landlock
-
-- 12-14 17:22 board-write by ly:orch: changed T1 tenting-na-without-landlock: released, status draft → none
-- 12-14 17:22 board-write by ly:orch: changed T1 tenting-na-without-landlock: profile none → solid, recipe none → darn
-- 12-14 17:22 board-write by ly:orch: changed T1 tenting-na-without-landlock: depends_on, handle F2 → T1, kind note → task, status none → draft
-- 12-14 17:21 board-write by ly:orch: changed F2 tenting-na-without-landlock: body
-- 12-13 20:02 board-write by ly:orch: changed F2 tenting-na-without-landlock: depends_on
-- 12-13 20:02 board-write by ly:orch: created F2 tenting-na-without-landlock (note)
 
 ## hub-view-now-followup-802cd0
 
