@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T19:58:10Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T19:58:25Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## E2 raddle-arras-only-when-needed
+## T4 raddle-arras-only-when-needed
 
+- 12-14 19:58 board-write by ly:triage: changed T4 raddle-arras-only-when-needed: handle E2 → T4, kind note → task, labels, profile none → light, recipe none → darn, status none → draft, because Triage of E2: a group of one note becomes a draft darn task with profile light; profiles label added since the arras default profile changes.
 - 12-14 19:58 board-write by ly:orch: created E2 raddle-arras-only-when-needed (note)
 
 ## T2 tent-records-git-via-broker
