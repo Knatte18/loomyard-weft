@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T11:04:37Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T11:04:39Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## F4 lym-peer-mesh
+
+- 12-14 11:04 board-write by ly:orch: changed F4 lym-peer-mesh: body
+- 12-14 09:36 board-write by ly:orch: created F4 lym-peer-mesh (note)
 
 ## E6 dobby-recurring-tasks
 
@@ -77,10 +82,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 09:37 board-write by ly:orch: changed T1 fabric-pull-spins-after-rev-list: profile none → solid, recipe none → darn
 - 12-14 09:37 board-write by ly:orch: changed T1 fabric-pull-spins-after-rev-list: depends_on, handle B1 → T1, kind note → task, status none → draft
 - 12-14 08:58 board-write by ly:orch: changed B1 fabric-pull-spins-after-rev-list: body, because operator chat 2026-12-14: cause read in replay.go, Bolt squash state, fix design
-
-## F4 lym-peer-mesh
-
-- 12-14 09:36 board-write by ly:orch: created F4 lym-peer-mesh (note)
 
 ## R2 area-trial-lyt
 
