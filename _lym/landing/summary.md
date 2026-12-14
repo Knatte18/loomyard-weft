@@ -1,35 +1,48 @@
-# Warn of a task body asking a gate call the gate refuses a run's agents
+# Warn when a task body asks its run for a whole run of the tmux tier
 
-A run's agents may not start a whole run of the tmux tier:
-under the `go` scoper, `lym gate test` refuses a run agent's call that lists tier 2 and names no package, with or without `--host farm`.
-A task whose body asked its run for such a call, such as `lym gate test --tier 2 --host farm ./...`, was filed without a word,
-and its run met the refusal only after it started, with no way to do the step as written.
+A task body could ask its run for a step the run's agents are never allowed to take,
+such as `lym gate test --tier 2 --host farm ./...`.
+Nothing said so when the task was written, and the refusal came only once the task had started.
 
-A board write that leaves a task whose body asks its run for such a call now warns, the same way it warns of a body naming cloning a hub or hub-wide config.
-The warning names each refused call and two ways forward:
-name the package or the one test whose run counts as the proof,
+`upsert`, `upsert-batch`, `merge` and `promote`, also through `lym board serve`, now add a `warning` naming such a call.
+They warn when the task is new, its body changed or it did not already warn of a gate call;
+a retitle or relabel of a task that keeps such a call is silent.
+The warning gives two ways forward: name the package or the one test whose run counts as the proof,
 or move the call into the steps the operator or the hub orch takes.
-It applies to `upsert`, `upsert-batch`, `merge`, `promote` and the tasks a split files, and to the board server's writes, since they share the write report.
+The filing of a Sketch's scoped tasks judges the calls too, but it notifies the run's parent instead.
+That notice can arrive after a filed task's run has started.
+
+Closes #455
 
 ## Design decisions
 
-- **The gate judges, not the board.**
-  `gatecli.RefusesRunAgentCall` parses a call's words with the `test` command's own flag set and runs the existing `tmuxTierRefusal` on the result,
-  so the warning cannot drift from the refusal: a flag's value such as `farm` in `--host farm` is not taken for a target,
-  and a hub under another scoper, or one whose tier 2 command takes no targets, gets no warning.
-  `boardengine` cannot import `gatecli`, which imports it, so the judge reaches the board through a new `Config.GateCallRefused` seam that `boardcli` fills.
-  `boardcli` loads the hub's gate config once, on the first judged call; a config that does not load is logged and judges no call, since the write goes on.
-- **A warning, not a refusal.**
-  The board already warns rather than refuses for the steps a run's session is refused, and the operator may still mean the call as their own step.
-- **What counts as a call.** Each `lym gate test` in the body is read up to the end of its code span or its line.
-  A call written in running prose with words after it may read those words as targets and stay silent; a call in a code span, the usual form, reads exactly.
-- `addedStepsWarnings` now takes the task's whole warning from one function, `Board.stepsWarning`, so the once-per-body-change rule covers both warnings alike.
-- One blank line in `internal/boardcli/cli.go` was dropped to make room for the seam's line, since that file's length may not grow.
+- The write is warned, never refused: the warning and its two ways forward are how the call is rerouted.
+  This matches how the board treats steps such as cloning a hub.
+- Only the tmux-tier refusal is judged, through the new `gatecli.RefusesRunAgentCall` over the hub's gate config.
+  It parses the call's words with the flags of `lym gate test`, so no second statement of the rule exists.
+  The board skill and doc comments speak of a call "the gate refuses a run's agents", which reads wider than this.
+- Notes, projects and done tasks never warn, and the hardener recipe's exemption for outside-run steps does not apply.
+- The outside-steps line and the gate-call line are judged separately,
+  so a task that already warned of one still warns when it newly names the other.
+- A call in a code span is read to the closing backtick, and one in a fenced block to the end of its line.
+  Continued lines are joined and `#` comments cut.
+  In running prose the call also ends at the first word that reads as prose.
+- A gate config that does not load is logged once and judges nothing; the write goes on.
+- The board seams that answer from the worktree layout move from `internal/boardcli/cli.go` to `layoutseams.go`.
 
-## Tests
+## Check by hand
 
-- `TestRefusesRunAgentCall` (gatecli) pins how words reach the refusal: a `--host` value and words after `--` are no target, a `--tier` list, the `=` form and `--upto` reach the tier, and words that do not parse refuse nothing.
-- `TestStepsWarningNamesAGateCallTheGateRefusesARun` (boardengine) drives the real `gatecli.RefusesRunAgentCall` through a board upsert: a whole-tier call in a task body warns with the exact text, while a call naming a package and a note are silent.
+- The raddle filing's board (`openHubBoard` in `internal/loomcli/raddlewiring.go`) now judges gate calls.
+  Check the wiring by reading it: no test covers it, and none covers the board CLI's.
+- Confirm that a warning, rather than a refused write, is enough for the refused call
+  (`refusedGateCallsWarning` in `internal/boardengine/outsidesteps.go`).
+- `plugins/ly/skills/board/SKILL.md` now names the gate-call warning and its ways forward; check the wording.
+- `addedStepsWarnings` in `internal/boardengine/outsidesteps.go` judges each warning kind on its own;
+  check that a kind new to an unchanged body is not silenced by the other.
+- The `Steps outside a run` section of `internal/boardengine/doc.go` now covers the gate-call warning; check the wording.
+- Check how `gateCallWords` in `internal/boardengine/outsidesteps.go` cuts a call written outside a code span.
+  A `<package>` or `$PKG` target in running prose ends the call there, so it can warn although a package is named.
+  Its list of value-taking flags, `gateValueFlags`, is kept by hand, and no test pins it to the command's flags.
 
 ## Merge danger
 
