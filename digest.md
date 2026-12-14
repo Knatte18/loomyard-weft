@@ -1,17 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T12:21:20Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T12:23:48Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## T2 hub-view
-
-- 12-14 12:21 board-write by ly:orch: changed T2 hub-view: released
-- 12-14 12:21 run-start by ly:DOBBY: started the run's first pass
-- 12-14 12:21 board-write by ly:orch: changed T2 hub-view: released, status draft → none, because operator 2026-12-14 agreed to build the hub view as one entry
-- 12-14 12:21 board-write by ly:orch: changed T9 dobby-recurring-tasks: depends_on; changed T14 dependency-await-board-lock: depends_on; changed T13 farm-tier1-cmd-lym-oom: depends_on; changed T15 followup-slug-over-limit: depends_on; changed T16 scoping-whole-tree-tier2: depends_on; changed T12 scoped-gates-miss-breaks: depends_on; changed T6 farm-rust-support: depends_on; changed T8 rust-gate-scope-narrowing: depends_on; created T2 hub-view (task); merged E2 hub-view-farm-state into hub-view; merged T5 all-hubs-view into hub-view; merged T11 gate-runs-view into hub-view, because operator 2026-12-14: one hub view from the GUI spec, with all-hubs, gate runs and farm state as parts of it
 
 ## fabric-pull-spins-after-rev-list
 
+- 12-14 12:23 settle by ly:AUTONOMY: started an answerer for question #8027 from ly:fabric-pull-spins-after-rev-list:fixer, because the answerer-start row gives lym the start at the run's level
 - 12-14 12:15 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-14 12:15 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
 - 12-14 12:15 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter ruling F7 (carries F4): accepted gap. The unbounded paged walk for local commits with no single outside first parent (a head sharing no history with origin, or two lines on distinct outside parents) stands, with no pre-lock split and no code change, as rulings arbiter-r1-df9c95 and parent-934ac2 in the decision record already state. The round is at the hard cap with no open BLOCKING finding and the live gate is not red. F8 (scope, MEDIUM) was fixed by the round-2 fixer in test-only commits 3363b2a38, a862ccf98 and 77cf9c700, which later rows' gates check.
@@ -30,6 +24,13 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 09:37 board-write by ly:orch: changed T1 fabric-pull-spins-after-rev-list: profile none → solid, recipe none → darn
 - 12-14 09:37 board-write by ly:orch: changed T1 fabric-pull-spins-after-rev-list: depends_on, handle B1 → T1, kind note → task, status none → draft
 - 12-14 08:58 board-write by ly:orch: changed B1 fabric-pull-spins-after-rev-list: body, because operator chat 2026-12-14: cause read in replay.go, Bolt squash state, fix design
+
+## T2 hub-view
+
+- 12-14 12:21 board-write by ly:orch: changed T2 hub-view: released
+- 12-14 12:21 run-start by ly:DOBBY: started the run's first pass
+- 12-14 12:21 board-write by ly:orch: changed T2 hub-view: released, status draft → none, because operator 2026-12-14 agreed to build the hub view as one entry
+- 12-14 12:21 board-write by ly:orch: changed T9 dobby-recurring-tasks: depends_on; changed T14 dependency-await-board-lock: depends_on; changed T13 farm-tier1-cmd-lym-oom: depends_on; changed T15 followup-slug-over-limit: depends_on; changed T16 scoping-whole-tree-tier2: depends_on; changed T12 scoped-gates-miss-breaks: depends_on; changed T6 farm-rust-support: depends_on; changed T8 rust-gate-scope-narrowing: depends_on; created T2 hub-view (task); merged E2 hub-view-farm-state into hub-view; merged T5 all-hubs-view into hub-view; merged T11 gate-runs-view into hub-view, because operator 2026-12-14: one hub view from the GUI spec, with all-hubs, gate runs and farm state as parts of it
 
 ## fork-audit-git-dir-probe
 
@@ -593,8 +594,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 14:55 board-write by ly:orch: changed T2 tent-git-writes-via-broker: released, status draft → none
 - 12-13 14:55 board-write by ly:orch: changed T2 tent-git-writes-via-broker: recipe none → motif
 - 12-13 14:55 board-write by ly:orch: changed T2 tent-git-writes-via-broker: depends_on, handle E4 → T2, kind note → task, status none → draft
-- 12-13 12:23 board-write by ly:orch: changed E4 tent-git-writes-via-broker: depends_on
-- 12-13 12:23 board-write by ly:orch: created E4 tent-git-writes-via-broker (note)
 
 ## triage-lone-note-at-once
 
