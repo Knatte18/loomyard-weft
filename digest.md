@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T16:44:33Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T16:45:04Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## rust-gate-plan-glyphs
@@ -851,6 +851,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-14 16:45 board-write by operator: changed T7 hub-view-actions: depends_on; changed T4 hub-view-now-followup-802cd0: depends_on; changed T6 viewcli-halt-seed-config-set: depends_on; removed T3 hub-view-now
 - 12-14 16:38 board-write by operator: changed T10 farm-release-swap: depends_on; changed T5 dev-lym-static-farm: depends_on; removed T2 lym-farm-serve
 - 12-14 16:31 settle by ly:triage: the triage agent settled its line: tasks made: `viewcli-halt-seed-config-set` (`viewcli-halt-seed-config-set`); notes skipped: none; notes waiting: none; notes gone: none, because The single note became draft darn task viewcli-halt-seed-config-set (profile light, no project); its seedHaltedRun is not yet on main and belongs to the unlanded task hub-view-now, so the orch should set depends_on to it.
 - 12-14 16:31 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
