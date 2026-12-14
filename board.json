@@ -214,24 +214,6 @@
       "triage_skip": "triage agent 2026-12-13: a user step the operator takes on the domain-user machine; it waits on another machine and never runs as a task."
     },
     {
-      "id": 2799,
-      "handle": "F1",
-      "slug": "harness-gap-survey-decisions",
-      "title": "Pick which harness gaps and which language the survey ranks to act on",
-      "kind": "note",
-      "labels": [
-        "feature"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "Operator picks from the harness gap survey ranked gaps and language choice",
-      "body": "The harness gap survey, `docs/research/harness-gap-survey.md`, ranks what lym lacks against OpenHands, Aider, Codex cloud, Claude Code's multi-agent features and Vibe Kanban.\nEach ranked gap becomes a note only once the operator picks it.\n\n## Settled\n\n- Language-server diagnostics in agent sessions: declined.\n  The operator tried language-server use with quarry and found only cost, no gain (2026-12-13),\n  and ruled out an LSP server on 2026-10-18 as one more daemon with one language per server\n  (`docs/research/quarry/tsa-quarry-2026-10-24/report.md`).\n- Language: Rust first, picked by the operator (2026-12-14); a task builds the row, and the quarry hub its grammars.\n- Reviewer comments on a PR: the PR-Review row already works a pull request's comments with the operator.\n  The open gap is only fetching them without the operator in the pane.\n\n## Still open\n\n1. A spend cap per run and per hub, with the running cost shown while a run works (about 500 to 800 lines).\n   Every run is on subscriptions, so a cap would guard quota rather than money.\n2. One view of every hub on a machine: running runs, halts and waits for the operator (about 600 to 1,000 lines).\n   The hub view the sampler task sketches may cover it.\n3. A loop detector inside a session (about 300 to 500 lines).\n   How often lym's sessions loop is unmeasured; a count from past transcripts comes first.\n4. A setup check verb for a new machine's prerequisites (about 300 to 500 lines),\n   or a helper that installs them; the operator has seen little use in a check alone.\n5. Recurring tasks the dobby files once each period, such as periodic upkeep (about 400 to 600 lines).\n\nThe report's \"Gaps not worth closing\" section lists the gaps it advises leaving, each with its reason, for the operator to confirm or overrule.\n",
-      "created": "2026-12-13T19:41:27Z",
-      "revised": "2026-12-14T10:54:29Z",
-      "filed_by": "harness-gap-survey"
-    },
-    {
       "id": 2800,
       "handle": "T2",
       "slug": "tent-prime-claude-settings-read",
@@ -360,9 +342,9 @@
       "depends_on": [],
       "isolated": false,
       "brief": "Every machine lym runs on can serve as a peer farm for machines it has approved, within limits it sets",
-      "body": "## Seen\n\nEach machine's lym stands alone today.\nA gate farm is a separate server, `lymfarm`, that a hub's machine pairs with once over SSH (`docs/gate-farm.md`):\nthe hub installs and starts it on the farm machine, and the farm dials back to the hub's listener.\nCreel already carries mail between machines (`\u003cmachine\u003e::\u003chub\u003e:\u003crole\u003e`),\nbut no machine can hand another machine work, such as a gate run, unless the other is a paired farm.\n\n## Idea\n\nLet the lym instances on the operator's machines know each other and trade work, the gate farm among it:\n\n- Every machine's `lym` can serve as a farm itself, so a farm such as Septim's is the `lym` binary running as a server,\n  ready to take work, rather than a separate `lymfarm` install.\n- Two machines work together only after each has approved the other, and each machine states what it accepts from a peer:\n  which kinds of work, such as gate tiers, which hubs or languages, and what limits on load.\n- A machine whose own runs are slow or held back can send every gate to a faster peer.\n  Example: develop LoomYard on OSL46, where Cortex XDR holds each new binary about 10 s and scans every file opened,\n  and run all its gates on Neve.\n\n## Open questions\n\n- Whether the peer link replaces the farm's SSH pairing or builds on it, and what keeps a peer's root off the host as the farm does now.\n- What a peer may run: gate tiers alone, or runs and agents too.\n- Which code may leave a machine: code from a machine with data under other rules,\n  such as OSL46's NORCE work, must never reach a peer that lacks the approval for it.\n  The operator keeps that call for each pair of machines.\n- Today's rule is no LoomYard development on OSL46; this would change it, and that is the operator's decision.\n",
+      "body": "## Seen\n\nA gate farm today is a separate server, `lymfarm`, that a hub's machine pairs with once over SSH (`docs/gate-farm.md`):\nthe hub installs and starts it on the farm machine, and the farm dials back to the hub's listener.\nCreel already carries mail between machines (`\u003cmachine\u003e::\u003chub\u003e:\u003crole\u003e`),\nbut only a paired farm takes work from another machine.\n\n## Idea\n\nThe same `lym` binary runs on each of the operator's machines, OSL46, Septim and Neve,\nand each can reach the others over SSH, so they trade data and run work for each other (operator, 2026-12-14):\n\n- Any machine can run another machine's gates; Septim takes gates first.\n- A machine can keep every gate off itself.\n  Example: develop LoomYard on OSL46, where Cortex XDR holds each new binary about 10 s and scans every file opened,\n  with every one of its gates running on Neve or Septim.\n- A farm such as Septim's is the `lym` binary serving, rather than a separate `lymfarm` install.\n- Two machines work together only after each has approved the other, and each states what it accepts from a peer:\n  which kinds of work, which hubs, and what limits on load.\n\nThe operator sees this as close to a cluster: it opens much, and much can go wrong in it.\n\n## Open questions\n\n- Whether the peer link replaces the farm's SSH pairing or builds on it,\n  and what keeps a peer's work off the host's user and root as the farm user does now.\n- What a peer may run: gate tiers alone, or runs and agents too.\n- Which code may leave a machine: code from a machine with data under other rules,\n  such as OSL46's NORCE work, must never reach a peer that lacks the approval for it.\n  The operator keeps that call for each pair of machines.\n- Today's rule is no LoomYard development on OSL46; this would change it, and that is the operator's decision.\n",
       "created": "2026-12-14T09:36:07Z",
-      "revised": "2026-12-14T09:36:07Z"
+      "revised": "2026-12-14T11:04:38Z"
     },
     {
       "id": 2809,
@@ -430,6 +412,44 @@
       "body": "## Seen\n\nEach hub has its own view, and nothing shows every hub on a machine at once.\n`docs/research/harness-gap-survey.md` ranks this gap second, at about 600 to 1,000 lines.\n\n## Idea\n\nOne view of every hub on the machine: their running runs, their halts and what waits for the operator.\nReaching hubs on other machines, as through Slack, is out of scope: it is harder, and a later step if at all (operator, 2026-12-14).\n",
       "created": "2026-12-14T11:04:35Z",
       "revised": "2026-12-14T11:04:35Z"
+    },
+    {
+      "id": 2812,
+      "handle": "E5",
+      "slug": "machine-setup-helper",
+      "title": "Help a new machine install what lym and its hubs need",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "cli",
+        "tools"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "Find and install missing prerequisites",
+      "body": "## Seen\n\nA new machine needs the programs lym and its hubs' languages use, and nothing in lym checks or installs them.\nThe farm's setup script installs a farm machine's packages, but a hub's own machine gets no such help.\n`docs/research/harness-gap-survey.md` ranks the gap at about 300 to 500 lines.\n\n## Idea\n\nA verb that finds what a new machine lacks for lym and its hubs and helps install it, not only reports it:\nthe operator sees little use in a check alone (operator, 2026-12-14).\n",
+      "created": "2026-12-14T11:04:36Z",
+      "revised": "2026-12-14T11:04:36Z"
+    },
+    {
+      "id": 2813,
+      "handle": "E6",
+      "slug": "dobby-recurring-tasks",
+      "title": "Let the dobby file a recurring task each period",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "dobby",
+        "board"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "Support only, no recurring task filed",
+      "body": "## Seen\n\nThe dobby files no task on a schedule; the board-tidy agent runs now and then, but no other upkeep recurs.\n`docs/research/harness-gap-survey.md` ranks the gap at about 400 to 600 lines.\n\n## Idea\n\nLet a hub define a recurring task that the dobby files once each period, such as weekly upkeep.\nBuild the support only: file no recurring task with it (operator, 2026-12-14).\n",
+      "created": "2026-12-14T11:04:37Z",
+      "revised": "2026-12-14T11:04:37Z"
     }
   ],
   "prime_owner": "neve",
