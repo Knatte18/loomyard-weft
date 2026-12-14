@@ -1,0 +1,17 @@
+{
+  "slug": "hub-view-frame",
+  "handle": "",
+  "title": "",
+  "recipe": "arras",
+  "parent_branch": "main",
+  "landing_commit": "0cfa0a248ba28a297a8fa090637fb404db10e858",
+  "landing_time": "2026-12-14T15:27:53Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
