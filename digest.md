@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T17:21:50Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T17:21:54Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## F2 tenting-na-without-landlock
+
+- 12-14 17:21 board-write by ly:orch: changed F2 tenting-na-without-landlock: body
+- 12-13 20:02 board-write by ly:orch: changed F2 tenting-na-without-landlock: depends_on
+- 12-13 20:02 board-write by ly:orch: created F2 tenting-na-without-landlock (note)
 
 ## farm-release-swap
 
@@ -691,11 +697,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 19:50 run-start by ly:DOBBY: started the run's first pass
 - 12-13 19:50 board-write by ly:orch: changed T1 farm-tier2-after-throttle: released, status draft → none
 - 12-13 19:50 board-write by ly:orch: created T1 farm-tier2-after-throttle (task)
-
-## F2 tenting-na-without-landlock
-
-- 12-13 20:02 board-write by ly:orch: changed F2 tenting-na-without-landlock: depends_on
-- 12-13 20:02 board-write by ly:orch: created F2 tenting-na-without-landlock (note)
 
 ## triage-agent-bundle-title
 
