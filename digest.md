@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T15:22:02Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T15:23:56Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T4 user-note-only-when-actionable
+
+- 12-14 15:23 board-write by ly:orch: created T4 user-note-only-when-actionable (task)
 
 ## scoping-whole-tree-tier2
 
