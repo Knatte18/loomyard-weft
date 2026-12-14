@@ -1,6 +1,6 @@
 # Build the interactive hub view the GUI spec draws
 
-`hub-view` · Task · sketch, board, orch, gate, farm · starting · Worktree-Create
+`hub-view` · Task · sketch, board, orch, gate, farm · starting · Seed-Child
 
 Decision record: [Sketch](decision-hub-view.md)
 
