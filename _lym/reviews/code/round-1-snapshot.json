@@ -1,0 +1,11 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "bcf2c447ae309f0a990a5d3c577c8047917882f5",
+  "added_decisions": [
+    {
+      "title": "Formatters leave testdata fixtures alone",
+      "digest": "70be5c217934b73c3f52783c0e1a92846fb0761775bf9a9807dce12cbaa18da5"
+    }
+  ]
+}
