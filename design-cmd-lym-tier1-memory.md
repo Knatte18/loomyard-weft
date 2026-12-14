@@ -1,6 +1,6 @@
 # Bring the cmd/lym tier1 test binary under the farm memory limit
 
-`cmd-lym-tier1-memory` · Task · enhancement, gate, farm · landing · Finalize
+`cmd-lym-tier1-memory` · Task · enhancement, gate, farm · done
 
 ## Problem
 
