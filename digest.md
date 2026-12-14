@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T15:33:57Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T15:33:58Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T2 lym-farm-serve
+
+- 12-14 15:33 board-write by ly:orch: changed T2 lym-farm-serve: released, status draft → none
+- 12-14 15:33 board-write by ly:orch: changed T2 lym-farm-serve: depends_on
+- 12-14 15:33 board-write by ly:orch: created T2 lym-farm-serve (task)
 
 ## T10 farm-release-swap
 
@@ -10,11 +16,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 15:16 board-write by ly:orch: changed T10 farm-release-swap: depends_on
 - 12-14 13:48 board-write by ly:orch: changed T10 farm-release-swap: depends_on
 - 12-14 12:33 board-write by ly:orch: changed T10 farm-release-swap: depends_on
-
-## T2 lym-farm-serve
-
-- 12-14 15:33 board-write by ly:orch: changed T2 lym-farm-serve: depends_on
-- 12-14 15:33 board-write by ly:orch: created T2 lym-farm-serve (task)
 
 ## F4 lym-peer-mesh
 
