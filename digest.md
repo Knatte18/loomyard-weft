@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T12:33:40Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T12:39:08Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## farm-two-machine-builds
@@ -839,9 +839,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-13 13:03 landing by ly:DOBBY: gate-format-switch: landed as f2dd1e5e410b
 - 12-13 12:40 settle by ly:orch: decision add: Remove the lym loom fmt verb, because Operator, 2026-12-13: the verb is a leftover. Agents were once told to run it before a gate; since 1ab8c53b5 lym formats by itself and no stencil names it, it formats Go alone, and it sits under loom, which is not where formatting belongs.
-- 12-13 12:36 run-start by ly:DOBBY: started the run's first pass
-- 12-13 12:36 board-write by ly:orch: changed T8 gate-format-switch: released, status draft → none
-- 12-13 12:36 board-write by ly:orch: created T8 gate-format-switch (task)
 
 ## farm-socket-peer-checks
 
@@ -855,12 +852,9 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-13 12:50 landing by ly:DOBBY: piecer-verdict-yaml-unread: landed as 03c507f52a0f
 
-## pusher-hangs-after-wake
-
-- 12-13 12:33 landing by ly:DOBBY: pusher-hangs-after-wake: landed as 91921b36553e
-
 ## Events with no entry
 
+- 12-14 12:39 board-write by operator: changed R2 area-trial-lyt: depends_on; changed F2 tenting-na-without-landlock: depends_on; changed F1 tent-records-git-via-broker: depends_on; changed T10 farm-release-swap: depends_on; removed T7 tent-git-grants-drop
 - 12-14 12:33 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `release-trust-hand-steps`; notes waiting: none; notes gone: none, because U1 is an operator-only step of type user that carries depends_on release-sign-install, so it joins no group and no task was made; I set triage_skip on it because it needs manual operator input on other machines.
 - 12-14 12:32 board-write by operator: changed T13 farm-tier1-cmd-lym-oom: depends_on; changed T16 scoping-whole-tree-tier2: depends_on; changed T12 scoped-gates-miss-breaks: depends_on; changed T6 farm-rust-support: depends_on; changed T8 rust-gate-scope-narrowing: depends_on; created T5 release-sign-install (task); created T10 farm-release-swap (task)
 - 12-14 12:24 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
