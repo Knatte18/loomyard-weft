@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T12:21:16Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T12:21:17Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T2 hub-view
+## hub-view
 
+- 12-14 12:21 run-start by ly:DOBBY: started the run's first pass
 - 12-14 12:21 board-write by ly:orch: changed T2 hub-view: released, status draft → none, because operator 2026-12-14 agreed to build the hub view as one entry
 - 12-14 12:21 board-write by ly:orch: changed T9 dobby-recurring-tasks: depends_on; changed T14 dependency-await-board-lock: depends_on; changed T13 farm-tier1-cmd-lym-oom: depends_on; changed T15 followup-slug-over-limit: depends_on; changed T16 scoping-whole-tree-tier2: depends_on; changed T12 scoped-gates-miss-breaks: depends_on; changed T6 farm-rust-support: depends_on; changed T8 rust-gate-scope-narrowing: depends_on; created T2 hub-view (task); merged E2 hub-view-farm-state into hub-view; merged T5 all-hubs-view into hub-view; merged T11 gate-runs-view into hub-view, because operator 2026-12-14: one hub view from the GUI spec, with all-hubs, gate runs and farm state as parts of it
 
