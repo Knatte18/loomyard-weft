@@ -6589,3 +6589,4 @@
 {"time":"2026-12-14T10:54:04.276459709Z","id":"e7619dc343c1cba0","machine":"neve","actor":"ly:orch","handle":"T3","slug":"lang-rust-row","kind":"board-write","what":"changed T3 lang-rust-row: released, status draft → none","why":""}
 {"time":"2026-12-14T10:54:04.657830484Z","id":"5e77d68bb7f0bcba","machine":"neve","actor":"ly:DOBBY","slug":"lang-rust-row","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-14T10:54:05.447099034Z","id":"28eb1011a1078fce","machine":"neve","actor":"ly:orch","handle":"E3","slug":"triage-drop-immediate","kind":"board-write","what":"created E3 triage-drop-immediate (note)","why":""}
+{"time":"2026-12-14T10:54:21.413014321Z","id":"0ca3bce2905a98d8","machine":"neve","actor":"ly:DOBBY","slug":"lang-rust-row","kind":"run-start","what":"started the run's first pass","why":""}

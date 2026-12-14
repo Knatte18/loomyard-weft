@@ -1,17 +1,18 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T10:54:05Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T10:54:21Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## E3 triage-drop-immediate
-
-- 12-14 10:54 board-write by ly:orch: created E3 triage-drop-immediate (note)
 
 ## lang-rust-row
 
 - 12-14 10:54 run-start by ly:DOBBY: started the run's first pass
+- 12-14 10:54 run-start by ly:DOBBY: started the run's first pass
 - 12-14 10:54 board-write by ly:orch: changed T3 lang-rust-row: released, status draft → none
 - 12-14 10:54 board-write by ly:orch: created T3 lang-rust-row (task), because operator 2026-12-14 picked Rust from the harness gap survey
+
+## E3 triage-drop-immediate
+
+- 12-14 10:54 board-write by ly:orch: created E3 triage-drop-immediate (note)
 
 ## gui-sketches
 
