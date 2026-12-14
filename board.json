@@ -401,6 +401,28 @@
       "revised": "2026-12-14T20:01:25Z",
       "released": "2026-12-14T19:59:25Z",
       "profile": "light"
+    },
+    {
+      "id": 2854,
+      "handle": "T7",
+      "slug": "harness-cost-bench",
+      "title": "Compare a darn light run with one plain Claude session on the same two tasks",
+      "kind": "task",
+      "labels": [
+        "research",
+        "loom",
+        "report"
+      ],
+      "issues": [],
+      "recipe": "darn",
+      "depends_on": [],
+      "isolated": false,
+      "brief": "Cost and caught findings per arm, two landed darn light tasks re-done by one unreviewed session",
+      "body": "## Question\n\nHow much does a darn run with profile `light` cost per landed change, against one plain Claude session doing the same task with no review,\nand what does darn's review catch that the plain session leaves in?\n`lym report cost --since 2026-12-13` puts the writer at about 19% of a run's spend, review and fixes at about 27%.\n\n## Inputs\n\nTwo tasks that already landed as darn with profile `light` since 2026-12-13, chosen by the writer:\neach between 100 and 600 changed lines, each in a different package, both with at least one Code-Review finding taken.\nTheir landed runs are the darn arm; their cost comes from their usage records and is not run again.\n\n## Plain arm\n\nFor each input, the writer:\n\n1. Creates a bench worktree from the task's worktree with `lym fabric add`, reset to the input's parent commit on `main`.\n2. Starts one subagent through the Agent tool, model `opus`, effort `medium`, with the input's board body as its only brief,\n   working in the bench worktree, with no review, no plan and no gate before it says done.\n3. Records the subagent's token use and dollar cost from its session record.\n4. Runs `lym gate test --upto 2` on the bench worktree's changed packages, and compares its diff with the landed commit.\n\nCap: two inputs, one plain run each, one model and effort as above, no repeats.\nThe writer runs everything from its own pane; it lifts no standing rule.\n\n## Report\n\nA committed report under `docs/research/` with, for each input:\ndollars and tokens of each arm, changed lines of each, the gate result of the plain arm,\nand each Code-Review finding the darn run took, marked as present or absent in the plain arm's diff.\nEnd with the cost per landed line of each arm and what darn's review bought for the difference.\n",
+      "status": "draft",
+      "created": "2026-12-14T20:06:51Z",
+      "revised": "2026-12-14T20:06:51Z",
+      "profile": "research"
     }
   ],
   "prime_owner": "neve",
