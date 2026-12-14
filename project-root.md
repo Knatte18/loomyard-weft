@@ -10,11 +10,11 @@ Autonomy **full** · Triage cadence _batch_ (default) · Triage types **bug,enha
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
 
-## Ready (1)
+## Running (1)
 
-| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | **Add a Rust language row that runs on this machine**<br>• Rust row, nextest JUnit counter and rustfmt, whole scope; farm and glyphs later | [`lang-rust-row`](design-lang-rust-row.md) | darn · solid |  | 1 |  | 0m<br>0m | gate, lenses, docs |
+| T3 | **Add a Rust language row that runs on this machine**<br>• Rust row, nextest JUnit counter and rustfmt, whole scope; farm and glyphs later | [`lang-rust-row`](design-lang-rust-row.md) | darn · solid | starting · Worktree-Create | neve |  | 0m<br>0m | gate, lenses, docs |
 
 ## Layer A (1)
 
@@ -53,5 +53,5 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| F1 |  | **Pick which harness gaps and which language the survey ranks to act on**<br>• Operator picks from the harness gap survey ranked gaps and language choice | [`harness-gap-survey-decisions`](design-harness-gap-survey-decisions.md) |  | 15h<br>14h |  |
+| F1 |  | **Pick which harness gaps and which language the survey ranks to act on**<br>• Operator picks from the harness gap survey ranked gaps and language choice | [`harness-gap-survey-decisions`](design-harness-gap-survey-decisions.md) |  | 15h<br>0m |  |
 | F4 |  | **Let approved lym machines trade work, the gate farm among it**<br>• Every machine lym runs on can serve as a peer farm for machines it has approved, within limits it sets | [`lym-peer-mesh`](design-lym-peer-mesh.md) |  | 1h<br>1h | farm, creel |

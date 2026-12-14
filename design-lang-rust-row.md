@@ -1,6 +1,6 @@
 # Add a Rust language row that runs on this machine
 
-`lang-rust-row` · Task · enhancement, gate, lenses, docs
+`lang-rust-row` · Task · enhancement, gate, lenses, docs · starting · Worktree-Create
 
 ## Aim
 
