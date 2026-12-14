@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-12-14T16:22:09Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/rust-gate-plan-glyphs/_lym/landing/summary.md",
+      "at": "2026-12-14T16:31:23Z",
+      "started_at": "2026-12-14T16:22:09Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-14T16:28:46.938423993Z",
+          "end": "2026-12-14T16:28:46.953776679Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-14T16:28:47.004689576Z",
+          "end": "2026-12-14T16:31:22.32266533Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-14T16:31:22.386725338Z",
+          "end": "2026-12-14T16:31:22.389599904Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-14T16:31:22.442558017Z",
+          "end": "2026-12-14T16:31:22.570851907Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-14T16:31:22.630138476Z",
+          "end": "2026-12-14T16:31:22.63029563Z"
+        }
+      ]
     }
   ],
   "product": {
