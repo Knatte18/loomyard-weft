@@ -1,0 +1,9 @@
+---
+round: 2
+focus:
+  - "Config meaning change: `waitsForItsFiler` in internal/dobbyengine/triage.go holds a filer's notes under `beam.triage_cadence: immediate`, and `beam.triage_batch_min` bounds that wait. Does the diff meet PATTERN-config-layers for this, with a reinterpretation registered in internal/configreg/configreg.go that reaches every place the value can be set (hub beam.yaml, a worktree's own files, board entries' run_settings) and names a way forward? Do the Merge danger lines in _lym/landing/summary.md and its statement about config reinterpretation match what ships?"
+  - "The reported wait: an intake note filed at 2026-12-14T08:57:53Z, with the intake agent concluding at 08:58:24Z and the first triage line at 09:37:47Z (prime log loomyard/.lym/beam/dobby.log). Does the diff or its commits name what held that note, with a Root-Cause trailer, and does the change remove that cause? Candidates to check are the held set in advanceTriage, a ParentBeam placing the note under a beam's dobby, and a chain read marking the note ChainUnread."
+  - "Failure path: in internal/dobbyengine/triage.go, `triageStep` calls `markIntakeFiled`, which reads the prime's intake record. What happens in each dobby to the triage line, the sweep, the tick record and later-held notes when that read fails?"
+  - "Which notes wait and when they are released: `FiledByRun` in internal/beamcli/dobbytriage.go and `filingRunsInFlight` (including a filed_by naming a beam, or a run whose records do not read), and intake-filed notes held by a beam's dobby in internal/dobbyengine/intake.go when only the prime's state gets `LineOwed`."
+  - "Agreement of the texts with the code on the filer wait under `immediate` and `batch`: contracts/orchrole/role-triage.md, docs/overview.md, README.md, and the `TriageSetting.BatchMin` doc in internal/dobbyengine/triagesetting.go."
+---
