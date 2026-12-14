@@ -1,6 +1,6 @@
 # Log where a placed window ended
 
-`kwinplace-log-placed-outcome` · Task · enhancement, termwindow
+`kwinplace-log-placed-outcome` · Task · enhancement, termwindow · starting · Worktree-Create
 
 ## Seen
 
