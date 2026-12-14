@@ -104,3 +104,10 @@ A5 reads the pull-request facts from the run's records through `internal/landing
   and none of the free holder, the other hub's farm run, the 30-hour run or the carried record.
 - D7: a tier0 test of the progress rendering shows a bar at elapsed over expected, a full amber bar with the overrun past it, elapsed alone with no expected time, and the wait for a waiting run.
 - D11: a tier0 test renders an A5 item from a `landingshed` pull-request record in a test hub with no GitHub client reachable, so the read makes no GitHub call.
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-802cd0 -->
+- Ruled by arbiter on 2026-12-14, on finding F6, at round 1 at Code-Bouncer of run hub-view-now: Accept the split coverage (a): landingshed's TestReadPullRequestFacts over records pullrequest.WriteRecord writes, plus hubview's TestInboxPanel rendering the A5 item, together meet D11's A5 criterion; no viewcli test seeds a pull-request record, since PATTERN-github-auth bars a writer serving viewcli.
+  Follow-up work outside the run, filed as the board note hub-view-now-followup-802cd0 (Test viewcli's A5 pull-request read end to end).
+<!-- /lym:ruling arbiter-r1-802cd0 -->
