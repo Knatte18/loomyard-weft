@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T15:49:04Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T15:49:11Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T19 cmd-lym-tier1-memory
+## cmd-lym-tier1-memory
 
+- 12-14 15:49 landing by ly:DOBBY: cmd-lym-tier1-memory: landed as 139d6325b6fa
 - 12-14 15:49 board-write by operator: removed T19 cmd-lym-tier1-memory
 - 12-14 15:14 run-start by ly:DOBBY: started the run's first pass
 - 12-14 14:06 board-write by ly:orch: changed T19 cmd-lym-tier1-memory: released, status draft → none
