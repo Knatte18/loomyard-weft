@@ -545,6 +545,49 @@
       "body": "Imported from [issue #459](https://github.com/Knatte18/loomyard/issues/459).\n\n**What happened.** \"The card gates also run no tier2, so card 17's test needed a separate `--tier 2 --host local` run.\"\n\n**Why it is abnormal.** A card whose own test is tier2 passes its card gate without that test ever running, unless the agent thinks to run it separately.\n\n**What to do.** Have the card gate run the tier2 tests a card adds or changes, or report that they were not run.\n\nProvenance: tent-git-host-runs/weaver-13-broker-run-host-kinds-a1.md\n",
       "created": "2026-12-14T11:46:21Z",
       "revised": "2026-12-14T11:46:21Z"
+    },
+    {
+      "id": 2821,
+      "handle": "B3",
+      "slug": "farm-gate-skips-pass",
+      "title": "Farm gate passes while tests skip for missing host capabilities",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "farm",
+        "gate"
+      ],
+      "issues": [
+        458
+      ],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "Imported from [issue #458](https://github.com/Knatte18/loomyard/issues/458).\n\n**What happened.** Tests a task turned on do not run on the farm host, and the gate still passes.\n\n- \"The farm machine also lacks the Landlock ABI, so the host git tests this task turns on skip there without failing the run.\"\n- A card's tier2 test needed `--tier 2 --host local`, because \"on the farm host it skips, because tenter cannot write its approval store there.\"\n\n**Why it is abnormal.** A green farm gate reads as the tests having passed when they never ran.\n\n**What to do.** Have the farm gate report or fail on tests skipped for a missing host capability, or route packages that need Landlock or a writable tenter approval store to a host that has them.\n\nProvenance: tent-git-host-runs/burler-code-r1.md, tent-git-host-runs/weaver-13-broker-run-host-kinds-a1.md\n",
+      "created": "2026-12-14T11:46:26Z",
+      "revised": "2026-12-14T11:46:26Z"
+    },
+    {
+      "id": 2822,
+      "handle": "B4",
+      "slug": "farm-tier1-cmd-lym-oom",
+      "title": "Farm tier1 gate kills the cmd/lym test binary at the memory limit",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "farm",
+        "gate",
+        "dotnet"
+      ],
+      "issues": [
+        457
+      ],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "Imported from [issue #457](https://github.com/Knatte18/loomyard/issues/457).\n\n**What happened.** \"The tier1 gate on the farm twice killed the `cmd/lym` test binary at the 4096 MB memory limit while the C# fixture compile ran.\"\n\"The same tree passed with `--host local`.\"\n\n**Why it is abnormal.** The same tree gets a different gate verdict by host, and the farm failure says nothing about the change under test.\n\n**What to do.** Find why the `cmd/lym` tier1 binary exceeds the limit on the farm during the C# fixture compile, then raise the farm limit for it or bound the compile's memory.\n\nProvenance: tent-git-host-runs/burler-code-r1.md\n",
+      "created": "2026-12-14T11:46:30Z",
+      "revised": "2026-12-14T11:46:30Z"
     }
   ],
   "prime_owner": "neve",
