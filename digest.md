@@ -3,8 +3,9 @@
 The important events of the 24 hours up to 2026-12-14T20:06:53Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T7 harness-cost-bench
+## harness-cost-bench
 
+- 12-14 20:06 run-start by ly:DOBBY: started the run's first pass
 - 12-14 20:06 board-write by ly:orch: changed T7 harness-cost-bench: released, status draft → none
 - 12-14 20:06 board-write by ly:orch: created T7 harness-cost-bench (task)
 
