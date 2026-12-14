@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## fabric-pull-spins-after-rev-list
 
+- 12-14 12:15 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-14 12:15 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
 - 12-14 12:15 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter ruling F7 (carries F4): accepted gap. The unbounded paged walk for local commits with no single outside first parent (a head sharing no history with origin, or two lines on distinct outside parents) stands, with no pre-lock split and no code change, as rulings arbiter-r1-df9c95 and parent-934ac2 in the decision record already state. The round is at the hard cap with no open BLOCKING finding and the live gate is not red. F8 (scope, MEDIUM) was fixed by the round-2 fixer in test-only commits 3363b2a38, a862ccf98 and 77cf9c700, which later rows' gates check.
 - 12-14 12:00 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
