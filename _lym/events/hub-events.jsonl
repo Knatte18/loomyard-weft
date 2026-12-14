@@ -6823,3 +6823,4 @@
 {"time":"2026-12-14T12:39:14.323450385Z","id":"384991c93d3a3dd1","machine":"neve","actor":"ly:DOBBY","slug":"tent-git-grants-drop","kind":"landing","what":"tent-git-grants-drop: landed as 38da69d6aaea","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
 {"time":"2026-12-14T12:40:21.289922922Z","id":"9fc826b76ef06726","machine":"neve","actor":"ly:board-tidy","handle":"R2","slug":"area-trial-lyt","kind":"board-write","what":"changed R2 area-trial-lyt: body","why":""}
 {"time":"2026-12-14T12:40:23.004239857Z","id":"1556ff75f0f55da0","machine":"neve","actor":"ly:board-tidy","handle":"F2","slug":"tenting-na-without-landlock","kind":"board-write","what":"changed F2 tenting-na-without-landlock: body","why":""}
+{"time":"2026-12-14T12:40:24.472027556Z","id":"e62700a8cb4553aa","machine":"neve","actor":"ly:board-tidy","handle":"F4","slug":"lym-peer-mesh","kind":"board-write","what":"changed F4 lym-peer-mesh: body","why":""}
