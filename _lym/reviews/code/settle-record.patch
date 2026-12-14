@@ -1,0 +1,269 @@
+diff --git a/PATTERN.md b/PATTERN.md
+index 6cf3a735f..4e6a6e145 100644
+--- a/PATTERN.md
++++ b/PATTERN.md
+@@ -56,7 +56,7 @@
+ - `PATTERN-stencil-ownership` — Reading or writing a prompt, spec or stencil: read at call time via `stencilstore`; one engine's wording only in its engine blocks, rendered for the launch's engine; a spawned role's stencil renders the parent and edit directives. (test) — [background](pattern/PATTERN-stencil-ownership.md)
+ - `PATTERN-heddle-instructions` — Rendering or writing agent instructions: heddle entries only via `heddleengine`; lym's own instructions in its code, stencils, specs or heddle's shipped layer; each instruction placed by heddle's placement rules. — [background](pattern/PATTERN-heddle-instructions.md)
+ - `PATTERN-reed-panes` — Spawning an agent or touching its pane: an interactive tmux session through reed, never headless; text typed only via guarded paths; the wait mark is display only. (test) — [background](pattern/PATTERN-reed-panes.md)
+-- `PATTERN-agent-addressing` — Naming or messaging an agent: names only via `internal/agentname`; only through creel; across hubs with the sender confirmed, across machines orch to orch via the Slack relay; authority only for a trusted hub's or approved machine's orch; never tented to untented. (test) — [background](pattern/PATTERN-agent-addressing.md)
++- `PATTERN-agent-addressing` — Naming or messaging an agent: names only via `internal/agentname`; only through creel; across hubs sender-confirmed, across machines orch to orch via Slack relay; authority only for a trusted hub's or approved machine's orch; never tented to untented but mail to own hub's orch. (test) — [background](pattern/PATTERN-agent-addressing.md)
+ - `PATTERN-shuttle-provider-seam` — Touching a provider or shuttle run: specifics only under `internal/shuttleengine/<engine>`, model-specs via `NewModelChoice`, a spec's prompt rendered for its launch's engine, a strand stopped via the stop verb, a negative finish after `allOutputFilesExist`. (test) — [background](pattern/PATTERN-shuttle-provider-seam.md)
+ - `PATTERN-engine-parity` — Launching a role on an engine: the session gets every skill, standing passage, instruction file, guard, hook and directive a session of that role gets on another engine, through its own channel; each engine's launch manifest is compared by test. (test) — [background](pattern/PATTERN-engine-parity.md)
+ - `PATTERN-shell-guard-table` — Guarding a shell command or building a pane-shell string: only `internal/shellguard`'s table, every engine rendering every row, and `internal/shell`, importing only stdlib.
+@@ -64,7 +64,7 @@
+ ## Processes and waits
+ 
+ - `PATTERN-child-processes` — Starting or ending a process: logged via `internal/logger`; its starter waits on it, bar a double fork's middle; a run's processes register in and end only via `internal/runproc`, orphans via `EndProcess`; lym named via `selfexec.LymBinary`. — [background](pattern/PATTERN-child-processes.md)
+-- `PATTERN-tent-exits` — Reaching outside from a tent: network only via tenter's proxy, routes holding credentials; no lym credential readable but one an older lym writes mid-session; Slack within creel's daily budget, no mail to untented strands; no GitHub write but the host's `webster-reset` push. (test) — [background](pattern/PATTERN-tent-exits.md)
++- `PATTERN-tent-exits` — Reaching out of a tent: network only via tenter's proxy, routes holding tokens; no lym credential readable bar an older lym's mid-session write; Slack within creel's daily budget, no mail to untented strands but own hub's orch; no GitHub write but the host's `webster-reset` push. (test) — [background](pattern/PATTERN-tent-exits.md)
+ - `PATTERN-strand-broker` — Reaching reed's tmux server or code-store git from a tent: via creel's broker, for the caller its pane's identity record names; no keys or command line, caller text only in typed git and merge fields; a tent reaching a tmux socket or writing its guard directories is refused. (test) — [background](pattern/PATTERN-strand-broker.md)
+ - `PATTERN-daemon-wakeups` — Waiting: an unbounded wait wakes at most once a second and backs off while idle; a wait an agent blocks on takes its cap from the keep-warm resolver. (test) — [background](pattern/PATTERN-daemon-wakeups.md)
+ 
+diff --git a/docs/overview.md b/docs/overview.md
+index becc91b19..7f27ba275 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -833,7 +833,7 @@ User-facing modules each get one `lym <module>` namespace:
+   Its trusted routes hold the credentials, and none allows a GitHub write.
+   lym's tokens live in `lym-credentials` under its per-user state directory, which no tent may read, and a start whose tent can read it is refused.
+   A tented process sends its GitHub API calls to the policy's route and holds no token.
+-  A tented strand's mail to an untented strand is refused by creel, and its Slack posts spend creel's daily byte budget.
++  A tented strand's mail to an untented strand is refused by creel, bar mail to an orch of its own hub, and its Slack posts spend creel's daily byte budget.
+   `lym shuttle run --advisor <model>` gives that one run Claude Code's advisor tool with the named model, an alias such as `opus` or a full model id;
+   no lym config key sets an advisor, and the codex engine refuses one.
+   A launch spec's context cap bounds the session's context in tokens:
+@@ -1200,6 +1200,7 @@ User-facing modules each get one `lym <module>` namespace:
+   The daemon refuses a post, reply, inject or forward from a tented strand to an untented one, in a hub,
+   and a post or reply across hubs and across machines,
+   and a tented strand's Slack posts spend `creel.tented_slack_daily_bytes` a day.
++  In a hub, a post, reply or forward to an orch of the sender's own hub passes.
+   A post that expects a reply (`post --expect-reply`, or `--wait-reply`) is chased when its holder read it and did not answer:
+   two content-free `CREEL` chases a quarter of an hour of the holder's running time apart, then a journaled `unanswered` outcome that answers a waiting `--wait-reply` and, for a sender that will read it, a notice.
+   Notices and the orch's typed lines go through creel: batten, loom, burler, webster and hibernate post their notices as mail to the orch strand, signed as their own program.
+diff --git a/internal/creelengine/doc.go b/internal/creelengine/doc.go
+index 91dbfef73..6f6171fab 100644
+--- a/internal/creelengine/doc.go
++++ b/internal/creelengine/doc.go
+@@ -92,6 +92,8 @@
+ //
+ // creel carries no mail from a tented sender to an untented strand.
+ // In one hub a post, reply, inject or forward is refused at once, naming the relaunch under tenter as the way forward.
++// A post, reply or forward to an orch of the hub is outside the rule, since the orch runs unconfined by design;
++// an inject into it is not, and the refusal of a text inject into it names posting the text as mail instead.
+ // A strand's remote-control command into its own session is outside the rule.
+ // Mail to one of the hub's programs is outside the rule.
+ // Across hubs the outbound message carries the sender's tenting, which the confirm checks with the rest of the tuple.
+diff --git a/internal/creelengine/forward.go b/internal/creelengine/forward.go
+index 358ea5084..017dfda45 100644
+--- a/internal/creelengine/forward.go
++++ b/internal/creelengine/forward.go
+@@ -8,12 +8,12 @@ import "fmt"
+ // The holder changes, From stays, and the caller joins the message's path.
+ // A message from another hub or machine is forwarded only to a strand of this hub.
+ // A receiver that is a name of another machine is refused.
+-// So is a tented caller's forward to an untented strand, whoever wrote the message.
++// So is a tented caller's forward to an untented strand other than an orch of this hub, whoever wrote the message.
+ func (s *Store) Forward(sender Sender, id int64, receiver string) error {
+ 	if err := refuseMachineAddress(receiver, "forward"); err != nil {
+ 		return err
+ 	}
+-	if err := s.refuseTentedReceiver(sender, receiver); err != nil {
++	if err := s.refuseTentedMail(sender, receiver); err != nil {
+ 		return err
+ 	}
+ 	strands, err := s.readStrands()
+diff --git a/internal/creelengine/tenting.go b/internal/creelengine/tenting.go
+index 3eef3db6a..8f0e47051 100644
+--- a/internal/creelengine/tenting.go
++++ b/internal/creelengine/tenting.go
+@@ -1,5 +1,5 @@
+ // tenting.go judges whether a sender or a receiver of mail runs inside a tent.
+-// It refuses mail from a tented sender to an untented strand.
++// It refuses mail from a tented sender to an untented strand other than an orch of the hub.
+ // It holds the body bytes a hub's tented senders post to Slack to a daily budget.
+ 
+ package creelengine
+@@ -146,7 +146,8 @@ func (s *Store) relaunchWayForward(receiver string) string {
+ 
+ // refuseTentedReceiver refuses mail from a tented sender to receiver when receiver is an untented strand of this hub.
+ // A program of the hub is no strand, so mail to it passes.
+-func (s *Store) refuseTentedReceiver(sender Sender, receiver string) error {
++// wayForward words what the refusal tells the sender to do about receiver.
++func (s *Store) refuseTentedReceiver(sender Sender, receiver string, wayForward func(receiver string) string) error {
+ 	if !sender.Tented {
+ 		return nil
+ 	}
+@@ -158,17 +159,50 @@ func (s *Store) refuseTentedReceiver(sender Sender, receiver string) error {
+ 		return nil
+ 	}
+ 	return fmt.Errorf("creel: %s runs inside a tent and %s does not, and creel carries no mail from a tented sender to an untented strand; nothing was posted; way forward: %s",
+-		sender.Name, receiver, s.relaunchWayForward(receiver))
++		sender.Name, receiver, wayForward(receiver))
++}
++
++// takesTentedMail reports whether receiver is an orch of this hub, a numbered one included.
++// Such an orch takes a tented sender's mail: it runs unconfined by design, and a tented run agent asks and answers it.
++func (s *Store) takesTentedMail(receiver string) bool {
++	name, err := agentname.Parse(receiver)
++	return err == nil && name.Shortname == s.geom.Shortname && isOrchName(receiver)
++}
++
++// postAsMailWayForward names the post that carries a tented sender's text to receiver, an orch of the hub.
++func postAsMailWayForward(receiver string) string {
++	return fmt.Sprintf("send the text as mail, which creel carries to an orch of the hub: lym creel post %s \"<text>\"", receiver)
++}
++
++// refuseTentedInject refuses a tented sender's inject into receiver when receiver is an untented strand of this hub.
++// isText reports whether the inject types a text rather than a command.
++func (s *Store) refuseTentedInject(sender Sender, receiver string, isText bool) error {
++	wayForward := s.relaunchWayForward
++	// A command has no form as mail, so only a text inject is pointed at a post.
++	if isText && s.takesTentedMail(receiver) {
++		wayForward = postAsMailWayForward
++	}
++	return s.refuseTentedReceiver(sender, receiver, wayForward)
++}
++
++// refuseTentedMail refuses a tented sender's post, reply or forward to receiver, an untented strand of this hub.
++// Mail to an orch of this hub passes.
++func (s *Store) refuseTentedMail(sender Sender, receiver string) error {
++	if s.takesTentedMail(receiver) {
++		return nil
++	}
++	return s.refuseTentedReceiver(sender, receiver, s.relaunchWayForward)
+ }
+ 
+ // checkLocalSend runs the checks of a post or reply from sender to receiver, a name of this hub.
+ // They run before anything is stored.
+-// It refuses a tented sender's mail to an untented strand and runs the Slack relay check.
++// It refuses a tented sender's mail to an untented strand other than an orch of this hub.
++// It runs the Slack relay check.
+ // Last it counts a tented sender's mail to the relay's program against the hub's daily Slack budget;
+ // a caller whose mail is then not stored gives the count back.
+ // It answers the relay's state as the relay check does.
+ func (s *Store) checkLocalSend(sender Sender, receiver, body string) (*bool, error) {
+-	if err := s.refuseTentedReceiver(sender, receiver); err != nil {
++	if err := s.refuseTentedMail(sender, receiver); err != nil {
+ 		return nil, err
+ 	}
+ 	relayLive, err := s.slackRelayCheck(sender, receiver)
+diff --git a/internal/creelengine/tenting_test.go b/internal/creelengine/tenting_test.go
+index f60afa48a..b2940c406 100644
+--- a/internal/creelengine/tenting_test.go
++++ b/internal/creelengine/tenting_test.go
+@@ -140,25 +140,31 @@ func TestDaemon_TentedSenderMail(t *testing.T) {
+ func TestStore_TentedSenderMail(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
++	relaunchBeta := "relaunch " + beta + " under tenter"
+ 	tests := []struct {
+ 		name     string
+ 		sender   creelengine.Sender
+ 		receiver string
+ 		// verb is how the sender reaches the receiver: post, reply, inject, remote-control or forward.
+ 		// A reply answers mail the receiver posted to the sender, and a forward moves mail the sender holds.
+-		verb        string
+-		tenting     *tentingFake
+-		wantRefused bool
++		verb    string
++		tenting *tentingFake
++		// wantErr is part of the refusal, empty when the mail is stored or queued.
++		wantErr string
+ 	}{
+-		{"GuardsTheGoal_AnExternalSenderInATentIsRefusedMailToAnUntentedStrand", tented(external()), beta, "post", &tentingFake{}, true},
+-		{"ATentedStrandReachesAProgramOfTheHub", tented(strand(alpha)), batten, "post", &tentingFake{}, false},
+-		{"ATentedStrandsReplyToAnUntentedStrandIsRefused", tented(strand(alpha)), beta, "reply", &tentingFake{}, true},
+-		{"ATentedStrandsReplyToATentedStrandIsDelivered", tented(strand(alpha)), beta, "reply", &tentingFake{tented: map[string]bool{beta: true}}, false},
+-		{"AReceiverWhoseLaunchRecordCannotBeReadCountsAsUntented", tented(strand(alpha)), beta, "post", &tentingFake{unreadable: map[string]bool{beta: true}}, true},
+-		{"ATentedOrchsInjectIntoAnUntentedStrandIsRefused", tented(strand(orch)), beta, "inject", &tentingFake{}, true},
+-		{"ATentedProcesssTextInjectIntoItsOwnUntentedSessionIsRefused", tented(strand(alpha)), alpha, "inject", &tentingFake{}, true},
+-		{"ATentedStrandQueuesRemoteControlIntoItsOwnSession", tented(strand(alpha)), alpha, "remote-control", &tentingFake{}, false},
+-		{"ATentedStrandsForwardToAnUntentedStrandIsRefused", tented(strand(alpha)), beta, "forward", &tentingFake{}, true},
++		{"GuardsTheGoal_AnExternalSenderInATentIsRefusedMailToAnUntentedStrand", tented(external()), beta, "post", &tentingFake{}, relaunchBeta},
++		{"ATentedStrandReachesAProgramOfTheHub", tented(strand(alpha)), batten, "post", &tentingFake{}, ""},
++		{"ATentedStrandsReplyToAnUntentedStrandIsRefused", tented(strand(alpha)), beta, "reply", &tentingFake{}, relaunchBeta},
++		{"ATentedStrandsReplyToATentedStrandIsDelivered", tented(strand(alpha)), beta, "reply", &tentingFake{tented: map[string]bool{beta: true}}, ""},
++		{"AReceiverWhoseLaunchRecordCannotBeReadCountsAsUntented", tented(strand(alpha)), beta, "post", &tentingFake{unreadable: map[string]bool{beta: true}}, relaunchBeta},
++		{"ATentedOrchsInjectIntoAnUntentedStrandIsRefused", tented(strand(orch)), beta, "inject", &tentingFake{}, relaunchBeta},
++		{"ATentedProcesssTextInjectIntoItsOwnUntentedSessionIsRefused", tented(strand(alpha)), alpha, "inject", &tentingFake{}, "relaunch " + alpha + " under tenter"},
++		{"ATentedStrandQueuesRemoteControlIntoItsOwnSession", tented(strand(alpha)), alpha, "remote-control", &tentingFake{}, ""},
++		{"ATentedStrandsForwardToAnUntentedStrandIsRefused", tented(strand(alpha)), beta, "forward", &tentingFake{}, relaunchBeta},
++		{"ATentedStrandsPostToItsHubsUntentedOrchIsDelivered", tented(strand(alpha)), orch, "post", &tentingFake{}, ""},
++		{"ATentedStrandsReplyToItsHubsUntentedOrchIsDelivered", tented(strand(alpha)), orch, "reply", &tentingFake{}, ""},
++		{"ATentedStrandsForwardToItsHubsUntentedOrchIsDelivered", tented(strand(alpha)), orch2, "forward", &tentingFake{}, ""},
++		{"GuardsTheGoal_ATentedOrchsInjectIntoItsHubsUntentedOrchIsRefused", tented(strand(orch2)), orch, "inject", &tentingFake{}, "lym creel post " + orch + " \"<text>\""},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+@@ -183,9 +189,10 @@ func TestStore_TentedSenderMail(t *testing.T) {
+ 				held := e.post(t, strand(orch), tt.sender.Name, "push the tree")
+ 				err = e.store.Forward(tt.sender, held, tt.receiver)
+ 			}
+-			if tt.wantRefused {
+-				if err == nil || !strings.Contains(err.Error(), "relaunch "+tt.receiver+" under tenter") {
+-					t.Errorf("mail from %s to %s error = %v; want a refusal naming the relaunch", tt.sender.Name, tt.receiver, err)
++			refused := tt.wantErr != ""
++			if refused {
++				if err == nil || !strings.Contains(err.Error(), tt.wantErr) {
++					t.Errorf("mail from %s to %s error = %v; want a refusal containing %q", tt.sender.Name, tt.receiver, err, tt.wantErr)
+ 				}
+ 			} else if err != nil {
+ 				t.Errorf("mail from %s to %s error = %v; want it delivered", tt.sender.Name, tt.receiver, err)
+@@ -196,7 +203,7 @@ func TestStore_TentedSenderMail(t *testing.T) {
+ 					stored++
+ 				}
+ 			}
+-			if want := map[bool]int{true: 0, false: 1}[tt.wantRefused]; stored != want {
++			if want := map[bool]int{true: 0, false: 1}[refused]; stored != want {
+ 				t.Errorf("mail journaled to %s = %d; want %d", tt.receiver, stored, want)
+ 			}
+ 		})
+diff --git a/internal/creelengine/verbs.go b/internal/creelengine/verbs.go
+index d4df464db..4454b64d2 100644
+--- a/internal/creelengine/verbs.go
++++ b/internal/creelengine/verbs.go
+@@ -1057,7 +1057,7 @@ func (s *Store) inject(sender Sender, receiver, text string, command Command, tt
+ 	// A strand's command into its own session carries no text of the sender's choosing into the session's turns.
+ 	// Its text inject there is checked: a tented process the session started bears the session's own name.
+ 	if sender.Name != target.Name || command.Name == "" {
+-		if err := s.refuseTentedReceiver(sender, target.Name); err != nil {
++		if err := s.refuseTentedInject(sender, target.Name, command.Name == ""); err != nil {
+ 			return InjectResult{}, nil, err
+ 		}
+ 	}
+diff --git a/pattern/PATTERN-agent-addressing.md b/pattern/PATTERN-agent-addressing.md
+index 2744a17bb..cf1c153d0 100644
+--- a/pattern/PATTERN-agent-addressing.md
++++ b/pattern/PATTERN-agent-addressing.md
+@@ -21,13 +21,15 @@ Held by the tests in `internal/creelengine` and `internal/slackengine`.
+ 
+ ## Tented to untented
+ 
+-Rule: Mail from a tented strand to an untented one: creel carries none, as a post, a reply, an inject or a forward, in one hub, across hubs or across machines;
++Rule: Mail from a tented strand to an untented one: creel carries none, as a post, a reply, an inject or a forward, in one hub, across hubs or across machines, bar a post, reply or forward to an orch of the sender's own hub;
+ a sender is tented when its hub has `shuttle.tenting` on or its process lives in another network namespace than creel's daemon, read beside `SO_PEERCRED`,
+ and a program or EXTERNAL sender is tented when its peer process is or it runs in a pane whose session's last launch was tented, so a program claim exempts nothing;
+ a sender whose tenting cannot be read counts as tented, and a receiver whose launch record cannot be read counts as untented.
+ 
+ - In one hub: the send is refused at once, naming the relaunch of the receiver under tenter as the way forward;
+-  a strand's remote-control command into its own session passes.
++  a strand's remote-control command into its own session passes,
++  and so does a post, reply or forward to an orch of the hub, which runs unconfined by design, but not an inject into it;
++  the refusal of a text inject into such an orch names posting the text as mail as the way forward instead.
+ - Across hubs: the sending daemon stamps the sender's tenting, the receiving daemon refuses it at the confirm and journals the refusal,
+   and the sending daemon posts the refusal back to the sender.
+ - Across machines: the envelope carries the sender's tenting, and the receiving creel drops the mail and journals the drop.
+diff --git a/pattern/PATTERN-tent-exits.md b/pattern/PATTERN-tent-exits.md
+index 66a938619..6ce4c7c58 100644
+--- a/pattern/PATTERN-tent-exits.md
++++ b/pattern/PATTERN-tent-exits.md
+@@ -35,7 +35,7 @@ and `TestCheckStart_RefusesATentThatCanReadCredentials` in `internal/shuttleengi
+ ## Slack and mail
+ 
+ Rule: What a tent sends through creel: a tented strand's posts to `<shortname>:SLACK` or `<machine>::<name>` stay within `creel.tented_slack_daily_bytes` a hub and UTC day,
+-and no mail reaches an untented strand.
++and no mail reaches an untented strand but an orch of the tented sender's own hub.
+ 
+ - A post that would pass the budget is refused, naming the key; the orch's reply hook warns once a day.
+ - A post signed as a program, or from EXTERNAL, counts as a tented strand's when its sender is tented; a program sender outside every tent counts for nothing.
