@@ -2,19 +2,19 @@
 
 **Create:**
 - `internal/gitshim/doc.go`
-- `plan:internal/gitshim#DecisionKind` -> `type DecisionKind string`
-- `plan:internal/gitshim#Pass` -> `const Pass DecisionKind = "pass"`
-- `plan:internal/gitshim#Forward` -> `const Forward DecisionKind = "forward"`
-- `plan:internal/gitshim#Refuse` -> `const Refuse DecisionKind = "refuse"`
-- `plan:internal/gitshim#Decision` -> `type Decision struct`
-- `plan:internal/gitshim#Operation` -> `type Operation struct`
-- `plan:internal/gitshim#Env` -> `type Env struct`
-- `plan:internal/gitshim#Repo` -> `type Repo struct`
-- `plan:internal/gitshim#RepoAt` -> `type RepoAt struct`
-- `plan:internal/gitshim#Lookups` -> `type Lookups struct`
-- `plan:internal/gitshim#Read` -> `func Read(argv []string, env Env, look Lookups) (Decision, error)`
-- `plan:internal/gitshim#builtins` -> `var builtins map[string]bool`
-- `plan:internal/gitshim_test#TestRead` -> `func TestRead(t *testing.T)`
+- `internal/gitshim#DecisionKind`
+- `internal/gitshim#Pass`
+- `internal/gitshim#Forward`
+- `internal/gitshim#Refuse`
+- `internal/gitshim#Decision`
+- `internal/gitshim#Operation`
+- `internal/gitshim#Env`
+- `internal/gitshim#Repo`
+- `internal/gitshim#RepoAt`
+- `internal/gitshim#Lookups`
+- `internal/gitshim#Read`
+- `internal/gitshim#builtins`
+- `internal/gitshim_test#TestRead`
 
 **Uses:**
 - `internal/strandbroker#GitRequest`

@@ -1,7 +1,7 @@
 {
   "runGuid": "7b0fb31b3b65cd8e133d66881b53d244",
   "planRecordsCommit": "3c1328c418c144b1596a75238022b561566f2eab",
-  "planFingerprint": "23a26027fb6a4af5c283b7b56a55337402110a60586a9b9eb9cecfbbb5f2d76f",
+  "planFingerprint": "0774ea85cc173aeba39586196b15f519c16ff22401084633b76aca8e689b2e13",
   "planFileHashes": {
     "00-overview.md": "73aaf6940aa1dbe2303aa811baa27e90b42b6b9158362e6ac4eb25ae0d2bd36f",
     "01-git-shim-paths.md": "b45ddbb8231bfdd08a5cd7c3016b8e18c6eb9037be24bf8ff6b4cdefacb803bf",
@@ -10,7 +10,7 @@
     "04-fabricengine-host-git-request.md": "ef9dfbd571f20799c025627116e3a2d6488e1a20a95219a9905bc82458f89dfa",
     "05-strandbroker-git-rules.md": "258acc9619ffcb23f4b32e3bd616d17f4c859c1ec99b4c2f5faf614a7208e65f",
     "06-broker-git-verb.md": "c0fa068d852a6f2a3971d6ffdc2a584399c9e72f0c8a8f1790ff52f84f4d63bb",
-    "07-gitshim-reading.md": "a0a1ecd2ca2aabbd03f27204169854d810e4d9edadb53d6c48de6bcb182f4a73",
+    "07-gitshim-reading.md": "57abbc2a62cf70dc15c417a2512d4c3f39651a7e935e51e8cbaa42b2ab5769e3",
     "08-gitshim-run.md": "ac7e396deda6a7a3b503f3cc2f72f432acf50da511da3c2750ee3c70cf88fb95",
     "09-tenter-shim-grant.md": "6065419a659e931f28bd35d470347d7264a8113614acafe39cc68479a2482024",
     "10-shim-first-on-path.md": "6e6a8e242fdfe91231bb5198c02a6abcb87942837f4b57d7845d85b3dc06365d",
@@ -306,7 +306,7 @@
         "11-tented-git-e2e"
       ],
       "profile": "dag",
-      "estimate": 193404,
+      "estimate": 193440,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -322,7 +322,7 @@
         },
         "position": 7,
         "startup": 78600,
-        "read_union": 68676,
+        "read_union": 68712,
         "cards": [
           {
             "card": 9,
@@ -348,7 +348,7 @@
             "card": 11,
             "card_text": 648,
             "reads": {
-              "file:internal/creelcli/doc.go": 1356,
+              "file:internal/creelcli/doc.go": 1392,
               "package:internal/creelcli": 2000,
               "package:internal/gitshim": 2000,
               "tests:internal/creelcli": 2000,
@@ -528,6 +528,35 @@
       "cardShas": [
         "562e734229129a568a84f67dbe65d0748aa0a3ca"
       ]
+    },
+    "7": {
+      "slug": "gitshim-reading",
+      "cards": [
+        "07-gitshim-reading"
+      ],
+      "cardHashes": {
+        "07-gitshim-reading": "57abbc2a62cf70dc15c417a2512d4c3f39651a7e935e51e8cbaa42b2ab5769e3"
+      },
+      "startSha": "562e734229129a568a84f67dbe65d0748aa0a3ca",
+      "kind": "strand",
+      "spawnedAt": "2026-12-14T08:57:13Z",
+      "begunAt": "2026-12-14T08:57:13Z",
+      "endedAt": "2026-12-14T09:02:12Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "07-gitshim-reading",
+        "status": "done",
+        "head_sha": "eb8ffa988c8a3be21c313df325c545d323ecb426",
+        "deviations": [
+          "internal/gitshim/read.go",
+          "internal/gitshim/read_test.go",
+          "internal/gitshim/testmain_test.go"
+        ]
+      },
+      "cardShas": [
+        "eb8ffa988c8a3be21c313df325c545d323ecb426"
+      ]
     }
   },
   "attempts": [
@@ -570,13 +599,24 @@
       "strandName": "ly:tent-git-shim-broker:weaver",
       "outcome": "done",
       "beganAt": "2026-12-14T08:53:31Z"
+    },
+    {
+      "batch": 7,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/tent-git-shim-broker/_lym/weaver/reports/07-gitshim-reading-a1.yaml",
+      "strandGuid": "2471ec79470448db3ea81439eebfc6e3",
+      "strandName": "ly:tent-git-shim-broker:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-14T08:57:13Z"
     }
   ],
   "batchEnds": {
     "1": "f3a8e2e864e36c78cc331b3a7d2c1d0aaf70be3a",
     "4": "20856cf73cb7d4a092090ae42ca2666f98af92fa",
     "5": "1622aed63d16487bf5b65d4d42afa9ffa81d41ba",
-    "6": "562e734229129a568a84f67dbe65d0748aa0a3ca"
+    "6": "562e734229129a568a84f67dbe65d0748aa0a3ca",
+    "7": "eb8ffa988c8a3be21c313df325c545d323ecb426"
   },
-  "lastEnd": "562e734229129a568a84f67dbe65d0748aa0a3ca"
+  "lastEnd": "eb8ffa988c8a3be21c313df325c545d323ecb426"
 }

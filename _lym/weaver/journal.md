@@ -62,3 +62,21 @@ Reads:
 - `internal/strandbroker/client.go` lines 90-112: Client.Git
 - `internal/strandbroker/request.go` lines 26-49: GitRequest and GitAnswer
 - `internal/strandbroker/handler.go`: Serve's git path, gitFacts, hostGitOpOf, runGit and logGitServed
+
+## Batch 07-gitshim-reading, attempt 1
+
+Card 7 is committed and the batch gate passed; nothing was renamed. tier1 and up did not run.
+For card 8: call gitshim.Read(argv, env, lookups) with argv after the program name.
+Env.Location is a map holding only the set variables among GIT_DIR, GIT_WORK_TREE, GIT_INDEX_FILE,
+GIT_OBJECT_DIRECTORY and GIT_COMMON_DIR, a set empty value included.
+RepoAt carries Dir (after -C, deliberately uncleaned), GitDir, WorkTree, and Config, the -c and --config-env git arguments.
+Lookups.Repo answers CommonDir and Toplevel as real paths, and Prefix relative.
+An absolute pathspec is rewritten relative to the root by Read itself.
+Operation.Rev is the reset target as written ("HEAD" when none); the shell resolves it to a full id.
+-q is dropped, since Operation holds no quiet field.
+Gaps in the card's table, left as written: `git stage` passes as a builtin, and `--help` after a
+table subcommand is refused like any other flag or write form.
+
+Reads:
+- `internal/gitshim/read.go` lines 18-135: Decision, Operation, Env, Repo, RepoAt, Lookups and the builtins set
+- `internal/strandbroker/request.go` lines 26-49: GitRequest and GitAnswer
