@@ -2,7 +2,7 @@
 
 `review-misses-later-ruling` · Task · bug, burler, loom
 
-Depends on: [`fork-audit-git-dir-probe`](design-fork-audit-git-dir-probe.md), [`dependency-await-board-lock`](design-dependency-await-board-lock.md)
+Depends on: [`dependency-await-board-lock`](design-dependency-await-board-lock.md)
 
 Imported from [issue #453](https://github.com/Knatte18/loomyard/issues/453).
 
