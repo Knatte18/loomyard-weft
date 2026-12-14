@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T15:45:06Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T15:45:20Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## kwinplace-untiled-window-covers
+
+- 12-14 15:45 landing by ly:DOBBY: kwinplace-untiled-window-covers: landed as 0a6c3f1b0472
+- 12-14 15:00 run-start by ly:DOBBY: started the run's first pass
+- 12-14 14:54 board-write by ly:orch: changed T6 kwinplace-untiled-window-covers: released, status draft → none
+- 12-14 14:54 board-write by ly:orch: changed T6 kwinplace-untiled-window-covers: depends_on
+- 12-14 14:53 board-write by ly:triage: changed T6 kwinplace-untiled-window-covers: handle B1 → T6, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage: note B1 is a group of one, so it becomes its own draft darn task with profile light
+- 12-14 14:53 board-write by ly:orch: created B1 kwinplace-untiled-window-covers (note)
 
 ## user-note-only-when-actionable
 
@@ -165,14 +174,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 14:36 board-write by ly:orch: changed T4 kwinplace-log-placed-outcome: released, status draft → none
 - 12-14 14:36 board-write by ly:triage: changed T4 kwinplace-log-placed-outcome: handle E2 → T4, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: E2 is a group of one (termwindow enhancement, no Discussion needed), made a draft darn task with profile light
 - 12-14 14:35 board-write by ly:orch: created E2 kwinplace-log-placed-outcome (note)
-
-## kwinplace-untiled-window-covers
-
-- 12-14 15:00 run-start by ly:DOBBY: started the run's first pass
-- 12-14 14:54 board-write by ly:orch: changed T6 kwinplace-untiled-window-covers: released, status draft → none
-- 12-14 14:54 board-write by ly:orch: changed T6 kwinplace-untiled-window-covers: depends_on
-- 12-14 14:53 board-write by ly:triage: changed T6 kwinplace-untiled-window-covers: handle B1 → T6, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage: note B1 is a group of one, so it becomes its own draft darn task with profile light
-- 12-14 14:53 board-write by ly:orch: created B1 kwinplace-untiled-window-covers (note)
 
 ## dependency-await-board-lock
 
