@@ -333,3 +333,10 @@ Rationale: A reflog append through a planted link appends to any file the user o
 - `PATTERN-tent-exits` — changes: Reaching outside from a tent: network only via tenter's proxy, routes holding credentials; no lym credential readable but one an older lym writes mid-session; Slack within creel's daily budget, no mail to untented strands; no GitHub write but the host's `webster-reset` push. (test)
 - `PATTERN-lym-files` — changes: Placing a file, temp dir, lock or link: tracked under `_lym`; cache under `.lym`; machine-wide and session-unreachable worktree state under the user state dir; named only by `lymdirs`; temp via `lymtemp` bar host stage dirs in `lym-host`; locks via `lock`, links via `fslink`. (test)
 - `PATTERN-strand-broker` — changes: No request carries a key, a command line, an argv or an environment, or caller text bar what its kind states: fabric-merge's step and merge-stage's paths, checked against facts read on the host. None starts an orchestrator. — added after Discussion (parent, 2026-12-13)
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-b52338 -->
+- Ruled by arbiter on 2026-12-14, on finding F4, at round 1 at Code-Bouncer of run tent-git-host-runs: Keep moveOwnRef, resetIndexAndWorktree, removeMergeState, removeTentFile, writeDetachedHead, replaceIndex and pushOwnBranchLeased in destroy.go, outside the pathRequest gate, as the base already leaves updateLocalRef, readHeadIntoIndex, writeIndexToWorktree and switchWorktree. The fixer states in each one's doc comment the guard it meets in place of the gate (compare-and-swap from the read tip, lease, no-follow access below a host-resolved directory, exclusive index lock, confined handle), and changes no pattern file.
+  Follow-up work outside the run, filed as the board note tent-git-host-ru-followup-b52338 (Name the ungated executors in PATTERN-fabric-boundary).
+<!-- /lym:ruling arbiter-r1-b52338 -->
