@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T15:16:39Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T15:21:44Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## scoping-whole-tree-tier2
+
+- 12-14 15:21 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling on F2: keep the warning as the reroute the goal asks for; it matches the board's existing warn-not-refuse handling of steps a run's session is refused, the call detector is a text heuristic that also fires on bodies that only quote a call, and the raddle filing mails each warning line to the parent at entry scoping. F1 is closed by verification, no BLOCKING entry is open and the live gate is not red; F3-F9 were fixed in round 1.
+- 12-14 14:38 run-start by ly:DOBBY: started the run's first pass
+- 12-14 13:48 board-write by ly:orch: changed T16 scoping-whole-tree-tier2: depends_on
+- 12-14 11:49 board-write by ly:orch: changed T16 scoping-whole-tree-tier2: released, status draft → none, because triage agent made it from notes scoping-whole-tree-tier2; waits on open released tasks sharing its module labels
+- 12-14 11:49 board-write by ly:orch: changed T16 scoping-whole-tree-tier2: depends_on
+- 12-14 11:48 board-write by ly:triage: changed T16 scoping-whole-tree-tier2: handle E5 → T16, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: scoping-whole-tree-tier2 alone, since its fix is the run-refused step warning of internal/boardengine
 
 ## U1 release-trust-hand-steps
 
@@ -142,14 +151,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 12:03 board-write by ly:orch: changed T6 farm-rust-support: depends_on
 - 12-14 12:03 board-write by ly:triage: changed T6 farm-rust-support: body, handle E3 → T6, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: E3 is the only note on the farm package, so it is a task of its own (one note, darn, light)
 - 12-14 12:02 board-write by ly:orch: created E3 farm-rust-support (note)
-
-## scoping-whole-tree-tier2
-
-- 12-14 14:38 run-start by ly:DOBBY: started the run's first pass
-- 12-14 13:48 board-write by ly:orch: changed T16 scoping-whole-tree-tier2: depends_on
-- 12-14 11:49 board-write by ly:orch: changed T16 scoping-whole-tree-tier2: released, status draft → none, because triage agent made it from notes scoping-whole-tree-tier2; waits on open released tasks sharing its module labels
-- 12-14 11:49 board-write by ly:orch: changed T16 scoping-whole-tree-tier2: depends_on
-- 12-14 11:48 board-write by ly:triage: changed T16 scoping-whole-tree-tier2: handle E5 → T16, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: scoping-whole-tree-tier2 alone, since its fix is the run-refused step warning of internal/boardengine
 
 ## tent-mail-to-own-orch
 
@@ -665,7 +666,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 17:52 board-write by ly:orch: changed T10 autorun-files-read-only-policy: handle E5 → T10, kind note → task, status none → draft
 - 12-13 17:52 board-write by ly:orch: changed E5 autorun-files-read-only-policy: triage_skip
 - 12-13 16:19 board-write by ly:triage: changed E5 autorun-files-read-only-policy: triage_skip, because E5 is due but rule 8 applies: it bumps tenter to v0.4.0, which is not tagged yet
-- 12-13 15:19 board-write by ly:orch: changed E5 autorun-files-read-only-policy: body, title
 
 ## git-under-tent-f-followup-1aebb4
 
@@ -782,7 +782,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 16:26 settle by arbiter: driver restep at awaiting of Discussion-Bouncer: arbiter resume
 - 12-13 16:26 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-1
 - 12-13 16:25 settle by arbiter: circling continue: Discussion-Bouncer round 3, its segment's extra round past the hard cap granted
-- 12-13 15:18 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 
 ## triage-lone-note-at-once
 
