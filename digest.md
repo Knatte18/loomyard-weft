@@ -3,6 +3,13 @@
 The important events of the 24 hours up to 2026-12-14T08:18:52Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
+## tent-git-host-ru-followup-b52338
+
+- 12-14 08:18 run-start by ly:DOBBY: started the run's first pass
+- 12-14 08:18 board-write by ly:orch: changed T1 tent-git-host-ru-followup-b52338: released, status draft → none
+- 12-14 08:07 board-write by ly:triage: changed T1 tent-git-host-ru-followup-b52338: handle E3 → T1, kind note → task, profile none → light, recipe none → darn, status none → draft, because note tent-git-host-ru-followup-b52338: a group of one note in package fabric/pattern, made a draft darn task with profile light by the triage rule
+- 12-14 08:02 board-write by operator: created E3 tent-git-host-ru-followup-b52338 (note)
+
 ## tent-git-host-runs
 
 - 12-14 08:18 landing by ly:DOBBY: tent-git-host-runs: landed as 8b174ba86b64
@@ -38,12 +45,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 17:03 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-13 17:02 settle by ly:AUTONOMY: started an answerer for question #7816 from ly:tent-git-host-runs:plan, because the answerer-start row gives lym the start at the run's level
 - 12-13 16:58 run-start by ly:DOBBY: started the run's first pass
-
-## T1 tent-git-host-ru-followup-b52338
-
-- 12-14 08:18 board-write by ly:orch: changed T1 tent-git-host-ru-followup-b52338: released, status draft → none
-- 12-14 08:07 board-write by ly:triage: changed T1 tent-git-host-ru-followup-b52338: handle E3 → T1, kind note → task, profile none → light, recipe none → darn, status none → draft, because note tent-git-host-ru-followup-b52338: a group of one note in package fabric/pattern, made a draft darn task with profile light by the triage rule
-- 12-14 08:02 board-write by operator: created E3 tent-git-host-ru-followup-b52338 (note)
 
 ## closed-area
 
