@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T11:05:10Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T11:05:25Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T8 machine-setup-helper
+
+- 12-14 11:05 board-write by ly:triage: changed T8 machine-setup-helper: handle E5 → T8, kind note → task, profile none → light, recipe none → motif, status none → draft, because Triage of note E5 (machine-setup-helper): a note whose work needs a Discussion before any code becomes a motif task of its own; how the verb installs, and what it runs on the operator behalf, is undecided.
+- 12-14 11:04 board-write by ly:orch: created E5 machine-setup-helper (note)
 
 ## T5 all-hubs-view
 
@@ -24,10 +29,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## E6 dobby-recurring-tasks
 
 - 12-14 11:04 board-write by ly:orch: created E6 dobby-recurring-tasks (note)
-
-## E5 machine-setup-helper
-
-- 12-14 11:04 board-write by ly:orch: created E5 machine-setup-helper (note)
 
 ## T4 triage-intake-note-quiet
 
