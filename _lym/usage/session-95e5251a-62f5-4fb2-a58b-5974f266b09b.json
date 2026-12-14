@@ -1,0 +1,46 @@
+{
+  "session_id": "95e5251a-62f5-4fb2-a58b-5974f266b09b",
+  "row": "Code-Burler-Fix",
+  "role": "code-burler-fix",
+  "model": "claude-sonnet-5-5",
+  "engine": "claude",
+  "input_tokens": 84,
+  "cache_write_tokens": 129872,
+  "cache_read_tokens": 3245654,
+  "output_tokens": 32709,
+  "cost_usd": 1.3010688000000001,
+  "started": "2026-12-14T14:11:48Z",
+  "ended": "2026-12-14T14:23:46Z",
+  "forks": [
+    {
+      "id": "agent-a0366b3787cde6df0.jsonl",
+      "role": "code-burler-fix-fork",
+      "model": "claude-sonnet-5-5",
+      "input_tokens": 4,
+      "cache_write_tokens": 3161,
+      "cache_read_tokens": 102298,
+      "output_tokens": 1399,
+      "cost_usd": 0.042360100000000005
+    },
+    {
+      "id": "agent-a84217d39c0215401.jsonl",
+      "role": "code-burler-fix-fork",
+      "model": "claude-sonnet-5-5",
+      "input_tokens": 10,
+      "cache_write_tokens": 9302,
+      "cache_read_tokens": 427532,
+      "output_tokens": 3124,
+      "cost_usd": 0.14002140000000002
+    },
+    {
+      "id": "agent-aa0a559af5e78c364.jsonl",
+      "role": "code-burler-fix-fork",
+      "model": "claude-sonnet-5-5",
+      "input_tokens": 8,
+      "cache_write_tokens": 7451,
+      "cache_read_tokens": 316768,
+      "output_tokens": 3333,
+      "cost_usd": 0.11532710000000002
+    }
+  ]
+}
