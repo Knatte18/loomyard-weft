@@ -17,6 +17,12 @@ Provenance: tent-git-host-runs/burler-code-r1.md
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-14): No test seam: the farm-only dotnet memory excess
+
+Decision: The fix caps the C# fixture compile at -maxcpucount:1 with DOTNET_gcServer=0 and adds no red-first test.
+
+Rationale: The excess follows the farm host's processor count and memory; no test on the gate host fails on the merge base, and the changed test is the compile test itself.
+
 ## Constraints
 
 ## Auto-mode assumptions
