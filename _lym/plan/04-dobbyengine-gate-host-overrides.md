@@ -1,9 +1,9 @@
 # Card 4 — dobbyengine lists the places whose own beam.gate_host overrides the prime's
 
 **Create:**
-- `plan:internal/dobbyengine#GateHostOverride` -> `type GateHostOverride struct`
-- `plan:internal/dobbyengine#GateHostOverrides` -> `func GateHostOverrides(places []TaskSettingPlace) ([]GateHostOverride, error)`
-- `plan:internal/dobbyengine#TestGateHostOverrides_ListsThePlacesThatSetTheirOwn` -> `func TestGateHostOverrides_ListsThePlacesThatSetTheirOwn(t *testing.T)`
+- `internal/dobbyengine#GateHostOverride`
+- `internal/dobbyengine#GateHostOverrides`
+- `internal/dobbyengine#TestGateHostOverrides_ListsThePlacesThatSetTheirOwn`
 
 **Edit:**
 - `internal/dobbyengine/doc.go`

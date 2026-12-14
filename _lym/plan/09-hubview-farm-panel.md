@@ -30,7 +30,7 @@
 - `internal/gateslot#ReadFarmThrottle`
 - `internal/gateslot#FarmThrottle.On`
 - `internal/gatecli#FarmMachinesOfHub`
-- `plan:internal/dobbyengine#GateHostOverrides`
+- `internal/dobbyengine#GateHostOverrides`
 - `internal/hubgeom#TaskSettingChain`
 - `internal/viewcli#startBuiltServer`
 - `internal/viewcli#postAction`

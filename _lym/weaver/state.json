@@ -1,18 +1,18 @@
 {
   "runGuid": "77e45a39fbc1c05933d2011494250268",
   "planRecordsCommit": "415fef14af7663a0f38193d8ab6a1be5e89ecf5c",
-  "planFingerprint": "b75a6156c3f165bd8e95f48d779b599b9991f1b5e0bbde99b4b2cc2fb0db222d",
+  "planFingerprint": "056ab1340d4f19dbaa76da9d989fbc4cb3e6728bc6f036a820bb5b01f818d3f6",
   "planFileHashes": {
     "00-overview.md": "0bab0ab1a7add1b5024f6e5ee41e9cde3db49053a3bff191630d7a6ecdee2983",
     "01-runproc-view-action-role.md": "2240312486062c6465a8febe0ad8b2ad87f2ef4e4752ec103538916b4ede3f8a",
     "02-gateslot-farm-throttle-reader.md": "ba6daee7dbee1967ae43661ef8f78db1f11806e9ff07c4c8c3a10ec8cb0aed33",
-    "03-hubgeom-autonomy-setter.md": "535363350e5d11d8580f284ae4354c3fdf0887db529946ad1db728e40688f95c",
-    "04-dobbyengine-gate-host-overrides.md": "3fa522d1c4390793ce37c70146fc1fca4345808b1347d950a674302915831b81",
+    "03-hubgeom-autonomy-setter.md": "424083f539a7ffb216e2b0278cabdace5ee7fbe7b3fb8c115a2dbfafaef38ead",
+    "04-dobbyengine-gate-host-overrides.md": "b092c79a1bec8122cd2b4eec7a58f872aa959175978d9358594c0a9db439ea00",
     "05-fabricengine-origin-push-age.md": "5dea3761f16aab18cd254861fa7b4237115c6bfbd79c1af8bdc55b3557fa7e56",
     "06-anchor-waits-for-view-actions.md": "0ff30fdfb8beb930ab6cdbf372fc727a67a09e941f935cd398e9d489f4ef91c0",
     "07-hubview-action-runner.md": "60d2676c9dcd6a5857ee946313a9ca8a0b71cbc04cd11854904751b249d09171",
-    "08-hubview-header-and-switches.md": "6fa7f78d6a1cc55dc92febf9870673de33990955303db66562a022476aeb3ae2",
-    "09-hubview-farm-panel.md": "6a6e57d812398f57f2c99275ddade1dd653f808eaaf51b1b344c4dac789b3185",
+    "08-hubview-header-and-switches.md": "ddc01a6c64396db397f2cc72ff2a90d735ddb39009727a90d8217d0162a5b130",
+    "09-hubview-farm-panel.md": "27946a469e4b1b0dcdfc3ad96d555e570cebfdfca866144cb838d47e98920af7",
     "10-hubview-runs-owned-elsewhere.md": "df9d32f5ad0f7ff9ce6fe6290dfa00a38fd1b14d367badc17ef18960f3885f8a",
     "11-hubview-dev-mode.md": "be150753f9832c9c6759b3c9bac02bfabe5043f92342bb0d9530e74256e8df7b"
   },
@@ -182,7 +182,7 @@
         "07-hubview-action-runner"
       ],
       "profile": "dag",
-      "estimate": 382256,
+      "estimate": 382316,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -198,7 +198,7 @@
         },
         "position": 4,
         "startup": 78600,
-        "read_union": 47288,
+        "read_union": 47348,
         "cards": [
           {
             "card": 7,
@@ -206,7 +206,7 @@
             "reads": {
               "file:docs/hub-view.md": 1596,
               "file:internal/gaterun/doc.go": 1740,
-              "file:internal/gateslot/doc.go": 3156,
+              "file:internal/gateslot/doc.go": 3216,
               "file:internal/hubview/doc.go": 384,
               "file:internal/hubview/static/view.css": 2100,
               "file:internal/hubview/static/view.js": 204,
@@ -461,6 +461,32 @@
       "cardShas": [
         "0189ebb3c4eb333734157063353b1c13f8c57bc5"
       ]
+    },
+    "3": {
+      "slug": "hubgeom-autonomy-setter",
+      "cards": [
+        "03-hubgeom-autonomy-setter",
+        "04-dobbyengine-gate-host-overrides"
+      ],
+      "cardHashes": {
+        "03-hubgeom-autonomy-setter": "424083f539a7ffb216e2b0278cabdace5ee7fbe7b3fb8c115a2dbfafaef38ead",
+        "04-dobbyengine-gate-host-overrides": "b092c79a1bec8122cd2b4eec7a58f872aa959175978d9358594c0a9db439ea00"
+      },
+      "startSha": "0189ebb3c4eb333734157063353b1c13f8c57bc5",
+      "kind": "strand",
+      "spawnedAt": "2026-12-14T17:53:51Z",
+      "begunAt": "2026-12-14T17:53:51Z",
+      "endedAt": "2026-12-14T17:58:34Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "03-hubgeom-autonomy-setter",
+        "status": "done",
+        "head_sha": "2b19f3c711b0e9d4e828e359297ea46ec2daa2bf"
+      },
+      "cardShas": [
+        "2b19f3c711b0e9d4e828e359297ea46ec2daa2bf"
+      ]
     }
   },
   "attempts": [
@@ -473,10 +499,21 @@
       "strandName": "ly:hub-view-actions:weaver",
       "outcome": "done",
       "beganAt": "2026-12-14T17:45:09Z"
+    },
+    {
+      "batch": 3,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/hub-view-actions/_lym/weaver/reports/03-hubgeom-autonomy-setter-a1.yaml",
+      "strandGuid": "15f24007364e969dc1e9fb99fa370454",
+      "strandName": "ly:hub-view-actions:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-14T17:53:51Z"
     }
   ],
   "batchEnds": {
-    "1": "0189ebb3c4eb333734157063353b1c13f8c57bc5"
+    "1": "0189ebb3c4eb333734157063353b1c13f8c57bc5",
+    "3": "2b19f3c711b0e9d4e828e359297ea46ec2daa2bf"
   },
-  "lastEnd": "0189ebb3c4eb333734157063353b1c13f8c57bc5"
+  "lastEnd": "2b19f3c711b0e9d4e828e359297ea46ec2daa2bf"
 }

@@ -26,7 +26,7 @@
 - `docs/hub-view.md`
 
 **Uses:**
-- `plan:internal/hubgeom#SetAutonomy`
+- `internal/hubgeom#SetAutonomy`
 - `internal/hubgeom#ReadAccountOverview`
 - `internal/hubgeom#DobbyStart`
 - `internal/hubgeom#AutonomyQuietly`

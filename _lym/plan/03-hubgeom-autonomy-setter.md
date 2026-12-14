@@ -1,9 +1,9 @@
 # Card 3 — the autonomy setter moves into hubgeom
 
 **Create:**
-- `plan:internal/hubgeom#SetAutonomy` -> `func SetAutonomy(location *lymcwd.Location, level dobbyengine.AutonomyLevel, why string, lymBinary func() (string, error), env []string, started func(pid int)) error`
-- `plan:internal/hubgeom#autonomySetLockName` -> `const autonomySetLockName = "autonomy-set.lock"`
-- `plan:internal/hubgeom_test#TestSetAutonomy_WritesTheLevelOfTheBeamItRunsIn` -> `func TestSetAutonomy_WritesTheLevelOfTheBeamItRunsIn(t *testing.T)`
+- `internal/hubgeom#SetAutonomy`
+- `internal/hubgeom#autonomySetLockName`
+- `internal/hubgeom_test#TestSetAutonomy_WritesTheLevelOfTheBeamItRunsIn`
 
 **Delete:**
 - `internal/beamcli#setAutonomy`

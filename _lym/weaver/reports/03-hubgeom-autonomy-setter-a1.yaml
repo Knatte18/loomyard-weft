@@ -1,0 +1,15 @@
+status: OK
+head_sha: 2b19f3c711b0e9d4e828e359297ea46ec2daa2bf
+journal: |
+  Cards 3 and 4 are done with the planned names and signatures.
+  `hubgeom.SetAutonomy` lives in `internal/hubgeom/autonomyset.go`, and its test in `autonomyset_integration_test.go`.
+  `dobbyengine.GateHostOverrides` has no production caller yet.
+reads:
+  - path: internal/hubgeom/autonomyset.go
+    holds: "SetAutonomy(location, level, why, lymBinary, env, started) and its lock name"
+  - path: internal/beamcli/autonomytoggle.go
+    lines: 38-90
+    holds: "reed's click verb, the caller of SetAutonomy"
+  - path: internal/dobbyengine/tasksetting.go
+    lines: 158-182
+    holds: "GateHostOverride and GateHostOverrides"
