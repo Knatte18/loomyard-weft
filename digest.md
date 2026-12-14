@@ -1,7 +1,21 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T11:35:45Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T11:36:24Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## tent-git-grants-drop
+
+- 12-14 11:36 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-14 11:28 settle by ly:AUTONOMY: relayed ly:orch's answer to question #7980 to ly:tent-git-grants-drop:darn, because the orch answered the forward of the question
+- 12-14 11:28 board-write by operator: replaced the decision record of T7 tent-git-grants-drop
+- 12-14 11:28 settle by ly:orch: decision add: Wait for T2 before the tenter v0.6.0 bump, because Narrower reading: A and C widen this run's scope with T2's hub_dir change, which the record and entry do not name; T2 is already writing code.
+- 12-14 11:27 settle by ly:AUTONOMY: handed question #7980 on to ly:orch, because the answerer escalated: The records do not choose between A, B and C. - A and C widen the run's scope. D8 adds only the `git_shim_dir` placeholder and grant and drops the three git grants; neither the decision record nor entry T7 names `hub_dir` or a `[read]` grant on the hub directory. Entry T2 (`tent-prime-claude-settings-read`) holds that change and its test. - B, and the ordering behind A, need a view across runs: they depend on T2's state and on which run lands first. T2's board status is `starting · Open-IDE`. Neither T7 nor T2 lists the other in `depends_on`. - The record leaves the clash open. Under Open risks it says "The run bumps `go.mod` to v0.6.0", and D8 requires the policy to parse equal to tenter's test data at the version `go.mod` requires. It does not mention that v0.6.0 also carries the `hub_dir` change. T2's entry says it bumps `go.mod` to v0.5.1, which it says holds f13f2ab. Not verified: the writer's claim that every tenter version holding D8's grant change also holds f13f2ab. The writer asked for the call to be recorded with `lym loom decision add`; no decision is recorded by this answerer. The writer recommends A if T2 has written no code yet, else B.
+- 12-14 11:27 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
+- 12-14 11:27 settle by ly:AUTONOMY: started an answerer for question #7980 from ly:tent-git-grants-drop:darn, because the answerer-start row gives lym the start at the run's level
+- 12-14 11:25 run-start by ly:DOBBY: started the run's first pass
+- 12-14 07:41 board-write by ly:orch: changed T7 tent-git-grants-drop: record_body_sha256; replaced the decision record of T7 tent-git-grants-drop
+- 12-13 20:02 board-write by ly:orch: changed T7 tent-git-grants-drop: body
+- 12-13 16:57 board-write by ly:orch: changed T7 tent-git-grants-drop: depends_on
 
 ## T10 farm-two-machine-builds
 
@@ -41,19 +55,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 11:05 board-write by ly:orch: changed F4 lym-peer-mesh: body
 - 12-14 11:04 board-write by ly:orch: changed F4 lym-peer-mesh: body
 - 12-14 09:36 board-write by ly:orch: created F4 lym-peer-mesh (note)
-
-## tent-git-grants-drop
-
-- 12-14 11:28 settle by ly:AUTONOMY: relayed ly:orch's answer to question #7980 to ly:tent-git-grants-drop:darn, because the orch answered the forward of the question
-- 12-14 11:28 board-write by operator: replaced the decision record of T7 tent-git-grants-drop
-- 12-14 11:28 settle by ly:orch: decision add: Wait for T2 before the tenter v0.6.0 bump, because Narrower reading: A and C widen this run's scope with T2's hub_dir change, which the record and entry do not name; T2 is already writing code.
-- 12-14 11:27 settle by ly:AUTONOMY: handed question #7980 on to ly:orch, because the answerer escalated: The records do not choose between A, B and C. - A and C widen the run's scope. D8 adds only the `git_shim_dir` placeholder and grant and drops the three git grants; neither the decision record nor entry T7 names `hub_dir` or a `[read]` grant on the hub directory. Entry T2 (`tent-prime-claude-settings-read`) holds that change and its test. - B, and the ordering behind A, need a view across runs: they depend on T2's state and on which run lands first. T2's board status is `starting · Open-IDE`. Neither T7 nor T2 lists the other in `depends_on`. - The record leaves the clash open. Under Open risks it says "The run bumps `go.mod` to v0.6.0", and D8 requires the policy to parse equal to tenter's test data at the version `go.mod` requires. It does not mention that v0.6.0 also carries the `hub_dir` change. T2's entry says it bumps `go.mod` to v0.5.1, which it says holds f13f2ab. Not verified: the writer's claim that every tenter version holding D8's grant change also holds f13f2ab. The writer asked for the call to be recorded with `lym loom decision add`; no decision is recorded by this answerer. The writer recommends A if T2 has written no code yet, else B.
-- 12-14 11:27 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-14 11:27 settle by ly:AUTONOMY: started an answerer for question #7980 from ly:tent-git-grants-drop:darn, because the answerer-start row gives lym the start at the run's level
-- 12-14 11:25 run-start by ly:DOBBY: started the run's first pass
-- 12-14 07:41 board-write by ly:orch: changed T7 tent-git-grants-drop: record_body_sha256; replaced the decision record of T7 tent-git-grants-drop
-- 12-13 20:02 board-write by ly:orch: changed T7 tent-git-grants-drop: body
-- 12-13 16:57 board-write by ly:orch: changed T7 tent-git-grants-drop: depends_on
 
 ## tent-prime-claude-settings-read
 
@@ -683,8 +684,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 12:57 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-13 12:57 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling F3: accept the gap that quarry's delta read (planglyph.Delta) spawns its own git outside gitexec and so runs unfrozen; the gap predates this task (that spawn already ran without lym's hooks and config overrides), closing it needs quarry to take an injectable git runner, and it is filed as a follow-up; the Bound line in internal/gitexec/doc.go and the summary's bullet stand. Continue so the next round's fixer takes the gating design findings F1 (EAGAIN start retry under the freeze verb) and F2 (freeze hold counted against the stall bound) and the text findings F4-F9.
 - 12-13 12:24 run-start by ly:DOBBY: started the run's first pass
-- 12-13 11:36 board-write by ly:orch: changed T6 git-under-tent-freeze: released, status draft → none
-- 12-13 11:36 board-write by ly:orch: changed T6 git-under-tent-freeze: depends_on
 
 ## weft-archive-tag-expiry
 
