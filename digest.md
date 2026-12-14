@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T12:32:49Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T12:32:55Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## farm-two-machine-builds
@@ -848,6 +848,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-14 12:32 board-write by operator: changed T13 farm-tier1-cmd-lym-oom: depends_on; changed T16 scoping-whole-tree-tier2: depends_on; changed T12 scoped-gates-miss-breaks: depends_on; changed T6 farm-rust-support: depends_on; changed T8 rust-gate-scope-narrowing: depends_on; created T5 release-sign-install (task); created T10 farm-release-swap (task)
 - 12-14 12:24 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-14 12:10 board-write by operator: changed T17 review-misses-later-ruling: depends_on; removed T3 fork-audit-git-dir-probe
 - 12-14 12:06 board-write by operator: created T18 machine-setup-report (task); created T19 machine-setup-install (task)
