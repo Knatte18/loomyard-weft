@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-12-14T14:33:02Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/creel-smoke-load-timeouts/_lym/landing/summary.md",
+      "at": "2026-12-14T14:44:32Z",
+      "started_at": "2026-12-14T14:33:02Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-14T14:37:01.809847914Z",
+          "end": "2026-12-14T14:37:01.840428412Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-14T14:37:02.008670181Z",
+          "end": "2026-12-14T14:44:30.591243073Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-14T14:44:30.753678096Z",
+          "end": "2026-12-14T14:44:30.760097063Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-14T14:44:30.923628707Z",
+          "end": "2026-12-14T14:44:31.180347287Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-14T14:44:31.324896556Z",
+          "end": "2026-12-14T14:44:31.328068288Z"
+        }
+      ]
     }
   ],
   "product": {
