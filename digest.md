@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T14:09:48Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T14:10:06Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## dobby-recurring-tasks
 
+- 12-14 14:10 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-14 14:09 settle by ly:AUTONOMY: started an answerer for question #8080 from ly:dobby-recurring-tasks:fixer, because the answerer-start row gives lym the start at the run's level
 - 12-14 13:26 run-start by ly:DOBBY: started the run's first pass
 - 12-14 11:05 board-write by ly:orch: changed T9 dobby-recurring-tasks: released, status draft → none, because release-draft at full: darn task from note dobby-recurring-tasks
