@@ -1,17 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T14:11:02Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T14:11:04Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## T20 creel-smoke-load-timeouts
-
-- 12-14 14:11 board-write by ly:orch: changed T20 creel-smoke-load-timeouts: released, status draft → none
-- 12-14 14:11 board-write by ly:orch: changed T20 creel-smoke-load-timeouts: depends_on
-- 12-14 14:10 board-write by ly:triage: changed T20 creel-smoke-load-timeouts: handle B1 → T20, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: B1 creel-smoke-load-timeouts is a single-note group (bug, creel smoke tests), made a draft darn task with profile light; no dependency set, not released
-- 12-14 14:10 board-write by ly:orch: created B1 creel-smoke-load-timeouts (note)
 
 ## farm-tier1-cmd-lym-oom
 
+- 12-14 14:11 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
 - 12-14 14:10 settle by arbiter: circling continue: Code-Bouncer round 2, its segment's extra round past the hard cap granted, because Arbiter grants the segment's extra round: round 2's review (15:06) predates fixer commit 08b36acaa (15:08), which adds the Root-Cause trailer ruling arbiter-r1-4d1253 asks for, so F1 looks one review round short of closing. Ruling on F1: 08b36acaa's trailer meets arbiter-r1-4d1253; its wording, lym.test plus the Go link process as about 3.7 GB of the 4168-4209 MB tree that passed 4096 MB, is the correct reading of the ruling, since the two figures sum to 3678-3714 MB and do not pass 4096 MB by themselves; no further fixer work on F1.
 - 12-14 14:05 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-14 14:05 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
@@ -27,6 +21,13 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 11:49 board-write by ly:orch: changed T13 farm-tier1-cmd-lym-oom: released, status draft → none, because triage agent made it from notes farm-tier1-cmd-lym-oom; waits on open released tasks sharing its module labels
 - 12-14 11:49 board-write by ly:orch: changed T13 farm-tier1-cmd-lym-oom: depends_on
 - 12-14 11:48 board-write by ly:triage: changed T13 farm-tier1-cmd-lym-oom: handle B4 → T13, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: farm-tier1-cmd-lym-oom alone, since its fix is the cmd/lym C# fixture compile or its farm memory limit, apart from the gate scoping bundle
+
+## T20 creel-smoke-load-timeouts
+
+- 12-14 14:11 board-write by ly:orch: changed T20 creel-smoke-load-timeouts: released, status draft → none
+- 12-14 14:11 board-write by ly:orch: changed T20 creel-smoke-load-timeouts: depends_on
+- 12-14 14:10 board-write by ly:triage: changed T20 creel-smoke-load-timeouts: handle B1 → T20, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: B1 creel-smoke-load-timeouts is a single-note group (bug, creel smoke tests), made a draft darn task with profile light; no dependency set, not released
+- 12-14 14:10 board-write by ly:orch: created B1 creel-smoke-load-timeouts (note)
 
 ## dobby-recurring-tasks
 
