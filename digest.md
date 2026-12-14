@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T07:29:40Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T07:41:40Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T7 tent-git-grants-drop
+
+- 12-14 07:41 board-write by ly:orch: changed T7 tent-git-grants-drop: record_body_sha256; replaced the decision record of T7 tent-git-grants-drop
+- 12-13 20:02 board-write by ly:orch: changed T7 tent-git-grants-drop: body
+- 12-13 16:57 board-write by ly:orch: changed T7 tent-git-grants-drop: depends_on
 
 ## farm-throttle-switch
 
@@ -65,11 +71,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-13 20:02 board-write by ly:orch: changed F2 tenting-na-without-landlock: depends_on
 - 12-13 20:02 board-write by ly:orch: created F2 tenting-na-without-landlock (note)
-
-## T7 tent-git-grants-drop
-
-- 12-13 20:02 board-write by ly:orch: changed T7 tent-git-grants-drop: body
-- 12-13 16:57 board-write by ly:orch: changed T7 tent-git-grants-drop: depends_on
 
 ## triage-agent-bundle-title
 
