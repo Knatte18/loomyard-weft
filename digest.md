@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T14:36:31Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T14:36:32Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## creel-smoke-load-timeouts
@@ -871,6 +871,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-14 14:36 settle by ly:triage: the triage agent settled its line: tasks made: `kwinplace-log-placed-outcome` (`kwinplace-log-placed-outcome`); notes skipped: none; notes waiting: none; notes gone: none, because E2 is a group of one, a termwindow enhancement in internal/kwinplace that needs no Discussion, so it is now the draft darn task T4 with profile light, with no depends_on and not released.
 - 12-14 14:36 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 - 12-14 14:33 board-write by operator: changed R2 area-trial-lyt: depends_on; changed T20 creel-smoke-load-timeouts: depends_on; removed T4 tent-mail-to-own-orch
 - 12-14 14:19 board-write by operator: changed T14 dependency-await-board-lock: depends_on; removed T9 dobby-recurring-tasks
