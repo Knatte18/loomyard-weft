@@ -1,0 +1,1967 @@
+diff --git a/cmd/lym/sandbox_coverage_test.go b/cmd/lym/sandbox_coverage_test.go
+index 17afd0a32..10c916413 100644
+--- a/cmd/lym/sandbox_coverage_test.go
++++ b/cmd/lym/sandbox_coverage_test.go
+@@ -61,7 +61,7 @@ var excludedModules = []scankit.Entry{
+ 	},
+ 	{
+ 		Key: "machine",
+-		Why: "name <name> rewrites the per-user machine file and the owners on every hub of the machine record, and start spawns lym beam start children, opens windows and writes desktop launchers, none of which a sandbox scenario may do; exercised by internal/machinecli's own tests instead",
++		Why: "name <name> rewrites the per-user machine file and the owners on every hub of the machine record, start spawns lym beam start children, opens windows and writes desktop launchers, and setup reads every hub of the machine record and this machine's programs, GitHub token and Claude accounts, none of which a sandbox scenario may do; exercised by internal/machinecli's and internal/machinesetup's own tests instead",
+ 	},
+ 	{
+ 		Key: "weaver",
+diff --git a/docs/languages.md b/docs/languages.md
+index 1fba14bcd..bbde5f16d 100644
+--- a/docs/languages.md
++++ b/docs/languages.md
+@@ -7,8 +7,8 @@ A hub neither overrides a row nor adds one: only a lym release changes the table
+ 
+ ## What a row holds
+ 
+-A row has a `name`, a `files` group, a `gate` group, an optional `plan` group, an optional `session` group
+-and an optional `preset`,
++A row has a `name`, a `files` group, a `gate` group, an optional `plan` group, an optional `session` group,
++an optional `preset` and a `machine` block,
+ and either a `farm` block of its own, a `farm_from` naming the row whose block it uses, or neither.
+ `internal/langtable` parses it and refuses an unknown key, so a misspelt fact never reads as its zero value.
+ Every extension is a dot followed by lowercase letters and digits.
+@@ -114,6 +114,31 @@ The `python`, `typescript` and `rust` rows hold one each.
+ Each holds the setup its hub doc gives, [python-hub.md](python-hub.md), [typescript-hub.md](typescript-hub.md)
+ or [rust-hub.md](rust-hub.md).
+ 
++## The machine block
++
++A row's `machine` block lists the programs a machine needs on PATH for a hub of the language.
++`lym machine setup` checks them.
++A language that needs no program, such as `none`, has an empty list.
++Each program has:
++
++- `name`, the program looked up on PATH, and `docs`, the link to its install page.
++- At most one route: `apt`, a Debian package, or `install`, a shell command,
++  with `bin_dir`, the directory under the home directory where the command puts the program.
++- `requires`, for a program with no route: the hub fact it must meet.
++  `lym machine setup` prints it and leaves it to the operator.
++  The `go`, `dotnet`, `node` and `npm` programs have no route, since apt's versions do not serve every hub.
++- `probe`, optional: the arguments a found program is run with; a found program whose probe fails reads missing.
++  The copy in `bin_dir` is probed when one is there.
++  A probe runs in the root directory, so no project file of the caller's directory steers it.
++- `probe_env`, optional: `NAME=value` entries added to the environment of the probe's run.
++  `rustfmt` sets one so that rustup 1.28.1 or later installs no toolchain during its probe.
++
++The table refuses a program with both routes, one without `docs`, an `install` without `bin_dir`,
++one with no route and no `requires`, an `apt` value that is no Debian package name,
++and a `probe_env` entry that is not `NAME=value`.
++It accepts a row without the block, and a test fails while a shipped row lacks it.
++The farm block's `programs` and `system_packages` stay apart: they name what a farm run executes and what a farm machine installs.
++
+ ## The farm group
+ 
+ A row that owns a `farm` block is a farm language: a gate farm takes its tier runs.
+@@ -187,6 +212,7 @@ A language takes these steps:
+    It covers the scoper, the build step, the tiers, red-first and the farm.
+ 7. The row's `preset`, holding the doc's config so `lym config preset` writes it.
+    `TestApplyPreset` in `internal/configcli` names each row with a preset and checks the hub config it writes.
++8. The row's `machine` block, naming the programs a hub of the row needs on this machine.
+ 
+ A language a farm runs also needs a `farm` block.
+ The hub then names the row in `gate.scoper`.
+diff --git a/docs/overview.md b/docs/overview.md
+index 252837b50..6f1e53d9e 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -396,7 +396,8 @@ github.com/Knatte18/loomyard/
+ ├── internal/durfmt/              the duration formats the status panes and the timing report share, minute-resolution for growing times and second-resolution for closed spans, a stdlib-only leaf
+ ├── internal/consoletitle/        the one join of a console window's title, `<T#> [<hub shortname>:<P#>] <name>` or `ORCH [...]` with a missing part left out, shared by VS Code and terminal windows, a stdlib-only leaf
+ ├── internal/machinename/         this machine's name, read from the machine file in the per-user config directory before the hostname rule (the hostname cut at the first dot and lowercased), the sole reader of the hostname and of that file, a leaf over the standard library and `internal/standalonestate`
+-├── internal/machinecli/          the `lym machine name` command, its seams and the owner sweep, and `lym machine start`, which brings back what this machine owns in every live hub and keeps the desktop launchers
++├── internal/machinecli/          the `lym machine name` command, its seams and the owner sweep, `lym machine start`, which brings back what this machine owns in every live hub and keeps the desktop launchers, and `lym machine setup`
++├── internal/machinesetup/        the report of what this machine lacks for lym and its live hubs: lym's own programs, each hub's language rows' programs, the claude program, the GitHub token, the Claude accounts and tenter's kernel checks, each with its fix
+ ├── internal/sleepjournal/        the machine's suspends and hibernates read from systemd-sleep's journal entries, spawning no process, a stdlib-only leaf
+ ├── internal/lymdirs/             the two directory-name tokens (`_lym` durable, `.lym` ephemeral), a zero-import leaf
+ ├── internal/buildinfo/           the ldflags-stamped build channel, a zero-import leaf
+@@ -1169,6 +1170,8 @@ User-facing modules each get one `lym <module>` namespace:
+   The desktop launchers that run it, one per hub and one for every hub, are written by `internal/desktoplauncher`:
+   a dobby start adds a hub's launcher for a worktree this machine owns, and the verb or a catch-up removes it once this machine owns nothing there.
+   The verb also keeps one launcher per Claude account the machine-wide registry holds, adding a missing one and removing an unregistered one.
++  `lym machine setup [--language <row>]...` reports what this machine lacks for lym and its live hubs, one line per item with the hubs that need it and its fix,
++  and exits non-zero while an item is missing, below its floor or refused; it installs nothing (`internal/machinesetup`).
+   ✅ Implemented. See the `internal/machinecli` package documentation.
+ - **creel** — the per-hub message daemon, the one way to reach an agent:
+   mail to a Claude strand shuttle launched with creel's hooks arrives in full through those hooks, while every other strand, a hand-added one or a session launched without those hooks included, gets a typed notice or reminder and pulls its mail with `lym creel read`, and lines are injected into a pane (`internal/creelcli` + `internal/creelengine` + `internal/creelconfig`; `lym creel post`, `inject`, `interrupt`, `forward`, `read`, `inbox`, `log`, `hold`, `release` and `hubs`, from any worktree of the hub, and the hidden `lym creel daemon`, `lym creel hook-read` and `lym creel hook-wait`).
+diff --git a/docs/research/README.md b/docs/research/README.md
+index 7f3ca7470..666123c53 100644
+--- a/docs/research/README.md
++++ b/docs/research/README.md
+@@ -534,7 +534,7 @@ and leaves the rest of the report as it was.
+ - [pocock-skills-2026-11-19](survey/pocock-skills-2026-11-19/report.md) — what LoomYard could take from Matt Pocock's skills repository: each candidate's landing place, gain, cost and verdict, with the three best written as board notes.
+   Outcome: merge danger and the tautological-test finding (`6d3a916f4`) and the red-first bug gate (`d35c62607`) were built; the four "Adapt" candidates are still open.
+ - [harness-gap-survey](harness-gap-survey.md) — what OpenHands, Aider, Codex cloud, Claude Code's multi-agent features and Vibe Kanban offer that lym lacks in ten areas, the gaps worth closing ranked with a size in code, those not worth it, and Rust as the first language to add.
+-  Outcome: open; a Rust row that runs on this machine landed (`lang-rust-row`); the ranked gaps and the Rust farm and narrowing are still open.
++  Outcome: open; a Rust row that runs on this machine landed (`lang-rust-row`), and gap 5's setup check landed as the report-only `lym machine setup`; the other ranked gaps and the Rust farm and narrowing are still open.
+ 
+ ## testing — test practice
+ 
+diff --git a/docs/research/harness-gap-survey.md b/docs/research/harness-gap-survey.md
+index 67be50e07..e6c2c2f58 100644
+--- a/docs/research/harness-gap-survey.md
++++ b/docs/research/harness-gap-survey.md
+@@ -8,7 +8,8 @@ status: open
+ outcome: >-
+   open; a Rust row that runs on this machine landed (`lang-rust-row`):
+   the whole scope, the nextest counter, the rustfmt formatter, a preset, a lens set and docs/rust-hub.md;
+-  the ranked gaps and the Rust farm and narrowing are still open.
++  gap 5's setup check landed as `lym machine setup`, which reports what a machine lacks and installs nothing yet;
++  the other ranked gaps and the Rust farm and narrowing are still open.
+ ```
+ 
+ A comparison of lym with five coding-agent harnesses in ten areas:
+diff --git a/internal/gatecli/farmmachine.go b/internal/gatecli/farmmachine.go
+index 3111d738a..f68074bb7 100644
+--- a/internal/gatecli/farmmachine.go
++++ b/internal/gatecli/farmmachine.go
+@@ -19,6 +19,7 @@ import (
+ 	"strings"
+ 
+ 	"github.com/Knatte18/loomyard/internal/fsx"
++	"github.com/Knatte18/loomyard/internal/langtable"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/lymdirs"
+ 	"github.com/Knatte18/loomyard/internal/shell"
+@@ -53,7 +54,7 @@ func machineSetupPackages(machine farmMachine) ([]string, error) {
+ 	packages := slices.Clone(farmToolPackages)
+ 	for _, hub := range slices.Sorted(maps.Keys(machine.Packages)) {
+ 		for _, name := range machine.Packages[hub] {
+-			if !debianPackagePattern.MatchString(name) {
++			if !langtable.IsDebianPackageName(name) {
+ 				return nil, fmt.Errorf("the farm machine's record names %q for the hub at %s, which is no Debian package name", name, hub)
+ 			}
+ 			if !slices.Contains(packages, name) {
+diff --git a/internal/gatecli/farmssh.go b/internal/gatecli/farmssh.go
+index 4e521be1e..5b69a37be 100644
+--- a/internal/gatecli/farmssh.go
++++ b/internal/gatecli/farmssh.go
+@@ -31,6 +31,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/farmwire"
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
+ 	"github.com/Knatte18/loomyard/internal/hubgeom"
++	"github.com/Knatte18/loomyard/internal/langtable"
+ 	"github.com/Knatte18/loomyard/internal/lock"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+@@ -138,9 +139,6 @@ var (
+ 	sshKeyDataPattern = regexp.MustCompile(`^[A-Za-z0-9+/]+=*$`)
+ )
+ 
+-// debianPackagePattern is the form of a Debian package name, which holds no character a batch or shell line reads.
+-var debianPackagePattern = regexp.MustCompile(`^[a-z0-9][a-z0-9+.-]*$`)
+-
+ // farmToolPackages are the packages of the tools every farm run needs, whose versions lym checks against a floor.
+ var farmToolPackages = []string{"git", "tmux"}
+ 
+@@ -164,7 +162,7 @@ func farmSetupPackages(cfg gateslot.Config) ([]string, error) {
+ 		}
+ 	}
+ 	for _, name := range packages {
+-		if !debianPackagePattern.MatchString(name) {
++		if !langtable.IsDebianPackageName(name) {
+ 			return nil, fmt.Errorf("%s names %q, which is no Debian package name; way forward: fix it with `lym config gate --set %s=[...]`, then re-run the same command",
+ 				keyName(gateslot.FarmPackagesKey), name, gateslot.FarmPackagesKey)
+ 		}
+diff --git a/internal/githubclient/doc.go b/internal/githubclient/doc.go
+index 7249a888a..19c0331f0 100644
+--- a/internal/githubclient/doc.go
++++ b/internal/githubclient/doc.go
+@@ -7,6 +7,8 @@
+ // Consumers call go-github's typed API directly on the returned *github.Client.
+ // Login returns the login of the account the token belongs to, the auth's own identity.
+ // A consumer judges authors against it.
++// CheckToken runs the resolution chain alone, for a setup check that reports whether a token resolves.
++// It never hands the token out.
+ //
+ // # Token resolution order and the cache
+ //
+diff --git a/internal/githubclient/token.go b/internal/githubclient/token.go
+index f3b584f75..4fda91bc6 100644
+--- a/internal/githubclient/token.go
++++ b/internal/githubclient/token.go
+@@ -14,6 +14,7 @@ import (
+ 	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/proc"
++	"github.com/Knatte18/loomyard/internal/tenting"
+ )
+ 
+ // tokenSource identifies which resolution step produced a token.
+@@ -84,6 +85,19 @@ var ErrTokenRejected = errors.New("githubclient: GitHub rejected the token")
+ // Callers surface it as a typed error rather than waiting or prompting; nothing here reaches `gh auth login`.
+ var ErrTokenUnresolvable = errors.New("githubclient: no GitHub token available (set GH_TOKEN or GITHUB_TOKEN, or run `gh auth login`)")
+ 
++// CheckToken reports whether a GitHub token resolves for this process.
++// It tries the sources a client's requests use, in their order.
++// It may run `gh auth token` for up to its five-second bound and write the token cache, as a client's first request does.
++// It returns ErrTokenUnresolvable when no source yields a token.
++// A process inside a tent resolves no token, so there it returns an error naming a host shell as the way forward.
++func CheckToken() error {
++	if tenting.Inside() {
++		return errors.New("githubclient: a process inside a tent resolves no GitHub token; way forward: run the command from a host shell")
++	}
++	_, _, err := resolveToken()
++	return err
++}
++
+ // resolveToken tries in order: GH_TOKEN, GITHUB_TOKEN, the on-disk cache, and a bounded `gh auth token` shell-out.
+ // It never blocks beyond ghAuthTokenTimeout and never invokes `gh auth login`.
+ func resolveToken() (string, tokenSource, error) {
+diff --git a/internal/langtable/doc.go b/internal/langtable/doc.go
+index 2690db69d..877e91e6c 100644
+--- a/internal/langtable/doc.go
++++ b/internal/langtable/doc.go
+@@ -6,6 +6,9 @@
+ // A row may also own a farm block, or name the row whose block its farm runs use;
+ // the rows that own one are the farm languages.
+ // A row may hold a preset: the config keys and values a new hub of the language starts from, module by module.
++// Every shipped row holds a machine block: the programs a machine needs for a hub of the language, each with its route.
++// The parser accepts a row without one, so a hand-written table stays short.
++// The package also owns the form of a Debian package name, which every apt route and farm package is checked against.
+ // The package declares each concern's closed set of kinds.
+ // Among them are the counter kinds a gate tier names, whatever row the hub names.
+ // Beside each it declares the results format the kind's tier sets and the facts tier validation and farm placement read.
+diff --git a/internal/langtable/langtable.go b/internal/langtable/langtable.go
+index 2dfb5b59e..4d5246f12 100644
+--- a/internal/langtable/langtable.go
++++ b/internal/langtable/langtable.go
+@@ -278,6 +278,8 @@ type Row struct {
+ 	Farm *Farm
+ 	// Preset is the hub config a new hub of the language starts from; nil for a language with none.
+ 	Preset Preset
++	// Machine is the programs a machine needs for a hub of the language; nil for a row that states none.
++	Machine *Machine
+ }
+ 
+ // Session are the facts about the agent sessions of a hub of one language.
+@@ -615,6 +617,8 @@ type rowFile struct {
+ 	FarmFrom string `yaml:"farm_from"`
+ 	// Preset is the row's preset, absent for a language with none.
+ 	Preset yaml.Node `yaml:"preset"`
++	// Machine is the row's machine block, absent for a row that states none and empty for a language that needs no program.
++	Machine *[]machineProgramFile `yaml:"machine"`
+ }
+ 
+ // sessionFile is a row's session facts as they are spelled, each setting a NAME=value entry.
+@@ -669,6 +673,8 @@ var extensionPattern = regexp.MustCompile(`^\.[a-z0-9]+$`)
+ // Its run settings must be of the form NAME=value, with no placeholder but {home}, {temp}, {root} and {toolchain}.
+ // A row's session settings must be of the form NAME=value too, each name once.
+ // A row's preset must map module names to dotted keys and their values, each name once.
++// A row's machine block, which a row may leave out, must name each program's docs and a route or the fact it requires.
++// Its probe_env entries must be of the form NAME=value too.
+ func Parse(data []byte) (Table, error) {
+ 	decoder := yaml.NewDecoder(bytes.NewReader(data))
+ 	decoder.KnownFields(true)
+@@ -765,6 +771,10 @@ func parseRow(spelled rowFile) (Row, error) {
+ 	if err != nil {
+ 		return Row{}, refusal("%w", err)
+ 	}
++	machine, err := parseMachine(spelled.Machine)
++	if err != nil {
++		return Row{}, refusal("%w", err)
++	}
+ 	row := Row{
+ 		Name:  spelled.Name,
+ 		Files: spelled.Files,
+@@ -776,6 +786,7 @@ func parseRow(spelled rowFile) (Row, error) {
+ 		Plan:    plan,
+ 		Session: session,
+ 		Preset:  preset,
++		Machine: machine,
+ 	}
+ 	if spelled.Farm == nil {
+ 		return row, nil
+diff --git a/internal/langtable/langtable_test.go b/internal/langtable/langtable_test.go
+index ce3dfc081..7ccf3a0d1 100644
+--- a/internal/langtable/langtable_test.go
++++ b/internal/langtable/langtable_test.go
+@@ -256,6 +256,62 @@ func TestShipped_FarmBlocksOfEachFarmLanguage(t *testing.T) {
+ 	}
+ }
+ 
++// TestShipped_MachineBlockOfEachRow fails when a shipped row lacks its machine block,
++// so a row added later states its programs, and pins each row's programs with their routes.
++func TestShipped_MachineBlockOfEachRow(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	for _, row := range langtable.Shipped().Rows() {
++		if row.Machine == nil {
++			t.Errorf("shipped row %q has no machine block; want one naming the programs a machine needs for it, or an empty list", row.Name)
++		}
++	}
++	type program struct {
++		Name, Route, BinDir string
++		Probe, ProbeEnv     []string
++	}
++	tests := []struct {
++		row  string
++		want []program
++	}{
++		{"go", []program{{Name: "go", Route: "requires"}}},
++		{"none", nil},
++		{"dotnet", []program{{Name: "dotnet", Route: "requires"}}},
++		{"python", []program{{Name: "uv", Route: "install", BinDir: ".local/bin"}}},
++		{"typescript", []program{{Name: "node", Route: "requires"}, {Name: "npm", Route: "requires"}}},
++		{"rust", []program{
++			{Name: "rustup", Route: "install", BinDir: ".cargo/bin"},
++			{Name: "rustfmt", Route: "install", BinDir: ".cargo/bin", Probe: []string{"--version"},
++				ProbeEnv: []string{"RUSTUP_AUTO_INSTALL=0"}},
++			{Name: "cargo-nextest", Route: "install", BinDir: ".cargo/bin"},
++		}},
++	}
++	for _, tt := range tests {
++		row, ok := langtable.Shipped().Lookup(tt.row)
++		if !ok {
++			t.Errorf("Shipped().Lookup(%q) found no row; want one", tt.row)
++			continue
++		}
++		if row.Machine == nil {
++			continue
++		}
++		var got []program
++		for _, entry := range row.Machine.Programs {
++			route := "requires"
++			switch {
++			case entry.Apt != "":
++				route = "apt"
++			case entry.Install != "":
++				route = "install"
++			}
++			got = append(got, program{Name: entry.Name, Route: route, BinDir: entry.BinDir, Probe: entry.Probe, ProbeEnv: entry.ProbeEnv})
++		}
++		if diff := cmp.Diff(tt.want, got); diff != "" {
++			t.Errorf("Shipped().Lookup(%q).Machine mismatch (-want +got):\n%s", tt.row, diff)
++		}
++	}
++}
++
+ // farmRows are two rows the parser takes: one that owns a farm block, after one that names it.
+ const farmRows = `  - name: user
+     files: {source_extensions: [.us]}
+@@ -350,7 +406,12 @@ const validRow = `  - name: extra
+       extras: none
+ `
+ 
++// machineBlock opens a machine block of one program under validRow.
++// Each machine case closes it with the program's fields.
++const machineBlock = "    machine:\n      - {name: tool, "
++
+ // TestParse_RefusesAMalformedTable pins each refusal of the parser, and that a well-formed extra row parses.
++// The well-formed row has no machine block, which the parser accepts.
+ func TestParse_RefusesAMalformedTable(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+@@ -405,6 +466,17 @@ func TestParse_RefusesAMalformedTable(t *testing.T) {
+ 		{"APresetKeyNamedTwice", "languages:\n" + validRow + "    preset:\n      gate:\n        a: 1\n        a: 2\n", "its preset names the key gate.a twice"},
+ 		{"APresetKeyWithNoValue", "languages:\n" + validRow + "    preset:\n      gate:\n        a:\n", "its preset key gate.a holds no value"},
+ 		{"APresetScalarInQuotes", "languages:\n" + validRow + "    preset:\n      gate:\n        a: \"null\"\n", "its preset key gate.a holds a quoted scalar"},
++		{"AMachineProgramWithBothRoutes", "languages:\n" + validRow + machineBlock + "docs: d, apt: tool, install: get, bin_dir: bin}\n",
++			`its machine program "tool" names both an apt package and an install command`},
++		{"AMachineProgramWithNoDocs", "languages:\n" + validRow + machineBlock + "apt: tool}\n", `its machine program "tool" has no docs`},
++		{"AnInstallCommandWithNoBinDir", "languages:\n" + validRow + machineBlock + "docs: d, install: get}\n",
++			`its machine program "tool" has an install command but no bin_dir`},
++		{"AMachineProgramWithNoRouteAndNoRequires", "languages:\n" + validRow + machineBlock + "docs: d}\n",
++			`its machine program "tool" names no apt package, no install command and no requires`},
++		{"AnAptValueThatIsNoDebianPackageName", "languages:\n" + validRow + machineBlock + "docs: d, apt: Tool_1}\n",
++			`its machine program "tool" names the apt package "Tool_1", which is no Debian package name`},
++		{"AProbeEnvEntryThatIsNoAssignment", "languages:\n" + validRow + machineBlock + "docs: d, apt: tool, probe_env: [QUIET]}\n",
++			`its machine program "tool" has the probe_env entry "QUIET"`},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+diff --git a/internal/langtable/languages.yaml b/internal/langtable/languages.yaml
+index c6f0b400f..3d86f4f6f 100644
+--- a/internal/langtable/languages.yaml
++++ b/internal/langtable/languages.yaml
+@@ -2,6 +2,9 @@
+ # docs/languages.md says what a row holds and how to add one.
+ # A row's preset is the hub config a new hub of the language starts from, module by module,
+ # each dotted key and value as `lym config <module> --set` takes it; `lym config preset <language>` writes it.
++# A row's machine block names the programs a machine needs on PATH for a hub of the language, which `lym machine setup` checks:
++# each with its install page and an apt package, an install command with the directory under the home directory it installs to,
++# or, with neither, the hub fact the program must meet.
+ languages:
+   - name: go
+     files:
+@@ -47,6 +50,11 @@ languages:
+       prebuilds: true
+       system_packages: []
+       dependencies: go-sum
++    # apt's golang-go is older than the Go a hub's go.mod asks for, and the gate runs Go with no other toolchain.
++    machine:
++      - name: go
++        docs: https://go.dev/doc/install
++        requires: the Go release the hub's go.mod names, which the gate runs under GOTOOLCHAIN=local
+ 
+   - name: none
+     files:
+@@ -67,6 +75,7 @@ languages:
+       build_cache: none
+       extras: none
+     farm_from: go
++    machine: []
+ 
+   - name: dotnet
+     files:
+@@ -124,6 +133,11 @@ languages:
+       # ICU's own package carries its version in its name, which differs per release; libicu-dev's is the same on each.
+       system_packages: [libunwind8, libicu-dev]
+       dependencies: nuget-lock
++    # apt's dotnet-sdk-8.0 serves only a hub that pins 8.0; the install page names the libraries the SDK loads.
++    machine:
++      - name: dotnet
++        docs: https://learn.microsoft.com/dotnet/core/install/linux-ubuntu-install
++        requires: the .NET SDK the worktree's global.json names
+ 
+   - name: python
+     files:
+@@ -171,6 +185,12 @@ languages:
+       # A uv-managed CPython is self-contained and loads no library the farm machine's base install lacks.
+       system_packages: []
+       dependencies: uv-lock
++    # The hub's CPython is one `uv python install` installs, which docs/python-hub.md's setup makes and no PATH holds.
++    machine:
++      - name: uv
++        docs: https://docs.astral.sh/uv/getting-started/installation/
++        install: curl -LsSf https://astral.sh/uv/install.sh | sh
++        bin_dir: .local/bin
+     # docs/python-hub.md's setup: a uv-made .venv, one pytest tier without the slow tests, rope as the rename tool,
+     # and Python let through the shell guard.
+     preset:
+@@ -259,6 +279,14 @@ languages:
+       prebuilds: false
+       system_packages: []
+       dependencies: npm-lock
++    # A node under /usr is no toolchain a farm can be sent, and apt's nodejs is past its security support.
++    machine:
++      - name: node
++        docs: https://nodejs.org/en/download
++        requires: an official Node.js distribution, from nodejs.org, nvm or fnm, not a node under /usr or /usr/local
++      - name: npm
++        docs: https://nodejs.org/en/download
++        requires: the npm of an official Node.js distribution, not one under /usr or /usr/local
+     # docs/typescript-hub.md's setup: node_modules installed from package-lock.json and type checked, one vitest tier,
+     # and the TypeScript skills.
+     preset:
+@@ -308,6 +336,25 @@ languages:
+       # No glyph alphabet, since quarry parses no Rust,
+       # and no test-file patterns, since a Rust unit test sits in the source file it tests.
+       formatter: rustfmt
++    # rustup, not cargo: apt's cargo on PATH would read present and keep rustup's installer from running.
++    # rustup's installer puts a rustfmt proxy in .cargo/bin whatever the profile, so rustfmt's probe runs it.
++    # apt's Rust is too old to build cargo-nextest.
++    machine:
++      - name: rustup
++        docs: https://rustup.rs
++        install: curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile default
++        bin_dir: .cargo/bin
++      - name: rustfmt
++        docs: https://rust-lang.github.io/rustup/concepts/components.html
++        install: rustup component add rustfmt
++        bin_dir: .cargo/bin
++        probe: [--version]
++        # Keeps the proxy from installing a missing toolchain, on a rustup that reads the variable.
++        probe_env: [RUSTUP_AUTO_INSTALL=0]
++      - name: cargo-nextest
++        docs: https://nexte.st/docs/installation/from-source/
++        install: cargo install --locked cargo-nextest
++        bin_dir: .cargo/bin
+     # docs/rust-hub.md's setup: the workspace's tests built from Cargo.lock and run by cargo-nextest in one tier.
+     preset:
+       gate:
+diff --git a/internal/langtable/machine.go b/internal/langtable/machine.go
+new file mode 100644
+index 000000000..2010a777d
+--- /dev/null
++++ b/internal/langtable/machine.go
+@@ -0,0 +1,105 @@
++// machine.go declares a row's machine block, the programs a machine needs for a hub of the language, and parses it.
++
++package langtable
++
++import (
++	"fmt"
++	"io/fs"
++	"regexp"
++	"strings"
++)
++
++// Machine is a row's machine block: the programs a machine needs for a hub of the language, in table order.
++// A language that needs no program has a block with none.
++type Machine struct {
++	// Programs are the programs the language needs.
++	Programs []MachineProgram
++}
++
++// MachineProgram is one program a machine needs on PATH for a hub of a language, with the way to get it.
++// It names at most one install route, an apt package or an install command.
++// One with no route names the hub fact the program must meet, which no check of its presence judges.
++type MachineProgram struct {
++	// Name is the program's name, looked up on PATH and in BinDir.
++	Name string
++	// Docs is the link to the program's install page.
++	Docs string
++	// Apt is the Debian package that installs the program, empty when an install command or no route does.
++	Apt string
++	// Install is the shell command that installs the program, empty when an apt package or no route does.
++	Install string
++	// BinDir is the directory under the user's home directory where Install puts the program, a slash path.
++	// It is empty for a program with no install command.
++	BinDir string
++	// Requires is the hub fact the program must meet, such as the release a hub file names.
++	// A program with no route always names one.
++	Requires string
++	// Probe are the arguments a found program is run with; a found program whose probe exits non-zero is missing.
++	// It is nil for a program judged present by being found alone.
++	Probe []string
++	// ProbeEnv are the NAME=value entries added to the environment of the probe's run.
++	// An entry can be the switch that keeps a toolchain proxy from installing a toolchain.
++	ProbeEnv []string
++}
++
++// machineProgramFile is one machine program as it is spelled.
++type machineProgramFile struct {
++	Name     string   `yaml:"name"`
++	Docs     string   `yaml:"docs"`
++	Apt      string   `yaml:"apt"`
++	Install  string   `yaml:"install"`
++	BinDir   string   `yaml:"bin_dir"`
++	Requires string   `yaml:"requires"`
++	Probe    []string `yaml:"probe"`
++	ProbeEnv []string `yaml:"probe_env"`
++}
++
++// debianPackagePattern is the form of a Debian package name, which holds no character a batch or shell line reads.
++var debianPackagePattern = regexp.MustCompile(`^[a-z0-9][a-z0-9+.-]*$`)
++
++// IsDebianPackageName reports whether name has the form of a Debian package name.
++// Such a name holds no character a batch or shell line reads, so it may be written into a script.
++func IsDebianPackageName(name string) bool {
++	return debianPackagePattern.MatchString(name)
++}
++
++// parseMachine checks a row's machine block, nil for a row without one.
++// It refuses a program with no name or no docs, and one that names both an apt package and an install command.
++// It refuses an install command without a bin_dir, and a bin_dir that is no relative slash path.
++// It refuses a program with no route and no requires, and an apt value that is no Debian package name.
++// It refuses a probe_env entry that is not NAME=value.
++func parseMachine(spelled *[]machineProgramFile) (*Machine, error) {
++	if spelled == nil {
++		return nil, nil
++	}
++	var programs []MachineProgram
++	for _, program := range *spelled {
++		if program.Name == "" {
++			return nil, fmt.Errorf("its machine block holds a program with no name; want each program named")
++		}
++		refusal := func(format string, args ...any) error {
++			return fmt.Errorf("its machine program %q "+format, append([]any{program.Name}, args...)...)
++		}
++		switch {
++		case program.Docs == "":
++			return nil, refusal("has no docs; want a link to its install page")
++		case program.Apt != "" && program.Install != "":
++			return nil, refusal("names both an apt package and an install command; want at most one")
++		case program.Install != "" && program.BinDir == "":
++			return nil, refusal("has an install command but no bin_dir; want the directory under the home directory its installer puts it in")
++		case program.BinDir != "" && (!fs.ValidPath(program.BinDir) || program.BinDir == "."):
++			return nil, refusal("has the bin_dir %q; want a slash path under the home directory", program.BinDir)
++		case program.Apt == "" && program.Install == "" && program.Requires == "":
++			return nil, refusal("names no apt package, no install command and no requires; want the hub fact a program with no route must meet")
++		case program.Apt != "" && !IsDebianPackageName(program.Apt):
++			return nil, refusal("names the apt package %q, which is no Debian package name", program.Apt)
++		}
++		for _, setting := range program.ProbeEnv {
++			if name, _, ok := strings.Cut(setting, "="); !ok || name == "" {
++				return nil, refusal("has the probe_env entry %q; want NAME=value", setting)
++			}
++		}
++		programs = append(programs, MachineProgram(program))
++	}
++	return &Machine{Programs: programs}, nil
++}
+diff --git a/internal/machinecli/cli.go b/internal/machinecli/cli.go
+index 2b952d779..8688909d2 100644
+--- a/internal/machinecli/cli.go
++++ b/internal/machinecli/cli.go
+@@ -1,4 +1,4 @@
+-// cli.go builds the `lym machine` cobra group with its `name` and `start` verbs.
++// cli.go builds the `lym machine` cobra group with its `name`, `start` and `setup` verbs.
+ 
+ package machinecli
+ 
+@@ -19,6 +19,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/kwinplace"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/machinename"
++	"github.com/Knatte18/loomyard/internal/machinesetup"
+ 	"github.com/Knatte18/loomyard/internal/output"
+ 	"github.com/Knatte18/loomyard/internal/selfexec"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine"
+@@ -81,6 +82,8 @@ type deps struct {
+ 	desktop func() (desktoplauncher.Desktop, error)
+ 	// accountNumbers returns the Claude account numbers registered on this machine, in ascending order.
+ 	accountNumbers func() ([]int, error)
++	// setup are the seams of the setup report.
++	setup machinesetup.Deps
+ }
+ 
+ // productionDeps returns the seams over the per-user machine file, this host's hostname and the real hubs.
+@@ -134,18 +137,24 @@ func productionDeps() deps {
+ 		handPlacement:  kwinplace.Spawn,
+ 		desktop:        desktoplauncher.Locate,
+ 		accountNumbers: registeredAccountNumbers,
++		setup:          setupDeps(),
+ 	}
+ }
+ 
+-// registeredAccountNumbers returns the account numbers the machine-wide registry holds.
++// registeredAccounts returns the accounts the machine-wide registry holds.
+ // It reads them through the engine that keeps accounts.
+ // With no such engine no account is registered.
+-func registeredAccountNumbers() ([]int, error) {
++func registeredAccounts() ([]shuttleengine.RegisteredAccount, error) {
+ 	keeper, ok := shuttleengines.AccountKeeper(configengine.Dirs{}, shuttleengine.Worktree{})
+ 	if !ok {
+ 		return nil, nil
+ 	}
+-	accounts, err := keeper.RegisteredAccounts()
++	return keeper.RegisteredAccounts()
++}
++
++// registeredAccountNumbers returns the account numbers the machine-wide registry holds.
++func registeredAccountNumbers() ([]int, error) {
++	accounts, err := registeredAccounts()
+ 	if err != nil {
+ 		return nil, err
+ 	}
+@@ -163,7 +172,7 @@ func pullBoard(boardDir string) (fabriclayout.BoltSkip, string, error) {
+ 	return fabricengine.NewBolt(boardDir).Pull(opts, fabricengine.NewMutations(filepath.Dir(boardDir)))
+ }
+ 
+-// Command returns the cobra command for `lym machine`: the bare group and its name and start verbs.
++// Command returns the cobra command for `lym machine`: the bare group and its name, start and setup verbs.
+ func Command() *cobra.Command {
+ 	return newCommand(productionDeps())
+ }
+@@ -172,10 +181,10 @@ func Command() *cobra.Command {
+ func newCommand(d deps) *cobra.Command {
+ 	machine := &cobra.Command{
+ 		Use:   "machine",
+-		Short: "show or set this machine's name, or bring back the hubs it owns",
++		Short: "show or set this machine's name, bring back the hubs it owns, or report what it lacks",
+ 		Long: `machine shows or sets this machine's name, the name lym records as the owner of
+-its runs, projects and the hub's prime, and brings back the hubs this machine owns
+-after a crash or a stop.`,
++its runs, projects and the hub's prime, brings back the hubs this machine owns
++after a crash or a stop, and reports what this machine lacks for lym and its hubs.`,
+ 		RunE: clihelp.GroupRunE,
+ 	}
+ 	start := &cobra.Command{
+@@ -225,6 +234,35 @@ Example:
+ 		},
+ 	}
+ 	machine.AddCommand(start)
++	setup := &cobra.Command{
++		Use:         "setup",
++		Short:       "report what this machine lacks for lym and its live hubs, with the fix for each",
++		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceOperator},
++		Long: `setup checks every program, credential and kernel setting that lym and the hubs
++the machine record lists as live need on this machine, from any directory. It
++prints one line per item: present, missing, below its floor or refused, the hubs
++that need it and its fix. A hub needs the programs of the language rows its gate
++scoper and farm toolchains name; --language adds a row's programs for a hub not
++on this machine yet. A program found only in its install directory is present,
++with the hint to open a new shell. It exits non-zero while an item is missing,
++below its floor or refused, or a live hub's config does not load. It installs
++nothing.
++
++Example:
++  lym machine setup
++  lym machine setup --language rust`,
++		Args: cobra.NoArgs,
++		RunE: func(cmd *cobra.Command, _ []string) error {
++			if clihelp.ShouldAbort(cmd.Context()) {
++				return nil
++			}
++			languages, _ := cmd.Flags().GetStringArray(machinesetup.LanguageFlag)
++			clihelp.SetExit(cmd.Context(), runSetup(cmd.OutOrStdout(), d, languages))
++			return nil
++		},
++	}
++	setup.Flags().StringArray(machinesetup.LanguageFlag, nil, "add the programs of the language `row`; repeatable")
++	machine.AddCommand(setup)
+ 	name := &cobra.Command{
+ 		Use:         "name [<name>]",
+ 		Short:       "show this machine's name, set it and sweep the owners recorded under its former names, or forget a former name",
+diff --git a/internal/machinecli/doc.go b/internal/machinecli/doc.go
+index c529ee671..0ce0703e6 100644
+--- a/internal/machinecli/doc.go
++++ b/internal/machinecli/doc.go
+@@ -1,11 +1,12 @@
+-// Package machinecli builds the `lym machine` group with its two verbs, `lym machine name` and `lym machine start`.
++// Package machinecli builds the `lym machine` group with its verbs: `lym machine name`, `start` and `setup`.
+ // With no argument `name` shows this machine's name, where it comes from and the former names the machine file records.
+ // The package writes the machine file's names, and boardengine.EnsureIdentity writes its id; both keep the other's keys.
+ //
+ // The module is not standalone-capable.
+ // It resolves no `--target-dir`, repository root or mode-derived state, so internal/cliwire does not serve it.
+-// Both verbs carry the operator audience.
+-// The envelope carries the result of `name` under `machine` and that of `start` under `start`.
++// Every verb carries the operator audience.
++// The envelope carries the result of `name` under `machine`.
++// That of `start` goes under `start`, and that of `setup` under `setup`.
+ // A refusal goes through output.ErrFields with a message that names its way forward.
+ //
+ // # Seams
+@@ -54,6 +55,21 @@
+ // A hub that does not read and a worktree that does not start make the verb exit non-zero, and the other hubs go on.
+ // The verb writes no tracked record.
+ //
++// # Setup
++//
++// `lym machine setup [--language <row>]...` reports what this machine lacks for lym and its live hubs.
++// It runs from any directory.
++// internal/machinesetup builds the report over the shipped language table; this package hands it the seams.
++// The hubs are those the records of hubs list as live.
++// Each hub's needs come from the gate and shuttle config of its prime, loaded from the prime's own config dirs.
++// The token check runs through githubclient.CheckToken.
++// It may run `gh auth token` and write githubclient's token cache.
++// The accounts are read through shuttleengines.AccountKeeper.
++// Its first read seeds the machine-wide account registry on a machine that has none.
++// Those are the verb's only writes; it installs nothing.
++// The verb exits non-zero while an item is missing, below its floor or refused, or a live hub's config does not load.
++// A --language name that is no row is refused, naming the rows.
++//
+ // # Show
+ //
+ // The show reads the machine file through machinename.ReadFile and never through machinename.Name,
+diff --git a/internal/machinecli/setup.go b/internal/machinecli/setup.go
+new file mode 100644
+index 000000000..0540d4a4e
+--- /dev/null
++++ b/internal/machinecli/setup.go
+@@ -0,0 +1,82 @@
++// setup.go runs `lym machine setup`: the report of what this machine lacks for lym and its live hubs.
++
++package machinecli
++
++import (
++	"io"
++
++	"github.com/Knatte18/loomyard/internal/gateslot"
++	"github.com/Knatte18/loomyard/internal/githubclient"
++	"github.com/Knatte18/loomyard/internal/hubgeom"
++	"github.com/Knatte18/loomyard/internal/langtable"
++	"github.com/Knatte18/loomyard/internal/machinesetup"
++	"github.com/Knatte18/loomyard/internal/output"
++	"github.com/Knatte18/loomyard/internal/shuttleengine"
++)
++
++// runSetup runs `lym machine setup` over d, adding the programs of the rows languages names, and returns the exit code.
++// It exits non-zero while the report is not complete.
++func runSetup(out io.Writer, d deps, languages []string) int {
++	result, err := machinesetup.Report(d.setup, machinesetup.Request{Table: langtable.Shipped(), Languages: languages})
++	if err != nil {
++		return output.Err(out, "lym machine setup: "+err.Error())
++	}
++	fields := map[string]any{"setup": result}
++	if !result.Complete() {
++		return output.ErrFields(out, "lym machine setup: an item is missing, below its floor or refused, or a hub's config did not load; "+
++			"way forward: apply each item's fix or the hub's way forward, then run lym machine setup again", fields)
++	}
++	return output.Ok(out, fields)
++}
++
++// setupDeps returns the setup report's seams over this host, the live hubs, the GitHub token and the Claude accounts.
++func setupDeps() machinesetup.Deps {
++	d := machinesetup.HostDeps()
++	d.LiveHubs = func() ([]machinesetup.Hub, error) {
++		dir, err := recordDir()
++		if err != nil {
++			return nil, err
++		}
++		entries, err := liveHubEntries(dir)
++		if err != nil {
++			return nil, err
++		}
++		hubs := make([]machinesetup.Hub, 0, len(entries))
++		for _, entry := range entries {
++			hubs = append(hubs, machinesetup.Hub{Shortname: entry.Shortname, Path: entry.HubPath})
++		}
++		return hubs, nil
++	}
++	d.HubNeeds = hubSetupNeeds
++	d.CheckToken = githubclient.CheckToken
++	d.Accounts = func() ([]machinesetup.Account, error) {
++		registered, err := registeredAccounts()
++		if err != nil {
++			return nil, err
++		}
++		accounts := make([]machinesetup.Account, 0, len(registered))
++		for _, account := range registered {
++			accounts = append(accounts, machinesetup.Account{Number: account.Number, LoggedIn: account.LoggedIn})
++		}
++		return accounts, nil
++	}
++	return d
++}
++
++// hubSetupNeeds loads the gate and shuttle config of the prime of the hub at hub, from the prime's own config dirs.
++func hubSetupNeeds(hub string) (machinesetup.HubNeeds, error) {
++	prime, err := primeOfHub(hub)
++	if err != nil {
++		return machinesetup.HubNeeds{}, err
++	}
++	dirs := hubgeom.OwnSettingDirs(prime)
++	gate, err := gateslot.LoadConfig(dirs)
++	if err != nil {
++		return machinesetup.HubNeeds{}, err
++	}
++	shuttle, err := shuttleengine.LoadConfig(dirs, shuttleengine.ConfigSpec().Name)
++	if err != nil {
++		return machinesetup.HubNeeds{}, shuttleengine.TentingUnreadable(err)
++	}
++	return machinesetup.HubNeeds{Scoper: gate.Scoper, Toolchains: gate.Farm.Toolchains, Tenting: shuttle.Tenting}, nil
++}
+diff --git a/internal/machinecli/setup_test.go b/internal/machinecli/setup_test.go
+new file mode 100644
+index 000000000..a808c7d98
+--- /dev/null
++++ b/internal/machinecli/setup_test.go
+@@ -0,0 +1,91 @@
++// setup_test.go covers `lym machine setup` through the command built over a hand-made machine.
++
++package machinecli
++
++import (
++	"bytes"
++	"encoding/json"
++	"errors"
++	"strings"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/clihelp"
++	"github.com/Knatte18/loomyard/internal/machinesetup"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// setupMachine returns setup seams over a machine with no live hub that holds every program but those in missing.
++func setupMachine(missing ...string) machinesetup.Deps {
++	return machinesetup.Deps{
++		LiveHubs: func() ([]machinesetup.Hub, error) { return nil, nil },
++		HubNeeds: func(string) (machinesetup.HubNeeds, error) { return machinesetup.HubNeeds{}, nil },
++		LookPath: func(program string) (string, error) {
++			for _, name := range missing {
++				if name == program {
++					return "", errors.New("not found")
++				}
++			}
++			return "/usr/bin/" + program, nil
++		},
++		Home:           func() (string, error) { return "/home/op", nil },
++		IsExecutable:   func(string) bool { return false },
++		Run:            func([]string, string, ...string) (string, error) { return "tmux 3.4", nil },
++		GitVersionLine: func() (string, error) { return "git version 2.43.0", nil },
++		CheckToken:     func() error { return nil },
++		Accounts: func() ([]machinesetup.Account, error) {
++			return []machinesetup.Account{{Number: 1, LoggedIn: true}}, nil
++		},
++		LandlockABI:   func() (int, error) { return 9, nil },
++		LegacyTIOCSTI: func() (string, error) { return "0", nil },
++	}
++}
++
++func TestSetup_ExitsNonZeroWhileAnItemIsMissing(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	tests := []struct {
++		name     string
++		missing  []string
++		args     []string
++		wantCode int
++		// wantItems are the item names the envelope lists, among others.
++		wantItems []string
++		wantErr   string
++	}{
++		{name: "EveryItemPresent", args: []string{"--language", "go", "--language", "typescript"}, wantItems: []string{"go", "node", "npm"}},
++		{name: "AMissingProgram", missing: []string{"node"}, args: []string{"--language", "typescript"}, wantCode: 1, wantItems: []string{"node"},
++			wantErr: "an item is missing, below its floor or refused"},
++		{name: "AnUnknownLanguage", args: []string{"--language", "zig"}, wantCode: 1, wantErr: "--language zig is no row of the language table"},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			var out bytes.Buffer
++			code := clihelp.Execute(newCommand(deps{setup: setupMachine(tt.missing...)}), &out, append([]string{"setup"}, tt.args...))
++			if code != tt.wantCode {
++				t.Errorf("lym machine setup %q exit = %d; want %d (output %s)", tt.args, code, tt.wantCode, out.String())
++			}
++			var envelope struct {
++				Error string `json:"error"`
++				Setup struct {
++					Items []machinesetup.Item `json:"items"`
++				} `json:"setup"`
++			}
++			if err := json.Unmarshal(out.Bytes(), &envelope); err != nil {
++				t.Fatalf("decode envelope %q: %v", out.String(), err)
++			}
++			if !strings.Contains(envelope.Error, tt.wantErr) {
++				t.Errorf("lym machine setup %q error = %q; want one holding %q", tt.args, envelope.Error, tt.wantErr)
++			}
++			for _, want := range tt.wantItems {
++				found := false
++				for _, item := range envelope.Setup.Items {
++					found = found || item.Name == want
++				}
++				if !found {
++					t.Errorf("lym machine setup %q lists no item %q; want one", tt.args, want)
++				}
++			}
++		})
++	}
++}
+diff --git a/internal/machinesetup/doc.go b/internal/machinesetup/doc.go
+new file mode 100644
+index 000000000..626340e2b
+--- /dev/null
++++ b/internal/machinesetup/doc.go
+@@ -0,0 +1,29 @@
++// Package machinesetup checks what this machine lacks for lym and for the live hubs on it.
++// It reports one item per need with its state, the hubs that need it and its fix.
++//
++// An item is a program, a credential or a kernel setting.
++// lym's own programs are one named list: git and tmux, each judged against its version floor, a C compiler and gh.
++// curl, the downloader of the install commands, joins them while a checked program installs through a command.
++// A hub needs the programs of the machine blocks of the language rows its gate scoper and farm toolchains name.
++// A caller adds the rows of hubs not on the machine yet.
++// A farm toolchain that is no row of the table is a warning naming the hub, and the hub's other items go on.
++// A program several hubs need is one item listing every hub.
++// A program is present when it is found on PATH or in its bin_dir under the home directory, and its probe passes.
++// The probe runs the bin_dir copy when one is there, with the variables the program's probe_env adds.
++// One found only in its bin_dir is present, with the hint to open a new shell or add that directory to PATH.
++// The report-only items are the claude program, the GitHub token and the Claude accounts the machine-wide registry holds.
++// A token that no source yields is missing.
++// A token check that refuses to look reads refused, with the way forward the refusal names.
++// While a live hub turns tenting on, the kernel's Landlock ABI and its legacy TIOCSTI setting are items too.
++// tenter judges both, and a refusal carries the way forward its owner names.
++// A hub whose config does not load is reported with its load error, and its programs and kernel items go unchecked.
++// The other hubs go on.
++// The report is complete only while every item is present and every live hub's config loads.
++//
++// Every outside read is a seam of Deps, so a test hands in a machine of its own.
++// HostDeps fills the seams that read this host, and the caller adds the hubs, the token and the accounts.
++// RunProbe is the one runner of the programs a check starts: it logs each spawn and end through the logger and waits.
++// The package installs nothing and writes no file of its own.
++// Bound: a program with no route reads present when it is found, whatever its version or kind.
++// Its item names the fact it must meet, which the operator judges.
++package machinesetup
+diff --git a/internal/machinesetup/items.go b/internal/machinesetup/items.go
+new file mode 100644
+index 000000000..c5be0d7f1
+--- /dev/null
++++ b/internal/machinesetup/items.go
+@@ -0,0 +1,235 @@
++// items.go judges each item: lym's own programs, a language row's programs and the report-only items.
++
++package machinesetup
++
++import (
++	"errors"
++	"fmt"
++	"path/filepath"
++	"strings"
++
++	"github.com/Knatte18/tenter/tenter"
++
++	"github.com/Knatte18/loomyard/internal/githubclient"
++	"github.com/Knatte18/loomyard/internal/langtable"
++	"github.com/Knatte18/loomyard/internal/toolfloor"
++)
++
++// ownProgram is one program lym itself needs, installed through apt.
++type ownProgram struct {
++	name string
++	apt  string
++	docs string
++	// versionLine returns the line the program at path prints for its version.
++	// It is nil for a program judged by presence alone.
++	versionLine func(d Deps, path string) (string, error)
++	// checkFloor judges the version line against lym's floor, as toolfloor's checks do.
++	checkFloor func(versionLine string) (parsed bool, err error)
++	// onlyWithInstall makes the program an item only while a checked program installs through a command.
++	onlyWithInstall bool
++}
++
++// tmuxVersionFlag is the flag tmux prints its version line for.
++const tmuxVersionFlag = "-V"
++
++// ownPrograms are the programs lym itself needs, in report order.
++var ownPrograms = []ownProgram{
++	{
++		name: "git", apt: "git", docs: "https://git-scm.com/download/linux",
++		versionLine: func(d Deps, _ string) (string, error) { return d.GitVersionLine() },
++		checkFloor:  toolfloor.CheckGit,
++	},
++	{
++		name: "tmux", apt: "tmux", docs: "https://github.com/tmux/tmux/wiki/Installing",
++		versionLine: func(d Deps, path string) (string, error) { return d.Run(nil, path, tmuxVersionFlag) },
++		checkFloor:  toolfloor.CheckTmux,
++	},
++	{name: "cc", apt: "build-essential", docs: "https://packages.ubuntu.com/noble/build-essential"},
++	{name: "gh", apt: "gh", docs: "https://cli.github.com"},
++	{name: "curl", apt: "curl", docs: "https://curl.se/download.html", onlyWithInstall: true},
++}
++
++// The report-only items' names, and what they print.
++const (
++	claudeProgram      = "claude"
++	claudeDocs         = "https://code.claude.com/docs/en/setup"
++	tokenItemName      = "github token"
++	tokenFix           = "run `gh auth login`, or set GH_TOKEN"
++	accountsItemName   = "claude accounts"
++	accountRegistryFix = "fix the account registry file the error names, then run `lym machine setup` again"
++	landlockItemName   = "landlock"
++	tiocstiItemName    = "dev.tty.legacy_tiocsti"
++	firstAccountNumber = 1
++)
++
++// checker judges items against one machine's seams and home directory.
++type checker struct {
++	d    Deps
++	home string
++}
++
++// aptFix returns the fix of a program apt installs.
++func aptFix(apt string) string {
++	return fmt.Sprintf("install it with `sudo apt install %s`", apt)
++}
++
++// ownItems returns the items of lym's own programs; curl is one only when withInstall holds.
++func (c checker) ownItems(withInstall bool) []Item {
++	var items []Item
++	for _, program := range ownPrograms {
++		if program.onlyWithInstall && !withInstall {
++			continue
++		}
++		item := Item{Name: program.name, NeededBy: []string{lymNeeder}, Docs: program.docs}
++		path, err := c.d.LookPath(program.name)
++		switch {
++		case err != nil:
++			item.State, item.Fix = StateMissing, aptFix(program.apt)
++		case program.versionLine == nil:
++			item.State = StatePresent
++		default:
++			item.State, item.Detail = c.judgeVersion(program, path)
++			if item.State != StatePresent {
++				item.Fix = aptFix(program.apt)
++			}
++		}
++		items = append(items, item)
++	}
++	return items
++}
++
++// judgeVersion runs a found program for its version line and judges the line against lym's floor.
++// A line that does not parse is present and says so, since the floor check admits it.
++func (c checker) judgeVersion(program ownProgram, path string) (state, detail string) {
++	line, err := program.versionLine(c.d, path)
++	if err != nil {
++		return StateMissing, fmt.Sprintf("its version does not read: %v", err)
++	}
++	parsed, err := program.checkFloor(line)
++	var floor *toolfloor.FloorError
++	switch {
++	case errors.As(err, &floor):
++		return StateBelowFloor, floor.Error()
++	case !parsed:
++		return StatePresent, fmt.Sprintf("its version line %q does not parse, so its floor went unjudged", line)
++	}
++	return StatePresent, ""
++}
++
++// programItem judges one program of a language row's machine block.
++// The copy in its bin_dir counts before the one on PATH, since the install commands put the bin_dir first.
++func (c checker) programItem(need programNeed) Item {
++	program := need.program
++	item := Item{Name: program.Name, NeededBy: need.neededBy, Requires: program.Requires, Docs: program.Docs}
++	found := ""
++	onPath, pathErr := c.d.LookPath(program.Name)
++	if pathErr == nil {
++		found = onPath
++	}
++	binDir := ""
++	if program.BinDir != "" {
++		binDir = filepath.Join(c.home, filepath.FromSlash(program.BinDir))
++		if candidate := filepath.Join(binDir, program.Name); c.d.IsExecutable(candidate) {
++			found = candidate
++		}
++	}
++	if found == "" {
++		item.State, item.Fix = StateMissing, programFix(program)
++		return item
++	}
++	if len(program.Probe) > 0 {
++		if _, err := c.d.Run(program.ProbeEnv, found, program.Probe...); err != nil {
++			item.State, item.Fix = StateMissing, programFix(program)
++			item.Detail = fmt.Sprintf("%s %s fails: %v", found, strings.Join(program.Probe, " "), err)
++			return item
++		}
++	}
++	item.State = StatePresent
++	if pathErr != nil {
++		item.Fix = fmt.Sprintf("open a new shell, or add %s to PATH", binDir)
++	}
++	return item
++}
++
++// programFix returns the fix of a missing table program: its apt package, its install command, or its install page.
++func programFix(program langtable.MachineProgram) string {
++	switch {
++	case program.Apt != "":
++		return aptFix(program.Apt)
++	case program.Install != "":
++		return fmt.Sprintf("run `%s`", program.Install)
++	}
++	return "install it as its docs say"
++}
++
++// claudeItem judges the claude program, which is reported and never installed.
++func (c checker) claudeItem() Item {
++	item := Item{Name: claudeProgram, NeededBy: []string{lymNeeder}, State: StatePresent, Docs: claudeDocs}
++	if _, err := c.d.LookPath(claudeProgram); err != nil {
++		item.State, item.Fix = StateMissing, "install Claude Code as its docs say"
++	}
++	return item
++}
++
++// tokenItem judges whether a GitHub token resolves.
++// Only an unresolvable token is missing and takes the login fix; any other refusal names its own way forward.
++func (c checker) tokenItem() Item {
++	item := Item{Name: tokenItemName, NeededBy: []string{lymNeeder}, State: StatePresent}
++	err := c.d.CheckToken()
++	switch {
++	case errors.Is(err, githubclient.ErrTokenUnresolvable):
++		item.State, item.Detail, item.Fix = StateMissing, err.Error(), tokenFix
++	case err != nil:
++		item.State, item.Detail = StateRefused, err.Error()
++	}
++	return item
++}
++
++// accountItems judges each Claude account the registry holds by its login.
++// An empty registry is one missing item naming the registration of a first account.
++func (c checker) accountItems() []Item {
++	accounts, err := c.d.Accounts()
++	if err != nil {
++		item := Item{Name: accountsItemName, NeededBy: []string{lymNeeder}, State: StateRefused, Detail: err.Error()}
++		// A second way forward would compete with one the error names itself.
++		if !strings.Contains(err.Error(), "way forward:") {
++			item.Fix = accountRegistryFix
++		}
++		return []Item{item}
++	}
++	if len(accounts) == 0 {
++		return []Item{{
++			Name: accountsItemName, NeededBy: []string{lymNeeder}, State: StateMissing, Detail: "the registry holds no account",
++			Fix: fmt.Sprintf("run `lym claude account register %d`, then `lym claude login %d`", firstAccountNumber, firstAccountNumber),
++		}}
++	}
++	items := make([]Item, 0, len(accounts))
++	for _, account := range accounts {
++		item := Item{Name: fmt.Sprintf("claude account %d", account.Number), NeededBy: []string{lymNeeder}, State: StatePresent}
++		if !account.LoggedIn {
++			item.State, item.Fix = StateMissing, fmt.Sprintf("run `lym claude login %d`", account.Number)
++		}
++		items = append(items, item)
++	}
++	return items
++}
++
++// kernelItems judges the kernel settings tenter needs, for the hubs that turn tenting on.
++func (c checker) kernelItems(tented []string) []Item {
++	landlock := Item{Name: landlockItemName, NeededBy: tented, State: StatePresent}
++	abi, abiErr := c.d.LandlockABI()
++	if err := tenter.CheckKernel(abi, abiErr); err != nil {
++		landlock.State, landlock.Detail = StateRefused, err.Error()
++	} else {
++		landlock.Detail = fmt.Sprintf("ABI %d", abi)
++	}
++	tiocsti := Item{Name: tiocstiItemName, NeededBy: tented, State: StatePresent}
++	value, err := c.d.LegacyTIOCSTI()
++	if err == nil {
++		err = tenter.CheckLegacyTIOCSTI(value)
++	}
++	if err != nil {
++		tiocsti.State, tiocsti.Detail = StateRefused, err.Error()
++	}
++	return []Item{landlock, tiocsti}
++}
+diff --git a/internal/machinesetup/probe.go b/internal/machinesetup/probe.go
+new file mode 100644
+index 000000000..7c7550d62
+--- /dev/null
++++ b/internal/machinesetup/probe.go
+@@ -0,0 +1,87 @@
++// probe.go reads this host for the report: the one runner of the programs a check starts, and the host's seams.
++
++package machinesetup
++
++import (
++	"context"
++	"errors"
++	"fmt"
++	"os"
++	"os/exec"
++	"strings"
++	"time"
++
++	"github.com/Knatte18/tenter/tenter"
++
++	"github.com/Knatte18/loomyard/internal/gitexec"
++	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/proc"
++)
++
++// probeTimeout bounds one probe.
++// A program that hangs on its version flag then fails its item instead of stalling the report.
++const probeTimeout = 10 * time.Second
++
++// probeWaitDelay bounds the output read once a probe exits or is killed.
++// A descendant that keeps the output pipe open would otherwise stall the report past probeTimeout.
++const probeWaitDelay = time.Second
++
++// probeDir is the directory a probe runs in.
++// A toolchain proxy reads the project files of its directory.
++// A probe run where the caller stands could therefore install a toolchain, or fail for one that project names.
++const probeDir = "/"
++
++// legacyTIOCSTIPath is the file the kernel shows its legacy TIOCSTI setting in.
++const legacyTIOCSTIPath = "/proc/sys/dev/tty/legacy_tiocsti"
++
++// HostDeps returns the seams that read this host: PATH, the home directory, the programs a check runs and the kernel.
++// The caller sets LiveHubs, HubNeeds, CheckToken and Accounts.
++func HostDeps() Deps {
++	return Deps{
++		LookPath:       exec.LookPath,
++		Home:           os.UserHomeDir,
++		IsExecutable:   isExecutableFile,
++		Run:            RunProbe,
++		GitVersionLine: gitexec.VersionLine,
++		LandlockABI:    tenter.LandlockABI,
++		LegacyTIOCSTI:  readLegacyTIOCSTI,
++	}
++}
++
++// RunProbe runs program with args, waits for it and returns its trimmed standard output.
++// The program runs in the root directory.
++// It inherits this process's environment with the NAME=value entries of env added.
++// It logs the spawn and the end through the logger.
++// The program reads no input, and one still running at the probe's bound is killed and fails.
++func RunProbe(env []string, program string, args ...string) (string, error) {
++	ctx, cancel := context.WithTimeout(context.Background(), probeTimeout)
++	defer cancel()
++	logger.Info("machinesetup: spawn", "program", program, "args", args)
++	cmd := exec.CommandContext(ctx, program, args...)
++	proc.HideWindow(cmd)
++	cmd.Dir = probeDir
++	cmd.Env = append(os.Environ(), env...)
++	cmd.WaitDelay = probeWaitDelay
++	out, err := cmd.Output()
++	logger.Info("machinesetup: end", "program", program, "error", err)
++	// ErrWaitDelay means the program exited 0 and only a descendant still held the pipe.
++	if err != nil && !errors.Is(err, exec.ErrWaitDelay) {
++		return "", fmt.Errorf("%s %s: %w", program, strings.Join(args, " "), err)
++	}
++	return strings.TrimSpace(string(out)), nil
++}
++
++// isExecutableFile reports whether a regular file with an execute bit stands at path.
++func isExecutableFile(path string) bool {
++	info, err := os.Stat(path)
++	return err == nil && info.Mode().IsRegular() && info.Mode().Perm()&0o111 != 0
++}
++
++// readLegacyTIOCSTI returns the trimmed content of the kernel's legacy TIOCSTI setting.
++func readLegacyTIOCSTI() (string, error) {
++	data, err := os.ReadFile(legacyTIOCSTIPath)
++	if err != nil {
++		return "", fmt.Errorf("read the kernel's dev.tty.legacy_tiocsti setting: %w", err)
++	}
++	return strings.TrimSpace(string(data)), nil
++}
+diff --git a/internal/machinesetup/report.go b/internal/machinesetup/report.go
+new file mode 100644
+index 000000000..062c70f5b
+--- /dev/null
++++ b/internal/machinesetup/report.go
+@@ -0,0 +1,242 @@
++// report.go builds the setup report: the hubs' needs, the items in report order and the report's completeness.
++
++package machinesetup
++
++import (
++	"fmt"
++	"slices"
++	"strings"
++
++	"github.com/Knatte18/loomyard/internal/langtable"
++)
++
++// The states an item reads.
++const (
++	// StatePresent is an item this machine holds.
++	StatePresent = "present"
++	// StateMissing is an item this machine lacks.
++	StateMissing = "missing"
++	// StateBelowFloor is a program older than the oldest version lym runs on.
++	StateBelowFloor = "below floor"
++	// StateRefused is a setting or check its owner refuses, with the way forward the owner names.
++	StateRefused = "refused"
++)
++
++// LanguageFlag is the name of the flag that adds a language row's programs to the report.
++const LanguageFlag = "language"
++
++// lymNeeder names lym in the needed-by list of the items lym itself needs.
++const lymNeeder = "lym"
++
++// Hub is one live hub of this machine.
++type Hub struct {
++	// Shortname is the shortname the hub recorded itself under, which names it in an item's needed-by list.
++	Shortname string
++	// Path is the absolute path of the hub.
++	Path string
++}
++
++// HubNeeds are the facts of a hub's config the report reads.
++type HubNeeds struct {
++	// Scoper names the language row the hub's gate runs.
++	Scoper string
++	// Toolchains name the rows whose toolchains a tier run of the hub needs besides its own.
++	Toolchains []string
++	// Tenting reports whether the hub starts its sessions inside tenter, which needs the kernel items.
++	Tenting bool
++}
++
++// Account is one Claude account the machine-wide registry holds.
++type Account struct {
++	// Number is the account's number.
++	Number int
++	// LoggedIn reports whether the account's directory holds a login.
++	LoggedIn bool
++}
++
++// Deps are the seams of every outside read the report makes.
++// HostDeps fills those that read this host; a hand-built Deps sets every field.
++type Deps struct {
++	// LiveHubs returns the hubs the records of hubs list as live.
++	LiveHubs func() ([]Hub, error)
++	// HubNeeds loads the config of the prime of the hub at hubPath.
++	HubNeeds func(hubPath string) (HubNeeds, error)
++	// LookPath returns the path of program on PATH, or an error when PATH holds none.
++	LookPath func(program string) (string, error)
++	// Home returns the user's home directory.
++	Home func() (string, error)
++	// IsExecutable reports whether an executable file stands at path.
++	IsExecutable func(path string) bool
++	// Run runs program with args, waits for it and returns its trimmed standard output.
++	// The NAME=value entries of env are added to the program's environment.
++	Run func(env []string, program string, args ...string) (string, error)
++	// GitVersionLine returns the line `git --version` prints.
++	GitVersionLine func() (string, error)
++	// CheckToken returns nil when a GitHub token resolves and githubclient.ErrTokenUnresolvable when none does.
++	// Any other error is a refusal to look, which names its own way forward.
++	CheckToken func() error
++	// Accounts returns the Claude accounts the machine-wide registry holds.
++	Accounts func() ([]Account, error)
++	// LandlockABI returns the kernel's Landlock ABI, or the error the kernel answered.
++	LandlockABI func() (int, error)
++	// LegacyTIOCSTI returns the trimmed content of the kernel's legacy TIOCSTI setting.
++	LegacyTIOCSTI func() (string, error)
++}
++
++// Request is what a report checks besides the live hubs' needs.
++type Request struct {
++	// Table is the language table the hubs' rows and Languages are read from.
++	Table langtable.Table
++	// Languages name the rows whose programs the report adds, for hubs not on the machine yet.
++	Languages []string
++}
++
++// Item is one need of lym or a hub, as the report judged it on this machine.
++type Item struct {
++	// Name names the program, credential or setting.
++	Name string `json:"name"`
++	// State is one of StatePresent, StateMissing, StateBelowFloor and StateRefused.
++	State string `json:"state"`
++	// NeededBy names lym, each hub by its shortname, or the --language flag that adds the item.
++	NeededBy []string `json:"needed_by"`
++	// Detail says what the check found: a version against its floor, a failed probe or a refusal with its way forward.
++	Detail string `json:"detail,omitempty"`
++	// Fix is the step that brings the item, such as an install, a login or a repair of a file that does not read.
++	// For a program found only in its bin_dir it is a new shell.
++	Fix string `json:"fix,omitempty"`
++	// Requires is the hub fact a program with no route must meet, which no check judges.
++	Requires string `json:"requires,omitempty"`
++	// Docs is the link to the item's install page.
++	Docs string `json:"docs,omitempty"`
++	// Line is the item on one line, which the readable summary prints.
++	Line string `json:"line"`
++}
++
++// summarize fills the item's line: its state and detail, who needs it, and its fix.
++// The docs link shows beside a fix, and beside a requires fact whether the item is present or not.
++func (i *Item) summarize() {
++	parts := []string{i.State}
++	if i.Detail != "" {
++		parts = append(parts, i.Detail)
++	}
++	parts = append(parts, "needed by "+strings.Join(i.NeededBy, ", "))
++	if i.Fix != "" {
++		parts = append(parts, "fix: "+i.Fix)
++	}
++	if i.Requires != "" {
++		parts = append(parts, "requires: "+i.Requires)
++	}
++	if i.Docs != "" && (i.State != StatePresent || i.Requires != "") {
++		parts = append(parts, "docs: "+i.Docs)
++	}
++	i.Line = strings.Join(parts, "; ")
++}
++
++// Result is the setup report.
++type Result struct {
++	// Items are lym's own items, the hubs' programs, then the report-only items.
++	Items []Item `json:"items"`
++	// UncheckedHubs name the live hubs whose config did not load, so their programs and kernel items went unchecked.
++	UncheckedHubs []string `json:"unchecked_hubs,omitempty"`
++	// Warnings are the needs the report could not check, each with its way forward.
++	Warnings []string `json:"warnings,omitempty"`
++}
++
++// Complete reports whether every item is present and every live hub's config loaded.
++func (r Result) Complete() bool {
++	return len(r.UncheckedHubs) == 0 && !slices.ContainsFunc(r.Items, func(item Item) bool { return item.State != StatePresent })
++}
++
++// programNeed is one program of a row's machine block with everyone who needs it.
++type programNeed struct {
++	program  langtable.MachineProgram
++	neededBy []string
++}
++
++// programNeeds are the programs the rows the report reads name, each once, in the order first named.
++type programNeeds []programNeed
++
++// add records that needer needs each program of row's machine block.
++func (n *programNeeds) add(row langtable.Row, needer string) {
++	if row.Machine == nil {
++		return
++	}
++	for _, program := range row.Machine.Programs {
++		index := slices.IndexFunc(*n, func(need programNeed) bool { return need.program.Name == program.Name })
++		if index < 0 {
++			*n = append(*n, programNeed{program: program, neededBy: []string{needer}})
++			continue
++		}
++		if !slices.Contains((*n)[index].neededBy, needer) {
++			(*n)[index].neededBy = append((*n)[index].neededBy, needer)
++		}
++	}
++}
++
++// installs reports whether a program the report checks installs through a command.
++func (n programNeeds) installs() bool {
++	return slices.ContainsFunc(n, func(need programNeed) bool { return need.program.Install != "" })
++}
++
++// Report checks every item lym and the live hubs need on this machine, plus the programs of the rows req names.
++// It refuses a row name that is no row of req.Table, naming the rows.
++// It also refuses a record of hubs or a home directory that does not read.
++// A hub whose config does not load is reported in the result, and the other hubs go on.
++func Report(d Deps, req Request) (Result, error) {
++	for _, name := range req.Languages {
++		if _, ok := req.Table.Lookup(name); !ok {
++			return Result{}, fmt.Errorf("--%s %s is no row of the language table; way forward: name one of %s",
++				LanguageFlag, name, strings.Join(req.Table.Names(), ", "))
++		}
++	}
++	hubs, err := d.LiveHubs()
++	if err != nil {
++		return Result{}, fmt.Errorf("read the live hubs: %w; way forward: fix the record it names, then run the command again", err)
++	}
++	home, err := d.Home()
++	if err != nil {
++		return Result{}, fmt.Errorf("the home directory does not resolve: %w; way forward: set HOME, then run the command again", err)
++	}
++	result := Result{Items: []Item{}}
++	var needs programNeeds
++	var tented []string
++	for _, hub := range hubs {
++		hubNeeds, err := d.HubNeeds(hub.Path)
++		if err != nil {
++			result.UncheckedHubs = append(result.UncheckedHubs, hub.Shortname)
++			result.Warnings = append(result.Warnings, fmt.Sprintf("hub %s: its config does not load, so its programs and kernel items went unchecked; way forward: %v", hub.Shortname, err))
++			continue
++		}
++		for _, name := range append([]string{hubNeeds.Scoper}, hubNeeds.Toolchains...) {
++			row, ok := req.Table.Lookup(name)
++			if !ok {
++				result.Warnings = append(result.Warnings, fmt.Sprintf("hub %s: the farm toolchain %q is no row of the language table, so its programs went unchecked", hub.Shortname, name))
++				continue
++			}
++			needs.add(row, hub.Shortname)
++		}
++		if hubNeeds.Tenting {
++			tented = append(tented, hub.Shortname)
++		}
++	}
++	for _, name := range req.Languages {
++		row, _ := req.Table.Lookup(name)
++		needs.add(row, "--"+LanguageFlag+" "+name)
++	}
++
++	check := checker{d: d, home: home}
++	items := check.ownItems(needs.installs())
++	for _, need := range needs {
++		items = append(items, check.programItem(need))
++	}
++	items = append(items, check.claudeItem(), check.tokenItem())
++	items = append(items, check.accountItems()...)
++	if len(tented) > 0 {
++		items = append(items, check.kernelItems(tented)...)
++	}
++	for i := range items {
++		items[i].summarize()
++	}
++	result.Items = items
++	return result, nil
++}
+diff --git a/internal/machinesetup/report_test.go b/internal/machinesetup/report_test.go
+new file mode 100644
+index 000000000..23fafc035
+--- /dev/null
++++ b/internal/machinesetup/report_test.go
+@@ -0,0 +1,359 @@
++// report_test.go covers the setup report over a hand-built machine.
++// It reads the hubs' programs, lym's own items and the report-only items.
++
++package machinesetup_test
++
++import (
++	"errors"
++	"path"
++	"slices"
++	"strings"
++	"testing"
++
++	"github.com/google/go-cmp/cmp"
++
++	"github.com/Knatte18/loomyard/internal/githubclient"
++	"github.com/Knatte18/loomyard/internal/langtable"
++	"github.com/Knatte18/loomyard/internal/machinesetup"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// setupTable is the language table the report reads: alpha and beta share a program, and gamma installs one by command.
++const setupTable = `languages:
++  - name: alpha
++    files: {source_extensions: [.al]}
++    gate: {scope: whole, red_first: none, build_cache: none, extras: none}
++    machine:
++      - {name: alpha-tool, docs: https://alpha.example, apt: alpha-tool}
++      - {name: shared-tool, docs: https://shared.example, requires: the release the hub names}
++  - name: beta
++    files: {source_extensions: [.be]}
++    gate: {scope: whole, red_first: none, build_cache: none, extras: none}
++    machine:
++      - {name: shared-tool, docs: https://shared.example, requires: the release the hub names}
++      - {name: beta-tool, docs: https://beta.example, apt: beta-tool}
++  - name: gamma
++    files: {source_extensions: [.ga]}
++    gate: {scope: whole, red_first: none, build_cache: none, extras: none}
++    machine:
++      - {name: gamma-tool, docs: https://gamma.example, install: get-gamma, bin_dir: .gamma/bin, probe: [--check], probe_env: [GAMMA_OFFLINE=1]}
++`
++
++// home is the fake machine's home directory.
++const home = "/home/op"
++
++// fakeMachine is a machine the report reads through its seams.
++type fakeMachine struct {
++	hubs []machinesetup.Hub
++	// needs are each hub's config facts by path; a hub in loadErrs does not load.
++	needs    map[string]machinesetup.HubNeeds
++	loadErrs map[string]error
++	// onPath are the programs PATH holds, each at /usr/bin.
++	onPath []string
++	// executables are the paths of executable files outside PATH.
++	executables []string
++	// probeFails are the paths of programs whose probe exits non-zero.
++	probeFails []string
++	gitLine    string
++	tmuxLine   string
++	tokenErr   error
++	accounts   []machinesetup.Account
++	abi        int
++	tiocsti    string
++}
++
++// healthyMachine returns a machine that holds every item: hub ly runs alpha and hub pyt beta, neither tented.
++func healthyMachine() *fakeMachine {
++	return &fakeMachine{
++		hubs: []machinesetup.Hub{{Shortname: "ly", Path: "/hubs/ly"}, {Shortname: "pyt", Path: "/hubs/pyt"}},
++		needs: map[string]machinesetup.HubNeeds{
++			"/hubs/ly":  {Scoper: "alpha"},
++			"/hubs/pyt": {Scoper: "beta"},
++		},
++		onPath:   []string{"git", "tmux", "cc", "gh", "curl", "claude", "alpha-tool", "beta-tool", "shared-tool"},
++		gitLine:  "git version 2.43.0",
++		tmuxLine: "tmux 3.4",
++		accounts: []machinesetup.Account{{Number: 1, LoggedIn: true}},
++		abi:      9,
++		tiocsti:  "0",
++	}
++}
++
++// deps returns the seams over the fake machine.
++func (f *fakeMachine) deps() machinesetup.Deps {
++	return machinesetup.Deps{
++		LiveHubs: func() ([]machinesetup.Hub, error) { return f.hubs, nil },
++		HubNeeds: func(hubPath string) (machinesetup.HubNeeds, error) {
++			if err := f.loadErrs[hubPath]; err != nil {
++				return machinesetup.HubNeeds{}, err
++			}
++			return f.needs[hubPath], nil
++		},
++		LookPath: func(program string) (string, error) {
++			if slices.Contains(f.onPath, program) {
++				return "/usr/bin/" + program, nil
++			}
++			return "", errors.New("not found")
++		},
++		Home:         func() (string, error) { return home, nil },
++		IsExecutable: func(p string) bool { return slices.Contains(f.executables, p) },
++		Run: func(env []string, program string, args ...string) (string, error) {
++			if path.Base(program) == "gamma-tool" && !slices.Equal(env, []string{"GAMMA_OFFLINE=1"}) {
++				return "", errors.New("probed without its probe_env")
++			}
++			if slices.Contains(f.probeFails, program) {
++				return "", errors.New("exit status 1")
++			}
++			if path.Base(program) == "tmux" {
++				return f.tmuxLine, nil
++			}
++			return "", nil
++		},
++		GitVersionLine: func() (string, error) { return f.gitLine, nil },
++		CheckToken:     func() error { return f.tokenErr },
++		Accounts:       func() ([]machinesetup.Account, error) { return f.accounts, nil },
++		LandlockABI:    func() (int, error) { return f.abi, nil },
++		LegacyTIOCSTI:  func() (string, error) { return f.tiocsti, nil },
++	}
++}
++
++// wantItem is what a case asserts of one item: its state, who needs it, and text its line carries or must not.
++type wantItem struct {
++	state    string
++	neededBy []string
++	lineHas  []string
++	// lineLacks is text the line must not hold, unchecked when empty.
++	lineLacks string
++}
++
++func TestReport(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	table, err := langtable.Parse([]byte(setupTable))
++	if err != nil {
++		t.Fatalf("Parse(setupTable) error = %v; want nil", err)
++	}
++	tests := []struct {
++		name      string
++		machine   func(f *fakeMachine)
++		languages []string
++		// wantErr is a substring of the refusal; the other fields are then unchecked.
++		wantErr string
++		// wantNames are every item's name in report order, unchecked when nil.
++		wantNames    []string
++		wantItems    map[string]wantItem
++		wantAbsent   []string
++		wantWarnings []string
++		wantComplete bool
++	}{
++		{
++			name:    "TwoHubsListASharedProgramOnce",
++			machine: func(*fakeMachine) {},
++			wantNames: []string{
++				"git", "tmux", "cc", "gh", "alpha-tool", "shared-tool", "beta-tool", "claude", "github token", "claude account 1",
++			},
++			wantItems: map[string]wantItem{
++				"shared-tool": {state: machinesetup.StatePresent, neededBy: []string{"ly", "pyt"},
++					lineHas: []string{"requires: the release the hub names", "docs: https://shared.example"}},
++				"alpha-tool": {state: machinesetup.StatePresent, neededBy: []string{"ly"}},
++				"git":        {state: machinesetup.StatePresent, neededBy: []string{"lym"}},
++			},
++			wantComplete: true,
++		},
++		{
++			name: "AHubWhoseConfigDoesNotLoadIsReportedAndTheOtherGoesOn",
++			machine: func(f *fakeMachine) {
++				f.loadErrs = map[string]error{"/hubs/pyt": errors.New("gate.yaml does not parse")}
++			},
++			wantItems: map[string]wantItem{
++				"shared-tool": {state: machinesetup.StatePresent, neededBy: []string{"ly"}},
++				"alpha-tool":  {state: machinesetup.StatePresent, neededBy: []string{"ly"}},
++			},
++			wantAbsent:   []string{"beta-tool"},
++			wantWarnings: []string{"hub pyt: its config does not load, so its programs and kernel items went unchecked; way forward: gate.yaml does not parse"},
++		},
++		{
++			name: "AFarmToolchainThatIsNoRowIsAWarning",
++			machine: func(f *fakeMachine) {
++				f.needs["/hubs/ly"] = machinesetup.HubNeeds{Scoper: "alpha", Toolchains: []string{"delta", "beta"}}
++			},
++			wantItems: map[string]wantItem{
++				"beta-tool": {state: machinesetup.StatePresent, neededBy: []string{"ly", "pyt"}},
++			},
++			wantWarnings: []string{`hub ly: the farm toolchain "delta" is no row of the language table`},
++			wantComplete: true,
++		},
++		{
++			name:      "ALanguageFlagAddsItsProgramsAndCurl",
++			machine:   func(f *fakeMachine) { f.executables = []string{home + "/.gamma/bin/gamma-tool"} },
++			languages: []string{"gamma"},
++			wantItems: map[string]wantItem{
++				"gamma-tool": {state: machinesetup.StatePresent, neededBy: []string{"--language gamma"},
++					lineHas: []string{"fix: open a new shell, or add /home/op/.gamma/bin to PATH"}},
++				"curl": {state: machinesetup.StatePresent, neededBy: []string{"lym"}},
++			},
++			wantComplete: true,
++		},
++		{
++			name: "AProgramWhoseProbeFailsIsMissing",
++			machine: func(f *fakeMachine) {
++				f.onPath, f.probeFails = append(f.onPath, "gamma-tool"), []string{"/usr/bin/gamma-tool"}
++			},
++			languages: []string{"gamma"},
++			wantItems: map[string]wantItem{
++				"gamma-tool": {state: machinesetup.StateMissing, neededBy: []string{"--language gamma"},
++					lineHas: []string{"/usr/bin/gamma-tool --check fails", "fix: run `get-gamma`", "docs: https://gamma.example"}},
++			},
++		},
++		{
++			name:      "AnUnknownLanguageIsRefusedNamingTheRows",
++			machine:   func(*fakeMachine) {},
++			languages: []string{"zig"},
++			wantErr:   "--language zig is no row of the language table; way forward: name one of alpha, beta, gamma",
++		},
++		{
++			name:    "GitBelowItsFloorShowsTheFloor",
++			machine: func(f *fakeMachine) { f.gitLine = "git version 2.40.1" },
++			wantItems: map[string]wantItem{
++				"git": {state: machinesetup.StateBelowFloor, neededBy: []string{"lym"},
++					lineHas: []string{"2.40.1", "2.43.0", "fix: install it with `sudo apt install git`"}},
++			},
++		},
++		{
++			name:    "TmuxBelowItsFloorShowsTheFloor",
++			machine: func(f *fakeMachine) { f.tmuxLine = "tmux 3.3a" },
++			wantItems: map[string]wantItem{
++				"tmux": {state: machinesetup.StateBelowFloor, neededBy: []string{"lym"}, lineHas: []string{"3.3", "3.4"}},
++			},
++		},
++		{
++			name: "AMissingClaudeProgramShowsItsDocs",
++			machine: func(f *fakeMachine) {
++				f.onPath = slices.DeleteFunc(f.onPath, func(p string) bool { return p == "claude" })
++			},
++			wantItems: map[string]wantItem{
++				"claude": {state: machinesetup.StateMissing, neededBy: []string{"lym"},
++					lineHas: []string{"docs: https://code.claude.com/docs/en/setup"}},
++			},
++		},
++		{
++			name:    "AMissingTokenNamesTheLogin",
++			machine: func(f *fakeMachine) { f.tokenErr = githubclient.ErrTokenUnresolvable },
++			wantItems: map[string]wantItem{
++				"github token": {state: machinesetup.StateMissing, neededBy: []string{"lym"},
++					lineHas: []string{"no GitHub token available", "fix: run `gh auth login`, or set GH_TOKEN"}},
++			},
++		},
++		{
++			name: "ARefusedTokenCheckKeepsItsOwnWayForward",
++			machine: func(f *fakeMachine) {
++				f.tokenErr = errors.New("a tent resolves no token; way forward: run the command from a host shell")
++			},
++			wantItems: map[string]wantItem{
++				"github token": {state: machinesetup.StateRefused, neededBy: []string{"lym"},
++					lineHas: []string{"way forward: run the command from a host shell"}, lineLacks: "gh auth login"},
++			},
++		},
++		{
++			name:    "AnAccountWithoutALoginNamesItsLogin",
++			machine: func(f *fakeMachine) { f.accounts = append(f.accounts, machinesetup.Account{Number: 2}) },
++			wantItems: map[string]wantItem{
++				"claude account 1": {state: machinesetup.StatePresent, neededBy: []string{"lym"}},
++				"claude account 2": {state: machinesetup.StateMissing, neededBy: []string{"lym"},
++					lineHas: []string{"fix: run `lym claude login 2`"}},
++			},
++		},
++		{
++			name:    "AnEmptyAccountRegistryNamesTheRegistration",
++			machine: func(f *fakeMachine) { f.accounts = nil },
++			wantItems: map[string]wantItem{
++				"claude accounts": {state: machinesetup.StateMissing, neededBy: []string{"lym"},
++					lineHas: []string{"fix: run `lym claude account register 1`, then `lym claude login 1`"}},
++			},
++		},
++		{
++			name: "KernelItemsAppearForATentedHub",
++			machine: func(f *fakeMachine) {
++				f.needs["/hubs/pyt"] = machinesetup.HubNeeds{Scoper: "beta", Tenting: true}
++				f.tiocsti = "1"
++			},
++			wantItems: map[string]wantItem{
++				"landlock": {state: machinesetup.StatePresent, neededBy: []string{"pyt"}, lineHas: []string{"ABI 9"}},
++				"dev.tty.legacy_tiocsti": {state: machinesetup.StateRefused, neededBy: []string{"pyt"},
++					lineHas: []string{"way forward: set `dev.tty.legacy_tiocsti` to `0` as root"}},
++			},
++		},
++		{
++			// The kernel's answers would refuse both items, so a report that checked them would be incomplete.
++			name:         "NoKernelItemsWithoutATentedHub",
++			machine:      func(f *fakeMachine) { f.abi, f.tiocsti = 0, "1" },
++			wantAbsent:   []string{"landlock", "dev.tty.legacy_tiocsti"},
++			wantComplete: true,
++		},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			machine := healthyMachine()
++			tt.machine(machine)
++			result, err := machinesetup.Report(machine.deps(), machinesetup.Request{Table: table, Languages: tt.languages})
++			if tt.wantErr != "" {
++				if err == nil || !strings.Contains(err.Error(), tt.wantErr) {
++					t.Fatalf("Report() error = %v; want one containing %q", err, tt.wantErr)
++				}
++				return
++			}
++			if err != nil {
++				t.Fatalf("Report() error = %v; want nil", err)
++			}
++			byName := map[string]machinesetup.Item{}
++			var names []string
++			for _, item := range result.Items {
++				if _, twice := byName[item.Name]; twice {
++					t.Errorf("Report() lists the item %q twice; want each item once", item.Name)
++				}
++				byName[item.Name] = item
++				names = append(names, item.Name)
++			}
++			if tt.wantNames != nil {
++				if diff := cmp.Diff(tt.wantNames, names); diff != "" {
++					t.Errorf("Report() item names mismatch (-want +got):\n%s", diff)
++				}
++			}
++			for name, want := range tt.wantItems {
++				item, ok := byName[name]
++				if !ok {
++					t.Errorf("Report() has no item %q; want one", name)
++					continue
++				}
++				if item.State != want.state {
++					t.Errorf("item %q state = %q; want %q (line %q)", name, item.State, want.state, item.Line)
++				}
++				if diff := cmp.Diff(want.neededBy, item.NeededBy); diff != "" {
++					t.Errorf("item %q needed-by mismatch (-want +got):\n%s", name, diff)
++				}
++				for _, text := range want.lineHas {
++					if !strings.Contains(item.Line, text) {
++						t.Errorf("item %q line = %q; want it to hold %q", name, item.Line, text)
++					}
++				}
++				if want.lineLacks != "" && strings.Contains(item.Line, want.lineLacks) {
++					t.Errorf("item %q line = %q; want it not to hold %q", name, item.Line, want.lineLacks)
++				}
++			}
++			for _, name := range tt.wantAbsent {
++				if _, ok := byName[name]; ok {
++					t.Errorf("Report() has the item %q; want none", name)
++				}
++			}
++			for _, warning := range tt.wantWarnings {
++				if !slices.ContainsFunc(result.Warnings, func(got string) bool { return strings.Contains(got, warning) }) {
++					t.Errorf("Report() warnings = %q; want one holding %q", result.Warnings, warning)
++				}
++			}
++			if got := result.Complete(); got != tt.wantComplete {
++				t.Errorf("Report().Complete() = %t; want %t (items %+v, unchecked hubs %q)", got, tt.wantComplete, result.Items, result.UncheckedHubs)
++			}
++		})
++	}
++}
+diff --git a/internal/machinesetup/testmain_test.go b/internal/machinesetup/testmain_test.go
+new file mode 100644
+index 000000000..bc3e89ed7
+--- /dev/null
++++ b/internal/machinesetup/testmain_test.go
+@@ -0,0 +1,15 @@
++// testmain_test.go runs the package's tests under tmuxkit.Main.
++// Their temp files live in the process run directory and go with it.
++
++package machinesetup_test
++
++import (
++	"os"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/testkit/tmuxkit"
++)
++
++func TestMain(m *testing.M) {
++	os.Exit(tmuxkit.Main(m))
++}
+diff --git a/internal/toolfloor/doc.go b/internal/toolfloor/doc.go
+index 4d1784ecd..283a6c4cc 100644
+--- a/internal/toolfloor/doc.go
++++ b/internal/toolfloor/doc.go
+@@ -4,7 +4,7 @@
+ // each returns whether the line parsed, and a *FloorError when the parsed version is below the floor.
+ // TmuxHasAllowSetTitle reads `tmux -V` output for the one optional above-floor tmux feature.
+ // It spawns no process, keeps no cache and logs nothing:
+-// gitexec and reedengine run the probes, keep their own process caches and own the Warn.
++// its callers run the probes, keep their own process caches and decide how to report an unparseable line.
+ // It imports the standard library only.
+ //
+ // # The floor
+@@ -16,7 +16,7 @@
+ //
+ // A line that does not parse, such as `tmux next-3.6`, `tmux master` or an empty line, returns (false, nil).
+ // A development build reports no comparable version.
+-// The caller therefore admits the tool with one Warn instead of refusing a host that may be newer than the floor.
++// The caller therefore admits the tool and says so, instead of refusing a host that may be newer than the floor.
+ //
+ // # The feature audit
+ //
+diff --git a/pattern/PATTERN-cli-cobra.md b/pattern/PATTERN-cli-cobra.md
+index dae586004..1df353578 100644
+--- a/pattern/PATTERN-cli-cobra.md
++++ b/pattern/PATTERN-cli-cobra.md
+@@ -73,7 +73,7 @@ Deviations:
+   It calls the cleanup functions of `battencli`, `boardengine`, `orchengine`, `logger` and `lymtemp`.
+ - `adoptcli` calls the functions of `fabricengine`, `pairteardown`, `boardengine`, `tenderengine`, `tendercli`, `battencli`, `battenshed`, `buildvcs` and `landingshed`, with no engine package of its own.
+ - `beamcli` calls the functions of `fabricengine`, `boardengine`, `hubgeom` and `battencli`, with no engine package of its own.
+-- `machinecli` calls the functions of `machinename`, `beamcli`, `boardengine`, `fabricengine`, `hubregistry`, `hubgeom` and `pairteardown`, with no engine package of its own.
++- `machinecli` calls the functions of `machinename`, `machinesetup`, `beamcli`, `boardengine`, `fabricengine`, `hubregistry`, `hubgeom` and `pairteardown`, with no engine package of its own.
+ - `prcli` uses `internal/prreview`, with no engine package of its own.
+ - `hardencli` calls the functions of `hardenshed`, `loomcli`, `fabriccli`, `fabricengine`, `configengine`, `shedrun`, `buildvcs` and `selfexec`, with no engine package of its own.
+ 
