@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T11:18:08Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T11:18:22Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## B1 farm-two-machine-builds
+
+- 12-14 11:18 board-write by ly:orch: created B1 farm-two-machine-builds (note)
 
 ## F4 lym-peer-mesh
 
