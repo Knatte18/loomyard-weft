@@ -1,11 +1,11 @@
 {
-  "current_producer": "Dependency-Await",
+  "current_producer": "Drift-Await",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Dependency-Await",
-    "last": "Plan-Bouncer → done",
+    "now": "Drift-Await",
+    "last": "Dependency-Await → done",
     "wait": ""
   },
   "history": [
@@ -192,6 +192,13 @@
       "output": "/home/knatte/Code/loomyard-LYMHUB/release-sign-install/_lym/reviews/plan/round-2-bouncer-ledger.md",
       "at": "2026-12-14T13:36:08Z",
       "started_at": "2026-12-14T13:34:31Z"
+    },
+    {
+      "producer": "Dependency-Await",
+      "outcome": "done",
+      "output": "",
+      "at": "2026-12-14T13:37:30Z",
+      "started_at": "2026-12-14T13:36:09Z"
     }
   ],
   "product": {
