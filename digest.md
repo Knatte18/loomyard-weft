@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T17:20:21Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T17:20:25Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## farm-release-swap
 
+- 12-14 17:20 settle by ly:AUTONOMY: started an answerer for question #8158 from ly:farm-release-swap:plan, because the answerer-start row gives lym the start at the run's level
 - 12-14 17:20 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8151 to ly:farm-release-swap:plan, because the orch answered the forward of the question
 - 12-14 17:19 settle by ly:AUTONOMY: handed question #8151 on to ly:orch, because the answerer escalated: The records do not settle this, and it falls under "a design choice the record leaves open". The decision record's "## PATTERN changes" section gives one `adds` text for PATTERN-lym-release and no `changes` entry, it has no "Added after Discussion" entry, and nothing in it or in board entry T10 covers PATTERN.md's headroom. Both of the planner's options need a new recorded decision: (a) replaces the recorded rule text, and (b) rewrites other PATTERN entries, which the record does not ask for. The orch needs to pick one and record it. The plan states the conflict under "Open conflict: PATTERN.md headroom" in _lym/plan/00-overview.md: PATTERN.md is 15393 bytes, pattern.HeadroomBytes is 15564, and the declared line takes 346 bytes. The planner's sample text for (a) is its own proposal; compare it with the recorded rule before taking it, since as quoted it does not mention relaying, or that a farm holding a release swaps only to such a release.
 - 12-14 17:19 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
