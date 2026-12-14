@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## hub-view-now
 
+- 12-14 16:30 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-14 16:30 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-14 16:30 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
 - 12-14 16:29 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter ruling F6 at the hard cap: keep the split A5 coverage already ruled (arbiter-r1-802cd0) — landingshed TestReadPullRequestFacts over records pullrequest.WriteRecord writes, plus hubview TestInboxPanel rendering the A5 item, meet D11's A5 criterion; PATTERN-github-auth bars a pull-request record writer serving viewcli, and the end-to-end test stays with board note hub-view-now-followup-802cd0. The ruling leaves no fixer work. F15, the round's only BLOCKING finding, is closed by the verifier at ae732320b and the live gate is not red.
