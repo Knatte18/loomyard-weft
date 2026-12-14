@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T16:24:44Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T16:24:45Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T4 hub-view-now-followup-802cd0
 
+- 12-14 16:24 board-write by ly:orch: changed T4 hub-view-now-followup-802cd0: released, status draft → none
 - 12-14 16:24 board-write by ly:orch: changed T4 hub-view-now-followup-802cd0: depends_on
 - 12-14 16:24 board-write by ly:orch: changed T4 hub-view-now-followup-802cd0: recipe motif → darn
 - 12-14 16:23 board-write by ly:triage: changed T4 hub-view-now-followup-802cd0: handle E2 → T4, kind note → task, profile none → light, recipe none → motif, status none → draft, because triage: note E2 alone; its body says a decision on PATTERN-github-auth is needed before any code, so it takes the motif rule for a note that needs a Discussion
