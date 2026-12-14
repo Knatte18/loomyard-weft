@@ -1,0 +1,2926 @@
+diff --git a/docs/hub-view.md b/docs/hub-view.md
+index cac4ca8fa..accd6fc5a 100644
+--- a/docs/hub-view.md
++++ b/docs/hub-view.md
+@@ -70,6 +70,7 @@ since a verb's child is started without the session variables, the strand name a
+ | `/h/<shortname>/s/<layout>.css` | the stylesheet that places the layout's tiles |
+ | `/h/<shortname>/p/<panel>?l=<layout>&w=<width>&h=<height>` | one panel at its tile's size |
+ | `/h/<shortname>/header` | the [header](#header) of the hub's pages |
++| `/h/<shortname>/r/<slug>/<record>` | one record the run of `<slug>` wrote under its tracked `_lym/` directory, rendered from its markdown |
+ | `/static/<file>` | the served scripts and styles |
+ | `POST /h/<shortname>/autonomy` | sets the autonomy level of the hub's prime to the form field `level` |
+ | `POST /hubs` | takes a hub's path in the form field `path` |
+@@ -126,12 +127,14 @@ lies outside the grid or is smaller than its panel.
+ The other layouts still open.
+ 
+ The shipped `Now` layout tiles the inbox, the hubs, the gate runs and the farm.
++The shipped `Runs` layout tiles the run list over the selected run's rows, halts and records.
+ 
+ ## Header
+ 
+ Every layout's page shows its hub's header above the tiles, read again every 5 seconds:
+ 
+-- the hub's run counts by state;
++- the hub's run counts by state, each a link to the run list of its `Runs` layout filtered to that state;
++  these and the inbox's run links go to the layout named `Runs`, and stay plain text on a hub whose layouts have none;
+ - one square per gate slot, filled when held, the runs waiting for one, and whether the farm is up,
+   which it is while the farm listener mirrors a queue;
+ - a dot for the dobby and for the orch of the prime and of each local beam, lit while it runs, with the beam count;
+@@ -168,6 +171,10 @@ A panel refreshes itself every 5 seconds, and its filter is part of the page's U
+ | `gate-runs` | 4×2 | the tier runs of every hub, waiting or running here or on the farm, and those that ended in the last 24 hours, with their progress; filters by state and hub. A tile of two rows shows only the runs in flight |
+ | `inbox` | 4×2 | the attention inbox of the page's hub, grouped by kind, oldest first; filters by kind. A tile smaller than 8×4 shows one line per item, which opens its kind in the full inbox |
+ | `farm` | 4×2 | the farm of the page's hub: up or down, its switches, its paired farm machines with their throttles, slots and holders, and its queue. A tile of two rows shows the state, the farm switch and one line per machine |
++| `runs` | 6×2 | the runs of the page's hub: state, name, title, recipe, beam, row strip, current row, time at that row and owner machine; filters by state, in flight by default, by recipe and by beam, and sorts by a column, time at row by default. A tile narrower than the grid or of two rows drops title, beam and machine and folds the state filter into a picker |
++| `run-rows` | 6×3 | the selected run's actions, its row strip, and one line per row it reached on a time axis from its start to now; the rows it has not reached. A tile smaller than 8×4 drops the time axis, folds all but the last four rows and folds the actions into a menu |
++| `run-halts` | 4×2 | the selected run's halts, newest first, with class, settler and how each ended |
++| `run-records` | 3×2 | the selected run's tracked records by kind, each opening as rendered markdown, and those a row of its recipe has yet to write, greyed with that row. A tile narrower than four columns shows one line per kind |
+ 
+ A run is read from this machine's records.
+ A run another machine owns is read from its pushed records only, as this machine last fetched them,
+@@ -218,6 +225,39 @@ the panel lists the beams and tasks whose own value overrides it, or why that li
+ A switch redraws from the setting at the next refresh.
+ While its verb runs, it is disabled and offers the end action.
+ 
++### Runs
++
++The run panels show the run the page's `run` parameter names, which a click on a line of the run list sets.
++The run list's filters and sort are the parameters `runs-state`, `runs-recipe`, `runs-beam` and `runs-sort`;
++`runs-state` takes `in-flight`, `all` or one run state.
++`in-flight` leaves out queued, parked, landed and cancelled runs.
++
++A run's rows are those of its task worktree's recipe, read only where that worktree stands on this machine;
++elsewhere the strip shows the rows the run reached.
++A row's line shows its first start, the time from then to its last end, its latest outcome and its halts,
++its folded repeats, the gate's re-prompt count of its latest gated call and the review round its findings reached.
++Its bar holds its gate spans and a tick per halt, each with its facts as a tooltip.
++A halt ends with the first later history entry that is no skipped row:
++a goto, a resume that names who resumed it, or the run going on.
++A halt with no such entry is open, unless the run is running again, which shows it as resumed.
++
++A run's records are read from its task worktree:
++the decision record and support log, the plan and its parts, each review round's findings, the friction notes
++and the change description.
++A record opens on a page of its own, rendered from its markdown by goldmark, which drops raw HTML.
++A run another machine owns shows no records.
++
++The title bar offers `pause` before or after a row, `resume`, `goto`, `decision` and `cancel`, which asks to confirm.
++A button is disabled, with the refusal as its tooltip, in these cases of the run's state:
++`resume` when the act rule refuses it;
++`pause` and `goto` while the run has no loom run yet;
++`goto` while the loom run is running, unless the run is parked, or once it is done;
++and `decision` while `Discussion-Write` runs.
++A refusal that depends on what is entered, such as of a decision once Code-Review has closed the scope,
++shows when the verb answers.
++Every action but `cancel` is disabled while the run's task worktree does not stand on this machine,
++or its recipe rows do not read.
++
+ ### Inbox
+ 
+ A landed, cancelled or queued run gives no item.
+@@ -232,12 +272,12 @@ A landed, cancelled or queued run gives no item.
+ | Halts others settle | halted runs the orch or lym settles, in muted type, with `beam.halt_chase_min`; an awaiting run whose halt records no class shows as `waits`, with no chase time |
+ 
+ The count beside a hub in the `hubs` panel counts every item but the halts others settle.
+-A run is named in plain text.
++A run is named in plain text, but on a dobby notice or a session asking, where it links to the run on the `Runs` layout.
+ A panel does not refresh while one of its forms holds something typed or picked.
+ 
+ ## Actions
+ 
+-A tile of at least 8×4 offers these actions on its items.
++An inbox tile of at least 8×4 offers the first eight actions on its items, and the `run-rows` panel the `run-` ones on its run.
+ Each runs one `lym` verb as a child process.
+ 
+ | Action | Offered on | Verb | Runs in |
+@@ -250,6 +290,11 @@ Each runs one `lym` verb as a child process.
+ | `decision` | a halt you settle, with a title, decision and rationale | `lym loom decision add --by operator` | the run's task worktree |
+ | `answer` | a run's latest parent ask, satisfied or with findings | `lym loom parent-review answer` | the run's task worktree |
+ | `pr-continue` | a pull request | `lym loom pr-continue` | the run's task worktree |
++| `run-pause` | the selected run, before or after a row of its recipe | `lym loom pause --by operator --before <row>` or `--after <row>` | the run's task worktree |
++| `run-resume` | the selected run | `lym loom resume` | the run's task worktree |
++| `run-goto` | the selected run, with a row of its recipe | `lym loom goto --to <row>` | the run's task worktree |
++| `run-decision` | the selected run, with a title, decision and rationale | `lym loom decision add --by operator` | the run's task worktree |
++| `run-cancel` | the selected run, once confirmed | `lym batten cancel <slug>` | the hub's prime |
+ 
+ `goto` leaves the run paused, so its item leaves the inbox; `lym loom resume` in the task worktree runs it on.
+ The other kinds of item offer no action.
+diff --git a/go.mod b/go.mod
+index b00d372d2..a1c9b5168 100644
+--- a/go.mod
++++ b/go.mod
+@@ -16,6 +16,7 @@ require (
+ 	github.com/google/go-github/v75 v75.0.0
+ 	github.com/spf13/cobra v1.10.2
+ 	github.com/spf13/pflag v1.0.9
++	github.com/yuin/goldmark v1.8.7
+ 	golang.org/x/mod v0.34.0
+ 	golang.org/x/sys v0.45.0
+ 	golang.org/x/term v0.42.0
+diff --git a/go.sum b/go.sum
+index 15c328d64..58279f748 100644
+--- a/go.sum
++++ b/go.sum
+@@ -128,6 +128,8 @@ github.com/tree-sitter/tree-sitter-typescript v0.23.2 h1:/Odvphn18PniVixb9e97X0D
+ github.com/tree-sitter/tree-sitter-typescript v0.23.2/go.mod h1:zjzMXT/Ulffel2xfOcAkQQkiAkmgnbtPGlFQw/5X4xA=
+ github.com/xanzy/ssh-agent v0.3.3 h1:+/15pJfg/RsTxqYcX6fHqOXZwwMP+2VyYWJeWM2qQFM=
+ github.com/xanzy/ssh-agent v0.3.3/go.mod h1:6dzNDKs0J9rVPHPhaGCukekBHKqfl+L3KghI1Bc68Uw=
++github.com/yuin/goldmark v1.8.7 h1:XT/tNqCIbabh0ln675w4x3dv04kQBKi8NwYqi9IJaxI=
++github.com/yuin/goldmark v1.8.7/go.mod h1:ip/1k0VRfGynBgxOz0yCqHrbZXhcjxyuS66Brc7iBKg=
+ go.yaml.in/yaml/v3 v3.0.4/go.mod h1:DhzuOOF2ATzADvBadXxruRBLzYTpT36CKvDb3+aBEFg=
+ golang.org/x/crypto v0.0.0-20220622213112-05595931fe9d/go.mod h1:IxCIyHEi3zRg3s0A5j5BB6A9Jmi73HwBIUl50j+osU4=
+ golang.org/x/crypto v0.50.0 h1:zO47/JPrL6vsNkINmLoo/PH1gcxpls50DNogFvB5ZGI=
+diff --git a/internal/hubview/actions.go b/internal/hubview/actions.go
+index 9b2ecb690..5d78681a5 100644
+--- a/internal/hubview/actions.go
++++ b/internal/hubview/actions.go
+@@ -41,8 +41,18 @@ const (
+ 	actionThrottleOff      = "throttle-off"
+ 	actionFarm             = "farm"
+ 	actionPlacement        = "placement"
++	actionRunPause         = "run-pause"
++	actionRunResume        = "run-resume"
++	actionRunGoto          = "run-goto"
++	actionRunDecision      = "run-decision"
++	actionRunCancel        = "run-cancel"
+ )
+ 
++// worktreeAbsentRefusal refuses an action whose verb runs in a run's task worktree, which is not on this machine.
++// It is formatted with the run's slug.
++const worktreeAbsentRefusal = "the task worktree of %s is not on this machine; " +
++	"act on it from the machine that holds it, which lym fabric pairs lists"
++
+ // sessionEnvNames are the variables a session, a tented session or a gate run sets on its processes.
+ // A child of an action is started without them, so its verb sees the operator's own unnamed shell.
+ var sessionEnvNames = []string{
+@@ -86,6 +96,8 @@ type actionSpec struct {
+ 	kind InboxKind
+ 	// onMachine marks a switch of one farm machine paired with the hub, named by the form and put after the verb.
+ 	onMachine bool
++	// onRun marks an action of the Runs layout on the run in flight the form names, whatever its inbox items.
++	onRun bool
+ 	// verb holds the fixed words of the verb.
+ 	verb []string
+ 	// inPrime runs the verb in the hub's prime instead of the run's task worktree.
+@@ -98,23 +110,26 @@ type actionSpec struct {
+ func actionTable() map[string]actionSpec {
+ 	why := []string{"--why", ViewWhy}
+ 	withWhy := func(InboxItem, url.Values) (actionArgs, error) { return actionArgs{words: why}, nil }
++	cancelArgs := func(item InboxItem, _ url.Values) (actionArgs, error) {
++		return actionArgs{words: append([]string{item.Slug}, why...)}, nil
++	}
++	resumeVerb, gotoVerb, cancelVerb := []string{"loom", "resume"}, []string{"loom", "goto"}, []string{"batten", "cancel"}
++	decisionVerb := []string{"loom", "decision", "add", "--by", "operator"}
+ 	return map[string]actionSpec{
+-		actionResume: {kind: KindOperatorHalt, verb: []string{"loom", "resume"}, args: withWhy},
++		actionResume: {kind: KindOperatorHalt, verb: resumeVerb, args: withWhy},
+ 		ActionCirclingContinue: {
+ 			kind: KindOperatorHalt, verb: []string{"loom", "circling", "continue"}, args: withWhy,
+ 		},
+ 		ActionCirclingAccept: {kind: KindOperatorHalt, verb: []string{"loom", "circling", "accept"}, args: withWhy},
+-		actionGoto:           {kind: KindOperatorHalt, verb: []string{"loom", "goto"}, args: gotoArgs},
+-		actionCancel: {
+-			kind: KindOperatorHalt, verb: []string{"batten", "cancel"}, inPrime: true,
+-			args: func(item InboxItem, _ url.Values) (actionArgs, error) {
+-				return actionArgs{words: append([]string{item.Slug}, why...)}, nil
+-			},
+-		},
+-		actionDecision: {
+-			kind: KindOperatorHalt, verb: []string{"loom", "decision", "add", "--by", "operator"}, args: decisionArgs,
+-		},
+-		actionAnswer: {kind: KindAsk, verb: []string{"loom", "parent-review", "answer"}, args: answerArgs},
++		actionGoto:           {kind: KindOperatorHalt, verb: gotoVerb, args: gotoArgs},
++		actionCancel:         {kind: KindOperatorHalt, verb: cancelVerb, inPrime: true, args: cancelArgs},
++		actionDecision:       {kind: KindOperatorHalt, verb: decisionVerb, args: decisionArgs},
++		actionRunPause:       {onRun: true, verb: []string{"loom", "pause", "--by", "operator"}, args: pauseArgs},
++		actionRunResume:      {onRun: true, verb: resumeVerb, args: withWhy},
++		actionRunGoto:        {onRun: true, verb: gotoVerb, args: gotoArgs},
++		actionRunDecision:    {onRun: true, verb: decisionVerb, args: decisionArgs},
++		actionRunCancel:      {onRun: true, verb: cancelVerb, inPrime: true, args: cancelArgs},
++		actionAnswer:         {kind: KindAsk, verb: []string{"loom", "parent-review", "answer"}, args: answerArgs},
+ 		actionPRContinue: {
+ 			kind: KindPullRequest, verb: []string{"loom", "pr-continue"},
+ 			args: func(InboxItem, url.Values) (actionArgs, error) { return actionArgs{}, nil },
+@@ -200,6 +215,18 @@ func gotoArgs(item InboxItem, form url.Values) (actionArgs, error) {
+ 	return actionArgs{words: []string{"--to", to, "--why", ViewWhy}}, nil
+ }
+ 
++// pauseArgs takes whether a run pauses before or after a row, and the row, which is one of its recipe's.
++func pauseArgs(item InboxItem, form url.Values) (actionArgs, error) {
++	when, row := form.Get("when"), form.Get("row")
++	if when != "before" && when != "after" {
++		return actionArgs{}, errors.New("pick before or after")
++	}
++	if !slices.Contains(item.Rows, row) {
++		return actionArgs{}, fmt.Errorf("the recipe of %s has no row %s; pick a row from the list", item.Slug, row)
++	}
++	return actionArgs{words: []string{"--" + when, row}}, nil
++}
++
+ // decisionArgs takes the three texts of a decision.
+ func decisionArgs(_ InboxItem, form url.Values) (actionArgs, error) {
+ 	var words []string
+@@ -256,6 +283,11 @@ func itemKey(kind InboxKind, slug string, ask int) string {
+ 	return fmt.Sprintf("%s/%s/%d", kind, slug, ask)
+ }
+ 
++// runActionKey names the actions of the Runs layout on the run of slug within its hub.
++func runActionKey(slug string) string {
++	return "run/" + slug
++}
++
+ // checkAction returns the request of the action name over the posted form.
+ // It checks every argument against the hub's records, and each refusal names its way forward.
+ func checkAction(name string, hub Hub, form url.Values) (actionRequest, error) {
+@@ -265,6 +297,9 @@ func checkAction(name string, hub Hub, form url.Values) (actionRequest, error) {
+ 		return actionRequest{}, fmt.Errorf("no action %s; the actions are %s",
+ 			name, strings.Join(slices.Sorted(maps.Keys(table)), ", "))
+ 	}
++	if spec.onRun {
++		return checkRunAction(name, spec, hub, form)
++	}
+ 	if spec.kind == "" {
+ 		args, err := spec.args(InboxItem{}, form)
+ 		if err != nil {
+@@ -308,20 +343,14 @@ func checkAction(name string, hub Hub, form url.Values) (actionRequest, error) {
+ 		}
+ 		item = items[at]
+ 	}
+-	args, err := spec.args(item, form)
++	// The directory comes first: a run with no task worktree here has no rows to check an argument against.
++	dir, err := actionDir(hub, spec, slug)
+ 	if err != nil {
+ 		return actionRequest{}, err
+ 	}
+-	dir := hub.Prime
+-	if !spec.inPrime {
+-		found := false
+-		if hub.WorktreeOf != nil {
+-			dir, found = hub.WorktreeOf(slug)
+-		}
+-		if !found {
+-			return actionRequest{}, fmt.Errorf(
+-				"the task worktree of %s is not on this machine; act on it from the machine that holds it, which lym fabric pairs lists", slug)
+-		}
++	args, err := spec.args(item, form)
++	if err != nil {
++		return actionRequest{}, err
+ 	}
+ 	return actionRequest{
+ 		name: name, slug: slug, owner: slug, key: itemKey(item.Kind, item.Slug, item.Ask), dir: dir,
+@@ -329,6 +358,54 @@ func checkAction(name string, hub Hub, form url.Values) (actionRequest, error) {
+ 	}, nil
+ }
+ 
++// checkRunAction returns the request of a run action over the posted form, checked against the run in flight it names.
++func checkRunAction(name string, spec actionSpec, hub Hub, form url.Values) (actionRequest, error) {
++	runs, err := hub.runs()
++	if err != nil {
++		return actionRequest{}, fmt.Errorf("the runs of this hub cannot be read: %w", err)
++	}
++	slug := form.Get("slug")
++	at := slices.IndexFunc(runs, func(run HubRun) bool { return run.Slug == slug && slug != "" && run.InFlight() })
++	if at < 0 {
++		return actionRequest{}, fmt.Errorf("no run %s of this hub is in flight; refresh the page for the runs that are", slug)
++	}
++	run := runs[at]
++	item := InboxItem{Slug: slug, Rows: run.Rows}
++	if run.OwnedElsewhere {
++		item.Owner, item.AdoptSubject = run.Owner, run.AdoptSubject
++	}
++	// A run another machine owns takes no action here, whatever the form holds.
++	if refusal := item.ownerRefusal(); refusal != "" {
++		return actionRequest{}, errors.New(refusal)
++	}
++	// The directory comes first: a run with no task worktree here has no rows to check an argument against.
++	dir, err := actionDir(hub, spec, slug)
++	if err != nil {
++		return actionRequest{}, err
++	}
++	args, err := spec.args(item, form)
++	if err != nil {
++		return actionRequest{}, err
++	}
++	return actionRequest{
++		name: name, slug: slug, owner: slug, key: runActionKey(slug), dir: dir,
++		args: append(slices.Clone(spec.verb), args.words...),
++	}, nil
++}
++
++// actionDir returns the worktree an action's verb on the run of slug runs in: the hub's prime or the run's task worktree.
++func actionDir(hub Hub, spec actionSpec, slug string) (string, error) {
++	if spec.inPrime {
++		return hub.Prime, nil
++	}
++	if hub.WorktreeOf != nil {
++		if dir, found := hub.WorktreeOf(slug); found {
++			return dir, nil
++		}
++	}
++	return "", fmt.Errorf(worktreeAbsentRefusal, slug)
++}
++
+ // childEnv returns environ without the variables of a session, a tented session or a gate run.
+ func childEnv(environ []string) []string {
+ 	dropped := append(slices.Clone(sessionEnvNames), gateslot.FarmRunEnvNames()...)
+diff --git a/internal/hubview/doc.go b/internal/hubview/doc.go
+index ca6d5b368..b1b619743 100644
+--- a/internal/hubview/doc.go
++++ b/internal/hubview/doc.go
+@@ -15,13 +15,20 @@
+ // A Hub carries a reader of its farm settings and machines, which the CLI layer builds.
+ // The panel's switches throttle a machine, turn the farm on or off and pick where tier runs go.
+ //
++// The Runs layout's run list lists the page hub's runs, filtered by state, recipe and beam and sorted by a column.
++// The run panels show the run the page's run parameter selects.
++// They show its row strip, its rows on a time axis with its actions, its halts and its tracked records.
++// A Hub carries a reader of a run's records, which the CLI layer builds.
++// A written record opens as a page of its own, rendered from its markdown with no raw HTML let through.
++//
+ // Every layout's page has a header with the hub's run counts, gate slots and farm, dobbies and orchs.
++// Each run count links to the run list filtered to its state.
+ // It also shows the account windows, the inbox count and the autonomy and tenting switches.
+ // A Hub carries a reader of the header's facts of its prime and a setter of its autonomy level.
+ // The CLI layer builds both.
+ // The autonomy switch is the one write the server makes by calling its Hub rather than the action table.
+ //
+-// The inbox's items, the tenting switch and the farm panel's switches offer actions from a fixed table.
++// The inbox's items, the selected run, the tenting switch and the farm panel's switches offer actions from a fixed table.
+ // Each action runs one lym verb as a child process, in the run's task worktree or the hub's prime.
+ // Every argument is checked against the hub's records,
+ // and every session variable is dropped from the child's environment.
+diff --git a/internal/hubview/header.go b/internal/hubview/header.go
+index 8463926e9..b8ac05ac7 100644
+--- a/internal/hubview/header.go
++++ b/internal/hubview/header.go
+@@ -154,6 +154,12 @@ func (s *Server) serveHeader(w http.ResponseWriter, r *http.Request) {
+ 		TentingURL:  hubURL(hub.Shortname) + "/a/" + actionTenting,
+ 		Dev:         s.dev != nil,
+ 	}
++	// Without a Runs layout the counts have no page to link to.
++	if !hasRunsLayout(s.dev, hub) {
++		for index := range page.Block.Counts {
++			page.Block.Counts[index].URL = ""
++		}
++	}
+ 	gate, gateErr := readHubGate(hub)
+ 	// A config that does not read leaves the slot count zero, so only the held slots show.
+ 	config, configErr := gateslot.LoadConfig(hub.ConfigDirs)
+diff --git a/internal/hubview/hub.go b/internal/hubview/hub.go
+index 785f9e2da..645bdae13 100644
+--- a/internal/hubview/hub.go
++++ b/internal/hubview/hub.go
+@@ -37,6 +37,11 @@ type Hub struct {
+ 	// ReadFarm reads the hub's farm settings and paired farm machines.
+ 	// It is nil for a hub no farm is read of, which shows as one with no paired machine.
+ 	ReadFarm func() (FarmFacts, error)
++	// ReadRecords reads the tracked records of the hub's run of a slug.
++	// They are the records the run wrote and those its recipe has yet to write.
++	// It refuses a run whose task worktree does not stand on this machine.
++	// It is nil for a hub whose runs are not read.
++	ReadRecords func(slug string) ([]RunRecord, error)
+ }
+ 
+ // runs reads the hub's runs, none for a hub whose runs are not read.
+@@ -46,3 +51,11 @@ func (h Hub) runs() ([]HubRun, error) {
+ 	}
+ 	return h.ReadRuns()
+ }
++
++// records reads the tracked records of the hub's run of slug, none for a hub whose runs are not read.
++func (h Hub) records(slug string) ([]RunRecord, error) {
++	if h.ReadRecords == nil {
++		return nil, nil
++	}
++	return h.ReadRecords(slug)
++}
+diff --git a/internal/hubview/hubspanel.go b/internal/hubview/hubspanel.go
+index 0b805e19b..377ba5379 100644
+--- a/internal/hubview/hubspanel.go
++++ b/internal/hubview/hubspanel.go
+@@ -57,6 +57,8 @@ type hubBlock struct {
+ type stateCount struct {
+ 	State runfsm.State
+ 	Count int
++	// URL is the run list of the hub's Runs layout, filtered to the state, and empty where the count is no link.
++	URL string
+ }
+ 
+ // runLine is one run in flight as the panel shows it.
+@@ -124,7 +126,9 @@ func readHubBlock(hub Hub) hubBlock {
+ 	}
+ 	for _, state := range countedStates {
+ 		if byState[state] > 0 {
+-			block.Counts = append(block.Counts, stateCount{State: state, Count: byState[state]})
++			block.Counts = append(block.Counts, stateCount{
++				State: state, Count: byState[state], URL: runsPageURL(hub.Shortname, runsStateParam, string(state)),
++			})
+ 		}
+ 	}
+ 	block.Inbox = OperatorCount(InboxItems(runs))
+diff --git a/internal/hubview/inbox.go b/internal/hubview/inbox.go
+index ae433d157..148894e5d 100644
+--- a/internal/hubview/inbox.go
++++ b/internal/hubview/inbox.go
+@@ -231,8 +231,11 @@ type inboxGroup struct {
+ 
+ // inboxLine is one item as the panel shows it.
+ type inboxLine struct {
+-	Kind   InboxKind
+-	Run    string
++	Kind InboxKind
++	Run  string
++	// RunURL opens the run on the Runs layout, for a dobby notice or a session asking of a run.
++	// It is empty otherwise, and on a hub with no Runs layout.
++	RunURL string
+ 	Title  string
+ 	Detail string
+ 	Age    string
+@@ -281,6 +284,7 @@ func (inboxPanel) Render(w io.Writer, request PanelRequest) error {
+ 		filters = append(filters, hubsFilterLink{Label: entry.label, URL: kindURL(entry.kind)})
+ 	}
+ 	var groups []inboxGroup
++	linksRuns := hasRunsLayout(request.dev, request.Hub)
+ 	for _, item := range InboxItems(runs) {
+ 		if filter != "" && item.Kind != filter {
+ 			continue
+@@ -297,6 +301,9 @@ func (inboxPanel) Render(w io.Writer, request PanelRequest) error {
+ 			Rows:             item.Rows, Slug: item.Slug, Ask: item.Ask,
+ 			OwnerRefusal: item.ownerRefusal(),
+ 		}
++		if linksRuns && (item.Kind == KindNotice || item.Kind == KindAsking) && item.Slug != "" {
++			line.RunURL = runsPageURL(request.Hub.Shortname, runParam, item.Slug)
++		}
+ 		if item.Owner != "" {
+ 			line.OwnedBy = "owned by " + item.Owner
+ 			if !item.PushedAt.IsZero() {
+diff --git a/internal/hubview/layout_test.go b/internal/hubview/layout_test.go
+index 0b23aa164..0382ca8e2 100644
+--- a/internal/hubview/layout_test.go
++++ b/internal/hubview/layout_test.go
+@@ -5,6 +5,7 @@ package hubview
+ import (
+ 	"math"
+ 	"net/url"
++	"slices"
+ 	"strings"
+ 	"testing"
+ 
+@@ -25,14 +26,15 @@ func TestValidateLayouts(t *testing.T) {
+ 		if err != nil {
+ 			t.Fatalf("LoadConfig() error = %v", err)
+ 		}
+-		if len(cfg.Layouts) != 1 {
+-			t.Fatalf("LoadConfig() layouts = %v; want one", cfg.Layouts)
+-		}
+-		if got := layoutSegment(cfg.Layouts[0]); got != "now" {
+-			t.Errorf("layoutSegment() = %q; want %q", got, "now")
++		var segments []string
++		for index, layout := range cfg.Layouts {
++			segments = append(segments, layoutSegment(layout))
++			if err := validateLayout(cfg, index); err != nil {
++				t.Errorf("validateLayout(%s) error = %v; want nil", layout.Name, err)
++			}
+ 		}
+-		if err := validateLayout(cfg, 0); err != nil {
+-			t.Errorf("validateLayout() error = %v; want nil", err)
++		if want := []string{"now", "runs"}; !slices.Equal(segments, want) {
++			t.Errorf("LoadConfig() layout segments = %v; want %v", segments, want)
+ 		}
+ 	})
+ 
+@@ -47,7 +49,7 @@ func TestValidateLayouts(t *testing.T) {
+ 		want string
+ 	}{
+ 		{"BelowSmallestSize", viewconfig.Tile{Panel: "hubs", Width: 3, Height: 2}, "width of at least 4"},
+-		{"UnknownPanel", viewconfig.Tile{Panel: "nope", Width: 4, Height: 2}, "one of: farm, gate-runs, hubs, inbox"},
++		{"UnknownPanel", viewconfig.Tile{Panel: "nope", Width: 4, Height: 2}, "one of: farm, gate-runs, hubs, inbox, run-halts, run-records, run-rows, runs"},
+ 		{"PastTheLastColumn", viewconfig.Tile{Panel: "hubs", Col: 10, Width: 4, Height: 2}, "12 columns"},
+ 		{"ColumnAtTheIntegerMaximum", viewconfig.Tile{Panel: "hubs", Col: math.MaxInt, Width: 4, Height: 2}, "12 columns"},
+ 		{"MisspeltKey", misspelt, "unknown keys colum"},
+diff --git a/internal/hubview/markdown.go b/internal/hubview/markdown.go
+new file mode 100644
+index 000000000..278ab33f9
+--- /dev/null
++++ b/internal/hubview/markdown.go
+@@ -0,0 +1,32 @@
++// markdown.go renders a markdown file to HTML for the view's pages, letting no raw HTML through.
++
++package hubview
++
++import (
++	"bytes"
++	"fmt"
++	"html/template"
++
++	"github.com/yuin/goldmark"
++	"github.com/yuin/goldmark/extension"
++)
++
++// markdownRenderer renders GitHub-flavoured markdown.
++// Built without goldmark's unsafe option, it drops raw HTML and the links of a dangerous scheme, such as javascript:.
++// A table cell's alignment is an attribute, since the view's Content-Security-Policy admits no style attribute.
++var markdownRenderer = goldmark.New(goldmark.WithExtensions(
++	extension.NewTable(extension.WithTableCellAlignMethod(extension.TableCellAlignAttribute)),
++	extension.Strikethrough,
++	extension.Linkify,
++	extension.TaskList,
++))
++
++// renderMarkdown returns source rendered as HTML, which a page shows as it is.
++func renderMarkdown(source []byte) (template.HTML, error) {
++	var rendered bytes.Buffer
++	if err := markdownRenderer.Convert(source, &rendered); err != nil {
++		return "", fmt.Errorf("render the markdown: %w", err)
++	}
++	// The renderer escapes the text and drops raw HTML, so its output is shown unescaped.
++	return template.HTML(rendered.String()), nil
++}
+diff --git a/internal/hubview/markdown_test.go b/internal/hubview/markdown_test.go
+new file mode 100644
+index 000000000..87b82facc
+--- /dev/null
++++ b/internal/hubview/markdown_test.go
+@@ -0,0 +1,36 @@
++// markdown_test.go covers the markdown renderer the view's record pages use.
++
++package hubview
++
++import (
++	"strings"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++func TestRenderMarkdown_DropsRawHTML(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	source := "# Plan\n\n<script>alert(1)</script>\n\n" +
++		"A <b onclick=\"steal()\">bold</b> word, [a link](javascript:alert(2)) and **strong** text.\n\n" +
++		"| left | right |\n|:-----|------:|\n| 1 | 2 |\n"
++	got, err := renderMarkdown([]byte(source))
++	if err != nil {
++		t.Fatalf("renderMarkdown() error = %v", err)
++	}
++	for _, want := range []string{
++		"<h1>Plan</h1>", "<!-- raw HTML omitted -->", "<strong>strong</strong>",
++		`<th align="left">left</th>`, `<td align="right">2</td>`,
++	} {
++		if !strings.Contains(string(got), want) {
++			t.Errorf("renderMarkdown() = %s; want it to hold %q", got, want)
++		}
++	}
++	for _, banned := range []string{"<script", "alert(1)", "onclick", "javascript:", "style="} {
++		if strings.Contains(string(got), banned) {
++			t.Errorf("renderMarkdown() = %s; want no %q", got, banned)
++		}
++	}
++}
+diff --git a/internal/hubview/pages.go b/internal/hubview/pages.go
+index bb1a76dd2..72bc7f07e 100644
+--- a/internal/hubview/pages.go
++++ b/internal/hubview/pages.go
+@@ -19,7 +19,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/viewconfig"
+ )
+ 
+-//go:embed templates/frame.html templates/auth.html templates/refusal.html
++//go:embed templates/frame.html templates/auth.html templates/refusal.html templates/record.html
+ var pageFiles embed.FS
+ 
+ var pageTemplates = template.Must(template.ParseFS(pageFiles, "templates/*.html"))
+diff --git a/internal/hubview/panel.go b/internal/hubview/panel.go
+index 515f09358..f2bdf7c91 100644
+--- a/internal/hubview/panel.go
++++ b/internal/hubview/panel.go
+@@ -55,9 +55,13 @@ func (r PanelRequest) template(name string, embedded *template.Template) (*templ
+ // panels returns every panel by the name a layout's tile refers to it with.
+ func panels() map[string]Panel {
+ 	return map[string]Panel{
+-		hubsPanelName:     hubsPanel{},
+-		gateRunsPanelName: gateRunsPanel{},
+-		inboxPanelName:    inboxPanel{},
+-		farmPanelName:     farmPanel{},
++		hubsPanelName:       hubsPanel{},
++		gateRunsPanelName:   gateRunsPanel{},
++		inboxPanelName:      inboxPanel{},
++		farmPanelName:       farmPanel{},
++		runsPanelName:       runsPanel{},
++		runRowsPanelName:    runRowsPanel{},
++		runHaltsPanelName:   runHaltsPanel{},
++		runRecordsPanelName: runRecordsPanel{},
+ 	}
+ }
+diff --git a/internal/hubview/runhalts.go b/internal/hubview/runhalts.go
+new file mode 100644
+index 000000000..17ae4294a
+--- /dev/null
++++ b/internal/hubview/runhalts.go
+@@ -0,0 +1,99 @@
++// runhalts.go implements the panel of the selected run's halts, newest first, each with how it ended.
++
++package hubview
++
++import (
++	"cmp"
++	"embed"
++	"html/template"
++	"io"
++	"slices"
++
++	"github.com/Knatte18/loomyard/internal/shedengine"
++)
++
++const runHaltsPanelName = "run-halts"
++
++//go:embed templates/runhalts.html
++var runHaltsFiles embed.FS
++
++var runHaltsTemplate = template.Must(template.ParseFS(runHaltsFiles, "templates/runhalts.html"))
++
++// runHaltsPanel lists the halts of the run the page's query selects.
++type runHaltsPanel struct{}
++
++// haltLine is one halt of a run as the panel shows it.
++type haltLine struct {
++	At      string
++	Row     string
++	Class   string
++	Settler string
++	// Ended says how the halt ended; it is empty for an open halt.
++	Ended string
++	Open  bool
++}
++
++// Smallest implements Panel.
++func (runHaltsPanel) Smallest() Size {
++	return Size{Width: 4, Height: 2}
++}
++
++// Render implements Panel.
++// The panel has one rendering, whatever its tile.
++func (runHaltsPanel) Render(w io.Writer, request PanelRequest) error {
++	markup, err := request.template("runhalts.html", runHaltsTemplate)
++	if err != nil {
++		return err
++	}
++	run, notice := selectedRun(request)
++	return markup.Execute(w, struct {
++		Notice string
++		Halts  []haltLine
++	}{Notice: notice, Halts: runHalts(run)})
++}
++
++// runHalts returns every halt of run's history, newest first.
++// A halt ends with the first later entry that is no skipped row:
++// a goto to a row, a resume, which names who resumed it, or the run going on.
++// A halt no such entry follows is open, unless the run is running again, as a resume that has written no entry leaves it.
++func runHalts(run HubRun) []haltLine {
++	var lines []haltLine
++	for index, entry := range run.History {
++		if entry.Halt == "" {
++			continue
++		}
++		line := haltLine{Row: entry.Producer, Class: cmp.Or(entry.Class, "no class"), Settler: cmp.Or(entry.Settle, "unknown")}
++		if at := parseStamp(entry.At); !at.IsZero() {
++			line.At = at.Local().Format(clockFormat)
++		}
++		later := run.History[index+1:]
++		end := slices.IndexFunc(later, func(e shedengine.HistoryEntry) bool { return e.Outcome != shedengine.OutcomeSkipped })
++		switch {
++		case end >= 0:
++			next := later[end]
++			by, when := "", ""
++			if next.By != "" {
++				by = " by " + next.By
++			}
++			// A call's start is when the run went on; a goto's entry records only when it was made.
++			if at := cmp.Or(parseStamp(next.StartedAt), parseStamp(next.At)); !at.IsZero() {
++				when = ", " + at.Local().Format(clockFormat)
++			}
++			switch {
++			case next.Outcome == shedengine.OutcomeGoto:
++				line.Ended = "goto " + next.Producer + by + when
++			case next.By != "":
++				line.Ended = "resumed" + by + when
++			default:
++				line.Ended = "went on" + when
++			}
++		case run.Running:
++			line.Ended = "resumed"
++		default:
++			line.Open = true
++		}
++		lines = append(lines, line)
++	}
++	slices.Reverse(lines)
++	return lines
++}
+diff --git a/internal/hubview/runrecords.go b/internal/hubview/runrecords.go
+new file mode 100644
+index 000000000..3e31e8dc1
+--- /dev/null
++++ b/internal/hubview/runrecords.go
+@@ -0,0 +1,199 @@
++// runrecords.go implements the panel that lists the selected run's tracked records.
++// It also serves one written record as a page rendered from its markdown.
++
++package hubview
++
++import (
++	"embed"
++	"fmt"
++	"html/template"
++	"io"
++	"net/http"
++	"net/url"
++	"os"
++	"slices"
++	"strings"
++	"time"
++)
++
++const runRecordsPanelName = "run-records"
++
++//go:embed templates/runrecords.html
++var runRecordsFiles embed.FS
++
++var runRecordsTemplate = template.Must(template.ParseFS(runRecordsFiles, "templates/runrecords.html"))
++
++// RunRecord is one tracked record of a run: one it wrote, or one a row of its recipe has yet to write.
++type RunRecord struct {
++	// Name keys the record within its run's records and ends its URL; it is slash-separated segments.
++	Name string
++	// Group is the kind of record the panel lists it under, such as the plan or the review findings.
++	Group string
++	// Label tells the record apart within its group.
++	Label string
++	// Path is the record's absolute path, empty for a record not written yet.
++	Path string
++	// Row is the recipe row that writes the record, empty for one any row may write.
++	Row string
++	// Written is when the record was last written, zero for one not written yet.
++	Written time.Time
++	// Round is the review round of a review's findings, 0 for any other record.
++	Round int
++}
++
++// runRecordsPanel lists the tracked records of the run the page's query selects.
++type runRecordsPanel struct{}
++
++// recordGroup is one group of a run's records as the panel shows it.
++type recordGroup struct {
++	Group string
++	// URL opens the group's first written record, and is empty while none is written.
++	URL string
++	// Written is when the group's newest record was written.
++	Written string
++	// Row is the row that writes a group with no written record.
++	Row     string
++	Records []recordLink
++}
++
++// recordLink is one record of a group: a link to a written one, or the row that writes one not written yet.
++type recordLink struct {
++	Label string
++	URL   string
++	Row   string
++}
++
++// recordPage is the page of one record rendered from its markdown.
++type recordPage struct {
++	Title string
++	Body  template.HTML
++	// DevEvery is how many seconds apart a dev-mode page asks whether its files changed, 0 outside dev mode.
++	DevEvery int
++}
++
++// Smallest implements Panel.
++func (runRecordsPanel) Smallest() Size {
++	return Size{Width: 3, Height: 2}
++}
++
++// Render implements Panel.
++// A tile narrower than four columns shows one line per group, which opens its first written record.
++func (runRecordsPanel) Render(w io.Writer, request PanelRequest) error {
++	markup, err := request.template("runrecords.html", runRecordsTemplate)
++	if err != nil {
++		return err
++	}
++	run, notice := selectedRun(request)
++	var groups []recordGroup
++	if notice == "" {
++		groups, notice = recordGroups(request, run)
++	}
++	return markup.Execute(w, struct {
++		Notice  string
++		Compact bool
++		Groups  []recordGroup
++	}{Notice: notice, Compact: request.Size.Width < 4, Groups: groups})
++}
++
++// recordGroups returns the records of run in their groups, in the order the hub's reader lists them.
++// When it returns none, the line says why.
++func recordGroups(request PanelRequest, run HubRun) ([]recordGroup, string) {
++	if run.OwnedElsewhere {
++		return nil, fmt.Sprintf("%s owns this run, so its records show on %s.", run.Owner, run.Owner)
++	}
++	records, err := request.Hub.records(run.Slug)
++	if err != nil {
++		return nil, "the records of this run cannot be read: " + err.Error()
++	}
++	if len(records) == 0 {
++		return nil, "This run has no records yet."
++	}
++	var groups []recordGroup
++	newest := map[string]time.Time{}
++	for _, record := range records {
++		if len(groups) == 0 || groups[len(groups)-1].Group != record.Group {
++			groups = append(groups, recordGroup{Group: record.Group})
++		}
++		group := &groups[len(groups)-1]
++		link := recordLink{Label: record.Label, Row: record.Row}
++		if record.Path != "" {
++			link.URL = recordURL(request.Hub.Shortname, run.Slug, record.Name)
++			if group.URL == "" {
++				group.URL = link.URL
++			}
++			if record.Written.After(newest[record.Group]) {
++				newest[record.Group] = record.Written
++				group.Written = record.Written.Local().Format(clockFormat)
++			}
++		}
++		group.Records = append(group.Records, link)
++	}
++	for index := range groups {
++		if groups[index].URL == "" {
++			groups[index].Row = groups[index].Records[0].Row
++		}
++	}
++	return groups, ""
++}
++
++// recordURL returns the URL of the page of the record of name of the run of slug, in the hub that reads shortname.
++func recordURL(shortname, slug, name string) string {
++	segments := strings.Split(name, "/")
++	for index, segment := range segments {
++		segments[index] = url.PathEscape(segment)
++	}
++	return hubURL(shortname) + "/r/" + url.PathEscape(slug) + "/" + strings.Join(segments, "/")
++}
++
++// serveRecord answers the page of one written record of a run of the hub, rendered from its markdown.
++// Only a record the hub's reader lists for the run is read, so the URL reaches no other file.
++func (s *Server) serveRecord(w http.ResponseWriter, r *http.Request) {
++	hub, _, ok := s.lookupHub(w, r)
++	if !ok {
++		return
++	}
++	slug, name := r.PathValue("slug"), r.PathValue("record")
++	runs, err := hub.runs()
++	if err != nil {
++		http.Error(w, "the runs of this hub cannot be read: "+err.Error(), http.StatusUnprocessableEntity)
++		return
++	}
++	at := slices.IndexFunc(runs, func(run HubRun) bool { return run.Slug == slug && slug != "" })
++	if at < 0 {
++		http.Error(w, fmt.Sprintf("this hub has no run %q; the Runs layout lists its runs", slug), http.StatusNotFound)
++		return
++	}
++	run := runs[at]
++	if run.OwnedElsewhere {
++		http.Error(w, fmt.Sprintf("%s owns the run %s, so its records show on %s", run.Owner, slug, run.Owner),
++			http.StatusUnprocessableEntity)
++		return
++	}
++	records, err := hub.records(slug)
++	if err != nil {
++		http.Error(w, "the records of this run cannot be read: "+err.Error(), http.StatusUnprocessableEntity)
++		return
++	}
++	found := slices.IndexFunc(records, func(record RunRecord) bool { return record.Name == name && record.Path != "" })
++	if found < 0 {
++		http.Error(w, fmt.Sprintf("the run %s has written no record %q; its run-records panel lists those it has", slug, name),
++			http.StatusNotFound)
++		return
++	}
++	record := records[found]
++	source, err := os.ReadFile(record.Path)
++	if err != nil {
++		http.Error(w, "read the record: "+err.Error(), http.StatusUnprocessableEntity)
++		return
++	}
++	body, err := renderMarkdown(source)
++	if err != nil {
++		http.Error(w, err.Error(), http.StatusInternalServerError)
++		return
++	}
++	page := recordPage{Title: run.Name() + " · " + record.Group + " · " + record.Label, Body: body}
++	if s.dev != nil {
++		page.DevEvery = devEvery
++	}
++	writePage(w, s.dev, http.StatusOK, "record.html", page)
++}
+diff --git a/internal/hubview/runrows.go b/internal/hubview/runrows.go
+new file mode 100644
+index 000000000..bd99b3e8a
+--- /dev/null
++++ b/internal/hubview/runrows.go
+@@ -0,0 +1,273 @@
++// runrows.go implements the panel of the selected run's rows:
++// its row strip, one line per row it reached on a shared time axis, and the actions of its title bar.
++
++package hubview
++
++import (
++	"cmp"
++	"embed"
++	"fmt"
++	"html/template"
++	"io"
++	"slices"
++	"strconv"
++	"strings"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/runfsm"
++	"github.com/Knatte18/loomyard/internal/shedengine"
++)
++
++const (
++	runRowsPanelName = "run-rows"
++	// runRowsShown is how many of the latest rows the smallest tile shows, folding the earlier ones.
++	runRowsShown = 4
++	// axisWidth is the width of a row's time axis in its view box's units.
++	axisWidth = 1000
++	// clockFormat is how a run panel shows a moment.
++	clockFormat = "01-02 15:04"
++)
++
++// rowsUnreadRefusal refuses an action on a run whose task worktree stands here and whose recipe rows do not read.
++// It is formatted with the run's slug.
++const rowsUnreadRefusal = "the recipe rows of %s do not read on this machine; " +
++	"way forward: see the view server's log for the cause"
++
++//go:embed templates/runrows.html templates/runs.html templates/inbox.html
++var runRowsFiles embed.FS
++
++// runRowsTemplate executes runrows.html, which draws the strip of runs.html and the status line of inbox.html.
++var runRowsTemplate = template.Must(template.ParseFS(runRowsFiles,
++	"templates/runrows.html", "templates/runs.html", "templates/inbox.html"))
++
++// runRowsPanel shows the rows of the run the page's query selects.
++type runRowsPanel struct{}
++
++// runRowsPage is what the panel's template renders.
++type runRowsPage struct {
++	// Notice is why no run shows, empty when one does.
++	Notice  string
++	Compact bool
++	Name    string
++	Title   string
++	// Meta names the run's recipe, beam and start.
++	Meta     string
++	InFlight bool
++	Actions  runActionsView
++	Strip    rowStrip
++	// AxisFrom is when the time axis starts, the run's first start.
++	AxisFrom string
++	// Earlier are the rows the smallest tile folds, and Lines the rows it shows.
++	Earlier    []rowLine
++	Lines      []rowLine
++	NotReached string
++}
++
++// rowLine is one row a run reached, as the panel shows it.
++type rowLine struct {
++	Row     string
++	Started string
++	Took    string
++	Outcome string
++	Repeats int
++	// Gate is the gate's re-prompt count of the row's latest gated call, empty for a row with no gate.
++	Gate string
++	// Round is the review round the row reached, empty for a row that writes no review.
++	Round string
++	// Halted marks the current row of a halted run.
++	Halted bool
++	// Bar is the row on the time axis; its zero value draws none.
++	Bar rowBar
++}
++
++// rowBar is a row's span on the run's time axis, with its gate spans and halt ticks, drawn as SVG.
++type rowBar struct {
++	X     int
++	Width int
++	Title string
++	Marks []barMark
++}
++
++// barMark is one gate span or halt tick inside a row's bar.
++type barMark struct {
++	X     int
++	Width int
++	Class string
++	Title string
++}
++
++// runActionsView is what the actions of a run's title bar are drawn from.
++type runActionsView struct {
++	Slug      string
++	ActionURL string
++	Rows      []string
++	// Refusal disables every action, with itself as the tooltip, for a run another machine owns.
++	Refusal string
++	// RowsRefusal disables the actions that run in the task worktree.
++	RowsRefusal string
++	// PauseRefusal, ResumeRefusal, GotoRefusal and DecisionRefusal each disable their own action.
++	PauseRefusal    string
++	ResumeRefusal   string
++	GotoRefusal     string
++	DecisionRefusal string
++	// Status is the run's latest action, the zero actionStatus when it shows none.
++	Status actionStatus
++}
++
++// Smallest implements Panel.
++func (runRowsPanel) Smallest() Size {
++	return Size{Width: 6, Height: 3}
++}
++
++// Render implements Panel.
++// A tile smaller than 8×4 draws no time axis, folds the earlier rows and folds the actions into a menu.
++func (runRowsPanel) Render(w io.Writer, request PanelRequest) error {
++	markup, err := request.template("runrows.html", runRowsTemplate)
++	if err != nil {
++		return err
++	}
++	run, notice := selectedRun(request)
++	if notice != "" {
++		return markup.Execute(w, runRowsPage{Notice: notice})
++	}
++	compact := request.Size.Width < 8 || request.Size.Height < 4
++	facts := reachedRows(run, request.Now)
++	page := runRowsPage{
++		Compact: compact, Name: run.Name(), Title: run.Title, InFlight: run.InFlight(),
++		Actions: runActions(request, run), Strip: runStrip(run, facts),
++	}
++	lines, axisStart := rowLines(run, facts, rowRounds(request.Hub, run), request.Now)
++	meta := []string{run.Recipe}
++	if run.Beam != "" {
++		meta = append(meta, "beam "+run.Beam)
++	}
++	if !axisStart.IsZero() {
++		page.AxisFrom = axisStart.Local().Format(clockFormat)
++		meta = append(meta, "started "+page.AxisFrom)
++	}
++	page.Meta = strings.Join(slices.DeleteFunc(meta, func(part string) bool { return part == "" }), " · ")
++	if compact {
++		for index := range lines {
++			lines[index].Bar = rowBar{}
++		}
++		if len(lines) > runRowsShown {
++			page.Earlier, lines = lines[:len(lines)-runRowsShown], lines[len(lines)-runRowsShown:]
++		}
++	}
++	page.Lines = lines
++	var missing []string
++	for _, row := range run.Rows {
++		if !slices.ContainsFunc(facts, func(fact rowFact) bool { return fact.row == row }) {
++			missing = append(missing, row)
++		}
++	}
++	page.NotReached = strings.Join(missing, ", ")
++	return markup.Execute(w, page)
++}
++
++// rowLines returns one line for each fact, placed on a time axis from the run's first start to now.
++// It also returns when the axis starts, zero when no row's start is known.
++func rowLines(run HubRun, facts []rowFact, rounds map[string]int, now time.Time) ([]rowLine, time.Time) {
++	var axisStart time.Time
++	for _, fact := range facts {
++		if !fact.start.IsZero() && (axisStart.IsZero() || fact.start.Before(axisStart)) {
++			axisStart = fact.start
++		}
++	}
++	span := max(now.Sub(axisStart), time.Second)
++	place := func(at time.Time) int {
++		return min(max(int(float64(at.Sub(axisStart))/float64(span)*axisWidth), 0), axisWidth)
++	}
++	lines := make([]rowLine, 0, len(facts))
++	for _, fact := range facts {
++		line := rowLine{
++			Row: fact.row, Took: formatSpan(fact.took()), Outcome: fact.outcome, Repeats: fact.repeats,
++			Halted: fact.current && run.State == runfsm.Halted,
++		}
++		if !fact.start.IsZero() {
++			line.Started = fact.start.Local().Format(clockFormat)
++		}
++		if halts := len(fact.halts); halts > 0 {
++			line.Outcome += fmt.Sprintf(" · %d halts", halts)
++		}
++		if fact.gateAttempts != nil {
++			line.Gate = strconv.Itoa(*fact.gateAttempts)
++		}
++		if round := rounds[fact.row]; round > 0 {
++			line.Round = strconv.Itoa(round)
++		}
++		x := place(fact.start)
++		line.Bar = rowBar{
++			X: x, Width: max(place(fact.end)-x, 2),
++			Title: fmt.Sprintf("%s · %s · %s", fact.row, line.Started, line.Took),
++		}
++		for _, gate := range fact.gateSpans {
++			start, end := parseStamp(gate.Start), parseStamp(gate.End)
++			if gate.Kind != shedengine.GateSpanKindGate || start.IsZero() || end.IsZero() {
++				continue
++			}
++			gateX := place(start)
++			line.Bar.Marks = append(line.Bar.Marks, barMark{
++				X: gateX, Width: max(place(end)-gateX, 1), Class: "gate",
++				Title: fmt.Sprintf("gate %s · %s", gate.Gate, formatSpan(end.Sub(start))),
++			})
++		}
++		for _, halt := range fact.halts {
++			at := parseStamp(halt.At)
++			if at.IsZero() {
++				continue
++			}
++			line.Bar.Marks = append(line.Bar.Marks, barMark{
++				X: place(at), Width: 3, Class: "halt",
++				Title: fmt.Sprintf("halt %s · %s", at.Local().Format(clockFormat), cmp.Or(halt.Class, "no class")),
++			})
++		}
++		lines = append(lines, line)
++	}
++	return lines, axisStart
++}
++
++// rowRounds returns the review round each row of run reached, read from the review findings the run wrote.
++// A run another machine owns, or whose records do not read, gives none.
++func rowRounds(hub Hub, run HubRun) map[string]int {
++	rounds := map[string]int{}
++	if run.OwnedElsewhere {
++		return rounds
++	}
++	records, err := hub.records(run.Slug)
++	if err != nil {
++		return rounds
++	}
++	for _, record := range records {
++		if record.Path != "" && record.Round > rounds[record.Row] {
++			rounds[record.Row] = record.Round
++		}
++	}
++	return rounds
++}
++
++// runActions returns what the actions of run's title bar are drawn from.
++// A refusal of the run's latest action shows until the run reaches another row.
++func runActions(request PanelRequest, run HubRun) runActionsView {
++	view := runActionsView{
++		Slug: run.Slug, ActionURL: hubURL(request.Hub.Shortname) + "/a", Rows: run.Rows,
++		PauseRefusal: run.PauseRefusal, ResumeRefusal: run.ResumeRefusal,
++		GotoRefusal: run.GotoRefusal, DecisionRefusal: run.DecisionRefusal,
++	}
++	if run.OwnedElsewhere {
++		view.Refusal = InboxItem{Owner: run.Owner, AdoptSubject: run.AdoptSubject}.ownerRefusal()
++	}
++	switch {
++	case !run.WorktreeHere:
++		view.RowsRefusal = fmt.Sprintf(worktreeAbsentRefusal, run.Slug)
++	case len(run.Rows) == 0:
++		view.RowsRefusal = fmt.Sprintf(rowsUnreadRefusal, run.Slug)
++	}
++	if request.Flights != nil {
++		key := runActionKey(run.Slug)
++		if latest, found := request.Flights(key); found && (!latest.done || latest.refusal != "" && !latest.finished.Before(run.RowSince)) {
++			view.Status = statusOf(latest, request.Now, request.Hub.Shortname, key)
++		}
++	}
++	return view
++}
+diff --git a/internal/hubview/runs.go b/internal/hubview/runs.go
+index 29f78baa2..eb03de284 100644
+--- a/internal/hubview/runs.go
++++ b/internal/hubview/runs.go
+@@ -7,6 +7,7 @@ import (
+ 	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/runfsm"
++	"github.com/Knatte18/loomyard/internal/shedengine"
+ 	"github.com/Knatte18/loomyard/internal/stopclass"
+ )
+ 
+@@ -47,8 +48,24 @@ type HubRun struct {
+ 	PullRequest *PullRequest
+ 	// Asking are the run's sessions that wait on a dialog.
+ 	Asking []AskingSession
+-	// Rows are the rows of a halted run's recipe, empty when its task worktree does not stand on this machine.
+-	Rows []string
++	// Recipe is the recipe of the run's task worktree, and Rows its rows in recipe order.
++	// Both are empty when the task worktree does not stand on this machine.
++	Recipe string
++	Rows   []string
++	// Beam is the slug of the beam whose queue the run belongs to, the root subject for the hub's prime.
++	Beam string
++	// History is the history of the run's current step, oldest first: its task worktree's run, or batten's before it.
++	History []shedengine.HistoryEntry
++	// ResumeRefusal is why the act rule refuses a resume of the run, empty when it lets one act.
++	ResumeRefusal string
++	// PauseRefusal, GotoRefusal and DecisionRefusal are why the run's state refuses each verb, empty when it acts.
++	PauseRefusal    string
++	GotoRefusal     string
++	DecisionRefusal string
++	// WorktreeHere reports, for a run this machine owns, that its task worktree stands here.
++	WorktreeHere bool
++	// Running reports that the status History belongs to reads running, whatever State derives to.
++	Running bool
+ }
+ 
+ // Halt is what a halted run's records say about its halt.
+diff --git a/internal/hubview/runspanel.go b/internal/hubview/runspanel.go
+new file mode 100644
+index 000000000..129450a03
+--- /dev/null
++++ b/internal/hubview/runspanel.go
+@@ -0,0 +1,431 @@
++// runspanel.go implements the run list of the Runs layout.
++// It also holds what every run panel shares.
++// That is the run the page's query selects, the facts of each row a run reached and the strip of a run's recipe rows.
++
++package hubview
++
++import (
++	"cmp"
++	"embed"
++	"fmt"
++	"html/template"
++	"io"
++	"net/url"
++	"slices"
++	"strings"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/runfsm"
++	"github.com/Knatte18/loomyard/internal/shedengine"
++	"github.com/Knatte18/loomyard/internal/viewconfig"
++)
++
++const (
++	runsPanelName = "runs"
++	// runsLayoutSegment is the URL segment of the shipped Runs layout, which a run's links open.
++	runsLayoutSegment = "runs"
++	// runParam is the page's query parameter that selects the run the run panels show.
++	runParam = "run"
++	// The page's query parameters of the run list's state, recipe and beam filters and of its sort.
++	runsStateParam  = "runs-state"
++	runsRecipeParam = "runs-recipe"
++	runsBeamParam   = "runs-beam"
++	runsSortParam   = "runs-sort"
++	// runsInFlight and runsAll are the state filters of the runs in flight, the default, and of every run.
++	// Any other value of the state filter is one run state.
++	runsInFlight = "in-flight"
++	runsAll      = "all"
++	// runsSortTime is the default sort, by time at row, longest first.
++	runsSortTime = "time"
++	// stripPitch is the distance between the left edges of two boxes of a row strip, in its view box's units.
++	stripPitch = 10
++)
++
++// listedInFlight are the states the run list shows by default: those in flight, but neither queued nor parked.
++var listedInFlight = []runfsm.State{
++	runfsm.Starting, runfsm.Running, runfsm.Halted, runfsm.Paused, runfsm.Landing, runfsm.Cancelling,
++}
++
++// runsChips are the run list's state filters, in the order the panel offers them.
++var runsChips = []struct{ value, label string }{
++	{runsInFlight, "in flight"},
++	{string(runfsm.Queued), "queued"},
++	{string(runfsm.Parked), "parked"},
++	{string(runfsm.Landed), "landed"},
++	{string(runfsm.Cancelled), "cancelled"},
++	{runsAll, "all"},
++}
++
++// runsColumn is one column of the run list: its head and the sort its head picks.
++type runsColumn struct {
++	sort  string
++	label string
++	// wide marks a column the smallest tile leaves out.
++	wide bool
++}
++
++// runsColumns are the run list's columns in order; the row strip's column has no sort.
++var runsColumns = []runsColumn{
++	{"state", "State", false},
++	{"run", "Run", false},
++	{"title", "Title", true},
++	{"recipe", "Recipe", false},
++	{"beam", "Beam", true},
++	{"", "Rows", false},
++	{"row", "At row", false},
++	{runsSortTime, "Time at row", false},
++	{"machine", "Machine", true},
++}
++
++//go:embed templates/runs.html
++var runsFiles embed.FS
++
++var runsTemplate = template.Must(template.ParseFS(runsFiles, "templates/runs.html"))
++
++// runsPanel lists the runs of the page's hub.
++type runsPanel struct{}
++
++// runsLink is one link of the run list's chips, pickers or column heads.
++type runsLink struct {
++	Label   string
++	URL     string
++	Current bool
++}
++
++// runListLine is one run as the run list shows it.
++type runListLine struct {
++	Name     string
++	Title    string
++	State    runfsm.State
++	Recipe   string
++	Beam     string
++	Row      string
++	Time     string
++	Machine  string
++	URL      string
++	Selected bool
++	Strip    rowStrip
++}
++
++// Smallest implements Panel.
++func (runsPanel) Smallest() Size {
++	return Size{Width: 6, Height: 2}
++}
++
++// Render implements Panel.
++// A tile narrower than the grid or lower than three rows leaves out title, beam and machine.
++// It also folds the state chips into a picker.
++func (runsPanel) Render(w io.Writer, request PanelRequest) error {
++	runs, err := request.Hub.runs()
++	cause := ""
++	if err != nil {
++		cause = "the runs of this hub cannot be read: " + err.Error()
++	}
++	// An entry with no slug holds the sessions of the hub's prime and is no run.
++	runs = slices.DeleteFunc(slices.Clone(runs), func(run HubRun) bool { return run.Slug == "" })
++	query := request.Query
++	state := cmp.Or(query.Get(runsStateParam), runsInFlight)
++	recipe, beam := query.Get(runsRecipeParam), query.Get(runsBeamParam)
++	sortKey := cmp.Or(query.Get(runsSortParam), runsSortTime)
++	compact := request.Size.Width < gridColumns || request.Size.Height < 3
++
++	var chips []runsLink
++	chipLabel := state
++	for _, chip := range runsChips {
++		count := 0
++		for _, run := range runs {
++			if runStateMatches(chip.value, run.State) {
++				count++
++			}
++		}
++		current := chip.value == state
++		if current {
++			chipLabel = chip.label
++		}
++		chips = append(chips, runsLink{
++			Label: fmt.Sprintf("%s %d", chip.label, count), Current: current,
++			URL: filterURL(request, map[string]string{runsStateParam: chip.value}),
++		})
++	}
++	inState := slices.DeleteFunc(slices.Clone(runs), func(run HubRun) bool { return !runStateMatches(state, run.State) })
++	listed := slices.DeleteFunc(slices.Clone(inState), func(run HubRun) bool {
++		return recipe != "" && run.Recipe != recipe || beam != "" && run.Beam != beam
++	})
++	sortRuns(listed, sortKey)
++
++	var heads []runsLink
++	for _, column := range runsColumns {
++		if compact && column.wide {
++			continue
++		}
++		head := runsLink{Label: column.label, Current: column.sort == sortKey}
++		if column.sort != "" {
++			head.URL = filterURL(request, map[string]string{runsSortParam: column.sort})
++		}
++		heads = append(heads, head)
++	}
++	selected := query.Get(runParam)
++	lines := make([]runListLine, 0, len(listed))
++	for _, run := range listed {
++		line := runListLine{
++			Name: run.Name(), Title: run.Title, State: run.State, Recipe: run.Recipe, Beam: run.Beam, Row: run.Row,
++			Machine: run.Owner, Selected: run.Slug == selected,
++			URL:   filterURL(request, map[string]string{runParam: run.Slug}),
++			Strip: runStrip(run, reachedRows(run, request.Now)),
++		}
++		if !run.RowSince.IsZero() {
++			line.Time = formatSpan(request.Now.Sub(run.RowSince))
++		}
++		if run.OwnedElsewhere && !run.PushedAt.IsZero() {
++			line.Machine += ", pushed " + formatSpan(request.Now.Sub(run.PushedAt)) + " ago"
++		}
++		lines = append(lines, line)
++	}
++	markup, err := request.template("runs.html", runsTemplate)
++	if err != nil {
++		return err
++	}
++	return markup.Execute(w, struct {
++		Compact   bool
++		Cause     string
++		Chips     []runsLink
++		ChipLabel string
++		Recipe    string
++		Recipes   []runsLink
++		Beam      string
++		Beams     []runsLink
++		Heads     []runsLink
++		Lines     []runListLine
++	}{
++		Compact:   compact,
++		Cause:     cause,
++		Chips:     chips,
++		ChipLabel: chipLabel,
++		Recipe:    cmp.Or(recipe, runsAll),
++		Recipes:   pickerLinks(request, runsRecipeParam, recipe, inState, func(run HubRun) string { return run.Recipe }),
++		Beam:      cmp.Or(beam, runsAll),
++		Beams:     pickerLinks(request, runsBeamParam, beam, inState, func(run HubRun) string { return run.Beam }),
++		Heads:     heads,
++		Lines:     lines,
++	})
++}
++
++// runStateMatches reports whether a run in state passes the state filter: in flight, all, or one state.
++func runStateMatches(filter string, state runfsm.State) bool {
++	switch filter {
++	case runsInFlight:
++		return slices.Contains(listedInFlight, state)
++	case runsAll:
++		return true
++	default:
++		return string(state) == filter
++	}
++}
++
++// pickerLinks returns the links of a picker on param: all, then each value of runs that is not empty, in order.
++func pickerLinks(request PanelRequest, param, current string, runs []HubRun, value func(HubRun) string) []runsLink {
++	links := []runsLink{{Label: runsAll, URL: filterURL(request, map[string]string{param: ""}), Current: current == ""}}
++	var values []string
++	for _, run := range runs {
++		if v := value(run); v != "" && !slices.Contains(values, v) {
++			values = append(values, v)
++		}
++	}
++	slices.Sort(values)
++	for _, v := range values {
++		links = append(links, runsLink{Label: v, URL: filterURL(request, map[string]string{param: v}), Current: v == current})
++	}
++	return links
++}
++
++// sortRuns sorts runs by the column of key, ascending.
++// Time at row, the default and any key no column has, sorts the longest first, with a run of no known time last.
++func sortRuns(runs []HubRun, key string) {
++	text := map[string]func(HubRun) string{
++		"state":   func(run HubRun) string { return string(run.State) },
++		"run":     HubRun.Name,
++		"title":   func(run HubRun) string { return run.Title },
++		"recipe":  func(run HubRun) string { return run.Recipe },
++		"beam":    func(run HubRun) string { return run.Beam },
++		"row":     func(run HubRun) string { return run.Row },
++		"machine": func(run HubRun) string { return run.Owner },
++	}
++	if value, found := text[key]; found {
++		slices.SortStableFunc(runs, func(a, b HubRun) int { return strings.Compare(value(a), value(b)) })
++		return
++	}
++	slices.SortStableFunc(runs, func(a, b HubRun) int {
++		if a.RowSince.IsZero() || b.RowSince.IsZero() {
++			return cmp.Compare(boolOrder(a.RowSince.IsZero()), boolOrder(b.RowSince.IsZero()))
++		}
++		return a.RowSince.Compare(b.RowSince)
++	})
++}
++
++// boolOrder returns 1 for true and 0 for false, so that false sorts first.
++func boolOrder(b bool) int {
++	if b {
++		return 1
++	}
++	return 0
++}
++
++// runsPageURL returns the URL of the Runs layout of the hub that reads shortname, with the query parameter set.
++func runsPageURL(shortname, param, value string) string {
++	return layoutPageURL(shortname, runsLayoutSegment) + "?" + url.Values{param: {value}}.Encode()
++}
++
++// hasRunsLayout reports whether the layouts that serve hub's pages hold the Runs layout, which a run's links open.
++// Those are the layouts of dev's directory in dev mode; layouts that do not read hold none.
++func hasRunsLayout(dev *devFiles, hub Hub) bool {
++	load := func() (viewconfig.Config, error) { return viewconfig.LoadConfig(hub.ConfigDirs) }
++	if dev != nil {
++		load = dev.layouts
++	}
++	cfg, err := load()
++	return err == nil && findLayout(cfg, runsLayoutSegment) >= 0
++}
++
++// selectedRun returns the run of the page's hub that the page's query selects.
++// When it returns no run, the line says why.
++// No run is selected, the selected one is not the hub's, or the runs do not read.
++func selectedRun(request PanelRequest) (HubRun, string) {
++	slug := request.Query.Get(runParam)
++	if slug == "" {
++		return HubRun{}, "Pick a run in the run list."
++	}
++	runs, err := request.Hub.runs()
++	if err != nil {
++		return HubRun{}, "the runs of this hub cannot be read: " + err.Error()
++	}
++	at := slices.IndexFunc(runs, func(run HubRun) bool { return run.Slug == slug })
++	if at < 0 {
++		return HubRun{}, fmt.Sprintf("This hub has no run %s; pick one in the run list.", slug)
++	}
++	return runs[at], ""
++}
++
++// rowFact is what a run's history says of one row it reached.
++type rowFact struct {
++	row   string
++	start time.Time
++	end   time.Time
++	// outcome is the outcome of the row's latest call, and the run's state for the current row of a run in flight.
++	outcome string
++	repeats int
++	// gateAttempts is the gate's re-prompt count of the row's latest gated call, nil when no call was gated.
++	gateAttempts *int
++	gateSpans    []shedengine.GateSpan
++	halts        []shedengine.HistoryEntry
++	current      bool
++}
++
++// reachedRows returns a fact for each row run reached, in the order it first reached them.
++// A goto's entry is no call of its row, so it reaches no row.
++// The current row of a run in flight ends at now and takes the run's state as its outcome.
++func reachedRows(run HubRun, now time.Time) []rowFact {
++	at := map[string]int{}
++	var facts []rowFact
++	var lastEnd time.Time
++	for _, entry := range run.History {
++		if entry.Outcome == shedengine.OutcomeGoto {
++			continue
++		}
++		end := cmp.Or(parseStamp(entry.LastAt), parseStamp(entry.At))
++		start := cmp.Or(parseStamp(entry.StartedAt), parseStamp(entry.At))
++		index, seen := at[entry.Producer]
++		if !seen {
++			index = len(facts)
++			at[entry.Producer] = index
++			facts = append(facts, rowFact{row: entry.Producer, start: start})
++		}
++		fact := &facts[index]
++		if fact.start.IsZero() || !start.IsZero() && start.Before(fact.start) {
++			fact.start = start
++		}
++		if end.After(fact.end) {
++			fact.end = end
++		}
++		if end.After(lastEnd) {
++			lastEnd = end
++		}
++		fact.outcome = string(entry.Outcome)
++		fact.repeats += entry.Repeats
++		if entry.GateAttempts != nil {
++			fact.gateAttempts = entry.GateAttempts
++		}
++		fact.gateSpans = append(fact.gateSpans, entry.GateSpans...)
++		if entry.Halt != "" {
++			fact.halts = append(fact.halts, entry)
++		}
++	}
++	if run.Row != "" && run.InFlight() {
++		index, seen := at[run.Row]
++		if !seen {
++			index = len(facts)
++			facts = append(facts, rowFact{row: run.Row, start: cmp.Or(run.RowSince, lastEnd)})
++		}
++		facts[index].current, facts[index].end, facts[index].outcome = true, now, string(run.State)
++	}
++	return facts
++}
++
++// parseStamp returns the time of an RFC 3339 stamp, zero for an empty or unreadable one.
++func parseStamp(stamp string) time.Time {
++	at, err := time.Parse(time.RFC3339, stamp)
++	if err != nil {
++		return time.Time{}
++	}
++	return at
++}
++
++// took returns how long the row's calls took, from its first start to its last end.
++func (f rowFact) took() time.Duration {
++	if f.start.IsZero() || f.end.IsZero() {
++		return 0
++	}
++	return f.end.Sub(f.start)
++}
++
++// rowStrip is a run's recipe rows as a strip of boxes, drawn as SVG.
++type rowStrip struct {
++	// Width is the strip's width in its view box's units and in pixels.
++	Width int
++	Boxes []stripBox
++}
++
++// stripBox is one row of a strip: its place, its class and its tooltip.
++type stripBox struct {
++	X     int
++	Class string
++	Title string
++}
++
++// runStrip returns the strip of run's rows in recipe order, each done, current or not reached.
++// The current box takes the run's state as its class.
++// A run whose recipe rows are not read shows the rows it reached alone.
++func runStrip(run HubRun, facts []rowFact) rowStrip {
++	byRow := map[string]rowFact{}
++	reached := make([]string, 0, len(facts))
++	for _, fact := range facts {
++		byRow[fact.row] = fact
++		reached = append(reached, fact.row)
++	}
++	rows := run.Rows
++	if len(rows) == 0 {
++		rows = reached
++	}
++	strip := rowStrip{Width: len(rows) * stripPitch}
++	for index, row := range rows {
++		box := stripBox{X: index * stripPitch, Class: "box", Title: row + " · not reached"}
++		if fact, found := byRow[row]; found {
++			box.Class = "box done"
++			if fact.current {
++				box.Class = "box at-" + string(run.State)
++			}
++			box.Title = fmt.Sprintf("%s · %s · %s", row, fact.outcome, formatSpan(fact.took()))
++		}
++		strip.Boxes = append(strip.Boxes, box)
++	}
++	return strip
++}
+diff --git a/internal/hubview/runspanel_test.go b/internal/hubview/runspanel_test.go
+new file mode 100644
+index 000000000..1fa3cce94
+--- /dev/null
++++ b/internal/hubview/runspanel_test.go
+@@ -0,0 +1,355 @@
++// runspanel_test.go covers the panels of the Runs layout, the record page and the run actions.
++
++package hubview
++
++import (
++	"html"
++	"net/http"
++	"net/http/httptest"
++	"net/url"
++	"os"
++	"path/filepath"
++	"slices"
++	"strings"
++	"testing"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/runfsm"
++	"github.com/Knatte18/loomyard/internal/shedengine"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// runsTestRun returns a run halted at Weave.
++// It passed Preflight and Plan-Write, halted at Weave on a gated call, was resumed by the orch and halted there again.
++// A skipped call stands between that halt and the resumed call.
++// It has not reached Describe.
++func runsTestRun() HubRun {
++	stamp := func(ago time.Duration) string { return inboxTestNow.Add(-ago).Format(time.RFC3339) }
++	attempts := 2
++	return HubRun{
++		Slug: "alpha", Handle: "T1", Title: "Alpha", State: runfsm.Halted, Row: "Weave", RowSince: inboxTestNow.Add(-time.Hour),
++		Owner: "here", Recipe: "arras", Beam: "root", ResumeRefusal: "a pause covers the run", WorktreeHere: true,
++		Rows: []string{"Preflight", "Plan-Write", "Weave", "Describe"},
++		History: []shedengine.HistoryEntry{
++			{Producer: "Preflight", Outcome: shedengine.Done, StartedAt: stamp(4 * time.Hour), At: stamp(4*time.Hour - time.Minute)},
++			{Producer: "Plan-Write", Outcome: shedengine.Done, StartedAt: stamp(3 * time.Hour), At: stamp(2 * time.Hour)},
++			{
++				Producer: "Weave", Outcome: shedengine.Stuck, StartedAt: stamp(2 * time.Hour), At: stamp(90 * time.Minute),
++				GateAttempts: &attempts,
++				GateSpans: []shedengine.GateSpan{
++					{Gate: "verify", Kind: shedengine.GateSpanKindGate, Start: stamp(100 * time.Minute), End: stamp(95 * time.Minute)},
++				},
++				HaltFacts: shedengine.HaltFacts{Class: "gate-attempts", Settle: "orch", Halt: "halt-1"},
++			},
++			{Producer: "Weave", Outcome: shedengine.OutcomeSkipped, At: stamp(85 * time.Minute)},
++			{
++				Producer: "Weave", Outcome: shedengine.Stuck, StartedAt: stamp(80 * time.Minute), At: stamp(time.Hour), By: "orch",
++				HaltFacts: shedengine.HaltFacts{Class: "review-escalation", Settle: "operator", Halt: "halt-2"},
++			},
++		},
++	}
++}
++
++// runsTestRuns returns runsTestRun's run and a running run another machine owns.
++// It adds a queued, a landed and a parked run, and the asking sessions of the hub's prime.
++func runsTestRuns() []HubRun {
++	return []HubRun{
++		runsTestRun(),
++		{
++			Slug: "bravo", State: runfsm.Running, Running: true, Row: "Plan-Write", RowSince: inboxTestNow.Add(-3 * time.Hour), Recipe: "tapestry",
++			Beam: "beam-x", OwnedElsewhere: true, Owner: "oslo", AdoptSubject: "root", PushedAt: inboxTestNow.Add(-5 * time.Minute),
++			// A halt the running run has written no entry after.
++			History: []shedengine.HistoryEntry{{
++				Producer: "Plan-Write", Outcome: shedengine.Stuck, At: inboxTestNow.Add(-4 * time.Hour).Format(time.RFC3339),
++				HaltFacts: shedengine.HaltFacts{Class: "gate-attempts", Settle: "orch", Halt: "halt-3"},
++			}},
++		},
++		{Slug: "charlie", State: runfsm.Queued},
++		{Slug: "delta", State: runfsm.Landed},
++		{Slug: "echo", State: runfsm.Parked},
++		{Asking: []AskingSession{{Strand: "ly:orch"}}},
++	}
++}
++
++// runsTestHub returns a hub of runsTestRuns' runs, whose run records hold a written decision record and review round.
++// A plan and a change description are listed as their rows have yet to write them.
++func runsTestHub(t *testing.T) Hub {
++	t.Helper()
++	dir := t.TempDir()
++	decision, review := filepath.Join(dir, "decision-record.md"), filepath.Join(dir, "round-2-review.md")
++	for path, content := range map[string]string{decision: "# Decision\n\n<script>alert(1)</script>\n", review: "findings\n"} {
++		if err := os.WriteFile(path, []byte(content), 0o600); err != nil {
++			t.Fatal(err)
++		}
++	}
++	written := inboxTestNow.Add(-2 * time.Hour)
++	records := []RunRecord{
++		{Name: "discussion/decision-record.md", Group: "Decision record", Label: "record", Path: decision, Row: "Record-Seed", Written: written},
++		{Name: "plan", Group: "Plan", Label: "plan", Row: "Plan-Write"},
++		{
++			Name: "reviews/code/round-2-review.md", Group: "Review findings", Label: "code round 2", Path: review,
++			Row: "Plan-Write", Written: written, Round: 2,
++		},
++		{Name: "landing/summary.md", Group: "Change description", Label: "summary", Row: "Describe"},
++	}
++	return Hub{
++		Shortname: "aa", Path: "/hubs/aa", Prime: "/hubs/aa/prime",
++		ReadRuns:    func() ([]HubRun, error) { return runsTestRuns(), nil },
++		ReadRecords: func(string) ([]RunRecord, error) { return records, nil },
++		// The parked run echo has no task worktree on this machine.
++		WorktreeOf: func(slug string) (string, bool) { return "/hubs/aa/" + slug, slug != "echo" },
++	}
++}
++
++func TestRunsPanels(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	hub := runsTestHub(t)
++	render := func(t *testing.T, panel Panel, size Size, query url.Values) string {
++		t.Helper()
++		var page strings.Builder
++		err := panel.Render(&page, PanelRequest{
++			Hub: hub, Hubs: []Hub{hub}, Layout: runsLayoutSegment, Size: size, Query: query, Now: inboxTestNow,
++		})
++		if err != nil {
++			t.Fatalf("Render() error = %v", err)
++		}
++		return html.UnescapeString(page.String())
++	}
++	wantHolds := func(t *testing.T, page string, wants ...string) {
++		t.Helper()
++		for _, want := range wants {
++			if !strings.Contains(page, want) {
++				t.Errorf("Render() = %s; want it to hold %q", page, want)
++			}
++		}
++	}
++	wantCounts := func(t *testing.T, page string, counts map[string]int) {
++		t.Helper()
++		for text, want := range counts {
++			if got := strings.Count(page, text); got != want {
++				t.Errorf("Render() holds %q %d times; want %d: %s", text, got, want, page)
++			}
++		}
++	}
++	at := func(when time.Time) string { return when.Local().Format(clockFormat) }
++	selectAlpha := url.Values{runParam: {"alpha"}}
++
++	t.Run("RunListShowsTheRunsInFlightLongestAtRowFirst", func(t *testing.T) {
++		t.Parallel()
++		page := render(t, runsPanel{}, Size{Width: 12, Height: 3}, nil)
++		wantHolds(t, page, "in flight 2", "queued 1", "parked 1", "landed 1", "cancelled 0", "all 5",
++			"Title</a></th>", "oslo, pushed 5m0s ago", `<a href="/h/aa/l/runs?run=alpha"`)
++		if bravo, alpha := strings.Index(page, ">bravo<"), strings.Index(page, ">T1<"); bravo < 0 || alpha < bravo {
++			t.Errorf("Render() = %s; want bravo, three hours at its row, before T1", page)
++		}
++		for _, absent := range []string{">charlie<", ">delta<", ">echo<", "ly:orch"} {
++			if strings.Contains(page, absent) {
++				t.Errorf("Render() = %s; want no %q, which is not in flight", page, absent)
++			}
++		}
++	})
++
++	t.Run("FiltersAndSortComeFromTheQuery", func(t *testing.T) {
++		t.Parallel()
++		size := Size{Width: 12, Height: 3}
++		for _, tt := range []struct {
++			name   string
++			query  url.Values
++			listed []string
++		}{
++			{"OneState", url.Values{runsStateParam: {"halted"}}, []string{"T1"}},
++			{"Recipe", url.Values{runsRecipeParam: {"tapestry"}}, []string{"bravo"}},
++			{"Beam", url.Values{runsBeamParam: {"root"}}, []string{"T1"}},
++			{"SortByRun", url.Values{runsSortParam: {"run"}}, []string{"T1", "bravo"}},
++			{"AllStates", url.Values{runsStateParam: {runsAll}, runsSortParam: {"run"}}, []string{"T1", "bravo", "charlie", "delta", "echo"}},
++		} {
++			page := render(t, runsPanel{}, size, tt.query)
++			var listed []string
++			for _, name := range []string{"T1", "bravo", "charlie", "delta", "echo"} {
++				if strings.Contains(page, ">"+name+"<") {
++					listed = append(listed, name)
++				}
++			}
++			slices.SortFunc(listed, func(a, b string) int { return strings.Index(page, ">"+a+"<") - strings.Index(page, ">"+b+"<") })
++			if !slices.Equal(listed, tt.listed) {
++				t.Errorf("%s: Render(%v) lists %v; want %v", tt.name, tt.query, listed, tt.listed)
++			}
++		}
++		wantCounts(t, render(t, runsPanel{}, size, selectAlpha), map[string]int{`<tr class="selected">`: 1})
++	})
++
++	t.Run("SmallestRunListFoldsItsChipsAndDropsWideColumns", func(t *testing.T) {
++		t.Parallel()
++		page := render(t, runsPanel{}, Size{Width: 6, Height: 2}, nil)
++		wantHolds(t, page, `<details class="picker"><summary>in flight</summary>`)
++		for _, absent := range []string{"Title</a></th>", "oslo", "<nav>"} {
++			if strings.Contains(page, absent) {
++				t.Errorf("Render(6x2) = %s; want no %q", page, absent)
++			}
++		}
++	})
++
++	t.Run("RowsShowTheStripEachRowReachedAndTheActions", func(t *testing.T) {
++		t.Parallel()
++		page := render(t, runRowsPanel{}, Size{Width: 8, Height: 4}, selectAlpha)
++		wantCounts(t, page, map[string]int{
++			`class="box done"`: 2, `class="box at-halted"`: 1, `class="box"`: 1,
++			`class="gate"`: 1, `class="halt"`: 2,
++			`hx-post="/h/aa/a/run-pause"`: 1, `hx-post="/h/aa/a/run-resume"`: 1, `hx-post="/h/aa/a/run-goto"`: 1,
++			`hx-post="/h/aa/a/run-decision"`: 1, `hx-post="/h/aa/a/run-cancel"`: 1,
++		})
++		wantHolds(t, page,
++			"<title>Describe · not reached</title>",
++			"arras · beam root · started "+at(inboxTestNow.Add(-4*time.Hour)),
++			"<td>Plan-Write</td><td>"+at(inboxTestNow.Add(-3*time.Hour))+"</td><td>1h0m0s</td><td>done</td><td></td><td></td><td>2</td>",
++			`<tr class="halted"><td>Weave</td><td>`+at(inboxTestNow.Add(-2*time.Hour))+"</td><td>2h0m0s</td><td>halted · 2 halts</td><td></td><td>2</td><td></td>",
++			"<title>gate verify · 5m0s</title>",
++			`<button disabled title="a pause covers the run">resume</button>`,
++			"Not reached: Describe",
++		)
++
++		refusing := hub
++		refusing.ReadRuns = func() ([]HubRun, error) {
++			run := runsTestRun()
++			run.PauseRefusal, run.GotoRefusal, run.DecisionRefusal = "no pause", "no goto", "no decision"
++			return []HubRun{run}, nil
++		}
++		var refused strings.Builder
++		err := runRowsPanel{}.Render(&refused, PanelRequest{
++			Hub: refusing, Size: Size{Width: 8, Height: 4}, Query: selectAlpha, Now: inboxTestNow,
++		})
++		if err != nil {
++			t.Fatalf("Render() error = %v", err)
++		}
++		wantHolds(t, refused.String(),
++			`<button disabled title="no pause">pause</button>`,
++			`<button disabled title="no goto">goto</button>`,
++			`<button disabled title="no decision">add</button>`,
++		)
++	})
++
++	t.Run("SmallestRowsDropTheAxisAndFoldTheActions", func(t *testing.T) {
++		t.Parallel()
++		page := render(t, runRowsPanel{}, Size{Width: 6, Height: 3}, selectAlpha)
++		wantHolds(t, page, "<summary>⋯</summary>")
++		if strings.Contains(page, `class="axis"`) {
++			t.Errorf("Render(6x3) = %s; want no time axis", page)
++		}
++	})
++
++	t.Run("HaltsShowNewestFirstWithHowEachEnded", func(t *testing.T) {
++		t.Parallel()
++		page := render(t, runHaltsPanel{}, Size{Width: 4, Height: 2}, selectAlpha)
++		open := `<li class="open">` + at(inboxTestNow.Add(-time.Hour)) + " <b>Weave</b> review-escalation · settler operator · open</li>"
++		resumed := "<b>Weave</b> gate-attempts · settler orch · resumed by orch, " + at(inboxTestNow.Add(-80*time.Minute)) + "</li>"
++		wantHolds(t, page, open, resumed)
++		if strings.Index(page, open) > strings.Index(page, resumed) {
++			t.Errorf("Render() = %s; want the open halt first", page)
++		}
++		running := render(t, runHaltsPanel{}, Size{Width: 4, Height: 2}, url.Values{runParam: {"bravo"}})
++		wantHolds(t, running, "<b>Plan-Write</b> gate-attempts · settler orch · resumed</li>")
++	})
++
++	t.Run("RecordsListWrittenRecordsAndGreyThoseNotWrittenYet", func(t *testing.T) {
++		t.Parallel()
++		page := render(t, runRecordsPanel{}, Size{Width: 4, Height: 2}, selectAlpha)
++		wantHolds(t, page,
++			`<a href="/h/aa/r/alpha/discussion/decision-record.md" target="_blank" rel="noopener">Decision record</a>`,
++			`<a href="/h/aa/r/alpha/reviews/code/round-2-review.md" target="_blank" rel="noopener">code round 2</a>`,
++			`<li class="pending">Plan <span>at Plan-Write</span></li>`,
++			`<li class="pending">Change description <span>at Describe</span></li>`,
++		)
++		if small := render(t, runRecordsPanel{}, Size{Width: 3, Height: 2}, selectAlpha); strings.Contains(small, "code round 2") {
++			t.Errorf("Render(3x2) = %s; want each group's one line alone", small)
++		}
++		owned := render(t, runRecordsPanel{}, Size{Width: 4, Height: 2}, url.Values{runParam: {"bravo"}})
++		wantHolds(t, owned, "oslo owns this run, so its records show on oslo.")
++	})
++
++	t.Run("RunPanelsAskForARunTheHubHas", func(t *testing.T) {
++		t.Parallel()
++		for _, panel := range []Panel{runRowsPanel{}, runHaltsPanel{}, runRecordsPanel{}} {
++			wantHolds(t, render(t, panel, Size{Width: 8, Height: 4}, nil), "Pick a run in the run list.")
++			wantHolds(t, render(t, panel, Size{Width: 8, Height: 4}, url.Values{runParam: {"zulu"}}), "This hub has no run zulu")
++		}
++	})
++
++	t.Run("RecordPageRendersAWrittenRecordAlone", func(t *testing.T) {
++		t.Parallel()
++		server := NewServer(ServerConfig{Token: "secret", Port: 4321, ListHubs: func([]string) []Hub { return []Hub{hub} }})
++		get := func(target string) (int, string) {
++			request := httptest.NewRequest(http.MethodGet, "http://127.0.0.1:4321"+target, nil)
++			request.AddCookie(&http.Cookie{Name: CookieName(4321), Value: "secret"})
++			recorder := httptest.NewRecorder()
++			server.ServeHTTP(recorder, request)
++			return recorder.Code, recorder.Body.String()
++		}
++		status, page := get("/h/aa/r/alpha/discussion/decision-record.md")
++		if status != http.StatusOK || !strings.Contains(page, "<h1>Decision</h1>") || strings.Contains(page, "<script>alert") {
++			t.Errorf("GET a written record = %d, %s; want 200 with its heading and no script", status, page)
++		}
++		for target, want := range map[string]int{
++			"/h/aa/r/alpha/landing/summary.md":            http.StatusNotFound,
++			"/h/aa/r/zulu/discussion/decision-record.md":  http.StatusNotFound,
++			"/h/aa/r/bravo/discussion/decision-record.md": http.StatusUnprocessableEntity,
++		} {
++			if status, page := get(target); status != want {
++				t.Errorf("GET %s = %d, %s; want %d", target, status, page, want)
++			}
++		}
++	})
++}
++
++func TestCheckRunAction(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	hub := runsTestHub(t)
++	tests := []struct {
++		name     string
++		action   string
++		form     url.Values
++		wantDir  string
++		wantArgs []string
++		wantErr  string
++	}{
++		{
++			"PauseAfterARow", actionRunPause, url.Values{"slug": {"alpha"}, "when": {"after"}, "row": {"Weave"}},
++			"/hubs/aa/alpha", []string{"loom", "pause", "--by", "operator", "--after", "Weave"}, "",
++		},
++		{
++			"GotoARow", actionRunGoto, url.Values{"slug": {"alpha"}, "to": {"Plan-Write"}},
++			"/hubs/aa/alpha", []string{"loom", "goto", "--to", "Plan-Write", "--why", ViewWhy}, "",
++		},
++		{
++			"CancelInThePrime", actionRunCancel, url.Values{"slug": {"alpha"}},
++			"/hubs/aa/prime", []string{"batten", "cancel", "alpha", "--why", ViewWhy}, "",
++		},
++		{"GotoARowOfNoRecipe", actionRunGoto, url.Values{"slug": {"alpha"}, "to": {"Nowhere"}}, "", nil, "has no row Nowhere"},
++		{"GotoWithNoWorktree", actionRunGoto, url.Values{"slug": {"echo"}, "to": {"Weave"}}, "", nil, "is not on this machine"},
++		{"PauseNeitherBeforeNorAfter", actionRunPause, url.Values{"slug": {"alpha"}, "when": {"during"}, "row": {"Weave"}}, "", nil, "pick before or after"},
++		{"ARunAnotherMachineOwns", actionRunCancel, url.Values{"slug": {"bravo"}}, "", nil, "oslo owns this run"},
++		{"ARunNotInFlight", actionRunResume, url.Values{"slug": {"delta"}}, "", nil, "no run delta of this hub is in flight"},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			request, err := checkAction(tt.action, hub, tt.form)
++			if tt.wantErr != "" {
++				if err == nil || !strings.Contains(err.Error(), tt.wantErr) {
++					t.Errorf("checkAction(%s) error = %v; want one holding %q", tt.action, err, tt.wantErr)
++				}
++				return
++			}
++			if err != nil {
++				t.Fatalf("checkAction(%s) error = %v", tt.action, err)
++			}
++			if request.dir != tt.wantDir || !slices.Equal(request.args, tt.wantArgs) || request.key != "run/alpha" {
++				t.Errorf("checkAction(%s) = dir %q, args %q, key %q; want %q, %q, run/alpha",
++					tt.action, request.dir, request.args, request.key, tt.wantDir, tt.wantArgs)
++			}
++		})
++	}
++}
+diff --git a/internal/hubview/server.go b/internal/hubview/server.go
+index 872b925e7..ec8a39ce8 100644
+--- a/internal/hubview/server.go
++++ b/internal/hubview/server.go
+@@ -141,6 +141,7 @@ func NewServer(cfg ServerConfig) *Server {
+ 	s.routes.HandleFunc("GET /h/{shortname}/s/{file}", s.serveStylesheet)
+ 	s.routes.HandleFunc("GET /h/{shortname}/p/{panel}", s.servePanel)
+ 	s.routes.HandleFunc("GET /h/{shortname}/header", s.serveHeader)
++	s.routes.HandleFunc("GET /h/{shortname}/r/{slug}/{record...}", s.serveRecord)
+ 	s.routes.HandleFunc("POST /h/{shortname}/autonomy", s.serveAutonomy)
+ 	s.routes.HandleFunc("GET /static/{file}", serveStatic(s.dev))
+ 	s.routes.HandleFunc("POST "+HubsRoute, s.serveHandedHub)
+diff --git a/internal/hubview/static/view.css b/internal/hubview/static/view.css
+index 544c11a08..acbfc4aea 100644
+--- a/internal/hubview/static/view.css
++++ b/internal/hubview/static/view.css
+@@ -258,3 +258,152 @@ article p,
+ .bar.full .track {
+   fill: #7f1d1d;
+ }
++
++.panel .picker {
++  display: inline-block;
++  position: relative;
++  margin-right: 16px;
++}
++
++.panel .picker ul,
++.panel .picker div {
++  position: absolute;
++  left: 0;
++  z-index: 1;
++  margin: 4px 0 0;
++  padding: 8px;
++  list-style: none;
++  white-space: nowrap;
++  background: #161b22;
++  border: 1px solid #30363d;
++}
++
++.runs,
++.run-rows {
++  width: 100%;
++  border-collapse: collapse;
++}
++
++.runs th,
++.runs td,
++.run-rows th,
++.run-rows td {
++  height: 20px;
++  padding: 0 8px 0 0;
++  text-align: left;
++  white-space: nowrap;
++}
++
++.runs tr.selected td {
++  background: #1f2937;
++}
++
++.run-rows tr.halted,
++.halts .open {
++  color: #f87171;
++}
++
++.run-rows .axis {
++  width: 40%;
++}
++
++.run-rows .axis svg {
++  width: 100%;
++  height: 10px;
++}
++
++.strip {
++  vertical-align: middle;
++}
++
++/* A row strip's boxes: done, not reached, and the current row in the colour of the run's state. */
++.box {
++  fill: #30363d;
++}
++
++.box.done {
++  fill: #238636;
++}
++
++.box.at-running,
++.box.at-starting {
++  fill: #58a6ff;
++}
++
++.box.at-halted {
++  fill: #f87171;
++}
++
++.box.at-paused,
++.box.at-parked {
++  fill: #f59e0b;
++}
++
++.box.at-landing {
++  fill: #3fb950;
++}
++
++.box.at-cancelling {
++  fill: #8b949e;
++}
++
++.run-rows .span {
++  fill: #30363d;
++}
++
++.run-rows .gate {
++  fill: #58a6ff;
++}
++
++.run-rows .halt {
++  fill: #f87171;
++}
++
++.run-actions {
++  display: inline-flex;
++  flex-wrap: wrap;
++  gap: 8px;
++  margin: 0 0 0 8px;
++  padding: 0;
++  border: 0;
++}
++
++.records,
++.halts {
++  margin: 0;
++  padding: 0;
++  list-style: none;
++}
++
++.records .pending,
++.records li.pending {
++  color: #6e7681;
++}
++
++.markdown {
++  max-width: 960px;
++  margin: 16px auto;
++  padding: 0 16px;
++  color: #c9d1d9;
++  line-height: 1.5;
++}
++
++.markdown table {
++  border-collapse: collapse;
++}
++
++.markdown th,
++.markdown td {
++  padding: 2px 8px;
++  border: 1px solid #30363d;
++}
++
++.markdown pre,
++.markdown code {
++  background: #161b22;
++}
++
++.markdown pre {
++  padding: 8px;
++  overflow: auto;
++}
+diff --git a/internal/hubview/templates/header.html b/internal/hubview/templates/header.html
+index 96f8682d1..6e26b67e2 100644
+--- a/internal/hubview/templates/header.html
++++ b/internal/hubview/templates/header.html
+@@ -7,7 +7,7 @@ still running since {{.Age}}{{with .PID}} as pid {{.}}; end that process if it h
+ {{- end -}}
+ {{- if .Dev}}<span class="cause">dev mode: no action runs</span>{{end -}}
+ <span class="counts">
+-{{- range .Block.Counts}}<span class="state-{{.State}}">{{.State}} {{.Count}}</span>{{else}}<span class="quiet">no runs</span>{{end -}}
++{{- range .Block.Counts}}{{if .URL}}<a class="state-{{.State}}" href="{{.URL}}">{{.State}} {{.Count}}</a>{{else}}<span class="state-{{.State}}">{{.State}} {{.Count}}</span>{{end}}{{else}}<span class="quiet">no runs</span>{{end -}}
+ </span>
+ {{- with .Block.RunsCause}}<span class="cause">{{.}}</span>{{end}}
+ <span>gate slots <span title="{{.Held}} held">{{range .Slots}}<span class="slot{{if .}} held{{end}}"></span>{{end}}</span> {{.Waiting}} waiting · farm {{if .FarmUp}}up{{else}}down{{end}}</span>
+diff --git a/internal/hubview/templates/inbox.html b/internal/hubview/templates/inbox.html
+index 8b8fd1054..e650f9195 100644
+--- a/internal/hubview/templates/inbox.html
++++ b/internal/hubview/templates/inbox.html
+@@ -30,7 +30,7 @@ running {{.Action}} since {{.Age}}
+ {{- if $.Compact}}
+ <li><a href="{{.Open}}"><span class="dot k-{{.Kind}}"></span> {{.Run}} {{.Detail}}</a></li>
+ {{- else}}
+-<li><span class="dot k-{{.Kind}}"></span> <b>{{.Run}}</b> {{.Title}} · {{.Detail}}
++<li><span class="dot k-{{.Kind}}"></span> {{if .RunURL}}<a href="{{.RunURL}}"><b>{{.Run}}</b></a>{{else}}<b>{{.Run}}</b>{{end}} {{.Title}} · {{.Detail}}
+ {{- with .URL}} <a href="{{.}}" target="_blank" rel="noopener">open</a>{{end}}
+ {{- with .Age}} <span class="age">{{.}} ago</span>{{end}}
+ {{- if .Due}} <span class="deadline{{if .DueNear}} near{{end}}">{{.Due}}</span>{{end}}
+diff --git a/internal/hubview/templates/record.html b/internal/hubview/templates/record.html
+new file mode 100644
+index 000000000..80c95a23d
+--- /dev/null
++++ b/internal/hubview/templates/record.html
+@@ -0,0 +1,17 @@
++<!doctype html>
++<html lang="en">
++<head>
++<meta charset="utf-8">
++<title>{{.Title}}</title>
++<link rel="stylesheet" href="/static/view.css">
++{{- with .DevEvery}}
++<script src="/static/dev.js" data-every="{{.}}" defer></script>
++{{- end}}
++</head>
++<body>
++<header><span>{{.Title}}</span></header>
++<main class="markdown">
++{{.Body}}
++</main>
++</body>
++</html>
+diff --git a/internal/hubview/templates/runhalts.html b/internal/hubview/templates/runhalts.html
+new file mode 100644
+index 000000000..6c178ede5
+--- /dev/null
++++ b/internal/hubview/templates/runhalts.html
+@@ -0,0 +1,12 @@
++{{- with .Notice}}
++<p class="quiet">{{.}}</p>
++{{- else}}
++{{- if not .Halts}}
++<p class="quiet">No halt.</p>
++{{- end}}
++<ul class="halts">
++{{- range .Halts}}
++<li{{if .Open}} class="open"{{end}}>{{.At}} <b>{{.Row}}</b> {{.Class}} · settler {{.Settler}} · {{if .Open}}open{{else}}{{.Ended}}{{end}}</li>
++{{- end}}
++</ul>
++{{- end}}
+diff --git a/internal/hubview/templates/runrecords.html b/internal/hubview/templates/runrecords.html
+new file mode 100644
+index 000000000..5f9f6e91a
+--- /dev/null
++++ b/internal/hubview/templates/runrecords.html
+@@ -0,0 +1,15 @@
++{{- with .Notice}}
++<p class="quiet">{{.}}</p>
++{{- else}}
++<ul class="records">
++{{- range .Groups}}
++{{- if .URL}}
++<li><a href="{{.URL}}" target="_blank" rel="noopener">{{.Group}}</a>
++{{- if not $.Compact}}{{range .Records}} · {{if .URL}}<a href="{{.URL}}" target="_blank" rel="noopener">{{.Label}}</a>{{else}}<span class="pending">{{.Label}} at {{.Row}}</span>{{end}}{{end}}{{end}}
++ <span class="age">{{.Written}}</span></li>
++{{- else}}
++<li class="pending">{{.Group}} <span>at {{.Row}}</span></li>
++{{- end}}
++{{- end}}
++</ul>
++{{- end}}
+diff --git a/internal/hubview/templates/runrows.html b/internal/hubview/templates/runrows.html
+new file mode 100644
+index 000000000..d223c2791
+--- /dev/null
++++ b/internal/hubview/templates/runrows.html
+@@ -0,0 +1,48 @@
++{{- define "row-line"}}
++<tr{{if .Halted}} class="halted"{{end}}><td>{{.Row}}</td><td>{{.Started}}</td><td>{{.Took}}</td><td>{{.Outcome}}</td><td>{{with .Repeats}}{{.}}{{end}}</td><td>{{.Gate}}</td><td>{{.Round}}</td>
++{{- if .Bar.Width}}<td class="axis"><svg viewBox="0 0 1000 10" preserveAspectRatio="none"><rect class="span" x="{{.Bar.X}}" width="{{.Bar.Width}}" height="10"><title>{{.Bar.Title}}</title></rect>
++{{- range .Bar.Marks}}<rect class="{{.Class}}" x="{{.X}}" width="{{.Width}}" height="10"><title>{{.Title}}</title></rect>{{end -}}
++</svg></td>{{end}}</tr>
++{{- end}}
++{{- define "run-actions"}}
++<fieldset class="run-actions"{{if or .Status.Running .Refusal}} disabled{{end}}{{with .Refusal}} title="{{.}}"{{end}}>
++<form hx-post="{{.ActionURL}}/run-pause" hx-target="next .status"><input type="hidden" name="slug" value="{{.Slug}}">
++<select name="when" aria-label="when"><option>before</option><option>after</option></select>
++<select name="row" aria-label="row">{{range .Rows}}<option>{{.}}</option>{{end}}</select>
++<button{{with or .RowsRefusal .PauseRefusal}} disabled title="{{.}}"{{end}}>pause</button></form>
++<form hx-post="{{.ActionURL}}/run-resume" hx-target="next .status"><input type="hidden" name="slug" value="{{.Slug}}"><button{{with or .RowsRefusal .ResumeRefusal}} disabled title="{{.}}"{{end}}>resume</button></form>
++<form hx-post="{{.ActionURL}}/run-goto" hx-target="next .status"><input type="hidden" name="slug" value="{{.Slug}}">
++<select name="to" aria-label="row">{{range .Rows}}<option>{{.}}</option>{{end}}</select>
++<button{{with or .RowsRefusal .GotoRefusal}} disabled title="{{.}}"{{end}}>goto</button></form>
++<details><summary>decision</summary>
++<form hx-post="{{.ActionURL}}/run-decision" hx-target="next .status"><input type="hidden" name="slug" value="{{.Slug}}">
++<input type="text" name="title" placeholder="title"> <input type="text" name="decision" placeholder="decision"> <input type="text" name="rationale" placeholder="rationale">
++<button{{with or .RowsRefusal .DecisionRefusal}} disabled title="{{.}}"{{end}}>add</button></form></details>
++<form hx-post="{{.ActionURL}}/run-cancel" hx-target="next .status" hx-confirm="Cancel the run {{.Slug}}?"><input type="hidden" name="slug" value="{{.Slug}}"><button>cancel</button></form>
++</fieldset>
++{{- end}}
++{{- with .Notice}}
++<p class="quiet">{{.}}</p>
++{{- else}}
++<div class="run-title"><b>{{.Name}}</b> {{.Title}} <span class="age">{{.Meta}}</span>
++{{- if .InFlight}}
++{{- if .Compact}}
++<details class="picker"><summary>⋯</summary><div>{{template "run-actions" .Actions}}</div></details>
++{{- else}}
++{{template "run-actions" .Actions}}
++{{- end}}
++{{- end}}
++</div>
++<div class="status">{{template "status" .Actions.Status}}</div>
++<p>{{template "strip" .Strip}}</p>
++<table class="run-rows">
++<tr><th>Row</th><th>Started</th><th>Took</th><th>Outcome</th><th>Repeats</th><th>Gate</th><th>Round</th>{{if not .Compact}}<th class="axis">{{.AxisFrom}} to now</th>{{end}}</tr>
++{{- with .Earlier}}
++<tr><td colspan="7"><details><summary>{{len .}} earlier rows</summary><table class="run-rows">{{range .}}{{template "row-line" .}}{{end}}</table></details></td></tr>
++{{- end}}
++{{- range .Lines}}{{template "row-line" .}}{{end}}
++</table>
++{{- with .NotReached}}
++<p class="quiet">Not reached: {{.}}</p>
++{{- end}}
++{{- end}}
+diff --git a/internal/hubview/templates/runs.html b/internal/hubview/templates/runs.html
+new file mode 100644
+index 000000000..ed0f5e31c
+--- /dev/null
++++ b/internal/hubview/templates/runs.html
+@@ -0,0 +1,46 @@
++{{- define "strip" -}}
++<svg class="strip" width="{{.Width}}" height="10" viewBox="0 0 {{.Width}} 10">
++{{- range .Boxes}}<rect class="{{.Class}}" x="{{.X}}" width="8" height="10"><title>{{.Title}}</title></rect>{{end -}}
++</svg>
++{{- end -}}
++{{- if .Compact}}
++<details class="picker"><summary>{{.ChipLabel}}</summary><ul>
++{{- range .Chips}}
++<li><a href="{{.URL}}" hx-get="{{.URL}}" hx-target="body" hx-push-url="true"{{if .Current}} class="current"{{end}}>{{.Label}}</a></li>
++{{- end}}
++</ul></details>
++{{- else}}
++<nav>
++{{- range .Chips}}
++<a href="{{.URL}}" hx-get="{{.URL}}" hx-target="body" hx-push-url="true"{{if .Current}} class="current"{{end}}>{{.Label}}</a>
++{{- end}}
++</nav>
++{{- end}}
++<details class="picker"><summary>recipe: {{.Recipe}}</summary><ul>
++{{- range .Recipes}}
++<li><a href="{{.URL}}" hx-get="{{.URL}}" hx-target="body" hx-push-url="true"{{if .Current}} class="current"{{end}}>{{.Label}}</a></li>
++{{- end}}
++</ul></details>
++<details class="picker"><summary>beam: {{.Beam}}</summary><ul>
++{{- range .Beams}}
++<li><a href="{{.URL}}" hx-get="{{.URL}}" hx-target="body" hx-push-url="true"{{if .Current}} class="current"{{end}}>{{.Label}}</a></li>
++{{- end}}
++</ul></details>
++{{- with .Cause}}
++<p class="cause">{{.}}</p>
++{{- end}}
++{{- if not .Lines}}
++<p class="quiet">No run to show.</p>
++{{- else}}
++<table class="runs">
++<tr>
++{{- range .Heads}}<th>{{if .URL}}<a href="{{.URL}}" hx-get="{{.URL}}" hx-target="body" hx-push-url="true"{{if .Current}} class="current"{{end}}>{{.Label}}</a>{{else}}{{.Label}}{{end}}</th>{{end -}}
++</tr>
++{{- range .Lines}}
++<tr{{if .Selected}} class="selected"{{end}}><td class="state-{{.State}}">{{.State}}</td><td><a href="{{.URL}}" hx-get="{{.URL}}" hx-target="body" hx-push-url="true">{{.Name}}</a></td>
++{{- if not $.Compact}}<td>{{.Title}}</td>{{end}}<td>{{.Recipe}}</td>
++{{- if not $.Compact}}<td>{{.Beam}}</td>{{end}}<td>{{template "strip" .Strip}}</td><td>{{.Row}}</td><td>{{.Time}}</td>
++{{- if not $.Compact}}<td>{{.Machine}}</td>{{end}}</tr>
++{{- end}}
++</table>
++{{- end}}
+diff --git a/internal/viewcli/doc.go b/internal/viewcli/doc.go
+index 4778c0680..888f43c05 100644
+--- a/internal/viewcli/doc.go
++++ b/internal/viewcli/doc.go
+@@ -5,6 +5,9 @@
+ // The package reads every hub on the machine and resolves each to the value the hub view's engine is handed.
+ // The hubs come from the machine record of hubs and from the hub paths handed to the server.
+ // Each hub carries a reader of its batten runs, which resolves the records from the hub's prime:
+-// a run's state and row, and its halt, parent asks, dobby notices, pull request and asking sessions.
++// a run's state, row, history, recipe and rows.
++// It also reads a run's halt, parent asks, dobby notices, pull request and asking sessions.
++// It says why a run's state refuses a verb such as a resume.
++// Each hub also carries a reader of a run's tracked records, read from its task worktree.
+ // A pull request is read from the run's record alone, with no GitHub call.
+ package viewcli
+diff --git a/internal/viewcli/hubs.go b/internal/viewcli/hubs.go
+index e1363664b..58763983e 100644
+--- a/internal/viewcli/hubs.go
++++ b/internal/viewcli/hubs.go
+@@ -40,7 +40,7 @@ func listHubs(stateDir string, handed []string) []hubview.Hub {
+ 		}
+ 		hubs = append(hubs, hubview.Hub{
+ 			Shortname: shortname, Path: path, Handed: true, ConfigDirs: fabricengine.ConfigDirs(prime), ReadRuns: runsOf(prime),
+-			Prime: prime.AnchorPath(), WorktreeOf: worktreesOf(prime),
++			Prime: prime.AnchorPath(), WorktreeOf: worktreesOf(prime), ReadRecords: recordsOf(prime),
+ 			ReadHeader: headerOf(prime), SetAutonomy: autonomySetter(prime), ReadFarm: farmOf(prime, stateDir),
+ 		})
+ 		listed[path] = true
+@@ -62,7 +62,7 @@ func readHub(path, shortname, stateDir string) hubview.Hub {
+ 		return hub
+ 	}
+ 	hub.ConfigDirs, hub.ReadRuns = fabricengine.ConfigDirs(prime), runsOf(prime)
+-	hub.Prime, hub.WorktreeOf = prime.AnchorPath(), worktreesOf(prime)
++	hub.Prime, hub.WorktreeOf, hub.ReadRecords = prime.AnchorPath(), worktreesOf(prime), recordsOf(prime)
+ 	hub.ReadHeader, hub.SetAutonomy = headerOf(prime), autonomySetter(prime)
+ 	hub.ReadFarm = farmOf(prime, stateDir)
+ 	return hub
+diff --git a/internal/viewcli/records.go b/internal/viewcli/records.go
+new file mode 100644
+index 000000000..f7624419b
+--- /dev/null
++++ b/internal/viewcli/records.go
+@@ -0,0 +1,197 @@
++// records.go reads the tracked records of one run for the hub view:
++// those the rows of its recipe wrote in its task worktree, and those they have yet to write.
++
++package viewcli
++
++import (
++	"cmp"
++	"errors"
++	"fmt"
++	"io/fs"
++	"os"
++	"path/filepath"
++	"slices"
++	"strings"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/hubview"
++	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/loomengine"
++	"github.com/Knatte18/loomyard/internal/loomrecipe"
++	"github.com/Knatte18/loomyard/internal/loomshed"
++	"github.com/Knatte18/loomyard/internal/lymcwd"
++	"github.com/Knatte18/loomyard/internal/lymdirs"
++	"github.com/Knatte18/loomyard/internal/partsparser"
++	"github.com/Knatte18/loomyard/internal/planparser"
++	"github.com/Knatte18/loomyard/internal/shedadapters"
++	"github.com/Knatte18/loomyard/internal/summaryparser"
++)
++
++// The groups a run's records are listed under.
++const (
++	groupDecision    = "Decision record"
++	groupPlan        = "Plan"
++	groupReviews     = "Review findings"
++	groupFriction    = "Friction notes"
++	groupDescription = "Change description"
++)
++
++// markdownExt is the extension of the record files the view lists.
++const markdownExt = ".md"
++
++// recordsOf returns the reader of the records of a run of the hub whose prime is prime.
++func recordsOf(prime *lymcwd.Location) func(slug string) ([]hubview.RunRecord, error) {
++	return func(slug string) ([]hubview.RunRecord, error) { return readRecords(prime, slug) }
++}
++
++// readRecords reads the tracked records of the run of slug from its task worktree, in the order the view lists them:
++// the decision record, the plan, the review findings, the friction notes and the change description.
++// A record a row of the run's recipe writes and that is not written yet is listed with that row and no path.
++// It refuses a run whose task worktree does not stand on this machine.
++func readRecords(prime *lymcwd.Location, slug string) ([]hubview.RunRecord, error) {
++	pair := pairOf(prime, slug)
++	if pair == nil {
++		return nil, fmt.Errorf("the task worktree of %s is not on this machine, so its records are not read here", slug)
++	}
++	_, rows := readRecipe(pair, slug)
++	// writer returns the first of names that is a row of the run's recipe, empty for none.
++	writer := func(names ...string) string {
++		at := slices.IndexFunc(names, func(name string) bool { return slices.Contains(rows, name) })
++		if at < 0 {
++			return ""
++		}
++		return names[at]
++	}
++	anchor := pair.AnchorPath()
++	lymDir := filepath.Join(anchor, lymdirs.LymDirName)
++	var records []hubview.RunRecord
++	// single adds record from its file at path, or as not written yet when no file is there and a row writes it.
++	single := func(record hubview.RunRecord, path string) {
++		record.Name = recordName(lymDir, path)
++		if written, ok := writtenAt(lymDir, path); ok {
++			record.Path, record.Written = path, written
++		} else if record.Row == "" {
++			return
++		}
++		records = append(records, record)
++	}
++	decisionRow := writer(loomshed.NameDiscussionWrite, loomshed.NameRecordWrite, loomshed.NameRecordSeed)
++	single(hubview.RunRecord{Group: groupDecision, Label: "record", Row: decisionRow}, loomengine.DiscussionDecisionRecord(pair))
++	single(hubview.RunRecord{Group: groupDecision, Label: "support log", Row: decisionRow}, loomengine.DiscussionSupportLog(pair))
++	records = append(records, markdownFiles(groupPlan, lymDir, planparser.PlanDir(anchor), writer(loomshed.NamePlanWrite))...)
++	records = append(records, markdownFiles(groupPlan, lymDir, partsparser.Dir(anchor), writer(loomshed.NamePartsWrite))...)
++	records = append(records, reviewRecords(lymDir, loomengine.LoomReviewsDir(pair), rows)...)
++	records = append(records, markdownFiles(groupFriction, lymDir, loomengine.LoomFrictionDir(pair), "")...)
++	single(hubview.RunRecord{Group: groupDescription, Label: "summary", Row: writer(loomshed.NameDescribe)},
++		summaryparser.Path(loomengine.LandingDir(pair)))
++	return records, nil
++}
++
++// recordName returns the key of the record at path: its slash-separated path under lymDir.
++func recordName(lymDir, path string) string {
++	// Every record path is built under lymDir, so Rel cannot fail.
++	rel, _ := filepath.Rel(lymDir, path)
++	return filepath.ToSlash(rel)
++}
++
++// writtenAt returns when the record at path was last written, and whether one is written there.
++// Only a regular file counts, reached by no link that leaves lymDir, so a record never reads a file outside it.
++func writtenAt(lymDir, path string) (time.Time, bool) {
++	root, err := os.OpenRoot(lymDir)
++	if err != nil {
++		return time.Time{}, false
++	}
++	defer root.Close()
++	info, err := root.Lstat(recordName(lymDir, path))
++	if err != nil || !info.Mode().IsRegular() {
++		return time.Time{}, false
++	}
++	return info.ModTime(), true
++}
++
++// markdownFiles returns a record of group for each markdown file of dir, a directory under lymDir, in name order.
++// A dir that holds none gives the one record row has yet to write, and nothing when no row writes one.
++func markdownFiles(group, lymDir, dir, row string) []hubview.RunRecord {
++	var records []hubview.RunRecord
++	for _, entry := range readDirQuietly(dir) {
++		if filepath.Ext(entry.Name()) != markdownExt {
++			continue
++		}
++		path := filepath.Join(dir, entry.Name())
++		written, ok := writtenAt(lymDir, path)
++		if !ok {
++			continue
++		}
++		records = append(records, hubview.RunRecord{
++			Name: recordName(lymDir, path), Group: group, Label: strings.TrimSuffix(entry.Name(), markdownExt),
++			Path: path, Row: row, Written: written,
++		})
++	}
++	if len(records) == 0 && row != "" {
++		name := recordName(lymDir, dir)
++		records = append(records, hubview.RunRecord{Name: name, Group: group, Label: name, Row: row})
++	}
++	return records
++}
++
++// reviewRecords returns a record for the findings of each review round under dir, which holds one directory per review.
++// The directory dir lies under lymDir.
++// A review's records are those of the Bouncer row of rows whose directory holds them, by round.
++// A Bouncer row of rows whose review wrote no round yet gives the record it has yet to write.
++func reviewRecords(lymDir, dir string, rows []string) []hubview.RunRecord {
++	bouncers := map[string]string{}
++	var order []string
++	for _, row := range rows {
++		subdir, bouncer, err := loomrecipe.BouncerRunSubdir(row)
++		if err != nil {
++			logger.Warn("view: the recipes do not read, so no review is named by its row", "row", row, "error", err)
++			break
++		}
++		if bouncer && !slices.Contains(order, subdir) {
++			bouncers[subdir] = row
++			order = append(order, subdir)
++		}
++	}
++	for _, entry := range readDirQuietly(dir) {
++		if entry.IsDir() && !slices.Contains(order, entry.Name()) {
++			order = append(order, entry.Name())
++		}
++	}
++	var records []hubview.RunRecord
++	for _, subdir := range order {
++		var rounds []hubview.RunRecord
++		for _, entry := range readDirQuietly(filepath.Join(dir, subdir)) {
++			round, ok := shedadapters.ParseRoundReviewName(entry.Name())
++			if !ok {
++				continue
++			}
++			path := filepath.Join(dir, subdir, entry.Name())
++			written, ok := writtenAt(lymDir, path)
++			if !ok {
++				continue
++			}
++			rounds = append(rounds, hubview.RunRecord{
++				Name: recordName(lymDir, path), Group: groupReviews, Label: fmt.Sprintf("%s round %d", subdir, round),
++				Path: path, Row: bouncers[subdir], Written: written, Round: round,
++			})
++		}
++		slices.SortFunc(rounds, func(a, b hubview.RunRecord) int { return cmp.Compare(a.Round, b.Round) })
++		if len(rounds) == 0 && bouncers[subdir] != "" {
++			rounds = append(rounds, hubview.RunRecord{
++				Name: recordName(lymDir, filepath.Join(dir, subdir)), Group: groupReviews, Label: subdir + " review", Row: bouncers[subdir],
++			})
++		}
++		records = append(records, rounds...)
++	}
++	return records
++}
++
++// readDirQuietly returns the entries of dir in name order.
++// A dir that does not exist holds none, and one that does not read holds none with a warning.
++func readDirQuietly(dir string) []os.DirEntry {
++	entries, err := os.ReadDir(dir)
++	if err != nil && !errors.Is(err, fs.ErrNotExist) {
++		logger.Warn("view: a directory of a run's records does not read", "dir", dir, "error", err)
++	}
++	return entries
++}
+diff --git a/internal/viewcli/runpanels_test.go b/internal/viewcli/runpanels_test.go
+new file mode 100644
+index 000000000..4ad26c1f2
+--- /dev/null
++++ b/internal/viewcli/runpanels_test.go
+@@ -0,0 +1,86 @@
++// runpanels_test.go covers the Runs layout's run panels over a hub's own run records.
++
++package viewcli
++
++import (
++	"html"
++	"net/http"
++	"net/http/httptest"
++	"os"
++	"path/filepath"
++	"strings"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/fabricengine"
++	"github.com/Knatte18/loomyard/internal/fabriclayout"
++	"github.com/Knatte18/loomyard/internal/hubforge"
++	"github.com/Knatte18/loomyard/internal/hubview"
++	"github.com/Knatte18/loomyard/internal/loomengine"
++	"github.com/Knatte18/loomyard/internal/loomshed"
++	"github.com/Knatte18/loomyard/internal/shedengine"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++func TestRunPanels_ShowARunsRowsAndRecords(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++
++	forged := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
++	if err := fabricengine.WriteShortname(fabriclayout.BoltDir(forged.Path), "rows"); err != nil {
++		t.Fatal(err)
++	}
++	// The run's child halted at Weave, its one call so far.
++	_, pair := seedRun(t, forged, "rows-run", "Rows run", loomshed.NameWeave, shedengine.Stuck)
++	record := loomengine.DiscussionDecisionRecord(pair)
++	if err := os.MkdirAll(filepath.Dir(record), 0o755); err != nil {
++		t.Fatal(err)
++	}
++	if err := os.WriteFile(record, []byte("# The decision\n\n<script>alert(1)</script>\n"), 0o644); err != nil {
++		t.Fatal(err)
++	}
++	stateDir := t.TempDir()
++	server := hubview.NewServer(hubview.ServerConfig{
++		Token:         "secret",
++		Port:          4321,
++		Handed:        []string{forged.Path},
++		ListHubs:      func(handed []string) []hubview.Hub { return listHubs(stateDir, handed) },
++		CheckHub:      checkHandedHub,
++		HandedChanged: func([]string) error { return nil },
++	})
++	get := func(target string) string {
++		t.Helper()
++		request := httptest.NewRequest(http.MethodGet, "http://127.0.0.1:4321"+target, nil)
++		request.AddCookie(&http.Cookie{Name: hubview.CookieName(4321), Value: "secret"})
++		recorder := httptest.NewRecorder()
++		server.ServeHTTP(recorder, request)
++		if recorder.Code != http.StatusOK {
++			t.Fatalf("GET %s = %d; want 200, body %s", target, recorder.Code, recorder.Body.String())
++		}
++		return recorder.Body.String()
++	}
++
++	rows := html.UnescapeString(get("/h/rows/p/run-rows?l=runs&w=8&h=4&run=rows-run"))
++	for _, want := range []string{
++		`<rect class="box at-halted"`, "<title>Weave · halted · ", `<tr class="halted"><td>Weave</td>`,
++		`<rect class="box"`, "Not reached: ",
++	} {
++		if !strings.Contains(rows, want) {
++			t.Errorf("the run-rows panel = %s; want it to hold %q", rows, want)
++		}
++	}
++
++	records := html.UnescapeString(get("/h/rows/p/run-records?l=runs&w=4&h=2&run=rows-run"))
++	for _, want := range []string{
++		`<a href="/h/rows/r/rows-run/discussion/decision-record.md" target="_blank" rel="noopener">Decision record</a>`,
++		`<li class="pending">Change description <span>at Describe</span></li>`,
++	} {
++		if !strings.Contains(records, want) {
++			t.Errorf("the run-records panel = %s; want it to hold %q", records, want)
++		}
++	}
++
++	page := get("/h/rows/r/rows-run/discussion/decision-record.md")
++	if !strings.Contains(page, "<h1>The decision</h1>") || strings.Contains(page, "<script>alert") {
++		t.Errorf("the decision record's page = %s; want its heading rendered and its script dropped", page)
++	}
++}
+diff --git a/internal/viewcli/runs.go b/internal/viewcli/runs.go
+index 648acedb6..dfecfc8fc 100644
+--- a/internal/viewcli/runs.go
++++ b/internal/viewcli/runs.go
+@@ -1,10 +1,11 @@
+-// runs.go reads the runs of one hub for the hub view: each batten run's state and row.
++// runs.go reads the runs of one hub for the hub view: each batten run's state, row, history, recipe and beam.
+ // It also reads the halt, parent asks, dobby notices, pull request and asking sessions a run's inbox items show,
+ // and the asking sessions of the hub's prime.
+ 
+ package viewcli
+ 
+ import (
++	"cmp"
+ 	"fmt"
+ 	"os"
+ 	"strings"
+@@ -40,6 +41,8 @@ func runsOf(prime *lymcwd.Location) func() ([]hubview.HubRun, error) {
+ }
+ 
+ // readRuns reads every batten run the prime records, at now.
++// A run this machine owns also carries why its state refuses a resume, a pause, a goto or a decision.
++// Its recipe's rows are read where its task worktree stands here.
+ // A run another machine owns is read from its pushed records, with the time of their last push.
+ // Nothing only its task worktree or this machine's notice file holds is read for such a run.
+ // A run whose records do not read is left out with a warning, so one broken run hides no other.
+@@ -84,13 +87,15 @@ func readRuns(prime *lymcwd.Location, now time.Time) ([]hubview.HubRun, error) {
+ 		run := hubview.HubRun{
+ 			Slug: slug, Handle: entry.Handle, Title: entry.Title, State: reading.State,
+ 			OwnedElsewhere: inputs.OwnedElsewhere, Owner: inputs.Owner, AdoptSubject: inputs.AdoptSubject,
++			Beam: cmp.Or(boardengine.ParentBeam(tasks, slug), boardengine.RootSubject),
+ 		}
+ 		// The child's row names the run's step, and batten's only its own row, such as Run-Shed.
+ 		status := records.Batten
+ 		if records.ChildFound {
+ 			status = records.Child
+ 		}
+-		run.Row = status.CurrentProducer
++		run.Row, run.History = status.CurrentProducer, status.History
++		run.Running = status.State == shedengine.StateRunning
+ 		if newest, found := newestEntry(status); found {
+ 			run.RowSince = entryTime(newest)
+ 		}
+@@ -102,13 +107,18 @@ func readRuns(prime *lymcwd.Location, now time.Time) ([]hubview.HubRun, error) {
+ 			runs = append(runs, run)
+ 			continue
+ 		}
++		// A resume sets the child's shed pause aside, as the verb does.
++		_, resume := runfsm.Judge(records, inputs, runfsm.Aside{ShedPause: true})
++		if refusal := resume.Refusal(slug, "`lym loom resume`"); refusal != nil {
++			run.ResumeRefusal = refusal.Error()
++		}
++		run.PauseRefusal, run.GotoRefusal, run.DecisionRefusal = verbRefusals(records.ParkedAt != "", records.ChildFound, records.Child)
+ 		for _, notice := range dobbyengine.LiveNotices(shedrun.NoticeEpisodeFile(prime, slug), string(records.Child.State)) {
+ 			run.Notices = append(run.Notices, hubview.Notice{Condition: notice.Condition, Since: notice.Since})
+ 		}
+ 		if pair := pairOf(prime, slug); pair != nil {
+-			if run.Halt != nil {
+-				run.Rows = readRows(pair, slug)
+-			}
++			run.WorktreeHere = true
++			run.Recipe, run.Rows = readRecipe(pair, slug)
+ 			run.Asks = readAsks(pair, slug)
+ 			run.PullRequest = readPullRequest(pair, slug, status)
+ 			run.Asking = readAsking(pair, now)
+@@ -121,6 +131,28 @@ func readRuns(prime *lymcwd.Location, now time.Time) ([]hubview.HubRun, error) {
+ 	return runs, nil
+ }
+ 
++// verbRefusals returns why the state of a run refuses a pause, a goto and a decision, each empty for a verb that acts.
++// The run holds a park mark when parked, and child is the status of its loom run, read only when childFound.
++func verbRefusals(parked, childFound bool, child shedengine.Status) (pause, goTo, decision string) {
++	if !childFound {
++		return "the run has no loom run yet, so there is nothing to pause",
++			"the run has no loom run yet, so goto has no row to move", ""
++	}
++	switch child.State {
++	case shedengine.StateDone:
++		goTo = "goto never re-opens a finished run"
++	case shedengine.StateRunning:
++		// A goto also moves a run parked on a pending dependency, whose status still reads running.
++		if !parked {
++			goTo = "goto moves only a halted run, and this run is running; pause it at a row first"
++		}
++		if child.CurrentProducer == loomshed.NameDiscussionWrite {
++			decision = loomshed.NameDiscussionWrite + " is running and owns the decision record"
++		}
++	}
++	return "", goTo, decision
++}
++
+ // pushedRecords returns the records of slug as its owner last pushed them.
+ // It returns read, with a warning, when the pushed records do not read or hold no child run.
+ func pushedRecords(listing *pairteardown.RunListing, slug string, read runfsm.Records) runfsm.Records {
+@@ -196,12 +228,13 @@ func circlingActions(class stopclass.Class, child shedengine.Status) []string {
+ 	return nil
+ }
+ 
+-// readRows returns the rows of the recipe of the run in pair, none when they do not read.
+-func readRows(pair *lymcwd.Location, slug string) []string {
++// readRecipe returns the recipe of the run in pair and its rows in recipe order.
++// It returns no rows when they do not read, and no recipe either when the run's seed does not read.
++func readRecipe(pair *lymcwd.Location, slug string) (string, []string) {
+ 	seed, found, err := shedrun.ReadSeed(pair, shedrun.SelfRunID)
+ 	if err != nil {
+ 		logger.Warn("view: a run's recipe does not read, so no row is offered", "slug", slug, "error", err)
+-		return nil
++		return "", nil
+ 	}
+ 	recipe := shedrun.RecipeTapestry
+ 	if found && seed.Recipe != "" {
+@@ -210,9 +243,9 @@ func readRows(pair *lymcwd.Location, slug string) []string {
+ 	rows, err := loomrecipe.RowNames(recipe)
+ 	if err != nil {
+ 		logger.Warn("view: a run's recipe does not read, so no row is offered", "slug", slug, "recipe", recipe, "error", err)
+-		return nil
++		return recipe, nil
+ 	}
+-	return rows
++	return recipe, rows
+ }
+ 
+ // haltEntry returns the history entry the current halt of a run's child left, and whether it left one.
+diff --git a/internal/viewcli/runs_test.go b/internal/viewcli/runs_test.go
+index fa87ce668..40f0721da 100644
+--- a/internal/viewcli/runs_test.go
++++ b/internal/viewcli/runs_test.go
+@@ -1,4 +1,4 @@
+-// runs_test.go covers which circling actions a halt takes.
++// runs_test.go covers which circling actions a halt takes and which verbs a run's state refuses.
+ 
+ package viewcli
+ 
+@@ -12,6 +12,43 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
++func TestVerbRefusals(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	const running = "goto moves only a halted run, and this run is running; pause it at a row first"
++	tests := []struct {
++		name                            string
++		parked, childFound              bool
++		child                           shedengine.State
++		row                             string
++		wantPause, wantGoto, wantDecide string
++	}{
++		{"Halted", false, true, shedengine.StateBlocked, "Code-Review", "", "", ""},
++		{"Running", false, true, shedengine.StateRunning, "Code-Review", "", running, ""},
++		{"ParkedReadsRunning", true, true, shedengine.StateRunning, "Code-Review", "", "", ""},
++		{
++			"DiscussionWriteRunning", false, true, shedengine.StateRunning, loomshed.NameDiscussionWrite,
++			"", running, "Discussion-Write is running and owns the decision record",
++		},
++		{"LoomRunDone", false, true, shedengine.StateDone, "Finalize", "", "goto never re-opens a finished run", ""},
++		{
++			"NoLoomRun", false, false, "", "",
++			"the run has no loom run yet, so there is nothing to pause", "the run has no loom run yet, so goto has no row to move", "",
++		},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			pause, goTo, decide := verbRefusals(tt.parked, tt.childFound, shedengine.Status{State: tt.child, CurrentProducer: tt.row})
++			if pause != tt.wantPause || goTo != tt.wantGoto || decide != tt.wantDecide {
++				t.Errorf("verbRefusals(%s) = %q, %q, %q; want %q, %q, %q",
++					tt.name, pause, goTo, decide, tt.wantPause, tt.wantGoto, tt.wantDecide)
++			}
++		})
++	}
++}
++
+ func TestCirclingActions(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+diff --git a/internal/viewconfig/template.yaml b/internal/viewconfig/template.yaml
+index b8fbc81ae..d2802c8b6 100644
+--- a/internal/viewconfig/template.yaml
++++ b/internal/viewconfig/template.yaml
+@@ -5,3 +5,9 @@ layouts:  # the pages of the hub view: a layout is a name and its tiles, and a t
+       - {panel: hubs, col: 8, row: 0, width: 4, height: 4}
+       - {panel: gate-runs, col: 0, row: 4, width: 8, height: 3}
+       - {panel: farm, col: 8, row: 4, width: 4, height: 3}
++  - name: Runs
++    tiles:
++      - {panel: runs, col: 0, row: 0, width: 12, height: 3}
++      - {panel: run-rows, col: 0, row: 3, width: 8, height: 4}
++      - {panel: run-halts, col: 8, row: 3, width: 4, height: 2}
++      - {panel: run-records, col: 8, row: 5, width: 4, height: 2}
