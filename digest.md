@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T14:10:55Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T14:11:00Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T20 creel-smoke-load-timeouts
+
+- 12-14 14:11 board-write by ly:orch: changed T20 creel-smoke-load-timeouts: depends_on
+- 12-14 14:10 board-write by ly:triage: changed T20 creel-smoke-load-timeouts: handle B1 → T20, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: B1 creel-smoke-load-timeouts is a single-note group (bug, creel smoke tests), made a draft darn task with profile light; no dependency set, not released
+- 12-14 14:10 board-write by ly:orch: created B1 creel-smoke-load-timeouts (note)
 
 ## farm-tier1-cmd-lym-oom
 
@@ -20,11 +26,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 11:49 board-write by ly:orch: changed T13 farm-tier1-cmd-lym-oom: released, status draft → none, because triage agent made it from notes farm-tier1-cmd-lym-oom; waits on open released tasks sharing its module labels
 - 12-14 11:49 board-write by ly:orch: changed T13 farm-tier1-cmd-lym-oom: depends_on
 - 12-14 11:48 board-write by ly:triage: changed T13 farm-tier1-cmd-lym-oom: handle B4 → T13, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: farm-tier1-cmd-lym-oom alone, since its fix is the cmd/lym C# fixture compile or its farm memory limit, apart from the gate scoping bundle
-
-## T20 creel-smoke-load-timeouts
-
-- 12-14 14:10 board-write by ly:triage: changed T20 creel-smoke-load-timeouts: handle B1 → T20, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: B1 creel-smoke-load-timeouts is a single-note group (bug, creel smoke tests), made a draft darn task with profile light; no dependency set, not released
-- 12-14 14:10 board-write by ly:orch: created B1 creel-smoke-load-timeouts (note)
 
 ## dobby-recurring-tasks
 
