@@ -1,0 +1,14 @@
+---
+round: 1
+focus:
+  - "internal/gatecli/guardscan.go recordingTests and importsRecordingKit: does selecting by a test file's own import of tmuxrec or ghrec, capped at tier1, reach the stale-recording tests the answer key names (in internal/landingshed and internal/testkit/tmuxrec)? Check real replay tests whose kit use sits in a helper file, in the kit's own package, or behind another tier."
+  - "internal/gatecli/changereach.go targetsReach: does --guards with a target run everything the answer key asks for, the guards whose inputs the branch diff touches? Check how watched and `//lym:only` tests, non-recording impacted tests, a `-C` module, `...` targets, and recording tests already held by the named targets behave."
+  - "internal/gatecli/guardscan.go scanGuards merging sc.recordings into the left-out set: trace what the guard step then does with those entries (tier declared or not, tiers filter, `-run` name matching across packages, duplicate runs against the listed runs, `--copies`, extra words after `--`)."
+  - "internal/gatecli/scope.go goPackagesScope and changereach.go importersOf: does every targeted scope that runs only the changed packages get its importers compiled, with the right changed set? Check the ownOnly card path, the batch-key split of own and dependent packages, the changedOnly multi-base groups, Whole groups, and the non-go scopers."
+  - "internal/gatecli/cardtiers.go unrunEditedTestLines: does the report name every card test that no run reaches and no test that one does? Check a tier listed or covered whose run holds other packages, tests that are watched or held, build constraints beyond the tier tag, and a card scope with no changes read."
+  - "internal/gatecli/cardtiers.go tierTestsCall: is every printed call one the verb and the run-agent guard accept and that runs the named tests, in particular the fallback that names no package against a tmux tier, and the `-C` and target spellings?"
+  - "internal/gatecli/counters.go missingCapabilitySkip and docs/gate-farm.md: compare the two new alternatives against the actual skip messages the approval-store and farm-sandbox cases print. Is any skip the answer key describes still passing, or an unrelated one now caught?"
+  - "Claims and records: internal/gatecli/stepsdoc.go split out of doc.go (moved text unchanged apart from the stated additions?), the new comments and doc sentences against what the code does, the change description's claims about tests failing on the base, and the Loosened-Check trailer's change to TestGateTest_LiveFlowsOverOneHub."
+---
+The answer key is a decision record holding the board entry only, with empty Scope, Decisions and Acceptance criteria sections, so its Goal section is what scope is measured against.
+The change adds behaviour on four paths, and the entries above point at where each could fall short of that Goal.
