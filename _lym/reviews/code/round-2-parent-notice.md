@@ -1,0 +1,1 @@
+Review segment of task `farm-tier1-cmd-lym-oom` needs a decision: review the brief at `/home/knatte/Code/loomyard-LYMHUB/farm-tier1-cmd-lym-oom/_lym/reviews/code/round-2-escalation.md` with a one-shot fork. Way forward: decide with "lym loom circling accept farm-tier1-cmd-lym-oom".
