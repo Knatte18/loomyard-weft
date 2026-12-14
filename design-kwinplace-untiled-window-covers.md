@@ -1,6 +1,8 @@
 # Count a tile taken when an untiled window covers it
 
-`kwinplace-untiled-window-covers` · Note · bug, termwindow
+`kwinplace-untiled-window-covers` · Task · bug, termwindow
+
+Depends on: [`kwinplace-log-placed-outcome`](design-kwinplace-log-placed-outcome.md)
 
 ## Seen
 
