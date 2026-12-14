@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T11:05:39Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T11:05:41Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T9 dobby-recurring-tasks
+
+- 12-14 11:05 board-write by ly:orch: changed T9 dobby-recurring-tasks: depends_on, because triage line waits, plus all-hubs-view released since, sharing board
+- 12-14 11:05 board-write by ly:triage: changed T9 dobby-recurring-tasks: handle E6 → T9, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage of note E6 (dobby-recurring-tasks): a group of one note in the dobby and board packages becomes its own darn task; the operator has set its scope.
+- 12-14 11:04 board-write by ly:orch: created E6 dobby-recurring-tasks (note)
 
 ## T8 machine-setup-helper
 
@@ -9,11 +15,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 11:05 board-write by ly:orch: changed T8 machine-setup-helper: depends_on, because triage line: shares the cli label
 - 12-14 11:05 board-write by ly:triage: changed T8 machine-setup-helper: handle E5 → T8, kind note → task, profile none → light, recipe none → motif, status none → draft, because Triage of note E5 (machine-setup-helper): a note whose work needs a Discussion before any code becomes a motif task of its own; how the verb installs, and what it runs on the operator behalf, is undecided.
 - 12-14 11:04 board-write by ly:orch: created E5 machine-setup-helper (note)
-
-## T9 dobby-recurring-tasks
-
-- 12-14 11:05 board-write by ly:triage: changed T9 dobby-recurring-tasks: handle E6 → T9, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage of note E6 (dobby-recurring-tasks): a group of one note in the dobby and board packages becomes its own darn task; the operator has set its scope.
-- 12-14 11:04 board-write by ly:orch: created E6 dobby-recurring-tasks (note)
 
 ## T5 all-hubs-view
 
