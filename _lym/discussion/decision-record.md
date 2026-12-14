@@ -132,6 +132,12 @@ Rationale: The declared text overruns PATTERN.md's headroom.
 
 Withdraws: `PATTERN-lym-release`
 
+### Added after Discussion (parent, 2026-12-14): Declare PATTERN-lym-release with its final text
+
+Decision: PATTERN-lym-release adds, with its background link, the text: Another machine's lym installs only as a verified, newer release, probed before it runs.
+
+Rationale: About 160 bytes with the link, inside the 171 bytes of headroom.
+
 ## Constraints
 
 - Root cause, from the code: three paths swap the farm's server to a caller's `lymfarm` with no check of where it came from.
@@ -174,4 +180,5 @@ Withdraws: `PATTERN-lym-release`
 - Review: `internal/heddleengine/glossary.md` and `internal/heddleengine/glossary-core.md` carry the release lines of D8.
 
 ## PATTERN changes
+- `PATTERN-lym-release` — adds: Another machine's lym installs only as a verified, newer release, probed before it runs. — added after Discussion (parent, 2026-12-14)
 
