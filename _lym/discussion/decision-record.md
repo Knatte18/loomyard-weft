@@ -157,6 +157,14 @@ D1 to D7 are auto-picks; the support log's question ledger records each with its
 
 ## Open risks
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 1: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-1-review.md; fixer report: _lym/reviews/code/round-1-fixer-report.md.
+  - probe-wait-unbounded-by-descendant-pipe (class design, severity MEDIUM, open in rounds 1)
+  - rustfmt-probe-may-install-toolchain (class design, severity MEDIUM, open in rounds 1)
+  - token-item-wrong-way-forward-in-tent (class design, severity MEDIUM, open in rounds 1)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
 
 - D1, D5: one tier0 table test of the report in `internal/machinesetup` (new) with fake deps covers two live hubs whose rows need overlapping programs (each program once, listing every hub),
