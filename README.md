@@ -52,22 +52,17 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 
 Owner `neve`
 
-### Running (6)
+### Running (7)
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T2 | **Hub view frame: lym view server, trust boundary, hubs and layouts** | [`hub-view-frame`](design-hub-view-frame.md)<br>[Sketch](decision-hub-view-frame.md) | arras · solid | Parent-Align | neve | `A [1]` | 1h<br>1h | config, cwd, heddle, docs |
 | T5 | **Sign a release at a production deploy and install a verified release on a receiving machine** | [`release-sign-install`](design-release-sign-install.md)<br>[Sketch](decision-release-sign-install.md) | arras · solid | Code-Burler-Fix | neve | `A [1]` | 2h<br>2h | deploy, farm, gate, cwd, cli, quarry |
+| T6 | **Count a tile taken when an untiled window covers it** | [`kwinplace-untiled-window-covers`](design-kwinplace-untiled-window-covers.md) | darn · light | starting · Worktree-Create | neve |  | 6m<br>6m | termwindow |
 | T13 | **Farm tier1 gate kills the cmd/lym test binary at the memory limit** | [`farm-tier1-cmd-lym-oom`](design-farm-tier1-cmd-lym-oom.md) | darn · light | halted · Finalize | neve | `A [1]` | 3h<br>1h | farm, gate, dotnet |
 | T15 | **Prescribed research follow-up slug exceeds the board's 32-character limit** | [`followup-slug-over-limit`](design-followup-slug-over-limit.md) | darn · light | halted · Finalize | neve | `A [1]` | 3h<br>1h | darn, stencil, board |
 | T16 | **Entry scoping accepts a whole-tree tier2 call that the gate refuses a run agent** | [`scoping-whole-tree-tier2`](design-scoping-whole-tree-tier2.md) | darn · light | Code-Burler-Fix | neve | `A [1]` | 3h<br>1h | board, gate, darn |
 | T17 | **Review round asks for a build that a later decision ruling rejected** | [`review-misses-later-ruling`](design-review-misses-later-ruling.md) | darn · light | Darn-Write | neve | `A [1]` | 3h<br>3h | burler, loom |
-
-### Ready (1)
-
-| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T6 | **Count a tile taken when an untiled window covers it** | [`kwinplace-untiled-window-covers`](design-kwinplace-untiled-window-covers.md) | darn · light |  | 1 |  | 6m<br>5m | termwindow |
 
 ### Layer A (3)
 
@@ -127,4 +122,4 @@ Owner `neve`
 | # | Entry | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- |
 | T4 | **Log where a placed window ended** | [`kwinplace-log-placed-outcome`](design-kwinplace-log-placed-outcome.md) |  | 24m<br>23m | termwindow |
-| T20 | **Tented creel smoke tests time out under gate load** | [`creel-smoke-load-timeouts`](design-creel-smoke-load-timeouts.md) |  | 49m<br>36m | creel, shuttle |
+| T20 | **Tented creel smoke tests time out under gate load** | [`creel-smoke-load-timeouts`](design-creel-smoke-load-timeouts.md) |  | 50m<br>36m | creel, shuttle |
