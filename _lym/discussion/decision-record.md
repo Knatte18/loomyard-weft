@@ -124,6 +124,14 @@ Decision: The PATTERN-lym-release adds text is, verbatim: 'Another machine's lym
 
 Rationale: The planner measured the earlier line at 174 bytes with its link against 171 free; this text fits and keeps the link.
 
+### Added after Discussion (parent, 2026-12-14): Withdraw the long PATTERN-lym-release bullet
+
+Decision: Strike the declared PATTERN-lym-release adds bullet; the next entry declares it again with its final text.
+
+Rationale: The declared text overruns PATTERN.md's headroom.
+
+Withdraws: `PATTERN-lym-release`
+
 ## Constraints
 
 - Root cause, from the code: three paths swap the farm's server to a caller's `lymfarm` with no check of where it came from.
@@ -167,4 +175,3 @@ Rationale: The planner measured the earlier line at 174 bytes with its link agai
 
 ## PATTERN changes
 
-- `PATTERN-lym-release` — adds: Installing or relaying a lym build from another machine: only a release `lymrelease` verifies against the pinned key, newer than the one held, over `farmwire` alone; a new lym is probed before it replaces the old; a farm holding a release swaps only to such a release.
