@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T11:32:01Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T11:35:45Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T10 farm-two-machine-builds
@@ -685,9 +685,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 12:24 run-start by ly:DOBBY: started the run's first pass
 - 12-13 11:36 board-write by ly:orch: changed T6 git-under-tent-freeze: released, status draft → none
 - 12-13 11:36 board-write by ly:orch: changed T6 git-under-tent-freeze: depends_on
-- 12-13 11:32 board-write by ly:orch: changed T6 git-under-tent-freeze: profile none → solid, project none → closed-area, recipe none → darn
-- 12-13 11:32 board-write by ly:orch: changed T6 git-under-tent-freeze: handle E4 → T6, kind note → task, status none → draft
-- 12-13 11:32 board-write by ly:orch: changed E4 git-under-tent-freeze: body, triage_skip
 
 ## weft-archive-tag-expiry
 
@@ -878,5 +875,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 11:47 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-13 11:45 board-write by operator: changed T6 git-under-tent-freeze: depends_on; changed T1 piecer-verdict-yaml-unread: depends_on; changed T4 weft-archive-tag-expiry: depends_on; changed T8 getting-started-setup-gaps: depends_on; removed T7 bolt-squash-daily; removed T5 readme-current
 - 12-13 11:41 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
-- 12-13 11:32 settle by ly:triage: the triage agent settled its line: tasks made: `git-under-tent-freeze` (`git-under-tent-freeze`); notes skipped: none; notes waiting: none; notes gone: none, because git-under-tent-freeze was a note at my first read and was already a draft darn task (T6, profile solid, project closed-area, revised 2026-12-13T11:32:31Z) when I read the board again, by a write that was not mine, so I left it out and changed nothing on the board.
 
