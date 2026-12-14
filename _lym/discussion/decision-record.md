@@ -25,3 +25,9 @@ Provenance: farm-tier2-after-throttle/Darn-Write.md
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-e6afc6 -->
+- Ruled by arbiter on 2026-12-14, on finding F2, at round 1 at Code-Bouncer of run scoping-whole-tree-tier2: Keep the warning, with its two named ways forward, as the reroute the goal asks for. It matches the board's warn-not-refuse handling of outside-run steps, and the raddle filing mails it to the parent at entry scoping, so no refusal of the write is built.
+<!-- /lym:ruling arbiter-r1-e6afc6 -->
