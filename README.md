@@ -34,7 +34,7 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T1 | **Name the ungated executors in PATTERN-fabric-boundary** | [`tent-git-host-ru-followup-b52338`](design-tent-git-host-ru-followup-b52338.md) | darn · light | Code-Bouncer | neve | `B [2]` | 19m<br>2m | fabric, pattern |
-| T6 | **Send a tented session's git writes through a git shim and a typed broker request** | [`tent-git-shim-broker`](design-tent-git-shim-broker.md)<br>[Sketch](decision-tent-git-shim-broker.md) | arras · solid | Dependency-Await | neve | `B [2]` | 15h<br>15h | shuttle, claude, creel, git, fabric, cwd, cli, pattern |
+| T6 | **Send a tented session's git writes through a git shim and a typed broker request** | [`tent-git-shim-broker`](design-tent-git-shim-broker.md)<br>[Sketch](decision-tent-git-shim-broker.md) | arras · solid | Plan-Burler-Review | neve | `B [2]` | 15h<br>15h | shuttle, claude, creel, git, fabric, cwd, cli, pattern |
 
 ### Layer A (2)
 
