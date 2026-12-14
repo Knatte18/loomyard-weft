@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T08:18:35Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T08:18:45Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T1 tent-git-host-ru-followup-b52338
+
+- 12-14 08:18 board-write by ly:orch: changed T1 tent-git-host-ru-followup-b52338: released, status draft → none
+- 12-14 08:07 board-write by ly:triage: changed T1 tent-git-host-ru-followup-b52338: handle E3 → T1, kind note → task, profile none → light, recipe none → darn, status none → draft, because note tent-git-host-ru-followup-b52338: a group of one note in package fabric/pattern, made a draft darn task with profile light by the triage rule
+- 12-14 08:02 board-write by operator: created E3 tent-git-host-ru-followup-b52338 (note)
 
 ## closed-area
 
@@ -29,11 +35,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 18:44 settle by ly:AUTONOMY: started an answerer for question #7874 from ly:tent-git-shim-broker:plan, because the answerer-start row gives lym the start at the run's level
 - 12-13 18:39 run-start by ly:DOBBY: started the run's first pass
 - 12-13 18:39 run-start by ly:DOBBY: started the run's first pass
-
-## T1 tent-git-host-ru-followup-b52338
-
-- 12-14 08:07 board-write by ly:triage: changed T1 tent-git-host-ru-followup-b52338: handle E3 → T1, kind note → task, profile none → light, recipe none → darn, status none → draft, because note tent-git-host-ru-followup-b52338: a group of one note in package fabric/pattern, made a draft darn task with profile light by the triage rule
-- 12-14 08:02 board-write by operator: created E3 tent-git-host-ru-followup-b52338 (note)
 
 ## tent-git-host-runs
 
