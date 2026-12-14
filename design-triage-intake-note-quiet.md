@@ -1,6 +1,6 @@
 # Triage an intake pass notes together once the pass ends
 
-`triage-intake-note-quiet` · Task · enhancement, board, dobby · starting · Open-IDE
+`triage-intake-note-quiet` · Task · enhancement, board, dobby · running · Record-Write
 
 ## Seen
 
