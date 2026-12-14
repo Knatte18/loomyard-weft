@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T11:48:36Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T11:48:37Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T16 scoping-whole-tree-tier2
@@ -779,6 +779,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-14 11:48 settle by ly:triage: the triage agent settled its line: tasks made: `dependency-await-board-lock` (`dependency-await-board-lock`), `scoped-gates-miss-breaks` (`card-gate-tier2-unrun`, `farm-gate-skips-pass`, `scoped-gates-miss-breaks`), `farm-tier1-cmd-lym-oom` (`farm-tier1-cmd-lym-oom`), `followup-slug-over-limit` (`followup-slug-over-limit`), `scoping-whole-tree-tier2` (`scoping-whole-tree-tier2`); notes skipped: none; notes waiting: none; notes gone: none, because Made five draft darn tasks, grouped by the package each fix touches: the three internal/gatecli notes as one solid bundle, and each of the other four notes as a light task of its own.
 - 12-14 11:48 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 - 12-14 11:47 settle by ly:AUTONOMY: mailed ly:orch the intake item with its info instruction, because the info verdict of the item's row
 - 12-14 11:46 settle by ly:triage: the triage agent settled its line: tasks made: `fork-audit-git-dir-probe` (`fork-audit-git-dir-probe`); notes skipped: none; notes waiting: none; notes gone: none, because Made the one note a draft darn task with profile light, as a single burler fork audit bug. The body records that 9128f0e55 on main already resolves same-command variables, so the remaining gap is the --git-dir calls.
