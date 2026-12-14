@@ -309,6 +309,12 @@ Rationale: A reflog append through a planted link appends to any file the user o
 
 - D10 refuses a tented orch's `lym fabric` code-store writes, `add` among them, and a darn writer's bench pairs; if the `lyt` trial needs either from a tent, the parent decides whether to route them before the landing.
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 2: converged; each finding below was fixed or disputed by the round's fixer, and no fresh reviewer has seen the result; the fixer report says which.
+  Review: _lym/reviews/code/round-2-review.md; fixer report: _lym/reviews/code/round-2-fixer-report.md.
+  - host-git-executors-skip-destruction-gate (class consistency, severity MEDIUM, open in rounds 1, 2)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
 
 - A tier-1 tenter-driven test of the host-git policy: a stage succeeds under it with its index copy and lock in the stage's private directory, a child under it cannot write the admin dir's `commondir`, and an operation under a missing or unapproved host-git policy refuses with nothing changed, naming the copy and the approval (D7).
