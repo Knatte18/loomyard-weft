@@ -4,7 +4,7 @@
 
 Decision record: [Sketch](decision-farm-release-swap.md)
 
-Depends on: [`release-sign-install`](design-release-sign-install.md), [`release-trust-hand-steps`](design-release-trust-hand-steps.md), [`scoped-gates-miss-breaks`](design-scoped-gates-miss-breaks.md)
+Depends on: [`release-sign-install`](design-release-sign-install.md), [`release-trust-hand-steps`](design-release-trust-hand-steps.md)
 
 Filed from the Sketch `farm-two-machine-builds`.
 

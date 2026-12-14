@@ -1,8 +1,6 @@
 # Entry scoping accepts a whole-tree tier2 call that the gate refuses a run agent
 
-`scoping-whole-tree-tier2` · Task · enhancement, board, gate, darn · starting · Worktree-Create
-
-Depends on: [`scoped-gates-miss-breaks`](design-scoped-gates-miss-breaks.md)
+`scoping-whole-tree-tier2` · Task · enhancement, board, gate, darn · starting · Open-Window
 
 Imported from [issue #455](https://github.com/Knatte18/loomyard/issues/455).
 
