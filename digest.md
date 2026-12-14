@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T08:53:03Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T08:55:54Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## R2 area-trial-lyt
+
+- 12-14 08:55 board-write by ly:orch: changed R2 area-trial-lyt: depends_on
+- 12-13 15:45 board-write by ly:orch: changed R2 area-trial-lyt: depends_on
+- 12-13 14:52 board-write by ly:orch: changed R2 area-trial-lyt: body, parked
 
 ## gui-sketches
 
@@ -415,11 +421,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 15:25 run-start by ly:DOBBY: started the run's first pass
 - 12-13 15:25 board-write by ly:orch: changed T4 account-links-tent-guard: released, status draft → none
 - 12-13 15:25 board-write by ly:orch: created T4 account-links-tent-guard (task)
-
-## R2 area-trial-lyt
-
-- 12-13 15:45 board-write by ly:orch: changed R2 area-trial-lyt: depends_on
-- 12-13 14:52 board-write by ly:orch: changed R2 area-trial-lyt: body, parked
 
 ## sandbox-hub-writes-from-runs
 
