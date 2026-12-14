@@ -1,0 +1,17 @@
+{
+  "slug": "fabric-pull-spins-after-rev-list",
+  "handle": "T1",
+  "title": "fabric pull spins minutes in process after the Bolt rev-list, holding the board lock",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "c0179e05d24d687e2ccea4e9bd4194e22ffd9ca2",
+  "landing_time": "2026-12-14T12:41:53Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
