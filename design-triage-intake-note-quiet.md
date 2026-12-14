@@ -1,16 +1,19 @@
-# Send an intake-filed note to triage after the quiet period
+# Triage an intake pass notes together once the pass ends
 
-`triage-intake-note-quiet` · Note · bug, board, orch
+`triage-intake-note-quiet` · Note · enhancement, board, dobby
 
 ## Seen
 
-The bug note `fabric-pull-spins-after-rev-list` was filed by the intake agent at 08:57:53Z on 2026-12-14,
-under `beam.triage_cadence: batch`, `triage_quiet_min` 5 and `triage_batch_min` 240.
-No other covered note was filed after it, and the intake agent concluded at 08:58:24Z.
-The dobby sent no triage line for it in the next 40 minutes, so the quiet period did not send it;
-it would have waited for the 240-minute cap.
+Under `beam.triage_cadence: immediate` each covered note goes to triage the moment it is filed.
+An intake pass over the hub's GitHub issues files one note per issue, so under `immediate` each would be triaged on its own line,
+and under `batch` the notes split across lines as the pass runs.
+On 2026-12-14 a bug note the intake agent filed at 08:57:53Z, under `batch` with `beam.triage_quiet_min` 5,
+reached no triage line in the next 40 minutes: it waited as if a run in flight had filed it.
 
 ## Idea
 
-A note the intake agent files counts as fresh from its creation, like a note the operator or the orch files:
-the quiet period sends it, and it never waits as if a run in flight had filed it.
+The hub runs `immediate`, so a note the operator, the orch or a run files is triaged at once (operator, 2026-12-14).
+The notes an intake pass files are the exception:
+they wait until the intake agent concludes, then go to triage together as one line, at once, under every cadence but `off`.
+The same holds for a driver run or any other agent that files notes in a burst:
+its notes go as one line once it ends.

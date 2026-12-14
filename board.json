@@ -364,22 +364,22 @@
     },
     {
       "id": 2809,
-      "handle": "B1",
+      "handle": "E3",
       "slug": "triage-intake-note-quiet",
-      "title": "Send an intake-filed note to triage after the quiet period",
+      "title": "Triage an intake pass notes together once the pass ends",
       "kind": "note",
       "labels": [
-        "bug",
+        "enhancement",
         "board",
-        "orch"
+        "dobby"
       ],
       "issues": [],
       "depends_on": [],
       "isolated": false,
-      "brief": "A note the intake agent filed waited past triage_quiet_min with no line",
-      "body": "## Seen\n\nThe bug note `fabric-pull-spins-after-rev-list` was filed by the intake agent at 08:57:53Z on 2026-12-14,\nunder `beam.triage_cadence: batch`, `triage_quiet_min` 5 and `triage_batch_min` 240.\nNo other covered note was filed after it, and the intake agent concluded at 08:58:24Z.\nThe dobby sent no triage line for it in the next 40 minutes, so the quiet period did not send it;\nit would have waited for the 240-minute cap.\n\n## Idea\n\nA note the intake agent files counts as fresh from its creation, like a note the operator or the orch files:\nthe quiet period sends it, and it never waits as if a run in flight had filed it.\n",
+      "brief": "Intake notes wait for the pass to end, then go to triage as one line at once",
+      "body": "## Seen\n\nUnder `beam.triage_cadence: immediate` each covered note goes to triage the moment it is filed.\nAn intake pass over the hub's GitHub issues files one note per issue, so under `immediate` each would be triaged on its own line,\nand under `batch` the notes split across lines as the pass runs.\nOn 2026-12-14 a bug note the intake agent filed at 08:57:53Z, under `batch` with `beam.triage_quiet_min` 5,\nreached no triage line in the next 40 minutes: it waited as if a run in flight had filed it.\n\n## Idea\n\nThe hub runs `immediate`, so a note the operator, the orch or a run files is triaged at once (operator, 2026-12-14).\nThe notes an intake pass files are the exception:\nthey wait until the intake agent concludes, then go to triage together as one line, at once, under every cadence but `off`.\nThe same holds for a driver run or any other agent that files notes in a burst:\nits notes go as one line once it ends.\n",
       "created": "2026-12-14T10:49:15Z",
-      "revised": "2026-12-14T10:49:15Z"
+      "revised": "2026-12-14T10:55:26Z"
     },
     {
       "id": 2810,
@@ -404,25 +404,6 @@
       "revised": "2026-12-14T10:54:02Z",
       "released": "2026-12-14T10:54:04Z",
       "profile": "solid"
-    },
-    {
-      "id": 2811,
-      "handle": "E3",
-      "slug": "triage-drop-immediate",
-      "title": "Drop the immediate triage cadence",
-      "kind": "note",
-      "labels": [
-        "enhancement",
-        "dobby",
-        "config"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "batch with the quiet period covers what immediate gave",
-      "body": "## Seen\n\n`beam.triage_cadence: immediate` sends each covered note to triage the moment it is filed,\nso a driver or run that files several notes in a row splits them across lines that each triage alone.\nCadence `batch` with `beam.triage_quiet_min` already sends a burst as one line once it ends,\nand a lone note after the quiet period, so `immediate` gives nothing `batch` lacks.\n\n## Idea\n\nDrop `immediate` from `beam.triage_cadence`, leaving `batch` and `off`.\nA config that sets `immediate` is carried to `batch` by the reconcile, with a notice saying so (operator, 2026-12-14).\n",
-      "created": "2026-12-14T10:54:05Z",
-      "revised": "2026-12-14T10:54:05Z"
     }
   ],
   "prime_owner": "neve",
