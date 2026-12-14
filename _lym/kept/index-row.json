@@ -1,0 +1,17 @@
+{
+  "slug": "farm-rust-support",
+  "handle": "T6",
+  "title": "Run Rust gates on the farm",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "146b08b512279425c7213e91bd40405c3fe14afa",
+  "landing_time": "2026-12-14T14:34:27Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
