@@ -1,0 +1,11 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "2eec46ce46120428c4d7ca5797025082f33b1794",
+  "added_decisions": [
+    {
+      "title": "Wait for T2 before the tenter v0.6.0 bump",
+      "digest": "630fa2fd859c7904d28abcc026ba0e25f97f648899d97e4b6050eefceec0c615"
+    }
+  ]
+}
