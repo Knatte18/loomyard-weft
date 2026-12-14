@@ -459,7 +459,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\nQuarry filed loomyard#452: `internal/burlerengine/cluster.go` `gitTagListsOnly` (build 9f75b6735) counts `git tag --sort=-v:refname`, with no operand, as git-mutating, though git runs it as a list.\nIt halted quarry's rust-glyphs Discussion-Burler-Review twice.\n\n## Fix\n\nCount a `git tag` call with no writing option and no operand as list-only, with a `cluster_test.go` case.",
-      "status": "running · Describe",
+      "status": "landing · Finalize",
       "created": "2026-12-14T11:29:54Z",
       "revised": "2026-12-14T11:30:12Z",
       "released": "2026-12-14T11:30:49Z",
@@ -483,6 +483,68 @@
       "revised": "2026-12-14T11:35:44Z",
       "project": "closed-area",
       "filed_by": "tent-git-grants-drop"
+    },
+    {
+      "id": 2818,
+      "handle": "B1",
+      "slug": "fork-audit-git-dir-probe",
+      "title": "Fork git audit halts a run over a probe in a throwaway repository under .scratch",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "burler"
+      ],
+      "issues": [
+        461
+      ],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "Imported from [issue #461](https://github.com/Knatte18/loomyard/issues/461).\n\n**What happened.** A run halted `failed` at `Plan-Burler-Fix` (anomaly `producer-hard-failure`).\nThe fixer fork probed git behaviour in a throwaway repository it created under `.scratch/`, addressing it through shell variables (`git -C $d ...`, `git --git-dir=$a ...`).\nThe audit reported:\n\n```\nburler: twill fixer fork ran a git-mutating command (...), counted as a state-changing git command outside every repository the fork created, run in a directory the audit cannot resolve, after --git-dir, --work-tree, a bare cd or cd - — a fork must never run a state-mutating git command that may change a repository it did not create; way forward: inspect the target's working tree, HEAD, branches, tags and remotes for what the fork changed, undo it, and resume the run\n```\n\nThe command's opening was `d=.scratch/gitcheck-fix-claims; git init -q $d; git -C $d ... commit -q --allow-empty -m one`, and it later ran `a=$d/.git; git --git-dir=$a reset --soft HEAD~1`.\n\n**Why it is abnormal.** Agents are told that a throwaway repository under `.scratch/` for checking git behaviour is allowed.\nThe audit could not resolve a variable assigned in the same command, so an allowed probe ended the row.\n\n**What to do.** Resolve literal assignments made earlier in the same command in the fork audit, or refuse the command before it runs with a message naming the literal-path form, instead of halting the run afterwards.\n\nProvenance: tent-git-shim-broker/loom-halt-2.md\n",
+      "created": "2026-12-14T11:46:09Z",
+      "revised": "2026-12-14T11:46:09Z"
+    },
+    {
+      "id": 2819,
+      "handle": "B2",
+      "slug": "dependency-await-board-lock",
+      "title": "Dependency-Await halts failed when a held board lock defers a push",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "loom",
+        "board"
+      ],
+      "issues": [
+        460
+      ],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "Imported from [issue #460](https://github.com/Knatte18/loomyard/issues/460).\n\n**What happened.** A run halted `failed` at `Dependency-Await` (anomaly `producer-hard-failure`), and two halt notes with separate traces about 20 seconds apart carry the same error:\n\n```\nloomshed: Dependency-Await: clear the plan-ahead mark: board: a held board lock deferred the push of the commit, and the board is still ahead of origin: run `lym board sync`, then re-run the verb\n```\n\n**Why it is abnormal.** A held board lock is contention that passes by itself, yet it ends the row as a hard failure that asks for a manual `lym board sync`.\n\n**What to do.** Have the row wait for the lock or retry the deferred push itself, and class the outcome as transient if it still cannot push.\n\nProvenance: tent-git-host-runs/loom-halt.md, tent-git-host-runs/loom-halt-2.md\n",
+      "created": "2026-12-14T11:46:14Z",
+      "revised": "2026-12-14T11:46:14Z"
+    },
+    {
+      "id": 2820,
+      "handle": "E3",
+      "slug": "card-gate-tier2-unrun",
+      "title": "Card gates run no tier2, so a card's tier2 test passes its gate unrun",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "gate",
+        "webster"
+      ],
+      "issues": [
+        459
+      ],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "Imported from [issue #459](https://github.com/Knatte18/loomyard/issues/459).\n\n**What happened.** \"The card gates also run no tier2, so card 17's test needed a separate `--tier 2 --host local` run.\"\n\n**Why it is abnormal.** A card whose own test is tier2 passes its card gate without that test ever running, unless the agent thinks to run it separately.\n\n**What to do.** Have the card gate run the tier2 tests a card adds or changes, or report that they were not run.\n\nProvenance: tent-git-host-runs/weaver-13-broker-run-host-kinds-a1.md\n",
+      "created": "2026-12-14T11:46:21Z",
+      "revised": "2026-12-14T11:46:21Z"
     }
   ],
   "prime_owner": "neve",
