@@ -209,31 +209,6 @@
       "filed_by": "tent-git-grants-drop"
     },
     {
-      "id": 2819,
-      "handle": "T14",
-      "slug": "dependency-await-board-lock",
-      "title": "Dependency-Await halts failed when a held board lock defers a push",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "loom",
-        "board"
-      ],
-      "issues": [
-        460
-      ],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Imported from [issue #460](https://github.com/Knatte18/loomyard/issues/460).\n\n**What happened.** A run halted `failed` at `Dependency-Await` (anomaly `producer-hard-failure`), and two halt notes with separate traces about 20 seconds apart carry the same error:\n\n```\nloomshed: Dependency-Await: clear the plan-ahead mark: board: a held board lock deferred the push of the commit, and the board is still ahead of origin: run `lym board sync`, then re-run the verb\n```\n\n**Why it is abnormal.** A held board lock is contention that passes by itself, yet it ends the row as a hard failure that asks for a manual `lym board sync`.\n\n**What to do.** Have the row wait for the lock or retry the deferred push itself, and class the outcome as transient if it still cannot push.\n\nProvenance: tent-git-host-runs/loom-halt.md, tent-git-host-runs/loom-halt-2.md\n",
-      "status": "done",
-      "created": "2026-12-14T11:46:14Z",
-      "revised": "2026-12-14T12:21:10Z",
-      "released": "2026-12-14T11:49:01Z",
-      "profile": "light"
-    },
-    {
       "id": 2822,
       "handle": "T13",
       "slug": "farm-tier1-cmd-lym-oom",
@@ -326,13 +301,11 @@
         453
       ],
       "recipe": "darn",
-      "depends_on": [
-        "dependency-await-board-lock"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "Imported from [issue #453](https://github.com/Knatte18/loomyard/issues/453).\n\n**What happened.** A circling decision marked a review finding in scope, and a ruling recorded half a minute later said to leave that part unbuilt.\nThe next review round cited only the first, so its `fix` asked for a build the later ruling rejects.\nFrom the fixer's note: \"The round-1 circling decision marks F3 in scope, and a ruling recorded half a minute later says to keep the origin read unbuilt.\"\n\"Finding the ruling took a search of the decision record, and the ruling's premise turned out to be false as well.\"\n\n**Why it is abnormal.** The review and fix agents of a round should see the decisions and rulings in force.\nA fixer that does not search the record would build what was rejected.\n\n**What to do.** Give the review and fix rounds the later rulings that bear on a finding, or mark the earlier circling decision as narrowed when `lym loom decision rule` records one.\nA ruling's premise was also not checked when it was recorded.\n\nProvenance: cross-hub-depends-on/burler-code-r2.md\n",
-      "status": "starting · Worktree-Create",
+      "status": "running · Record-Write",
       "created": "2026-12-14T11:46:53Z",
       "revised": "2026-12-14T11:49:26Z",
       "released": "2026-12-14T11:49:29Z",
@@ -648,7 +621,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\nOn Neve, two landing gates whose branches change no creel, broker, shim, tenting or shuttle code failed on `internal/creelcli` smoke subtests:\n\n- dobby-recurring-tasks (head ba68af938):\n  `TestSmokeTentedGitReachesTheHostThroughTheShim/AFailingPreCommitHookStopsTheCommit` and `.../APreCommitHooksStageLandsInTheCommit`,\n  the daemon socket giving no answer within its 5 s wait;\n  and `TestSmokeTentedMergeTaskRunsItsStepsOnTheHost/AMergeNeverMovesTheBranchHeadNames`,\n  shuttle: the join cap passed before the run recorded its result.\n- farm-tier1-cmd-lym-oom: `TestSmokeTentedGitReachesTheHostThroughTheShim/TheShimsFigures` (one of 20 timed commits),\n  and on a re-run alone through the gate `.../APreCommitHooksStageLandsInTheCommit`;\n  the daemon log showed the stage served but no commit within 5 s.\n\nRun alone through tier 2, the shim test once passed with its first failing subtest at 4.35 s against the 5 s wait.\nThe 5 s is `brokerKeepWarmCap` in `internal/creelcli/smoke_broker_test.go`,\nand it also bounds each broker answer, since creelengine's `Broker` sets the connection deadline to its retry cap.\nThese tests run on the local machine because the farm skips them (no Landlock), alongside the rest of tier 2.\n\n## Design\n\nFirst trace whether the failure is a slow host-side commit under load or a stall in the daemon's broker-git path.\nA stall is fixed in the daemon.\nA slow commit gets a test margin that holds under a loaded tier-2 run, or a wait on a readiness signal instead of a fixed time,\nwithout slowing the broker tests that wait out the cap.\n",
-      "status": "running · Code-Burler-Fix",
+      "status": "running · Code-Bouncer",
       "created": "2026-12-14T14:10:17Z",
       "revised": "2026-12-14T14:23:25Z",
       "released": "2026-12-14T14:11:02Z",
@@ -670,7 +643,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\nA placement that succeeds logs only `kwinplace: planned the window's place` with its plan, and nothing once it has moved the window.\nOn osl46 a report that placement does not work could not be told apart from a success in the logs: the plan said B2 tile 1, and no later line says where the window stood.\n\n## Idea\n\nLog one Info line when a placement ends, naming the desktop, output and tile the window stands in after the move, as KWin reports it, beside the planned ones.\n",
-      "status": "running · Code-Bouncer",
+      "status": "running · Describe",
       "created": "2026-12-14T14:35:43Z",
       "revised": "2026-12-14T14:36:21Z",
       "released": "2026-12-14T14:36:41Z",
