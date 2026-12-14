@@ -3,23 +3,23 @@
 **Create:**
 - `internal/testkit/releasekit/doc.go`
 - `internal/testkit/releasekit/installed_plugins.json`
-- `plan:internal/lymrelease_test#TestTheInstalledPluginsRecordingMatchesClaudeCode` -> `func TestTheInstalledPluginsRecordingMatchesClaudeCode(t *testing.T)`
-- `plan:internal/testkit/releasekit#Signer` -> `func Signer(seed byte) ed25519.PrivateKey`
-- `plan:internal/testkit/releasekit#Machine` -> `func Machine(tb testing.TB, lym string) lymrelease.Machine`
-- `plan:internal/testkit/releasekit#OwnKey` -> `func OwnKey(tb testing.TB, machine lymrelease.Machine, signer ed25519.PrivateKey)`
-- `plan:internal/testkit/releasekit#Pin` -> `func Pin(tb testing.TB, machine lymrelease.Machine, signer ed25519.PrivateKey)`
-- `plan:internal/testkit/releasekit#Plugin` -> `func Plugin(tb testing.TB, content string) (lymrelease.PluginRef, []byte)`
-- `plan:internal/testkit/releasekit#Release` -> `func Release(tb testing.TB, signer ed25519.PrivateKey, serial uint64, commit, lym string, ref lymrelease.PluginRef, pluginTar []byte) lymrelease.Signed`
-- `plan:internal/testkit/releasekit#Hold` -> `func Hold(tb testing.TB, machine lymrelease.Machine, signed lymrelease.Signed, pluginTar []byte)`
-- `plan:internal/testkit/releasekit#RecordPlugin` -> `func RecordPlugin(tb testing.TB, home string)`
-- `plan:internal/testkit/releasekit#ProbedCommit` -> `func ProbedCommit(tb testing.TB, lym string) string`
-- `plan:internal/farmlisten#heldRelease` -> `func heldRelease(machine lymrelease.Machine) (lymrelease.Signed, lymrelease.Manifest, bool, error)`
-- `plan:internal/farmlisten#hub.report` -> `func (h *hub) report(held *heldFarm, hello farmwire.Hello, own string) bool`
-- `plan:internal/farmlisten#sendRelease` -> `func sendRelease(conn *farmwire.Conn, signed lymrelease.Signed, pluginTar, lym string) error`
-- `plan:internal/farmlisten#buildCause` -> `func buildCause(farm, own, lacking string) string`
-- `plan:internal/farmlisten#farmRefusedCause` -> `func farmRefusedCause(machine string, serial uint64, cause string) string`
-- `plan:internal/farmlisten_test#TestAListenerReportsItsReleaseAndPushesOnlyAVerifiedNewerOne` -> `func TestAListenerReportsItsReleaseAndPushesOnlyAVerifiedNewerOne(t *testing.T)`
-- `plan:internal/farmlisten_test#receivePush` -> `func receivePush(t *testing.T, conn *farmwire.Conn) (farmwire.ReleaseHeld, []byte, []byte)`
+- `internal/lymrelease_test#TestTheInstalledPluginsRecordingMatchesClaudeCode`
+- `internal/testkit/releasekit#Signer`
+- `internal/testkit/releasekit#Machine`
+- `internal/testkit/releasekit#OwnKey`
+- `internal/testkit/releasekit#Pin`
+- `internal/testkit/releasekit#Plugin`
+- `internal/testkit/releasekit#Release`
+- `internal/testkit/releasekit#Hold`
+- `internal/testkit/releasekit#RecordPlugin`
+- `internal/testkit/releasekit#ProbedCommit`
+- `internal/farmlisten#heldRelease`
+- `internal/farmlisten#hub.report`
+- `internal/farmlisten#sendRelease`
+- `internal/farmlisten#buildCause`
+- `internal/farmlisten#farmRefusedCause`
+- `internal/farmlisten_test#TestAListenerReportsItsReleaseAndPushesOnlyAVerifiedNewerOne`
+- `internal/farmlisten_test#receivePush`
 
 **Edit:**
 - `internal/farmlisten#hub.update`

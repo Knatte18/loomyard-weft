@@ -29,15 +29,15 @@
 - `internal/testkit/lymbin#BuildWithLDFlags`
 - `internal/testkit/lymbin#StartFarm`
 - `internal/testkit/lymbin#InstallFarm`
-- `plan:internal/testkit/releasekit#Signer`
-- `plan:internal/testkit/releasekit#Machine`
-- `plan:internal/testkit/releasekit#OwnKey`
-- `plan:internal/testkit/releasekit#Pin`
-- `plan:internal/testkit/releasekit#Plugin`
-- `plan:internal/testkit/releasekit#Release`
-- `plan:internal/testkit/releasekit#Hold`
-- `plan:internal/testkit/releasekit#RecordPlugin`
-- `plan:internal/testkit/releasekit#ProbedCommit`
+- `internal/testkit/releasekit#Signer`
+- `internal/testkit/releasekit#Machine`
+- `internal/testkit/releasekit#OwnKey`
+- `internal/testkit/releasekit#Pin`
+- `internal/testkit/releasekit#Plugin`
+- `internal/testkit/releasekit#Release`
+- `internal/testkit/releasekit#Hold`
+- `internal/testkit/releasekit#RecordPlugin`
+- `internal/testkit/releasekit#ProbedCommit`
 
 **After:**
 - `2-listener-reports-and-pushes`

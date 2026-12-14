@@ -10,3 +10,24 @@ Reads:
 - `internal/farmwire/pairing.go` lines 16-60: Start script constants: modes, mode flags, probe exit codes
 - `internal/farmwire/doc.go` lines 105-165: Update, Release, Frozen messages and Start script sections
 - `internal/lymdirs/dirs.go` lines 520-560: The farm install directory's file and directory names
+
+## Batch 02-listener-reports-and-pushes, attempt 1
+
+A listener pushes only to a farm whose Hello sets Releases; markDown sets Down before the push, and only a new connection clears it,
+so a farm that stores a pushed release without restarting must close the connection.
+The listener records its refusal and other-pin causes before it sends ReleaseHeld.
+setReleaseDown with an empty cause falls back to heldFarm.pinDown, so an offer never clears the other-pin cause.
+Added lymrelease.StoreKey (not a card target): releasekit.OwnKey writes the key through it, as PATTERN-test-stand-ins requires.
+releasekit's default machine records no plugin, so an offered release naming the installed lym reads as already installed and draws no fetch.
+A fake farm's conn.Receive has no deadline: a row awaiting a frame that never comes hangs for the whole test binary timeout.
+TestTheInstalledPluginsRecordingMatchesClaudeCode (tier3) was compiled but never run, so claude plugin install with no login is still unverified.
+
+signature change: plan:internal/farmlisten_test#receivePush: (t *testing.T, conn *farmwire.Conn) (farmwire.ReleaseHeld, []byte, []byte) -> (t *testing.T, conn *farmwire.Conn, afterPlugin func()) (farmwire.ReleaseHeld, []byte, []byte) (a push without lym has no last frame, so the row must stop the listener once the plugin tar is whole)
+
+Reads:
+- `internal/farmlisten/update.go`: update, report, repin, heldRelease, buildCause, farmRefusedCause, markDown and the push senders
+- `internal/farmlisten/update_test.go`: greetAs, receiveMessage, receiveBinary, receivePush and the listener's release rows
+- `internal/testkit/releasekit/releasekit.go`: Signer, Machine, OwnKey, Pin, Plugin, Release, Hold, RecordPlugin and ProbedCommit
+- `internal/farmserve/update_integration_linux_test.go` lines 60-200: releaseMachine, holding, startUpdatingFarm, serveUpdatingFarm, joinHub, farmOf and checkInstalled
+- `internal/farmlisten/accept.go` lines 60-240: heldFarm, serve, control's frame switch and greet
+- `internal/farmwire/messages.go` lines 60-200: release frame types, Hello's release fields, ReleaseRefusal, ReleaseHeld, ReleasePush and Repin

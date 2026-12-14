@@ -1,16 +1,16 @@
 {
   "runGuid": "60ae0dd5a9d4ccee573c48bc4949ead0",
   "planRecordsCommit": "60aaea8b1113015ba0a8f7b97820e0625d442340",
-  "planFingerprint": "c5c573994bbe8f7de0c3d0e93a9fb684ac64b4463d9c9bd823597255f0181e28",
+  "planFingerprint": "a0e2b213378d2a4f6791251a4b4940667b90e0b048a15abc35b6e3830dcf9ace",
   "planFileHashes": {
     "00-overview.md": "b8724cb73781cfb2fbf173f81321293b945cb4f8dc67478774c2db1e2417497e",
     "01-release-wire-names.md": "8adcb5211024eecdcd2d94cd008558f54fc491aa3aecb58a39f68f4efbe5945e",
-    "02-listener-reports-and-pushes.md": "88e530fc68ec492dbe6d1623eedf257c54b2c5be6d01a68c786d3f9162dd070c",
-    "03-farm-pin-and-records.md": "dd1c0f6fecf94be3cdaf07066dff83204e44002767528a8947e2a338de74980b",
-    "04-farm-takes-pushed-release.md": "1f70d93c2a2a8ec1172cf11458540dfc8afa80e4ce2aff81790e2e1704c5a12d",
-    "05-farm-offers-release.md": "bc41baae5aa953df4be58fc3831d902c69456d46a622b28b866919244bc9441b",
-    "06-start-script-keeps-release.md": "74abb042a1330a4b5621e650367c7177407ffa2b78f2c1746e3d053fc725d34e",
-    "07-repin-from-start.md": "3172872dcfd2613850fca77f3390a176579998d5591475b4dd30cce588ee395b",
+    "02-listener-reports-and-pushes.md": "d0cfebbe366901341b80e2ce01b0abc02b33c4de8d68584776aa582cb50d62e1",
+    "03-farm-pin-and-records.md": "a07189de96b5720bb2252832b5cfe44f2ad66fa90892dd0849fa2533161fb26f",
+    "04-farm-takes-pushed-release.md": "fa48c6980b2a6da64f079ed549b2200919a48086421f5ebdbf970f97e7249eba",
+    "05-farm-offers-release.md": "70930f102a42435ece659aefee4223aa19b1d58d0d3961d55af3dc8edf61dfca",
+    "06-start-script-keeps-release.md": "f34db4e431dd2fa3168f4badea2b8e43564ee68db69440d592abe1fd68c9cb07",
+    "07-repin-from-start.md": "1ad5bbadcb987a671184703078676f7850bc803207ef46923ec8835de1a2ad16",
     "08-release-docs-and-pattern.md": "e98181330f8001513635f572a87e8870a6529e3468f86551f6c8095f2af64c6c"
   },
   "planOverviewFrameHash": "1aa7c018ec8d0bce3a7418f27e7c72b4de85c1576bd0509de639a707eded505c",
@@ -340,6 +340,47 @@
       "cardShas": [
         "2d8643c9b57769c34e33e6d0ed68d2bdcfdad6d0"
       ]
+    },
+    "2": {
+      "slug": "listener-reports-and-pushes",
+      "cards": [
+        "02-listener-reports-and-pushes"
+      ],
+      "cardHashes": {
+        "02-listener-reports-and-pushes": "d0cfebbe366901341b80e2ce01b0abc02b33c4de8d68584776aa582cb50d62e1"
+      },
+      "startSha": "2d8643c9b57769c34e33e6d0ed68d2bdcfdad6d0",
+      "kind": "strand",
+      "spawnedAt": "2026-12-14T18:12:24Z",
+      "begunAt": "2026-12-14T18:12:24Z",
+      "endedAt": "2026-12-14T18:53:25Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "02-listener-reports-and-pushes",
+        "status": "done",
+        "head_sha": "deaa4364052ba641ac38cd50100a355b18363ced",
+        "deviations": [
+          "internal/farmlisten/accept.go",
+          "internal/farmlisten/release.go",
+          "internal/farmlisten/update.go",
+          "internal/farmlisten/update_test.go",
+          "internal/farmserve/update_integration_linux_test.go",
+          "internal/lymrelease/key.go",
+          "internal/testkit/releasekit/releasekit.go"
+        ],
+        "signature_changes": [
+          {
+            "target": "plan:internal/farmlisten_test#receivePush",
+            "declared": "(t *testing.T, conn *farmwire.Conn) (farmwire.ReleaseHeld, []byte, []byte)",
+            "built": "(t *testing.T, conn *farmwire.Conn, afterPlugin func()) (farmwire.ReleaseHeld, []byte, []byte)",
+            "reason": "a push without lym has no last frame, so the row must stop the listener once the plugin tar is whole"
+          }
+        ]
+      },
+      "cardShas": [
+        "deaa4364052ba641ac38cd50100a355b18363ced"
+      ]
     }
   },
   "attempts": [
@@ -352,10 +393,21 @@
       "strandName": "ly:farm-release-swap:weaver",
       "outcome": "done",
       "beganAt": "2026-12-14T18:08:37Z"
+    },
+    {
+      "batch": 2,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/farm-release-swap/_lym/weaver/reports/02-listener-reports-and-pushes-a1.yaml",
+      "strandGuid": "7570e8048646a6add9c1bd2eb8fe8419",
+      "strandName": "ly:farm-release-swap:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-14T18:12:24Z"
     }
   ],
   "batchEnds": {
-    "1": "2d8643c9b57769c34e33e6d0ed68d2bdcfdad6d0"
+    "1": "2d8643c9b57769c34e33e6d0ed68d2bdcfdad6d0",
+    "2": "deaa4364052ba641ac38cd50100a355b18363ced"
   },
-  "lastEnd": "2d8643c9b57769c34e33e6d0ed68d2bdcfdad6d0"
+  "lastEnd": "deaa4364052ba641ac38cd50100a355b18363ced"
 }

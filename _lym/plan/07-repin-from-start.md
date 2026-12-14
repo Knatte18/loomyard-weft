@@ -11,7 +11,7 @@
 - `internal/gatecli#farmStartCmd`
 - `internal/gatecli#runFarmStart` -> `func runFarmStart(ctx context.Context, out io.Writer, repin bool) int`
 - `internal/farmlisten_test#TestSocket_TentedPeer`
-- `plan:internal/farmlisten_test#TestAListenerReportsItsReleaseAndPushesOnlyAVerifiedNewerOne`
+- `internal/farmlisten_test#TestAListenerReportsItsReleaseAndPushesOnlyAVerifiedNewerOne`
 
 **Extends:**
 - `internal/farmlisten/doc.go`
@@ -21,7 +21,7 @@
 - `internal/gatecli#farmPaths`
 - `internal/gatecli#farmStartFromHost`
 - `internal/gatecli/doc.go`
-- `plan:internal/farmlisten#hub.report`
+- `internal/farmlisten#hub.report`
 - `internal/farmwire#FrameRepin`
 - `internal/farmwire#Repin`
 

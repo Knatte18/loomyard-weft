@@ -21,9 +21,9 @@
 - `internal/farmwire#RefuseReleaseMode`
 - `internal/farmwire#RefusePreviousFlag`
 - `internal/lymdirs#FarmPreviousReleaseDirName`
-- `plan:internal/testkit/releasekit#Signer`
-- `plan:internal/testkit/releasekit#Release`
-- `plan:internal/testkit/releasekit#Plugin`
+- `internal/testkit/releasekit#Signer`
+- `internal/testkit/releasekit#Release`
+- `internal/testkit/releasekit#Plugin`
 
 **After:**
 - `3-farm-pin-and-records`

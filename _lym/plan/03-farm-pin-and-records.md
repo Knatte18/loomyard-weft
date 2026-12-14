@@ -44,9 +44,9 @@
 - `internal/farmwire#FrameReleaseHeld`
 - `internal/farmwire#FrameRepin`
 - `internal/lymdirs#FarmPreviousReleaseDirName`
-- `plan:internal/testkit/releasekit#Signer`
-- `plan:internal/testkit/releasekit#Release`
-- `plan:internal/testkit/releasekit#Plugin`
+- `internal/testkit/releasekit#Signer`
+- `internal/testkit/releasekit#Release`
+- `internal/testkit/releasekit#Plugin`
 
 **After:**
 - `2-listener-reports-and-pushes`

@@ -1,0 +1,32 @@
+status: OK
+head_sha: deaa4364052ba641ac38cd50100a355b18363ced
+signature_changes:
+  - target: "plan:internal/farmlisten_test#receivePush"
+    declared: "(t *testing.T, conn *farmwire.Conn) (farmwire.ReleaseHeld, []byte, []byte)"
+    built: "(t *testing.T, conn *farmwire.Conn, afterPlugin func()) (farmwire.ReleaseHeld, []byte, []byte)"
+    reason: "a push without lym has no last frame, so the row must stop the listener once the plugin tar is whole"
+journal: |
+  A listener pushes only to a farm whose Hello sets Releases; markDown sets Down before the push, and only a new connection clears it,
+  so a farm that stores a pushed release without restarting must close the connection.
+  The listener records its refusal and other-pin causes before it sends ReleaseHeld.
+  setReleaseDown with an empty cause falls back to heldFarm.pinDown, so an offer never clears the other-pin cause.
+  Added lymrelease.StoreKey (not a card target): releasekit.OwnKey writes the key through it, as PATTERN-test-stand-ins requires.
+  releasekit's default machine records no plugin, so an offered release naming the installed lym reads as already installed and draws no fetch.
+  A fake farm's conn.Receive has no deadline: a row awaiting a frame that never comes hangs for the whole test binary timeout.
+  TestTheInstalledPluginsRecordingMatchesClaudeCode (tier3) was compiled but never run, so claude plugin install with no login is still unverified.
+reads:
+  - path: "internal/farmlisten/update.go"
+    holds: "update, report, repin, heldRelease, buildCause, farmRefusedCause, markDown and the push senders"
+  - path: "internal/farmlisten/update_test.go"
+    holds: "greetAs, receiveMessage, receiveBinary, receivePush and the listener's release rows"
+  - path: "internal/testkit/releasekit/releasekit.go"
+    holds: "Signer, Machine, OwnKey, Pin, Plugin, Release, Hold, RecordPlugin and ProbedCommit"
+  - path: "internal/farmserve/update_integration_linux_test.go"
+    lines: "60-200"
+    holds: "releaseMachine, holding, startUpdatingFarm, serveUpdatingFarm, joinHub, farmOf and checkInstalled"
+  - path: "internal/farmlisten/accept.go"
+    lines: "60-240"
+    holds: "heldFarm, serve, control's frame switch and greet"
+  - path: "internal/farmwire/messages.go"
+    lines: "60-200"
+    holds: "release frame types, Hello's release fields, ReleaseRefusal, ReleaseHeld, ReleasePush and Repin"

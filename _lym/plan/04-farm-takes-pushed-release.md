@@ -48,12 +48,12 @@
 - `internal/farmwire#ReleasePush`
 - `internal/farmwire#FrameReleasePush`
 - `internal/farmwire#FrameReleasePushChunk`
-- `plan:internal/testkit/releasekit#Release`
-- `plan:internal/testkit/releasekit#Hold`
-- `plan:internal/testkit/releasekit#Machine`
-- `plan:internal/testkit/releasekit#Signer`
-- `plan:internal/testkit/releasekit#Pin`
-- `plan:internal/testkit/releasekit#Plugin`
+- `internal/testkit/releasekit#Release`
+- `internal/testkit/releasekit#Hold`
+- `internal/testkit/releasekit#Machine`
+- `internal/testkit/releasekit#Signer`
+- `internal/testkit/releasekit#Pin`
+- `internal/testkit/releasekit#Plugin`
 - `plan:internal/farmserve#newReleaseStore`
 
 **After:**
