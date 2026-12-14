@@ -1,7 +1,19 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T16:25:23Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T16:28:58Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## rust-gate-plan-glyphs
+
+- 12-14 16:28 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-14 16:21 run-start by ly:DOBBY: started the run's first pass
+- 12-14 16:20 run-start by ly:DOBBY: started the run's first pass
+- 12-14 13:58 board-write by ly:orch: changed T1 rust-gate-plan-glyphs: released, status draft → none, because operator 2026-12-14: Rust scoping runs locally now, after rust-gate-scope-narrowing
+- 12-14 13:58 board-write by ly:orch: changed T1 rust-gate-plan-glyphs: depends_on, handle E3 → T1, kind note → task, status none → draft
+- 12-14 13:11 board-write by ly:orch: changed E3 rust-gate-plan-glyphs: body
+- 12-14 13:11 board-write by ly:orch: changed E3 rust-gate-plan-glyphs: body, depends_on
+- 12-14 12:04 board-write by ly:orch: changed E3 rust-gate-plan-glyphs: depends_on
+- 12-14 12:03 board-write by ly:orch: created E3 rust-gate-plan-glyphs (note)
 
 ## U1 release-trust-hand-steps
 
@@ -37,17 +49,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 16:22 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling F6: accept the split A5 coverage (landingshed TestReadPullRequestFacts over records pullrequest.WriteRecord writes, plus hubview TestInboxPanel); PATTERN-github-auth bars a test-support writer serving viewcli, so viewcli's readPullRequest glue stays untested and a board note follows up. Continue, not accept: the round's judge verdict is CONTINUE on gating MEDIUM design findings F2, F3 and F5, whose fixes (several fixed differently) no reviewer has yet checked; F1 is verified closed.
 - 12-14 15:33 run-start by ly:DOBBY: started the run's first pass
 - 12-14 15:33 run-start by ly:DOBBY: started the run's first pass
-
-## rust-gate-plan-glyphs
-
-- 12-14 16:21 run-start by ly:DOBBY: started the run's first pass
-- 12-14 16:20 run-start by ly:DOBBY: started the run's first pass
-- 12-14 13:58 board-write by ly:orch: changed T1 rust-gate-plan-glyphs: released, status draft → none, because operator 2026-12-14: Rust scoping runs locally now, after rust-gate-scope-narrowing
-- 12-14 13:58 board-write by ly:orch: changed T1 rust-gate-plan-glyphs: depends_on, handle E3 → T1, kind note → task, status none → draft
-- 12-14 13:11 board-write by ly:orch: changed E3 rust-gate-plan-glyphs: body
-- 12-14 13:11 board-write by ly:orch: changed E3 rust-gate-plan-glyphs: body, depends_on
-- 12-14 12:04 board-write by ly:orch: changed E3 rust-gate-plan-glyphs: depends_on
-- 12-14 12:03 board-write by ly:orch: created E3 rust-gate-plan-glyphs (note)
 
 ## rust-gate-scope-narrowing
 
@@ -817,9 +818,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 16:45 landing by ly:DOBBY: tent-git-writes-via-broker: the motif run landed and left its entry a Sketch, which runs only once promoted; lym board get tent-git-writes-via-broker shows it
 - 12-13 16:45 board-write by operator: changed S1 tent-git-writes-via-broker: handle T2 → S1, kind task → note, labels, recipe motif → none, status running · Discussion-Bouncer → none
 - 12-13 16:45 board-write by operator: changed T2 tent-git-writes-via-broker: discussed, record_body_sha256
-- 12-13 16:26 settle by arbiter: driver restep at awaiting of Discussion-Bouncer: arbiter resume
-- 12-13 16:26 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-1
-- 12-13 16:25 settle by arbiter: circling continue: Discussion-Bouncer round 3, its segment's extra round past the hard cap granted
 
 ## triage-lone-note-at-once
 
