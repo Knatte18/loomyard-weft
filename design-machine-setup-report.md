@@ -1,6 +1,6 @@
 # Add lym machine setup reporting what this machine lacks for lym and its hubs
 
-`machine-setup-report` · Task · feature, cli, gate, git, pattern · running · Code-Burler-Review
+`machine-setup-report` · Task · feature, cli, gate, git, pattern · running · Code-Burler-Fix
 
 Decision record: [Sketch](decision-machine-setup-report.md)
 
