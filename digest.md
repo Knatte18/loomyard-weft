@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T11:25:27Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T11:26:17Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## machine-setup-helper
@@ -762,6 +762,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-14 11:26 board-write by operator: changed T7 tent-git-grants-drop: depends_on; changed T2 tent-prime-claude-settings-read: depends_on; changed T1 fabric-pull-spins-after-rev-list: depends_on; changed T8 machine-setup-helper: depends_on; removed T6 tent-git-shim-broker; removed U1 kwinplace-retile-trial
 - 12-14 11:19 settle by ly:triage: the triage agent settled its line: tasks made: `gate-runs-view` (`gate-runs-view`); notes skipped: none; notes waiting: none; notes gone: none, because Made gate-runs-view (T11) a draft motif task, profile light, because which view holds the section (the board viewer or the unbuilt hub view of docs/design/gui) needs a Discussion before any code; I added that question to its body.
 - 12-14 11:19 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 - 12-14 11:18 settle by ly:triage: the triage agent settled its line: tasks made: `farm-two-machine-builds` (`farm-two-machine-builds`); notes skipped: none; notes waiting: none; notes gone: none, because Made farm-two-machine-builds a draft motif task, profile light: the note names two designs (serve callers of several builds, or keep one build every caller accepts), so it needs a Discussion before any code.
