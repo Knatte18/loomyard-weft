@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T15:44:36Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T15:44:47Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## review-misses-later-ruling
+
+- 12-14 15:44 landing by ly:DOBBY: review-misses-later-ruling: landed as 59fcc9cf1fd9
+- 12-14 14:51 run-start by ly:DOBBY: started the run's first pass
+- 12-14 11:49 board-write by ly:orch: changed T17 review-misses-later-ruling: released, status draft → none, because triage agent made it from note review-misses-later-ruling; waits on the open burler and loom tasks
+- 12-14 11:49 board-write by ly:orch: changed T17 review-misses-later-ruling: depends_on
+- 12-14 11:48 board-write by ly:triage: changed T17 review-misses-later-ruling: handle B6 → T17, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: B6 is the only note of the triage line; one note becomes one darn task with profile light
 
 ## hub-view-frame
 
@@ -172,13 +180,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 11:49 board-write by ly:orch: changed T14 dependency-await-board-lock: released, status draft → none, because triage agent made it from notes dependency-await-board-lock; waits on open released tasks sharing its module labels
 - 12-14 11:49 board-write by ly:orch: changed T14 dependency-await-board-lock: depends_on
 - 12-14 11:48 board-write by ly:triage: changed T14 dependency-await-board-lock: handle B2 → T14, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: dependency-await-board-lock alone, since its fix is in the Dependency-Await row of internal/loomshed
-
-## review-misses-later-ruling
-
-- 12-14 14:51 run-start by ly:DOBBY: started the run's first pass
-- 12-14 11:49 board-write by ly:orch: changed T17 review-misses-later-ruling: released, status draft → none, because triage agent made it from note review-misses-later-ruling; waits on the open burler and loom tasks
-- 12-14 11:49 board-write by ly:orch: changed T17 review-misses-later-ruling: depends_on
-- 12-14 11:48 board-write by ly:triage: changed T17 review-misses-later-ruling: handle B6 → T17, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: B6 is the only note of the triage line; one note becomes one darn task with profile light
 
 ## scoped-gates-miss-breaks
 
