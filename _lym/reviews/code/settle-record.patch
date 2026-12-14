@@ -1,0 +1,238 @@
+diff --git a/internal/loomcli/aheadwiring.go b/internal/loomcli/aheadwiring.go
+index e874e66ec..45e1f42c7 100644
+--- a/internal/loomcli/aheadwiring.go
++++ b/internal/loomcli/aheadwiring.go
+@@ -16,6 +16,7 @@ import (
+ 	"path/filepath"
+ 	"slices"
+ 	"strings"
++	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/boardengine"
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+@@ -137,8 +138,15 @@ func recordAheadAlignEntries(l *lymcwd.Location, entries []loomshed.RealignEntry
+ 	return refusal.Error, nil
+ }
+ 
++// aheadOfPushAttempts is how many times the plan-ahead mark's write is made while a held board lock defers its push.
++const aheadOfPushAttempts = 4
++
++// aheadOfPushRetryWait is how long the plan-ahead mark's board write waits before it is made again after a deferred push.
++const aheadOfPushRetryWait = 10 * time.Second
++
+ // aheadOfSetter returns the seam that writes the plan-ahead mark of the board entry of the run at l; nil clears it.
+ // A clear for a run with no board entry writes nothing and is no error.
++// A write whose push a held board lock deferred is made again after a wait, a bounded number of times.
+ func aheadOfSetter(l *lymcwd.Location) func(slugs []string) error {
+ 	return func(slugs []string) error {
+ 		board, err := boardengine.OpenHub(l.HubPath)
+@@ -156,7 +164,24 @@ func aheadOfSetter(l *lymcwd.Location) func(slugs []string) error {
+ 				return nil
+ 			}
+ 		}
+-		return board.SetAheadOf(slug, slugs)
++		return writeThroughDeferredPush(func() error { return board.SetAheadOf(slug, slugs) }, time.Sleep)
++	}
++}
++
++// writeThroughDeferredPush makes write, and makes it again after sleep while a held board lock defers its push.
++// A push defers while another board write or pull holds the board write lock, and that hold passes by itself.
++// It also defers while a file the replay touches holds an uncommitted change.
++// A write made again commits nothing new and pushes the commit that stands.
++// It makes at most aheadOfPushAttempts writes and returns the last one's error;
++// that error wraps boardengine.ErrPushDeferred when every push stayed deferred.
++// No cancel ends the waits, so a cancelled run can still wait aheadOfPushRetryWait before each further write.
++func writeThroughDeferredPush(write func() error, sleep func(time.Duration)) error {
++	for attempt := 1; ; attempt++ {
++		err := write()
++		if attempt == aheadOfPushAttempts || !errors.Is(err, boardengine.ErrPushDeferred) {
++			return err
++		}
++		sleep(aheadOfPushRetryWait)
+ 	}
+ }
+ 
+diff --git a/internal/loomcli/aheadwiring_test.go b/internal/loomcli/aheadwiring_test.go
+index 1f3f34570..e7fc8c98e 100644
+--- a/internal/loomcli/aheadwiring_test.go
++++ b/internal/loomcli/aheadwiring_test.go
+@@ -1,10 +1,15 @@
+-// aheadwiring_test.go covers the plan-ahead rows' deps that read plain files.
++// aheadwiring_test.go covers the plan-ahead rows' deps that read plain files,
++// and the retry of the plan-ahead mark's write.
+ 
+ package loomcli
+ 
+ import (
++	"errors"
++	"fmt"
+ 	"testing"
++	"time"
+ 
++	"github.com/Knatte18/loomyard/internal/boardengine"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/shedengine"
+ 	"github.com/Knatte18/loomyard/internal/shedrun"
+@@ -34,3 +39,52 @@ func TestDependencyAwaitDeps_StuckCount(t *testing.T) {
+ 		t.Errorf("StuckCount() = %d, %v; want 4", got, err)
+ 	}
+ }
++
++// TestWriteThroughDeferredPush covers the plan-ahead mark's write while a held board lock defers its push:
++// it is made again after a wait until the push lands or the attempts run out, and any other result ends it at once.
++func TestWriteThroughDeferredPush(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	deferred := fmt.Errorf("%w: run `lym board sync`, then re-run the verb", boardengine.ErrPushDeferred)
++	other := errors.New("board: open the board")
++	tests := []struct {
++		name string
++		// results are the errors the writes return in turn; the last repeats.
++		results    []error
++		wantWrites int
++		wantErr    error
++	}{
++		{name: "PushLands", results: []error{nil}, wantWrites: 1},
++		{name: "DeferredThenLands", results: []error{deferred, deferred, nil}, wantWrites: 3},
++		{name: "DeferredEveryAttempt", results: []error{deferred}, wantWrites: 4, wantErr: boardengine.ErrPushDeferred},
++		{name: "OtherFailure", results: []error{other}, wantWrites: 1, wantErr: other},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			writes := 0
++			var waits []time.Duration
++			write := func() error {
++				writes++
++				return tt.results[min(writes, len(tt.results))-1]
++			}
++
++			err := writeThroughDeferredPush(write, func(wait time.Duration) { waits = append(waits, wait) })
++
++			if (tt.wantErr == nil) != (err == nil) || (tt.wantErr != nil && !errors.Is(err, tt.wantErr)) {
++				t.Errorf("writeThroughDeferredPush() error = %v; want %v", err, tt.wantErr)
++			}
++			if writes != tt.wantWrites {
++				t.Errorf("writeThroughDeferredPush() made %d writes; want %d", writes, tt.wantWrites)
++			}
++			if len(waits) != tt.wantWrites-1 {
++				t.Errorf("writeThroughDeferredPush() waited %d times; want %d", len(waits), tt.wantWrites-1)
++			}
++			for _, wait := range waits {
++				if wait != 10*time.Second {
++					t.Errorf("writeThroughDeferredPush() waited %v; want 10s", wait)
++				}
++			}
++		})
++	}
++}
+diff --git a/internal/loomcli/readsfamily_ahead_test.go b/internal/loomcli/readsfamily_ahead_test.go
+index cbf63e4b2..f3dd0703c 100644
+--- a/internal/loomcli/readsfamily_ahead_test.go
++++ b/internal/loomcli/readsfamily_ahead_test.go
+@@ -16,6 +16,7 @@ import (
+ 
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/gitkit"
++	"github.com/Knatte18/loomyard/internal/gitrepo"
+ 	"github.com/Knatte18/loomyard/internal/hubforge"
+ 	"github.com/Knatte18/loomyard/internal/loomengine"
+ 	"github.com/Knatte18/loomyard/internal/loomshed"
+@@ -117,7 +118,8 @@ func readsAheadAlignStep(t *testing.T) {
+ // An entry with no recipe field is judged by the board's default recipe.
+ // A dependency's snapshot holds the decision record and the plan its records branch committed,
+ // and a slug with no records branch is unreadable.
+-// The mark lands on the run's own board entry in one commit, and setting it again commits nothing.
++// The mark lands on the run's own board entry in one commit.
++// Setting it again commits nothing and pushes a commit the board holds ahead of origin.
+ // Clearing the mark of a run with no board entry is no error.
+ // The substeps share the hub's board in order.
+ func readsAheadCheckStep(t *testing.T, h *hubforge.Hub) {
+@@ -249,6 +251,8 @@ func readsAheadCheckStep(t *testing.T, h *hubforge.Hub) {
+ 		if want := "board: ahead_of of " + caller; subject != want {
+ 			t.Errorf("board HEAD subject = %q; want %q", subject, want)
+ 		}
++		// The empty commit stands for one whose push a held board lock deferred.
++		gitkit.Git(t, h.BoardDir(), "commit", "--allow-empty", "-m", "test: a standing commit")
+ 		head := gitkit.RevParse(t, h.BoardDir(), "HEAD")
+ 		if err := deps.SetAheadOf([]string{dependency}); err != nil {
+ 			t.Fatalf("SetAheadOf(same list) error = %v", err)
+@@ -256,6 +260,9 @@ func readsAheadCheckStep(t *testing.T, h *hubforge.Hub) {
+ 		if after := gitkit.RevParse(t, h.BoardDir(), "HEAD"); after != head {
+ 			t.Errorf("board HEAD = %s after an unchanged mark; want it still at %s", after, head)
+ 		}
++		if unpushed, err := gitrepo.New(h.BoardDir()).HasUnpushed(); err != nil || unpushed {
++			t.Errorf("HasUnpushed() = %v, %v after an unchanged mark; want the standing commit pushed", unpushed, err)
++		}
+ 		noEntry := aheadOfSetter(&lymcwd.Location{HubPath: h.Path, WorktreeName: "no-such-entry"})
+ 		if err := noEntry(nil); err != nil {
+ 			t.Errorf("clearing the mark of a run with no board entry = %v; want nil", err)
+diff --git a/internal/shedengine/transient.go b/internal/shedengine/transient.go
+index 67564af21..a3eced8c4 100644
+--- a/internal/shedengine/transient.go
++++ b/internal/shedengine/transient.go
+@@ -29,6 +29,9 @@ const (
+ 	// TransientBoardClaim is a board claim committed locally whose push origin refused over a moved ref.
+ 	// A sync of the board and a re-step can clear it; an entry another machine owns never qualifies.
+ 	TransientBoardClaim TransientClass = "board-claim"
++	// TransientBoardPush is a board write committed locally whose push a held board lock deferred past its retries.
++	// The lock passes by itself, and a re-step's next board write pushes the commit that stands.
++	TransientBoardPush TransientClass = "board-push"
+ 	// TransientStrandLost is an agent whose strand can take no keys: reed does not track it or its pane is gone.
+ 	TransientStrandLost TransientClass = "strand-lost"
+ 	// TransientFixerFork is a fixer the run's agent asked for whose spawn failed.
+diff --git a/internal/shedtransient/doc.go b/internal/shedtransient/doc.go
+index 6daed3124..e0b8c53ee 100644
+--- a/internal/shedtransient/doc.go
++++ b/internal/shedtransient/doc.go
+@@ -12,6 +12,7 @@
+ //
+ // Some failures are read from the named error their own package raises, never from the error's text.
+ // They are a never-ready agent start, a lost strand, a fixer whose spawn failed and a refused board claim push.
++// A board write whose push a held board lock deferred past its retries is read the same way.
+ // An agent death in an API-error stall is read the same way.
+ //
+ // Import allowlist: stdlib, shedengine, shuttleengine, websterengine, boardengine, gitexec, githubclient and proc.
+diff --git a/internal/shedtransient/shedtransient.go b/internal/shedtransient/shedtransient.go
+index afeb1912b..78c3aed26 100644
+--- a/internal/shedtransient/shedtransient.go
++++ b/internal/shedtransient/shedtransient.go
+@@ -26,7 +26,8 @@ const spawnRefusalWindow = 2 * time.Minute
+ // The seam such a fixer starts through marks the same error as a never-ready start.
+ // For every other error a mark already on err wins, so a class set closer to the failure is never overridden.
+ // Otherwise err is matched in this order:
+-//   - a never-ready agent start, a lost strand, a refused board claim push or an agent death in an API-error stall;
++//   - a never-ready agent start, a lost strand, a refused board claim push, a board push a held lock deferred,
++//     or an agent death in an API-error stall;
+ //   - a spawn the host refused for EAGAIN, or an agent death within spawnRefusalWindow of one seen in this process;
+ //   - a git transport failure;
+ //   - a transient GitHub API failure.
+@@ -50,6 +51,8 @@ func Class(err error) shedengine.TransientClass {
+ 		return shedengine.TransientStrandLost
+ 	case errors.Is(err, boardengine.ErrClaimPushRefused):
+ 		return shedengine.TransientBoardClaim
++	case errors.Is(err, boardengine.ErrPushDeferred):
++		return shedengine.TransientBoardPush
+ 	case errors.Is(err, shuttleengine.ErrAgentDiedOnAPIError):
+ 		return shedengine.TransientAgentAPIError
+ 	case proc.IsSpawnAgain(err), errors.Is(err, shuttleengine.ErrAgentDied) && spawnRefusedRecently(time.Now()):
+diff --git a/internal/shedtransient/shedtransient_test.go b/internal/shedtransient/shedtransient_test.go
+index 127d2e4c0..60d7d2df5 100644
+--- a/internal/shedtransient/shedtransient_test.go
++++ b/internal/shedtransient/shedtransient_test.go
+@@ -48,6 +48,7 @@ func TestClassAndMark(t *testing.T) {
+ 	fixerFork := fmt.Errorf("webster: fix-verify: %w", websterengine.ErrFixerFork)
+ 	claimRefused := fmt.Errorf("battencli: claim the board entry: %w", boardengine.ErrClaimPushRefused)
+ 	claimUnreachable := fmt.Errorf("battencli: claim the board entry: %w", boardengine.ErrOwnerOriginUnreachable)
++	pushDeferred := fmt.Errorf("loomshed: Dependency-Await: clear the plan-ahead mark: %w", fmt.Errorf("%w: run `lym board sync`, then re-run the verb", boardengine.ErrPushDeferred))
+ 
+ 	tests := []struct {
+ 		name string
+@@ -64,6 +65,7 @@ func TestClassAndMark(t *testing.T) {
+ 		{name: "fixer spawn the start seam marked", err: shedengine.MarkTransient(shedengine.TransientAgentStart, fixerFork), want: shedengine.TransientFixerFork},
+ 		{name: "board claim push refused", err: claimRefused, want: shedengine.TransientBoardClaim},
+ 		{name: "board claim with origin unreachable is no claim refusal", err: claimUnreachable},
++		{name: "board push a held lock deferred", err: pushDeferred, want: shedengine.TransientBoardPush},
+ 		{name: "git transport", err: transport, want: shedengine.TransientGitTransport},
+ 		{name: "rejected push", err: rejected},
+ 		{name: "github 503", err: ghError(http.StatusServiceUnavailable), want: shedengine.TransientGitHubAPI},
