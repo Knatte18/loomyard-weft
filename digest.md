@@ -1,30 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T14:53:44Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T14:53:58Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## T6 kwinplace-untiled-window-covers
-
-- 12-14 14:53 board-write by ly:triage: changed T6 kwinplace-untiled-window-covers: handle B1 → T6, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage: note B1 is a group of one, so it becomes its own draft darn task with profile light
-- 12-14 14:53 board-write by ly:orch: created B1 kwinplace-untiled-window-covers (note)
-
-## dependency-await-board-lock
-
-- 12-14 14:52 landing by ly:DOBBY: dependency-await-board-lock: landed as 9551180618a5
-- 12-14 14:17 run-start by ly:DOBBY: started the run's first pass
-- 12-14 11:49 board-write by ly:orch: changed T14 dependency-await-board-lock: released, status draft → none, because triage agent made it from notes dependency-await-board-lock; waits on open released tasks sharing its module labels
-- 12-14 11:49 board-write by ly:orch: changed T14 dependency-await-board-lock: depends_on
-- 12-14 11:48 board-write by ly:triage: changed T14 dependency-await-board-lock: handle B2 → T14, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: dependency-await-board-lock alone, since its fix is in the Dependency-Await row of internal/loomshed
-
-## review-misses-later-ruling
-
-- 12-14 14:51 run-start by ly:DOBBY: started the run's first pass
-- 12-14 11:49 board-write by ly:orch: changed T17 review-misses-later-ruling: released, status draft → none, because triage agent made it from note review-misses-later-ruling; waits on the open burler and loom tasks
-- 12-14 11:49 board-write by ly:orch: changed T17 review-misses-later-ruling: depends_on
-- 12-14 11:48 board-write by ly:triage: changed T17 review-misses-later-ruling: handle B6 → T17, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: B6 is the only note of the triage line; one note becomes one darn task with profile light
 
 ## farm-tier1-cmd-lym-oom
 
+- 12-14 14:53 settle by ly:AUTONOMY: mailed ly:orch the chase item with its orch instruction, because the orch verdict of the item's row
 - 12-14 14:43 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-14 14:43 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-14 14:23 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8085 to ly:farm-tier1-cmd-lym-oom:fixer, because the orch answered the forward of the question
@@ -50,6 +31,26 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 11:49 board-write by ly:orch: changed T13 farm-tier1-cmd-lym-oom: released, status draft → none, because triage agent made it from notes farm-tier1-cmd-lym-oom; waits on open released tasks sharing its module labels
 - 12-14 11:49 board-write by ly:orch: changed T13 farm-tier1-cmd-lym-oom: depends_on
 - 12-14 11:48 board-write by ly:triage: changed T13 farm-tier1-cmd-lym-oom: handle B4 → T13, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: farm-tier1-cmd-lym-oom alone, since its fix is the cmd/lym C# fixture compile or its farm memory limit, apart from the gate scoping bundle
+
+## T6 kwinplace-untiled-window-covers
+
+- 12-14 14:53 board-write by ly:triage: changed T6 kwinplace-untiled-window-covers: handle B1 → T6, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage: note B1 is a group of one, so it becomes its own draft darn task with profile light
+- 12-14 14:53 board-write by ly:orch: created B1 kwinplace-untiled-window-covers (note)
+
+## dependency-await-board-lock
+
+- 12-14 14:52 landing by ly:DOBBY: dependency-await-board-lock: landed as 9551180618a5
+- 12-14 14:17 run-start by ly:DOBBY: started the run's first pass
+- 12-14 11:49 board-write by ly:orch: changed T14 dependency-await-board-lock: released, status draft → none, because triage agent made it from notes dependency-await-board-lock; waits on open released tasks sharing its module labels
+- 12-14 11:49 board-write by ly:orch: changed T14 dependency-await-board-lock: depends_on
+- 12-14 11:48 board-write by ly:triage: changed T14 dependency-await-board-lock: handle B2 → T14, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: dependency-await-board-lock alone, since its fix is in the Dependency-Await row of internal/loomshed
+
+## review-misses-later-ruling
+
+- 12-14 14:51 run-start by ly:DOBBY: started the run's first pass
+- 12-14 11:49 board-write by ly:orch: changed T17 review-misses-later-ruling: released, status draft → none, because triage agent made it from note review-misses-later-ruling; waits on the open burler and loom tasks
+- 12-14 11:49 board-write by ly:orch: changed T17 review-misses-later-ruling: depends_on
+- 12-14 11:48 board-write by ly:triage: changed T17 review-misses-later-ruling: handle B6 → T17, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: B6 is the only note of the triage line; one note becomes one darn task with profile light
 
 ## followup-slug-over-limit
 
