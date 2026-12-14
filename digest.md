@@ -1,7 +1,25 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T14:10:39Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T14:10:44Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## farm-tier1-cmd-lym-oom
+
+- 12-14 14:10 settle by arbiter: circling continue: Code-Bouncer round 2, its segment's extra round past the hard cap granted, because Arbiter grants the segment's extra round: round 2's review (15:06) predates fixer commit 08b36acaa (15:08), which adds the Root-Cause trailer ruling arbiter-r1-4d1253 asks for, so F1 looks one review round short of closing. Ruling on F1: 08b36acaa's trailer meets arbiter-r1-4d1253; its wording, lym.test plus the Go link process as about 3.7 GB of the 4168-4209 MB tree that passed 4096 MB, is the correct reading of the ruling, since the two figures sum to 3678-3714 MB and do not pass 4096 MB by themselves; no further fixer work on F1.
+- 12-14 14:05 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-14 14:05 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-14 14:05 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F1: keep the two compile settings the record decision prescribes, accept that they do not bring the farm's cmd/lym tree under 4096 MB, and file the cause the kill lines name (lym.test itself at about 3 GB plus a Go link process) as a follow-up for raising gate.memory_quit_mb for cmd/lym or bounding that test memory; the fixer's one remaining F1 work is a new commit whose Root-Cause trailer names that cause in place of cf9a7794's processor-count claim.
+- 12-14 13:53 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8069 to ly:farm-tier1-cmd-lym-oom:darn, because the orch answered the forward of the question
+- 12-14 13:52 settle by ly:orch: decision add: No test seam: the farm-only dotnet memory excess, because The excess follows the farm host's processor count and memory; no test on the gate host fails on the merge base, and the changed test is the compile test itself.
+- 12-14 13:52 settle by ly:AUTONOMY: handed question #8069 on to ly:orch, because the answerer escalated: The asker wants a `No test seam` decision recorded with `lym loom decision add`, which is the run's parent's record to make, and neither the board entry nor the decision record grants it: the record's Scope, Decisions, Constraints and Acceptance criteria sections are empty, it has no `Added after Discussion` entry, and the run has no plan. The case is doubt, plus granting what the records do not state. For the orch: commit cf9a7794d in the run's worktree changes only `cmd/lym/csharpfixtures_integration_test.go`, adding `-maxcpucount:1` to the `dotnet build` call and `DOTNET_gcServer=0` to `runDotnet`'s environment. The asker's cause (the farm host's processor count and memory drive the excess, so no test fails on the merge base on the gate host) is its own account; I did not measure or verify it.
+- 12-14 13:52 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
+- 12-14 13:52 settle by ly:AUTONOMY: started an answerer for question #8069 from ly:farm-tier1-cmd-lym-oom:darn, because the answerer-start row gives lym the start at the run's level
+- 12-14 13:48 run-start by ly:DOBBY: started the run's first pass
+- 12-14 13:48 run-start by ly:DOBBY: started the run's first pass
+- 12-14 13:48 board-write by ly:orch: changed T13 farm-tier1-cmd-lym-oom: depends_on
+- 12-14 11:49 board-write by ly:orch: changed T13 farm-tier1-cmd-lym-oom: released, status draft → none, because triage agent made it from notes farm-tier1-cmd-lym-oom; waits on open released tasks sharing its module labels
+- 12-14 11:49 board-write by ly:orch: changed T13 farm-tier1-cmd-lym-oom: depends_on
+- 12-14 11:48 board-write by ly:triage: changed T13 farm-tier1-cmd-lym-oom: handle B4 → T13, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: farm-tier1-cmd-lym-oom alone, since its fix is the cmd/lym C# fixture compile or its farm memory limit, apart from the gate scoping bundle
 
 ## T20 creel-smoke-load-timeouts
 
@@ -30,23 +48,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-14 14:06 board-write by ly:triage: changed T19 farm-tier1-cmd-l-followup-4d1253: body, handle E2 → T19, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: note E2 (farm-tier1-cmd-l-followup-4d1253) as a group of one note becomes a draft darn task, profile light
 - 12-14 14:05 board-write by operator: created E2 farm-tier1-cmd-l-followup-4d1253 (note)
-
-## farm-tier1-cmd-lym-oom
-
-- 12-14 14:05 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-14 14:05 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-14 14:05 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F1: keep the two compile settings the record decision prescribes, accept that they do not bring the farm's cmd/lym tree under 4096 MB, and file the cause the kill lines name (lym.test itself at about 3 GB plus a Go link process) as a follow-up for raising gate.memory_quit_mb for cmd/lym or bounding that test memory; the fixer's one remaining F1 work is a new commit whose Root-Cause trailer names that cause in place of cf9a7794's processor-count claim.
-- 12-14 13:53 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8069 to ly:farm-tier1-cmd-lym-oom:darn, because the orch answered the forward of the question
-- 12-14 13:52 settle by ly:orch: decision add: No test seam: the farm-only dotnet memory excess, because The excess follows the farm host's processor count and memory; no test on the gate host fails on the merge base, and the changed test is the compile test itself.
-- 12-14 13:52 settle by ly:AUTONOMY: handed question #8069 on to ly:orch, because the answerer escalated: The asker wants a `No test seam` decision recorded with `lym loom decision add`, which is the run's parent's record to make, and neither the board entry nor the decision record grants it: the record's Scope, Decisions, Constraints and Acceptance criteria sections are empty, it has no `Added after Discussion` entry, and the run has no plan. The case is doubt, plus granting what the records do not state. For the orch: commit cf9a7794d in the run's worktree changes only `cmd/lym/csharpfixtures_integration_test.go`, adding `-maxcpucount:1` to the `dotnet build` call and `DOTNET_gcServer=0` to `runDotnet`'s environment. The asker's cause (the farm host's processor count and memory drive the excess, so no test fails on the merge base on the gate host) is its own account; I did not measure or verify it.
-- 12-14 13:52 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-14 13:52 settle by ly:AUTONOMY: started an answerer for question #8069 from ly:farm-tier1-cmd-lym-oom:darn, because the answerer-start row gives lym the start at the run's level
-- 12-14 13:48 run-start by ly:DOBBY: started the run's first pass
-- 12-14 13:48 run-start by ly:DOBBY: started the run's first pass
-- 12-14 13:48 board-write by ly:orch: changed T13 farm-tier1-cmd-lym-oom: depends_on
-- 12-14 11:49 board-write by ly:orch: changed T13 farm-tier1-cmd-lym-oom: released, status draft → none, because triage agent made it from notes farm-tier1-cmd-lym-oom; waits on open released tasks sharing its module labels
-- 12-14 11:49 board-write by ly:orch: changed T13 farm-tier1-cmd-lym-oom: depends_on
-- 12-14 11:48 board-write by ly:triage: changed T13 farm-tier1-cmd-lym-oom: handle B4 → T13, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: farm-tier1-cmd-lym-oom alone, since its fix is the cmd/lym C# fixture compile or its farm memory limit, apart from the gate scoping bundle
 
 ## tent-mail-to-own-orch
 
