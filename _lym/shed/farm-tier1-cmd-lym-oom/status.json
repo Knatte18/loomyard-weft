@@ -3,6 +3,7 @@
   "state": "blocked",
   "error": "landing stop: the fixer spent every attempt of Finalize and the landing gate still fails; log: /home/knatte/Code/loomyard-LYMHUB/farm-tier1-cmd-lym-oom/.lym/verify/verify-8.log; way forward: fix the failure on the task branch, then `lym loom resume`",
   "halt_kind": "fixer-spent",
+  "pending_by": "shed",
   "pause_requested": false,
   "activity": {
     "now": "Finalize",
