@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T13:58:09Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T13:58:11Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## R2 area-trial-lyt
+
+- 12-14 13:58 board-write by ly:orch: changed R2 area-trial-lyt: body
+- 12-14 08:55 board-write by ly:orch: changed R2 area-trial-lyt: depends_on
+- 12-13 15:45 board-write by ly:orch: changed R2 area-trial-lyt: depends_on
+- 12-13 14:52 board-write by ly:orch: changed R2 area-trial-lyt: body, parked
 
 ## P7 closed-area
 
@@ -397,12 +404,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## F3 farm-tier2-throttle-decisions
 
 - 12-14 10:49 board-write by ly:orch: removed F3 farm-tier2-throttle-decisions, because operator 2026-12-14: no more farm tier2 runs; the throttle keeps -p=2
-
-## R2 area-trial-lyt
-
-- 12-14 08:55 board-write by ly:orch: changed R2 area-trial-lyt: depends_on
-- 12-13 15:45 board-write by ly:orch: changed R2 area-trial-lyt: depends_on
-- 12-13 14:52 board-write by ly:orch: changed R2 area-trial-lyt: body, parked
 
 ## U2 hostgit-policy-approve
 
