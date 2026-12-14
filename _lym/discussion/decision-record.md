@@ -38,6 +38,12 @@ End with the cost per landed line of each arm and what darn's review bought for 
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-14): The plain arm's bench pairs, brief and gate calls
+
+Decision: (a) The writer creates the two bench pairs harness-cost-bench-plain-kwinplace and harness-cost-bench-plain-pusher with lym fabric add from its own worktree, resets each with git reset --hard to its input's parent commit (0cfa0a248, fca3d21eb), lets fabric's pusher push them as usual, and once the report's figures are taken removes each with lym fabric remove --force --remote <slug>. (b) The subagent's brief is the input's board body plus the writer's standing lines: the skills list, no cd and no gate calls. (c) At most six lym gate test ./internal/<pkg> calls in all, one per package a plain arm changed, run with env -C <bench worktree>, in the foreground, one at a time, no --tier, no repeats.
+
+Rationale: Bench worktrees by lym fabric add are the hub's route for benches, and their branches are lym's own and removed after. The standing lines match how a plain Claude session runs on this machine, with skills loaded, and no-gate is the body's no-gate-before-done. Six calls covers each package the two inputs touched.
+
 ## Constraints
 
 ## Auto-mode assumptions
