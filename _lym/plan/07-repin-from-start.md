@@ -3,7 +3,7 @@
 **Create:**
 - `plan:internal/farmlisten#MarkRepin` -> `func MarkRepin(paths Paths) error`
 - `plan:internal/farmlisten#AskRepin` -> `func AskRepin(ctx context.Context, paths Paths) error`
-- `plan:internal/farmlisten#hub.repin` -> `func (h *hub) repin()`
+- `plan:internal/farmlisten#hub.repinHeld` -> `func (h *hub) repinHeld()`
 - `plan:internal/gatecli#TestFarmStartRepinRefuses` -> `func TestFarmStartRepinRefuses(t *testing.T)`
 
 **Edit:**
@@ -22,6 +22,7 @@
 - `internal/gatecli#farmStartFromHost`
 - `internal/gatecli/doc.go`
 - `internal/farmlisten#hub.report`
+- `internal/farmlisten#hub.repin`
 - `internal/farmwire#FrameRepin`
 - `internal/farmwire#Repin`
 
@@ -50,9 +51,11 @@ A failed ask is reported as a refusal whose way forward is to run the same comma
 `AskRepin` dials the listener's unix socket and sends one `SocketMessage` of kind `farmwire.FrameRepin` with this protocol version.
 `hub.serveClient` takes a first message of that kind before the lease checks, and answers with a `SocketMessage` of the same kind carrying a `LeaseAnswer` whose `Refusal` is empty once the repin is taken.
 From a tented peer it refuses with the way forward `lym gate farm start --repin` from a host shell.
-Otherwise it calls `hub.repin` and answers.
-`hub.repin` sends the held farm a `Repin` when `Paths.Repin` exists and the machine is linked, as `hub.report` does at a connection.
-With no farm held it sends nothing, and the next connection's report sends it.
+Otherwise it calls `hub.repinHeld` and answers.
+`hub.repinHeld` reads this machine's trusted key and name, and passes the held farm to `hub.repin` with an empty pinned key,
+so `hub.repin` sends the `Repin` when `Paths.Repin` exists and leaves the mark for a later Hello to remove.
+With no farm held or a machine that is not linked it sends nothing;
+with no farm held, the next connection's report sends it.
 The farm closes the connection on a key change (card 3), so the listener reports again under the new pin and pushes the release that key signed.
 
 What the flag lets through: any operator of a paired hub on a linked machine replaces the farm's pin with that machine's trusted key, as D4's bound accepts.

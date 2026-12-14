@@ -22,6 +22,7 @@ Docs, glossary and PATTERN state the rule.
 6 — start-script-keeps-release — the start script runs the installed or previous release and fetches nothing while the farm holds one
 7 — repin-from-start — `lym gate farm start --repin` marks the listener, which sends the farm a repin
 8 — release-docs-and-pattern — docs, glossary release lines, PATTERN-lym-release and its background file
+9 — refuse-waiting-leases — a lease relayed before the farm's down cause is recorded is refused, so its gate call runs on its own machine
 
 ## Shared Decisions
 
