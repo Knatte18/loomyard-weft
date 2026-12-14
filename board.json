@@ -317,26 +317,25 @@
     },
     {
       "id": 2812,
-      "handle": "T8",
+      "handle": "S1",
       "slug": "machine-setup-helper",
       "title": "Help a new machine install what lym and its hubs need",
-      "kind": "task",
+      "kind": "note",
       "labels": [
-        "enhancement",
+        "sketch",
         "cli",
         "tools"
       ],
       "issues": [],
-      "recipe": "motif",
       "depends_on": [],
       "isolated": false,
       "brief": "Find and install missing prerequisites",
       "body": "## Seen\n\nA new machine needs the programs lym and its hubs' languages use, and nothing in lym checks or installs them.\nThe farm's setup script installs a farm machine's packages, but a hub's own machine gets no such help.\n`docs/research/harness-gap-survey.md` ranks the gap at about 300 to 500 lines.\n\n## Idea\n\nA verb that finds what a new machine lacks for lym and its hubs and helps install it, not only reports it:\nthe operator sees little use in a check alone (operator, 2026-12-14).\n",
-      "status": "halted · Discussion-Bouncer",
       "created": "2026-12-14T11:04:36Z",
-      "revised": "2026-12-14T11:05:38Z",
+      "revised": "2026-12-14T12:00:37Z",
       "released": "2026-12-14T11:05:39Z",
-      "profile": "light"
+      "discussed": true,
+      "record_body_sha256": "9cfa9697d4001d7cb16a68c8773b4d393f90a1c2998aefcb8ace50c3bfc90698"
     },
     {
       "id": 2813,
