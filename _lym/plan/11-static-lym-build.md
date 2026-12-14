@@ -1,7 +1,7 @@
 # Card 11 — static-lym-build
 
 **Create:**
-- `plan:tools/deploy#TestBuildCommand_ProductionLymLinksStatically` -> `func TestBuildCommand_ProductionLymLinksStatically(t *testing.T)`
+- `tools/deploy#TestBuildCommand_ProductionLymLinksStatically`
 
 **Edit:**
 - `tools/deploy#buildProgram`

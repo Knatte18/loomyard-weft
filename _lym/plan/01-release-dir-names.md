@@ -1,15 +1,15 @@
 # Card 1 — release-dir-names
 
 **Create:**
-- `plan:internal/lymdirs#ReleaseDirName` -> `const ReleaseDirName = "lym-release"`
-- `plan:internal/lymdirs#ReleaseManifestFileName` -> `const ReleaseManifestFileName = "manifest.json"`
-- `plan:internal/lymdirs#ReleaseSignatureFileName` -> `const ReleaseSignatureFileName = "manifest.sig"`
-- `plan:internal/lymdirs#ReleasePluginTarFileName` -> `const ReleasePluginTarFileName = "plugin.tar"`
-- `plan:internal/lymdirs#ReleaseInstallLockName` -> `const ReleaseInstallLockName = "install.lock"`
-- `plan:internal/lymdirs#ReleasePinDirName` -> `const ReleasePinDirName = "lym-release-pin"`
-- `plan:internal/lymdirs#ReleasePinFileName` -> `const ReleasePinFileName = "pin.json"`
-- `plan:internal/lymdirs#ReleaseRefusedFileName` -> `const ReleaseRefusedFileName = "refused.json"`
-- `plan:internal/lymdirs#ReleaseKeyFileName` -> `const ReleaseKeyFileName = "release-key"`
+- `internal/lymdirs#ReleaseDirName`
+- `internal/lymdirs#ReleaseManifestFileName`
+- `internal/lymdirs#ReleaseSignatureFileName`
+- `internal/lymdirs#ReleasePluginTarFileName`
+- `internal/lymdirs#ReleaseInstallLockName`
+- `internal/lymdirs#ReleasePinDirName`
+- `internal/lymdirs#ReleasePinFileName`
+- `internal/lymdirs#ReleaseRefusedFileName`
+- `internal/lymdirs#ReleaseKeyFileName`
 
 **Edit:**
 - `pattern/PATTERN-lym-files.md`

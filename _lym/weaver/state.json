@@ -1,0 +1,509 @@
+{
+  "runGuid": "9ab028c223453f0e724a46ea116d1d34",
+  "planRecordsCommit": "b3b655b6143629189c52b571ec9b181b58bffa8c",
+  "planFingerprint": "8127860d530854f2ca1c8a5bc0c40610ee31ad41cdc8cfc139fa10f9978dd8ff",
+  "planFileHashes": {
+    "00-overview.md": "b4f50aad4ca33daebbce14bc260be555c429031a3945d2db7dc119dba030b010",
+    "01-release-dir-names.md": "638c4e2b1999e47251794ffd3bebb5bcea27aa532a2a1f2b82bc36e61f82beda",
+    "02-release-manifest.md": "1217d53b4ca08c11cb13d5a409718771290c99d9a7f89ecd9dd6246c03aef816",
+    "03-release-keys.md": "04d53278b04d5a25611d8a93a8ac3ed7fb3726076d43d6393865edccf2ba1f21",
+    "04-plugin-mirror.md": "a0cfe378198825a55c9ca385427d6a95b12d6c4d907a941e72d5c6bb3d360b9a",
+    "05-machine-release-verbs.md": "2d0d0cc96fb4d862990a357f1afda2e088e4b00771abd0b617ed79ec8c49bbf4",
+    "06-quarry-probe.md": "a587b7ac70e56c5c9f5abd883b45c4e475c65b2e815ebad90689d0ef556633ee",
+    "07-release-frames.md": "ad89e04c031f403498a3613c98fd03e623e2a0342c9ba8165012073352ec39fb",
+    "08-release-install.md": "56e461fc05c1a5f8da732b1f7335cf6a47ba98c59c29fe2673cb59188621eed4",
+    "09-listener-release.md": "aee05f2a72fecf0eba941d0a040a8741746d9ebad21c70485fbc468ef17ab2bc",
+    "10-replacing-start.md": "999a02e005af55b94423730a3a2a03e5e5faff857a15b880c58b5e188879f278",
+    "11-static-lym-build.md": "48d67d0f051ea5e77d1b8a01b6096a7e1168e73943ead10b1466d47a58526953",
+    "12-signed-deploy.md": "375771ae88eb1d4409c4d4124b532df0d0a4de27b3b6262cf37cfb479e7495a0"
+  },
+  "planOverviewFrameHash": "0597471872a6dc3d8727e8f0dc3d135b5fdc4ffd5814ec3ad722b9eecc05d6b8",
+  "partition": [
+    {
+      "cards": [
+        "01-release-dir-names",
+        "11-static-lym-build"
+      ],
+      "profile": "dag",
+      "estimate": 174844,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 1,
+        "startup": 78600,
+        "read_union": 20764,
+        "cards": [
+          {
+            "card": 1,
+            "card_text": 492,
+            "reads": {
+              "file:internal/githubclient/doc.go": 792,
+              "file:internal/lymdirs/doc.go": 504,
+              "file:pattern/PATTERN-lym-files.md": 2508,
+              "package:internal/githubclient": 2000,
+              "package:internal/lymdirs": 2000,
+              "package:pattern": 2000,
+              "tests:internal/githubclient": 2000,
+              "tests:internal/lymdirs": 2000,
+              "tests:pattern": 2000
+            },
+            "messages": 7.0200000000000005,
+            "written": 48930
+          },
+          {
+            "card": 11,
+            "card_text": 468,
+            "reads": {
+              "package:tools/deploy": 2000,
+              "tests:tools/deploy": 2000
+            },
+            "messages": 3.7800000000000002,
+            "written": 26550
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "02-release-manifest"
+      ],
+      "profile": "dag",
+      "estimate": 215762,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 2,
+        "startup": 78600,
+        "read_union": 43016,
+        "cards": [
+          {
+            "card": 2,
+            "card_text": 996,
+            "reads": {
+              "file:docs/overview.md": 34020,
+              "package:docs": 2000,
+              "package:internal/lymrelease": 2000,
+              "tests:docs": 2000,
+              "tests:internal/lymrelease": 2000
+            },
+            "messages": 13.5,
+            "written": 94146
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "03-release-keys"
+      ],
+      "profile": "dag",
+      "estimate": 139666,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 3,
+        "startup": 78600,
+        "read_union": 4588,
+        "cards": [
+          {
+            "card": 3,
+            "card_text": 588,
+            "reads": {
+              "package:internal/lymrelease": 2000,
+              "tests:internal/lymrelease": 2000
+            },
+            "messages": 8.100000000000001,
+            "written": 56478.00000000001
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "04-plugin-mirror"
+      ],
+      "profile": "dag",
+      "estimate": 169462,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 4,
+        "startup": 78600,
+        "read_union": 19288,
+        "cards": [
+          {
+            "card": 4,
+            "card_text": 780,
+            "reads": {
+              "file:pattern/PATTERN-lym-files.md": 2508,
+              "package:internal/fslink": 2000,
+              "package:internal/lymrelease": 2000,
+              "package:pattern": 2000,
+              "package:tools/deploy": 2000,
+              "tests:internal/fslink": 2000,
+              "tests:internal/lymrelease": 2000,
+              "tests:pattern": 2000,
+              "tests:tools/deploy": 2000
+            },
+            "messages": 10.260000000000002,
+            "written": 71574.00000000001
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "05-machine-release-verbs"
+      ],
+      "profile": "dag",
+      "estimate": 162114,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 5,
+        "startup": 78600,
+        "read_union": 49356,
+        "cards": [
+          {
+            "card": 5,
+            "card_text": 624,
+            "reads": {
+              "file:docs/overview.md": 34020,
+              "file:internal/machinecli/doc.go": 1620,
+              "file:pattern/PATTERN-cli-cobra.md": 1092,
+              "package:docs": 2000,
+              "package:internal/machinecli": 2000,
+              "package:pattern": 2000,
+              "tests:docs": 2000,
+              "tests:internal/machinecli": 2000,
+              "tests:pattern": 2000
+            },
+            "messages": 4.86,
+            "written": 34158
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "06-quarry-probe"
+      ],
+      "profile": "dag",
+      "estimate": 171802,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 6,
+        "startup": 78600,
+        "read_union": 51664,
+        "cards": [
+          {
+            "card": 6,
+            "card_text": 552,
+            "reads": {
+              "file:docs/overview.md": 34020,
+              "file:pattern/PATTERN-cli-cobra.md": 1092,
+              "package:docs": 2000,
+              "package:internal/lymrelease": 2000,
+              "package:internal/quarrycli": 2000,
+              "package:pattern": 2000,
+              "tests:docs": 2000,
+              "tests:internal/lymrelease": 2000,
+              "tests:internal/quarrycli": 2000,
+              "tests:pattern": 2000
+            },
+            "messages": 5.94,
+            "written": 41538
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "07-release-frames",
+        "08-release-install"
+      ],
+      "profile": "dag",
+      "estimate": 196404,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 7,
+        "startup": 78600,
+        "read_union": 19404,
+        "cards": [
+          {
+            "card": 7,
+            "card_text": 516,
+            "reads": {
+              "file:internal/farmserve/doc.go": 4188,
+              "file:internal/farmwire/doc.go": 1692,
+              "package:internal/farmserve": 2000,
+              "package:internal/farmwire": 2000,
+              "tests:internal/farmserve": 2000,
+              "tests:internal/farmwire": 2000
+            },
+            "messages": 7.5600000000000005,
+            "written": 52680
+          },
+          {
+            "card": 8,
+            "card_text": 1008,
+            "reads": {
+              "package:internal/lymrelease": 2000,
+              "tests:internal/lymrelease": 2000
+            },
+            "messages": 6.48,
+            "written": 45720
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "09-listener-release"
+      ],
+      "profile": "dag",
+      "estimate": 176576,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 8,
+        "startup": 78600,
+        "read_union": 14648,
+        "cards": [
+          {
+            "card": 9,
+            "card_text": 1356,
+            "reads": {
+              "file:internal/farmlisten/doc.go": 2280,
+              "file:internal/gatecli/farmdoc.go": 3012,
+              "package:internal/farmlisten": 2000,
+              "package:internal/gatecli": 2000,
+              "tests:internal/farmlisten": 2000,
+              "tests:internal/gatecli": 2000
+            },
+            "messages": 11.88,
+            "written": 83328
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "10-replacing-start"
+      ],
+      "profile": "dag",
+      "estimate": 209468,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 9,
+        "startup": 78600,
+        "read_union": 70508,
+        "cards": [
+          {
+            "card": 10,
+            "card_text": 744,
+            "reads": {
+              "file:docs/overview.md": 34020,
+              "file:internal/farmcore/doc.go": 108,
+              "file:internal/gatecli/doc.go": 11952,
+              "file:internal/hubevents/doc.go": 1068,
+              "file:internal/reportcli/digest.go": 1584,
+              "file:internal/reportcli/doc.go": 1032,
+              "package:docs": 2000,
+              "package:internal/farmcore": 2000,
+              "package:internal/gatecli": 2000,
+              "package:internal/hubevents": 2000,
+              "package:internal/reportcli": 2000,
+              "tests:docs": 2000,
+              "tests:internal/farmcore": 2000,
+              "tests:internal/gatecli": 2000,
+              "tests:internal/hubevents": 2000,
+              "tests:internal/reportcli": 2000
+            },
+            "messages": 8.64,
+            "written": 60360.00000000001
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "12-signed-deploy"
+      ],
+      "profile": "dag",
+      "estimate": 166916,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 10,
+        "startup": 78600,
+        "read_union": 42812,
+        "cards": [
+          {
+            "card": 12,
+            "card_text": 792,
+            "reads": {
+              "file:docs/overview.md": 34020,
+              "package:docs": 2000,
+              "package:tools/deploy": 2000,
+              "tests:docs": 2000,
+              "tests:tools/deploy": 2000
+            },
+            "messages": 6.48,
+            "written": 45504
+          }
+        ]
+      }
+    }
+  ],
+  "batches": {
+    "1": {
+      "slug": "release-dir-names",
+      "cards": [
+        "01-release-dir-names",
+        "11-static-lym-build"
+      ],
+      "cardHashes": {
+        "01-release-dir-names": "638c4e2b1999e47251794ffd3bebb5bcea27aa532a2a1f2b82bc36e61f82beda",
+        "11-static-lym-build": "48d67d0f051ea5e77d1b8a01b6096a7e1168e73943ead10b1466d47a58526953"
+      },
+      "startSha": "16d7b7e7ed49d589e47893fe6b0e2a480653a971",
+      "kind": "strand",
+      "spawnedAt": "2026-12-14T13:37:33Z",
+      "begunAt": "2026-12-14T13:37:33Z",
+      "endedAt": "2026-12-14T13:41:29Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "01-release-dir-names",
+        "status": "done",
+        "head_sha": "0e0ac4b1d1dfc99cd3ab6ed464e79ce45e99c52f",
+        "deviations": [
+          "tools/deploy/main.go"
+        ]
+      },
+      "cardShas": [
+        "0e0ac4b1d1dfc99cd3ab6ed464e79ce45e99c52f"
+      ]
+    }
+  },
+  "attempts": [
+    {
+      "batch": 1,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/release-sign-install/_lym/weaver/reports/01-release-dir-names-a1.yaml",
+      "strandGuid": "c3e59c5484c3b41320c2653fe27c3505",
+      "strandName": "ly:release-sign-install:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-14T13:37:33Z"
+    }
+  ],
+  "batchEnds": {
+    "1": "0e0ac4b1d1dfc99cd3ab6ed464e79ce45e99c52f"
+  },
+  "lastEnd": "0e0ac4b1d1dfc99cd3ab6ed464e79ce45e99c52f"
+}
