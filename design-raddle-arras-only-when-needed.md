@@ -1,4 +1,4 @@
-# Raddle chooses arras only when darn cannot build the part, and an arras part always takes light
+# Raddle chooses arras only when darn cannot build the part, and an arras task with a Sketch runs light
 
 `raddle-arras-only-when-needed` · Task · enhancement, stencil, loom, board, profiles
 
@@ -25,6 +25,11 @@ or work whose cards a single `darn` writer cannot hold in one session.
 Make the part's `cost_line` name which of those holds, and have the raddle checks refuse an `arras` part whose `cost_line` names neither.
 ## Profile of an `arras` part (operator, 2026-12-14)
 
-An `arras` part raddle files always takes the profile `light`, a standing rule from earlier.
-The raddle template states it, raddle's checks refuse an `arras` part with any other profile,
-and the `arras` recipe default drops from `solid` to `light`.
+An `arras` task with a stored decision record (a Sketch) always runs with the profile `light`,
+a standing rule decided long ago that no code enforces today:
+the seven runs above were `arras` with a stored record, all at `solid`.
+The Discussion already reviewed its design, so the extra review `solid` buys is spent twice.
+
+- The raddle template states it, and raddle's checks refuse an `arras` part with any other profile.
+- A discussed `arras` task with no profile resolves to `light`, not the recipe default.
+- An `arras` task with no stored record keeps the recipe default, `solid`.
