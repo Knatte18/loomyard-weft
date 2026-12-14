@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T16:23:34Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T16:24:07Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T4 hub-view-now-followup-802cd0
@@ -697,7 +697,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 17:23 board-write by ly:orch: changed T1 triage-quiet-period: released, status draft → none
 - 12-13 17:23 settle by ly:AUTONOMY: offered the draft offer of triage-quiet-period in one batched draft-offer item, because its entries stood unchanged for the quiet window
 - 12-13 17:13 board-write by ly:triage: changed T1 triage-quiet-period: handle E3 → T1, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage of E3 triage-quiet-period: a group of one note (orch) becomes a draft darn task with profile light.
-- 12-13 16:23 board-write by ly:orch: created E3 triage-quiet-period (note)
 
 ## autorun-files-read-only-policy
 
@@ -826,6 +825,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-14 16:24 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 - 12-14 16:21 board-write by operator: changed T1 rust-gate-plan-glyphs: depends_on; removed T8 rust-gate-scope-narrowing
 - 12-14 15:54 board-write by operator: changed T10 farm-release-swap: depends_on; changed T2 lym-farm-serve: depends_on; removed T5 release-sign-install
 - 12-14 15:51 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
