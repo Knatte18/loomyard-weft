@@ -152,26 +152,6 @@
       "project": "closed-area"
     },
     {
-      "id": 2806,
-      "handle": "U2",
-      "slug": "hostgit-policy-approve",
-      "title": "Copy and approve the host-git tenter policy for this hub",
-      "kind": "note",
-      "labels": [
-        "user",
-        "fabric"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Since 8b174ba86, a tented merge step (`lym fabric merge-in`, `merge-stage`, `merge --continue`, `merge --abort`)\nand Master's `lym webster reset --to report-head` run on the host under the host-git tenter policy.\nSince 9f75b6735, so do a tented session's `git add`, `git commit` and `git reset` (one given no paths) on its own code store,\nwhich lym's git shim sends to the strand broker.\nUntil that policy is in place for this hub, each of them refuses with nothing changed, naming the copy and the approval.\n\nThe operator's step, from a host shell on each machine that runs this hub's tented sessions:\n\n1. Copy `internal/tenting/hostgitpolicy/grants.yaml` from lym's repository into the hub's config directory\n   under `tenter-git` in lym's per-user state directory, named by the hash of the hub's path\n   (`tenting.HostGitConfigDir`); the refusal names the exact path.\n2. Approve it with `lym tenter approve`, run with `TENTER_CONFIG_DIR` naming that directory.\n\nClose this note done once a tented merge step, Master reset or brokered commit on this hub passes.\n",
-      "status": "done",
-      "created": "2026-12-14T08:39:13Z",
-      "revised": "2026-12-14T12:00:41Z",
-      "triage_skip": "triage agent 2026-12-14: an operator-only step (copy and approve the host-git tenter policy from a host shell on each machine); a user note never runs and is never promoted."
-    },
-    {
       "id": 2808,
       "handle": "F4",
       "slug": "lym-peer-mesh",
@@ -236,57 +216,6 @@
       "profile": "light"
     },
     {
-      "id": 2824,
-      "handle": "T16",
-      "slug": "scoping-whole-tree-tier2",
-      "title": "Entry scoping accepts a whole-tree tier2 call that the gate refuses a run agent",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "board",
-        "gate",
-        "darn"
-      ],
-      "issues": [
-        455
-      ],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Imported from [issue #455](https://github.com/Knatte18/loomyard/issues/455).\n\n**What happened.** A task's Method asked the darn writer to run `lym gate test --tier 2 --host farm ./...` three times.\nThe gate refuses a run agent's tier2 call that names no package, so the Method could not run as written.\nThe parent replaced it with reading other runs' records, \"which cost a wait of more than eleven hours for a single qualifying run.\"\n\n**Why it is abnormal.** The task was scoped and started with a step its own agents are never allowed to take.\n\n**What to do.** Check at entry scoping for whole-tree tmux-tier calls asked of a run agent, and refuse or reroute them there.\n\nProvenance: farm-tier2-after-throttle/Darn-Write.md\n",
-      "status": "done",
-      "created": "2026-12-14T11:46:41Z",
-      "revised": "2026-12-14T13:48:38Z",
-      "released": "2026-12-14T11:49:16Z",
-      "profile": "light"
-    },
-    {
-      "id": 2826,
-      "handle": "T17",
-      "slug": "review-misses-later-ruling",
-      "title": "Review round asks for a build that a later decision ruling rejected",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "burler",
-        "loom"
-      ],
-      "issues": [
-        453
-      ],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Imported from [issue #453](https://github.com/Knatte18/loomyard/issues/453).\n\n**What happened.** A circling decision marked a review finding in scope, and a ruling recorded half a minute later said to leave that part unbuilt.\nThe next review round cited only the first, so its `fix` asked for a build the later ruling rejects.\nFrom the fixer's note: \"The round-1 circling decision marks F3 in scope, and a ruling recorded half a minute later says to keep the origin read unbuilt.\"\n\"Finding the ruling took a search of the decision record, and the ruling's premise turned out to be false as well.\"\n\n**Why it is abnormal.** The review and fix agents of a round should see the decisions and rulings in force.\nA fixer that does not search the record would build what was rejected.\n\n**What to do.** Give the review and fix rounds the later rulings that bear on a finding, or mark the earlier circling decision as narrowed when `lym loom decision rule` records one.\nA ruling's premise was also not checked when it was recorded.\n\nProvenance: cross-hub-depends-on/burler-code-r2.md\n",
-      "status": "done",
-      "created": "2026-12-14T11:46:53Z",
-      "revised": "2026-12-14T11:49:26Z",
-      "released": "2026-12-14T11:49:29Z",
-      "profile": "light"
-    },
-    {
       "id": 2828,
       "handle": "T8",
       "slug": "rust-gate-scope-narrowing",
@@ -299,9 +228,7 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "scoping-whole-tree-tier2"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\nlang-rust-row (0a0c9b06d) left the `rust` row on the `whole` scope kind, so a computed, `--base` or `--card` gate call runs every tier whole.\n\n## Build\n\nScope a Rust tier run to the crates a change touches and those depending on them, read from `cargo metadata`.\n\n- Add a scope kind for it in `internal/gatecli/scopekind.go` and name it in the `rust` row.\n- Update the Rust preset's tier command to take the targets, and `docs/rust-hub.md`.\n\n## Not in this task\n\nScoping by plan glyphs, as Go's scoper does, waits on a Rust grammar in quarry.\nThe `rust` row names no glyph alphabet, since quarry parses no Rust.\n",
@@ -393,33 +320,6 @@
       "parked": "waits on the operator's release trust hand steps, filed as a user note once release-sign-install lands (operator, 2026-12-14)"
     },
     {
-      "id": 2836,
-      "handle": "T2",
-      "slug": "hub-view-frame",
-      "title": "Hub view frame: lym view server, trust boundary, hubs and layouts",
-      "kind": "task",
-      "labels": [
-        "feature",
-        "config",
-        "cwd",
-        "heddle",
-        "docs"
-      ],
-      "issues": [],
-      "recipe": "arras",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Filed from the Sketch `hub-view`.\n\nTakes: The record's D1 bar the hold of the re-exec and the idle exit on actions in flight, the closing 409 and the named process id of a hung autonomy child, which hub-view-actions builds: here the cobra subtree lym view with open and serve, the single-instance lock, the owner-only state file with pid, token, its own port, every dev-mode port and the handed hub paths with their dev marks (read and kept across a fresh serve as D1 says, written by this part with no dev mode yet), the bind rule, the re-exec onto a replaced binary through internal/selfexec keeping port and token, the idle exit, the watch loop under PATTERN-daemon-wakeups and its listing with the other unbounded waits, the served script's lym view open mark, the run-agent refusal of both verbs, and the logged spawn named by selfexec.LymBinary. D2 whole: the launcher page, /auth, the cookie, Host and Origin checks, the response headers and CSP, the per-layout stylesheet route, vendored htmx 2 with its htmx-config meta tag. D3 bar the rendering of a run another machine owns, which hub-view-actions builds: the hub list from hubregistry's Live read and the paths handed through POST /hubs, primeOfHub moved from internal/machinecli/forget.go into internal/hubgeom and called by machinecli and viewcli, the engine handed the prime's location and never importing lymcwd, the one-line cause of a hub that cannot be read. D4 whole: /h/\u003cshortname\u003e/l/\u003clayout\u003e, the redirect of /, the header's layout tabs and hub picker, the two-hubs-one-shortname refusal, the hub-wide config module view with key view.layouts whose template ships the Now layout, per-request validation, a panel as one template and handler refreshing every five seconds, filters through hx-push-url. The hubs panel is built here as D3 needs it, one block per live hub with its name, path and cause; D5's counts, run lines and inbox count come in hub-view-now. D17: the glossary line. Writes the first docs/hub-view.md and adds internal/hubview and internal/viewcli to docs/overview.md, steps of D18 that hub-view-board-cost completes.\nDelivers: lym view open and lym view serve; a machine-wide loopback server with lock, state file, re-exec and idle exit under a new lymdirs directory; the auth flow, request checks, headers and CSP; the Now layout with the hubs panel listing every live hub; the view config module registered in configreg; primeOfHub in hubgeom; the glossary line; docs/hub-view.md and the overview lines.\nExports: hubview's server Run and its state-file read: called by viewcli's serve and open in this part. hubgeom's moved primeOfHub: called by machinecli's forget, setup and cli and by viewcli in this part. The view config module's LoadConfig, ConfigTemplate and ConfigSpec in internal/viewconfig (new), modelled on hibernateconfig: called by configreg's module list and by hubview's layout read in this part. The lymdirs name of the view's state directory: read by viewcli and hubview in this part. The panel interface, a template and handler handed its tile size: implemented by the hubs panel in this part.\n\nThe part changes these packages:\n\n- internal/hubview (about 2600 changed lines)\n- internal/viewcli (about 700 changed lines)\n- internal/viewconfig (about 150 changed lines)\n- internal/hubgeom (about 60 changed lines)\n- internal/machinecli (about 10 changed lines)\n- internal/lymdirs (about 10 changed lines)\n- internal/configreg (about 15 changed lines)\n- cmd/lym (about 10 changed lines)\n- internal/heddleengine (about 2 changed lines)\n- docs (about 120 changed lines)\n",
-      "status": "done",
-      "created": "2026-12-14T13:26:52Z",
-      "revised": "2026-12-14T13:26:52Z",
-      "released": "2026-12-14T13:26:52Z",
-      "profile": "solid",
-      "discussed": true,
-      "record_body_sha256": "dc312fa7faedbdede1d1aa74fc32390dee9bd28f564bd768b10280788f27411a"
-    },
-    {
       "id": 2837,
       "handle": "T3",
       "slug": "hub-view-now",
@@ -434,9 +334,7 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "hub-view-frame"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `hub-view`.\n\nTakes: hub-view-frame's server, hub list, panel interface and Now layout. D5 whole: the hubs panel's run counts by runfsm state, one line per run in flight, halted runs in red, the count of inbox items the operator settles linked to that hub's Now layout, smallest tile 4x2. D6 whole, with gateslot.Waiter gaining the waiting holder's worktree copied by waiterOf in internal/gateslot/pool.go, an older ticket showing its pid. D7 whole: the local expected time is the median gateslot's chooser reads, which is unexported today (runHistory and medianWall in internal/gateslot/chooser.go), so this part exports it from gateslot rather than copying it. D11's read and render: the inbox panel's items A1 to A6 grouped by kind, oldest first, with the kind filter in the URL, A1 and A2 split by the stopclass verdict at the autonomy level of the run's own beam, A2 muted and uncounted; A5's pull-request facts read through internal/landingshed, which gains the exported read it lacks today, never internal/pullrequest, with no GitHub call; A4's and A6's run links plain text. D11's actions on the items (settling, the answer form, pr-continue) come in hub-view-actions. A run another machine owns shows here from the local records alone until hub-view-actions reads its pushed records.\nDelivers: The Now layout's hubs panel with counts, run lines and inbox count, the gate-runs panel with D7's progress, and the inbox panel without its actions; the view template's Now layout with those tiles; docs/hub-view.md's lines for these panels.\nExports: gateslot's expected-time read (the chooser's median by tier and gate key): called by hubview's gate-runs panel in this part, and by the chooser itself. Waiter's worktree field: written by waiterOf and read by hubview's gate-runs panel in this part. landingshed's read of a run's pull-request facts: called by hubview's inbox in this part. hubview's inbox item read and its operator-settled count: called by the hubs panel in this part and by the header's H5 in hub-view-actions.\n\nThe part changes these packages:\n\n- internal/hubview (about 1600 changed lines)\n- internal/gateslot (about 110 changed lines)\n- internal/landingshed (about 90 changed lines)\n- internal/viewconfig (about 10 changed lines)\n- docs (about 40 changed lines)\n",

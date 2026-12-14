@@ -2,8 +2,6 @@
 
 `rust-gate-scope-narrowing` · Task · enhancement, gate, quarry · starting · Worktree-Create
 
-Depends on: [`scoping-whole-tree-tier2`](design-scoping-whole-tree-tier2.md)
-
 ## Seen
 
 lang-rust-row (0a0c9b06d) left the `rust` row on the `whole` scope kind, so a computed, `--base` or `--card` gate call runs every tier whole.
