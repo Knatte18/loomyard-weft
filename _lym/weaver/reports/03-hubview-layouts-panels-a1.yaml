@@ -1,0 +1,14 @@
+status: OK
+head_sha: af308e70d50d58f3cb68e073e522babeabd7c626
+journal: |
+  internal/hubview has no caller yet. A new panel registers in panels() in panel.go and takes its own embedded template.
+  The card gate ran tier0 only.
+reads:
+  - path: internal/hubview/hub.go
+    holds: "Hub: Shortname, Path, Handed, ConfigDirs, Cause"
+  - path: internal/hubview/panel.go
+    holds: "panelRefresh, Size, Panel (Smallest, Render), PanelRequest (Hub, Hubs, Layout, Size, Query), panels()"
+  - path: internal/hubview/layout.go
+    holds: "gridColumns, layoutSegment, validateLayout(cfg, index) error, layoutStylesheet(layout) []byte with classes .tile-<index>"
+  - path: internal/hubview/hubspanel.go
+    holds: "hubsPanel and its embedded templates/hubs.html; its filter links build /h/<shortname>/l/<layout>"

@@ -1,15 +1,15 @@
 {
   "runGuid": "b29fe4d593a6734509c9d81c89302fae",
   "planRecordsCommit": "97038f4a3114b85de1aad1936e05831a9e57fbc2",
-  "planFingerprint": "e33f8bddb0524a55aaadfaedd9a3cc353b644845cb1ca1ff02add27e944a7cea",
+  "planFingerprint": "1207b0aee1b2fdcd362aefcaa78699b5bb099151abf2c0ec8608c163f091f798",
   "planFileHashes": {
     "00-overview.md": "ba0968e8513ba55e61783ce2e2ca03b4861c1fcebf82ea4097024e3cf8199dab",
     "01-prime-of-hub.md": "17b6adce562add113f0f617e40be02ea24409e596d06149876eb94ed11741431",
     "02-view-config-module.md": "0968717b7eb4085a6ee4b88020fdf298aa36d92dde9e40d3a86ebf35ca2d2adb",
-    "03-hubview-layouts-panels.md": "594ce8f4fc71123501d3e5b044164c16c6743682872d7e2e07ab85ba752cc18c",
-    "04-hubview-server.md": "5e07895bec499f0a592924fcea4053ab883756d8e58fd4062d446bea8d9c0332",
+    "03-hubview-layouts-panels.md": "78cc272e592fb563a1506624b1cc651e665ccfb2f2918acba241a7366f707104",
+    "04-hubview-server.md": "0b5f9192717d1200e39b4706ab689fbbd55624ec98b1b3c8e60317433075188c",
     "05-hubview-lifecycle.md": "6b69779307b429600ce9d4d38f1fd4a12586193ac41c07091e2a132243a6ae6b",
-    "06-viewcli-hub-list.md": "7d51b992e3405f34485d21c51cb33943004c1ecfba7613b68c5c3689ff3c14f7",
+    "06-viewcli-hub-list.md": "535f23e4acffb424774abdf50e20c0e9ed39ca580cda757deed0b0436be5bd0c",
     "07-viewcli-verbs.md": "1b869e33a3a5316ab63580f23d153e1f242053700cac9799e7c759f0c4837da9",
     "08-glossary-hub-view.md": "846568949981f1a8aae8462528d0b9c426254bbcf334ef2cfedc54a0b8547238"
   },
@@ -119,7 +119,7 @@
         "03-hubview-layouts-panels"
       ],
       "profile": "dag",
-      "estimate": 182406,
+      "estimate": 182418,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -135,13 +135,13 @@
         },
         "position": 3,
         "startup": 78600,
-        "read_union": 47016,
+        "read_union": 47028,
         "cards": [
           {
             "card": 3,
             "card_text": 900,
             "reads": {
-              "file:docs/overview.md": 34116,
+              "file:docs/overview.md": 34128,
               "package:docs": 2000,
               "package:internal/hubview": 2000,
               "package:internal/hubview/templates": 2000,
@@ -283,7 +283,7 @@
         "07-viewcli-verbs"
       ],
       "profile": "dag",
-      "estimate": 234186,
+      "estimate": 234198,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -299,14 +299,14 @@
         },
         "position": 7,
         "startup": 78600,
-        "read_union": 76020,
+        "read_union": 76032,
         "cards": [
           {
             "card": 7,
             "card_text": 1320,
             "reads": {
               "file:docs/design/gui/spec.md": 2808,
-              "file:docs/overview.md": 34116,
+              "file:docs/overview.md": 34128,
               "file:docs/research/README.md": 8028,
               "file:docs/research/gui-contents-research.md": 4656,
               "file:pattern/PATTERN-cli-cobra.md": 1092,
@@ -383,6 +383,35 @@
       "cardShas": [
         "d66148aa9a8db5db38cc0fcf27bcf5c7301385f6"
       ]
+    },
+    "3": {
+      "slug": "hubview-layouts-panels",
+      "cards": [
+        "03-hubview-layouts-panels"
+      ],
+      "cardHashes": {
+        "03-hubview-layouts-panels": "78cc272e592fb563a1506624b1cc651e665ccfb2f2918acba241a7366f707104"
+      },
+      "startSha": "d66148aa9a8db5db38cc0fcf27bcf5c7301385f6",
+      "kind": "strand",
+      "spawnedAt": "2026-12-14T14:17:41Z",
+      "begunAt": "2026-12-14T14:17:41Z",
+      "endedAt": "2026-12-14T14:21:47Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "03-hubview-layouts-panels",
+        "status": "done",
+        "head_sha": "af308e70d50d58f3cb68e073e522babeabd7c626",
+        "deviations": [
+          "internal/hubview/hubspanel.go",
+          "internal/hubview/layout.go",
+          "internal/hubview/panel.go"
+        ]
+      },
+      "cardShas": [
+        "af308e70d50d58f3cb68e073e522babeabd7c626"
+      ]
     }
   },
   "attempts": [
@@ -405,11 +434,22 @@
       "strandName": "ly:hub-view-frame:weaver",
       "outcome": "done",
       "beganAt": "2026-12-14T14:14:16Z"
+    },
+    {
+      "batch": 3,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/hub-view-frame/_lym/weaver/reports/03-hubview-layouts-panels-a1.yaml",
+      "strandGuid": "62cba85e712427af2d1edf44ba25ea84",
+      "strandName": "ly:hub-view-frame:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-14T14:17:41Z"
     }
   ],
   "batchEnds": {
     "1": "2e899978560f9f775874354769f3e1a6ff2b5634",
-    "2": "d66148aa9a8db5db38cc0fcf27bcf5c7301385f6"
+    "2": "d66148aa9a8db5db38cc0fcf27bcf5c7301385f6",
+    "3": "af308e70d50d58f3cb68e073e522babeabd7c626"
   },
-  "lastEnd": "d66148aa9a8db5db38cc0fcf27bcf5c7301385f6"
+  "lastEnd": "af308e70d50d58f3cb68e073e522babeabd7c626"
 }

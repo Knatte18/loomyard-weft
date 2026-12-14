@@ -4,17 +4,17 @@
 - `internal/hubview/doc.go`
 - `internal/hubview/testmain_test.go`
 - `internal/hubview/templates/hubs.html`
-- `plan:internal/hubview#Hub` -> `type Hub struct`
-- `plan:internal/hubview#Size` -> `type Size struct`
-- `plan:internal/hubview#Panel` -> `type Panel interface`
-- `plan:internal/hubview#PanelRequest` -> `type PanelRequest struct`
-- `plan:internal/hubview#panelRefresh` -> `const panelRefresh = 5 * time.Second`
-- `plan:internal/hubview#panels` -> `func panels() map[string]Panel`
-- `plan:internal/hubview#hubsPanel` -> `type hubsPanel struct`
-- `plan:internal/hubview#layoutSegment` -> `func layoutSegment(layout viewconfig.Layout) string`
-- `plan:internal/hubview#validateLayout` -> `func validateLayout(cfg viewconfig.Config, index int) error`
-- `plan:internal/hubview#layoutStylesheet` -> `func layoutStylesheet(layout viewconfig.Layout) []byte`
-- `plan:internal/hubview#TestValidateLayouts` -> `func TestValidateLayouts(t *testing.T)`
+- `internal/hubview#Hub`
+- `internal/hubview#Size`
+- `internal/hubview#Panel`
+- `internal/hubview#PanelRequest`
+- `internal/hubview#panelRefresh`
+- `internal/hubview#panels`
+- `internal/hubview#hubsPanel`
+- `internal/hubview#layoutSegment`
+- `internal/hubview#validateLayout`
+- `internal/hubview#layoutStylesheet`
+- `internal/hubview#TestValidateLayouts`
 
 **Extends:**
 - `docs/overview.md`

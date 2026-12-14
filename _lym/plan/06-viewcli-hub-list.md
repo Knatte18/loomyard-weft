@@ -9,7 +9,7 @@
 
 **Uses:**
 - `internal/hubgeom#PrimeOfHub`
-- `plan:internal/hubview#Hub`
+- `internal/hubview#Hub`
 - `plan:internal/hubview#NewServer`
 - `internal/hubregistry#Records.Live`
 - `internal/hubregistry#Records.Record`

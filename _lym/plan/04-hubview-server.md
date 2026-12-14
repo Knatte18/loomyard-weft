@@ -23,11 +23,11 @@
 - `internal/hubview/doc.go`
 
 **Uses:**
-- `plan:internal/hubview#Hub`
-- `plan:internal/hubview#panels`
-- `plan:internal/hubview#layoutSegment`
-- `plan:internal/hubview#validateLayout`
-- `plan:internal/hubview#layoutStylesheet`
+- `internal/hubview#Hub`
+- `internal/hubview#panels`
+- `internal/hubview#layoutSegment`
+- `internal/hubview#validateLayout`
+- `internal/hubview#layoutStylesheet`
 - `internal/viewconfig#LoadConfig`
 - `internal/boardserve#Server.ServeHTTP`
 
