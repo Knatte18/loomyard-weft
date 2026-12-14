@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T12:00:36Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T12:00:37Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## machine-setup-helper
+## T8 machine-setup-helper
 
+- 12-14 12:00 board-write by operator: changed T8 machine-setup-helper: discussed, record_body_sha256
 - 12-14 12:00 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-14 12:00 settle by arbiter: driver restep at awaiting of Discussion-Bouncer: arbiter resume
 - 12-14 12:00 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-1
