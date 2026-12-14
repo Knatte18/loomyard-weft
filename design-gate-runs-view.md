@@ -2,7 +2,7 @@
 
 `gate-runs-view` · Task · enhancement, gate, farm, board
 
-Depends on: [`fabric-pull-spins-after-rev-list`](design-fabric-pull-spins-after-rev-list.md), [`triage-intake-note-quiet`](design-triage-intake-note-quiet.md), [`lang-rust-row`](design-lang-rust-row.md), [`all-hubs-view`](design-all-hubs-view.md), [`dobby-recurring-tasks`](design-dobby-recurring-tasks.md), [`farm-two-machine-builds`](design-farm-two-machine-builds.md)
+Depends on: [`fabric-pull-spins-after-rev-list`](design-fabric-pull-spins-after-rev-list.md), [`triage-intake-note-quiet`](design-triage-intake-note-quiet.md), [`all-hubs-view`](design-all-hubs-view.md), [`dobby-recurring-tasks`](design-dobby-recurring-tasks.md), [`farm-two-machine-builds`](design-farm-two-machine-builds.md)
 
 ## Seen
 
