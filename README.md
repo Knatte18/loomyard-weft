@@ -56,12 +56,12 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Hub view frame: lym view server, trust boundary, hubs and layouts** | [`hub-view-frame`](design-hub-view-frame.md)<br>[Sketch](decision-hub-view-frame.md) | arras · solid | Plan-Burler-Fix | neve | `A [1]` | 27m<br>27m | config, cwd, heddle, docs |
+| T2 | **Hub view frame: lym view server, trust boundary, hubs and layouts** | [`hub-view-frame`](design-hub-view-frame.md)<br>[Sketch](decision-hub-view-frame.md) | arras · solid | Plan-Burler-Fix | neve | `B [2]` | 27m<br>27m | config, cwd, heddle, docs |
 | T5 | **Sign a release at a production deploy and install a verified release on a receiving machine** | [`release-sign-install`](design-release-sign-install.md)<br>[Sketch](decision-release-sign-install.md) | arras · solid | Weave · Weaver | neve | `B [2]` | 1h<br>1h | deploy, farm, gate, cwd, cli, quarry |
 | T6 | **Run Rust gates on the farm** | [`farm-rust-support`](design-farm-rust-support.md) | darn · light | Darn-Write | neve | `A [1]` | 1h<br>5m | farm, gate |
 | T9 | **Let the dobby file a recurring task each period**<br>• Support only, no recurring task filed | [`dobby-recurring-tasks`](design-dobby-recurring-tasks.md) | darn · light | Code-Burler-Fix | neve | `A [1]` | 2h<br>1h | dobby, board |
 | T12 | **Card, targeted and farm gates pass while tests that judge the change never run** | [`scoped-gates-miss-breaks`](design-scoped-gates-miss-breaks.md) | darn · solid | Darn-Write | neve | `B [2]` | 2h<br>5m | gate, webster, farm |
-| T13 | **Farm tier1 gate kills the cmd/lym test binary at the memory limit** | [`farm-tier1-cmd-lym-oom`](design-farm-tier1-cmd-lym-oom.md) | darn · light | Darn-Write | neve | `A [1]` | 2h<br>5m | farm, gate, dotnet |
+| T13 | **Farm tier1 gate kills the cmd/lym test binary at the memory limit** | [`farm-tier1-cmd-lym-oom`](design-farm-tier1-cmd-lym-oom.md) | darn · light | Code-Bouncer | neve | `A [1]` | 2h<br>5m | farm, gate, dotnet |
 | T15 | **Prescribed research follow-up slug exceeds the board's 32-character limit** | [`followup-slug-over-limit`](design-followup-slug-over-limit.md) | darn · light | Code-Burler-Review | neve | `B [2]` | 2h<br>5m | darn, stencil, board |
 
 ### Layer A (3)
