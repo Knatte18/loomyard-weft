@@ -1,6 +1,6 @@
 # Sketch the hub view as static SVGs with the operator
 
-`gui-sketches` · Task · feature, board, docs · starting · Seed-IDE
+`gui-sketches` · Task · feature, board, docs · running · Record-Write
 
 ## Aim
 
