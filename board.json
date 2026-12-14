@@ -439,6 +439,24 @@
       "body": "Since the farm runs `lym farm serve`, a dev hub sends the farm its dev lym, which tools/deploy builds dynamically linked, while lymfarm was always static (CGO_ENABLED=0).\nA farm machine whose C library differs from the dev machine's can then refuse the server.\n\nIdea: in `lymProgram` (tools/deploy/main.go) set `staticBuildTags` and `staticLinkFlags` for the dev lym too whenever `runtime.GOOS != \"darwin\"`, and update the `DevLym` row of `TestBuildCommand_ProductionLymLinksStatically` and its doc comment.\nMeasure a static dev build's time against today's.\n\nSeen as finding F2 of lym-farm-serve's Code-Bouncer round 1, whose round passed before the parent's ruling reached it.",
       "created": "2026-12-14T16:31:07Z",
       "revised": "2026-12-14T16:31:07Z"
+    },
+    {
+      "id": 2851,
+      "handle": "B2",
+      "slug": "viewcli-halt-seed-config-set",
+      "title": "Seed the halted run's autonomy through configengine in viewcli's test",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "config"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "seedHaltedRun writes beam config by hand, which PATTERN-test-stand-ins forbids",
+      "body": "`seedHaltedRun` in internal/viewcli/hubs_test.go writes the beam module's config with `hubforge.SeedBoltConfig` and the literal text `autonomy: halts`.\nPATTERN-test-stand-ins writes another module's config only through `configengine.Set` over that module's template.\n\nIdea: replace the call with `configengine.Set(fabricengine.ConfigDirs(h.Location), dobbyengine.ConfigSpec(), configengine.LayerDefault, ...)` with `dobbyengine.AutonomyKey` set to the halts level from its named constant, as internal/beamcli/dobbydeps_integration_test.go does.\nCommit the Bolt checkout afterwards if `TestListHubs` then no longer shows the halt.\n\nSeen as finding F15 of hub-view-now's Code-Bouncer round 2, accepted at the hard cap.",
+      "created": "2026-12-14T16:31:08Z",
+      "revised": "2026-12-14T16:31:08Z"
     }
   ],
   "prime_owner": "neve",
