@@ -1,6 +1,6 @@
 # Start a sampler session on the first step of its brief instead of waiting for the operator
 
-`sampler-start-at-once` · Task · bug, stencil, loom
+`sampler-start-at-once` · Task · bug, stencil, loom · starting · Worktree-Create
 
 ## What was seen
 
