@@ -1,7 +1,26 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T12:10:32Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T12:15:36Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## fabric-pull-spins-after-rev-list
+
+- 12-14 12:15 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter ruling F7 (carries F4): accepted gap. The unbounded paged walk for local commits with no single outside first parent (a head sharing no history with origin, or two lines on distinct outside parents) stands, with no pre-lock split and no code change, as rulings arbiter-r1-df9c95 and parent-934ac2 in the decision record already state. The round is at the hard cap with no open BLOCKING finding and the live gate is not red. F8 (scope, MEDIUM) was fixed by the round-2 fixer in test-only commits 3363b2a38, a862ccf98 and 77cf9c700, which later rows' gates check.
+- 12-14 12:00 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-14 12:00 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-14 12:00 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-14 12:00 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling F4: the decision record's pre-lock-split fallback reaches the case where the floor cannot bound the walk for the board's ordinary local commits, a chain on origin's history or a squash realign with its twin; the shapes F4 names (no shared history and no twin, two local lines on distinct outside parents on a linear board branch) keep the paged git walk unbounded as the change description states, an accepted gap with no fixer work. Continue, not accept, because the round's judge verdict was CONTINUE and the fixes of F2, F3, F5, F6 in 00ac2553a, 7c8d043cf and 71780dfa1 are not yet re-reviewed; round 2's focus carries the unsettled lock-context question.
+- 12-14 11:30 settle by ly:AUTONOMY: relayed ly:orch's answer to question #7986 to ly:fabric-pull-spins-after-rev-list:darn, because the orch answered the forward of the question
+- 12-14 11:30 settle by ly:orch: decision add: Keep the ended read under the locks, bounded, because Narrower reading: the paged read fixes the cause, and a pre-lock split redesigns the replay rule. The answerer showed the walk is unbounded for a never-held slug, such as a run created locally and not yet pushed, which would bring back the spin under the locks.
+- 12-14 11:30 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-14 11:30 settle by ly:AUTONOMY: handed question #7986 on to ly:orch, because the answerer escalated: darn asks to drop fix bullet 3, "Do not hold the board lock and the push lock across that read." (decision-record.md line 34, the same bullet as in the board entry), or else to keep it and do a pre-lock split. The record has no "Added after Discussion" entry that changes or waives that bullet. Dropping it changes what the run was asked to deliver, and weighing its gain against a redesign of the replay rule is a design choice the record does not settle. So the orch decides. One fact to weigh, read from commit 1c700aefb: the read is not always one page. EndedSetNext (internal/fabriccore/endedrun.go) stops early only once every slug is decided. A slug the ledger never held, at the tip or in history, walks the ledger file's whole first-parent history: one git log per 64 commits and one ledger blob read per commit, all under the two locks. darn says the slugs come from local Bolt commits ahead of upstream. I infer, but did not verify, that a run created locally and not yet pushed would be such a slug. darn's "now-bounded read of one git log page plus a blob per commit" therefore holds only when every slug is decided within the first page.
+- 12-14 11:30 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
+- 12-14 11:29 settle by ly:AUTONOMY: started an answerer for question #7986 from ly:fabric-pull-spins-after-rev-list:darn, because the answerer-start row gives lym the start at the run's level
+- 12-14 11:25 run-start by ly:DOBBY: started the run's first pass
+- 12-14 09:37 board-write by ly:orch: changed T1 fabric-pull-spins-after-rev-list: released, status draft → none
+- 12-14 09:37 board-write by ly:orch: changed T1 fabric-pull-spins-after-rev-list: profile none → solid, recipe none → darn
+- 12-14 09:37 board-write by ly:orch: changed T1 fabric-pull-spins-after-rev-list: depends_on, handle B1 → T1, kind note → task, status none → draft
+- 12-14 08:58 board-write by ly:orch: changed B1 fabric-pull-spins-after-rev-list: body, because operator chat 2026-12-14: cause read in replay.go, Bolt squash state, fix design
 
 ## fork-audit-git-dir-probe
 
@@ -65,24 +84,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## F1 tent-records-git-via-broker
 
 - 12-14 12:01 board-write by ly:orch: changed F1 tent-records-git-via-broker: depends_on
-
-## fabric-pull-spins-after-rev-list
-
-- 12-14 12:00 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-14 12:00 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-14 12:00 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-14 12:00 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling F4: the decision record's pre-lock-split fallback reaches the case where the floor cannot bound the walk for the board's ordinary local commits, a chain on origin's history or a squash realign with its twin; the shapes F4 names (no shared history and no twin, two local lines on distinct outside parents on a linear board branch) keep the paged git walk unbounded as the change description states, an accepted gap with no fixer work. Continue, not accept, because the round's judge verdict was CONTINUE and the fixes of F2, F3, F5, F6 in 00ac2553a, 7c8d043cf and 71780dfa1 are not yet re-reviewed; round 2's focus carries the unsettled lock-context question.
-- 12-14 11:30 settle by ly:AUTONOMY: relayed ly:orch's answer to question #7986 to ly:fabric-pull-spins-after-rev-list:darn, because the orch answered the forward of the question
-- 12-14 11:30 settle by ly:orch: decision add: Keep the ended read under the locks, bounded, because Narrower reading: the paged read fixes the cause, and a pre-lock split redesigns the replay rule. The answerer showed the walk is unbounded for a never-held slug, such as a run created locally and not yet pushed, which would bring back the spin under the locks.
-- 12-14 11:30 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-14 11:30 settle by ly:AUTONOMY: handed question #7986 on to ly:orch, because the answerer escalated: darn asks to drop fix bullet 3, "Do not hold the board lock and the push lock across that read." (decision-record.md line 34, the same bullet as in the board entry), or else to keep it and do a pre-lock split. The record has no "Added after Discussion" entry that changes or waives that bullet. Dropping it changes what the run was asked to deliver, and weighing its gain against a redesign of the replay rule is a design choice the record does not settle. So the orch decides. One fact to weigh, read from commit 1c700aefb: the read is not always one page. EndedSetNext (internal/fabriccore/endedrun.go) stops early only once every slug is decided. A slug the ledger never held, at the tip or in history, walks the ledger file's whole first-parent history: one git log per 64 commits and one ledger blob read per commit, all under the two locks. darn says the slugs come from local Bolt commits ahead of upstream. I infer, but did not verify, that a run created locally and not yet pushed would be such a slug. darn's "now-bounded read of one git log page plus a blob per commit" therefore holds only when every slug is decided within the first page.
-- 12-14 11:30 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-14 11:29 settle by ly:AUTONOMY: started an answerer for question #7986 from ly:fabric-pull-spins-after-rev-list:darn, because the answerer-start row gives lym the start at the run's level
-- 12-14 11:25 run-start by ly:DOBBY: started the run's first pass
-- 12-14 09:37 board-write by ly:orch: changed T1 fabric-pull-spins-after-rev-list: released, status draft → none
-- 12-14 09:37 board-write by ly:orch: changed T1 fabric-pull-spins-after-rev-list: profile none → solid, recipe none → darn
-- 12-14 09:37 board-write by ly:orch: changed T1 fabric-pull-spins-after-rev-list: depends_on, handle B1 → T1, kind note → task, status none → draft
-- 12-14 08:58 board-write by ly:orch: changed B1 fabric-pull-spins-after-rev-list: body, because operator chat 2026-12-14: cause read in replay.go, Bolt squash state, fix design
 
 ## tent-prime-claude-settings-read
 
@@ -665,8 +666,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 14:34 board-write by ly:orch: changed T1 pusher-stall-stack-capture: released, status draft → none
 - 12-13 14:34 board-write by ly:orch: changed T1 pusher-stall-stack-capture: profile none → light, recipe none → darn
 - 12-13 14:34 board-write by ly:orch: changed T1 pusher-stall-stack-capture: handle B1 → T1, kind note → task, status none → draft
-- 12-13 12:13 board-write by ly:orch: changed B1 pusher-stall-stack-capture: depends_on
-- 12-13 12:13 board-write by ly:orch: created B1 pusher-stall-stack-capture (note)
 
 ## cost-report-role-model
 
@@ -827,13 +826,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## pusher-hangs-after-wake
 
 - 12-13 12:33 landing by ly:DOBBY: pusher-hangs-after-wake: landed as 91921b36553e
-- 12-13 12:13 settle by ly:orch: resume
-- 12-13 12:13 settle by ly:orch: circling accept: Code-Bouncer round 1
-- 12-13 12:13 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-13 12:13 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-13 12:13 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-13 12:13 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-13 12:13 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 
 ## tented-verbs-via-broker
 
@@ -953,6 +945,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 12:33 board-write by operator: changed B1 pusher-stall-stack-capture: depends_on; removed T11 pusher-hangs-after-wake
 - 12-13 12:26 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-13 12:25 board-write by operator: changed R2 area-trial-lyt: depends_on; changed T2 farm-socket-peer-checks: depends_on; changed T6 git-under-tent-freeze: depends_on; changed T1 piecer-verdict-yaml-unread: depends_on; changed T10 tented-reed-builders-unrouted: depends_on; changed T4 weft-archive-tag-expiry: depends_on; changed T5 remove-closed-area: depends_on; removed T9 tented-verbs-via-broker
-- 12-13 12:11 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `bolt-squash-dail-followup-fedcc1`, `agents-never-write-autorun-files`; notes gone: none, because Both notes wait: they touch different packages (fabric and report for one, shuttle, batten and ide for the other) and neither is marked due, so no group makes a task and no board write was made.
-- 12-13 12:10 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 
