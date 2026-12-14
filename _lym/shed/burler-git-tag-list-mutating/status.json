@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-12-14T11:31:29Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/burler-git-tag-list-mutating/_lym/landing/summary.md",
+      "at": "2026-12-14T11:33:38Z",
+      "started_at": "2026-12-14T11:31:30Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-14T11:32:56.462522963Z",
+          "end": "2026-12-14T11:32:56.478601369Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-14T11:32:56.549277608Z",
+          "end": "2026-12-14T11:33:34.066905932Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-14T11:33:34.123200741Z",
+          "end": "2026-12-14T11:33:37.650861504Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-14T11:33:37.696737467Z",
+          "end": "2026-12-14T11:33:37.816404056Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-14T11:33:37.864216623Z",
+          "end": "2026-12-14T11:33:37.864385549Z"
+        }
+      ]
     }
   ],
   "product": {
