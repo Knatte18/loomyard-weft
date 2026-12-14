@@ -33,7 +33,7 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| R2 |  | **Trial agents under tenter on the sandbox hub lyt before any real hub**<br>• Step-by-step trial of agents under tenter on lyt, way out first | [`area-trial-lyt`](design-area-trial-lyt.md) |  | 7d<br>34m | shed, creel, slack, farm |
+| R2 |  | **Trial agents under tenter on the sandbox hub lyt before any real hub**<br>• Step-by-step trial of agents under tenter on lyt, way out first | [`area-trial-lyt`](design-area-trial-lyt.md) |  | 7d<br>35m | shed, creel, slack, farm |
 
 ### Enhancements (1)
 
@@ -47,12 +47,6 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 | --- | --- | --- | --- | --- | --- | --- |
 | F1 |  | **Route a tented session's records and board git writes through the broker**<br>• Close Bolt's common dir objects, refs and logs grants, the gap the code store's read-only grants leave | [`tent-records-git-via-broker`](design-tent-records-git-via-broker.md) |  | 2h<br>2h |  |
 | F2 |  | **Run untented with tenting n/a on a machine without Landlock, and switch tenting in Reed** | [`tenting-na-without-landlock`](design-tenting-na-without-landlock.md) |  | 18h<br>1h | shuttle, reed |
-
-### Done (1)
-
-| # | Entry | Slug | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- |
-| T4 | **Carry a tented agent mail to its own hub orch, which runs unconfined** | [`tent-mail-to-own-orch`](design-tent-mail-to-own-orch.md) |  | 34m<br>34m | creel, shuttle |
 
 ## [P0 Root: entries under no project](project-root.md) (23)
 
@@ -69,7 +63,7 @@ Owner `neve`
 | T13 | **Farm tier1 gate kills the cmd/lym test binary at the memory limit** | [`farm-tier1-cmd-lym-oom`](design-farm-tier1-cmd-lym-oom.md) | darn · light | landing · Finalize | neve | `A [1]` | 2h<br>44m | farm, gate, dotnet |
 | T14 | **Dependency-Await halts failed when a held board lock defers a push** | [`dependency-await-board-lock`](design-dependency-await-board-lock.md) | darn · light | Code-Burler-Fix | neve | `A [1]` | 2h<br>2h | loom, board |
 | T15 | **Prescribed research follow-up slug exceeds the board's 32-character limit** | [`followup-slug-over-limit`](design-followup-slug-over-limit.md) | darn · light | landing · Finalize | neve | `A [1]` | 2h<br>44m | darn, stencil, board |
-| T20 | **Tented creel smoke tests time out under gate load** | [`creel-smoke-load-timeouts`](design-creel-smoke-load-timeouts.md) | darn · light | Darn-Write | neve | `A [1]` | 22m<br>9m | creel, shuttle |
+| T20 | **Tented creel smoke tests time out under gate load** | [`creel-smoke-load-timeouts`](design-creel-smoke-load-timeouts.md) | darn · light | Darn-Write | neve | `A [1]` | 23m<br>9m | creel, shuttle |
 
 ### Layer A (4)
 
@@ -105,7 +99,7 @@ Owner `neve`
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| U1 |  | **Deploy by hand and trust Neve release key on each receiving machine** | [`release-trust-hand-steps`](design-release-trust-hand-steps.md) | T5 |  | 1h<br>1h | deploy, farm |
+| U1 |  | **Deploy by hand and trust Neve release key on each receiving machine** | [`release-trust-hand-steps`](design-release-trust-hand-steps.md) | T5 |  | 2h<br>1h | deploy, farm |
 | U2 |  | **Copy and approve the host-git tenter policy for this hub** | [`hostgit-policy-approve`](design-hostgit-policy-approve.md) |  |  | 5h<br>2h | fabric |
 
 ### Research (1)

@@ -2,8 +2,6 @@
 
 `area-trial-lyt` · Note · research, shed, creel, slack, farm
 
-Depends on: [`tent-mail-to-own-orch`](design-tent-mail-to-own-orch.md)
-
 ## Why
 
 While the layered switch `shuttle.tenting` is on, lym starts each LLM session it spawns in a task worktree through tenter,

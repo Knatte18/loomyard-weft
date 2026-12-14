@@ -2,8 +2,6 @@
 
 `creel-smoke-load-timeouts` · Task · bug, creel, shuttle · running · Darn-Write
 
-Depends on: [`tent-mail-to-own-orch`](design-tent-mail-to-own-orch.md)
-
 ## Seen
 
 On Neve, two landing gates whose branches change no creel, broker, shim, tenting or shuttle code failed on `internal/creelcli` smoke subtests:

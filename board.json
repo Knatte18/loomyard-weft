@@ -79,9 +79,7 @@
         "farm"
       ],
       "issues": [],
-      "depends_on": [
-        "tent-mail-to-own-orch"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "Step-by-step trial of agents under tenter on lyt, way out first",
       "body": "## Why\n\nWhile the layered switch `shuttle.tenting` is on, lym starts each LLM session it spawns in a task worktree through tenter,\nwhich runs as the lym binary's own `lym tenter` verb,\nand runs the worktree code its own programs start inside it, such as gate tier commands.\nThe orch and every other session in the prime run unconfined, as do the dobby and creel's daemon (operator, 2026-12-14).\nA fault the tests miss could stop every agent of a hub, so the setup is tried on the sandbox hub `lyt` before any real hub turns `shuttle.tenting` on (operator, 2026-12-06).\n\n## Plan\n\nThe ly orch drives the trial on `lyt` step by step, setting `lyt`'s config and filing and releasing its tasks from a shell outside tenter,\nand stops at the first red step.\nRuns on `lyt` do the work; the orch runs no test itself.\n`lyt` reads its own `_tenter/grants.yaml`, which lym never writes,\nso before step 2 it takes the shipped agent policy of 38da69d6a or later, keeping the hub's own additions,\nand is approved with `lym tenter approve`.\nThat policy holds the `git_shim_dir` grant of the tented git shim and the `hub_dir` read grant on the whole hub directory,\nand no write grant on the code store: a tented start that can still write it is refused.\nSince 38da69d6a a tented launch or revival in the prime is refused (`PATTERN-tent-git-writes`), so `lyt`'s orch runs unconfined.\nSince 8b174ba86 a tented merge step or Master's `webster reset` runs on the host under a second policy,\n`internal/tenting/hostgitpolicy/grants.yaml`, and refuses until that file is copied into `lyt`'s directory under `tenter-git`\nin lym's per-user state directory and approved with `lym tenter approve` under `TENTER_CONFIG_DIR` naming that directory.\nSince 9f75b6735 a tented session's brokered `git add`, `git commit` and `git reset` run under that policy too, and refuse the same way.\nThat also comes before step 2.\n\n1. Way out first: with `shuttle.tenting` off, `lyt`'s agents start as today; turn it on, start an agent, turn it off again,\n   and see the next agent start unconfined. No step below runs until this one is green.\n2. Start: an agent of `lyt` runs under `lym tenter` with lym's agent policy; the orch, the dobby and creel's daemon run outside it.\n3. Two runs: a small darn task that lands, and one whose gate uses the farm and a gate test.\n   Tools, git, network and the Claude login work inside each agent, and the local gate tiers run under the same policy.\n4. Closed means closed: an agent cannot read or write outside its grants, such as another hub's folder or `~/.ssh`.\n5. Daily use: pause and resume, a restart of the hub, and a landing with its deploy.\n6. Creel: an agent inside tenter posts and replies to `lyt`'s own orch, which runs unconfined in the prime,\n   and its post to ly's orch, on another hub, is refused, with `CREEL` posting the refusal back.\n7. Cost: compare one task's run time on `lyt` with `shuttle.tenting` on and off.\n8. Hosts: list the hosts the tented agents reached, from the proxy's events file `~/.local/state/tenter/lym-agent-events.jsonl`,\n   and mail the list to `ten:orch` for tenter's note untrusted-host-allowlist.\n\n## Outcome\n\nEach fault found becomes a task of its own.\nOnce every step is green, the README says agents under tenter are supported.\n",
@@ -665,30 +663,6 @@
       "record_body_sha256": "9f6ae4263a8e6ec9f49e6600215a898ff3f1313d227bd8fe18f2b2e4057cbf63"
     },
     {
-      "id": 2841,
-      "handle": "T4",
-      "slug": "tent-mail-to-own-orch",
-      "title": "Carry a tented agent mail to its own hub orch, which runs unconfined",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "creel",
-        "shuttle"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## What was seen\n\nSince 38da69d6a a tented launch or revival in the prime is refused, so a hub's orch runs unconfined while `shuttle.tenting` is on\n(operator, 2026-12-14: the orch and every other prime session run outside tenter).\ncreel carries no mail from a tented sender to an untented strand (`internal/creelengine/doc.go`):\nin one hub a post, reply, inject or forward is refused, and an orch counts as tented only by its orch state's run.\nSo with tenting on, a tented run agent cannot post a question to, or reply to, its own hub's orch.\n\n## Idea\n\nLet creel carry a tented sender's mail to an orch of its own hub, which runs unconfined in the prime by design,\nwhile mail from a tented sender to any other untented strand of the hub, and to another hub's or machine's untented receiver, stays refused.\n",
-      "status": "done",
-      "created": "2026-12-14T13:58:12Z",
-      "revised": "2026-12-14T13:58:41Z",
-      "released": "2026-12-14T13:58:56Z",
-      "profile": "light",
-      "project": "closed-area"
-    },
-    {
       "id": 2842,
       "handle": "T19",
       "slug": "cmd-lym-tier1-memory",
@@ -725,9 +699,7 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "tent-mail-to-own-orch"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\nOn Neve, two landing gates whose branches change no creel, broker, shim, tenting or shuttle code failed on `internal/creelcli` smoke subtests:\n\n- dobby-recurring-tasks (head ba68af938):\n  `TestSmokeTentedGitReachesTheHostThroughTheShim/AFailingPreCommitHookStopsTheCommit` and `.../APreCommitHooksStageLandsInTheCommit`,\n  the daemon socket giving no answer within its 5 s wait;\n  and `TestSmokeTentedMergeTaskRunsItsStepsOnTheHost/AMergeNeverMovesTheBranchHeadNames`,\n  shuttle: the join cap passed before the run recorded its result.\n- farm-tier1-cmd-lym-oom: `TestSmokeTentedGitReachesTheHostThroughTheShim/TheShimsFigures` (one of 20 timed commits),\n  and on a re-run alone through the gate `.../APreCommitHooksStageLandsInTheCommit`;\n  the daemon log showed the stage served but no commit within 5 s.\n\nRun alone through tier 2, the shim test once passed with its first failing subtest at 4.35 s against the 5 s wait.\nThe 5 s is `brokerKeepWarmCap` in `internal/creelcli/smoke_broker_test.go`,\nand it also bounds each broker answer, since creelengine's `Broker` sets the connection deadline to its retry cap.\nThese tests run on the local machine because the farm skips them (no Landlock), alongside the rest of tier 2.\n\n## Design\n\nFirst trace whether the failure is a slow host-side commit under load or a stall in the daemon's broker-git path.\nA stall is fixed in the daemon.\nA slow commit gets a test margin that holds under a loaded tier-2 run, or a wait on a readiness signal instead of a fixed time,\nwithout slowing the broker tests that wait out the cap.\n",
