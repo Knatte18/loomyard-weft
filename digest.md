@@ -3,6 +3,15 @@
 The important events of the 24 hours up to 2026-12-14T11:25:26Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
+## tent-prime-claude-settings-read
+
+- 12-14 11:25 run-start by ly:DOBBY: started the run's first pass
+- 12-14 06:55 board-write by ly:orch: changed T2 tent-prime-claude-settings-read: body
+- 12-13 19:45 board-write by ly:orch: changed T2 tent-prime-claude-settings-read: body, title
+- 12-13 19:43 board-write by ly:orch: changed T2 tent-prime-claude-settings-read: body
+- 12-13 19:42 board-write by ly:orch: changed T2 tent-prime-claude-settings-read: released, status draft → none
+- 12-13 19:42 board-write by ly:orch: created T2 tent-prime-claude-settings-read (task)
+
 ## tent-git-grants-drop
 
 - 12-14 11:25 run-start by ly:DOBBY: started the run's first pass
@@ -247,14 +256,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 19:50 run-start by ly:DOBBY: started the run's first pass
 - 12-13 19:50 board-write by ly:orch: changed T1 farm-tier2-after-throttle: released, status draft → none
 - 12-13 19:50 board-write by ly:orch: created T1 farm-tier2-after-throttle (task)
-
-## T2 tent-prime-claude-settings-read
-
-- 12-14 06:55 board-write by ly:orch: changed T2 tent-prime-claude-settings-read: body
-- 12-13 19:45 board-write by ly:orch: changed T2 tent-prime-claude-settings-read: body, title
-- 12-13 19:43 board-write by ly:orch: changed T2 tent-prime-claude-settings-read: body
-- 12-13 19:42 board-write by ly:orch: changed T2 tent-prime-claude-settings-read: released, status draft → none
-- 12-13 19:42 board-write by ly:orch: created T2 tent-prime-claude-settings-read (task)
 
 ## F2 tenting-na-without-landlock
 
