@@ -3,6 +3,14 @@
 The important events of the 24 hours up to 2026-12-14T15:00:24Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
+## kwinplace-log-placed-outcome
+
+- 12-14 15:00 landing by ly:DOBBY: kwinplace-log-placed-outcome: landed as 5d81da852b78
+- 12-14 14:36 run-start by ly:DOBBY: started the run's first pass
+- 12-14 14:36 board-write by ly:orch: changed T4 kwinplace-log-placed-outcome: released, status draft → none
+- 12-14 14:36 board-write by ly:triage: changed T4 kwinplace-log-placed-outcome: handle E2 → T4, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: E2 is a group of one (termwindow enhancement, no Discussion needed), made a draft darn task with profile light
+- 12-14 14:35 board-write by ly:orch: created E2 kwinplace-log-placed-outcome (note)
+
 ## kwinplace-untiled-window-covers
 
 - 12-14 15:00 run-start by ly:DOBBY: started the run's first pass
@@ -107,13 +115,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 14:11 board-write by ly:orch: changed T20 creel-smoke-load-timeouts: depends_on
 - 12-14 14:10 board-write by ly:triage: changed T20 creel-smoke-load-timeouts: handle B1 → T20, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: B1 creel-smoke-load-timeouts is a single-note group (bug, creel smoke tests), made a draft darn task with profile light; no dependency set, not released
 - 12-14 14:10 board-write by ly:orch: created B1 creel-smoke-load-timeouts (note)
-
-## kwinplace-log-placed-outcome
-
-- 12-14 14:36 run-start by ly:DOBBY: started the run's first pass
-- 12-14 14:36 board-write by ly:orch: changed T4 kwinplace-log-placed-outcome: released, status draft → none
-- 12-14 14:36 board-write by ly:triage: changed T4 kwinplace-log-placed-outcome: handle E2 → T4, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: E2 is a group of one (termwindow enhancement, no Discussion needed), made a draft darn task with profile light
-- 12-14 14:35 board-write by ly:orch: created E2 kwinplace-log-placed-outcome (note)
 
 ## tent-mail-to-own-orch
 
@@ -822,7 +823,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 15:24 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter rulings: F3 accepted as (a), the _tenter/ policy stays operator-edited and operator-approved as docs/overview.md already states, so no lym guard is left to lift; F4 accepted as (a), the sandbox permit guards a mistaken write, not a determined agent, as internal/sandboxhub's package doc states. No BLOCKING finding open, live gate green, judge verdict CONVERGED, fixer closed F1, F2, F5, F6, F7.
 - 12-13 15:00 run-start by ly:DOBBY: started the run's first pass
 - 12-13 15:00 board-write by ly:orch: changed T6 sandbox-hub-writes-from-runs: released, status draft → none
-- 12-13 15:00 board-write by ly:orch: changed T6 sandbox-hub-writes-from-runs: profile none → light, recipe none → darn
 
 ## usage-records-per-fork
 
