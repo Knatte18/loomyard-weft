@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T16:24:37Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T16:24:39Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T10 farm-release-swap
+
+- 12-14 16:24 board-write by ly:orch: changed T10 farm-release-swap: depends_on
+- 12-14 15:33 board-write by ly:orch: changed T10 farm-release-swap: depends_on
+- 12-14 15:16 board-write by ly:orch: changed T10 farm-release-swap: parked
+- 12-14 15:16 board-write by ly:orch: changed T10 farm-release-swap: depends_on
+- 12-14 13:48 board-write by ly:orch: changed T10 farm-release-swap: depends_on
+- 12-14 12:33 board-write by ly:orch: changed T10 farm-release-swap: depends_on
 
 ## U1 release-trust-hand-steps
 
@@ -114,14 +123,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 11:49 board-write by ly:orch: changed T15 followup-slug-over-limit: released, status draft → none, because triage agent made it from notes followup-slug-over-limit; waits on open released tasks sharing its module labels
 - 12-14 11:49 board-write by ly:orch: changed T15 followup-slug-over-limit: depends_on
 - 12-14 11:48 board-write by ly:triage: changed T15 followup-slug-over-limit: handle B5 → T15, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: followup-slug-over-limit alone, since its fix is in the darn report stencil
-
-## T10 farm-release-swap
-
-- 12-14 15:33 board-write by ly:orch: changed T10 farm-release-swap: depends_on
-- 12-14 15:16 board-write by ly:orch: changed T10 farm-release-swap: parked
-- 12-14 15:16 board-write by ly:orch: changed T10 farm-release-swap: depends_on
-- 12-14 13:48 board-write by ly:orch: changed T10 farm-release-swap: depends_on
-- 12-14 12:33 board-write by ly:orch: changed T10 farm-release-swap: depends_on
 
 ## F4 lym-peer-mesh
 
