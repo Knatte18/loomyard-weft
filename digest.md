@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T11:05:25Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T11:05:26Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T9 dobby-recurring-tasks
+
+- 12-14 11:05 board-write by ly:triage: changed T9 dobby-recurring-tasks: handle E6 → T9, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage of note E6 (dobby-recurring-tasks): a group of one note in the dobby and board packages becomes its own darn task; the operator has set its scope.
+- 12-14 11:04 board-write by ly:orch: created E6 dobby-recurring-tasks (note)
 
 ## T8 machine-setup-helper
 
@@ -25,10 +30,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-14 11:04 board-write by ly:orch: changed F4 lym-peer-mesh: body
 - 12-14 09:36 board-write by ly:orch: created F4 lym-peer-mesh (note)
-
-## E6 dobby-recurring-tasks
-
-- 12-14 11:04 board-write by ly:orch: created E6 dobby-recurring-tasks (note)
 
 ## T4 triage-intake-note-quiet
 
