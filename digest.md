@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T08:36:53Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T08:38:38Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## tent-git-host-ru-followup-b52338
@@ -672,6 +672,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-14 08:38 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-14 08:18 board-write by operator: changed T6 tent-git-shim-broker: ahead_of, depends_on; changed T7 tent-git-grants-drop: depends_on; removed T4 tent-git-host-runs
 - 12-14 08:08 settle by ly:triage: the triage agent settled its line: tasks made: `tent-git-host-ru-followup-b52338` (`tent-git-host-ru-followup-b52338`); notes skipped: none; notes waiting: `hub-view-farm-state`; notes gone: none, because tent-git-host-ru-followup-b52338 became a draft darn task, profile light, alone in its group; it names primitives that tent-git-host-runs adds and main does not have yet, so it should depend on that task. hub-view-farm-state carries depends_on gui-sketches, so it waits.
 - 12-14 08:08 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
