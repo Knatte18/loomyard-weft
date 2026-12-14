@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T16:21:25Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T16:22:45Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## hub-view-now
+
+- 12-14 16:22 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling F6: accept the split A5 coverage (landingshed TestReadPullRequestFacts over records pullrequest.WriteRecord writes, plus hubview TestInboxPanel); PATTERN-github-auth bars a test-support writer serving viewcli, so viewcli's readPullRequest glue stays untested and a board note follows up. Continue, not accept: the round's judge verdict is CONTINUE on gating MEDIUM design findings F2, F3 and F5, whose fixes (several fixed differently) no reviewer has yet checked; F1 is verified closed.
+- 12-14 15:33 run-start by ly:DOBBY: started the run's first pass
+- 12-14 15:33 run-start by ly:DOBBY: started the run's first pass
 
 ## rust-gate-plan-glyphs
 
@@ -111,11 +117,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 11:05 board-write by ly:orch: changed F4 lym-peer-mesh: body
 - 12-14 11:04 board-write by ly:orch: changed F4 lym-peer-mesh: body
 - 12-14 09:36 board-write by ly:orch: created F4 lym-peer-mesh (note)
-
-## hub-view-now
-
-- 12-14 15:33 run-start by ly:DOBBY: started the run's first pass
-- 12-14 15:33 run-start by ly:DOBBY: started the run's first pass
 
 ## scoping-whole-tree-tier2
 
@@ -810,9 +811,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## triage-lone-note-at-once
 
 - 12-13 16:41 landing by ly:DOBBY: triage-lone-note-at-once: landed as 8f1c87456132
-- 12-13 16:21 run-start by ly:DOBBY: started the run's first pass
-- 12-13 16:21 board-write by ly:orch: changed T6 triage-lone-note-at-once: released, status draft → none
-- 12-13 16:21 board-write by ly:orch: created T6 triage-lone-note-at-once (task), because orch-choice at full: operator found 75 min too slow for E-notes
 
 ## sandbox-hub-writ-followup-f53f3c
 
@@ -949,5 +947,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 16:45 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-13 16:41 board-write by operator: changed E3 triage-quiet-period: depends_on; removed T6 triage-lone-note-at-once
 - 12-13 16:39 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `triage-quiet-period`; notes gone: none, because E3 is alone in its group (enhancement, orch) and not marked due, so it waits for a later line; no board write was made.
-- 12-13 16:21 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 
