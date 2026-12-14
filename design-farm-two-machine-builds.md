@@ -24,10 +24,11 @@ Once installed, a running `lym` takes the new binary at once.
   A deploy there also deploys the new build to every linked machine over the SSH links the farm already holds or opens,
   `lym`, `lymfarm` and the plugins alike, as `lymfarm` reaches the farm today.
 - A machine on another build takes no work from, and sends none to, a machine on the deployed build until it has updated.
+- A linked machine that takes no inbound connection, such as OSL46, holds an SSH link it opened itself, and that link carries both ways:
+  the build reaches it over that link.
+- A machine not linked to the others goes on as today, updated by hand.
 
 ## Open for Discussion
 
-- Which link carries the build to a machine that takes no inbound connection, such as OSL46:
-  the machine pulls over its own outbound SSH, or Neve pushes over a link the machine opened.
 - What an install on the receiving machine replaces, and how it keeps that machine's own config and plugins' local state.
 - What a receiving machine checks before it installs, so only a build from an approved machine runs there.
