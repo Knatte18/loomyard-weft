@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T12:24:38Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T12:24:53Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## fabric-pull-spins-after-rev-list
 
+- 12-14 12:24 settle by ly:orch: decision add: Pre-lock split once the floor bound fails, because The record's fallback names the pre-lock split when no bound holds; a commit-date bound adds a clock and a margin the record does not state, and the Rationale rejects the unbounded walk.
 - 12-14 12:24 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-14 12:24 settle by ly:AUTONOMY: handed question #8027 on to ly:orch, because the answerer escalated: The question asks a design choice the record leaves open, and I am in doubt about reading any option into it. The record's entry "Added after Discussion (parent, 2026-12-14): Keep the ended read under the locks, bounded" says: "Stop the walk once it passes the history any slug of the local Bolt commits ahead of upstream can appear in, such as the oldest of those commits' parent, and read an undecided slug as not ended; if no such bound holds, do the pre-lock split after all." The floor at the parent is only the entry's example. The fixer reports that it is unsound for a stamped run pruned before the floor (rows a and c of TestEndedSetOnOrigin; I did not run or verify this). The record does not say whether a commit-date bound with a margin (option 1) counts as a bound that "holds", or whether the fallback to the pre-lock split (option 3) now applies. Option 1 adds a reliance on commit dates and a margin value that neither the board entry nor the record states. Option 2 brings back the unbounded walk for never-held slugs, which the same entry's Rationale rejects. The orch should also know that ruling parent-934ac2 accepted the unbounded walk for other shapes on the ground that "the bounded walk covers every ordinary pull", and ruling arbiter-r1-df9c95 limits the pre-lock-split fallback to cases where the floor cannot bound the walk for the board's ordinary local commits. Whether a local re-add of a run origin pruned is such an ordinary commit is also not stated.
 - 12-14 12:24 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
