@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T15:23:58Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T15:32:35Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## rust-gate-scope-narrowing
+
+- 12-14 15:32 run-start by ly:DOBBY: started the run's first pass
+- 12-14 13:48 board-write by ly:orch: changed T8 rust-gate-scope-narrowing: depends_on
+- 12-14 12:03 board-write by ly:orch: changed T8 rust-gate-scope-narrowing: released, status draft → none, because triage made it from note rust-gate-scope-narrowing; glyph half split to note rust-gate-plan-glyphs (triage option 1)
+- 12-14 12:03 board-write by ly:orch: changed T8 rust-gate-scope-narrowing: depends_on
+- 12-14 12:03 board-write by ly:orch: changed T8 rust-gate-scope-narrowing: title
+- 12-14 12:03 board-write by ly:triage: changed T8 rust-gate-scope-narrowing: body, handle E5 → T8, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: E5 is the only note on gate scoping, so it is a task of its own (one note, darn, light); plan-glyph scoping is left out since quarry parses no Rust
+- 12-14 12:02 board-write by ly:orch: created E5 rust-gate-scope-narrowing (note)
 
 ## user-note-only-when-actionable
 
@@ -209,15 +219,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-14 13:58 board-write by ly:orch: changed P7 closed-area: body
 - 12-14 08:18 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-
-## T8 rust-gate-scope-narrowing
-
-- 12-14 13:48 board-write by ly:orch: changed T8 rust-gate-scope-narrowing: depends_on
-- 12-14 12:03 board-write by ly:orch: changed T8 rust-gate-scope-narrowing: released, status draft → none, because triage made it from note rust-gate-scope-narrowing; glyph half split to note rust-gate-plan-glyphs (triage option 1)
-- 12-14 12:03 board-write by ly:orch: changed T8 rust-gate-scope-narrowing: depends_on
-- 12-14 12:03 board-write by ly:orch: changed T8 rust-gate-scope-narrowing: title
-- 12-14 12:03 board-write by ly:triage: changed T8 rust-gate-scope-narrowing: body, handle E5 → T8, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: E5 is the only note on gate scoping, so it is a task of its own (one note, darn, light); plan-glyph scoping is left out since quarry parses no Rust
-- 12-14 12:02 board-write by ly:orch: created E5 rust-gate-scope-narrowing (note)
 
 ## hub-view
 
@@ -806,7 +807,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 16:16 board-write by ly:orch: changed T4 sandbox-hub-writ-followup-f53f3c: released, status draft → none
 - 12-13 16:16 board-write by ly:orch: changed T4 sandbox-hub-writ-followup-f53f3c: profile none → light
 - 12-13 16:16 board-write by ly:orch: changed T4 sandbox-hub-writ-followup-f53f3c: handle E6 → T4, kind note → task, status none → draft
-- 12-13 15:25 board-write by operator: created E6 sandbox-hub-writ-followup-f53f3c (note)
 
 ## E4 loomyard-tenter-grants-lyt
 
@@ -818,10 +818,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 16:17 landing by ly:DOBBY: full-autonomy-orch-choice: landed as 16bb18d2fe48
 - 12-13 16:17 board-write by operator: removed T7 full-autonomy-orch-choice
 - 12-13 15:32 run-start by ly:DOBBY: started the run's first pass
-- 12-13 15:30 board-write by ly:orch: changed T7 full-autonomy-orch-choice: body, profile light → solid
-- 12-13 15:28 board-write by ly:orch: changed T7 full-autonomy-orch-choice: body
-- 12-13 15:28 board-write by ly:orch: changed T7 full-autonomy-orch-choice: released, status draft → none
-- 12-13 15:28 board-write by ly:orch: created T7 full-autonomy-orch-choice (task)
 
 ## E7 foreign-wait-origin-read
 
@@ -830,24 +826,14 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## account-links-tent-guard
 
 - 12-13 16:05 landing by ly:DOBBY: account-links-tent-guard: landed as e524d51a757e
-- 12-13 15:25 run-start by ly:DOBBY: started the run's first pass
-- 12-13 15:25 board-write by ly:orch: changed T4 account-links-tent-guard: released, status draft → none
-- 12-13 15:25 board-write by ly:orch: created T4 account-links-tent-guard (task)
 
 ## sandbox-hub-writes-from-runs
 
 - 12-13 15:41 landing by ly:DOBBY: sandbox-hub-writes-from-runs: landed as 42697e5dbd2d
-- 12-13 15:25 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-13 15:25 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-13 15:24 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter rulings: F3 accepted as (a), the _tenter/ policy stays operator-edited and operator-approved as docs/overview.md already states, so no lym guard is left to lift; F4 accepted as (a), the sandbox permit guards a mistaken write, not a determined agent, as internal/sandboxhub's package doc states. No BLOCKING finding open, live gate green, judge verdict CONVERGED, fixer closed F1, F2, F5, F6, F7.
 
 ## usage-records-per-fork
 
 - 12-13 15:39 landing by ly:DOBBY: usage-records-per-fork: landed as ee76369b3356
-
-## E3 sandbox-hub-writ-followup-5fdd82
-
-- 12-13 15:25 board-write by operator: created E3 sandbox-hub-writ-followup-5fdd82 (note)
 
 ## Events with no entry
 
