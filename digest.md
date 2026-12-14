@@ -1,7 +1,21 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T16:44:32Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T16:44:33Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## rust-gate-plan-glyphs
+
+- 12-14 16:44 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-14 16:29 settle by ly:orch: decision add: Formatters leave testdata fixtures alone, because The Darn-Write gate failed because Neve has no rustfmt on PATH and the format step tried to format the run's Rust fixtures. A fixture's bytes are what a test reads, the reason Go files under testdata are already skipped, and that reason holds for every language.
+- 12-14 16:28 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-14 16:21 run-start by ly:DOBBY: started the run's first pass
+- 12-14 16:20 run-start by ly:DOBBY: started the run's first pass
+- 12-14 13:58 board-write by ly:orch: changed T1 rust-gate-plan-glyphs: released, status draft → none, because operator 2026-12-14: Rust scoping runs locally now, after rust-gate-scope-narrowing
+- 12-14 13:58 board-write by ly:orch: changed T1 rust-gate-plan-glyphs: depends_on, handle E3 → T1, kind note → task, status none → draft
+- 12-14 13:11 board-write by ly:orch: changed E3 rust-gate-plan-glyphs: body
+- 12-14 13:11 board-write by ly:orch: changed E3 rust-gate-plan-glyphs: body, depends_on
+- 12-14 12:04 board-write by ly:orch: changed E3 rust-gate-plan-glyphs: depends_on
+- 12-14 12:03 board-write by ly:orch: created E3 rust-gate-plan-glyphs (note)
 
 ## hub-view-now-followup-802cd0
 
@@ -57,19 +71,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 16:22 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling F6: accept the split A5 coverage (landingshed TestReadPullRequestFacts over records pullrequest.WriteRecord writes, plus hubview TestInboxPanel); PATTERN-github-auth bars a test-support writer serving viewcli, so viewcli's readPullRequest glue stays untested and a board note follows up. Continue, not accept: the round's judge verdict is CONTINUE on gating MEDIUM design findings F2, F3 and F5, whose fixes (several fixed differently) no reviewer has yet checked; F1 is verified closed.
 - 12-14 15:33 run-start by ly:DOBBY: started the run's first pass
 - 12-14 15:33 run-start by ly:DOBBY: started the run's first pass
-
-## rust-gate-plan-glyphs
-
-- 12-14 16:29 settle by ly:orch: decision add: Formatters leave testdata fixtures alone, because The Darn-Write gate failed because Neve has no rustfmt on PATH and the format step tried to format the run's Rust fixtures. A fixture's bytes are what a test reads, the reason Go files under testdata are already skipped, and that reason holds for every language.
-- 12-14 16:28 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-14 16:21 run-start by ly:DOBBY: started the run's first pass
-- 12-14 16:20 run-start by ly:DOBBY: started the run's first pass
-- 12-14 13:58 board-write by ly:orch: changed T1 rust-gate-plan-glyphs: released, status draft → none, because operator 2026-12-14: Rust scoping runs locally now, after rust-gate-scope-narrowing
-- 12-14 13:58 board-write by ly:orch: changed T1 rust-gate-plan-glyphs: depends_on, handle E3 → T1, kind note → task, status none → draft
-- 12-14 13:11 board-write by ly:orch: changed E3 rust-gate-plan-glyphs: body
-- 12-14 13:11 board-write by ly:orch: changed E3 rust-gate-plan-glyphs: body, depends_on
-- 12-14 12:04 board-write by ly:orch: changed E3 rust-gate-plan-glyphs: depends_on
-- 12-14 12:03 board-write by ly:orch: created E3 rust-gate-plan-glyphs (note)
 
 ## U1 release-trust-hand-steps
 

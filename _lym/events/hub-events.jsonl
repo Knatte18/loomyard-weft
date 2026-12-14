@@ -7097,3 +7097,4 @@
 {"time":"2026-12-14T16:38:43.385418179Z","id":"39c83953033607e1","machine":"neve","actor":"ly:DOBBY","slug":"lym-farm-serve","kind":"landing","what":"lym-farm-serve: landed as ea21839df9dc","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
 {"time":"2026-12-14T16:44:32.138041635Z","id":"988f430eef6db9ea","machine":"neve","actor":"ly:DOBBY","slug":"hub-view-actions","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-14T16:44:32.52883057Z","id":"46a0126c8dda7326","machine":"neve","actor":"ly:DOBBY","slug":"hub-view-now-followup-802cd0","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-14T16:44:33.624205816Z","id":"1ac37042ce30d06e","machine":"neve","actor":"ly:AUTONOMY","slug":"rust-gate-plan-glyphs","kind":"settle","what":"mailed ly:orch the run-post item with its orch instruction","why":"the orch verdict of the item's row","class":"lym-settle"}
