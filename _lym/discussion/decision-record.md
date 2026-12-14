@@ -25,6 +25,14 @@ while mail from a tented sender to any other untented strand of the hub, and to 
 
 ## Open risks
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 1: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-1-review.md; fixer report: _lym/reviews/code/round-1-fixer-report.md.
+  - F2 (class decision, severity MEDIUM, open in rounds 1)
+  - addressing-rule-line-lacks-own-orch-exception (class consistency, severity MEDIUM, open in rounds 1)
+  - inject-to-own-orch-excluded-without-ruling (class decision, severity MEDIUM, open in rounds 1)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
 
 ## Rulings
