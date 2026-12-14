@@ -6947,3 +6947,4 @@
 {"time":"2026-12-14T14:24:58.709487818Z","id":"7d8455260446e344","machine":"neve","actor":"arbiter","slug":"tent-mail-to-own-orch","kind":"settle","what":"driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1","why":""}
 {"time":"2026-12-14T14:24:58.919476862Z","id":"9eb7828c71ef3fef","machine":"neve","actor":"arbiter","slug":"tent-mail-to-own-orch","kind":"settle","what":"driver restep at awaiting of Code-Bouncer: arbiter resume","why":"","class":"lym-settle"}
 {"time":"2026-12-14T14:32:04.564437123Z","id":"0d285db5a139a780","machine":"neve","actor":"ly:DOBBY","slug":"creel-smoke-load-timeouts","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-14T14:33:19.989091235Z","id":"720d80034daf4c56","machine":"neve","actor":"operator","kind":"board-write","what":"changed R2 area-trial-lyt: depends_on; changed T20 creel-smoke-load-timeouts: depends_on; removed T4 tent-mail-to-own-orch","why":""}
