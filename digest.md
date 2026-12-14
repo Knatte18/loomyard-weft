@@ -3,6 +3,12 @@
 The important events of the 24 hours up to 2026-12-14T08:18:34Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
+## closed-area
+
+- 12-14 08:18 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
+- 12-13 11:47 board-write by ly:orch: changed P7 closed-area: body
+- 12-13 11:47 board-write by ly:orch: changed P7 closed-area: body
+
 ## tent-git-shim-broker
 
 - 12-14 08:18 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
@@ -630,11 +636,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-13 12:07 board-write by ly:orch: removed F1 whole-lym-in-tent
 - 12-13 12:06 board-write by ly:orch: created F1 whole-lym-in-tent (note)
-
-## P7 closed-area
-
-- 12-13 11:47 board-write by ly:orch: changed P7 closed-area: body
-- 12-13 11:47 board-write by ly:orch: changed P7 closed-area: body
 
 ## getting-started-setup-gaps
 
