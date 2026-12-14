@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## farm-tier1-cmd-lym-oom
 
+- 12-14 13:52 settle by ly:AUTONOMY: handed question #8069 on to ly:orch, because the answerer escalated: The asker wants a `No test seam` decision recorded with `lym loom decision add`, which is the run's parent's record to make, and neither the board entry nor the decision record grants it: the record's Scope, Decisions, Constraints and Acceptance criteria sections are empty, it has no `Added after Discussion` entry, and the run has no plan. The case is doubt, plus granting what the records do not state. For the orch: commit cf9a7794d in the run's worktree changes only `cmd/lym/csharpfixtures_integration_test.go`, adding `-maxcpucount:1` to the `dotnet build` call and `DOTNET_gcServer=0` to `runDotnet`'s environment. The asker's cause (the farm host's processor count and memory drive the excess, so no test fails on the merge base on the gate host) is its own account; I did not measure or verify it.
 - 12-14 13:52 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-14 13:52 settle by ly:AUTONOMY: started an answerer for question #8069 from ly:farm-tier1-cmd-lym-oom:darn, because the answerer-start row gives lym the start at the run's level
 - 12-14 13:48 run-start by ly:DOBBY: started the run's first pass
