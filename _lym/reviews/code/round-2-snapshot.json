@@ -1,0 +1,11 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "62b1a9527ffcc0cc46a75a7cb88f229906e9aac7",
+  "added_decisions": [
+    {
+      "title": "Keep the ended read under the locks, bounded",
+      "digest": "5d055b5165e110cd2676ed561d5aad43d6e0a483ff2dffa35baf5382dbede80b"
+    }
+  ]
+}
