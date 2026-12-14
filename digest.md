@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T19:46:59Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T19:53:55Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T18 hub-view-board-cost
+
+- 12-14 19:53 board-write by ly:orch: changed T18 hub-view-board-cost: profile solid → light
 
 ## U1 release-trust-hand-steps
 
@@ -605,7 +609,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## E2 hub-view-farm-state
 
 - 12-14 10:56 board-write by ly:triage: changed E2 hub-view-farm-state: triage_skip, because triage agent: note hub-view-farm-state has nothing to build until the hub view is built (skip rule: not for now)
-- 12-13 19:52 board-write by ly:orch: renamed board-page-farm-state to hub-view-farm-state
 
 ## E3 triage-drop-immediate
 
@@ -652,9 +655,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 07:29 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-14 07:29 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-14 07:29 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F3: option (a). While a throttle holds, this machine's runs reach the throttled farm in slot-lock order, not by farm priority, and the farm weighing does not count lock waiters; the board entry asks only for one slot and -p=2 while a throttle holds, so priority-ordered lock waiters would add work beyond its goal. The fixer states this behaviour in the holdThrottleSlot doc comment and in the throttle section of docs/gate-farm.md. The round's verdict is CONTINUE anyway: F1 and F2 are fixed and need a re-review.
-- 12-13 19:51 run-start by ly:DOBBY: started the run's first pass
-- 12-13 19:51 board-write by ly:orch: changed T3 farm-throttle-switch: released, status draft → none
-- 12-13 19:51 board-write by ly:orch: created T3 farm-throttle-switch (task)
 
 ## sampler-start-at-once
 
@@ -677,24 +677,11 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 19:54 settle by ly:AUTONOMY: relayed ly:orch's answer to question #7894 to ly:farm-tier2-after-throttle:darn, because the orch answered the forward of the question
 - 12-13 19:54 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-13 19:54 settle by ly:orch: decision add: The after figures come from other runs' whole-tree tier2 farm records, because lym refuses a run agent's whole-tree tier2 call and the orch runs no test itself; whole-tree tier2 farm calls come from every Finalize, so the same measurement needs no new call.
-- 12-13 19:53 settle by ly:AUTONOMY: handed question #7894 on to ly:orch, because the answerer escalated: The records do not answer it, and the orch is needed (the answerer is in doubt, and either way out goes beyond the entry). The entry's Method says "The darn writer runs, from its own pane in its own worktree at its base commit with no local change, `lym gate test --tier 2 --host farm ./...` three times, one call at a time", and the decision record's Goal quotes it with no "Added after Discussion" entry. The guard refuses that form for a run agent (internal/gatecli/run.go, tmuxTierRefusal): a --tier 2 call that names no package is refused on this machine and the farm alike, and its way forward is "when a whole run of the tier is needed, ask your parent for it". So the writer cannot run the Method as written, and the records state no other form. Having someone else run the calls changes the Method, and naming packages or filters would change what is measured or route around the guard. The answerer is read-only and cannot run gate calls. The orch decides: run the three whole-tree tier2 farm calls for the writer (worktree /home/knatte/Code/loomyard-LYMHUB/farm-tier2-after-throttle, reported at 00a3da6d1, one at a time, within the entry's Caps), give another form, or re-scope or stop the run. The writer counts the refused attempt as no call; the entry's Caps say "no repeat beyond three" and "When a call fails or lands off the farm, the writer records that call as it was and makes no fourth one", so the orch should confirm that reading too.
-- 12-13 19:53 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-13 19:53 settle by ly:AUTONOMY: started an answerer for question #7894 from ly:farm-tier2-after-throttle:darn, because the answerer-start row gives lym the start at the run's level
-- 12-13 19:53 settle by ly:AUTONOMY: relayed the answerer's answer to question #7892 to ly:farm-tier2-after-throttle:darn, because the answerer answered within the run's records
-- 12-13 19:52 settle by ly:AUTONOMY: started an answerer for question #7892 from ly:farm-tier2-after-throttle:darn, because the answerer-start row gives lym the start at the run's level
-- 12-13 19:50 run-start by ly:DOBBY: started the run's first pass
-- 12-13 19:50 board-write by ly:orch: changed T1 farm-tier2-after-throttle: released, status draft → none
-- 12-13 19:50 board-write by ly:orch: created T1 farm-tier2-after-throttle (task)
 
 ## triage-agent-bundle-title
 
 - 12-13 19:59 landing by ly:DOBBY: triage-agent-bundle-title: landed as 3b248e465131
 - 12-13 19:59 board-write by operator: removed T13 triage-agent-bundle-title
-
-## E2 board-page-farm-state
-
-- 12-13 19:52 board-write by ly:orch: changed E2 board-page-farm-state: body, depends_on, title
-- 12-13 19:51 board-write by ly:orch: created E2 board-page-farm-state (note)
 
 ## Events with no entry
 

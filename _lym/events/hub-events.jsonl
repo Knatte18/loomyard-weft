@@ -7164,3 +7164,4 @@
 {"time":"2026-12-14T19:46:26.211404428Z","id":"6e0018f5441bb43a","machine":"neve","actor":"ly:orch","handle":"U1","slug":"release-trust-hand-steps","kind":"board-write","what":"changed U1 release-trust-hand-steps: status none → done","why":""}
 {"time":"2026-12-14T19:46:59.810183997Z","id":"dfcfe7053feb3681","machine":"neve","actor":"ly:AUTONOMY","kind":"settle","what":"mailed ly:orch the report item with its info instruction","why":"the info verdict of the item's row","class":"lym-settle"}
 {"time":"2026-12-14T19:46:59.92041142Z","id":"69415f541157c692","machine":"neve","actor":"ly:DOBBY","kind":"report-flush","what":"reported 1 batched events to the orch: 7669d21b7827b25f","why":""}
+{"time":"2026-12-14T19:53:55.499826323Z","id":"4edc39041705a02b","machine":"neve","actor":"ly:orch","handle":"T18","slug":"hub-view-board-cost","kind":"board-write","what":"changed T18 hub-view-board-cost: profile solid → light","why":""}
