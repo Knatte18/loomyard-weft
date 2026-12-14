@@ -2,28 +2,28 @@
 
 **Create:**
 - `internal/lymrelease/doc.go`
-- `plan:internal/lymrelease#Dirs` -> `type Dirs struct`
-- `plan:internal/lymrelease#UserDirs` -> `func UserDirs() (Dirs, error)`
-- `plan:internal/lymrelease#Dirs.ReleaseDir` -> `func (d Dirs) ReleaseDir() string`
-- `plan:internal/lymrelease#Dirs.PinDir` -> `func (d Dirs) PinDir() string`
-- `plan:internal/lymrelease#PluginRef` -> `type PluginRef struct`
-- `plan:internal/lymrelease#Manifest` -> `type Manifest struct`
-- `plan:internal/lymrelease#Signed` -> `type Signed struct`
-- `plan:internal/lymrelease#ThisPlatform` -> `func ThisPlatform() string`
-- `plan:internal/lymrelease#Sign` -> `func Sign(manifest Manifest, key ed25519.PrivateKey) (Signed, error)`
-- `plan:internal/lymrelease#Verify` -> `func Verify(signed Signed, trusted ed25519.PublicKey, platform string) (Manifest, error)`
-- `plan:internal/lymrelease#TreeFile` -> `type TreeFile struct`
-- `plan:internal/lymrelease#TreeHash` -> `func TreeHash(files []TreeFile) string`
-- `plan:internal/lymrelease#DiskTree` -> `func DiskTree(dir string) ([]TreeFile, error)`
-- `plan:internal/lymrelease#FileSHA256` -> `func FileSHA256(path string) (string, error)`
-- `plan:internal/lymrelease#NextSerial` -> `func NextSerial(now time.Time, floor uint64) uint64`
-- `plan:internal/lymrelease#ReadRelease` -> `func ReadRelease(dir string) (Signed, bool, error)`
-- `plan:internal/lymrelease#WriteRelease` -> `func WriteRelease(dir string, signed Signed, pluginTar io.Reader) error`
-- `plan:internal/lymrelease#ReleaseSerial` -> `func ReleaseSerial(dir string) (uint64, bool, error)`
-- `plan:internal/lymrelease#TestWriteRelease` -> `func TestWriteRelease(t *testing.T)`
-- `plan:internal/lymrelease#TestSignAndVerify` -> `func TestSignAndVerify(t *testing.T)`
-- `plan:internal/lymrelease#TestTreeHash` -> `func TestTreeHash(t *testing.T)`
-- `plan:internal/lymrelease#TestNextSerial` -> `func TestNextSerial(t *testing.T)`
+- `internal/lymrelease#Dirs`
+- `internal/lymrelease#UserDirs`
+- `internal/lymrelease#Dirs.ReleaseDir`
+- `internal/lymrelease#Dirs.PinDir`
+- `internal/lymrelease#PluginRef`
+- `internal/lymrelease#Manifest`
+- `internal/lymrelease#Signed`
+- `internal/lymrelease#ThisPlatform`
+- `internal/lymrelease#Sign`
+- `internal/lymrelease#Verify`
+- `internal/lymrelease#TreeFile`
+- `internal/lymrelease#TreeHash`
+- `internal/lymrelease#DiskTree`
+- `internal/lymrelease#FileSHA256`
+- `internal/lymrelease#NextSerial`
+- `internal/lymrelease#ReadRelease`
+- `internal/lymrelease#WriteRelease`
+- `internal/lymrelease#ReleaseSerial`
+- `internal/lymrelease_test#TestWriteRelease`
+- `internal/lymrelease_test#TestSignAndVerify`
+- `internal/lymrelease_test#TestTreeHash`
+- `internal/lymrelease_test#TestNextSerial`
 - `internal/lymrelease/testmain_test.go`
 
 **Extends:**

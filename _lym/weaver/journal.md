@@ -10,3 +10,19 @@ Reads:
 - `internal/lymdirs/dirs.go` lines 26-76: the credential directory names and the release, pin and key file names
 - `tools/deploy/main.go` lines 52-205: run, buildProgram, programs(dev), buildCommand, installPrograms and installBinary
 - `tools/deploy/main.go` lines 272-392: marketplace parse, syncPlugins, mirrorFiles and copyEntry, the plugin mirror
+
+## Batch 02-release-manifest, attempt 1
+
+`internal/lymrelease` exports `ModeRegular`, `ModeExecutable` and `ModeSymlink`; map git modes onto them.
+`ReadRelease` returns unverified bytes, so call `Verify` on them.
+`Verify` panics on a trusted key that is not `ed25519.PublicKeySize` long, so whatever reads the pin must check the length.
+`DiskTree` returns an error for a missing directory and for a file that is neither regular nor a symlink.
+On Windows no file has an execute bit, so `DiskTree` there never yields `100755`.
+A plugin holding an executable file would then not match a Windows receiver's tree; this is untried.
+
+Reads:
+- `internal/lymrelease/manifest.go`: PluginRef, Manifest, Signed, ThisPlatform, Sign, Verify
+- `internal/lymrelease/tree.go`: git mode constants, TreeFile, TreeHash, DiskTree, FileSHA256
+- `internal/lymrelease/release.go`: NextSerial, ReadRelease, ReleaseSerial, WriteRelease
+- `internal/lymrelease/dirs.go`: Dirs, UserDirs, ReleaseDir, PinDir
+- `internal/fsx/fsx.go` lines 48-76: AtomicWriteBytes

@@ -1,0 +1,21 @@
+status: OK
+head_sha: f80ebf85f4ccfb71b5cf0cf5957ed9f035362c95
+journal: |
+  `internal/lymrelease` exports `ModeRegular`, `ModeExecutable` and `ModeSymlink`; map git modes onto them.
+  `ReadRelease` returns unverified bytes, so call `Verify` on them.
+  `Verify` panics on a trusted key that is not `ed25519.PublicKeySize` long, so whatever reads the pin must check the length.
+  `DiskTree` returns an error for a missing directory and for a file that is neither regular nor a symlink.
+  On Windows no file has an execute bit, so `DiskTree` there never yields `100755`.
+  A plugin holding an executable file would then not match a Windows receiver's tree; this is untried.
+reads:
+  - path: "internal/lymrelease/manifest.go"
+    holds: "PluginRef, Manifest, Signed, ThisPlatform, Sign, Verify"
+  - path: "internal/lymrelease/tree.go"
+    holds: "git mode constants, TreeFile, TreeHash, DiskTree, FileSHA256"
+  - path: "internal/lymrelease/release.go"
+    holds: "NextSerial, ReadRelease, ReleaseSerial, WriteRelease"
+  - path: "internal/lymrelease/dirs.go"
+    holds: "Dirs, UserDirs, ReleaseDir, PinDir"
+  - path: "internal/fsx/fsx.go"
+    lines: "48-76"
+    holds: "AtomicWriteBytes"
