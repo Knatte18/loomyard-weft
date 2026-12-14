@@ -69,7 +69,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Start a sampler session on the first step of its brief instead of waiting for the operator** | [`sampler-start-at-once`](design-sampler-start-at-once.md) | darn · speed | Darn-Write | neve | `A [1]` | 5m<br>5m | stencil, loom |
+| T1 | **Start a sampler session on the first step of its brief instead of waiting for the operator** | [`sampler-start-at-once`](design-sampler-start-at-once.md) | darn · speed | landing · Finalize | neve | `A [1]` | 5m<br>5m | stencil, loom |
 | T3 | **Throttle a farm machine for a while with one verb and a reed status-bar toggle** | [`farm-throttle-switch`](design-farm-throttle-switch.md) | darn · solid | Code-Burler-Fix | neve | `A [1]` | 11h<br>11h | gate, farm, reed |
 | T5 | **Sketch the hub view as static SVGs with the operator** | [`gui-sketches`](design-gui-sketches.md) | sampler | Sampler-Session | neve | `A [1]` | 16h<br>11h | board, docs |
 

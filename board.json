@@ -415,7 +415,7 @@
       "isolated": false,
       "brief": "",
       "body": "## What was seen\n\nEvery sampler session stops after its first turn.\nThe `## Start` section of `contracts/stencils/sampler/sampler-template-agent.md` tells the agent to read the decision record,\nsay in a line or two what it understood, then wait for the operator's message.\nOn `gui-sketches` the brief named the work and its order in full, the agent restated it and proposed its first step,\nand then sat idle until the orch told it to go on.\nThe operator wants a sampler to start the work its brief sets out at once.\n\n## Change\n\n- The `## Start` section tells the agent to read the decision record and start its first step at once,\n  saying in a line what it starts on.\n  It asks the operator first only when the brief leaves open which step comes first or how a step is done,\n  a choice the brief does not settle.\n- Through the session, the agent goes on to the next step after each committed one,\n  showing the operator what it committed, and stops only for a choice the brief leaves open or when the operator stops it.\n- Any other line of the stencil, and the sampler's ending through `lym loom sampler-done`, stays as it is.\n- Update any test or doc that quotes the old start text.\n",
-      "status": "running · Darn-Write",
+      "status": "landing · Finalize",
       "created": "2026-12-14T07:18:35Z",
       "revised": "2026-12-14T07:18:35Z",
       "released": "2026-12-14T07:18:36Z",
