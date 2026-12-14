@@ -1,6 +1,6 @@
 # Let the farm pin a release key and swap its server only to a verified, newer release
 
-`farm-release-swap` · Task · feature, farm, gate, docs, heddle, pattern
+`farm-release-swap` · Task · feature, farm, gate, docs, heddle, pattern · starting · Worktree-Create
 
 Decision record: [Sketch](decision-farm-release-swap.md)
 
