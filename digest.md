@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T11:47:04Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T11:48:05Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T12 scoped-gates-miss-breaks
+
+- 12-14 11:48 board-write by ly:triage: changed T12 scoped-gates-miss-breaks: body, handle B1 → T12, issues, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft, title; merged E3 card-gate-tier2-unrun into scoped-gates-miss-breaks; merged B3 farm-gate-skips-pass into scoped-gates-miss-breaks, because triage agent: scoped-gates-miss-breaks, card-gate-tier2-unrun and farm-gate-skips-pass bundled, since all three fixes are in the gate package internal/gatecli
 
 ## T3 fork-audit-git-dir-probe
 
@@ -250,8 +254,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## closed-area
 
 - 12-14 08:18 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-- 12-13 11:47 board-write by ly:orch: changed P7 closed-area: body
-- 12-13 11:47 board-write by ly:orch: changed P7 closed-area: body
 
 ## farm-throttle-switch
 
