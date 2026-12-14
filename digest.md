@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T14:51:43Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T14:52:03Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## review-misses-later-ruling
@@ -880,6 +880,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-14 14:52 board-write by operator: changed T17 review-misses-later-ruling: depends_on; removed T14 dependency-await-board-lock
 - 12-14 14:45 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-14 14:38 board-write by operator: changed T16 scoping-whole-tree-tier2: depends_on; changed T8 rust-gate-scope-narrowing: depends_on; changed T10 farm-release-swap: depends_on; removed T12 scoped-gates-miss-breaks; removed T6 farm-rust-support
 - 12-14 14:36 settle by ly:triage: the triage agent settled its line: tasks made: `kwinplace-log-placed-outcome` (`kwinplace-log-placed-outcome`); notes skipped: none; notes waiting: none; notes gone: none, because E2 is a group of one, a termwindow enhancement in internal/kwinplace that needs no Discussion, so it is now the draft darn task T4 with profile light, with no depends_on and not released.
