@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T11:05:26Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T11:05:31Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T9 dobby-recurring-tasks
@@ -740,6 +740,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-14 11:05 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 - 12-14 11:04 settle by ly:triage: the triage agent settled its line: tasks made: `all-hubs-view` (`all-hubs-view`); notes skipped: none; notes waiting: none; notes gone: none, because Made all-hubs-view a draft motif task of its own (profile light), since the form of the view (board viewer, lym report verb or the unbuilt hub view) needs a Discussion before any code.
 - 12-14 11:04 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 - 12-14 10:56 settle by ly:triage: the triage agent settled its line: tasks made: `triage-intake-note-quiet` (`triage-intake-note-quiet`); notes skipped: `hub-view-farm-state`; notes waiting: none; notes gone: `triage-drop-immediate`, because Made triage-intake-note-quiet a draft darn task with profile light, skipped hub-view-farm-state because the landed docs/design/gui sketches already show the farm state and throttle toggle and the hub view is unbuilt, and found triage-drop-immediate no longer on the board.
