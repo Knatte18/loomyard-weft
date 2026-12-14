@@ -63,3 +63,15 @@ Reads:
 - `internal/viewcli/hubs.go`: listHubs(stateDir, handed) []hubview.Hub, the ListHubs seam, and checkHandedHub(path) (string, error), the CheckHub seam
 - `internal/viewcli/hubs_test.go`: TestListHubs (tier1): hubforge hubs, a machine record and a hubview server over listHubs
 - `internal/hubview/server.go` lines 51-104: ServerConfig and NewServer
+
+## Batch 07-viewcli-verbs, attempt 1
+
+`lym view open` and `serve` are wired; hubview.Run and viewcli's listHubs and checkHandedHub now have production callers.
+TestSpawnObservability_ProductionSpawnsAreLogged needs internal/logger imported in every file that calls exec.Command; the card gate skips that guard, so run it by name.
+TestTestOnlyCode_EveryProductionFunctionIsReachableFromAMain (tier1) has not run over the hub view; tier2 and up did not run.
+The server's shutdown bound is 30 seconds, a constant in internal/viewcli/cli.go.
+
+Reads:
+- `internal/viewcli/cli.go`: Command, refuseRunAgent, serve, serveOptions and the server's production bounds
+- `internal/viewcli/open.go`: open: openDeps, runOpen, handToServer, handHub, spawnServer, awaitOpener
+- `docs/hub-view.md`: the hub view's first page: server, trust boundary, URLs, layouts and panels

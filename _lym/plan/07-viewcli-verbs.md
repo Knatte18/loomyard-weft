@@ -4,16 +4,16 @@
 - `docs/hub-view.md`
 - `internal/viewcli/opener_linux.go`
 - `internal/viewcli/opener_windows.go`
-- `plan:internal/viewcli#Command` -> `func Command() *cobra.Command`
-- `plan:internal/viewcli#refuseRunAgent` -> `func refuseRunAgent(verb string) error`
-- `plan:internal/viewcli#serveOptions` -> `func serveOptions(stateDir string, idleBound, lockWait time.Duration) hubview.Options`
-- `plan:internal/viewcli#openDeps` -> `type openDeps struct`
-- `plan:internal/viewcli#runOpen` -> `func runOpen(deps openDeps) (openResult, error)`
-- `plan:internal/viewcli#openResult` -> `type openResult struct`
-- `plan:internal/viewcli#spawnServer` -> `func spawnServer(dir, logPath string) error`
-- `plan:internal/viewcli#handHub` -> `func handHub(st hubview.State, hubPath string) error`
-- `plan:internal/viewcli#TestViewVerbs_RefuseARunAgent` -> `func TestViewVerbs_RefuseARunAgent(t *testing.T)`
-- `plan:internal/viewcli#TestViewServe_HoldsOneServerAndEndsIdle` -> `func TestViewServe_HoldsOneServerAndEndsIdle(t *testing.T)`
+- `internal/viewcli#Command`
+- `internal/viewcli#refuseRunAgent`
+- `internal/viewcli#serveOptions`
+- `internal/viewcli#openDeps`
+- `internal/viewcli#runOpen`
+- `internal/viewcli#openResult`
+- `internal/viewcli#spawnServer`
+- `internal/viewcli#handHub`
+- `internal/viewcli_test#TestViewVerbs_RefuseARunAgent`
+- `internal/viewcli_test#TestViewServe_HoldsOneServerAndEndsIdle`
 
 **Edit:**
 - `internal/viewcli/doc.go`

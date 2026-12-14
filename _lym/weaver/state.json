@@ -1,7 +1,7 @@
 {
   "runGuid": "b29fe4d593a6734509c9d81c89302fae",
   "planRecordsCommit": "97038f4a3114b85de1aad1936e05831a9e57fbc2",
-  "planFingerprint": "dd6d118fecc33bad60806963b468e0c6e6b0f599f797eb59e078713ca726cc51",
+  "planFingerprint": "ea6213f02d6720ae90277b865e94eb85247a09bcb23fdfbdbd1cc748b4966cc7",
   "planFileHashes": {
     "00-overview.md": "ba0968e8513ba55e61783ce2e2ca03b4861c1fcebf82ea4097024e3cf8199dab",
     "01-prime-of-hub.md": "17b6adce562add113f0f617e40be02ea24409e596d06149876eb94ed11741431",
@@ -10,7 +10,7 @@
     "04-hubview-server.md": "645ddd56b8adea135eee17583013f15acecb403abdcf49c26e3dcee5bdb5b5fc",
     "05-hubview-lifecycle.md": "55610ef9c8dcf2564d5264f66aa6194a8e8907f9a04a8b0fea07aa29d206cc0f",
     "06-viewcli-hub-list.md": "2cf32e40d7d0ece1af3c348d47d36ac1c10ae114692c132ce3b01ebbf53afbe1",
-    "07-viewcli-verbs.md": "a5bf9b714f5f2c9fb891906a610a51d625988129ae5873dbbc3de482efb0ec3e",
+    "07-viewcli-verbs.md": "33ac3feb83e9c8306db3d7d788513578510f0241a6f55527c11c5d59abf6fda9",
     "08-glossary-hub-view.md": "846568949981f1a8aae8462528d0b9c426254bbcf334ef2cfedc54a0b8547238"
   },
   "planOverviewFrameHash": "1a311affb2ca313e6c74dc40b37f30bd1d41a78e65ea77fa4dd0e1f08d8dbeef",
@@ -285,7 +285,7 @@
         "07-viewcli-verbs"
       ],
       "profile": "dag",
-      "estimate": 234210,
+      "estimate": 234258,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -301,7 +301,7 @@
         },
         "position": 7,
         "startup": 78600,
-        "read_union": 76044,
+        "read_union": 76092,
         "cards": [
           {
             "card": 7,
@@ -311,6 +311,7 @@
               "file:docs/overview.md": 34140,
               "file:docs/research/README.md": 8028,
               "file:docs/research/gui-contents-research.md": 4656,
+              "file:internal/viewcli/doc.go": 48,
               "file:pattern/PATTERN-cli-cobra.md": 1092,
               "package:cmd/lym": 2000,
               "package:docs": 2000,
@@ -499,6 +500,36 @@
       "cardShas": [
         "8d5dcc8f14a085e3e93fa9d27c4f89c5809cddf5"
       ]
+    },
+    "7": {
+      "slug": "viewcli-verbs",
+      "cards": [
+        "07-viewcli-verbs"
+      ],
+      "cardHashes": {
+        "07-viewcli-verbs": "33ac3feb83e9c8306db3d7d788513578510f0241a6f55527c11c5d59abf6fda9"
+      },
+      "startSha": "8d5dcc8f14a085e3e93fa9d27c4f89c5809cddf5",
+      "kind": "strand",
+      "spawnedAt": "2026-12-14T14:43:52Z",
+      "begunAt": "2026-12-14T14:43:52Z",
+      "endedAt": "2026-12-14T14:53:46Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "07-viewcli-verbs",
+        "status": "done",
+        "head_sha": "53143359537176de4f6ee05dd673f12a59045be6",
+        "deviations": [
+          "internal/viewcli/cli.go",
+          "internal/viewcli/cli_test.go",
+          "internal/viewcli/open.go",
+          "internal/viewcli/serve_linux_integration_test.go"
+        ]
+      },
+      "cardShas": [
+        "53143359537176de4f6ee05dd673f12a59045be6"
+      ]
     }
   },
   "attempts": [
@@ -561,6 +592,16 @@
       "strandName": "ly:hub-view-frame:weaver",
       "outcome": "done",
       "beganAt": "2026-12-14T14:35:10Z"
+    },
+    {
+      "batch": 7,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/hub-view-frame/_lym/weaver/reports/07-viewcli-verbs-a1.yaml",
+      "strandGuid": "7d5662eba230ecaf9f14a6f161d0c0ce",
+      "strandName": "ly:hub-view-frame:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-14T14:43:52Z"
     }
   ],
   "batchEnds": {
@@ -569,7 +610,8 @@
     "3": "af308e70d50d58f3cb68e073e522babeabd7c626",
     "4": "221fc77fdd1741ec214ee94ee9ece19006ee7bb5",
     "5": "fc5b4fe63f814a38db1ba25cd5b117241fcc1526",
-    "6": "8d5dcc8f14a085e3e93fa9d27c4f89c5809cddf5"
+    "6": "8d5dcc8f14a085e3e93fa9d27c4f89c5809cddf5",
+    "7": "53143359537176de4f6ee05dd673f12a59045be6"
   },
-  "lastEnd": "8d5dcc8f14a085e3e93fa9d27c4f89c5809cddf5"
+  "lastEnd": "53143359537176de4f6ee05dd673f12a59045be6"
 }

@@ -1,0 +1,14 @@
+status: OK
+head_sha: 53143359537176de4f6ee05dd673f12a59045be6
+journal: |
+  `lym view open` and `serve` are wired; hubview.Run and viewcli's listHubs and checkHandedHub now have production callers.
+  TestSpawnObservability_ProductionSpawnsAreLogged needs internal/logger imported in every file that calls exec.Command; the card gate skips that guard, so run it by name.
+  TestTestOnlyCode_EveryProductionFunctionIsReachableFromAMain (tier1) has not run over the hub view; tier2 and up did not run.
+  The server's shutdown bound is 30 seconds, a constant in internal/viewcli/cli.go.
+reads:
+  - path: "internal/viewcli/cli.go"
+    holds: "Command, refuseRunAgent, serve, serveOptions and the server's production bounds"
+  - path: "internal/viewcli/open.go"
+    holds: "open: openDeps, runOpen, handToServer, handHub, spawnServer, awaitOpener"
+  - path: "docs/hub-view.md"
+    holds: "the hub view's first page: server, trust boundary, URLs, layouts and panels"
