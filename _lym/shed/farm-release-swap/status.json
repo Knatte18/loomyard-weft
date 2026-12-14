@@ -1,11 +1,11 @@
 {
-  "current_producer": "Plan-Burler-Review",
+  "current_producer": "Plan-Burler-Fix",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Plan-Burler-Review",
-    "last": "Plan-Bouncer → bounced to Plan-Burler-Review",
+    "now": "Plan-Burler-Fix",
+    "last": "Plan-Burler-Review → bounced to Plan-Burler-Fix",
     "wait": ""
   },
   "history": [
@@ -81,6 +81,30 @@
       "at": "2026-12-14T17:24:16Z",
       "started_at": "2026-12-14T17:22:59Z",
       "routed_to": "Plan-Burler-Review"
+    },
+    {
+      "producer": "Plan-Burler-Review",
+      "outcome": "stuck",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/farm-release-swap/_lym/reviews/plan/round-1-review.md",
+      "at": "2026-12-14T17:40:03Z",
+      "started_at": "2026-12-14T17:24:17Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "review",
+          "kind": "gate",
+          "start": "2026-12-14T17:40:03.006963724Z",
+          "end": "2026-12-14T17:40:03.008381475Z"
+        },
+        {
+          "gate": "round",
+          "kind": "gate",
+          "start": "2026-12-14T17:40:03.05575822Z",
+          "end": "2026-12-14T17:40:03.056803084Z"
+        }
+      ],
+      "budget_exempt": true,
+      "routed_to": "Plan-Burler-Fix"
     }
   ],
   "product": {
