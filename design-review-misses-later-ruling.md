@@ -1,6 +1,6 @@
 # Review round asks for a build that a later decision ruling rejected
 
-`review-misses-later-ruling` · Task · bug, burler, loom · running · Drift-Verify
+`review-misses-later-ruling` · Task · bug, burler, loom · running · Code-Bouncer
 
 Imported from [issue #453](https://github.com/Knatte18/loomyard/issues/453).
 
