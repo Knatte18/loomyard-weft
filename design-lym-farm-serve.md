@@ -1,6 +1,6 @@
 # Serve the gate farm from lym itself and retire lymfarm
 
-`lym-farm-serve` · Task · enhancement, farm, gate, docs · halted · Code-Bouncer
+`lym-farm-serve` · Task · enhancement, farm, gate, docs · running · Describe
 
 ## Problem
 
