@@ -15,9 +15,12 @@ The ly orch drives the trial on `lyt` step by step, setting `lyt`'s config and f
 and stops at the first red step.
 Runs on `lyt` do the work; the orch runs no test itself.
 `lyt` reads its own `_tenter/grants.yaml`, which lym never writes,
-so before step 2 it takes the shipped agent policy of 1a67c514d or later, keeping the hub's own additions,
+so before step 2 it takes the shipped agent policy of 38da69d6a or later, keeping the hub's own additions,
 and is approved with `lym tenter approve`.
-That policy holds the `git_shim_dir` grant of the tented git shim and the `hub_dir` read grant on the whole hub directory.
+That policy holds the `git_shim_dir` grant of the tented git shim and the `hub_dir` read grant on the whole hub directory,
+and no write grant on the code store: a tented start that can still write it is refused.
+Since 38da69d6a a tented launch or revival in the prime is refused too (`PATTERN-tent-git-writes`),
+so `lyt`'s orch, which runs in the prime, cannot start tented as step 6 below assumes.
 Since 8b174ba86 a tented merge step or Master's `webster reset` runs on the host under a second policy,
 `internal/tenting/hostgitpolicy/grants.yaml`, and refuses until that file is copied into `lyt`'s directory under `tenter-git`
 in lym's per-user state directory and approved with `lym tenter approve` under `TENTER_CONFIG_DIR` naming that directory.
