@@ -1,7 +1,19 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T15:33:11Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T15:33:13Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## scoping-whole-tree-tier2
+
+- 12-14 15:33 landing by ly:DOBBY: scoping-whole-tree-tier2: landed as 786f5c5df2b7
+- 12-14 15:22 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-14 15:22 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-14 15:21 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling on F2: keep the warning as the reroute the goal asks for; it matches the board's existing warn-not-refuse handling of steps a run's session is refused, the call detector is a text heuristic that also fires on bodies that only quote a call, and the raddle filing mails each warning line to the parent at entry scoping. F1 is closed by verification, no BLOCKING entry is open and the live gate is not red; F3-F9 were fixed in round 1.
+- 12-14 14:38 run-start by ly:DOBBY: started the run's first pass
+- 12-14 13:48 board-write by ly:orch: changed T16 scoping-whole-tree-tier2: depends_on
+- 12-14 11:49 board-write by ly:orch: changed T16 scoping-whole-tree-tier2: released, status draft → none, because triage agent made it from notes scoping-whole-tree-tier2; waits on open released tasks sharing its module labels
+- 12-14 11:49 board-write by ly:orch: changed T16 scoping-whole-tree-tier2: depends_on
+- 12-14 11:48 board-write by ly:triage: changed T16 scoping-whole-tree-tier2: handle E5 → T16, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: scoping-whole-tree-tier2 alone, since its fix is the run-refused step warning of internal/boardengine
 
 ## hub-view-now
 
@@ -22,17 +34,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 15:23 run-start by ly:DOBBY: started the run's first pass
 - 12-14 15:23 board-write by ly:orch: changed T4 user-note-only-when-actionable: released, status draft → none
 - 12-14 15:23 board-write by ly:orch: created T4 user-note-only-when-actionable (task)
-
-## scoping-whole-tree-tier2
-
-- 12-14 15:22 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-14 15:22 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-14 15:21 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling on F2: keep the warning as the reroute the goal asks for; it matches the board's existing warn-not-refuse handling of steps a run's session is refused, the call detector is a text heuristic that also fires on bodies that only quote a call, and the raddle filing mails each warning line to the parent at entry scoping. F1 is closed by verification, no BLOCKING entry is open and the live gate is not red; F3-F9 were fixed in round 1.
-- 12-14 14:38 run-start by ly:DOBBY: started the run's first pass
-- 12-14 13:48 board-write by ly:orch: changed T16 scoping-whole-tree-tier2: depends_on
-- 12-14 11:49 board-write by ly:orch: changed T16 scoping-whole-tree-tier2: released, status draft → none, because triage agent made it from notes scoping-whole-tree-tier2; waits on open released tasks sharing its module labels
-- 12-14 11:49 board-write by ly:orch: changed T16 scoping-whole-tree-tier2: depends_on
-- 12-14 11:48 board-write by ly:triage: changed T16 scoping-whole-tree-tier2: handle E5 → T16, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: scoping-whole-tree-tier2 alone, since its fix is the run-refused step warning of internal/boardengine
 
 ## U1 release-trust-hand-steps
 
