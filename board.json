@@ -396,13 +396,17 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [],
+      "depends_on": [
+        "farm-release-swap",
+        "hub-view-actions",
+        "dev-lym-static-farm"
+      ],
       "isolated": false,
       "brief": "Since lym serves the farm, its git runs through lym tenter freeze when a tenter start is registered, and the stray-file check skips silently",
       "body": "## Seen\n\nhub-view-actions' Finalize gate failed `TestFarmWorktreeFlowsOnOneLiveFarm/MatchesLocalAndSeesTheWorktree` (`internal/gatecli`) three times on neve, 19:26Z to 19:31Z on 2026-12-14, then passed on the unchanged branch at 19:33Z; on septim it passed.\nThe fixer's suspected cause, not confirmed:\nsince ea21839df the farm server is lym itself, so `internal/gitexec` (`freeze.go`) runs its git through `lym tenter freeze` whenever a tenter start is registered under `$XDG_RUNTIME_DIR/tenter`.\nInside the farm server's namespaces that seems to fail, and `gaterun.UntrackedFiles` (`internal/gaterun/strayfiles.go`) then logs at Info only and skips the stray-file check.\n\n## Idea\n\nConfirm the cause first.\nThen keep a farm server's git off the freeze verb, and make a failed untracked-files listing in a gate run fail or warn visibly rather than skip at Info.\n",
-      "status": "draft",
       "created": "2026-12-14T19:34:42Z",
-      "revised": "2026-12-14T19:34:58Z",
+      "revised": "2026-12-14T19:35:09Z",
+      "released": "2026-12-14T19:35:10Z",
       "profile": "light"
     }
   ],

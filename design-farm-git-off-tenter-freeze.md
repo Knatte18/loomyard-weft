@@ -1,6 +1,8 @@
 # Keep the farm server's git off tenter's freeze verb
 
-`farm-git-off-tenter-freeze` · Task · bug, farm, gate, git · draft
+`farm-git-off-tenter-freeze` · Task · bug, farm, gate, git
+
+Depends on: [`farm-release-swap`](design-farm-release-swap.md), [`hub-view-actions`](design-hub-view-actions.md), [`dev-lym-static-farm`](design-dev-lym-static-farm.md)
 
 ## Seen
 
