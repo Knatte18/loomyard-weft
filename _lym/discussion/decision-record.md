@@ -59,6 +59,14 @@ Charts are SVG drawn in Go, each mark with a `<title>` tooltip.
 
 ## Open risks
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 1: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-1-review.md; fixer report: _lym/reviews/code/round-1-fixer-report.md.
+  - resumed-halt-reads-open (class design, severity MEDIUM, open in rounds 1)
+  - run-action-state-refusals-only-resume (class scope, severity MEDIUM, open in rounds 1)
+  - runs-links-dead-without-runs-layout (class design, severity MEDIUM, open in rounds 1)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
 
 - D13: a tier0 test shows markdown with raw HTML rendered with the HTML dropped or escaped.
