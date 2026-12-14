@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T13:10:34Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T13:11:18Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E3 rust-gate-plan-glyphs
+
+- 12-14 13:11 board-write by ly:orch: changed E3 rust-gate-plan-glyphs: body, depends_on
+- 12-14 12:04 board-write by ly:orch: changed E3 rust-gate-plan-glyphs: depends_on
+- 12-14 12:03 board-write by ly:orch: created E3 rust-gate-plan-glyphs (note)
 
 ## machine-setup-install
 
@@ -162,11 +168,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 11:05 board-write by ly:orch: changed T8 machine-setup-helper: depends_on, because triage line: shares the cli label
 - 12-14 11:05 board-write by ly:triage: changed T8 machine-setup-helper: handle E5 → T8, kind note → task, profile none → light, recipe none → motif, status none → draft, because Triage of note E5 (machine-setup-helper): a note whose work needs a Discussion before any code becomes a motif task of its own; how the verb installs, and what it runs on the operator behalf, is undecided.
 - 12-14 11:04 board-write by ly:orch: created E5 machine-setup-helper (note)
-
-## E3 rust-gate-plan-glyphs
-
-- 12-14 12:04 board-write by ly:orch: changed E3 rust-gate-plan-glyphs: depends_on
-- 12-14 12:03 board-write by ly:orch: created E3 rust-gate-plan-glyphs (note)
 
 ## T8 rust-gate-scope-narrowing
 
@@ -772,7 +773,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## E3 bolt-squash-dail-followup-fedcc1
 
 - 12-13 14:35 board-write by ly:orch: removed E3 bolt-squash-dail-followup-fedcc1
-- 12-13 13:11 board-write by ly:triage: changed E3 bolt-squash-dail-followup-fedcc1: triage_skip, because Triage of note bolt-squash-dail-followup-fedcc1: rule 8, the note needs the operator's input before any work.
 
 ## remove-closed-area
 
@@ -794,7 +794,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 13:13 settle by ly:AUTONOMY: handed question #7733 on to ly:orch, because the answerer escalated: The records do not answer it. The decision record's Scope and Decisions sections are empty, and the run has no plan. Cases that hold: - Design choice left open: the entry asks that "every tented session's policy holds these paths read-only in its worktree" and that a landing refuses such a diff "unless the operator approves it from a host shell". It does not say how to deliver the read-only half across the tenter pin, or what form the approval takes. - Scope: option (a) moves the shipped read-only entries, part of the entry's Idea, to a later task, and adds a check-start guard the entry does not name. - View across runs: both options depend on a tenter-hub task, and (a) files a board note for it. Checked in the run's worktree: TestAgentPolicy_MatchesTenterLymAgentTestData (internal/tenting/agentpolicy_test.go) does compare grants.yaml with tenter's test data at the go.mod version. One point to weigh, inferred from the question and grants.yaml: the shipped policy grants ${worktree} with no read_only entry for the listed paths, so (a)'s check-start guard would refuse every tented start under the shipped policy until the grants.yaml change in (b) lands. The asker wants the answer recorded with `lym loom decision add`; the answerer has not recorded anything.
 - 12-13 13:13 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-13 13:13 settle by ly:AUTONOMY: started an answerer for question #7733 from ly:agents-never-write-autorun-files:darn, because the answerer-start row gives lym the start at the run's level
-- 12-13 13:11 run-start by ly:DOBBY: started the run's first pass
 
 ## archive-tag-origin-expiry
 
@@ -809,10 +808,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-13 13:16 landing by ly:DOBBY: queued-compact-resent: landed as c2bc1d18df31
 - 12-13 13:16 board-write by operator: removed T9 queued-compact-resent
-
-## git-under-tent-freeze
-
-- 12-13 13:10 landing by ly:DOBBY: git-under-tent-freeze: landed as 991d27bdb147
 
 ## Events with no entry
 
@@ -930,6 +925,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 13:24 board-write by operator: changed T5 remove-closed-area: depends_on; removed T10 tented-reed-builders-unrouted
 - 12-13 13:18 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-13 13:11 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `bolt-squash-dail-followup-fedcc1`; notes waiting: `pusher-stall-stack-capture`, `tent-git-writes-via-broker`, `git-under-tent-f-followup-1aebb4`; notes gone: none, because No task made, since no two listed notes share a package and none is marked due. The bolt-squash note is skipped because it needs an operator decision before any work.
-- 12-13 13:10 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
-- 12-13 13:10 board-write by operator: changed T7 agents-never-write-autorun-files: depends_on; removed T6 git-under-tent-freeze
 
