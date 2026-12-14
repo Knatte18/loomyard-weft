@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## sampler-start-at-once
 
+- 12-14 07:21 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-14 07:21 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-14 07:21 settle by ly:AUTONOMY: batched the held-turn notice #7915 of ly:sampler-start-at-once:darn, because an answerer works on its question #7914
 - 12-14 07:20 settle by ly:AUTONOMY: started an answerer for question #7914 from ly:sampler-start-at-once:darn, because the answerer-start row gives lym the start at the run's level
