@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T11:49:12Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T11:49:15Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T16 scoping-whole-tree-tier2
+
+- 12-14 11:49 board-write by ly:orch: changed T16 scoping-whole-tree-tier2: depends_on
+- 12-14 11:48 board-write by ly:triage: changed T16 scoping-whole-tree-tier2: handle E5 → T16, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: scoping-whole-tree-tier2 alone, since its fix is the run-refused step warning of internal/boardengine
 
 ## T15 followup-slug-over-limit
 
@@ -30,10 +35,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## T17 review-misses-later-ruling
 
 - 12-14 11:48 board-write by ly:triage: changed T17 review-misses-later-ruling: handle B6 → T17, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: B6 is the only note of the triage line; one note becomes one darn task with profile light
-
-## T16 scoping-whole-tree-tier2
-
-- 12-14 11:48 board-write by ly:triage: changed T16 scoping-whole-tree-tier2: handle E5 → T16, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: scoping-whole-tree-tier2 alone, since its fix is the run-refused step warning of internal/boardengine
 
 ## T3 fork-audit-git-dir-probe
 
