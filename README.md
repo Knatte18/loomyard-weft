@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-14 18:00 UTC; every age below is as of then.
+Rendered 2026-12-14 18:06 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -33,7 +33,7 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Run untented with tenting n/a on a machine without Landlock, and switch tenting in Reed** | [`tenting-na-without-landlock`](design-tenting-na-without-landlock.md) | darn · solid | T7 |  |  | 21h<br>38m | shuttle, reed |
+| T1 | **Run untented with tenting n/a on a machine without Landlock, and switch tenting in Reed** | [`tenting-na-without-landlock`](design-tenting-na-without-landlock.md) | darn · solid | T7 |  |  | 22h<br>44m | shuttle, reed |
 
 ### Research (1)
 
@@ -51,7 +51,7 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| F1 |  | **Route a tented session's records and board git writes through the broker**<br>• Close Bolt's common dir objects, refs and logs grants, the gap the code store's read-only grants leave | [`tent-records-git-via-broker`](design-tent-records-git-via-broker.md) |  | 6h<br>5h |  |
+| F1 |  | **Route a tented session's records and board git writes through the broker**<br>• Close Bolt's common dir objects, refs and logs grants, the gap the code store's read-only grants leave | [`tent-records-git-via-broker`](design-tent-records-git-via-broker.md) |  | 6h<br>6h |  |
 
 ## [P0 Root: entries under no project](project-root.md) (10)
 
@@ -62,7 +62,7 @@ Owner `neve`
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T7 | **Hub view actions: verbs as children, header, farm switches, inbox actions and dev mode** | [`hub-view-actions`](design-hub-view-actions.md)<br>[Sketch](decision-hub-view-actions.md) | arras · solid | Weave · Weaver | neve | `A [1]` | 4h<br>4h | process, fabric, cwd, dobby, gate, farm, docs |
-| T10 | **Let the farm pin a release key and swap its server only to a verified, newer release** | [`farm-release-swap`](design-farm-release-swap.md)<br>[Sketch](decision-farm-release-swap.md) | arras · solid | Plan-Burler-Fix | neve | `B [2]` | 5h<br>1h | farm, gate, docs, heddle, pattern |
+| T10 | **Let the farm pin a release key and swap its server only to a verified, newer release** | [`farm-release-swap`](design-farm-release-swap.md)<br>[Sketch](decision-farm-release-swap.md) | arras · solid | Plan-Bouncer | neve | `A [1]` | 5h<br>1h | farm, gate, docs, heddle, pattern |
 
 ### Layer A (2)
 
