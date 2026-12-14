@@ -2,8 +2,6 @@
 
 `cmd-lym-tier1-memory` · Task · enhancement, gate, farm
 
-Depends on: [`farm-tier1-cmd-lym-oom`](design-farm-tier1-cmd-lym-oom.md)
-
 ## Problem
 
 On the farm, the memory guard killed `lym.test` of `cmd/lym` three times at 4168-4209 MB,
