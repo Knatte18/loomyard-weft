@@ -1,6 +1,6 @@
 # Tented creel smoke tests time out under gate load
 
-`creel-smoke-load-timeouts` · Task · bug, creel, shuttle
+`creel-smoke-load-timeouts` · Task · bug, creel, shuttle · starting · Worktree-Create
 
 Depends on: [`tent-mail-to-own-orch`](design-tent-mail-to-own-orch.md)
 
