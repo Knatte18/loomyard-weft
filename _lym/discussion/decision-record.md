@@ -57,3 +57,9 @@ Rationale: Narrower reading: the paged read fixes the cause, and a pre-lock spli
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-df9c95 -->
+- Ruled by arbiter on 2026-12-14, on finding F4, at round 1 at Code-Bouncer of run fabric-pull-spins-after-rev-list: Accepted gap: the decision record's pre-lock-split fallback applies only where the floor cannot bound the walk for the board's ordinary local commits. The F4 shapes (a head with no shared history and no twin, or two local lines on distinct outside first parents) keep the paged git walk unbounded, as the change description states, and need no pre-lock split and no code change.
+<!-- /lym:ruling arbiter-r1-df9c95 -->
