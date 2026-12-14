@@ -1,42 +1,36 @@
-# Widen the keep-warm cap of the tented git and merge smoke tests
+# creelcli: widen the keep-warm cap in tented git and merge smoke tests
 
-The tented smoke tests in `internal/creelcli` failed when the machine was busy, on branches that change no creel, broker, shim or shuttle code:
-`TestSmokeTentedGitReachesTheHostThroughTheShim` (its pre-commit hook subtests and `TheShimsFigures`) and
-`TestSmokeTentedMergeTaskRunsItsStepsOnTheHost/AMergeNeverMovesTheBranchHeadNames`.
+`TestSmokeTentedGitReachesTheHostThroughTheShim` and `TestSmokeTentedMergeTaskRunsItsStepsOnTheHost` failed under loaded test runs.
+Both ran the roles that reach the host under the 5 s keep-warm cap,
+which also bounds each broker answer and a gated run's join.
+The failures are read as slow host work, not a stalled daemon:
+the daemon log showed the ops served, the failures fell on separate daemon paths,
+and a brokered commit has a median of 201 ms on an idle machine.
+The change is to test code only.
 
-## Cause
+- The `darn` role in both tests, and the Master role (`webster`) in the merge test,
+  now get a 30 s cap (`brokerLoadedCap`) through `keep_warm_cap_roles`.
+- The default tented cap stays 5 s, so the caller in `TestSmokeTentedCallerReachesReedOnlyThroughTheBroker`
+  keeps it and that test still waits out the cap quickly.
+- `brokerCallWindow`, shared by these tests, is now derived from the 30 s cap and goes from 45 s to 120 s.
+  A call that never ends therefore takes longer to fail.
 
-The broker path is slow under load, not stalled.
-On an idle machine a brokered commit takes about 200 ms (median of 20, recorded in `internal/gitshim`'s package doc).
-The failures hit three separate daemon paths: a stage, a commit, and the join on a gated merge run.
-In each case the daemon log shows the earlier operations served.
+30 s is a chosen margin over the 5 s that was passed, not a measured bound.
+No test reproduces the load.
 
-All three test files share one keep-warm cap of 5 s, `brokerKeepWarmCap`.
-That cap is more than the retry limit:
-`creelengine.Client.Broker` sets each connection's deadline to the cap, and a gated run's join waits at most the cap.
-Host work that a loaded run slows past 5 s therefore fails the tented call, even though the daemon serves it.
+## To check
 
-## Change
-
-- `brokerLoadedCap` (30 s) is a new cap.
-  The new helper `loadedCapFor` sets it through `claude.keep_warm_cap_roles` for the roles whose calls must end on the host's answer:
-  the writer role (`brokerWriterRole`) in both tests, and Master's role in the merge test.
-- The broker test's caller role keeps the 5 s cap.
-  That test waits the cap out several times on purpose (no daemon, a run past its cap, a join past its cap), so it runs no slower.
-- `brokerCallWindow` is now derived from the wider cap (45 s becomes 120 s).
-  A tented call that chains brokered operations, such as a hook's stage followed by the commit, therefore ends on its own status.
-  The window costs time only when a test fails.
-
-## Design decisions
-
-- No test reproduces the load.
-  The failures show only under a loaded run of the slow test tier, and no test reproduces that load deterministically.
-  The changed tests pass on an idle machine both before and after the change.
-- The margin is a per-role cap rather than a wait on a readiness signal.
-  The cap is the limit the production client applies to each broker answer, so the test keeps exercising that limit,
-  only with a margin that fits a loaded machine.
+- The tests have not been shown to hold under a loaded test run, which is the only condition the failures appeared in.
+- `TestSmokeTentedCallerReachesReedOnlyThroughTheBroker` still makes its host calls under the 5 s cap,
+  so it remains exposed to the same slowness.
+- The `brokerKeepWarmCap` comment in `internal/creelcli/smoke_broker_test.go`
+  was stale in calling it the cap of every tented call.
+  Confirm that its new wording, the default cap, matches the roles that override it.
+- The `Loosened-Check` trailer for the wider call window first named only the caller test and gave no measured cause.
+  Later commits on the branch restate it for all three tests; confirm those trailers, since the first one remains in history.
+  They give 201 ms as the median of a stage and commit, but it was measured for the commit alone.
 
 ## Merge danger
 
 **Door:** two-way
-**Blast radius:** tests
+**Blast radius:** creelcli
