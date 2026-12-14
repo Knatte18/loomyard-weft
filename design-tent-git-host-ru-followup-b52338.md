@@ -1,6 +1,6 @@
 # Name the ungated executors in PATTERN-fabric-boundary
 
-`tent-git-host-ru-followup-b52338` · Task · enhancement, fabric, pattern · starting · Worktree-Create
+`tent-git-host-ru-followup-b52338` · Task · enhancement, fabric, pattern · running · Darn-Write
 
 Depends on: [`tent-git-shim-broker`](design-tent-git-shim-broker.md), [`tent-git-grants-drop`](design-tent-git-grants-drop.md)
 
