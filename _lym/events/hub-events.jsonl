@@ -7010,3 +7010,4 @@
 {"time":"2026-12-14T15:16:10.601603829Z","id":"dd774ddbb313724d","machine":"neve","actor":"ly:orch","handle":"U2","slug":"hostgit-policy-approve","kind":"board-write","what":"changed U2 hostgit-policy-approve: status none → done","why":""}
 {"time":"2026-12-14T15:16:34.154767246Z","id":"6a27a71315c4a84f","machine":"neve","actor":"ly:orch","handle":"T10","slug":"farm-release-swap","kind":"board-write","what":"changed T10 farm-release-swap: depends_on","why":""}
 {"time":"2026-12-14T15:16:36.850634183Z","id":"0868c06004978e99","machine":"neve","actor":"ly:orch","handle":"T10","slug":"farm-release-swap","kind":"board-write","what":"changed T10 farm-release-swap: parked","why":""}
+{"time":"2026-12-14T15:16:39.938516332Z","id":"a85eb5780fd6b01f","machine":"neve","actor":"ly:orch","handle":"U1","slug":"release-trust-hand-steps","kind":"board-write","what":"removed U1 release-trust-hand-steps","why":""}

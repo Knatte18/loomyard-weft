@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T15:16:36Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T15:16:39Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## U1 release-trust-hand-steps
+
+- 12-14 15:16 board-write by ly:orch: removed U1 release-trust-hand-steps
+- 12-14 12:42 board-write by ly:orch: changed U1 release-trust-hand-steps: body
+- 12-14 12:33 board-write by ly:triage: changed U1 release-trust-hand-steps: triage_skip, because triage of U1 release-trust-hand-steps: skip rule for a note that needs manual operator input and work on other machines
+- 12-14 12:33 board-write by ly:orch: created U1 release-trust-hand-steps (note)
 
 ## T10 farm-release-swap
 
@@ -290,12 +297,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 09:37 board-write by ly:orch: changed T1 fabric-pull-spins-after-rev-list: profile none → solid, recipe none → darn
 - 12-14 09:37 board-write by ly:orch: changed T1 fabric-pull-spins-after-rev-list: depends_on, handle B1 → T1, kind note → task, status none → draft
 - 12-14 08:58 board-write by ly:orch: changed B1 fabric-pull-spins-after-rev-list: body, because operator chat 2026-12-14: cause read in replay.go, Bolt squash state, fix design
-
-## U1 release-trust-hand-steps
-
-- 12-14 12:42 board-write by ly:orch: changed U1 release-trust-hand-steps: body
-- 12-14 12:33 board-write by ly:triage: changed U1 release-trust-hand-steps: triage_skip, because triage of U1 release-trust-hand-steps: skip rule for a note that needs manual operator input and work on other machines
-- 12-14 12:33 board-write by ly:orch: created U1 release-trust-hand-steps (note)
 
 ## tent-git-grants-drop
 
