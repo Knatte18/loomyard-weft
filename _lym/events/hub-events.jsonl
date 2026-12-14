@@ -6888,3 +6888,4 @@
 {"time":"2026-12-14T13:48:37.841036257Z","id":"15f0b8cd13ecb4b4","machine":"neve","actor":"ly:DOBBY","slug":"followup-slug-over-limit","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-14T13:48:38.529124015Z","id":"0351da80f39765af","machine":"neve","actor":"ly:orch","handle":"T16","slug":"scoping-whole-tree-tier2","kind":"board-write","what":"changed T16 scoping-whole-tree-tier2: depends_on","why":""}
 {"time":"2026-12-14T13:48:39.826257991Z","id":"00f39c69947977f5","machine":"neve","actor":"ly:orch","handle":"T6","slug":"farm-rust-support","kind":"board-write","what":"changed T6 farm-rust-support: depends_on","why":""}
+{"time":"2026-12-14T13:48:40.318014052Z","id":"3d00fe89fed39322","machine":"neve","actor":"ly:DOBBY","slug":"farm-rust-support","kind":"run-start","what":"started the run's first pass","why":""}

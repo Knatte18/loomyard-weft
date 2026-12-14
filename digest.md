@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T13:48:39Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T13:48:40Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T6 farm-rust-support
+## farm-rust-support
 
+- 12-14 13:48 run-start by ly:DOBBY: started the run's first pass
 - 12-14 13:48 board-write by ly:orch: changed T6 farm-rust-support: depends_on
 - 12-14 12:03 board-write by ly:orch: changed T6 farm-rust-support: released, status draft → none, because triage made it from note farm-rust-support; waits on open gate and farm tasks
 - 12-14 12:03 board-write by ly:orch: changed T6 farm-rust-support: depends_on
