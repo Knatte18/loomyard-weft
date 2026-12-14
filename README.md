@@ -58,7 +58,7 @@ Owner `neve`
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T1 | **Scope Rust gate runs by plan glyphs** | [`rust-gate-plan-glyphs`](design-rust-gate-plan-glyphs.md) | darn | starting · Worktree-Create | neve |  | 4h<br>2h | gate, quarry |
 | T2 | **Serve the gate farm from lym itself and retire lymfarm** | [`lym-farm-serve`](design-lym-farm-serve.md) | darn · solid | Code-Burler-Review | neve | `B [2]` | 47m<br>47m | farm, gate, docs |
-| T3 | **Hub view Now panels: hub run counts, gate runs and the inbox read** | [`hub-view-now`](design-hub-view-now.md)<br>[Sketch](decision-hub-view-now.md) | darn · light | Code-Bouncer | neve | `A [1]` | 2h<br>2h | gate, landing, config, docs |
+| T3 | **Hub view Now panels: hub run counts, gate runs and the inbox read** | [`hub-view-now`](design-hub-view-now.md)<br>[Sketch](decision-hub-view-now.md) | darn · light | halted · Code-Bouncer | neve | `A [1]` | 2h<br>2h | gate, landing, config, docs |
 
 ### Layer A (2)
 
