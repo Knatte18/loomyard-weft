@@ -1,0 +1,17 @@
+{
+  "slug": "followup-slug-over-limit",
+  "handle": "T15",
+  "title": "Prescribed research follow-up slug exceeds the board's 32-character limit",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "900d6e4966d45fe3a323a4bf574f61af917b37c3",
+  "landing_time": "2026-12-14T15:42:40Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
