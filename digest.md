@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T07:26:35Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T07:26:36Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T1 sampler-start-at-once
+## sampler-start-at-once
 
+- 12-14 07:26 landing by ly:DOBBY: sampler-start-at-once: landed as f078d3757ade
 - 12-14 07:26 board-write by operator: removed T1 sampler-start-at-once
 - 12-14 07:21 settle by ly:AUTONOMY: relayed ly:orch's answer to question #7914 to ly:sampler-start-at-once:darn, because the orch answered the forward of the question
 - 12-14 07:21 settle by ly:orch: decision add: No test seam: the fix is stencil prose only, because A test of the stencil's wording would pin prompt prose, which tests here never do.
