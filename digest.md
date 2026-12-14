@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T11:41:34Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T11:41:46Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## farm-two-machine-builds
@@ -771,6 +771,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-14 11:41 board-write by operator: changed T10 farm-two-machine-builds: depends_on; changed T11 gate-runs-view: depends_on; removed T3 lang-rust-row
 - 12-14 11:30 settle by ly:triage: the triage agent settled its line: tasks made: `burler-git-tag-list-mutating` (`burler-git-tag-list-mutating`); notes skipped: none; notes waiting: none; notes gone: none, because B1 is a single burler bug note with a concrete fix, confirmed in gitTagListsOnly on this branch, so it became a draft darn task with profile light; no project, as it had none.
 - 12-14 11:30 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 - 12-14 11:26 board-write by operator: changed T7 tent-git-grants-drop: depends_on; changed T2 tent-prime-claude-settings-read: depends_on; changed T1 fabric-pull-spins-after-rev-list: depends_on; changed T8 machine-setup-helper: depends_on; removed T6 tent-git-shim-broker; removed U1 kwinplace-retile-trial
