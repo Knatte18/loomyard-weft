@@ -144,6 +144,12 @@ Decision: Card 6 takes F1 (b): a probe that exits 0 but prints another version t
 
 Rationale: A hub of another handshake version, a dev hub included, must never swap a healthy farm release off; a version mismatch is no failed release.
 
+### Added after Discussion (parent, 2026-12-14): A start with no binary able to run the refuse mode stops with a true way forward
+
+Decision: F9 (a): keep D4's stop, but its way forward for this case reads 'remove the stored release, <install dir>/lym-release, on the farm machine as the farm user, then start the farm again'. The blocked-write wording stays only for a mode that ran and failed its write.
+
+Rationale: The script never deletes a release on its own guess; the stop names the step that clears it.
+
 ## Constraints
 
 - Root cause, from the code: three paths swap the farm's server to a caller's `lymfarm` with no check of where it came from.
