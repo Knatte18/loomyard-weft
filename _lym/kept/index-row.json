@@ -1,0 +1,16 @@
+{
+  "slug": "cmd-lym-tier1-memory",
+  "handle": "T19",
+  "title": "Bring the cmd/lym tier1 test binary under the farm memory limit",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "139d6325b6fa3647918230e63ac6e0bc32e9c884",
+  "landing_time": "2026-12-14T15:48:38Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
