@@ -1,29 +1,35 @@
-# Carry a tented sender's mail to an orch of its own hub
+# creel: carry a tented sender's mail to its own hub's orch
 
-While `shuttle.tenting` is on, a hub's orch runs unconfined by design, so it counts as an untented strand.
+With `shuttle.tenting` on, a tented run agent could not post a question to its own hub's orch, or reply to it.
 creel refused all mail from a tented sender to an untented strand,
-so a tented run agent could neither post a question to its own hub's orch nor reply to it.
+and the orch is untented because a tented launch or revival in the prime is refused.
 
-creel now delivers a post, reply or forward from a tented sender to an orch of the same hub.
-Everything else stays refused:
-mail from a tented sender to any other untented strand of the hub,
-and to an untented receiver of another hub or another machine.
-
-## Changes
-
-- `internal/creelengine/tenting.go`: the new `refuseTentedMail` lets mail through to an orch of this hub and otherwise applies the existing tented-receiver check.
-  `checkLocalSend`, which posts and replies use, and `Forward` call it.
-- `internal/creelengine/tenting_test.go`: new rows in `TestStore_TentedSenderMail` check that a tented strand's post, reply and forward to its hub's untented orch are delivered.
-  Another new row checks that an inject into that orch is still refused.
-- The package doc, `docs/overview.md`, `PATTERN.md`, `pattern/PATTERN-agent-addressing.md` and `pattern/PATTERN-tent-exits.md` now describe the exception.
+A `post`, `reply` or `forward` from a tented sender to an orch of its own hub, numbered orchs included, now passes.
+Mail from a tented sender to any other untented strand of the hub, or to an untented receiver on another hub or machine,
+is still refused.
 
 ## Design decisions
 
-- The exception covers mail only.
-  An inject into the orch stays refused, because an inject types text from the sender straight into the unconfined session's turn instead of handing over mail.
-- The exception is checked on the sending side only, within the sender's own hub.
-  The receive paths for other hubs and other machines still use the existing receiver check unchanged,
-  so a tented sender elsewhere still can't reach this hub's untented orch.
+- The exception is keyed on the receiver's name: an orch name whose shortname is this hub's (`takesTentedMail`).
+- `inject` into the orch stays refused, since it types a text or command straight into the unconfined orch's turn.
+  A refused text inject names `lym creel post <orch> "<text>"` as the way forward.
+  A refused command inject keeps the relaunch wording, since a command has no form as mail.
+- `post --interrupt` from a tented sender that is allowed to interrupt now reaches the orch too.
+  The standalone interrupt verb has no tenting check, so this adds no ability to stop the orch's turn.
+
+The `PATTERN-agent-addressing` and `PATTERN-tent-exits` rules, `docs/overview.md` and the creel package doc state
+the exception.
+Both `PATTERN.md` entries are reworded to stay within the rule text cap.
+
+## To check by hand
+
+- `inject` in `internal/creelengine/verbs.go`: the exception leaves out an inject into the own hub's orch,
+  although creel counts an inject as mail.
+  Check that this narrower exception is the wanted one.
+- `pattern/PATTERN-agent-addressing.md`, `## Tented to untented`: check that the Rule line and the in-one-hub bullet
+  agree on the exception for `post`, `reply` and `forward`.
+- The store tests judge tenting through a fake.
+  A `post` and a `reply` from a live tented agent to a running orch are worth one try.
 
 ## Merge danger
 
