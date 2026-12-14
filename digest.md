@@ -682,6 +682,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-14 08:55 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-14 08:39 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `hostgit-policy-approve`; notes waiting: none; notes gone: none, because The only listed note, U2, is a type-user step for the operator, so I set triage_skip on it and made no task.
 - 12-14 08:38 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-14 08:18 board-write by operator: changed T6 tent-git-shim-broker: ahead_of, depends_on; changed T7 tent-git-grants-drop: depends_on; removed T4 tent-git-host-runs
