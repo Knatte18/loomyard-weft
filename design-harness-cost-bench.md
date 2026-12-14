@@ -1,6 +1,6 @@
 # Compare a darn light run with one plain Claude session on the same two tasks
 
-`harness-cost-bench` · Task · research, loom, report · draft
+`harness-cost-bench` · Task · research, loom, report
 
 ## Question
 
@@ -22,7 +22,7 @@ For each input, the writer:
 2. Starts one subagent through the Agent tool, model `opus`, effort `medium`, with the input's board body as its only brief,
    working in the bench worktree, with no review, no plan and no gate before it says done.
 3. Records the subagent's token use and dollar cost from its session record.
-4. Runs `lym gate test --upto 2` on the bench worktree's changed packages, and compares its diff with the landed commit.
+4. Runs `lym gate test ./internal/<pkg>` for each package the plain arm changed, naming each package, and compares its diff with the landed commit.
 
 Cap: two inputs, one plain run each, one model and effort as above, no repeats.
 The writer runs everything from its own pane; it lifts no standing rule.
