@@ -1,6 +1,6 @@
 # Hub view actions: verbs as children, header, farm switches, inbox actions and dev mode
 
-`hub-view-actions` · Task · feature, process, fabric, cwd, dobby, gate, farm, docs · landing · Finalize
+`hub-view-actions` · Task · feature, process, fabric, cwd, dobby, gate, farm, docs · done
 
 Decision record: [Sketch](decision-hub-view-actions.md)
 
