@@ -1,14 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T12:06:57Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T12:07:06Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## machine-setup-report
+## T2 machine-setup-helper
 
-- 12-14 12:06 run-start by ly:DOBBY: started the run's first pass
-
-## machine-setup-helper
-
+- 12-14 12:07 board-write by operator: removed T2 machine-setup-helper
 - 12-14 12:06 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-14 12:06 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-14 12:06 board-write by operator: changed T2 machine-setup-helper: status running · Raddle-File → done
@@ -31,6 +28,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 11:05 board-write by ly:orch: changed T8 machine-setup-helper: depends_on, because triage line: shares the cli label
 - 12-14 11:05 board-write by ly:triage: changed T8 machine-setup-helper: handle E5 → T8, kind note → task, profile none → light, recipe none → motif, status none → draft, because Triage of note E5 (machine-setup-helper): a note whose work needs a Discussion before any code becomes a motif task of its own; how the verb installs, and what it runs on the operator behalf, is undecided.
 - 12-14 11:04 board-write by ly:orch: created E5 machine-setup-helper (note)
+
+## machine-setup-report
+
+- 12-14 12:06 run-start by ly:DOBBY: started the run's first pass
 
 ## E3 rust-gate-plan-glyphs
 
