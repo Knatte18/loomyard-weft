@@ -1,0 +1,16 @@
+[
+  {
+    "strandGuid": "04e975bcc9a77d304423fa573993d405",
+    "sessionId": "d2056494-c761-4706-a363-117d79db3871",
+    "engine": "claude",
+    "spawnedAt": "2026-12-14T12:02:22Z",
+    "shuttleRunDir": "/home/knatte/Code/loomyard-LYMHUB/tent-git-grants-drop/.lym/shuttle/ff7d86ad0819a79bb92a72671bca0b73",
+    "eventsPath": "/home/knatte/Code/loomyard-LYMHUB/tent-git-grants-drop/.lym/shuttle/ff7d86ad0819a79bb92a72671bca0b73/events.jsonl",
+    "eventsOffset": 2188,
+    "reportPath": "/home/knatte/Code/loomyard-LYMHUB/tent-git-grants-drop/_lym/kept/gatefix/Darn-Write-5-0/verify/report-1.md",
+    "replyPath": "/home/knatte/Code/loomyard-LYMHUB/tent-git-grants-drop/_lym/kept/gatefix/Darn-Write-5-0/verify/reply-1.md",
+    "status": "done",
+    "endedAt": "2026-12-14T12:04:43Z",
+    "verdict": "passed"
+  }
+]
