@@ -1,0 +1,6 @@
+verdict: rejected
+
+## Findings
+
+- a9649746e with the merge 2829ac8e7, `internal/creelcli/smoke_broker_gitshim_test.go`: the merged parent commit 2505cf4c6 already fixes this failure, since `hub.loadedCapFor(t, brokerWriterRole)` gives the test's only tented strand, `darn`, a 30 s cap through `keep_warm_cap_roles`. `keepWarmCapFor` in `internal/shuttleengine/claudeengine/command.go` takes a role's entry over `keep_warm_cap`, so the fixer's `hub.setConfig(t, claudeengine.ConfigSpec(), "keep_warm_cap", gitShimKeepWarmCap.String())` no longer changes any cap the test uses. Its `gitShimKeepWarmCap` duplicates `brokerLoadedCap`, and its doc comment, which calls it the keep-warm cap of this test's tented git calls, is false after the merge. The conflict resolution should have kept the parent's side: drop `gitShimKeepWarmCap`, the `setConfig` line and the `claudeengine` import from the gitshim test, so that it matches 2505cf4c6.
+- 2829ac8e7, `internal/creelcli/smoke_broker_test.go`: the resolved `brokerKeepWarmCap` comment calls it the default of every tented call, while the gitshim test sets the hub default to 30 s. Once the override above is removed, the comment holds. If the override stays, the comment is wrong.
