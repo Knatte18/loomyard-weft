@@ -14,7 +14,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Hub view frame: lym view server, trust boundary, hubs and layouts** | [`hub-view-frame`](design-hub-view-frame.md)<br>[Sketch](decision-hub-view-frame.md) | arras · solid | Plan-Write | neve | `B [2]` | 15m<br>15m | config, cwd, heddle, docs |
+| T2 | **Hub view frame: lym view server, trust boundary, hubs and layouts** | [`hub-view-frame`](design-hub-view-frame.md)<br>[Sketch](decision-hub-view-frame.md) | arras · solid | Plan-Bouncer | neve | `B [2]` | 15m<br>15m | config, cwd, heddle, docs |
 | T5 | **Sign a release at a production deploy and install a verified release on a receiving machine** | [`release-sign-install`](design-release-sign-install.md)<br>[Sketch](decision-release-sign-install.md) | arras · solid | Weave · Weaver | neve | `A [1]` | 1h<br>1h | deploy, farm, gate, cwd, cli, quarry |
 | T9 | **Let the dobby file a recurring task each period**<br>• Support only, no recurring task filed | [`dobby-recurring-tasks`](design-dobby-recurring-tasks.md) | darn · light | Code-Burler-Review | neve | `A [1]` | 2h<br>1h | dobby, board |
 
