@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T11:26:33Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T11:27:30Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## tent-git-grants-drop
+
+- 12-14 11:27 settle by ly:AUTONOMY: started an answerer for question #7980 from ly:tent-git-grants-drop:darn, because the answerer-start row gives lym the start at the run's level
+- 12-14 11:25 run-start by ly:DOBBY: started the run's first pass
+- 12-14 07:41 board-write by ly:orch: changed T7 tent-git-grants-drop: record_body_sha256; replaced the decision record of T7 tent-git-grants-drop
+- 12-13 20:02 board-write by ly:orch: changed T7 tent-git-grants-drop: body
+- 12-13 16:57 board-write by ly:orch: changed T7 tent-git-grants-drop: depends_on
 
 ## tent-prime-claude-settings-read
 
@@ -56,13 +64,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 09:37 board-write by ly:orch: changed T1 fabric-pull-spins-after-rev-list: profile none → solid, recipe none → darn
 - 12-14 09:37 board-write by ly:orch: changed T1 fabric-pull-spins-after-rev-list: depends_on, handle B1 → T1, kind note → task, status none → draft
 - 12-14 08:58 board-write by ly:orch: changed B1 fabric-pull-spins-after-rev-list: body, because operator chat 2026-12-14: cause read in replay.go, Bolt squash state, fix design
-
-## tent-git-grants-drop
-
-- 12-14 11:25 run-start by ly:DOBBY: started the run's first pass
-- 12-14 07:41 board-write by ly:orch: changed T7 tent-git-grants-drop: record_body_sha256; replaced the decision record of T7 tent-git-grants-drop
-- 12-13 20:02 board-write by ly:orch: changed T7 tent-git-grants-drop: body
-- 12-13 16:57 board-write by ly:orch: changed T7 tent-git-grants-drop: depends_on
 
 ## T11 gate-runs-view
 
@@ -751,9 +752,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## readme-current
 
 - 12-13 11:45 landing by ly:DOBBY: readme-current: landed as a07fa870a232
-- 12-13 11:26 run-start by ly:DOBBY: started the run's first pass
-- 12-13 11:26 board-write by ly:orch: changed T5 readme-current: released, status draft → none
-- 12-13 11:26 board-write by ly:orch: created T5 readme-current (task)
 
 ## bolt-squash-daily
 
