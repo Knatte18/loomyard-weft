@@ -1,11 +1,11 @@
 {
-  "current_producer": "Weave",
+  "current_producer": "Parent-Align",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Weave",
-    "last": "Drift-Expect → skipped",
+    "now": "Parent-Align",
+    "last": "Weave → done",
     "wait": ""
   },
   "history": [
@@ -213,6 +213,27 @@
       "output": "",
       "at": "2026-12-14T13:37:31Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Weave",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/release-sign-install/_lym/weaver/summary.md",
+      "at": "2026-12-14T14:33:58Z",
+      "started_at": "2026-12-14T13:37:31Z",
+      "gate_spans": [
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-14T14:26:57.76234598Z",
+          "end": "2026-12-14T14:30:27.022062163Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-14T14:30:27.03036355Z",
+          "end": "2026-12-14T14:33:58.27732165Z"
+        }
+      ]
     }
   ],
   "product": {
