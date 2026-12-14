@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-14 11:30 UTC; every age below is as of then.
+Rendered 2026-12-14 11:31 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -10,19 +10,14 @@ Autonomy **full** · Triage cadence **immediate** · Triage types **bug,enhancem
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
 
-## Running (3)
+## Running (4)
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T1 | **fabric pull spins minutes in process after the Bolt rev-list, holding the board lock** | [`fabric-pull-spins-after-rev-list`](design-fabric-pull-spins-after-rev-list.md) | darn · solid | Darn-Write | neve | `B [2]` | 2h<br>1h | fabric, git, board |
-| T3 | **Add a Rust language row that runs on this machine**<br>• Rust row, nextest JUnit counter and rustfmt, whole scope; farm and glyphs later | [`lang-rust-row`](design-lang-rust-row.md) | darn · solid | Describe | neve | `A [1]` | 36m<br>36m | gate, lenses, docs |
+| T3 | **Add a Rust language row that runs on this machine**<br>• Rust row, nextest JUnit counter and rustfmt, whole scope; farm and glyphs later | [`lang-rust-row`](design-lang-rust-row.md) | darn · solid | Describe | neve | `A [1]` | 37m<br>37m | gate, lenses, docs |
+| T6 | **Count a bare git tag list as list-only in Burler** | [`burler-git-tag-list-mutating`](design-burler-git-tag-list-mutating.md) | darn · light | starting · Worktree-Create | neve |  | 1m<br>0m | burler |
 | T8 | **Help a new machine install what lym and its hubs need**<br>• Find and install missing prerequisites | [`machine-setup-helper`](design-machine-setup-helper.md) | motif · light | Discussion-Write | neve | `B [2]` | 26m<br>25m | cli, tools |
-
-## Ready (1)
-
-| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T6 | **Count a bare git tag list as list-only in Burler** | [`burler-git-tag-list-mutating`](design-burler-git-tag-list-mutating.md) | darn · light |  | 1 |  | 0m<br>0m | burler |
 
 ## Layer A (2)
 
@@ -35,7 +30,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T5 | **Show every hub on the machine in one view**<br>• Runs, halts and operator waits across the machine hubs | [`all-hubs-view`](design-all-hubs-view.md) | motif · light | T1<br>T4 |  |  | 26m<br>25m | board, orch |
+| T5 | **Show every hub on the machine in one view**<br>• Runs, halts and operator waits across the machine hubs | [`all-hubs-view`](design-all-hubs-view.md) | motif · light | T1<br>T4 |  |  | 26m<br>26m | board, orch |
 
 ## Layer C (1)
 
@@ -47,7 +42,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T11 | **Show local and remote gate runs in the HTML view**<br>• Gate tier runs in flight and just ended, wherever started | [`gate-runs-view`](design-gate-runs-view.md) | motif · light | T1<br>T4<br>T3<br>T5<br>T9<br>T10 |  |  | 11m<br>11m | gate, farm, board |
+| T11 | **Show local and remote gate runs in the HTML view**<br>• Gate tier runs in flight and just ended, wherever started | [`gate-runs-view`](design-gate-runs-view.md) | motif · light | T1<br>T4<br>T3<br>T5<br>T9<br>T10 |  |  | 12m<br>11m | gate, farm, board |
 
 ## Operator steps (1)
 

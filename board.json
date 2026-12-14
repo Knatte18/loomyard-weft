@@ -485,6 +485,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\nQuarry filed loomyard#452: `internal/burlerengine/cluster.go` `gitTagListsOnly` (build 9f75b6735) counts `git tag --sort=-v:refname`, with no operand, as git-mutating, though git runs it as a list.\nIt halted quarry's rust-glyphs Discussion-Burler-Review twice.\n\n## Fix\n\nCount a `git tag` call with no writing option and no operand as list-only, with a `cluster_test.go` case.",
+      "status": "starting · Worktree-Create",
       "created": "2026-12-14T11:29:54Z",
       "revised": "2026-12-14T11:30:12Z",
       "released": "2026-12-14T11:30:49Z",
