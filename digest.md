@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T15:33:13Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T15:33:35Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## hub-view-now
+
+- 12-14 15:33 run-start by ly:DOBBY: started the run's first pass
+- 12-14 15:33 run-start by ly:DOBBY: started the run's first pass
 
 ## scoping-whole-tree-tier2
 
@@ -14,10 +19,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 11:49 board-write by ly:orch: changed T16 scoping-whole-tree-tier2: released, status draft → none, because triage agent made it from notes scoping-whole-tree-tier2; waits on open released tasks sharing its module labels
 - 12-14 11:49 board-write by ly:orch: changed T16 scoping-whole-tree-tier2: depends_on
 - 12-14 11:48 board-write by ly:triage: changed T16 scoping-whole-tree-tier2: handle E5 → T16, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: scoping-whole-tree-tier2 alone, since its fix is the run-refused step warning of internal/boardengine
-
-## hub-view-now
-
-- 12-14 15:33 run-start by ly:DOBBY: started the run's first pass
 
 ## rust-gate-scope-narrowing
 
