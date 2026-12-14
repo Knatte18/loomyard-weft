@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T15:08:04Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T15:14:11Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## cmd-lym-tier1-memory
+
+- 12-14 15:14 run-start by ly:DOBBY: started the run's first pass
+- 12-14 14:06 board-write by ly:orch: changed T19 cmd-lym-tier1-memory: released, status draft → none
+- 12-14 14:06 board-write by ly:orch: changed T19 cmd-lym-tier1-memory: depends_on
+- 12-14 14:06 board-write by ly:orch: renamed farm-tier1-cmd-l-followup-4d1253 to cmd-lym-tier1-memory
 
 ## followup-slug-over-limit
 
@@ -146,12 +153,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 11:05 board-write by ly:orch: changed T9 dobby-recurring-tasks: depends_on, because triage line waits, plus all-hubs-view released since, sharing board
 - 12-14 11:05 board-write by ly:triage: changed T9 dobby-recurring-tasks: handle E6 → T9, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage of note E6 (dobby-recurring-tasks): a group of one note in the dobby and board packages becomes its own darn task; the operator has set its scope.
 - 12-14 11:04 board-write by ly:orch: created E6 dobby-recurring-tasks (note)
-
-## T19 cmd-lym-tier1-memory
-
-- 12-14 14:06 board-write by ly:orch: changed T19 cmd-lym-tier1-memory: released, status draft → none
-- 12-14 14:06 board-write by ly:orch: changed T19 cmd-lym-tier1-memory: depends_on
-- 12-14 14:06 board-write by ly:orch: renamed farm-tier1-cmd-l-followup-4d1253 to cmd-lym-tier1-memory
 
 ## T19 farm-tier1-cmd-l-followup-4d1253
 
@@ -840,15 +841,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-13 15:25 board-write by operator: created E3 sandbox-hub-writ-followup-5fdd82 (note)
 
-## pusher-stall-stack-capture
-
-- 12-13 15:12 landing by ly:DOBBY: pusher-stall-stack-capture: landed as 761480a0332d
-- 12-13 15:12 board-write by operator: removed T1 pusher-stall-stack-capture
-
-## cost-report-role-model
-
-- 12-13 15:08 landing by ly:DOBBY: cost-report-role-model: landed as fca3d21eb097
-
 ## Events with no entry
 
 - 12-14 15:00 board-write by operator: changed T6 kwinplace-untiled-window-covers: depends_on; removed T20 creel-smoke-load-timeouts; removed T4 kwinplace-log-placed-outcome
@@ -977,7 +969,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 16:07 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-13 16:05 board-write by operator: changed R2 area-trial-lyt: depends_on; removed T4 account-links-tent-guard
 - 12-13 15:39 board-write by operator: removed T1 usage-records-per-fork; removed T6 sandbox-hub-writes-from-runs
-- 12-13 15:12 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `git-under-tent-f-followup-1aebb4`, `autorun-files-read-only-policy`, `usage-records-per-fork`, `loomyard-tenter-grants-lyt`; notes gone: none, because No writes: the four notes touch different areas (quarry delta git, lym's shipped tent policy, the session usage record, loomyard's own _tenter/ policy), so each is a group of one, and none is marked due.
-- 12-13 15:11 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
-- 12-13 15:08 board-write by operator: changed E3 usage-records-per-fork: depends_on; removed T4 cost-report-role-model
 
