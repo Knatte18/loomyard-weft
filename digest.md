@@ -3,6 +3,19 @@
 The important events of the 24 hours up to 2026-12-14T16:45:04Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
+## hub-view-now
+
+- 12-14 16:45 landing by ly:DOBBY: hub-view-now: landed as a8402fdcde78
+- 12-14 16:30 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-14 16:30 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-14 16:30 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
+- 12-14 16:29 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter ruling F6 at the hard cap: keep the split A5 coverage already ruled (arbiter-r1-802cd0) — landingshed TestReadPullRequestFacts over records pullrequest.WriteRecord writes, plus hubview TestInboxPanel rendering the A5 item, meet D11's A5 criterion; PATTERN-github-auth bars a pull-request record writer serving viewcli, and the end-to-end test stays with board note hub-view-now-followup-802cd0. The ruling leaves no fixer work. F15, the round's only BLOCKING finding, is closed by the verifier at ae732320b and the live gate is not red.
+- 12-14 16:23 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-14 16:23 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-14 16:22 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling F6: accept the split A5 coverage (landingshed TestReadPullRequestFacts over records pullrequest.WriteRecord writes, plus hubview TestInboxPanel); PATTERN-github-auth bars a test-support writer serving viewcli, so viewcli's readPullRequest glue stays untested and a board note follows up. Continue, not accept: the round's judge verdict is CONTINUE on gating MEDIUM design findings F2, F3 and F5, whose fixes (several fixed differently) no reviewer has yet checked; F1 is verified closed.
+- 12-14 15:33 run-start by ly:DOBBY: started the run's first pass
+- 12-14 15:33 run-start by ly:DOBBY: started the run's first pass
+
 ## rust-gate-plan-glyphs
 
 - 12-14 16:44 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
@@ -59,18 +72,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 16:31 board-write by ly:orch: changed T5 dev-lym-static-farm: depends_on
 - 12-14 16:31 board-write by ly:triage: changed T5 dev-lym-static-farm: handle B1 → T5, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage of B1: a single bug note in tools/deploy, made a draft darn task with profile light
 - 12-14 16:31 board-write by ly:orch: created B1 dev-lym-static-farm (note)
-
-## hub-view-now
-
-- 12-14 16:30 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-14 16:30 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-14 16:30 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
-- 12-14 16:29 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter ruling F6 at the hard cap: keep the split A5 coverage already ruled (arbiter-r1-802cd0) — landingshed TestReadPullRequestFacts over records pullrequest.WriteRecord writes, plus hubview TestInboxPanel rendering the A5 item, meet D11's A5 criterion; PATTERN-github-auth bars a pull-request record writer serving viewcli, and the end-to-end test stays with board note hub-view-now-followup-802cd0. The ruling leaves no fixer work. F15, the round's only BLOCKING finding, is closed by the verifier at ae732320b and the live gate is not red.
-- 12-14 16:23 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-14 16:23 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-14 16:22 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling F6: accept the split A5 coverage (landingshed TestReadPullRequestFacts over records pullrequest.WriteRecord writes, plus hubview TestInboxPanel); PATTERN-github-auth bars a test-support writer serving viewcli, so viewcli's readPullRequest glue stays untested and a board note follows up. Continue, not accept: the round's judge verdict is CONTINUE on gating MEDIUM design findings F2, F3 and F5, whose fixes (several fixed differently) no reviewer has yet checked; F1 is verified closed.
-- 12-14 15:33 run-start by ly:DOBBY: started the run's first pass
-- 12-14 15:33 run-start by ly:DOBBY: started the run's first pass
 
 ## U1 release-trust-hand-steps
 
