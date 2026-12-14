@@ -359,6 +359,15 @@ Rationale: tent-git-host-runs (8b174ba) reads the own branch in `onHostFabric` (
 
 ## Open risks
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 1: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-1-review.md; fixer report: _lym/reviews/code/round-1-fixer-report.md.
+  - hookspath-devnull-fails-commit (class design, severity MEDIUM, open in rounds 1)
+  - instructions-name-refused-git-forms (class scope, severity MEDIUM, open in rounds 1)
+  - refused-commit-a-leaves-stage (class design, severity MEDIUM, open in rounds 1)
+  - tented-session-path-replaced-not-prefixed (class design, severity MEDIUM, open in rounds 1)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
 
 - A tier-0 broad table test of `Decide` covers the git request: a commit on the caller's own branch allowed; refusals for a detached HEAD, another branch, an operation in progress, a stage reaching an embedded repository or a gitlink, a pathspec outside the worktree, a reset below the floor, a reset to a commit outside the branch's history and trusted reflog, a reset with no floor, a reset that moves no ref while HEAD is a symbolic ref to another commit, a `--soft` reset during a merge, and a commit, a stage and a `reset --hard` with no commit in the prime; a stage, a `reset --hard` with no commit and a `reset --hard` to the detached HEAD's own commit allowed on a detached HEAD; a `reset --soft` to an own unpushed ancestor allowed as ref-moving (D5, D6).
