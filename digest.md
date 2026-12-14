@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T20:09:53Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T20:10:14Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T8 tenter-harden-bump
+
+- 12-14 20:10 board-write by ly:triage: changed T8 tenter-harden-bump: handle E2 → T8, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage: note E2 is a group of one, so it becomes a draft darn task with profile light
+- 12-14 20:09 board-write by ly:orch: created E2 tenter-harden-bump (note)
 
 ## harness-cost-bench
 
@@ -10,10 +15,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 20:06 run-start by ly:DOBBY: started the run's first pass
 - 12-14 20:06 board-write by ly:orch: changed T7 harness-cost-bench: released, status draft → none
 - 12-14 20:06 board-write by ly:orch: created T7 harness-cost-bench (task)
-
-## E2 tenter-harden-bump
-
-- 12-14 20:09 board-write by ly:orch: created E2 tenter-harden-bump (note)
 
 ## T4 raddle-arras-only-when-needed
 
