@@ -3,8 +3,9 @@
 The important events of the 24 hours up to 2026-12-14T17:20:33Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## farm-release-swap
+## T10 farm-release-swap
 
+- 12-14 17:20 board-write by operator: replaced the decision record of T10 farm-release-swap
 - 12-14 17:20 settle by ly:orch: decision add: PATTERN-lym-release line, final, because The planner measured the earlier line at 174 bytes with its link against 171 free; this text fits and keeps the link.
 - 12-14 17:20 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-14 17:20 settle by ly:AUTONOMY: started an answerer for question #8158 from ly:farm-release-swap:plan, because the answerer-start row gives lym the start at the run's level
