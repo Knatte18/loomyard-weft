@@ -7096,3 +7096,4 @@
 {"time":"2026-12-14T16:38:37.018849073Z","id":"cbeff2df6868ca03","machine":"neve","actor":"operator","kind":"board-write","what":"changed T10 farm-release-swap: depends_on; changed T5 dev-lym-static-farm: depends_on; removed T2 lym-farm-serve","why":""}
 {"time":"2026-12-14T16:38:43.385418179Z","id":"39c83953033607e1","machine":"neve","actor":"ly:DOBBY","slug":"lym-farm-serve","kind":"landing","what":"lym-farm-serve: landed as ea21839df9dc","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
 {"time":"2026-12-14T16:44:32.138041635Z","id":"988f430eef6db9ea","machine":"neve","actor":"ly:DOBBY","slug":"hub-view-actions","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-14T16:44:32.52883057Z","id":"46a0126c8dda7326","machine":"neve","actor":"ly:DOBBY","slug":"hub-view-now-followup-802cd0","kind":"run-start","what":"started the run's first pass","why":""}
