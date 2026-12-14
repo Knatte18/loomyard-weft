@@ -1,8 +1,11 @@
-<!-- This is the shed driver's repair guide: the reference the one-shot fork a driver spawns at an `error` or `interrupted` stop reads before it repairs or escalates.
-     The driver stencil points at it by its deployed path through its guide_path marker and never paraphrases it; the guide is not an opening stencil and joins no role's list.
-     It declares no marker and must stay marker-free, and, like the driver stencil, it names no recipe and no recipe-owned command.
+<!-- This is the shed driver's repair guide:
+     the reference a driver's one-shot fork reads at an `error` or `interrupted` stop before it repairs or escalates.
+     The driver stencil points at it by its deployed path through its guide_path marker and never paraphrases it.
+     The guide is not an opening stencil and joins no role's list.
+     It declares no marker and must stay marker-free.
+     Like the driver stencil, it names no recipe and no recipe-owned command.
      Refusal text and its ways forward live in the refusal messages, never restated here.
-lym-stencil: sha256=6d9de5cb1e2472eeee4ecacf575532c5598a5f2e432ab7657689017518869831 build=71a46b116782d6d26b494fb5f745efa8a50d756d time=2026-10-28T10:55:47Z -->
+lym-stencil: sha256=6f884b8745c740a07dfc779d135890d844fd8efbd2e049193cd6bed557c8d9fb build=8b174ba86b6444074a05263885c3625f7298e050 time=2026-12-14T08:17:16Z -->
 
 # Repair guide for a stopped run
 
@@ -28,6 +31,7 @@ Repairs act through `lym`'s own verbs, plus read-only git for diagnosis:
 
 Never: `lym shed pause` as a repair, hand-edit a status file or `seed.json`, re-seed, force-push, or delete a branch or worktree the trace does not name as created by the failed step.
 A crash window outside this list, or one no `lym` verb can repair, escalates by design.
+Inside a tent the repairs above that write the code store (`lym fabric remove`, `prune --apply`, `cleanup --apply`, `reconcile`) and a mid-run `merge-in` refuse, so such a repair escalates the same way and the operator runs it from a host shell.
 
 Prefer not to merge the parent into a task worktree while its in-flight producer is still running;
 when a parent fix is needed mid-run, `lym fabric merge-in` is survivable and will warn.
