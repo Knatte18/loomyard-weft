@@ -6583,3 +6583,4 @@
 {"time":"2026-12-14T10:49:03.061665257Z","id":"eda369d0cf862df7","machine":"neve","actor":"ly:orch","kind":"config-change","what":"beam.triage_batch_min 240 → 30 in the default layer","why":""}
 {"time":"2026-12-14T10:49:15.395017371Z","id":"d6e61f98277fadd0","machine":"neve","actor":"ly:orch","handle":"B1","slug":"triage-intake-note-quiet","kind":"board-write","what":"created B1 triage-intake-note-quiet (note)","why":""}
 {"time":"2026-12-14T10:49:16.61094537Z","id":"4adcf84d4b279e27","machine":"neve","actor":"ly:orch","handle":"F3","slug":"farm-tier2-throttle-decisions","kind":"board-write","what":"removed F3 farm-tier2-throttle-decisions","why":"operator 2026-12-14: no more farm tier2 runs; the throttle keeps -p=2"}
+{"time":"2026-12-14T10:51:45.050630868Z","id":"85f0061bc3119e8b","machine":"neve","actor":"operator","kind":"board-write","what":"changed E2 hub-view-farm-state: depends_on; removed T5 gui-sketches","why":""}

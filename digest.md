@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T10:49:16Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T10:51:45Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## F3 farm-tier2-throttle-decisions
@@ -701,6 +701,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-14 10:51 board-write by operator: changed E2 hub-view-farm-state: depends_on; removed T5 gui-sketches
 - 12-14 10:47 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `hub-view-farm-state`; notes gone: none, because The one listed note, hub-view-farm-state, carries depends_on (gui-sketches), so it joins no group; no board writes were made.
 - 12-14 10:47 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-14 10:47 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
