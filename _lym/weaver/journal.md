@@ -39,3 +39,16 @@ Reads:
 - `internal/hubview/server.go`: ServerConfig, Server, NewServer, ServeHTTP's checks, lastRequest, handed, the auth, hubs-post and static routes, CookieName, HubsRoute
 - `internal/hubview/pages.go`: the hub lookup with its 404, 409 and 422 answers, the root redirect, the layout frame, stylesheet and panel routes
 - `internal/hubview/server_test.go`: TestServer and the send helper, which checks every response's headers and HTML
+
+## Batch 05-hubview-lifecycle, attempt 1
+
+hubview.Run has no caller yet. The CLI must pass LockWait, IdleBound, ShutdownBound, KeepIdentity (ReexecEnv present, then unset it),
+CheckHub, ListHubs, CheckBinary (selfexec.New().CheckWith), Log, Now and After; only Setenv may be nil.
+hubview exports no default durations, and Run neither opens nor truncates Paths.Log.
+The card gate's comment lint flags a comment sentence wrapped across lines; keep each sentence or clause on its own line.
+internal/hubview/layout_test.go is still not gofmt-clean.
+The card gate ran tier0, plus tier1 over the packages of the edited cmd/lym test file; tier2 and up did not run.
+
+Reads:
+- `internal/hubview/run.go`: Options, Run, ErrRunning, ReexecEnv and the watch loop
+- `internal/hubview/state.go`: StatePaths, Paths(stateDir), State, HandedHub, ReadState, Live and WriteLauncher(paths, st, shortname)

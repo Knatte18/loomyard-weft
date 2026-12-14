@@ -1,16 +1,16 @@
 {
   "runGuid": "b29fe4d593a6734509c9d81c89302fae",
   "planRecordsCommit": "97038f4a3114b85de1aad1936e05831a9e57fbc2",
-  "planFingerprint": "30043c6b12fda04977a6b788af5c6029f9161b9bd4f67f944638ecfb5847f631",
+  "planFingerprint": "9bf5898300c506743d99465c0a3146a123a87c7a4ddc4e019df08a054e6dda2b",
   "planFileHashes": {
     "00-overview.md": "ba0968e8513ba55e61783ce2e2ca03b4861c1fcebf82ea4097024e3cf8199dab",
     "01-prime-of-hub.md": "17b6adce562add113f0f617e40be02ea24409e596d06149876eb94ed11741431",
     "02-view-config-module.md": "0968717b7eb4085a6ee4b88020fdf298aa36d92dde9e40d3a86ebf35ca2d2adb",
     "03-hubview-layouts-panels.md": "78cc272e592fb563a1506624b1cc651e665ccfb2f2918acba241a7366f707104",
     "04-hubview-server.md": "645ddd56b8adea135eee17583013f15acecb403abdcf49c26e3dcee5bdb5b5fc",
-    "05-hubview-lifecycle.md": "6ff761b9f5499cb9d81111b3bc1326f52f72bf839a7b9fddb84f14b72778ce99",
+    "05-hubview-lifecycle.md": "55610ef9c8dcf2564d5264f66aa6194a8e8907f9a04a8b0fea07aa29d206cc0f",
     "06-viewcli-hub-list.md": "370a503c2fa2ad0bb965aa5b4b45d7baee8fede741a4e36f419e7dcf3b737a47",
-    "07-viewcli-verbs.md": "8a9e9b59bc34d5f55d2470a109f32203ac28d3251b1868328d3e547db052ed45",
+    "07-viewcli-verbs.md": "d8f54f601cf11edc45b28f26f22ec606551a0d5c3101716a8ccb55b944e65595",
     "08-glossary-hub-view.md": "846568949981f1a8aae8462528d0b9c426254bbcf334ef2cfedc54a0b8547238"
   },
   "planOverviewFrameHash": "1a311affb2ca313e6c74dc40b37f30bd1d41a78e65ea77fa4dd0e1f08d8dbeef",
@@ -201,7 +201,7 @@
         "05-hubview-lifecycle"
       ],
       "profile": "dag",
-      "estimate": 178012,
+      "estimate": 178144,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -217,7 +217,7 @@
         },
         "position": 5,
         "startup": 78600,
-        "read_union": 23788,
+        "read_union": 23920,
         "cards": [
           {
             "card": 5,
@@ -225,7 +225,7 @@
             "reads": {
               "file:internal/boardserve/owneronly_other.go": 228,
               "file:internal/boardserve/owneronly_windows.go": 648,
-              "file:internal/hubview/doc.go": 108,
+              "file:internal/hubview/doc.go": 240,
               "file:internal/lymdirs/doc.go": 504,
               "file:pattern/PATTERN-daemon-wakeups.md": 2688,
               "file:pattern/PATTERN-lym-files.md": 2508,
@@ -443,6 +443,35 @@
       "cardShas": [
         "221fc77fdd1741ec214ee94ee9ece19006ee7bb5"
       ]
+    },
+    "5": {
+      "slug": "hubview-lifecycle",
+      "cards": [
+        "05-hubview-lifecycle"
+      ],
+      "cardHashes": {
+        "05-hubview-lifecycle": "55610ef9c8dcf2564d5264f66aa6194a8e8907f9a04a8b0fea07aa29d206cc0f"
+      },
+      "startSha": "221fc77fdd1741ec214ee94ee9ece19006ee7bb5",
+      "kind": "strand",
+      "spawnedAt": "2026-12-14T14:27:03Z",
+      "begunAt": "2026-12-14T14:27:03Z",
+      "endedAt": "2026-12-14T14:35:08Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "05-hubview-lifecycle",
+        "status": "done",
+        "head_sha": "fc5b4fe63f814a38db1ba25cd5b117241fcc1526",
+        "deviations": [
+          "internal/hubview/run.go",
+          "internal/hubview/run_test.go",
+          "internal/hubview/state.go"
+        ]
+      },
+      "cardShas": [
+        "fc5b4fe63f814a38db1ba25cd5b117241fcc1526"
+      ]
     }
   },
   "attempts": [
@@ -485,13 +514,24 @@
       "strandName": "ly:hub-view-frame:weaver",
       "outcome": "done",
       "beganAt": "2026-12-14T14:21:49Z"
+    },
+    {
+      "batch": 5,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/hub-view-frame/_lym/weaver/reports/05-hubview-lifecycle-a1.yaml",
+      "strandGuid": "2f2e18cb3610a31956e3277b1e7aa2fb",
+      "strandName": "ly:hub-view-frame:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-14T14:27:03Z"
     }
   ],
   "batchEnds": {
     "1": "2e899978560f9f775874354769f3e1a6ff2b5634",
     "2": "d66148aa9a8db5db38cc0fcf27bcf5c7301385f6",
     "3": "af308e70d50d58f3cb68e073e522babeabd7c626",
-    "4": "221fc77fdd1741ec214ee94ee9ece19006ee7bb5"
+    "4": "221fc77fdd1741ec214ee94ee9ece19006ee7bb5",
+    "5": "fc5b4fe63f814a38db1ba25cd5b117241fcc1526"
   },
-  "lastEnd": "221fc77fdd1741ec214ee94ee9ece19006ee7bb5"
+  "lastEnd": "fc5b4fe63f814a38db1ba25cd5b117241fcc1526"
 }

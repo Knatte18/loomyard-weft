@@ -1,21 +1,21 @@
 # Card 5 — hubview-lifecycle
 
 **Create:**
-- `plan:internal/lymdirs#HubViewDirName` -> `const HubViewDirName = "hub-view"`
-- `plan:internal/hubview#StatePaths` -> `type StatePaths struct`
-- `plan:internal/hubview#Paths` -> `func Paths(stateDir string) StatePaths`
-- `plan:internal/hubview#State` -> `type State struct`
-- `plan:internal/hubview#HandedHub` -> `type HandedHub struct`
-- `plan:internal/hubview#ReadState` -> `func ReadState(paths StatePaths) (State, bool, error)`
-- `plan:internal/hubview#Live` -> `func Live(paths StatePaths) (bool, error)`
-- `plan:internal/hubview#WriteLauncher` -> `func WriteLauncher(paths StatePaths, st State, shortname string) (string, error)`
-- `plan:internal/hubview#hardenFile` -> `func hardenFile(path string) error`
-- `plan:internal/hubview#ReexecEnv` -> `const ReexecEnv = "LYM_VIEW_REEXEC"`
-- `plan:internal/hubview#ErrRunning` -> `var ErrRunning error`
-- `plan:internal/hubview#Options` -> `type Options struct`
-- `plan:internal/hubview#Run` -> `func Run(ctx context.Context, opts Options) error`
-- `plan:internal/hubview#watchServer` -> `func watchServer(ctx context.Context, opts Options, server *Server) string`
-- `plan:internal/hubview#TestRun` -> `func TestRun(t *testing.T)`
+- `internal/lymdirs#HubViewDirName`
+- `internal/hubview#StatePaths`
+- `internal/hubview#Paths`
+- `internal/hubview#State`
+- `internal/hubview#HandedHub`
+- `internal/hubview#ReadState`
+- `internal/hubview#Live`
+- `internal/hubview#WriteLauncher`
+- `internal/hubview#hardenFile`
+- `internal/hubview#ReexecEnv`
+- `internal/hubview#ErrRunning`
+- `internal/hubview#Options`
+- `internal/hubview#Run`
+- `internal/hubview#watchServer`
+- `internal/hubview_test#TestRun`
 
 **Edit:**
 - `internal/hubview/doc.go`

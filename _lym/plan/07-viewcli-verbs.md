@@ -30,15 +30,15 @@
 **Uses:**
 - `plan:internal/viewcli#listHubs`
 - `plan:internal/viewcli#checkHandedHub`
-- `plan:internal/hubview#Run`
-- `plan:internal/hubview#Paths`
-- `plan:internal/hubview#ReadState`
-- `plan:internal/hubview#Live`
-- `plan:internal/hubview#WriteLauncher`
-- `plan:internal/hubview#ReexecEnv`
+- `internal/hubview#Run`
+- `internal/hubview#Paths`
+- `internal/hubview#ReadState`
+- `internal/hubview#Live`
+- `internal/hubview#WriteLauncher`
+- `internal/hubview#ReexecEnv`
 - `internal/hubview#CookieName`
 - `internal/hubview#HubsRoute`
-- `plan:internal/lymdirs#HubViewDirName`
+- `internal/lymdirs#HubViewDirName`
 - `internal/boardengine#IsRunAgentSession`
 - `internal/agentname#StrandNameEnv`
 - `internal/standalonestate#UserStateDir`

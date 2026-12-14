@@ -1,0 +1,14 @@
+status: OK
+head_sha: fc5b4fe63f814a38db1ba25cd5b117241fcc1526
+journal: |
+  hubview.Run has no caller yet. The CLI must pass LockWait, IdleBound, ShutdownBound, KeepIdentity (ReexecEnv present, then unset it),
+  CheckHub, ListHubs, CheckBinary (selfexec.New().CheckWith), Log, Now and After; only Setenv may be nil.
+  hubview exports no default durations, and Run neither opens nor truncates Paths.Log.
+  The card gate's comment lint flags a comment sentence wrapped across lines; keep each sentence or clause on its own line.
+  internal/hubview/layout_test.go is still not gofmt-clean.
+  The card gate ran tier0, plus tier1 over the packages of the edited cmd/lym test file; tier2 and up did not run.
+reads:
+  - path: internal/hubview/run.go
+    holds: "Options, Run, ErrRunning, ReexecEnv and the watch loop"
+  - path: internal/hubview/state.go
+    holds: "StatePaths, Paths(stateDir), State, HandedHub, ReadState, Live and WriteLauncher(paths, st, shortname)"
