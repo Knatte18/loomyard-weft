@@ -1,6 +1,6 @@
 # Test viewcli's A5 pull-request read end to end
 
-`hub-view-now-followup-802cd0` · Task · enhancement, landing · running · Code-Burler-Review
+`hub-view-now-followup-802cd0` · Task · enhancement, landing · running · Code-Burler-Fix
 
 No test runs internal/viewcli/runs.go readPullRequest. Its PR-Review gate, its AwaitsWord filter and its record paths are untested, because pullrequest.WriteRecord is the record's only writer and PATTERN-github-auth bars viewcli, tests included, from importing internal/pullrequest. Closing the gap first needs a decision on the pattern: either a test-support writer of the run's pull-request record that a view test may reach, or a landingshed export of one. A test can then seed a run at PR-Review in TestListHubs and assert its A5 line on the inbox panel.
 
