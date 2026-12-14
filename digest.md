@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T13:30:07Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T13:45:42Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## hub-view
@@ -808,10 +808,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## agents-never-write-autorun-files
 
 - 12-13 14:05 landing by ly:DOBBY: agents-never-write-autorun-files: landed as 5fb00eee6e38
-- 12-13 13:43 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-13 13:43 settle by tackler: driver restep at failed of Code-Burler-Fix: tackler resume, to Code-Burler-Fix
-- 12-13 13:43 settle by tackler: driver spawn at failed of Code-Burler-Fix: tackler spawned, to attempt-1
-- 12-13 13:42 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 
 ## archive-tag-origin-expiry
 
@@ -820,6 +816,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-14 13:45 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-14 13:30 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-14 13:27 board-write by operator: changed T9 dobby-recurring-tasks: depends_on; changed T14 dependency-await-board-lock: depends_on; changed T15 followup-slug-over-limit: depends_on; changed T16 scoping-whole-tree-tier2: depends_on; changed T2 hub-view-frame: depends_on; removed T4 triage-intake-note-quiet; removed T1 hub-view
 - 12-14 13:26 board-write by operator: created T2 hub-view-frame (task); created T3 hub-view-now (task); created T7 hub-view-actions (task); created T11 hub-view-runs (task); created T18 hub-view-board-cost (task)

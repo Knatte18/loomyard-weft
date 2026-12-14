@@ -6877,3 +6877,4 @@
 {"time":"2026-12-14T13:28:35.483950094Z","id":"cd811d5a0168eaf9","machine":"neve","actor":"ly:board-tidy","handle":"F2","slug":"tenting-na-without-landlock","kind":"board-write","what":"changed F2 tenting-na-without-landlock: body","why":""}
 {"time":"2026-12-14T13:28:37.042008918Z","id":"0c91ed10587fc406","machine":"neve","actor":"ly:board-tidy","handle":"F4","slug":"lym-peer-mesh","kind":"board-write","what":"changed F4 lym-peer-mesh: body","why":""}
 {"time":"2026-12-14T13:30:07.419156234Z","id":"adbb5fd19b270c56","machine":"neve","actor":"ly:AUTONOMY","kind":"settle","what":"mailed ly:orch the notice item with its info instruction","why":"the info verdict of the item's row","class":"lym-settle"}
+{"time":"2026-12-14T13:45:42.498890033Z","id":"9729ee4b69599768","machine":"neve","actor":"ly:AUTONOMY","kind":"settle","what":"mailed ly:orch the report item with its info instruction","why":"the info verdict of the item's row","class":"lym-settle"}
