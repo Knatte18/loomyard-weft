@@ -1,0 +1,14 @@
+{
+  "session_id": "9e7bdb5e-6dbe-493c-9b67-7c169fd11ad1",
+  "row": "Plan-Burler-Review",
+  "role": "plan-burler-review",
+  "model": "claude-sonnet-5-5",
+  "engine": "claude",
+  "input_tokens": 72,
+  "cache_write_tokens": 352716,
+  "cache_read_tokens": 7154336,
+  "output_tokens": 72475,
+  "cost_usd": 3.0375512000000002,
+  "started": "2026-12-14T13:59:32Z",
+  "ended": "2026-12-14T14:08:13Z"
+}
