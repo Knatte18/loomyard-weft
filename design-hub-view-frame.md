@@ -1,6 +1,6 @@
 # Hub view frame: lym view server, trust boundary, hubs and layouts
 
-`hub-view-frame` · Task · feature, config, cwd, heddle, docs · running · Code-Burler-Review
+`hub-view-frame` · Task · feature, config, cwd, heddle, docs · running · Code-Burler-Fix
 
 Decision record: [Sketch](decision-hub-view-frame.md)
 
