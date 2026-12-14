@@ -1,6 +1,6 @@
 # Sign a release at a production deploy and install a verified release on a receiving machine
 
-`release-sign-install` · Task · feature, deploy, farm, gate, cwd, cli, quarry · starting · Worktree-Create
+`release-sign-install` · Task · feature, deploy, farm, gate, cwd, cli, quarry · running · Plan-Write
 
 Decision record: [Sketch](decision-release-sign-install.md)
 
