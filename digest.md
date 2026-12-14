@@ -1,7 +1,18 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T19:38:54Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T19:46:26Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## U1 release-trust-hand-steps
+
+- 12-14 19:46 board-write by ly:orch: changed U1 release-trust-hand-steps: status none → done
+- 12-14 16:55 board-write by ly:orch: changed U1 release-trust-hand-steps: body, brief
+- 12-14 16:24 board-write by ly:triage: changed U1 release-trust-hand-steps: triage_skip, because triage agent: note release-trust-hand-steps, rule 8 (needs manual input from the operator and other machines), so it is skipped
+- 12-14 16:24 board-write by ly:orch: created U1 release-trust-hand-steps (note)
+- 12-14 15:16 board-write by ly:orch: removed U1 release-trust-hand-steps
+- 12-14 12:42 board-write by ly:orch: changed U1 release-trust-hand-steps: body
+- 12-14 12:33 board-write by ly:triage: changed U1 release-trust-hand-steps: triage_skip, because triage of U1 release-trust-hand-steps: skip rule for a note that needs manual operator input and work on other machines
+- 12-14 12:33 board-write by ly:orch: created U1 release-trust-hand-steps (note)
 
 ## hub-view-actions
 
@@ -87,16 +98,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 16:24 board-write by ly:orch: changed T4 hub-view-now-followup-802cd0: recipe motif → darn
 - 12-14 16:23 board-write by ly:triage: changed T4 hub-view-now-followup-802cd0: handle E2 → T4, kind note → task, profile none → light, recipe none → motif, status none → draft, because triage: note E2 alone; its body says a decision on PATTERN-github-auth is needed before any code, so it takes the motif rule for a note that needs a Discussion
 - 12-14 16:23 board-write by operator: created E2 hub-view-now-followup-802cd0 (note)
-
-## U1 release-trust-hand-steps
-
-- 12-14 16:55 board-write by ly:orch: changed U1 release-trust-hand-steps: body, brief
-- 12-14 16:24 board-write by ly:triage: changed U1 release-trust-hand-steps: triage_skip, because triage agent: note release-trust-hand-steps, rule 8 (needs manual input from the operator and other machines), so it is skipped
-- 12-14 16:24 board-write by ly:orch: created U1 release-trust-hand-steps (note)
-- 12-14 15:16 board-write by ly:orch: removed U1 release-trust-hand-steps
-- 12-14 12:42 board-write by ly:orch: changed U1 release-trust-hand-steps: body
-- 12-14 12:33 board-write by ly:triage: changed U1 release-trust-hand-steps: triage_skip, because triage of U1 release-trust-hand-steps: skip rule for a note that needs manual operator input and work on other machines
-- 12-14 12:33 board-write by ly:orch: created U1 release-trust-hand-steps (note)
 
 ## rust-gate-plan-glyphs
 
@@ -548,10 +549,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 11:26 run-start by ly:DOBBY: started the run's first pass
 - 12-14 11:25 run-start by ly:DOBBY: started the run's first pass
 - 12-14 06:55 board-write by ly:orch: changed T2 tent-prime-claude-settings-read: body
-- 12-13 19:45 board-write by ly:orch: changed T2 tent-prime-claude-settings-read: body, title
-- 12-13 19:43 board-write by ly:orch: changed T2 tent-prime-claude-settings-read: body
-- 12-13 19:42 board-write by ly:orch: changed T2 tent-prime-claude-settings-read: released, status draft → none
-- 12-13 19:42 board-write by ly:orch: created T2 tent-prime-claude-settings-read (task)
 
 ## burler-git-tag-list-mutating
 
@@ -580,8 +577,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 08:21 board-write by operator: replaced the decision record of T6 tent-git-shim-broker
 - 12-14 08:18 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-14 08:18 settle by piecer: the piecer settled the run-notice quiet|running|1797190550000000000 with none, because The dobby's stop said no agent activity since 2026-12-13T18:40:36Z, but the run has moved on: `lym loom status` shows it running at Dependency-Await with no halt or pause, and its live trace (trace-20261214T081750Z-80beb7c38399fb57) logged commits, a staged merge and a newly opened ahead-align window at 08:18Z today. The stop is no longer as the line says, so no verb was needed.
-- 12-13 19:42 board-write by operator: replaced the decision record of T6 tent-git-shim-broker
-- 12-13 19:42 settle by ly:orch: decision add: The tenter tag for the shim grant is v0.5.0, because Names the tag the earlier decision 'The shim grant comes through tenter's lym-agent test data' left open.
 
 ## T11 gate-runs-view
 
@@ -696,7 +691,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 19:59 landing by ly:DOBBY: triage-agent-bundle-title: landed as 3b248e465131
 - 12-13 19:59 board-write by operator: removed T13 triage-agent-bundle-title
 - 12-13 19:46 run-start by ly:DOBBY: started the run's first pass
-- 12-13 19:46 run-start by ly:DOBBY: started the run's first pass
 
 ## E2 board-page-farm-state
 
@@ -706,10 +700,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## harness-gap-survey
 
 - 12-13 19:46 landing by ly:DOBBY: harness-gap-survey: landed as 00a3da6d1988
-
-## dobby-start-board-lock-retry
-
-- 12-13 19:46 landing by ly:DOBBY: dobby-start-board-lock-retry: landed as cc4adf16d7e7
 
 ## Events with no entry
 
@@ -826,5 +816,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 20:00 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-13 19:57 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `hub-view-farm-state`; notes gone: none, because hub-view-farm-state carries depends_on (farm-throttle-switch, gui-sketches), so it joins no group; no task was made and nothing on the board changed.
 - 12-13 19:46 board-write by operator: changed F1 harness-gap-survey-decisions: depends_on; removed T1 harness-gap-survey
-- 12-13 19:46 board-write by operator: changed T13 triage-agent-bundle-title: depends_on; removed T12 dobby-start-board-lock-retry
 
