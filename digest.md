@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T15:49:11Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T15:51:16Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## cmd-lym-tier1-memory
@@ -780,7 +780,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 16:41 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-13 16:41 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-13 16:41 settle by arbiter: circling continue: Code-Bouncer round 1, because F3 is settled by the board entry's Decision (operator, 2026-12-13), which asks that a hub on another machine is read from its Bolt repository's origin, fetched on the dobby's queue pass; the case can arise when an entry written on one machine is driven by a dobby on a machine whose hub registry lacks the named hub. Ruled in scope for the next round's fixer. F1, the round's only BLOCKING finding, is closed by the verifier.
-- 12-13 15:49 run-start by ly:DOBBY: started the run's first pass
 
 ## tent-git-writes-via-broker
 
@@ -841,6 +840,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-14 15:51 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-14 15:46 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-14 15:46 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-14 15:43 board-write by operator: removed T15 followup-slug-over-limit; removed T6 kwinplace-untiled-window-covers; removed T4 user-note-only-when-actionable
