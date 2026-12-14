@@ -1,6 +1,6 @@
 # Serve the gate farm from lym itself and retire lymfarm
 
-`lym-farm-serve` · Task · enhancement, farm, gate, docs · starting · Seed-Child
+`lym-farm-serve` · Task · enhancement, farm, gate, docs · starting · Open-Window
 
 Depends on: [`release-sign-install`](design-release-sign-install.md)
 
