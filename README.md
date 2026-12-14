@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-14 10:49 UTC; every age below is as of then.
+Rendered 2026-12-14 10:51 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -68,7 +68,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T5 | **Sketch the hub view as static SVGs with the operator** | [`gui-sketches`](design-gui-sketches.md) | sampler | Describe | neve | `B [2]` | 19h<br>14h | board, docs |
+| T5 | **Sketch the hub view as static SVGs with the operator** | [`gui-sketches`](design-gui-sketches.md) | sampler | landing · Finalize | neve | `B [2]` | 19h<br>14h | board, docs |
 
 ### Layer A (1)
 
@@ -93,7 +93,7 @@ Owner `neve`
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| B1 |  | **Send an intake-filed note to triage after the quiet period**<br>• A note the intake agent filed waited past triage_quiet_min with no line | [`triage-intake-note-quiet`](design-triage-intake-note-quiet.md) |  | 0m<br>0m | board, orch |
+| B1 |  | **Send an intake-filed note to triage after the quiet period**<br>• A note the intake agent filed waited past triage_quiet_min with no line | [`triage-intake-note-quiet`](design-triage-intake-note-quiet.md) |  | 1m<br>1m | board, orch |
 
 ### Enhancements (2)
 
