@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T11:36:34Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T11:41:34Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## farm-two-machine-builds
+
+- 12-14 11:41 run-start by ly:DOBBY: started the run's first pass
+- 12-14 11:32 board-write by ly:orch: changed T10 farm-two-machine-builds: body
+- 12-14 11:30 board-write by ly:orch: changed T10 farm-two-machine-builds: body, title
+- 12-14 11:19 board-write by ly:orch: changed T10 farm-two-machine-builds: released, status draft → none, because release-draft at full: motif task from note farm-two-machine-builds
+- 12-14 11:19 board-write by ly:orch: changed T10 farm-two-machine-builds: depends_on, because triage line: shares the gate label with lang-rust-row
+- 12-14 11:18 board-write by ly:triage: changed T10 farm-two-machine-builds: handle B1 → T10, kind note → task, profile none → light, recipe none → motif, status none → draft, because triage of B1 farm-two-machine-builds: a note whose work needs a Discussion before code (serve several farm builds or keep one shared build) becomes a motif task of its own
+- 12-14 11:18 board-write by ly:orch: created B1 farm-two-machine-builds (note)
 
 ## tent-git-grants-drop
 
@@ -17,15 +27,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 07:41 board-write by ly:orch: changed T7 tent-git-grants-drop: record_body_sha256; replaced the decision record of T7 tent-git-grants-drop
 - 12-13 20:02 board-write by ly:orch: changed T7 tent-git-grants-drop: body
 - 12-13 16:57 board-write by ly:orch: changed T7 tent-git-grants-drop: depends_on
-
-## T10 farm-two-machine-builds
-
-- 12-14 11:32 board-write by ly:orch: changed T10 farm-two-machine-builds: body
-- 12-14 11:30 board-write by ly:orch: changed T10 farm-two-machine-builds: body, title
-- 12-14 11:19 board-write by ly:orch: changed T10 farm-two-machine-builds: released, status draft → none, because release-draft at full: motif task from note farm-two-machine-builds
-- 12-14 11:19 board-write by ly:orch: changed T10 farm-two-machine-builds: depends_on, because triage line: shares the gate label with lang-rust-row
-- 12-14 11:18 board-write by ly:triage: changed T10 farm-two-machine-builds: handle B1 → T10, kind note → task, profile none → light, recipe none → motif, status none → draft, because triage of B1 farm-two-machine-builds: a note whose work needs a Discussion before code (serve several farm builds or keep one shared build) becomes a motif task of its own
-- 12-14 11:18 board-write by ly:orch: created B1 farm-two-machine-builds (note)
 
 ## fabric-pull-spins-after-rev-list
 
@@ -654,9 +655,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-13 13:24 landing by ly:DOBBY: tented-reed-builders-unrouted: landed as b2ce647679bd
 - 12-13 12:49 run-start by ly:DOBBY: started the run's first pass
-- 12-13 11:37 board-write by ly:orch: changed T10 tented-reed-builders-unrouted: released, status draft → none
-- 12-13 11:37 board-write by ly:orch: changed T10 tented-reed-builders-unrouted: labels, profile none → solid, recipe none → darn, triage_skip
-- 12-13 11:37 board-write by ly:orch: changed T10 tented-reed-builders-unrouted: depends_on, handle E2 → T10, kind note → task, status none → draft
 
 ## queued-compact-resent
 
@@ -762,9 +760,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 11:46 landing by ly:DOBBY: getting-started-setup-gaps: landed as 0f9ea6f2988b
 - 12-13 11:46 board-write by operator: removed T8 getting-started-setup-gaps
 - 12-13 11:44 run-start by ly:DOBBY: started the run's first pass
-- 12-13 11:37 board-write by ly:orch: changed T8 getting-started-setup-gaps: released, status draft → none
-- 12-13 11:37 board-write by ly:orch: changed T8 getting-started-setup-gaps: body, profile none → docs, recipe none → darn
-- 12-13 11:37 board-write by ly:orch: changed T8 getting-started-setup-gaps: depends_on, handle E4 → T8, kind note → task, status none → draft
 
 ## readme-current
 
