@@ -6870,3 +6870,4 @@
 {"time":"2026-12-14T13:26:54.127547786Z","id":"2cb6612e6c433071","machine":"neve","actor":"ly:AUTONOMY","slug":"hub-view","kind":"settle","what":"mailed ly:orch the run-post item with its orch instruction","why":"the orch verdict of the item's row","class":"lym-settle"}
 {"time":"2026-12-14T13:26:54.253767759Z","id":"ceb85aa84468f915","machine":"neve","actor":"ly:AUTONOMY","slug":"hub-view","kind":"settle","what":"mailed ly:orch the run-post item with its orch instruction","why":"the orch verdict of the item's row","class":"lym-settle"}
 {"time":"2026-12-14T13:26:55.939715728Z","id":"5b9c8c9a3c40528b","machine":"neve","actor":"ly:DOBBY","slug":"dobby-recurring-tasks","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-14T13:26:56.298689061Z","id":"7908c4ec5beff4c8","machine":"neve","actor":"ly:DOBBY","slug":"hub-view-frame","kind":"run-start","what":"started the run's first pass","why":""}
