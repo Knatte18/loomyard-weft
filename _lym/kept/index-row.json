@@ -1,0 +1,16 @@
+{
+  "slug": "triage-intake-note-quiet",
+  "handle": "T4",
+  "title": "Triage an intake pass notes together once the pass ends",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "d9c0253a0f76392a3d08777852d448bfb1adb851",
+  "landing_time": "2026-12-14T13:26:41Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
