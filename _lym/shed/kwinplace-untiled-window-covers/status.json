@@ -1,11 +1,11 @@
 {
-  "current_producer": "Describe",
+  "current_producer": "PR-Review",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Describe",
-    "last": "Drift-Recheck → skipped",
+    "now": "PR-Review",
+    "last": "Describe → done",
     "wait": ""
   },
   "history": [
@@ -166,6 +166,64 @@
       "output": "",
       "at": "2026-12-14T15:24:32Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Describe",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/kwinplace-untiled-window-covers/_lym/landing/summary.md",
+      "at": "2026-12-14T15:25:59Z",
+      "started_at": "2026-12-14T15:24:32Z",
+      "gate_attempts": 1,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-14T15:25:04.957432012Z",
+          "end": "2026-12-14T15:25:04.972441855Z"
+        },
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-14T15:25:57.813444333Z",
+          "end": "2026-12-14T15:25:57.828559572Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-14T15:25:05.048044644Z",
+          "end": "2026-12-14T15:25:05.048080821Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-14T15:25:57.889449274Z",
+          "end": "2026-12-14T15:25:57.889492545Z"
+        },
+        {
+          "gate": "Describe-Review",
+          "kind": "gate",
+          "start": "2026-12-14T15:25:05.1254583Z",
+          "end": "2026-12-14T15:25:05.125562955Z"
+        },
+        {
+          "gate": "Describe-Review",
+          "kind": "held",
+          "start": "2026-12-14T15:25:05.170677082Z",
+          "end": "2026-12-14T15:25:47.348309658Z"
+        },
+        {
+          "gate": "Describe-Review",
+          "kind": "rework",
+          "start": "2026-12-14T15:25:47.740674673Z",
+          "end": "2026-12-14T15:25:57.773858015Z"
+        },
+        {
+          "gate": "Describe-Review",
+          "kind": "gate",
+          "start": "2026-12-14T15:25:57.950358161Z",
+          "end": "2026-12-14T15:25:57.950391804Z"
+        }
+      ]
     }
   ],
   "product": {
