@@ -60,8 +60,8 @@ Owner `neve`
 | T5 | **Sign a release at a production deploy and install a verified release on a receiving machine** | [`release-sign-install`](design-release-sign-install.md)<br>[Sketch](decision-release-sign-install.md) | arras · solid | Weave · Weaver | neve | `A [1]` | 1h<br>1h | deploy, farm, gate, cwd, cli, quarry |
 | T6 | **Run Rust gates on the farm** | [`farm-rust-support`](design-farm-rust-support.md) | darn · light | Darn-Write | neve | `A [1]` | 1h<br>1m | farm, gate |
 | T9 | **Let the dobby file a recurring task each period**<br>• Support only, no recurring task filed | [`dobby-recurring-tasks`](design-dobby-recurring-tasks.md) | darn · light | Code-Burler-Fix | neve | `A [1]` | 2h<br>1h | dobby, board |
-| T12 | **Card, targeted and farm gates pass while tests that judge the change never run** | [`scoped-gates-miss-breaks`](design-scoped-gates-miss-breaks.md) | darn · solid | starting · Seed-Child | neve |  | 2h<br>1m | gate, webster, farm |
-| T13 | **Farm tier1 gate kills the cmd/lym test binary at the memory limit** | [`farm-tier1-cmd-lym-oom`](design-farm-tier1-cmd-lym-oom.md) | darn · light | Darn-Write | neve |  | 2h<br>1m | farm, gate, dotnet |
+| T12 | **Card, targeted and farm gates pass while tests that judge the change never run** | [`scoped-gates-miss-breaks`](design-scoped-gates-miss-breaks.md) | darn · solid | starting · Seed-IDE | neve |  | 2h<br>1m | gate, webster, farm |
+| T13 | **Farm tier1 gate kills the cmd/lym test binary at the memory limit** | [`farm-tier1-cmd-lym-oom`](design-farm-tier1-cmd-lym-oom.md) | darn · light | Darn-Write | neve | `A [1]` | 2h<br>1m | farm, gate, dotnet |
 
 ### Ready (1)
 
