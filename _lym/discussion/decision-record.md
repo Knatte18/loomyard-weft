@@ -67,3 +67,7 @@ Rationale: Narrower reading: the paged read fixes the cause, and a pre-lock spli
 <!-- lym:ruling parent-934ac2 -->
 - Ruled by parent on 2026-12-14, on finding F4: Accept the unbounded walk for local commits with no single first parent outside them, a head sharing no history with origin or two lines with distinct outside parents, as the change description names under Design decisions; no pre-lock split. These shapes are rare, and the bounded walk covers every ordinary pull.
 <!-- /lym:ruling parent-934ac2 -->
+
+<!-- lym:ruling arbiter-r2-cd8379 -->
+- Ruled by arbiter on 2026-12-14, on finding F7, at round 2 at Code-Bouncer of run fabric-pull-spins-after-rev-list: Accepted gap, as rulings arbiter-r1-df9c95 and parent-934ac2 state: a head sharing no history with origin, or two local lines on distinct outside first parents, keeps the paged git walk unbounded. These shapes need no pre-lock split of BoltPullRule and no code change.
+<!-- /lym:ruling arbiter-r2-cd8379 -->
