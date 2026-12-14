@@ -1,0 +1,7 @@
+# Bring the cmd/lym tier1 test binary under the farm memory limit
+
+`farm-tier1-cmd-l-followup-4d1253` · Note · enhancement, gate, farm
+
+On the farm, the memory guard killed lym.test of cmd/lym three times at 4168-4209 MB, over gate.memory_quit_mb's 4096 MB (_bolt/.lym/gate/runs/20261214T074050Z-tier1-4126245.log, 20261214T074914Z-tier1-100817.log, 20261214T113545Z-tier1-2645478.log). The binary held 3032-3055 MB itself and its child processes 1135-1154 MB, mostly a Go link at 646-659 MB; the dotnet compile held under 300 MB. Task farm-tier1-cmd-lym-oom kept its compile settings and left this cause open. Either raise gate.memory_quit_mb for cmd/lym through lym config gate from the prime, or find which cmd/lym tests hold the binary's ~3 GB and run the Go linker and bound them. The linker candidates were found by grep only and are unverified: crosscompile_test.go, main_integration_test.go, tierpurity_test.go, spawnobservability_test.go and treesitterlink_integration_test.go.
+
+The arbiter of run farm-tier1-cmd-lym-oom left this work outside the run when it ruled finding F1 of round 1 at Code-Bouncer: Option (b): keep -maxcpucount:1 and DOTNET_gcServer=0 as the record decision prescribes and accept that they leave the farm tree over the limit; the fixer adds a new commit, never an amend, with a Root-Cause trailer naming lym.test's own ~3 GB plus a Go link process (646-659 MB) as what passes 4096 MB, and the change description and comments claim no memory bound.
