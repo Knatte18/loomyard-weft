@@ -25,5 +25,6 @@
       "title": "Declare PATTERN-lym-release with its final text",
       "digest": "26f1828f1a7ef013c9e23d63eb86691be301499cae3d8dd277c85e568da28dfc"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
