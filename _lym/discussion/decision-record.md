@@ -147,6 +147,12 @@ A linked machine whose listener is not running gets the release when its next ga
 the gate call during which its listener installs runs locally, as the listener drains.
 A linked machine with no farm paired gets nothing and goes on by hand.
 
+### Added after Discussion (parent, 2026-12-14): D2's container check runs off the run
+
+Decision: Card 11 drops its container paragraph: Neve has no container tool and none is installed for this run. The operator runs D2's container check later, on a machine with a container tool or on a receiving machine's older userland, and the change description names the command and image to run; the result is recorded through the parent.
+
+Rationale: Plan-Burler-Fix F3: a card the implementer cannot carry out on Neve stalls the run; installing a container tool widens what the machine runs and is the operator's call.
+
 ## Constraints
 
 - Root cause, from the code: three paths swap the farm's server to a caller's `lymfarm` with no check of where it came from.
