@@ -1,8 +1,6 @@
 # Fork git audit halts a run over a probe in a throwaway repository under .scratch
 
-`fork-audit-git-dir-probe` · Task · bug, burler · starting · Worktree-Create
-
-Depends on: [`burler-git-tag-list-mutating`](design-burler-git-tag-list-mutating.md)
+`fork-audit-git-dir-probe` · Task · bug, burler · running · Darn-Write
 
 Imported from [issue #461](https://github.com/Knatte18/loomyard/issues/461).
 

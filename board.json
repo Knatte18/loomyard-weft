@@ -442,30 +442,6 @@
       "profile": "light"
     },
     {
-      "id": 2816,
-      "handle": "T6",
-      "slug": "burler-git-tag-list-mutating",
-      "title": "Count a bare git tag list as list-only in Burler",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "burler"
-      ],
-      "issues": [
-        452
-      ],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## Seen\n\nQuarry filed loomyard#452: `internal/burlerengine/cluster.go` `gitTagListsOnly` (build 9f75b6735) counts `git tag --sort=-v:refname`, with no operand, as git-mutating, though git runs it as a list.\nIt halted quarry's rust-glyphs Discussion-Burler-Review twice.\n\n## Fix\n\nCount a `git tag` call with no writing option and no operand as list-only, with a `cluster_test.go` case.",
-      "status": "done",
-      "created": "2026-12-14T11:29:54Z",
-      "revised": "2026-12-14T11:30:12Z",
-      "released": "2026-12-14T11:30:49Z",
-      "profile": "light"
-    },
-    {
       "id": 2817,
       "handle": "F1",
       "slug": "tent-records-git-via-broker",
@@ -498,13 +474,11 @@
         461
       ],
       "recipe": "darn",
-      "depends_on": [
-        "burler-git-tag-list-mutating"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "Imported from [issue #461](https://github.com/Knatte18/loomyard/issues/461).\n\n## Problem\n\nA `Plan-Burler-Fix` run halted `failed` (`producer-hard-failure`) because the burler fork audit counted a probe\nin a throwaway repository under `.scratch/` as a git write outside every repository the fork created.\nThe command set `d=.scratch/gitcheck-fix-claims`, ran `git init -q $d` and `git -C $d ... commit`,\nand later set `a=$d/.git` and ran `git --git-dir=$a reset --soft HEAD~1`.\n\n## State on main\n\n- `9128f0e55` resolves variables set in the same command, which covers the `git -C $d` calls.\n- A call with `--git-dir` or `--work-tree` still counts whatever it names:\n  see `parseGitInvocation` and `gitRepositoryOptions` in `internal/burlerengine/cluster.go`.\n  So `git --git-dir=$a reset` on a repository the fork created still fails the round.\n\n## What to build\n\nClose the `--git-dir` gap, by one of:\n\n- resolve the path `--git-dir` and `--work-tree` name, and let the call pass when every repository and working tree\n  it can reach is one the fork created; an unresolvable path still counts, or\n- keep them counting, and state the allowed form (`git -C \u003cdir\u003e`) in the fork prompts\n  `contracts/stencils/burler/burler-cluster-fan.md` and `contracts/stencils/burler/burler-fix-self-check.md`\n  and in the audit's error.\n\nProvenance: tent-git-shim-broker/loom-halt-2.md\n",
-      "status": "starting · Worktree-Create",
+      "status": "running · Darn-Write",
       "created": "2026-12-14T11:46:09Z",
       "revised": "2026-12-14T11:47:01Z",
       "released": "2026-12-14T11:47:04Z",
@@ -684,7 +658,6 @@
       ],
       "recipe": "darn",
       "depends_on": [
-        "burler-git-tag-list-mutating",
         "fork-audit-git-dir-probe",
         "dependency-await-board-lock"
       ],
