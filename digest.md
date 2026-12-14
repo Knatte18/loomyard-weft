@@ -1,7 +1,22 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T15:43:24Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T15:43:25Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## followup-slug-over-limit
+
+- 12-14 15:43 landing by ly:DOBBY: followup-slug-over-limit: landed as 900d6e4966d4
+- 12-14 15:08 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-14 15:08 settle by ly:orch: resume
+- 12-14 15:04 knock-off by ly:DOBBY: knock-off followup-slug-over-limit Finalize/20261214T144335.816651695Z-1: blocked at Finalize with settle: orch for 20 minutes; nothing settled it since its chase fell due at 2026-12-14T14:53:57Z; way forward: reply here with how to settle it
+- 12-14 14:53 settle by ly:AUTONOMY: mailed ly:orch the chase item with its orch instruction, because the orch verdict of the item's row
+- 12-14 14:43 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-14 14:43 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-14 13:48 run-start by ly:DOBBY: started the run's first pass
+- 12-14 13:48 board-write by ly:orch: changed T15 followup-slug-over-limit: depends_on
+- 12-14 11:49 board-write by ly:orch: changed T15 followup-slug-over-limit: released, status draft → none, because triage agent made it from notes followup-slug-over-limit; waits on open released tasks sharing its module labels
+- 12-14 11:49 board-write by ly:orch: changed T15 followup-slug-over-limit: depends_on
+- 12-14 11:48 board-write by ly:triage: changed T15 followup-slug-over-limit: handle B5 → T15, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: followup-slug-over-limit alone, since its fix is in the darn report stencil
 
 ## T2 lym-farm-serve
 
@@ -112,20 +127,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 14:06 board-write by ly:orch: changed T19 cmd-lym-tier1-memory: released, status draft → none
 - 12-14 14:06 board-write by ly:orch: changed T19 cmd-lym-tier1-memory: depends_on
 - 12-14 14:06 board-write by ly:orch: renamed farm-tier1-cmd-l-followup-4d1253 to cmd-lym-tier1-memory
-
-## followup-slug-over-limit
-
-- 12-14 15:08 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-14 15:08 settle by ly:orch: resume
-- 12-14 15:04 knock-off by ly:DOBBY: knock-off followup-slug-over-limit Finalize/20261214T144335.816651695Z-1: blocked at Finalize with settle: orch for 20 minutes; nothing settled it since its chase fell due at 2026-12-14T14:53:57Z; way forward: reply here with how to settle it
-- 12-14 14:53 settle by ly:AUTONOMY: mailed ly:orch the chase item with its orch instruction, because the orch verdict of the item's row
-- 12-14 14:43 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-14 14:43 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-14 13:48 run-start by ly:DOBBY: started the run's first pass
-- 12-14 13:48 board-write by ly:orch: changed T15 followup-slug-over-limit: depends_on
-- 12-14 11:49 board-write by ly:orch: changed T15 followup-slug-over-limit: released, status draft → none, because triage agent made it from notes followup-slug-over-limit; waits on open released tasks sharing its module labels
-- 12-14 11:49 board-write by ly:orch: changed T15 followup-slug-over-limit: depends_on
-- 12-14 11:48 board-write by ly:triage: changed T15 followup-slug-over-limit: handle B5 → T15, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: followup-slug-over-limit alone, since its fix is in the darn report stencil
 
 ## creel-smoke-load-timeouts
 
