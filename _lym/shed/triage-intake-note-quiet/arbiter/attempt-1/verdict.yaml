@@ -1,0 +1,14 @@
+verdict: resume
+reason: |-
+  Round 1 escalated with cause decision on one decision finding, F2. The verifier closed F1, the round's only BLOCKING finding, so no BLOCKING ledger entry is open, and the brief names no refusal.
+  The board entry settles F2. Its Idea records a dated operator line: a note the operator, the orch or a run files is triaged at once (operator, 2026-12-14). Only the intake agent's notes, and those of a driver run or another agent that files notes in a burst, wait for their filer to end.
+  The diff holds every run's notes under immediate, so option (a), treating every run as a burst filer, contradicts that line. Option (b), narrowing the wait, is what the entry asks for.
+  In this repository a driver run is a darn run on the driver profile (internal/runprofile/runprofile.go DriverProfile, "trials, walks and test drives against a real hub").
+  The task's scope is closed and round 1 is below the hard cap, so F2 is ruled in scope through the continue verb, and the next round's fixer narrows the wait.
+verbs:
+  - |-
+    lym loom circling continue triage-intake-note-quiet --in-scope F2 --why "Arbiter: F2 is settled by the board entry's dated operator line (a note a run files is triaged at once; only the intake agent, a driver run or another burst filer waits). Ruled in scope: narrow FiledByRun/FilerInFlight to a filer task whose run profile is driver (runprofile.DriverProfile), so an ordinary run's note goes at once under immediate. F1 resolved; no open BLOCKING finding."
+rulings:
+  - finding: F2
+    call: |-
+      Option (b), narrowing the wait. Under the board entry's dated operator line, an ordinary run's note goes to triage at once under immediate. Only a filer task whose run profile is driver (runprofile.DriverProfile) sets FiledByRun and FilerInFlight and waits for that run. Read the profile from the filer's board entry, falling back to the recipe's default profile, or from the run's own usage record. The intake agent's notes still wait for its conclusion. Update the tests, docs/overview.md, README.md, contracts/orchrole/role-triage.md and the beam-triage-filer-wait flag text so that they say only a driver run's notes wait.
