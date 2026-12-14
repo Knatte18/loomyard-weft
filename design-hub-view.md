@@ -1,6 +1,8 @@
 # Build the interactive hub view the GUI spec draws
 
-`hub-view` · Task · feature, board, orch, gate, farm · running · Discussion-Bouncer
+`hub-view` · Note · sketch, board, orch, gate, farm
+
+Decision record: [Sketch](decision-hub-view.md)
 
 ## Seen
 
