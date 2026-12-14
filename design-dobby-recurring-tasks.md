@@ -1,6 +1,6 @@
 # Let the dobby file a recurring task each period
 
-`dobby-recurring-tasks` · Task · enhancement, dobby, board · running · Code-Bouncer
+`dobby-recurring-tasks` · Task · enhancement, dobby, board · running · Describe
 
 ## Seen
 
