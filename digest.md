@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T16:54:48Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T16:55:19Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## rust-gate-plan-glyphs
@@ -831,13 +831,9 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-13 16:58 landing by ly:DOBBY: cross-hub-depends-on: landed as 029e760bb15f
 
-## tent-git-writes-via-broker
-
-- 12-13 16:55 landing by ly:DOBBY: tent-git-writes-via-broker: landed, commit unknown
-- 12-13 16:55 board-write by operator: removed T2 tent-git-writes-via-broker
-
 ## Events with no entry
 
+- 12-14 16:55 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-14 16:46 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-14 16:45 board-write by operator: changed T7 hub-view-actions: depends_on; changed T4 hub-view-now-followup-802cd0: depends_on; changed T6 viewcli-halt-seed-config-set: depends_on; removed T3 hub-view-now
 - 12-14 16:38 board-write by operator: changed T10 farm-release-swap: depends_on; changed T5 dev-lym-static-farm: depends_on; removed T2 lym-farm-serve
