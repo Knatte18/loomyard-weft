@@ -88,7 +88,7 @@ Owner `neve`
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| U1 |  | **Pin Neve's release key on each receiving machine**<br>• Create Neve's release key, hand-deploy receivers and farm-paired machines, and trust the key on each | [`release-trust-hand-steps`](design-release-trust-hand-steps.md) |  | 31m<br>31m | deploy, farm |
+| U1 |  | **Pin Neve's release key on each receiving machine**<br>• Create Neve's release key, hand-deploy each receiving machine, and trust the key on each | [`release-trust-hand-steps`](design-release-trust-hand-steps.md) |  | 31m<br>0m | deploy, farm |
 
 ### Research (1)
 
