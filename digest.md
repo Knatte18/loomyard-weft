@@ -1,7 +1,29 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T13:27:25Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T13:27:35Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## hub-view
+
+- 12-14 13:27 landing by ly:DOBBY: hub-view: landed, commit unknown
+- 12-14 13:26 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-14 13:26 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-14 13:26 board-write by operator: changed T1 hub-view: status running · Raddle-File → done
+- 12-14 13:26 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8058 to ly:hub-view:raddle, because the orch answered the forward of the question
+- 12-14 13:26 settle by ly:AUTONOMY: handed question #8058 on to ly:orch, because the answerer escalated: The question asks to approve the raddle proposal for hub-view, or to name what to change in it. A raddle split's approval is the orch's alone, so the run's records cannot answer it. The proposal also leaves a choice for the approver: accept the open risk on the D2/D15 bounds in hub-view-actions, or require a decision that keeps run agents out of the actions.
+- 12-14 13:26 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
+- 12-14 13:26 settle by ly:AUTONOMY: started an answerer for question #8058 from ly:hub-view:raddle, because the answerer-start row gives lym the start at the run's level
+- 12-14 13:25 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-14 13:16 run-start by ly:DOBBY: started the run's first pass
+- 12-14 13:16 board-write by ly:orch: changed T1 hub-view: released
+- 12-14 13:16 board-write by ly:orch: changed T1 hub-view: handle S1 → T1, kind note → task, recipe none → raddle, released
+- 12-14 13:16 landing by ly:DOBBY: hub-view: the motif run landed and left its entry a Sketch, which runs only once promoted; lym board get hub-view shows it
+- 12-14 13:16 board-write by operator: changed S1 hub-view: handle T2 → S1, kind task → note, labels, recipe motif → none, status running · Discussion-Bouncer → none
+- 12-14 13:16 board-write by operator: changed T2 hub-view: discussed, record_body_sha256
+- 12-14 12:21 board-write by ly:orch: changed T2 hub-view: released
+- 12-14 12:21 run-start by ly:DOBBY: started the run's first pass
+- 12-14 12:21 board-write by ly:orch: changed T2 hub-view: released, status draft → none, because operator 2026-12-14 agreed to build the hub view as one entry
+- 12-14 12:21 board-write by ly:orch: changed T9 dobby-recurring-tasks: depends_on; changed T14 dependency-await-board-lock: depends_on; changed T13 farm-tier1-cmd-lym-oom: depends_on; changed T15 followup-slug-over-limit: depends_on; changed T16 scoping-whole-tree-tier2: depends_on; changed T12 scoped-gates-miss-breaks: depends_on; changed T6 farm-rust-support: depends_on; changed T8 rust-gate-scope-narrowing: depends_on; created T2 hub-view (task); merged E2 hub-view-farm-state into hub-view; merged T5 all-hubs-view into hub-view; merged T11 gate-runs-view into hub-view, because operator 2026-12-14: one hub view from the GUI spec, with all-hubs, gate runs and farm state as parts of it
 
 ## triage-intake-note-quiet
 
@@ -28,27 +50,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 11:05 board-write by ly:orch: changed T9 dobby-recurring-tasks: depends_on, because triage line waits, plus all-hubs-view released since, sharing board
 - 12-14 11:05 board-write by ly:triage: changed T9 dobby-recurring-tasks: handle E6 → T9, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage of note E6 (dobby-recurring-tasks): a group of one note in the dobby and board packages becomes its own darn task; the operator has set its scope.
 - 12-14 11:04 board-write by ly:orch: created E6 dobby-recurring-tasks (note)
-
-## hub-view
-
-- 12-14 13:26 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-14 13:26 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-14 13:26 board-write by operator: changed T1 hub-view: status running · Raddle-File → done
-- 12-14 13:26 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8058 to ly:hub-view:raddle, because the orch answered the forward of the question
-- 12-14 13:26 settle by ly:AUTONOMY: handed question #8058 on to ly:orch, because the answerer escalated: The question asks to approve the raddle proposal for hub-view, or to name what to change in it. A raddle split's approval is the orch's alone, so the run's records cannot answer it. The proposal also leaves a choice for the approver: accept the open risk on the D2/D15 bounds in hub-view-actions, or require a decision that keeps run agents out of the actions.
-- 12-14 13:26 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-14 13:26 settle by ly:AUTONOMY: started an answerer for question #8058 from ly:hub-view:raddle, because the answerer-start row gives lym the start at the run's level
-- 12-14 13:25 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-14 13:16 run-start by ly:DOBBY: started the run's first pass
-- 12-14 13:16 board-write by ly:orch: changed T1 hub-view: released
-- 12-14 13:16 board-write by ly:orch: changed T1 hub-view: handle S1 → T1, kind note → task, recipe none → raddle, released
-- 12-14 13:16 landing by ly:DOBBY: hub-view: the motif run landed and left its entry a Sketch, which runs only once promoted; lym board get hub-view shows it
-- 12-14 13:16 board-write by operator: changed S1 hub-view: handle T2 → S1, kind task → note, labels, recipe motif → none, status running · Discussion-Bouncer → none
-- 12-14 13:16 board-write by operator: changed T2 hub-view: discussed, record_body_sha256
-- 12-14 12:21 board-write by ly:orch: changed T2 hub-view: released
-- 12-14 12:21 run-start by ly:DOBBY: started the run's first pass
-- 12-14 12:21 board-write by ly:orch: changed T2 hub-view: released, status draft → none, because operator 2026-12-14 agreed to build the hub view as one entry
-- 12-14 12:21 board-write by ly:orch: changed T9 dobby-recurring-tasks: depends_on; changed T14 dependency-await-board-lock: depends_on; changed T13 farm-tier1-cmd-lym-oom: depends_on; changed T15 followup-slug-over-limit: depends_on; changed T16 scoping-whole-tree-tier2: depends_on; changed T12 scoped-gates-miss-breaks: depends_on; changed T6 farm-rust-support: depends_on; changed T8 rust-gate-scope-narrowing: depends_on; created T2 hub-view (task); merged E2 hub-view-farm-state into hub-view; merged T5 all-hubs-view into hub-view; merged T11 gate-runs-view into hub-view, because operator 2026-12-14: one hub view from the GUI spec, with all-hubs, gate runs and farm state as parts of it
 
 ## T5 release-sign-install
 
