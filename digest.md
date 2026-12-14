@@ -1,28 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T12:24:34Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T12:24:38Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## farm-two-machine-builds
-
-- 12-14 12:24 landing by ly:DOBBY: farm-two-machine-builds: the motif run landed and left its entry a Sketch, which runs only once promoted; lym board get farm-two-machine-builds shows it
-- 12-14 12:24 board-write by operator: changed S1 farm-two-machine-builds: handle T10 → S1, kind task → note, labels, profile light → none, recipe motif → none, status running · Discussion-Bouncer → none
-- 12-14 12:24 board-write by operator: changed T10 farm-two-machine-builds: discussed, record_body_sha256
-- 12-14 12:24 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-14 12:24 settle by arbiter: driver restep at awaiting of Discussion-Bouncer: arbiter resume
-- 12-14 12:24 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-1
-- 12-14 12:24 settle by arbiter: circling accept: Discussion-Bouncer round 2
-- 12-14 11:42 run-start by ly:DOBBY: started the run's first pass
-- 12-14 11:41 run-start by ly:DOBBY: started the run's first pass
-- 12-14 11:32 board-write by ly:orch: changed T10 farm-two-machine-builds: body
-- 12-14 11:30 board-write by ly:orch: changed T10 farm-two-machine-builds: body, title
-- 12-14 11:19 board-write by ly:orch: changed T10 farm-two-machine-builds: released, status draft → none, because release-draft at full: motif task from note farm-two-machine-builds
-- 12-14 11:19 board-write by ly:orch: changed T10 farm-two-machine-builds: depends_on, because triage line: shares the gate label with lang-rust-row
-- 12-14 11:18 board-write by ly:triage: changed T10 farm-two-machine-builds: handle B1 → T10, kind note → task, profile none → light, recipe none → motif, status none → draft, because triage of B1 farm-two-machine-builds: a note whose work needs a Discussion before code (serve several farm builds or keep one shared build) becomes a motif task of its own
-- 12-14 11:18 board-write by ly:orch: created B1 farm-two-machine-builds (note)
 
 ## fabric-pull-spins-after-rev-list
 
+- 12-14 12:24 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-14 12:24 settle by ly:AUTONOMY: handed question #8027 on to ly:orch, because the answerer escalated: The question asks a design choice the record leaves open, and I am in doubt about reading any option into it. The record's entry "Added after Discussion (parent, 2026-12-14): Keep the ended read under the locks, bounded" says: "Stop the walk once it passes the history any slug of the local Bolt commits ahead of upstream can appear in, such as the oldest of those commits' parent, and read an undecided slug as not ended; if no such bound holds, do the pre-lock split after all." The floor at the parent is only the entry's example. The fixer reports that it is unsound for a stamped run pruned before the floor (rows a and c of TestEndedSetOnOrigin; I did not run or verify this). The record does not say whether a commit-date bound with a margin (option 1) counts as a bound that "holds", or whether the fallback to the pre-lock split (option 3) now applies. Option 1 adds a reliance on commit dates and a margin value that neither the board entry nor the record states. Option 2 brings back the unbounded walk for never-held slugs, which the same entry's Rationale rejects. The orch should also know that ruling parent-934ac2 accepted the unbounded walk for other shapes on the ground that "the bounded walk covers every ordinary pull", and ruling arbiter-r1-df9c95 limits the pre-lock-split fallback to cases where the floor cannot bound the walk for the board's ordinary local commits. Whether a local re-add of a run origin pruned is such an ordinary commit is also not stated.
 - 12-14 12:24 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-14 12:23 settle by ly:AUTONOMY: started an answerer for question #8027 from ly:fabric-pull-spins-after-rev-list:fixer, because the answerer-start row gives lym the start at the run's level
@@ -44,6 +27,24 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 09:37 board-write by ly:orch: changed T1 fabric-pull-spins-after-rev-list: profile none → solid, recipe none → darn
 - 12-14 09:37 board-write by ly:orch: changed T1 fabric-pull-spins-after-rev-list: depends_on, handle B1 → T1, kind note → task, status none → draft
 - 12-14 08:58 board-write by ly:orch: changed B1 fabric-pull-spins-after-rev-list: body, because operator chat 2026-12-14: cause read in replay.go, Bolt squash state, fix design
+
+## farm-two-machine-builds
+
+- 12-14 12:24 landing by ly:DOBBY: farm-two-machine-builds: the motif run landed and left its entry a Sketch, which runs only once promoted; lym board get farm-two-machine-builds shows it
+- 12-14 12:24 board-write by operator: changed S1 farm-two-machine-builds: handle T10 → S1, kind task → note, labels, profile light → none, recipe motif → none, status running · Discussion-Bouncer → none
+- 12-14 12:24 board-write by operator: changed T10 farm-two-machine-builds: discussed, record_body_sha256
+- 12-14 12:24 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-14 12:24 settle by arbiter: driver restep at awaiting of Discussion-Bouncer: arbiter resume
+- 12-14 12:24 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-1
+- 12-14 12:24 settle by arbiter: circling accept: Discussion-Bouncer round 2
+- 12-14 11:42 run-start by ly:DOBBY: started the run's first pass
+- 12-14 11:41 run-start by ly:DOBBY: started the run's first pass
+- 12-14 11:32 board-write by ly:orch: changed T10 farm-two-machine-builds: body
+- 12-14 11:30 board-write by ly:orch: changed T10 farm-two-machine-builds: body, title
+- 12-14 11:19 board-write by ly:orch: changed T10 farm-two-machine-builds: released, status draft → none, because release-draft at full: motif task from note farm-two-machine-builds
+- 12-14 11:19 board-write by ly:orch: changed T10 farm-two-machine-builds: depends_on, because triage line: shares the gate label with lang-rust-row
+- 12-14 11:18 board-write by ly:triage: changed T10 farm-two-machine-builds: handle B1 → T10, kind note → task, profile none → light, recipe none → motif, status none → draft, because triage of B1 farm-two-machine-builds: a note whose work needs a Discussion before code (serve several farm builds or keep one shared build) becomes a motif task of its own
+- 12-14 11:18 board-write by ly:orch: created B1 farm-two-machine-builds (note)
 
 ## T2 hub-view
 
