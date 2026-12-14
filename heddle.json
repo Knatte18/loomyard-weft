@@ -20,7 +20,7 @@
     },
     {
       "slug": "user-notes",
-      "text": "## Notes of type `user`\n\nA `user` note stands on the board only while the operator can take its step now (operator, 2026-12-14).\nA step that waits on another entry is filed once that entry lands, never before, with no `depends_on` of its own.\nAn entry that must wait on that step is parked until the step's note is filed,\nits park reason naming the step and the entry it waits on.\nClose a `user` note done on the operator's word that the step is taken.\n",
+      "text": "## Notes of type `user`\n\nA `user` note is always a task for the operator: a step they can take now (operator, 2026-12-14).\nIt stands on the board only while that holds.\nA step that waits on another entry is filed once that entry lands, never before, with no `depends_on` of its own.\nAn entry that must wait on that step is parked until the step's note is filed,\nits park reason naming the step and the entry it waits on.\nClose a `user` note done on the operator's word that the step is taken.\n",
       "order": 950,
       "targets": [
         "orch-prompt",
