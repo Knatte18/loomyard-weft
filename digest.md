@@ -1,7 +1,18 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T16:21:12Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T16:21:13Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## rust-gate-scope-narrowing
+
+- 12-14 16:21 landing by ly:DOBBY: rust-gate-scope-narrowing: landed as 391b9a3e399b
+- 12-14 15:32 run-start by ly:DOBBY: started the run's first pass
+- 12-14 13:48 board-write by ly:orch: changed T8 rust-gate-scope-narrowing: depends_on
+- 12-14 12:03 board-write by ly:orch: changed T8 rust-gate-scope-narrowing: released, status draft → none, because triage made it from note rust-gate-scope-narrowing; glyph half split to note rust-gate-plan-glyphs (triage option 1)
+- 12-14 12:03 board-write by ly:orch: changed T8 rust-gate-scope-narrowing: depends_on
+- 12-14 12:03 board-write by ly:orch: changed T8 rust-gate-scope-narrowing: title
+- 12-14 12:03 board-write by ly:triage: changed T8 rust-gate-scope-narrowing: body, handle E5 → T8, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: E5 is the only note on gate scoping, so it is a task of its own (one note, darn, light); plan-glyph scoping is left out since quarry parses no Rust
+- 12-14 12:02 board-write by ly:orch: created E5 rust-gate-scope-narrowing (note)
 
 ## rust-gate-plan-glyphs
 
@@ -116,16 +127,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 11:49 board-write by ly:orch: changed T16 scoping-whole-tree-tier2: released, status draft → none, because triage agent made it from notes scoping-whole-tree-tier2; waits on open released tasks sharing its module labels
 - 12-14 11:49 board-write by ly:orch: changed T16 scoping-whole-tree-tier2: depends_on
 - 12-14 11:48 board-write by ly:triage: changed T16 scoping-whole-tree-tier2: handle E5 → T16, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: scoping-whole-tree-tier2 alone, since its fix is the run-refused step warning of internal/boardengine
-
-## rust-gate-scope-narrowing
-
-- 12-14 15:32 run-start by ly:DOBBY: started the run's first pass
-- 12-14 13:48 board-write by ly:orch: changed T8 rust-gate-scope-narrowing: depends_on
-- 12-14 12:03 board-write by ly:orch: changed T8 rust-gate-scope-narrowing: released, status draft → none, because triage made it from note rust-gate-scope-narrowing; glyph half split to note rust-gate-plan-glyphs (triage option 1)
-- 12-14 12:03 board-write by ly:orch: changed T8 rust-gate-scope-narrowing: depends_on
-- 12-14 12:03 board-write by ly:orch: changed T8 rust-gate-scope-narrowing: title
-- 12-14 12:03 board-write by ly:triage: changed T8 rust-gate-scope-narrowing: body, handle E5 → T8, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: E5 is the only note on gate scoping, so it is a task of its own (one note, darn, light); plan-glyph scoping is left out since quarry parses no Rust
-- 12-14 12:02 board-write by ly:orch: created E5 rust-gate-scope-narrowing (note)
 
 ## U1 release-trust-hand-steps
 

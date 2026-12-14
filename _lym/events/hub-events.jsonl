@@ -7044,3 +7044,4 @@
 {"time":"2026-12-14T15:54:47.503563335Z","id":"25de62ccf3d86a8e","machine":"neve","actor":"ly:DOBBY","slug":"release-sign-install","kind":"landing","what":"release-sign-install: landed as 2a08bab77e37","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
 {"time":"2026-12-14T16:20:44.324077141Z","id":"fa8f4f5988b2692a","machine":"neve","actor":"ly:DOBBY","slug":"rust-gate-plan-glyphs","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-14T16:21:12.574998338Z","id":"0af6fc51666273a5","machine":"neve","actor":"operator","kind":"board-write","what":"changed T1 rust-gate-plan-glyphs: depends_on; removed T8 rust-gate-scope-narrowing","why":""}
+{"time":"2026-12-14T16:21:13.839294047Z","id":"19fded2ac86982f1","machine":"neve","actor":"ly:DOBBY","slug":"rust-gate-scope-narrowing","kind":"landing","what":"rust-gate-scope-narrowing: landed as 391b9a3e399b","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
