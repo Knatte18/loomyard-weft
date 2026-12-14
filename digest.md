@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## farm-throttle-switch
 
+- 12-14 07:29 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-14 07:29 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-14 07:29 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-14 07:29 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F3: option (a). While a throttle holds, this machine's runs reach the throttled farm in slot-lock order, not by farm priority, and the farm weighing does not count lock waiters; the board entry asks only for one slot and -p=2 while a throttle holds, so priority-ordered lock waiters would add work beyond its goal. The fixer states this behaviour in the holdThrottleSlot doc comment and in the throttle section of docs/gate-farm.md. The round's verdict is CONTINUE anyway: F1 and F2 are fixed and need a re-review.
