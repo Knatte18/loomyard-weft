@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T14:06:36Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T14:09:48Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## dobby-recurring-tasks
+
+- 12-14 14:09 settle by ly:AUTONOMY: started an answerer for question #8080 from ly:dobby-recurring-tasks:fixer, because the answerer-start row gives lym the start at the run's level
+- 12-14 13:26 run-start by ly:DOBBY: started the run's first pass
+- 12-14 11:05 board-write by ly:orch: changed T9 dobby-recurring-tasks: released, status draft → none, because release-draft at full: darn task from note dobby-recurring-tasks
+- 12-14 11:05 board-write by ly:orch: changed T9 dobby-recurring-tasks: depends_on, because triage line waits, plus all-hubs-view released since, sharing board
+- 12-14 11:05 board-write by ly:triage: changed T9 dobby-recurring-tasks: handle E6 → T9, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage of note E6 (dobby-recurring-tasks): a group of one note in the dobby and board packages becomes its own darn task; the operator has set its scope.
+- 12-14 11:04 board-write by ly:orch: created E6 dobby-recurring-tasks (note)
 
 ## T19 cmd-lym-tier1-memory
 
@@ -145,14 +154,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## hub-view-frame
 
 - 12-14 13:26 run-start by ly:DOBBY: started the run's first pass
-
-## dobby-recurring-tasks
-
-- 12-14 13:26 run-start by ly:DOBBY: started the run's first pass
-- 12-14 11:05 board-write by ly:orch: changed T9 dobby-recurring-tasks: released, status draft → none, because release-draft at full: darn task from note dobby-recurring-tasks
-- 12-14 11:05 board-write by ly:orch: changed T9 dobby-recurring-tasks: depends_on, because triage line waits, plus all-hubs-view released since, sharing board
-- 12-14 11:05 board-write by ly:triage: changed T9 dobby-recurring-tasks: handle E6 → T9, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage of note E6 (dobby-recurring-tasks): a group of one note in the dobby and board packages becomes its own darn task; the operator has set its scope.
-- 12-14 11:04 board-write by ly:orch: created E6 dobby-recurring-tasks (note)
 
 ## T5 release-sign-install
 
