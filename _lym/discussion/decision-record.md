@@ -138,6 +138,12 @@ Decision: PATTERN-lym-release adds, with its background link, the text: Another 
 
 Rationale: About 160 bytes with the link, inside the 171 bytes of headroom.
 
+### Added after Discussion (parent, 2026-12-14): A probe printing another handshake version refuses nothing
+
+Decision: Card 6 takes F1 (b): a probe that exits 0 but prints another version than $version records nothing and runs nothing; the script stops with the way forward 'a signed deploy whose lym speaks handshake version <n>'. Only a non-zero exit other than the machine exit reaches the refuse step, which runs through unlocked like the later move. While a server holds the lock, the script records nothing and execs the installed server's serve mode. Card 6 adds a TestStartScript subtest for this outcome.
+
+Rationale: A hub of another handshake version, a dev hub included, must never swap a healthy farm release off; a version mismatch is no failed release.
+
 ## Constraints
 
 - Root cause, from the code: three paths swap the farm's server to a caller's `lymfarm` with no check of where it came from.
