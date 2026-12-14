@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## machine-setup-helper
 
+- 12-14 12:06 settle by ly:AUTONOMY: handed question #8013 on to ly:orch, because the answerer escalated: The question asks to approve the raddle proposal for machine-setup-helper, or to name what to change in it. A raddle split's approval is the orch's alone, so the run's records cannot answer it. The proposal is at /home/knatte/Code/loomyard-LYMHUB/machine-setup-helper/_lym/raddle/proposal.yaml. I did not review the proposal or the run's records.
 - 12-14 12:06 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-14 12:06 settle by ly:AUTONOMY: started an answerer for question #8013 from ly:machine-setup-helper:raddle, because the answerer-start row gives lym the start at the run's level
 - 12-14 12:06 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
