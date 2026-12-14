@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T12:25:26Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T12:25:41Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## tent-git-grants-drop
 
+- 12-14 12:25 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-14 12:25 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F4: option (a). The board entry's operator decision (2026-12-13) asks only that D9's own probes and the prime refusal never refuse a not-enforced start, which checkStart already does; the remaining refusal comes from the pre-existing userStateDir guard, whose lift is the board note tenting-na-without-landlock's work (it depends on this task). The fixer only rewords the comment of the TestTentReach row ALaunchThatCanWriteTheCodeStoresRefsWithoutLandlockStarts to say it pins the lift of D9's probes, not a start a real host without Landlock makes. Continue so round 2 reviews the F1-F5 fix commits.
 - 12-14 11:36 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-14 11:36 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
@@ -847,10 +848,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-13 12:33 landing by ly:DOBBY: pusher-hangs-after-wake: landed as 91921b36553e
 
-## tented-verbs-via-broker
-
-- 12-13 12:25 landing by ly:DOBBY: tented-verbs-via-broker: landed as 3cad2e90179a
-
 ## Events with no entry
 
 - 12-14 12:24 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
@@ -965,5 +962,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 12:50 board-write by operator: changed T10 tented-reed-builders-unrouted: depends_on; removed T1 piecer-verdict-yaml-unread
 - 12-13 12:33 board-write by operator: changed B1 pusher-stall-stack-capture: depends_on; removed T11 pusher-hangs-after-wake
 - 12-13 12:26 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
-- 12-13 12:25 board-write by operator: changed R2 area-trial-lyt: depends_on; changed T2 farm-socket-peer-checks: depends_on; changed T6 git-under-tent-freeze: depends_on; changed T1 piecer-verdict-yaml-unread: depends_on; changed T10 tented-reed-builders-unrouted: depends_on; changed T4 weft-archive-tag-expiry: depends_on; changed T5 remove-closed-area: depends_on; removed T9 tented-verbs-via-broker
 
