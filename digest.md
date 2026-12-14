@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T14:54:27Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T15:00:09Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T6 kwinplace-untiled-window-covers
+## kwinplace-untiled-window-covers
 
+- 12-14 15:00 run-start by ly:DOBBY: started the run's first pass
 - 12-14 14:54 board-write by ly:orch: changed T6 kwinplace-untiled-window-covers: released, status draft → none
 - 12-14 14:54 board-write by ly:orch: changed T6 kwinplace-untiled-window-covers: depends_on
 - 12-14 14:53 board-write by ly:triage: changed T6 kwinplace-untiled-window-covers: handle B1 → T6, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage: note B1 is a group of one, so it becomes its own draft darn task with profile light
@@ -480,8 +481,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 19:55 board-write by ly:orch: changed T5 gui-sketches: body
 - 12-13 19:55 board-write by ly:orch: changed T5 gui-sketches: body
 - 12-13 15:06 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-- 12-13 14:56 board-write by ly:orch: changed T5 gui-sketches: labels
-- 12-13 14:56 board-write by ly:orch: created T5 gui-sketches (task)
 
 ## F3 farm-tier2-throttle-decisions
 
@@ -654,7 +653,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 17:52 board-write by ly:orch: changed E5 autorun-files-read-only-policy: triage_skip
 - 12-13 16:19 board-write by ly:triage: changed E5 autorun-files-read-only-policy: triage_skip, because E5 is due but rule 8 applies: it bumps tenter to v0.4.0, which is not tagged yet
 - 12-13 15:19 board-write by ly:orch: changed E5 autorun-files-read-only-policy: body, title
-- 12-13 14:58 board-write by ly:orch: changed E5 autorun-files-read-only-policy: body, title
 
 ## git-under-tent-f-followup-1aebb4
 
@@ -772,10 +770,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 16:26 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-1
 - 12-13 16:25 settle by arbiter: circling continue: Discussion-Bouncer round 3, its segment's extra round past the hard cap granted
 - 12-13 15:18 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-13 14:55 run-start by ly:DOBBY: started the run's first pass
-- 12-13 14:55 board-write by ly:orch: changed T2 tent-git-writes-via-broker: released, status draft → none
-- 12-13 14:55 board-write by ly:orch: changed T2 tent-git-writes-via-broker: recipe none → motif
-- 12-13 14:55 board-write by ly:orch: changed T2 tent-git-writes-via-broker: depends_on, handle E4 → T2, kind note → task, status none → draft
 
 ## triage-lone-note-at-once
 
@@ -798,8 +792,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-13 16:19 board-write by ly:triage: changed E4 loomyard-tenter-grants-lyt: triage_skip, because E4 is due but rule 8 applies: it waits on the operator-driven lyt trial and its change is hub policy needing operator approval
 - 12-13 16:16 board-write by ly:orch: changed E4 loomyard-tenter-grants-lyt: body, title; merged E3 sandbox-hub-writ-followup-5fdd82 into loomyard-tenter-grants-lyt
-- 12-13 14:57 board-write by ly:orch: changed E4 loomyard-tenter-grants-lyt: depends_on
-- 12-13 14:57 board-write by ly:orch: created E4 loomyard-tenter-grants-lyt (note)
 
 ## full-autonomy-orch-choice
 
@@ -832,7 +824,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 15:00 board-write by ly:orch: changed T6 sandbox-hub-writes-from-runs: released, status draft → none
 - 12-13 15:00 board-write by ly:orch: changed T6 sandbox-hub-writes-from-runs: profile none → light, recipe none → darn
 - 12-13 15:00 board-write by ly:orch: changed T6 sandbox-hub-writes-from-runs: handle F1 → T6, kind note → task, status none → draft
-- 12-13 14:57 board-write by ly:orch: created F1 sandbox-hub-writes-from-runs (note)
 
 ## usage-records-per-fork
 
@@ -841,8 +832,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 15:15 board-write by ly:orch: changed T1 usage-records-per-fork: released, status draft → none
 - 12-13 15:15 board-write by ly:orch: changed T1 usage-records-per-fork: profile none → light, recipe none → darn
 - 12-13 15:15 board-write by ly:orch: changed T1 usage-records-per-fork: handle E3 → T1, kind note → task, status none → draft
-- 12-13 14:54 board-write by ly:orch: changed E3 usage-records-per-fork: depends_on
-- 12-13 14:54 board-write by ly:orch: created E3 usage-records-per-fork (note)
 
 ## E3 sandbox-hub-writ-followup-5fdd82
 
@@ -856,25 +845,18 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## cost-report-role-model
 
 - 12-13 15:08 landing by ly:DOBBY: cost-report-role-model: landed as fca3d21eb097
-- 12-13 14:54 settle by ly:AUTONOMY: relayed ly:orch's answer to question #7759 to ly:cost-report-role-model:darn, because the orch answered the forward of the question
-- 12-13 14:54 settle by ly:orch: decision add: Split by session role only, because The records hold no fork identity, so the fork split needs a change to the usage writer and new role names, which widens the run; the narrower reading keeps the run to the report. A fork split in the usage records is filed as its own note.
 
 ## B2 deploy-cell-silent-accept
 
 - 12-13 15:00 board-write by ly:orch: removed B2 deploy-cell-silent-accept
-- 12-13 14:56 board-write by ly:orch: changed B2 deploy-cell-silent-accept: labels
-- 12-13 14:56 board-write by ly:orch: created B2 deploy-cell-silent-accept (note)
 
 ## B1 state-home-after-area
 
 - 12-13 15:00 board-write by ly:orch: removed B1 state-home-after-area
-- 12-13 14:56 board-write by ly:orch: changed B1 state-home-after-area: labels
-- 12-13 14:56 board-write by ly:orch: created B1 state-home-after-area (note)
 
 ## B3 child-processes-bullet
 
 - 12-13 15:00 board-write by ly:orch: removed B3 child-processes-bullet
-- 12-13 14:56 board-write by ly:orch: created B3 child-processes-bullet (note)
 
 ## Events with no entry
 
@@ -1006,5 +988,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 15:12 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `git-under-tent-f-followup-1aebb4`, `autorun-files-read-only-policy`, `usage-records-per-fork`, `loomyard-tenter-grants-lyt`; notes gone: none, because No writes: the four notes touch different areas (quarry delta git, lym's shipped tent policy, the session usage record, loomyard's own _tenter/ policy), so each is a group of one, and none is marked due.
 - 12-13 15:11 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-13 15:08 board-write by operator: changed E3 usage-records-per-fork: depends_on; removed T4 cost-report-role-model
-- 12-13 14:55 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 
