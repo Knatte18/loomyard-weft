@@ -1,6 +1,6 @@
 # Name the ungated executors in PATTERN-fabric-boundary
 
-`tent-git-host-ru-followup-b52338` · Note · enhancement, fabric, pattern
+`tent-git-host-ru-followup-b52338` · Task · enhancement, fabric, pattern · draft
 
 PATTERN-fabric-boundary's Destruction chokepoint says every executor checks containment, ownership, dirtiness and force, with three named exceptions. destroy.go has long run ref moves and index and worktree resets outside that gate (updateLocalRef, readHeadIntoIndex, writeIndexToWorktree, checkoutClean, switchWorktree). Task tent-git-host-runs adds the host forms (moveOwnRef, resetIndexAndWorktree, removeMergeState, removeTentFile, writeDetachedHead, replaceIndex, pushOwnBranchLeased), guarded by compare-and-swap, a lease, no-follow access and confinement. The entry should say the gate binds path and branch deletions, and name the rule the ref, index and worktree primitives meet instead. The task's scope closed before this could be declared as one of its PATTERN changes.
 
