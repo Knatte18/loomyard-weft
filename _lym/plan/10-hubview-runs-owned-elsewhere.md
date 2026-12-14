@@ -20,7 +20,7 @@
 - `internal/pairteardown/doc.go`
 
 **Uses:**
-- `plan:internal/fabricengine#OriginRecordsPushedAt`
+- `internal/fabricengine#OriginRecordsPushedAt`
 - `internal/pairteardown#RunListing.Read`
 - `internal/viewcli#seedHaltedRun`
 

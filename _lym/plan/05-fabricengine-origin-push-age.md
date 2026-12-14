@@ -1,7 +1,7 @@
 # Card 5 — fabricengine reads when another machine last pushed a run's records
 
 **Create:**
-- `plan:internal/fabricengine#OriginRecordsPushedAt` -> `func OriginRecordsPushedAt(handles *RepoHandles, prime *lymcwd.Location, slug string) (pushedAt time.Time, found bool, err error)`
+- `internal/fabricengine#OriginRecordsPushedAt`
 
 **Edit:**
 - `internal/fabriccli_test#TestInstallRequiredSeams`

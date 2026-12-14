@@ -14,7 +14,7 @@
 - `internal/fabriccli/doc.go`
 
 **Uses:**
-- `plan:internal/runproc#RoleViewAction`
+- `internal/runproc#RoleViewAction`
 
 **After:**
 - `1-runproc-view-action-role`

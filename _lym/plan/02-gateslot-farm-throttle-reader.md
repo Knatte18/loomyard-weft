@@ -1,11 +1,11 @@
 # Card 2 — the farm throttle record's reader moves into gateslot
 
 **Create:**
-- `plan:internal/gateslot#FarmThrottle` -> `type FarmThrottle struct`
-- `plan:internal/gateslot#FarmThrottle.On` -> `func (t FarmThrottle) On(now time.Time) bool`
-- `plan:internal/gateslot#FarmThrottlePath` -> `func FarmThrottlePath(dir string) string`
-- `plan:internal/gateslot#ReadFarmThrottle` -> `func ReadFarmThrottle(dir string) (FarmThrottle, error)`
-- `plan:internal/gatecli#FarmMachinesOfHub` -> `func FarmMachinesOfHub(stateDir, hubPath string) (map[string]string, error)`
+- `internal/gateslot#FarmThrottle`
+- `internal/gateslot#FarmThrottle.On`
+- `internal/gateslot#FarmThrottlePath`
+- `internal/gateslot#ReadFarmThrottle`
+- `internal/gatecli#FarmMachinesOfHub`
 
 **Delete:**
 - `internal/gatecli#farmThrottle`

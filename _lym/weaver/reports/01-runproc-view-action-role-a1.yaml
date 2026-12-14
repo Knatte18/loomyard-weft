@@ -1,0 +1,18 @@
+status: OK
+head_sha: 0189ebb3c4eb333734157063353b1c13f8c57bc5
+journal: |
+  Cards 1, 2 and 5 are done with the planned names and signatures.
+  `runproc.Remove` and `gatecli.FarmMachinesOfHub` and `fabricengine.OriginRecordsPushedAt` have no production caller yet.
+  `OriginRecordsPushedAt` fetches nothing and needs no installed seam, unlike `OriginRunStatus`.
+  The gate's comment lint wants one sentence per comment line, with no mid-sentence wrap.
+reads:
+  - path: "internal/runproc/record.go"
+    holds: "the role constants, Record, ChildRecord, Register, Remove and List"
+  - path: "internal/gateslot/farmthrottle.go"
+    holds: "FarmThrottle, its On, FarmThrottlePath and ReadFarmThrottle"
+  - path: "internal/gatecli/farmthrottle.go"
+    lines: "50-190"
+    holds: "pairedFarmMachine, listPairedFarmMachines, hubFarmMachines and FarmMachinesOfHub"
+  - path: "internal/fabricengine/snapshotorigin.go"
+    lines: "27-90"
+    holds: "OriginRunStatus, OriginRecordsPushedAt and originRecordsTip"

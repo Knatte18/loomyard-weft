@@ -75,8 +75,8 @@
 - `pattern/PATTERN-daemon-wakeups.md`
 
 **Uses:**
-- `plan:internal/runproc#RoleViewAction`
-- `plan:internal/runproc#Remove`
+- `internal/runproc#RoleViewAction`
+- `internal/runproc#Remove`
 - `internal/runproc#ChildRecord`
 - `internal/runproc#Register`
 - `internal/runproc#EndRecord`

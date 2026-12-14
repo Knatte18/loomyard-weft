@@ -1,8 +1,8 @@
 # Card 1 — runproc gains the view-action role and a record removal
 
 **Create:**
-- `plan:internal/runproc#RoleViewAction` -> `const RoleViewAction = "view-action"`
-- `plan:internal/runproc#Remove` -> `func Remove(dir, owner string, rec Record) error`
+- `internal/runproc#RoleViewAction`
+- `internal/runproc#Remove`
 
 **Edit:**
 - `internal/runproc#TestRegisterAndList`

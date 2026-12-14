@@ -27,9 +27,9 @@
 - `docs/hub-view.md`
 
 **Uses:**
-- `plan:internal/gateslot#ReadFarmThrottle`
-- `plan:internal/gateslot#FarmThrottle.On`
-- `plan:internal/gatecli#FarmMachinesOfHub`
+- `internal/gateslot#ReadFarmThrottle`
+- `internal/gateslot#FarmThrottle.On`
+- `internal/gatecli#FarmMachinesOfHub`
 - `plan:internal/dobbyengine#GateHostOverrides`
 - `internal/hubgeom#TaskSettingChain`
 - `internal/viewcli#startBuiltServer`
