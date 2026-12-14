@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T13:26:27Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T13:26:43Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## hub-view
 
+- 12-14 13:26 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-14 13:26 settle by ly:AUTONOMY: started an answerer for question #8058 from ly:hub-view:raddle, because the answerer-start row gives lym the start at the run's level
 - 12-14 13:25 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-14 13:16 run-start by ly:DOBBY: started the run's first pass
