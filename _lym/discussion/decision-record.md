@@ -1,0 +1,29 @@
+## Goal
+
+```markdown
+## Problem
+
+A gate farm runs a separate program, `lymfarm` (`cmd/lymfarm`), which the hub's machine installs and starts in the farm machine's WSL2 distribution
+as the farm user (`docs/gate-farm.md`).
+The operator wants one binary: `lym` does everything, and a machine that is only a farm, such as Septim, runs `lym` too (operator, 2026-12-14).
+
+## Design
+
+- `lym` takes `lymfarm`'s role as a verb of its own, `lym farm serve`, with the same behaviour, flags and limits as `lymfarm` today.
+- `lym gate farm pair`, the farm's install and update over SSH and the setup script install and start `lym` in the distribution,
+  still as the unprivileged farm user, never root.
+- A farm machine that still holds `lymfarm` from an earlier pairing moves to `lym` at its next update, with no step of the operator's beyond the ones a pairing asks for today.
+- `cmd/lymfarm` and every build, install and doc step for it go away; `docs/gate-farm.md` describes the farm as `lym` serving.
+```
+
+## Scope
+
+## Decisions
+
+## Constraints
+
+## Auto-mode assumptions
+
+## Open risks
+
+## Acceptance criteria
