@@ -26,3 +26,9 @@ while mail from a tented sender to any other untented strand of the hub, and to 
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-e4f9a2 -->
+- Ruled by arbiter on 2026-12-14, on finding F2, at round 1 at Code-Bouncer of run tent-mail-to-own-orch: Keep the narrowing: only a post, reply or forward from a tented sender passes to an orch of its own hub; an inject into it stays refused, since it types text or a command straight into the unconfined orch's turn, and a refused text inject points at a post.
+<!-- /lym:ruling arbiter-r1-e4f9a2 -->
