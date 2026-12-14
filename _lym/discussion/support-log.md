@@ -75,12 +75,31 @@ Six forks returned reports, saved beside this log; none was missing. Own checks 
 - **A hand-written markdown renderer.** goldmark is the common pure-Go renderer and escapes raw HTML by default.
 - **A per-page token in an `hx-headers` attribute instead of the cookie.** Full page loads, layout links and bookmarks would then carry the token in the URL or go unauthenticated; the cookie's leak to other loopback ports is stated as D2's bound instead.
 - **Exit on binary replacement, as the board server does.** Leaves every open page dead after a deploy until `lym view open` runs again.
-- **The farm switch restoring the last placement.** Needs a stored value beside `beam.gate_host`; turning on to `auto` needs none.
+- **The farm switch writing `beam.gate_host`.** A beam's or task's own value overrides the prime's, and the gate reads `gate.farm.enabled` first, so off would not keep every run local and on could not lift a disabled farm.
 - **A bare `lym config beam --set` for the autonomy switch.** Races reed's buttons outside their lock and writes no reason.
 
 ## Review rounds
 
-_No rounds yet._
+### Round 1
+
+The review's findings F1 to F19 were fixed in the record.
+Open risks now hold only D2's and D15's accepted bounds:
+the peer-sent gate rows moved to Scope's Out line and the tenting `n/a` state to a Constraint, superseding Turn 2's item 8 and Turn 3's lines on those risks.
+The farm switch now writes `gate.farm.enabled`, and the placement picker the prime's `beam.gate_host`.
+
+### Round 2
+
+- F1: D15 keeps a dev-mode server and a server without dev mode on separate ports, so an old dev-mode tab's POST carries a foreign Origin; D1's port sentence names the exception.
+- F2: a `/hubs` path a dev-mode server takes is marked in the state file and dropped by the next serve without `--dev`; D1's kept-paths sentence matches.
+  Refusing `/hubs` in dev mode was the equal alternative; marking keeps `lym view open --dev` from another hub working against a running dev server.
+- F3: D3 resolves a hub path to its prime the way `primeOfHub` in `internal/machinecli/forget.go` does, moved into `internal/hubgeom`.
+- F4: account windows come from `hubgeom.ReadAccountOverview`, which goes through `shuttleengines.AccountKeeper`'s `AccountOverview`.
+  The review's new seam capability was not added, since `AccountOverview` already returns each account's windows (`internal/shuttleengine/accountkeeper.go:87`).
+- F5: D1 holds the re-exec and the idle exit for every action in flight under one lock with action starts;
+  D9 names `actionChildWaitBound`, keeps a timed-out child running under the new `view-action` role, and makes the prime's anchor move wait for such children.
+- Self-check: the state file keeps every dev port, so no older dev tab shares a later server's port;
+  a closing server answers new actions 409; a running child's item keeps its late outcome, disables its actions and offers an end action through `runproc.EndRecord`;
+  a recorded hub no prime resolves from is listed with its cause; Scope and Acceptance name the anchor wait and the child bound.
 
 ## Question ledger
 
@@ -93,7 +112,7 @@ _No rounds yet._
 - Q7 (resolved, auto-pick): how long do ended gate runs stay in the panel? 24 hours, D6.
 - Q8 (resolved, auto-pick): refresh interval? Five seconds per panel, a named constant, D4.
 - Q9 (resolved, auto-pick): order of the parts? D16.
-- Q12 (resolved, auto-pick): what does the farm switch write when turned on? `auto`, D8; no stored placement needed.
+- Q12 (resolved, auto-pick): what does the farm switch write? `gate.farm.enabled`, D8; the placement picker writes the prime's `beam.gate_host`.
 - Q13 (resolved, auto-pick): what does a deploy do to the server? Re-exec keeping port and token, D1; open pages keep refreshing.
-- Q10 (open, for the parent): rows for tier runs other machines send here wait on `lym-peer-mesh`; see Open risks.
-- Q11 (open, for the parent): the tenting `n/a` state waits on `tenting-na-without-landlock`; see Open risks.
+- Q10 (resolved): rows for tier runs other machines send here wait on `lym-peer-mesh`; Scope's Out line excludes them.
+- Q11 (resolved): the tenting `n/a` state waits on `tenting-na-without-landlock`; a Constraint states the switch shows `on` and `off` until then.
