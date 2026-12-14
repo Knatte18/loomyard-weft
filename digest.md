@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T11:30:49Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T11:30:50Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T6 burler-git-tag-list-mutating
+## burler-git-tag-list-mutating
 
+- 12-14 11:30 run-start by ly:DOBBY: started the run's first pass
 - 12-14 11:30 board-write by ly:orch: changed T6 burler-git-tag-list-mutating: released, status draft → none, because triage agent made it from note burler-git-tag-list-mutating (loomyard#452); no open released task shares the burler label
 - 12-14 11:30 board-write by ly:triage: changed T6 burler-git-tag-list-mutating: handle B1 → T6, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage of B1 burler-git-tag-list-mutating: a group of one bug note in burler becomes a draft darn task with profile light
 - 12-14 11:29 board-write by ly:orch: created B1 burler-git-tag-list-mutating (note)
