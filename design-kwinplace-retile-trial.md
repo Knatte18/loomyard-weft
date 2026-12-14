@@ -1,6 +1,6 @@
 # Run lym reed retile on osl46 and check the panes tile
 
-`kwinplace-retile-trial` · Note · user, reed
+`kwinplace-retile-trial` · Note · user, reed · done
 
 ## Step
 
