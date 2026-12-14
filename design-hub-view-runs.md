@@ -1,6 +1,6 @@
 # Hub view Runs layout with the markdown renderer
 
-`hub-view-runs` · Task · feature, config, docs · running · Describe
+`hub-view-runs` · Task · feature, config, docs · landing · Finalize
 
 Decision record: [Sketch](decision-hub-view-runs.md)
 
