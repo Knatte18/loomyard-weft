@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T12:33:23Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T12:33:40Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## farm-two-machine-builds
@@ -861,6 +861,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-14 12:33 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `release-trust-hand-steps`; notes waiting: none; notes gone: none, because U1 is an operator-only step of type user that carries depends_on release-sign-install, so it joins no group and no task was made; I set triage_skip on it because it needs manual operator input on other machines.
 - 12-14 12:32 board-write by operator: changed T13 farm-tier1-cmd-lym-oom: depends_on; changed T16 scoping-whole-tree-tier2: depends_on; changed T12 scoped-gates-miss-breaks: depends_on; changed T6 farm-rust-support: depends_on; changed T8 rust-gate-scope-narrowing: depends_on; created T5 release-sign-install (task); created T10 farm-release-swap (task)
 - 12-14 12:24 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-14 12:10 board-write by operator: changed T17 review-misses-later-ruling: depends_on; removed T3 fork-audit-git-dir-probe
@@ -972,5 +973,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 13:00 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-13 12:58 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-13 12:50 board-write by operator: changed T10 tented-reed-builders-unrouted: depends_on; removed T1 piecer-verdict-yaml-unread
-- 12-13 12:33 board-write by operator: changed B1 pusher-stall-stack-capture: depends_on; removed T11 pusher-hangs-after-wake
 
