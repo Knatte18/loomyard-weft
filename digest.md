@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T14:35:53Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T14:36:03Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## creel-smoke-load-timeouts
@@ -865,10 +865,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 14:46 run-start by ly:DOBBY: started the run's first pass
 - 12-13 14:46 board-write by ly:orch: changed T2 gui-contents-research: released, status draft → none
 - 12-13 14:46 board-write by ly:orch: created T2 gui-contents-research (task)
-
-## E3 bolt-squash-dail-followup-fedcc1
-
-- 12-13 14:35 board-write by ly:orch: removed E3 bolt-squash-dail-followup-fedcc1
 
 ## Events with no entry
 
