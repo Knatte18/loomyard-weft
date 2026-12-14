@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T11:19:39Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T11:19:46Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T11 gate-runs-view
@@ -757,6 +757,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-14 11:19 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 - 12-14 11:18 settle by ly:triage: the triage agent settled its line: tasks made: `farm-two-machine-builds` (`farm-two-machine-builds`); notes skipped: none; notes waiting: none; notes gone: none, because Made farm-two-machine-builds a draft motif task, profile light: the note names two designs (serve callers of several builds, or keep one build every caller accepts), so it needs a Discussion before any code.
 - 12-14 11:18 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 - 12-14 11:05 settle by ly:triage: the triage agent settled its line: tasks made: `machine-setup-helper` (`machine-setup-helper`), `dobby-recurring-tasks` (`dobby-recurring-tasks`); notes skipped: none; notes waiting: none; notes gone: none, because Made machine-setup-helper a draft motif task, since how it installs prerequisites needs a Discussion before code, and dobby-recurring-tasks a draft darn task of its own, since its work touches other packages and its scope is set.
