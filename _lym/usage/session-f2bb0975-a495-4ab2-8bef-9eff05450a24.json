@@ -1,0 +1,74 @@
+{
+  "session_id": "f2bb0975-a495-4ab2-8bef-9eff05450a24",
+  "row": "Code-Burler-Review",
+  "role": "code-burler-review",
+  "model": "claude-opus-5-5",
+  "engine": "claude",
+  "input_tokens": 94,
+  "cache_write_tokens": 271717,
+  "cache_read_tokens": 4466454,
+  "output_tokens": 61718,
+  "cost_usd": 2.9307593749999996,
+  "started": "2026-12-14T11:07:41Z",
+  "ended": "2026-12-14T11:14:18Z",
+  "models": [
+    {
+      "model": "claude-haiku-5-5",
+      "input_tokens": 10,
+      "cache_write_tokens": 73413,
+      "cache_read_tokens": 163595,
+      "output_tokens": 8556,
+      "cost_usd": 0.015091575
+    },
+    {
+      "model": "claude-opus-5-5",
+      "input_tokens": 84,
+      "cache_write_tokens": 198304,
+      "cache_read_tokens": 4302859,
+      "output_tokens": 53162,
+      "cost_usd": 2.9156677999999996
+    }
+  ],
+  "forks": [
+    {
+      "id": "agent-a3ce0b190bd91433b.jsonl",
+      "role": "code-burler-review-fork",
+      "model": "claude-opus-5-5",
+      "input_tokens": 6,
+      "cache_write_tokens": 4124,
+      "cache_read_tokens": 288865,
+      "output_tokens": 6179,
+      "cost_usd": 0.20199699999999998
+    },
+    {
+      "id": "agent-a60cf5100c61bc5f4.jsonl",
+      "role": "code-burler-review-subagent",
+      "model": "claude-haiku-5-5",
+      "input_tokens": 10,
+      "cache_write_tokens": 73413,
+      "cache_read_tokens": 163595,
+      "output_tokens": 8556,
+      "cost_usd": 0.015091575
+    },
+    {
+      "id": "agent-a7fe7c0bbad9a93ec.jsonl",
+      "role": "code-burler-review-fork",
+      "model": "claude-opus-5-5",
+      "input_tokens": 8,
+      "cache_write_tokens": 7342,
+      "cache_read_tokens": 437812,
+      "output_tokens": 3013,
+      "cost_usd": 0.18456440000000002
+    },
+    {
+      "id": "agent-aec7511fd33c5a1af.jsonl",
+      "role": "code-burler-review-fork",
+      "model": "claude-opus-5-5",
+      "input_tokens": 14,
+      "cache_write_tokens": 10654,
+      "cache_read_tokens": 889562,
+      "output_tokens": 5760,
+      "cost_usd": 0.34643840000000004
+    }
+  ]
+}
