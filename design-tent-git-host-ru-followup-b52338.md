@@ -1,6 +1,6 @@
 # Name the ungated executors in PATTERN-fabric-boundary
 
-`tent-git-host-ru-followup-b52338` · Task · enhancement, fabric, pattern · landing · Finalize
+`tent-git-host-ru-followup-b52338` · Task · enhancement, fabric, pattern · done
 
 Depends on: [`tent-git-shim-broker`](design-tent-git-shim-broker.md), [`tent-git-grants-drop`](design-tent-git-grants-drop.md)
 
