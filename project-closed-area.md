@@ -55,7 +55,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **Carry a tented agent mail to its own hub orch, which runs unconfined** | [`tent-mail-to-own-orch`](design-tent-mail-to-own-orch.md) | darn · light | Darn-Write | neve |  | 1m<br>0m | creel, shuttle |
+| T4 | **Carry a tented agent mail to its own hub orch, which runs unconfined** | [`tent-mail-to-own-orch`](design-tent-mail-to-own-orch.md) | darn · light | Darn-Write | neve | `B [2]` | 1m<br>1m | creel, shuttle |
 
 ## Research (1)
 
