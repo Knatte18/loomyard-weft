@@ -398,6 +398,25 @@
       "created": "2026-12-14T16:23:05Z",
       "revised": "2026-12-14T16:23:34Z",
       "profile": "light"
+    },
+    {
+      "id": 2849,
+      "handle": "U1",
+      "slug": "release-trust-hand-steps",
+      "title": "Pin Neve's release key on each receiving machine",
+      "kind": "note",
+      "labels": [
+        "user",
+        "deploy",
+        "farm"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "Create Neve's release key, hand-deploy receivers and farm-paired machines, and trust the key on each",
+      "body": "Hand steps before Neve's first signed deploy:\n\n1. On Neve, run `lym machine release key`; it creates Neve's release key and prints its public half.\n2. Deploy lym by hand on each receiving machine, so it runs a build that can verify a signed release.\n3. On each receiving machine, run `lym machine release trust neve \u003cpublic-key\u003e` with the public half from step 1.\n4. Deploy by hand on every machine paired with the farm, so the farm and its hubs run builds that know the signed swap.\n\nClose this note done once the operator says the steps are taken.\n",
+      "created": "2026-12-14T16:24:37Z",
+      "revised": "2026-12-14T16:24:37Z"
     }
   ],
   "prime_owner": "neve",
