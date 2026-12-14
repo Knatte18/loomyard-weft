@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-14 14:24 UTC; every age below is as of then.
+Rendered 2026-12-14 14:25 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -33,7 +33,7 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **Carry a tented agent mail to its own hub orch, which runs unconfined** | [`tent-mail-to-own-orch`](design-tent-mail-to-own-orch.md) | darn · light | halted · Code-Bouncer | neve | `A [1]` | 26m<br>26m | creel, shuttle |
+| T4 | **Carry a tented agent mail to its own hub orch, which runs unconfined** | [`tent-mail-to-own-orch`](design-tent-mail-to-own-orch.md) | darn · light | Describe | neve | `A [1]` | 26m<br>26m | creel, shuttle |
 
 ### Research (1)
 

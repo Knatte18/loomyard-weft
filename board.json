@@ -681,7 +681,7 @@
       "isolated": false,
       "brief": "",
       "body": "## What was seen\n\nSince 38da69d6a a tented launch or revival in the prime is refused, so a hub's orch runs unconfined while `shuttle.tenting` is on\n(operator, 2026-12-14: the orch and every other prime session run outside tenter).\ncreel carries no mail from a tented sender to an untented strand (`internal/creelengine/doc.go`):\nin one hub a post, reply, inject or forward is refused, and an orch counts as tented only by its orch state's run.\nSo with tenting on, a tented run agent cannot post a question to, or reply to, its own hub's orch.\n\n## Idea\n\nLet creel carry a tented sender's mail to an orch of its own hub, which runs unconfined in the prime by design,\nwhile mail from a tented sender to any other untented strand of the hub, and to another hub's or machine's untented receiver, stays refused.\n",
-      "status": "halted · Code-Bouncer",
+      "status": "running · Describe",
       "created": "2026-12-14T13:58:12Z",
       "revised": "2026-12-14T13:58:41Z",
       "released": "2026-12-14T13:58:56Z",
