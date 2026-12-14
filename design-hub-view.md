@@ -1,6 +1,6 @@
 # Build the interactive hub view the GUI spec draws
 
-`hub-view` · Task · feature, board, orch, gate, farm · starting · Worktree-Create
+`hub-view` · Task · feature, board, orch, gate, farm · running · Discussion-Write
 
 ## Seen
 
