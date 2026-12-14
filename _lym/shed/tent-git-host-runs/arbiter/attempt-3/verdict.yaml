@@ -1,0 +1,32 @@
+verdict: resume
+reason: |-
+  Round 1 of Code-Review escalated with cause decision; the round is below its hard cap and the escalation names no refusal.
+  The verification closed F1-F3 and F5-F9, so F4 (ledger key host-git-executors-skip-destruction-gate) is the one open BLOCKING finding.
+  It asks the run's parent to choose between gating the new destroy.go host executors through checkPathRequest and declaring a PATTERN-fabric-boundary change.
+  The task's scope is closed, so a PATTERN change cannot be declared now, and the record's PATTERN changes list no fabric-boundary entry.
+  D7 and the record's PATTERN-fabric-boundary constraint ask only that the index and worktree resets and the merge-state removal live in destroy.go, guarded by compare-and-swap from the read tip, a lease, no-follow access and the confined handle.
+  The base destroy.go already runs the in-process counterparts outside the pathRequest gate: updateLocalRef, readHeadIntoIndex, writeIndexToWorktree, checkoutClean and switchWorktree.
+  So the pattern's per-executor check has only ever been applied to path and branch deletions.
+  The host executors match that existing practice, and gating them alone would leave them inconsistent with their in-process forms.
+  My rulings are open at autonomy full, so I ruled F4 myself: keep the executors ungated.
+  The fixer still has work: each new executor's doc comment must state the guard it meets in place of the gate.
+  That puts in the code the rule the review asked to see named.
+  Rewording the pattern text goes to a follow-up, since it is outside the task's declared PATTERN changes.
+  The judge's verdict for the round was CONTINUE in any case, with gating MEDIUM findings open.
+  I continued with F4 ruled in scope.
+  I made no commit; the worktree is unchanged at b495a8194 on branch tent-git-host-runs.
+verbs:
+  - |-
+    lym loom circling continue tent-git-host-runs --in-scope F4 --why "Arbiter ruling on F4: keep the new destroy.go host executors outside the pathRequest gate; they are host forms of primitives the base already runs ungated (updateLocalRef, readHeadIntoIndex, writeIndexToWorktree, switchWorktree), D7 places them in destroy.go with their own guards (compare-and-swap from the read tip, lease, no-follow access, confined handle). Fixer work: each new executor's doc comment states the guard it meets in place of the gate. Rewording PATTERN-fabric-boundary's Destruction chokepoint is filed as follow-up, since the task's PATTERN changes do not include that entry."
+rulings:
+  - finding: F4
+    call: |-
+      Keep moveOwnRef, resetIndexAndWorktree, removeMergeState, removeTentFile, writeDetachedHead, replaceIndex and pushOwnBranchLeased in destroy.go, outside the pathRequest gate, as the base already leaves updateLocalRef, readHeadIntoIndex, writeIndexToWorktree and switchWorktree. The fixer states in each one's doc comment the guard it meets in place of the gate (compare-and-swap from the read tip, lease, no-follow access below a host-resolved directory, exclusive index lock, confined handle), and changes no pattern file.
+    follow_up:
+      title: |-
+        Name the ungated executors in PATTERN-fabric-boundary
+      body: |-
+        PATTERN-fabric-boundary's Destruction chokepoint says every executor checks containment, ownership, dirtiness and force, with three named exceptions. destroy.go has long run ref moves and index and worktree resets outside that gate (updateLocalRef, readHeadIntoIndex, writeIndexToWorktree, checkoutClean, switchWorktree). Task tent-git-host-runs adds the host forms (moveOwnRef, resetIndexAndWorktree, removeMergeState, removeTentFile, writeDetachedHead, replaceIndex, pushOwnBranchLeased), guarded by compare-and-swap, a lease, no-follow access and confinement. The entry should say the gate binds path and branch deletions, and name the rule the ref, index and worktree primitives meet instead. The task's scope closed before this could be declared as one of its PATTERN changes.
+      labels:
+        - fabric
+        - pattern

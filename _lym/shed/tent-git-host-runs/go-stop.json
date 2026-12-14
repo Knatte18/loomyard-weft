@@ -1,14 +1,15 @@
 {
   "stop": {
-    "id": "20261213T184022.756137236Z-3",
+    "id": "20261214T080017.510215055Z-4",
     "stop_key": {
-      "current_producer": "Dependency-Await",
-      "history_length": 19,
-      "state": "failed"
+      "current_producer": "Code-Bouncer",
+      "history_length": 30,
+      "state": "awaiting"
     },
-    "class": "unnamed",
+    "history_index": 29,
+    "class": "review-escalation",
     "facts": {}
   },
   "open": true,
-  "opened": 3
+  "opened": 4
 }
