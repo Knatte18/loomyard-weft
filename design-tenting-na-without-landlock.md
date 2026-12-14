@@ -22,8 +22,17 @@ Tenting has three states, shown where the operator sees a session's state, such 
 lym probes Landlock once per start and never starts tenter where it would not enforce.
 No guard refuses a start for a missing Landlock: `tentGuards` and the prime refusal apply only in state `on`.
 
+`lym machine setup` (16d7b7e7e) also judges the kernel: for a live hub with `shuttle.tenting` on,
+it reads the Landlock check as refused and exits non-zero where the kernel fails it.
+That report takes the state `n/a` into account too.
+
 ## Reed switch
 
 On a machine where tenting can be `on`, Reed has a switch between `on` and `off`,
 which writes `shuttle.tenting` at the layer the operator picks;
 on a machine in state `n/a` the switch shows `n/a` and does nothing.
+
+`configengine` takes `shuttle.tenting`, a confinement key, only in the hub's default layer
+(`internal/configengine/layers.go`), so there is no other layer to pick today.
+The hub view's tenting switch, not yet built, writes that layer and shows only `on` and `off`;
+it gains the `n/a` state with this work.

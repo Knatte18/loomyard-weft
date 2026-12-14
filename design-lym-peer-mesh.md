@@ -28,6 +28,9 @@ and each can reach the others over SSH, so they trade data and run work for each
 - Two machines work together only after each has approved the other, and each states what it accepts from a peer:
   which kinds of work, which hubs, and what limits on load.
 
+The hub view's gate-runs panel, not yet built, leaves out the tier runs other machines send to this machine;
+those rows wait for this work (hub view decision record, Out, 2026-12-14).
+
 Slack links the machines too, and works whether or not SSH reaches between them:
 it can carry the coordination, such as offers, approvals and results, while SSH, where it reaches, carries the data.
 
