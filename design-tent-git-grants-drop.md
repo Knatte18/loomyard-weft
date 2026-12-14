@@ -12,6 +12,10 @@ Takes: From `tent-git-host-runs` and `tent-git-shim-broker`: every in-tent code-
 Delivers: D8: `internal/tenting/agentpolicy/grants.yaml` without `git-objects`, `git-refs` and `git-logs`, with `git_shim_dir` granted `[read, exec]` and its header and git grants' comment rewritten, and the `go.mod` bump to the matching tenter version. D9: `tentGuards` probing the code store's `objects`, `refs` and `logs`, the shim directory and the host-git policy's config directory, and a tented prime launch or revival refused before tenter starts. D11: the `closed-area` board note naming Bolt's common dir grants. `PATTERN-tent-git-writes` (new) and the git request section of `PATTERN-strand-broker`, the split's docs as a whole.
 Exports: The `git_shim_dir` placeholder (filled by the tented start in `shuttleengine`, which `tent-git-shim-broker` builds). The prime refusal (caller: the tented launch and revival in `shuttleengine`, in this part).
 
+Operator decision (2026-12-13): a machine whose kernel lacks Landlock runs lym as normal.
+D9's probes and the prime refusal never refuse a start because tenter reports `not enforced`;
+such a start goes on untented.
+
 The part changes these packages:
 
 - internal/tenting (about 180 changed lines)

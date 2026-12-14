@@ -241,9 +241,9 @@
       ],
       "isolated": false,
       "brief": "",
-      "body": "Filed from the Sketch `tent-git-writes-via-broker`.\n\nTakes: From `tent-git-host-runs` and `tent-git-shim-broker`: every in-tent code-store write already routed to the host or refused, the shim directory and its `lymdirs` name, and the host-git policy's `tenter-git` config directory. A tenter version whose `cli/testdata/lym-agent/grants.yaml` holds D8's grant change: the parent asks the tenter hub's orch for it before this part starts, since a darn run has no Weave row for Open risk D8 to wait on.\nDelivers: D8: `internal/tenting/agentpolicy/grants.yaml` without `git-objects`, `git-refs` and `git-logs`, with `git_shim_dir` granted `[read, exec]` and its header and git grants' comment rewritten, and the `go.mod` bump to the matching tenter version. D9: `tentGuards` probing the code store's `objects`, `refs` and `logs`, the shim directory and the host-git policy's config directory, and a tented prime launch or revival refused before tenter starts. D11: the `closed-area` board note naming Bolt's common dir grants. `PATTERN-tent-git-writes` (new) and the git request section of `PATTERN-strand-broker`, the split's docs as a whole.\nExports: The `git_shim_dir` placeholder (filled by the tented start in `shuttleengine`, which `tent-git-shim-broker` builds). The prime refusal (caller: the tented launch and revival in `shuttleengine`, in this part).\n\nThe part changes these packages:\n\n- internal/tenting (about 180 changed lines)\n- internal/tenting/agentpolicy (about 30 changed lines)\n- . (about 4 changed lines)\n- internal/shuttleengine (about 200 changed lines)\n- pattern (about 320 changed lines)\n",
+      "body": "Filed from the Sketch `tent-git-writes-via-broker`.\n\nTakes: From `tent-git-host-runs` and `tent-git-shim-broker`: every in-tent code-store write already routed to the host or refused, the shim directory and its `lymdirs` name, and the host-git policy's `tenter-git` config directory. A tenter version whose `cli/testdata/lym-agent/grants.yaml` holds D8's grant change: the parent asks the tenter hub's orch for it before this part starts, since a darn run has no Weave row for Open risk D8 to wait on.\nDelivers: D8: `internal/tenting/agentpolicy/grants.yaml` without `git-objects`, `git-refs` and `git-logs`, with `git_shim_dir` granted `[read, exec]` and its header and git grants' comment rewritten, and the `go.mod` bump to the matching tenter version. D9: `tentGuards` probing the code store's `objects`, `refs` and `logs`, the shim directory and the host-git policy's config directory, and a tented prime launch or revival refused before tenter starts. D11: the `closed-area` board note naming Bolt's common dir grants. `PATTERN-tent-git-writes` (new) and the git request section of `PATTERN-strand-broker`, the split's docs as a whole.\nExports: The `git_shim_dir` placeholder (filled by the tented start in `shuttleengine`, which `tent-git-shim-broker` builds). The prime refusal (caller: the tented launch and revival in `shuttleengine`, in this part).\n\nOperator decision (2026-12-13): a machine whose kernel lacks Landlock runs lym as normal.\nD9's probes and the prime refusal never refuse a start because tenter reports `not enforced`;\nsuch a start goes on untented.\n\nThe part changes these packages:\n\n- internal/tenting (about 180 changed lines)\n- internal/tenting/agentpolicy (about 30 changed lines)\n- . (about 4 changed lines)\n- internal/shuttleengine (about 200 changed lines)\n- pattern (about 320 changed lines)\n",
       "created": "2026-12-13T16:54:23Z",
-      "revised": "2026-12-13T16:57:29Z",
+      "revised": "2026-12-13T20:02:10Z",
       "released": "2026-12-13T16:54:23Z",
       "profile": "light",
       "project": "closed-area",
@@ -393,12 +393,14 @@
         "reed"
       ],
       "issues": [],
-      "depends_on": [],
+      "depends_on": [
+        "tent-git-grants-drop"
+      ],
       "isolated": false,
       "brief": "",
       "body": "## What was seen\n\nOn a machine whose kernel lacks Landlock ABI 9 (Linux older than 7.1), such as OSL46,\na tented start goes on with tenter's `not enforced` line, and the file grants are not enforced.\nThe session looks tented but is not.\n\n## What lym does instead (operator, 2026-12-13)\n\nlym runs on such a machine as it does anywhere else, with no refusal, warning or extra step.\nTenting has three states, shown where the operator sees a session's state, such as Reed's status bar:\n\n- `on`: tenting is set and the kernel enforces it.\n- `off`: tenting is not set.\n- `n/a`: the kernel cannot enforce it; sessions start untented, whatever `shuttle.tenting` says.\n\nlym probes Landlock once per start and never starts tenter where it would not enforce.\nNo guard refuses a start for a missing Landlock: `tentGuards` and the prime refusal apply only in state `on`.\n\n## Reed switch\n\nOn a machine where tenting can be `on`, Reed has a switch between `on` and `off`,\nwhich writes `shuttle.tenting` at the layer the operator picks;\non a machine in state `n/a` the switch shows `n/a` and does nothing.\n",
       "created": "2026-12-13T20:02:09Z",
-      "revised": "2026-12-13T20:02:09Z",
+      "revised": "2026-12-13T20:02:12Z",
       "project": "closed-area"
     }
   ],

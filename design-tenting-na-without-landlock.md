@@ -2,6 +2,8 @@
 
 `tenting-na-without-landlock` · Note · feature, shuttle, reed
 
+Depends on: [`tent-git-grants-drop`](design-tent-git-grants-drop.md)
+
 ## What was seen
 
 On a machine whose kernel lacks Landlock ABI 9 (Linux older than 7.1), such as OSL46,
