@@ -206,7 +206,7 @@
       "isolated": false,
       "brief": "Support only, no recurring task filed",
       "body": "## Seen\n\nThe dobby files no task on a schedule; the board-tidy agent runs now and then, but no other upkeep recurs.\n`docs/research/harness-gap-survey.md` ranks the gap at about 400 to 600 lines.\n\n## Idea\n\nLet a hub define a recurring task that the dobby files once each period, such as weekly upkeep.\nBuild the support only: file no recurring task with it (operator, 2026-12-14).\n",
-      "status": "running · Code-Burler-Review",
+      "status": "running · Code-Burler-Fix",
       "created": "2026-12-14T11:04:37Z",
       "revised": "2026-12-14T12:21:10Z",
       "released": "2026-12-14T11:05:42Z",
