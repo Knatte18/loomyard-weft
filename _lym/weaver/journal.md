@@ -133,3 +133,18 @@ Reads:
 - `internal/gatecli/pair.go` lines 513-583: startFarmListener
 - `internal/farmcore/listener.go`: ReplaceFacts and ReplaceListener beside the other listener decisions
 - `internal/farmlisten/run.go` lines 25-85: ReplaceListenerVerb and Options
+
+## Batch 12-signed-deploy, attempt 1
+
+A production deploy on a key-holding machine now signs a release (tools/deploy/release.go) and runs
+`gate farm replace-listener` in the prime of each farm-on hub. Farm on means gate.farm.enabled.
+Tests cover signRelease and startListeners only; writeRelease and readHubFarms are untested, and no signed deploy has been run.
+readHubFarm names the prime from the hub directory name less its hub suffix, as internal/strandbroker does, with no git call.
+The card gate's cold fixer re-wrapped comment lines: the comment lint refuses a line broken mid-phrase.
+
+Reads:
+- `tools/deploy/release.go`: releasePlugin, hubFarm, readHubFarms, signRelease, writeRelease and startListeners
+- `tools/deploy/main.go` lines 25-160: run with the signing steps, and programs
+- `internal/lymrelease/release.go`: NextSerial, ReadRelease, ReleaseSerial and WriteRelease
+- `internal/farmlisten/state.go` lines 44-256: State, Farm.ReleaseSerials, Held and ReadState
+- `docs/overview.md` lines 1284-1294: the replace-listener bullet with the release route

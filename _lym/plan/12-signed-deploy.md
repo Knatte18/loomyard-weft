@@ -2,15 +2,15 @@
 
 **Create:**
 - `tools/deploy/doc.go`
-- `plan:tools/deploy#releasePlugin` -> `const releasePlugin = "ly"`
-- `plan:tools/deploy#hubFarm` -> `type hubFarm struct`
-- `plan:tools/deploy#readHubFarms` -> `func readHubFarms() ([]hubFarm, error)`
-- `plan:tools/deploy#releaseInput` -> `type releaseInput struct`
-- `plan:tools/deploy#signRelease` -> `func signRelease(in releaseInput) (lymrelease.Signed, error)`
-- `plan:tools/deploy#writeRelease` -> `func writeRelease(root string, dirs lymrelease.Dirs, destDir string, hubs []hubFarm) error`
-- `plan:tools/deploy#startListeners` -> `func startListeners(out io.Writer, hubs []hubFarm, start func(dir string, argv []string) (string, error))`
-- `plan:tools/deploy#TestSignRelease` -> `func TestSignRelease(t *testing.T)`
-- `plan:tools/deploy#TestStartListeners` -> `func TestStartListeners(t *testing.T)`
+- `tools/deploy#releasePlugin`
+- `tools/deploy#hubFarm`
+- `tools/deploy#readHubFarms`
+- `tools/deploy#releaseInput`
+- `tools/deploy#signRelease`
+- `tools/deploy#writeRelease`
+- `tools/deploy#startListeners`
+- `tools/deploy#TestSignRelease`
+- `tools/deploy#TestStartListeners`
 
 **Edit:**
 - `tools/deploy#run`

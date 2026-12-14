@@ -1,0 +1,22 @@
+status: OK
+head_sha: 4fa366faf78335a04200d590a24f258150b31c18
+journal: |
+  A production deploy on a key-holding machine now signs a release (tools/deploy/release.go) and runs
+  `gate farm replace-listener` in the prime of each farm-on hub. Farm on means gate.farm.enabled.
+  Tests cover signRelease and startListeners only; writeRelease and readHubFarms are untested, and no signed deploy has been run.
+  readHubFarm names the prime from the hub directory name less its hub suffix, as internal/strandbroker does, with no git call.
+  The card gate's cold fixer re-wrapped comment lines: the comment lint refuses a line broken mid-phrase.
+reads:
+  - path: "tools/deploy/release.go"
+    holds: "releasePlugin, hubFarm, readHubFarms, signRelease, writeRelease and startListeners"
+  - path: "tools/deploy/main.go"
+    lines: "25-160"
+    holds: "run with the signing steps, and programs"
+  - path: "internal/lymrelease/release.go"
+    holds: "NextSerial, ReadRelease, ReleaseSerial and WriteRelease"
+  - path: "internal/farmlisten/state.go"
+    lines: "44-256"
+    holds: "State, Farm.ReleaseSerials, Held and ReadState"
+  - path: "docs/overview.md"
+    lines: "1284-1294"
+    holds: "the replace-listener bullet with the release route"
