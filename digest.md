@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T17:19:48Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T17:19:49Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T10 farm-release-swap
+## farm-release-swap
 
+- 12-14 17:19 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-14 17:19 board-write by operator: replaced the decision record of T10 farm-release-swap
 - 12-14 17:19 settle by ly:orch: decision add: The farm runs lym, not lymfarm, because The record predates lym-farm-serve's landing, which removed the lymfarm binary the record names.
 - 12-14 17:19 board-write by operator: changed T10 farm-release-swap: record_body_sha256; replaced the decision record of T10 farm-release-swap
