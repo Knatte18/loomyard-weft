@@ -1,6 +1,6 @@
 # Pin Neve's release key on each receiving machine
 
-`release-trust-hand-steps` · Note · user, deploy, farm
+`release-trust-hand-steps` · Note · user, deploy, farm · done
 
 Hand steps that let receiving machines install a release Neve signs:
 
