@@ -1,0 +1,16 @@
+{
+  "slug": "review-misses-later-ruling",
+  "handle": "",
+  "title": "",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "59fcc9cf1fd94dbf872859e9da2c6d427b98a212",
+  "landing_time": "2026-12-14T15:27:53Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
