@@ -1,6 +1,6 @@
 # Add a Rust language row that runs on this machine
 
-`lang-rust-row` · Task · enhancement, gate, lenses, docs · starting · Open-IDE
+`lang-rust-row` · Task · enhancement, gate, lenses, docs · running · Darn-Write
 
 ## Aim
 

@@ -399,7 +399,7 @@
       "isolated": false,
       "brief": "Rust row, nextest JUnit counter and rustfmt, whole scope; farm and glyphs later",
       "body": "## Aim\n\nAdd Rust as a language lym runs, starting with a row that runs on this machine.\n`docs/research/harness-gap-survey.md`, section \"Which language to add first\", sizes it and names its parts.\n\n## Scope\n\n- A row in `internal/langtable/languages.yaml` for `.rs`,\n  with `Cargo.toml`, `Cargo.lock` and `rust-toolchain.toml` as build configuration and `target` as a tool path.\n- The `whole` scope, `red_first: none`, `build_cache: none` and `extras: none`.\n- A counter kind that reads `cargo-nextest`'s JUnit output through the JUnit reading the `pytest` and `vitest` counters share.\n- A `rustfmt` formatter kind.\n- A preset, a lens set under `internal/lenses/sets/` and a hub doc, as `docs/languages.md`'s \"Adding a language\" lists.\n\n## Out of scope\n\n- The farm: a rustup toolchain kind and a `cargo-lock` dependency kind come later, as their own task.\n- Narrowing by `cargo metadata`.\n- Plan glyphs: they wait on Rust grammars in quarry, which the quarry hub builds.\n",
-      "status": "starting · Open-IDE",
+      "status": "running · Darn-Write",
       "created": "2026-12-14T10:54:02Z",
       "revised": "2026-12-14T10:54:02Z",
       "released": "2026-12-14T10:54:04Z",
