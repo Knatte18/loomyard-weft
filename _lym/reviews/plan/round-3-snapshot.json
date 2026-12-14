@@ -37,5 +37,6 @@
       "title": "The listener-without-release start is tested in TestStartScript",
       "digest": "8e749fe01edba5c08ee9717847373a1efd7c8a893a303c48aad88d0f72abb868"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
