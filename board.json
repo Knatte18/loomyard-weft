@@ -205,7 +205,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Idea\n\nScope a Rust tier run by the plan's glyphs, as Go's scoper does.\n\n## Ready in quarry\n\nQuarry v0.8.0 (tag on 2384a24) parses Rust:\n`.rs` files take `glyph.Parse`, `Resolve`, `EncloseAt`, `DeltaGit` and `Name` with `--lang rust`,\nand the new kind constant `quarry.KindMacro` names a macro.\nIts round trip over ripgrep at 3e85c6c passed with no lossy files.\nlym takes v0.8.0 as part of this work.\n",
-      "status": "running · Code-Bouncer",
+      "status": "running · Code-Burler-Review",
       "created": "2026-12-14T12:03:49Z",
       "revised": "2026-12-14T13:58:21Z",
       "released": "2026-12-14T13:58:24Z"
@@ -434,32 +434,44 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [],
+      "depends_on": [
+        "lym-farm-serve",
+        "farm-release-swap",
+        "hub-view-actions"
+      ],
       "isolated": false,
       "brief": "A dev hub sends its dynamically linked dev lym to the farm, which may lack its C library",
       "body": "Since the farm runs `lym farm serve`, a dev hub sends the farm its dev lym, which tools/deploy builds dynamically linked, while lymfarm was always static (CGO_ENABLED=0).\nA farm machine whose C library differs from the dev machine's can then refuse the server.\n\nIdea: in `lymProgram` (tools/deploy/main.go) set `staticBuildTags` and `staticLinkFlags` for the dev lym too whenever `runtime.GOOS != \"darwin\"`, and update the `DevLym` row of `TestBuildCommand_ProductionLymLinksStatically` and its doc comment.\nMeasure a static dev build's time against today's.\n\nSeen as finding F2 of lym-farm-serve's Code-Bouncer round 1, whose round passed before the parent's ruling reached it.",
-      "status": "draft",
       "created": "2026-12-14T16:31:07Z",
-      "revised": "2026-12-14T16:31:21Z",
+      "revised": "2026-12-14T16:31:31Z",
+      "released": "2026-12-14T16:31:33Z",
       "profile": "light"
     },
     {
       "id": 2851,
-      "handle": "B2",
+      "handle": "T6",
       "slug": "viewcli-halt-seed-config-set",
       "title": "Seed the halted run's autonomy through configengine in viewcli's test",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "bug",
         "config"
       ],
       "issues": [],
-      "depends_on": [],
+      "recipe": "darn",
+      "depends_on": [
+        "hub-view-now",
+        "hub-view-runs",
+        "hub-view-board-cost",
+        "hub-view-now-followup-802cd0"
+      ],
       "isolated": false,
       "brief": "seedHaltedRun writes beam config by hand, which PATTERN-test-stand-ins forbids",
       "body": "`seedHaltedRun` in internal/viewcli/hubs_test.go writes the beam module's config with `hubforge.SeedBoltConfig` and the literal text `autonomy: halts`.\nPATTERN-test-stand-ins writes another module's config only through `configengine.Set` over that module's template.\n\nIdea: replace the call with `configengine.Set(fabricengine.ConfigDirs(h.Location), dobbyengine.ConfigSpec(), configengine.LayerDefault, ...)` with `dobbyengine.AutonomyKey` set to the halts level from its named constant, as internal/beamcli/dobbydeps_integration_test.go does.\nCommit the Bolt checkout afterwards if `TestListHubs` then no longer shows the halt.\n\nSeen as finding F15 of hub-view-now's Code-Bouncer round 2, accepted at the hard cap.",
       "created": "2026-12-14T16:31:08Z",
-      "revised": "2026-12-14T16:31:08Z"
+      "revised": "2026-12-14T16:31:57Z",
+      "released": "2026-12-14T16:31:58Z",
+      "profile": "light"
     }
   ],
   "prime_owner": "neve",
