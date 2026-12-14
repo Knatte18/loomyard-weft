@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T15:54:47Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T16:20:44Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## rust-gate-plan-glyphs
+
+- 12-14 16:20 run-start by ly:DOBBY: started the run's first pass
+- 12-14 13:58 board-write by ly:orch: changed T1 rust-gate-plan-glyphs: released, status draft → none, because operator 2026-12-14: Rust scoping runs locally now, after rust-gate-scope-narrowing
+- 12-14 13:58 board-write by ly:orch: changed T1 rust-gate-plan-glyphs: depends_on, handle E3 → T1, kind note → task, status none → draft
+- 12-14 13:11 board-write by ly:orch: changed E3 rust-gate-plan-glyphs: body
+- 12-14 13:11 board-write by ly:orch: changed E3 rust-gate-plan-glyphs: body, depends_on
+- 12-14 12:04 board-write by ly:orch: changed E3 rust-gate-plan-glyphs: depends_on
+- 12-14 12:03 board-write by ly:orch: created E3 rust-gate-plan-glyphs (note)
 
 ## release-sign-install
 
@@ -242,15 +252,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-14 14:06 board-write by ly:triage: changed T19 farm-tier1-cmd-l-followup-4d1253: body, handle E2 → T19, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: note E2 (farm-tier1-cmd-l-followup-4d1253) as a group of one note becomes a draft darn task, profile light
 - 12-14 14:05 board-write by operator: created E2 farm-tier1-cmd-l-followup-4d1253 (note)
-
-## T1 rust-gate-plan-glyphs
-
-- 12-14 13:58 board-write by ly:orch: changed T1 rust-gate-plan-glyphs: released, status draft → none, because operator 2026-12-14: Rust scoping runs locally now, after rust-gate-scope-narrowing
-- 12-14 13:58 board-write by ly:orch: changed T1 rust-gate-plan-glyphs: depends_on, handle E3 → T1, kind note → task, status none → draft
-- 12-14 13:11 board-write by ly:orch: changed E3 rust-gate-plan-glyphs: body
-- 12-14 13:11 board-write by ly:orch: changed E3 rust-gate-plan-glyphs: body, depends_on
-- 12-14 12:04 board-write by ly:orch: changed E3 rust-gate-plan-glyphs: depends_on
-- 12-14 12:03 board-write by ly:orch: created E3 rust-gate-plan-glyphs (note)
 
 ## R2 area-trial-lyt
 
@@ -696,7 +697,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 17:52 board-write by ly:orch: changed T10 autorun-files-read-only-policy: profile none → solid, recipe none → darn
 - 12-13 17:52 board-write by ly:orch: changed T10 autorun-files-read-only-policy: handle E5 → T10, kind note → task, status none → draft
 - 12-13 17:52 board-write by ly:orch: changed E5 autorun-files-read-only-policy: triage_skip
-- 12-13 16:19 board-write by ly:triage: changed E5 autorun-files-read-only-policy: triage_skip, because E5 is due but rule 8 applies: it bumps tenter to v0.4.0, which is not tagged yet
 
 ## git-under-tent-f-followup-1aebb4
 
@@ -712,7 +712,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 17:54 board-write by ly:orch: changed E2 git-under-tent-f-followup-1aebb4: depends_on
 - 12-13 17:52 board-write by ly:orch: changed E2 git-under-tent-f-followup-1aebb4: triage_skip
 - 12-13 17:52 board-write by ly:orch: changed E2 git-under-tent-f-followup-1aebb4: depends_on
-- 12-13 16:19 board-write by ly:triage: changed E2 git-under-tent-f-followup-1aebb4: triage_skip, because E2 is due but rule 8 applies: its body makes it a task only once quarry tags the runner release, and no such tag exists
 
 ## burler-push-redirect-var-key
 
@@ -817,28 +816,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-13 16:38 landing by ly:DOBBY: sandbox-hub-writ-followup-f53f3c: landed as 7506da0d26eb
 - 12-13 16:38 board-write by operator: removed T4 sandbox-hub-writ-followup-f53f3c
-- 12-13 16:16 run-start by ly:DOBBY: started the run's first pass
-- 12-13 16:16 board-write by ly:orch: changed T4 sandbox-hub-writ-followup-f53f3c: released, status draft → none
-- 12-13 16:16 board-write by ly:orch: changed T4 sandbox-hub-writ-followup-f53f3c: profile none → light
-- 12-13 16:16 board-write by ly:orch: changed T4 sandbox-hub-writ-followup-f53f3c: handle E6 → T4, kind note → task, status none → draft
-
-## E4 loomyard-tenter-grants-lyt
-
-- 12-13 16:19 board-write by ly:triage: changed E4 loomyard-tenter-grants-lyt: triage_skip, because E4 is due but rule 8 applies: it waits on the operator-driven lyt trial and its change is hub policy needing operator approval
-- 12-13 16:16 board-write by ly:orch: changed E4 loomyard-tenter-grants-lyt: body, title; merged E3 sandbox-hub-writ-followup-5fdd82 into loomyard-tenter-grants-lyt
-
-## full-autonomy-orch-choice
-
-- 12-13 16:17 landing by ly:DOBBY: full-autonomy-orch-choice: landed as 16bb18d2fe48
-- 12-13 16:17 board-write by operator: removed T7 full-autonomy-orch-choice
-
-## E7 foreign-wait-origin-read
-
-- 12-13 16:14 board-write by ly:orch: removed E7 foreign-wait-origin-read
-
-## account-links-tent-guard
-
-- 12-13 16:05 landing by ly:DOBBY: account-links-tent-guard: landed as e524d51a757e
 
 ## Events with no entry
 
@@ -970,8 +947,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 16:41 board-write by operator: changed E3 triage-quiet-period: depends_on; removed T6 triage-lone-note-at-once
 - 12-13 16:39 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `triage-quiet-period`; notes gone: none, because E3 is alone in its group (enhancement, orch) and not marked due, so it waits for a later line; no board write was made.
 - 12-13 16:21 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
-- 12-13 16:20 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `git-under-tent-f-followup-1aebb4`, `autorun-files-read-only-policy`, `loomyard-tenter-grants-lyt`; notes waiting: none; notes gone: none, because All three due notes are not for now, so each got a triage_skip reason under rule 8 and no task was made; E2 and E5 wait on quarry and tenter releases not yet tagged, and E4 waits on the lyt trial and changes hub policy the operator approves. The E2 and E5 skips need clearing once their tags exist.
-- 12-13 16:16 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
-- 12-13 16:07 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
-- 12-13 16:05 board-write by operator: changed R2 area-trial-lyt: depends_on; removed T4 account-links-tent-guard
 
