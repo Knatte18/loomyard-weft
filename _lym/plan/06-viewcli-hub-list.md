@@ -8,7 +8,7 @@
 - `plan:internal/viewcli#TestListHubs` -> `func TestListHubs(t *testing.T)`
 
 **Uses:**
-- `plan:internal/hubgeom#PrimeOfHub`
+- `internal/hubgeom#PrimeOfHub`
 - `plan:internal/hubview#Hub`
 - `plan:internal/hubview#NewServer`
 - `internal/hubregistry#Records.Live`

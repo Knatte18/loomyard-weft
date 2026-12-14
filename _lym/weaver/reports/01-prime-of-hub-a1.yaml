@@ -1,0 +1,9 @@
+status: OK
+head_sha: 2e899978560f9f775874354769f3e1a6ff2b5634
+journal: |
+  PrimeOfHub now lives in internal/hubgeom/primeofhub.go, with its error texts unchanged.
+  internal/loomcli has its own primeOfHub, which takes a *lymcwd.Location and is unrelated.
+  The card gate ran tier0 only, so machinecli's and hubgeom's integration tests have not run.
+reads:
+  - path: internal/hubgeom/primeofhub.go
+    holds: "PrimeOfHub(hub string) (*lymcwd.Location, error), the resolver from a hub path to its prime"

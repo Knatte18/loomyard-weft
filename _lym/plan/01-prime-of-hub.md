@@ -1,7 +1,7 @@
 # Card 1 — prime-of-hub
 
 **Create:**
-- `plan:internal/hubgeom#PrimeOfHub` -> `func PrimeOfHub(hub string) (*lymcwd.Location, error)`
+- `internal/hubgeom#PrimeOfHub`
 
 **Edit:**
 - `internal/machinecli#hubSetupNeeds`
