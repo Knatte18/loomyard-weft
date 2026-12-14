@@ -7018,3 +7018,4 @@
 {"time":"2026-12-14T15:23:58.15269471Z","id":"42dd2305904ee128","machine":"neve","actor":"ly:orch","handle":"T4","slug":"user-note-only-when-actionable","kind":"board-write","what":"changed T4 user-note-only-when-actionable: released, status draft → none","why":""}
 {"time":"2026-12-14T15:23:58.854432271Z","id":"ba2702517219d1a6","machine":"neve","actor":"ly:DOBBY","slug":"user-note-only-when-actionable","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-14T15:32:35.528199478Z","id":"577d6eb317f39ed6","machine":"neve","actor":"ly:DOBBY","slug":"rust-gate-scope-narrowing","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-14T15:33:08.760220714Z","id":"844043493dd7f39e","machine":"neve","actor":"ly:DOBBY","slug":"hub-view-now","kind":"run-start","what":"started the run's first pass","why":""}

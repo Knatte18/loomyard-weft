@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T15:32:35Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T15:33:08Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## hub-view-now
+
+- 12-14 15:33 run-start by ly:DOBBY: started the run's first pass
 
 ## rust-gate-scope-narrowing
 
@@ -817,7 +821,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-13 16:17 landing by ly:DOBBY: full-autonomy-orch-choice: landed as 16bb18d2fe48
 - 12-13 16:17 board-write by operator: removed T7 full-autonomy-orch-choice
-- 12-13 15:32 run-start by ly:DOBBY: started the run's first pass
 
 ## E7 foreign-wait-origin-read
 
