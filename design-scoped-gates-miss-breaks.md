@@ -2,8 +2,6 @@
 
 `scoped-gates-miss-breaks` · Task · bug, enhancement, gate, webster, farm
 
-Depends on: [`farm-release-swap`](design-farm-release-swap.md)
-
 A green gate is read as the commit being sound while tests that judge the change never ran.
 The work is in the gate (`internal/gatecli`).
 
