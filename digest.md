@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T15:51:16Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T15:54:20Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## lym-farm-serve
+
+- 12-14 15:54 run-start by ly:DOBBY: started the run's first pass
+- 12-14 15:33 board-write by ly:orch: changed T2 lym-farm-serve: released, status draft → none
+- 12-14 15:33 board-write by ly:orch: changed T2 lym-farm-serve: depends_on
+- 12-14 15:33 board-write by ly:orch: created T2 lym-farm-serve (task)
 
 ## cmd-lym-tier1-memory
 
@@ -55,12 +62,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 11:49 board-write by ly:orch: changed T15 followup-slug-over-limit: released, status draft → none, because triage agent made it from notes followup-slug-over-limit; waits on open released tasks sharing its module labels
 - 12-14 11:49 board-write by ly:orch: changed T15 followup-slug-over-limit: depends_on
 - 12-14 11:48 board-write by ly:triage: changed T15 followup-slug-over-limit: handle B5 → T15, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: followup-slug-over-limit alone, since its fix is in the darn report stencil
-
-## T2 lym-farm-serve
-
-- 12-14 15:33 board-write by ly:orch: changed T2 lym-farm-serve: released, status draft → none
-- 12-14 15:33 board-write by ly:orch: changed T2 lym-farm-serve: depends_on
-- 12-14 15:33 board-write by ly:orch: created T2 lym-farm-serve (task)
 
 ## T10 farm-release-swap
 
