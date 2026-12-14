@@ -1,7 +1,29 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T12:25:42Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T12:32:02Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## farm-two-machine-builds
+
+- 12-14 12:32 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-14 12:25 board-write by ly:orch: changed T3 farm-two-machine-builds: released
+- 12-14 12:24 run-start by ly:DOBBY: started the run's first pass
+- 12-14 12:24 board-write by ly:orch: changed T3 farm-two-machine-builds: handle S1 → T3, kind note → task, recipe none → raddle, released
+- 12-14 12:24 landing by ly:DOBBY: farm-two-machine-builds: the motif run landed and left its entry a Sketch, which runs only once promoted; lym board get farm-two-machine-builds shows it
+- 12-14 12:24 board-write by operator: changed S1 farm-two-machine-builds: handle T10 → S1, kind task → note, labels, profile light → none, recipe motif → none, status running · Discussion-Bouncer → none
+- 12-14 12:24 board-write by operator: changed T10 farm-two-machine-builds: discussed, record_body_sha256
+- 12-14 12:24 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-14 12:24 settle by arbiter: driver restep at awaiting of Discussion-Bouncer: arbiter resume
+- 12-14 12:24 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-1
+- 12-14 12:24 settle by arbiter: circling accept: Discussion-Bouncer round 2
+- 12-14 11:42 run-start by ly:DOBBY: started the run's first pass
+- 12-14 11:41 run-start by ly:DOBBY: started the run's first pass
+- 12-14 11:32 board-write by ly:orch: changed T10 farm-two-machine-builds: body
+- 12-14 11:30 board-write by ly:orch: changed T10 farm-two-machine-builds: body, title
+- 12-14 11:19 board-write by ly:orch: changed T10 farm-two-machine-builds: released, status draft → none, because release-draft at full: motif task from note farm-two-machine-builds
+- 12-14 11:19 board-write by ly:orch: changed T10 farm-two-machine-builds: depends_on, because triage line: shares the gate label with lang-rust-row
+- 12-14 11:18 board-write by ly:triage: changed T10 farm-two-machine-builds: handle B1 → T10, kind note → task, profile none → light, recipe none → motif, status none → draft, because triage of B1 farm-two-machine-builds: a note whose work needs a Discussion before code (serve several farm builds or keep one shared build) becomes a motif task of its own
+- 12-14 11:18 board-write by ly:orch: created B1 farm-two-machine-builds (note)
 
 ## tent-git-grants-drop
 
@@ -21,27 +43,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 07:41 board-write by ly:orch: changed T7 tent-git-grants-drop: record_body_sha256; replaced the decision record of T7 tent-git-grants-drop
 - 12-13 20:02 board-write by ly:orch: changed T7 tent-git-grants-drop: body
 - 12-13 16:57 board-write by ly:orch: changed T7 tent-git-grants-drop: depends_on
-
-## T3 farm-two-machine-builds
-
-- 12-14 12:25 board-write by ly:orch: changed T3 farm-two-machine-builds: released
-- 12-14 12:24 run-start by ly:DOBBY: started the run's first pass
-- 12-14 12:24 board-write by ly:orch: changed T3 farm-two-machine-builds: handle S1 → T3, kind note → task, recipe none → raddle, released
-- 12-14 12:24 landing by ly:DOBBY: farm-two-machine-builds: the motif run landed and left its entry a Sketch, which runs only once promoted; lym board get farm-two-machine-builds shows it
-- 12-14 12:24 board-write by operator: changed S1 farm-two-machine-builds: handle T10 → S1, kind task → note, labels, profile light → none, recipe motif → none, status running · Discussion-Bouncer → none
-- 12-14 12:24 board-write by operator: changed T10 farm-two-machine-builds: discussed, record_body_sha256
-- 12-14 12:24 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-14 12:24 settle by arbiter: driver restep at awaiting of Discussion-Bouncer: arbiter resume
-- 12-14 12:24 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-1
-- 12-14 12:24 settle by arbiter: circling accept: Discussion-Bouncer round 2
-- 12-14 11:42 run-start by ly:DOBBY: started the run's first pass
-- 12-14 11:41 run-start by ly:DOBBY: started the run's first pass
-- 12-14 11:32 board-write by ly:orch: changed T10 farm-two-machine-builds: body
-- 12-14 11:30 board-write by ly:orch: changed T10 farm-two-machine-builds: body, title
-- 12-14 11:19 board-write by ly:orch: changed T10 farm-two-machine-builds: released, status draft → none, because release-draft at full: motif task from note farm-two-machine-builds
-- 12-14 11:19 board-write by ly:orch: changed T10 farm-two-machine-builds: depends_on, because triage line: shares the gate label with lang-rust-row
-- 12-14 11:18 board-write by ly:triage: changed T10 farm-two-machine-builds: handle B1 → T10, kind note → task, profile none → light, recipe none → motif, status none → draft, because triage of B1 farm-two-machine-builds: a note whose work needs a Discussion before code (serve several farm builds or keep one shared build) becomes a motif task of its own
-- 12-14 11:18 board-write by ly:orch: created B1 farm-two-machine-builds (note)
 
 ## fabric-pull-spins-after-rev-list
 
@@ -759,9 +760,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 13:13 settle by ly:AUTONOMY: started an answerer for question #7733 from ly:agents-never-write-autorun-files:darn, because the answerer-start row gives lym the start at the run's level
 - 12-13 13:11 run-start by ly:DOBBY: started the run's first pass
 - 12-13 13:10 run-start by ly:DOBBY: started the run's first pass
-- 12-13 12:26 board-write by ly:orch: changed T7 agents-never-write-autorun-files: released, status draft → none
-- 12-13 12:26 board-write by ly:orch: changed T7 agents-never-write-autorun-files: depends_on, handle E2 → T7, kind note → task, status none → draft
-- 12-13 12:26 board-write by ly:orch: changed E2 agents-never-write-autorun-files: profile none → light, recipe none → darn
 
 ## archive-tag-origin-expiry
 
@@ -831,12 +829,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## farm-socket-peer-checks
 
 - 12-13 13:02 landing by ly:DOBBY: farm-socket-peer-checks: landed as f30a9882e197
-- 12-13 12:28 settle by ly:AUTONOMY: relayed ly:orch's answer to question #7702 to ly:farm-socket-peer-checks:darn, because the orch answered the forward of the question
-- 12-13 12:27 settle by ly:orch: decision add: Do not render tier commands in the listener, because The entry asks to weigh the command check against the farm sandbox first. Rendering in the listener bounds nothing the sandbox does not: the peer's own tree's tests run any code there anyway.
-- 12-13 12:27 settle by ly:orch: decision add: Worktree check only for tented peers, placed by the strand broker, because The peer's cwd from SO_PEERCRED is the peer's own choice and proves nothing; the identity record bound to its pane is outside every tent. An untented process of the user can already do anything, so checking it bounds nothing.
-- 12-13 12:27 settle by ly:AUTONOMY: handed question #7702 on to ly:orch, because the answerer escalated: The question asks design choices the record leaves open, and the answerer is not allowed to record a decision. The decision record's Scope, Decisions, Constraints and Acceptance criteria sections are empty, and the support log says it "was written from the board entry, with no interview". The run has no plan. 1) Worktree check. The entry says "Read the peer by SO_PEERCRED and refuse a LeaseRequest whose worktree is not the peer's own". It does not say how to find the peer's own worktree. The strand-broker placement, the new reed dependencies in farmlisten, and leaving untented peers unchecked are all open. Exempting untented peers also narrows the entry's refusal. 2) Command rendering. The entry asks the run to "weigh what the command check bounds against the farm sandbox before taking it on". It asks for the weighing but does not say who settles the outcome or what it should be. Declining drops half of the entry's idea and of its title ("render its tier commands in the listener"), so it is a scope decision for the orch. The asker's alternative (decline both and only document the bound) would drop the whole idea.
-- 12-13 12:27 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-13 12:27 settle by ly:AUTONOMY: started an answerer for question #7702 from ly:farm-socket-peer-checks:darn, because the answerer-start row gives lym the start at the run's level
 
 ## E5 quarry-delta-git-frozen
 
@@ -963,5 +955,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 12:58 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-13 12:50 board-write by operator: changed T10 tented-reed-builders-unrouted: depends_on; removed T1 piecer-verdict-yaml-unread
 - 12-13 12:33 board-write by operator: changed B1 pusher-stall-stack-capture: depends_on; removed T11 pusher-hangs-after-wake
-- 12-13 12:26 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 
