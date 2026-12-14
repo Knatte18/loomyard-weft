@@ -9,7 +9,7 @@
      and {{.upkeep}} step 3, the upkeep fragment when there is an upkeep call and the no-upkeep fragment when there is none.
      {{.remove_notes}} is set where the settlement table's tidy-remove-note row gives lym the removal at the dobby's level,
      and blank where the agent lists such a note in its report.
-lym-stencil: sha256=9839109f515bca5e15a91d1edf5a51c4af95519ed7535bfae929ccb65283de41 build=ceefcc4c0279ed2458ae7ec94452fbae8bfa2f47 time=2026-12-07T10:31:31Z -->
+lym-stencil: sha256=5f9fd29ef41d65faed8d36f05049afa8ad7619517c71b5f5e17d7e0ccf92214b build=f903fedf904b9cb8ca3e9dcdd1b1a37e55e346ed time=2026-12-14T14:17:37Z -->
 
 # Board tidy
 
@@ -36,6 +36,7 @@ These tasks landed since the last tidy:
    Remove a note whose whole work a landed task's commit already did:
    `lym board remove '{"slug":"<slug>","why":"<why>"}'`, the why naming the commit.
    Remove only an entry of kind `note`: never a task, a project, a Sketch, a parked entry or one carrying `outsider_text`.
+   Never remove a recurring note, one carrying `recur`, either: no landing finishes its work, since it files a task each period.
    A note whose work is only partly done stays, and the report lists it.
 {{- end}}
 {{.upkeep}}
