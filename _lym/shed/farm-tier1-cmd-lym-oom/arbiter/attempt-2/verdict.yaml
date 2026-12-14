@@ -1,0 +1,20 @@
+verdict: resume
+reason: |-
+  The cause is `budget` at round 2, the hard cap. One BLOCKING finding is open: bounded-compile-not-cause-of-memory-kill (review F1).
+  The accept is closed and the extra round is open.
+  Round 2's review (written 15:06:51) says no commit in d9c0253a..HEAD carries the Root-Cause trailer that ruling arbiter-r1-4d1253 asks for.
+  The round-2 fixer then added commit 08b36acaa at 15:08:41, a new commit made with --allow-empty, not an amend.
+  Its body claims no memory bound. Its Root-Cause trailer names lym.test (3032-3055 MB) and the Go link process (646-659 MB),
+  with dotnet (176 MB) and csc (95-113 MB) as a small share. These figures match the kill-line figures that attempt 1 checked against the three farm gate logs.
+  So the fix in place appears to answer F1, but no review has seen it yet and the ledger still holds the finding open.
+  An accept over that open BLOCKING entry would be held.
+  One more round, in which the review checks 08b36acaa, should close the finding, so I granted the segment's extra round.
+  Ruling: the fixer's wording departs from the ruling's phrase "what passes 4096 MB". The departure is the correct reading of the ruling,
+  because 3032-3055 plus 646-659 MB comes to 3678-3714 MB, which by itself does not pass 4096 MB.
+  The ruling leaves the fixer no work, so I added no --in-scope.
+verbs:
+  - |-
+    lym loom circling continue farm-tier1-cmd-lym-oom --extra-round --why "Arbiter grants the segment's extra round: round 2's review (15:06) predates fixer commit 08b36acaa (15:08), which adds the Root-Cause trailer ruling arbiter-r1-4d1253 asks for, so F1 looks one review round short of closing. Ruling on F1: 08b36acaa's trailer meets arbiter-r1-4d1253; its wording, lym.test plus the Go link process as about 3.7 GB of the 4168-4209 MB tree that passed 4096 MB, is the correct reading of the ruling, since the two figures sum to 3678-3714 MB and do not pass 4096 MB by themselves; no further fixer work on F1."
+rulings:
+  - finding: F1
+    call: "Commit 08b36acaa's Root-Cause trailer meets ruling arbiter-r1-4d1253. It names lym.test (3032-3055 MB) plus the Go link process (646-659 MB) as about 3.7 GB of the 4168-4209 MB tree that passed 4096 MB. That is the correct reading of the ruling's phrase \"what passes 4096 MB\", since those two figures alone sum to 3678-3714 MB. F1 leaves no further fixer work."
