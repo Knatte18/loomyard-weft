@@ -1,0 +1,16 @@
+{
+  "slug": "burler-git-tag-list-mutating",
+  "handle": "T6",
+  "title": "Count a bare git tag list as list-only in Burler",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "68124b365faf88ab6935515b851afa28af6ccb89",
+  "landing_time": "2026-12-14T11:50:12Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
