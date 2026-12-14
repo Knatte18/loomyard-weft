@@ -1,0 +1,17 @@
+{
+  "slug": "kwinplace-untiled-window-covers",
+  "handle": "T6",
+  "title": "Count a tile taken when an untiled window covers it",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "0a6c3f1b0472f6eb61be14080f1ebe5fa775cca6",
+  "landing_time": "2026-12-14T15:27:53Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
