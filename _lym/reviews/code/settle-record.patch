@@ -1,0 +1,168 @@
+diff --git a/contracts/stencils/darn/darn-fragment-report.md b/contracts/stencils/darn/darn-fragment-report.md
+index 9f787d354..b8a725301 100644
+--- a/contracts/stencils/darn/darn-fragment-report.md
++++ b/contracts/stencils/darn/darn-fragment-report.md
+@@ -1,5 +1,5 @@
+ <!-- This is the darn writer's report passage, for a run whose darn.report_dir is set.
+-     internal/darnengine's DarnTable reads it for the writer's engine, fills report_dir, report_path and report_index,
++     internal/darnengine's DarnTable reads it for the writer's engine, fills report_dir, report_path, report_index and followup_slug,
+      and appends it to the writer prompt's Step 4 list; an empty darn.report_dir leaves it out. -->
+ 
+ ## The report this run commits
+@@ -13,7 +13,7 @@ The change description summarizes the report and names its path.
+ 
+ When the task carries the `research` type label, file one follow-up note on the board once the report is committed,
+ so its result reaches the operator instead of drowning among the run lines.
+-The note carries the type label `feature`, and its slug is this task's slug followed by `-decisions`,
++The note carries the type label `feature`, and its slug is `{{.followup_slug}}`, exactly as written here,
+ so a later spawn rewrites the same note.
+ Its body names the report's path and each of its findings that asks for a decision.
+ Make it wait on this task with `lym board set-deps`, so it waits until the report lands.
+diff --git a/internal/darnengine/doc.go b/internal/darnengine/doc.go
+index 2339f30e2..51b9b84a5 100644
+--- a/internal/darnengine/doc.go
++++ b/internal/darnengine/doc.go
+@@ -31,6 +31,9 @@
+ // With `darn.report_dir` set, the writer commits the task's report under it.
+ // When that directory's `README.md` defines a report preamble, the report opens with it.
+ // With the key set, the passage also has the writer of a task labelled `research` file one follow-up `feature` note.
++// Its slug is the task's slug then `-decisions`.
++// Where that passes the board's slug length, the task's slug is cut short,
++// and a hash of the full task slug goes before `-decisions`.
+ // The note names the report and its findings that ask for a decision, and waits on the task until it lands.
+ // The same passage has the writer run each trial program as the task's body says: by whom and from where.
+ // The body lifts only the standing rules it names.
+diff --git a/internal/darnengine/spec.go b/internal/darnengine/spec.go
+index 591b056a7..79d239f01 100644
+--- a/internal/darnengine/spec.go
++++ b/internal/darnengine/spec.go
+@@ -5,12 +5,16 @@
+ package darnengine
+ 
+ import (
++	"crypto/sha256"
++	"encoding/hex"
+ 	"fmt"
+ 	"path"
+ 	"strings"
+ 	"time"
++	"unicode/utf8"
+ 
+ 	"github.com/Knatte18/loomyard/internal/agentconfig"
++	"github.com/Knatte18/loomyard/internal/boardengine"
+ 	"github.com/Knatte18/loomyard/internal/friction"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/modelspec"
+@@ -52,6 +56,14 @@ func ConditionalPassageStencils() []string {
+ // An index that defines a report preamble has every report open with it.
+ const reportIndexName = "README.md"
+ 
++// The parts of the slug of a research task's follow-up note.
++const (
++	// followupNoteSuffix ends the slug.
++	followupNoteSuffix = "-decisions"
++	// followupNoteHashDigits is the count of hex digits of the task slug's SHA-256 a cut slug carries.
++	followupNoteHashDigits = 6
++)
++
+ // darnRole is the agent-name role the darn writer's spawn carries.
+ const darnRole = "darn"
+ 
+@@ -240,6 +252,7 @@ func makeChangeList(stencilsDir, engine string, gateFixed bool, subagentModel, m
+ // The passage leads with a blank line, so it follows the Step 4 list on that list's line,
+ // and it names `<reportDir>/<slug>.md` as the report's path when the task names none.
+ // When `<reportDir>/README.md` defines a report preamble, it has the report open with it, with an open status.
++// It names the slug of a research task's follow-up note, which the board accepts whatever the task slug's length.
+ // An empty reportDir returns "".
+ func reportPassage(stencilsDir, engine, reportDir, slug string) (string, error) {
+ 	if reportDir == "" {
+@@ -250,9 +263,10 @@ func reportPassage(stencilsDir, engine, reportDir, slug string) (string, error)
+ 		return "", err
+ 	}
+ 	filled, err := stencil.Fill(content, map[string]string{
+-		"report_dir":   reportDir,
+-		"report_path":  path.Join(reportDir, slug+".md"),
+-		"report_index": path.Join(reportDir, reportIndexName),
++		"report_dir":    reportDir,
++		"report_path":   path.Join(reportDir, slug+".md"),
++		"report_index":  path.Join(reportDir, reportIndexName),
++		"followup_slug": followupNoteSlug(slug),
+ 	})
+ 	if err != nil {
+ 		return "", fmt.Errorf("fill stencil %s: %w", reportStencil, err)
+@@ -260,6 +274,24 @@ func reportPassage(stencilsDir, engine, reportDir, slug string) (string, error)
+ 	return "\n\n" + strings.TrimSpace(string(filled)), nil
+ }
+ 
++// followupNoteSlug returns the slug of the follow-up note a research task with slug files.
++// It is slug then followupNoteSuffix when that fits the board's slug length.
++// Otherwise slug is cut at a rune boundary, with no trailing hyphen,
++// and a hash of the whole slug goes before the suffix, so two task slugs sharing their cut name two notes.
++// Every spawn of the task names the same note.
++func followupNoteSlug(slug string) string {
++	if len(slug)+len(followupNoteSuffix) <= boardengine.MaxSlugLength {
++		return slug + followupNoteSuffix
++	}
++	sum := sha256.Sum256([]byte(slug))
++	tail := "-" + hex.EncodeToString(sum[:])[:followupNoteHashDigits] + followupNoteSuffix
++	room := boardengine.MaxSlugLength - len(tail)
++	for room > 0 && !utf8.RuneStart(slug[room]) {
++		room--
++	}
++	return strings.TrimRight(slug[:room], "-") + tail
++}
++
+ // conditionalPassage returns the marker-free passage stencilsDir holds under name, led by a blank line, when on is set.
+ // It returns "" when on is unset, and reads nothing then.
+ // The leading blank line lets the passage follow the paragraph whose last line its marker ends.
+diff --git a/internal/darnengine/spec_test.go b/internal/darnengine/spec_test.go
+index e07ea39ef..83c8fc10e 100644
+--- a/internal/darnengine/spec_test.go
++++ b/internal/darnengine/spec_test.go
+@@ -109,6 +109,15 @@ const (
+ 	step4Marker = "## Step 4"
+ )
+ 
++// Two task slugs at the board's slug length that differ only past the cut for the follow-up note's slug.
++// That cut ends in a hyphen.
++// The note slug of the first follows them.
++const (
++	longSlug         = "measure-timing-per-package-of-ab"
++	siblingLongSlug  = "measure-timing-per-package-of-cd"
++	longSlugNoteSlug = "`measure-timing-254595-decisions`"
++)
++
+ // TestDarnSpec covers the table's lead and settings.
+ // It checks the rendered tokens for a first spawn, where the optional prior-work token renders to none.
+ // It also checks a spawn that carries prior work, a parent and a friction directory.
+@@ -158,10 +167,29 @@ func TestDarnSpec(t *testing.T) {
+ 			configure:      func(in *DarnInputs) {},
+ 			reportDir:      reportDir,
+ 			wantInPrompt:   func(in DarnInputs) []string { return nil },
+-			wantAfterStep4: []string{reportPath, reportIndex},
++			wantAfterStep4: []string{reportPath, reportIndex, "`fix-the-thing-decisions`"},
+ 			wantNone:       1,
+ 			wantNoParent:   true,
+ 		},
++		{
++			name:           "a slug at the board's limit has its follow-up note slug cut to fit and hashed, with no doubled hyphen",
++			configure:      func(in *DarnInputs) { in.Slug = longSlug },
++			reportDir:      reportDir,
++			wantInPrompt:   func(in DarnInputs) []string { return nil },
++			wantAfterStep4: []string{reportDir + "/" + longSlug + ".md", longSlugNoteSlug},
++			wantNone:       1,
++			wantNoParent:   true,
++		},
++		{
++			name:            "a slug sharing another's cut names its own follow-up note",
++			configure:       func(in *DarnInputs) { in.Slug = siblingLongSlug },
++			reportDir:       reportDir,
++			wantInPrompt:    func(in DarnInputs) []string { return nil },
++			wantAfterStep4:  []string{"`measure-timing-e18d8a-decisions`"},
++			wantNotInPrompt: []string{longSlugNoteSlug},
++			wantNone:        1,
++			wantNoParent:    true,
++		},
+ 		{
+ 			name:      "an ungated writer builds with no measuring call",
+ 			configure: func(in *DarnInputs) { in.MeasureCall = "" },
