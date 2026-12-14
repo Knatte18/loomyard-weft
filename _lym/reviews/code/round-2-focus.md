@@ -1,0 +1,8 @@
+---
+round: 2
+focus:
+  - "Every path that builds a board and returns a write report or a filing warning, including openHubBoard in internal/loomcli/raddlewiring.go (the Raddle-File filing through filedStepsWarning in internal/boardengine/raddlefile.go) and internal/boardcli/cli.go with lym board serve: does each set Config.GateCallRefused, and does the change description's claim about which writes warn, the tasks a split files among them, match the code?"
+  - "addedStepsWarnings and stepsWarning in internal/boardengine/outsidesteps.go: when a task's body is unchanged and only one of the two warning kinds (outside-run steps, refused gate call) newly applies, for example on a move off the hardener recipe, is that kind reported, and do the doc comments there say what the code does?"
+  - "refusedGateCallsWarning in internal/boardengine/outsidesteps.go: which words does it pass to the judge for a lym gate test call written in prose, in a fenced block with a trailing shell comment, with a backslash continuation, or ending in punctuation, and does a refused call stay silent or an allowed call warn in any of them? Do the tests cover the forms the code treats differently?"
+  - "Text that describes the steps warning: the `# Steps outside a run` section of internal/boardengine/doc.go, the warning-key paragraph in plugins/ly/skills/board/SKILL.md, the FileRaddle and filedStepsWarning comments in internal/boardengine/raddlefile.go, and the WriteReport.StepsWarning comment in internal/boardengine/siblings.go: does each match both warning kinds, the number of lines a task can get, and the ways forward each line names?"
+---
