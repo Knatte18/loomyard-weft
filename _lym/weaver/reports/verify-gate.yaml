@@ -1,0 +1,19 @@
+attempt: 1
+cap: 2
+command: lym gate test --wait --gate webster
+exit_code: 1
+failures:
+    - id: github.com/Knatte18/loomyard/cmd/lym.TestCLIForm_EveryCommand
+      kind: test
+      package: github.com/Knatte18/loomyard/cmd/lym
+      tail: 'cmd/lym/clitree_test.go:415: lym gate farm start: Long is 2106 bytes; the cap is 2000, so move the long page into the package doc'
+    - id: github.com/Knatte18/loomyard/internal/farmserve
+      kind: package
+      package: github.com/Knatte18/loomyard/internal/farmserve
+      tail: ""
+log_path: /home/knatte/Code/loomyard-LYMHUB/farm-release-swap/.lym/verify/verify-9.log
+hint:
+    - 03-farm-pin-and-records
+    - 04-farm-takes-pushed-release
+    - 05-farm-offers-release
+fixer: verify fixer

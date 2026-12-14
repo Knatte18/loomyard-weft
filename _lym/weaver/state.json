@@ -623,5 +623,26 @@
     "7": "6fa0cdd2debf9f4d6fe9a6b2234944b6ef37d6ea",
     "8": "44a5e188bd6e0e90875e1cee11d7dddf1a83fba5"
   },
-  "lastEnd": "44a5e188bd6e0e90875e1cee11d7dddf1a83fba5"
+  "lastEnd": "44a5e188bd6e0e90875e1cee11d7dddf1a83fba5",
+  "fixers": [
+    {
+      "number": 1,
+      "replyPath": "/home/knatte/Code/loomyard-LYMHUB/farm-release-swap/_lym/weaver/reports/fix-1.md",
+      "rung": 0,
+      "record": {
+        "strandGuid": "c2c51416031ec0fc2d792951821c76d9",
+        "sessionId": "2e1980e3-a77a-4e23-8bae-8b7dc0082806",
+        "engine": "claude",
+        "spawnedAt": "2026-12-14T19:46:18Z",
+        "shuttleRunDir": "/home/knatte/Code/loomyard-LYMHUB/farm-release-swap/.lym/shuttle/2f0a66a29d0cd7ffb37fda327679c7ca",
+        "eventsPath": "/home/knatte/Code/loomyard-LYMHUB/farm-release-swap/.lym/shuttle/2f0a66a29d0cd7ffb37fda327679c7ca/events.jsonl",
+        "eventsOffset": 2168,
+        "reportPath": "/home/knatte/Code/loomyard-LYMHUB/farm-release-swap/_lym/weaver/reports/verify-gate.yaml",
+        "replyPath": "/home/knatte/Code/loomyard-LYMHUB/farm-release-swap/_lym/weaver/reports/fix-1.md",
+        "status": "done"
+      },
+      "outcome": "done",
+      "findings": "Weaver hands this failure to a verify fixer, which fixes it and commits; Weaver then runs the verify again.\nVerify gate failed (evaluation 1; the session may be re-prompted 2 time(s)).\nFailing identities:\n- github.com/Knatte18/loomyard/cmd/lym.TestCLIForm_EveryCommand (test)\n    cmd/lym/clitree_test.go:415: lym gate farm start: Long is 2106 bytes; the cap is 2000, so move the long page into the package doc\n- github.com/Knatte18/loomyard/internal/farmserve (package)\nFull log: /home/knatte/Code/loomyard-LYMHUB/farm-release-swap/.lym/verify/verify-9.log\nCards whose commits touched a failing package: 03-farm-pin-and-records, 04-farm-takes-pushed-release, 05-farm-offers-release\n"
+    }
+  ]
 }
