@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T16:38:43Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T16:44:32Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## hub-view-actions
+
+- 12-14 16:44 run-start by ly:DOBBY: started the run's first pass
 
 ## lym-farm-serve
 
@@ -822,10 +826,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-13 16:58 landing by ly:DOBBY: cross-hub-depends-on: landed as 029e760bb15f
 - 12-13 16:46 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-13 16:41 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-13 16:41 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-13 16:41 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-13 16:41 settle by arbiter: circling continue: Code-Bouncer round 1, because F3 is settled by the board entry's Decision (operator, 2026-12-13), which asks that a hub on another machine is read from its Bolt repository's origin, fetched on the dobby's queue pass; the case can arise when an entry written on one machine is driven by a dobby on a machine whose hub registry lacks the named hub. Ruled in scope for the next round's fixer. F1, the round's only BLOCKING finding, is closed by the verifier.
 
 ## tent-git-writes-via-broker
 
@@ -846,10 +846,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 16:45 landing by ly:DOBBY: tent-git-writes-via-broker: the motif run landed and left its entry a Sketch, which runs only once promoted; lym board get tent-git-writes-via-broker shows it
 - 12-13 16:45 board-write by operator: changed S1 tent-git-writes-via-broker: handle T2 → S1, kind task → note, labels, recipe motif → none, status running · Discussion-Bouncer → none
 - 12-13 16:45 board-write by operator: changed T2 tent-git-writes-via-broker: discussed, record_body_sha256
-
-## triage-lone-note-at-once
-
-- 12-13 16:41 landing by ly:DOBBY: triage-lone-note-at-once: landed as 8f1c87456132
 
 ## Events with no entry
 
@@ -987,6 +983,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 16:57 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-13 16:54 board-write by operator: created T4 tent-git-host-runs (task); created T6 tent-git-shim-broker (task); created T7 tent-git-grants-drop (task)
 - 12-13 16:45 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
-- 12-13 16:41 board-write by operator: changed E3 triage-quiet-period: depends_on; removed T6 triage-lone-note-at-once
-- 12-13 16:39 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `triage-quiet-period`; notes gone: none, because E3 is alone in its group (enhancement, orch) and not marked due, so it waits for a later line; no board write was made.
 
