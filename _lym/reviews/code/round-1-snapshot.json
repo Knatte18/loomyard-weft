@@ -2,6 +2,7 @@
   "fix_scope": "source",
   "target_paths": null,
   "target_id": "fbf1ea98f7f4fbc8c0521a73289aa435a44e9d1c",
+  "post_fix_target_id": "2f4fb1e8d0c04b9be5897ee02363f5157000c3fa",
   "added_decisions": [
     {
       "title": "This part makes the strand-broker pattern change for fabric-merge",

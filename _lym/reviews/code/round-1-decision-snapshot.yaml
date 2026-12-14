@@ -1,0 +1,6 @@
+titles:
+    - This part makes the strand-broker pattern change for fabric-merge
+    - Wrapped host-git runs stay under the freeze
+    - ResetMoving takes its floor from the caller
+    - The host runner logs each operation
+    - Host git writes no reflog and follows no planted link
