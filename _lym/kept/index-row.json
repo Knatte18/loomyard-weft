@@ -1,0 +1,17 @@
+{
+  "slug": "tent-git-grants-drop",
+  "handle": "T7",
+  "title": "Drop the tent's code-store write grants and refuse a tent that can still write it",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "38da69d6aaea2344b2566c784d6aaaf3d000f172",
+  "landing_time": "2026-12-14T12:38:40Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
