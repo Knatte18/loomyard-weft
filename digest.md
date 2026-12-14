@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T11:46:51Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T11:46:53Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T3 fork-audit-git-dir-probe
@@ -756,10 +756,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-13 12:07 board-write by ly:orch: removed F1 whole-lym-in-tent
 - 12-13 12:06 board-write by ly:orch: created F1 whole-lym-in-tent (note)
-
-## getting-started-setup-gaps
-
-- 12-13 11:46 landing by ly:DOBBY: getting-started-setup-gaps: landed as 0f9ea6f2988b
 
 ## Events with no entry
 
