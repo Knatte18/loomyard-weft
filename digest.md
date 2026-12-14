@@ -1,7 +1,25 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T12:04:13Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T12:06:24Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## machine-setup-helper
+
+- 12-14 12:06 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-14 12:01 run-start by ly:DOBBY: started the run's first pass
+- 12-14 12:01 board-write by ly:orch: changed T2 machine-setup-helper: handle S1 → T2, kind note → task, recipe none → raddle, released
+- 12-14 12:01 landing by ly:DOBBY: machine-setup-helper: the motif run landed and left its entry a Sketch, which runs only once promoted; lym board get machine-setup-helper shows it
+- 12-14 12:00 board-write by operator: changed S1 machine-setup-helper: handle T8 → S1, kind task → note, labels, profile light → none, recipe motif → none, status running · Discussion-Bouncer → none
+- 12-14 12:00 board-write by operator: changed T8 machine-setup-helper: discussed, record_body_sha256
+- 12-14 12:00 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-14 12:00 settle by arbiter: driver restep at awaiting of Discussion-Bouncer: arbiter resume
+- 12-14 12:00 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-1
+- 12-14 12:00 settle by arbiter: circling accept: Discussion-Bouncer round 2, because Hard cap at round 2 with no BLOCKING open and live gate green. Open design-wrong F1 (apt cargo hides rustup; piped installers exit 0 on failed download) and F2 (no-route programs read present) are answered by the round-2 fix now in the decision record: rust row leads with rustup and bin_dir .cargo/bin, rustfmt probe, bash -o pipefail -c, PATH led by earlier bin_dirs, requires fact plus bound for no-route entries, matching acceptance rows. F3 (LOW) fixed by the toolfloor doc.go cite.
+- 12-14 11:25 run-start by ly:DOBBY: started the run's first pass
+- 12-14 11:05 board-write by ly:orch: changed T8 machine-setup-helper: released, status draft → none, because release-draft at full: motif task from note machine-setup-helper
+- 12-14 11:05 board-write by ly:orch: changed T8 machine-setup-helper: depends_on, because triage line: shares the cli label
+- 12-14 11:05 board-write by ly:triage: changed T8 machine-setup-helper: handle E5 → T8, kind note → task, profile none → light, recipe none → motif, status none → draft, because Triage of note E5 (machine-setup-helper): a note whose work needs a Discussion before any code becomes a motif task of its own; how the verb installs, and what it runs on the operator behalf, is undecided.
+- 12-14 11:04 board-write by ly:orch: created E5 machine-setup-helper (note)
 
 ## E3 rust-gate-plan-glyphs
 
@@ -26,23 +44,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## F1 tent-records-git-via-broker
 
 - 12-14 12:01 board-write by ly:orch: changed F1 tent-records-git-via-broker: depends_on
-
-## machine-setup-helper
-
-- 12-14 12:01 run-start by ly:DOBBY: started the run's first pass
-- 12-14 12:01 board-write by ly:orch: changed T2 machine-setup-helper: handle S1 → T2, kind note → task, recipe none → raddle, released
-- 12-14 12:01 landing by ly:DOBBY: machine-setup-helper: the motif run landed and left its entry a Sketch, which runs only once promoted; lym board get machine-setup-helper shows it
-- 12-14 12:00 board-write by operator: changed S1 machine-setup-helper: handle T8 → S1, kind task → note, labels, profile light → none, recipe motif → none, status running · Discussion-Bouncer → none
-- 12-14 12:00 board-write by operator: changed T8 machine-setup-helper: discussed, record_body_sha256
-- 12-14 12:00 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-14 12:00 settle by arbiter: driver restep at awaiting of Discussion-Bouncer: arbiter resume
-- 12-14 12:00 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-1
-- 12-14 12:00 settle by arbiter: circling accept: Discussion-Bouncer round 2, because Hard cap at round 2 with no BLOCKING open and live gate green. Open design-wrong F1 (apt cargo hides rustup; piped installers exit 0 on failed download) and F2 (no-route programs read present) are answered by the round-2 fix now in the decision record: rust row leads with rustup and bin_dir .cargo/bin, rustfmt probe, bash -o pipefail -c, PATH led by earlier bin_dirs, requires fact plus bound for no-route entries, matching acceptance rows. F3 (LOW) fixed by the toolfloor doc.go cite.
-- 12-14 11:25 run-start by ly:DOBBY: started the run's first pass
-- 12-14 11:05 board-write by ly:orch: changed T8 machine-setup-helper: released, status draft → none, because release-draft at full: motif task from note machine-setup-helper
-- 12-14 11:05 board-write by ly:orch: changed T8 machine-setup-helper: depends_on, because triage line: shares the cli label
-- 12-14 11:05 board-write by ly:triage: changed T8 machine-setup-helper: handle E5 → T8, kind note → task, profile none → light, recipe none → motif, status none → draft, because Triage of note E5 (machine-setup-helper): a note whose work needs a Discussion before any code becomes a motif task of its own; how the verb installs, and what it runs on the operator behalf, is undecided.
-- 12-14 11:04 board-write by ly:orch: created E5 machine-setup-helper (note)
 
 ## fabric-pull-spins-after-rev-list
 
