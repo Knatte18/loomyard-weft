@@ -93,7 +93,7 @@ Owner `neve`
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| B1 |  | **Send an intake-filed note to triage after the quiet period**<br>• A note the intake agent filed waited past triage_quiet_min with no line | [`triage-intake-note-quiet`](design-triage-intake-note-quiet.md) |  | 4m<br>4m | board, orch |
+| B1 |  | **Send an intake-filed note to triage after the quiet period**<br>• A note the intake agent filed waited past triage_quiet_min with no line | [`triage-intake-note-quiet`](design-triage-intake-note-quiet.md) |  | 5m<br>5m | board, orch |
 
 ### Enhancements (3)
 
