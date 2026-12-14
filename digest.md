@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T07:21:11Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T07:21:21Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## sampler-start-at-once
 
+- 12-14 07:21 settle by ly:orch: decision add: No test seam: the fix is stencil prose only, because A test of the stencil's wording would pin prompt prose, which tests here never do.
 - 12-14 07:21 settle by ly:AUTONOMY: handed question #7914 on to ly:orch, because the answerer escalated: The question asks for a record the answerer may not make and the run's records do not state. `darn` wants a parent decision under a title opening "No test seam", which lifts the red-first gate. Neither the board entry nor the decision record says the bug has no test seam, and the record has no `Added after Discussion` entry. The only related line is the entry's "Update any test or doc that quotes the old start text." Granting it would be a grant the record does not state, and the gate takes that entry from the parent only (`contracts/specs/loom-discussion-spec.md`, lines 145-146). The orch decides. What I checked, for the decision: - The entry is labelled `bug`. - The branch's diff from 5ecc9571d changes only `contracts/stencils/sampler/sampler-template-agent.md` (Start and Working) and comment lines in `internal/samplerengine/doc.go`, so `darn`'s "no Go behaviour changes" holds. - I did not verify `darn`'s claim that the repository's testing rules forbid a test on the stencil's wording.
 - 12-14 07:21 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-14 07:21 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
