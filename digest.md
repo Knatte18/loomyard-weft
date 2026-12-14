@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T19:46:26Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T19:46:59Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## U1 release-trust-hand-steps
@@ -690,19 +690,15 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-13 19:59 landing by ly:DOBBY: triage-agent-bundle-title: landed as 3b248e465131
 - 12-13 19:59 board-write by operator: removed T13 triage-agent-bundle-title
-- 12-13 19:46 run-start by ly:DOBBY: started the run's first pass
 
 ## E2 board-page-farm-state
 
 - 12-13 19:52 board-write by ly:orch: changed E2 board-page-farm-state: body, depends_on, title
 - 12-13 19:51 board-write by ly:orch: created E2 board-page-farm-state (note)
 
-## harness-gap-survey
-
-- 12-13 19:46 landing by ly:DOBBY: harness-gap-survey: landed as 00a3da6d1988
-
 ## Events with no entry
 
+- 12-14 19:46 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-14 19:38 board-write by operator: changed T1 tenting-na-without-landlock: depends_on; changed T11 hub-view-runs: depends_on; changed T5 dev-lym-static-farm: depends_on; changed T3 farm-git-off-tenter-freeze: depends_on; removed T7 hub-view-actions
 - 12-14 19:35 settle by ly:triage: the triage agent settled its line: tasks made: `farm-git-off-tenter-freeze` (`farm-git-off-tenter-freeze`); notes skipped: none; notes waiting: none; notes gone: none, because B1 is alone in its group, so it became the draft darn task farm-git-off-tenter-freeze with profile light; no depends_on set and nothing released.
 - 12-14 19:35 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
@@ -815,5 +811,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 06:54 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-13 20:00 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-13 19:57 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `hub-view-farm-state`; notes gone: none, because hub-view-farm-state carries depends_on (farm-throttle-switch, gui-sketches), so it joins no group; no task was made and nothing on the board changed.
-- 12-13 19:46 board-write by operator: changed F1 harness-gap-survey-decisions: depends_on; removed T1 harness-gap-survey
 
