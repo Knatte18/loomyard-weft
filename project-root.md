@@ -20,7 +20,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | T9 | **Let the dobby file a recurring task each period**<br>• Support only, no recurring task filed | [`dobby-recurring-tasks`](design-dobby-recurring-tasks.md) | darn · light | Code-Burler-Fix | neve | `A [1]` | 2h<br>1h | dobby, board |
 | T12 | **Card, targeted and farm gates pass while tests that judge the change never run** | [`scoped-gates-miss-breaks`](design-scoped-gates-miss-breaks.md) | darn · solid | Darn-Write | neve | `B [2]` | 2h<br>1m | gate, webster, farm |
 | T13 | **Farm tier1 gate kills the cmd/lym test binary at the memory limit** | [`farm-tier1-cmd-lym-oom`](design-farm-tier1-cmd-lym-oom.md) | darn · light | Darn-Write | neve | `A [1]` | 2h<br>1m | farm, gate, dotnet |
-| T15 | **Prescribed research follow-up slug exceeds the board's 32-character limit** | [`followup-slug-over-limit`](design-followup-slug-over-limit.md) | darn · light | starting · Worktree-Create | neve |  | 2h<br>1m | darn, stencil, board |
+| T15 | **Prescribed research follow-up slug exceeds the board's 32-character limit** | [`followup-slug-over-limit`](design-followup-slug-over-limit.md) | darn · light | starting · Open-Window | neve |  | 2h<br>1m | darn, stencil, board |
 
 ## Layer A (3)
 
