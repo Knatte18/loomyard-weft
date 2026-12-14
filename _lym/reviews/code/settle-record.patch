@@ -1,0 +1,112 @@
+diff --git a/internal/burlerengine/cluster.go b/internal/burlerengine/cluster.go
+index cec09640f..95c8e823f 100644
+--- a/internal/burlerengine/cluster.go
++++ b/internal/burlerengine/cluster.go
+@@ -329,7 +329,7 @@ func (repos *forkRepositories) gitInvocationMutates(invocation gitInvocation) (p
+ 	case "remote":
+ 		repos.recordRemote(invocation)
+ 	case "tag":
+-		if gitTagListsOnly(invocation.args) {
++		if gitTagListsOnly(invocation.args, invocation.splitting) {
+ 			return "", ""
+ 		}
+ 	case "branch":
+@@ -672,32 +672,45 @@ func gitOperands(args []string, valuedOptions map[string]bool) []string {
+ }
+ 
+ // gitTagListsOnly reports whether args, the words after git tag, only list tags.
+-// A bare git tag lists tags;
+-// otherwise a list-mode option must stand before any -- with no tag-writing option beside it.
++// A tag-writing option never only lists.
++// Git lists tags when no operand names a tag, as in git tag --sort=-v:refname,
++// and a list-mode option standing before any -- turns every operand into a pattern.
+ // A long option counts in its --name=value form too, and -n also with its line count attached, as in -n5.
+ // Any other short-option cluster, such as -ln, is not parsed and keeps the command mutating.
+-func gitTagListsOnly(args []string) bool {
+-	if len(args) == 0 {
+-		return true
++// splitting holds the words the shell may split.
++// Such a word keeps the command mutating unless a list-mode option stands before it or in it.
++func gitTagListsOnly(args []string, splitting splittingWords) bool {
++	// Ahead of the list-mode option, a word the shell drops can leave a valued option to take that option as its value.
++	if listAt := slices.IndexFunc(args, isGitTagListOption); listAt > 0 && slices.ContainsFunc(args[:listAt], splitting.includes) {
++		return false
+ 	}
+-	listMode := false
++	// A word the shell splits may add an operand, even when it reads as an option or an option's value.
++	listMode, hasOperand := false, slices.ContainsFunc(args, splitting.includes)
+ 	for i := 0; i < len(args); i++ {
+ 		arg := args[i]
+ 		name, _, _ := strings.Cut(arg, "=")
+ 		switch {
+ 		case arg == "--":
+-			return listMode
++			return listMode || !hasOperand && i == len(args)-1
+ 		case gitTagWritingOptions[name]:
+ 			return false
+-		case gitTagListOptions[name] || isGitTagLineCount(arg):
++		case isGitTagListOption(arg):
+ 			listMode = true
+ 		case gitTagValuedListOptions[arg]:
+ 			i++
+ 		case len(arg) > 2 && arg[0] == '-' && arg[1] != '-':
+ 			return false
++		case !strings.HasPrefix(arg, "-"):
++			hasOperand = true
+ 		}
+ 	}
+-	return listMode
++	return listMode || !hasOperand
++}
++
++// isGitTagListOption reports whether word is a git tag option that puts it in list mode.
++func isGitTagListOption(word string) bool {
++	name, _, _ := strings.Cut(word, "=")
++	return gitTagListOptions[name] || isGitTagLineCount(word)
+ }
+ 
+ // isGitTagLineCount reports whether word is git tag's -n option with its line count attached, as in -n5.
+diff --git a/internal/burlerengine/cluster_test.go b/internal/burlerengine/cluster_test.go
+index f27659e80..b4606079e 100644
+--- a/internal/burlerengine/cluster_test.go
++++ b/internal/burlerengine/cluster_test.go
+@@ -461,6 +461,12 @@ func TestFirstMutatingGitCommand(t *testing.T) {
+ 		{"tag --list after a double dash is an operand", "git tag v1 -- --list", true},
+ 		{"tag --list as a message value", "git tag -m --list v1", true},
+ 		{"tag short-option cluster", "git tag -ln v1", true},
++		{"tag with a sort option and a tag name", "git tag --sort=-v:refname v1", true},
++		{"tag name after a bare double dash", "git tag -- v1", true},
++		{"tag sort value the shell splits may add a tag name", `X="a v9"; git tag --sort=$X`, true},
++		{"tag format value the shell splits may add a tag name", "git tag --format $(pwd)", true},
++		{"tag word the shell splits before a double dash", "git tag --sort=$X --", true},
++		{"tag word the shell may drop before a list option", "git tag --format $ZZ -l v9", true},
+ 		{"branch", "git branch -d old", true},
+ 		{"branch create", "git branch new", true},
+ 		{"branch force delete", "git branch -D old", true},
+@@ -523,6 +529,10 @@ func TestFirstMutatingGitCommand(t *testing.T) {
+ 		{"tag --sort value starting with a dash is not mutating", "git tag -l --sort -version:refname", false},
+ 		{"tag --format value starting with a dash is not mutating", "git tag -l --format -version:refname", false},
+ 		{"tag list option before a double dash is not mutating", "git tag -l -- v1", false},
++		{"tag -l with a pattern the shell splits is not mutating", "git tag -l $X", false},
++		{"tag --sort in the = form with no operand is not mutating", "git tag --sort=-v:refname", false},
++		{"tag --sort with a separate value and no operand is not mutating", "git tag --sort -v:refname", false},
++		{"tag --format with no operand is not mutating", "git tag --format='%(refname:short)'", false},
+ 		{"bare git branch is not mutating", "git branch", false},
+ 		{"branch -a is not mutating", "git branch -a", false},
+ 		{"branch -r is not mutating", "git branch -r", false},
+diff --git a/internal/burlerengine/doc.go b/internal/burlerengine/doc.go
+index 1645e5cdf..d847e17e1 100644
+--- a/internal/burlerengine/doc.go
++++ b/internal/burlerengine/doc.go
+@@ -276,7 +276,10 @@
+ //
+ // A Bash command is git-mutating when the subcommand word of one of its git invocations mutates.
+ // A mutating verb named as an argument passes, and so does a -h or --help request.
+-// Bare or list-mode `git tag` and read-only `git branch` forms pass too.
++// A `git tag` that names no tag or runs in list mode passes too.
++// A tag-writing option or an unparsed short-option cluster, such as -ln, keeps it mutating.
++// So does a word the shell may split, unless a list-mode option stands before it or in it.
++// So do read-only `git branch` forms.
+ // A mutating invocation also passes inside a repository the fork created by git init, git clone or git worktree add.
+ // So a fork may experiment on a throwaway repository under `.scratch`.
+ // A directory may name a shell variable that the same command set earlier in a segment of NAME=value words.
