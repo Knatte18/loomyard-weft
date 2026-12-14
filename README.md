@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-14 15:23 UTC; every age below is as of then.
+Rendered 2026-12-14 15:24 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -58,11 +58,17 @@ Owner `neve`
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T2 | **Hub view frame: lym view server, trust boundary, hubs and layouts** | [`hub-view-frame`](design-hub-view-frame.md)<br>[Sketch](decision-hub-view-frame.md) | arras · solid | Describe | neve | `B [2]` | 1h<br>1h | config, cwd, heddle, docs |
 | T5 | **Sign a release at a production deploy and install a verified release on a receiving machine** | [`release-sign-install`](design-release-sign-install.md)<br>[Sketch](decision-release-sign-install.md) | arras · solid | Code-Burler-Fix | neve | `A [1]` | 2h<br>2h | deploy, farm, gate, cwd, cli, quarry |
-| T6 | **Count a tile taken when an untiled window covers it** | [`kwinplace-untiled-window-covers`](design-kwinplace-untiled-window-covers.md) | darn · light | Code-Burler-Fix | neve | `A [1]` | 30m<br>29m | termwindow |
+| T6 | **Count a tile taken when an untiled window covers it** | [`kwinplace-untiled-window-covers`](design-kwinplace-untiled-window-covers.md) | darn · light | Code-Bouncer | neve | `A [1]` | 30m<br>29m | termwindow |
 | T15 | **Prescribed research follow-up slug exceeds the board's 32-character limit** | [`followup-slug-over-limit`](design-followup-slug-over-limit.md) | darn · light | landing · Finalize | neve | `B [2]` | 3h<br>1h | darn, stencil, board |
 | T16 | **Entry scoping accepts a whole-tree tier2 call that the gate refuses a run agent** | [`scoping-whole-tree-tier2`](design-scoping-whole-tree-tier2.md) | darn · light | landing · Finalize | neve | `B [2]` | 3h<br>1h | board, gate, darn |
-| T17 | **Review round asks for a build that a later decision ruling rejected** | [`review-misses-later-ruling`](design-review-misses-later-ruling.md) | darn · light | Describe | neve | `B [2]` | 3h<br>3h | burler, loom |
+| T17 | **Review round asks for a build that a later decision ruling rejected** | [`review-misses-later-ruling`](design-review-misses-later-ruling.md) | darn · light | landing · Finalize | neve | `B [2]` | 3h<br>3h | burler, loom |
 | T19 | **Bring the cmd/lym tier1 test binary under the farm memory limit** | [`cmd-lym-tier1-memory`](design-cmd-lym-tier1-memory.md) | darn · light | Darn-Write | neve | `B [2]` | 1h<br>1h | gate, farm |
+
+### Ready (1)
+
+| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T4 | **File a user note only for a step the operator can take now** | [`user-note-only-when-actionable`](design-user-note-only-when-actionable.md) | darn · speed |  | 1 |  | 0m<br>0m | heddle, board |
 
 ### Layer A (3)
 
@@ -90,12 +96,6 @@ Owner `neve`
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T18 | **Hub view Board and Cost layouts, retiring the board server** | [`hub-view-board-cost`](design-hub-view-board-cost.md)<br>[Sketch](decision-hub-view-board-cost.md) | arras · solid | T11 |  |  | 1h<br>1h | board, report, process, config, docs, pattern |
-
-### Draft (1)
-
-| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | `draft` **File a user note only for a step the operator can take now** | [`user-note-only-when-actionable`](design-user-note-only-when-actionable.md) | darn · speed |  |  |  | 0m<br>0m | heddle, board |
 
 ### Research (1)
 
