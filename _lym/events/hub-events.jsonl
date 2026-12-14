@@ -7106,3 +7106,4 @@
 {"time":"2026-12-14T16:53:04.852110563Z","id":"8d3a37c178a6bae9","machine":"neve","actor":"ly:DOBBY","slug":"rust-gate-plan-glyphs","kind":"landing","what":"rust-gate-plan-glyphs: landed as 0a5fbb8bc669","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
 {"time":"2026-12-14T16:54:48.058295778Z","id":"4f128117bd297017","machine":"neve","actor":"ly:board-tidy","handle":"F4","slug":"lym-peer-mesh","kind":"board-write","what":"changed F4 lym-peer-mesh: body","why":""}
 {"time":"2026-12-14T16:55:19.69322824Z","id":"f82a16c1e85259ba","machine":"neve","actor":"ly:AUTONOMY","kind":"settle","what":"mailed ly:orch the notice item with its info instruction","why":"the info verdict of the item's row","class":"lym-settle"}
+{"time":"2026-12-14T16:55:56.164573167Z","id":"37547458dd4c573e","machine":"neve","actor":"ly:orch","handle":"T10","slug":"farm-release-swap","kind":"board-write","what":"changed T10 farm-release-swap: body","why":""}
