@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T13:58:48Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T13:58:49Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T4 tent-mail-to-own-orch
@@ -838,6 +838,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-14 13:58 settle by ly:triage: the triage agent settled its line: tasks made: `rust-gate-plan-glyphs` (`rust-gate-plan-glyphs`), `tent-mail-to-own-orch` (`tent-mail-to-own-orch`); notes skipped: none; notes waiting: none; notes gone: none, because B1 is a single creel bug with its design stated, so it became a draft darn task with profile light; E3 is no longer a note, since it is already the task rust-gate-plan-glyphs, so nothing was written for it.
 - 12-14 13:58 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 - 12-14 13:45 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-14 13:30 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
