@@ -3,8 +3,9 @@
 The important events of the 24 hours up to 2026-12-14T13:15:26Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## release-sign-install
+## T5 release-sign-install
 
+- 12-14 13:15 board-write by operator: replaced the decision record of T5 release-sign-install
 - 12-14 13:15 settle by ly:orch: decision add: D2's container check runs off the run, because Plan-Burler-Fix F3: a card the implementer cannot carry out on Neve stalls the run; installing a container tool widens what the machine runs and is the operator's call.
 - 12-14 13:15 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-14 12:47 run-start by ly:DOBBY: started the run's first pass
