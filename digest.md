@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T11:49:27Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T11:49:29Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T17 review-misses-later-ruling
 
+- 12-14 11:49 board-write by ly:orch: changed T17 review-misses-later-ruling: released, status draft → none, because triage agent made it from note review-misses-later-ruling; waits on the open burler and loom tasks
 - 12-14 11:49 board-write by ly:orch: changed T17 review-misses-later-ruling: depends_on
 - 12-14 11:48 board-write by ly:triage: changed T17 review-misses-later-ruling: handle B6 → T17, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: B6 is the only note of the triage line; one note becomes one darn task with profile light
 
