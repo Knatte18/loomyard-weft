@@ -2,8 +2,6 @@
 
 `farm-tier1-cmd-lym-oom` · Task · bug, farm, gate, dotnet
 
-Depends on: [`farm-release-swap`](design-farm-release-swap.md), [`scoped-gates-miss-breaks`](design-scoped-gates-miss-breaks.md)
-
 Imported from [issue #457](https://github.com/Knatte18/loomyard/issues/457).
 
 **What happened.** "The tier1 gate on the farm twice killed the `cmd/lym` test binary at the 4096 MB memory limit while the C# fixture compile ran."

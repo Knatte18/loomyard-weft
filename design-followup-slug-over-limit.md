@@ -2,8 +2,6 @@
 
 `followup-slug-over-limit` · Task · bug, darn, stencil, board
 
-Depends on: [`dobby-recurring-tasks`](design-dobby-recurring-tasks.md), [`dependency-await-board-lock`](design-dependency-await-board-lock.md)
-
 Imported from [issue #456](https://github.com/Knatte18/loomyard/issues/456).
 
 **What happened.** "The research follow-up note's prescribed slug, the task slug with `-decisions`, is 35 characters and the board refuses slugs over 32", so the agent filed the note under a slug of its own choosing.

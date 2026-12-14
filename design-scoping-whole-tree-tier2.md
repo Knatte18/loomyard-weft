@@ -2,7 +2,7 @@
 
 `scoping-whole-tree-tier2` · Task · enhancement, board, gate, darn
 
-Depends on: [`dobby-recurring-tasks`](design-dobby-recurring-tasks.md), [`farm-release-swap`](design-farm-release-swap.md), [`dependency-await-board-lock`](design-dependency-await-board-lock.md), [`scoped-gates-miss-breaks`](design-scoped-gates-miss-breaks.md), [`farm-tier1-cmd-lym-oom`](design-farm-tier1-cmd-lym-oom.md), [`followup-slug-over-limit`](design-followup-slug-over-limit.md)
+Depends on: [`scoped-gates-miss-breaks`](design-scoped-gates-miss-breaks.md)
 
 Imported from [issue #455](https://github.com/Knatte18/loomyard/issues/455).
 
