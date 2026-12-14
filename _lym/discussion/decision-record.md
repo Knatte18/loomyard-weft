@@ -1,0 +1,53 @@
+## Goal
+
+```markdown
+## What happens
+
+`lym fabric pull` in the loomyard prime runs for minutes at one full CPU core, while a plain `git fetch` of the same warp and weft takes about 2 s.
+A run stopped by `timeout 90` had used 66 s user and 27 s sys and had not finished.
+On osl46, where Cortex XDR scans every file opened, getting and deploying lym took about 30 minutes (operator, 2026-12-14).
+
+## Trace
+
+`lym fabric pull -vv` spawns 22 `merge-base` calls in the warp, then `config`, `remote` and `fetch` twice in `_bolt`, then two `rev-list` calls in `_bolt`.
+After the second `rev-list` no git process is spawned at all: lym computes in process.
+While it does, it holds `_bolt/.lym/locks/board.lock` and `loomyard-weft/.git/worktrees/_bolt/lym-push.lock`, so other lym verbs in the hub stall behind it.
+`/proc/<pid>/io` showed `rchar` 573 MB with `read_bytes` 45 MB, so it reads object data from the page cache over and over.
+
+## Cause
+
+`readEndedStep` in `internal/fabricengine/replay.go`, on its `FieldEndedHistory` read,
+calls `gitrepo.Repo.Log` with a `PathPrefix` on the ledger file:
+a go-git walk that decodes every commit on the Bolt's first-parent chain and diffs its trees in process,
+before the ended-set decision looks at the first commit.
+`internal/gitrepo/firstparentreads.go` already says that such a walk takes tens of seconds where git's takes a fraction of one.
+
+The board branch on origin is already folded by `fabric.bolt_squash` (on for this hub) to about 6,800 first-parent commits.
+The checkout on osl46 still held the unfolded chain of 44,353, being 854 commits behind origin,
+so the walk ran over the old history before its realign.
+Folding shortens the walk but does not bound it: the branch gains a commit per board write.
+
+## Fix
+
+- Read the ledger file's history with git's own path walk, `git log --first-parent --format=%H <tip> -- <file>`, not go-git.
+- Read it newest first and stop as soon as every slug asked about is decided, rather than reading the whole history up front.
+- Do not hold the board lock and the push lock across that read.
+
+## State when seen
+
+- loomyard warp at `64fee3ed7`, 65 commits behind origin.
+- `main-weft` 854 commits behind origin and 0 ahead.
+- lym binary built from `64fee3ed7`.
+```
+
+## Scope
+
+## Decisions
+
+## Constraints
+
+## Auto-mode assumptions
+
+## Open risks
+
+## Acceptance criteria
