@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T12:03:38Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T12:03:49Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E3 rust-gate-plan-glyphs
+
+- 12-14 12:03 board-write by ly:orch: created E3 rust-gate-plan-glyphs (note)
 
 ## T8 rust-gate-scope-narrowing
 
