@@ -1,0 +1,326 @@
+diff --git a/docs/overview.md b/docs/overview.md
+index d9ded996d..252837b50 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -789,10 +789,13 @@ User-facing modules each get one `lym <module>` namespace:
+   lym ships the policy for a task session as `internal/tenting/agentpolicy/grants.yaml`,
+   which a test holds to tenter's lym-agent test data at the tenter version `go.mod` requires;
+   this machine's paths fill the placeholders that policy declares:
+-  the worktree, its records worktree and the Bolt checkout, their git directories, the lym binary's directory,
++  the worktree, its records worktree and the Bolt checkout, their git directories,
++  the hub directory that holds those checkouts, granted `[read]` alone,
++  the lym binary's directory,
+   `git_shim_dir`, the lym binary's shim directory, granted `[read, exec]`,
+   and lym's temp root with creel's socket root and the session's own directory under it, which the session takes as `TMPDIR`.
+   That directory is swept once the session's run directory is gone, as when its worktree is torn down.
++  Through the hub directory's grant a session reads the prime's and every other worktree's files.
+   lym creates each of those temp directories, and the Bolt directories a policy names read-only, before the start.
+   Before a start it also makes the shim directory, holding one script `git` that runs that lym binary's `gitshim` verb,
+   and a tent writes nothing there.
+diff --git a/go.mod b/go.mod
+index 6e22c0842..71c98c12c 100644
+--- a/go.mod
++++ b/go.mod
+@@ -5,7 +5,7 @@ go 1.26
+ require (
+ 	github.com/BurntSushi/toml v1.6.0
+ 	github.com/Knatte18/quarry v0.7.0
+-	github.com/Knatte18/tenter v0.5.0
++	github.com/Knatte18/tenter v0.5.1
+ 	github.com/coder/websocket v1.8.15
+ 	github.com/fsnotify/fsnotify v1.9.0
+ 	github.com/go-git/go-billy/v5 v5.9.0
+diff --git a/go.sum b/go.sum
+index a601ad050..3ad7ec9fe 100644
+--- a/go.sum
++++ b/go.sum
+@@ -4,8 +4,8 @@ github.com/BurntSushi/toml v1.6.0 h1:dRaEfpa2VI55EwlIW72hMRHdWouJeRF7TPYhI+AUQjk
+ github.com/BurntSushi/toml v1.6.0/go.mod h1:ukJfTF/6rtPPRCnwkur4qwRxa8vTRFBF0uk2lLoLwho=
+ github.com/Knatte18/quarry v0.7.0 h1:PQHtM1UtcuB78iV65DPS7pUrFlNbX2mvwF28KxLdhMY=
+ github.com/Knatte18/quarry v0.7.0/go.mod h1:QnsFRrR13enh62fqZoZh7kuAmOtmMcHeqrZSHvVsbuA=
+-github.com/Knatte18/tenter v0.5.0 h1:+C0y+RiHw3TTGqYPytHmjiAyUM/JcfCHeNNQ8+zVerk=
+-github.com/Knatte18/tenter v0.5.0/go.mod h1:0umSKyZWi0qgZg8QeSHbAzSFagfnaA6rReVCnroMlBc=
++github.com/Knatte18/tenter v0.5.1 h1:GVKRyNZ+3pkOJ3Wi9e8qpikPukedGETcdIFrtLOl0b4=
++github.com/Knatte18/tenter v0.5.1/go.mod h1:0umSKyZWi0qgZg8QeSHbAzSFagfnaA6rReVCnroMlBc=
+ github.com/Microsoft/go-winio v0.5.2/go.mod h1:WpS1mjBmmwHBEWmogvA2mj8546UReBk4v8QkMxJ6pZY=
+ github.com/Microsoft/go-winio v0.6.2 h1:F2VQgta7ecxGYO8k3ZZz3RS8fVIXVxONVUPlNERoyfY=
+ github.com/Microsoft/go-winio v0.6.2/go.mod h1:yd8OoFMLzJbo9gZq8j5qaps8bJ9aShtEA8Ipt1oGCvU=
+diff --git a/internal/shuttleengine/doc.go b/internal/shuttleengine/doc.go
+index fd2239bb9..755acb6ab 100644
+--- a/internal/shuttleengine/doc.go
++++ b/internal/shuttleengine/doc.go
+@@ -53,6 +53,7 @@
+ // The paths a policy names by placeholder differ between machines.
+ // So each is passed by `--set` as the value of its placeholder, for the placeholders the policy declares alone:
+ // `worktree`, `records` (the records worktree paired with it) and `bolt`;
++// `hub_dir`, the hub directory that holds the Bolt checkout, the prime and every task worktree;
+ // `git_dir` and `records_git_dir`, the git directories of the worktree and the records worktree;
+ // `git_common_dir` and `bolt_git_common_dir`; `lym_bin_dir` and `tenter_bin_dir`, both the lym binary's directory;
+ // `git_shim_dir`, the directory holding the lym binary's `git` script;
+diff --git a/internal/tenting/agentpolicy/grants.yaml b/internal/tenting/agentpolicy/grants.yaml
+index bad3842f2..724f08bf5 100644
+--- a/internal/tenting/agentpolicy/grants.yaml
++++ b/internal/tenting/agentpolicy/grants.yaml
+@@ -13,6 +13,8 @@
+ #   included, and make an existing object id read as content it chose, which git outside every start then reads;
+ # - its whole account dir, whose links settings.json, plugins and CLAUDE.md it can repoint at files it wrote,
+ #   which a Claude Code started later on that account loads, outside a start too;
++# - every file under ${hub_dir}, the prime and other task worktrees included;
++#   the read_only and forbid entries keep their force under that read;
+ # - a .claude it creates in a worktree that has none at the start, which Claude Code started there later loads;
+ # - in a start without the landlock layer, every pseudo-terminal of the user on the host, through /dev/pts:
+ #   it reads what is typed there and writes to it;
+@@ -35,6 +37,8 @@ placeholders:
+   # a linked worktree's admin dir under its common dir's worktrees, or the common dir itself in a main checkout.
+   git_dir: {kind: dir}
+   records_git_dir: {kind: dir}
++  # The dir that holds the hub's prime, its Bolt worktree and every task worktree.
++  hub_dir: {kind: dir}
+   # The Claude Code account dir the session runs on, CLAUDE_CONFIG_DIR.
+   account_dir: {kind: dir}
+   # The dir lym runs from, and the dir lym finds tenter in on PATH.
+@@ -216,6 +220,11 @@ grants:
+     kind: path
+     path: ~/.claude/CLAUDE.md
+     access: [read]
++  # The whole hub, so Claude Code reads the settings it looks for anywhere in it, the main checkout's among them.
++  hub-dir:
++    kind: path
++    path: "${hub_dir}"
++    access: [read]
+   # lym's per-user config.
+   lym-config:
+     kind: path
+diff --git a/internal/tenting/agentpolicy_hub_linux_test.go b/internal/tenting/agentpolicy_hub_linux_test.go
+new file mode 100644
+index 000000000..916bf6bee
+--- /dev/null
++++ b/internal/tenting/agentpolicy_hub_linux_test.go
+@@ -0,0 +1,102 @@
++// agentpolicy_hub_linux_test.go starts a check under lym's shipped agent policy from a task worktree of a real hub.
++// It pins what that start reads and writes in the hub's other worktrees.
++
++package tenting_test
++
++import (
++	"os"
++	"path/filepath"
++	"slices"
++	"strings"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/configengine"
++	"github.com/Knatte18/loomyard/internal/gateslot"
++	"github.com/Knatte18/loomyard/internal/hubforge"
++	"github.com/Knatte18/loomyard/internal/lymdirs"
++	"github.com/Knatte18/loomyard/internal/tenting"
++	"github.com/Knatte18/loomyard/internal/testkit/lymbin"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// TestAgentPolicy_ATaskSessionReadsTheHubAndWritesNoOtherWorktree is not parallel:
++// it sets HOME, XDG_STATE_HOME and PATH, which are process-wide.
++// Claude Code started in a linked worktree reads the main checkout's .claude/settings.local.json,
++// so a start that cannot read it stops at a settings error.
++func TestAgentPolicy_ATaskSessionReadsTheHubAndWritesNoOtherWorktree(t *testing.T) {
++	tiergate.Require(t, 1)
++	h := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
++	const task, sibling = "task", "sibling"
++	hubforge.AddPair(t, h, task)
++	hubforge.AddPair(t, h, sibling)
++	worktree, records, bolt := h.PairCodeWorktree(task), h.PairRecordsSibling(task), h.BoardDir()
++	primeSettings := filepath.Join(h.PrimeWorktree(), ".claude", "settings.local.json")
++	siblingFile := filepath.Join(h.PairCodeWorktree(sibling), "notes.txt")
++	writeTestFile(t, primeSettings, "{}\n")
++	writeTestFile(t, siblingFile, "notes\n")
++
++	// The build of tenter needs the real HOME, so it comes before the test's own.
++	tenterPath := lymbin.InstallTenter(t)
++	home := t.TempDir()
++	t.Setenv("HOME", home)
++	t.Setenv("XDG_STATE_HOME", filepath.Join(home, ".local", "state"))
++	t.Setenv("LYM_STATE_HOME", "")
++	t.Setenv(tenting.InsideEnv, "")
++	t.Setenv(tenting.GitShimDirEnv, "")
++	account := filepath.Join(home, ".claude-account1")
++	writeTestFile(t, filepath.Join(account, ".credentials.json"), `{"claudeAiOauth": {"accessToken": "fixture"}}`)
++	// The policy's read_only entries refuse a start where any of these is missing.
++	gatePool := gateslot.Pool{Dir: gateslot.Dir(bolt)}
++	for _, dir := range []string{
++		configengine.ConfigDir(bolt), configengine.ScratchDir(bolt), gatePool.PrebuiltDir(),
++		filepath.Join(bolt, lymdirs.DotLymDirName, lymdirs.FarmDirName),
++		filepath.Join(home, ".local", "state", "tenter"),
++	} {
++		if err := os.MkdirAll(dir, 0o700); err != nil {
++			t.Fatalf("create %s: %v", dir, err)
++		}
++	}
++	shipped, err := os.ReadFile(agentPolicyPath)
++	if err != nil {
++		t.Fatalf("read %s: %v", agentPolicyPath, err)
++	}
++	configDir := tenting.ConfigDirOf(bolt)
++	writeTestFile(t, filepath.Join(configDir, tenting.GrantsFileName), string(shipped))
++	lymbin.ApproveTenter(t, tenterPath, configDir)
++
++	accountDir := func() (string, error) { return account, nil }
++	confinement, err := tenting.ForAgentUnder(tenterPath, bolt, worktree, records, worktree, accountDir, t.TempDir(), home)
++	if err != nil {
++		t.Fatalf("ForAgent() = %v", err)
++	}
++	if hub := confinement.Values[tenting.PlaceholderHubDir]; hub != h.Path {
++		t.Fatalf("ForAgent() fills %s with %q; want the hub %q", tenting.PlaceholderHubDir, hub, h.Path)
++	}
++
++	paths := []string{primeSettings, siblingFile}
++	got, err := confinement.Check(worktree, paths, paths)
++
++	if err != nil {
++		t.Fatalf("Check() = %v", err)
++	}
++	if strings.Contains(got.NotEnforced, "namespaces") || strings.Contains(got.NotEnforced, "landlock") {
++		t.Skipf("tenter does not enforce here: %s", got.NotEnforced)
++	}
++	if !slices.Equal(got.Readable, paths) {
++		t.Errorf("Check().Readable = %q; want %q", got.Readable, paths)
++	}
++	if len(got.Writable) > 0 {
++		t.Errorf("Check().Writable = %q; want none", got.Writable)
++	}
++}
++
++// writeTestFile writes content to path, creating its directory first.
++func writeTestFile(t *testing.T, path, content string) {
++	t.Helper()
++	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
++		t.Fatalf("create the directory of %s: %v", path, err)
++	}
++	if err := os.WriteFile(path, []byte(content), 0o600); err != nil {
++		t.Fatalf("write %s: %v", path, err)
++	}
++}
+diff --git a/internal/tenting/tenting.go b/internal/tenting/tenting.go
+index d3280fe59..e8526594a 100644
+--- a/internal/tenting/tenting.go
++++ b/internal/tenting/tenting.go
+@@ -79,6 +79,8 @@ const (
+ 	PlaceholderWorktree = "worktree"
+ 	// PlaceholderBolt is the hub's Bolt checkout.
+ 	PlaceholderBolt = "bolt"
++	// PlaceholderHubDir is the hub directory, which holds the Bolt checkout, the prime and every task worktree.
++	PlaceholderHubDir = "hub_dir"
+ 	// PlaceholderGitCommonDir is the git common directory of the agent's worktree.
+ 	PlaceholderGitCommonDir = "git_common_dir"
+ 	// PlaceholderBoltGitCommonDir is the git common directory of the hub's Bolt checkout.
+@@ -394,6 +396,7 @@ func PolicyFingerprint(configDir string) (string, error) {
+ // It is passed only for a placeholder the config directory declares: it fills what the policy names and grants nothing.
+ // The Confinement's GitCheck tells whether the policy holds a `git_check` section.
+ // The values are the worktree, the records worktree and the Bolt checkout, and the git directory of each.
++// They also hold the hub directory, the Bolt checkout's parent, which holds the prime and every task worktree.
+ // They also hold the git common directories of the worktree and of Bolt, and the directory of the binary at tenterPath.
+ // The rest are lym's per-user temp root, creel's socket root under it, and the agent's session directory there.
+ // The session directory is one per sessionOwner, an absolute path whose life bounds the directory's:
+@@ -456,6 +459,7 @@ func forAgent(tenterPath, boltDir, worktreeRoot, recordsRoot, sessionOwner strin
+ 	for name, path := range map[string]string{
+ 		PlaceholderWorktree:     worktreeRoot,
+ 		PlaceholderBolt:         boltDir,
++		PlaceholderHubDir:       filepath.Dir(boltDir),
+ 		PlaceholderRecords:      recordsRoot,
+ 		PlaceholderLymBinDir:    filepath.Dir(tenterPath),
+ 		PlaceholderTenterBinDir: filepath.Dir(tenterPath),
+diff --git a/internal/tenting/tenting_test.go b/internal/tenting/tenting_test.go
+index 6606d6251..c42819d4a 100644
+--- a/internal/tenting/tenting_test.go
++++ b/internal/tenting/tenting_test.go
+@@ -299,12 +299,17 @@ func TestForAgent(t *testing.T) {
+ 	}
+ 	records := t.TempDir()
+ 	recordsGitDir := filepath.Join(linkToCommonDir(t, records), "worktrees", "linked")
+-	// boltWith returns a Bolt checkout whose config directory holds grants, or none when grants is empty.
+-	boltWith := func(t *testing.T, grants string) string {
++	// boltWith returns a hub directory and the Bolt checkout in it.
++	// The checkout's config directory holds grants, or none when grants is empty.
++	boltWith := func(t *testing.T, grants string) (hub, bolt string) {
+ 		t.Helper()
+-		bolt := t.TempDir()
++		hub = t.TempDir()
++		bolt = filepath.Join(hub, lymdirs.BoltDirName)
++		if err := os.Mkdir(bolt, 0o755); err != nil {
++			t.Fatalf("create the Bolt checkout: %v", err)
++		}
+ 		if grants == "" {
+-			return bolt
++			return hub, bolt
+ 		}
+ 		configDir := filepath.Join(bolt, lymdirs.TenterConfigDirName)
+ 		if err := os.Mkdir(configDir, 0o755); err != nil {
+@@ -313,7 +318,7 @@ func TestForAgent(t *testing.T) {
+ 		if err := os.WriteFile(filepath.Join(configDir, "grants.yaml"), []byte(grants), 0o644); err != nil {
+ 			t.Fatalf("write the grants file: %v", err)
+ 		}
+-		return bolt
++		return hub, bolt
+ 	}
+ 	tests := []struct {
+ 		name       string
+@@ -328,7 +333,7 @@ func TestForAgent(t *testing.T) {
+ 		// accountErr is the error the account's resolution answers.
+ 		accountErr error
+ 		// wantValues maps each placeholder to its value.
+-		// "bolt", "worktree", "records", "temp" and the paths under each stand for the start's paths;
++		// "hub", "bolt", "worktree", "records", "temp" and the paths under each stand for the start's paths;
+ 		// "temp/session" stands for the session directory, and any other value is the path itself.
+ 		wantValues map[string]string
+ 		// wantGitCheck is the GitCheck the start's Confinement carries.
+@@ -347,6 +352,7 @@ func TestForAgent(t *testing.T) {
+ 			wantValues: map[string]string{"worktree": "worktree", "git_common_dir": "worktree/.git"},
+ 		},
+ 		{name: "SetsTheBolt", grants: "placeholders:\n  bolt: {kind: dir}\n", wantValues: map[string]string{"bolt": "bolt"}},
++		{name: "SetsTheHubThatHoldsTheBolt", grants: "placeholders:\n  hub_dir: {kind: dir}\n", wantValues: map[string]string{"hub_dir": "hub"}},
+ 		{
+ 			name: "SetsTheBoltsGitCommonDir", grants: "placeholders:\n  bolt_git_common_dir: {kind: dir}\n", boltLinked: true,
+ 			wantValues: map[string]string{"bolt_git_common_dir": "bolt/common"},
+@@ -389,7 +395,7 @@ func TestForAgent(t *testing.T) {
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+-			bolt := boltWith(t, tt.grants)
++			hub, bolt := boltWith(t, tt.grants)
+ 			boltCommon := ""
+ 			if tt.boltLinked {
+ 				boltCommon = linkToCommonDir(t, bolt)
+@@ -430,7 +436,7 @@ func TestForAgent(t *testing.T) {
+ 				wantTempDir = session
+ 			}
+ 			stands := map[string]string{
+-				"bolt": bolt, "bolt/common": boltCommon, "worktree": worktree, "worktree/.git": filepath.Join(worktree, ".git"),
++				"hub": hub, "bolt": bolt, "bolt/common": boltCommon, "worktree": worktree, "worktree/.git": filepath.Join(worktree, ".git"),
+ 				"records": records, "records/gitdir": recordsGitDir,
+ 				"temp": tempRoot, "temp/creel": filepath.Join(tempRoot, "creel"), "temp/session": wantTempDir,
+ 			}
+diff --git a/internal/tenting/testmain_test.go b/internal/tenting/testmain_test.go
+index 388d84d7d..d5dcfc8c3 100644
+--- a/internal/tenting/testmain_test.go
++++ b/internal/tenting/testmain_test.go
+@@ -1,5 +1,6 @@
+-// testmain_test.go runs the package's tests under tmuxkit.Main,
+-// so their temp files live in the process run directory and go with it.
++// testmain_test.go runs the package's tests under tmuxkit.Main and the hermetic git environment,
++// so their temp files live in the process run directory and go with it,
++// and their git reads none of the operator's config.
+ // It carries no build tag, so it compiles into every tag set.
+ 
+ package tenting_test
+@@ -8,9 +9,12 @@ import (
+ 	"os"
+ 	"testing"
+ 
++	"github.com/Knatte18/loomyard/internal/gitkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tmuxkit"
+ )
+ 
++// TestMain runs gitkit.HermeticGitEnv() before any test in this package spawns git.
+ func TestMain(m *testing.M) {
++	gitkit.HermeticGitEnv()
+ 	os.Exit(tmuxkit.Main(m))
+ }
