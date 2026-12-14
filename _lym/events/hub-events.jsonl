@@ -6604,3 +6604,4 @@
 {"time":"2026-12-14T10:56:31.610587286Z","id":"832b2e3e7513873d","machine":"neve","actor":"ly:orch","handle":"T4","slug":"triage-intake-note-quiet","kind":"board-write","what":"changed T4 triage-intake-note-quiet: released, status draft → none","why":"release-draft at full: task from note triage-intake-note-quiet"}
 {"time":"2026-12-14T11:04:35.229075563Z","id":"a21611bff901361f","machine":"neve","actor":"ly:orch","handle":"E3","slug":"all-hubs-view","kind":"board-write","what":"created E3 all-hubs-view (note)","why":""}
 {"time":"2026-12-14T11:04:36.620998187Z","id":"6951e8e3148686a3","machine":"neve","actor":"ly:orch","handle":"E5","slug":"machine-setup-helper","kind":"board-write","what":"created E5 machine-setup-helper (note)","why":""}
+{"time":"2026-12-14T11:04:37.840695068Z","id":"3ab511db0616ef00","machine":"neve","actor":"ly:orch","handle":"E6","slug":"dobby-recurring-tasks","kind":"board-write","what":"created E6 dobby-recurring-tasks (note)","why":""}

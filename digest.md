@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T11:04:36Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T11:04:37Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E6 dobby-recurring-tasks
+
+- 12-14 11:04 board-write by ly:orch: created E6 dobby-recurring-tasks (note)
 
 ## E5 machine-setup-helper
 
