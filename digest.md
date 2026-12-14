@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T14:11:04Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T14:17:48Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## dependency-await-board-lock
+
+- 12-14 14:17 run-start by ly:DOBBY: started the run's first pass
+- 12-14 11:49 board-write by ly:orch: changed T14 dependency-await-board-lock: released, status draft → none, because triage agent made it from notes dependency-await-board-lock; waits on open released tasks sharing its module labels
+- 12-14 11:49 board-write by ly:orch: changed T14 dependency-await-board-lock: depends_on
+- 12-14 11:48 board-write by ly:triage: changed T14 dependency-await-board-lock: handle B2 → T14, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: dependency-await-board-lock alone, since its fix is in the Dependency-Await row of internal/loomshed
 
 ## farm-tier1-cmd-lym-oom
 
@@ -335,12 +342,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 11:49 board-write by ly:orch: changed T17 review-misses-later-ruling: released, status draft → none, because triage agent made it from note review-misses-later-ruling; waits on the open burler and loom tasks
 - 12-14 11:49 board-write by ly:orch: changed T17 review-misses-later-ruling: depends_on
 - 12-14 11:48 board-write by ly:triage: changed T17 review-misses-later-ruling: handle B6 → T17, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: B6 is the only note of the triage line; one note becomes one darn task with profile light
-
-## T14 dependency-await-board-lock
-
-- 12-14 11:49 board-write by ly:orch: changed T14 dependency-await-board-lock: released, status draft → none, because triage agent made it from notes dependency-await-board-lock; waits on open released tasks sharing its module labels
-- 12-14 11:49 board-write by ly:orch: changed T14 dependency-await-board-lock: depends_on
-- 12-14 11:48 board-write by ly:triage: changed T14 dependency-await-board-lock: handle B2 → T14, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: dependency-await-board-lock alone, since its fix is in the Dependency-Await row of internal/loomshed
 
 ## lang-rust-row
 
@@ -983,6 +984,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 15:11 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-13 15:08 board-write by operator: changed E3 usage-records-per-fork: depends_on; removed T4 cost-report-role-model
 - 12-13 14:55 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
-- 12-13 14:12 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `pusher-stall-stack-capture`, `tent-git-writes-via-broker`, `git-under-tent-f-followup-1aebb4`, `autorun-files-read-only-policy`; notes gone: none, because No task made and no skip set: none of the four notes is due and no two share a group (B1 the stalled pusher, E4 the tent git shim, which needs a Discussion and so groups alone, E2 the quarry delta git, E5 the autorun read-only grants), so each waits for a later line.
-- 12-13 14:11 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 

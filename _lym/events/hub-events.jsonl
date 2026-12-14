@@ -6933,3 +6933,4 @@
 {"time":"2026-12-14T14:11:02.634472102Z","id":"2d2d20c062b55569","machine":"neve","actor":"ly:orch","handle":"T20","slug":"creel-smoke-load-timeouts","kind":"board-write","what":"changed T20 creel-smoke-load-timeouts: released, status draft → none","why":""}
 {"time":"2026-12-14T14:11:04.412587982Z","id":"fffe2cca9e7b2283","machine":"neve","actor":"arbiter","slug":"farm-tier1-cmd-lym-oom","kind":"settle","what":"driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2","why":""}
 {"time":"2026-12-14T14:11:04.688109763Z","id":"304fea16945781fd","machine":"neve","actor":"arbiter","slug":"farm-tier1-cmd-lym-oom","kind":"settle","what":"driver restep at awaiting of Code-Bouncer: arbiter resume","why":"","class":"lym-settle"}
+{"time":"2026-12-14T14:17:48.086208021Z","id":"f48746c5b1a9217d","machine":"neve","actor":"ly:DOBBY","slug":"dependency-await-board-lock","kind":"run-start","what":"started the run's first pass","why":""}
