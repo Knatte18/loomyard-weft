@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T10:56:03Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T10:56:21Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## U1 kwinplace-retile-trial
+
+- 12-14 10:56 board-write by ly:orch: changed U1 kwinplace-retile-trial: status none → done, because norce:orch on osl46 ran lym reed retile with desktop.window_placement=same; it moved the live panes to B2
+- 12-13 17:14 board-write by ly:orch: changed U1 kwinplace-retile-trial: body, title
+- 12-13 17:13 board-write by ly:triage: changed U1 kwinplace-retile-trial: triage_skip, because U1 kwinplace-retile-trial skipped: its work waits on something outside this machine's agents (rule 8).
+- 12-13 17:13 board-write by ly:orch: created U1 kwinplace-retile-trial (note)
 
 ## E2 hub-view-farm-state
 
@@ -359,12 +366,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 17:15 settle by ly:orch: decision add: Trial 2 is out of this run, because The run waited 44 hours on trial 2, which needs a machine the operator is not at; the operator chose to close the run on trial 1 (operator, 2026-12-13).
 - 12-13 17:15 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-13 17:14 settle by ly:orch: hold lift
-
-## U1 kwinplace-retile-trial
-
-- 12-13 17:14 board-write by ly:orch: changed U1 kwinplace-retile-trial: body, title
-- 12-13 17:13 board-write by ly:triage: changed U1 kwinplace-retile-trial: triage_skip, because U1 kwinplace-retile-trial skipped: its work waits on something outside this machine's agents (rule 8).
-- 12-13 17:13 board-write by ly:orch: created U1 kwinplace-retile-trial (note)
 
 ## cross-hub-depends-on
 
