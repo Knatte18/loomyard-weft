@@ -1,0 +1,2652 @@
+diff --git a/docs/design/gui/spec.md b/docs/design/gui/spec.md
+index 7023b7885..fcd0f5f77 100644
+--- a/docs/design/gui/spec.md
++++ b/docs/design/gui/spec.md
+@@ -222,7 +222,8 @@ The landed-runs panel selects a run into the URL, and the breakdown panel reads
+ 
+ | Panel | Smallest tile | Sketched at |
+ |---|---|---|
+-| hubs | 3×2 | not sketched |
++| hubs | 4×2, without the run lines | not sketched |
++| gate-runs | 4×2, with the runs in flight alone | not sketched |
+ | inbox | 4×2 | 8×4, 4×2 |
+ | farm | 4×2 | 8×3, 4×2 |
+ | runs | 6×2, without title, beam and machine; the state chips fold into a picker | 12×3, 6×2 |
+diff --git a/docs/hub-view.md b/docs/hub-view.md
+index c570d7adc..e148e2a9f 100644
+--- a/docs/hub-view.md
++++ b/docs/hub-view.md
+@@ -84,10 +84,50 @@ A layout is refused when it is opened if a tile has another key, names an unknow
+ lies outside the grid or is smaller than its panel.
+ The other layouts still open.
+ 
++The shipped `Now` layout tiles the inbox, the hubs and the gate runs.
++
+ ## Panels
+ 
+ A panel refreshes itself every 5 seconds, and its filter is part of the page's URL.
+ 
+ | Panel | Smallest tile | Shows |
+ |---|---|---|
+-| `hubs` | 3×2 | every hub of the machine with its path, and why one cannot be read; filters to the unreadable ones |
++| `hubs` | 4×2 | every hub of the machine with its path, its run counts by state, one line per run in flight with halted runs in red, and the count of inbox items the operator settles, linked to the hub's `Now` layout; why a hub cannot be read; filters to the unreadable ones. A tile of two rows keeps one line per hub with its counts, drops the run lines and shows the path only on hover |
++| `gate-runs` | 4×2 | the tier runs of every hub, waiting or running here or on the farm, and those that ended in the last 24 hours, with their progress; filters by state and hub. A tile of two rows shows only the runs in flight |
++| `inbox` | 4×2 | the attention inbox of the page's hub, grouped by kind, oldest first; filters by kind. A tile smaller than 8×4 shows one line per item, which opens its kind in the full inbox |
++
++A run is read from this machine's records.
++A run another machine owns shows what this machine's copy of its records holds.
++
++### Gate runs
++
++A local run waiting for a slot or holding one is read from the hub's slot pool.
++A holder's record counts only while its lock is held, so a crashed run's leftover record shows nothing.
++A waiter shows its worktree, or its pid when an older `lym` wrote its queue ticket.
++A farm run is read from the queue report the hub's farm listener mirrors, and shows only while the listener runs.
++A farm run of another hub's worktree is left out, since that hub lists it.
++A run whose wait moves between this machine and the farm shows once, as the farm's.
++A run that ended is read from the hub's tier-run records; a carried tier and the build step ran no tier and are left out,
++and a tier a failed build blocked shows as blocked.
++
++A running tier run shows its elapsed time against its expected time, as a bar and as `elapsed / expected`.
++A farm run's expected time is the one its caller sent the farm;
++a local run's is the median of the past wall times of its tier and gate key that the gate's choice of machine reads.
++A run past its expected time shows a full amber bar with its overrun, and one with no expected time its elapsed time alone.
++A waiting run shows how long it has waited.
++
++### Inbox
++
++A landed, cancelled or queued run gives no item.
++
++| Kind | Items |
++|---|---|
++| Halts you settle | halted runs whose settlement verdict, at the autonomy level of the run's own beam, is the operator's |
++| Parent asks | asks of a run to its parent that wait for an answer, with the deadline, red under ten minutes away |
++| Dobby notices | `driver-dead`, `quiet`, `api-error` and `usage-limit` notices whose episode still lasts, aged by the time since the run's notices last changed |
++| Pull requests | runs whose pull request waits for the operator's word, read from the run's record with no GitHub call |
++| Sessions asking | sessions of a run or of the hub's prime that wait on a dialog no one answers |
++| Halts others settle | halted runs the orch or lym settles, in muted type, with `beam.halt_chase_min`; an awaiting run whose halt records no class shows as `waits`, with no chase time |
++
++The count beside a hub in the `hubs` panel counts every item but the halts others settle.
++The items carry no actions yet, and a run is named in plain text.
+diff --git a/internal/configreg/configreg.go b/internal/configreg/configreg.go
+index 4d7eb21c0..73df0060d 100644
+--- a/internal/configreg/configreg.go
++++ b/internal/configreg/configreg.go
+@@ -193,7 +193,7 @@ func Modules() []Module {
+ 		{Name: "slack", Template: slackengine.ConfigTemplate, HubWide: true, CheckLoad: checkLoad(slackengine.LoadConfig), Spec: slackengine.ConfigSpec},
+ 		{Name: "weaver", Template: weaverengine.ConfigTemplate, OpenMaps: weaverengine.ConfigOpenMaps(), CheckLoad: checkLoadNamed(weaverengine.LoadConfig, "weaver"), Spec: weaverengine.ConfigSpec},
+ 		{Name: "webster", Template: websterengine.ConfigTemplate, CheckLoad: checkLoadNamed(websterengine.LoadConfig, "webster"), Spec: websterengine.ConfigSpec},
+-		{Name: viewconfig.ModuleName, Template: viewconfig.ConfigTemplate, HubWide: true, CheckLoad: checkLoad(viewconfig.LoadConfig), Spec: viewconfig.ConfigSpec},
++		{Name: viewconfig.ModuleName, Template: viewconfig.ConfigTemplate, OpenMaps: viewconfig.ConfigOpenMaps(), HubWide: true, CheckLoad: checkLoad(viewconfig.LoadConfig), Spec: viewconfig.ConfigSpec},
+ 	}
+ 	for _, engine := range shuttleengines.ConfigModules() {
+ 		var reinterpretations []Reinterpretation
+diff --git a/internal/configreg/configreg_test.go b/internal/configreg/configreg_test.go
+index 9284777a2..1854d7754 100644
+--- a/internal/configreg/configreg_test.go
++++ b/internal/configreg/configreg_test.go
+@@ -509,6 +509,7 @@ func TestLookup(t *testing.T) {
+ 		{"darn", true, []string{"tree_scope"}},
+ 		{"reed", true, []string{"buttons.task", "buttons.beam", "buttons.prime"}},
+ 		{"shuttle", true, nil},
++		{"view", true, []string{"layouts"}},
+ 		{"burler", false, nil},
+ 		{"bogus", false, nil},
+ 	}
+diff --git a/internal/dobbyengine/doc.go b/internal/dobbyengine/doc.go
+index 6986d0976..d8d262af4 100644
+--- a/internal/dobbyengine/doc.go
++++ b/internal/dobbyengine/doc.go
+@@ -250,7 +250,7 @@
+ //     so a sleep or a pause can delay a notice and never raise one earlier.
+ //   - A notice goes once per episode.
+ //     The marker RunNotices.MarkerPath names keeps the keys, and the state record keeps the child's state,
+-//     so a re-exec sends no notice twice.
++//     so a re-exec sends no notice twice; LiveNotices reads the marker's still-live ones for a view of the run.
+ //   - RunNotices.Post tags each notice with the run's slug, so a newer notice replaces one the orch has not read.
+ //   - A notice a piecer takes, as the piecer below says, is neither posted nor batched.
+ //   - A quiet notice whose idle stall goes to the dobby's nudge, as the nudge below says, is held back for that nudge:
+diff --git a/internal/dobbyengine/runnotice.go b/internal/dobbyengine/runnotice.go
+index f609b8cac..03dcda3b0 100644
+--- a/internal/dobbyengine/runnotice.go
++++ b/internal/dobbyengine/runnotice.go
+@@ -616,6 +616,33 @@ func keepEpisode(keys []string, state string, sinceNanos int64, activity activit
+ 	return kept
+ }
+ 
++// LiveNotice is one notice the dobby sent for a run whose episode the run's marker still holds.
++type LiveNotice struct {
++	// Condition is the notice's condition: driver-dead, quiet, api-error or usage-limit.
++	Condition string
++	// Since is when the marker was last written, which is when the run's notices last changed.
++	// Every notice of a run shares it, since the marker holds no time per notice.
++	Since time.Time
++}
++
++// LiveNotices returns the notices the episode marker at path holds for a child now in childState.
++// A key of another state belongs to an episode that ended, which the dobby drops at its next probe tick.
++// A marker that is absent or unreadable holds none.
++func LiveNotices(path, childState string) []LiveNotice {
++	info, err := os.Stat(path)
++	if err != nil {
++		return nil
++	}
++	var notices []LiveNotice
++	for _, key := range readNoticeKeys(path) {
++		parts := strings.Split(key, "|")
++		if len(parts) == 3 && parts[1] == childState {
++			notices = append(notices, LiveNotice{Condition: parts[0], Since: info.ModTime()})
++		}
++	}
++	return notices
++}
++
+ // readNoticeKeys reads the episode keys the marker at path holds, none when it is absent or unreadable.
+ func readNoticeKeys(path string) []string {
+ 	raw, err := os.ReadFile(path)
+diff --git a/internal/dobbyengine/runnotice_test.go b/internal/dobbyengine/runnotice_test.go
+index 67ae2fcfd..fb37b0c0c 100644
+--- a/internal/dobbyengine/runnotice_test.go
++++ b/internal/dobbyengine/runnotice_test.go
+@@ -436,6 +436,12 @@ func TestRunNotice_OncePerEpisode(t *testing.T) {
+ 	if keys := readNoticeKeys(f.marker); !slices.Equal(keys, []string{wantKey}) {
+ 		t.Fatalf("marker keys = %q; want %q", keys, wantKey)
+ 	}
++	if live := LiveNotices(f.marker, childStateRunning); len(live) != 1 || live[0].Condition != conditionDriverDead {
++		t.Errorf("LiveNotices(running) = %+v; want the one driver-dead notice", live)
++	}
++	if live := LiveNotices(f.marker, "blocked"); len(live) != 0 {
++		t.Errorf("LiveNotices(blocked) = %+v; want none, since the episode belongs to the running child", live)
++	}
+ 
+ 	// A restarted dobby reads the memory and the marker, and sends nothing more.
+ 	// That holds when the child's status file was rewritten while it stayed running.
+diff --git a/internal/gateslot/chooser.go b/internal/gateslot/chooser.go
+index 0555664da..3ec500c83 100644
+--- a/internal/gateslot/chooser.go
++++ b/internal/gateslot/chooser.go
+@@ -239,9 +239,9 @@ func ChooseMachine(p Placement) Choice {
+ 	if p.Farm == nil {
+ 		return Choice{Machine: MachineLocal}
+ 	}
+-	history := newRunHistory(p.Records, p.Host, p.Now.Add(-historyMaxAge))
+-	localRun := history.expected(p.Host, p.Farm.Host, p.Tier, p.GateKey)
+-	farmRun := history.expected(p.Farm.Host, p.Host, p.Tier, p.GateKey)
++	history := RecentRunHistory(p.Records, p.Host, p.Now)
++	localRun := history.Expected(p.Host, p.Farm.Host, p.Tier, p.GateKey)
++	farmRun := history.Expected(p.Farm.Host, p.Host, p.Tier, p.GateKey)
+ 	localWait, farmWait := p.localWait(history), p.farmWait()
+ 	choice := Choice{
+ 		LocalFinish: localWait + localRun, FarmFinish: farmWait + farmRun,
+@@ -304,14 +304,14 @@ func movesTo(other, current time.Duration) bool {
+ }
+ 
+ // localWait returns how long the run is expected to wait for this machine's slots, given the runs of the last day.
+-func (p Placement) localWait(recent runHistory) time.Duration {
++func (p Placement) localWait(recent RunHistory) time.Duration {
+ 	retained := newRunHistory(p.Records, p.Host, time.Time{})
+ 	runTime := func(tier, gateKey string) time.Duration {
+-		if figure := recent.expected(p.Host, p.Farm.Host, tier, gateKey); figure > 0 {
++		if figure := recent.Expected(p.Host, p.Farm.Host, tier, gateKey); figure > 0 {
+ 			return figure
+ 		}
+ 		// The slots are still taken, and a run time of 0 would read them as free now.
+-		return retained.expected(p.Host, p.Farm.Host, tier, gateKey)
++		return retained.Expected(p.Host, p.Farm.Host, tier, gateKey)
+ 	}
+ 	queue := newSlotQueue(p.Local.Slots)
+ 	for _, holder := range p.Local.Holders {
+@@ -355,13 +355,26 @@ func (p Placement) farmWait() time.Duration {
+ 	return queue.startOf(p.Slots)
+ }
+ 
+-// runHistory holds the records of runs that reached a verdict by host, each host's in start order.
+-type runHistory map[string][]RunRecord
++// RunHistory holds the records of runs that reached a verdict by host, each host's in start order.
++// The expected run time of a tier run is read from it.
++type RunHistory map[string][]RunRecord
++
++// RecentRunHistory returns the history a tier run's expected run time at now is read from:
++// the records that reached a verdict and started within a day before now.
++// It files each under the host it names, or under caller, the machine that keeps records, when it names none.
++func RecentRunHistory(records []RunRecord, caller string, now time.Time) RunHistory {
++	return newRunHistory(records, caller, now.Add(-historyMaxAge))
++}
++
++// TierKey returns the key of the tier the record's run ran, such as tier0, as a holder or waiter names its tier.
++func (r RunRecord) TierKey() string {
++	return tierKey(r.Tier)
++}
+ 
+ // newRunHistory returns the records that reached a verdict and started at since or later.
+ // It files each under the host it names, or under caller when it names none.
+-func newRunHistory(records []RunRecord, caller string, since time.Time) runHistory {
+-	history := runHistory{}
++func newRunHistory(records []RunRecord, caller string, since time.Time) RunHistory {
++	history := RunHistory{}
+ 	for _, record := range records {
+ 		if record.Start.Before(since) {
+ 			continue
+@@ -375,11 +388,12 @@ func newRunHistory(records []RunRecord, caller string, since time.Time) runHisto
+ 	return history
+ }
+ 
+-// expected returns the expected run time of tier under gateKey on host.
+-// A host's runs of the key count when it has at least historyMinRuns of them, host's before other's.
++// Expected returns the expected run time of tier, a key such as tier0, under gateKey on host:
++// the median wall time of host's latest 20 runs of the tier and gate key.
++// A host's runs of the key count when it has at least 3 of them, host's before other's.
+ // Failing both, it takes the runs of the tier under every key, host's before other's.
+ // It is 0 when neither host ran the tier.
+-func (h runHistory) expected(host, other, tier, gateKey string) time.Duration {
++func (h RunHistory) Expected(host, other, tier, gateKey string) time.Duration {
+ 	hosts := []string{host, other}
+ 	// Both hosts' runs of the key come first: a host's runs under other keys may be far shorter than a run of this one.
+ 	for _, name := range hosts {
+@@ -396,12 +410,12 @@ func (h runHistory) expected(host, other, tier, gateKey string) time.Duration {
+ }
+ 
+ // latest returns the wall seconds of host's latest historyRuns runs of tier, of gateKey alone when byKey is set.
+-func (h runHistory) latest(host, tier, gateKey string, byKey bool) []float64 {
++func (h RunHistory) latest(host, tier, gateKey string, byKey bool) []float64 {
+ 	var walls []float64
+ 	records := h[host]
+ 	for i := len(records) - 1; i >= 0 && len(walls) < historyRuns; i-- {
+ 		record := records[i]
+-		if tierKey(record.Tier) == tier && (!byKey || record.GateKey == gateKey) {
++		if record.TierKey() == tier && (!byKey || record.GateKey == gateKey) {
+ 			walls = append(walls, record.WallSec)
+ 		}
+ 	}
+diff --git a/internal/gateslot/doc.go b/internal/gateslot/doc.go
+index d3dd1ecb6..5e286eaad 100644
+--- a/internal/gateslot/doc.go
++++ b/internal/gateslot/doc.go
+@@ -27,7 +27,8 @@
+ // SlotPriority derives it from a call's gate key and whether its run holds a parent lock.
+ // Every waiter, PriorityOther included, holds an OS lock on a queue ticket at `<Dir>/queue/<priority>-<pid>-<n>.lock`.
+ // Beside it, at the same stem with `.yaml`, a Waiter record describes the wait:
+-// its priority, tier, gate key and slot count.
++// its priority, tier, gate key, worktree and slot count.
++// A description an older binary wrote names no worktree.
+ // Pool.Waiters lists the waiters whose ticket is held.
+ // A probe of a ticket, a slot or the drain lock takes a shared lock, which only a holder's exclusive lock refuses.
+ // Concurrent probes therefore never read each other as a waiter or a holder.
+@@ -86,6 +87,7 @@
+ // so the weighed run's own figure from before a change to a host's setup keeps it off that host for at most a day.
+ // It falls back to the other host's runs of the tier and gate key.
+ // After those come the runs of every key of the tier, the host's before the other host's.
++// RecentRunHistory and RunHistory.Expected give that run time to any reader, such as a view of the runs in flight.
+ // The wait simulates the machine's queue.
+ // Locally it counts the holders and the queue tickets of the run's priority or above.
+ // A holder or ticket whose tier ran on neither host in the last day takes its run time from every retained run.
+diff --git a/internal/gateslot/pool.go b/internal/gateslot/pool.go
+index e09e7b428..46cdaf752 100644
+--- a/internal/gateslot/pool.go
++++ b/internal/gateslot/pool.go
+@@ -266,7 +266,9 @@ func (p *Pool) AcquireSlots(ctx context.Context, h Holder, count int) (*Lease, e
+ 
+ // waiterOf returns the description of h's wait for count slots, begun at started.
+ func waiterOf(h Holder, count int, started time.Time) Waiter {
+-	return Waiter{Priority: h.Priority, Tier: h.Tier, GateKey: h.GateKey, Slots: count, PID: h.PID, Started: started}
++	return Waiter{
++		Priority: h.Priority, Tier: h.Tier, GateKey: h.GateKey, Worktree: h.Worktree, Slots: count, PID: h.PID, Started: started,
++	}
+ }
+ 
+ // prepare creates the slot directory, stamps h with this process and returns the poll interval.
+diff --git a/internal/gateslot/priority.go b/internal/gateslot/priority.go
+index 080865002..c290eada5 100644
+--- a/internal/gateslot/priority.go
++++ b/internal/gateslot/priority.go
+@@ -76,6 +76,9 @@ type Waiter struct {
+ 	Tier string `yaml:"tier,omitempty"`
+ 	// GateKey is the gate key of the call that waits, empty for a call with none.
+ 	GateKey string `yaml:"gate_key,omitempty"`
++	// Worktree is the directory the waiting run works in: its worktree root, or the anchored directory inside it.
++	// It is empty on a ticket an older binary wrote.
++	Worktree string `yaml:"worktree,omitempty"`
+ 	// Slots is how many slots the waiter asks for; 0 asks for every slot.
+ 	Slots int `yaml:"slots"`
+ 	// PID is the waiting process.
+diff --git a/internal/gateslot/priority_test.go b/internal/gateslot/priority_test.go
+index 213c2a303..c97c461e3 100644
+--- a/internal/gateslot/priority_test.go
++++ b/internal/gateslot/priority_test.go
+@@ -143,7 +143,7 @@ func TestWaiters_DescribeEveryWaiterWhoseTicketIsHeld(t *testing.T) {
+ 	}
+ 	t.Cleanup(func() { _ = probe.Release() })
+ 
+-	waiting := acquireSlotsAsync(shortContext(t), pool, Holder{Site: "other", Tier: "tier1", GateKey: "finalize"}, 1)
++	waiting := acquireSlotsAsync(shortContext(t), pool, Holder{Site: "other", Tier: "tier1", GateKey: "finalize", Worktree: "/hub/wt"}, 1)
+ 	var waiters []Waiter
+ 	eventually(t, "the waiter's description", func() bool {
+ 		var err error
+@@ -152,7 +152,8 @@ func TestWaiters_DescribeEveryWaiterWhoseTicketIsHeld(t *testing.T) {
+ 	})
+ 	got := waiters[0]
+ 	got.Started = time.Time{}
+-	if want := (Waiter{Priority: PriorityOther, Tier: "tier1", GateKey: "finalize", Slots: 1, PID: os.Getpid()}); got != want {
++	want := Waiter{Priority: PriorityOther, Tier: "tier1", GateKey: "finalize", Worktree: "/hub/wt", Slots: 1, PID: os.Getpid()}
++	if got != want {
+ 		t.Errorf("Waiters() = %+v; want only %+v, and no waiter for the crashed waiter's ticket", waiters, want)
+ 	}
+ 
+diff --git a/internal/hubview/doc.go b/internal/hubview/doc.go
+index e1f328405..d03628ec2 100644
+--- a/internal/hubview/doc.go
++++ b/internal/hubview/doc.go
+@@ -7,6 +7,11 @@
+ // It states the smallest tile it fits and renders itself into a tile of a given size.
+ // Its filter and sort are read from the page's query.
+ //
++// A Hub carries a reader of its runs, which the CLI layer builds, since a run's records are found from the hub's prime.
++// The hubs panel counts each hub's runs by state and lists those in flight.
++// InboxItems builds a hub's attention inbox from its runs, and OperatorCount counts the items the operator settles.
++// The gate-runs panel reads each hub's slot pool, farm listener record and tier-run records by the hub's path.
++//
+ // Every page belongs to one hub, named by its shortname in the URL.
+ // A layout's page is at /h/<shortname>/l/<layout>, its stylesheet at /h/<shortname>/s/<layout>.css,
+ // and each of its tiles loads its panel from /h/<shortname>/p/<panel>.
+diff --git a/internal/hubview/gateruns.go b/internal/hubview/gateruns.go
+new file mode 100644
+index 000000000..131f528f0
+--- /dev/null
++++ b/internal/hubview/gateruns.go
+@@ -0,0 +1,344 @@
++// gateruns.go implements the panel that lists the tier runs of every live hub:
++// those waiting for or holding a slot here or on the farm, and those that ended in the last day, with their progress.
++
++package hubview
++
++import (
++	"cmp"
++	"embed"
++	"errors"
++	"html/template"
++	"io"
++	"path/filepath"
++	"slices"
++	"strconv"
++	"strings"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/fabriclayout"
++	"github.com/Knatte18/loomyard/internal/farmlisten"
++	"github.com/Knatte18/loomyard/internal/gateslot"
++	"github.com/Knatte18/loomyard/internal/machinename"
++)
++
++const (
++	gateRunsPanelName = "gate-runs"
++	// gateStatusParam and gateHubParam are the page's query parameters that hold the panel's status and hub filters.
++	gateStatusParam = "gate-status"
++	gateHubParam    = "gate-hub"
++	// gateRunsWindow is how long after its end a tier run stays listed.
++	gateRunsWindow = 24 * time.Hour
++)
++
++// The states of a tier run in flight, and the status filter of the runs that ended; an ended run shows its outcome.
++const (
++	gateWaiting = "waiting"
++	gateRunning = "running"
++	gateEnded   = "ended"
++	// gateBlocked is the outcome of a tier a failed build kept from running.
++	gateBlocked = "blocked"
++)
++
++//go:embed templates/gateruns.html
++var gateRunsFiles embed.FS
++
++var gateRunsTemplate = template.Must(template.ParseFS(gateRunsFiles, "templates/gateruns.html"))
++
++// farmQueue is the farm's queue as a hub's listener last mirrored it, with the farm machine the listener connects to.
++type farmQueue struct {
++	Host    string
++	Running []farmEntry
++	Waiting []farmEntry
++}
++
++// farmEntry is one run in the farm's queue: running on its slots or waiting for them.
++type farmEntry struct {
++	Worktree string
++	Tier     string
++	// Since is when the run started, or when its request arrived for one that waits.
++	Since time.Time
++	// Expected is the run time its caller sent the farm, 0 when unknown.
++	Expected time.Duration
++}
++
++// hubGate is what the panel reads of one hub's gate.
++type hubGate struct {
++	hub Hub
++	// holders and waiters are the pool's held slots and held queue tickets.
++	holders []gateslot.Holder
++	waiters []gateslot.Waiter
++	// farm is nil while the hub's farm listener does not run or holds no queue report.
++	farm    *farmQueue
++	records []gateslot.RunRecord
++}
++
++// gateRow is one tier run as the panel shows it.
++type gateRow struct {
++	Hub  string
++	Name string
++	Tier string
++	Host string
++	// State is waiting or running for a run in flight, and the outcome of one that ended.
++	State    string
++	InFlight bool
++	Start    time.Time
++	Progress progress
++}
++
++// progress is how far a tier run has come, as a row shows it.
++type progress struct {
++	// Text is the elapsed time against the expected one, the elapsed time alone, or the wait.
++	Text string
++	// Bar reports that a bar shows the elapsed share of the expected time, Fill percent of it filled.
++	Bar  bool
++	Fill int
++	// Over marks a run past its expected time, whose bar is full.
++	Over bool
++}
++
++// gateRunsPanel lists the tier runs of every live hub.
++type gateRunsPanel struct{}
++
++// Smallest implements Panel.
++func (gateRunsPanel) Smallest() Size {
++	return Size{Width: 4, Height: 2}
++}
++
++// Render implements Panel.
++// A tile of two rows shows only the runs in flight, with no filter.
++func (gateRunsPanel) Render(w io.Writer, request PanelRequest) error {
++	var gates []hubGate
++	var causes []string
++	for _, hub := range request.Hubs {
++		if hub.Cause != "" || hub.Shortname == "" {
++			continue
++		}
++		gate, err := readHubGate(hub)
++		if err != nil {
++			causes = append(causes, hub.Shortname+": "+err.Error())
++		}
++		gates = append(gates, gate)
++	}
++	localHost, err := machinename.Name()
++	if err != nil {
++		causes = append(causes, "this machine's name cannot be read: "+err.Error())
++	}
++	compact := request.Size.Height <= 2
++	status, hubFilter := request.Query.Get(gateStatusParam), request.Query.Get(gateHubParam)
++	var rows []gateRow
++	for _, row := range gateRows(gates, localHost, request.Now) {
++		if compact && !row.InFlight {
++			continue
++		}
++		if !compact && !gateRowMatches(row, status, hubFilter) {
++			continue
++		}
++		rows = append(rows, row)
++	}
++	return gateRunsTemplate.Execute(w, struct {
++		Compact bool
++		Filters []hubsFilterLink
++		Rows    []gateRow
++		Causes  []string
++	}{
++		Compact: compact,
++		Filters: gateFilters(request),
++		Rows:    rows,
++		Causes:  causes,
++	})
++}
++
++// gateFilters returns the panel's filter links: every status, then every hub.
++func gateFilters(request PanelRequest) []hubsFilterLink {
++	all := filterURL(request, map[string]string{gateStatusParam: "", gateHubParam: ""})
++	filters := []hubsFilterLink{{Label: "All runs", URL: all}}
++	for _, status := range []string{gateWaiting, gateRunning, gateEnded} {
++		filters = append(filters, hubsFilterLink{Label: status, URL: filterURL(request, map[string]string{gateStatusParam: status})})
++	}
++	for _, hub := range request.Hubs {
++		if hub.Cause == "" && hub.Shortname != "" {
++			link := filterURL(request, map[string]string{gateHubParam: hub.Shortname})
++			filters = append(filters, hubsFilterLink{Label: hub.Shortname, URL: link})
++		}
++	}
++	return filters
++}
++
++// gateRowMatches reports whether row passes the status and hub filters, each empty for none.
++func gateRowMatches(row gateRow, status, hub string) bool {
++	if hub != "" && row.Hub != hub {
++		return false
++	}
++	switch status {
++	case "":
++		return true
++	case gateEnded:
++		return !row.InFlight
++	default:
++		return row.InFlight && row.State == status
++	}
++}
++
++// readHubGate reads the gate of hub: its pool's held slots and queue tickets,
++// and its listener's queue report and its tier-run records.
++// A read that fails leaves its part empty and joins its error to the one returned, so the other parts still show.
++func readHubGate(hub Hub) (hubGate, error) {
++	gate := hubGate{hub: hub}
++	gateDir := gateslot.Dir(fabriclayout.BoltDir(hub.Path))
++	pool := &gateslot.Pool{Dir: gateDir}
++	var holdersErr, waitersErr, recordsErr, farmErr error
++	gate.holders, holdersErr = pool.Holders()
++	gate.waiters, waitersErr = pool.Waiters()
++	gate.records, recordsErr = gateslot.ReadRunRecords(gateslot.RunLogDir(gateDir))
++	gate.farm, farmErr = readFarmQueue(hub)
++	return gate, errors.Join(holdersErr, waitersErr, recordsErr, farmErr)
++}
++
++// readFarmQueue returns the farm's queue as hub's farm listener last mirrored it, nil while the listener does not run.
++func readFarmQueue(hub Hub) (*farmQueue, error) {
++	paths := farmlisten.NewPaths(fabriclayout.HubScratchDir(hub.Path))
++	live, err := farmlisten.Held(paths)
++	if err != nil || !live {
++		return nil, err
++	}
++	record, found, err := farmlisten.ReadState(paths)
++	if err != nil || !found || record.Queue == nil {
++		return nil, err
++	}
++	queue := &farmQueue{}
++	// A listener connects to one farm machine at a time.
++	if len(record.Farms) > 0 {
++		queue.Host = record.Farms[0].Machine
++	}
++	for _, holder := range record.Queue.Holders {
++		queue.Running = append(queue.Running, farmEntry{Worktree: holder.Worktree, Tier: holder.Tier, Since: holder.Since,
++			Expected: time.Duration(holder.ExpectedSeconds) * time.Second})
++	}
++	for _, queued := range record.Queue.Queued {
++		queue.Waiting = append(queue.Waiting, farmEntry{Worktree: queued.Worktree, Tier: queued.Tier, Since: queued.Since,
++			Expected: time.Duration(queued.ExpectedSeconds) * time.Second})
++	}
++	return queue, nil
++}
++
++// gateRows returns the rows of gates at now: the runs in flight by their start, then the runs that ended, newest first.
++// A local holder or waiter of the same worktree root and tier as one of the farm's shows once, as the farm's.
++// A run moving between the two shows in both until the request it leaves is cancelled.
++// A farm entry whose worktree is not the hub's belongs to another hub, which lists it itself.
++// localHost is this machine's name, which a local run and a record that names no host ran on.
++func gateRows(gates []hubGate, localHost string, now time.Time) []gateRow {
++	var inFlight, ended []gateRow
++	for _, gate := range gates {
++		hub := gate.hub
++		history := gateslot.RecentRunHistory(gate.records, localHost, now)
++		type runKey struct{ root, tier string }
++		onFarm := map[runKey]bool{}
++		farmHost := ""
++		if gate.farm != nil {
++			farmHost = gate.farm.Host
++			for _, entries := range []struct {
++				state string
++				list  []farmEntry
++			}{{gateRunning, gate.farm.Running}, {gateWaiting, gate.farm.Waiting}} {
++				for _, entry := range entries.list {
++					root, ours := worktreeRoot(hub.Path, entry.Worktree)
++					if !ours {
++						continue
++					}
++					onFarm[runKey{root, entry.Tier}] = true
++					row := gateRow{Hub: hub.Shortname, Name: filepath.Base(root), Tier: entry.Tier, Host: farmHost,
++						State: entries.state, InFlight: true, Start: entry.Since}
++					if entries.state == gateRunning {
++						row.Progress = runProgress(now.Sub(entry.Since), entry.Expected)
++					} else {
++						row.Progress = waitProgress(now.Sub(entry.Since))
++					}
++					inFlight = append(inFlight, row)
++				}
++			}
++		}
++		for _, holder := range gate.holders {
++			root, _ := worktreeRoot(hub.Path, holder.Worktree)
++			if holder.Tier == "" || onFarm[runKey{root, holder.Tier}] {
++				continue
++			}
++			inFlight = append(inFlight, gateRow{
++				Hub: hub.Shortname, Name: filepath.Base(root), Tier: holder.Tier, Host: localHost,
++				State: gateRunning, InFlight: true, Start: holder.Started,
++				Progress: runProgress(now.Sub(holder.Started), history.Expected(localHost, farmHost, holder.Tier, holder.GateKey)),
++			})
++		}
++		for _, waiter := range gate.waiters {
++			name := "pid " + strconv.Itoa(waiter.PID)
++			if waiter.Worktree != "" {
++				root, _ := worktreeRoot(hub.Path, waiter.Worktree)
++				if onFarm[runKey{root, waiter.Tier}] {
++					continue
++				}
++				name = filepath.Base(root)
++			}
++			if waiter.Tier == "" {
++				continue
++			}
++			inFlight = append(inFlight, gateRow{
++				Hub: hub.Shortname, Name: name, Tier: waiter.Tier, Host: localHost,
++				State: gateWaiting, InFlight: true, Start: waiter.Started, Progress: waitProgress(now.Sub(waiter.Started)),
++			})
++		}
++		for _, record := range gate.records {
++			if record.Carried || record.Build || record.End.Before(now.Add(-gateRunsWindow)) {
++				continue
++			}
++			name := record.Slug
++			if name == "" {
++				root, _ := worktreeRoot(hub.Path, record.Worktree)
++				name = filepath.Base(root)
++			}
++			outcome := record.Outcome
++			if record.BlockedBy != "" {
++				outcome = gateBlocked
++			}
++			ended = append(ended, gateRow{
++				Hub: hub.Shortname, Name: name, Tier: record.TierKey(), Host: record.HostOr(localHost),
++				State: outcome, Start: record.Start,
++				Progress: progress{Text: formatSpan(time.Duration(record.WallSec * float64(time.Second)))},
++			})
++		}
++	}
++	slices.SortStableFunc(inFlight, func(a, b gateRow) int { return a.Start.Compare(b.Start) })
++	slices.SortStableFunc(ended, func(a, b gateRow) int { return cmp.Compare(b.Start.UnixNano(), a.Start.UnixNano()) })
++	return append(inFlight, ended...)
++}
++
++// worktreeRoot returns the root of the worktree of hubPath that path lies in, and whether it lies in one.
++// A holder may name the anchored directory inside its worktree, so the root is the first directory below the hub.
++// A path outside the hub is returned as it is.
++func worktreeRoot(hubPath, path string) (string, bool) {
++	rel, err := filepath.Rel(hubPath, path)
++	if err != nil || rel == "." || rel == ".." || strings.HasPrefix(rel, ".."+string(filepath.Separator)) {
++		return path, false
++	}
++	first, _, _ := strings.Cut(filepath.ToSlash(rel), "/")
++	return filepath.Join(hubPath, first), true
++}
++
++// runProgress returns the progress of a running tier run elapsed into it, against its expected time.
++// A run past its expected time shows a full bar with its overrun; one with no expected time shows its elapsed time alone.
++// A negative elapsed time reads as none, since the farm's clock stamps a farm run's start and may be ahead of this one.
++func runProgress(elapsed, expected time.Duration) progress {
++	elapsed = max(elapsed, 0)
++	if expected <= 0 {
++		return progress{Text: formatSpan(elapsed)}
++	}
++	if elapsed > expected {
++		return progress{Text: formatSpan(elapsed) + " / " + formatSpan(expected) + ", " + formatSpan(elapsed-expected) + " over",
++			Bar: true, Fill: 100, Over: true}
++	}
++	return progress{Text: formatSpan(elapsed) + " / " + formatSpan(expected), Bar: true, Fill: int(100 * elapsed / expected)}
++}
++
++// waitProgress returns the progress of a tier run waiting since waited ago: its wait alone.
++// A negative wait reads as none.
++func waitProgress(waited time.Duration) progress {
++	return progress{Text: "waiting " + formatSpan(max(waited, 0))}
++}
+diff --git a/internal/hubview/gateruns_integration_linux_test.go b/internal/hubview/gateruns_integration_linux_test.go
+new file mode 100644
+index 000000000..3423bc0c2
+--- /dev/null
++++ b/internal/hubview/gateruns_integration_linux_test.go
+@@ -0,0 +1,58 @@
++// gateruns_integration_linux_test.go reads a hub's farm queue through a running farm listener with a built farm server.
++
++package hubview
++
++import (
++	"path/filepath"
++	"strings"
++	"testing"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/fabriclayout"
++	"github.com/Knatte18/loomyard/internal/farmlisten"
++	"github.com/Knatte18/loomyard/internal/farmwire"
++	"github.com/Knatte18/loomyard/internal/gateslot"
++	"github.com/Knatte18/loomyard/internal/machinename"
++	"github.com/Knatte18/loomyard/internal/testkit/farmkit"
++	"github.com/Knatte18/loomyard/internal/testkit/lymbin"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++func TestGateRows_ShowTheHubsRunOfItsListenersQueueReport(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++
++	// The listener's socket lies below the hub, so the hub's path is short.
++	hubPath := farmkit.ShortDir(t)
++	farm := farmkit.ConnectFarm(t, lymbin.InstallFarm(t, lymbin.BuildFarm(t)), 2, lymbin.StartFarm,
++		func(opts *farmlisten.Options) { opts.Paths = farmlisten.NewPaths(fabriclayout.HubScratchDir(hubPath)) })
++	for _, worktree := range []string{filepath.Join(hubPath, "ours"), "/elsewhere/hub/theirs"} {
++		lease, err := gateslot.RequestFarmLease(t.Context(), farm.Paths.Socket,
++			farmwire.LeaseRequest{Slots: 1, Tier: "tier1", Worktree: worktree, ExpectedSeconds: 120})
++		if err != nil {
++			t.Fatalf("RequestFarmLease(%s) error = %v", worktree, err)
++		}
++		t.Cleanup(func() { _ = lease.Release() })
++	}
++	farmkit.WaitState(t, farm.Paths, func(s farmlisten.State) bool { return s.Queue != nil && len(s.Queue.Holders) == 2 })
++	machine, err := machinename.Name()
++	if err != nil {
++		t.Fatal(err)
++	}
++
++	gate, err := readHubGate(Hub{Shortname: "aa", Path: hubPath})
++	if err != nil {
++		t.Fatalf("readHubGate() error = %v", err)
++	}
++	rows := gateRows([]hubGate{gate}, "here", time.Now())
++
++	if len(rows) != 1 {
++		t.Fatalf("gateRows() = %+v; want the run of this hub's worktree alone", rows)
++	}
++	if row := rows[0]; row.Name != "ours" || row.Tier != "tier1" || row.Host != machine || row.State != gateRunning || !row.InFlight {
++		t.Errorf("row = %+v; want ours running tier1 on %s", row, machine)
++	}
++	if got := rows[0].Progress; !got.Bar || !strings.HasSuffix(got.Text, " / 2m0s") {
++		t.Errorf("progress = %+v; want a bar against the two minutes its caller sent", got)
++	}
++}
+diff --git a/internal/hubview/gateruns_test.go b/internal/hubview/gateruns_test.go
+new file mode 100644
+index 000000000..096cf9422
+--- /dev/null
++++ b/internal/hubview/gateruns_test.go
+@@ -0,0 +1,163 @@
++// gateruns_test.go covers the gate-runs panel's rows over a hub's real slot pool and tier-run records,
++// and the progress a row shows.
++
++package hubview
++
++import (
++	"context"
++	"os"
++	"path/filepath"
++	"sync/atomic"
++	"testing"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/fabriclayout"
++	"github.com/Knatte18/loomyard/internal/gateslot"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++func TestRunProgress(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	tests := []struct {
++		name string
++		got  progress
++		want progress
++	}{
++		{"WithinTheExpectedTime", runProgress(2*time.Minute, 4*time.Minute), progress{Text: "2m0s / 4m0s", Bar: true, Fill: 50}},
++		{"PastTheExpectedTime", runProgress(5*time.Minute, 4*time.Minute), progress{Text: "5m0s / 4m0s, 1m0s over", Bar: true, Fill: 100, Over: true}},
++		{"NoExpectedTime", runProgress(3*time.Minute, 0), progress{Text: "3m0s"}},
++		{"Waiting", waitProgress(90 * time.Second), progress{Text: "waiting 1m30s"}},
++		{"StartedAheadOfThisClock", runProgress(-3*time.Second, 4*time.Minute), progress{Text: "0s / 4m0s", Bar: true}},
++		{"WaitingSinceAheadOfThisClock", waitProgress(-3 * time.Second), progress{Text: "waiting 0s"}},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			if tt.got != tt.want {
++				t.Errorf("progress = %+v; want %+v", tt.got, tt.want)
++			}
++		})
++	}
++}
++
++func TestGateRows_ShowTheHubsRunsInFlightAndOfTheLastDay(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	hubPath := t.TempDir()
++	worktree := func(name string) string { return filepath.Join(hubPath, name) }
++	gateDir := gateslot.Dir(fabriclayout.BoltDir(hubPath))
++	var slots atomic.Int64
++	slots.Store(2)
++	pool := &gateslot.Pool{
++		Dir:    gateDir,
++		Limits: func() (gateslot.Limits, error) { return gateslot.Limits{Slots: int(slots.Load())}, nil },
++		Poll:   5 * time.Millisecond,
++	}
++	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
++	t.Cleanup(cancel)
++
++	held, err := pool.Acquire(ctx, gateslot.Holder{Worktree: filepath.Join(worktree("held"), "anchor"), Site: "test", Tier: "tier1", GateKey: "card"})
++	if err != nil {
++		t.Fatal(err)
++	}
++	t.Cleanup(func() { _ = held.Release() })
++	crashed, err := pool.Acquire(ctx, gateslot.Holder{Worktree: worktree("crashed"), Site: "test", Tier: "tier0"})
++	if err != nil {
++		t.Fatal(err)
++	}
++	// Moving the second holder's record to a slot no process locks leaves it as a holder that died leaves its record.
++	if err := os.Rename(filepath.Join(gateDir, "slot-2.yaml"), filepath.Join(gateDir, "slot-3.yaml")); err != nil {
++		t.Fatal(err)
++	}
++	if err := crashed.Release(); err != nil {
++		t.Fatal(err)
++	}
++
++	slots.Store(1)
++	waitCtx, stopWaiting := context.WithCancel(ctx)
++	waitDone := make(chan struct{})
++	go func() {
++		defer close(waitDone)
++		if lease, err := pool.Acquire(waitCtx, gateslot.Holder{Worktree: worktree("waiting"), Site: "test", Tier: "tier2"}); err == nil {
++			_ = lease.Release()
++		}
++	}()
++	t.Cleanup(func() {
++		stopWaiting()
++		<-waitDone
++	})
++	for deadline := time.Now().Add(10 * time.Second); ; time.Sleep(5 * time.Millisecond) {
++		if waiters, err := pool.Waiters(); err == nil && len(waiters) == 1 {
++			break
++		}
++		if time.Now().After(deadline) {
++			t.Fatal("the waiter's queue ticket never showed")
++		}
++	}
++
++	base := time.Now()
++	runLog := gateslot.RunLogDir(gateDir)
++	for _, record := range []gateslot.RunRecord{
++		{Worktree: worktree("landed"), Slug: "landed", Tier: 1, GateKey: "card", Command: "go test", Outcome: "passed",
++			Start: base.Add(-65 * time.Minute), End: base.Add(-time.Hour), WallSec: 300},
++		{Worktree: worktree("old"), Slug: "old", Tier: 1, Command: "go test", Outcome: "passed",
++			Start: base.Add(-31 * time.Hour), End: base.Add(-30 * time.Hour), WallSec: 3600},
++		{Worktree: worktree("carried"), Slug: "carried", Tier: 0, Carried: true, Outcome: "passed",
++			Start: base.Add(-2 * time.Hour), End: base.Add(-2 * time.Hour)},
++	} {
++		// A record's file is named by its write time, tier and process, so each is written at its own end.
++		if _, err := gateslot.WriteRunRecord(runLog, record, []byte("log\n"), record.End); err != nil {
++			t.Fatal(err)
++		}
++	}
++
++	hub := Hub{Shortname: "aa", Path: hubPath}
++	gate, err := readHubGate(hub)
++	if err != nil {
++		t.Fatalf("readHubGate() error = %v", err)
++	}
++	if gate.farm != nil {
++		t.Fatalf("readHubGate() farm = %+v; want none while no farm listener runs", gate.farm)
++	}
++	now := time.Now()
++	// The hub runs no farm listener, so its queue is given as the panel reads a listener's:
++	// one run of this hub's and one of another hub's.
++	gate.farm = &farmQueue{Host: "farmbox", Running: []farmEntry{
++		{Worktree: worktree("onfarm"), Tier: "tier1", Since: now.Add(-time.Minute), Expected: 2 * time.Minute},
++		{Worktree: "/elsewhere/hub/theirs", Tier: "tier1", Since: now.Add(-time.Minute)},
++	}}
++
++	rows := map[string]gateRow{}
++	for _, row := range gateRows([]hubGate{gate}, "here", now) {
++		rows[row.Name] = row
++	}
++	if len(rows) != 4 {
++		t.Errorf("gateRows() = %+v; want the rows held, waiting, onfarm and landed alone", rows)
++	}
++	want := map[string]struct {
++		tier, host, state string
++		inFlight          bool
++	}{
++		"held":    {"tier1", "here", gateRunning, true},
++		"waiting": {"tier2", "here", gateWaiting, true},
++		"onfarm":  {"tier1", "farmbox", gateRunning, true},
++		"landed":  {"tier1", "here", "passed", false},
++	}
++	for name, w := range want {
++		row, found := rows[name]
++		if !found || row.Hub != "aa" || row.Tier != w.tier || row.Host != w.host || row.State != w.state || row.InFlight != w.inFlight {
++			t.Errorf("row %s = %+v, found %v; want tier %s, host %s, state %s, in flight %v", name, row, found, w.tier, w.host, w.state, w.inFlight)
++		}
++	}
++	if got := rows["onfarm"].Progress; got != (progress{Text: "1m0s / 2m0s", Bar: true, Fill: 50}) {
++		t.Errorf("farm run's progress = %+v; want half its expected two minutes", got)
++	}
++	if got := rows["held"].Progress; !got.Bar || got.Over || len(got.Text) < len(" / 5m0s") || got.Text[len(got.Text)-len(" / 5m0s"):] != " / 5m0s" {
++		t.Errorf("held run's progress = %+v; want a bar against the five minutes the landed run took", got)
++	}
++	if got := rows["waiting"].Progress; got.Bar || len(got.Text) < len("waiting ") || got.Text[:len("waiting ")] != "waiting " {
++		t.Errorf("waiting run's progress = %+v; want its wait alone", got)
++	}
++}
+diff --git a/internal/hubview/hub.go b/internal/hubview/hub.go
+index 9fe1901aa..701754ba6 100644
+--- a/internal/hubview/hub.go
++++ b/internal/hubview/hub.go
+@@ -18,4 +18,15 @@ type Hub struct {
+ 	ConfigDirs configengine.Dirs
+ 	// Cause is the one-line cause of a hub that cannot be read, and empty when the hub reads.
+ 	Cause string
++	// ReadRuns reads the hub's runs as they stand now, with the asking sessions of its prime.
++	// It is nil for a hub whose runs are not read, such as one that cannot be read.
++	ReadRuns func() ([]HubRun, error)
++}
++
++// runs reads the hub's runs, none for a hub whose runs are not read.
++func (h Hub) runs() ([]HubRun, error) {
++	if h.ReadRuns == nil {
++		return nil, nil
++	}
++	return h.ReadRuns()
+ }
+diff --git a/internal/hubview/hubspanel.go b/internal/hubview/hubspanel.go
+index b81c7e900..0ebff15ba 100644
+--- a/internal/hubview/hubspanel.go
++++ b/internal/hubview/hubspanel.go
+@@ -1,4 +1,4 @@
+-// hubspanel.go implements the panel that lists every live hub of the machine.
++// hubspanel.go implements the panel that lists every live hub of the machine with its runs and inbox count.
+ 
+ package hubview
+ 
+@@ -6,8 +6,9 @@ import (
+ 	"embed"
+ 	"html/template"
+ 	"io"
+-	"net/url"
+ 	"slices"
++
++	"github.com/Knatte18/loomyard/internal/runfsm"
+ )
+ 
+ const (
+@@ -16,8 +17,16 @@ const (
+ 	hubsFilterParam = "hubs"
+ 	// hubsFilterUnreadable lists only the hubs that cannot be read.
+ 	hubsFilterUnreadable = "unreadable"
++	// nowLayoutSegment is the URL segment of the shipped Now layout, which a hub's inbox count links to.
++	nowLayoutSegment = "now"
+ )
+ 
++// countedStates lists the run states the panel counts, in the order it shows them.
++var countedStates = []runfsm.State{
++	runfsm.Halted, runfsm.Running, runfsm.Landing, runfsm.Paused, runfsm.Parked, runfsm.Starting, runfsm.Cancelling,
++	runfsm.Queued, runfsm.Landed, runfsm.Cancelled,
++}
++
+ //go:embed templates/hubs.html
+ var hubsFiles embed.FS
+ 
+@@ -32,27 +41,89 @@ type hubsFilterLink struct {
+ 	URL   string
+ }
+ 
++// hubBlock is one hub as the panel shows it.
++type hubBlock struct {
++	Hub    Hub
++	Counts []stateCount
++	Lines  []runLine
++	// Inbox is the count of the hub's inbox items the operator settles, and InboxURL the hub's Now layout.
++	Inbox    int
++	InboxURL string
++	// RunsCause is why the hub's runs cannot be read, empty when they read.
++	RunsCause string
++}
++
++// stateCount is the number of a hub's runs in one state.
++type stateCount struct {
++	State runfsm.State
++	Count int
++}
++
++// runLine is one run in flight as the panel shows it.
++type runLine struct {
++	Name   string
++	Title  string
++	Row    string
++	State  runfsm.State
++	Halted bool
++}
++
+ // Smallest implements Panel.
+ func (hubsPanel) Smallest() Size {
+-	return Size{Width: 3, Height: 2}
++	return Size{Width: 4, Height: 2}
+ }
+ 
+ // Render implements Panel.
++// A tile of two rows keeps one line per hub with its counts and drops the run lines.
+ func (hubsPanel) Render(w io.Writer, request PanelRequest) error {
+ 	listed := request.Hubs
+ 	if request.Query.Get(hubsFilterParam) == hubsFilterUnreadable {
+ 		listed = slices.DeleteFunc(slices.Clone(listed), func(hub Hub) bool { return hub.Cause == "" })
+ 	}
+-	page := layoutPageURL(request.Hub.Shortname, request.Layout)
+-	unreadable := url.Values{hubsFilterParam: {hubsFilterUnreadable}}
++	blocks := make([]hubBlock, 0, len(listed))
++	for _, hub := range listed {
++		blocks = append(blocks, readHubBlock(hub))
++	}
+ 	return hubsTemplate.Execute(w, struct {
+-		Filters []hubsFilterLink
+-		Hubs    []Hub
++		Filters  []hubsFilterLink
++		Hubs     []hubBlock
++		RunLines bool
+ 	}{
+ 		Filters: []hubsFilterLink{
+-			{Label: "All hubs", URL: page},
+-			{Label: "Unreadable hubs", URL: page + "?" + unreadable.Encode()},
++			{Label: "All hubs", URL: filterURL(request, map[string]string{hubsFilterParam: ""})},
++			{Label: "Unreadable hubs", URL: filterURL(request, map[string]string{hubsFilterParam: hubsFilterUnreadable})},
+ 		},
+-		Hubs: listed,
++		Hubs:     blocks,
++		RunLines: request.Size.Height > 2,
+ 	})
+ }
++
++// readHubBlock reads the runs of hub and counts them by state, lists those in flight and counts its inbox.
++func readHubBlock(hub Hub) hubBlock {
++	block := hubBlock{Hub: hub}
++	if hub.Cause != "" || hub.Shortname == "" {
++		return block
++	}
++	runs, err := hub.runs()
++	if err != nil {
++		block.RunsCause = "its runs cannot be read: " + err.Error()
++		return block
++	}
++	byState := map[runfsm.State]int{}
++	for _, run := range runs {
++		byState[run.State]++
++		if run.InFlight() {
++			block.Lines = append(block.Lines, runLine{
++				Name: run.Name(), Title: run.Title, Row: run.Row, State: run.State, Halted: run.State == runfsm.Halted,
++			})
++		}
++	}
++	for _, state := range countedStates {
++		if byState[state] > 0 {
++			block.Counts = append(block.Counts, stateCount{State: state, Count: byState[state]})
++		}
++	}
++	block.Inbox = OperatorCount(InboxItems(runs))
++	block.InboxURL = layoutPageURL(hub.Shortname, nowLayoutSegment)
++	return block
++}
+diff --git a/internal/hubview/inbox.go b/internal/hubview/inbox.go
+new file mode 100644
+index 000000000..cdd57bd0f
+--- /dev/null
++++ b/internal/hubview/inbox.go
+@@ -0,0 +1,288 @@
++// inbox.go builds a hub's attention inbox from its runs and implements the panel that lists it.
++
++package hubview
++
++import (
++	"cmp"
++	"embed"
++	"fmt"
++	"html/template"
++	"io"
++	"slices"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/stopclass"
++)
++
++const (
++	inboxPanelName = "inbox"
++	// inboxFilterParam is the page's query parameter that holds the inbox's kind filter; a page without it lists every kind.
++	inboxFilterParam = "inbox"
++	// askDeadlineNear is how close a parent ask's deadline is when the inbox marks it.
++	askDeadlineNear = 10 * time.Minute
++)
++
++// InboxKind is one kind of inbox item; its value is the kind's filter in the page's URL.
++type InboxKind string
++
++// The inbox kinds.
++const (
++	// KindOperatorHalt is a halt whose settlement verdict, at the autonomy level of the run's own beam, is the operator's.
++	KindOperatorHalt InboxKind = "halts"
++	// KindAsk is a parent ask that waits for an answer.
++	KindAsk InboxKind = "asks"
++	// KindNotice is a dobby notice whose episode still lasts.
++	KindNotice InboxKind = "notices"
++	// KindPullRequest is a pull request that waits for the operator's word.
++	KindPullRequest InboxKind = "pull-requests"
++	// KindAsking is a session that waits on a dialog no one answers.
++	KindAsking InboxKind = "asking"
++	// KindHeldHalt is a halt the operator does not settle: one the orch or lym holds, or a wait by design.
++	KindHeldHalt InboxKind = "held"
++)
++
++// inboxKindEntry is one kind with its group's heading.
++type inboxKindEntry struct {
++	kind  InboxKind
++	label string
++}
++
++// inboxKinds lists the kinds in the order the inbox groups them.
++// A halt another settler holds comes last, under the items the operator settles.
++var inboxKinds = []inboxKindEntry{
++	{KindOperatorHalt, "Halts you settle"},
++	{KindAsk, "Parent asks"},
++	{KindNotice, "Dobby notices"},
++	{KindPullRequest, "Pull requests"},
++	{KindAsking, "Sessions asking"},
++	{KindHeldHalt, "Halts others settle"},
++}
++
++//go:embed templates/inbox.html
++var inboxFiles embed.FS
++
++var inboxTemplate = template.Must(template.ParseFS(inboxFiles, "templates/inbox.html"))
++
++// InboxItem is one item of a hub's attention inbox.
++type InboxItem struct {
++	Kind InboxKind
++	// Slug, Name and Title name the item's run: its slug, its handle or slug, and its board entry's title.
++	// The item of a session of the hub's prime has no slug or title, and its name is the session's strand.
++	Slug  string
++	Name  string
++	Title string
++	// Since is when the item began, zero when the run's records name no time.
++	Since time.Time
++	// Detail is the line the item shows after its run.
++	Detail string
++	// Deadline is a parent ask's deadline, zero for any other kind.
++	Deadline time.Time
++	// ChaseAfter is how long after it began a halt another settler holds is chased to the operator, zero for any other item.
++	ChaseAfter time.Duration
++	// URL is a pull request's web address, empty for any other kind.
++	URL string
++}
++
++// InboxItems returns the inbox items of runs, grouped by kind in the inbox's order and oldest first within a kind.
++// A halted run's halt is the operator's when the settlement table's verdict at the run's own beam's level says so.
++// Any other halt is held: another settler's, or a wait by design.
++// A run that is not in flight gives no item.
++func InboxItems(runs []HubRun) []InboxItem {
++	var items []InboxItem
++	for _, run := range runs {
++		// A run that landed or was cancelled keeps records no one can act on.
++		// An entry with no slug is no run: it holds the sessions of the hub's prime.
++		if run.Slug != "" && !run.InFlight() {
++			continue
++		}
++		item := func(kind InboxKind, since time.Time, detail string) InboxItem {
++			return InboxItem{Kind: kind, Slug: run.Slug, Name: run.Name(), Title: run.Title, Since: since, Detail: detail}
++		}
++		if run.Halt != nil {
++			halt := item(haltKind(*run.Halt), run.Halt.Since, haltDetail(run.Row, *run.Halt))
++			// A wait by design has no settler, so nothing is chased.
++			if halt.Kind == KindHeldHalt && !run.Halt.waits() {
++				halt.ChaseAfter = run.Halt.ChaseAfter
++			}
++			items = append(items, halt)
++		}
++		for _, ask := range run.Asks {
++			entry := item(KindAsk, ask.AskedAt, fmt.Sprintf("ask %d of round %d", ask.Number, ask.Round))
++			entry.Deadline = ask.Deadline
++			items = append(items, entry)
++		}
++		for _, notice := range run.Notices {
++			items = append(items, item(KindNotice, notice.Since, notice.Condition))
++		}
++		if pr := run.PullRequest; pr != nil {
++			entry := item(KindPullRequest, run.RowSince, fmt.Sprintf("pull request #%d waits for your word at %s", pr.Number, run.Row))
++			entry.URL = pr.URL
++			items = append(items, entry)
++		}
++		for _, session := range run.Asking {
++			entry := item(KindAsking, session.Since, session.Strand+" asks")
++			if run.Slug == "" {
++				entry.Name, entry.Detail = session.Strand, "asks"
++			}
++			items = append(items, entry)
++		}
++	}
++	slices.SortStableFunc(items, func(a, b InboxItem) int {
++		if order := cmp.Compare(kindOrder(a.Kind), kindOrder(b.Kind)); order != 0 {
++			return order
++		}
++		return a.Since.Compare(b.Since)
++	})
++	return items
++}
++
++// OperatorCount returns how many of items the operator settles: every item but a held halt.
++func OperatorCount(items []InboxItem) int {
++	count := 0
++	for _, item := range items {
++		if item.Kind != KindHeldHalt {
++			count++
++		}
++	}
++	return count
++}
++
++// waits reports whether the halt is a wait by design: an awaiting run whose halt records no class.
++func (h Halt) waits() bool {
++	return h.Awaiting && h.Class == ""
++}
++
++// haltKind returns the inbox kind of halt: the operator's or a held one.
++// A wait by design is held.
++// A halt that records no class, or one this build does not know, reads as the class no other class names.
++// lym's settles of the class are taken as none, since the operator's verdict never depends on them.
++func haltKind(halt Halt) InboxKind {
++	if halt.waits() {
++		return KindHeldHalt
++	}
++	class := halt.Class
++	if !stopclass.Known(class) {
++		class = stopclass.ClassUnnamed
++	}
++	if stopclass.Settle(class, halt.Level, halt.HaltsAtRow, 0).Verdict == stopclass.VerdictOperator {
++		return KindOperatorHalt
++	}
++	return KindHeldHalt
++}
++
++// haltDetail returns the line a halt shows: its class, row and halt count there, and the row's cause.
++// A wait by design shows that the run waits at the row, and any other halt with no class its row alone.
++func haltDetail(row string, halt Halt) string {
++	var detail string
++	switch {
++	case halt.waits():
++		detail = "waits at " + row
++	case halt.Class == "":
++		detail = "halt at " + row
++	default:
++		detail = fmt.Sprintf("%s at %s, halt %d there", halt.Class, row, halt.HaltsAtRow)
++	}
++	if halt.StuckCause != "" {
++		detail += ": " + halt.StuckCause
++	}
++	return detail
++}
++
++// kindOrder returns the place of kind in the inbox's order.
++func kindOrder(kind InboxKind) int {
++	return slices.IndexFunc(inboxKinds, func(entry inboxKindEntry) bool { return entry.kind == kind })
++}
++
++// inboxPanel lists the attention inbox of the page's hub.
++type inboxPanel struct{}
++
++// inboxGroup is one kind's items as the panel shows them.
++type inboxGroup struct {
++	Kind  InboxKind
++	Label string
++	Muted bool
++	Lines []inboxLine
++}
++
++// inboxLine is one item as the panel shows it.
++type inboxLine struct {
++	Kind   InboxKind
++	Run    string
++	Title  string
++	Detail string
++	Age    string
++	// Due says how long is left to a parent ask's deadline, or how long the ask is overdue.
++	// DueNear marks a deadline under ten minutes away or past.
++	Due     string
++	DueNear bool
++	// Chase is how long after it began a halt another settler holds is chased to the operator.
++	Chase string
++	URL   string
++	// Open is the inbox filtered to the line's kind, which a line of the smallest tile opens.
++	Open string
++}
++
++// Smallest implements Panel.
++func (inboxPanel) Smallest() Size {
++	return Size{Width: 4, Height: 2}
++}
++
++// Render implements Panel.
++// Below a tile of 8×4 it shows one line per item with no group headings.
++func (inboxPanel) Render(w io.Writer, request PanelRequest) error {
++	runs, err := request.Hub.runs()
++	kindURL := func(kind InboxKind) string {
++		return filterURL(request, map[string]string{inboxFilterParam: string(kind)})
++	}
++	filter := InboxKind(request.Query.Get(inboxFilterParam))
++	filters := []hubsFilterLink{{Label: "All", URL: kindURL("")}}
++	for _, entry := range inboxKinds {
++		filters = append(filters, hubsFilterLink{Label: entry.label, URL: kindURL(entry.kind)})
++	}
++	var groups []inboxGroup
++	for _, item := range InboxItems(runs) {
++		if filter != "" && item.Kind != filter {
++			continue
++		}
++		if len(groups) == 0 || groups[len(groups)-1].Kind != item.Kind {
++			groups = append(groups, inboxGroup{Kind: item.Kind, Label: inboxKinds[kindOrder(item.Kind)].label, Muted: item.Kind == KindHeldHalt})
++		}
++		line := inboxLine{
++			Kind: item.Kind, Run: item.Name, Title: item.Title, Detail: item.Detail, URL: item.URL, Open: kindURL(item.Kind),
++		}
++		if !item.Since.IsZero() {
++			line.Age = formatSpan(request.Now.Sub(item.Since))
++		}
++		if !item.Deadline.IsZero() {
++			left := item.Deadline.Sub(request.Now)
++			line.Due, line.DueNear = "due in "+formatSpan(left), left < askDeadlineNear
++			if left < 0 {
++				line.Due = "overdue " + formatSpan(-left)
++			}
++		}
++		if item.ChaseAfter > 0 {
++			line.Chase = formatSpan(item.ChaseAfter)
++		}
++		groups[len(groups)-1].Lines = append(groups[len(groups)-1].Lines, line)
++	}
++	cause := ""
++	if err != nil {
++		cause = "the runs of this hub cannot be read: " + err.Error()
++	}
++	return inboxTemplate.Execute(w, struct {
++		Compact bool
++		Filters []hubsFilterLink
++		Groups  []inboxGroup
++		Cause   string
++	}{
++		Compact: request.Size.Width < 8 || request.Size.Height < 4,
++		Filters: filters,
++		Groups:  groups,
++		Cause:   cause,
++	})
++}
++
++// formatSpan returns d rounded to the second as Go writes a duration, with a leading minus for a span already past.
++func formatSpan(d time.Duration) string {
++	return d.Round(time.Second).String()
++}
+diff --git a/internal/hubview/inbox_test.go b/internal/hubview/inbox_test.go
+new file mode 100644
+index 000000000..16c706adb
+--- /dev/null
++++ b/internal/hubview/inbox_test.go
+@@ -0,0 +1,208 @@
++// inbox_test.go covers the inbox items a hub's runs give and how the inbox and hubs panels show them.
++
++package hubview
++
++import (
++	"errors"
++	"net/url"
++	"slices"
++	"strings"
++	"testing"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/runfsm"
++	"github.com/Knatte18/loomyard/internal/stopclass"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++const testPullRequestURL = "https://github.com/o/r/pull/7"
++
++// inboxTestNow is the moment the inbox tests read their runs at.
++var inboxTestNow = time.Date(2030, 1, 1, 12, 0, 0, 0, time.UTC)
++
++// inboxTestRuns returns runs that give one item of every kind, two of them halts the operator settles,
++// and a cancelled run whose records would give one of every kind but a halt.
++func inboxTestRuns() []HubRun {
++	at := func(ago time.Duration) time.Time { return inboxTestNow.Add(-ago) }
++	return []HubRun{
++		{Slug: "alpha", Handle: "T1", Title: "Alpha", State: runfsm.Halted, Row: "Code-Review", Halt: &Halt{
++			Class: stopclass.ClassOperatorStep, HaltsAtRow: 1, StuckCause: "needs a key", Since: at(time.Hour), Level: stopclass.LevelHalts,
++		}},
++		{Slug: "bravo", State: runfsm.Halted, Row: "Webster", Halt: &Halt{
++			Class: stopclass.ClassRowDefect, HaltsAtRow: 1, Since: at(2 * time.Hour), Level: stopclass.LevelHalts, ChaseAfter: 30 * time.Minute,
++		}},
++		{Slug: "charlie", State: runfsm.Halted, Row: "Webster", Halt: &Halt{
++			Class: stopclass.ClassRowDefect, HaltsAtRow: 3, Since: at(30 * time.Minute), Level: stopclass.LevelFull,
++		}},
++		{
++			Slug: "delta", Title: "Delta", State: runfsm.Landing, Row: "PR-Review", RowSince: at(3 * time.Hour),
++			PullRequest: &PullRequest{Number: 7, URL: testPullRequestURL},
++			Asks:        []ParentAsk{{Number: 1, Round: 2, AskedAt: at(10 * time.Minute), Deadline: inboxTestNow.Add(5 * time.Minute)}},
++			Notices:     []Notice{{Condition: "quiet", Since: at(20 * time.Minute)}},
++			Asking:      []AskingSession{{Strand: "ly:delta:webster", Since: at(5 * time.Minute)}},
++		},
++		{Slug: "echo", State: runfsm.Halted, Row: "Plan", Halt: &Halt{
++			Since: at(4 * time.Hour), Level: stopclass.LevelOff, ChaseAfter: 30 * time.Minute, Awaiting: true,
++		}},
++		{Slug: "foxtrot", State: runfsm.Queued},
++		{Slug: "golf", State: runfsm.Halted, Row: "Plan", Halt: &Halt{
++			Class: "a-later-builds-class", HaltsAtRow: 1, Since: at(3 * time.Hour), Level: stopclass.LevelHalts,
++		}},
++		{
++			Slug: "hotel", State: runfsm.Cancelled, Row: "PR-Review",
++			PullRequest: &PullRequest{Number: 8, URL: testPullRequestURL},
++			Asks:        []ParentAsk{{Number: 1, Round: 1, AskedAt: at(time.Minute), Deadline: inboxTestNow}},
++			Notices:     []Notice{{Condition: "driver-dead", Since: at(time.Minute)}},
++			Asking:      []AskingSession{{Strand: "ly:hotel:webster", Since: at(time.Minute)}},
++		},
++	}
++}
++
++func TestInboxItems(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	items := InboxItems(inboxTestRuns())
++	type entry struct {
++		kind InboxKind
++		slug string
++	}
++	var got []entry
++	for _, item := range items {
++		got = append(got, entry{item.Kind, item.Slug})
++	}
++	want := []entry{
++		{KindOperatorHalt, "alpha"}, {KindOperatorHalt, "charlie"},
++		{KindAsk, "delta"}, {KindNotice, "delta"}, {KindPullRequest, "delta"}, {KindAsking, "delta"},
++		{KindHeldHalt, "echo"}, {KindHeldHalt, "golf"}, {KindHeldHalt, "bravo"},
++	}
++	if !slices.Equal(got, want) {
++		t.Errorf("InboxItems() kinds = %v; want %v", got, want)
++	}
++	if n := OperatorCount(items); n != 6 {
++		t.Errorf("OperatorCount() = %d; want 6, every item but the halts others settle", n)
++	}
++	if first := items[0]; first.Name != "T1" || first.Title != "Alpha" || first.Detail != "operator-step at Code-Review, halt 1 there: needs a key" {
++		t.Errorf("first item = %+v; want T1's operator-step halt with its row, count and cause", first)
++	}
++	if bravo := items[len(items)-1]; bravo.ChaseAfter != 30*time.Minute {
++		t.Errorf("held halt = %+v; want it chased after 30m", bravo)
++	}
++	if echo := items[len(items)-3]; echo.Detail != "waits at Plan" || echo.ChaseAfter != 0 {
++		t.Errorf("awaiting halt with no class = %+v; want a wait at Plan with no chase", echo)
++	}
++	unclassed := InboxItems([]HubRun{{Slug: "india", State: runfsm.Halted, Row: "Plan", Halt: &Halt{Level: stopclass.LevelOff, ChaseAfter: time.Minute}}})
++	if len(unclassed) != 1 || unclassed[0].Detail != "halt at Plan" || unclassed[0].ChaseAfter != time.Minute {
++		t.Errorf("InboxItems(blocked halt with no class) = %+v; want a held halt at Plan, chased", unclassed)
++	}
++	prime := InboxItems([]HubRun{{Asking: []AskingSession{{Strand: "ly:orch"}}}})
++	if len(prime) != 1 || prime[0].Kind != KindAsking || prime[0].Name != "ly:orch" || prime[0].Detail != "asks" {
++		t.Errorf("InboxItems(prime session) = %+v; want one asking item named by its strand", prime)
++	}
++}
++
++func TestInboxPanel(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	hub := Hub{Shortname: "aa", Path: "/hubs/aa", ReadRuns: func() ([]HubRun, error) { return inboxTestRuns(), nil }}
++	render := func(t *testing.T, size Size, query url.Values, now time.Time) string {
++		t.Helper()
++		var page strings.Builder
++		err := inboxPanel{}.Render(&page, PanelRequest{Hub: hub, Hubs: []Hub{hub}, Layout: "now", Size: size, Query: query, Now: now})
++		if err != nil {
++			t.Fatalf("Render() error = %v", err)
++		}
++		return page.String()
++	}
++
++	t.Run("FullTileGroupsEveryKind", func(t *testing.T) {
++		t.Parallel()
++		page := render(t, Size{Width: 8, Height: 4}, nil, inboxTestNow)
++		for _, want := range []string{
++			"<h4>Halts you settle</h4>", `<h4 class="muted">Halts others settle</h4>`,
++			`<span class="deadline near">due in 5m0s</span>`, "chased after 30m0s", "1h0m0s ago",
++			`<a href="` + testPullRequestURL + `" target="_blank" rel="noopener">open</a>`,
++		} {
++			if !strings.Contains(page, want) {
++				t.Errorf("Render() = %s; want it to hold %q", page, want)
++			}
++		}
++	})
++
++	t.Run("KindFilterKeepsOneKind", func(t *testing.T) {
++		t.Parallel()
++		page := render(t, Size{Width: 8, Height: 4}, url.Values{inboxFilterParam: {string(KindPullRequest)}}, inboxTestNow)
++		if !strings.Contains(page, "pull request #7 waits for your word at PR-Review") || strings.Contains(page, "ask 1 of round 2") {
++			t.Errorf("Render(pull-requests) = %s; want the pull request alone", page)
++		}
++	})
++
++	t.Run("FilterLinksKeepTheOtherPanelsFilters", func(t *testing.T) {
++		t.Parallel()
++		page := render(t, Size{Width: 8, Height: 4}, url.Values{gateStatusParam: {gateRunning}}, inboxTestNow)
++		for _, want := range []string{
++			`<a href="/h/aa/l/now?gate-status=running&amp;inbox=pull-requests"`,
++			`<a href="/h/aa/l/now?gate-status=running"`,
++		} {
++			if !strings.Contains(page, want) {
++				t.Errorf("Render() = %s; want it to hold %q", page, want)
++			}
++		}
++	})
++
++	t.Run("AnAskPastItsDeadlineReadsOverdue", func(t *testing.T) {
++		t.Parallel()
++		page := render(t, Size{Width: 8, Height: 4}, nil, inboxTestNow.Add(7*time.Minute))
++		if want := `<span class="deadline near">overdue 2m0s</span>`; !strings.Contains(page, want) {
++			t.Errorf("Render() = %s; want it to hold %q", page, want)
++		}
++	})
++
++	t.Run("SmallestTileShowsOneLinePerItem", func(t *testing.T) {
++		t.Parallel()
++		page := render(t, Size{Width: 4, Height: 2}, nil, inboxTestNow)
++		if strings.Contains(page, "<h4") || strings.Contains(page, "<nav>") {
++			t.Errorf("Render(4x2) = %s; want no headings and no filters", page)
++		}
++		if n := strings.Count(page, `<li><a href="/h/aa/l/now?inbox=`); n != 9 {
++			t.Errorf("Render(4x2) = %s; holds %d lines opening the full inbox, want 9", page, n)
++		}
++	})
++}
++
++func TestHubsPanelShowsRuns(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	hub := Hub{Shortname: "aa", Path: "/hubs/aa", ReadRuns: func() ([]HubRun, error) { return inboxTestRuns(), nil }}
++	failing := Hub{Shortname: "bb", Path: "/hubs/bb", ReadRuns: func() ([]HubRun, error) { return nil, errors.New("the board is gone") }}
++	render := func(t *testing.T, size Size) string {
++		t.Helper()
++		var page strings.Builder
++		if err := (hubsPanel{}).Render(&page, PanelRequest{Hub: hub, Hubs: []Hub{hub, failing}, Layout: "now", Size: size, Now: inboxTestNow}); err != nil {
++			t.Fatalf("Render() error = %v", err)
++		}
++		return page.String()
++	}
++
++	page := render(t, Size{Width: 4, Height: 4})
++	for _, want := range []string{
++		`<a class="inbox-count due" href="/h/aa/l/now">inbox 6</a>`,
++		`<span class="state-halted">halted 5</span> <span class="state-landing">landing 1</span> <span class="state-queued">queued 1</span>`,
++		`<p class="run halted"><b>T1</b> Alpha · Code-Review · halted</p>`,
++		`<p class="run"><b>delta</b> Delta · PR-Review · landing</p>`,
++		"its runs cannot be read: the board is gone",
++	} {
++		if !strings.Contains(page, want) {
++			t.Errorf("Render(4x4) = %s; want it to hold %q", page, want)
++		}
++	}
++	if strings.Contains(page, "foxtrot") {
++		t.Errorf("Render(4x4) = %s; want no line for the queued run", page)
++	}
++	small := render(t, Size{Width: 4, Height: 2})
++	if strings.Contains(small, `class="run`) || strings.Contains(small, "/hubs/aa</p>") || !strings.Contains(small, "halted 5") {
++		t.Errorf("Render(4x2) = %s; want the counts and no path or run lines", small)
++	}
++}
+diff --git a/internal/hubview/layout_test.go b/internal/hubview/layout_test.go
+index bd159ffaf..975b22710 100644
+--- a/internal/hubview/layout_test.go
++++ b/internal/hubview/layout_test.go
+@@ -36,9 +36,9 @@ func TestValidateLayouts(t *testing.T) {
+ 		}
+ 	})
+ 
+-	good := viewconfig.Layout{Name: "Good", Tiles: []viewconfig.Tile{{Panel: "hubs", Width: 3, Height: 2}}}
++	good := viewconfig.Layout{Name: "Good", Tiles: []viewconfig.Tile{{Panel: "hubs", Width: 4, Height: 2}}}
+ 	var misspelt viewconfig.Tile
+-	if err := yaml.Unmarshal([]byte("{panel: hubs, colum: 6, width: 3, height: 2}"), &misspelt); err != nil {
++	if err := yaml.Unmarshal([]byte("{panel: hubs, colum: 6, width: 4, height: 2}"), &misspelt); err != nil {
+ 		t.Fatalf("Unmarshal() error = %v", err)
+ 	}
+ 	refusals := []struct {
+@@ -46,10 +46,10 @@ func TestValidateLayouts(t *testing.T) {
+ 		tile viewconfig.Tile
+ 		want string
+ 	}{
+-		{"BelowSmallestSize", viewconfig.Tile{Panel: "hubs", Width: 3, Height: 1}, "height of at least 2"},
+-		{"UnknownPanel", viewconfig.Tile{Panel: "nope", Width: 3, Height: 2}, "one of: hubs"},
+-		{"PastTheLastColumn", viewconfig.Tile{Panel: "hubs", Col: 10, Width: 3, Height: 2}, "12 columns"},
+-		{"ColumnAtTheIntegerMaximum", viewconfig.Tile{Panel: "hubs", Col: math.MaxInt, Width: 3, Height: 2}, "12 columns"},
++		{"BelowSmallestSize", viewconfig.Tile{Panel: "hubs", Width: 3, Height: 2}, "width of at least 4"},
++		{"UnknownPanel", viewconfig.Tile{Panel: "nope", Width: 4, Height: 2}, "one of: gate-runs, hubs, inbox"},
++		{"PastTheLastColumn", viewconfig.Tile{Panel: "hubs", Col: 10, Width: 4, Height: 2}, "12 columns"},
++		{"ColumnAtTheIntegerMaximum", viewconfig.Tile{Panel: "hubs", Col: math.MaxInt, Width: 4, Height: 2}, "12 columns"},
+ 		{"MisspeltKey", misspelt, "unknown keys colum"},
+ 	}
+ 	for _, tt := range refusals {
+@@ -95,6 +95,7 @@ func TestValidateLayouts(t *testing.T) {
+ 			Hub:    readable,
+ 			Hubs:   []Hub{readable, broken},
+ 			Layout: "now",
++			Size:   Size{Width: 4, Height: 4},
+ 			Query:  url.Values{"hubs": {"unreadable"}},
+ 		})
+ 		if err != nil {
+diff --git a/internal/hubview/pages.go b/internal/hubview/pages.go
+index 3ab4e13e5..8dd853a0b 100644
+--- a/internal/hubview/pages.go
++++ b/internal/hubview/pages.go
+@@ -82,6 +82,25 @@ func layoutPageURL(shortname, segment string) string {
+ 	return hubURL(shortname) + "/l/" + url.PathEscape(segment)
+ }
+ 
++// filterURL returns the URL of the request's page with each parameter of set given its value, an empty value removing it.
++// The page's other parameters stay, so a link of one panel keeps the filters of every other.
++func filterURL(request PanelRequest, set map[string]string) string {
++	query := url.Values{}
++	maps.Copy(query, request.Query)
++	for param, value := range set {
++		if value == "" {
++			query.Del(param)
++		} else {
++			query.Set(param, value)
++		}
++	}
++	page := layoutPageURL(request.Hub.Shortname, request.Layout)
++	if encoded := query.Encode(); encoded != "" {
++		return page + "?" + encoded
++	}
++	return page
++}
++
+ // writePage answers status with the page that the template of the given name renders from data.
+ func writePage(w http.ResponseWriter, status int, name string, data any) {
+ 	var page bytes.Buffer
+@@ -354,6 +373,7 @@ func (s *Server) servePanel(w http.ResponseWriter, r *http.Request) {
+ 		Layout: layout,
+ 		Size:   Size{Width: width, Height: height},
+ 		Query:  query,
++		Now:    s.cfg.Now(),
+ 	})
+ 	if err != nil {
+ 		http.Error(w, fmt.Sprintf("render panel %q: %v", name, err), http.StatusInternalServerError)
+diff --git a/internal/hubview/panel.go b/internal/hubview/panel.go
+index 646e29f06..0192a499d 100644
+--- a/internal/hubview/panel.go
++++ b/internal/hubview/panel.go
+@@ -37,11 +37,15 @@ type PanelRequest struct {
+ 	Size Size
+ 	// Query is the page's query, which carries the panels' filters and sorts.
+ 	Query url.Values
++	// Now is the moment the panel shows ages and progress at.
++	Now time.Time
+ }
+ 
+ // panels returns every panel by the name a layout's tile refers to it with.
+ func panels() map[string]Panel {
+ 	return map[string]Panel{
+-		hubsPanelName: hubsPanel{},
++		hubsPanelName:     hubsPanel{},
++		gateRunsPanelName: gateRunsPanel{},
++		inboxPanelName:    inboxPanel{},
+ 	}
+ }
+diff --git a/internal/hubview/runs.go b/internal/hubview/runs.go
+new file mode 100644
+index 000000000..d20b9c3bd
+--- /dev/null
++++ b/internal/hubview/runs.go
+@@ -0,0 +1,101 @@
++// runs.go defines HubRun, one run of a hub as the panels show it, with the facts of its halt, asks, notices and sessions.
++
++package hubview
++
++import (
++	"slices"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/runfsm"
++	"github.com/Knatte18/loomyard/internal/stopclass"
++)
++
++// inFlightStates are the run states of a run in flight: started and neither landed nor cancelled.
++var inFlightStates = []runfsm.State{
++	runfsm.Starting, runfsm.Running, runfsm.Halted, runfsm.Paused, runfsm.Parked, runfsm.Landing, runfsm.Cancelling,
++}
++
++// HubRun is one run of a hub, read from this machine's records.
++// A run another machine owns is read from the copy of its records this machine holds.
++// An entry with no slug is no run: it holds only the asking sessions of the hub's prime.
++type HubRun struct {
++	Slug string
++	// Handle and Title are those of the run's board entry, empty for a run with none.
++	Handle string
++	Title  string
++	State  runfsm.State
++	// Row is the run's current row.
++	Row string
++	// RowSince is when the run reached its current row, zero when its records name no time.
++	RowSince time.Time
++	// OwnedElsewhere reports that another machine owns the run.
++	OwnedElsewhere bool
++	// Halt is the halt of a halted run, nil for any other run.
++	Halt *Halt
++	// Asks are the run's parent asks that wait for an answer.
++	Asks []ParentAsk
++	// Notices are the dobby's notices whose episode still lasts.
++	Notices []Notice
++	// PullRequest is the run's pull request while it waits for the operator's word, nil otherwise.
++	PullRequest *PullRequest
++	// Asking are the run's sessions that wait on a dialog.
++	Asking []AskingSession
++}
++
++// Halt is what a halted run's records say about its halt.
++type Halt struct {
++	// Class is the halt's stop class, empty for a halt that records none, such as a wait by design.
++	Class stopclass.Class
++	// HaltsAtRow is the halt count at the halt's row, the halt itself among them.
++	HaltsAtRow int
++	// StuckCause is the cause the halt's row named, empty when it named none.
++	StuckCause string
++	// Since is when the run halted.
++	Since time.Time
++	// Level is the autonomy level of the run's own beam.
++	Level stopclass.Level
++	// ChaseAfter is how long a halt another settler holds waits before the operator is told of it.
++	ChaseAfter time.Duration
++	// Awaiting reports that the run stands awaiting, so a halt of it that records no class is a wait by design.
++	Awaiting bool
++}
++
++// ParentAsk is one ask of a run to its parent that waits for an answer.
++type ParentAsk struct {
++	// Number is the ask's number within the run, and Round the review round it belongs to.
++	Number   int
++	Round    int
++	AskedAt  time.Time
++	Deadline time.Time
++}
++
++// Notice is one notice the dobby sent for a live run, such as driver-dead or quiet.
++type Notice struct {
++	Condition string
++	Since     time.Time
++}
++
++// PullRequest is a run's pull request that waits for the operator's word.
++type PullRequest struct {
++	Number int
++	URL    string
++}
++
++// AskingSession is a session of a run, or of the hub's prime, that waits on a dialog no one answers.
++type AskingSession struct {
++	Strand string
++	Since  time.Time
++}
++
++// InFlight reports whether the run has started and has neither landed nor been cancelled.
++func (r HubRun) InFlight() bool {
++	return slices.Contains(inFlightStates, r.State)
++}
++
++// Name returns the run's handle when its board entry has one, and its slug otherwise.
++func (r HubRun) Name() string {
++	if r.Handle != "" {
++		return r.Handle
++	}
++	return r.Slug
++}
+diff --git a/internal/hubview/server_test.go b/internal/hubview/server_test.go
+index 4b332b8cd..68d4e6692 100644
+--- a/internal/hubview/server_test.go
++++ b/internal/hubview/server_test.go
+@@ -141,6 +141,8 @@ func TestServer(t *testing.T) {
+ 		{"AuthWithAWrongToken", exchange{target: "/auth?token=wrong&hub=aa", noCookie: true}, http.StatusUnauthorized},
+ 		{"HubWithACause", exchange{target: "/h/broken"}, http.StatusUnprocessableEntity},
+ 		{"Panel", exchange{target: "/h/aa/p/hubs?l=now&w=12&h=3"}, http.StatusOK},
++		{"GateRunsPanel", exchange{target: "/h/aa/p/gate-runs?l=now&w=12&h=3"}, http.StatusOK},
++		{"InboxPanel", exchange{target: "/h/aa/p/inbox?l=now&w=8&h=4"}, http.StatusOK},
+ 		{"Stylesheet", exchange{target: "/h/aa/s/now.css"}, http.StatusOK},
+ 		{"Script", exchange{target: "/static/htmx.min.js"}, http.StatusOK},
+ 	}
+@@ -220,7 +222,7 @@ func TestServer(t *testing.T) {
+ 		}
+ 
+ 		tile := regexp.MustCompile(`class="panel tile-0" hx-get="([^"]*)"`).FindStringSubmatch(body)
+-		want := "/h/aa/p/hubs?l=now&w=12&h=3&hubs=unreadable"
++		want := "/h/aa/p/inbox?l=now&w=8&h=4&hubs=unreadable"
+ 		if tile == nil || html.UnescapeString(tile[1]) != want {
+ 			t.Errorf("tile = %q; want its hx-get %q, body %s", tile, want, body)
+ 		}
+diff --git a/internal/hubview/static/view.css b/internal/hubview/static/view.css
+index 3778bdaf9..b6cf6f335 100644
+--- a/internal/hubview/static/view.css
++++ b/internal/hubview/static/view.css
+@@ -1,4 +1,4 @@
+-/* The dark frame of the hub view: a header over a grid of 12 columns and rows of 100 px. */
++/* The dark frame of the hub view: a header over a grid of 12 columns and rows of 100 px, and the panels' marks. */
+ 
+ body {
+   margin: 0;
+@@ -23,6 +23,7 @@ header {
+ 
+ nav {
+   display: flex;
++  flex-wrap: wrap;
+   gap: 16px;
+ }
+ 
+@@ -42,12 +43,21 @@ nav {
+ }
+ 
+ .picker span,
+-article p {
++article p,
++.quiet,
++.age,
++.muted {
+   color: #8b949e;
+ }
+ 
+ #gone,
+-article .cause {
++article .cause,
++.cause,
++.run.halted,
++.state-halted,
++.state-failed,
++.state-blocked,
++.deadline.near {
+   color: #f87171;
+ }
+ 
+@@ -74,3 +84,92 @@ article .cause {
+ .refusal {
+   padding: 16px;
+ }
++
++article p,
++.inbox li,
++.counts {
++  margin: 2px 0;
++}
++
++.counts span {
++  margin-right: 8px;
++}
++
++.inbox-count {
++  margin-left: 8px;
++  padding: 0 6px;
++  border-radius: 8px;
++  background: #30363d;
++  font-size: 12px;
++}
++
++.inbox-count.due {
++  background: #da3633;
++  color: #e6edf3;
++}
++
++.inbox {
++  margin: 0 0 8px;
++  padding: 0;
++  list-style: none;
++}
++
++.dot {
++  display: inline-block;
++  width: 8px;
++  height: 8px;
++  border-radius: 4px;
++  background: #8b949e;
++}
++
++.k-halts {
++  background: #f87171;
++}
++
++.k-asks {
++  background: #58a6ff;
++}
++
++.k-notices,
++.k-asking {
++  background: #f59e0b;
++}
++
++.k-pull-requests {
++  background: #3fb950;
++}
++
++.gate-runs {
++  width: 100%;
++  border-collapse: collapse;
++}
++
++.gate-runs th,
++.gate-runs td {
++  height: 20px;
++  padding: 0 8px 0 0;
++  text-align: left;
++  white-space: nowrap;
++}
++
++.state-passed {
++  color: #3fb950;
++}
++
++.bar {
++  width: 80px;
++  height: 6px;
++  vertical-align: middle;
++}
++
++.bar .track {
++  fill: #30363d;
++}
++
++.bar .fill {
++  fill: #58a6ff;
++}
++
++.bar.over .fill {
++  fill: #f59e0b;
++}
+diff --git a/internal/hubview/templates/gateruns.html b/internal/hubview/templates/gateruns.html
+new file mode 100644
+index 000000000..688dd76fe
+--- /dev/null
++++ b/internal/hubview/templates/gateruns.html
+@@ -0,0 +1,24 @@
++{{- if not .Compact}}
++<nav>
++{{- range .Filters}}
++<a href="{{.URL}}" hx-get="{{.URL}}" hx-target="body" hx-push-url="true">{{.Label}}</a>
++{{- end}}
++</nav>
++{{- end}}
++{{- range .Causes}}
++<p class="cause">{{.}}</p>
++{{- end}}
++{{- if not .Rows}}
++<p class="quiet">No tier run to show.</p>
++{{- else}}
++<table class="gate-runs">
++{{- if not .Compact}}
++<tr><th>Hub</th><th>Run</th><th>Tier</th><th>Host</th><th>State</th><th>Start</th><th>Progress</th></tr>
++{{- end}}
++{{- range .Rows}}
++<tr class="state-{{.State}}"><td>{{.Hub}}</td><td>{{.Name}}</td><td>{{.Tier}}</td><td>{{.Host}}</td><td>{{.State}}</td><td>{{.Start.Format "01-02 15:04"}}</td><td>
++{{- if .Progress.Bar}}<svg class="bar{{if .Progress.Over}} over{{end}}" viewBox="0 0 100 6" preserveAspectRatio="none"><rect class="track" width="100" height="6"></rect><rect class="fill" width="{{.Progress.Fill}}" height="6"></rect></svg> {{end}}
++{{- .Progress.Text}}</td></tr>
++{{- end}}
++</table>
++{{- end}}
+diff --git a/internal/hubview/templates/hubs.html b/internal/hubview/templates/hubs.html
+index 3697ec7bf..331e2db53 100644
+--- a/internal/hubview/templates/hubs.html
++++ b/internal/hubview/templates/hubs.html
+@@ -3,13 +3,28 @@
+ <a href="{{.URL}}" hx-get="{{.URL}}" hx-target="body" hx-push-url="true">{{.Label}}</a>
+ {{- end}}
+ </nav>
++{{- $lines := .RunLines}}
+ {{- range .Hubs}}
+ <article>
+-{{- if .Shortname}}
+-<h3>{{.Shortname}}</h3>
+-<p>{{.Path}}</p>
++{{- if .Hub.Shortname}}
++<h3{{if not $lines}} title="{{.Hub.Path}}"{{end}}>{{.Hub.Shortname}}{{if .InboxURL}} <a class="inbox-count{{if .Inbox}} due{{end}}" href="{{.InboxURL}}">inbox {{.Inbox}}</a>{{end}}
++{{- if not $lines}}{{range .Counts}} <span class="state-{{.State}}">{{.State}} {{.Count}}</span>{{end}}{{end}}</h3>
++{{- if $lines}}
++<p>{{.Hub.Path}}</p>
++{{- with .Counts}}
++<p class="counts">
++{{- range .}} <span class="state-{{.State}}">{{.State}} {{.Count}}</span>{{end}}
++</p>
+ {{- end}}
+-{{- with .Cause}}
++{{- range .Lines}}
++<p class="run{{if .Halted}} halted{{end}}"><b>{{.Name}}</b> {{.Title}} · {{.Row}} · {{.State}}</p>
++{{- end}}
++{{- end}}
++{{- end}}
++{{- with .Hub.Cause}}
++<p class="cause">{{.}}</p>
++{{- end}}
++{{- with .RunsCause}}
+ <p class="cause">{{.}}</p>
+ {{- end}}
+ </article>
+diff --git a/internal/hubview/templates/inbox.html b/internal/hubview/templates/inbox.html
+new file mode 100644
+index 000000000..f7d4edd73
+--- /dev/null
++++ b/internal/hubview/templates/inbox.html
+@@ -0,0 +1,31 @@
++{{- if not .Compact}}
++<nav>
++{{- range .Filters}}
++<a href="{{.URL}}" hx-get="{{.URL}}" hx-target="body" hx-push-url="true">{{.Label}}</a>
++{{- end}}
++</nav>
++{{- end}}
++{{- with .Cause}}
++<p class="cause">{{.}}</p>
++{{- end}}
++{{- if not .Groups}}
++<p class="quiet">Nothing waits.</p>
++{{- end}}
++{{- range .Groups}}
++{{- if not $.Compact}}
++<h4{{if .Muted}} class="muted"{{end}}>{{.Label}}</h4>
++{{- end}}
++<ul class="inbox{{if .Muted}} muted{{end}}">
++{{- range .Lines}}
++{{- if $.Compact}}
++<li><a href="{{.Open}}"><span class="dot k-{{.Kind}}"></span> {{.Run}} {{.Detail}}</a></li>
++{{- else}}
++<li><span class="dot k-{{.Kind}}"></span> <b>{{.Run}}</b> {{.Title}} · {{.Detail}}
++{{- with .URL}} <a href="{{.}}" target="_blank" rel="noopener">open</a>{{end}}
++{{- with .Age}} <span class="age">{{.}} ago</span>{{end}}
++{{- if .Due}} <span class="deadline{{if .DueNear}} near{{end}}">{{.Due}}</span>{{end}}
++{{- with .Chase}} <span class="age">chased after {{.}}</span>{{end}}</li>
++{{- end}}
++{{- end}}
++</ul>
++{{- end}}
+diff --git a/internal/landingshed/prfacts.go b/internal/landingshed/prfacts.go
+new file mode 100644
+index 000000000..91d57f44c
+--- /dev/null
++++ b/internal/landingshed/prfacts.go
+@@ -0,0 +1,31 @@
++// prfacts.go holds ReadPullRequestFacts, the read of a run's pull-request record for a reader that calls no GitHub.
++
++package landingshed
++
++import "github.com/Knatte18/loomyard/internal/pullrequest"
++
++// PullRequestFacts is what a run's pull-request record says about its pull request, read without GitHub.
++type PullRequestFacts struct {
++	// Number is the pull request's number.
++	Number int
++	// URL is the pull request's web address, empty on a record that names none.
++	URL string
++	// AwaitsWord reports whether a wait on the pull request still wants the operator's word:
++	// no `lym loom pr-continue` has been asked for and the review has not ended.
++	AwaitsWord bool
++}
++
++// ReadPullRequestFacts reads the run's pull-request record at path, guarded by lockPath.
++// It reads the record alone and calls no GitHub, so a view that refreshes often may call it.
++// It reports false, with no error, when the run holds no record.
++func ReadPullRequestFacts(path, lockPath string) (PullRequestFacts, bool, error) {
++	record, found, err := pullrequest.ReadRecord(path, lockPath)
++	if err != nil || !found {
++		return PullRequestFacts{}, false, err
++	}
++	return PullRequestFacts{
++		Number:     record.Number,
++		URL:        record.URL,
++		AwaitsWord: !record.Continue && !record.ReviewEnded,
++	}, true, nil
++}
+diff --git a/internal/landingshed/prfacts_test.go b/internal/landingshed/prfacts_test.go
+new file mode 100644
+index 000000000..394cad748
+--- /dev/null
++++ b/internal/landingshed/prfacts_test.go
+@@ -0,0 +1,45 @@
++// prfacts_test.go covers ReadPullRequestFacts over records the pull-request record's own writer writes.
++
++package landingshed
++
++import (
++	"path/filepath"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/pullrequest"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++func TestReadPullRequestFacts(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	const url = "https://github.com/o/r/pull/7"
++	tests := []struct {
++		name      string
++		record    *pullrequest.Record
++		wantFound bool
++		want      PullRequestFacts
++	}{
++		{"NoRecord", nil, false, PullRequestFacts{}},
++		{"OpenReviewAwaitsTheWord", &pullrequest.Record{Number: 7, URL: url}, true, PullRequestFacts{Number: 7, URL: url, AwaitsWord: true}},
++		{"ContinueAskedAwaitsNone", &pullrequest.Record{Number: 7, URL: url, Continue: true}, true, PullRequestFacts{Number: 7, URL: url}},
++		{"EndedReviewAwaitsNone", &pullrequest.Record{Number: 7, URL: url, ReviewEnded: true}, true, PullRequestFacts{Number: 7, URL: url}},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			dir := t.TempDir()
++			path, lockPath := filepath.Join(dir, "pull-request.json"), filepath.Join(dir, "pull-request.json.lock")
++			if tt.record != nil {
++				if err := pullrequest.WriteRecord(path, lockPath, *tt.record); err != nil {
++					t.Fatal(err)
++				}
++			}
++			got, found, err := ReadPullRequestFacts(path, lockPath)
++			if err != nil || found != tt.wantFound || got != tt.want {
++				t.Errorf("ReadPullRequestFacts() = %+v, %v, %v; want %+v, %v, nil", got, found, err, tt.want, tt.wantFound)
++			}
++		})
++	}
++}
+diff --git a/internal/stopclass/stopclass.go b/internal/stopclass/stopclass.go
+index 6036040d1..767d69668 100644
+--- a/internal/stopclass/stopclass.go
++++ b/internal/stopclass/stopclass.go
+@@ -161,6 +161,13 @@ var table = map[Class]settlement{
+ 	ClassUnnamed:          {lymBound: 0, operator: operatorThirdHalt},
+ }
+ 
++// Known reports whether class has a row in the settlement table.
++// A caller that reads a class from a stored record asks it, since another build may have written the record.
++func Known(class Class) bool {
++	_, known := table[class]
++	return known
++}
++
+ // Settle decides who settles a stop of class at level, from the row's halt count and lym's settles of the class there.
+ // It answers the operator when the level is "halts" or "full" and the class's operator case holds.
+ // Otherwise it answers lym while lymSettles is within the class's bound, and the orch after that.
+diff --git a/internal/viewcli/doc.go b/internal/viewcli/doc.go
+index ae8f0f554..7e4cc6924 100644
+--- a/internal/viewcli/doc.go
++++ b/internal/viewcli/doc.go
+@@ -3,4 +3,7 @@
+ // `lym view serve` is that server.
+ // The package reads every hub on the machine and resolves each to the value the hub view's engine is handed.
+ // The hubs come from the machine record of hubs and from the hub paths handed to the server.
++// Each hub carries a reader of its batten runs, which resolves the records from the hub's prime:
++// a run's state and row, and its halt, parent asks, dobby notices, pull request and asking sessions.
++// A pull request is read from the run's record alone, with no GitHub call.
+ package viewcli
+diff --git a/internal/viewcli/hubs.go b/internal/viewcli/hubs.go
+index 2e01aaab0..35a322bcd 100644
+--- a/internal/viewcli/hubs.go
++++ b/internal/viewcli/hubs.go
+@@ -38,7 +38,9 @@ func listHubs(stateDir string, handed []string) []hubview.Hub {
+ 		if refusal != nil || listed[path] {
+ 			continue
+ 		}
+-		hubs = append(hubs, hubview.Hub{Shortname: shortname, Path: path, Handed: true, ConfigDirs: fabricengine.ConfigDirs(prime)})
++		hubs = append(hubs, hubview.Hub{
++			Shortname: shortname, Path: path, Handed: true, ConfigDirs: fabricengine.ConfigDirs(prime), ReadRuns: runsOf(prime),
++		})
+ 		listed[path] = true
+ 	}
+ 	if err != nil {
+@@ -47,7 +49,8 @@ func listHubs(stateDir string, handed []string) []hubview.Hub {
+ 	return hubs
+ }
+ 
+-// readHub returns the hub at path under shortname, with the config directories of its prime or the cause it has none.
++// readHub returns the hub at path under shortname, with the config directories and run reader of its prime,
++// or the cause it has none.
+ func readHub(path, shortname string) hubview.Hub {
+ 	hub := hubview.Hub{Shortname: shortname, Path: path}
+ 	prime, err := hubgeom.PrimeOfHub(path)
+@@ -55,7 +58,7 @@ func readHub(path, shortname string) hubview.Hub {
+ 		hub.Cause = oneLine(fmt.Errorf("%w, then reload the page", refuseWithoutPrime(err)))
+ 		return hub
+ 	}
+-	hub.ConfigDirs = fabricengine.ConfigDirs(prime)
++	hub.ConfigDirs, hub.ReadRuns = fabricengine.ConfigDirs(prime), runsOf(prime)
+ 	return hub
+ }
+ 
+diff --git a/internal/viewcli/hubs_test.go b/internal/viewcli/hubs_test.go
+index ec4476cfc..3836a6ba2 100644
+--- a/internal/viewcli/hubs_test.go
++++ b/internal/viewcli/hubs_test.go
+@@ -1,8 +1,10 @@
+-// hubs_test.go covers the reading of recorded and handed hubs, through the pages the hub view serves of them.
++// hubs_test.go covers the reading of recorded and handed hubs and their runs.
++// It reads them through the pages the hub view serves of them.
+ 
+ package viewcli
+ 
+ import (
++	"context"
+ 	"html"
+ 	"net/http"
+ 	"net/http/httptest"
+@@ -11,12 +13,22 @@ import (
+ 	"strings"
+ 	"testing"
+ 
++	"github.com/Knatte18/loomyard/internal/beamsetting"
++	"github.com/Knatte18/loomyard/internal/boardengine"
++	"github.com/Knatte18/loomyard/internal/configengine"
++	"github.com/Knatte18/loomyard/internal/dobbyengine"
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
+ 	"github.com/Knatte18/loomyard/internal/hubforge"
+ 	"github.com/Knatte18/loomyard/internal/hubregistry"
+ 	"github.com/Knatte18/loomyard/internal/hubview"
++	"github.com/Knatte18/loomyard/internal/loomshed"
++	"github.com/Knatte18/loomyard/internal/lymcwd"
++	"github.com/Knatte18/loomyard/internal/shedengine"
++	"github.com/Knatte18/loomyard/internal/shedrun"
++	"github.com/Knatte18/loomyard/internal/stopclass"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++	"github.com/Knatte18/loomyard/internal/yamlengine"
+ )
+ 
+ func TestListHubs(t *testing.T) {
+@@ -40,17 +52,23 @@ func TestListHubs(t *testing.T) {
+ 			t.Fatal(err)
+ 		}
+ 	}
++	newForgedHub := func(shortname string) *hubforge.Hub {
++		t.Helper()
++		forged := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
++		writeShortname(forged.Path, shortname)
++		return forged
++	}
+ 	newHub := func(shortname string) string {
+ 		t.Helper()
+-		path := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."}).Path
+-		writeShortname(path, shortname)
+-		return path
++		return newForgedHub(shortname).Path
+ 	}
+ 
+ 	hubA := newHub("one")
+ 	record(hubA, "one")
+-	hubB := newHub("two")
++	two := newForgedHub("two")
++	hubB := two.Path
+ 	record(hubB, "two")
++	haltedName := seedHaltedRun(t, two, "halted-run")
+ 	noPrime := t.TempDir()
+ 	if err := os.Mkdir(fabriclayout.BoltDir(noPrime), 0o755); err != nil {
+ 		t.Fatal(err)
+@@ -106,6 +124,16 @@ func TestListHubs(t *testing.T) {
+ 	if !strings.Contains(panel, cause) {
+ 		t.Errorf("the hubs panel = %s; want it to hold the cause %q", panel, cause)
+ 	}
++	for _, want := range []string{
++		`<a class="inbox-count due" href="/h/two/l/now">inbox 1</a>`,
++		`<span class="state-halted">halted 1</span>`,
++		`<p class="run halted"><b>` + haltedName + `</b> Halted run · Code-Review · halted</p>`,
++		`<a class="inbox-count" href="/h/one/l/now">inbox 0</a>`,
++	} {
++		if !strings.Contains(panel, want) {
++			t.Errorf("the hubs panel = %s; want it to hold %q", panel, want)
++		}
++	}
+ 
+ 	wantPaths("the picker", get("/h/two/l/now", http.StatusOK), []string{hubA, hubD}, nil)
+ 	wantPaths("/h/one", get("/h/one", http.StatusConflict), []string{hubA, hubD}, []string{hubB, hubC})
+@@ -113,3 +141,68 @@ func TestListHubs(t *testing.T) {
+ 	writeShortname(hubC, "two")
+ 	wantPaths("/h/two", get("/h/two", http.StatusConflict), []string{hubB, hubC}, []string{hubA, hubD})
+ }
++
++// verdictProducer is a row whose every call returns the verdict it names.
++type verdictProducer shedengine.Outcome
++
++// Call implements shedengine.ShedProducer.
++func (p verdictProducer) Call(context.Context) (shedengine.Outcome, shedengine.OutputPointer, error) {
++	return shedengine.Outcome(p), shedengine.OutputPointer{}, nil
++}
++
++// seedHaltedRun gives h a batten run of slug whose child halted at Code-Review on a step only the operator takes.
++// The hub's autonomy level is halts, so the operator settles the halt.
++// It returns the name the run shows under: its board entry's handle, or its slug when the entry has none.
++func seedHaltedRun(t *testing.T, h *hubforge.Hub, slug string) string {
++	t.Helper()
++	level := []yamlengine.KV{{Key: dobbyengine.AutonomyKey, Value: beamsetting.AutonomyHalts}}
++	if _, err := configengine.Set(fabricengine.ConfigDirs(h.Location), dobbyengine.ConfigSpec(), configengine.LayerDefault, level); err != nil {
++		t.Fatal(err)
++	}
++	board, err := boardengine.OpenHub(h.Path)
++	if err != nil {
++		t.Fatal(err)
++	}
++	task, err := board.UpsertTask(map[string]any{"slug": slug, "title": "Halted run", "kind": "task", "labels": []string{"bug"}})
++	if err != nil {
++		t.Fatal(err)
++	}
++	hubforge.AddPair(t, h, slug)
++	pair, err := lymcwd.NamedWorktree(h.Path, slug)
++	if err != nil {
++		t.Fatal(err)
++	}
++	if err := shedrun.WriteSeed(h.Location, slug, shedrun.Seed{Recipe: shedrun.RecipeBatten, Driver: shedrun.DriverGo}); err != nil {
++		t.Fatal(err)
++	}
++	// runRow seeds the status of the run runID in l and drives a shed of the one row over it.
++	runRow := func(l *lymcwd.Location, runID, row string, verdict shedengine.Outcome) {
++		t.Helper()
++		statusPath, statusLock := shedrun.StatusFile(l, runID), shedrun.StatusLock(l, runID)
++		if err := loomshed.Seed(statusPath, statusLock, slug, "main"); err != nil {
++			t.Fatal(err)
++		}
++		shed := &shedengine.Shed{
++			Producers:  []shedengine.ProducerDef{{Name: row, Producer: verdictProducer(verdict)}},
++			StatusPath: statusPath, StatusLockPath: statusLock, LockPath: shedrun.RunLock(l, runID),
++		}
++		if _, err := shed.Run(context.Background()); err != nil {
++			t.Fatal(err)
++		}
++	}
++	// A yield records no verdict, so batten's run stays running at its row, and a stuck one blocks the child at its own.
++	runRow(h.Location, slug, "Run-Shed", shedengine.Yield)
++	runRow(pair, shedrun.SelfRunID, "Code-Review", shedengine.Stuck)
++	facts := shedengine.HaltFacts{
++		Class: string(stopclass.ClassOperatorStep), Settle: string(stopclass.VerdictOperator), HaltsAtRow: 1, Halt: "halt-1",
++	}
++	recorded, err := shedengine.RecordHaltFacts(
++		shedrun.StatusFile(pair, shedrun.SelfRunID), shedrun.StatusLock(pair, shedrun.SelfRunID), 0, "Code-Review", facts)
++	if err != nil || !recorded {
++		t.Fatalf("RecordHaltFacts() = %v, %v; want the facts on the halt's entry", recorded, err)
++	}
++	if task.Handle != "" {
++		return task.Handle
++	}
++	return slug
++}
+diff --git a/internal/viewcli/runs.go b/internal/viewcli/runs.go
+new file mode 100644
+index 000000000..e66162172
+--- /dev/null
++++ b/internal/viewcli/runs.go
+@@ -0,0 +1,241 @@
++// runs.go reads the runs of one hub for the hub view: each batten run's state and row.
++// It also reads the halt, parent asks, dobby notices, pull request and asking sessions a run's inbox items show,
++// and the asking sessions of the hub's prime.
++
++package viewcli
++
++import (
++	"fmt"
++	"os"
++	"strings"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/boardengine"
++	"github.com/Knatte18/loomyard/internal/burlerengine"
++	"github.com/Knatte18/loomyard/internal/dobbyengine"
++	"github.com/Knatte18/loomyard/internal/fabricengine"
++	"github.com/Knatte18/loomyard/internal/fabriclayout"
++	"github.com/Knatte18/loomyard/internal/hubgeom"
++	"github.com/Knatte18/loomyard/internal/hubview"
++	"github.com/Knatte18/loomyard/internal/landingshed"
++	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/loomshed"
++	"github.com/Knatte18/loomyard/internal/lymcwd"
++	"github.com/Knatte18/loomyard/internal/pairteardown"
++	"github.com/Knatte18/loomyard/internal/runfsm"
++	"github.com/Knatte18/loomyard/internal/shedengine"
++	"github.com/Knatte18/loomyard/internal/shedrun"
++	"github.com/Knatte18/loomyard/internal/shuttleengine"
++	"github.com/Knatte18/loomyard/internal/shuttleengines"
++	"github.com/Knatte18/loomyard/internal/stopclass"
++)
++
++// shuttleModule is the config module a task worktree's shuttle config loads under.
++const shuttleModule = "shuttle"
++
++// runsOf returns the reader of the runs of the hub whose prime is prime.
++func runsOf(prime *lymcwd.Location) func() ([]hubview.HubRun, error) {
++	return func() ([]hubview.HubRun, error) { return readRuns(prime, time.Now()) }
++}
++
++// readRuns reads every batten run the prime records, at now.
++// A run another machine owns is read from this machine's copy of its records.
++// A run whose records do not read is left out with a warning, so one broken run hides no other.
++// A part of a run that does not read, such as its parent asks, is left empty with a warning.
++// The prime's own asking sessions, when it has any, follow the runs as an entry with no slug.
++func readRuns(prime *lymcwd.Location, now time.Time) ([]hubview.HubRun, error) {
++	tasks, err := boardengine.ReadTasks(fabriclayout.BoardDir(prime.HubPath))
++	if err != nil {
++		return nil, fmt.Errorf("read the board: %w", err)
++	}
++	entries := make(map[string]boardengine.Task, len(tasks))
++	for _, task := range tasks {
++		entries[task.Slug] = task
++	}
++	slugs, err := shedrun.List(prime)
++	if err != nil {
++		return nil, err
++	}
++	listing := pairteardown.NewRunListing(prime, func(slug string) (string, error) { return hubgeom.ParentOf(prime, slug) }, entries)
++	chaseAfter := haltChaseAfter(prime)
++	var runs []hubview.HubRun
++	for _, slug := range slugs {
++		seed, found, err := shedrun.ReadSeed(prime, slug)
++		if err != nil {
++			logger.Warn("view: a run's seed does not read, so the run is left out", "slug", slug, "error", err)
++			continue
++		}
++		if !found || seed.Recipe != shedrun.RecipeBatten {
++			continue
++		}
++		records, inputs, err := listing.Read(slug)
++		if err != nil {
++			logger.Warn("view: a run's records do not read, so the run is left out", "slug", slug, "error", err)
++			continue
++		}
++		reading, _ := runfsm.Judge(records, inputs, runfsm.Aside{})
++		entry := entries[slug]
++		run := hubview.HubRun{
++			Slug: slug, Handle: entry.Handle, Title: entry.Title, State: reading.State, OwnedElsewhere: inputs.OwnedElsewhere,
++		}
++		// The child's row names the run's step, and batten's only its own row, such as Run-Shed.
++		status := records.Batten
++		if records.ChildFound {
++			status = records.Child
++		}
++		run.Row = status.CurrentProducer
++		if newest, found := newestEntry(status); found {
++			run.RowSince = entryTime(newest)
++		}
++		if reading.State == runfsm.Halted {
++			run.Halt = readHalt(prime, slug, records.Child, chaseAfter)
++		}
++		for _, notice := range dobbyengine.LiveNotices(shedrun.NoticeEpisodeFile(prime, slug), string(records.Child.State)) {
++			run.Notices = append(run.Notices, hubview.Notice{Condition: notice.Condition, Since: notice.Since})
++		}
++		if pair := pairOf(prime, slug); pair != nil {
++			run.Asks = readAsks(pair, slug)
++			run.PullRequest = readPullRequest(pair, slug, status)
++			run.Asking = readAsking(pair, now)
++		}
++		runs = append(runs, run)
++	}
++	if asking := readAsking(prime, now); len(asking) > 0 {
++		runs = append(runs, hubview.HubRun{Asking: asking})
++	}
++	return runs, nil
++}
++
++// haltChaseAfter returns how long a halt another settler holds stands before it is chased.
++// It is 0 when the config does not read.
++func haltChaseAfter(prime *lymcwd.Location) time.Duration {
++	cfg, err := dobbyengine.LoadConfig(fabricengine.ConfigDirs(prime))
++	if err != nil {
++		logger.Warn("view: the beam config does not read, so no halt shows when it is chased", "error", err)
++		return 0
++	}
++	return time.Duration(cfg.HaltChaseMin) * time.Minute
++}
++
++// readHalt returns the halt of a halted run's child, read at the autonomy level of the run's own beam.
++// A halt with no facts recorded on an entry of its own, such as a wait by design, has an empty class.
++func readHalt(prime *lymcwd.Location, slug string, child shedengine.Status, chaseAfter time.Duration) *hubview.Halt {
++	level, _ := hubgeom.AutonomyQuietly(prime, slug)
++	halt := &hubview.Halt{Level: level, ChaseAfter: chaseAfter, Awaiting: child.State == shedengine.StateAwaiting}
++	entry, found := haltEntry(child)
++	if !found {
++		return halt
++	}
++	halt.Since = entryTime(entry)
++	if entry.Halt != "" {
++		halt.Class = stopclass.Class(entry.Class)
++		halt.HaltsAtRow = entry.HaltsAtRow
++		halt.StuckCause = string(entry.StuckCause)
++	}
++	return halt
++}
++
++// haltEntry returns the history entry the current halt of a run's child left, and whether it left one.
++// Only a blocked or awaiting halt leaves one, at the current row, and an unmet precondition leaves none:
++// the newest entry of any other stop belongs to an earlier verdict.
++func haltEntry(child shedengine.Status) (shedengine.HistoryEntry, bool) {
++	stopped := child.State == shedengine.StateBlocked || child.State == shedengine.StateAwaiting
++	if !stopped || strings.HasPrefix(child.Error, shedengine.ReasonPreconditionUnmet) {
++		return shedengine.HistoryEntry{}, false
++	}
++	newest, found := newestEntry(child)
++	return newest, found && newest.Producer == child.CurrentProducer
++}
++
++// newestEntry returns the newest history entry of status, and whether it has one.
++func newestEntry(status shedengine.Status) (shedengine.HistoryEntry, bool) {
++	if len(status.History) == 0 {
++		return shedengine.HistoryEntry{}, false
++	}
++	return status.History[len(status.History)-1], true
++}
++
++// entryTime returns when entry's call ended, zero when its time does not parse.
++func entryTime(entry shedengine.HistoryEntry) time.Time {
++	at, err := time.Parse(time.RFC3339, entry.At)
++	if err != nil {
++		return time.Time{}
++	}
++	return at
++}
++
++// pairOf returns the task worktree of slug when it stands on this machine, and nil otherwise.
++func pairOf(prime *lymcwd.Location, slug string) *lymcwd.Location {
++	if _, err := os.Stat(fabricengine.WorktreePath(prime, slug)); err != nil {
++		return nil
++	}
++	pair, err := lymcwd.NamedWorktree(prime.HubPath, slug)
++	if err != nil {
++		logger.Warn("view: a run's task worktree does not resolve, so its asks, pull request and sessions are not read",
++			"slug", slug, "error", err)
++		return nil
++	}
++	return pair
++}
++
++// readAsks returns the parent asks of the run in pair that wait for an answer.
++func readAsks(pair *lymcwd.Location, slug string) []hubview.ParentAsk {
++	record, _, err := burlerengine.ReadParentAsks(burlerengine.ParentReviewFilesOf(pair.AnchorPath()))
++	if err != nil {
++		logger.Warn("view: a run's parent asks do not read", "slug", slug, "error", err)
++		return nil
++	}
++	var asks []hubview.ParentAsk
++	for _, ask := range record.Asks {
++		if !ask.State.Ended() {
++			asks = append(asks, hubview.ParentAsk{Number: ask.Number, Round: ask.Round, AskedAt: ask.AskedAt, Deadline: ask.Deadline})
++		}
++	}
++	return asks
++}
++
++// readPullRequest returns the pull request of the run in pair while the run waits at PR-Review for the operator's word.
++// It reads the run's record alone and makes no GitHub call.
++func readPullRequest(pair *lymcwd.Location, slug string, child shedengine.Status) *hubview.PullRequest {
++	if child.CurrentProducer != loomshed.NamePRReview {
++		return nil
++	}
++	facts, found, err := landingshed.ReadPullRequestFacts(
++		shedrun.PullRequestRecord(pair, shedrun.SelfRunID), shedrun.PullRequestRecordLock(pair, shedrun.SelfRunID))
++	if err != nil {
++		logger.Warn("view: a run's pull-request record does not read", "slug", slug, "error", err)
++		return nil
++	}
++	if !found || !facts.AwaitsWord {
++		return nil
++	}
++	return &hubview.PullRequest{Number: facts.Number, URL: facts.URL}
++}
++
++// readAsking returns the sessions of worktree that wait on a dialog, read at now.
++func readAsking(worktree *lymcwd.Location, now time.Time) []hubview.AskingSession {
++	path := worktree.AnchorPath()
++	dirs := fabricengine.ConfigDirs(worktree)
++	cfg, err := shuttleengine.LoadConfig(dirs, shuttleModule)
++	if err != nil {
++		logger.Warn("view: a worktree's shuttle config does not read, so its sessions are not read", "worktree", path, "error", err)
++		return nil
++	}
++	engines, err := shuttleengines.New(cfg, dirs)
++	if err != nil {
++		logger.Warn("view: a worktree's session engines do not build, so its sessions are not read", "worktree", path, "error", err)
++		return nil
++	}
++	states, err := shuttleengine.ReadSessionStates(cfg, path, engines, now)
++	if err != nil {
++		logger.Warn("view: a worktree's sessions do not read", "worktree", path, "error", err)
++		return nil
++	}
++	var asking []hubview.AskingSession
++	for _, session := range states {
++		if session.State.Name == shuttleengine.SessionAsking {
++			asking = append(asking, hubview.AskingSession{Strand: session.StrandName, Since: session.State.Since})
++		}
++	}
++	return asking
++}
+diff --git a/internal/viewconfig/config.go b/internal/viewconfig/config.go
+index 4eefeeee3..82e9bbfb6 100644
+--- a/internal/viewconfig/config.go
++++ b/internal/viewconfig/config.go
+@@ -54,6 +54,12 @@ type Tile struct {
+ 	Unknown map[string]any `yaml:",inline"`
+ }
+ 
++// ConfigOpenMaps returns the view.yaml keys a layer replaces whole.
++// The layouts are the operator's own list: a file holding fewer layouts or tiles than the default loads as written.
++func ConfigOpenMaps() []string {
++	return []string{LayoutsKey}
++}
++
+ // ConfigSpec returns the view module's layered-load spec.
+ // The module is hub-wide, and its layouts belong to a view shared across pairs, so the local layer refuses them.
+ func ConfigSpec() configengine.Spec {
+@@ -61,6 +67,7 @@ func ConfigSpec() configengine.Spec {
+ 		Name:     ModuleName,
+ 		Template: []byte(ConfigTemplate()),
+ 		HubWide:  true,
++		OpenMaps: ConfigOpenMaps(),
+ 		Categories: map[string]configengine.Category{
+ 			LayoutsKey: configengine.CategoryCrossPair,
+ 		},
+diff --git a/internal/viewconfig/template.yaml b/internal/viewconfig/template.yaml
+index 56467aa0c..8bfbc8f22 100644
+--- a/internal/viewconfig/template.yaml
++++ b/internal/viewconfig/template.yaml
+@@ -1,4 +1,6 @@
+ layouts:  # the pages of the hub view: a layout is a name and its tiles, and a tile puts one panel at column col and row row of a grid of 12 columns, width columns wide and height rows high; a layout's name, lower-cased, is its URL segment, so `Now` is served at `/h/<shortname>/l/now`
+   - name: Now
+     tiles:
+-      - {panel: hubs, col: 0, row: 0, width: 12, height: 3}
++      - {panel: inbox, col: 0, row: 0, width: 8, height: 4}
++      - {panel: hubs, col: 8, row: 0, width: 4, height: 4}
++      - {panel: gate-runs, col: 0, row: 4, width: 12, height: 3}
