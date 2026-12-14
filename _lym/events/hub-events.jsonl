@@ -6679,3 +6679,4 @@
 {"time":"2026-12-14T11:42:00.250944256Z","id":"a4ac81192a92a00e","machine":"neve","actor":"ly:DOBBY","slug":"farm-two-machine-builds","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-14T11:45:21.396594032Z","id":"044cebdd9a9ff9ce","machine":"neve","actor":"ly:AUTONOMY","kind":"settle","what":"mailed ly:orch the report item with its info instruction","why":"the info verdict of the item's row","class":"lym-settle"}
 {"time":"2026-12-14T11:45:21.626756698Z","id":"05778a7fb0ffd6c7","machine":"neve","actor":"ly:DOBBY","kind":"report-flush","what":"reported 4 batched events to the orch: 47a7986b45835117, 4b181b783f365e58, 3193ee59d804134d, e65f62bdf49b6f3f","why":""}
+{"time":"2026-12-14T11:45:29.381032347Z","id":"01cdf75580ab0cbd","machine":"neve","actor":"ly:DOBBY","kind":"intake-start","what":"started the intake agent ly:intake over #461, #460, #459, #458, #457, #456, #455, #454, #453","why":""}
