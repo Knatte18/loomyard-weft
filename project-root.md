@@ -49,6 +49,12 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T18 | **Hub view Board and Cost layouts, retiring the board server** | [`hub-view-board-cost`](design-hub-view-board-cost.md)<br>[Sketch](decision-hub-view-board-cost.md) | arras · solid | T11 |  |  | 1h<br>1h | board, report, process, config, docs, pattern |
 
+## Draft (1)
+
+| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T4 | `draft` **File a user note only for a step the operator can take now** | [`user-note-only-when-actionable`](design-user-note-only-when-actionable.md) | darn · speed |  |  |  | 0m<br>0m | heddle, board |
+
 ## Research (1)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
