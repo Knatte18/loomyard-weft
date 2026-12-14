@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-14 12:00 UTC; every age below is as of then.
+Rendered 2026-12-14 12:01 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -63,8 +63,8 @@ Owner `neve`
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T1 | **fabric pull spins minutes in process after the Bolt rev-list, holding the board lock** | [`fabric-pull-spins-after-rev-list`](design-fabric-pull-spins-after-rev-list.md) | darn · solid | Code-Burler-Review | neve | `B [2]` | 3h<br>2h | fabric, git, board |
-| T3 | **Fork git audit halts a run over a probe in a throwaway repository under .scratch** | [`fork-audit-git-dir-probe`](design-fork-audit-git-dir-probe.md) | darn · light | Code-Burler-Fix | neve | `B [2]` | 14m<br>13m | burler |
-| T10 | **Deploy each lym build from Neve to every linked machine**<br>• Two machines with different lym builds swap the farm binary back and forth | [`farm-two-machine-builds`](design-farm-two-machine-builds.md) | motif · light | Discussion-Burler-Review | neve | `A [1]` | 42m<br>28m | farm, gate |
+| T3 | **Fork git audit halts a run over a probe in a throwaway repository under .scratch** | [`fork-audit-git-dir-probe`](design-fork-audit-git-dir-probe.md) | darn · light | Code-Burler-Fix | neve | `B [2]` | 14m<br>14m | burler |
+| T10 | **Deploy each lym build from Neve to every linked machine**<br>• Two machines with different lym builds swap the farm binary back and forth | [`farm-two-machine-builds`](design-farm-two-machine-builds.md) | motif · light | Discussion-Burler-Review | neve | `A [1]` | 42m<br>29m | farm, gate |
 
 ### Layer A (1)
 
@@ -94,8 +94,8 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T12 | **Card, targeted and farm gates pass while tests that judge the change never run** | [`scoped-gates-miss-breaks`](design-scoped-gates-miss-breaks.md) | darn · solid | T10<br>T11 |  |  | 14m<br>11m | gate, webster, farm |
-| T14 | **Dependency-Await halts failed when a held board lock defers a push** | [`dependency-await-board-lock`](design-dependency-await-board-lock.md) | darn · light | T1<br>T4<br>T5<br>T9<br>T11 |  |  | 14m<br>11m | loom, board |
+| T12 | **Card, targeted and farm gates pass while tests that judge the change never run** | [`scoped-gates-miss-breaks`](design-scoped-gates-miss-breaks.md) | darn · solid | T10<br>T11 |  |  | 14m<br>12m | gate, webster, farm |
+| T14 | **Dependency-Await halts failed when a held board lock defers a push** | [`dependency-await-board-lock`](design-dependency-await-board-lock.md) | darn · light | T1<br>T4<br>T5<br>T9<br>T11 |  |  | 14m<br>12m | loom, board |
 
 ### Layer F (3)
 
