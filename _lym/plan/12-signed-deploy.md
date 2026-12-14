@@ -23,6 +23,7 @@
 - `internal/lymrelease#NextSerial`
 - `internal/lymrelease#WriteRelease`
 - `internal/lymrelease#WritePluginTar`
+- `internal/lymrelease#ReleaseSerial`
 - `internal/lymrelease#PrivateKey`
 - `internal/farmlisten#ReadState`
 - `internal/farmlisten#ReplaceListenerVerb`
@@ -42,9 +43,9 @@ With a key it reads the hub farms before the install, since installing `lym` dra
 - `releaseInput` carries every fact `signRelease` reads as a value: the commit, the time now, the platform, the plugin ref, the SHA-256 of the installed `lym` and `lymfarm`, the plugin tree hash, the release directory's serial (0 for none) and the hub farms.
   `writeRelease` gathers them, running `git rev-parse HEAD` and `git ls-files -s` and hashing the installed files; `signRelease` runs nothing and reads no clock.
 - `signRelease` builds the manifest from `releaseInput`.
-  Its serial is `NextSerial` over a floor: the release directory's serial when it holds a release;
+  Its serial is `NextSerial` over a floor: the serial `lymrelease.ReleaseSerial` reads when the release directory holds a manifest;
   otherwise the highest serial a farm-on hub's connected farm names in `ReleaseSerials`, 0 when the farms name none.
-  With the release directory empty and no farm-on hub whose listener holds its lock with a connected farm, it refuses, naming that cause and the way forward:
+  With no manifest in the release directory and no farm-on hub whose listener holds its lock with a connected farm, it refuses, naming that cause and the way forward:
   run `lym gate farm pair` in a hub whose farm is on, which starts its listener, then deploy again.
 - `writeRelease` writes the plugin tar, signs and calls `lymrelease.WriteRelease`. A refusal is printed and the deploy exits non-zero with the binaries already installed and no release written.
 - Once the release is written, `startListeners` builds, for each farm-on hub, the argv `gate farm <farmlisten.ReplaceListenerVerb>` and the prime's path, and runs them through `start`,

@@ -13,10 +13,9 @@
 
 **Edit:**
 - `pattern/PATTERN-lym-files.md`
-
-**Uses:**
 - `internal/lymdirs/doc.go`
 - `internal/lymdirs#CredentialDirName`
+- `internal/githubclient/doc.go`
 
 **Intent:** Name every file and directory of the release route in `internal/lymdirs/dirs.go`, per `PATTERN-lym-files` (D1, D3, D6).
 Each constant gets a doc comment in the style of `GitShimDirName`'s, stating where it sits and who writes it:
@@ -34,7 +33,9 @@ Each constant gets a doc comment in the style of `GitShimDirName`'s, stating whe
 each saying what it holds, that a confined session does not write it, and that the pin is a receiving machine's whole trust root;
 the credential directory's mention names the release key file beside the token files.
 
-The names hold no behaviour of their own, so this card carries no test; card 2 onwards reads them.
-`internal/lymdirs/doc.go` documents the package, not each name, and stays as it is.
+`CredentialDirName`'s comment and the sentence on it in `internal/lymdirs/doc.go` say the directory holds lym's token files;
+both name the release private key beside them, as does the credential directory section of `internal/githubclient/doc.go`.
 
-**ImpactSummary:** Adds names and background bullets only; no code reads the names until card 2.
+The names hold no behaviour of their own, so this card carries no test; card 2 onwards reads them.
+
+**ImpactSummary:** Adds names, and changes only comments and background text beside them; no code reads the names until card 2.

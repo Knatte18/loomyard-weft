@@ -11,6 +11,8 @@
 **Edit:**
 - `internal/quarrycli#Command`
 - `internal/quarrycli#TestCommand_ExactChildSet`
+- `pattern/PATTERN-cli-cobra.md`
+- `docs/overview.md`
 
 **Extends:**
 - `internal/lymrelease/doc.go`
@@ -24,12 +26,19 @@
   On a pass it prints `buildvcs.Running().Revision`, the build's commit, under the key `lymrelease.ProbeCommitKey` through `output.Ok`.
 - `Command` registers `newProbeCmd` and its `PersistentPreRunE` skips the repository resolution for the probe as it does for the bare group, so the probe runs from any directory.
   The verb's `Use` is `lymrelease.ProbeVerb` and its audience is internal; `lymrelease.ProbeGroup` and `ProbeVerb` are the argv an install runs, declared in `lymrelease` because that package must not import `quarrycli`, whose tree-sitter link it would take on.
+  `newProbeCmd` also sets `clihelp.SkipStencilSeedAnnotation` to `clihelp.AnnotationEnabled` in its `Annotations`,
+  so the root pre-run's seed pass (`cmd/lym/stencilseed.go`) returns before it resolves a hub.
+  A binary probed from a hub's worktree so commits none of its stencils or specs to the board.
 - `Command`'s `Long`, which names four read-only queries each answered in quarry's own rendering, names the probe as the one internal verb that answers with an envelope;
   `cli.go`'s file comment names the probe beside the four verbs.
 - `TestCommand_ExactChildSet` adds `probe` to its want set, and its comment and `cli_test.go`'s file comment stop saying four verbs.
 
+`pattern/PATTERN-cli-cobra.md`'s quarrycli line names `lymrelease`, `lymtemp` and `buildvcs` beside `planglyph`.
+`docs/overview.md`'s quarry paragraph, which lists `lym quarry toc|glyphs|resolve|expand` as the verbs, names the internal probe beside those queries.
+
 The lymrelease package doc names the probe's argv and output.
-It opens a route that only reads its own embedded source and writes a temporary directory, so it lets nothing new through.
+The verb's own code reads its embedded source and writes a temporary directory, and its annotation keeps the root pre-run's board write off,
+so the route lets nothing new through.
 
 `TestProbe`, tier0, runs `lym quarry probe` in process through `clihelp.ExecuteIn` from a directory outside any repository and asserts exit 0 and an envelope carrying the `commit` key.
 quarrycli already links tree-sitter for its other tests, so the test adds no link; it adds about one second to a tier0 run.

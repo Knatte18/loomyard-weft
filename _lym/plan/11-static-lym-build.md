@@ -25,9 +25,15 @@ the dev `lym` row and the `lymfarm` row assert that they carry none of the stati
 `TestBuildCommand_FarmIsStatic` stays the tier1 test that builds the farm server.
 It spawns nothing and adds no measurable time to a tier0 run.
 
-The Review criterion's container check is this card's too: the implementer builds the production `lym` with this card's command,
-runs `lym quarry toc` on a Go source file of a repository checkout mounted inside a container of an older distribution's userland, run from that checkout,
-and records the command, the image and the output observed in the card's commit message body, which the change description carries.
+The Review criterion's container check is not run while implementing: the operator runs it later, on a machine with a container tool.
+The doc comment of `TestBuildCommand_ProductionLymLinksStatically` carries what that run needs, so the diff holds it.
+It says that the test checks the build flags only, and that the static `lym`'s parse on an older userland is checked by hand.
+It gives the image `buildpack-deps:bullseye-scm`, an older userland that holds the git the query needs,
+and, as an indented code block, the command,
+with `<checkout>` a plain clone of the repository and `<lym>` the production `lym`:
+`docker run --rm -v <checkout>:/src -v <lym>:/usr/local/bin/lym:ro -w /src buildpack-deps:bullseye-scm sh -c 'git config --global --add safe.directory /src && lym quarry toc internal/lymdirs/dirs.go'`.
+The code block splits that command with shell `\` continuations into lines under 120 characters,
+since the comment lint's length limit covers indented code too.
 The install probe guards the same parse on each receiver (D6).
 
 **ImpactSummary:** All within tools/deploy: one re-signed function with three callers, all listed; lymfarm's and the dev build's commands are unchanged.

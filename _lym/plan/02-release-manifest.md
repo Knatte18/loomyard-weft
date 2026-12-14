@@ -19,9 +19,15 @@
 - `plan:internal/lymrelease#NextSerial` -> `func NextSerial(now time.Time, floor uint64) uint64`
 - `plan:internal/lymrelease#ReadRelease` -> `func ReadRelease(dir string) (Signed, bool, error)`
 - `plan:internal/lymrelease#WriteRelease` -> `func WriteRelease(dir string, signed Signed, pluginTar io.Reader) error`
+- `plan:internal/lymrelease#ReleaseSerial` -> `func ReleaseSerial(dir string) (uint64, bool, error)`
+- `plan:internal/lymrelease#TestWriteRelease` -> `func TestWriteRelease(t *testing.T)`
 - `plan:internal/lymrelease#TestSignAndVerify` -> `func TestSignAndVerify(t *testing.T)`
 - `plan:internal/lymrelease#TestTreeHash` -> `func TestTreeHash(t *testing.T)`
 - `plan:internal/lymrelease#TestNextSerial` -> `func TestNextSerial(t *testing.T)`
+- `internal/lymrelease/testmain_test.go`
+
+**Extends:**
+- `docs/overview.md`
 
 **Uses:**
 - `internal/lymdirs#ReleaseDirName`
@@ -51,12 +57,17 @@ Signing uses Go's standard `crypto/ed25519`; the package imports no `internal/fa
   `DiskTree` builds the listing over a plugin cache version directory, mapping a symlink to `120000`, a regular file with the owner's execute bit to `100755` and any other regular file to `100644`.
 - `FileSHA256` returns a file's SHA-256 in hex, for the manifest's binary hashes and the verified-release check.
 - `NextSerial` returns the larger of `now`'s UTC Unix nanoseconds and `floor + 1`.
-  The caller passes as floor the serial of the release in the release directory, or, when the directory holds none, the highest serial a farm's Hello names (card 12), so a clock set back still yields a higher serial.
-- `ReadRelease` reads the manifest and the signature from a release directory and reports false with no error when it holds no release.
-  `WriteRelease` writes the plugin tar, the signature and the manifest, each through a temporary file renamed into place, the manifest last, so a reader never sees a manifest whose tar is missing.
+  The caller passes as floor the serial `ReleaseSerial` reads, or, when the directory has none, the highest serial a farm's Hello names (card 12), so a clock set back still yields a higher serial.
+- `ReadRelease` reads the manifest and the signature from a release directory and reports false with no error when either is missing.
+  `ReleaseSerial` returns the serial the directory's manifest names, with or without a signature, and reports false with no error when there is no manifest.
+  `WriteRelease` first removes the directory's signature, then writes the manifest, the plugin tar and the signature in that order, each through a temporary file renamed into place.
+  A death part way therefore leaves no signature, so a reader never takes a tar of another release than the manifest names,
+  and the manifest still holds a serial floor no lower than the release it replaced.
 
 `internal/lymrelease/doc.go` opens the package doc: what a release is, the manifest's fields, how the tree hash ignores on-disk modes, and the serial rule.
 Later cards add to it.
+`docs/overview.md`'s package tree gains a line for `internal/lymrelease`.
+`internal/lymrelease/testmain_test.go`, untagged, holds the package's `TestMain`, which runs its tests through `tmuxkit.Main`, shaped like `internal/farmcore/testmain_test.go` (`PATTERN-test-isolation`).
 
 `TestSignAndVerify`, tier0, signs one manifest with a key made by `ed25519.GenerateKey` over a seeded reader and verifies it; its rows refuse a manifest whose `lym` hash was changed after signing, a signature checked against another key, and another platform, each with exact equality on the decoded manifest where it passes.
 `TestTreeHash`, tier0, holds that `TreeHash` of a hand-written listing of three files (`100644` a, `100755` bin/x, `120000` l) equals a literal hex digest the test spells out,
@@ -65,4 +76,8 @@ and that `DiskTree` over a directory holding those files, written with modes 064
 where `l`'s target is a file whose bytes differ from its link text, so a `DiskTree` that follows the link fails.
 The umask row lives in card 4's `TestHolds`, where the acceptance criterion places it.
 `TestNextSerial`, tier0, holds that a `now` earlier than the floor still yields `floor + 1`, and a later one yields its own nanoseconds.
-The three add about one second to a tier0 run.
+`TestWriteRelease`, tier0, over `t.TempDir()`, writes a release, then writes a higher serial with a tar reader that fails,
+and asserts that `ReadRelease` reports no release and `ReleaseSerial` returns the higher serial.
+The four add about one second to a tier0 run.
+
+**ImpactSummary:** A new package and one line in the overview's package tree; no existing code reads the package yet.

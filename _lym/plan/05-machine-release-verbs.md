@@ -12,6 +12,9 @@
 - `internal/machinecli/doc.go`
 - `pattern/PATTERN-cli-cobra.md`
 
+**Extends:**
+- `docs/overview.md`
+
 **Uses:**
 - `internal/lymrelease#Dirs`
 - `internal/lymrelease#UserDirs`
@@ -39,6 +42,7 @@
 
 The machine group's `Short` and `Long` name the release verbs, and `cli.go`'s file comment, which names the group's verbs, names `release` too; `doc.go` gains a `# Release` section and names the `release` envelope key.
 `pattern/PATTERN-cli-cobra.md`'s package-naming list adds `lymrelease` and `tenting` to what `machinecli` calls.
+`docs/overview.md`'s machine verbs paragraph and the `internal/machinecli/` line of its package tree name `lym machine release key` and `lym machine release trust`.
 
 `TestRelease`, tier0, runs the command through `clihelp.ExecuteIn(newCommand(d), …)` over a hand-built `deps`, with rows:
 `key` and `trust` each refused in a tent with nothing written; `key` creates a key and prints a key `ParseKey` accepts, and a second call prints the same key;

@@ -14,6 +14,8 @@
 - `internal/gatecli#runFarmListen`
 - `internal/gatecli#TestFarmListenerLifeCycle`
 - `internal/hubevents#importantKinds`
+- `internal/hubevents/doc.go`
+- `internal/reportcli/digest.go`
 
 **Extends:**
 - `internal/farmcore/doc.go`
@@ -21,7 +23,7 @@
 - `docs/overview.md`
 
 **Uses:**
-- `internal/hubevents/doc.go`
+- `internal/reportcli/doc.go`
 - `internal/gatecli#startFarmListener`
 - `internal/farmlisten#ReplaceListenerVerb`
 
@@ -45,6 +47,7 @@
   and `RecordEvent`, which appends a `hubevents.KindReleaseRefused` event through `boardengine.RecordEvents` on the hub's board, a failed append failing nothing (`PATTERN-hub-events`).
 - `KindReleaseRefused` is a release whose `lym` failed the install probe on this machine; the line's actor is the farm listener and its what names the serial and the cause.
   It joins `importantKinds`, so it reaches the operator's digest, since it explains a farm that takes no run of the hub; the comment above `importantKinds` names it.
+  `internal/hubevents/doc.go`'s sentence on the important kinds, which names knock-offs, landings and run starts, names the release-refused kind too, as do the digest verb's help text and `--important` flag text in `internal/reportcli/digest.go`.
 
 `farmcore/doc.go` names the replace decision; `gatecli/doc.go`'s farm section names the verb, what it ends and what it leaves.
 `docs/overview.md`'s farm verbs gain `lym gate farm replace-listener` beside `pair`, `start` and `listen`.

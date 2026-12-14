@@ -37,12 +37,16 @@
   `tools/deploy/main_test.go`'s header stops naming the plugin mirror.
   The mirror never writes Claude Code's installed-plugins record.
 - `copyEntry` keeps its raw `os.Symlink`, so `allowedLinkCalls`'s entry `tools/deploy/main.go:os.Symlink` becomes the key of the lymrelease file that holds `copyEntry`, with the same reason;
-  `pattern/PATTERN-lym-files.md`'s Filesystem links section names that file in place of `tools/deploy/main.go`.
-  `ExtractPluginTar` creates a symlink entry the same way and takes a key of its own in `allowedLinkCalls` when it sits in another file.
+  `pattern/PATTERN-lym-files.md`'s Filesystem links section names that file in place of `tools/deploy/main.go`,
+  and says that `ExtractPluginTar` creates a tar's symlink entry through `os.Root.Symlink` for the same reason.
+  The link scan matches calls on the `os` package alone, so that call takes no key in `allowedLinkCalls`.
 - `PluginFile` is one tracked file of a plugin as `git ls-files -s` lists it: its repository-relative slash path and its git mode.
   `WritePluginTar` writes a tar of the files under `sourceRel`, read from `root`, with each entry's path relative to the plugin root and its mode taken from the git mode (0644, 0755, or a symlink entry carrying the link text), and returns their `TreeFile`s for `TreeHash`,
   a symlink's content being its link text, as card 2's `TreeFile` states.
 - `ExtractPluginTar` unpacks such a tar into `dir` with those modes and returns the extracted files' relative paths, for `MirrorFiles` over that tree.
+  An install reads a tar it has not yet checked through it,
+  so it refuses an entry that is not a regular file, a directory or a symlink,
+  and writes only through an `os.Root` on `dir`, so neither an entry's name nor an earlier symlink entry reaches outside `dir`.
 - `InstalledPluginsPath` is Claude Code's installed-plugins record under the home directory.
   `PluginInstalled` reads it read-only and reports whether it holds the key `<name>@<marketplace>` with an entry of the ref's version; a missing record names nothing.
   `PluginCacheDir` returns `<home>/.claude/plugins/cache/<marketplace>/<name>/<version>`, the directory `syncPlugins` mirrors into.

@@ -1,6 +1,6 @@
 ---
 format: 5
-approved: false
+approved: true
 language: go
 ---
 
@@ -46,4 +46,4 @@ The farm's side, its Hello serials and the offer itself, is farm-release-swap's;
 
 ### Decision: tier0 budget
 
-- The cards' new and widened tier0 tests add about eight seconds to one tier0 run: cards 2 (1 s), 3 (0.5 s), 4 (1 s), 5 (0.5 s), 6 (1 s), 8 (1.5 s), 9 (2 s), 12 (0.5 s); cards 7, 10 and 11 add none measurable.
+- The cards' new and widened tier0 tests add about seven and a half seconds to one tier0 run: cards 2 (1 s), 3 (0.5 s), 4 (1 s), 5 (0.5 s), 6 (1 s), 8 (1.5 s), 9 (1.5 s), 12 (0.5 s); cards 7, 10 and 11 add none measurable.
