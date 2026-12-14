@@ -1,6 +1,6 @@
 # Show every hub on the machine in one view
 
-`all-hubs-view` · Note · enhancement, board, orch
+`all-hubs-view` · Task · enhancement, board, orch · draft
 
 ## Seen
 
