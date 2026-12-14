@@ -16,7 +16,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T2 | **Serve the gate farm from lym itself and retire lymfarm** | [`lym-farm-serve`](design-lym-farm-serve.md) | darn · solid | Code-Burler-Review | neve | `B [2]` | 40m<br>40m | farm, gate, docs |
 | T3 | **Hub view Now panels: hub run counts, gate runs and the inbox read** | [`hub-view-now`](design-hub-view-now.md)<br>[Sketch](decision-hub-view-now.md) | darn · light | Code-Burler-Fix | neve | `B [2]` | 2h<br>2h | gate, landing, config, docs |
-| T8 | **Narrow Rust gate scope by cargo metadata** | [`rust-gate-scope-narrowing`](design-rust-gate-scope-narrowing.md) | darn · light | Drift-Recheck | neve | `B [2]` | 4h<br>2h | gate, quarry |
+| T8 | **Narrow Rust gate scope by cargo metadata** | [`rust-gate-scope-narrowing`](design-rust-gate-scope-narrowing.md) | darn · light | Describe | neve | `B [2]` | 4h<br>2h | gate, quarry |
 
 ## Layer A (3)
 
