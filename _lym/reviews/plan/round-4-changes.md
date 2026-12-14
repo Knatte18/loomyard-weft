@@ -1,0 +1,10 @@
+_lym/plan/01-git-shim-paths.md
+_lym/plan/02-gitexec-real-git.md
+_lym/plan/03-gitrepo-update-stage.md
+_lym/plan/04-fabricengine-host-git-request.md
+_lym/plan/05-strandbroker-git-rules.md
+_lym/plan/06-broker-git-verb.md
+_lym/plan/07-gitshim-reading.md
+_lym/plan/08-gitshim-run.md
+_lym/plan/09-tenter-shim-grant.md
+_lym/plan/10-shim-first-on-path.md

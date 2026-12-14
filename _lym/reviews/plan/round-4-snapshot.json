@@ -1,0 +1,29 @@
+{
+  "fix_scope": "overlay",
+  "target_paths": [
+    "_lym/plan"
+  ],
+  "target_id": "82752536a35e293d801513204cc65dc8c876a4b7b799377361111e1e761f5645",
+  "added_decisions": [
+    {
+      "title": "The git request's caller text is stated in PATTERN-strand-broker",
+      "digest": "8ba846bb114ee63f18d9840e4906dfb7f166815ee7e628f61279ee308188c56d"
+    },
+    {
+      "title": "The shim grant comes through tenter's lym-agent test data",
+      "digest": "a5003c81e47342c6b86ed2aba93bcf8ae5f9261e97128908d25862a4a9ac8da5"
+    },
+    {
+      "title": "The tenter tag for the shim grant is v0.5.0",
+      "digest": "92a4641b6d5a6cfa226ce17158491241efc12d50861477c2d3a796bf7012f1ca"
+    },
+    {
+      "title": "Card 4 builds the reflog mark into hostRunReason",
+      "digest": "0b04be64d5840126eefe32857b28b66ed08c2a499a7741926502f828d620f1fc"
+    },
+    {
+      "title": "Card 4 reads the own branch through NewTopology",
+      "digest": "d8f8e0befb1f0139c204d390e7fc2920b0388bca63387a0af871cdfba0963c21"
+    }
+  ]
+}
