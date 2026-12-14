@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T11:46:57Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T11:47:01Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T3 fork-audit-git-dir-probe
 
+- 12-14 11:47 board-write by ly:orch: changed T3 fork-audit-git-dir-probe: depends_on
 - 12-14 11:46 board-write by ly:triage: changed T3 fork-audit-git-dir-probe: body, handle B1 → T3, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: note B1 is one bug in the burler fork audit, so it becomes its own light darn draft task
 
 ## farm-two-machine-builds
