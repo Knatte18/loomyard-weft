@@ -1,7 +1,21 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T17:03:14Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T17:19:29Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## farm-release-swap
+
+- 12-14 17:19 settle by ly:AUTONOMY: started an answerer for question #8151 from ly:farm-release-swap:plan, because the answerer-start row gives lym the start at the run's level
+- 12-14 16:55 run-start by ly:DOBBY: started the run's first pass
+- 12-14 16:55 board-write by ly:orch: changed T10 farm-release-swap: depends_on
+- 12-14 16:55 board-write by ly:orch: changed T10 farm-release-swap: body
+- 12-14 16:24 board-write by ly:orch: changed T10 farm-release-swap: parked
+- 12-14 16:24 board-write by ly:orch: changed T10 farm-release-swap: depends_on
+- 12-14 15:33 board-write by ly:orch: changed T10 farm-release-swap: depends_on
+- 12-14 15:16 board-write by ly:orch: changed T10 farm-release-swap: parked
+- 12-14 15:16 board-write by ly:orch: changed T10 farm-release-swap: depends_on
+- 12-14 13:48 board-write by ly:orch: changed T10 farm-release-swap: depends_on
+- 12-14 12:33 board-write by ly:orch: changed T10 farm-release-swap: depends_on
 
 ## hub-view-now-followup-802cd0
 
@@ -22,19 +36,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 12:42 board-write by ly:orch: changed U1 release-trust-hand-steps: body
 - 12-14 12:33 board-write by ly:triage: changed U1 release-trust-hand-steps: triage_skip, because triage of U1 release-trust-hand-steps: skip rule for a note that needs manual operator input and work on other machines
 - 12-14 12:33 board-write by ly:orch: created U1 release-trust-hand-steps (note)
-
-## farm-release-swap
-
-- 12-14 16:55 run-start by ly:DOBBY: started the run's first pass
-- 12-14 16:55 board-write by ly:orch: changed T10 farm-release-swap: depends_on
-- 12-14 16:55 board-write by ly:orch: changed T10 farm-release-swap: body
-- 12-14 16:24 board-write by ly:orch: changed T10 farm-release-swap: parked
-- 12-14 16:24 board-write by ly:orch: changed T10 farm-release-swap: depends_on
-- 12-14 15:33 board-write by ly:orch: changed T10 farm-release-swap: depends_on
-- 12-14 15:16 board-write by ly:orch: changed T10 farm-release-swap: parked
-- 12-14 15:16 board-write by ly:orch: changed T10 farm-release-swap: depends_on
-- 12-14 13:48 board-write by ly:orch: changed T10 farm-release-swap: depends_on
-- 12-14 12:33 board-write by ly:orch: changed T10 farm-release-swap: depends_on
 
 ## rust-gate-plan-glyphs
 
@@ -566,9 +567,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## U1 kwinplace-retile-trial
 
 - 12-14 10:56 board-write by ly:orch: changed U1 kwinplace-retile-trial: status none → done, because norce:orch on osl46 ran lym reed retile with desktop.window_placement=same; it moved the live panes to B2
-- 12-13 17:14 board-write by ly:orch: changed U1 kwinplace-retile-trial: body, title
-- 12-13 17:13 board-write by ly:triage: changed U1 kwinplace-retile-trial: triage_skip, because U1 kwinplace-retile-trial skipped: its work waits on something outside this machine's agents (rule 8).
-- 12-13 17:13 board-write by ly:orch: created U1 kwinplace-retile-trial (note)
 
 ## E2 hub-view-farm-state
 
@@ -633,12 +631,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 17:40 board-write by operator: replaced the decision record of T4 tent-git-host-runs
 - 12-13 17:40 settle by ly:orch: decision add: Wrapped host-git runs stay under the freeze, because The host runner runs git on behalf of a tented agent, the case the freeze guards: an exemption would let a tampered hook run on the host. Keeping the entry also keeps this part's pattern changes to the declared ones (F5).
 - 12-13 17:40 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-13 17:04 settle by ly:AUTONOMY: relayed ly:orch's answer to question #7816 to ly:tent-git-host-runs:plan, because the orch answered the forward of the question
-- 12-13 17:03 board-write by operator: replaced the decision record of T4 tent-git-host-runs
-- 12-13 17:03 settle by ly:orch: decision add: This part makes the strand-broker pattern change for fabric-merge, because The pattern must hold at every landing; this part's landing is the first that breaks the old line.
-- 12-13 17:03 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-13 17:03 settle by ly:AUTONOMY: handed question #7816 on to ly:orch, because the answerer escalated: Question (1) needs the orch. Question (2) follows from the record, and is given below so the orch can relay it. (1) PATTERN-strand-broker: the record does not say which part makes the change. Its Constraints line (decision-record.md line 247) says the broker places the caller by credentials and identity record, "D5's git request and D10's `fabric-merge` kind carry caller text, which the entry's change in `## PATTERN changes` states". This part's `## PATTERN changes` (lines 301-304) lists only PATTERN-tent-exits and PATTERN-lym-files, and Delivers (line 6, and the board entry) names only those two. pattern/PATTERN-strand-broker.md line 22 still says "No request carries caller text". Declaring the change here would add to the run's scope and needs a new pattern line that no record of this run states. Whether it rides on tent-git-shim-broker (D5) and lands first needs that run's state and the landing order, a view across runs. The asker also asks for the line to be recorded, which an answerer may not do. (2) The record supports the plan's behaviour: webster-reset takes no D6 floor. Line 229 says of webster-reset: "It is the one host run that may rewind below the pushed tip, as `lym webster reset` does outside a tent today". Line 238 bounds it to any ancestor of its own branch's tip, "below the pushed tip and on origin too". Lines 66-71 (D7) put the floor and origin-tip containment check on the ref-moving reset of the broker's handler, and line 34 makes the fabricengine verbs general ones on the own branch. So a floor supplied by the caller fits, provided that with no floor the origin-tip containment check of lines 69-70 does not refuse the rewind either. webster-reset keeps its own checks: the refusal when origin holds commits the own tip lacks and the leased push (lines 213-216), and the ancestor check against the own tip (lines 225-227). The parameter's shape is not stated by the record and is the plan's to choose.
-- 12-13 17:03 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 
 ## farm-throttle-switch
 
@@ -743,7 +735,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 17:23 run-start by ly:DOBBY: started the run's first pass
 - 12-13 17:23 board-write by ly:orch: changed T1 triage-quiet-period: released, status draft → none
 - 12-13 17:23 settle by ly:AUTONOMY: offered the draft offer of triage-quiet-period in one batched draft-offer item, because its entries stood unchanged for the quiet window
-- 12-13 17:13 board-write by ly:triage: changed T1 triage-quiet-period: handle E3 → T1, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage of E3 triage-quiet-period: a group of one note (orch) becomes a draft darn task with profile light.
 
 ## autorun-files-read-only-policy
 
@@ -784,7 +775,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 17:21 run-start by ly:DOBBY: started the run's first pass
 - 12-13 17:20 run-start by ly:DOBBY: started the run's first pass
 - 12-13 17:20 board-write by ly:orch: changed T8 broker-test-tenter-store: released, status draft → none
-- 12-13 17:15 board-write by ly:triage: changed T8 broker-test-tenter-store: handle E3 → T8, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage of note E3: a group of one, its work in the tented broker test, so a darn task with profile light
 
 ## sandbox-creel-exception-text
 
@@ -794,7 +784,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 17:23 board-write by ly:orch: changed T2 sandbox-creel-exception-text: released, status draft → none
 - 12-13 17:23 board-write by ly:orch: changed T2 sandbox-creel-exception-text: depends_on
 - 12-13 17:23 settle by ly:AUTONOMY: offered the draft offer of sandbox-creel-exception-text in one batched draft-offer item, because its entries stood unchanged for the quiet window
-- 12-13 17:13 board-write by ly:triage: changed T2 sandbox-creel-exception-text: handle E6 → T2, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage of E6 sandbox-creel-exception-text: a group of one note (config, docs) becomes a draft darn task with profile light.
 
 ## burler-audit-shell-var-dir
 
@@ -803,7 +792,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 17:20 run-start by ly:DOBBY: started the run's first pass
 - 12-13 17:20 board-write by ly:orch: changed T11 burler-audit-shell-var-dir: released, status draft → none
 - 12-13 17:20 board-write by ly:orch: changed T11 burler-audit-shell-var-dir: profile none → light, recipe none → darn
-- 12-13 17:15 board-write by ly:orch: changed T11 burler-audit-shell-var-dir: handle B3 → T11, kind note → task, status none → draft
 
 ## fixer-commit-staged-sweep
 
@@ -811,22 +799,17 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 17:21 run-start by ly:DOBBY: started the run's first pass
 - 12-13 17:20 run-start by ly:DOBBY: started the run's first pass
 - 12-13 17:20 board-write by ly:orch: changed T10 fixer-commit-staged-sweep: released, status draft → none
-- 12-13 17:15 board-write by ly:orch: changed T10 fixer-commit-staged-sweep: body, handle B1 → T10, issues, kind note → task, labels, profile none → light, recipe none → darn, status none → draft, title; merged B2 fixer-gate-repo-guards into fixer-commit-staged-sweep
 
 ## keep-warm-cap-test-seam
 
 - 12-13 17:45 landing by ly:DOBBY: keep-warm-cap-test-seam: landed as ee5f1a9ab082
 - 12-13 17:20 run-start by ly:DOBBY: started the run's first pass
 - 12-13 17:20 board-write by ly:orch: changed T9 keep-warm-cap-test-seam: released, status draft → none
-- 12-13 17:15 board-write by ly:triage: changed T9 keep-warm-cap-test-seam: handle E6 → T9, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage of note E6: a group of one, its work in the claude engine keep-warm cap and plan review, so a darn task with profile light
 
 ## kwinplace-no-use-followup-7ae50c
 
 - 12-13 17:22 landing by ly:DOBBY: kwinplace-no-use-followup-7ae50c: landed as e245245ee361
 - 12-13 17:22 board-write by operator: removed T3 kwinplace-no-use-followup-7ae50c
-- 12-13 17:15 settle by ly:orch: decision add: Trial 2 is out of this run, because The run waited 44 hours on trial 2, which needs a machine the operator is not at; the operator chose to close the run on trial 1 (operator, 2026-12-13).
-- 12-13 17:15 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-13 17:14 settle by ly:orch: hold lift
 
 ## Events with no entry
 
@@ -958,10 +941,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 17:23 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 - 12-13 17:21 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-13 17:20 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
-- 12-13 17:15 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
-- 12-13 17:14 settle by ly:AUTONOMY: mailed ly:orch the intake item with its info instruction, because the info verdict of the item's row
-- 12-13 17:13 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `kwinplace-retile-trial`; notes waiting: none; notes gone: none, because U1 is a user step that needs a run on the domain-user machine, so I made no task and set triage_skip on it.
-- 12-13 17:13 settle by ly:triage: the triage agent settled its line: tasks made: `triage-quiet-period` (`triage-quiet-period`), `sandbox-creel-exception-text` (`sandbox-creel-exception-text`); notes skipped: none; notes waiting: none; notes gone: none, because Both notes touch different packages and need no Discussion or project, so each became its own draft darn task with profile light; no depends_on set and nothing released.
-- 12-13 17:12 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
-- 12-13 17:04 settle by ly:AUTONOMY: dropped ly:tent-git-host-runs:plan's reply #7823, because its forward has no entry in the relay record
 
