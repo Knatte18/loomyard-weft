@@ -1,8 +1,6 @@
 # fabric pull spins minutes in process after the Bolt rev-list, holding the board lock
 
-`fabric-pull-spins-after-rev-list` · Task · bug, fabric, git, board · starting · Worktree-Create
-
-Depends on: [`tent-git-shim-broker`](design-tent-git-shim-broker.md)
+`fabric-pull-spins-after-rev-list` · Task · bug, fabric, git, board · running · Darn-Write
 
 ## What happens
 

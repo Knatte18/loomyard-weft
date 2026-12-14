@@ -2,8 +2,6 @@
 
 `tent-prime-claude-settings-read` · Task · bug, shuttle, claude
 
-Depends on: [`tent-git-shim-broker`](design-tent-git-shim-broker.md)
-
 ## What was seen
 
 On the sandbox hub `lyt`, the darn writer of `dummy-r2-greet` never started under `lym tenter`.

@@ -135,38 +135,6 @@
       "triage_skip": "triage agent 2026-12-13: not for now and needs the operator; it waits on area-trial-lyt, and it edits the hub _tenter/ policy, not the repository, which the operator approves with lym tenter approve."
     },
     {
-      "id": 2786,
-      "handle": "T6",
-      "slug": "tent-git-shim-broker",
-      "title": "Send a tented session's git writes through a git shim and a typed broker request",
-      "kind": "task",
-      "labels": [
-        "feature",
-        "shuttle",
-        "claude",
-        "creel",
-        "git",
-        "fabric",
-        "cwd",
-        "cli",
-        "pattern"
-      ],
-      "issues": [],
-      "recipe": "arras",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Filed from the Sketch `tent-git-writes-via-broker`.\n\nTakes: From `tent-git-host-runs`: the own-branch `fabricengine` verbs, the stage against a private index copy, the host-git confinement and its refusal, the slug-only pair branch read, and `LYM_CODE_STORE` and `LYM_WORKTREE` in the tent's environment. The record's D1, D2, D4 and D5 whole; D3's routing in the shim; D6's placement, the `Decide` rules for the git request and the prime refusal; D7's steps the broker alone needs: the round lock and remote-refs lock tried before a ref-moving reset's swap with the floor and origin's tip read again, the detached-HEAD write as a no-follow host file write, and the daemon's one log line per operation.\nDelivers: The hidden `lym gitshim` verb and its per-binary shim directory under a `lymdirs` shim root, written by rename before each tented start and revival and put first on PATH through `tentaccount.go` and ahead of lym's install directory in the Claude env file; the shim directory stripped from PATH for every code run at `tenting.Confinement`; the one real-git resolver that `gitexec`'s spawns and the shim share; the shim's table, routing, hook runs and pathspec rewrite; creel's `git` broker verb with stage, commit and reset, its per-verb after-accept message, `Decide`'s git rules and the handler's facts; a `gitrepo` method taking the push round lock outside a push; `PATTERN-gitrepo-client-boundary` and `internal/gitexec/doc.go`.\nExports: `lym gitshim` (caller: the shim script this part writes). `strandbroker.Client.Git` and the `git` broker verb (caller: the shim, in this part). The shared real-git resolver (callers: `gitexec` and the shim, in this part). The round-lock `gitrepo` method (caller: the broker's ref-moving reset, in this part). The shim root and per-binary directory in `lymdirs` (callers: the tented start in `shuttleengine` and the code-run PATH strip in `tenting`, in this part).\n\nThe part changes these packages:\n\n- internal/gitshim (about 1700 changed lines)\n- internal/gitshimcli (about 60 changed lines)\n- cmd/lym (about 10 changed lines)\n- internal/gitexec (about 220 changed lines)\n- internal/shuttleengine (about 120 changed lines)\n- internal/shuttleengine/claudeengine (about 30 changed lines)\n- internal/tenting (about 60 changed lines)\n- internal/creelengine (about 60 changed lines)\n- internal/strandbroker (about 900 changed lines)\n- internal/fabricengine (about 500 changed lines)\n- internal/gitrepo (about 150 changed lines)\n- internal/creelcli (about 80 changed lines)\n- internal/lymdirs (about 20 changed lines)\n- pattern (about 30 changed lines)\n",
-      "status": "done",
-      "created": "2026-12-13T16:54:23Z",
-      "revised": "2026-12-13T16:54:23Z",
-      "released": "2026-12-13T16:54:23Z",
-      "profile": "solid",
-      "project": "closed-area",
-      "discussed": true,
-      "record_body_sha256": "dbfe0457bc5cb45df6bb5c3a54e98f6a9d35d94fc1b7d95b78d4f55d23b76740"
-    },
-    {
       "id": 2787,
       "handle": "T7",
       "slug": "tent-git-grants-drop",
@@ -179,9 +147,7 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "tent-git-shim-broker"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `tent-git-writes-via-broker`.\n\nTakes: From `tent-git-host-runs` and `tent-git-shim-broker`: every in-tent code-store write already routed to the host or refused, the shim directory and its `lymdirs` name, and the host-git policy's `tenter-git` config directory. A tenter version whose `cli/testdata/lym-agent/grants.yaml` holds D8's grant change: the parent asks the tenter hub's orch for it before this part starts, since a darn run has no Weave row for Open risk D8 to wait on.\nDelivers: D8: `internal/tenting/agentpolicy/grants.yaml` without `git-objects`, `git-refs` and `git-logs`, with `git_shim_dir` granted `[read, exec]` and its header and git grants' comment rewritten, and the `go.mod` bump to the matching tenter version. D9: `tentGuards` probing the code store's `objects`, `refs` and `logs`, the shim directory and the host-git policy's config directory, and a tented prime launch or revival refused before tenter starts. D11: the `closed-area` board note naming Bolt's common dir grants. `PATTERN-tent-git-writes` (new) and the git request section of `PATTERN-strand-broker`, the split's docs as a whole.\nExports: The `git_shim_dir` placeholder (filled by the tented start in `shuttleengine`, which `tent-git-shim-broker` builds). The prime refusal (caller: the tented launch and revival in `shuttleengine`, in this part).\n\nOperator decision (2026-12-13): a machine whose kernel lacks Landlock runs lym as normal.\nD9's probes and the prime refusal never refuse a start because tenter reports `not enforced`;\nsuch a start goes on untented.\n\nThe part changes these packages:\n\n- internal/tenting (about 180 changed lines)\n- internal/tenting/agentpolicy (about 30 changed lines)\n- . (about 4 changed lines)\n- internal/shuttleengine (about 200 changed lines)\n- pattern (about 320 changed lines)\n",
@@ -193,26 +159,6 @@
       "project": "closed-area",
       "discussed": true,
       "record_body_sha256": "6388bae5456ac3726efd964ae4bb021f734030f727558593a65b17ef505a313b"
-    },
-    {
-      "id": 2789,
-      "handle": "U1",
-      "slug": "kwinplace-retile-trial",
-      "title": "Run lym reed retile on osl46 and check the panes tile",
-      "kind": "note",
-      "labels": [
-        "user",
-        "reed"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "Trial 2 of the kwinplace session-bus proof, left out of its run.",
-      "body": "## Step\n\nOn osl46 (OSL-1046), the domain-user machine whose UID sends KWin script markers to the system journal (issue #445), after updating lym there:\nrun `lym reed retile` in a hub with live panes, and see whether the panes tile.\n\n## When it fails\n\nFile a bug note naming the output.\nClose this note done once the step is taken.\n",
-      "status": "done",
-      "created": "2026-12-13T17:13:15Z",
-      "revised": "2026-12-13T17:14:10Z",
-      "triage_skip": "triage agent 2026-12-13: a user step the operator takes on the domain-user machine; it waits on another machine and never runs as a task."
     },
     {
       "id": 2800,
@@ -227,9 +173,7 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "tent-git-shim-broker"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "## What was seen\n\nOn the sandbox hub `lyt`, the darn writer of `dummy-r2-greet` never started under `lym tenter`.\nClaude Code stopped at its \"Settings Error\" menu:\n`/home/knatte/Code/lym-test-LYMHUB/lym-test/.claude/settings.local.json` could not be read, `EACCES`.\nThat path is the prime's, the main checkout of the repository the task worktree is linked from.\nClaude Code started in a linked worktree reads the main checkout's `.claude/settings.local.json` as well as the worktree's own,\nand the shipped agent policy grants nothing on the prime.\n\n## Change\n\nThe operator decided (2026-12-13) that a tented session may read the whole hub directory and write only what it writes today.\nThe hub directory holds no credential: lym's tokens live in `~/.local/state/lym/lym-credentials`, which stays closed.\n\n- The shipped agent policy, `internal/tenting/agentpolicy/grants.yaml`, takes tenter's placeholder `hub_dir` (kind `dir`),\n  the directory that holds the hub's prime, its `_bolt` and every task worktree,\n  and one grant on `${hub_dir}` with access `[read]` alone.\n  No write grant changes, and every `read_only` and `forbid` entry keeps its force.\n- lym fills the placeholder where it fills the policy's other placeholders.\n- The policy must stay equal to tenter's `cli/testdata/lym-agent/grants.yaml` at the version `go.mod` requires.\n  tenter v0.5.1 (tag on ec35088, holding f13f2ab) adds the placeholder and the grant; this task bumps `go.mod` to v0.5.1.\n- A test checks that a tented start from a linked worktree can read the prime's `.claude/settings.local.json`\n  and another worktree's file, and can write neither.\n\n## Out of scope\n\nThe tent's write grants, and `lyt`'s own `_tenter`, which ly:orch updates after the landing.\n",
@@ -316,13 +260,11 @@
         451
       ],
       "recipe": "darn",
-      "depends_on": [
-        "tent-git-shim-broker"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "## What happens\n\n`lym fabric pull` in the loomyard prime runs for minutes at one full CPU core, while a plain `git fetch` of the same warp and weft takes about 2 s.\nA run stopped by `timeout 90` had used 66 s user and 27 s sys and had not finished.\nOn osl46, where Cortex XDR scans every file opened, getting and deploying lym took about 30 minutes (operator, 2026-12-14).\n\n## Trace\n\n`lym fabric pull -vv` spawns 22 `merge-base` calls in the warp, then `config`, `remote` and `fetch` twice in `_bolt`, then two `rev-list` calls in `_bolt`.\nAfter the second `rev-list` no git process is spawned at all: lym computes in process.\nWhile it does, it holds `_bolt/.lym/locks/board.lock` and `loomyard-weft/.git/worktrees/_bolt/lym-push.lock`, so other lym verbs in the hub stall behind it.\n`/proc/\u003cpid\u003e/io` showed `rchar` 573 MB with `read_bytes` 45 MB, so it reads object data from the page cache over and over.\n\n## Cause\n\n`readEndedStep` in `internal/fabricengine/replay.go`, on its `FieldEndedHistory` read,\ncalls `gitrepo.Repo.Log` with a `PathPrefix` on the ledger file:\na go-git walk that decodes every commit on the Bolt's first-parent chain and diffs its trees in process,\nbefore the ended-set decision looks at the first commit.\n`internal/gitrepo/firstparentreads.go` already says that such a walk takes tens of seconds where git's takes a fraction of one.\n\nThe board branch on origin is already folded by `fabric.bolt_squash` (on for this hub) to about 6,800 first-parent commits.\nThe checkout on osl46 still held the unfolded chain of 44,353, being 854 commits behind origin,\nso the walk ran over the old history before its realign.\nFolding shortens the walk but does not bound it: the branch gains a commit per board write.\n\n## Fix\n\n- Read the ledger file's history with git's own path walk, `git log --first-parent --format=%H \u003ctip\u003e -- \u003cfile\u003e`, not go-git.\n- Read it newest first and stop as soon as every slug asked about is decided, rather than reading the whole history up front.\n- Do not hold the board lock and the push lock across that read.\n\n## State when seen\n\n- loomyard warp at `64fee3ed7`, 65 commits behind origin.\n- `main-weft` 854 commits behind origin and 0 ahead.\n- lym binary built from `64fee3ed7`.\n",
-      "status": "starting · Worktree-Create",
+      "status": "running · Darn-Write",
       "created": "2026-12-14T08:57:53Z",
       "revised": "2026-12-14T09:37:13Z",
       "released": "2026-12-14T09:37:15Z",
@@ -434,13 +376,11 @@
       ],
       "issues": [],
       "recipe": "motif",
-      "depends_on": [
-        "tent-git-shim-broker"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "Find and install missing prerequisites",
       "body": "## Seen\n\nA new machine needs the programs lym and its hubs' languages use, and nothing in lym checks or installs them.\nThe farm's setup script installs a farm machine's packages, but a hub's own machine gets no such help.\n`docs/research/harness-gap-survey.md` ranks the gap at about 300 to 500 lines.\n\n## Idea\n\nA verb that finds what a new machine lacks for lym and its hubs and helps install it, not only reports it:\nthe operator sees little use in a check alone (operator, 2026-12-14).\n",
-      "status": "starting · Worktree-Create",
+      "status": "running · Discussion-Write",
       "created": "2026-12-14T11:04:36Z",
       "revised": "2026-12-14T11:05:38Z",
       "released": "2026-12-14T11:05:39Z",

@@ -4,8 +4,6 @@
 
 Decision record: [Sketch](decision-tent-git-grants-drop.md)
 
-Depends on: [`tent-git-shim-broker`](design-tent-git-shim-broker.md)
-
 Filed from the Sketch `tent-git-writes-via-broker`.
 
 Takes: From `tent-git-host-runs` and `tent-git-shim-broker`: every in-tent code-store write already routed to the host or refused, the shim directory and its `lymdirs` name, and the host-git policy's `tenter-git` config directory. A tenter version whose `cli/testdata/lym-agent/grants.yaml` holds D8's grant change: the parent asks the tenter hub's orch for it before this part starts, since a darn run has no Weave row for Open risk D8 to wait on.
