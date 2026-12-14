@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T19:35:10Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T19:38:20Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## hub-view-runs
+
+- 12-14 19:38 run-start by ly:DOBBY: started the run's first pass
 
 ## T3 farm-git-off-tenter-freeze
 
