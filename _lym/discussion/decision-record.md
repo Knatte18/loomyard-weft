@@ -135,6 +135,12 @@ D1 to D7 are auto-picks; the support log's question ledger records each with its
 
 - A vendor installer's URL or behaviour can change upstream; the row's `docs` link is the fallback the report names.
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 1: converged; each finding below was fixed or disputed by the round's fixer, and no fresh reviewer has seen the result; the fixer report says which.
+  Review: _lym/reviews/code/round-1-review.md; fixer report: _lym/reviews/code/round-1-fixer-report.md.
+  - overview-says-setup-installs-nothing (class consistency, severity MEDIUM, open in rounds 1)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
 
 - D1, D2, D3, D7: one tier0 table test of the install flow with a fake runner and terminal covers:
