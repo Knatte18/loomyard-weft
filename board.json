@@ -206,7 +206,7 @@
       "isolated": false,
       "brief": "Intake notes wait for the pass to end, then go to triage as one line at once",
       "body": "## Seen\n\nUnder `beam.triage_cadence: immediate` each covered note goes to triage the moment it is filed.\nAn intake pass over the hub's GitHub issues files one note per issue, so under `immediate` each would be triaged on its own line,\nand under `batch` the notes split across lines as the pass runs.\nOn 2026-12-14 a bug note the intake agent filed at 08:57:53Z, under `batch` with `beam.triage_quiet_min` 5,\nreached no triage line in the next 40 minutes: it waited as if a run in flight had filed it.\n\n## Idea\n\nThe hub runs `immediate`, so a note the operator, the orch or a run files is triaged at once (operator, 2026-12-14).\nThe notes an intake pass files are the exception:\nthey wait until the intake agent concludes, then go to triage together as one line, at once, under every cadence but `off`.\nThe same holds for a driver run or any other agent that files notes in a burst:\nits notes go as one line once it ends.\n",
-      "status": "running · Code-Bouncer",
+      "status": "halted · Code-Bouncer",
       "created": "2026-12-14T10:49:15Z",
       "revised": "2026-12-14T10:56:30Z",
       "released": "2026-12-14T10:56:31Z",
@@ -548,7 +548,7 @@
       "isolated": false,
       "brief": "One live view from docs/design/gui/spec.md, holding every hub on the machine, gate runs and the farm state",
       "body": "## Seen\n\n`docs/design/gui/spec.md` and its SVG sketches (d51c8237e) design an interactive hub view, and nothing builds it.\nThe board viewer (`internal/boardserve`) serves the board alone.\nThree wishes wait on the same view:\n\n- every hub on the machine in one view, with their running runs, their halts and what waits for the operator;\n- the gate tier runs in flight and just ended, with worktree, tier, host and result,\n  for runs started here, whether they run here or on a farm,\n  and for runs other machines send here once a machine can farm for its peers (`lym-peer-mesh`);\n- the farm state reed's status bar shows: whether a farm is connected, the `beam.gate_host` mode,\n  and an active throttle with its end time, with a toggle running the same verb as `lym gate farm throttle`.\n\n## Design (operator, 2026-12-14)\n\nBuild the hub view the spec draws, as one view served by lym's own server, its panels refreshing themselves live.\nThe three wishes above are panels or pages of that view, never views of their own.\nReaching hubs on other machines, as through Slack, is out of scope (operator, 2026-12-14).\n\n## For the Discussion\n\n- Whether the view grows out of the board viewer's server or is a server of its own, and what becomes of the board viewer.\n- How the view reads every hub on the machine, and whether one server serves them all.\n- What \"how far it has come\" shows for a gate run.\n- The order of the parts, so a first part lands a usable view.\n",
-      "status": "running · Discussion-Bouncer",
+      "status": "running · Discussion-Burler-Review",
       "created": "2026-12-13T19:51:41Z",
       "revised": "2026-12-14T12:21:10Z",
       "released": "2026-12-14T11:01:06Z"
