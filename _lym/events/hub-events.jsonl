@@ -6755,3 +6755,4 @@
 {"time":"2026-12-14T12:03:49.767701422Z","id":"9929b06a82ef89f2","machine":"neve","actor":"ly:orch","handle":"E3","slug":"rust-gate-plan-glyphs","kind":"board-write","what":"created E3 rust-gate-plan-glyphs (note)","why":""}
 {"time":"2026-12-14T12:03:50.091851146Z","id":"457a7c006edd000a","machine":"neve","actor":"ly:AUTONOMY","kind":"settle","what":"mailed ly:orch the notice item with its info instruction","why":"the info verdict of the item's row","class":"lym-settle"}
 {"time":"2026-12-14T12:03:51.845565574Z","id":"cac9a72e3da126f5","machine":"neve","actor":"ly:orch","handle":"T8","slug":"rust-gate-scope-narrowing","kind":"board-write","what":"changed T8 rust-gate-scope-narrowing: title","why":""}
+{"time":"2026-12-14T12:03:54.276273303Z","id":"70954b3bd6d6eb4a","machine":"neve","actor":"ly:orch","handle":"T6","slug":"farm-rust-support","kind":"board-write","what":"changed T6 farm-rust-support: depends_on","why":""}
