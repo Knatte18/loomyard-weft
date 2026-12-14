@@ -1,0 +1,16 @@
+[
+  {
+    "strandGuid": "23420b96ca3ee3ebc524a9ce05ad0ca3",
+    "sessionId": "edcf853b-0982-46e0-abf7-aaa1c403a2cc",
+    "engine": "claude",
+    "spawnedAt": "2026-12-14T15:45:44Z",
+    "shuttleRunDir": "/home/knatte/Code/loomyard-LYMHUB/rust-gate-scope-narrowing/.lym/shuttle/69c967b43202b6c2331a9da3e9068a05",
+    "eventsPath": "/home/knatte/Code/loomyard-LYMHUB/rust-gate-scope-narrowing/.lym/shuttle/69c967b43202b6c2331a9da3e9068a05/events.jsonl",
+    "eventsOffset": 2228,
+    "reportPath": "/home/knatte/Code/loomyard-LYMHUB/rust-gate-scope-narrowing/_lym/kept/gatefix/Darn-Write-5-0/verify/report-1.md",
+    "replyPath": "/home/knatte/Code/loomyard-LYMHUB/rust-gate-scope-narrowing/_lym/kept/gatefix/Darn-Write-5-0/verify/reply-1.md",
+    "status": "done",
+    "endedAt": "2026-12-14T15:50:00Z",
+    "verdict": "passed"
+  }
+]

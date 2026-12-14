@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-12-14T15:34:01Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/rust-gate-scope-narrowing/_lym/landing/summary.md",
+      "at": "2026-12-14T15:51:05Z",
+      "started_at": "2026-12-14T15:34:02Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-14T15:45:06.655801094Z",
+          "end": "2026-12-14T15:45:06.6852378Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-14T15:45:06.749268568Z",
+          "end": "2026-12-14T15:51:03.329783254Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-14T15:51:03.396918784Z",
+          "end": "2026-12-14T15:51:03.403726908Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-14T15:51:03.462492944Z",
+          "end": "2026-12-14T15:51:03.611455714Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-14T15:51:03.66564515Z",
+          "end": "2026-12-14T15:51:03.665825547Z"
+        }
+      ]
     }
   ],
   "product": {
