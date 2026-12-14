@@ -1,6 +1,6 @@
 # Compare a darn light run with one plain Claude session on the same two tasks
 
-`harness-cost-bench` · Task · research, loom, report · starting · Worktree-Create
+`harness-cost-bench` · Task · research, loom, report · running · Darn-Write
 
 ## Question
 
