@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T17:40:05Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T17:40:18Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## farm-release-swap
 
+- 12-14 17:40 settle by ly:orch: decision add: A probe printing another handshake version refuses nothing, because A hub of another handshake version, a dev hub included, must never swap a healthy farm release off; a version mismatch is no failed release.
 - 12-14 17:40 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-14 17:21 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8158 to ly:farm-release-swap:plan, because the orch answered the forward of the question
 - 12-14 17:21 board-write by operator: replaced the decision record of T10 farm-release-swap
@@ -659,7 +660,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 17:40 settle by ly:orch: decision add: ResetMoving takes its floor from the caller, because Recorded from the parent's earlier answer to Plan-Write (#7821): webster-reset rewinds Master's own branch, where no floor exists, and refusing it would break the reset (F10.1).
 - 12-13 17:40 board-write by operator: replaced the decision record of T4 tent-git-host-runs
 - 12-13 17:40 settle by ly:orch: decision add: Wrapped host-git runs stay under the freeze, because The host runner runs git on behalf of a tented agent, the case the freeze guards: an exemption would let a tampered hook run on the host. Keeping the entry also keeps this part's pattern changes to the declared ones (F5).
-- 12-13 17:40 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 
 ## farm-throttle-switch
 
