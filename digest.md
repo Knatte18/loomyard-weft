@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T11:46:47Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T11:46:50Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T3 fork-audit-git-dir-probe
@@ -760,10 +760,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## getting-started-setup-gaps
 
 - 12-13 11:46 landing by ly:DOBBY: getting-started-setup-gaps: landed as 0f9ea6f2988b
-- 12-13 11:46 board-write by operator: removed T8 getting-started-setup-gaps
 
 ## Events with no entry
 
+- 12-14 11:46 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 - 12-14 11:45 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-14 11:41 board-write by operator: changed T10 farm-two-machine-builds: depends_on; changed T11 gate-runs-view: depends_on; removed T3 lang-rust-row
 - 12-14 11:30 settle by ly:triage: the triage agent settled its line: tasks made: `burler-git-tag-list-mutating` (`burler-git-tag-list-mutating`); notes skipped: none; notes waiting: none; notes gone: none, because B1 is a single burler bug note with a concrete fix, confirmed in gitTagListsOnly on this branch, so it became a draft darn task with profile light; no project, as it had none.
