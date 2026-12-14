@@ -466,6 +466,26 @@
       "revised": "2026-12-14T11:19:52Z",
       "released": "2026-12-14T11:19:54Z",
       "profile": "light"
+    },
+    {
+      "id": 2816,
+      "handle": "B1",
+      "slug": "burler-git-tag-list-mutating",
+      "title": "Count a bare git tag list as list-only in Burler",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "burler"
+      ],
+      "issues": [
+        452
+      ],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "## Seen\n\nQuarry filed loomyard#452: `internal/burlerengine/cluster.go` `gitTagListsOnly` (build 9f75b6735) counts `git tag --sort=-v:refname`, with no operand, as git-mutating, though git runs it as a list.\nIt halted quarry's rust-glyphs Discussion-Burler-Review twice.\n\n## Fix\n\nCount a `git tag` call with no writing option and no operand as list-only, with a `cluster_test.go` case.",
+      "created": "2026-12-14T11:29:54Z",
+      "revised": "2026-12-14T11:29:54Z"
     }
   ],
   "prime_owner": "neve",
