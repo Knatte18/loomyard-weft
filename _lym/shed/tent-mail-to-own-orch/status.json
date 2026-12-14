@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-12-14T13:59:40Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/tent-mail-to-own-orch/_lym/landing/summary.md",
+      "at": "2026-12-14T14:07:34Z",
+      "started_at": "2026-12-14T13:59:40Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-14T14:01:35.586622333Z",
+          "end": "2026-12-14T14:01:35.635511883Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-14T14:01:35.846448038Z",
+          "end": "2026-12-14T14:07:31.382460623Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-14T14:07:31.441782501Z",
+          "end": "2026-12-14T14:07:33.690616933Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-14T14:07:33.764844218Z",
+          "end": "2026-12-14T14:07:33.914728442Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-14T14:07:33.965690344Z",
+          "end": "2026-12-14T14:07:33.967171435Z"
+        }
+      ]
     }
   ],
   "product": {
