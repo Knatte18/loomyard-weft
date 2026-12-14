@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T11:36:24Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T11:36:34Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## tent-git-grants-drop
 
+- 12-14 11:36 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-14 11:36 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-14 11:28 settle by ly:AUTONOMY: relayed ly:orch's answer to question #7980 to ly:tent-git-grants-drop:darn, because the orch answered the forward of the question
 - 12-14 11:28 board-write by operator: replaced the decision record of T7 tent-git-grants-drop
