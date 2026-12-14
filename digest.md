@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T13:05:33Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T13:08:00Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## triage-intake-note-quiet
+
+- 12-14 13:08 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter: F2 is settled by the board entry's dated operator line (a note a run files is triaged at once; only the intake agent, a driver run or another burst filer waits). Ruled in scope: narrow FiledByRun/FilerInFlight to a filer task whose run profile is driver (runprofile.DriverProfile), so an ordinary run's note goes at once under immediate. F1 resolved; no open BLOCKING finding.
+- 12-14 12:42 run-start by ly:DOBBY: started the run's first pass
+- 12-14 10:56 board-write by ly:orch: changed T4 triage-intake-note-quiet: released, status draft → none, because release-draft at full: task from note triage-intake-note-quiet
+- 12-14 10:56 board-write by ly:orch: changed T4 triage-intake-note-quiet: depends_on, because triage line: shares the board label with fabric-pull-spins-after-rev-list
+- 12-14 10:56 board-write by ly:triage: changed T4 triage-intake-note-quiet: handle E3 → T4, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: note triage-intake-note-quiet alone in its package group, so a darn task of its own with profile light
+- 12-14 10:55 board-write by ly:orch: changed E3 triage-intake-note-quiet: body, brief, handle B1 → E3, labels, title
+- 12-14 10:49 board-write by ly:orch: created B1 triage-intake-note-quiet (note)
 
 ## release-sign-install
 
@@ -51,15 +61,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 12:42 board-write by ly:orch: changed U1 release-trust-hand-steps: body
 - 12-14 12:33 board-write by ly:triage: changed U1 release-trust-hand-steps: triage_skip, because triage of U1 release-trust-hand-steps: skip rule for a note that needs manual operator input and work on other machines
 - 12-14 12:33 board-write by ly:orch: created U1 release-trust-hand-steps (note)
-
-## triage-intake-note-quiet
-
-- 12-14 12:42 run-start by ly:DOBBY: started the run's first pass
-- 12-14 10:56 board-write by ly:orch: changed T4 triage-intake-note-quiet: released, status draft → none, because release-draft at full: task from note triage-intake-note-quiet
-- 12-14 10:56 board-write by ly:orch: changed T4 triage-intake-note-quiet: depends_on, because triage line: shares the board label with fabric-pull-spins-after-rev-list
-- 12-14 10:56 board-write by ly:triage: changed T4 triage-intake-note-quiet: handle E3 → T4, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: note triage-intake-note-quiet alone in its package group, so a darn task of its own with profile light
-- 12-14 10:55 board-write by ly:orch: changed E3 triage-intake-note-quiet: body, brief, handle B1 → E3, labels, title
-- 12-14 10:49 board-write by ly:orch: created B1 triage-intake-note-quiet (note)
 
 ## tent-git-grants-drop
 
@@ -807,8 +808,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 13:08 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-13 13:08 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
 - 12-13 13:08 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter rulings at round 2 (hard cap, cause decision, no BLOCKING finding, gate green): F1, F2, F3, F4 accepted as the record's rulings arbiter-r1-c3c9ea, arbiter-r1-adf42d, arbiter-r1-740799 and arbiter-r1-e217a5 already accept them; no fixer work left.
-- 12-13 13:05 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-13 13:05 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 
 ## git-under-tent-freeze
 
