@@ -3,8 +3,9 @@
 The important events of the 24 hours up to 2026-12-14T17:40:19Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## farm-release-swap
+## T10 farm-release-swap
 
+- 12-14 17:40 board-write by operator: replaced the decision record of T10 farm-release-swap
 - 12-14 17:40 settle by ly:orch: decision add: A start with no binary able to run the refuse mode stops with a true way forward, because The script never deletes a release on its own guess; the stop names the step that clears it.
 - 12-14 17:40 board-write by operator: replaced the decision record of T10 farm-release-swap
 - 12-14 17:40 settle by ly:orch: decision add: A probe printing another handshake version refuses nothing, because A hub of another handshake version, a dev hub included, must never swap a healthy farm release off; a version mismatch is no failed release.
