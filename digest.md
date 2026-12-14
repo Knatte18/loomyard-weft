@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T20:06:58Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T20:09:44Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E2 tenter-harden-bump
+
+- 12-14 20:09 board-write by ly:orch: created E2 tenter-harden-bump (note)
 
 ## T7 harness-cost-bench
 
