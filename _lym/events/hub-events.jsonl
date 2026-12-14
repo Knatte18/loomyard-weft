@@ -6485,3 +6485,4 @@
 {"time":"2026-12-13T20:02:09.520205134Z","id":"45b99f16de9c0e42","machine":"neve","actor":"ly:orch","handle":"F2","slug":"tenting-na-without-landlock","kind":"board-write","what":"created F2 tenting-na-without-landlock (note)","why":""}
 {"time":"2026-12-13T20:02:10.86788134Z","id":"a74eac9a3ea72fb9","machine":"neve","actor":"ly:orch","handle":"T7","slug":"tent-git-grants-drop","kind":"board-write","what":"changed T7 tent-git-grants-drop: body","why":""}
 {"time":"2026-12-13T20:02:12.156932955Z","id":"e5eddc1c5b2a0ae5","machine":"neve","actor":"ly:orch","handle":"F2","slug":"tenting-na-without-landlock","kind":"board-write","what":"changed F2 tenting-na-without-landlock: depends_on","why":""}
+{"time":"2026-12-14T06:54:47.177606278Z","id":"7202c3d5ba3e816e","machine":"neve","actor":"ly:AUTONOMY","kind":"settle","what":"mailed ly:orch the notice item with its info instruction","why":"the info verdict of the item's row","class":"lym-settle"}
