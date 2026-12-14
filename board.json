@@ -635,6 +635,48 @@
       "body": "Imported from [issue #455](https://github.com/Knatte18/loomyard/issues/455).\n\n**What happened.** A task's Method asked the darn writer to run `lym gate test --tier 2 --host farm ./...` three times.\nThe gate refuses a run agent's tier2 call that names no package, so the Method could not run as written.\nThe parent replaced it with reading other runs' records, \"which cost a wait of more than eleven hours for a single qualifying run.\"\n\n**Why it is abnormal.** The task was scoped and started with a step its own agents are never allowed to take.\n\n**What to do.** Check at entry scoping for whole-tree tmux-tier calls asked of a run agent, and refuse or reroute them there.\n\nProvenance: farm-tier2-after-throttle/Darn-Write.md\n",
       "created": "2026-12-14T11:46:41Z",
       "revised": "2026-12-14T11:46:41Z"
+    },
+    {
+      "id": 2825,
+      "handle": "B1",
+      "slug": "scoped-gates-miss-breaks",
+      "title": "Gates scoped to changed packages pass while the change breaks other packages' tests",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "gate",
+        "webster"
+      ],
+      "issues": [
+        454
+      ],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "Imported from [issue #454](https://github.com/Knatte18/loomyard/issues/454).\n\n**What happened.** Two runs had a gate pass on the packages they changed while the change broke tests in other packages.\n\n- A branch's tmux recordings were stale from the commit that added a status bar field, and `lym gate test --guards ./internal/gatecli` passed over it. \"It showed only when a docs-only fix ran `--guards` with no target, which took its scope from the whole branch diff and failed in `internal/landingshed` and `internal/testkit/tmuxrec`.\" \"Earlier fix commits gated on the packages they changed never reach those tests.\"\n- A card added a package import that closed an import cycle through another package's test files. That card's gate passed, since it built none of the other package's tests; the cycle showed only at a later card's gate.\n\n**Why it is abnormal.** A green card or fix gate is read as the commit being sound, and the breakage surfaces at a later, unrelated commit.\n\n**What to do.** Widen targeted gates to what the change can break: compile the test packages of the changed packages' importers (test imports included), and let `--guards` with a target still run the guards whose inputs the branch diff touches, the tmux recordings among them.\n\nProvenance: farm-throttle-switch/burler-code-r2.md, tent-git-host-runs/weaver-13-broker-run-host-kinds-a1.md\n",
+      "created": "2026-12-14T11:46:46Z",
+      "revised": "2026-12-14T11:46:46Z"
+    },
+    {
+      "id": 2826,
+      "handle": "B6",
+      "slug": "review-misses-later-ruling",
+      "title": "Review round asks for a build that a later decision ruling rejected",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "burler",
+        "loom"
+      ],
+      "issues": [
+        453
+      ],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "Imported from [issue #453](https://github.com/Knatte18/loomyard/issues/453).\n\n**What happened.** A circling decision marked a review finding in scope, and a ruling recorded half a minute later said to leave that part unbuilt.\nThe next review round cited only the first, so its `fix` asked for a build the later ruling rejects.\nFrom the fixer's note: \"The round-1 circling decision marks F3 in scope, and a ruling recorded half a minute later says to keep the origin read unbuilt.\"\n\"Finding the ruling took a search of the decision record, and the ruling's premise turned out to be false as well.\"\n\n**Why it is abnormal.** The review and fix agents of a round should see the decisions and rulings in force.\nA fixer that does not search the record would build what was rejected.\n\n**What to do.** Give the review and fix rounds the later rulings that bear on a finding, or mark the earlier circling decision as narrowed when `lym loom decision rule` records one.\nA ruling's premise was also not checked when it was recorded.\n\nProvenance: cross-hub-depends-on/burler-code-r2.md\n",
+      "created": "2026-12-14T11:46:53Z",
+      "revised": "2026-12-14T11:46:53Z"
     }
   ],
   "prime_owner": "neve",
