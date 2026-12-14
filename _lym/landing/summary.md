@@ -1,40 +1,35 @@
-# kwinplace: count a tile taken when an untiled window covers it
+# Count a tile taken when an untiled window covers it
 
-A placed window could land on top of another window that stood over a tile without KWin holding it there.
-This happens after a desktop's tiling changes, for example from two tiles to four: the window that was in the old tile stays put, but no tile's `windows` list names it.
-`freeTiles` counted a tile taken only through that list, so the covered tile read as free.
+Window placement could put a window on top of another one.
+`freeTiles` counted a tile taken only when the tile's `windows` list named an open window.
+KWin can stop holding a window in a tile when the desktop's tiling changes, and that tile then read as free.
 
-## What changes
+A tile is now also taken when an open, non-minimized window that no tile holds overlaps more than half of its area.
+The window must be on the tiling output and on the tile's desktop; a window on every desktop counts on each.
+Placement, retile and the seating of untiled windows follow this rule.
+The `kwinplace` package doc and the `retile` help state it.
 
-- `freeTiles` in `internal/kwinplace/snapshot.go` also counts a tile taken when an open, non-minimized window on that desktop, held in no tile, overlaps more than half of the tile's absolute geometry.
-  Window frames and tile geometry are both absolute, so a window on another output covers no tile of the tiling output.
-- `freeTiles` takes a set of windows the caller is about to snap, and those windows cover nothing.
-  Without this, a window could push itself out of the tile it stands over:
-  - the newly opened window, which the arm script has already moved onto its target desktop, untiled;
-  - a retile's window going home that sits untiled on that home;
-  - a seated window, which is untiled by definition.
-- `PlanInput` gains `Window`, the placed window's internal id, which the placement passes and the pre-launch plan leaves empty.
-- The planner, the retile's home pass and the seating pass all use the same rule.
-- The package doc's rule for a free tile states the cover rule.
+A maximized or fullscreen window that no tile holds covers every tile of its desktop,
+so that desktop reads as full and new windows pass on to a later one.
 
 ## Design decisions
 
-- "More than half" is strict: a window over exactly half of two tiles leaves both free.
-- "Held in no tile" means no tile of any desktop on the tiling output holds the window, since a held window already counts in its own tile.
-- A window a retile or seating finds no free tile for is still excluded from covering on that pass.
-  It stays where it was, so another window may be snapped under it.
-  The next pass counts it again, because it is no longer being moved.
+- A window about to be moved does not cover tiles: the placed window in `Plan`, and the candidates in `planSeats` and `planRetile`.
+- A candidate that gets no tile stays where it is, so `planSeats` and `planRetile` plan again with it covering tiles.
+- A window never covers a tile for itself (`firstFreeTileFor`).
+  So a retile can give a window the tile it stands over ahead of an earlier order key, when no other is left for it.
+- A window assigned to another output does not count, even when its frame spills over a tile on the tiling output.
 
-## Tests
+## To check by hand
 
-- `TestPlan` gains rows for each of these:
-  - a covered tile reads as taken;
-  - a window over half of two tiles leaves both free;
-  - a minimized window covers nothing;
-  - a window on another desktop covers nothing;
-  - a window that a tile holds covers no other tile;
-  - the placed window covers no tile.
-- `TestFlow_SeatUntiled` and `TestFlow_Retile` each gain a case where the hub window takes the tile it stands over and skips a tile another window covers.
+- Nothing here was tried on a live KWin session.
+  Stand an untiled window that is not the hub's over a tile, then place a window and run a retile,
+  and see that neither lands on it.
+- Check that KWin reports a window on all desktops with an empty `desktops` list.
+  `freeTiles` (`internal/kwinplace/snapshot.go`) relies on that to let such a window cover tiles on each desktop.
+- Check that a hub window left untiled for want of a free tile has no other window put over it,
+  in `planSeats` (`internal/kwinplace/seat.go`) and `planRetile` (`internal/kwinplace/retile.go`).
+  The exemption for windows about to be moved must not reach it; tests cover this on constructed snapshots only.
 
 ## Merge danger
 
