@@ -1,0 +1,20 @@
+{
+  "number": 1,
+  "stop_key": {
+    "current_producer": "Code-Bouncer",
+    "history_length": 11,
+    "state": "awaiting"
+  },
+  "pause_before": "",
+  "pause_after": "",
+  "spawned_at": "2026-12-14T08:28:59.516933822+01:00",
+  "deadline": "2026-12-14T08:58:59.516933822+01:00",
+  "strand_guid": "5f332ee6f7e5b56088cd80328db50f40",
+  "envelope_path": "/home/knatte/Code/loomyard-LYMHUB/farm-throttle-switch/_lym/shed/farm-throttle-switch/drive-reports/drive-envelope-20261214-082859-bad0.json",
+  "report_path": "/home/knatte/Code/loomyard-LYMHUB/farm-throttle-switch/_lym/shed/farm-throttle-switch/drive-reports/drive-report-20261214-082859-7de0.md",
+  "snapshot": {
+    "head": "f252cb9faaaede1f7d3e06a4d58776be97b2be08",
+    "branch": "farm-throttle-switch",
+    "dirty": {}
+  }
+}

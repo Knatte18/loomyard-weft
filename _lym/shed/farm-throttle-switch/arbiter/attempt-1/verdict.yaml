@@ -1,0 +1,14 @@
+verdict: resume
+reason: |-
+  The escalation's cause is decision at round 1, below the hard cap, with no BLOCKING finding, a live gate that is not red and every input readable.
+  Its one decision finding, F3, asks for a choice between (a) documenting that the throttle's one-slot lock is taken in lock order, not by farm priority, and that the weighing does not count lock waiters, and (b) ordering lock waiters by priority through wait records added to the farm queue.
+  Neither the board entry nor the decision record settles it. The entry asks only that a throttle hold the farm machine at one slot and -p=2 so the operator's desktop does not lag; it says nothing about priority under a throttle.
+  Option (b) would add a new wait-record mechanism and new weighing input, which goes beyond that goal. Option (a) keeps the task within the goal, so I ruled (a).
+  The holdThrottleSlot doc comment and docs/gate-farm.md do not state this behaviour yet, so the ruling leaves the fixer work, and I continued with F3 in scope.
+  The judge's verdict for the round was CONTINUE anyway: the fixer has fixed F1 and F2, the two gating design findings, and they need a re-review.
+verbs:
+  - |-
+    lym loom circling continue farm-throttle-switch --in-scope F3 --why "Arbiter ruling on F3: option (a). While a throttle holds, this machine's runs reach the throttled farm in slot-lock order, not by farm priority, and the farm weighing does not count lock waiters; the board entry asks only for one slot and -p=2 while a throttle holds, so priority-ordered lock waiters would add work beyond its goal. The fixer states this behaviour in the holdThrottleSlot doc comment and in the throttle section of docs/gate-farm.md. The round's verdict is CONTINUE anyway: F1 and F2 are fixed and need a re-review."
+rulings:
+  - finding: F3
+    call: "Option (a): while a throttle holds, this machine's runs reach the throttled farm in slot-lock order, not by priority, and the farm weighing does not count lock waiters; the fixer states this in the holdThrottleSlot doc comment and the throttle section of docs/gate-farm.md."
