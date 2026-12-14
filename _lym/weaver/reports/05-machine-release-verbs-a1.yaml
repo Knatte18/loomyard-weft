@@ -1,0 +1,17 @@
+status: OK
+head_sha: 3cd108262d62dbbe902550f50a23920e97aee8ca
+journal: |
+  `lym machine release key|trust` live in internal/machinecli/release.go; both carry their result under `release`.
+  `key` prints the base64 string, `trust` the pin object, and `trust --clear` `{"cleared": true}`.
+  `key` decides its refusal with `lymrelease.Trusted` (linked and not Own), not `ReadPin`.
+  The main packages and `cmd/lym` tree checks were not run for the new commands.
+reads:
+  - path: internal/machinecli/cli.go
+    holds: "deps, productionDeps, newCommand and newReleaseCommand of the machine group"
+  - path: internal/machinecli/release.go
+    holds: "runReleaseKey and runReleaseTrust with the tent refusal"
+  - path: internal/lymrelease/pin.go
+    lines: 35-73
+    holds: "ReadPin, WritePin, ClearPin"
+  - path: internal/lymrelease/trust.go
+    holds: "Trust and Trusted"

@@ -1,14 +1,14 @@
 {
   "runGuid": "9ab028c223453f0e724a46ea116d1d34",
   "planRecordsCommit": "b3b655b6143629189c52b571ec9b181b58bffa8c",
-  "planFingerprint": "7198335ac7b82599e17ae2c515bb2e080a2dad3382775a7e18f14b9334e69927",
+  "planFingerprint": "de7009b328943da344730454e6cc6c590eaf8c7d835e4cb10cb48ea6b37225d3",
   "planFileHashes": {
     "00-overview.md": "b4f50aad4ca33daebbce14bc260be555c429031a3945d2db7dc119dba030b010",
     "01-release-dir-names.md": "638c4e2b1999e47251794ffd3bebb5bcea27aa532a2a1f2b82bc36e61f82beda",
     "02-release-manifest.md": "126d0704b81be4186c70a1357389b6bbd9f50b096b6f31395d132fe535d4622b",
     "03-release-keys.md": "32da1c4b16373e9e84fa394eccc930e2e2f3e4f9a793b72fd7e564995c870a7e",
     "04-plugin-mirror.md": "a5c5c328b2d6065ae4f89289c511d14599a571abb4d0a01f5491f0cbfe4be121",
-    "05-machine-release-verbs.md": "2d0d0cc96fb4d862990a357f1afda2e088e4b00771abd0b617ed79ec8c49bbf4",
+    "05-machine-release-verbs.md": "7ad8eb066eda7804d1e03a972bc28ded489b8bf5cb9f1bb88ea90a1c32c24fbe",
     "06-quarry-probe.md": "a587b7ac70e56c5c9f5abd883b45c4e475c65b2e815ebad90689d0ef556633ee",
     "07-release-frames.md": "ad89e04c031f403498a3613c98fd03e623e2a0342c9ba8165012073352ec39fb",
     "08-release-install.md": "56e461fc05c1a5f8da732b1f7335cf6a47ba98c59c29fe2673cb59188621eed4",
@@ -241,7 +241,7 @@
         "06-quarry-probe"
       ],
       "profile": "dag",
-      "estimate": 172138,
+      "estimate": 172210,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -257,14 +257,14 @@
         },
         "position": 6,
         "startup": 78600,
-        "read_union": 52000,
+        "read_union": 52072,
         "cards": [
           {
             "card": 6,
             "card_text": 552,
             "reads": {
               "file:docs/overview.md": 34032,
-              "file:internal/lymrelease/doc.go": 324,
+              "file:internal/lymrelease/doc.go": 396,
               "file:pattern/PATTERN-cli-cobra.md": 1092,
               "package:docs": 2000,
               "package:internal/lymrelease": 2000,
@@ -287,7 +287,7 @@
         "08-release-install"
       ],
       "profile": "dag",
-      "estimate": 196728,
+      "estimate": 196800,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -303,7 +303,7 @@
         },
         "position": 7,
         "startup": 78600,
-        "read_union": 19728,
+        "read_union": 19800,
         "cards": [
           {
             "card": 7,
@@ -323,7 +323,7 @@
             "card": 8,
             "card_text": 1008,
             "reads": {
-              "file:internal/lymrelease/doc.go": 324,
+              "file:internal/lymrelease/doc.go": 396,
               "package:internal/lymrelease": 2000,
               "tests:internal/lymrelease": 2000
             },
@@ -581,6 +581,35 @@
       "cardShas": [
         "8f2c08f93238d46dd54707f6895ed8e513fb2c8b"
       ]
+    },
+    "5": {
+      "slug": "machine-release-verbs",
+      "cards": [
+        "05-machine-release-verbs"
+      ],
+      "cardHashes": {
+        "05-machine-release-verbs": "7ad8eb066eda7804d1e03a972bc28ded489b8bf5cb9f1bb88ea90a1c32c24fbe"
+      },
+      "startSha": "8f2c08f93238d46dd54707f6895ed8e513fb2c8b",
+      "kind": "strand",
+      "spawnedAt": "2026-12-14T13:51:29Z",
+      "begunAt": "2026-12-14T13:51:29Z",
+      "endedAt": "2026-12-14T13:55:00Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "05-machine-release-verbs",
+        "status": "done",
+        "head_sha": "3cd108262d62dbbe902550f50a23920e97aee8ca",
+        "deviations": [
+          "internal/machinecli/cli.go",
+          "internal/machinecli/release.go",
+          "internal/machinecli/release_test.go"
+        ]
+      },
+      "cardShas": [
+        "3cd108262d62dbbe902550f50a23920e97aee8ca"
+      ]
     }
   },
   "attempts": [
@@ -623,13 +652,24 @@
       "strandName": "ly:release-sign-install:weaver",
       "outcome": "done",
       "beganAt": "2026-12-14T13:47:10Z"
+    },
+    {
+      "batch": 5,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/release-sign-install/_lym/weaver/reports/05-machine-release-verbs-a1.yaml",
+      "strandGuid": "b90c2e107625eaaf63d850642b335751",
+      "strandName": "ly:release-sign-install:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-14T13:51:29Z"
     }
   ],
   "batchEnds": {
     "1": "0e0ac4b1d1dfc99cd3ab6ed464e79ce45e99c52f",
     "2": "f80ebf85f4ccfb71b5cf0cf5957ed9f035362c95",
     "3": "9dcc468e2a5e97ce7a17ab39407593b5ae817310",
-    "4": "8f2c08f93238d46dd54707f6895ed8e513fb2c8b"
+    "4": "8f2c08f93238d46dd54707f6895ed8e513fb2c8b",
+    "5": "3cd108262d62dbbe902550f50a23920e97aee8ca"
   },
-  "lastEnd": "8f2c08f93238d46dd54707f6895ed8e513fb2c8b"
+  "lastEnd": "3cd108262d62dbbe902550f50a23920e97aee8ca"
 }

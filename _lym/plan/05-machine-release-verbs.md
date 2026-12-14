@@ -1,9 +1,9 @@
 # Card 5 — machine-release-verbs
 
 **Create:**
-- `plan:internal/machinecli#runReleaseKey` -> `func runReleaseKey(out io.Writer, d deps) int`
-- `plan:internal/machinecli#runReleaseTrust` -> `func runReleaseTrust(out io.Writer, d deps, machine, key string, clear bool) int`
-- `plan:internal/machinecli#TestRelease` -> `func TestRelease(t *testing.T)`
+- `internal/machinecli#runReleaseKey`
+- `internal/machinecli#runReleaseTrust`
+- `internal/machinecli#TestRelease`
 
 **Edit:**
 - `internal/machinecli#deps`

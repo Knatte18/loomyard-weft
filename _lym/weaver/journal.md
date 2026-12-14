@@ -57,3 +57,16 @@ Reads:
 - `internal/lymrelease/installed.go`: InstalledPluginsPath, PluginCacheDir, PluginInstalled
 - `internal/lymrelease/mirror.go`: MirrorFiles and copyEntry
 - `tools/deploy/main.go` lines 270-335: marketplace parse and syncPlugins, which lists tracked files and mirrors them
+
+## Batch 05-machine-release-verbs, attempt 1
+
+`lym machine release key|trust` live in internal/machinecli/release.go; both carry their result under `release`.
+`key` prints the base64 string, `trust` the pin object, and `trust --clear` `{"cleared": true}`.
+`key` decides its refusal with `lymrelease.Trusted` (linked and not Own), not `ReadPin`.
+The main packages and `cmd/lym` tree checks were not run for the new commands.
+
+Reads:
+- `internal/machinecli/cli.go`: deps, productionDeps, newCommand and newReleaseCommand of the machine group
+- `internal/machinecli/release.go`: runReleaseKey and runReleaseTrust with the tent refusal
+- `internal/lymrelease/pin.go` lines 35-73: ReadPin, WritePin, ClearPin
+- `internal/lymrelease/trust.go`: Trust and Trusted
