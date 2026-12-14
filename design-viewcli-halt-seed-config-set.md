@@ -2,7 +2,7 @@
 
 `viewcli-halt-seed-config-set` · Task · bug, config
 
-Depends on: [`hub-view-runs`](design-hub-view-runs.md), [`hub-view-board-cost`](design-hub-view-board-cost.md), [`hub-view-now-followup-802cd0`](design-hub-view-now-followup-802cd0.md)
+Depends on: [`hub-view-runs`](design-hub-view-runs.md), [`hub-view-board-cost`](design-hub-view-board-cost.md)
 
 `seedHaltedRun` in internal/viewcli/hubs_test.go writes the beam module's config with `hubforge.SeedBoltConfig` and the literal text `autonomy: halts`.
 PATTERN-test-stand-ins writes another module's config only through `configengine.Set` over that module's template.
