@@ -7,5 +7,10 @@
     }
   ],
   "verdict": "ahead",
-  "merged_tip": "8b174ba86b6444074a05263885c3625f7298e050"
+  "merged_tip": "8b174ba86b6444074a05263885c3625f7298e050",
+  "realigned": true,
+  "realigned_titles": [
+    "Card 4 builds the reflog mark into hostRunReason",
+    "Card 4 reads the own branch through NewTopology"
+  ]
 }

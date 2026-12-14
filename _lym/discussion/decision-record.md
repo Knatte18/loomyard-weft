@@ -312,6 +312,18 @@ Decision: tenter v0.5.0 (commit 3eff60d) adds placeholder git_shim_dir and grant
 
 Rationale: Names the tag the earlier decision 'The shim grant comes through tenter's lym-agent test data' left open.
 
+### Added after Discussion (ahead-align, 2026-12-14): Card 4 builds the reflog mark into hostRunReason
+
+Decision: Card 4 (4 — fabricengine-host-git-request) edits the constant `hostRunReason` in `internal/fabricengine/hostgit.go`, not `moveOwnRef`: `HostReflogMark` holds `lym host run`, and `hostRunReason` becomes `HostReflogMark + ": "`, so the text the trusted reflog keeps and the text every host ref move writes come from one constant. The card's Edit list swaps `internal/fabricengine#moveOwnRef` for `internal/fabricengine#hostRunReason`, and `moveOwnRef` stays as it landed. The trusted reflog then also lists the own branch's moves made by the host merge-in and by webster's host reset, which D6 counts, since the host wrote them. The ImpactSummary says `hostRunReason` keeps its text through the constant. Cards: fabricengine-host-git-request.
+
+Rationale: tent-git-host-runs (8b174ba) put the literal in `const hostRunReason = "lym host run: "` in `internal/fabricengine/hostgit.go`. `moveOwnRef` takes its reason as a parameter, and its callers in `hostgit.go` and `hostmerge.go` pass `hostRunReason` plus the operation's name, so `moveOwnRef` holds no literal for the card to replace.
+
+### Added after Discussion (ahead-align, 2026-12-14): Card 4 reads the own branch through NewTopology
+
+Decision: Card 4 (4 — fabricengine-host-git-request) has `ReadHostGitFacts` read `OwnName` and `OwnTip` the way the landed host entries do: `LoadConfig(ConfigDirs(l))`, then `NewTopology(cfg).PairOwnBranch(l, l.WorktreeName)`, with no HEAD read and no `Open` of the pair. Its Uses swaps `internal/fabricengine#Open` for `internal/fabricengine#LoadConfig`, `internal/fabricengine#ConfigDirs` and `internal/fabricengine#NewTopology`. Cards: fabricengine-host-git-request.
+
+Rationale: tent-git-host-runs (8b174ba) reads the own branch in `onHostFabric` (`hostmerge.go`) and `HostHeadOnOwn` (`hostreset.go`) from a `Topology` built from the loaded config. The `*Fabric` that `Open` returns holds no topology, so the card's "`Open` the pair at l, then `PairOwnBranch`" reaches no `PairOwnBranch`. The snapshot's card 8 said each host merge entry opens the pair with `Open` and then reads the own branch.
+
 ## Constraints
 
 - `PATTERN-strand-broker`: the broker places the caller by credentials and identity record, never by a name it sends; D5's git request and D10's `fabric-merge` kind carry caller text, which the entry's change in `## PATTERN changes` states.
