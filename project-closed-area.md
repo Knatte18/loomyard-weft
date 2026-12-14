@@ -1,6 +1,6 @@
 # P7 Bring tenter into lym: the agents lym spawns run confined by tenter
 
-Rendered 2026-12-14 08:17 UTC; every age below is as of then.
+Rendered 2026-12-14 08:19 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 [`closed-area`](design-closed-area.md) · Age 2w · Owner `neve`
@@ -50,11 +50,12 @@ The study `docs/research/llm-code-run-unconfined.md` maps every such path.
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
 
-## Running (1)
+## Running (2)
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T6 | **Send a tented session's git writes through a git shim and a typed broker request** | [`tent-git-shim-broker`](design-tent-git-shim-broker.md)<br>[Sketch](decision-tent-git-shim-broker.md) | arras · solid | Dependency-Await · parked ahead of tent-git-host-runs | neve | `A [1]` | 15h<br>15h | shuttle, claude, creel, git, fabric, cwd, cli, pattern |
+| T1 | **Name the ungated executors in PATTERN-fabric-boundary** | [`tent-git-host-ru-followup-b52338`](design-tent-git-host-ru-followup-b52338.md) | darn · light | starting · Worktree-Create | neve |  | 16m<br>0m | fabric, pattern |
+| T6 | **Send a tented session's git writes through a git shim and a typed broker request** | [`tent-git-shim-broker`](design-tent-git-shim-broker.md)<br>[Sketch](decision-tent-git-shim-broker.md) | arras · solid | Dependency-Await | neve | `B [2]` | 15h<br>15h | shuttle, claude, creel, git, fabric, cwd, cli, pattern |
 
 ## Layer A (2)
 
@@ -62,12 +63,6 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T2 | **Let a tented session read the whole hub directory** | [`tent-prime-claude-settings-read`](design-tent-prime-claude-settings-read.md) | darn · light | T6 |  |  | 12h<br>1h | shuttle, claude |
 | T7 | **Drop the tent's code-store write grants and refuse a tent that can still write it** | [`tent-git-grants-drop`](design-tent-git-grants-drop.md)<br>[Sketch](decision-tent-git-grants-drop.md) | darn · light | T6 |  |  | 15h<br>12h | shuttle, pattern |
-
-## Draft (1)
-
-| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | `draft` **Name the ungated executors in PATTERN-fabric-boundary** | [`tent-git-host-ru-followup-b52338`](design-tent-git-host-ru-followup-b52338.md) | darn · light |  |  |  | 15m<br>10m | fabric, pattern |
 
 ## Research (1)
 
@@ -86,9 +81,3 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | F2 |  | **Run untented with tenting n/a on a machine without Landlock, and switch tenting in Reed** | [`tenting-na-without-landlock`](design-tenting-na-without-landlock.md) | T7 |  | 12h<br>12h | shuttle, reed |
-
-## Done (1)
-
-| # | Entry | Slug | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- |
-| T4 | **Run tented merge steps and Master's reset on the host on the own branch** | [`tent-git-host-runs`](design-tent-git-host-runs.md)<br>[Sketch](decision-tent-git-host-runs.md) |  | 15h<br>15h | fabric, git, creel, loom, webster, shuttle, cwd, pattern, stencil |

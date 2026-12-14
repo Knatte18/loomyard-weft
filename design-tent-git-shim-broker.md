@@ -1,10 +1,8 @@
 # Send a tented session's git writes through a git shim and a typed broker request
 
-`tent-git-shim-broker` · Task · feature, shuttle, claude, creel, git, fabric, cwd, cli, pattern · running · Dependency-Await · parked ahead of tent-git-host-runs
+`tent-git-shim-broker` · Task · feature, shuttle, claude, creel, git, fabric, cwd, cli, pattern · running · Dependency-Await
 
 Decision record: [Sketch](decision-tent-git-shim-broker.md)
-
-Depends on: [`tent-git-host-runs`](design-tent-git-host-runs.md)
 
 Filed from the Sketch `tent-git-writes-via-broker`.
 
