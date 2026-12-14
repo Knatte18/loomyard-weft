@@ -1,0 +1,41 @@
+{
+  "fix_scope": "overlay",
+  "target_paths": [
+    "_lym/plan"
+  ],
+  "target_id": "8327fe844c2ddfa8cf6ab570c85dee8d6adcd9a3824e0691d8535f06d7dae738",
+  "added_decisions": [
+    {
+      "title": "Shorter PATTERN-lym-release line",
+      "digest": "ae1a511cd002adf5732c0ed801a64a4c03c8803b26ba2dbf602c6c76e7258368"
+    },
+    {
+      "title": "The farm runs lym, not lymfarm",
+      "digest": "46161fa0ced1a0cae1d6410ff238fe3c1dc1b72de3f3c1cc4e9ecbae67100b50"
+    },
+    {
+      "title": "PATTERN-lym-release line, final",
+      "digest": "2e8239db2071ea9aa09e61d83db0d69ab9a600cee46be2cf5f3559fbf8aea3c3"
+    },
+    {
+      "title": "Withdraw the long PATTERN-lym-release bullet",
+      "digest": "c7f10e29251a03eb44da7018b7e51359533af7c78a2a53a28d1d2cbc090c2f44"
+    },
+    {
+      "title": "Declare PATTERN-lym-release with its final text",
+      "digest": "26f1828f1a7ef013c9e23d63eb86691be301499cae3d8dd277c85e568da28dfc"
+    },
+    {
+      "title": "A probe printing another handshake version refuses nothing",
+      "digest": "27129a7de94d02b23422570eef9e1c50413e568da00eab0de22edf65d68df469"
+    },
+    {
+      "title": "A start with no binary able to run the refuse mode stops with a true way forward",
+      "digest": "06b6bf3627561097d8d659553e265f791e873023842c886c23c4bbbde3eaad37"
+    },
+    {
+      "title": "The listener-without-release start is tested in TestStartScript",
+      "digest": "8e749fe01edba5c08ee9717847373a1efd7c8a893a303c48aad88d0f72abb868"
+    }
+  ]
+}
