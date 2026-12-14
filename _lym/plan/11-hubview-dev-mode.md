@@ -7,6 +7,7 @@
 - `plan:internal/hubview#Server.serveDevVersion` -> `func (s *Server) serveDevVersion(w http.ResponseWriter, r *http.Request)`
 - `plan:internal/hubview#stateRecord.setActions` -> `func (r *stateRecord) setActions(notes []string) error`
 - `plan:internal/hubview#lifecycle.noted` -> `func (l *lifecycle) noted()`
+- `plan:internal/hubview#State.ServingPort` -> `func (s State) ServingPort() int`
 - `plan:internal/viewcli#awaitActionsAndEnd` -> `func awaitActionsAndEnd(paths hubview.StatePaths, limit time.Duration, note func(string)) error`
 - `plan:internal/viewcli#TestViewOpen_SwitchesBetweenDevAndPlainServers` -> `func TestViewOpen_SwitchesBetweenDevAndPlainServers(t *testing.T)`
 - `internal/hubview/static/dev.js`
@@ -21,6 +22,9 @@
 - `internal/hubview#startingState`
 - `internal/hubview#stateRecord.setHanded`
 - `internal/hubview#State`
+- `internal/hubview#WriteLauncher`
+- `internal/viewcli#handHub`
+- `internal/viewcli#runOpen`
 - `internal/hubview#serveStatic` -> `func serveStatic(dev *devFiles) http.HandlerFunc`
 - `internal/hubview#writePage` -> `func writePage(w http.ResponseWriter, dev *devFiles, status int, name string, data any)`
 - `internal/hubview#loadLayouts` -> `func loadLayouts(w http.ResponseWriter, dev *devFiles, hubs []Hub, hub Hub) (viewconfig.Config, bool)`
@@ -76,12 +80,18 @@ The dev-mode server (`Options.DevDir`, `ServerConfig.DevDir`, a `*devFiles` over
   The directory holds `templates/`, `static/` and a `view.yaml` whose `layouts` serve every hub, in place of each hub's `view.layouts`.
 - `GET /dev/version` (`serveDevVersion`) answers a digest of the directory's files' names, sizes and modification times; the served `static/dev.js`, loaded only on a dev-mode page, polls it on the panels' refresh and reloads the page when it changes.
 - `ServeHTTP` refuses every POST but `HubsRoute` with 403 `the hub view runs in dev mode, which takes no action; run lym view open without --dev for a server that does`, so no action and no board write runs.
+  `templates/frame.html`'s htmx-config gains `{"code":"403","swap":true,"error":false}` ahead of its `[45]..` entry, so a clicked action shows that refusal under the item.
 - The header marks every page as dev mode: `serveHeader` passes the mark to `templates/header.html`.
-- A hub path a dev-mode server takes through `/hubs` is persisted with `HandedHub.Dev` set, unless the record already holds it unmarked: `setHanded` marks a new path when the record's `DevDir` is set and keeps each kept path's mark; a serve without `--dev` drops every such path at start, as `startingState` does now.
+- A hub path a dev-mode server takes through `/hubs` is persisted with `HandedHub.Dev` set, unless the record already holds it unmarked: `setHanded` marks a new path when the record's `DevDir` is set and keeps each kept path's mark.
+  `startingState` drops the paths marked `Dev` only when `Options.DevDir` is empty; a dev-mode serve and its re-exec keep them, marks included.
 - `startingState` takes `DevDir` from `Options.DevDir`, the serve's own `--dev`, empty without it; only a re-exec (`KeepIdentity`) keeps the previous record's, which equals its own.
   So a plain server started after a dev-mode one records no dev directory, and `setHanded` marks none of its paths.
   `DevPorts` stays kept across every serve.
-- Its port: a dev-mode `Run` records the port it binds in `State.DevPorts`, and listens on a free port other than the state's `Port`, the port of a server without dev mode; a server without dev mode excludes every `DevPorts` port, as `listenLoopback` does now.
+- Its port: `State.Port` stays the port of a server without dev mode, and `State` gains `DevPort`, the port a dev-mode server serves on, zero in the record of a server without dev mode.
+  A fresh dev-mode serve binds a free port other than `State.Port`; a dev-mode re-exec (`KeepIdentity`) binds the previous record's `DevPort`.
+  Both are `listenLoopback` with `State.Port` excluded, and both record the bound port in `DevPort` and `DevPorts` and leave `Port` as it was.
+  A server without dev mode binds and records `Port` as now, excluding every `DevPorts` port.
+  `State.ServingPort()` returns `DevPort` when it is set and `Port` otherwise; `Run` passes it to `ServerConfig.Port`, and `WriteLauncher`, `handHub` and `runOpen` read it, so open and the launcher reach a running dev server.
 
 `State` gains `Actions []string`, the notes of the actions in flight.
 `lifecycle` gains a `changed func(notes []string)` field, called under its lock with `notes()` whenever `begin` registers an action or its end runs, and whenever `noted()` is called; `Run` sets it to `stateRecord.setActions`.
@@ -101,7 +111,7 @@ That script can read every panel and carry it off by navigating, which the recor
 A script left in an old dev-mode tab posts to the new server with a foreign Origin, which `ServeHTTP` refuses, and cannot frame it (`frame-ancestors 'none'`).
 `--dev` is the operator's flag: `refuseRunAgent` covers it.
 
-Docs: `docs/hub-view.md` gains a dev mode section with the bound above; its state file row names the dev directory, the dev ports and the actions in flight, and its URL table gains `GET /dev/version`.
+Docs: `docs/hub-view.md` gains a dev mode section with the bound above; its state file row names the dev directory, the dev server's port, the dev ports and the actions in flight, and its URL table gains `GET /dev/version`.
 
 Tests:
 - `TestServer` (tier0) gains a subtest `DevMode` over a second server built with `ServerConfig.DevDir`, a temp dir holding copies of the frame and inbox templates and a `view.yaml`:
@@ -109,6 +119,8 @@ Tests:
   an action POST from the server's own Origin answers 403 naming dev mode and `lym view open`, while a `/hubs` POST answers 204 and its persisted list marks the path `Dev`.
   It adds about 0.1 seconds to one tier0 run.
 - `TestRun`'s first subtest, whose previous record holds `DevDir: "/dev-dir"`, wants the fresh serve's state with an empty `DevDir` and the previous `DevPorts` kept.
+- `TestRun` gains a subtest of a dev-mode serve over a record with a `Port` and a path marked `Dev`: the path is kept with its mark, the bound `DevPort` differs from `Port`, which stays, and a second serve with `KeepIdentity` binds the same `DevPort` and keeps the path.
+  It adds about 0.1 seconds to one tier0 run.
 - `TestViewOpen_SwitchesBetweenDevAndPlainServers` (tier1, package `viewcli`, Linux-only, with the stub `xdg-open` of the serve test) runs `lym view open --dev <dir>` and then `lym view open` from a hubforge hub's prime:
   the second open's server answers on a port other than the dev server's and records no dev directory, and a POST carrying the dev server's Origin and the new server's cookie is refused 403.
 

@@ -33,6 +33,7 @@
 - `internal/viewcli#startBuiltServer`
 - `internal/viewcli#postAction`
 - `internal/viewcli#seedHaltedRun`
+- `plan:internal/hubview#ViewWhy`
 
 **After:**
 - `3-hubgeom-autonomy-setter`
@@ -61,16 +62,17 @@ viewcli's `readHeader(prime)`:
 
 The autonomy switch (`POST /h/<shortname>/autonomy`, field `level`, `serveAutonomy`) is the one action the view runs in process:
 - The level must be one of `stopclass.Levels()`, else 422.
-- It takes `lifecycle.begin` with a note naming the autonomy write and, once known, its child's pid; while closing it answers 409, the closing 409 naming that pid when the write still runs.
+- It takes `lifecycle.begin` with the key `<shortname>/autonomy` of the page's hub and a note naming the autonomy write and, once known, its child's pid.
+  While closing it answers 409, the closing 409 naming that pid when the write still runs; while a write of this hub still runs, a second post answers `begin`'s 422 naming that pid and starts none.
 - It calls `hub.SetAutonomy` with `childEnv(os.Environ())` in a goroutine of the server, which records the pid `started` hands it; the request waits at most `Options.ActionWait`.
   Past it the switch shows the write as still running with the child's pid for the operator to end, since that `lym config` child registers in no `runproc` directory and has no end action.
-- `autonomySetter(prime)` calls `hubgeom.SetAutonomy(prime, level, "the hub view", selfexec.LymBinary, env, started)`, converting the level to `dobbyengine.AutonomyLevel`, and then `reedengine.RequestBarRefresh(prime.HubPath)`, as reed's verb does.
+- `autonomySetter(prime)` calls `hubgeom.SetAutonomy(prime, level, hubview.ViewWhy, selfexec.LymBinary, env, started)`, converting the level to `dobbyengine.AutonomyLevel`, and then `reedengine.RequestBarRefresh(prime.HubPath)`, as reed's verb does.
   The setter's lock serialises a click in the view with one on the bar, and a click on the level already set writes nothing.
 - The switch redraws from the level the next header read gives, never from the click.
 
 The tenting switch is a row of card 7's action table, `tenting`: `config shuttle --layer default --set tenting=<true|false> --why <why>` in the prime, owner `runproc.HubOwner`, its value checked to `true` or `false`.
 `shuttle.tenting` is a confinement key, taken only in the hub's default layer (`internal/configengine/layers.go`), so the switch is the hub's tenting; it shows `on` and `off` and redraws from the setting.
-Its child is a flight of the header's own item key, read through `PanelRequest.Flights` as an inbox item's is: while it runs the switch is disabled, shows `running since <age>` and offers the end action (`POST /h/<shortname>/end` with that key), and a refusal it ended with shows under the switch.
+Its child is a flight under the key `tenting`, read through `PanelRequest.Flights` as an inbox item's is: while it runs the switch is disabled, shows `running since <age>` and offers the end action (`POST /h/<shortname>/end` with that key), and a refusal it ended with shows under the switch.
 
 Bound: both switches write only their one key, with the why `the hub view`, through the same writers reed's buttons and `lym config` use, keeping their locks and refusals.
 
@@ -83,8 +85,9 @@ Test: `TestViewHeader_SwitchesWriteTheirSettingsAndHoldTheReexec` (tier1, packag
   posts `tenting` `true`, then `false`: the hub's default-layer `shuttle.yaml` holds each value in turn, and the header shows `on`, then `off`;
 - (D11) the header's H5 counts 1, the operator's halt, not the orch's;
 - (D1, a child in flight) takes the hub's board write lock (`fabricengine.BoltLockPath(boardDir, fabriclayout.BoardWriteLockFile)`, held through `lock.AcquireWriteLock`), posts `tenting` `true` and sees it still running; replaces the binary with a fresh copy; sees, over several watch wakes, the server not re-exec'd (its log holds one `lym view serve pid` line) and a new post answer 409 naming the restart;
-  sees the header show the switch running with its end action; writes bytes that do not parse as YAML over the board dir's `shuttle.yaml` and frees the lock, so the child's write refuses at the parse; then sees the server answer again on the same port with the same token, its log holding a second `lym view serve pid` line, and the panel's next refresh still showing the child's refusal under the switch;
-- (D1, the in-process write) restores the config, takes the lock again, posts `level=halts` and sees the switch name the write's pid; replaces the binary again, sees no re-exec while the write waits, frees the lock, and sees the re-exec once the write ended, on the same port with the same token.
+  sees the header show the switch running with its end action; makes the board dir's `shuttle.yaml` unreadable with `permkit.Chmod(t, path, 0)` and frees the lock, so the child's write refuses at its read under the lock; then sees the server answer again on the same port with the same token, its log holding a second `lym view serve pid` line;
+  restores the file's mode with `permkit.Chmod`, since the header's facts read that file, and sees the next header still showing the child's refusal under the switch;
+- (D1, the in-process write) takes the lock again, posts `level=halts` and sees the switch name the write's pid; a second `level` post answers 422; replaces the binary again, sees no re-exec while the write waits, frees the lock, and sees the re-exec once the write ended, on the same port with the same token.
 
 **ImpactSummary:** New header fragment, route and template in hubview with two new Hub seams that viewcli fills, one more action table row; the frame gains a header slot and the existing panels are unchanged.
 

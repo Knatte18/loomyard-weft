@@ -1,6 +1,6 @@
 ---
 format: 5
-approved: false
+approved: true
 language: go
 ---
 
@@ -37,9 +37,9 @@ The supporting exports land first: runproc's `view-action` role and record remov
 - **One hold for every exit.**
   The re-exec, the idle exit and a stop (SIGTERM, as `lym view open` sends on a switch of mode) all mark the server closing under the lifecycle lock and wait until no action is in flight (card 7).
 - **Tests that hold a child in flight** take the hub's board write lock, under which every `lym config` write of a hub-wide module runs (`internal/configcli`'s hub commit).
-  They make the child refuse by writing bytes that do not parse as YAML over the module's hub file before they free the lock, so the child's write fails at the parse; a file that parses but does not load would not refuse it, since a load failure the file held before the write is no new failure (`internal/configcli/configcli.go:429-431`).
-  No stand-in replaces a `lym` verb.
-- **The farm panel's test** writes the farm machine record a pairing leaves (`farm-machines/<name>/machine.json`, listing the hub) into its own state home, as gatecli's throttle tests write it, since pairing needs an SSH farm machine.
+  They make the child refuse by making the module's hub file unreadable (`permkit.Chmod(t, path, 0)`) before they free the lock, so the child's write fails at its read under the lock, and they restore the mode once the child ended.
+  No stand-in replaces a `lym` verb, and no test writes a byte of another module's config file.
+- **The farm panel's test** gets the farm machine record from the real `lym gate farm pair`, run against a loopback port where nothing listens, which still leaves the record (PATTERN-test-stand-ins).
 - **Test tiers.**
   The acceptance criteria name tier1 tests of the built binary; each lands on the card that adds the behaviour, in package `viewcli` with the shared `startBuiltServer` and `postAction` of card 7.
   The tier0 additions (cards 1, 2, 4, 6, 7, 9, 10, 11) add about 0.6 seconds to one tier0 run together, within the plan tier0 budget of 60 seconds.

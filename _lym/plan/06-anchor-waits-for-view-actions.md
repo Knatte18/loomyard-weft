@@ -10,9 +10,11 @@
 - `internal/fabriccli#TestChangeAnchor`
 - `internal/fabriccli_test#TestCommand_Anchor`
 
+**Extends:**
+- `internal/fabriccli/doc.go`
+
 **Uses:**
 - `plan:internal/runproc#RoleViewAction`
-- `internal/fabriccli/doc.go`
 
 **After:**
 - `1-runproc-view-action-role`
@@ -30,6 +32,7 @@ That would end a hub view action's child registered under any of them (D9), so t
 - `hubAnchorDeps` fills `ViewActions` with `runproc.List(runProcDir, dobbyOwner(worktree))` filtered to `runproc.RoleViewAction`.
 - An action the view starts between the wait and the end is ended with the owners' processes; D9 accepts that window, and the move ends nothing it did not end before.
   `anchorCommand`'s help gains one sentence saying the move also waits for the hub view's actions of the owners it ends.
+  `internal/fabriccli/doc.go` gains one sentence after "A move ends the dobbies it must": the move first waits while an owner it ends holds a live `view-action` record.
 
 Tests:
 - `TestChangeAnchor` (tier0): `anchorFake` gains a `viewPolls` count and its `deps()` a `ViewActions` that names `"config of " + worktree` for the acting worktree while `polls` is below `passPolls + viewPolls`.
