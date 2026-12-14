@@ -1,15 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T16:31:50Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T16:31:52Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## T6 viewcli-halt-seed-config-set
-
-- 12-14 16:31 board-write by ly:triage: changed T6 viewcli-halt-seed-config-set: handle B2 → T6, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: note viewcli-halt-seed-config-set is a group of one, so it becomes a draft darn task with profile light
-- 12-14 16:31 board-write by ly:orch: created B2 viewcli-halt-seed-config-set (note)
 
 ## lym-farm-serve
 
+- 12-14 16:31 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-14 16:31 settle by ly:AUTONOMY: started an answerer for question #8142 from ly:lym-farm-serve:describe, because the answerer-start row gives lym the start at the run's level
 - 12-14 16:30 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-14 16:30 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
@@ -19,6 +15,11 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 15:33 board-write by ly:orch: changed T2 lym-farm-serve: released, status draft → none
 - 12-14 15:33 board-write by ly:orch: changed T2 lym-farm-serve: depends_on
 - 12-14 15:33 board-write by ly:orch: created T2 lym-farm-serve (task)
+
+## T6 viewcli-halt-seed-config-set
+
+- 12-14 16:31 board-write by ly:triage: changed T6 viewcli-halt-seed-config-set: handle B2 → T6, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: note viewcli-halt-seed-config-set is a group of one, so it becomes a draft darn task with profile light
+- 12-14 16:31 board-write by ly:orch: created B2 viewcli-halt-seed-config-set (note)
 
 ## T5 dev-lym-static-farm
 
