@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T14:36:28Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T14:36:31Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## creel-smoke-load-timeouts
@@ -871,6 +871,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-14 14:36 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 - 12-14 14:33 board-write by operator: changed R2 area-trial-lyt: depends_on; changed T20 creel-smoke-load-timeouts: depends_on; removed T4 tent-mail-to-own-orch
 - 12-14 14:19 board-write by operator: changed T14 dependency-await-board-lock: depends_on; removed T9 dobby-recurring-tasks
 - 12-14 14:10 settle by ly:triage: the triage agent settled its line: tasks made: `creel-smoke-load-timeouts` (`creel-smoke-load-timeouts`); notes skipped: none; notes waiting: none; notes gone: none, because B1 creel-smoke-load-timeouts is a single bug note on the creel smoke tests, so it became a draft darn task of its own with profile light, with no dependency set and nothing released.
