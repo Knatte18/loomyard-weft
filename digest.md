@@ -1,15 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T12:02:21Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T12:03:02Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T6 farm-rust-support
+
+- 12-14 12:03 board-write by ly:triage: changed T6 farm-rust-support: body, handle E3 → T6, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: E3 is the only note on the farm package, so it is a task of its own (one note, darn, light)
+- 12-14 12:02 board-write by ly:orch: created E3 farm-rust-support (note)
 
 ## E5 rust-gate-scope-narrowing
 
 - 12-14 12:02 board-write by ly:orch: created E5 rust-gate-scope-narrowing (note)
-
-## E3 farm-rust-support
-
-- 12-14 12:02 board-write by ly:orch: created E3 farm-rust-support (note)
 
 ## F1 tent-records-git-via-broker
 
