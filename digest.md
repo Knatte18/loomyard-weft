@@ -3,8 +3,9 @@
 The important events of the 24 hours up to 2026-12-14T15:23:58Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T4 user-note-only-when-actionable
+## user-note-only-when-actionable
 
+- 12-14 15:23 run-start by ly:DOBBY: started the run's first pass
 - 12-14 15:23 board-write by ly:orch: changed T4 user-note-only-when-actionable: released, status draft → none
 - 12-14 15:23 board-write by ly:orch: created T4 user-note-only-when-actionable (task)
 
