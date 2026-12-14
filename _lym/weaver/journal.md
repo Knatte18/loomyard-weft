@@ -26,3 +26,17 @@ Reads:
 - `internal/lymrelease/release.go`: NextSerial, ReadRelease, ReleaseSerial, WriteRelease
 - `internal/lymrelease/dirs.go`: Dirs, UserDirs, ReleaseDir, PinDir
 - `internal/fsx/fsx.go` lines 48-76: AtomicWriteBytes
+
+## Batch 03-release-keys, attempt 1
+
+`Trusted` returns Trust{Key, Own} and not the pinned machine's name; `ReadPin` gives the name.
+`ReadPin` already refuses a pinned key of the wrong length, so `Trust.Key` is safe to pass to `Verify`.
+`WritePin` does not check the key's length, so a caller taking a typed key parses it with `ParseKey` first.
+The key, pin and refused-record errors name no way forward; a CLI verb that shows them adds its own.
+The tent refusal for the key and trust verbs (D3) is not in `lymrelease`; the verbs have to add it.
+
+Reads:
+- `internal/lymrelease/key.go`: EncodeKey, ParseKey, EnsureKey, PrivateKey
+- `internal/lymrelease/pin.go`: Pin, Refusal, ReadPin, WritePin, ClearPin, ReadRefused, RecordRefused
+- `internal/lymrelease/trust.go`: Trust, Trusted
+- `internal/lymrelease/dirs.go`: Dirs, UserDirs, ReleaseDir, PinDir

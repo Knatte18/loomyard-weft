@@ -1,12 +1,12 @@
 {
   "runGuid": "9ab028c223453f0e724a46ea116d1d34",
   "planRecordsCommit": "b3b655b6143629189c52b571ec9b181b58bffa8c",
-  "planFingerprint": "efe4105133cd2062290fa4a475df92fcad7705a366d00405749db79ab5b2923d",
+  "planFingerprint": "643ec1d07f9afae5f7fa70ad016565946fcadc17a7cccc4aed3cd85fb5aef4a9",
   "planFileHashes": {
     "00-overview.md": "b4f50aad4ca33daebbce14bc260be555c429031a3945d2db7dc119dba030b010",
     "01-release-dir-names.md": "638c4e2b1999e47251794ffd3bebb5bcea27aa532a2a1f2b82bc36e61f82beda",
     "02-release-manifest.md": "126d0704b81be4186c70a1357389b6bbd9f50b096b6f31395d132fe535d4622b",
-    "03-release-keys.md": "04d53278b04d5a25611d8a93a8ac3ed7fb3726076d43d6393865edccf2ba1f21",
+    "03-release-keys.md": "32da1c4b16373e9e84fa394eccc930e2e2f3e4f9a793b72fd7e564995c870a7e",
     "04-plugin-mirror.md": "a0cfe378198825a55c9ca385427d6a95b12d6c4d907a941e72d5c6bb3d360b9a",
     "05-machine-release-verbs.md": "2d0d0cc96fb4d862990a357f1afda2e088e4b00771abd0b617ed79ec8c49bbf4",
     "06-quarry-probe.md": "a587b7ac70e56c5c9f5abd883b45c4e475c65b2e815ebad90689d0ef556633ee",
@@ -117,7 +117,7 @@
         "03-release-keys"
       ],
       "profile": "dag",
-      "estimate": 139666,
+      "estimate": 139894,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -133,12 +133,13 @@
         },
         "position": 3,
         "startup": 78600,
-        "read_union": 4588,
+        "read_union": 4816,
         "cards": [
           {
             "card": 3,
             "card_text": 588,
             "reads": {
+              "file:internal/lymrelease/doc.go": 228,
               "package:internal/lymrelease": 2000,
               "tests:internal/lymrelease": 2000
             },
@@ -153,7 +154,7 @@
         "04-plugin-mirror"
       ],
       "profile": "dag",
-      "estimate": 169558,
+      "estimate": 169786,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -169,12 +170,13 @@
         },
         "position": 4,
         "startup": 78600,
-        "read_union": 19384,
+        "read_union": 19612,
         "cards": [
           {
             "card": 4,
             "card_text": 780,
             "reads": {
+              "file:internal/lymrelease/doc.go": 228,
               "file:pattern/PATTERN-lym-files.md": 2604,
               "package:internal/fslink": 2000,
               "package:internal/lymrelease": 2000,
@@ -196,7 +198,7 @@
         "05-machine-release-verbs"
       ],
       "profile": "dag",
-      "estimate": 162114,
+      "estimate": 162126,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -212,13 +214,13 @@
         },
         "position": 5,
         "startup": 78600,
-        "read_union": 49356,
+        "read_union": 49368,
         "cards": [
           {
             "card": 5,
             "card_text": 624,
             "reads": {
-              "file:docs/overview.md": 34020,
+              "file:docs/overview.md": 34032,
               "file:internal/machinecli/doc.go": 1620,
               "file:pattern/PATTERN-cli-cobra.md": 1092,
               "package:docs": 2000,
@@ -239,7 +241,7 @@
         "06-quarry-probe"
       ],
       "profile": "dag",
-      "estimate": 171802,
+      "estimate": 172042,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -255,13 +257,14 @@
         },
         "position": 6,
         "startup": 78600,
-        "read_union": 51664,
+        "read_union": 51904,
         "cards": [
           {
             "card": 6,
             "card_text": 552,
             "reads": {
-              "file:docs/overview.md": 34020,
+              "file:docs/overview.md": 34032,
+              "file:internal/lymrelease/doc.go": 228,
               "file:pattern/PATTERN-cli-cobra.md": 1092,
               "package:docs": 2000,
               "package:internal/lymrelease": 2000,
@@ -284,7 +287,7 @@
         "08-release-install"
       ],
       "profile": "dag",
-      "estimate": 196404,
+      "estimate": 196632,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -300,7 +303,7 @@
         },
         "position": 7,
         "startup": 78600,
-        "read_union": 19404,
+        "read_union": 19632,
         "cards": [
           {
             "card": 7,
@@ -320,6 +323,7 @@
             "card": 8,
             "card_text": 1008,
             "reads": {
+              "file:internal/lymrelease/doc.go": 228,
               "package:internal/lymrelease": 2000,
               "tests:internal/lymrelease": 2000
             },
@@ -374,7 +378,7 @@
         "10-replacing-start"
       ],
       "profile": "dag",
-      "estimate": 209468,
+      "estimate": 209480,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -390,13 +394,13 @@
         },
         "position": 9,
         "startup": 78600,
-        "read_union": 70508,
+        "read_union": 70520,
         "cards": [
           {
             "card": 10,
             "card_text": 744,
             "reads": {
-              "file:docs/overview.md": 34020,
+              "file:docs/overview.md": 34032,
               "file:internal/farmcore/doc.go": 108,
               "file:internal/gatecli/doc.go": 11952,
               "file:internal/hubevents/doc.go": 1068,
@@ -424,7 +428,7 @@
         "12-signed-deploy"
       ],
       "profile": "dag",
-      "estimate": 166916,
+      "estimate": 166928,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -440,13 +444,13 @@
         },
         "position": 10,
         "startup": 78600,
-        "read_union": 42812,
+        "read_union": 42824,
         "cards": [
           {
             "card": 12,
             "card_text": 792,
             "reads": {
-              "file:docs/overview.md": 34020,
+              "file:docs/overview.md": 34032,
               "package:docs": 2000,
               "package:tools/deploy": 2000,
               "tests:docs": 2000,
@@ -519,6 +523,35 @@
       "cardShas": [
         "f80ebf85f4ccfb71b5cf0cf5957ed9f035362c95"
       ]
+    },
+    "3": {
+      "slug": "release-keys",
+      "cards": [
+        "03-release-keys"
+      ],
+      "cardHashes": {
+        "03-release-keys": "32da1c4b16373e9e84fa394eccc930e2e2f3e4f9a793b72fd7e564995c870a7e"
+      },
+      "startSha": "f80ebf85f4ccfb71b5cf0cf5957ed9f035362c95",
+      "kind": "strand",
+      "spawnedAt": "2026-12-14T13:44:36Z",
+      "begunAt": "2026-12-14T13:44:36Z",
+      "endedAt": "2026-12-14T13:47:09Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "03-release-keys",
+        "status": "done",
+        "head_sha": "9dcc468e2a5e97ce7a17ab39407593b5ae817310",
+        "deviations": [
+          "internal/lymrelease/key.go",
+          "internal/lymrelease/pin.go",
+          "internal/lymrelease/trust_test.go"
+        ]
+      },
+      "cardShas": [
+        "9dcc468e2a5e97ce7a17ab39407593b5ae817310"
+      ]
     }
   },
   "attempts": [
@@ -541,11 +574,22 @@
       "strandName": "ly:release-sign-install:weaver",
       "outcome": "done",
       "beganAt": "2026-12-14T13:41:31Z"
+    },
+    {
+      "batch": 3,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/release-sign-install/_lym/weaver/reports/03-release-keys-a1.yaml",
+      "strandGuid": "4a219021253bd479870e89eeddad8c31",
+      "strandName": "ly:release-sign-install:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-14T13:44:36Z"
     }
   ],
   "batchEnds": {
     "1": "0e0ac4b1d1dfc99cd3ab6ed464e79ce45e99c52f",
-    "2": "f80ebf85f4ccfb71b5cf0cf5957ed9f035362c95"
+    "2": "f80ebf85f4ccfb71b5cf0cf5957ed9f035362c95",
+    "3": "9dcc468e2a5e97ce7a17ab39407593b5ae817310"
   },
-  "lastEnd": "f80ebf85f4ccfb71b5cf0cf5957ed9f035362c95"
+  "lastEnd": "9dcc468e2a5e97ce7a17ab39407593b5ae817310"
 }

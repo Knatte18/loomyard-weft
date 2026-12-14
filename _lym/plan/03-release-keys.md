@@ -1,20 +1,20 @@
 # Card 3 — release-keys
 
 **Create:**
-- `plan:internal/lymrelease#EncodeKey` -> `func EncodeKey(key ed25519.PublicKey) string`
-- `plan:internal/lymrelease#ParseKey` -> `func ParseKey(text string) (ed25519.PublicKey, error)`
-- `plan:internal/lymrelease#EnsureKey` -> `func EnsureKey(dirs Dirs) (ed25519.PublicKey, error)`
-- `plan:internal/lymrelease#PrivateKey` -> `func PrivateKey(dirs Dirs) (ed25519.PrivateKey, bool, error)`
-- `plan:internal/lymrelease#Pin` -> `type Pin struct`
-- `plan:internal/lymrelease#ReadPin` -> `func ReadPin(dirs Dirs) (Pin, bool, error)`
-- `plan:internal/lymrelease#WritePin` -> `func WritePin(dirs Dirs, pin Pin) error`
-- `plan:internal/lymrelease#ClearPin` -> `func ClearPin(dirs Dirs) error`
-- `plan:internal/lymrelease#Trust` -> `type Trust struct`
-- `plan:internal/lymrelease#Trusted` -> `func Trusted(dirs Dirs) (Trust, bool, error)`
-- `plan:internal/lymrelease#Refusal` -> `type Refusal struct`
-- `plan:internal/lymrelease#ReadRefused` -> `func ReadRefused(dirs Dirs) (Refusal, bool, error)`
-- `plan:internal/lymrelease#RecordRefused` -> `func RecordRefused(dirs Dirs, refusal Refusal) error`
-- `plan:internal/lymrelease#TestTrusted` -> `func TestTrusted(t *testing.T)`
+- `internal/lymrelease#EncodeKey`
+- `internal/lymrelease#ParseKey`
+- `internal/lymrelease#EnsureKey`
+- `internal/lymrelease#PrivateKey`
+- `internal/lymrelease#Pin`
+- `internal/lymrelease#ReadPin`
+- `internal/lymrelease#WritePin`
+- `internal/lymrelease#ClearPin`
+- `internal/lymrelease#Trust`
+- `internal/lymrelease#Trusted`
+- `internal/lymrelease#Refusal`
+- `internal/lymrelease#ReadRefused`
+- `internal/lymrelease#RecordRefused`
+- `internal/lymrelease_test#TestTrusted`
 
 **Extends:**
 - `internal/lymrelease/doc.go`

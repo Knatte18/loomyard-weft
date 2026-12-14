@@ -1,0 +1,17 @@
+status: OK
+head_sha: 9dcc468e2a5e97ce7a17ab39407593b5ae817310
+journal: |
+  `Trusted` returns Trust{Key, Own} and not the pinned machine's name; `ReadPin` gives the name.
+  `ReadPin` already refuses a pinned key of the wrong length, so `Trust.Key` is safe to pass to `Verify`.
+  `WritePin` does not check the key's length, so a caller taking a typed key parses it with `ParseKey` first.
+  The key, pin and refused-record errors name no way forward; a CLI verb that shows them adds its own.
+  The tent refusal for the key and trust verbs (D3) is not in `lymrelease`; the verbs have to add it.
+reads:
+  - path: internal/lymrelease/key.go
+    holds: "EncodeKey, ParseKey, EnsureKey, PrivateKey"
+  - path: internal/lymrelease/pin.go
+    holds: "Pin, Refusal, ReadPin, WritePin, ClearPin, ReadRefused, RecordRefused"
+  - path: internal/lymrelease/trust.go
+    holds: "Trust, Trusted"
+  - path: internal/lymrelease/dirs.go
+    holds: "Dirs, UserDirs, ReleaseDir, PinDir"
