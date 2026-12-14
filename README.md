@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-14 17:33 UTC; every age below is as of then.
+Rendered 2026-12-14 17:40 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -18,7 +18,7 @@ As read on `neve`.
 | Intake | every `60` min, triage wait `1` h; automatic, since the root's autonomy is full |
 | Default recipe | `darn` |
 | Default profiles | arras `solid`, darn `light`, motif `solid`, raddle `light`, tapestry `solid` |
-| Re-login | `A [1]` 16d 2h left, until Dec 30 19:48 UTC; `B [2]` 13d 16h left, until Dec 28 09:40 UTC |
+| Re-login | `A [1]` 16d 2h left, until Dec 30 19:48 UTC; `B [2]` 13d 15h left, until Dec 28 09:40 UTC |
 
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
@@ -33,7 +33,7 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Run untented with tenting n/a on a machine without Landlock, and switch tenting in Reed** | [`tenting-na-without-landlock`](design-tenting-na-without-landlock.md) | darn · solid | T7 |  |  | 21h<br>11m | shuttle, reed |
+| T1 | **Run untented with tenting n/a on a machine without Landlock, and switch tenting in Reed** | [`tenting-na-without-landlock`](design-tenting-na-without-landlock.md) | darn · solid | T7 |  |  | 21h<br>18m | shuttle, reed |
 
 ### Research (1)
 
@@ -51,7 +51,7 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| F1 |  | **Route a tented session's records and board git writes through the broker**<br>• Close Bolt's common dir objects, refs and logs grants, the gap the code store's read-only grants leave | [`tent-records-git-via-broker`](design-tent-records-git-via-broker.md) |  | 5h<br>5h |  |
+| F1 |  | **Route a tented session's records and board git writes through the broker**<br>• Close Bolt's common dir objects, refs and logs grants, the gap the code store's read-only grants leave | [`tent-records-git-via-broker`](design-tent-records-git-via-broker.md) |  | 6h<br>5h |  |
 
 ## [P0 Root: entries under no project](project-root.md) (10)
 
@@ -62,7 +62,7 @@ Owner `neve`
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T7 | **Hub view actions: verbs as children, header, farm switches, inbox actions and dev mode** | [`hub-view-actions`](design-hub-view-actions.md)<br>[Sketch](decision-hub-view-actions.md) | arras · solid | Plan-Burler-Review | neve | `B [2]` | 4h<br>4h | process, fabric, cwd, dobby, gate, farm, docs |
-| T10 | **Let the farm pin a release key and swap its server only to a verified, newer release** | [`farm-release-swap`](design-farm-release-swap.md)<br>[Sketch](decision-farm-release-swap.md) | arras · solid | Plan-Burler-Review | neve | `A [1]` | 5h<br>37m | farm, gate, docs, heddle, pattern |
+| T10 | **Let the farm pin a release key and swap its server only to a verified, newer release** | [`farm-release-swap`](design-farm-release-swap.md)<br>[Sketch](decision-farm-release-swap.md) | arras · solid | Plan-Burler-Fix | neve | `A [1]` | 5h<br>44m | farm, gate, docs, heddle, pattern |
 
 ### Layer A (2)
 
@@ -87,7 +87,7 @@ Owner `neve`
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| U1 |  | **Pin Neve's release key on each receiving machine**<br>• Create Neve's release key, hand-deploy each receiving machine, and trust the key on each | [`release-trust-hand-steps`](design-release-trust-hand-steps.md) |  | 1h<br>37m | deploy, farm |
+| U1 |  | **Pin Neve's release key on each receiving machine**<br>• Create Neve's release key, hand-deploy each receiving machine, and trust the key on each | [`release-trust-hand-steps`](design-release-trust-hand-steps.md) |  | 1h<br>44m | deploy, farm |
 
 ### Research (1)
 
@@ -105,4 +105,4 @@ Owner `neve`
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| F4 |  | **Let approved lym machines trade work, the gate farm among it**<br>• Every machine lym runs on can serve as a peer farm for machines it has approved, within limits it sets | [`lym-peer-mesh`](design-lym-peer-mesh.md) |  | 7h<br>38m | farm, creel |
+| F4 |  | **Let approved lym machines trade work, the gate farm among it**<br>• Every machine lym runs on can serve as a peer farm for machines it has approved, within limits it sets | [`lym-peer-mesh`](design-lym-peer-mesh.md) |  | 8h<br>45m | farm, creel |
