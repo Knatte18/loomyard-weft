@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T15:16:10Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T15:16:34Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T10 farm-release-swap
+
+- 12-14 15:16 board-write by ly:orch: changed T10 farm-release-swap: depends_on
+- 12-14 13:48 board-write by ly:orch: changed T10 farm-release-swap: depends_on
+- 12-14 12:33 board-write by ly:orch: changed T10 farm-release-swap: depends_on
 
 ## U2 hostgit-policy-approve
 
@@ -195,11 +201,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 12:03 board-write by ly:orch: changed T8 rust-gate-scope-narrowing: title
 - 12-14 12:03 board-write by ly:triage: changed T8 rust-gate-scope-narrowing: body, handle E5 → T8, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: E5 is the only note on gate scoping, so it is a task of its own (one note, darn, light); plan-glyph scoping is left out since quarry parses no Rust
 - 12-14 12:02 board-write by ly:orch: created E5 rust-gate-scope-narrowing (note)
-
-## T10 farm-release-swap
-
-- 12-14 13:48 board-write by ly:orch: changed T10 farm-release-swap: depends_on
-- 12-14 12:33 board-write by ly:orch: changed T10 farm-release-swap: depends_on
 
 ## hub-view
 

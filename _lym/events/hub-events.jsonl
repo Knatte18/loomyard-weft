@@ -7008,3 +7008,4 @@
 {"time":"2026-12-14T15:14:27.495514087Z","id":"a06a76904b82acd5","machine":"neve","actor":"operator","kind":"board-write","what":"changed T19 cmd-lym-tier1-memory: depends_on; removed T13 farm-tier1-cmd-lym-oom","why":""}
 {"time":"2026-12-14T15:14:30.808444611Z","id":"583703db6d9fbe6a","machine":"neve","actor":"ly:DOBBY","slug":"farm-tier1-cmd-lym-oom","kind":"landing","what":"farm-tier1-cmd-lym-oom: landed as 47e0dc311645","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
 {"time":"2026-12-14T15:16:10.601603829Z","id":"dd774ddbb313724d","machine":"neve","actor":"ly:orch","handle":"U2","slug":"hostgit-policy-approve","kind":"board-write","what":"changed U2 hostgit-policy-approve: status none → done","why":""}
+{"time":"2026-12-14T15:16:34.154767246Z","id":"6a27a71315c4a84f","machine":"neve","actor":"ly:orch","handle":"T10","slug":"farm-release-swap","kind":"board-write","what":"changed T10 farm-release-swap: depends_on","why":""}
