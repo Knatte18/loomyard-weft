@@ -33,7 +33,7 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| R2 |  | **Trial agents under tenter on the sandbox hub lyt before any real hub**<br>• Step-by-step trial of agents under tenter on lyt, way out first | [`area-trial-lyt`](design-area-trial-lyt.md) |  | 7d<br>6m | shed, creel, slack, farm |
+| R2 |  | **Trial agents under tenter on the sandbox hub lyt before any real hub**<br>• Step-by-step trial of agents under tenter on lyt, way out first | [`area-trial-lyt`](design-area-trial-lyt.md) |  | 7d<br>7m | shed, creel, slack, farm |
 
 ### Enhancements (1)
 
@@ -121,5 +121,5 @@ Owner `neve`
 
 | # | Entry | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- |
-| T4 | **Log where a placed window ended** | [`kwinplace-log-placed-outcome`](design-kwinplace-log-placed-outcome.md) |  | 24m<br>23m | termwindow |
+| T4 | **Log where a placed window ended** | [`kwinplace-log-placed-outcome`](design-kwinplace-log-placed-outcome.md) |  | 24m<br>24m | termwindow |
 | T20 | **Tented creel smoke tests time out under gate load** | [`creel-smoke-load-timeouts`](design-creel-smoke-load-timeouts.md) |  | 50m<br>36m | creel, shuttle |
