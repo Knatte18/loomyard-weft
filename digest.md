@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T12:42:08Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T12:43:04Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## U1 release-trust-hand-steps
@@ -856,6 +856,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-14 12:43 board-write by operator: changed T4 triage-intake-note-quiet: depends_on; changed T9 dobby-recurring-tasks: depends_on; changed T14 dependency-await-board-lock: depends_on; changed T15 followup-slug-over-limit: depends_on; changed T16 scoping-whole-tree-tier2: depends_on; removed T1 fabric-pull-spins-after-rev-list
 - 12-14 12:41 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-14 12:39 board-write by operator: changed R2 area-trial-lyt: depends_on; changed F2 tenting-na-without-landlock: depends_on; changed F1 tent-records-git-via-broker: depends_on; changed T10 farm-release-swap: depends_on; removed T7 tent-git-grants-drop
 - 12-14 12:33 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `release-trust-hand-steps`; notes waiting: none; notes gone: none, because U1 is an operator-only step of type user that carries depends_on release-sign-install, so it joins no group and no task was made; I set triage_skip on it because it needs manual operator input on other machines.
