@@ -411,6 +411,25 @@
       "revised": "2026-12-14T10:54:02Z",
       "released": "2026-12-14T10:54:04Z",
       "profile": "solid"
+    },
+    {
+      "id": 2811,
+      "handle": "E3",
+      "slug": "all-hubs-view",
+      "title": "Show every hub on the machine in one view",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "board",
+        "orch"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "Runs, halts and operator waits across the machine hubs",
+      "body": "## Seen\n\nEach hub has its own view, and nothing shows every hub on a machine at once.\n`docs/research/harness-gap-survey.md` ranks this gap second, at about 600 to 1,000 lines.\n\n## Idea\n\nOne view of every hub on the machine: their running runs, their halts and what waits for the operator.\nReaching hubs on other machines, as through Slack, is out of scope: it is harder, and a later step if at all (operator, 2026-12-14).\n",
+      "created": "2026-12-14T11:04:35Z",
+      "revised": "2026-12-14T11:04:35Z"
     }
   ],
   "prime_owner": "neve",
