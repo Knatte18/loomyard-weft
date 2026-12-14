@@ -1,6 +1,6 @@
 # Carry a tented agent mail to its own hub orch, which runs unconfined
 
-`tent-mail-to-own-orch` · Task · bug, creel, shuttle · landing · Finalize
+`tent-mail-to-own-orch` · Task · bug, creel, shuttle · done
 
 ## What was seen
 
