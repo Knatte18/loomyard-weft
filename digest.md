@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T12:47:26Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T13:04:17Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## release-sign-install
@@ -539,8 +539,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 17:52 board-write by ly:orch: changed E2 git-under-tent-f-followup-1aebb4: depends_on
 - 12-13 16:19 board-write by ly:triage: changed E2 git-under-tent-f-followup-1aebb4: triage_skip, because E2 is due but rule 8 applies: its body makes it a task only once quarry tags the runner release, and no such tag exists
 - 12-13 14:35 board-write by ly:orch: changed E2 git-under-tent-f-followup-1aebb4: body
-- 12-13 13:00 board-write by ly:orch: changed E2 git-under-tent-f-followup-1aebb4: body, labels, title; merged E5 quarry-delta-git-frozen into git-under-tent-f-followup-1aebb4
-- 12-13 12:57 board-write by operator: created E2 git-under-tent-f-followup-1aebb4 (note)
 
 ## burler-push-redirect-var-key
 
@@ -803,7 +801,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## tented-reed-builders-unrouted
 
 - 12-13 13:24 landing by ly:DOBBY: tented-reed-builders-unrouted: landed as b2ce647679bd
-- 12-13 12:49 run-start by ly:DOBBY: started the run's first pass
 
 ## queued-compact-resent
 
@@ -819,13 +816,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## git-under-tent-freeze
 
 - 12-13 13:10 landing by ly:DOBBY: git-under-tent-freeze: landed as 991d27bdb147
-- 12-13 13:02 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-13 13:02 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
-- 12-13 13:02 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter ruling F10 (carries F3): accept the gap that quarry's delta read (planglyph.Delta) spawns its own git outside gitexec and so runs unfrozen, as the rulings arbiter-r1-1aebb4 and parent-de0420 already do; the Bound line in internal/gitexec/doc.go and the summary's bullet stand, and the fix in quarry is already filed as a board note. Round 2 is at the hard cap with F1, F2 and F4-F9 resolved, no open BLOCKING finding and no red gate, so the segment is accepted.
-- 12-13 12:57 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-13 12:57 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-13 12:57 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-13 12:57 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling F3: accept the gap that quarry's delta read (planglyph.Delta) spawns its own git outside gitexec and so runs unfrozen; the gap predates this task (that spawn already ran without lym's hooks and config overrides), closing it needs quarry to take an injectable git runner, and it is filed as a follow-up; the Bound line in internal/gitexec/doc.go and the summary's bullet stand. Continue so the next round's fixer takes the gating design findings F1 (EAGAIN start retry under the freeze verb) and F2 (freeze hold counted against the stall bound) and the text findings F4-F9.
 
 ## weft-archive-tag-expiry
 
@@ -837,29 +827,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 13:04 settle by ly:AUTONOMY: relayed ly:orch's answer to question #7723 to ly:weft-archive-tag-expiry:raddle, because the orch answered the forward of the question
 - 12-13 13:04 settle by ly:AUTONOMY: handed question #7723 on to ly:orch, because the answerer escalated: The question asks to approve the raddle proposal of weft-archive-tag-expiry, or to name what to change in it. A raddle split's approval is the orch's alone, so the run's records cannot grant it. The proposal is at /home/knatte/Code/loomyard-LYMHUB/weft-archive-tag-expiry/_lym/raddle/proposal.yaml.
 - 12-13 13:04 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-13 13:04 settle by ly:AUTONOMY: started an answerer for question #7723 from ly:weft-archive-tag-expiry:raddle, because the answerer-start row gives lym the start at the run's level
-- 12-13 13:04 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-13 12:59 run-start by ly:DOBBY: started the run's first pass
-- 12-13 12:59 board-write by ly:orch: changed T1 weft-archive-tag-expiry: handle S1 → T1, kind note → task, recipe none → raddle, released
-- 12-13 12:58 landing by ly:DOBBY: weft-archive-tag-expiry: the motif run landed and left its entry a Sketch, which runs only once promoted; lym board get weft-archive-tag-expiry shows it
-- 12-13 12:58 board-write by operator: changed S1 weft-archive-tag-expiry: handle T4 → S1, kind task → note, labels, profile light → none, recipe motif → none, status running · Discussion-Bouncer → none
-- 12-13 12:58 board-write by operator: changed T4 weft-archive-tag-expiry: discussed, record_body_sha256
-
-## gate-format-switch
-
-- 12-13 13:03 landing by ly:DOBBY: gate-format-switch: landed as f2dd1e5e410b
-
-## farm-socket-peer-checks
-
-- 12-13 13:02 landing by ly:DOBBY: farm-socket-peer-checks: landed as f30a9882e197
-
-## E5 quarry-delta-git-frozen
-
-- 12-13 12:57 board-write by ly:orch: created E5 quarry-delta-git-frozen (note)
-
-## piecer-verdict-yaml-unread
-
-- 12-13 12:50 landing by ly:DOBBY: piecer-verdict-yaml-unread: landed as 03c507f52a0f
 
 ## Events with no entry
 
@@ -976,8 +943,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-13 13:11 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `bolt-squash-dail-followup-fedcc1`; notes waiting: `pusher-stall-stack-capture`, `tent-git-writes-via-broker`, `git-under-tent-f-followup-1aebb4`; notes gone: none, because No task made, since no two listed notes share a package and none is marked due. The bolt-squash note is skipped because it needs an operator decision before any work.
 - 12-13 13:10 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-13 13:10 board-write by operator: changed T7 agents-never-write-autorun-files: depends_on; removed T6 git-under-tent-freeze
-- 12-13 13:02 board-write by operator: removed T2 farm-socket-peer-checks; removed T8 gate-format-switch
-- 12-13 13:00 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
-- 12-13 12:58 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
-- 12-13 12:50 board-write by operator: changed T10 tented-reed-builders-unrouted: depends_on; removed T1 piecer-verdict-yaml-unread
 
