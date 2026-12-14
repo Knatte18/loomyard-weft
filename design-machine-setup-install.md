@@ -1,6 +1,6 @@
 # Let lym machine setup install what is missing after a yes at a terminal
 
-`machine-setup-install` · Task · feature, cli, docs · starting · Worktree-Create
+`machine-setup-install` · Task · feature, cli, docs · running · Darn-Write
 
 Decision record: [Sketch](decision-machine-setup-install.md)
 
