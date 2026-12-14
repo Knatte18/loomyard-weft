@@ -3,8 +3,9 @@
 The important events of the 24 hours up to 2026-12-14T17:21:16Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## farm-release-swap
+## T10 farm-release-swap
 
+- 12-14 17:21 board-write by operator: replaced the decision record of T10 farm-release-swap
 - 12-14 17:21 settle by ly:orch: decision add: Withdraw the long PATTERN-lym-release bullet, because The declared text overruns PATTERN.md's headroom.
 - 12-14 17:21 settle by ly:AUTONOMY: handed question #8158 on to ly:orch, because the answerer escalated: The question asks for a new recorded decision, which the records leave open. The decision record's "Added after Discussion (parent, 2026-12-14): Shorter PATTERN-lym-release line" gives the adds text verbatim, so (a) a shorter text replaces a parent decision, and (b) dropping the background link is a choice no entry states (internal/pattern/doc.go calls the link optional; the record's Delivers line names "PATTERN-lym-release in PATTERN.md and its background file"). The asker reports the current verbatim line with its link as 191 bytes against 171 of headroom (not re-measured here). For the second part of the question: the record's "## PATTERN changes" bullet still holds the old long text, and internal/loomshed/plancontext.go (patternChangeMismatches) compares the plan overview's bullets with that section by id, action and text, not with the Added-after-Discussion entry. So whatever text is decided also has to reach the record's "## PATTERN changes" bullet (lym loom decision add with --pattern-text writes it), and the overview copies that bullet. Until then the overview must keep the section's text or the gate reports pattern-changes-mismatch.
 - 12-14 17:21 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
