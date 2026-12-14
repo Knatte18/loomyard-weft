@@ -388,7 +388,7 @@
       "isolated": false,
       "brief": "Rust row, nextest JUnit counter and rustfmt, whole scope; farm and glyphs later",
       "body": "## Aim\n\nAdd Rust as a language lym runs, starting with a row that runs on this machine.\n`docs/research/harness-gap-survey.md`, section \"Which language to add first\", sizes it and names its parts.\n\n## Scope\n\n- A row in `internal/langtable/languages.yaml` for `.rs`,\n  with `Cargo.toml`, `Cargo.lock` and `rust-toolchain.toml` as build configuration and `target` as a tool path.\n- The `whole` scope, `red_first: none`, `build_cache: none` and `extras: none`.\n- A counter kind that reads `cargo-nextest`'s JUnit output through the JUnit reading the `pytest` and `vitest` counters share.\n- A `rustfmt` formatter kind.\n- A preset, a lens set under `internal/lenses/sets/` and a hub doc, as `docs/languages.md`'s \"Adding a language\" lists.\n\n## Out of scope\n\n- The farm: a rustup toolchain kind and a `cargo-lock` dependency kind come later, as their own task.\n- Narrowing by `cargo metadata`.\n- Plan glyphs: they wait on Rust grammars in quarry, which the quarry hub builds.\n",
-      "status": "running · Code-Burler-Review",
+      "status": "running · Code-Burler-Fix",
       "created": "2026-12-14T10:54:02Z",
       "revised": "2026-12-14T10:54:02Z",
       "released": "2026-12-14T10:54:04Z",
@@ -507,13 +507,20 @@
       ],
       "issues": [],
       "recipe": "motif",
-      "depends_on": [],
+      "depends_on": [
+        "fabric-pull-spins-after-rev-list",
+        "triage-intake-note-quiet",
+        "lang-rust-row",
+        "all-hubs-view",
+        "dobby-recurring-tasks",
+        "farm-two-machine-builds"
+      ],
       "isolated": false,
       "brief": "Gate tier runs in flight and just ended, wherever started",
       "body": "## Seen\n\nNo view shows the gate runs going on: which run of which task and tier is running, where, and how far it has come.\nThe board viewer's HTML view shows the board alone.\n\n## Idea\n\nA section of the HTML view lists the gate tier runs in flight and the ones just ended, with their worktree, tier, host and result:\n\n- runs started on this machine, whether they run here or on a farm;\n- runs other machines sent here, once a machine can serve as a farm for its peers (`lym-peer-mesh`).\n\nOn a machine that is only a farm, this section is the window that shows who runs what there.\n\n## For the Discussion\n\n- Which view gets the section: the board viewer (`internal/boardserve`),\n  or the hub view that `docs/design/gui/spec.md` designs and that is not built.\n  That spec already draws gate slots in its header and a farm panel with slot holders and a queue,\n  but no list of ended runs.\n- What \"how far it has come\" shows.\n- The runs other machines send here need the peer farm, which does not exist yet.\n",
-      "status": "draft",
       "created": "2026-12-14T11:18:57Z",
-      "revised": "2026-12-14T11:19:39Z",
+      "revised": "2026-12-14T11:19:52Z",
+      "released": "2026-12-14T11:19:54Z",
       "profile": "light"
     }
   ],
