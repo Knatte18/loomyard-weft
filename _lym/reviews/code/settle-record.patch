@@ -1,0 +1,741 @@
+diff --git a/cmd/lym/filelength_test.go b/cmd/lym/filelength_test.go
+index 309cf4cc7..01932d692 100644
+--- a/cmd/lym/filelength_test.go
++++ b/cmd/lym/filelength_test.go
+@@ -29,7 +29,7 @@ var fileLengthRatchet = map[string]int{
+ 	"internal/battencli/wire.go":              1772,
+ 	"internal/battenshed/innerrun.go":         1273,
+ 	"internal/beamcli/dobbydeps.go":           1303,
+-	"internal/boardcli/cli.go":                1527,
++	"internal/boardcli/cli.go":                1516,
+ 	"internal/boardengine/render.go":          1075,
+ 	"internal/boardengine/store.go":           1148,
+ 	"internal/creelengine/verbs.go":           1398,
+diff --git a/internal/boardcli/cli.go b/internal/boardcli/cli.go
+index 3c2442ab6..c25f086f0 100644
+--- a/internal/boardcli/cli.go
++++ b/internal/boardcli/cli.go
+@@ -32,7 +32,6 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/configengine"
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
+-	"github.com/Knatte18/loomyard/internal/hubgeom"
+ 	"github.com/Knatte18/loomyard/internal/hubissues"
+ 	"github.com/Knatte18/loomyard/internal/intakeagent"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+@@ -185,17 +184,7 @@ requiring a git repo.
+ 				clihelp.Abort(ctx, 1)
+ 				return nil
+ 			}
+-			cfg.Path = fabriclayout.BoardDir(layout.HubPath)
+-			cfg.HubShortname, _ = fabricengine.ReadShortname(fabriclayout.BoltDir(layout.HubPath))
+-			cfg.ParentOf = func(slug string) (string, error) { return hubgeom.ParentOf(layout, slug) }
+-			cfg.PairExists = func(slug string) bool { return fabricengine.PairWorktreeStands(layout, slug) }
+-			cfg.ValidateSlug = func(slug string) error {
+-				fabricConfig, err := fabricengine.LoadConfig(fabricengine.ConfigDirs(layout))
+-				if err != nil {
+-					return fmt.Errorf("load the fabric config to judge slug %q: %w", slug, err)
+-				}
+-				return fabricengine.ValidatePairSlug(slug, fabricConfig.Dirs())
+-			}
++			setLayoutSeams(&cfg, layout)
+ 			setForeignHubSeams(&cfg)
+ 		}
+ 
+diff --git a/internal/boardcli/doc.go b/internal/boardcli/doc.go
+index 09dc5a4f7..c87df0119 100644
+--- a/internal/boardcli/doc.go
++++ b/internal/boardcli/doc.go
+@@ -59,6 +59,8 @@
+ // cloning a hub, writing hub-wide config or creating tasks on another hub.
+ // A run may take the last two on a hub its own hub lists in `creel.sandbox_hubs`, bar a write of that hub's `creel.yaml`.
+ // Only the operator or the hub orch takes a refused step, before the task's run starts.
++// They also add a `warning` naming each `lym gate test` call in a task's body that the gate refuses a run's agents.
++// A whole run of the tmux tier is one such call; `gatecli.RefusesRunAgentCall` judges it over the hub's gate config.
+ // A saved write whose board files failed to write adds a `warning`.
+ // Those four verbs, `set-deps`, `set-status`, `remove`, `rename`, `queue`, `intake import` and `prune --apply` add it.
+ // It names the cause and `lym board rerender`.
+diff --git a/internal/boardcli/layoutseams.go b/internal/boardcli/layoutseams.go
+new file mode 100644
+index 000000000..c621844ff
+--- /dev/null
++++ b/internal/boardcli/layoutseams.go
+@@ -0,0 +1,31 @@
++// layoutseams.go sets the board config's data dir and the seams that answer from the resolved worktree layout.
++
++package boardcli
++
++import (
++	"fmt"
++
++	"github.com/Knatte18/loomyard/internal/boardengine"
++	"github.com/Knatte18/loomyard/internal/fabricengine"
++	"github.com/Knatte18/loomyard/internal/fabriclayout"
++	"github.com/Knatte18/loomyard/internal/gatecli"
++	"github.com/Knatte18/loomyard/internal/hubgeom"
++	"github.com/Knatte18/loomyard/internal/lymcwd"
++)
++
++// setLayoutSeams gives cfg the board dir of layout's hub and the seams that answer from layout.
++// They name the hub, a slug's parent and pair, the gate's judgement of a task's gate calls and a slug's validity.
++func setLayoutSeams(cfg *boardengine.Config, layout *lymcwd.Location) {
++	cfg.Path = fabriclayout.BoardDir(layout.HubPath)
++	cfg.HubShortname, _ = fabricengine.ReadShortname(fabriclayout.BoltDir(layout.HubPath))
++	cfg.ParentOf = func(slug string) (string, error) { return hubgeom.ParentOf(layout, slug) }
++	cfg.PairExists = func(slug string) bool { return fabricengine.PairWorktreeStands(layout, slug) }
++	cfg.GateCallRefused = gatecli.RunAgentCallJudge(layout)
++	cfg.ValidateSlug = func(slug string) error {
++		fabricConfig, err := fabricengine.LoadConfig(fabricengine.ConfigDirs(layout))
++		if err != nil {
++			return fmt.Errorf("load the fabric config to judge slug %q: %w", slug, err)
++		}
++		return fabricengine.ValidatePairSlug(slug, fabricConfig.Dirs())
++	}
++}
+diff --git a/internal/boardengine/board.go b/internal/boardengine/board.go
+index c48ab10ff..f6d7e6c88 100644
+--- a/internal/boardengine/board.go
++++ b/internal/boardengine/board.go
+@@ -51,6 +51,8 @@ type Board struct {
+ 	foreignHub func(hub string) error
+ 	// foreignEntries reads the board of another hub; nil reads none.
+ 	foreignEntries func(hub string) ([]Task, error)
++	// gateCallRefused reports whether the hub's gate refuses a run's agent a `lym gate test` call; nil refuses none.
++	gateCallRefused func(words []string) bool
+ 	// expected is the entry revision the write section checks, nil for a board that expects none; Expecting sets it.
+ 	expected *expectedRevision
+ 	// why is the reason the hub's event record keeps beside each write; WithWhy sets it.
+@@ -86,6 +88,7 @@ func New(cfg Config) *Board {
+ 		triageListing:   cfg.TriageListing,
+ 		foreignHub:      cfg.ForeignHub,
+ 		foreignEntries:  cfg.ForeignEntries,
++		gateCallRefused: cfg.GateCallRefused,
+ 	}
+ }
+ 
+@@ -720,8 +723,9 @@ type PromoteResult struct {
+ 	// it names the upsert that brings the record up to the body.
+ 	// It is empty otherwise, and for an entry with no record_body_sha256 stamp.
+ 	RecordWarning string
+-	// StepsWarning is set when the promote made an entry a task whose body names steps a run's session is refused;
+-	// it names those steps as the operator's or the hub orch's.
++	// StepsWarning is set when the promote made an entry a task whose body names what a run may not do:
++	// a step a run's session is refused, or a gate call the hub's gate refuses a run's agents.
++	// It names the ways forward for each.
+ 	StepsWarning string
+ 	// RenderWarning is set when the promote is saved but writing the board files failed;
+ 	// it names the cause and `lym board rerender`.
+@@ -733,6 +737,7 @@ type PromoteResult struct {
+ // It also returns a warning for a Sketch whose decision record was stored against a different body.
+ // The body compared is the one loaded before the write.
+ // It also warns when the new task's body names a step a run's session is refused, such as cloning a hub.
++// A gate call the body asks of its run that the hub's gate refuses a run's agents warns too.
+ // It warns too when the promote is saved and writing the board files failed.
+ // No warning refuses the promote.
+ // When recipe is not empty, the same write sets the task's recipe to recipe.
+diff --git a/internal/boardengine/config.go b/internal/boardengine/config.go
+index bf24320bb..b1181dee4 100644
+--- a/internal/boardengine/config.go
++++ b/internal/boardengine/config.go
+@@ -92,6 +92,11 @@ type Config struct {
+ 	// A write that adds a dependency on another hub's entry reads that board through it, so the entry is named at once;
+ 	// nil reads none.
+ 	ForeignEntries func(hub string) ([]Task, error) `yaml:"-"`
++	// GateCallRefused reports whether the hub's gate refuses a run's agent the `lym gate test` call of words.
++	// words are the call's words after `test`.
++	// A write that leaves a task whose body asks its run for such a call warns, naming the call;
++	// nil refuses no call.
++	GateCallRefused func(words []string) bool `yaml:"-"`
+ }
+ 
+ // Label is one configured label with its description, which is empty when board.yaml gives none.
+diff --git a/internal/boardengine/doc.go b/internal/boardengine/doc.go
+index 5d3e2d1d8..a55ce65cd 100644
+--- a/internal/boardengine/doc.go
++++ b/internal/boardengine/doc.go
+@@ -576,6 +576,15 @@
+ // A hardener run clones hubs inside its own worktree.
+ // The check reads wording, so it can warn on a body that only describes such a step; it never refuses the write.
+ //
++// The same warning also names each refused gate call:
++// a `lym gate test` call a task's body asks of its run that the hub's gate refuses a run's agents.
++// Config.GateCallRefused judges each call, and a nil one judges none.
++// There are two ways forward.
++// One is to name the package or the one test whose run counts as the proof.
++// The other is to move the call into the steps the operator or the hub orch takes.
++// The hardener exemption does not apply to such a call.
++// Each of the two kinds is judged on its own, so a task that warned of one still warns when it newly names the other.
++//
+ // # Concurrency and sync
+ //
+ // Board sequences all mutating operations with a file lock:
+diff --git a/internal/boardengine/outsidesteps.go b/internal/boardengine/outsidesteps.go
+index 941bea7f6..14c25f5cf 100644
+--- a/internal/boardengine/outsidesteps.go
++++ b/internal/boardengine/outsidesteps.go
+@@ -2,6 +2,7 @@
+ // Those steps are cloning a hub, writing hub-wide config and creating tasks on another hub;
+ // the operator or the hub orch takes them before the run starts.
+ // A run may take the last two on a hub its own hub lists in creel.sandbox_hubs, bar a write of that hub's creel.yaml.
++// It also finds the `lym gate test` calls a task's body asks of its run that the hub's gate refuses a run's agents.
+ 
+ package boardengine
+ 
+@@ -18,6 +19,16 @@ import (
+ // otherHubPattern matches a hub named as one other than the hub the task runs in, or named by a name of its own.
+ const otherHubPattern = `\b(another|other|new|sandbox|trial|second|fresh)\s+hubs?\b|\bthe\s+[\w-]+\s+hub\b|\bhubs?\s+(called|named)\b`
+ 
++// gateTestCall matches a `lym gate test` call in a body.
++// It captures the rest of the call's line, up to the end of a code span.
++var gateTestCall = regexp.MustCompile("\\blym\\s+gate\\s+test\\b([^`\\n]*)")
++
++// gateValueFlags holds the flags of `lym gate test` that take the next word as their value.
++var gateValueFlags = []string{"-C", "--dir", "--tags", "--gate", "--tier", "--upto", "--card", "--base", "--tier0-base", "--copies", "--host"}
++
++// lineContinuation matches the backslash that carries a command onto the next line, with that line's indent.
++var lineContinuation = regexp.MustCompile(`\\\r?\n[ \t]*`)
++
+ // bodyParagraphBreak splits a body into paragraphs at its blank lines.
+ var bodyParagraphBreak = regexp.MustCompile(`\n[ \t]*\n`)
+ 
+@@ -81,30 +92,115 @@ func outsideRunStepsWarning(task Task, recipe string) string {
+ 		task.Slug, strings.Join(found, ", "), creelconfig.KeyName(creelconfig.SandboxHubsKey))
+ }
+ 
+-// addedStepsWarnings returns the steps warnings of one write, one line per task in after order, joined by newlines.
++// refusedGateCallsWarning returns the warning for a write that leaves task as it is.
++// It is set when task's body asks its run for a `lym gate test` call that the hub's gate refuses a run's agents.
++// refused reports whether the gate refuses a run's agent the call of words, the words that follow `test`;
++// nil refuses no call.
++// The warning names each refused call and two ways forward.
++// One is to name the package or the one test whose run counts as the proof.
++// The other is to move the call into the steps the operator or the hub orch takes.
++// It is empty for a note, a project, a done task and a body that asks no refused call.
++func refusedGateCallsWarning(task Task, refused func(words []string) bool) string {
++	if refused == nil || task.Kind != KindTask || isDone(task) {
++		return ""
++	}
++	body := lineContinuation.ReplaceAllString(task.Body, " ")
++	var calls []string
++	for _, match := range gateTestCall.FindAllStringSubmatchIndex(body, -1) {
++		lineStart := strings.LastIndex(body[:match[0]], "\n") + 1
++		openFence := ""
++		for _, line := range strings.Split(body[:lineStart], "\n") {
++			openFence = openFenceAfter(openFence, line)
++		}
++		// An odd count of backticks before the call on its line puts it in a code span.
++		inCode := openFence != "" || strings.Count(body[lineStart:match[0]], "`")%2 == 1
++		words := gateCallWords(body[match[2]:match[3]], inCode)
++		if refused(words) {
++			calls = append(calls, "`lym gate test "+strings.Join(words, " ")+"`")
++		}
++	}
++	if len(calls) == 0 {
++		return ""
++	}
++	return fmt.Sprintf("the body of task %q asks its run for %s, which the hub's gate refuses a run's agents; "+
++		"name the package or the one test whose run counts as the proof, or move the call into the steps the operator or the hub orch takes",
++		task.Slug, strings.Join(calls, ", "))
++}
++
++// gateCallWords returns the words of a `lym gate test` call from rest, the text after `test`.
++// A word opening with `#` starts a comment and ends the call.
++// inCode reports that the call stands in a code span or a fenced block.
++// Outside code the call also ends before the first word that reads as prose:
++// one that is no flag, no path and not the value of the flag before it.
++// A bare word holding a slash is a path only while the call names no `...` pattern.
++// Punctuation closing a word there ends the call after that word.
++func gateCallWords(rest string, inCode bool) []string {
++	var words []string
++	for _, word := range strings.Fields(rest) {
++		if strings.HasPrefix(word, "#") {
++			break
++		}
++		if inCode {
++			words = append(words, word)
++			continue
++		}
++		trimmed := trimSentencePunctuation(word)
++		isFlagValue := len(words) > 0 && slices.Contains(gateValueFlags, words[len(words)-1])
++		namesPattern := slices.ContainsFunc(words, func(earlier string) bool { return strings.Contains(earlier, "...") })
++		isPath := strings.HasPrefix(trimmed, ".") || strings.HasPrefix(trimmed, "/") || strings.Contains(trimmed, "/") && !namesPattern
++		if !isFlagValue && !isPath && !strings.HasPrefix(trimmed, "-") {
++			break
++		}
++		words = append(words, trimmed)
++		if trimmed != word {
++			break
++		}
++	}
++	return words
++}
++
++// trimSentencePunctuation returns word without the punctuation that closes a clause or a sentence after it.
++func trimSentencePunctuation(word string) string {
++	trimmed := strings.TrimRight(word, ",;:")
++	// A package pattern ends in three dots, so only a dot past those ends a sentence.
++	if trimmed == "." || strings.HasSuffix(trimmed, "...") && !strings.HasSuffix(trimmed, "....") {
++		return trimmed
++	}
++	return strings.TrimSuffix(trimmed, ".")
++}
++
++// stepsWarning returns the warning lines of task by kind, "" for a kind with none.
++// The first names the steps its body names that a run's session is refused.
++// The second names the gate calls it asks that the hub's gate refuses a run's agents.
++func (b *Board) stepsWarning(task Task) []string {
++	return []string{outsideRunStepsWarning(task, b.RecipeOf(task)), refusedGateCallsWarning(task, b.gateCallRefused)}
++}
++
++// addedStepsWarnings returns the steps warnings of one write, task by task in after order, joined by newlines.
+ // before holds the entries as loaded and after the entries as the write left them.
+-// recipeOf returns the recipe a task runs.
+-// A task of after warns when outsideRunStepsWarning is set for it and the task is new, its body changed,
+-// or it did not warn as loaded.
+-// A note made a task, a task the write reopens and a task moved off the hardener recipe did not warn as loaded.
+-// A task that warned as loaded and keeps its body stays silent:
+-// retitling or relabelling it does not repeat the warning.
+-func addedStepsWarnings(before, after []Task, recipeOf func(Task) string) string {
++// warningsOf returns a task's warning lines, one per kind in a fixed order, "" for a kind with none.
++// A line of a task of after is reported when it is set and the task is new, its body changed,
++// or the task did not warn of that kind as loaded.
++// A note made a task, a task the write reopens and a task moved off the hardener recipe can newly warn.
++// A task that keeps its body does not repeat a kind it warned of as loaded:
++// retitling or relabelling it is silent.
++func addedStepsWarnings(before, after []Task, warningsOf func(Task) []string) string {
+ 	loaded := make(map[string]Task, len(before))
+ 	for _, task := range before {
+ 		loaded[task.Slug] = task
+ 	}
+ 	var warnings []string
+ 	for _, task := range after {
+-		warning := outsideRunStepsWarning(task, recipeOf(task))
+-		if warning == "" {
+-			continue
++		var priorLines []string
++		if prior, existed := loaded[task.Slug]; existed && prior.Body == task.Body {
++			priorLines = warningsOf(prior)
+ 		}
+-		prior, existed := loaded[task.Slug]
+-		if existed && prior.Body == task.Body && outsideRunStepsWarning(prior, recipeOf(prior)) != "" {
+-			continue
++		for kind, line := range warningsOf(task) {
++			if line == "" || priorLines != nil && priorLines[kind] != "" {
++				continue
++			}
++			warnings = append(warnings, line)
+ 		}
+-		warnings = append(warnings, warning)
+ 	}
+ 	return strings.Join(warnings, "\n")
+ }
+diff --git a/internal/boardengine/outsidesteps_test.go b/internal/boardengine/outsidesteps_test.go
+index f7d5dd8a5..2d581ef37 100644
+--- a/internal/boardengine/outsidesteps_test.go
++++ b/internal/boardengine/outsidesteps_test.go
+@@ -1,4 +1,4 @@
+-// outsidesteps_test.go tests the warning on a task body naming steps a run's session is refused.
++// outsidesteps_test.go tests the warning on a task body naming steps or gate calls a run's session is refused.
+ 
+ package boardengine_test
+ 
+@@ -7,6 +7,9 @@ import (
+ 	"testing"
+ 
+ 	"github.com/Knatte18/loomyard/internal/boardengine"
++	"github.com/Knatte18/loomyard/internal/gatecli"
++	"github.com/Knatte18/loomyard/internal/gateslot"
++	"github.com/Knatte18/loomyard/internal/langtable"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+@@ -123,6 +126,93 @@ func TestStepsWarningNamesTheStepsATaskBodyAsksOfItsRun(t *testing.T) {
+ 	}
+ }
+ 
++// TestStepsWarningNamesAGateCallTheGateRefusesARun asserts the steps warning of a body asking its run for a gate call.
++// On a hub whose gate refuses a run's agents a whole run of the tmux tier, a task body asking one warns, naming the call.
++// So does such a call written in prose or with a trailing comment.
++// A call naming a package, on its own line or a continued one, and a note asking the whole run are silent.
++// A task moved off the hardener recipe gets the outside-steps line it newly has, though its gate call already warned.
++func TestStepsWarningNamesAGateCallTheGateRefusesARun(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	goHub := gateslot.Config{Scoper: "go", Languages: langtable.Shipped(), Tiers: map[string]gateslot.Tier{"tier2": {Command: "go test {test_targets} {args}"}}}
++	const wholeTierBody = "Run `lym gate test --tier 2 --host farm ./...` three times and compare the package times."
++	gateLine := func(call string) string {
++		return "the body of task \"filed\" asks its run for `" + call + "`, which the hub's gate refuses a run's agents; " +
++			"name the package or the one test whose run counts as the proof, or move the call into the steps the operator or the hub orch takes"
++	}
++	tests := []struct {
++		name string
++		// prior is upserted before the write under test when not nil.
++		prior  map[string]any
++		fields map[string]any
++		want   string
++	}{
++		{"WholeTierCallWarns", nil, map[string]any{"kind": "task", "body": wholeTierBody}, gateLine("lym gate test --tier 2 --host farm ./...")},
++		{
++			"CallInProseWarns", nil,
++			map[string]any{"kind": "task", "body": "Run lym gate test --tier 2 ./... three times."},
++			gateLine("lym gate test --tier 2 ./..."),
++		},
++		{
++			"ProseWordAfterABooleanFlagWarns", nil,
++			map[string]any{"kind": "task", "body": "Run lym gate test --tier 2 --all before landing."},
++			gateLine("lym gate test --tier 2 --all"),
++		},
++		{
++			"ProseWordWithASlashAfterAPatternWarns", nil,
++			map[string]any{"kind": "task", "body": "Run lym gate test --tier 2 ./... before/after the change."},
++			gateLine("lym gate test --tier 2 ./..."),
++		},
++		{
++			"FencedCallNamingItsPackageByAVariableIsSilent", nil,
++			map[string]any{"kind": "task", "body": "```\nlym gate test --tier 2 $PKG\n```"}, "",
++		},
++		{
++			"FencedCallWithACommentWarns", nil,
++			map[string]any{"kind": "task", "body": "```\nlym gate test --tier 2 ./... # three times\n```"},
++			gateLine("lym gate test --tier 2 ./..."),
++		},
++		{
++			"CallNamingAPackageIsSilent", nil,
++			map[string]any{"kind": "task", "body": "Run `lym gate test --tier 2 ./internal/reedengine -- -run TestAttach` once."}, "",
++		},
++		{
++			"ContinuedCallNamingAPackageIsSilent", nil,
++			map[string]any{"kind": "task", "body": "```\nlym gate test --tier 2 \\\n  ./internal/reedengine\n```"}, "",
++		},
++		{"NoteIsSilent", nil, map[string]any{"kind": "note", "body": wholeTierBody}, ""},
++		{
++			"KindNewToAnUnchangedBodyWarns",
++			map[string]any{"kind": "task", "recipe": "hardener", "body": "Clone a sandbox hub.\n\n" + wholeTierBody},
++			map[string]any{"recipe": "darn"},
++			"the body of task \"filed\" names cloning a hub, which a run's session is refused, " +
++				"except that it may write the hub-wide config, bar creel.yaml, and create tasks of a hub its own hub lists in creel.sandbox_hubs; " +
++				"if its run is meant to take a refused step, move it into the steps the operator or the hub orch takes before the run starts",
++		},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			b := boardengine.New(boardengine.Config{
++				Path: t.TempDir(), Readme: "Home.md", DesignPrefix: "proposal-",
++				Types: append([]boardengine.Label{{Name: boardengine.SketchType}}, testTypes...), Labels: []boardengine.Label{{Name: "board"}}, SkipGit: true,
++				GateCallRefused: func(words []string) bool { return gatecli.RefusesRunAgentCall(goHub, words) },
++			})
++			if tt.prior != nil {
++				mustUpsertEntry(t, b, withEntryIdentity(tt.prior))
++			}
++			result, err := b.UpsertTaskReporting(withEntryIdentity(tt.fields))
++			if err != nil {
++				t.Fatalf("UpsertTaskReporting(%v) error = %v; want nil", tt.fields, err)
++			}
++			if result.StepsWarning != tt.want {
++				t.Errorf("StepsWarning = %q; want %q", result.StepsWarning, tt.want)
++			}
++		})
++	}
++}
++
+ // withEntryIdentity returns fields with the slug, title and labels of the entry under test added.
+ func withEntryIdentity(fields map[string]any) map[string]any {
+ 	entry := map[string]any{"slug": "filed", "title": "Filed", "labels": bugLabels}
+diff --git a/internal/boardengine/raddlefile.go b/internal/boardengine/raddlefile.go
+index a6324b482..b3e9c93bd 100644
+--- a/internal/boardengine/raddlefile.go
++++ b/internal/boardengine/raddlefile.go
+@@ -110,7 +110,8 @@ type releasedFiling struct {
+ // A filing with a project and without f.ReleaseParts holds its parts for a beam:
+ // no lifted park releases one before that project is a beam.
+ // The run's entry stays open.
+-// It returns the steps warning of the filing, one line per filed task whose body names a step a run's session is refused.
++// It returns the steps warning of the filing, one line per kind and filed task.
++// A line names steps a run's session is refused, or gate calls the hub's gate refuses a run's agents.
+ // A retry that finds every entry filed returns it too, so a failed store write does not lose it;
+ // a filing whose done marker is present returns none.
+ func (b *Board) FileRaddle(f RaddleFiling) (string, error) {
+@@ -214,7 +215,7 @@ func (b *Board) fileRaddleEntry(store *Store, f RaddleFiling, entry RaddleEntry,
+ 	return nil
+ }
+ 
+-// filedStepsWarning returns the steps warning of the entries of store that filed names, one line per warning task.
++// filedStepsWarning returns the steps warning of the filed entries of store, one line per kind and warning task.
+ func (b *Board) filedStepsWarning(store *Store, filed []string) string {
+ 	var tasks []Task
+ 	for _, slug := range filed {
+@@ -222,7 +223,7 @@ func (b *Board) filedStepsWarning(store *Store, filed []string) string {
+ 			tasks = append(tasks, task)
+ 		}
+ 	}
+-	return addedStepsWarnings(nil, tasks, b.RecipeOf)
++	return addedStepsWarnings(nil, tasks, b.stepsWarning)
+ }
+ 
+ // unparkedParts returns, in filed order, the slug of every part of parts that stands under no park in store.
+diff --git a/internal/boardengine/renderbody.go b/internal/boardengine/renderbody.go
+index 908a32d20..f615d8b21 100644
+--- a/internal/boardengine/renderbody.go
++++ b/internal/boardengine/renderbody.go
+@@ -35,16 +35,9 @@ func projectBodyLines(body string) []string {
+ func forEachBodyHeading(lines []string, visit func(index, level int, rest string)) {
+ 	openFence := ""
+ 	for index, line := range lines {
+-		fence, info := codeFence(line)
+-		if openFence != "" {
+-			// A closing fence repeats the opening character at least as many times and carries no info string.
+-			if fence != "" && fence[0] == openFence[0] && len(fence) >= len(openFence) && strings.TrimSpace(info) == "" {
+-				openFence = ""
+-			}
+-			continue
+-		}
+-		if fence != "" {
+-			openFence = fence
++		outside := openFence == ""
++		openFence = openFenceAfter(openFence, line)
++		if !outside || openFence != "" {
+ 			continue
+ 		}
+ 		if level, rest := atxHeading(line); level > 0 {
+@@ -53,6 +46,19 @@ func forEachBodyHeading(lines []string, visit func(index, level int, rest string
+ 	}
+ }
+ 
++// openFenceAfter returns the fence that stands open after line, given the one open before it, "" for none.
++func openFenceAfter(openFence, line string) string {
++	fence, info := codeFence(line)
++	if openFence == "" {
++		return fence
++	}
++	// A closing fence repeats the opening character at least as many times and carries no info string.
++	if fence != "" && fence[0] == openFence[0] && len(fence) >= len(openFence) && strings.TrimSpace(info) == "" {
++		return ""
++	}
++	return openFence
++}
++
+ // markdownMaxIndent is the deepest indent, in spaces, at which a heading or code fence still starts a line.
+ // A deeper line is an indented code block.
+ const markdownMaxIndent = 3
+diff --git a/internal/boardengine/siblings.go b/internal/boardengine/siblings.go
+index 503f054af..e5a33e21c 100644
+--- a/internal/boardengine/siblings.go
++++ b/internal/boardengine/siblings.go
+@@ -115,10 +115,14 @@ func addedSiblings(before, after []Task, v Vocabulary) []Sibling {
+ type WriteReport struct {
+ 	// Siblings are the siblings the write created.
+ 	Siblings []Sibling
+-	// StepsWarning names, one task per line, the steps a run's session is refused that a task's body names.
+-	// A task gets a line when the write leaves it naming such steps,
+-	// and it is new, its body changed or it did not warn before.
+-	// Each line names those steps as the operator's or the hub orch's.
++	// StepsWarning names, one line per kind and task, the steps a run's session is refused that a task's body names,
++	// and the `lym gate test` calls it asks of its run that the hub's gate refuses a run's agents.
++	// A task gets its lines when the write leaves it naming such steps or calls,
++	// and it is new, its body changed or it did not warn of that kind before.
++	// A steps line names those steps as the operator's or the hub orch's.
++	// A gate-call line gives two ways forward.
++	// One is to name the package or the one test that is the proof.
++	// The other is to move the call into the steps the operator or the hub orch takes.
+ 	StepsWarning string
+ 	// RenderWarning is set when the write is saved but writing the board files failed;
+ 	// it names the cause and `lym board rerender`.
+@@ -127,7 +131,7 @@ type WriteReport struct {
+ 
+ // report returns the report of one write, from the entries as loaded and as the write left them.
+ func (b *Board) report(before, after []Task) WriteReport {
+-	return WriteReport{Siblings: addedSiblings(before, after, b.vocab), StepsWarning: addedStepsWarnings(before, after, b.RecipeOf)}
++	return WriteReport{Siblings: addedSiblings(before, after, b.vocab), StepsWarning: addedStepsWarnings(before, after, b.stepsWarning)}
+ }
+ 
+ // writeReporting runs fn as a board write under the write lock.
+@@ -165,9 +169,10 @@ type UpsertResult struct {
+ 	// For a stored decision record it names the ways to carry the edit into the record.
+ 	// For a held project record it names `lym loom decision add` for an edit that changes the project's scope.
+ 	RecordWarning string
+-	// StepsWarning is set when the write leaves a task whose body names steps a run's session is refused,
+-	// and the task is new, its body changed or it did not warn before;
+-	// it names those steps as the operator's or the hub orch's.
++	// StepsWarning is set when the write leaves a task whose body names what a run may not do:
++	// a step a run's session is refused, or a gate call the hub's gate refuses a run's agents.
++	// The task must be new, have a changed body or not have warned of that kind before.
++	// It names the ways forward for each.
+ 	StepsWarning string
+ 	// RenderWarning is set when the write is saved but writing the board files failed;
+ 	// it names the cause and `lym board rerender`.
+diff --git a/internal/gatecli/calljudge.go b/internal/gatecli/calljudge.go
+new file mode 100644
+index 000000000..31de5bb43
+--- /dev/null
++++ b/internal/gatecli/calljudge.go
+@@ -0,0 +1,30 @@
++// calljudge.go judges, over a hub's gate config, a `lym gate test` call written into text.
++
++package gatecli
++
++import (
++	"sync"
++
++	"github.com/Knatte18/loomyard/internal/fabricengine"
++	"github.com/Knatte18/loomyard/internal/gateslot"
++	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/lymcwd"
++)
++
++// RunAgentCallJudge returns the judge of a `lym gate test` call, given the words after `test`.
++// The judge reports whether the gate of the hub at location refuses a run's agent that call.
++// It loads the hub's gate config once, on its first call.
++// A config that does not load is logged once and refuses no call, since the board write that asks the judge goes on.
++func RunAgentCallJudge(location *lymcwd.Location) func(words []string) bool {
++	gateConfig := sync.OnceValues(func() (gateslot.Config, bool) {
++		cfg, err := gateslot.LoadConfig(fabricengine.ConfigDirs(location))
++		if err != nil {
++			logger.Warn("gate: the gate config did not load, so no gate call a task body asks is judged", "cause", err)
++		}
++		return cfg, err == nil
++	})
++	return func(words []string) bool {
++		cfg, loaded := gateConfig()
++		return loaded && RefusesRunAgentCall(cfg, words)
++	}
++}
+diff --git a/internal/gatecli/cli.go b/internal/gatecli/cli.go
+index 57542d2e6..2ca62e286 100644
+--- a/internal/gatecli/cli.go
++++ b/internal/gatecli/cli.go
+@@ -1,5 +1,6 @@
+ // cli.go assembles the cobra command tree for the gate module.
+-// It holds the flags of `lym gate test` and the refusal for a failed guard scan.
++// It holds the flags of `lym gate test` and the judge of a run agent's call from its words.
++// It also holds the refusal for a failed guard scan.
+ 
+ package gatecli
+ 
+@@ -209,6 +210,28 @@ func (v *tierFlagValue) Type() string {
+ 	return "intSlice"
+ }
+ 
++// RefusesRunAgentCall reports whether cfg's gate refuses a run agent's `lym gate test` call of words.
++// Such a call is refused for starting every tmux test of its scope.
++// words are the call's words after `test`, flags and targets as typed;
++// words that do not parse as the verb's flags refuse nothing.
++func RefusesRunAgentCall(cfg gateslot.Config, words []string) bool {
++	testCmd, _, err := Command().Find([]string{"test"})
++	if err != nil {
++		panic(fmt.Sprintf("gate: the gate command tree holds no test command: %v", err))
++	}
++	if testCmd.ParseFlags(words) != nil {
++		return false
++	}
++	flags := testCmd.Flags()
++	request := testRequest{runAgent: true, targets: flags.Args(), uptoGiven: flags.Changed("upto")}
++	if dash := flags.ArgsLenAtDash(); dash >= 0 {
++		request.targets = request.targets[:dash]
++	}
++	request.tiers = *flags.Lookup("tier").Value.(*tierFlagValue).numbers
++	request.upto, _ = flags.GetInt("upto")
++	return tmuxTierRefusal(cfg, request) != ""
++}
++
+ // tierNumberRefusal is the refusal for a --tier word that is no number.
+ // A word that is a tier's name gets that tier's number in its example, and any other word tier0's.
+ func tierNumberRefusal(word string) string {
+diff --git a/internal/gatecli/cli_test.go b/internal/gatecli/cli_test.go
+index 96add764c..8e72c721a 100644
+--- a/internal/gatecli/cli_test.go
++++ b/internal/gatecli/cli_test.go
+@@ -72,6 +72,36 @@ func TestTmuxTierRefusal(t *testing.T) {
+ 	}
+ }
+ 
++// TestRefusesRunAgentCall pins how a call's words reach the tmux-tier refusal.
++// A flag's value, such as the host of --host farm, is no target, and neither is a word after --.
++// A --tier list, the = form and --upto reach the tier, and words that do not parse refuse nothing.
++func TestRefusesRunAgentCall(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	goHub := gateslot.Config{Scoper: "go", Languages: langtable.Shipped(), Tiers: map[string]gateslot.Tier{"tier2": {Command: "go test {test_targets} {args}"}}}
++	tests := []struct {
++		name  string
++		words []string
++		want  bool
++	}{
++		{"host_value_is_no_target", []string{"--tier", "2", "--host", "farm", "./..."}, true},
++		{"word_after_dashes_is_no_target", []string{"--tier", "2", "--", "./internal/reedengine"}, true},
++		{"tier_list_reaching_the_tier", []string{"--tier", "0,2"}, true},
++		{"upto_in_equals_form", []string{"--upto=3"}, true},
++		{"package_target_beside_equals_form", []string{"--tier=2", "./internal/reedengine"}, false},
++		{"tier_word_that_is_no_number", []string{"--tier", "N"}, false},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			if got := RefusesRunAgentCall(goHub, tt.words); got != tt.want {
++				t.Errorf("RefusesRunAgentCall(%q) = %t; want %t", tt.words, got, tt.want)
++			}
++		})
++	}
++}
++
+ // TestCappedCall_LeavesAnUnrefusedTmuxTierCallToTheInProcessRun pins one rule.
+ // A run agent's call of the tmux tier that names no package is never capped.
+ // Only the in-process run can refuse it.
+diff --git a/internal/gatecli/doc.go b/internal/gatecli/doc.go
+index 6dc8db16a..c5a265d6a 100644
+--- a/internal/gatecli/doc.go
++++ b/internal/gatecli/doc.go
+@@ -201,6 +201,7 @@
+ // and the call names no explicit target free of `...`; a filter after `--` alone does not open the call.
+ // The refusal names `lym gate test --tier <n> <package> -- <filter>` as the way forward.
+ // For a whole run of the tier it names the agent's parent.
++// `RefusesRunAgentCall` judges a call's words by the same rule, so a call written into text is judged early.
+ // `--host farm` does not open the call, since a farm tier run falls back to this machine when the farm cannot take it.
+ // Under any other scoper that tier is an ordinary tier, so a run agent selects one of its tests by a filter alone.
+ // A `--gate` key that lists the tier is not refused, since `gate.yaml` sets its scope.
+diff --git a/internal/loomcli/raddlewiring.go b/internal/loomcli/raddlewiring.go
+index 2bdc9b7fe..c0bf7043c 100644
+--- a/internal/loomcli/raddlewiring.go
++++ b/internal/loomcli/raddlewiring.go
+@@ -17,6 +17,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/configengine"
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
++	"github.com/Knatte18/loomyard/internal/gatecli"
+ 	"github.com/Knatte18/loomyard/internal/hubgeom"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/loomengine"
+@@ -99,12 +100,14 @@ func raddleRunFiling(location *lymcwd.Location, slug string) ([]string, bool, er
+ }
+ 
+ // openHubBoard opens the board of the hub at location, naming the board in the error.
++// Its writes judge the gate calls a task body asks against the gate of that hub.
+ func openHubBoard(location *lymcwd.Location) (*boardengine.Board, error) {
+-	board, err := boardengine.OpenHub(location.HubPath)
++	cfg, err := boardengine.HubConfig(location.HubPath)
+ 	if err != nil {
+ 		return nil, fmt.Errorf("open the board: %w", err)
+ 	}
+-	return board, nil
++	cfg.GateCallRefused = gatecli.RunAgentCallJudge(location)
++	return boardengine.New(cfg), nil
+ }
+ 
+ // commitRaddle commits the raddle directory of location's worktree through the fabric.
+diff --git a/plugins/ly/skills/board/SKILL.md b/plugins/ly/skills/board/SKILL.md
+index 0fb8e1f07..dbf2f6d65 100644
+--- a/plugins/ly/skills/board/SKILL.md
++++ b/plugins/ly/skills/board/SKILL.md
+@@ -153,6 +153,10 @@ A run's session is refused those steps,
+ except that it may write the hub-wide config and create tasks of a hub its own hub lists in `creel.sandbox_hubs`.
+ That exception does not cover a write of the listed hub's `creel.yaml`.
+ Move a refused step into the steps the operator or the hub orch takes before the run starts.
++Such a write also adds a `warning` key when it leaves a task whose body asks its run for a `lym gate test` call
++that the hub's gate refuses a run's agents, such as a tier 2 call that names no package, under the same new-or-changed rule.
++Name the package or the one test whose run counts as the proof,
++or move the call into the steps the operator or the hub orch takes.
+ 
+ Rename an entry, keeping every other field and rewriting the old slug in every other entry's `depends_on`:
+ 
