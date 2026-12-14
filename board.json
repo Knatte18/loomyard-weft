@@ -504,9 +504,9 @@
       "isolated": false,
       "brief": "",
       "body": "Imported from [issue #461](https://github.com/Knatte18/loomyard/issues/461).\n\n## Problem\n\nA `Plan-Burler-Fix` run halted `failed` (`producer-hard-failure`) because the burler fork audit counted a probe\nin a throwaway repository under `.scratch/` as a git write outside every repository the fork created.\nThe command set `d=.scratch/gitcheck-fix-claims`, ran `git init -q $d` and `git -C $d ... commit`,\nand later set `a=$d/.git` and ran `git --git-dir=$a reset --soft HEAD~1`.\n\n## State on main\n\n- `9128f0e55` resolves variables set in the same command, which covers the `git -C $d` calls.\n- A call with `--git-dir` or `--work-tree` still counts whatever it names:\n  see `parseGitInvocation` and `gitRepositoryOptions` in `internal/burlerengine/cluster.go`.\n  So `git --git-dir=$a reset` on a repository the fork created still fails the round.\n\n## What to build\n\nClose the `--git-dir` gap, by one of:\n\n- resolve the path `--git-dir` and `--work-tree` name, and let the call pass when every repository and working tree\n  it can reach is one the fork created; an unresolvable path still counts, or\n- keep them counting, and state the allowed form (`git -C \u003cdir\u003e`) in the fork prompts\n  `contracts/stencils/burler/burler-cluster-fan.md` and `contracts/stencils/burler/burler-fix-self-check.md`\n  and in the audit's error.\n\nProvenance: tent-git-shim-broker/loom-halt-2.md\n",
-      "status": "draft",
       "created": "2026-12-14T11:46:09Z",
       "revised": "2026-12-14T11:47:01Z",
+      "released": "2026-12-14T11:47:04Z",
       "profile": "light"
     },
     {
