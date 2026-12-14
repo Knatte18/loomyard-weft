@@ -20,10 +20,10 @@
 - `docs/overview.md`
 
 **Uses:**
-- `plan:internal/viewconfig#Config`
-- `plan:internal/viewconfig#LoadConfig`
-- `plan:internal/viewconfig#ModuleName`
-- `plan:internal/viewconfig#LayoutsKey`
+- `internal/viewconfig#Config`
+- `internal/viewconfig#LoadConfig`
+- `internal/viewconfig#ModuleName`
+- `internal/viewconfig#LayoutsKey`
 - `internal/configengine#KeyName`
 
 **Intent:** Start the hub view's engine, `internal/hubview`, with what a page is built from: the hubs it is handed, the panel interface, the layouts' validation and the per-layout stylesheet (D3, D4).

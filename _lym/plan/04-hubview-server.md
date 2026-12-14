@@ -28,7 +28,7 @@
 - `plan:internal/hubview#layoutSegment`
 - `plan:internal/hubview#validateLayout`
 - `plan:internal/hubview#layoutStylesheet`
-- `plan:internal/viewconfig#LoadConfig`
+- `internal/viewconfig#LoadConfig`
 - `internal/boardserve#Server.ServeHTTP`
 
 **Intent:** Add the hub view's HTTP handler: the trust boundary of D2 and the URLs, frame and hub picker of D3 and D4.

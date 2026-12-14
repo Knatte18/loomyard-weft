@@ -3,14 +3,14 @@
 **Create:**
 - `internal/viewconfig/doc.go`
 - `internal/viewconfig/template.yaml`
-- `plan:internal/viewconfig#ModuleName` -> `const ModuleName = "view"`
-- `plan:internal/viewconfig#LayoutsKey` -> `const LayoutsKey = "layouts"`
-- `plan:internal/viewconfig#Config` -> `type Config struct`
-- `plan:internal/viewconfig#Layout` -> `type Layout struct`
-- `plan:internal/viewconfig#Tile` -> `type Tile struct`
-- `plan:internal/viewconfig#ConfigTemplate` -> `func ConfigTemplate() string`
-- `plan:internal/viewconfig#ConfigSpec` -> `func ConfigSpec() configengine.Spec`
-- `plan:internal/viewconfig#LoadConfig` -> `func LoadConfig(dirs configengine.Dirs) (Config, error)`
+- `internal/viewconfig#ModuleName`
+- `internal/viewconfig#LayoutsKey`
+- `internal/viewconfig#Config`
+- `internal/viewconfig#Layout`
+- `internal/viewconfig#Tile`
+- `internal/viewconfig#ConfigTemplate`
+- `internal/viewconfig#ConfigSpec`
+- `internal/viewconfig#LoadConfig`
 
 **Edit:**
 - `internal/configreg#Modules`

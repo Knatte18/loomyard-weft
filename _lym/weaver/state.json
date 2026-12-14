@@ -1,13 +1,13 @@
 {
   "runGuid": "b29fe4d593a6734509c9d81c89302fae",
   "planRecordsCommit": "97038f4a3114b85de1aad1936e05831a9e57fbc2",
-  "planFingerprint": "a913cc828e169f8a65fd64a775d88da851710c134ea9809b8e80a6f3acacf936",
+  "planFingerprint": "e33f8bddb0524a55aaadfaedd9a3cc353b644845cb1ca1ff02add27e944a7cea",
   "planFileHashes": {
     "00-overview.md": "ba0968e8513ba55e61783ce2e2ca03b4861c1fcebf82ea4097024e3cf8199dab",
     "01-prime-of-hub.md": "17b6adce562add113f0f617e40be02ea24409e596d06149876eb94ed11741431",
-    "02-view-config-module.md": "962a42990f47dc3c4fe41e72f8b8bc60de47fac925465905006ca0674aa0071c",
-    "03-hubview-layouts-panels.md": "703e8679eadd13aff0cd92bb84d2dd529caf504bb464dd5568a25308a500deec",
-    "04-hubview-server.md": "3fc52a5c06a279fe4a707931d489db803646cf56d6b872adca18c67fed1c0673",
+    "02-view-config-module.md": "0968717b7eb4085a6ee4b88020fdf298aa36d92dde9e40d3a86ebf35ca2d2adb",
+    "03-hubview-layouts-panels.md": "594ce8f4fc71123501d3e5b044164c16c6743682872d7e2e07ab85ba752cc18c",
+    "04-hubview-server.md": "5e07895bec499f0a592924fcea4053ab883756d8e58fd4062d446bea8d9c0332",
     "05-hubview-lifecycle.md": "6b69779307b429600ce9d4d38f1fd4a12586193ac41c07091e2a132243a6ae6b",
     "06-viewcli-hub-list.md": "7d51b992e3405f34485d21c51cb33943004c1ecfba7613b68c5c3689ff3c14f7",
     "07-viewcli-verbs.md": "1b869e33a3a5316ab63580f23d153e1f242053700cac9799e7c759f0c4837da9",
@@ -356,6 +356,33 @@
       "cardShas": [
         "2e899978560f9f775874354769f3e1a6ff2b5634"
       ]
+    },
+    "2": {
+      "slug": "view-config-module",
+      "cards": [
+        "02-view-config-module"
+      ],
+      "cardHashes": {
+        "02-view-config-module": "0968717b7eb4085a6ee4b88020fdf298aa36d92dde9e40d3a86ebf35ca2d2adb"
+      },
+      "startSha": "2e899978560f9f775874354769f3e1a6ff2b5634",
+      "kind": "strand",
+      "spawnedAt": "2026-12-14T14:14:16Z",
+      "begunAt": "2026-12-14T14:14:16Z",
+      "endedAt": "2026-12-14T14:17:40Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "02-view-config-module",
+        "status": "done",
+        "head_sha": "d66148aa9a8db5db38cc0fcf27bcf5c7301385f6",
+        "deviations": [
+          "internal/viewconfig/config.go"
+        ]
+      },
+      "cardShas": [
+        "d66148aa9a8db5db38cc0fcf27bcf5c7301385f6"
+      ]
     }
   },
   "attempts": [
@@ -368,10 +395,21 @@
       "strandName": "ly:hub-view-frame:weaver",
       "outcome": "done",
       "beganAt": "2026-12-14T14:12:03Z"
+    },
+    {
+      "batch": 2,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/hub-view-frame/_lym/weaver/reports/02-view-config-module-a1.yaml",
+      "strandGuid": "aa59df726ed64b829f6c4141c8199d7c",
+      "strandName": "ly:hub-view-frame:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-14T14:14:16Z"
     }
   ],
   "batchEnds": {
-    "1": "2e899978560f9f775874354769f3e1a6ff2b5634"
+    "1": "2e899978560f9f775874354769f3e1a6ff2b5634",
+    "2": "d66148aa9a8db5db38cc0fcf27bcf5c7301385f6"
   },
-  "lastEnd": "2e899978560f9f775874354769f3e1a6ff2b5634"
+  "lastEnd": "d66148aa9a8db5db38cc0fcf27bcf5c7301385f6"
 }

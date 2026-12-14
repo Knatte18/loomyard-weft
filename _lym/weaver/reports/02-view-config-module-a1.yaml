@@ -1,0 +1,10 @@
+status: OK
+head_sha: d66148aa9a8db5db38cc0fcf27bcf5c7301385f6
+journal: |
+  viewconfig.LoadConfig only parses; internal/hubview has to validate the layouts and test the template's parse.
+  The card gate skips cmd/lym's TestConfigStrictness_PinnedCallSiteSets by its marker; it passes when run by name.
+reads:
+  - path: internal/viewconfig/config.go
+    holds: "Config, Layout, Tile, ModuleName, LayoutsKey and LoadConfig(dirs configengine.Dirs) (Config, error)"
+  - path: internal/viewconfig/template.yaml
+    holds: "the shipped `Now` layout: one hubs tile, 12 wide and 3 high"
