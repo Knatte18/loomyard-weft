@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T13:04:54Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-14T13:05:01Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## release-sign-install
@@ -795,8 +795,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-13 13:51 landing by ly:DOBBY: archive-tag-origin-expiry: landed as a86320ef3e6c
 - 12-13 13:51 board-write by operator: removed T2 archive-tag-origin-expiry
-- 12-13 13:04 run-start by ly:DOBBY: started the run's first pass
-- 12-13 13:04 board-write by operator: created T2 archive-tag-origin-expiry (task)
 
 ## tented-reed-builders-unrouted
 
@@ -821,9 +819,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-13 13:05 landing by ly:DOBBY: weft-archive-tag-expiry: landed, commit unknown
 - 12-13 13:05 board-write by operator: removed T1 weft-archive-tag-expiry
-- 12-13 13:05 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-13 13:04 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-13 13:04 board-write by operator: changed T1 weft-archive-tag-expiry: status running · Raddle-File → done
 
 ## Events with no entry
 
