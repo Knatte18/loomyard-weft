@@ -22,10 +22,15 @@ and each can reach the others over SSH, so they trade data and run work for each
 - Two machines work together only after each has approved the other, and each states what it accepts from a peer:
   which kinds of work, which hubs, and what limits on load.
 
+Slack links the machines too, and works whether or not SSH reaches between them:
+it can carry the coordination, such as offers, approvals and results, while SSH, where it reaches, carries the data.
+
 The operator sees this as close to a cluster: it opens much, and much can go wrong in it.
 
 ## Open questions
 
+- How the SSH links are coordinated: which machine dials which, who holds which keys,
+  and what happens where one machine cannot reach another, as a work machine behind its employer's network may not be reached.
 - Whether the peer link replaces the farm's SSH pairing or builds on it,
   and what keeps a peer's work off the host's user and root as the farm user does now.
 - What a peer may run: gate tiers alone, or runs and agents too.

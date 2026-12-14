@@ -1,6 +1,8 @@
 # Help a new machine install what lym and its hubs need
 
-`machine-setup-helper` · Note · enhancement, cli, tools
+`machine-setup-helper` · Task · enhancement, cli, tools
+
+Depends on: [`tent-git-shim-broker`](design-tent-git-shim-broker.md)
 
 ## Seen
 

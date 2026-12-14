@@ -1,6 +1,8 @@
 # Show every hub on the machine in one view
 
-`all-hubs-view` · Task · enhancement, board, orch · draft
+`all-hubs-view` · Task · enhancement, board, orch
+
+Depends on: [`fabric-pull-spins-after-rev-list`](design-fabric-pull-spins-after-rev-list.md), [`triage-intake-note-quiet`](design-triage-intake-note-quiet.md)
 
 ## Seen
 

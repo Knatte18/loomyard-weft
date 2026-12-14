@@ -1,6 +1,8 @@
 # Let the dobby file a recurring task each period
 
-`dobby-recurring-tasks` · Note · enhancement, dobby, board
+`dobby-recurring-tasks` · Task · enhancement, dobby, board
+
+Depends on: [`fabric-pull-spins-after-rev-list`](design-fabric-pull-spins-after-rev-list.md), [`triage-intake-note-quiet`](design-triage-intake-note-quiet.md), [`all-hubs-view`](design-all-hubs-view.md)
 
 ## Seen
 

@@ -342,9 +342,9 @@
       "depends_on": [],
       "isolated": false,
       "brief": "Every machine lym runs on can serve as a peer farm for machines it has approved, within limits it sets",
-      "body": "## Seen\n\nA gate farm today is a separate server, `lymfarm`, that a hub's machine pairs with once over SSH (`docs/gate-farm.md`):\nthe hub installs and starts it on the farm machine, and the farm dials back to the hub's listener.\nCreel already carries mail between machines (`\u003cmachine\u003e::\u003chub\u003e:\u003crole\u003e`),\nbut only a paired farm takes work from another machine.\n\n## Idea\n\nThe same `lym` binary runs on each of the operator's machines, OSL46, Septim and Neve,\nand each can reach the others over SSH, so they trade data and run work for each other (operator, 2026-12-14):\n\n- Any machine can run another machine's gates; Septim takes gates first.\n- A machine can keep every gate off itself.\n  Example: develop LoomYard on OSL46, where Cortex XDR holds each new binary about 10 s and scans every file opened,\n  with every one of its gates running on Neve or Septim.\n- A farm such as Septim's is the `lym` binary serving, rather than a separate `lymfarm` install.\n- Two machines work together only after each has approved the other, and each states what it accepts from a peer:\n  which kinds of work, which hubs, and what limits on load.\n\nThe operator sees this as close to a cluster: it opens much, and much can go wrong in it.\n\n## Open questions\n\n- Whether the peer link replaces the farm's SSH pairing or builds on it,\n  and what keeps a peer's work off the host's user and root as the farm user does now.\n- What a peer may run: gate tiers alone, or runs and agents too.\n- Which code may leave a machine: code from a machine with data under other rules,\n  such as OSL46's NORCE work, must never reach a peer that lacks the approval for it.\n  The operator keeps that call for each pair of machines.\n- Today's rule is no LoomYard development on OSL46; this would change it, and that is the operator's decision.\n",
+      "body": "## Seen\n\nA gate farm today is a separate server, `lymfarm`, that a hub's machine pairs with once over SSH (`docs/gate-farm.md`):\nthe hub installs and starts it on the farm machine, and the farm dials back to the hub's listener.\nCreel already carries mail between machines (`\u003cmachine\u003e::\u003chub\u003e:\u003crole\u003e`),\nbut only a paired farm takes work from another machine.\n\n## Idea\n\nThe same `lym` binary runs on each of the operator's machines, OSL46, Septim and Neve,\nand each can reach the others over SSH, so they trade data and run work for each other (operator, 2026-12-14):\n\n- Any machine can run another machine's gates; Septim takes gates first.\n- A machine can keep every gate off itself.\n  Example: develop LoomYard on OSL46, where Cortex XDR holds each new binary about 10 s and scans every file opened,\n  with every one of its gates running on Neve or Septim.\n- A farm such as Septim's is the `lym` binary serving, rather than a separate `lymfarm` install.\n- Two machines work together only after each has approved the other, and each states what it accepts from a peer:\n  which kinds of work, which hubs, and what limits on load.\n\nSlack links the machines too, and works whether or not SSH reaches between them:\nit can carry the coordination, such as offers, approvals and results, while SSH, where it reaches, carries the data.\n\nThe operator sees this as close to a cluster: it opens much, and much can go wrong in it.\n\n## Open questions\n\n- How the SSH links are coordinated: which machine dials which, who holds which keys,\n  and what happens where one machine cannot reach another, as a work machine behind its employer's network may not be reached.\n- Whether the peer link replaces the farm's SSH pairing or builds on it,\n  and what keeps a peer's work off the host's user and root as the farm user does now.\n- What a peer may run: gate tiers alone, or runs and agents too.\n- Which code may leave a machine: code from a machine with data under other rules,\n  such as OSL46's NORCE work, must never reach a peer that lacks the approval for it.\n  The operator keeps that call for each pair of machines.\n- Today's rule is no LoomYard development on OSL46; this would change it, and that is the operator's decision.\n",
       "created": "2026-12-14T09:36:07Z",
-      "revised": "2026-12-14T11:04:38Z"
+      "revised": "2026-12-14T11:05:51Z"
     },
     {
       "id": 2809,
@@ -407,52 +407,67 @@
       ],
       "issues": [],
       "recipe": "motif",
-      "depends_on": [],
+      "depends_on": [
+        "fabric-pull-spins-after-rev-list",
+        "triage-intake-note-quiet"
+      ],
       "isolated": false,
       "brief": "Runs, halts and operator waits across the machine hubs",
       "body": "## Seen\n\nEach hub has its own view, and nothing shows every hub on a machine at once.\n`docs/research/harness-gap-survey.md` ranks this gap second, at about 600 to 1,000 lines.\n\n## Idea\n\nOne view of every hub on the machine: their running runs, their halts and what waits for the operator.\nReaching hubs on other machines, as through Slack, is out of scope: it is harder, and a later step if at all (operator, 2026-12-14).\n",
-      "status": "draft",
       "created": "2026-12-14T11:04:35Z",
-      "revised": "2026-12-14T11:04:54Z",
+      "revised": "2026-12-14T11:05:08Z",
+      "released": "2026-12-14T11:05:10Z",
       "profile": "light"
     },
     {
       "id": 2812,
-      "handle": "E5",
+      "handle": "T8",
       "slug": "machine-setup-helper",
       "title": "Help a new machine install what lym and its hubs need",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "enhancement",
         "cli",
         "tools"
       ],
       "issues": [],
-      "depends_on": [],
+      "recipe": "motif",
+      "depends_on": [
+        "tent-git-shim-broker"
+      ],
       "isolated": false,
       "brief": "Find and install missing prerequisites",
       "body": "## Seen\n\nA new machine needs the programs lym and its hubs' languages use, and nothing in lym checks or installs them.\nThe farm's setup script installs a farm machine's packages, but a hub's own machine gets no such help.\n`docs/research/harness-gap-survey.md` ranks the gap at about 300 to 500 lines.\n\n## Idea\n\nA verb that finds what a new machine lacks for lym and its hubs and helps install it, not only reports it:\nthe operator sees little use in a check alone (operator, 2026-12-14).\n",
       "created": "2026-12-14T11:04:36Z",
-      "revised": "2026-12-14T11:04:36Z"
+      "revised": "2026-12-14T11:05:38Z",
+      "released": "2026-12-14T11:05:39Z",
+      "profile": "light"
     },
     {
       "id": 2813,
-      "handle": "E6",
+      "handle": "T9",
       "slug": "dobby-recurring-tasks",
       "title": "Let the dobby file a recurring task each period",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "enhancement",
         "dobby",
         "board"
       ],
       "issues": [],
-      "depends_on": [],
+      "recipe": "darn",
+      "depends_on": [
+        "fabric-pull-spins-after-rev-list",
+        "triage-intake-note-quiet",
+        "all-hubs-view"
+      ],
       "isolated": false,
       "brief": "Support only, no recurring task filed",
       "body": "## Seen\n\nThe dobby files no task on a schedule; the board-tidy agent runs now and then, but no other upkeep recurs.\n`docs/research/harness-gap-survey.md` ranks the gap at about 400 to 600 lines.\n\n## Idea\n\nLet a hub define a recurring task that the dobby files once each period, such as weekly upkeep.\nBuild the support only: file no recurring task with it (operator, 2026-12-14).\n",
       "created": "2026-12-14T11:04:37Z",
-      "revised": "2026-12-14T11:04:37Z"
+      "revised": "2026-12-14T11:05:41Z",
+      "released": "2026-12-14T11:05:42Z",
+      "profile": "light"
     }
   ],
   "prime_owner": "neve",
