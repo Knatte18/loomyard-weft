@@ -1,34 +1,43 @@
-# Bound the C# fixture compile to one build node and workstation GC
+# Run the C# fixture compile with one build node and workstation GC
 
 `TestCSharpFixtures_CompileWithDotnet` in `cmd/lym` compiles the C# fixtures with `dotnet build`.
-On a host with many processors, the compile's processes, counted under the `cmd/lym` test binary, passed the binary's 4096 MB memory limit (`gate.memory_quit_mb`), and the binary was killed mid-run.
-The same tree passed on a host with fewer processors, so the verdict depended on the host, not on the change under test.
+On the farm, the `cmd/lym` test binary and the processes it started passed the 4096 MB memory limit
+(`gate.memory_quit_mb`) while this compile ran, and the binary was killed.
+The same tree passed with `--host local`.
+
+This change tightens the compile's settings.
+It does not fix that kill, and issue #457 stays open.
 
 ## Cause
 
-The compile left two .NET defaults that scale with the host's processor count:
+The compile is a small part of the memory the farm counted:
 
-- `dotnet build` may start one build node per processor;
-- each .NET process runs the garbage collector the runtime picks by default, whose heap settings can also follow the processor count.
+- the whole process tree held 4168–4209 MB;
+- the test binary itself held 3032–3055 MB;
+- a Go `link` process it started held 646–659 MB;
+- `dotnet` held 176 MB and `csc` 95–113 MB.
 
-Every process the compile starts counts toward the test binary's memory limit, so the compile's share grew with the host.
+On a 12-processor host, the fixture build peaks at 292–296 MB with or without the new settings.
+Under `DOTNET_PROCESSOR_COUNT=128` it peaks at 303 MB.
 
 ## Change
 
-`cmd/lym/csharpfixtures_integration_test.go`:
+In `cmd/lym/csharpfixtures_integration_test.go`:
 
-- the build runs with `-maxcpucount:1`, one build node;
-- every .NET process the test starts runs with `DOTNET_gcServer=0`, the workstation garbage collector, whose heaps do not grow with the processor count.
+- the fixture build runs with `-maxcpucount:1`, at most one build node;
+- every `dotnet` command the test starts, and its child processes, run with `DOTNET_gcServer=0`,
+  the workstation garbage collector.
 
-The fixture compile builds one small class library per fixture directory, so a single node loses no parallelism the build used.
+The test binary's own memory and the Go linker's are unaffected.
 
 ## Design decisions
 
-- The compile's memory is bounded rather than the memory limit raised: a higher limit would hide other growth in the `cmd/lym` binary and would still depend on the host.
-- No red-first test comes with the fix.
-  The excess appears only on a host with more processors than the test hosts here, so no test fails on the merge base where the tests run.
-  The changed test is the compile test itself, which keeps running the fixed build on every host.
-- No memory figures before or after are claimed: neither host's compile was measured.
+- No memory bound is claimed for either setting.
+- No test that fails without the change comes with it, because the measured peak is the same with and without the settings.
+
+## To check
+
+- No farm run with this change was measured, so expect the farm can still kill the `cmd/lym` test binary at the limit.
 
 ## Merge danger
 
