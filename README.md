@@ -31,7 +31,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T6 | **Peers approved on both sides: the peer record, offer tokens, hub peer lists and the server's per-peer policy** | [`peer-link-core`](design-peer-link-core.md)<br>[Sketch](decision-peer-link-core.md) | arras · solid | Plan-Bouncer | neve | `B [2]` | 23m<br>23m | farm, gate, cwd, process |
+| T6 | **Peers approved on both sides: the peer record, offer tokens, hub peer lists and the server's per-peer policy** | [`peer-link-core`](design-peer-link-core.md)<br>[Sketch](decision-peer-link-core.md) | arras · solid | Plan-Burler-Review | neve | `B [2]` | 23m<br>23m | farm, gate, cwd, process |
 
 ### Layer A (1)
 
@@ -78,13 +78,13 @@ Owner `neve`
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T1 | **Keep the real Claude login outside tented sessions**<br>• Adopt tenter login injection: stand-in credentials in the session, real login read by the route | [`tent-login-outside-session`](design-tent-login-outside-session.md) | darn · solid | Darn-Write | neve | `B [2]` | 2h<br>2h | fabric |
-| T4 | **Scale the orch reserve by the time left to the seven-day reset**<br>• claude.pacing.orch_reserve is a fixed percentage, so it holds an account for the orchs close to the reset, when the orchs need far less than the reserved room. | [`orch-reserve-by-time-left`](design-orch-reserve-by-time-left.md) | darn · light | Code-Burler-Review | neve | `B [2]` | 12m<br>12m | shuttle, claude |
+| T4 | **Scale the orch reserve by the time left to the seven-day reset**<br>• claude.pacing.orch_reserve is a fixed percentage, so it holds an account for the orchs close to the reset, when the orchs need far less than the reserved room. | [`orch-reserve-by-time-left`](design-orch-reserve-by-time-left.md) | darn · light | Code-Burler-Review | neve | `B [2]` | 13m<br>13m | shuttle, claude |
 
 ### Layer A (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T11 | **Retire the login-replaced death cause and the ahead-of-expiry restarts of confined sessions**<br>• Under the login-injecting agent policy no tented session holds its login read-only, so the login-replaced death never fires | [`tent-login-replaced-death-retire`](design-tent-login-replaced-death-retire.md) | darn · light | T1<br>T4 |  |  | 7m<br>6m | shuttle, claude, shed |
+| T11 | **Retire the login-replaced death cause and the ahead-of-expiry restarts of confined sessions**<br>• Under the login-injecting agent policy no tented session holds its login read-only, so the login-replaced death never fires | [`tent-login-replaced-death-retire`](design-tent-login-replaced-death-retire.md) | darn · light | T1<br>T4 |  |  | 7m<br>7m | shuttle, claude, shed |
 
 ### Layer E (1)
 
