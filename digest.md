@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T16:30:19Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T16:31:02Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## tent-login-replaced-death-retire
 
+- 12-15 16:31 run-start by ly:DOBBY: started the run's first pass
 - 12-15 16:30 run-start by ly:DOBBY: started the run's first pass
 - 12-15 15:52 board-write by ly:orch: changed T11 tent-login-replaced-death-retire: depends_on
 - 12-15 15:52 board-write by ly:orch: changed T11 tent-login-replaced-death-retire: released, status draft → none
@@ -631,9 +632,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 16:31 settle by ly:AUTONOMY: handed question #8142 on to ly:orch, because the answerer escalated: The records settle that the dev lym is to be static, but not who makes the change or whether the branch may land without it. That is a choice the record leaves open, about how the run proceeds from Describe. - The decision record's Rulings section holds two rulings on F2. Line 43 (arbiter) accepts a dynamically linked dev lym. Line 47 (parent) reads "Build the dev lym statically too outside macOS, so a dev hub's farm runs the same static server lymfarm was". - At d1e9b1e28, lymProgram (tools/deploy/main.go) still sets the static flags for the production build alone, so the parent ruling is not carried out. - _lym/landing/summary.md, under "To check by hand", says "Not done" and describes what the farm does "Until it does". It names no stage, agent or follow-up task that makes the change. - The run has no _lym/plan directory, and neither the board entry nor the decision record says whether landing waits for this change. For the orch to decide: have the change made on this branch before landing, and by whom, or land as it stands and carry the parent ruling elsewhere. The round 1 review's F2 fix (_lym/reviews/code/round-1-review.md line 17) spells out the edit: lymProgram, plus the DevLym row and doc comment of TestBuildCommand_ProductionLymLinksStatically.
 - 12-14 16:31 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-14 16:31 settle by ly:AUTONOMY: started an answerer for question #8142 from ly:lym-farm-serve:describe, because the answerer-start row gives lym the start at the run's level
-- 12-14 16:30 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-14 16:30 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-14 16:30 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 
 ## Events with no entry
 
