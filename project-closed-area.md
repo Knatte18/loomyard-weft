@@ -1,6 +1,6 @@
 # P7 Bring tenter into lym: the agents lym spawns run confined by tenter
 
-Rendered 2026-12-15 08:50 UTC; every age below is as of then.
+Rendered 2026-12-15 08:54 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 [`closed-area`](design-closed-area.md) · Age 2w · Owner `neve`
@@ -55,10 +55,10 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Tent: a Claude token refresh outside the tent ends every tented agent on that account** | [`tent-login-refresh-kills-start`](design-tent-login-refresh-kills-start.md) | darn · light | T9 |  |  | 42m<br>27m | shuttle, claude |
+| T1 | **Tent: a Claude token refresh outside the tent ends every tented agent on that account** | [`tent-login-refresh-kills-start`](design-tent-login-refresh-kills-start.md) | darn · light | T9 |  |  | 46m<br>31m | shuttle, claude |
 
 ## Research (1)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| R2 |  | **Trial agents under tenter on the sandbox hub lyt before any real hub**<br>• Step-by-step trial of agents under tenter on lyt, way out first | [`area-trial-lyt`](design-area-trial-lyt.md) |  | 8d<br>17h | shed, creel, slack, farm |
+| R2 |  | **Trial agents under tenter on the sandbox hub lyt before any real hub**<br>• Step-by-step trial of agents under tenter on lyt, way out first | [`area-trial-lyt`](design-area-trial-lyt.md) |  | 8d<br>18h | shed, creel, slack, farm |
