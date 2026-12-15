@@ -14,7 +14,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T12 | **Headroom lint charges a beam's merge task for the growth its merge of the beam's parent brings in** | [`lint-pattern-hea-followup-cc85c2`](design-lint-pattern-hea-followup-cc85c2.md) | darn · light | Record-Write | neve |  | 4m<br>4m | pattern, gate |
+| T12 | **Headroom lint charges a beam's merge task for the growth its merge of the beam's parent brings in** | [`lint-pattern-hea-followup-cc85c2`](design-lint-pattern-hea-followup-cc85c2.md) | darn · light | Drift-Baseline | neve |  | 4m<br>4m | pattern, gate |
 
 ## Layer C (1)
 
@@ -44,7 +44,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **lym reed attach --help boots the session instead of printing help** | [`reed-attach-help-boots`](design-reed-attach-help-boots.md) | darn · light | T5 |  |  | 49m<br>49m | reed |
+| T4 | **lym reed attach --help boots the session instead of printing help** | [`reed-attach-help-boots`](design-reed-attach-help-boots.md) | darn · light | T5 |  |  | 50m<br>49m | reed |
 
 ## Research (1)
 
