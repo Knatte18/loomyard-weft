@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T17:49:02Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T17:49:04Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T13 insert-card-validate-plan-clash
+
+- 12-15 17:49 board-write by ly:triage: changed T13 insert-card-validate-plan-clash: handle B4 → T13, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage 2026-12-15: single-note group for insert-card-validate-plan-clash, made a draft darn task by the create-write rule.
 
 ## T12 card-gate-names-deleted-package
 
