@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## area-trial-lyt
 
+- 12-15 16:39 settle by ly:AUTONOMY: handed question #8451 on to ly:orch, because the answerer escalated: The entry and the decision record are silent on both options. The Plan says to stop at the first red step and to try each step once, and once more after a fix lands. It does not say whether in-tent probes of steps 4 and 6 may be cut and recorded as not run. Cutting them changes the trial's coverage, which is a design choice the record leaves open. Reviving the idle glyph-closed-probe agent needs lyt:orch and a lym tender revive from the lyt worktree. That is a view and an action across runs and hubs, and the records do not grant it. The orch decides between cutting the probes and having lyt:orch revive the session.
 - 12-15 16:39 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-15 16:39 settle by ly:AUTONOMY: started an answerer for question #8451 from ly:area-trial-lyt:darn, because the answerer-start row gives lym the start at the run's level
 - 12-15 16:09 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8438 to ly:area-trial-lyt:darn, because the orch answered the forward of the question
