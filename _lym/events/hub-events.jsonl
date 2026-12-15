@@ -7758,3 +7758,4 @@
 {"time":"2026-12-15T17:27:28.917738618Z","id":"d618f406d9a87dcb","machine":"neve","actor":"ly:orch","handle":"B1","slug":"tent-rm-guard-bad-interpreter","kind":"board-write","what":"created B1 tent-rm-guard-bad-interpreter (note)","why":""}
 {"time":"2026-12-15T17:27:35.456974057Z","id":"66acb461e6a45769","machine":"neve","actor":"ly:orch","handle":"B3","slug":"reed-attach-help-boots","kind":"board-write","what":"created B3 reed-attach-help-boots (note)","why":""}
 {"time":"2026-12-15T17:27:39.428902032Z","id":"f938bae33453fc08","machine":"neve","actor":"ly:orch","handle":"F2","slug":"area-trial-lyt-decisions","kind":"board-write","what":"removed F2 area-trial-lyt-decisions","why":""}
+{"time":"2026-12-15T17:27:41.990666377Z","id":"fb41ffbe6d06a9d6","machine":"neve","actor":"ly:orch","handle":"E4","slug":"loomyard-tenter-grants-lyt","kind":"board-write","what":"changed E4 loomyard-tenter-grants-lyt: depends_on","why":""}
