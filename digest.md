@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T11:07:38Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T11:07:41Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## R2 area-trial-lyt
+## T3 area-trial-lyt
 
+- 12-15 11:07 board-write by ly:orch: changed T3 area-trial-lyt: handle R2 → T3, kind note → task, status none → draft
 - 12-15 11:07 board-write by ly:orch: changed R2 area-trial-lyt: body
 - 12-15 10:52 board-write by ly:orch: changed R2 area-trial-lyt: body
 - 12-14 13:58 board-write by ly:orch: changed R2 area-trial-lyt: depends_on
