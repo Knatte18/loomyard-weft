@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T07:08:34Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T07:08:46Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## tent-records-git-via-broker
+
+- 12-15 07:08 run-start by ly:DOBBY: started the run's first pass
+- 12-14 19:53 board-write by ly:orch: changed T2 tent-records-git-via-broker: profile solid → light
+- 12-14 18:26 board-write by ly:orch: changed T2 tent-records-git-via-broker: released, status draft → none
+- 12-14 18:26 board-write by ly:orch: changed T2 tent-records-git-via-broker: depends_on
+- 12-14 18:26 board-write by ly:orch: changed T2 tent-records-git-via-broker: profile none → solid, recipe none → darn
+- 12-14 18:26 board-write by ly:orch: changed T2 tent-records-git-via-broker: handle F1 → T2, kind note → task, status none → draft
+- 12-14 12:01 board-write by ly:orch: changed F1 tent-records-git-via-broker: depends_on
 
 ## tenting-na-without-landlock
 
@@ -133,15 +143,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 19:59 board-write by ly:orch: changed T4 raddle-arras-only-when-needed: body, title
 - 12-14 19:58 board-write by ly:triage: changed T4 raddle-arras-only-when-needed: handle E2 → T4, kind note → task, labels, profile none → light, recipe none → darn, status none → draft, because Triage of E2: a group of one note becomes a draft darn task with profile light; profiles label added since the arras default profile changes.
 - 12-14 19:58 board-write by ly:orch: created E2 raddle-arras-only-when-needed (note)
-
-## T2 tent-records-git-via-broker
-
-- 12-14 19:53 board-write by ly:orch: changed T2 tent-records-git-via-broker: profile solid → light
-- 12-14 18:26 board-write by ly:orch: changed T2 tent-records-git-via-broker: released, status draft → none
-- 12-14 18:26 board-write by ly:orch: changed T2 tent-records-git-via-broker: depends_on
-- 12-14 18:26 board-write by ly:orch: changed T2 tent-records-git-via-broker: profile none → solid, recipe none → darn
-- 12-14 18:26 board-write by ly:orch: changed T2 tent-records-git-via-broker: handle F1 → T2, kind note → task, status none → draft
-- 12-14 12:01 board-write by ly:orch: changed F1 tent-records-git-via-broker: depends_on
 
 ## U1 release-trust-hand-steps
 
