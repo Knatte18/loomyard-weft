@@ -1,11 +1,11 @@
 {
-  "current_producer": "Record-Write",
+  "current_producer": "Drift-Baseline",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Record-Write",
-    "last": "Preflight → done",
+    "now": "Drift-Baseline",
+    "last": "Record-Write → done",
     "wait": ""
   },
   "history": [
@@ -15,6 +15,13 @@
       "output": "",
       "at": "2026-12-15T10:19:46Z",
       "started_at": "2026-12-15T10:19:45Z"
+    },
+    {
+      "producer": "Record-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/farm-pair-per-ma-followup-3ff309/_lym/discussion/decision-record.md",
+      "at": "2026-12-15T10:19:47Z",
+      "started_at": "2026-12-15T10:19:47Z"
     }
   ],
   "product": {
