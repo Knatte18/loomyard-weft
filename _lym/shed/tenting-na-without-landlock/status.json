@@ -1,12 +1,12 @@
 {
   "current_producer": "Run-Shed",
-  "state": "running",
-  "error": "",
+  "state": "failed",
+  "error": "battencli: cannot resume \"tenting-na-without-landlock\": branch main is dirty against origin; commit or restore the uncommitted paths (README.md board-data.js board.json design-hub-view-board-cost.md design-tenting-na-without-landlock.md project-closed-area.md project-root.md) with `git commit` or `git checkout -- \u003cpath\u003e` in /home/knatte/Code/loomyard-LYMHUB/_bolt; then re-run lym batten run tenting-na-without-landlock",
   "pause_requested": false,
   "activity": {
     "now": "Run-Shed",
     "last": "Open-IDE → skipped",
-    "wait": ""
+    "wait": "battencli: cannot resume \"tenting-na-without-landlock\": branch main is dirty against origin; commit or restore the uncommitted paths (README.md board-data.js board.json design-hub-view-board-cost.md design-tenting-na-without-landlock.md project-closed-area.md project-root.md) with `git commit` or `git checkout -- \u003cpath\u003e` in /home/knatte/Code/loomyard-LYMHUB/_bolt; then re-run lym batten run tenting-na-without-landlock"
   },
   "history": [
     {
