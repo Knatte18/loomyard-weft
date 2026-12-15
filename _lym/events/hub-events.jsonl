@@ -7529,3 +7529,4 @@
 {"time":"2026-12-15T13:53:39.348885239Z","id":"233ce0e45b54daf5","machine":"neve","actor":"ly:AUTONOMY","slug":"area-trial-lyt","kind":"settle","what":"mailed ly:orch the run-post item with its orch instruction","why":"the orch verdict of the item's row","class":"lym-settle"}
 {"time":"2026-12-15T13:53:49.18673477Z","id":"b4453f78716f9fd2","machine":"neve","actor":"ly:orch","kind":"config-change","what":"darn.writer_timeout_min changed in the local layer; its value is not recorded","why":""}
 {"time":"2026-12-15T14:04:24.766491724Z","id":"0a947b044d37347b","machine":"neve","actor":"ly:orch","handle":"F4","slug":"lym-peer-mesh","kind":"board-write","what":"changed F4 lym-peer-mesh: body","why":""}
+{"time":"2026-12-15T14:08:36.254641374Z","id":"4a5e3ffea404f622","machine":"neve","actor":"go-rule","slug":"area-trial-lyt","kind":"settle","what":"driver hand-over at blocked of Darn-Write: handed over to a fresh driver","why":""}

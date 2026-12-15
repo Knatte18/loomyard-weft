@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T14:04:24Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T14:08:36Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## F4 lym-peer-mesh
@@ -526,9 +526,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 15:49 landing by ly:DOBBY: cmd-lym-tier1-memory: landed as 139d6325b6fa
 - 12-14 15:49 board-write by operator: removed T19 cmd-lym-tier1-memory
 - 12-14 15:14 run-start by ly:DOBBY: started the run's first pass
-- 12-14 14:06 board-write by ly:orch: changed T19 cmd-lym-tier1-memory: released, status draft → none
-- 12-14 14:06 board-write by ly:orch: changed T19 cmd-lym-tier1-memory: depends_on
-- 12-14 14:06 board-write by ly:orch: renamed farm-tier1-cmd-l-followup-4d1253 to cmd-lym-tier1-memory
 
 ## kwinplace-untiled-window-covers
 
@@ -595,9 +592,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 14:11 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-14 14:11 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
 - 12-14 14:10 settle by arbiter: circling continue: Code-Bouncer round 2, its segment's extra round past the hard cap granted, because Arbiter grants the segment's extra round: round 2's review (15:06) predates fixer commit 08b36acaa (15:08), which adds the Root-Cause trailer ruling arbiter-r1-4d1253 asks for, so F1 looks one review round short of closing. Ruling on F1: 08b36acaa's trailer meets arbiter-r1-4d1253; its wording, lym.test plus the Go link process as about 3.7 GB of the 4168-4209 MB tree that passed 4096 MB, is the correct reading of the ruling, since the two figures sum to 3678-3714 MB and do not pass 4096 MB by themselves; no further fixer work on F1.
-- 12-14 14:05 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-14 14:05 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-14 14:05 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F1: keep the two compile settings the record decision prescribes, accept that they do not bring the farm's cmd/lym tree under 4096 MB, and file the cause the kill lines name (lym.test itself at about 3 GB plus a Go link process) as a follow-up for raising gate.memory_quit_mb for cmd/lym or bounding that test memory; the fixer's one remaining F1 work is a new commit whose Root-Cause trailer names that cause in place of cf9a7794's processor-count claim.
 
 ## creel-smoke-load-timeouts
 
@@ -650,11 +644,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 14:10 settle by ly:AUTONOMY: handed question #8080 on to ly:orch, because the answerer escalated: The run's records do not answer this. The board entry (dobby-recurring-tasks) and decision-record.md say nothing about failing or load-dependent gate tests, re-running the landing gate unchanged, or creel's socket wait or join cap. The record's Scope, Decisions and Constraints sections are empty, and the run has no plan directory. Option (b) would widen the run's scope past the entry's idea, which is recurring-task support only. Judging (a) means deciding to re-run a failed landing gate and filing a separate creel smoke-test task, which the record leaves open and which needs a view beyond this run (gate load on the machine). Seen here, for the orch: `git diff --stat d9c0253a0~1...ba68af938` lists no creel, shuttle or tent path, which matches the fixer's account of the branch. The fixer's test results and timings were not re-checked. The fixer recommends (a): end with verdict fixed and no commit so the landing re-runs, and file a separate task.
 - 12-14 14:10 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-14 14:09 settle by ly:AUTONOMY: started an answerer for question #8080 from ly:dobby-recurring-tasks:fixer, because the answerer-start row gives lym the start at the run's level
-
-## T19 farm-tier1-cmd-l-followup-4d1253
-
-- 12-14 14:06 board-write by ly:triage: changed T19 farm-tier1-cmd-l-followup-4d1253: body, handle E2 → T19, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: note E2 (farm-tier1-cmd-l-followup-4d1253) as a group of one note becomes a draft darn task, profile light
-- 12-14 14:05 board-write by operator: created E2 farm-tier1-cmd-l-followup-4d1253 (note)
 
 ## Events with no entry
 
@@ -743,6 +732,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 14:19 board-write by operator: changed T14 dependency-await-board-lock: depends_on; removed T9 dobby-recurring-tasks
 - 12-14 14:10 settle by ly:triage: the triage agent settled its line: tasks made: `creel-smoke-load-timeouts` (`creel-smoke-load-timeouts`); notes skipped: none; notes waiting: none; notes gone: none, because B1 creel-smoke-load-timeouts is a single bug note on the creel smoke tests, so it became a draft darn task of its own with profile light, with no dependency set and nothing released.
 - 12-14 14:10 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
-- 12-14 14:06 settle by ly:triage: the triage agent settled its line: tasks made: `farm-tier1-cmd-l-followup-4d1253` (`farm-tier1-cmd-l-followup-4d1253`); notes skipped: none; notes waiting: none; notes gone: none, because Note E2 was a group of one, so it became a draft darn task, profile light, scoped to the test-side fix; raising gate.memory_quit_mb is left to the operator or orch.
-- 12-14 14:06 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 
