@@ -2,8 +2,6 @@
 
 `tent-login-replaced-death-retire` · Task · enhancement, shuttle, claude, shed
 
-Depends on: [`tent-login-outside-session`](design-tent-login-outside-session.md)
-
 Since tent-login-outside-session, a confined Claude session runs on a config dir with a stand-in login, and tenter reads the real login at each request.
 The shipped agent policy no longer holds any login file read-only, and lym refuses a policy that declares account_dir without login_file.
 So tenter never ends a session over a renewed login, and these paths are left with nothing to act on:
