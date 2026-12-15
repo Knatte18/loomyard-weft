@@ -62,7 +62,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T5 | **Build the dev lym statically outside macOS**<br>• A dev hub sends its dynamically linked dev lym to the farm, which may lack its C library | [`dev-lym-static-farm`](design-dev-lym-static-farm.md) | darn · light | Code-Bouncer | neve | `B [2]` | 14h<br>14h | deploy, farm |
+| T5 | **Build the dev lym statically outside macOS**<br>• A dev hub sends its dynamically linked dev lym to the farm, which may lack its C library | [`dev-lym-static-farm`](design-dev-lym-static-farm.md) | darn · light | Describe | neve | `B [2]` | 14h<br>14h | deploy, farm |
 | T18 | **Hub view Board and Cost layouts, retiring the board server** | [`hub-view-board-cost`](design-hub-view-board-cost.md)<br>[Sketch](decision-hub-view-board-cost.md) | arras · light | Plan-Burler-Review | neve | `B [2]` | 17h<br>17h | board, report, process, config, docs, pattern |
 
 ### Layer A (4)
@@ -84,21 +84,21 @@ Owner `neve`
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| B1 |  | **Hub view: gate panel lists every gate run of every hub for 24 hours** | [`hub-view-gate-list-too-long`](design-hub-view-gate-list-too-long.md) | T18 |  | 4m<br>4m | gate |
-| B2 |  | **Hub view: farm panel says unpaired for a hub whose machine is paired with another hub** | [`hub-view-farm-unpaired-per-hub`](design-hub-view-farm-unpaired-per-hub.md) | T18 |  | 4m<br>4m | farm |
-| B3 |  | **Hub view: an idle prime session counts as an ask in the inbox** | [`hub-view-idle-orch-as-ask`](design-hub-view-idle-orch-as-ask.md) | T18 |  | 4m<br>4m | shuttle |
+| B1 |  | **Hub view: gate panel lists every gate run of every hub for 24 hours** | [`hub-view-gate-list-too-long`](design-hub-view-gate-list-too-long.md) | T18 |  | 5m<br>5m | gate |
+| B2 |  | **Hub view: farm panel says unpaired for a hub whose machine is paired with another hub** | [`hub-view-farm-unpaired-per-hub`](design-hub-view-farm-unpaired-per-hub.md) | T18 |  | 5m<br>5m | farm |
+| B3 |  | **Hub view: an idle prime session counts as an ask in the inbox** | [`hub-view-idle-orch-as-ask`](design-hub-view-idle-orch-as-ask.md) | T18 |  | 5m<br>5m | shuttle |
 | B4 |  | **Hub view: says farm down when only the hub's listener is not running** | [`hub-view-farm-down-listener-idle`](design-hub-view-farm-down-listener-idle.md) | T18 |  | 4m<br>4m | farm |
 
 ### Enhancements (3)
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| E2 |  | **Tent: Bolt board commits and records pulls through the broker** | [`tent-bolt-git-via-broker`](design-tent-bolt-git-via-broker.md) | T2<br>T7 |  | 2m<br>1m | fabric, board |
-| E3 |  | **Tent: drop the Bolt git write grants once every records write goes through the broker** | [`tent-drop-bolt-git-grants`](design-tent-drop-bolt-git-grants.md) | E2 |  | 2m<br>2m | fabric |
+| E2 |  | **Tent: Bolt board commits and records pulls through the broker** | [`tent-bolt-git-via-broker`](design-tent-bolt-git-via-broker.md) | T2<br>T7 |  | 3m<br>1m | fabric, board |
+| E3 |  | **Tent: drop the Bolt git write grants once every records write goes through the broker** | [`tent-drop-bolt-git-grants`](design-tent-drop-bolt-git-grants.md) | E2 |  | 3m<br>3m | fabric |
 | E4 |  | **Grant loomyard tented agents its sandbox hubs** | [`loomyard-tenter-grants-lyt`](design-loomyard-tenter-grants-lyt.md) | R2 |  | 1d<br>1d | shuttle |
 
 ### Features (1)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| F4 |  | **Let approved lym machines trade work, the gate farm among it**<br>• Every machine lym runs on can serve as a peer farm for machines it has approved, within limits it sets | [`lym-peer-mesh`](design-lym-peer-mesh.md) |  | 21h<br>7m | farm, creel |
+| F4 |  | **Let approved lym machines trade work, the gate farm among it**<br>• Every machine lym runs on can serve as a peer farm for machines it has approved, within limits it sets | [`lym-peer-mesh`](design-lym-peer-mesh.md) |  | 21h<br>8m | farm, creel |
