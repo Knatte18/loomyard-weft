@@ -1,0 +1,21 @@
+status: OK
+head_sha: 9420f050364146a8b7d6c797cb65a2154b42b245
+journal: |
+  Card 3: the Board panel, its file route and layout live in internal/hubview/boardpanel.go and templates/board.html.
+  Hub.OpenBoard is set by viewcli's boardOf (internal/viewcli/board.go) in listHubs and readHub.
+  panelLink and linkPanel are the shared way to swap one panel alone; cards 4, 12 and 13 can reuse them.
+  The template parser of the toolchain refuses {{with}}..{{else if}}, so nest an {{if}} in the {{else}}.
+  The Board layout is the third shipped layout, after Now and Runs.
+reads:
+  - path: internal/hubview/pages.go
+    holds: "filterURL, layoutPageURL, servePanel and the frame's tile URL that linkPanel mirrors"
+  - path: internal/hubview/runspanel.go
+    holds: "runsPageURL, hasRunsLayout and parseStamp, which the Board panel's run link and ages use"
+  - path: internal/hubview/runrecords.go
+    lines: 60-72, 148-199
+    holds: "recordPage and serveRecord, the model for serveBoardFile"
+  - path: internal/boardserve/server.go
+    lines: 258-295
+    holds: "namesFile and the file route the Board panel's route carries over"
+  - path: internal/testkit/boardkit/boardkit.go
+    holds: "HubWithBoardConfig and WriteBoard, which build a real board in a temp hub for a tier0 test"

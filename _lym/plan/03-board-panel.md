@@ -1,25 +1,25 @@
 # Card 3 — board-panel
 
 **Create:**
-- `plan:internal/hubview#boardPanelName` -> `const boardPanelName = "board"`
-- `plan:internal/hubview#boardOpenParam` -> `const boardOpenParam = "board-open"`
-- `plan:internal/hubview#boardFoldParam` -> `const boardFoldParam = "board-fold"`
-- `plan:internal/hubview#boardPanel` -> `type boardPanel struct`
-- `plan:internal/hubview#boardPanel.Smallest` -> `func (boardPanel) Smallest() Size`
-- `plan:internal/hubview#boardPanel.Render` -> `func (boardPanel) Render(w io.Writer, request PanelRequest) error`
-- `plan:internal/hubview#boardPage` -> `type boardPage struct`
-- `plan:internal/hubview#boardProject` -> `type boardProject struct`
-- `plan:internal/hubview#boardSection` -> `type boardSection struct`
-- `plan:internal/hubview#boardRow` -> `type boardRow struct`
-- `plan:internal/hubview#boardProjects` -> `func boardProjects(request PanelRequest, view boardengine.BoardView, compact bool) ([]boardProject, error)`
-- `plan:internal/hubview#panelLink` -> `type panelLink struct`
-- `plan:internal/hubview#linkPanel` -> `func linkPanel(request PanelRequest, name string, set map[string]string) panelLink`
-- `plan:internal/hubview#toggled` -> `func toggled(list, value string) string`
-- `plan:internal/hubview#boardFileURL` -> `func boardFileURL(shortname, name string) string`
-- `plan:internal/hubview#namesFile` -> `func namesFile(view boardengine.BoardView, name string) bool`
-- `plan:internal/hubview#Server.serveBoardFile` -> `func (s *Server) serveBoardFile(w http.ResponseWriter, r *http.Request)`
-- `plan:internal/hubview#Hub.board` -> `func (h Hub) board() (*boardengine.Board, boardengine.BoardView, error)`
-- `plan:internal/viewcli#boardOf` -> `func boardOf(prime *lymcwd.Location) func() (*boardengine.Board, error)`
+- `internal/hubview#boardPanelName`
+- `internal/hubview#boardOpenParam`
+- `internal/hubview#boardFoldParam`
+- `internal/hubview#boardPanel`
+- `internal/hubview#boardPanel.Smallest`
+- `internal/hubview#boardPanel.Render`
+- `internal/hubview#boardPage`
+- `internal/hubview#boardProject`
+- `internal/hubview#boardSection`
+- `internal/hubview#boardRow`
+- `internal/hubview#boardProjects`
+- `internal/hubview#panelLink`
+- `internal/hubview#linkPanel`
+- `internal/hubview#toggled`
+- `internal/hubview#boardFileURL`
+- `internal/hubview#namesFile`
+- `internal/hubview#Server.serveBoardFile`
+- `internal/hubview#Hub.board`
+- `internal/viewcli#boardOf`
 - `internal/hubview/templates/board.html`
 - `internal/hubview/board_test.go`
 

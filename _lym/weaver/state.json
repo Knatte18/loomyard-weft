@@ -1,12 +1,12 @@
 {
   "runGuid": "7df9569aa66d746231d1683ed0ce28f4",
   "planRecordsCommit": "eaed948a3301e6032304aa8a8df30a609c4c37f4",
-  "planFingerprint": "82d9f569effa217df23fd2113b846f04c56a676d68f7d71c834519936cdc49e0",
+  "planFingerprint": "762914c2a987a700dff1ac3cf694c0003ec8cac9bbfe5049ea196dc6e369ef7c",
   "planFileHashes": {
     "00-overview.md": "aa78036067b13e890d921cffaf0014c955d61b0a4fc53b39f910ec59482dc446",
     "01-board-view-fields.md": "1e40f13b6645cf461e1cce3a9713aee03d206a40ca81ab47d6f5cb4511e15343",
     "02-hub-board-config.md": "444262c81b995cc20d3e6bf71434f1accd76ea90493507d625be89b16c30104b",
-    "03-board-panel.md": "9dbfd16182f407dc62ca3e4448b72fd78aa8db287d1fee7972b7136e20f596d7",
+    "03-board-panel.md": "b40717323885c99557d23d462c9039e1a9004e6c8053865102d522f7e2be3e15",
     "04-board-writes.md": "6959614cb3c85d9918b678b3d7c6587a2e217a6267e83f16db80b3643336ba30",
     "05-open-at-a-layout.md": "56a714966238e233b5ecebef5f2bc8df5bd6dc7a1e473b787ffbdc2b55e6cbc5",
     "06-retire-board-server.md": "25f3b721f1e18f92e0807cd768de15bbf0026d797c326dbb765b8716257521a2",
@@ -284,7 +284,7 @@
         "06-retire-board-server"
       ],
       "profile": "dag",
-      "estimate": 373630,
+      "estimate": 373642,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -300,14 +300,14 @@
         },
         "position": 6,
         "startup": 78600,
-        "read_union": 118264,
+        "read_union": 118276,
         "cards": [
           {
             "card": 6,
             "card_text": 1644,
             "reads": {
               "file:docs/hub-view.md": 3744,
-              "file:docs/overview.md": 34500,
+              "file:docs/overview.md": 34512,
               "file:internal/boardcli/doc.go": 1452,
               "file:internal/boardcli/open_test.go": 4128,
               "file:internal/boardcli/opener_linux.go": 216,
@@ -532,7 +532,7 @@
         "14-spec-and-study"
       ],
       "profile": "dag",
-      "estimate": 156348,
+      "estimate": 156360,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -548,14 +548,14 @@
         },
         "position": 10,
         "startup": 78600,
-        "read_union": 62448,
+        "read_union": 62460,
         "cards": [
           {
             "card": 14,
             "card_text": 396,
             "reads": {
               "file:docs/design/gui/spec.md": 2844,
-              "file:docs/overview.md": 34500,
+              "file:docs/overview.md": 34512,
               "file:docs/research/README.md": 8052,
               "file:docs/research/gui-contents-research.md": 4656,
               "package:docs": 2000,
@@ -639,6 +639,33 @@
       "cardShas": [
         "d5cf15bf9aadae63b203955c43fc3f389a487eb9"
       ]
+    },
+    "3": {
+      "slug": "board-panel",
+      "cards": [
+        "03-board-panel"
+      ],
+      "cardHashes": {
+        "03-board-panel": "b40717323885c99557d23d462c9039e1a9004e6c8053865102d522f7e2be3e15"
+      },
+      "startSha": "d5cf15bf9aadae63b203955c43fc3f389a487eb9",
+      "kind": "strand",
+      "spawnedAt": "2026-12-15T07:33:55Z",
+      "begunAt": "2026-12-15T07:33:55Z",
+      "endedAt": "2026-12-15T07:41:16Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "03-board-panel",
+        "status": "done",
+        "head_sha": "9420f050364146a8b7d6c797cb65a2154b42b245",
+        "deviations": [
+          "internal/hubview/boardpanel.go"
+        ]
+      },
+      "cardShas": [
+        "9420f050364146a8b7d6c797cb65a2154b42b245"
+      ]
     }
   },
   "attempts": [
@@ -661,11 +688,22 @@
       "strandName": "ly:hub-view-board-cost:weaver",
       "outcome": "done",
       "beganAt": "2026-12-15T07:31:39Z"
+    },
+    {
+      "batch": 3,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/hub-view-board-cost/_lym/weaver/reports/03-board-panel-a1.yaml",
+      "strandGuid": "ca04dffe7beed08bc4f92673b07b460f",
+      "strandName": "ly:hub-view-board-cost:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-15T07:33:55Z"
     }
   ],
   "batchEnds": {
     "1": "5beb2b1300a3984f5b91e095e90109813583f6f9",
-    "2": "d5cf15bf9aadae63b203955c43fc3f389a487eb9"
+    "2": "d5cf15bf9aadae63b203955c43fc3f389a487eb9",
+    "3": "9420f050364146a8b7d6c797cb65a2154b42b245"
   },
-  "lastEnd": "d5cf15bf9aadae63b203955c43fc3f389a487eb9"
+  "lastEnd": "9420f050364146a8b7d6c797cb65a2154b42b245"
 }

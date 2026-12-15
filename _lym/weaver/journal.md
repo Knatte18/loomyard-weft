@@ -24,3 +24,18 @@ Config applies ApplySkipEnv and sets no strand name; callers set it.
 
 Reads:
 - `internal/boardcli/cli.go` lines 153-206: PersistentPreRunE, where the config load and seam calls were replaced
+
+## Batch 03-board-panel, attempt 1
+
+Card 3: the Board panel, its file route and layout live in internal/hubview/boardpanel.go and templates/board.html.
+Hub.OpenBoard is set by viewcli's boardOf (internal/viewcli/board.go) in listHubs and readHub.
+panelLink and linkPanel are the shared way to swap one panel alone; cards 4, 12 and 13 can reuse them.
+The template parser of the toolchain refuses {{with}}..{{else if}}, so nest an {{if}} in the {{else}}.
+The Board layout is the third shipped layout, after Now and Runs.
+
+Reads:
+- `internal/hubview/pages.go`: filterURL, layoutPageURL, servePanel and the frame's tile URL that linkPanel mirrors
+- `internal/hubview/runspanel.go`: runsPageURL, hasRunsLayout and parseStamp, which the Board panel's run link and ages use
+- `internal/hubview/runrecords.go` lines 60-72, 148-199: recordPage and serveRecord, the model for serveBoardFile
+- `internal/boardserve/server.go` lines 258-295: namesFile and the file route the Board panel's route carries over
+- `internal/testkit/boardkit/boardkit.go`: HubWithBoardConfig and WriteBoard, which build a real board in a temp hub for a tier0 test
