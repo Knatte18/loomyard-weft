@@ -436,6 +436,28 @@
       "body": "## Seen\n\nIn the lyt sandbox trial `area-trial-lyt` (report `docs/research/area-trial-lyt.md`, step 3),\na tented agent ran `lym gate test --gate darn-write ./services/api` once, and the gate refused before any test started.\nThe refusal said the start is nested in another tenter start,\nand that the `account` grant covers a token file of the trusted route `anthropic`, `.credentials.json`, with write,\nso lym runs no code of the worktree under it.\nNo local gate tier has yet been seen running tests under the tent policy.\n\n## Idea\n\nA gate tier a tented agent starts runs the worktree's code under a policy without the agent's `account` write grant,\nso tenter's guard against worktree code beside a writable token file holds and the tier still runs.\nThe run finds whether the fix lies in how lym nests the gate's tenter start or in the grants the agent fixture gives.\n",
       "created": "2026-12-15T17:23:24Z",
       "revised": "2026-12-15T17:23:24Z"
+    },
+    {
+      "id": 2887,
+      "handle": "R1",
+      "slug": "area-trial-lyt-steps-4-7",
+      "title": "Second lyt trial: steps 4 to 7 of the tenter area trial",
+      "kind": "note",
+      "labels": [
+        "research",
+        "shuttle",
+        "gate"
+      ],
+      "issues": [],
+      "depends_on": [
+        "area-trial-lyt",
+        "tent-gate-refused-account-grant"
+      ],
+      "isolated": false,
+      "brief": "",
+      "body": "## Seen\n\nThe lyt sandbox trial `area-trial-lyt` stopped at its red step 3, by its plan's stop rule.\nIts steps 4 to 7 are recorded as not run in `docs/research/area-trial-lyt.md`.\n\n## Idea\n\nOnce a tented agent's local gate tier runs, run steps 4 to 7 of that trial's plan as a second trial on the lyt sandbox hub,\nunder the same caps and rules as the first, and record each step's result in a report of its own.\n",
+      "created": "2026-12-15T17:23:26Z",
+      "revised": "2026-12-15T17:23:26Z"
     }
   ],
   "prime_owner": "neve",
