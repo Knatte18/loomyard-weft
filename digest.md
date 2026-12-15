@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T14:47:11Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T14:47:13Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T5 darn-live-session-read-dead
+
+- 12-15 14:47 board-write by ly:triage: changed T5 darn-live-session-read-dead: handle B2 → T5, kind note → task, profile none → light, recipe none → darn, status none → draft, because B2 alone in its group (tender liveness read); group-of-one rule makes it a draft darn task.
 
 ## T2 creel-inject-external-no-stamp
 
