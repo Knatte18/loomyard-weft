@@ -1,12 +1,12 @@
-<!-- lym-stencil: sha256=a09d882aeeef4f7c5b62ff49d5fb612453844f48a4931a427a9f65b3daa78898 build=92a35f33aeae249de04434bdb9407a8a99f1601c time=2026-12-05T21:09:27Z -->
+<!-- lym-stencil: sha256=5320a62d34752951f9798fa0edb61ac774c4576e341630e131685175bf888edb build=4b49c98d3805ddbcb8954eb339aafe006e820f6a time=2026-12-15T11:31:45Z -->
 
 # Landing fixer report spec — what the merge fixer writes when a turn ends
 
-> **Status: Contract — pinned.** This doc pins the merge fixer's report format: what the fixer session writes at the end of a turn, and what Parent-Align and Finalize read from it.
+> **Status: Contract — pinned.** This doc pins the merge fixer's report format: what the fixer session writes at the end of a turn, and what Finalize reads from it.
 
 ## What it is
 
-The merge fixer is the one session Parent-Align and Finalize spawn to fix a merge or test failure inside their row.
+The merge fixer is the one session Finalize spawns to fix a merge or test failure inside its row.
 It ends each turn by writing one report, a markdown file at the path its prompt names,
 and the row reads that report to decide whether the run goes on or halts.
 
@@ -15,12 +15,10 @@ and the row reads that report to decide whether the run goes on or halts.
 The first line is the verdict, exactly `verdict: fixed` or `verdict: escalate`.
 Sections follow, each opened by its own `## ` heading, in this order:
 
-- `## Parent changes` — one bullet per parent change the fixer judged against the decision record;
-  each carries the fixer's finding on that change.
-  The section is empty in `finalize` mode, where the fixer judges no parent change.
+- `## Parent changes` — stays empty, since the `finalize`-mode fixer judges no parent change.
 - `## Fixes` — one bullet per commit the fixer made, naming the commit and what it fixed.
 - `## Conflict` — written for `escalate` only:
-  the parent change and the decision of the record they conflict over, in prose.
+  the decision the fix needs and the decision record does not make, in prose.
 
 A bullet is a line opening with `- `.
 An empty section is its heading with no bullet under it.
@@ -28,7 +26,7 @@ An empty section is its heading with no bullet under it.
 ## Verdicts
 
 - `fixed` — the fixer made every change the failure needed, and the row goes on to re-check.
-- `escalate` — a parent change conflicts with a decision of the record, which the fixer does not settle;
+- `escalate` — the failure's fix needs a decision the decision record does not make, which the fixer does not settle;
   the row halts with the `## Conflict` text:
   to the arbiter first on a tapestry, arras, darn or sampler run, and to the orch on a pawl run.
   An `escalate` report with no `## Conflict` section is invalid.
