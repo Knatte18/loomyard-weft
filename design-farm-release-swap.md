@@ -1,6 +1,6 @@
 # Let the farm pin a release key and swap its server only to a verified, newer release
 
-`farm-release-swap` · Task · feature, farm, gate, docs, heddle, pattern · running · Code-Bouncer
+`farm-release-swap` · Task · feature, farm, gate, docs, heddle, pattern · running · Describe
 
 Decision record: [Sketch](decision-farm-release-swap.md)
 
