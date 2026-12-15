@@ -67,7 +67,7 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | **Trial agents under tenter on the sandbox hub lyt before any real hub**<br>• Step-by-step trial of agents under tenter on lyt, way out first | [`area-trial-lyt`](design-area-trial-lyt.md) | darn · driver | Drift-Verify | neve | `B [2]` | 9d<br>6h | shed, creel, slack, farm |
+| T3 | **Trial agents under tenter on the sandbox hub lyt before any real hub**<br>• Step-by-step trial of agents under tenter on lyt, way out first | [`area-trial-lyt`](design-area-trial-lyt.md) | darn · driver | Code-Bouncer | neve | `B [2]` | 9d<br>6h | shed, creel, slack, farm |
 
 ## [P0 Root: entries under no project](project-root.md) (8)
 
