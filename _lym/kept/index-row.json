@@ -1,0 +1,18 @@
+{
+  "slug": "farm-release-swap",
+  "handle": "T10",
+  "title": "Let the farm pin a release key and swap its server only to a verified, newer release",
+  "recipe": "arras",
+  "parent_branch": "main",
+  "landing_commit": "13b212e4515e8c4df121522b96b4a4fa5084d7a0",
+  "landing_time": "2026-12-15T07:04:36Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
