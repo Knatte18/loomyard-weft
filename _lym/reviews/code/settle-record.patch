@@ -1,0 +1,964 @@
+diff --git a/cmd/lym/filelength_test.go b/cmd/lym/filelength_test.go
+index 913b0c4dd..36dbb4145 100644
+--- a/cmd/lym/filelength_test.go
++++ b/cmd/lym/filelength_test.go
+@@ -44,7 +44,7 @@ var fileLengthRatchet = map[string]int{
+ 	"internal/loomcli/landingdeps.go":         1254,
+ 	"internal/loomcli/wiring.go":              1661,
+ 	"internal/orchcli/start.go":               1040,
+-	"internal/orchengine/watcher.go":          1213,
++	"internal/orchengine/watcher.go":          1153,
+ 	"internal/planparser/validate.go":         1425,
+ 	"internal/reedengine/lifecycle.go":        1063,
+ 	"internal/shedadapters/bouncer.go":        2381,
+diff --git a/contracts/orchrole/orch-role.md b/contracts/orchrole/orch-role.md
+index 5422c91d1..a815f851a 100644
+--- a/contracts/orchrole/orch-role.md
++++ b/contracts/orchrole/orch-role.md
+@@ -22,7 +22,8 @@ You read and release only the board entries whose `parent_beam` is your own work
+ `root` for the prime's orch, its beam for a beam's orch.
+ You start runs only in this hub; setting up another hub or writing its board is the `other-hub` row's.
+ When a message asks for the orch note, write it to the path the message names, following the template it names, then end your turn.
+-A soft request may be declined with `defer`, as the message says.
++A soft request may be declined with `defer`, as the message says;
++a `defer` of any other request is refused by mail, and the note is still due.
+ 
+ `lym help index` lists every `lym` command open to you, and you use no other;
+ `lym <command> --help` gives the details of one.
+diff --git a/contracts/stencils/orch/orch-template-defer-refused.md b/contracts/stencils/orch/orch-template-defer-refused.md
+new file mode 100644
+index 000000000..f92e709d3
+--- /dev/null
++++ b/contracts/stencils/orch/orch-template-defer-refused.md
+@@ -0,0 +1,7 @@
++<!-- This is the refusal `lym orch` posts as creel mail when the orchestrator session answers `defer` to a note request that cannot be declined.
++     RenderDeferRefusal (internal/orchengine/prompt.go) renders it.
++     Its markers are {{.handoff_path}}, the file the session writes its orch note to,
++     and {{.note_template_path}}, the template the note follows. -->
++Your `defer` was refused: this context cycle cannot be declined, and it is still waiting for your orch note.
++Write the note to {{.handoff_path}} following the template {{.note_template_path}}, naming any work still in flight, then end your turn.
++If the note is already written, end your turn; no reply is needed.
+diff --git a/contracts/stencils/stencils.go b/contracts/stencils/stencils.go
+index 527581c78..3be73346b 100644
+--- a/contracts/stencils/stencils.go
++++ b/contracts/stencils/stencils.go
+@@ -525,6 +525,11 @@ var OrchTemplateResume []byte
+ //go:embed orch/orch-template-handoff-soft.md
+ var OrchTemplateHandoffSoft []byte
+ 
++// OrchTemplateDeferRefused is orch's shipped-default refusal of a `defer` reply to a cycle that cannot be declined.
++//
++//go:embed orch/orch-template-defer-refused.md
++var OrchTemplateDeferRefused []byte
++
+ // OrchTemplateCompact is orch's shipped-default one-line focus text typed after `/compact`.
+ //
+ //go:embed orch/orch-template-compact.md
+@@ -1257,6 +1262,7 @@ var entries = []registryEntry{
+ 	{"orch-template-handoff", &OrchTemplateHandoff},
+ 	{"orch-template-resume", &OrchTemplateResume},
+ 	{"orch-template-handoff-soft", &OrchTemplateHandoffSoft},
++	{"orch-template-defer-refused", &OrchTemplateDeferRefused},
+ 	{"orch-template-compact", &OrchTemplateCompact},
+ 	{"orch-template-note", &OrchTemplateNote},
+ 	{"orch-template-reload", &OrchTemplateReload},
+diff --git a/internal/orchcli/creelseam.go b/internal/orchcli/creelseam.go
+index 66eea5679..644db281e 100644
+--- a/internal/orchcli/creelseam.go
++++ b/internal/orchcli/creelseam.go
+@@ -18,6 +18,7 @@ const orchWatchProgram = "ORCHWATCH"
+ const (
+ 	eventPosted      = "posted"
+ 	eventRead        = "read"
++	eventUndelivered = "undelivered"
+ 	eventSending     = "sending"
+ 	eventInjected    = "injected"
+ 	eventUnconfirmed = "unconfirmed"
+@@ -61,6 +62,15 @@ func (s creelSeam) MailReadAt(id int64) (time.Time, error) {
+ 	return readAtOf(id, entries), nil
+ }
+ 
++// MailWithdrawn folds the journal entries of mail id into whether a withdraw returned it undelivered.
++func (s creelSeam) MailWithdrawn(id int64) (bool, error) {
++	entries, err := s.client.Log(creelengine.LogFilter{ID: id})
++	if err != nil {
++		return false, err
++	}
++	return withdrawnOf(id, entries), nil
++}
++
+ // ReadMailbox hands the watcher's unread messages to handle.
+ func (s creelSeam) ReadMailbox(handle func([]orchengine.CreelMessage) error) error {
+ 	return s.client.ReadAll(func(messages []creelengine.Message) error {
+@@ -170,6 +180,16 @@ func readAtOf(id int64, entries []creelengine.LogEntry) time.Time {
+ 	return time.Time{}
+ }
+ 
++// withdrawnOf reports whether entries hold an undelivered entry of mail id with the withdrawn reason.
++func withdrawnOf(id int64, entries []creelengine.LogEntry) bool {
++	for _, entry := range entries {
++		if entry.ID == id && entry.Event == eventUndelivered && entry.Reason == creelengine.WithdrawnReason {
++			return true
++		}
++	}
++	return false
++}
++
+ // sentOf folds entries, oldest first, into the posts and injects they record.
+ func sentOf(entries []creelengine.LogEntry) []orchengine.CreelSent {
+ 	var sent []orchengine.CreelSent
+diff --git a/internal/orchcli/creelseam_test.go b/internal/orchcli/creelseam_test.go
+index 0845a6fee..6f695f755 100644
+--- a/internal/orchcli/creelseam_test.go
++++ b/internal/orchcli/creelseam_test.go
+@@ -181,6 +181,41 @@ func TestCreelSeam_FoldsTheJournal(t *testing.T) {
+ 		})
+ 	}
+ 
++	withdrawals := []struct {
++		name    string
++		entries []creelengine.LogEntry
++		want    bool
++	}{
++		{
++			"a mail returned undelivered by a withdraw reads as withdrawn",
++			[]creelengine.LogEntry{{Event: "posted", ID: 7, At: at(0), Kind: "mail"}, {Event: "undelivered", ID: 7, At: at(2), Reason: creelengine.WithdrawnReason}},
++			true,
++		},
++		{
++			"a mail returned undelivered for another reason is not withdrawn",
++			[]creelengine.LogEntry{{Event: "posted", ID: 7, At: at(0), Kind: "mail"}, {Event: "undelivered", ID: 7, At: at(2), Reason: "no-such-strand"}},
++			false,
++		},
++		{"an unread mail is not withdrawn", []creelengine.LogEntry{{Event: "posted", ID: 7, At: at(0), Kind: "mail"}}, false},
++		{"another mail's withdrawal is ignored", []creelengine.LogEntry{{Event: "undelivered", ID: 8, At: at(2), Reason: creelengine.WithdrawnReason}}, false},
++	}
++	for _, tt := range withdrawals {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			client := &fakeCreelClient{entries: tt.entries}
++			got, err := creelSeam{client: client}.MailWithdrawn(7)
++			if err != nil {
++				t.Fatalf("MailWithdrawn(7) error = %v; want nil", err)
++			}
++			if got != tt.want {
++				t.Errorf("MailWithdrawn(7) = %v; want %v", got, tt.want)
++			}
++			if want := []creelengine.LogFilter{{ID: 7}}; !reflect.DeepEqual(client.filters, want) {
++				t.Errorf("Log filters = %+v; want %+v", client.filters, want)
++			}
++		})
++	}
++
+ 	t.Run("Sent lists each post and inject the watcher sent with its step and subject", func(t *testing.T) {
+ 		t.Parallel()
+ 		client := &fakeCreelClient{shortname: "tst", entries: []creelengine.LogEntry{
+diff --git a/internal/orchcli/fakecreel_test.go b/internal/orchcli/fakecreel_test.go
+index 49fe12f5f..dcd610b9b 100644
+--- a/internal/orchcli/fakecreel_test.go
++++ b/internal/orchcli/fakecreel_test.go
+@@ -29,6 +29,10 @@ func (f *fakeCreel) MailReadAt(int64) (time.Time, error) {
+ 	return time.Time{}, nil
+ }
+ 
++func (f *fakeCreel) MailWithdrawn(int64) (bool, error) {
++	return false, nil
++}
++
+ func (f *fakeCreel) ReadMailbox(func([]orchengine.CreelMessage) error) error {
+ 	f.calls = append(f.calls, "read-mailbox")
+ 	return nil
+diff --git a/internal/orchengine/creel.go b/internal/orchengine/creel.go
+index cda4d251f..d0f915583 100644
+--- a/internal/orchengine/creel.go
++++ b/internal/orchengine/creel.go
+@@ -20,6 +20,8 @@ type Creel interface {
+ 	Post(receiver, body string) (int64, error)
+ 	// MailReadAt returns when the receiver holding mail id read it, zero while it is unread.
+ 	MailReadAt(id int64) (time.Time, error)
++	// MailWithdrawn reports whether the watcher's mail id was removed unread by a withdraw.
++	MailWithdrawn(id int64) (bool, error)
+ 	// ReadMailbox hands every unread message of the watcher's mailbox to handle without waiting;
+ 	// they are marked read only once handle returns nil.
+ 	// With nothing unread handle is not called.
+diff --git a/internal/orchengine/doc.go b/internal/orchengine/doc.go
+index eaa5f0307..865bc27db 100644
+--- a/internal/orchengine/doc.go
++++ b/internal/orchengine/doc.go
+@@ -160,7 +160,11 @@
+ //     The gate passes at a turn end, read since the phase began, with the requested note file existing and non-empty.
+ //     A note the orch extends later is cycled on the version present at the first qualifying turn end.
+ //     A `defer` reply declines a soft cycle whose note is still unwritten and sets State.LastDeferral.
+-//     The phase times out at the handoff timeout, counted from the orch's read of the note request.
++//     In a hard or requested cycle it is refused by mail that asks for the note again (State.DeferRefusal).
++//     The gate then waits for a turn end after the orch read that mail, since the mail starts or continues a turn.
++//     A refusal still unread when the gate passes is withdrawn, so it never reaches the cleared or compacted session.
++//     The phase times out at the handoff timeout, counted from the orch's read of the note request;
++//     a refusal does not restart that clock.
+ //   - clearing: `/clear` is injected once the resume prompt has rendered; creel types it at the orch's next idle.
+ //   - compacting: LastHandoff moves to the note, and `/compact` is injected with a focus stencil as its argument.
+ //     A compaction ends without a turn end, so the phase searches the transcript for a compaction boundary.
+diff --git a/internal/orchengine/fakecreel_test.go b/internal/orchengine/fakecreel_test.go
+index 26d26005f..e80d3b63a 100644
+--- a/internal/orchengine/fakecreel_test.go
++++ b/internal/orchengine/fakecreel_test.go
+@@ -37,8 +37,10 @@ type fakeCreel struct {
+ 	outcomes map[int64]CreelOutcome
+ 	// sent is the list Sent answers for every receiver and time.
+ 	sent []CreelSent
+-	// withdrawn is what Withdraw answers.
++	// withdrawn is what Withdraw answers beside the unread posts it removes.
+ 	withdrawn []CreelWithdrawn
++	// withdrawnPosts holds the ids of the unread posts a Withdraw removed.
++	withdrawnPosts map[int64]bool
+ 	// reads is the time MailReadAt answers by mail id; an id with none answers unread.
+ 	// Every post is read at the clock's time of its post unless unreadPosts is set.
+ 	reads       map[int64]time.Time
+@@ -133,6 +135,13 @@ func (f *fakeCreel) MailReadAt(id int64) (time.Time, error) {
+ 	return f.reads[id], nil
+ }
+ 
++func (f *fakeCreel) MailWithdrawn(id int64) (bool, error) {
++	if err := f.fail("mailwithdrawn"); err != nil {
++		return false, err
++	}
++	return f.withdrawnPosts[id], nil
++}
++
+ func (f *fakeCreel) ReadMailbox(handle func([]CreelMessage) error) error {
+ 	f.calls = append(f.calls, "read-mailbox")
+ 	f.mailboxReads++
+@@ -209,6 +218,7 @@ func (f *fakeCreel) Release(receiver string) error {
+ }
+ 
+ // Withdraw settles every inject to receiver that reads queued as withdrawn, and leaves one creel is sending, as creel's withdraw leaves an inject a delivery attempt holds.
++// It removes every unread post to receiver and answers it once.
+ func (f *fakeCreel) Withdraw(receiver string) ([]CreelWithdrawn, error) {
+ 	f.calls = append(f.calls, "withdraw:"+receiver)
+ 	if err := f.fail("withdraw"); err != nil {
+@@ -223,7 +233,23 @@ func (f *fakeCreel) Withdraw(receiver string) ([]CreelWithdrawn, error) {
+ 		}
+ 		f.outcomes[inject.ID] = CreelOutcome{State: CreelWithdrawnState}
+ 	}
+-	return append([]CreelWithdrawn(nil), f.withdrawn...), nil
++	withdrawn := append([]CreelWithdrawn(nil), f.withdrawn...)
++	for _, post := range f.posts {
++		if post.Receiver != receiver || !f.reads[post.ID].IsZero() || f.withdrawnPosts[post.ID] {
++			continue
++		}
++		if f.withdrawnPosts == nil {
++			f.withdrawnPosts = map[int64]bool{}
++		}
++		f.withdrawnPosts[post.ID] = true
++		firstLine, _, _ := strings.Cut(post.Body, "\n")
++		withdrawn = append(withdrawn, CreelWithdrawn{ID: post.ID, Subject: firstLine})
++	}
++	// A scripted "withdrawlost" failure answers the error after the withdraw took effect, as a dropped connection does.
++	if err := f.fail("withdrawlost"); err != nil {
++		return nil, err
++	}
++	return withdrawn, nil
+ }
+ 
+ // count returns how many recorded calls start with prefix.
+diff --git a/internal/orchengine/prompt.go b/internal/orchengine/prompt.go
+index 6f89dc73f..eb293b297 100644
+--- a/internal/orchengine/prompt.go
++++ b/internal/orchengine/prompt.go
+@@ -3,7 +3,7 @@
+ // Every other stencil is read at call time from the caller's stencils directory, per the Stencil Ownership Invariant.
+ // Each text is filled with stencil.Fill, which drops the leading comment of the stencil.
+ // The role, its on-demand files and the note template render to files a session reads;
+-// the two note requests render to the mail body creel posts.
++// the note requests and the refusal of a `defer` render to the mail body creel posts.
+ // Every other render is one creel text line or a shuttle launch pointer, so it must render to one line;
+ // an operator override that breaks that fails here, naming the stencil to fix.
+ // WithPresence appends the presence line to a pointer while the machine's presence is slack.
+@@ -99,6 +99,7 @@ const (
+ 	resumeStencilName  = "orch-template-resume"
+ 
+ 	softHandoffStencilName = "orch-template-handoff-soft"
++	deferRefusedStencil    = "orch-template-defer-refused"
+ 	compactStencilName     = "orch-template-compact"
+ 	reloadStencilName      = "orch-template-reload"
+ 	restartStencilName     = "orch-template-restart"
+@@ -271,6 +272,12 @@ func RenderSoftHandoffInstruction(stencilsDir, handoffPath, noteTemplatePath str
+ 	return renderMailBody(stencilsDir, softHandoffStencilName, map[string]string{"handoff_path": handoffPath, "note_template_path": noteTemplatePath})
+ }
+ 
++// RenderDeferRefusal renders the mail body telling the orch that its `defer` was refused and the note is still due.
++// It fills in handoffPath and noteTemplatePath, so the mail is enough to write the note from.
++func RenderDeferRefusal(stencilsDir, handoffPath, noteTemplatePath string) (string, error) {
++	return renderMailBody(stencilsDir, deferRefusedStencil, map[string]string{"handoff_path": handoffPath, "note_template_path": noteTemplatePath})
++}
++
+ // renderMailBody renders one stencil with values to a mail body:
+ // surrounding whitespace is trimmed and any number of lines is kept.
+ func renderMailBody(stencilsDir, name string, values map[string]string) (string, error) {
+diff --git a/internal/orchengine/state.go b/internal/orchengine/state.go
+index 8bec3c956..e02eadf65 100644
+--- a/internal/orchengine/state.go
++++ b/internal/orchengine/state.go
+@@ -79,6 +79,19 @@ const (
+ 	TriggerRequested = "requested" // An operator or session asked for a cycle.
+ )
+ 
++// DeferRefusal is where the refusal of a `defer` reply to a cycle that cannot be declined stands.
++type DeferRefusal string
++
++// The standings of a refusal.
++const (
++	// DeferRefusalNone means no refusal is owed or outstanding.
++	DeferRefusalNone DeferRefusal = ""
++	// DeferRefusalOwed means a `defer` was read and its refusal is not yet posted.
++	DeferRefusalOwed DeferRefusal = "owed"
++	// DeferRefusalSent means the refusal was handed to creel.
++	DeferRefusalSent DeferRefusal = "sent"
++)
++
+ // State is the persisted orch record.
+ type State struct {
+ 	Strand string `json:"strand"` // Guid of the orch strand, written by start.
+@@ -114,12 +127,15 @@ type State struct {
+ 	// Pending is the step the watcher has persisted to send to the orch and not yet settled; nil when none.
+ 	// Its ID is zero from the moment it is persisted until creel answers the call that sent it.
+ 	Pending *PendingStep `json:"pending_step"`
+-	// RequestID is the id creel gave the posted note request; zero while none was posted.
+-	// Only a reply to this id passes the note gate.
++	// RequestID is the id creel gave the newest mail asking for the note: the note request, or a refusal posted after it.
++	// It is zero while none was posted.
++	// Only a reply to this id is acted on.
+ 	RequestID int64 `json:"request_id"`
+-	// RequestReadAt is when the orch read the note request RequestID names; zero while it is unread or none was posted.
+-	// The handoff timeout counts from it.
++	// RequestReadAt is when the orch read the cycle's note request; zero while it is unread or none was posted.
++	// The handoff timeout counts from it, and a refusal posted later does not move it.
+ 	RequestReadAt time.Time `json:"request_read_at"`
++	// DeferRefusal is where the refusal of the orch's `defer` reply stands in the handoff-requested phase.
++	DeferRefusal DeferRefusal `json:"defer_refusal"`
+ 
+ 	PendingHandoff string `json:"pending_handoff"` // Handoff path the handoff-requested phase asked for.
+ 	PendingResume  string `json:"pending_resume"`  // Resume prompt rendered for PendingHandoff, sent verbatim by resuming.
+@@ -493,7 +509,7 @@ func NewHandoffPath(p Paths, now time.Time) string {
+ // ResetForFreshLaunch returns s prepared for a newly launched session on strand.
+ // A non-idle phase is recorded in LastAbortReason as abandoned;
+ // the offsets are zeroed because a new run has a new events file.
+-// The pending step, the pointer mark bound and the note request's id are cleared too.
++// The pending step, the pointer mark bound, the note request's id and a refusal's standing are cleared too.
+ // The stuck reason and the recorded fresh-launch failure are cleared as well:
+ // they belong to the abandoned phase or an earlier launch.
+ // A usage limit is cleared, and the new session's first usage-limited turn end records it again.
+@@ -524,6 +540,7 @@ func ResetForFreshLaunch(s State, strand string, launchedAt time.Time) State {
+ 	s.PendingResume = ""
+ 	s.PointerMarkSince = time.Time{}
+ 	s.Pending, s.RequestID, s.RequestReadAt = nil, 0, time.Time{}
++	s.DeferRefusal = DeferRefusalNone
+ 	s.Stuck, s.StuckByCreel = "", false
+ 	s.FreshLaunchFailure, s.ResumeLineWithdrawn = "", false
+ 	s.UsageLimitAt, s.UsageLimitResetsAt, s.UsageLimitWakeAt = time.Time{}, time.Time{}, time.Time{}
+diff --git a/internal/orchengine/watcher.go b/internal/orchengine/watcher.go
+index e850dc219..41a698d12 100644
+--- a/internal/orchengine/watcher.go
++++ b/internal/orchengine/watcher.go
+@@ -52,18 +52,6 @@ const (
+ 	commandLoadSkills    = "load-skills"
+ )
+ 
+-// The two bodies of a reply to the note request the watcher recognises.
+-const (
+-	// replyWritten marks a reply the watcher ignores, since the note gate reads the note itself.
+-	replyWritten = "written"
+-	// replyDefer declines a soft cycle.
+-	replyDefer = "defer"
+-)
+-
+-// errNotBound reports that the watcher has not yet set its events cursor for the recorded strand.
+-// It cannot act on a reply until then.
+-var errNotBound = errors.New("orch: the watcher is not bound to the recorded strand yet")
+-
+ // errCompactWithdrawHeld reports that withdrawing the still-queued `/compact` was held by a creel failure.
+ // The compacting phase keeps its boundary for the next tick.
+ var errCompactWithdrawHeld = errors.New("orch: withdrawing the queued compact is held by a creel failure")
+@@ -582,65 +570,9 @@ func (w *Watcher) readMailbox(st State) (State, error) {
+ 	return LoadState(w.paths)
+ }
+ 
+-// readReplies handles the messages of the watcher's creel mailbox before the client acknowledges the read.
+-// A failure leaves the messages unread.
+-// Only a reply from the orch strand whose `reply_to` is the pending note request counts;
+-// every other message is logged and dropped.
+-// A `defer` body declines a soft cycle whose note is still unwritten.
+-// It is ignored in every other case.
+-// A body starting with `written` is logged and dropped, since the note gate reads the note itself.
+-// Any other body is logged and dropped too.
+-func (w *Watcher) readReplies(messages []CreelMessage) error {
+-	st, err := LoadState(w.paths)
+-	if err != nil {
+-		return err
+-	}
+-	if !w.started || w.strand != st.Strand {
+-		return errNotBound
+-	}
+-	now := w.clock.Now()
+-	for _, message := range messages {
+-		if st.Phase != PhaseHandoffRequested || st.RequestID == 0 || message.ReplyTo != st.RequestID {
+-			logger.Info("orch: creel message dropped, it answers no pending request", "messageID", message.ID, "from", message.From, "replyTo", message.ReplyTo)
+-			continue
+-		}
+-		name, err := w.orchName(st)
+-		if err != nil {
+-			return err
+-		}
+-		if message.From != name {
+-			logger.Info("orch: creel message dropped, it is not from the orch strand", "messageID", message.ID, "from", message.From, "orch", name)
+-			continue
+-		}
+-		body := strings.TrimSpace(message.Body)
+-		if body == replyDefer {
+-			if st.CycleTrigger != TriggerSoft {
+-				logger.Info("orch: defer ignored, only a soft cycle may be declined", "messageID", message.ID, "trigger", st.CycleTrigger)
+-				continue
+-			}
+-			written, err := handoffWritten(st.PendingHandoff)
+-			if err != nil {
+-				return err
+-			}
+-			if written {
+-				logger.Info("orch: defer ignored, the note is already written", "messageID", message.ID)
+-				continue
+-			}
+-			st.LastDeferral = now
+-			return w.toIdle(st, "deferred")
+-		}
+-		if strings.HasPrefix(body, replyWritten) {
+-			logger.Info("orch: a written reply is ignored, the note gate reads the note itself", "messageID", message.ID)
+-			continue
+-		}
+-		logger.Info("orch: reply dropped, only `defer` is acted on", "messageID", message.ID)
+-	}
+-	return nil
+-}
+-
+ // sendStep persists the step as `State.Pending` with no id, then posts it as mail or injects it into the orch strand.
+ // A mail posts `body`, and an inject sends `step`; the id creel answers is saved either way.
+-// A mail ends as the note request: its id becomes `State.RequestID` and nothing stays pending.
++// A mail asks for the note: its id becomes `State.RequestID` and nothing stays pending.
+ // A step is sent only after a re-read of the state file finds its phase still non-idle on its strand;
+ // otherwise nothing is persisted or sent and the tick ends.
+ // A failed call is recorded through `creelFailed` and leaves the step pending with no id;
+@@ -871,6 +803,7 @@ func (w *Watcher) toIdle(st State, abortReason string) error {
+ 	st.Phase = PhaseIdle
+ 	st.PhaseInjected = false
+ 	st.Pending, st.RequestID, st.RequestReadAt = nil, 0, time.Time{}
++	st.DeferRefusal = DeferRefusalNone
+ 	st.PendingHandoff, st.PendingResume = "", ""
+ 	st.PointerMarkSince = time.Time{}
+ 	st.ReloadStep, st.ReloadTypedAt, st.ReloadRetry = ReloadStepSkills, time.Time{}, nil
+@@ -1070,9 +1003,10 @@ func (w *Watcher) notePassed(st State) (bool, error) {
+ 
+ // tickHandoff passes the note gate once the orch ends a turn with the requested note written, and times the phase out.
+ // A request not yet posted, because a restart came before the post was persisted, is posted again.
++// A refusal owed to the orch is posted once creel answered when the request was read, and only while the gate is shut.
+ func (w *Watcher) tickHandoff(st State, now time.Time) error {
+ 	if w.seen.ask {
+-		return w.toIdle(st, "session asked a question during the handoff")
++		return w.abortHandoff(st, "session asked a question during the handoff")
+ 	}
+ 	readAt, err := w.requestReadAt(&st)
+ 	if err != nil {
+@@ -1080,13 +1014,16 @@ func (w *Watcher) tickHandoff(st State, now time.Time) error {
+ 	}
+ 	// The clock starts when the orch read the request, so a request creel held behind a long turn still gets the full time.
+ 	if !readAt.IsZero() && w.unpausedSince(readAt, now) >= w.cfg.HandoffTimeout() {
+-		return w.toIdle(st, "handoff timed out")
++		return w.abortHandoff(st, "handoff timed out")
+ 	}
+ 	passed, err := w.notePassed(st)
+ 	if err != nil {
+ 		return err
+ 	}
+ 	if passed {
++		if settled, err := w.settleDeferRefusal(&st); err != nil || !settled {
++			return err
++		}
+ 		// The new phase's first tick runs in this call, so entering the phase and its first tick happen in one step.
+ 		start := w.startClearing
+ 		if st.CycleMode == CycleCompact {
+@@ -1107,6 +1044,9 @@ func (w *Watcher) tickHandoff(st State, now time.Time) error {
+ 		}
+ 		return nil
+ 	}
++	if st.DeferRefusal == DeferRefusalOwed && !readAt.IsZero() {
++		return w.postDeferRefusal(&st, now)
++	}
+ 	if st.Pending != nil || st.RequestID != 0 {
+ 		return nil
+ 	}
+diff --git a/internal/orchengine/watcher_replies.go b/internal/orchengine/watcher_replies.go
+new file mode 100644
+index 000000000..f2ebae373
+--- /dev/null
++++ b/internal/orchengine/watcher_replies.go
+@@ -0,0 +1,205 @@
++// watcher_replies.go is the watcher's handling of the orch's replies to the note request.
++// It honours a `defer` of a soft cycle and refuses one of any other cycle by mail.
++// It also keeps the note gate shut while the orch still has such a refusal to act on.
++// An unread refusal is withdrawn when the note phase aborts.
++
++package orchengine
++
++import (
++	"errors"
++	"slices"
++	"strings"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/pauserecord"
++)
++
++// The two bodies of a reply to the note request the watcher recognises.
++const (
++	// replyWritten marks a reply the watcher ignores, since the note gate reads the note itself.
++	replyWritten = "written"
++	// replyDefer declines a soft cycle.
++	replyDefer = "defer"
++)
++
++// errNotBound reports that the watcher has not yet set its events cursor for the recorded strand.
++// It cannot act on a reply until then.
++var errNotBound = errors.New("orch: the watcher is not bound to the recorded strand yet")
++
++// readReplies handles the messages of the watcher's creel mailbox before the client acknowledges the read.
++// A failure leaves the messages unread.
++// Only a reply from the orch strand whose `reply_to` is the pending note request or its newest refusal counts;
++// every other message is logged and dropped.
++// A `defer` body declines a soft cycle whose note is still unwritten.
++// In any other cycle whose note is unwritten it is recorded as a refusal owed, which the handoff phase posts.
++// It is ignored once the note is written, since the cycle goes on at the turn's end.
++// A body starting with `written` is logged and dropped, since the note gate reads the note itself.
++// Any other body is logged and dropped too.
++func (w *Watcher) readReplies(messages []CreelMessage) error {
++	st, err := LoadState(w.paths)
++	if err != nil {
++		return err
++	}
++	if !w.started || w.strand != st.Strand {
++		return errNotBound
++	}
++	now := w.clock.Now()
++	for _, message := range messages {
++		if st.Phase != PhaseHandoffRequested || st.RequestID == 0 || message.ReplyTo != st.RequestID {
++			logger.Info("orch: creel message dropped, it answers no pending request", "messageID", message.ID, "from", message.From, "replyTo", message.ReplyTo)
++			continue
++		}
++		name, err := w.orchName(st)
++		if err != nil {
++			return err
++		}
++		if message.From != name {
++			logger.Info("orch: creel message dropped, it is not from the orch strand", "messageID", message.ID, "from", message.From, "orch", name)
++			continue
++		}
++		body := strings.TrimSpace(message.Body)
++		if body == replyDefer {
++			written, err := handoffWritten(st.PendingHandoff)
++			if err != nil {
++				return err
++			}
++			if written {
++				logger.Info("orch: defer ignored, the note is already written", "messageID", message.ID)
++				continue
++			}
++			if st.CycleTrigger == TriggerSoft {
++				st.LastDeferral = now
++				return w.toIdle(st, "deferred")
++			}
++			logger.Info("orch: defer refused, only a soft cycle may be declined", "messageID", message.ID, "trigger", st.CycleTrigger)
++			// A refusal still being sent answers this reply too.
++			if st.Pending == nil {
++				st.DeferRefusal = DeferRefusalOwed
++				if err := w.save(st); err != nil {
++					return err
++				}
++			}
++			continue
++		}
++		if strings.HasPrefix(body, replyWritten) {
++			logger.Info("orch: a written reply is ignored, the note gate reads the note itself", "messageID", message.ID)
++			continue
++		}
++		logger.Info("orch: reply dropped, only `defer` is acted on", "messageID", message.ID)
++	}
++	return nil
++}
++
++// postDeferRefusal posts the mail telling the orch that its `defer` was refused and the note is still due.
++// The mail takes the note request's place as the message a reply answers, so a further `defer` is refused too.
++// State.RequestReadAt stays, so refusals never extend the handoff timeout.
++func (w *Watcher) postDeferRefusal(st *State, now time.Time) error {
++	body, err := RenderDeferRefusal(w.stencilsDir, st.PendingHandoff, w.paths.NoteTemplatePath)
++	if err != nil {
++		return err
++	}
++	st.DeferRefusal = DeferRefusalSent
++	return w.sendStep(st, true, CreelStep{}, body, now)
++}
++
++// settleDeferRefusal reports whether a passed note gate may act, given a refusal posted during the phase.
++// A refusal the orch has read starts or continues a turn, so the newest turn end must come after the read.
++// The two times are compared in whole seconds.
++// A turn end recorded before the read, in the same second included, never counts:
++// mail that wakes an idle orch follows the turn end that left it idle, and the note is written in the new turn.
++// An unread refusal is withdrawn, so it never reaches the session after its context was cleared or compacted.
++// One that creel did not remove is being read, and one with no id yet is still being sent: both answer false.
++// A failed creel call is recorded through `creelFailed` and answers false.
++func (w *Watcher) settleDeferRefusal(st *State) (bool, error) {
++	if st.DeferRefusal != DeferRefusalSent {
++		return true, w.clearWithdrawnResumeLine(st)
++	}
++	if st.Pending != nil {
++		return false, nil
++	}
++	readAt, err := w.creel.MailReadAt(st.RequestID)
++	if err != nil {
++		return false, w.creelFailed(st, err)
++	}
++	if !readAt.IsZero() {
++		if err := w.clearAndSaveWithdrawnResumeLine(st); err != nil {
++			return false, err
++		}
++		return w.newest.At.Unix() > readAt.Unix(), nil
++	}
++	removed, held, err := w.withdrawUnreadRefusal(st)
++	if err != nil || held {
++		return false, err
++	}
++	return removed, w.clearAndSaveWithdrawnResumeLine(st)
++}
++
++// abortHandoff ends the note phase with reason, withdrawing first a refusal the orch has not read.
++// Without the withdraw the refusal would later tell the orch that an ended cycle still waits for its note.
++// A failed creel call is recorded through `creelFailed` and keeps the phase, so the next tick tries the abort again.
++func (w *Watcher) abortHandoff(st State, reason string) error {
++	if st.DeferRefusal == DeferRefusalSent && st.RequestID != 0 {
++		readAt, err := w.creel.MailReadAt(st.RequestID)
++		if err != nil {
++			return w.creelFailed(&st, err)
++		}
++		if readAt.IsZero() {
++			if _, held, err := w.withdrawUnreadRefusal(&st); err != nil || held {
++				return err
++			}
++			if err := w.clearAndSaveWithdrawnResumeLine(&st); err != nil {
++				return err
++			}
++		}
++	}
++	return w.toIdle(st, reason)
++}
++
++// withdrawUnreadRefusal withdraws the unread refusal st holds and reports whether creel removed it.
++// A refusal an earlier withdraw removed, whose answer or save was lost, counts as removed:
++// creel journals it as withdrawn, though a later withdraw no longer lists it.
++// The withdraw is receiver-wide, so it can also remove the resume line of a lifted pause;
++// State.ResumeLineWithdrawn records that and is saved before any call that can fail.
++// A failed creel call is recorded through `creelFailed` and answers held.
++func (w *Watcher) withdrawUnreadRefusal(st *State) (removed, held bool, err error) {
++	name, err := w.orchName(*st)
++	if err != nil {
++		return false, true, w.creelFailed(st, err)
++	}
++	withdrawn, err := w.creel.Withdraw(name)
++	if err != nil {
++		return false, true, w.creelFailed(st, err)
++	}
++	if w.pause != nil && slices.ContainsFunc(withdrawn, func(message CreelWithdrawn) bool { return message.Subject == pauserecord.ResumeLine }) {
++		st.ResumeLineWithdrawn = true
++	}
++	removed = slices.ContainsFunc(withdrawn, func(message CreelWithdrawn) bool { return message.ID == st.RequestID })
++	if !removed {
++		removed, err = w.creel.MailWithdrawn(st.RequestID)
++		if err != nil {
++			if saveErr := w.save(*st); saveErr != nil {
++				return false, true, saveErr
++			}
++			return false, true, w.creelFailed(st, err)
++		}
++	}
++	if removed {
++		st.DeferRefusal = DeferRefusalNone
++	}
++	// Saved before the mark is cleared: a later withdraw lists neither message again.
++	return removed, false, w.save(*st)
++}
++
++// clearAndSaveWithdrawnResumeLine retries the mark clear of a withdrawn resume line.
++// It saves st when the clear unset State.ResumeLineWithdrawn.
++func (w *Watcher) clearAndSaveWithdrawnResumeLine(st *State) error {
++	recorded := st.ResumeLineWithdrawn
++	if err := w.clearWithdrawnResumeLine(st); err != nil {
++		return err
++	}
++	if recorded && !st.ResumeLineWithdrawn {
++		return w.save(*st)
++	}
++	return nil
++}
+diff --git a/internal/orchengine/watcher_replies_test.go b/internal/orchengine/watcher_replies_test.go
+new file mode 100644
+index 000000000..45052600d
+--- /dev/null
++++ b/internal/orchengine/watcher_replies_test.go
+@@ -0,0 +1,221 @@
++// watcher_replies_test.go tests how the refusal of a `defer` reply and the note gate work together.
++
++package orchengine
++
++import (
++	"strings"
++	"testing"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/pauserecord"
++	"github.com/Knatte18/loomyard/internal/shuttleengine"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// assertRefusals checks that the note request was followed by n refusals to the orch.
++// Each must name the note and its template, and differ from the note request.
++func (e *watchEnv) assertRefusals(n int) {
++	e.t.Helper()
++	bodies := e.c.postBodies(fakeOrchStrandName)
++	if len(bodies) != n+1 {
++		e.t.Fatalf("posts to the orch = %q, want the note request and %d refusals", bodies, n)
++	}
++	for _, body := range bodies[1:] {
++		if body == bodies[0] {
++			e.t.Errorf("refusal %q repeats the note request", body)
++		}
++		for _, want := range []string{e.state().PendingHandoff, e.paths.NoteTemplatePath} {
++			if !strings.Contains(body, want) {
++				e.t.Errorf("refusal %q must contain %q", body, want)
++			}
++		}
++	}
++}
++
++// TestWatcher_DeferRefusalAndNoteGate drives a refused defer to the end of the note phase in both cycle modes.
++func TestWatcher_DeferRefusalAndNoteGate(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	modes := []struct {
++		name   string
++		newEnv func(*testing.T) *watchEnv
++		next   Phase
++	}{
++		{"Clear", newWatchEnv, PhaseClearing},
++		{"Compact", newCompactEnv, PhaseCompacting},
++	}
++	aborts := []struct {
++		name    string
++		trigger func(*watchEnv)
++		reason  string
++	}{
++		{"Question", func(e *watchEnv) { e.s.events = append(e.s.events, ask("which note?")) }, "session asked a question during the handoff"},
++		{"Timeout", func(e *watchEnv) { e.clock.advance(101 * time.Second) }, "handoff timed out"},
++	}
++	for _, mode := range modes {
++		t.Run(mode.name+"_ReadRefusalNeedsALaterTurnEnd", func(t *testing.T) {
++			t.Parallel()
++			e := mode.newEnv(t)
++			e.injectHandoff()
++			e.reply("defer")
++			e.tick()
++			e.tick()
++			e.assertRefusals(1)
++			// A turn end recorded just before the orch read the refusal, so the note is half written in the turn the refusal started.
++			e.writeHandoff()
++			e.s.events = append(e.s.events, shuttleengine.Event{Kind: shuttleengine.EventStop, Message: "defer turn", At: e.clock.now})
++			e.tick()
++			if st := e.state(); st.Phase != PhaseHandoffRequested || len(e.c.injects) != 0 {
++				t.Fatalf("phase = %s injects = %+v, want the gate shut until the refusal's turn ends", st.Phase, e.c.injects)
++			}
++			e.endTurn("note")
++			if st := e.state(); st.Phase != mode.next || len(e.c.injects) != 1 {
++				t.Fatalf("phase = %s injects = %+v, want %s with its step sent", st.Phase, e.c.injects, mode.next)
++			}
++			if n := e.c.count("withdraw:"); n != 0 {
++				t.Errorf("withdraws = %d, want none for a refusal the orch read", n)
++			}
++		})
++		t.Run(mode.name+"_UnreadRefusalIsWithdrawnBeforeTheStep", func(t *testing.T) {
++			t.Parallel()
++			e := mode.newEnv(t)
++			e.injectHandoff()
++			e.c.unreadPosts = true
++			e.reply("defer")
++			e.tick()
++			e.assertRefusals(1)
++			refusal := e.c.posts[1].ID
++			e.c.failNext("withdraw", errBoom)
++			e.finishNote()
++			if st := e.state(); st.Phase != PhaseHandoffRequested || len(e.c.injects) != 0 || st.Stuck != errBoom.Error() {
++				t.Fatalf("state = %+v, want the gate held by the failed withdraw", st)
++			}
++			e.tick()
++			if st := e.state(); st.Phase != mode.next || len(e.c.injects) != 1 || !e.c.withdrawnPosts[refusal] {
++				t.Fatalf("state = %+v withdrawn = %v, want %s with refusal %d withdrawn", st, e.c.withdrawnPosts, mode.next, refusal)
++			}
++		})
++		t.Run(mode.name+"_LostWithdrawAnswerStillPassesTheGate", func(t *testing.T) {
++			t.Parallel()
++			e := mode.newEnv(t)
++			e.injectHandoff()
++			e.c.unreadPosts = true
++			e.reply("defer")
++			e.tick()
++			e.assertRefusals(1)
++			refusal := e.c.posts[1].ID
++			e.c.failNext("withdrawlost", errBoom)
++			e.finishNote()
++			if st := e.state(); st.Phase != PhaseHandoffRequested || !e.c.withdrawnPosts[refusal] || len(e.c.injects) != 0 {
++				t.Fatalf("state = %+v withdrawn = %v, want the gate held with refusal %d withdrawn", st, e.c.withdrawnPosts, refusal)
++			}
++			e.tick()
++			if st := e.state(); st.Phase != mode.next || len(e.c.injects) != 1 {
++				t.Fatalf("state = %+v injects = %+v, want %s once the journal shows the withdrawn refusal", st, e.c.injects, mode.next)
++			}
++		})
++		for _, abort := range aborts {
++			t.Run(mode.name+"_"+abort.name+"AbortWithdrawsTheUnreadRefusal", func(t *testing.T) {
++				t.Parallel()
++				e := mode.newEnv(t)
++				e.injectHandoff()
++				e.c.unreadPosts = true
++				e.reply("defer")
++				e.tick()
++				e.assertRefusals(1)
++				refusal := e.c.posts[1].ID
++				abort.trigger(e)
++				e.tick()
++				if st := e.state(); st.Phase != PhaseIdle || st.LastAbortReason != abort.reason || !e.c.withdrawnPosts[refusal] {
++					t.Fatalf("state = %+v withdrawn = %v, want idle by %q with refusal %d withdrawn", st, e.c.withdrawnPosts, abort.reason, refusal)
++				}
++			})
++		}
++	}
++}
++
++// TestWatcher_DeferRefusalIsPostedOncePerDefer pins how many refusals reach the orch across failures and repeated defers.
++func TestWatcher_DeferRefusalIsPostedOncePerDefer(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	t.Run("FailedPostIsSentAgain", func(t *testing.T) {
++		t.Parallel()
++		e := newWatchEnv(t)
++		e.injectHandoff()
++		e.reply("defer")
++		e.c.failNext("post", errBoom)
++		e.tick()
++		e.assertRefusals(0)
++		e.w = e.newWatcher()
++		e.tick()
++		e.tick()
++		e.assertRefusals(1)
++	})
++	t.Run("JournaledPostIsAdopted", func(t *testing.T) {
++		t.Parallel()
++		e := newWatchEnv(t)
++		e.injectHandoff()
++		e.reply("defer")
++		e.c.journalFails = []error{errBoom}
++		e.tick()
++		e.tick()
++		e.assertRefusals(0)
++		if len(e.c.sent) != 1 || e.state().RequestID != e.c.sent[0].ID {
++			t.Errorf("sent = %+v state = %+v, want the one journaled refusal adopted", e.c.sent, e.state())
++		}
++	})
++	t.Run("UnacknowledgedReplyIsRefusedOnce", func(t *testing.T) {
++		t.Parallel()
++		e := newWatchEnv(t)
++		e.injectHandoff()
++		e.reply("defer")
++		e.c.failNext("acknowledge", errBoom)
++		e.tick()
++		e.tick()
++		e.assertRefusals(1)
++	})
++	t.Run("DeferOfTheRefusalIsRefusedToo", func(t *testing.T) {
++		t.Parallel()
++		e := newWatchEnv(t)
++		e.injectHandoff()
++		e.reply("defer")
++		e.tick()
++		e.reply("defer")
++		e.tick()
++		e.assertRefusals(2)
++	})
++	t.Run("DeferAfterTheNoteIsNotRefused", func(t *testing.T) {
++		t.Parallel()
++		e := newWatchEnv(t)
++		e.injectHandoff()
++		e.writeHandoff()
++		e.reply("defer")
++		e.tick()
++		e.assertRefusals(0)
++		e.endTurn("note")
++		if st := e.state(); st.Phase != PhaseClearing {
++			t.Errorf("phase = %s, want clearing", st.Phase)
++		}
++	})
++	t.Run("WithdrawnResumeLineHasItsMarkCleared", func(t *testing.T) {
++		t.Parallel()
++		e := newWatchEnv(t)
++		e.injectHandoff()
++		e.noticedResumedEntry()
++		e.c.unreadPosts = true
++		e.reply("defer")
++		e.tick()
++		e.c.withdrawn = []CreelWithdrawn{{ID: 5, Subject: pauserecord.ResumeLine}}
++		e.finishNote()
++		if st := e.state(); st.Phase != PhaseClearing || st.ResumeLineWithdrawn {
++			t.Fatalf("state = %+v, want clearing with no resume line left to settle", st)
++		}
++		for _, session := range e.orchSessions() {
++			if session.ResumeNoticed {
++				t.Errorf("session = %+v, want the withdrawn resume line's mark cleared", session)
++			}
++		}
++	})
++}
+diff --git a/internal/orchengine/watcher_test.go b/internal/orchengine/watcher_test.go
+index 8df91c1a8..3589b3d20 100644
+--- a/internal/orchengine/watcher_test.go
++++ b/internal/orchengine/watcher_test.go
+@@ -2285,13 +2285,16 @@ func TestWatcher_SoftDeferWithHandoffWrittenProceedsToClearing(t *testing.T) {
+ 	}
+ }
+ 
+-func TestWatcher_DeferIgnoredInHardAndRequestedCycles(t *testing.T) {
++// TestWatcher_DeferRefusedInHardAndRequestedCycles pins that the orch hears by mail that its defer was refused,
++// and that the refusal neither ends the cycle nor restarts the handoff timeout.
++func TestWatcher_DeferRefusedInHardAndRequestedCycles(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Run("hard", func(t *testing.T) {
+ 		e := newWatchEnv(t)
+ 		e.injectHandoff()
+ 		e.reply("defer")
+ 		e.tick()
++		e.assertRefusals(1)
+ 		if st := e.state(); st.Phase != PhaseHandoffRequested || st.CycleTrigger != TriggerHard {
+ 			t.Fatalf("state = %+v", st)
+ 		}
+@@ -2313,6 +2316,7 @@ func TestWatcher_DeferIgnoredInHardAndRequestedCycles(t *testing.T) {
+ 		e.tick()
+ 		e.reply("defer")
+ 		e.tick()
++		e.assertRefusals(1)
+ 		if st := e.state(); st.Phase != PhaseHandoffRequested || st.CycleTrigger != TriggerRequested {
+ 			t.Fatalf("state = %+v", st)
+ 		}
