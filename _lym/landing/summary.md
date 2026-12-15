@@ -1,58 +1,58 @@
-# Farm pairing holds per machine, not per hub
+# Pair a farm once per machine, not once per hub
 
-The SSH key a hub offers the farm machine is its machine's, the same for every hub on it.
-Yet `lym gate farm pair` recorded a key and packages per hub path in the farm machine's record (`Keys[hubPath]`, `Packages[hubPath]`),
-so a hub on a machine already paired with a farm counted as unpaired until it ran the pair command itself.
-This change makes the pairing the machine's: pair once per machine, and every hub on it uses that pairing.
+A hub on a machine that is already paired with a farm machine now pairs itself, with no operator step.
+The ssh key a hub offers the farm is the machine's, the same for every hub, yet the pairing record kept a key and packages per hub path.
+So a hub on a paired machine counted as unpaired until it ran `lym gate farm pair` itself.
 
 ## What changes
 
-- **The farm machine's record** (`internal/gatecli/farmmachine.go`) keeps the farm machine's SSH destination (`ssh`) and this machine's one public key (`key`).
-  Packages stay per hub, and the setup script installs their union.
-  A pairing writes the machine's key and drops the per-hub `keys` map.
-  Until that happens, a record written by an older build still has its per-hub keys authorized beside the machine's key, so no script rendered from it loses a key.
-- **`lym gate farm pair` with no `--ssh`**, in a hub whose `gate.farm.ssh` is empty, takes the destination of the one farm machine whose record keeps one (`pairedFarmDestination`).
-  It then pairs as before: token, listener, the machine-layer `gate.farm.ssh` and `gate.farm.listen`, the hub's packages in the record, and a start over SSH.
-  It refuses when no record keeps a destination, or when more than one does, and names `--ssh` as the way forward.
-- **A hub's first gate call** pairs it in the background.
-  A call in the hub's own worktree with `gate.farm.enabled` true and `gate.farm.listen` empty runs `lym gate farm pair` detached, once a farm machine paired with this machine keeps its destination.
-  The rule is `farmcore.MayJoinFarm` and `farmcore.JoinDue`.
-  A join stamp in the hub's farm directory (`lymdirs.FarmJoinStampName`) limits that to once per `farmcore.JoinRetry`.
-  The pairing's output goes to `lymdirs.FarmJoinLogName`, and that call's own tier runs stay on this machine.
-  Inside a tent no pairing starts, and the call logs a warning, as for the background farm start.
-- Whether a hub counts as paired with a farm machine (status bar, throttle, hub view) is now read from the hub's entry in the record's packages, which every pairing writes.
-  The status-bar refresh after a throttle change asks the same hubs.
-- `startFarmInBackground` and the new `joinFarmInBackground` share `startDetachedFarmVerb` and `touchStamp`.
+- The farm machine's record (`machine.json` under the per-user state directory) now holds the farm machine's SSH destination (`SSH`) and this machine's public key (`Key`), beside each hub's own packages.
+  A pairing replaces `Key` and clears the old per-hub `Keys` map.
+  A record written before this change still holds `Keys`; the setup script keeps authorizing those keys until a pairing rewrites the record.
+- `lym gate farm pair` with no `--ssh` and an empty `gate.farm.ssh` takes the destination of the one farm machine whose record keeps an `SSH` destination and lists a paired hub whose path still exists.
+  It refuses, naming the way forward, when no record or more than one qualifies.
+  An unreadable record is skipped, and the refusal names it only when no other record names a destination.
+- A gate call in a hub's own worktree with `gate.farm.enabled` true and `gate.farm.listen` empty starts that pairing detached.
+  It starts one at most once per `farmcore.JoinRetry` (10 minutes), under a join stamp (`join.at`) and a join lock (`join.lock`) in the hub's farm directory, so concurrent calls start one.
+  Its output goes to `join.log` beside `start.log`.
+  A call inside a tent starts none and logs a warning, since the listener the pairing starts would end with the tent's session.
+- The setup script authorizes this machine's one key and installs the union of every paired hub's packages.
+  A hub adds only the packages its gate needs, so a farm machine that lacks one of them is the one case that runs the script again.
+- Pairing a hub with another farm machine still drops it from the first machine's record, but it no longer drops a key, since the key is the machine's.
+  The first farm machine keeps this machine's key authorized.
+- `farmthrottle.go` reads a hub's membership and bar refreshes from `Packages` instead of `Keys`, since `Keys` no longer lists every hub.
+- `startFarmInBackground` and the new pairing share `startDetachedFarmVerb` and `touchStamp` in `farmssh.go`.
+- `docs/gate-farm.md`, the `pair` help text and the package docs describe the per-machine pairing.
+
+Closes nothing on the issue tracker.
 
 ## Design decisions
 
-- A hub still holds its own listener, token and machine-layer farm keys: each hub runs its own listener and hands the farm its own pairing.
-  So a hub that joins the machine's pairing still runs a pairing of its own.
-  What it no longer needs is an operator step: the destination comes from the record, and the first gate call starts the pairing.
-- The background pairing reuses the whole pair verb, detached, rather than writing the hub's keys inside the gate call.
-  Pairing then has a single implementation, and its locks already handle concurrent pairings.
-- Joining waits for a farm machine paired with this machine to record its destination.
-  Records written before this change keep none, so on a machine with only such records, the first `lym gate farm pair --ssh` from any hub enables joining.
-- A hub with the farm off never joins, and a hub that has not joined does not show in the status bar, throttle or hub view as paired.
-  So a hub with the farm off never shows a farm field.
+- The pairing record gains `SSH` and `Key` rather than a new file, so one lock and one script render cover them.
+- A record with no `SSH`, written before this change, names no destination.
+  The first `lym gate farm pair --ssh` from any hub writes it, and the other hubs join from then on.
+- `MayJoinFarm` and `JoinDue` in `internal/farmcore/listener.go` hold the decision, so the gate call's side stays a thin caller.
 
-## Tests
+## To check by hand
 
-- `farmcore`: `TestMayStartListenerOrJoinFarm` adds a join column to the listener-start table, and `TestJoinDue` covers the retry span and a machine with no recorded destination.
-- `gatecli` `TestWriteFarmMachineSetup` now covers:
-  - one machine key shared by both hubs;
-  - a new machine key replacing the old one;
-  - `pairedFarmDestination` with none, one and two farm machines;
-  - the machine key staying authorized when a hub moves to another farm machine;
-  - authorization and refusal of the per-hub keys an older record holds.
-- `TestFarmPair` checks the refusal for no recorded destination against an empty state directory, since parallel tests write records into the shared one.
-  The farm listener flow test dates the join stamp a day ahead so its gate call with no listen address does not pair in the background.
+- The setup script authorizes `Key` plus every old per-hub key in `Keys` until a pairing rewrites the record.
+  Check `machineSetupKeys` and `writeFarmMachineSetup` in `internal/gatecli/farmmachine.go` for whether that leftover authorization is acceptable.
+- A background pairing's lacking-package notice stays in `.lym/farm/join.log` and reaches the operator in no other place.
+  `docs/gate-farm.md` and `farmdoc.go` name that log as the detached pairing's output.
+  Surfacing the notice is left for later work.
+- `docs/gate-farm.md` changes in two places only.
+  Read the rest of it for a remaining claim that pairing is per hub.
+- Not run by hand: a real second hub joining a paired farm machine over SSH.
+  No test in the diff has a second hub join a paired farm machine, and none covers `joinFarmInBackground` or its tent refusal.
+  The unit tests in `internal/gatecli/farm_test.go` and `internal/farmcore/listener_test.go` cover the record, the destination lookup and `JoinDue`.
+  The Linux integration tests only adjust the refusal text of a pair with no destination and date a join stamp ahead so no test's gate call starts a pairing.
 
 ## Merge danger
 
-**Door:** one-way
-**Blast radius:** farm
+The door is one-way because `machine.json` gains `ssh` and `key` and no longer always holds `keys`,
+and a binary that reads the record as before does not see the machine's key after a revert.
+The blast radius is `gatecli`, where the pairing, the record and the detached join live;
+the `farmcore` decision functions, the `lymdirs` file names and the doc follow it.
 
-The farm machine record is a file outside the repository, which every lym build on this machine reads.
-After a pairing by this build, an older build finds no per-hub `keys`, so it counts every hub unpaired until each pairs again.
-A revert also leaves the `gate.farm.ssh` and `gate.farm.listen` that background pairings wrote into other hubs' machine layers.
+**Door:** one-way
+**Blast radius:** gatecli
