@@ -1,0 +1,17 @@
+{
+  "slug": "hub-view-board-cost",
+  "handle": "T18",
+  "title": "Hub view Board and Cost layouts, retiring the board server",
+  "recipe": "arras",
+  "parent_branch": "main",
+  "landing_commit": "fe5b842877701620e7b1de5be6b025ccf8219a71",
+  "landing_time": "2026-12-15T09:09:27Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
