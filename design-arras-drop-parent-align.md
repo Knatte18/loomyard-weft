@@ -1,6 +1,6 @@
 # Drop Parent-Align from arras and tapestry, with a guard pass on Weave
 
-`arras-drop-parent-align` · Task · enhancement, loom, gate, landing · landing · Finalize
+`arras-drop-parent-align` · Task · enhancement, loom, gate, landing · done
 
 ## Seen
 
