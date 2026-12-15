@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T17:53:43Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T17:53:47Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T12 card-gate-names-deleted-package
+## card-gate-names-deleted-package
 
+- 12-15 17:53 settle by ly:orch: cancel --remove
 - 12-15 17:53 board-write by operator: changed T12 card-gate-names-deleted-package: status running · Darn-Write → draft
 - 12-15 17:53 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8474 to ly:card-gate-names-deleted-package:darn, because the orch answered the forward of the question
 - 12-15 17:53 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
