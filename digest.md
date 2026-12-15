@@ -3,8 +3,9 @@
 The important events of the 24 hours up to 2026-12-15T08:56:21Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## hub-view-board-cost
+## T18 hub-view-board-cost
 
+- 12-15 08:56 board-write by operator: replaced the decision record of T18 hub-view-board-cost
 - 12-15 08:56 settle by arbiter: decision add: PATTERN-test-speed drops its pointer to the markers, because The clause only points at the background file, whose marker rules stand there unchanged and which the entry links anyway; the cut frees 28 bytes.
 - 12-15 08:56 board-write by operator: replaced the decision record of T18 hub-view-board-cost
 - 12-15 08:56 settle by arbiter: decision add: PATTERN-test-only-code drops its list of test-support packages, because The background file's Rule section names the test-support packages (internal/testkit with its kits, internal/gitkit and internal/hubforge), so the overview loses no rule; the cut frees 43 of the 167 bytes the headroom line needs.
