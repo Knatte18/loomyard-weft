@@ -1,0 +1,11 @@
+{
+  "verdict": "hand-back",
+  "reason": "The darn writer stopped at Darn-Write because the requested change is already on main. Its request was to have seedHaltedRun in internal/viewcli/hubs_test.go set dobbyengine.AutonomyKey through configengine.Set over dobbyengine.ConfigSpec() instead of writing the literal autonomy: halts with hubforge.SeedBoltConfig. I checked this read-only in the worktree: commit 28dabdb57 is in the branch history (branch --contains lists main), hubs_test.go:241-242 now sets dobbyengine.AutonomyKey to beamsetting.AutonomyHalts through configengine.Set, and git grep finds no SeedBoltConfig or 'autonomy: halts' under internal/viewcli. So no code change is left to make, and the red-first gate (exit 4) cannot be satisfied by any fix. The gate then ran nothing after the writer's decision was lifted, and the drive report shows no recorded decision yet. Closing the task needs a decision record only the run's parent can add, so this is a scope/outcome choice for the parent, not a plain re-launch.",
+  "question": "Recommended first: close task viewcli-halt-seed-config-set with no change, since the requested change already landed on main in commits 28dabdb57 and 87eb95633. Record that with `lym loom decision add`, then run `lym loom resume`. If the parent judges the task's scope already closed, the writer's note offers `lym loom decision rule` instead, with a board note for any work the run does not do. Why: the writer re-run would stop the same way, and the red-first gate needs a recorded decision to lift it. Alternative: if the parent wants the task kept open for a different change, say what that change is, because the current request has nothing left to fix.",
+  "goto": "",
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/viewcli-halt-seed-config-set/_lym/shed/viewcli-halt-seed-config-set/tackler/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/viewcli-halt-seed-config-set/_lym/shed/viewcli-halt-seed-config-set/tackler/attempt-1/verdict.yaml",
+  "case_brief_path": ""
+}

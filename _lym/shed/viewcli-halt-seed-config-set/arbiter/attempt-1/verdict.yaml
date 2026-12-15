@@ -1,0 +1,27 @@
+verdict: hand-on
+reason: |-
+  The stop is Darn-Write's own "Outdated request" stop report, and every fact behind it checks out.
+  internal/viewcli/hubs_test.go seedHaltedRun now sets dobbyengine.AutonomyKey to beamsetting.AutonomyHalts through configengine.Set over dobbyengine.ConfigSpec().
+  grep finds no SeedBoltConfig call or "autonomy: halts" literal anywhere under internal/viewcli.
+  Commit 28dabdb57 is on main and on this branch.
+  The decision record already holds both calls this stop needs, recorded by the parent on 2026-12-15:
+  "Overtaken: close with no change" and "No bug fixed: the change already landed on main".
+  The writer acted on them: it wrote the stop report as the description and made no code change.
+  The red-first gate was lifted by the record, and the drift gate passed.
+  So nothing is left for me to record or fix, and my one fix has no code to change.
+  A re-launch or a goto to Darn-Write would only write the same stop again, so a resume would not move the run.
+  Closing an overtaken task, without building, reviewing or landing anything, is the run's parent's call (stopclass run-question: an entry overtaken).
+  No verb of this run that I may run closes or cancels a task.
+  I made no commit, ran no verb, and left the worktree clean.
+verbs: []
+question: |-
+  Run viewcli-halt-seed-config-set is blocked at Darn-Write with an "Outdated request" stop.
+  The change it asks for already landed on main in 28dabdb57 and 87eb95633, and I checked that in the worktree.
+  Your recorded decision "Overtaken: close with no change" already settles what happens next, so no new decision is needed.
+  The run can't close itself, though: a re-launch at Darn-Write would only write the same stop again.
+  Options:
+  (1) Recommended: close or cancel task T6 (viewcli-halt-seed-config-set) with no change, and discard its run and worktree.
+      Its Darn-Write stop report is the closing description, as your decision says.
+  (2) Keep the task open only if you want a different change from it.
+      Then name that change, because the current request has nothing left to fix.
+  I made no commit and ran no verb.

@@ -1,0 +1,12 @@
+{
+  "verdict": "hand-on",
+  "reason": "The stop is Darn-Write's own \"Outdated request\" stop report, and every fact behind it checks out.\ninternal/viewcli/hubs_test.go seedHaltedRun now sets dobbyengine.AutonomyKey to beamsetting.AutonomyHalts through configengine.Set over dobbyengine.ConfigSpec().\ngrep finds no SeedBoltConfig call or \"autonomy: halts\" literal anywhere under internal/viewcli.\nCommit 28dabdb57 is on main and on this branch.\nThe decision record already holds both calls this stop needs, recorded by the parent on 2026-12-15:\n\"Overtaken: close with no change\" and \"No bug fixed: the change already landed on main\".\nThe writer acted on them: it wrote the stop report as the description and made no code change.\nThe red-first gate was lifted by the record, and the drift gate passed.\nSo nothing is left for me to record or fix, and my one fix has no code to change.\nA re-launch or a goto to Darn-Write would only write the same stop again, so a resume would not move the run.\nClosing an overtaken task, without building, reviewing or landing anything, is the run's parent's call (stopclass run-question: an entry overtaken).\nNo verb of this run that I may run closes or cancels a task.\nI made no commit, ran no verb, and left the worktree clean.",
+  "question": "Run viewcli-halt-seed-config-set is blocked at Darn-Write with an \"Outdated request\" stop.\nThe change it asks for already landed on main in 28dabdb57 and 87eb95633, and I checked that in the worktree.\nYour recorded decision \"Overtaken: close with no change\" already settles what happens next, so no new decision is needed.\nThe run can't close itself, though: a re-launch at Darn-Write would only write the same stop again.\nOptions:\n(1) Recommended: close or cancel task T6 (viewcli-halt-seed-config-set) with no change, and discard its run and worktree.\n    Its Darn-Write stop report is the closing description, as your decision says.\n(2) Keep the task open only if you want a different change from it.\n    Then name that change, because the current request has nothing left to fix.\nI made no commit and ran no verb.",
+  "goto": "",
+  "verbs": [],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/viewcli-halt-seed-config-set/_lym/shed/viewcli-halt-seed-config-set/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/viewcli-halt-seed-config-set/_lym/shed/viewcli-halt-seed-config-set/arbiter/attempt-1/verdict.yaml",
+  "relaunch": ""
+}
