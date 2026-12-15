@@ -1,0 +1,17 @@
+{
+  "slug": "intake-vet-binds-comments",
+  "handle": "T1",
+  "title": "Bind an intake vetting to the comments the operator read",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "16a933a1f8639b12b7b1bce21ed9718ad9e6abff",
+  "landing_time": "2026-12-15T17:44:47Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
