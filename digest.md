@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T18:15:17Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T18:15:18Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## peer-link-core
+
+- 12-15 18:15 knock-off by ly:DOBBY: knock-off peer-link-core Weave/20261215T175323.058871755Z-2: blocked at Weave with settle: orch for 20 minutes; nothing settled it since its chase fell due at 2026-12-15T18:05:16Z; way forward: reply here with how to settle it
+- 12-15 18:05 settle by ly:AUTONOMY: mailed ly:orch the chase item with its orch instruction, because the orch verdict of the item's row
+- 12-15 17:54 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-15 17:54 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-15 17:54 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-15 17:54 settle by arbiter: driver spawn at blocked of Weave: arbiter spawned, to attempt-1
+- 12-15 15:36 run-start by ly:DOBBY: started the run's first pass
 
 ## T12 lint-pattern-hea-followup-cc85c2
 
@@ -28,15 +38,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 17:50 board-write by ly:orch: changed T13 insert-card-validate-plan-clash: released, status draft → none
 - 12-15 17:49 board-write by ly:orch: changed T13 insert-card-validate-plan-clash: depends_on
 - 12-15 17:49 board-write by ly:triage: changed T13 insert-card-validate-plan-clash: handle B4 → T13, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage 2026-12-15: single-note group for insert-card-validate-plan-clash, made a draft darn task by the create-write rule.
-
-## peer-link-core
-
-- 12-15 18:05 settle by ly:AUTONOMY: mailed ly:orch the chase item with its orch instruction, because the orch verdict of the item's row
-- 12-15 17:54 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-15 17:54 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-15 17:54 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-15 17:54 settle by arbiter: driver spawn at blocked of Weave: arbiter spawned, to attempt-1
-- 12-15 15:36 run-start by ly:DOBBY: started the run's first pass
 
 ## T12 card-gate-names-deleted-package
 
