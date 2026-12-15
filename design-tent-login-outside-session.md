@@ -1,6 +1,6 @@
 # Keep the real Claude login outside tented sessions
 
-`tent-login-outside-session` · Task · enhancement, fabric · starting · Seed-IDE
+`tent-login-outside-session` · Task · enhancement, fabric · starting · Open-IDE
 
 ## Seen
 
