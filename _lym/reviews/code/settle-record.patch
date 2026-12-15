@@ -1,0 +1,558 @@
+diff --git a/cmd/lym/filelength_test.go b/cmd/lym/filelength_test.go
+index 9b70bc395..03390f7f1 100644
+--- a/cmd/lym/filelength_test.go
++++ b/cmd/lym/filelength_test.go
+@@ -44,7 +44,7 @@ var fileLengthRatchet = map[string]int{
+ 	"internal/loomcli/landingdeps.go":         1254,
+ 	"internal/loomcli/wiring.go":              1661,
+ 	"internal/orchcli/start.go":               1040,
+-	"internal/orchengine/watcher.go":          1221,
++	"internal/orchengine/watcher.go":          1213,
+ 	"internal/planparser/validate.go":         1425,
+ 	"internal/reedengine/lifecycle.go":        1063,
+ 	"internal/shedadapters/bouncer.go":        2381,
+diff --git a/internal/battencli/overview_test.go b/internal/battencli/overview_test.go
+index 3bb0e1540..7b532c0e2 100644
+--- a/internal/battencli/overview_test.go
++++ b/internal/battencli/overview_test.go
+@@ -298,6 +298,13 @@ func TestOverviewLabeledOrchLine(t *testing.T) {
+ 			want:       "orch  212k / soft 300k / hard 400k  idle  cycles 3",
+ 			wantShown:  true,
+ 		},
++		{
++			name:       "the thresholds a running watcher recorded win over the told ones",
++			orch:       orchStatePoll{Found: true, State: orchengine.State{Phase: orchengine.PhaseIdle, LastContextTokens: 212999, LastContextKnown: true, CycleCount: 3, WatcherSoftThresholdTokens: 120000, WatcherThresholdTokens: 160000}},
++			thresholds: orchThresholds,
++			want:       "orch  212k / soft 120k / hard 160k  idle  cycles 3",
++			wantShown:  true,
++		},
+ 		{
+ 			name:       "a beam's line carries its label",
+ 			label:      "b",
+diff --git a/internal/battencli/overvieworch.go b/internal/battencli/overvieworch.go
+index 55078c6d5..823cd7602 100644
+--- a/internal/battencli/overvieworch.go
++++ b/internal/battencli/overvieworch.go
+@@ -121,6 +121,10 @@ func loadOverviewThresholds(location *lymcwd.Location) overviewThresholds {
+ }
+ 
+ // overviewLabeledOrchLine renders the orch line for orch against thresholds of the orch that label names.
++// While orch's state records no watcher exit, the line draws the thresholds the watcher recorded there.
++// Those follow the config the watcher runs on.
++// A watcher killed without an exit record leaves its last thresholds drawn.
++// With none recorded, the line draws the thresholds passed in.
+ // label is the beam's slug, or empty for the prime's line.
+ // It reports false when there is no orch state file to show.
+ // The prime's line reads `orch  <tokens> / soft <soft> / hard <hard>  <phase>  cycles <n>`.
+@@ -142,7 +146,10 @@ func overviewLabeledOrchLine(label string, orch orchStatePoll, thresholds overvi
+ 	if orch.State.LastContextKnown {
+ 		tokens = overviewTokens(orch.State.LastContextTokens)
+ 	}
+-	if thresholds.Known {
++	switch {
++	case orch.State.WatcherExit == "" && orch.State.WatcherThresholdTokens > 0:
++		soft, hard = overviewTokens(orch.State.WatcherSoftThresholdTokens), overviewTokens(orch.State.WatcherThresholdTokens)
++	case thresholds.Known:
+ 		soft, hard = overviewTokens(thresholds.Soft), overviewTokens(thresholds.Hard)
+ 	}
+ 	var line strings.Builder
+diff --git a/internal/orchcli/cli_test.go b/internal/orchcli/cli_test.go
+index d1e9fff98..53c784500 100644
+--- a/internal/orchcli/cli_test.go
++++ b/internal/orchcli/cli_test.go
+@@ -299,7 +299,8 @@ func TestStatus_Envelope(t *testing.T) {
+ 				Strand: "g1", SessionID: "sess-1", Phase: orchengine.PhaseClearing, LastContextTokens: 999, LastContextKnown: true,
+ 				CycleCount: 4, LastHandoff: "h.md", LastAbortReason: "why", Stuck: "busy", WatcherExit: "gone",
+ 				PhaseEnteredAt: time.Unix(0, 0), CycleTrigger: orchengine.TriggerSoft,
+-				LastDeferral: time.Date(2026, 10, 1, 12, 30, 0, 0, time.UTC),
++				LastDeferral:               time.Date(2026, 10, 1, 12, 30, 0, 0, time.UTC),
++				WatcherSoftThresholdTokens: 120000, WatcherThresholdTokens: 160000,
+ 			},
+ 			want: func(c *orchCLI) map[string]any {
+ 				return map[string]any{
+@@ -309,6 +310,25 @@ func TestStatus_Envelope(t *testing.T) {
+ 					"soft_threshold_tokens": float64(c.cfg.SoftThreshold()), "cycle_trigger": "soft",
+ 					"last_deferral": "2026-10-01T12:30:00Z", "session_id": "sess-1",
+ 					"watcher_restarted": true, "strand_elsewhere": "",
++					"watcher_soft_threshold_tokens": nil, "watcher_threshold_tokens": nil,
++				}
++			},
++		},
++		{
++			name:    "a live watcher's own thresholds stand beside the configured ones",
++			strands: liveOrch,
++			state:   &orchengine.State{Strand: "g1", Phase: orchengine.PhaseIdle, WatcherSoftThresholdTokens: 120000, WatcherThresholdTokens: 160000},
++			arrange: func(t *testing.T, c *orchCLI) {
++				held, acquired, err := lock.TryAcquireWriteLock(c.paths.WatchLockPath)
++				if err != nil || !acquired {
++					t.Fatalf("hold the watch lock: acquired %v, err %v", acquired, err)
++				}
++				t.Cleanup(func() { _ = held.Release() })
++			},
++			want: func(*orchCLI) map[string]any {
++				return map[string]any{
++					"watcher_live": true, "threshold_tokens": float64(1234),
++					"watcher_soft_threshold_tokens": float64(120000), "watcher_threshold_tokens": float64(160000),
+ 				}
+ 			},
+ 		},
+diff --git a/internal/orchcli/status.go b/internal/orchcli/status.go
+index 8098c2561..4077ec658 100644
+--- a/internal/orchcli/status.go
++++ b/internal/orchcli/status.go
+@@ -54,6 +54,7 @@ func soleOrchStrand(strands []reedengine.StrandStatus) (strand reedengine.Strand
+ 
+ // statusFields builds the status envelope's fields;
+ // context_tokens is nil while unknown, and strand_elsewhere is empty for an untracked strand.
++// The watcher's own thresholds are nil while no watcher is live or the live one has recorded none.
+ func statusFields(st orchengine.State, cfg orchengine.Config, strand reedengine.StrandStatus, tracked, watcherLive, watcherRestarted bool) map[string]any {
+ 	elsewhere := ""
+ 	if tracked {
+@@ -67,24 +68,30 @@ func statusFields(st orchengine.State, cfg orchengine.Config, strand reedengine.
+ 	if !st.LastDeferral.IsZero() {
+ 		lastDeferral = st.LastDeferral.UTC().Format(time.RFC3339)
+ 	}
++	var watcherSoft, watcherHard any
++	if watcherLive && st.WatcherThresholdTokens > 0 {
++		watcherSoft, watcherHard = st.WatcherSoftThresholdTokens, st.WatcherThresholdTokens
++	}
+ 	return map[string]any{
+-		"strand":                st.Strand,
+-		"session_id":            st.SessionID,
+-		"strand_live":           tracked && strand.Live,
+-		"watcher_live":          watcherLive,
+-		"watcher_restarted":     watcherRestarted,
+-		"strand_elsewhere":      elsewhere,
+-		"context_tokens":        tokens,
+-		"soft_threshold_tokens": cfg.SoftThreshold(),
+-		"threshold_tokens":      cfg.Threshold(),
+-		"phase":                 string(st.Phase),
+-		"cycle_count":           st.CycleCount,
+-		"cycle_trigger":         st.CycleTrigger,
+-		"last_handoff":          st.LastHandoff,
+-		"last_abort_reason":     st.LastAbortReason,
+-		"last_deferral":         lastDeferral,
+-		"stuck":                 st.Stuck,
+-		"watcher_exit":          st.WatcherExit,
++		"strand":                        st.Strand,
++		"session_id":                    st.SessionID,
++		"strand_live":                   tracked && strand.Live,
++		"watcher_live":                  watcherLive,
++		"watcher_restarted":             watcherRestarted,
++		"strand_elsewhere":              elsewhere,
++		"context_tokens":                tokens,
++		"soft_threshold_tokens":         cfg.SoftThreshold(),
++		"threshold_tokens":              cfg.Threshold(),
++		"watcher_soft_threshold_tokens": watcherSoft,
++		"watcher_threshold_tokens":      watcherHard,
++		"phase":                         string(st.Phase),
++		"cycle_count":                   st.CycleCount,
++		"cycle_trigger":                 st.CycleTrigger,
++		"last_handoff":                  st.LastHandoff,
++		"last_abort_reason":             st.LastAbortReason,
++		"last_deferral":                 lastDeferral,
++		"stuck":                         st.Stuck,
++		"watcher_exit":                  st.WatcherExit,
+ 	}
+ }
+ 
+@@ -174,6 +181,8 @@ whether a watcher holds its lock, the latest context reading against the soft
+ threshold (` + orchKeyName("soft_threshold_tokens") + `) and the hard cap (` + orchKeyName("threshold_tokens") + `), and the
+ persisted cycle phase (idle, handoff-requested, clearing, resuming or compacting), count, trigger (cycle_trigger), last handoff, abort reason
+ and last deferral (last_deferral, RFC 3339 UTC, null when none).
++watcher_soft_threshold_tokens and watcher_threshold_tokens are the live watcher's
++thresholds, null while none is live or it has not polled yet.
+ stuck names the stall reason creel last reported for the watcher's pending inject,
+ or the creel failure holding the cycle.
+ session_id is the orch session's recorded provider id, which "lym beam start"
+diff --git a/internal/orchcli/watch.go b/internal/orchcli/watch.go
+index bcc958313..3a750aec4 100644
+--- a/internal/orchcli/watch.go
++++ b/internal/orchcli/watch.go
+@@ -292,6 +292,15 @@ A second watcher finding the first alive reports already_running and exits.`,
+ 				return nil
+ 			}
+ 			watcher := orchengine.NewWatcher(runnerSession{runner: c.runner, strands: c.strands}, creel, c.cfg, c.paths, c.stencilsDir, c.orchSkills, realClock{})
++			readConfig := orchengine.ConfigReader(fabricengine.ConfigDirs(c.location))
++			watcher.WatchConfig(func() (orchengine.Config, bool, error) {
++				cfg, loaded, err := readConfig()
++				if loaded {
++					// The relaunches this watcher runs read the receiver's config.
++					c.cfg = cfg
++				}
++				return cfg, loaded, err
++			})
+ 			pauseGeometry, err := hubgeom.PauseGeometry(c.location)
+ 			if err != nil {
+ 				clihelp.SetExit(cmd.Context(), output.Err(out, err.Error()))
+@@ -341,7 +350,7 @@ A second watcher finding the first alive reports already_running and exits.`,
+ 			}
+ 			watcher.WatchRestart(orchengine.OrchRestart{Resume: relaunch(false), Fresh: relaunch(true), Exited: exited})
+ 			watcher.WatchBinary(selfexec.New().Check)
+-			runErr := watcher.Run(ctx, time.Sleep)
++			runErr := watcher.Run(ctx, c.sleep)
+ 
+ 			if errors.Is(runErr, orchengine.ErrWatcherRunning) {
+ 				clihelp.SetExit(cmd.Context(), output.Ok(out, map[string]any{"already_running": true}))
+diff --git a/internal/orchcli/watch_test.go b/internal/orchcli/watch_test.go
+index bb492c187..75528e041 100644
+--- a/internal/orchcli/watch_test.go
++++ b/internal/orchcli/watch_test.go
+@@ -7,12 +7,18 @@ import (
+ 	"path/filepath"
+ 	"strings"
+ 	"testing"
++	"time"
+ 
++	"github.com/Knatte18/loomyard/internal/configengine"
++	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/lock"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/orchengine"
+ 	"github.com/Knatte18/loomyard/internal/reedengine"
++	"github.com/Knatte18/loomyard/internal/shuttleengine"
++	"github.com/Knatte18/loomyard/internal/testkit/shuttlefake"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++	"github.com/Knatte18/loomyard/internal/yamlengine"
+ )
+ 
+ func TestRunnerSession_StrandPresence(t *testing.T) {
+@@ -83,6 +89,7 @@ func TestWatch(t *testing.T) {
+ 			c := newTestCLI(t, &fakeStrands{})
+ 			reaps := 0
+ 			c.reapInherited = func() { reaps++ }
++			c.sleep = func(time.Duration) {}
+ 			// The watch verb tells the watcher the prime's pause record, which needs a prime worktree to tell.
+ 			c.location = &lymcwd.Location{HubPath: t.TempDir(), WorktreeName: "prime", AnchorRel: "."}
+ 			if err := os.MkdirAll(filepath.Join(c.location.WorktreePath(), ".git"), 0o755); err != nil {
+@@ -112,3 +119,44 @@ func TestWatch(t *testing.T) {
+ 		})
+ 	}
+ }
++
++func TestWatch_RecordsTheThresholdsOfTheConfigItLoads(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	// The strand is live at the first tick and gone from the second, which ends the watcher.
++	c := newTestCLI(t, &fakeStrands{
++		strands: []reedengine.StrandStatus{{GUID: "g1", Live: true}},
++		after:   []reedengine.StrandStatus{},
++	})
++	c.sleep = func(time.Duration) {}
++	c.location = &lymcwd.Location{HubPath: t.TempDir(), WorktreeName: "prime", AnchorRel: "."}
++	if err := os.MkdirAll(filepath.Join(c.location.WorktreePath(), ".git"), 0o755); err != nil {
++		t.Fatal(err)
++	}
++	// The tick reads the strand's run files, which a runner over an empty directory finds none of.
++	root := t.TempDir()
++	c.runner = shuttleengine.NewRunner(nil, shuttlefake.EngineSet(&shuttlefake.Engine{}), root, root,
++		shuttleengine.Config{RunDir: t.TempDir(), RunTimeoutMin: 60, StartupTimeoutS: 30, Agents: shuttlefake.Agents(t)})
++	configPath := configengine.ConfigFile(c.location.AnchorPath(), "orch")
++	if err := os.MkdirAll(filepath.Dir(configPath), 0o755); err != nil {
++		t.Fatal(err)
++	}
++	pairs := []yamlengine.KV{{Key: "threshold_tokens", Value: "160000"}}
++	if _, err := configengine.Set(fabricengine.ConfigDirs(c.location), orchengine.ConfigSpec(), configengine.LayerWorktree, pairs); err != nil {
++		t.Fatal(err)
++	}
++	if err := orchengine.SaveState(c.paths, orchengine.State{Strand: "g1"}); err != nil {
++		t.Fatal(err)
++	}
++
++	runVerb(t, c.watchCmd())
++
++	st, err := orchengine.LoadState(c.paths)
++	if err != nil {
++		t.Fatal(err)
++	}
++	if st.WatcherThresholdTokens != 160000 {
++		t.Errorf("recorded hard threshold = %d; want 160000 from orch.yaml, not the %d the receiver was built with", st.WatcherThresholdTokens, c.cfg.ThresholdTokens)
++	}
++}
+diff --git a/internal/orchengine/doc.go b/internal/orchengine/doc.go
+index 6b1d4b109..eaa5f0307 100644
+--- a/internal/orchengine/doc.go
++++ b/internal/orchengine/doc.go
+@@ -101,6 +101,11 @@
+ // Provider and reed interactions go through the Session seam, and deliveries into the orch go through the Creel seam.
+ // The watcher types into the orch pane only for the hub pause's guarded interrupt.
+ //
++// A watcher told a ConfigReader through WatchConfig takes up a changed orch.yaml at its next tick, with no restart.
++// A file that does not load leaves it on the config it has, logged once until the file loads again.
++// A cycle already running keeps its mode and trigger and goes on under the new timeouts.
++// The thresholds in force are recorded in State, and `lym orch status` prints them beside the configured ones.
++//
+ // A watcher told an OwnerWatch through WatchOwner ends every process this machine runs for the beam, the dobby excepted.
+ // It does so once the beam's owner is another machine.
+ // It then stops the orch strand and ends as done, even when the end failed.
+diff --git a/internal/orchengine/pause.go b/internal/orchengine/pause.go
+index ca151aaab..50dcccdf4 100644
+--- a/internal/orchengine/pause.go
++++ b/internal/orchengine/pause.go
+@@ -285,6 +285,19 @@ func (w *Watcher) queueResumeLine(record pauserecord.Record, st State, now time.
+ 	return err
+ }
+ 
++// unpausedSince returns the time from `from` to `now`, less the time a hub pause held the watcher's cycle machine.
++// A watcher with no pause record, or one whose record cannot be read, discounts nothing.
++func (w *Watcher) unpausedSince(from, now time.Time) time.Duration {
++	if w.pause == nil {
++		return now.Sub(from)
++	}
++	record, err := pauserecord.Read(w.pause.RecordPath)
++	if err != nil {
++		return now.Sub(from)
++	}
++	return pauserecord.AwakeSince(from, now, record.CoverageOf("", now).Intervals)
++}
++
+ // ClearResumeNoticed clears the resume-noticed mark of each resumed entry's orch session on strand.
+ // The clear runs under the pause record's lock.
+ // It acts only when withdrawn holds the resume line itself.
+diff --git a/internal/orchengine/state.go b/internal/orchengine/state.go
+index 7f411bb1c..8bec3c956 100644
+--- a/internal/orchengine/state.go
++++ b/internal/orchengine/state.go
+@@ -157,6 +157,10 @@ type State struct {
+ 	// WatcherStopping is set by a watcher that has received SIGINT or SIGTERM and not yet released watch.lock,
+ 	// so `start` waits for it instead of reading it as live.
+ 	WatcherStopping bool `json:"watcher_stopping"`
++	// WatcherSoftThresholdTokens and WatcherThresholdTokens are the context thresholds the running watcher acts on.
++	// Both are zero from a watcher's start until its first tick over a live strand records them.
++	WatcherSoftThresholdTokens int `json:"watcher_soft_threshold_tokens"`
++	WatcherThresholdTokens     int `json:"watcher_threshold_tokens"`
+ 
+ 	CycleTrigger string    `json:"cycle_trigger"` // Trigger that started the current or last cycle: TriggerSoft, TriggerHard or TriggerRequested.
+ 	LastDeferral time.Time `json:"last_deferral"` // When the last deferral reply was read; zero when none.
+diff --git a/internal/orchengine/watcher.go b/internal/orchengine/watcher.go
+index 5b57d6b5e..e850dc219 100644
+--- a/internal/orchengine/watcher.go
++++ b/internal/orchengine/watcher.go
+@@ -195,6 +195,8 @@ type Watcher struct {
+ 	restart *OrchRestart
+ 	// tenting is the comparison of the orch's confinement with the tenting switch.
+ 	tenting tentingCheck
++	// config is the told reading of the config file, which replaces cfg when the file changes.
++	config configFollow
+ }
+ 
+ // phaseEvents records what the current non-idle phase has observed.
+@@ -283,6 +285,9 @@ func (w *Watcher) tick() (done bool, err error) {
+ 	if done, err := w.ownerTick(st); done || err != nil {
+ 		return done, err
+ 	}
++	if err := w.refreshConfig(&st); err != nil {
++		return false, err
++	}
+ 
+ 	if !w.started || w.strand != st.Strand {
+ 		if st, err = w.initCursor(st); err != nil {
+@@ -1041,19 +1046,6 @@ func (w *Watcher) tickIdle(st State, now time.Time) error {
+ 	return w.sendStep(&st, true, CreelStep{}, body, now)
+ }
+ 
+-// unpausedSince returns the time from `from` to `now`, less the time a hub pause held the watcher's cycle machine.
+-// A watcher with no pause record, or one whose record cannot be read, discounts nothing.
+-func (w *Watcher) unpausedSince(from, now time.Time) time.Duration {
+-	if w.pause == nil {
+-		return now.Sub(from)
+-	}
+-	record, err := pauserecord.Read(w.pause.RecordPath)
+-	if err != nil {
+-		return now.Sub(from)
+-	}
+-	return pauserecord.AwakeSince(from, now, record.CoverageOf("", now).Intervals)
+-}
+-
+ // renderHandoffRequest renders the note template file, then returns the note request for trigger.
+ // A soft cycle gets the soft stencil; any other trigger gets the plain one.
+ func (w *Watcher) renderHandoffRequest(trigger, handoffPath string) (string, error) {
+diff --git a/internal/orchengine/watcher_config.go b/internal/orchengine/watcher_config.go
+new file mode 100644
+index 000000000..4f3573084
+--- /dev/null
++++ b/internal/orchengine/watcher_config.go
+@@ -0,0 +1,91 @@
++// watcher_config.go keeps a running watcher on the current orch.yaml.
++// A changed layer file is loaded at the next tick, and the thresholds in force are recorded in State.
++
++package orchengine
++
++import (
++	"os"
++	"slices"
++
++	"github.com/Knatte18/loomyard/internal/configengine"
++	"github.com/Knatte18/loomyard/internal/logger"
++)
++
++// configFollow is how the watcher follows orch.yaml; the zero value follows nothing.
++type configFollow struct {
++	// read answers the config and whether it was loaded at this call, nil when the watcher was never told one.
++	read func() (cfg Config, loaded bool, err error)
++	// failures is the failure episode of the reads, which repeat on every tick while the file does not load.
++	failures logger.Episode
++}
++
++// configFileStamp identifies one version of a config layer file; the zero value is a file that cannot be read.
++type configFileStamp struct {
++	modTimeNS int64
++	size      int64
++}
++
++// ConfigReader returns a reader of the orch config under dirs for a caller that polls it.
++// The first call loads the config, and a later call loads it only when a layer file changed since the last good load.
++// loaded is false, and cfg is zero, when nothing changed or the load failed.
++// A failed load is tried again at the next call.
++// The reader is not safe for concurrent use.
++func ConfigReader(dirs configengine.Dirs) func() (cfg Config, loaded bool, err error) {
++	spec := ConfigSpec()
++	var paths []string
++	for _, layer := range []configengine.Layer{configengine.LayerDefault, configengine.LayerWorktree, configengine.LayerMachine, configengine.LayerLocal} {
++		if path, applies := configengine.LayerFile(dirs, spec, layer); applies {
++			paths = append(paths, path)
++		}
++	}
++	var lastGood []configFileStamp
++	return func() (Config, bool, error) {
++		// The stamps are taken before the load, so a write during the load still reads as a change at the next call.
++		stamps := make([]configFileStamp, len(paths))
++		for i, path := range paths {
++			if info, err := os.Stat(path); err == nil {
++				stamps[i] = configFileStamp{modTimeNS: info.ModTime().UnixNano(), size: info.Size()}
++			}
++		}
++		if lastGood != nil && slices.Equal(stamps, lastGood) {
++			return Config{}, false, nil
++		}
++		cfg, err := LoadConfig(dirs, spec.Name)
++		if err != nil {
++			return Config{}, false, err
++		}
++		lastGood = stamps
++		return cfg, true, nil
++	}
++}
++
++// WatchConfig tells the watcher the function that reads its config, called once per tick.
++// loaded is true when cfg was loaded at that call, and the watcher then goes on with cfg.
++// A watcher never told one keeps the config it was built with.
++func (w *Watcher) WatchConfig(read func() (cfg Config, loaded bool, err error)) {
++	w.config.read = read
++}
++
++// refreshConfig takes up a changed config and records the thresholds in force in st, saving st when they differ.
++// A config that does not load leaves the watcher on the one it has and is no tick error.
++func (w *Watcher) refreshConfig(st *State) error {
++	if w.config.read == nil {
++		return nil
++	}
++	cfg, loaded, err := w.config.read()
++	if err != nil {
++		w.config.failures.Fail("orch: the orch config does not load; the watcher keeps the one it has", "error", err)
++	} else {
++		w.config.failures.Recover("orch: the orch config loads again")
++	}
++	if loaded && cfg != w.cfg {
++		logger.Info("orch: the watcher took up a changed config", "softThreshold", cfg.SoftThreshold(), "threshold", cfg.Threshold(), "mode", cfg.Mode())
++		w.cfg = cfg
++	}
++	soft, hard := w.cfg.SoftThreshold(), w.cfg.Threshold()
++	if st.WatcherSoftThresholdTokens == soft && st.WatcherThresholdTokens == hard {
++		return nil
++	}
++	st.WatcherSoftThresholdTokens, st.WatcherThresholdTokens = soft, hard
++	return w.save(*st)
++}
+diff --git a/internal/orchengine/watcher_config_test.go b/internal/orchengine/watcher_config_test.go
+new file mode 100644
+index 000000000..d4d2437b8
+--- /dev/null
++++ b/internal/orchengine/watcher_config_test.go
+@@ -0,0 +1,65 @@
++// watcher_config_test.go drives a running watcher over an orch.yaml that changes on disk.
++
++package orchengine
++
++import (
++	"os"
++	"path/filepath"
++	"testing"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/configengine"
++	"github.com/Knatte18/loomyard/internal/shuttleengine"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// TestWatcher_FollowsAConfigChangedWhileItRuns changes the hard cap under one live watcher.
++// The contents differ in length, so each write reads as a change whatever the file system's time resolution.
++func TestWatcher_FollowsAConfigChangedWhileItRuns(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	anchor := t.TempDir()
++	path := configengine.ConfigFile(anchor, "orch")
++	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
++		t.Fatal(err)
++	}
++	write := func(content string) {
++		t.Helper()
++		if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
++			t.Fatal(err)
++		}
++	}
++	e := newWatchEnv(t)
++	assertInForce := func(step string, wantHard int) {
++		t.Helper()
++		if st := e.state(); st.WatcherThresholdTokens != wantHard || st.WatcherSoftThresholdTokens != 700000 {
++			t.Errorf("%s: recorded soft, hard = %d, %d; want 700000, %d", step, st.WatcherSoftThresholdTokens, st.WatcherThresholdTokens, wantHard)
++		}
++	}
++
++	write("soft_threshold_tokens: 700000\nidle_grace_s: 10\nthreshold_tokens: 120000\n")
++	e.w.WatchConfig(ConfigReader(configengine.Dirs{Anchor: anchor}))
++	e.s.usage["a"] = 185712
++	e.s.events = []shuttleengine.Event{stop("a")}
++	e.tick()
++	assertInForce("at start", 120000)
++
++	write("soft_threshold_tokens: 700000\nidle_grace_s: 10\nthreshold_tokens: 1250000\n")
++	e.clock.advance(11 * time.Second)
++	e.tick()
++	e.assertNoCalls()
++	assertInForce("after the cap was raised", 1250000)
++
++	write("threshold_tokens: [unterminated\n")
++	e.tick()
++	e.assertNoCalls()
++	assertInForce("under a file that does not load", 1250000)
++
++	write("soft_threshold_tokens: 700000\nidle_grace_s: 10\nthreshold_tokens: 90000\n")
++	e.tick()
++	assertInForce("after the cap was lowered", 90000)
++	if st := e.state(); st.Phase != PhaseHandoffRequested || st.CycleTrigger != TriggerHard {
++		t.Errorf("phase, trigger = %q, %q; want a hard cycle once the reading is over the lowered cap", st.Phase, st.CycleTrigger)
++	}
++}
+diff --git a/internal/orchengine/watchloop.go b/internal/orchengine/watchloop.go
+index 0cd0f94a0..9c7d66db0 100644
+--- a/internal/orchengine/watchloop.go
++++ b/internal/orchengine/watchloop.go
+@@ -87,12 +87,14 @@ func acquireWatchLock(p Paths, sleep func(time.Duration)) (*lock.FileLock, error
+ }
+ 
+ // recordExit persists reason as the watcher's exit reason under the state lock, touching no other field.
+-// An empty reason marks a watcher as running and clears the stopping record with it.
++// An empty reason marks a watcher as running,
++// and it clears the stopping record and the thresholds an earlier watcher recorded.
+ func (w *Watcher) recordExit(reason string) error {
+ 	return updateState(w.paths, func(st State) State {
+ 		st.WatcherExit = reason
+ 		if reason == "" {
+ 			st.WatcherStopping = false
++			st.WatcherSoftThresholdTokens, st.WatcherThresholdTokens = 0, 0
+ 		}
+ 		return st
+ 	})
