@@ -1,6 +1,6 @@
 # Hub view Board and Cost layouts, retiring the board server
 
-`hub-view-board-cost` · Task · feature, board, report, process, config, docs, pattern · running · Plan-Burler-Review
+`hub-view-board-cost` · Task · feature, board, report, process, config, docs, pattern · running · Plan-Burler-Fix
 
 Decision record: [Sketch](decision-hub-view-board-cost.md)
 
