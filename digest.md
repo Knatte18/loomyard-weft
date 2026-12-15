@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T17:49:04Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T17:49:39Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T13 insert-card-validate-plan-clash
@@ -668,6 +668,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-15 17:49 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 - 12-15 17:48 settle by ly:AUTONOMY: mailed ly:orch the intake item with its info instruction, because the info verdict of the item's row
 - 12-15 17:47 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-15 17:28 settle by ly:triage: the triage agent settled its line: tasks made: `tent-gate-refused-account-grant` (`tent-gate-refused-account-grant`, `tent-rm-guard-bad-interpreter`), `reed-attach-help-boots` (`reed-attach-help-boots`); notes skipped: none; notes waiting: none; notes gone: none, because Bundled the two tent-policy bugs into one draft solid darn task and made the reed bug a draft light darn task of its own; nothing released, no depends_on set.
