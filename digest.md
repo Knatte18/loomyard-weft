@@ -1,14 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T10:46:44Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T10:46:45Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## B1 prreview-fixture-own-branch
-
-- 12-15 10:46 board-write by ly:orch: created B1 prreview-fixture-own-branch (note)
 
 ## tent-bolt-git-via-broker
 
+- 12-15 10:46 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8294 to ly:tent-bolt-git-via-broker:fixer, because the orch answered the forward of the question
 - 12-15 10:46 settle by ly:AUTONOMY: handed question #8294 on to ly:orch, because the answerer escalated: Neither the board entry nor the decision record mentions `internal/prreview`, `TestReview_RealGitHub`, the `Knatte18/lym-test` fixture, or what to do when a gate test fails for an external reason. The run has no plan. All three options widen the run's scope or leave a choice open: restoring the GitHub fixture changes an external repo, repointing the test constants edits code outside the entry's scope, and landing without the test waives a gate. This is the case "The question asks a design choice the record leaves open", and also "The answer would widen the run's scope".
 - 12-15 10:46 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-15 10:46 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
@@ -20,6 +17,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 07:15 board-write by ly:orch: changed T10 tent-bolt-git-via-broker: handle E2 → T10, kind note → task, status none → draft
 - 12-15 07:13 board-write by ly:orch: changed E2 tent-bolt-git-via-broker: depends_on
 - 12-15 07:11 board-write by ly:orch: created E2 tent-bolt-git-via-broker (note)
+
+## B1 prreview-fixture-own-branch
+
+- 12-15 10:46 board-write by ly:orch: created B1 prreview-fixture-own-branch (note)
 
 ## arras-drop-parent-align
 
