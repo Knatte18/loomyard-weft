@@ -1,0 +1,16 @@
+{
+  "slug": "tent-login-replaced-death-retire",
+  "handle": "T11",
+  "title": "Retire the login-replaced death cause and the ahead-of-expiry restarts of confined sessions",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "0acd9e852fa4569b72b5507e3e318fd5d6be523c",
+  "landing_time": "2026-12-15T16:50:53Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
