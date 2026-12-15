@@ -1,6 +1,6 @@
 # Stop outsider issues at intake, before the board
 
-`intake-outsider-before-board` · Task · enhancement, board, dobby · running · Record-Write
+`intake-outsider-before-board` · Task · enhancement, board, dobby · running · Drift-Baseline
 
 ## Seen
 
