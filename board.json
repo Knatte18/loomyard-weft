@@ -341,7 +341,7 @@
       "isolated": false,
       "brief": "lym requires tenter v0.6.0; harden-confinement refuses home reads, links under write grants and moves the store lock",
       "body": "## Seen\n\ntenter's harden-confinement (tenter 9dd6a60, with 41db1b0 and d168f1d after it) is in no tag yet; lym's `go.mod` requires tenter v0.6.0, which predates it.\nten:orch reports what it changes for lym:\n\n1. A grant that reaches the approval store's lock file refuses the start with 125, on any access, so a read grant on the home directory is refused.\n2. The store's lock moved from `approved/.lock` to `approved.lock` beside it, so tenter binaries from before and after do not exclude each other.\n3. A grant whose path goes through a link inside a directory a write or socket grant covers is refused.\n4. Go API: `Rule` gains `NoLinks` and `Identity`, `PathGrant` gains `Identity`, `tenter.FileIdentity` is exported, `ReadOnlyPlan` gains `SkippedByType`; nothing is removed.\n\nA read of `internal/tenting/agentpolicy/grants.yaml` on 2026-12-14 finds no grant on the home directory or on tenter's state directory,\nand its link-bearing grants (`~/.local/bin`, `~/.local/share/claude`) are exec grants under no write grant.\n\n## Change\n\nOnce tenter tags a release holding 9dd6a60, require it in `go.mod`,\nbring the agent policy's parity with tenter's `cli/testdata/lym-agent/grants.yaml` at that version,\nand confirm points 1 and 3 through the parity and escape tests rather than by reading.\nThe release notes name the second point: every tented machine moves to the new tenter build at once.\n",
-      "status": "starting · Seed-Child",
+      "status": "starting · Open-IDE",
       "created": "2026-12-14T20:09:44Z",
       "revised": "2026-12-14T20:10:14Z",
       "released": "2026-12-15T07:12:53Z",
@@ -441,13 +441,14 @@
       ],
       "issues": [],
       "depends_on": [
-        "tent-records-git-via-broker"
+        "tent-records-git-via-broker",
+        "board-render-commits-at-write"
       ],
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\nA tented session writes the records store's git far beyond its own-branch commits (scope call on tent-records-git-via-broker, 2026-12-15):\nBolt board commits from about 45 callers outside `fabricengine` (boardengine, loomcli, driftengine, configcli, hubevents, batten, beam, tender, weaver, webster and more),\nand every verb that fetches or pulls the records store (`Bolt.Pull`, `PullThenCommitWritten`, `PullWeft`, boltreplay and realign) writes refs and objects.\n\n## Idea\n\nExtend the broker's records request with Bolt board commits of paths and Bolt and records pulls, with host-side rules,\na `fabricengine` seam that takes the broker route inside a tent, and host-side locking that cannot deadlock with the board and records write locks the tented verb holds.",
       "created": "2026-12-15T07:11:47Z",
-      "revised": "2026-12-15T07:11:47Z"
+      "revised": "2026-12-15T07:13:13Z"
     },
     {
       "id": 2861,
@@ -489,9 +490,9 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\nTwice on 2026-12-15 Bolt held modified renders no commit carried, and a landing refused with \"branch main is dirty against origin\" until the orch committed them by hand.\nBoth hand commits carried only run status changes.\nWrites through `boardCriticalSectionRollingBack` (`SetRunStatus`, `SetStatus`, in `internal/boardengine/board.go`) save, render to disk, and only spawn the board pusher;\nthey commit nothing. The pusher commits as \"board sync\" no sooner than its interval since its last attempt (1 to 5 minutes, `internal/runpusher/run.go`),\nyields to a hub pause, and a failed spawn is dropped.\nEvery render rewrites the README timestamp and age columns, so the render files stay dirty until then.\nA landing's done mark goes through `PullThenCommitWritten` (`internal/fabricengine/bolt.go`), whose pull refuses a dirty Bolt.\n\n## Idea\n\nEvery board write commits the paths it rendered under its own write lock, as `writePushed` does through `CommitWritten`; the pusher only pushes.\nBeside that, `PullThenCommitWritten` commits leftover render files under the lock it holds instead of refusing, which covers a crash between render and commit.\nBolt must never hold uncommitted renders a later write trips on (operator, 2026-12-15).",
-      "status": "draft",
       "created": "2026-12-15T07:11:53Z",
       "revised": "2026-12-15T07:13:11Z",
+      "released": "2026-12-15T07:13:14Z",
       "profile": "light"
     }
   ],
