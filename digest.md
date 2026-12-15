@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T16:31:23Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T16:33:15Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E2 intake-outsider-before-board
+
+- 12-15 16:33 board-write by ly:orch: created E2 intake-outsider-before-board (note)
 
 ## tent-login-replaced-death-retire
 
@@ -384,9 +388,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 09:11 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-15 09:11 settle by ly:AUTONOMY: started an answerer for question #8264 from ly:viewcli-halt-seed-config-set:darn, because the answerer-start row gives lym the start at the run's level
 - 12-15 09:09 run-start by ly:DOBBY: started the run's first pass
-- 12-14 16:31 board-write by ly:orch: changed T6 viewcli-halt-seed-config-set: released, status draft → none
-- 12-14 16:31 board-write by ly:orch: changed T6 viewcli-halt-seed-config-set: depends_on
-- 12-14 16:31 board-write by ly:triage: changed T6 viewcli-halt-seed-config-set: handle B2 → T6, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: note viewcli-halt-seed-config-set is a group of one, so it becomes a draft darn task with profile light
 
 ## F1 arras-second-pl-cae873-decisions
 
@@ -501,8 +502,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 07:07 settle by ly:AUTONOMY: relayed the answerer's answer to question #8225 to ly:dev-lym-static-farm:darn, because the answerer answered within the run's records
 - 12-15 07:06 settle by ly:AUTONOMY: started an answerer for question #8225 from ly:dev-lym-static-farm:darn, because the answerer-start row gives lym the start at the run's level
 - 12-15 07:04 run-start by ly:DOBBY: started the run's first pass
-- 12-14 16:31 board-write by ly:orch: changed T5 dev-lym-static-farm: released, status draft → none
-- 12-14 16:31 board-write by ly:orch: changed T5 dev-lym-static-farm: depends_on
 
 ## tenting-na-without-landlock
 
@@ -627,10 +626,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## lym-farm-serve
 
 - 12-14 16:38 landing by ly:DOBBY: lym-farm-serve: landed as ea21839df9dc
-- 12-14 16:32 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8142 to ly:lym-farm-serve:describe, because the orch answered the forward of the question
-- 12-14 16:31 settle by ly:AUTONOMY: handed question #8142 on to ly:orch, because the answerer escalated: The records settle that the dev lym is to be static, but not who makes the change or whether the branch may land without it. That is a choice the record leaves open, about how the run proceeds from Describe. - The decision record's Rulings section holds two rulings on F2. Line 43 (arbiter) accepts a dynamically linked dev lym. Line 47 (parent) reads "Build the dev lym statically too outside macOS, so a dev hub's farm runs the same static server lymfarm was". - At d1e9b1e28, lymProgram (tools/deploy/main.go) still sets the static flags for the production build alone, so the parent ruling is not carried out. - _lym/landing/summary.md, under "To check by hand", says "Not done" and describes what the farm does "Until it does". It names no stage, agent or follow-up task that makes the change. - The run has no _lym/plan directory, and neither the board entry nor the decision record says whether landing waits for this change. For the orch to decide: have the change made on this branch before landing, and by whom, or land as it stands and carry the parent ruling elsewhere. The round 1 review's F2 fix (_lym/reviews/code/round-1-review.md line 17) spells out the edit: lymProgram, plus the DevLym row and doc comment of TestBuildCommand_ProductionLymLinksStatically.
-- 12-14 16:31 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-14 16:31 settle by ly:AUTONOMY: started an answerer for question #8142 from ly:lym-farm-serve:describe, because the answerer-start row gives lym the start at the run's level
 
 ## Events with no entry
 
@@ -710,8 +705,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 16:46 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-14 16:45 board-write by operator: changed T7 hub-view-actions: depends_on; changed T4 hub-view-now-followup-802cd0: depends_on; changed T6 viewcli-halt-seed-config-set: depends_on; removed T3 hub-view-now
 - 12-14 16:38 board-write by operator: changed T10 farm-release-swap: depends_on; changed T5 dev-lym-static-farm: depends_on; removed T2 lym-farm-serve
-- 12-14 16:31 settle by ly:triage: the triage agent settled its line: tasks made: `viewcli-halt-seed-config-set` (`viewcli-halt-seed-config-set`); notes skipped: none; notes waiting: none; notes gone: none, because The single note became draft darn task viewcli-halt-seed-config-set (profile light, no project); its seedHaltedRun is not yet on main and belongs to the unlanded task hub-view-now, so the orch should set depends_on to it.
-- 12-14 16:31 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
-- 12-14 16:31 settle by ly:triage: the triage agent settled its line: tasks made: `dev-lym-static-farm` (`dev-lym-static-farm`); notes skipped: none; notes waiting: none; notes gone: none, because B1 is a single bug note in tools/deploy whose fix it describes, so it became a draft darn task with profile light; no release and no depends_on.
-- 12-14 16:31 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 
