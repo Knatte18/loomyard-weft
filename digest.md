@@ -1,7 +1,24 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T11:45:41Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T11:57:11Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## tent-drop-bolt-git-grants
+
+- 12-15 11:57 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-15 11:38 settle by ly:AUTONOMY: batched the held-turn notice #8332 of ly:tent-drop-bolt-git-grants:darn, because its last question was answered at 2026-12-15T10:57:04Z and it has posted nothing since
+- 12-15 10:58 settle by ly:AUTONOMY: batched the held-turn notice #8320 of ly:tent-drop-bolt-git-grants:darn, because its last question was answered at 2026-12-15T10:57:04Z and it has posted nothing since
+- 12-15 10:57 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8310 to ly:tent-drop-bolt-git-grants:darn, because the orch answered the forward of the question
+- 12-15 10:57 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-15 10:56 settle by ly:orch: decision add: tenter's copy of the agent policy changes in tenter, then go.mod bumps, because tenter's repository belongs to its own hub; the parity test is right to fail until both copies match.
+- 12-15 10:56 settle by ly:AUTONOMY: handed question #8310 on to ly:orch, because the answerer escalated: The records do not say how to handle the tenter copy. The entry body asks to drop the three grants "from tenter's test data" but names no process for changing another repository, tagging a release or bumping go.mod. The decision record's Scope, Decisions, Constraints and Acceptance criteria sections are empty, and the run has no plan. Editing the tenter repository and tagging a release widens the run's scope beyond its own worktree, and it needs a view across repositories and runs, so the orch decides.
+- 12-15 10:56 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
+- 12-15 10:55 settle by ly:AUTONOMY: started an answerer for question #8310 from ly:tent-drop-bolt-git-grants:darn, because the answerer-start row gives lym the start at the run's level
+- 12-15 10:50 run-start by ly:DOBBY: started the run's first pass
+- 12-15 07:15 board-write by ly:orch: changed T11 tent-drop-bolt-git-grants: released, status draft → none
+- 12-15 07:15 board-write by ly:orch: changed T11 tent-drop-bolt-git-grants: profile none → light, recipe none → darn
+- 12-15 07:15 board-write by ly:orch: changed T11 tent-drop-bolt-git-grants: handle E3 → T11, kind note → task, status none → draft
+- 12-15 07:11 board-write by ly:orch: created E3 tent-drop-bolt-git-grants (note)
 
 ## prreview-fixture-own-branch
 
@@ -18,22 +35,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 10:47 board-write by ly:orch: changed T2 prreview-fixture-own-branch: depends_on
 - 12-15 10:46 board-write by ly:triage: changed T2 prreview-fixture-own-branch: handle B1 → T2, kind note → task, profile none → light, recipe none → darn, status none → draft, because B1 alone in its group; single-note create write turns it into a draft darn task, profile light.
 - 12-15 10:46 board-write by ly:orch: created B1 prreview-fixture-own-branch (note)
-
-## tent-drop-bolt-git-grants
-
-- 12-15 11:38 settle by ly:AUTONOMY: batched the held-turn notice #8332 of ly:tent-drop-bolt-git-grants:darn, because its last question was answered at 2026-12-15T10:57:04Z and it has posted nothing since
-- 12-15 10:58 settle by ly:AUTONOMY: batched the held-turn notice #8320 of ly:tent-drop-bolt-git-grants:darn, because its last question was answered at 2026-12-15T10:57:04Z and it has posted nothing since
-- 12-15 10:57 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8310 to ly:tent-drop-bolt-git-grants:darn, because the orch answered the forward of the question
-- 12-15 10:57 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-15 10:56 settle by ly:orch: decision add: tenter's copy of the agent policy changes in tenter, then go.mod bumps, because tenter's repository belongs to its own hub; the parity test is right to fail until both copies match.
-- 12-15 10:56 settle by ly:AUTONOMY: handed question #8310 on to ly:orch, because the answerer escalated: The records do not say how to handle the tenter copy. The entry body asks to drop the three grants "from tenter's test data" but names no process for changing another repository, tagging a release or bumping go.mod. The decision record's Scope, Decisions, Constraints and Acceptance criteria sections are empty, and the run has no plan. Editing the tenter repository and tagging a release widens the run's scope beyond its own worktree, and it needs a view across repositories and runs, so the orch decides.
-- 12-15 10:56 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-15 10:55 settle by ly:AUTONOMY: started an answerer for question #8310 from ly:tent-drop-bolt-git-grants:darn, because the answerer-start row gives lym the start at the run's level
-- 12-15 10:50 run-start by ly:DOBBY: started the run's first pass
-- 12-15 07:15 board-write by ly:orch: changed T11 tent-drop-bolt-git-grants: released, status draft → none
-- 12-15 07:15 board-write by ly:orch: changed T11 tent-drop-bolt-git-grants: profile none → light, recipe none → darn
-- 12-15 07:15 board-write by ly:orch: changed T11 tent-drop-bolt-git-grants: handle E3 → T11, kind note → task, status none → draft
-- 12-15 07:11 board-write by ly:orch: created E3 tent-drop-bolt-git-grants (note)
 
 ## arras-drop-parent-align
 
@@ -547,9 +548,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-14 15:44 landing by ly:DOBBY: review-misses-later-ruling: landed as 59fcc9cf1fd9
 - 12-14 14:51 run-start by ly:DOBBY: started the run's first pass
-- 12-14 11:49 board-write by ly:orch: changed T17 review-misses-later-ruling: released, status draft → none, because triage agent made it from note review-misses-later-ruling; waits on the open burler and loom tasks
-- 12-14 11:49 board-write by ly:orch: changed T17 review-misses-later-ruling: depends_on
-- 12-14 11:48 board-write by ly:triage: changed T17 review-misses-later-ruling: handle B6 → T17, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: B6 is the only note of the triage line; one note becomes one darn task with profile light
 
 ## hub-view-frame
 
@@ -567,9 +565,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 14:43 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-14 13:48 run-start by ly:DOBBY: started the run's first pass
 - 12-14 13:48 board-write by ly:orch: changed T15 followup-slug-over-limit: depends_on
-- 12-14 11:49 board-write by ly:orch: changed T15 followup-slug-over-limit: released, status draft → none, because triage agent made it from notes followup-slug-over-limit; waits on open released tasks sharing its module labels
-- 12-14 11:49 board-write by ly:orch: changed T15 followup-slug-over-limit: depends_on
-- 12-14 11:48 board-write by ly:triage: changed T15 followup-slug-over-limit: handle B5 → T15, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: followup-slug-over-limit alone, since its fix is in the darn report stencil
 
 ## F4 lym-peer-mesh
 
@@ -583,9 +578,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 15:21 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling on F2: keep the warning as the reroute the goal asks for; it matches the board's existing warn-not-refuse handling of steps a run's session is refused, the call detector is a text heuristic that also fires on bodies that only quote a call, and the raddle filing mails each warning line to the parent at entry scoping. F1 is closed by verification, no BLOCKING entry is open and the live gate is not red; F3-F9 were fixed in round 1.
 - 12-14 14:38 run-start by ly:DOBBY: started the run's first pass
 - 12-14 13:48 board-write by ly:orch: changed T16 scoping-whole-tree-tier2: depends_on
-- 12-14 11:49 board-write by ly:orch: changed T16 scoping-whole-tree-tier2: released, status draft → none, because triage agent made it from notes scoping-whole-tree-tier2; waits on open released tasks sharing its module labels
-- 12-14 11:49 board-write by ly:orch: changed T16 scoping-whole-tree-tier2: depends_on
-- 12-14 11:48 board-write by ly:triage: changed T16 scoping-whole-tree-tier2: handle E5 → T16, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: scoping-whole-tree-tier2 alone, since its fix is the run-refused step warning of internal/boardengine
 
 ## U2 hostgit-policy-approve
 
@@ -620,9 +612,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 13:48 run-start by ly:DOBBY: started the run's first pass
 - 12-14 13:48 run-start by ly:DOBBY: started the run's first pass
 - 12-14 13:48 board-write by ly:orch: changed T13 farm-tier1-cmd-lym-oom: depends_on
-- 12-14 11:49 board-write by ly:orch: changed T13 farm-tier1-cmd-lym-oom: released, status draft → none, because triage agent made it from notes farm-tier1-cmd-lym-oom; waits on open released tasks sharing its module labels
-- 12-14 11:49 board-write by ly:orch: changed T13 farm-tier1-cmd-lym-oom: depends_on
-- 12-14 11:48 board-write by ly:triage: changed T13 farm-tier1-cmd-lym-oom: handle B4 → T13, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: farm-tier1-cmd-lym-oom alone, since its fix is the cmd/lym C# fixture compile or its farm memory limit, apart from the gate scoping bundle
 
 ## creel-smoke-load-timeouts
 
@@ -652,18 +641,12 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-14 14:52 landing by ly:DOBBY: dependency-await-board-lock: landed as 9551180618a5
 - 12-14 14:17 run-start by ly:DOBBY: started the run's first pass
-- 12-14 11:49 board-write by ly:orch: changed T14 dependency-await-board-lock: released, status draft → none, because triage agent made it from notes dependency-await-board-lock; waits on open released tasks sharing its module labels
-- 12-14 11:49 board-write by ly:orch: changed T14 dependency-await-board-lock: depends_on
-- 12-14 11:48 board-write by ly:triage: changed T14 dependency-await-board-lock: handle B2 → T14, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: dependency-await-board-lock alone, since its fix is in the Dependency-Await row of internal/loomshed
 
 ## scoped-gates-miss-breaks
 
 - 12-14 14:39 landing by ly:DOBBY: scoped-gates-miss-breaks: landed as bcf4eae57157
 - 12-14 13:48 run-start by ly:DOBBY: started the run's first pass
 - 12-14 13:48 board-write by ly:orch: changed T12 scoped-gates-miss-breaks: depends_on
-- 12-14 11:49 board-write by ly:orch: changed T12 scoped-gates-miss-breaks: released, status draft → none, because triage agent made it from notes card-gate-tier2-unrun, farm-gate-skips-pass and scoped-gates-miss-breaks; waits on open released tasks sharing its module labels
-- 12-14 11:49 board-write by ly:orch: changed T12 scoped-gates-miss-breaks: depends_on
-- 12-14 11:48 board-write by ly:triage: changed T12 scoped-gates-miss-breaks: body, handle B1 → T12, issues, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft, title; merged E3 card-gate-tier2-unrun into scoped-gates-miss-breaks; merged B3 farm-gate-skips-pass into scoped-gates-miss-breaks, because triage agent: scoped-gates-miss-breaks, card-gate-tier2-unrun and farm-gate-skips-pass bundled, since all three fixes are in the gate package internal/gatecli
 
 ## farm-rust-support
 
@@ -793,10 +776,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## fork-audit-git-dir-probe
 
 - 12-14 12:10 landing by ly:DOBBY: fork-audit-git-dir-probe: landed as 7629bfb8451b
-- 12-14 11:50 run-start by ly:DOBBY: started the run's first pass
-- 12-14 11:47 board-write by ly:orch: changed T3 fork-audit-git-dir-probe: released, status draft → none, because triage agent made it from note fork-audit-git-dir-probe; waits on burler-git-tag-list-mutating, which shares the burler label
-- 12-14 11:47 board-write by ly:orch: changed T3 fork-audit-git-dir-probe: depends_on
-- 12-14 11:46 board-write by ly:triage: changed T3 fork-audit-git-dir-probe: body, handle B1 → T3, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: note B1 is one bug in the burler fork audit, so it becomes its own light darn draft task
 
 ## machine-setup-helper
 
@@ -823,10 +802,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## tent-prime-claude-settings-read
 
 - 12-14 11:59 landing by ly:DOBBY: tent-prime-claude-settings-read: landed as 1a67c514df49
-
-## burler-git-tag-list-mutating
-
-- 12-14 11:50 landing by ly:DOBBY: burler-git-tag-list-mutating: landed as 68124b365faf
 
 ## Events with no entry
 
@@ -941,12 +916,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 12:01 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-14 12:01 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-14 11:59 board-write by operator: changed R2 area-trial-lyt: depends_on; removed T2 tent-prime-claude-settings-read
-- 12-14 11:50 board-write by operator: changed T3 fork-audit-git-dir-probe: depends_on; changed T17 review-misses-later-ruling: depends_on; removed T6 burler-git-tag-list-mutating
-- 12-14 11:49 settle by ly:triage: the triage agent settled its line: tasks made: `review-misses-later-ruling` (`review-misses-later-ruling`); notes skipped: none; notes waiting: none; notes gone: none, because B6 was the only listed note and needs no Discussion, so it became one draft darn task (profile light, priority normal, no project) as a group of one.
-- 12-14 11:49 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
-- 12-14 11:48 settle by ly:triage: the triage agent settled its line: tasks made: `dependency-await-board-lock` (`dependency-await-board-lock`), `scoped-gates-miss-breaks` (`card-gate-tier2-unrun`, `farm-gate-skips-pass`, `scoped-gates-miss-breaks`), `farm-tier1-cmd-lym-oom` (`farm-tier1-cmd-lym-oom`), `followup-slug-over-limit` (`followup-slug-over-limit`), `scoping-whole-tree-tier2` (`scoping-whole-tree-tier2`); notes skipped: none; notes waiting: none; notes gone: none, because Made five draft darn tasks, grouped by the package each fix touches: the three internal/gatecli notes as one solid bundle, and each of the other four notes as a light task of its own.
-- 12-14 11:48 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
-- 12-14 11:47 settle by ly:AUTONOMY: mailed ly:orch the intake item with its info instruction, because the info verdict of the item's row
-- 12-14 11:46 settle by ly:triage: the triage agent settled its line: tasks made: `fork-audit-git-dir-probe` (`fork-audit-git-dir-probe`); notes skipped: none; notes waiting: none; notes gone: none, because Made the one note a draft darn task with profile light, as a single burler fork audit bug. The body records that 9128f0e55 on main already resolves same-command variables, so the remaining gap is the --git-dir calls.
-- 12-14 11:46 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 
