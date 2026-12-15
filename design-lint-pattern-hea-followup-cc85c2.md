@@ -1,6 +1,6 @@
 # Headroom lint charges a beam's merge task for the growth its merge of the beam's parent brings in
 
-`lint-pattern-hea-followup-cc85c2` · Task · enhancement, pattern, gate · starting · Seed-IDE
+`lint-pattern-hea-followup-cc85c2` · Task · enhancement, pattern, gate · starting · Open-IDE
 
 A task filed by `lym beam merge-parent` forks from the beam and merges the beam's parent branch.
 `latestParentMerge` in internal/patternlint/lint.go counts a merge as the parent's only when the lint's base holds the merged commit.
