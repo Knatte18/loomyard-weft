@@ -3,51 +3,56 @@ lens: code-affected-set
 outcome: reported
 ```
 
-**Task:** code-affected-set, read-only. I traced what the diff's changes force outside the lines it touches.
+Task: the code-affected-set lens, covering everything the diff's changes force outside the lines it touches.
 
-## List: per change, the affected set
+**List: per change, the set found**
 
-1. **The watcher follows `orch.yaml` (`ConfigReader`, `WatchConfig`, `refreshConfig`)**
-   - Every `w.cfg` reader in `watcher.go`, `watcher_compact.go`, `watcher_reload.go` and `watchloop.go` reads the field at use. Covered.
-   - The relaunch readers of `c.cfg` (`orchSpec`, `orchModelChoice`, `launchRemoteControlName`, `remoteControlSessionName`) see the new config through the closure in `watch.go`. Covered.
-   - `TestWatch` exits before any tick, so it is unaffected.
-   - `doc.go` is updated. The comments in `template.yaml` and `config.go` still hold.
-   - `internal/battencli` draws the same thresholds from its own load, made once. **Not covered: finding 1.**
-2. **New `State` fields and their reset in `recordExit`**
-   - `saveStateForStrand` and `saveCycleStart` write the whole state, so the fields persist.
-   - `TestSaveLoadState_RoundTrip` compares against a literal that leaves them zero, and still holds.
-   - `PeekState` and `orchview.go` ignore them. `PATTERN-tolerant-records` is met, since writes go through `internal/state`.
-3. **New status keys `watcher_soft_threshold_tokens` and `watcher_threshold_tokens`**
-   - `TestStatus_Envelope` covers both keys. `smokeStatus` only decodes the envelope.
-   - No stencil or doc my search found lists the envelope's keys.
-   - The help text is updated, with one wrong claim. **Finding 2.**
-4. **`unpausedSince` moved to `pause.go`**
-   - Its two callers are in the same package, and `watcher.go` still uses its `pauserecord` import.
-   - The ratchet entry of 1213 equals the file's line count, so the check is tightened, not loosened.
-5. **Rule documents**
-   - `PATTERN-config-layers`: the paths come from `configengine.LayerFile` and the load goes through `LoadConfig`. Other packages call `LayerFile` the same way.
-   - `PATTERN-daemon-wakeups` already lists `lym orch watch`, and the diff adds no wake.
-   - No PATTERN change is declared, and none is needed.
-6. **Stencils:** none changed. None of the search hits in `contracts/stencils/orch` describes when the config is read.
-7. **Commit messages:** the `Root-Cause:` trailer names the defect the diff removes. There is no departure or loosened check to explain.
+1. **The watcher reloads `orch.yaml` on each tick (`WatchConfig`, `ConfigReader`, `refreshConfig`).**
+   - All `w.cfg` readers are covered: `watcher.go`, `watcher_compact.go`, `watcher_reload.go` and the poll sleep at `watchloop.go:227`. They read the field at each use and keep no copy.
+   - The relaunch readers of `c.cfg` are covered by the closure at `watch.go:296-303`: `start.go:232,240` and `remotecontrol.go:53,77,86`.
+   - `orchengine/doc.go` is updated. `orchcli/doc.go`, `template.yaml` and `docs/overview.md:965` make no start-time-only claim.
+   - `PATTERN-daemon-wakeups` holds: no new wake, and the interval is still floored.
+   - `PATTERN-config-layers` holds: paths come from `configengine.LayerFile` and loads from `LoadOrTemplate`.
+   - No stencil describes config pickup.
+2. **New `State` keys `watcher_soft_threshold_tokens` and `watcher_threshold_tokens`.**
+   - Writers are covered: `refreshConfig` and `recordExit("")`. The whole-state saves carry them along.
+   - `ResetForFreshLaunch` (`state.go:508`) clears `WatcherExit` and keeps the thresholds. The next watcher's `recordExit("")` zeroes them, so the gap is short. No finding.
+   - Readers are covered: `statusFields` and the overview line. `beamcli/orchview.go` reads neither key.
+   - `PATTERN-tolerant-records` holds: an older binary keeps unknown keys through `internal/state`.
+3. **New `lym orch status` fields.**
+   - The help text and the `TestStatus_Envelope` rows are covered.
+   - No consumer parses the whole envelope strictly. `smoke_live_test.go` and `smoke_cycle_test.go` read other keys.
+4. **The overview's orch line prefers the recorded thresholds.**
+   - The caller at `overview.go:767`, the function's doc comment and the test row are covered.
+   - `battencli/cli.go:104` and `overview.go:817` say the orch config is "loaded once at start". That is still true of the fallback.
+   - The change description is not covered (finding 2).
+5. **`unpausedSince` moved to `pause.go`.** Same package, so callers are unaffected. `pause.go` is 339 lines. The ratchet entry of 1213 matches `wc -l`, as `PATTERN-file-length` asks.
+6. **The watch verb sleeps through `c.sleep`.** Production wires it at `cli.go:354`. Both tests that run `watchCmd` set it.
+7. **New tests.** The tier calls and `t.Parallel` are present. `PATTERN-test-stand-ins` is not met in `watch_test.go` (finding 1).
+8. **Commit messages and declared PATTERN changes.** The `Root-Cause:` trailer names the real defect. There is no `Pattern-Departure:` trailer, and my directive declares no PATTERN change.
 
-## Findings
+**Findings**
 
-**1. MEDIUM, class `consistency`: `internal/battencli/overview.go:875`**
-- **Summary:** the beam overview keeps drawing the old thresholds after the watcher has taken up new ones.
-- **Evidence:** `newOverviewSource(prime, acting, loadOverviewThresholds(prime), time.Now)` loads the thresholds once, when the source is built. `overview.go:767` then draws every orch line against that stored `s.thresholds`.
-- **Why the diff causes it:** before, an overview and a watcher started under the same config both stayed on the old values. Now only the watcher moves, so the overview shows a limit the watcher no longer acts on, the kind of misleading display the issue reports for `lym orch status`.
-- **Fix:** draw each orch line from the `WatcherSoftThresholdTokens` and `WatcherThresholdTokens` in the state the overview already polls. Fall back to the loaded config while they are zero.
+1. **BLOCKING, class `design`, `internal/orchcli/watch_test.go:143`**
+   - **Summary:** the new `TestWatch_RecordsTheThresholdsOfTheConfigItLoads` hand-writes `orch.yaml` with `os.WriteFile`. That file is the config of another module, `orchengine`.
+   - **Rule:** `pattern/PATTERN-test-stand-ins.md`, "A repository module has no stand-in", says a config file is written "by `configengine.Set` over that module's template" and "The test edits no byte of either." It also says "No change adds a stand-in this rule forbids." No commit carries a `Pattern-Departure:` trailer.
+   - **Severity:** it follows the directive's rule that every constraint violation is BLOCKING. The practical harm is small.
+   - **Fix:** write the keys with `configengine.Set(fabricengine.ConfigDirs(c.location), orchengine.ConfigSpec(), configengine.LayerWorktree, ...)`. The fixture has no Bolt directory, so the worktree layer is its base layer. `Set` needs the `_lym` directory to exist first (`FindBaseDir`, `set.go:68`), and the test's `MkdirAll` already makes it.
+   - **Not affected:** `watcher_config_test.go` writes the same file from inside `orchengine`, its own module.
+   - **Evidence:** `internal/orchcli/watch_test.go:139-145`, `internal/configengine/set.go:63-70`.
 
-**2. LOW, class `consistency`: `internal/orchcli/status.go:184-185`**
-- **Summary:** the help says "a lasting difference means its config does not load", which is not the only cause.
-- **Evidence:** `configengine/config.go:292-297` expands values from the environment and `.env`, while `watcher_config.go` stats only the layer files. A threshold changed through `.env` therefore loads fine in `status` and stays different in the watcher. `_lym/landing/summary.md` states this limit itself under "Check by hand".
-- **Fix:** weaken the claim, for example "a lasting difference means the watcher has not taken the config up", within the help's byte cap.
+2. **LOW, class `consistency`, `_lym/landing/summary.md`, "What changes" and "Merge danger"**
+   - **Summary:** the change description leaves out a visible change. The overview's orch line now draws the thresholds the watcher recorded instead of the configured ones.
+   - **Detail:** the text names only `lym orch status` as showing the watcher's thresholds, and `**Blast radius:** orch` does not cover the `battencli` window.
+   - **Fix:** add a bullet for the overview line, including that a watcher killed without an exit record leaves its last thresholds drawn. Widen the blast radius to one word that covers both, such as `hub`.
+   - **Evidence:** `internal/battencli/overvieworch.go:149-154`, `internal/battencli/overview.go:767`.
 
-## Tool calls (3 of 6)
+**Tool calls (5)**
 
-1. `state_test.go` round-trip test and the `internal/battencli` threshold uses: my context had the loader, but not its call site or the test body.
-2. Repository-wide search for `orch status`, the threshold keys and watcher-restart wording: my context had only a narrower search.
-3. `LayerFile` callers, the daemon-wakeups entry, `pauserecord` uses in `watcher.go` and part of `PATTERN-config-layers`: the callers had not been searched, and the pattern output was cut.
+1. A grep of docs, patterns and packages for text on orch config, thresholds and pickup. My context held only the files the manifest lists.
+2. `PATTERN-daemon-wakeups.md`, `orchengine/template.yaml` and a list of `State` and `LoadConfig` users. The pattern had only been searched by keyword, and the template had not been read.
+3. The `orchCLI` fields, `orchcli/doc.go`, the `battencli` overview comments and the orch lines of `docs/overview.md`. None had been read.
+4. `beamcli/orchview.go`, plus the users of `WatcherExit` and the callers of `ResetForFreshLaunch`. These are one hop beyond the manifest.
+5. `configengine.Set` and its use in tests, to check that finding 1's fix works. It had not been read.
 
 I created no throwaway repository.

@@ -3,81 +3,68 @@ lens: code-correctness
 outcome: reported
 ```
 
-Task: code-correctness lens over the committed diff, each changed function and branch run on concrete inputs.
+Task: code-correctness lens over the diff `96e4f40fa..HEAD`, read-only.
 
-## List: function or branch, case run, result
+**List: function or branch, case run, result**
 
-**`ConfigReader`** (`watcher_config.go`)
-- First call, `lastGood` nil: it loads. Correct.
-- No layer applies (neither anchor nor board): `LoadConfig` errors at each call. Correct.
-- All layer files absent: zero stamps, template loaded once, then unchanged. Correct.
-- 120000/160000 changed to 200000/250000, same file size: the atomic replace gives a new mtime, so it reloads. Correct.
-- Write between the stat and the load: the old stamp is kept, so the next call loads again. Correct.
-- Invalid YAML: error, `lastGood` unchanged, retried at each call. Correct.
-- Broken file put back with its exact old stamp: reads as unchanged, no error, and the config held is the right one. Correct.
-- Layer file absent or half-written at the poll: the template value loads as a good config. See finding 2.
-- `.env` value changed, layer file unchanged: not loaded. See finding 3.
-- Poll interval below the floor at watcher start: warned twice. See finding 4.
+`internal/orchengine/watcher_config.go`
+- `ConfigReader`, first call: `lastGood` is nil, so it loads. Correct.
+- `ConfigReader`, no applicable layer: `stamps` is empty but non-nil, so `lastGood` is non-nil after the load and the second call reports no change. Correct.
+- `ConfigReader`, unchanged files: returns a zero config, false and nil. `refreshConfig` ignores the config when `loaded` is false. Correct.
+- `ConfigReader`, write during the load: stamps are taken before the load, so the next call sees a change. Correct.
+- `ConfigReader`, load fails (unterminated YAML, or a bad `cycle_mode`): `lastGood` is kept, so every call retries. Restoring the original bytes gives a new mtime and a reload. Restoring the old mtime and size too gives "no change", and the last good config is the right one. Correct.
+- `ConfigReader`, stat fails but the file exists (permission): the stamp is zero, the load fails and the error is returned. Correct.
+- `ConfigReader`, file absent for one poll: the load succeeds on the template. See F1.
+- `refreshConfig`, `read` is nil: no-op. Correct.
+- `refreshConfig`, read error on the first tick: `w.cfg` from construction stays, and its thresholds are recorded. Correct.
+- `refreshConfig`, read error mid-run: `w.cfg` is unchanged, one Warn per episode, not a tick error. Correct.
+- `refreshConfig`, `threshold_tokens: 0`: the accessor floors it to 200000, and that floored value is both recorded and acted on. Correct.
+- `refreshConfig`, save fails after the config was taken up: `w.cfg` is already new. The next tick finds the recorded values differ and saves again, so nothing is lost. Correct.
+- `refreshConfig`, strand replaced mid-tick: `errStrandReplaced` reaches `Tick`, which answers no error. The next tick records under the new strand. Correct.
 
-**`WatchConfig` and `refreshConfig`**
-- `read` nil: no-op. Correct.
-- Read error: one Warn, then Debug. The thresholds of the held config are still recorded, and there is no tick error. Correct.
-- Error, then good: `Recover` logs, and the config is taken up. Correct.
-- Loaded but equal config: no log and no save. Correct.
-- `save` fails: the tick errors with `w.cfg` already new; the next tick reloads the state, sees the difference and saves again. Correct.
-- State bound to another strand: `errStrandReplaced`, which `Tick` turns into no error. Correct.
-- Thresholds of 0 or below: the accessors floor them, so a recorded value is always positive. Correct.
+`internal/orchengine/watcher.go` and `watchloop.go`
+- `tick`, cap raised from 120000 to 1250000 with a reading of 185712: the refresh runs before `tickIdle`, so both the trigger choice and the re-read check use the new cap. Correct.
+- `tick`, cap lowered below a known reading: a hard cycle starts with no new turn end. Correct.
+- `tick`, hub pause or usage limit standing: the refresh runs before both. Correct.
+- `tick`, strand not live: no refresh, so an exit relaunch uses the config of the last tick, at most one poll old. Acceptable.
+- `Run`, changed poll interval: `w.cfg.PollInterval()` is read after each tick. Correct.
+- `recordExit("")`: zeroes both thresholds, and the first live tick records them again. A non-empty reason leaves them alone. Correct.
 
-**`tick` placement**
-- The refresh runs before the pause handling, the restarts and the trigger choice, so every threshold read in `tickIdle` sees the new config. Correct.
-- `initCursor` gets the updated `st`. Correct.
-- The `strandNotLive` relaunch skips the refresh, so it uses the config of the last live tick, about one poll old. Acceptable.
+`internal/orchengine/pause.go`
+- `unpausedSince`, nil pause, unreadable record and normal record: the body is identical to the removed one. Correct.
 
-**`recordExit`**
-- Empty reason zeroes both thresholds; a non-empty reason keeps them, and status hides them once the lock is free. Correct.
+`internal/orchcli/watch.go`
+- `WatchConfig` closure, loaded: `c.cfg` and `w.cfg` take the same value on the same goroutine, so there is no race. Correct.
+- `WatchConfig` closure, failed or unchanged: `c.cfg` is untouched. Correct.
+- `Run(ctx, c.sleep)`: `wireCLI` sets `c.sleep` to `time.Sleep`, so it is never nil in production. Correct.
 
-**`statusFields`**
-- No watcher live: null. Live with 0 recorded: null. Live with values: printed. Correct.
+`internal/orchcli/status.go`
+- `statusFields`, live watcher with recorded values: prints them. Correct.
+- `statusFields`, live watcher with zero values, or no live watcher with stale values: prints null for both. Correct.
 
-**`watch.go` closure**
-- Not loaded or failed: `c.cfg` is kept. Loaded: `c.cfg` is replaced on the tick goroutine, and the signal goroutine never reads it. Correct.
+`internal/battencli/overvieworch.go`
+- `overviewLabeledOrchLine`, no exit recorded and values present: draws the recorded values. Correct.
+- `overviewLabeledOrchLine`, exit recorded, or nothing recorded: falls back to the told thresholds, or `-` when those are unknown. Correct.
+- `overviewLabeledOrchLine`, watcher killed without an exit record: draws its last values, as the doc comment states. Correct as documented.
 
-**`unpausedSince`**
-- Moved unchanged: nil pause, unreadable record and normal record behave as before. Correct.
+Tests
+- `TestWatcher_FollowsAConfigChangedWhileItRuns`: each write differs in length from the last good one, so every step is detected. With a start-time-only config the second tick would start a hard cycle and `assertNoCalls` would fail. Correct.
+- `TestWatch_RecordsTheThresholdsOfTheConfigItLoads`: the first tick records 160000 and the second ends on the missing strand, whose save keeps the value. Correct.
 
-**Status help text**
-- Run with a config that does not load: wrong. See finding 1.
+**Findings**
 
-## Findings
+F1
+- **Severity:** LOW
+- **Class:** design
+- **Location:** `internal/orchengine/watcher_config.go`, `ConfigReader`
+- **Summary:** A layer file that is briefly absent is taken up as a good config holding the template thresholds, not as a file that does not load.
+- **Evidence:**
+  - `watcher_config.go:46-51` gives an absent file the zero stamp, which differs from `lastGood` and triggers a load.
+  - `configengine/config.go`, `load`, resolves an absent base to the template under `LoadOrTemplate` with no error.
+  - `config.go:22-29` sets those defaults at 150000/200000.
+- **Case:** The hub is tuned to 200000/250000 and the idle orch reads 220000. A poll lands while git is replacing `orch.yaml` in the Bolt checkout, between the unlink and the create. That tick runs on a hard cap of 200000 and can start a hard cycle the operator's config rules out.
+- **Limits:** The next poll reloads the right file, but a started cycle goes on. The window is very short, and I inferred it from how git replaces files; I did not reproduce it. A file deleted on purpose should fall back to the template, so a fix would have to tell the two apart, for example by acting on an absence only when two polls in a row see it.
 
-1. **MEDIUM, design. `internal/orchcli/status.go:184-185`**
-   - Summary: the new help says "a lasting difference means its config does not load", but status can never print a difference in that case.
-   - `lym orch status` runs `wireCLI` first, which calls the same `LoadConfig` on the same dirs and returns its error. The pre-run then aborts, so a config that does not load gives an error envelope with no thresholds.
-   - A lasting difference that can be printed has another cause, such as a `.env` or process environment value, or a watcher whose ticks do not reach the refresh. The help sends the operator to the wrong cause.
-   - Evidence: `internal/orchcli/cli.go:271-274`, the `PersistentPreRunE` `fail` path in `commandOf`, `internal/orchengine/watcher_config.go:75-92`.
-   - Fix: drop the clause, or name a cause that can occur.
+No other correctness defect found.
 
-2. **LOW, design. `internal/orchengine/watcher_config.go:46-58`**
-   - Summary: a layer file missing or empty for an instant is taken up as a good config with template thresholds.
-   - Case: configured cap 250000, context 220000, orch idle past the grace. A poll that lands while a non-atomic writer, such as a git checkout of the Bolt branch, has `orch.yaml` unlinked stamps it zero. `LoadOrTemplate` then returns the template's 200000, and that tick can start an unwanted hard cycle.
-   - The next poll corrects the config, but not the started cycle.
-   - lym's own config writes are atomic, so the window is small. I inferred it from the code and did not reproduce it.
-   - Evidence: `internal/configengine/config.go:184-249`, `internal/configengine/layers.go:616-619`, `internal/orchengine/watcher.go:966`.
-
-3. **LOW, design. `internal/orchengine/watcher_config.go:40-53`**
-   - Summary: a threshold taken from the anchor's `.env` still goes stale in a running watcher, the same symptom as the issue.
-   - The loader expands the merged document from `.env`, but the reader stamps only the layer files.
-   - The change description states this limit under "Check by hand", so it is disclosed. Adding the `.env` path to the stamped files would close it; the process environment cannot change under a running watcher.
-   - Evidence: `internal/configengine/config.go:292` and `:396-404`, `internal/envsource/envsource.go:29`.
-
-4. **NIT, consistency. `internal/orchengine/watcher_config.go:50-53`**
-   - Summary: the reader's first call always loads, right after `wireCLI` loaded the same config, so a poll interval below the floor is warned twice at each watcher start.
-   - `template.yaml` promises "one warning" for that key.
-   - Evidence: `internal/orchcli/cli.go:271`, the floor warning in `LoadConfig` in `internal/orchengine/config.go`, `poll_interval_ms` in `internal/orchengine/template.yaml`.
-
-## Tool calls
-
-1. `internal/orchcli/cli.go:150-256`: whether status reaches its output when the config does not load; my context held only the body of `wireCLI` from line 255.
-2. `internal/envsource` `Build`: what a config load expands from; my context held only the call to it.
-
-No throwaway repository was created.
+**Tool calls:** none. No throwaway repository was created.

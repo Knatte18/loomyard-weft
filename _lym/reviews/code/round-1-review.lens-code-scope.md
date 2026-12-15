@@ -3,44 +3,52 @@ lens: code-scope
 outcome: reported
 ```
 
-Task: the code-scope lens, tracing each change in the diff to the goal points of the board entry.
+Task: trace the diff's changes to the decisions (lens code-scope).
 
-**Decisions** (the goal points under `## Goal`; the record holds no `Added after Discussion` entry)
+**Decisions**
 
-- G1: the watcher reads its config again on each tick, or when the file changes.
-- G2: `lym orch status` prints the thresholds the watcher is using.
-- G3: until then, `lym config orch` says that a running watcher needs a restart.
-- G4 (Related): a `defer` reply to a hard request is ignored while `lym creel post --reply` answers `ok: true`; the answer could say that the defer was refused.
+The answer key is a decision record alone. It has no `Added after Discussion` entries and no `## Rulings` section.
 
-**Per change**
+| Decision | Source | Built by |
+|---|---|---|
+| G1: the watcher reads its config again on each tick, or when the file changes | Suggested fix, bullet 1 | C1, C2 |
+| G2: `lym orch status` prints the thresholds the watcher uses | Suggested fix, bullet 2 | C3 |
+| G3: until then, `lym config orch` says a running watcher needs a restart | Suggested fix, bullet 3 | None. The bullet is conditional ("Until then"), and C1 ends the condition, so this is not a gap. |
+| G4: the answer to a `defer` on a hard request could say it was refused | Related | None. See finding 1. |
+
+**Changes**
 
 | Change | Traces to |
 |---|---|
-| `watcher_config.go`: `ConfigReader`, `WatchConfig`, the reload half of `refreshConfig`; the `config` field and the call in `watcher.go` | G1 |
-| `watch.go`: wires the reader, and sets `c.cfg` so the watcher's relaunches use the loaded config | G1; the relaunches are the watcher's own use of its config, so this is no extra scope |
-| `state.go`: the two threshold fields; the recording half of `refreshConfig`; `recordExit` clearing them at a watcher's start | G2 |
-| `status.go`: the two envelope fields and the help text, shortened in the second commit | G2 |
-| `doc.go`: the config-follow paragraph | forced by G1 and G2 |
-| `pause.go` and `watcher.go`: `unpausedSince` moved unchanged | forced by G1: `watcher.go` sat at its ratchet entry of 1221 lines and the G1 hunks add 5, which `PATTERN-file-length` refuses |
-| `filelength_test.go`: the entry goes from 1221 to 1213 | forced by the move; it tightens the check |
-| `watcher_config_test.go` | G1, and the recording half of G2 |
-| `cli_test.go`: the two status cases | G2 |
+| C1: `ConfigReader`, `WatchConfig`, `refreshConfig`, the `config` field and the call in `tick` | G1 |
+| C2: `watch.go` wires the reader and updates `c.cfg`, so relaunches use the reloaded config | G1. These relaunches are the same watcher's use of its config. |
+| C3: `State.WatcherSoftThresholdTokens` and `WatcherThresholdTokens`, the reset in `recordExit`, and the status fields and help | G2 |
+| C4: the `battencli` overview draws the recorded thresholds, plus one test row | Forced by C1. The overview loads its thresholds once, at `overview.go:875`. A watcher that now changes thresholds while running would leave that line wrong. |
+| C5: `unpausedSince` moves from `watcher.go` to `pause.go` | Forced by C1. `watcher.go` is on the file-length ratchet and may not grow (PATTERN-file-length). |
+| C6: the ratchet entry drops from 1221 to 1213 | Forced by C5. The entry must equal the shrunken count. It is tightened, not loosened. |
+| C7: `watcher.Run` takes `c.sleep` in place of `time.Sleep` | Forced by the test of C2. Production sets `c.sleep = time.Sleep` (`cli.go:354`), so behaviour is unchanged. |
+| C8: `watcher_config_test.go`, the watch and status tests, and the `doc.go` paragraph | Tests and docs of C1 to C3 |
 
-No change traces to no decision.
-
-**Per decision**
-
-- G1: built by the reader, its wiring and its test.
-- G2: built by the state fields, the status fields and their tests.
-- G3: no change builds it, and none is needed. The point is worded "Until then", and G1 lands in this same diff. Not a finding.
-- G4: no change builds it. See the finding.
+No change is unrequested scope.
 
 **Findings**
 
-1. MEDIUM, class `scope`, `internal/orchengine/watcher.go:618`: the diff leaves the entry's defer point unbuilt.
-   - The watcher still only logs "defer ignored, only a soft cycle may be declined" and tells the orch nothing, so the orch goes on believing that the cycle is deferred.
-   - Evidence: `internal/orchengine/watcher.go:616-619`, which the diff does not touch; the `## Related` section of `_lym/discussion/decision-record.md`; the `## Not addressed` section of `_lym/landing/summary.md`, which admits the omission.
-   - No added entry or ruling takes the point out of scope, and neither commit message mentions it.
-   - For the severity call: the entry puts this under "Related", not "Suggested fix", and words it as "could", so the ask is weak. Leaving it to the parent to rule on or file as its own task is a reasonable outcome.
+1. **MEDIUM, class `scope`**
+   - **Location:** `internal/orchengine/watcher.go:616-620`
+   - **Summary:** G4 is not built. A `defer` reply to a hard request is still only logged and dropped, so the orch still believes the cycle is deferred.
+   - **Evidence:**
+     - `_lym/discussion/decision-record.md:44-46` describes the problem and says "The answer could say that the defer was refused."
+     - `watcher.go:617-619` logs "defer ignored, only a soft cycle may be declined" and continues, with no message to the orch.
+     - `_lym/landing/summary.md`, under `## Not addressed`, leaves it out because telling the orch "needs a message of its own". No ruling or added entry in the record accepts that.
+   - **Weighing it:** the entry puts this under "Related", not "Suggested fix", and words it as "could". The handler may therefore judge it optional.
+   - **Fix:** either have the watcher post a short refusal to the orch when it ignores such a `defer`, or defer the omission to the run's parent for a ruling or a separate board note.
 
-Tool calls: none. No throwaway repository was created.
+2. **LOW, class `consistency`**
+   - **Location:** `_lym/landing/summary.md`, `## What changes`
+   - **Summary:** The change description leaves out C4, the overview change, which is visible to the operator.
+   - **Evidence:**
+     - `internal/battencli/overvieworch.go:149-154` now prefers the watcher's recorded thresholds over the configured ones.
+     - The summary's three bullets cover only the watcher, its relaunches and `lym orch status`.
+   - **Fix:** add a bullet saying the overview's orch line draws the thresholds the running watcher recorded, and falls back to the configured ones.
+
+Tool calls: none. I created no throwaway repository.
