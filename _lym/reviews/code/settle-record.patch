@@ -1,0 +1,448 @@
+diff --git a/cmd/lym/filelength_test.go b/cmd/lym/filelength_test.go
+index 01932d692..bd5ef7ea4 100644
+--- a/cmd/lym/filelength_test.go
++++ b/cmd/lym/filelength_test.go
+@@ -47,11 +47,11 @@ var fileLengthRatchet = map[string]int{
+ 	"internal/orchengine/watcher.go":          1221,
+ 	"internal/planparser/validate.go":         1425,
+ 	"internal/reedengine/lifecycle.go":        1063,
+-	"internal/shedadapters/bouncer.go":        2412,
++	"internal/shedadapters/bouncer.go":        2398,
+ 	"internal/sheddriver/drive.go":            1148,
+ 	"internal/shuttleengine/run.go":           1852,
+ 	"internal/shuttleengine/send.go":          1037,
+-	"internal/shuttleengine/wait.go":          2155,
++	"internal/shuttleengine/wait.go":          2153,
+ 	"internal/websterengine/recoverbatch.go":  1037,
+ 	"internal/websterengine/runlevel.go":      1494,
+ }
+diff --git a/internal/shedadapters/bouncer.go b/internal/shedadapters/bouncer.go
+index d8cf740f5..99f55d335 100644
+--- a/internal/shedadapters/bouncer.go
++++ b/internal/shedadapters/bouncer.go
+@@ -1050,20 +1050,6 @@ func (b *Bouncer) recordPass(round int, seed bool, result shuttleengine.Result)
+ 	}
+ }
+ 
+-// judgeDiedError is the error of producer's judge run result, which died with no verdict written.
+-// It wraps shuttleengine.ErrNotStarted for a judge that never came up.
+-// The driver re-steps that error as a transient agent start.
+-// It wraps shuttleengine.ErrAgentDied for a judge that died after it started.
+-func judgeDiedError(producer string, result shuttleengine.Result) error {
+-	switch {
+-	case result.NotStarted && result.StartError != "":
+-		return fmt.Errorf("shedadapters: %s (%s): judge run outcome %s: %w: %s", producer, bouncerEngineLabel, result.Outcome, result.NotStartedCause(), result.StartError)
+-	case result.NotStarted:
+-		return fmt.Errorf("shedadapters: %s (%s): judge run outcome %s: %w", producer, bouncerEngineLabel, result.Outcome, result.NotStartedCause())
+-	}
+-	return fmt.Errorf("shedadapters: %s (%s): judge run outcome %s: %w", producer, bouncerEngineLabel, result.Outcome, shuttleengine.ErrAgentDied)
+-}
+-
+ // degrade is the single exit for every judge-call failure that degrades the round rather than failing the call.
+ // It first returns a cancellation error for ctx, if there is one, with an empty outcome and pointer.
+ // Otherwise it logs args via logger.Warn and returns shedengine.Stuck with the Reason set to msg and a nil error.
+diff --git a/internal/shedadapters/bouncer_judge_test.go b/internal/shedadapters/bouncer_judge_test.go
+index 5d908aa2d..c19aee141 100644
+--- a/internal/shedadapters/bouncer_judge_test.go
++++ b/internal/shedadapters/bouncer_judge_test.go
+@@ -900,6 +900,7 @@ func TestBouncer_JudgeCall_ADiedJudgeIsAnInfrastructureFailure(t *testing.T) {
+ 		{"NeverStarted", shuttleengine.Result{Outcome: shuttleengine.OutcomeDied, NotStarted: true, StartError: "provider never became ready"}, nil, shuttleengine.ErrNotStarted, shuttleengine.ErrAgentDied, "provider never became ready", false},
+ 		{"NeverStartedWithNoStartError", shuttleengine.Result{Outcome: shuttleengine.OutcomeDied, NotStarted: true}, nil, shuttleengine.ErrNotStarted, shuttleengine.ErrAgentDied, "", false},
+ 		{"DiedAfterStarting", shuttleengine.Result{Outcome: shuttleengine.OutcomeDied}, nil, shuttleengine.ErrAgentDied, shuttleengine.ErrNotStarted, "", false},
++		{"DiedOnLoginReplaced", shuttleengine.Result{Outcome: shuttleengine.OutcomeDied, DeathCause: shuttleengine.DeathCauseLoginReplaced}, nil, shuttleengine.ErrAgentDiedOnLoginReplaced, shuttleengine.ErrNotStarted, "lym loom resume", false},
+ 		{"RunErrored", shuttleengine.Result{}, startRefused, startRefused, shuttleengine.ErrAgentDied, "resource temporarily unavailable", false},
+ 		{"AttachedRunErrored", shuttleengine.Result{}, startRefused, startRefused, shuttleengine.ErrAgentDied, "resource temporarily unavailable", true},
+ 	}
+diff --git a/internal/shedadapters/bouncerdied.go b/internal/shedadapters/bouncerdied.go
+new file mode 100644
+index 000000000..5dc82db15
+--- /dev/null
++++ b/internal/shedadapters/bouncerdied.go
+@@ -0,0 +1,26 @@
++// bouncerdied.go builds the error of a Bouncer judge run that died with no verdict written.
++
++package shedadapters
++
++import (
++	"fmt"
++
++	"github.com/Knatte18/loomyard/internal/shuttleengine"
++)
++
++// judgeDiedError is the error of producer's judge run result, which died with no verdict written.
++// It wraps shuttleengine.ErrNotStarted for a judge that never came up.
++// The driver re-steps that error as a transient agent start.
++// It wraps shuttleengine.ErrAgentDied for a judge that died after it started.
++// A judge that tenter ended over a login renewed outside it also wraps shuttleengine.ErrAgentDiedOnLoginReplaced.
++func judgeDiedError(producer string, result shuttleengine.Result) error {
++	switch {
++	case result.DeathCause == shuttleengine.DeathCauseLoginReplaced:
++		return fmt.Errorf("shedadapters: %s (%s): judge run outcome %s: %w (%w)", producer, bouncerEngineLabel, result.Outcome, shuttleengine.ErrAgentDied, shuttleengine.ErrAgentDiedOnLoginReplaced)
++	case result.NotStarted && result.StartError != "":
++		return fmt.Errorf("shedadapters: %s (%s): judge run outcome %s: %w: %s", producer, bouncerEngineLabel, result.Outcome, result.NotStartedCause(), result.StartError)
++	case result.NotStarted:
++		return fmt.Errorf("shedadapters: %s (%s): judge run outcome %s: %w", producer, bouncerEngineLabel, result.Outcome, result.NotStartedCause())
++	}
++	return fmt.Errorf("shedadapters: %s (%s): judge run outcome %s: %w", producer, bouncerEngineLabel, result.Outcome, shuttleengine.ErrAgentDied)
++}
+diff --git a/internal/shedadapters/doc.go b/internal/shedadapters/doc.go
+index 1229ad7e9..64cde85ab 100644
+--- a/internal/shedadapters/doc.go
++++ b/internal/shedadapters/doc.go
+@@ -38,6 +38,8 @@
+ //     wrapping shuttleengine.ErrNotStarted or ErrAgentDied.
+ //     A death in an API-error stall also wraps shuttleengine.ErrAgentDiedOnAPIError and names the error,
+ //     so the step's failure classes as transient and the step loop re-steps it.
++//     A session tenter ended because another session on its account renewed the login also wraps
++//     shuttleengine.ErrAgentDiedOnLoginReplaced, which names `lym loom resume` as the way forward.
+ //     A writer seat that ended the step decides it instead of the chair.
+ //     Every such Stuck reason ends with the way forward of running `lym loom resume`.
+ //   - Bouncer: the judge's verdict is CONVERGED, CONTINUE or CIRCLING.
+@@ -45,6 +47,9 @@
+ //     CONTINUE maps to Stuck, and CIRCLING to Awaiting.
+ //     All three report the round's ledger path.
+ //     Every other path reports an empty Path.
++//     A judge that died with no verdict is an engine-level error wrapping shuttleengine.ErrNotStarted or ErrAgentDied.
++//     One whose session tenter ended over a login renewed outside it also wraps
++//     shuttleengine.ErrAgentDiedOnLoginReplaced.
+ //
+ // A pointer is either an existing file or empty, because Shed never stats a pointer.
+ // A gated producer is a gate carrier: its pointers carry the gate count and spans of the run.
+diff --git a/internal/shedadapters/multillm.go b/internal/shedadapters/multillm.go
+index d957d1dfd..097c4a1ce 100644
+--- a/internal/shedadapters/multillm.go
++++ b/internal/shedadapters/multillm.go
+@@ -181,6 +181,7 @@ func (p *MultiLLMProducer) errorExit(ctx context.Context, what string, err error
+ // that error carries the chair's start error text when shuttle reported one;
+ // a chair that started and died is an engine-level error wrapping shuttleengine.ErrAgentDied.
+ // A chair whose session died stalled on an API error also wraps shuttleengine.ErrAgentDiedOnAPIError and its text.
++// A chair that tenter ended over a login renewed outside it also wraps shuttleengine.ErrAgentDiedOnLoginReplaced.
+ // A genuine success survives cancellation, the one exception cancelErr never applies to.
+ func (p *MultiLLMProducer) mapOutcome(ctx context.Context, table seatengine.Table, result seatengine.Result) (shedengine.Outcome, shedengine.OutputPointer, error) {
+ 	for _, advisor := range result.Advisors {
+@@ -236,11 +237,14 @@ func (p *MultiLLMProducer) mapOutcome(ctx context.Context, table seatengine.Tabl
+ 
+ // diedError returns the error a died run's mapping wraps, which is shuttleengine.ErrAgentDied.
+ // A run whose session died stalled on an API error also gets shuttleengine.ErrAgentDiedOnAPIError and its text.
++// A run that tenter ended over a login renewed outside it also gets shuttleengine.ErrAgentDiedOnLoginReplaced.
+ func diedError(run shuttleengine.Result) error {
+-	if run.DeathCause != shuttleengine.SessionCauseAPIError {
++	switch {
++	case run.DeathCause == shuttleengine.DeathCauseLoginReplaced:
++		return fmt.Errorf("%w (%w)", shuttleengine.ErrAgentDied, shuttleengine.ErrAgentDiedOnLoginReplaced)
++	case run.DeathCause != shuttleengine.SessionCauseAPIError:
+ 		return shuttleengine.ErrAgentDied
+-	}
+-	if run.APIError == "" {
++	case run.APIError == "":
+ 		return fmt.Errorf("%w (%w)", shuttleengine.ErrAgentDied, shuttleengine.ErrAgentDiedOnAPIError)
+ 	}
+ 	return fmt.Errorf("%w (%w: %s)", shuttleengine.ErrAgentDied, shuttleengine.ErrAgentDiedOnAPIError, run.APIError)
+@@ -287,6 +291,7 @@ func timeoutDetail(run shuttleengine.Result, seatTimeout, tableTimeout time.Dura
+ // It wraps shuttleengine.ErrSetupScreen too when the provider showed its setup screen.
+ // A died run or a wait error wraps shuttleengine.ErrAgentDied and names the writer;
+ // a run whose session died stalled on an API error also wraps shuttleengine.ErrAgentDiedOnAPIError with the error's text.
++// A run that tenter ended over a login renewed outside it wraps shuttleengine.ErrAgentDiedOnLoginReplaced.
+ // A timeout, a failed gate, an Accept error, and a writer lost at resume with its outputs missing are Stuck.
+ // The pointer is the seat's first output, so the part's files are committed.
+ // The reason names the seat and its part; a timeout's reason adds the elapsed time, the limit and the last session state.
+diff --git a/internal/shedadapters/multillm_test.go b/internal/shedadapters/multillm_test.go
+index 2dde2562b..3a8a5d04e 100644
+--- a/internal/shedadapters/multillm_test.go
++++ b/internal/shedadapters/multillm_test.go
+@@ -382,6 +382,12 @@ func TestMultiLLMProducer_MapsTheLeadResult(t *testing.T) {
+ 			wantDied:           true,
+ 			wantDiedOnAPIError: true,
+ 		},
++		{
++			name:     "a death on a login replaced from outside names the renewal and lym loom resume",
++			result:   shuttleengine.Result{Outcome: shuttleengine.OutcomeDied, DeathCause: shuttleengine.DeathCauseLoginReplaced},
++			wantErr:  "another session on the same account renewed the login this session holds read-only; way forward: run lym loom resume, which starts a fresh session on the renewed login",
++			wantDied: true,
++		},
+ 		{
+ 			name: "a timeout reads the elapsed time, the table's limit and the last session state",
+ 			result: shuttleengine.Result{
+diff --git a/internal/shuttleengine/claudeengine/loginrenew.go b/internal/shuttleengine/claudeengine/loginrenew.go
+index 357b3ce80..bdff07ef7 100644
+--- a/internal/shuttleengine/claudeengine/loginrenew.go
++++ b/internal/shuttleengine/claudeengine/loginrenew.go
+@@ -29,8 +29,9 @@ import (
+ )
+ 
+ var (
+-	_ shuttleengine.LoginRenewer = (*Claude)(nil)
+-	_ shuttleengine.LoginKeeper  = (*Claude)(nil)
++	_ shuttleengine.LoginRenewer    = (*Claude)(nil)
++	_ shuttleengine.LoginKeeper     = (*Claude)(nil)
++	_ shuttleengine.LoginFileReader = (*Claude)(nil)
+ )
+ 
+ // loginRenewalArgs are the arguments of the Claude Code command a renewal runs.
+@@ -187,6 +188,17 @@ func (c *Claude) RenewLogin(runDir string, again bool) error {
+ 	return nil
+ }
+ 
++// LoginFile implements shuttleengine.LoginFileReader.
++// It returns the credentials file of the config directory the run's account record names.
++// found is false for a run whose record is unreadable or names no config directory.
++func (c *Claude) LoginFile(runDir string) (path string, found bool) {
++	launched, found, err := readLaunchedAccount(runDir)
++	if err != nil || !found || launched.ConfigDir == "" {
++		return "", false
++	}
++	return filepath.Join(launched.ConfigDir, credentialsFileName), true
++}
++
+ // HeldLoginExpiry implements shuttleengine.LoginRenewer from the run directory's record of the token its session holds.
+ // known is false for a run that records no token, and for a token that records no expiry.
+ func (c *Claude) HeldLoginExpiry(runDir string) (expiresAt time.Time, known bool) {
+diff --git a/internal/shuttleengine/doc.go b/internal/shuttleengine/doc.go
+index a22f1dc7c..95226885a 100644
+--- a/internal/shuttleengine/doc.go
++++ b/internal/shuttleengine/doc.go
+@@ -227,6 +227,8 @@
+ // A run ends only as done, died, timeout, api-error or a mechanism failure.
+ // A died run whose session stood stalled on an API error when it died says so on Result.DeathCause.
+ // Result.APIError carries that error's text.
++// A died tented run whose pane shows tenter ending it over its login file, replaced from outside, says so there too:
++// any other session on the same account replaces that file when it renews the login.
+ // A hold never extends the run's deadline, and each Attach starts a fresh deadline.
+ // RunState.Outcome records whether a run ever ended, so "has this run already ended?" is a fact on disk.
+ // The run deadline counts awake, unpaused time.
+diff --git a/internal/shuttleengine/fakes_test.go b/internal/shuttleengine/fakes_test.go
+index 9e8cca877..43d23635c 100644
+--- a/internal/shuttleengine/fakes_test.go
++++ b/internal/shuttleengine/fakes_test.go
+@@ -900,6 +900,16 @@ func (r *skillReed) CapturePane(guid string) (string, error) {
+ 
+ var _ ReedOps = (*skillReed)(nil)
+ 
++// loginFileEngine is a fakeEngine whose sessions read their login from loginFile, whatever the run.
++type loginFileEngine struct {
++	*fakeEngine
++	loginFile string
++}
++
++func (e loginFileEngine) LoginFile(string) (string, bool) {
++	return e.loginFile, true
++}
++
+ // sessionFakeEngine is a test engine that parses session signals and answers liveness, interrupts, activity, progress.
+ // ParseSessionSignals reads "START" as a turn start and "START:<text>" as one carrying <text> as its instruction.
+ // "APIERR" and "APIERR:<text>" are API-error turn ends, the second carrying <text> as its error.
+diff --git a/internal/shuttleengine/loginreplaced.go b/internal/shuttleengine/loginreplaced.go
+new file mode 100644
+index 000000000..29daee626
+--- /dev/null
++++ b/internal/shuttleengine/loginreplaced.go
+@@ -0,0 +1,79 @@
++// loginreplaced.go tells why a died run's session ended.
++// tenter holds a session's login file read-only and ends the session once a process outside it replaces that file.
++// Any other session on the same account replaces it when it renews the login.
++// Such a death is told apart from an API-error stall, so the run halts with that cause and its way forward.
++
++package shuttleengine
++
++import (
++	"errors"
++	"path/filepath"
++
++	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/tenting"
++)
++
++// DeathCauseLoginReplaced is Result.DeathCause on a died run whose tented session tenter ended.
++// tenter ended it because a process outside the session replaced the login file the session holds read-only.
++const DeathCauseLoginReplaced = "login-replaced"
++
++// ErrAgentDiedOnLoginReplaced reports that tenter ended a run's session over its login renewed from outside.
++// A caller that turns such a died result into an error wraps it, beside ErrAgentDied.
++var ErrAgentDiedOnLoginReplaced = errors.New("shuttle: tenter ended the session, " +
++	"since another session on the same account renewed the login this session holds read-only; " +
++	"way forward: run lym loom resume, which starts a fresh session on the renewed login")
++
++// LoginFileReader is an optional capability of an engine whose sessions read their provider login from a file.
++// Without it, no death is told to come from a login replaced outside the session.
++type LoginFileReader interface {
++	// LoginFile returns the file holding the login of the account the run in runDir launched under.
++	// found is false for a run that records no account.
++	LoginFile(runDir string) (path string, found bool)
++}
++
++// deathCause returns the cause and detail of a died run that no Stop of its own ended.
++// A tented session that tenter ended over its login replaced from outside is DeathCauseLoginReplaced, with no detail.
++// That wins over an API-error stall, since a renewal elsewhere can fail the session's login before tenter ends it.
++// A session that stood stalled on an API error is SessionCauseAPIError, with the error's text.
++// Any other death has no cause.
++func (run *Run) deathCause() (cause, detail string) {
++	if run.endedOnLoginReplaced() {
++		return DeathCauseLoginReplaced, ""
++	}
++	if stall, ok := apiErrorStallBeforeDeath(run.shadow.states); ok {
++		return stall.Cause, stall.Detail
++	}
++	return "", ""
++}
++
++// endedOnLoginReplaced reports whether the run's pane shows tenter ending its session over the session's login file.
++// A process outside the session replaced, removed or renamed that file.
++// It reads only a session the record reads inside tenter, of an engine that names its login file.
++// The file is matched as named and with its links resolved, since tenter names the path it mounted.
++// A pane that cannot be captured reports false.
++func (run *Run) endedOnLoginReplaced() bool {
++	reader, reads := run.engine.(LoginFileReader)
++	run.recordMu.Lock()
++	tented, guid := run.state.Tented, run.state.StrandGUID
++	run.recordMu.Unlock()
++	if !reads || !tented {
++		return false
++	}
++	loginFile, found := reader.LoginFile(run.runDir)
++	if !found {
++		return false
++	}
++	screen, err := run.runner.reed.CapturePane(guid)
++	if err != nil {
++		logger.Warn("shuttle: capture a died tented session's pane for tenter's end line failed", "strandGUID", guid, "error", err)
++		return false
++	}
++	ended := tenting.EndedOnReplacedPath(screen, loginFile)
++	if resolved, err := filepath.EvalSymlinks(loginFile); !ended && err == nil && resolved != loginFile {
++		ended = tenting.EndedOnReplacedPath(screen, resolved)
++	}
++	if ended {
++		logger.Warn("shuttle: tenter ended a session whose login a process outside it replaced", "strandGUID", guid, "loginFile", loginFile)
++	}
++	return ended
++}
+diff --git a/internal/shuttleengine/run.go b/internal/shuttleengine/run.go
+index 42c5e070d..3204f5ee4 100644
+--- a/internal/shuttleengine/run.go
++++ b/internal/shuttleengine/run.go
+@@ -289,7 +289,7 @@ type Result struct {
+ 	// It is empty on every other run.
+ 	APIError string
+ 	// DeathCause is SessionCauseAPIError on an OutcomeDied run whose session stood stalled on an API error when it died.
+-	// It is empty on every other run, a run its own Stop ended included.
++	// It is DeathCauseLoginReplaced when tenter ended it over a login replaced from outside; else empty, a stopped run's too.
+ 	DeathCause string
+ 	// EndedShells holds each background shell outstanding at the run's end, whatever ended it, in turn-end order.
+ 	EndedShells []EndedShell
+diff --git a/internal/shuttleengine/wait.go b/internal/shuttleengine/wait.go
+index 10502938b..ceceaefbe 100644
+--- a/internal/shuttleengine/wait.go
++++ b/internal/shuttleengine/wait.go
+@@ -2030,11 +2030,9 @@ func (run *Run) finalize(outcome Outcome) (Result, error) {
+ 	if saveErr != nil {
+ 		logger.Warn("shuttle: persist run outcome failed (non-fatal)", "runDir", run.runDir, "strandGUID", run.state.StrandGUID, "outcome", recorded, "error", saveErr)
+ 	}
+-	// A run its own Stop ended died of the stop, whatever stall its session stood in.
++	// A run its own Stop ended died of the stop, whatever its session stood in.
+ 	if outcome == OutcomeDied && !stopped {
+-		if stall, ok := apiErrorStallBeforeDeath(run.shadow.states); ok {
+-			result.DeathCause, result.APIError = stall.Cause, stall.Detail
+-		}
++		result.DeathCause, result.APIError = run.deathCause()
+ 	}
+ 	// Stamped before the cleanup below removes the run directory;
+ 	// a reader that finds no running run still sees this one has just ended.
+diff --git a/internal/shuttleengine/wait_test.go b/internal/shuttleengine/wait_test.go
+index c3488333d..9fa486a5b 100644
+--- a/internal/shuttleengine/wait_test.go
++++ b/internal/shuttleengine/wait_test.go
+@@ -222,6 +222,10 @@ func TestRun_Wait_Classification(t *testing.T) {
+ 		// wantDeathCause and wantAPIError are the Result's stall report; empty means the run reports none.
+ 		wantDeathCause string
+ 		wantAPIError   string
++		// tented says the record reads the session inside tenter.
++		// loginFile, when set, is the login file the engine names for the run's account.
++		tented    bool
++		loginFile string
+ 	}{
+ 		{
+ 			name: "a session that stalled on an API error and then died reports the stall", status: liveStrands, startup: ready,
+@@ -318,6 +322,20 @@ func TestRun_Wait_Classification(t *testing.T) {
+ 			status: []reedengine.StatusResult{{Strands: []reedengine.StrandStatus{{GUID: "strand-1", PaneID: "%0", OwnWindow: true, Present: true}}}}, startup: ready, capture: "last screen",
+ 			wantOutcome: OutcomeDied, wantCleanup: cleanupDiedCaptureKept,
+ 		},
++		{
++			// The pane wraps tenter's line mid-word.
++			name: "a tented session tenter ended over its login replaced from outside reports that cause", status: deadPane,
++			tented: true, loginFile: "/home/u/.claude-account2/.credentials.json",
++			capture: "lym tenter: a process outside the start replaced, removed or renamed /home/u/.claude-acco\n" +
++				"unt2/.credentials.json, a read-only path or pin, so its mount no longer holds; the start is ended; check the entry\n",
++			wantOutcome: OutcomeDied, wantCleanup: cleanupSkipped, wantDeathCause: "login-replaced",
++		},
++		{
++			name: "a tented session tenter ended over another read-only path reports no cause", status: deadPane,
++			tented: true, loginFile: "/home/u/.claude-account2/.credentials.json",
++			capture:     "lym tenter: a process outside the start replaced, removed or renamed /work/.git/config, a read-only path or pin, so its mount no longer holds; the start is ended\n",
++			wantOutcome: OutcomeDied, wantCleanup: cleanupSkipped,
++		},
+ 		{
+ 			name:   "a timed-out own-window run keeps its strand",
+ 			status: []reedengine.StatusResult{{Strands: []reedengine.StrandStatus{{GUID: "strand-1", PaneID: "%0", OwnWindow: true, Present: true, Live: true}}}}, startup: ready, timeout: heldTestTimeout,
+@@ -405,6 +423,9 @@ func TestRun_Wait_Classification(t *testing.T) {
+ 				reed.CaptureQueue = []string{tt.capture}
+ 			}
+ 			var engine Engine = &fakeEngine{StartupScript: tt.startup, ParseEventsErr: tt.parseEventsErr}
++			if tt.loginFile != "" {
++				engine = loginFileEngine{fakeEngine: engine.(*fakeEngine), loginFile: tt.loginFile}
++			}
+ 			fc := newFakeClock(time.Now())
+ 			var runClock Clock = fc
+ 			if tt.death != nil {
+@@ -416,7 +437,7 @@ func TestRun_Wait_Classification(t *testing.T) {
+ 			fx := newFixture(t, reed, engine, withConfig(cfg))
+ 			run := fx.newRun(Spec{OutputFiles: []string{outputFile}, Timeout: timeout, KeepPane: tt.keepPane, Display: render.Display{Anchor: tt.anchor}},
+ 				withRunDir(runDir),
+-				withRunState(RunState{StrandGUID: "strand-1", SessionID: "session-1", EventsPath: eventsPath}),
++				withRunState(RunState{StrandGUID: "strand-1", SessionID: "session-1", EventsPath: eventsPath, Tented: tt.tented}),
+ 				withRunClock(runClock, fc.Now().Add(timeout)))
+ 
+ 			buf := logcapture.CaptureVerbose(t)
+diff --git a/internal/tenting/replacedline.go b/internal/tenting/replacedline.go
+new file mode 100644
+index 000000000..b056685cb
+--- /dev/null
++++ b/internal/tenting/replacedline.go
+@@ -0,0 +1,26 @@
++// replacedline.go reads, from a captured pane, tenter's line ending a start over a read-only path replaced from outside.
++
++package tenting
++
++import (
++	"fmt"
++	"strings"
++)
++
++// replacedPathLine is the line tenter prints when it ends a start.
++// A process outside the start replaced, removed or renamed the read-only path the verb names.
++// The line opens with Program, after HostCommand when lym mounts tenter, which the white-space-free match tolerates.
++const replacedPathLine = Program + ": a process outside the start replaced, removed or renamed %s, " +
++	"a read-only path or pin, so its mount no longer holds; the start is ended"
++
++// EndedOnReplacedPath reports whether screen, the captured text of a pane that ran a start, holds tenter's end line.
++// tenter prints that line when a process outside the start replaced, removed or renamed path.
++// A pane wraps a long line over several rows, so the match ignores white space.
++func EndedOnReplacedPath(screen, path string) bool {
++	return strings.Contains(withoutSpace(screen), withoutSpace(fmt.Sprintf(replacedPathLine, path)))
++}
++
++// withoutSpace returns s with every run of white space removed.
++func withoutSpace(s string) string {
++	return strings.Join(strings.Fields(s), "")
++}
+diff --git a/internal/tenting/tenting.go b/internal/tenting/tenting.go
+index 9fc1a24fd..55af6c84d 100644
+--- a/internal/tenting/tenting.go
++++ b/internal/tenting/tenting.go
+@@ -13,6 +13,7 @@
+ // It marks an agent session's start, so a lym verb the session runs can tell it runs inside the tent.
+ // It fingerprints a config directory's content, so a change to the policy can be told from the last one seen.
+ // It reads the path of the events file the policy's proxy appends to.
++// It reads, from a captured pane, tenter's line ending a start whose read-only path was replaced from outside.
+ // It decides nothing about when to confine: each caller reads its own switch and hands a Confinement on.
+ //
+ // Its agentpolicy directory holds lym's tenter policy for a task session.
