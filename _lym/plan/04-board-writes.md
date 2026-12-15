@@ -1,27 +1,27 @@
 # Card 4 — board-writes
 
 **Create:**
-- `plan:internal/hubview#boardFormParam` -> `const boardFormParam = "board-form"`
-- `plan:internal/hubview#maxBoardFormBytes` -> `const maxBoardFormBytes = 1 << 20`
-- `plan:internal/hubview#boardWrite` -> `type boardWrite struct`
-- `plan:internal/hubview#boardAnswer` -> `type boardAnswer struct`
-- `plan:internal/hubview#boardForm` -> `type boardForm struct`
-- `plan:internal/hubview#staleView` -> `type staleView struct`
-- `plan:internal/hubview#staleView.Error` -> `func (e *staleView) Error() string`
-- `plan:internal/hubview#staleEntry` -> `func staleEntry(err error) (*boardengine.ViewEntry, bool)`
-- `plan:internal/hubview#entryOf` -> `func entryOf(view boardengine.BoardView, slug string) (boardengine.ViewEntry, bool)`
-- `plan:internal/hubview#joinWarnings` -> `func joinWarnings(warnings ...string) string`
-- `plan:internal/hubview#readBoardWrite` -> `func readBoardWrite(op string, form url.Values) (boardWrite, error)`
-- `plan:internal/hubview#applyBoardWrite` -> `func applyBoardWrite(board *boardengine.Board, write boardWrite) (warning string, err error)`
-- `plan:internal/hubview#upsertFields` -> `func upsertFields(view boardengine.BoardView, write boardWrite) (map[string]any, error)`
-- `plan:internal/hubview#promoteNote` -> `func promoteNote(board, expecting *boardengine.Board, view boardengine.BoardView, write boardWrite) (string, error)`
-- `plan:internal/hubview#setTaskStatus` -> `func setTaskStatus(expecting *boardengine.Board, view boardengine.BoardView, write boardWrite) (string, error)`
-- `plan:internal/hubview#queuePlaceOf` -> `func queuePlaceOf(form url.Values) (boardengine.QueuePlace, error)`
-- `plan:internal/hubview#openingDigest` -> `func openingDigest(value string) string`
-- `plan:internal/hubview#boardFormOf` -> `func boardFormOf(request PanelRequest, view boardengine.BoardView) *boardForm`
-- `plan:internal/hubview#queuePeers` -> `func queuePeers(view boardengine.BoardView, entry boardengine.ViewEntry) []boardengine.ViewEntry`
-- `plan:internal/hubview#Server.panelRequest` -> `func (s *Server) panelRequest(hub Hub, hubs []Hub, query url.Values) PanelRequest`
-- `plan:internal/hubview#Server.serveBoardWrite` -> `func (s *Server) serveBoardWrite(w http.ResponseWriter, r *http.Request)`
+- `internal/hubview#boardFormParam`
+- `internal/hubview#maxBoardFormBytes`
+- `internal/hubview#boardWrite`
+- `internal/hubview#boardAnswer`
+- `internal/hubview#boardForm`
+- `internal/hubview#staleView`
+- `internal/hubview#staleView.Error`
+- `internal/hubview#staleEntry`
+- `internal/hubview#entryOf`
+- `internal/hubview#joinWarnings`
+- `internal/hubview#readBoardWrite`
+- `internal/hubview#applyBoardWrite`
+- `internal/hubview#upsertFields`
+- `internal/hubview#promoteNote`
+- `internal/hubview#setTaskStatus`
+- `internal/hubview#queuePlaceOf`
+- `internal/hubview#openingDigest`
+- `internal/hubview#boardFormOf`
+- `internal/hubview#queuePeers`
+- `internal/hubview#Server.panelRequest`
+- `internal/hubview#Server.serveBoardWrite`
 - `internal/hubview/boardwrite_test.go`
 - `internal/viewcli/boardwrites_linux_integration_test.go`
 

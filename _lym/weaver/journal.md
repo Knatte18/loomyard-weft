@@ -39,3 +39,21 @@ Reads:
 - `internal/hubview/runrecords.go` lines 60-72, 148-199: recordPage and serveRecord, the model for serveBoardFile
 - `internal/boardserve/server.go` lines 258-295: namesFile and the file route the Board panel's route carries over
 - `internal/testkit/boardkit/boardkit.go`: HubWithBoardConfig and WriteBoard, which build a real board in a temp hub for a tier0 test
+
+## Batch 04-board-writes, attempt 1
+
+Card 4: board writes live in internal/hubview/boardwrite.go (route, ops, field rules, answers) and boardforms.go (forms, row actions).
+boardAnswer rides on PanelRequest.board; the Board panel draws a write's answer through the same Render.
+A form posts a hidden board-form field naming itself; a button posts none, so its refusal lands on its row.
+Forms and buttons carry data-page-query, so view.js rebuilds their query from the page as it does for a panel's refresh.
+New shared test kit internal/testkit/formkit parses a page's forms the way a browser posts them; both new tests use it.
+A new entry's type opens on the first type that is no sketch, since a sketch type with no recipe is refused.
+Shortnames in a hubforge hub must be short: "brd" works where "boarded" is refused.
+boardpanel.go is 760 lines; boardforms.go and boardwrite.go hold the write logic, so cards 6 and 12 can add beside them.
+
+Reads:
+- `internal/boardserve/write.go`: the rules the panel's writes carry over: staleView, staleEntry, entryOf, joinWarnings, promote, setStatus
+- `internal/hubview/server.go` lines 88-152: Server fields, NewServer and the route table
+- `internal/hubview/pages.go` lines 371-418: servePanel, the query and size check that panelRequest and refuseSmallPanel now share
+- `internal/hubview/lifecycle.go`: begin and check, which hold a board write against a closing server
+- `internal/viewcli/actions_linux_integration_test.go` lines 55-137: startBuiltServer and postAction, which the tier1 board test reuses

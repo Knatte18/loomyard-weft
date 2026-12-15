@@ -1,13 +1,13 @@
 {
   "runGuid": "7df9569aa66d746231d1683ed0ce28f4",
   "planRecordsCommit": "eaed948a3301e6032304aa8a8df30a609c4c37f4",
-  "planFingerprint": "762914c2a987a700dff1ac3cf694c0003ec8cac9bbfe5049ea196dc6e369ef7c",
+  "planFingerprint": "e81ca97daf6bf61953966d4978b788a0ae996bee92e5cc04e8c8707c39d77dd0",
   "planFileHashes": {
     "00-overview.md": "aa78036067b13e890d921cffaf0014c955d61b0a4fc53b39f910ec59482dc446",
     "01-board-view-fields.md": "1e40f13b6645cf461e1cce3a9713aee03d206a40ca81ab47d6f5cb4511e15343",
     "02-hub-board-config.md": "444262c81b995cc20d3e6bf71434f1accd76ea90493507d625be89b16c30104b",
     "03-board-panel.md": "b40717323885c99557d23d462c9039e1a9004e6c8053865102d522f7e2be3e15",
-    "04-board-writes.md": "6959614cb3c85d9918b678b3d7c6587a2e217a6267e83f16db80b3643336ba30",
+    "04-board-writes.md": "5c03ab9d84ce37a6389e3a9516c76b1673fcd6fe56238eb6800ac07258f9f037",
     "05-open-at-a-layout.md": "56a714966238e233b5ecebef5f2bc8df5bd6dc7a1e473b787ffbdc2b55e6cbc5",
     "06-retire-board-server.md": "25f3b721f1e18f92e0807cd768de15bbf0026d797c326dbb765b8716257521a2",
     "07-board-html-file-mode.md": "02bb48fd7d7c2783e44df36257226cb501f03c9603e573352a20b211c906eb88",
@@ -181,7 +181,7 @@
         "04-board-writes"
       ],
       "profile": "dag",
-      "estimate": 247412,
+      "estimate": 249224,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -197,16 +197,17 @@
         },
         "position": 4,
         "startup": 78600,
-        "read_union": 32372,
+        "read_union": 34184,
         "cards": [
           {
             "card": 4,
             "card_text": 2304,
             "reads": {
-              "file:docs/hub-view.md": 3744,
-              "file:internal/hubview/doc.go": 768,
-              "file:internal/hubview/static/view.css": 4908,
-              "file:internal/hubview/static/view.js": 648,
+              "file:docs/hub-view.md": 4092,
+              "file:internal/hubview/doc.go": 828,
+              "file:internal/hubview/static/view.css": 5448,
+              "file:internal/hubview/static/view.js": 876,
+              "file:internal/hubview/templates/board.html": 636,
               "package:docs": 2000,
               "package:internal/hubview": 2000,
               "package:internal/hubview/static": 2000,
@@ -230,7 +231,7 @@
         "11-cost-per-run"
       ],
       "profile": "dag",
-      "estimate": 187372,
+      "estimate": 187792,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -246,15 +247,15 @@
         },
         "position": 5,
         "startup": 78600,
-        "read_union": 25540,
+        "read_union": 25960,
         "cards": [
           {
             "card": 5,
             "card_text": 552,
             "reads": {
-              "file:docs/hub-view.md": 3744,
-              "file:internal/hubview/doc.go": 768,
-              "file:internal/viewcli/doc.go": 156,
+              "file:docs/hub-view.md": 4092,
+              "file:internal/hubview/doc.go": 828,
+              "file:internal/viewcli/doc.go": 168,
               "package:docs": 2000,
               "package:internal/hubview": 2000,
               "package:internal/viewcli": 2000,
@@ -284,7 +285,7 @@
         "06-retire-board-server"
       ],
       "profile": "dag",
-      "estimate": 373642,
+      "estimate": 373990,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -300,13 +301,13 @@
         },
         "position": 6,
         "startup": 78600,
-        "read_union": 118276,
+        "read_union": 118624,
         "cards": [
           {
             "card": 6,
             "card_text": 1644,
             "reads": {
-              "file:docs/hub-view.md": 3744,
+              "file:docs/hub-view.md": 4092,
               "file:docs/overview.md": 34512,
               "file:internal/boardcli/doc.go": 1452,
               "file:internal/boardcli/open_test.go": 4128,
@@ -427,7 +428,7 @@
         "12-cost-day-and-live-panels"
       ],
       "profile": "dag",
-      "estimate": 299608,
+      "estimate": 300604,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -443,17 +444,17 @@
         },
         "position": 8,
         "startup": 78600,
-        "read_union": 40528,
+        "read_union": 41524,
         "cards": [
           {
             "card": 12,
             "card_text": 1632,
             "reads": {
-              "file:docs/hub-view.md": 3744,
-              "file:internal/hubview/doc.go": 768,
-              "file:internal/hubview/static/view.css": 4908,
-              "file:internal/viewcli/doc.go": 156,
-              "file:internal/viewconfig/template.yaml": 156,
+              "file:docs/hub-view.md": 4092,
+              "file:internal/hubview/doc.go": 828,
+              "file:internal/hubview/static/view.css": 5448,
+              "file:internal/viewcli/doc.go": 168,
+              "file:internal/viewconfig/template.yaml": 192,
               "file:pattern/PATTERN-cli-cobra.md": 1164,
               "package:docs": 2000,
               "package:internal/hubview": 2000,
@@ -481,7 +482,7 @@
         "13-cost-run-panels"
       ],
       "profile": "dag",
-      "estimate": 222546,
+      "estimate": 223542,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -497,17 +498,17 @@
         },
         "position": 9,
         "startup": 78600,
-        "read_union": 34812,
+        "read_union": 35808,
         "cards": [
           {
             "card": 13,
             "card_text": 1080,
             "reads": {
-              "file:docs/hub-view.md": 3744,
-              "file:internal/hubview/doc.go": 768,
-              "file:internal/hubview/static/view.css": 4908,
-              "file:internal/viewcli/doc.go": 156,
-              "file:internal/viewconfig/template.yaml": 156,
+              "file:docs/hub-view.md": 4092,
+              "file:internal/hubview/doc.go": 828,
+              "file:internal/hubview/static/view.css": 5448,
+              "file:internal/viewcli/doc.go": 168,
+              "file:internal/viewconfig/template.yaml": 192,
               "package:docs": 2000,
               "package:internal/hubview": 2000,
               "package:internal/hubview/static": 2000,
@@ -666,6 +667,37 @@
       "cardShas": [
         "9420f050364146a8b7d6c797cb65a2154b42b245"
       ]
+    },
+    "4": {
+      "slug": "board-writes",
+      "cards": [
+        "04-board-writes"
+      ],
+      "cardHashes": {
+        "04-board-writes": "5c03ab9d84ce37a6389e3a9516c76b1673fcd6fe56238eb6800ac07258f9f037"
+      },
+      "startSha": "9420f050364146a8b7d6c797cb65a2154b42b245",
+      "kind": "strand",
+      "spawnedAt": "2026-12-15T07:41:18Z",
+      "begunAt": "2026-12-15T07:41:18Z",
+      "endedAt": "2026-12-15T07:59:02Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "04-board-writes",
+        "status": "done",
+        "head_sha": "83ca2f4cdee258e5b57626ad3ed5a53611061237",
+        "deviations": [
+          "internal/hubview/boardforms.go",
+          "internal/hubview/boardpanel.go",
+          "internal/hubview/boardwrite.go",
+          "internal/hubview/pages.go",
+          "internal/testkit/formkit/formkit.go"
+        ]
+      },
+      "cardShas": [
+        "83ca2f4cdee258e5b57626ad3ed5a53611061237"
+      ]
     }
   },
   "attempts": [
@@ -698,12 +730,23 @@
       "strandName": "ly:hub-view-board-cost:weaver",
       "outcome": "done",
       "beganAt": "2026-12-15T07:33:55Z"
+    },
+    {
+      "batch": 4,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/hub-view-board-cost/_lym/weaver/reports/04-board-writes-a1.yaml",
+      "strandGuid": "1ec626e82299eaa4dfbd31ed63a3b84e",
+      "strandName": "ly:hub-view-board-cost:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-15T07:41:18Z"
     }
   ],
   "batchEnds": {
     "1": "5beb2b1300a3984f5b91e095e90109813583f6f9",
     "2": "d5cf15bf9aadae63b203955c43fc3f389a487eb9",
-    "3": "9420f050364146a8b7d6c797cb65a2154b42b245"
+    "3": "9420f050364146a8b7d6c797cb65a2154b42b245",
+    "4": "83ca2f4cdee258e5b57626ad3ed5a53611061237"
   },
-  "lastEnd": "9420f050364146a8b7d6c797cb65a2154b42b245"
+  "lastEnd": "83ca2f4cdee258e5b57626ad3ed5a53611061237"
 }
