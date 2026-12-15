@@ -7277,3 +7277,4 @@
 {"time":"2026-12-15T07:15:46.193999928Z","id":"d4b4a78673058c9c","machine":"neve","actor":"ly:orch","handle":"T9","slug":"hub-view-panel-fixes","kind":"board-write","what":"changed T9 hub-view-panel-fixes: released, status draft → none","why":""}
 {"time":"2026-12-15T07:15:47.993779487Z","id":"e3b9fbb1e1c0fb93","machine":"neve","actor":"ly:orch","handle":"T10","slug":"tent-bolt-git-via-broker","kind":"board-write","what":"changed T10 tent-bolt-git-via-broker: released, status draft → none","why":""}
 {"time":"2026-12-15T07:15:49.248605315Z","id":"b931ef600de0c553","machine":"neve","actor":"ly:orch","handle":"T11","slug":"tent-drop-bolt-git-grants","kind":"board-write","what":"changed T11 tent-drop-bolt-git-grants: released, status draft → none","why":""}
+{"time":"2026-12-15T07:16:28.558869916Z","id":"80fd2c1050d4e0a3","machine":"neve","actor":"ly:DOBBY","slug":"farm-git-off-tenter-freeze","kind":"run-start","what":"started the run's first pass","why":""}
