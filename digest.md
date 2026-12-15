@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T17:27:28Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T17:27:35Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## B3 reed-attach-help-boots
+
+- 12-15 17:27 board-write by ly:orch: created B3 reed-attach-help-boots (note)
 
 ## B1 tent-rm-guard-bad-interpreter
 
