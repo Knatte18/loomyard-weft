@@ -7349,3 +7349,4 @@
 {"time":"2026-12-15T09:08:33.464747955Z","id":"07687a7873aa43a5","machine":"neve","actor":"ly:orch","handle":"T2","slug":"parent-align-worth","kind":"board-write","what":"changed T2 parent-align-worth: handle R1 → T2, kind note → task, status none → draft","why":""}
 {"time":"2026-12-15T09:08:36.804666384Z","id":"687cb37872a2bc64","machine":"neve","actor":"ly:orch","handle":"T2","slug":"parent-align-worth","kind":"board-write","what":"changed T2 parent-align-worth: profile none → research, recipe none → darn","why":""}
 {"time":"2026-12-15T09:08:38.095422463Z","id":"891bb4b36486ca25","machine":"neve","actor":"ly:orch","handle":"T2","slug":"parent-align-worth","kind":"board-write","what":"changed T2 parent-align-worth: released, status draft → none","why":""}
+{"time":"2026-12-15T09:08:38.562507352Z","id":"8f6234a43a3a1c0b","machine":"neve","actor":"ly:DOBBY","slug":"parent-align-worth","kind":"run-start","what":"started the run's first pass","why":""}
