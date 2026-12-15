@@ -428,6 +428,29 @@
       "created": "2026-12-15T16:23:47Z",
       "revised": "2026-12-15T16:23:47Z",
       "outsider_text": true
+    },
+    {
+      "id": 2880,
+      "handle": "B3",
+      "slug": "root-beam-no-console-window",
+      "title": "Root-driven beam keeps opening a console window for its own worktree",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "reed",
+        "termwindow",
+        "pawl"
+      ],
+      "issues": [
+        462
+      ],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "Imported from [issue #462](https://github.com/Knatte18/loomyard/issues/462).\n\n## Seen\n\nA root-driven beam opens a desktop console window for its own reed session, again and again, though nobody works in that session.\n\n- `lym beam create models-bugfix-1` printed `root_driven: true`.\n  `lym beam status` lists only `dobby prime`, with the beam's pawl run in `Beam-Await` under it, and no orch of its own.\n- The beam's worktree layer sets `window_placement: next`.\n- Console windows keep popping up for the beam's worktree while its tasks run, and they must be closed by hand.\n\n## Expected\n\nA root-driven beam has no orch or dobby of its own: the prime's orch drives it, and its tasks' windows follow their own placement.\nIts worktree needs no console window, so lym opens none for it,\nunless the operator asks for one with `lym reed window` or `lym reed attach`.\n\n## Idea\n\nSkip the automatic window for a root-driven beam's own worktree,\nor give `window_placement` a value that means no window and make it the default for a root-driven beam.\n",
+      "created": "2026-12-15T16:23:56Z",
+      "revised": "2026-12-15T16:23:56Z",
+      "outsider_text": true
     }
   ],
   "prime_owner": "neve",
