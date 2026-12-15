@@ -1,6 +1,6 @@
 # Keep the farm server's git off tenter's freeze verb
 
-`farm-git-off-tenter-freeze` · Task · bug, farm, gate, git · running · Code-Burler-Review
+`farm-git-off-tenter-freeze` · Task · bug, farm, gate, git · running · Code-Burler-Fix
 
 ## Seen
 
