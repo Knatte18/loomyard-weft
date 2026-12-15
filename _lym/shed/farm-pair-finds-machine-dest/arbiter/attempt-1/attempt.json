@@ -1,0 +1,20 @@
+{
+  "number": 1,
+  "stop_key": {
+    "current_producer": "Code-Bouncer",
+    "history_length": 11,
+    "state": "awaiting"
+  },
+  "pause_before": "",
+  "pause_after": "",
+  "spawned_at": "2026-12-15T15:32:28.022911146+01:00",
+  "deadline": "2026-12-15T16:02:28.022911146+01:00",
+  "strand_guid": "bf4c7315ed5b37551943f06daff62fac",
+  "envelope_path": "/home/knatte/Code/loomyard-LYMHUB/farm-pair-finds-machine-dest/_lym/shed/farm-pair-finds-machine-dest/drive-reports/drive-envelope-20261215-153227-9e65.json",
+  "report_path": "/home/knatte/Code/loomyard-LYMHUB/farm-pair-finds-machine-dest/_lym/shed/farm-pair-finds-machine-dest/drive-reports/drive-report-20261215-153227-a93e.md",
+  "snapshot": {
+    "head": "c7efdab0e637575f1854eed72ce42d9de5aa5621",
+    "branch": "farm-pair-finds-machine-dest",
+    "dirty": {}
+  }
+}

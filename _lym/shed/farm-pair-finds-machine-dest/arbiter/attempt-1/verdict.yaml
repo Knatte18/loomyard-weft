@@ -1,0 +1,15 @@
+verdict: resume
+reason: |-
+  Decision escalation at Code-Review round 1, below the hard cap, with no BLOCKING finding, live gate not red, no refusal and no unreadable input.
+  F1 and F2 (stale doc wording) were already fixed by the round's fixer (commits 9ad9e1c35, c7efdab0e).
+  The one decision finding, F3 (LOW), is not settled by the board entry or the decision record, and the scope is closed, so it is ruled under open rulings.
+  The board entry's goal itself asks for the directory-name fallback, and the directory name keeps only the resolved host and port, so no code change can recover an ssh config alias.
+  The gap is narrow: it only affects records that predate the ssh field and were first paired through an alias.
+  It also fails visibly, because the pairing probe names the untrusted key, and `--ssh <alias>` recovers it.
+  Accepting the gap leaves no fixer work, so a continue would spend a review round for nothing. The round is accepted.
+verbs:
+  - |-
+    lym loom circling accept farm-pair-finds-machine-dest
+rulings:
+  - finding: F3
+    call: Accept the gap; a name-derived destination for an older alias-paired record drops the alias's ssh settings, but the probe names the untrusted key and `--ssh <alias>` restores it, and the goal asks for the name fallback.

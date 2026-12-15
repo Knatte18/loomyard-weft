@@ -1,0 +1,20 @@
+{
+  "verdict": "resume",
+  "reason": "Decision escalation at Code-Review round 1, below the hard cap, with no BLOCKING finding, live gate not red, no refusal and no unreadable input.\nF1 and F2 (stale doc wording) were already fixed by the round's fixer (commits 9ad9e1c35, c7efdab0e).\nThe one decision finding, F3 (LOW), is not settled by the board entry or the decision record, and the scope is closed, so it is ruled under open rulings.\nThe board entry's goal itself asks for the directory-name fallback, and the directory name keeps only the resolved host and port, so no code change can recover an ssh config alias.\nThe gap is narrow: it only affects records that predate the ssh field and were first paired through an alias.\nIt also fails visibly, because the pairing probe names the untrusted key, and `--ssh \u003calias\u003e` recovers it.\nAccepting the gap leaves no fixer work, so a continue would spend a review round for nothing. The round is accepted.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling accept farm-pair-finds-machine-dest"
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/farm-pair-finds-machine-dest/_lym/shed/farm-pair-finds-machine-dest/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/farm-pair-finds-machine-dest/_lym/shed/farm-pair-finds-machine-dest/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step farm-pair-finds-machine-dest --until-stop --arbiter-attempt 1",
+  "rulings": [
+    {
+      "finding": "F3",
+      "call": "Accept the gap; a name-derived destination for an older alias-paired record drops the alias's ssh settings, but the probe names the untrusted key and `--ssh \u003calias\u003e` restores it, and the goal asks for the name fallback."
+    }
+  ]
+}
