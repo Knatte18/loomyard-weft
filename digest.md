@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T09:08:51Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T09:09:39Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## viewcli-halt-seed-config-set
+
+- 12-15 09:09 run-start by ly:DOBBY: started the run's first pass
+- 12-14 16:31 board-write by ly:orch: changed T6 viewcli-halt-seed-config-set: released, status draft → none
+- 12-14 16:31 board-write by ly:orch: changed T6 viewcli-halt-seed-config-set: depends_on
+- 12-14 16:31 board-write by ly:triage: changed T6 viewcli-halt-seed-config-set: handle B2 → T6, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: note viewcli-halt-seed-config-set is a group of one, so it becomes a draft darn task with profile light
+- 12-14 16:31 board-write by ly:orch: created B2 viewcli-halt-seed-config-set (note)
 
 ## T1 tent-login-refresh-kills-start
 
@@ -353,13 +361,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 15:33 board-write by ly:orch: changed T2 lym-farm-serve: released, status draft → none
 - 12-14 15:33 board-write by ly:orch: changed T2 lym-farm-serve: depends_on
 - 12-14 15:33 board-write by ly:orch: created T2 lym-farm-serve (task)
-
-## T6 viewcli-halt-seed-config-set
-
-- 12-14 16:31 board-write by ly:orch: changed T6 viewcli-halt-seed-config-set: released, status draft → none
-- 12-14 16:31 board-write by ly:orch: changed T6 viewcli-halt-seed-config-set: depends_on
-- 12-14 16:31 board-write by ly:triage: changed T6 viewcli-halt-seed-config-set: handle B2 → T6, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: note viewcli-halt-seed-config-set is a group of one, so it becomes a draft darn task with profile light
-- 12-14 16:31 board-write by ly:orch: created B2 viewcli-halt-seed-config-set (note)
 
 ## rust-gate-scope-narrowing
 
