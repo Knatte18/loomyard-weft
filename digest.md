@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T17:22:53Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T17:23:25Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## B2 tent-gate-refused-account-grant
+
+- 12-15 17:23 board-write by ly:orch: created B2 tent-gate-refused-account-grant (note)
 
 ## area-trial-lyt
 
