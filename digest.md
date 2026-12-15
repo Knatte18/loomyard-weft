@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T18:17:16Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T18:26:29Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T12 lint-pattern-hea-followup-cc85c2
+
+- 12-15 18:26 board-write by operator: removed T12 lint-pattern-hea-followup-cc85c2
+- 12-15 18:16 run-start by ly:DOBBY: started the run's first pass
+- 12-15 18:13 board-write by ly:orch: changed T12 lint-pattern-hea-followup-cc85c2: released, status draft → none
+- 12-15 18:13 board-write by ly:orch: changed T12 lint-pattern-hea-followup-cc85c2: depends_on
+- 12-15 18:12 board-write by ly:triage: changed T12 lint-pattern-hea-followup-cc85c2: handle E2 → T12, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage of E2 lint-pattern-hea-followup-cc85c2: group of one note, made a draft darn task with profile light.
+- 12-15 18:12 board-write by operator: created E2 lint-pattern-hea-followup-cc85c2 (note)
 
 ## lint-pattern-headroom-merge-base
 
@@ -12,14 +21,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 17:50 run-start by ly:DOBBY: started the run's first pass
 - 12-15 17:50 board-write by ly:orch: changed T11 lint-pattern-headroom-merge-base: released, status draft → none
 - 12-15 17:48 board-write by ly:triage: changed T11 lint-pattern-headroom-merge-base: handle B2 → T11, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage 2026-12-15: single-note group for lint-pattern-headroom-merge-base, made a draft darn task by the create-write rule.
-
-## lint-pattern-hea-followup-cc85c2
-
-- 12-15 18:16 run-start by ly:DOBBY: started the run's first pass
-- 12-15 18:13 board-write by ly:orch: changed T12 lint-pattern-hea-followup-cc85c2: released, status draft → none
-- 12-15 18:13 board-write by ly:orch: changed T12 lint-pattern-hea-followup-cc85c2: depends_on
-- 12-15 18:12 board-write by ly:triage: changed T12 lint-pattern-hea-followup-cc85c2: handle E2 → T12, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage of E2 lint-pattern-hea-followup-cc85c2: group of one note, made a draft darn task with profile light.
-- 12-15 18:12 board-write by operator: created E2 lint-pattern-hea-followup-cc85c2 (note)
 
 ## peer-link-core
 
@@ -605,8 +606,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 19:53 board-write by ly:orch: changed T2 tent-records-git-via-broker: profile solid → light
 - 12-14 18:26 board-write by ly:orch: changed T2 tent-records-git-via-broker: released, status draft → none
 - 12-14 18:26 board-write by ly:orch: changed T2 tent-records-git-via-broker: depends_on
-- 12-14 18:26 board-write by ly:orch: changed T2 tent-records-git-via-broker: profile none → solid, recipe none → darn
-- 12-14 18:26 board-write by ly:orch: changed T2 tent-records-git-via-broker: handle F1 → T2, kind note → task, status none → draft
 
 ## E1 tented-codex-route
 
