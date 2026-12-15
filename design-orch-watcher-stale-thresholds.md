@@ -1,6 +1,6 @@
 # Orch watcher keeps the old context thresholds after lym config orch changes them
 
-`orch-watcher-stale-thresholds` · Task · bug, orch, config, creel · starting · Worktree-Create
+`orch-watcher-stale-thresholds` · Task · bug, orch, config, creel · starting · Seed-Child
 
 Imported from [issue #464](https://github.com/Knatte18/loomyard/issues/464).
 
