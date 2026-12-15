@@ -53,4 +53,4 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | F1 |  | **Review any remote branch, PR or not, in its own pair and session** | [`review-branch-own-session`](design-review-branch-own-session.md) |  | 38m<br>38m | fabric, reed, shuttle |
-| F2 |  | **Decide on the lyt tenter trial: steps 4 to 7 and four faults**<br>• docs/research/area-trial-lyt.md: steps 4-7 not run, findings that ask for a decision | [`area-trial-lyt-decisions`](design-area-trial-lyt-decisions.md) |  | 13m<br>13m |  |
+| F2 |  | **Decide on the lyt tenter trial: steps 4 to 7 and four faults**<br>• docs/research/area-trial-lyt.md: steps 4-7 not run, findings that ask for a decision | [`area-trial-lyt-decisions`](design-area-trial-lyt-decisions.md) |  | 14m<br>13m |  |
