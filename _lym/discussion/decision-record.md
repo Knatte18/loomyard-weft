@@ -34,6 +34,16 @@ Rationale: The asker showed option 1 fails at tenter v0.7.0 and option 2 is tent
 
 ## Open risks
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 1: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-1-review.md; fixer report: _lym/reviews/code/round-1-fixer-report.md.
+  - F1 (class design, severity BLOCKING, open in rounds 1)
+  - F4 (class decision, severity MEDIUM, open in rounds 1)
+  - cause-only-on-seat-table-producer (class scope, severity MEDIUM, open in rounds 1)
+  - pane-line-vs-halt-reason (class decision, severity MEDIUM, open in rounds 1)
+  - stale-end-line-misattributes-death (class design, severity MEDIUM, open in rounds 1)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
 
 ## Rulings
