@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T16:15:58Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T16:23:43Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## orch-reserve-by-time-left
@@ -597,8 +597,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 16:24 board-write by ly:orch: changed T4 hub-view-now-followup-802cd0: released, status draft → none
 - 12-14 16:24 board-write by ly:orch: changed T4 hub-view-now-followup-802cd0: depends_on
 - 12-14 16:24 board-write by ly:orch: changed T4 hub-view-now-followup-802cd0: recipe motif → darn
-- 12-14 16:23 board-write by ly:triage: changed T4 hub-view-now-followup-802cd0: handle E2 → T4, kind note → task, profile none → light, recipe none → motif, status none → draft, because triage: note E2 alone; its body says a decision on PATTERN-github-auth is needed before any code, so it takes the motif rule for a note that needs a Discussion
-- 12-14 16:23 board-write by operator: created E2 hub-view-now-followup-802cd0 (note)
 
 ## rust-gate-plan-glyphs
 
@@ -607,8 +605,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 16:44 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-14 16:29 settle by ly:orch: decision add: Formatters leave testdata fixtures alone, because The Darn-Write gate failed because Neve has no rustfmt on PATH and the format step tried to format the run's Rust fixtures. A fixture's bytes are what a test reads, the reason Go files under testdata are already skipped, and that reason holds for every language.
 - 12-14 16:28 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-14 16:21 run-start by ly:DOBBY: started the run's first pass
-- 12-14 16:20 run-start by ly:DOBBY: started the run's first pass
 
 ## hub-view-now
 
@@ -617,9 +613,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 16:30 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-14 16:30 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
 - 12-14 16:29 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter ruling F6 at the hard cap: keep the split A5 coverage already ruled (arbiter-r1-802cd0) — landingshed TestReadPullRequestFacts over records pullrequest.WriteRecord writes, plus hubview TestInboxPanel rendering the A5 item, meet D11's A5 criterion; PATTERN-github-auth bars a pull-request record writer serving viewcli, and the end-to-end test stays with board note hub-view-now-followup-802cd0. The ruling leaves no fixer work. F15, the round's only BLOCKING finding, is closed by the verifier at ae732320b and the live gate is not red.
-- 12-14 16:23 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-14 16:23 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-14 16:22 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling F6: accept the split A5 coverage (landingshed TestReadPullRequestFacts over records pullrequest.WriteRecord writes, plus hubview TestInboxPanel); PATTERN-github-auth bars a test-support writer serving viewcli, so viewcli's readPullRequest glue stays untested and a board note follows up. Continue, not accept: the round's judge verdict is CONTINUE on gating MEDIUM design findings F2, F3 and F5, whose fixes (several fixed differently) no reviewer has yet checked; F1 is verified closed.
 
 ## lym-farm-serve
 
@@ -632,10 +625,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 16:30 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-14 16:30 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-14 16:30 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling F2: accept the gap that a dev hub's lym reaches the farm dynamically linked; the farm's update probe refuses a build it cannot run, naming the cause, and keeps its own, production lym stays static, and the change description records this. The round's other findings F1, F3-F7 are fixed by the round's fixer, no BLOCKING finding is open and the live gate is green.
-
-## rust-gate-scope-narrowing
-
-- 12-14 16:21 landing by ly:DOBBY: rust-gate-scope-narrowing: landed as 391b9a3e399b
 
 ## Events with no entry
 
@@ -720,5 +709,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 16:25 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `release-trust-hand-steps`; notes waiting: none; notes gone: none, because release-trust-hand-steps is a user note of hand steps only the operator can take on their machines, so I set triage_skip on it and made no task.
 - 12-14 16:24 settle by ly:triage: the triage agent settled its line: tasks made: `hub-view-now-followup-802cd0` (`hub-view-now-followup-802cd0`); notes skipped: none; notes waiting: none; notes gone: none, because Made E2 (now T4) a draft motif task of its own, profile light, because its body says a decision on PATTERN-github-auth is needed before any code. The code it tests, internal/viewcli/runs.go, is not in this worktree yet and comes from run hub-view-now (T3), so the orch should set depends_on to it.
 - 12-14 16:24 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
-- 12-14 16:21 board-write by operator: changed T1 rust-gate-plan-glyphs: depends_on; removed T8 rust-gate-scope-narrowing
 
