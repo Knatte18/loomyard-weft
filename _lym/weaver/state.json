@@ -1,7 +1,7 @@
 {
   "runGuid": "1209443c2be64733df1d3c04ca447f11",
   "planRecordsCommit": "488e2e6c0fe01338a834bdaf79387482de0a0e8d",
-  "planFingerprint": "c362309cbfcefd40d1ef34ecc6c9ab87e9d42a523811ca93a4f2fe50e65d30be",
+  "planFingerprint": "58a3fa500dd5164c3bbfdf44d2224b658864ae7bf681f42d99d1494537869327",
   "planFileHashes": {
     "00-overview.md": "923c64e6ee2d7fae19adf063d974a86c62907d36826be8f63fbf7c22e98c456d",
     "01-peer-record-and-policy.md": "19f8e15f8aa0c477fa0f4209de86a5496320570f46a5b553a631a0fe02eb6113",
@@ -12,8 +12,8 @@
     "06-farmcore-peer-choice.md": "ceffbec31fb3dceeb66609f05de185a407b079513a4ac6e10a41d3771c32f7f2",
     "07-farm-server-policy.md": "7c33d0d6e015ecba60f6597eb076032c6f633e8f6aa0d49f721eb2c7fcfdf160",
     "08-listener-mirrors-refusal.md": "4cf9e65c32b1b3bcac977564b0321b3e45e1aaeaa723e527980f7ba01bbb4f03",
-    "09-sender-peer-routing.md": "e3bce4070497dab2cb99cdfef882d365263604491b19786105817eade071d97b",
-    "10-peer-link-acceptance.md": "45f4553c82d7b2fe76b7bf3d8908a8b482316b5da55fc63a48dbbad35ea55ad7"
+    "09-sender-peer-routing.md": "ef878b9ca65d99a19d776d8f570afd811ca1b1792d73b47b03f3d41f87e713fc",
+    "10-peer-link-acceptance.md": "b0c7d7b98d1bfb4c9bcc1de6d0dec1ea493dcc37dbb2113bfd800082dab31930"
   },
   "planOverviewFrameHash": "052cd57a1f5ee6af1b4764db617a4f71dbcfb54d501c414a886a05e4b823e253",
   "partition": [
@@ -555,6 +555,40 @@
       "cardShas": [
         "20c4df6d9462ec496be122b6bb07f12f471fa105"
       ]
+    },
+    "9": {
+      "slug": "sender-peer-routing",
+      "cards": [
+        "09-sender-peer-routing"
+      ],
+      "cardHashes": {
+        "09-sender-peer-routing": "ef878b9ca65d99a19d776d8f570afd811ca1b1792d73b47b03f3d41f87e713fc"
+      },
+      "startSha": "20c4df6d9462ec496be122b6bb07f12f471fa105",
+      "kind": "strand",
+      "spawnedAt": "2026-12-15T17:03:20Z",
+      "begunAt": "2026-12-15T17:03:20Z",
+      "endedAt": "2026-12-15T17:17:53Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "09-sender-peer-routing",
+        "status": "done",
+        "head_sha": "8784c3b423a1a2f29955d2c3c1fee13d2ef8be63",
+        "deviations": [
+          "internal/farmcore/peers.go",
+          "internal/gatecli/farm.go",
+          "internal/gatecli/farm_test.go",
+          "internal/gatecli/farmpeer.go",
+          "internal/gatecli/farmrun_integration_linux_test.go",
+          "internal/gatecli/farmssh.go",
+          "internal/gatecli/pair.go",
+          "internal/gatecli/pair_integration_linux_test.go"
+        ]
+      },
+      "cardShas": [
+        "8784c3b423a1a2f29955d2c3c1fee13d2ef8be63"
+      ]
     }
   },
   "attempts": [
@@ -617,6 +651,16 @@
       "strandName": "ly:peer-link-core:weaver",
       "outcome": "done",
       "beganAt": "2026-12-15T17:01:12Z"
+    },
+    {
+      "batch": 9,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/peer-link-core/_lym/weaver/reports/09-sender-peer-routing-a1.yaml",
+      "strandGuid": "b365a568fbe615ab98b87aae0c5679cd",
+      "strandName": "ly:peer-link-core:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-15T17:03:20Z"
     }
   ],
   "batchEnds": {
@@ -625,7 +669,8 @@
     "4": "389f4e109ffc44e6d033a2c8764da1eecdc83fd6",
     "6": "3e99dacd598a23ef1807633d0ebadfdb14223920",
     "7": "beb1cf22f2a929bcaf0993d0edb6fe26721be311",
-    "8": "20c4df6d9462ec496be122b6bb07f12f471fa105"
+    "8": "20c4df6d9462ec496be122b6bb07f12f471fa105",
+    "9": "8784c3b423a1a2f29955d2c3c1fee13d2ef8be63"
   },
-  "lastEnd": "20c4df6d9462ec496be122b6bb07f12f471fa105"
+  "lastEnd": "8784c3b423a1a2f29955d2c3c1fee13d2ef8be63"
 }

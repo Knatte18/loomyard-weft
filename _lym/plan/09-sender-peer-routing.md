@@ -1,11 +1,11 @@
 # Card 9 — sender-peer-routing
 
 **Create:**
-- `plan:internal/gatecli#resolvePeer` -> `func resolvePeer(cfg gateslot.Config) (farmcore.PeerChoice, error)`
-- `plan:internal/gatecli#choosePeerFarm` -> `func choosePeerFarm(cfg gateslot.Config) (gateslot.Config, farmcore.PeerChoice)`
-- `plan:internal/gatecli#peerCause` -> `func peerCause(choice farmcore.PeerChoice, cfg gateslot.Config) string`
-- `plan:internal/gatecli#farmStartScriptPath` -> `func farmStartScriptPath(pairing farmwire.Pairing) string`
-- `plan:internal/gatecli#writeSenderRecord` -> `func writeSenderRecord(t *testing.T, stateHome string, peers ...peerengine.Peer)`
+- `internal/gatecli#resolvePeer`
+- `internal/gatecli#choosePeerFarm`
+- `internal/gatecli#peerCause`
+- `internal/gatecli#farmStartScriptPath`
+- `internal/gatecli#writeSenderRecord`
 
 **Edit:**
 - `internal/gatecli#execution`

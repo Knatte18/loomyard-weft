@@ -81,3 +81,23 @@ Reads:
 - `internal/farmlisten/state.go` lines 47-164: State record and DownReason switch
 - `internal/farmlisten/accept.go` lines 162-195: hub.control's queue report case
 - `internal/farmlisten/accept.go` lines 274-289: hub.drop, which clears the queue on a lost farm
+
+## Batch 09-sender-peer-routing, attempt 1
+
+New internal/gatecli/farmpeer.go holds resolvePeer, choosePeerFarm, peerCause, farmStartScriptPath and farmMachinesNamed.
+farmcore.PeerChoice gained RecordError, which choosePeerFarm sets for an unreadable record; ChoosePeer never sets it.
+execution.peer holds the call's choice; runTest resolves it once for an in-hub, non-plain call with the farm on.
+startFarmInBackground and joinFarmInBackground take the call's PeerChoice as a last parameter.
+startFarmOverSSH, runFarmStart, runFarmPair, runFarmListen and its drain reread apply choosePeerFarm.
+replaceFarmListener and startFarmListenerUnderStartLock apply it too, since the listener's forward destination must match the one the config names after the choice.
+Start scripts and logs lie at <InstallDir>/<peer>/start-<hub>; a test that empties the install directory keeps the peer directory.
+Tests that run a hub's pair or gate call against a real lym need a state home of their own with a record approving the peer (writeSenderRecord, farmRig.stateHomeEntry).
+TestFarmBar's want opens with holds: to name text the cause must contain.
+The card gate's cold fixer rewrapped comments to one sentence per line.
+
+Reads:
+- `internal/gatecli/farmroute.go` lines 144-230: farmBar and the RunFacts it builds, with the bar switch that now maps BarNoPeer
+- `internal/gatecli/farmssh.go` lines 310-500: renderFarmStartProgram, newFarmPairing and startFarmOverSSH
+- `internal/gatecli/pair.go` lines 141-356: runFarmPair: destination, probe and start flow
+- `internal/gatecli/farmmachine.go` lines 105-201: writeFarmMachineSetup and pairedFarmDestination
+- `internal/gatecli/farmrun_integration_linux_test.go` lines 122-270: farmRig, newFarmRig, pair and replaceListener

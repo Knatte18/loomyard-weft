@@ -10,7 +10,7 @@
 - `internal/gatecli#farmRig.awaitState`
 - `internal/gatecli#farmRig.reconnect`
 - `internal/gatecli#killServer`
-- `plan:internal/gatecli#writeSenderRecord`
+- `internal/gatecli#writeSenderRecord`
 - `internal/testkit/farmkit#PolicyFile`
 - `internal/testkit/farmkit#WritePolicy`
 - `internal/peerengine#Policy`

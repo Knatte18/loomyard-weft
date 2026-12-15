@@ -1,0 +1,29 @@
+status: OK
+head_sha: 8784c3b423a1a2f29955d2c3c1fee13d2ef8be63
+journal: |
+  New internal/gatecli/farmpeer.go holds resolvePeer, choosePeerFarm, peerCause, farmStartScriptPath and farmMachinesNamed.
+  farmcore.PeerChoice gained RecordError, which choosePeerFarm sets for an unreadable record; ChoosePeer never sets it.
+  execution.peer holds the call's choice; runTest resolves it once for an in-hub, non-plain call with the farm on.
+  startFarmInBackground and joinFarmInBackground take the call's PeerChoice as a last parameter.
+  startFarmOverSSH, runFarmStart, runFarmPair, runFarmListen and its drain reread apply choosePeerFarm.
+  replaceFarmListener and startFarmListenerUnderStartLock apply it too, since the listener's forward destination must match the one the config names after the choice.
+  Start scripts and logs lie at <InstallDir>/<peer>/start-<hub>; a test that empties the install directory keeps the peer directory.
+  Tests that run a hub's pair or gate call against a real lym need a state home of their own with a record approving the peer (writeSenderRecord, farmRig.stateHomeEntry).
+  TestFarmBar's want opens with holds: to name text the cause must contain.
+  The card gate's cold fixer rewrapped comments to one sentence per line.
+reads:
+  - path: "internal/gatecli/farmroute.go"
+    lines: "144-230"
+    holds: "farmBar and the RunFacts it builds, with the bar switch that now maps BarNoPeer"
+  - path: "internal/gatecli/farmssh.go"
+    lines: "310-500"
+    holds: "renderFarmStartProgram, newFarmPairing and startFarmOverSSH"
+  - path: "internal/gatecli/pair.go"
+    lines: "141-356"
+    holds: "runFarmPair: destination, probe and start flow"
+  - path: "internal/gatecli/farmmachine.go"
+    lines: "105-201"
+    holds: "writeFarmMachineSetup and pairedFarmDestination"
+  - path: "internal/gatecli/farmrun_integration_linux_test.go"
+    lines: "122-270"
+    holds: "farmRig, newFarmRig, pair and replaceListener"
