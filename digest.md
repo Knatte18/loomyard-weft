@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T07:16:28Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T07:16:48Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T12 farm-pair-per-machine
+
+- 12-15 07:16 board-write by ly:orch: changed T12 farm-pair-per-machine: depends_on, handle F1 → T12, kind note → task, status none → draft
+- 12-15 07:15 board-write by ly:orch: created F1 farm-pair-per-machine (note)
 
 ## farm-git-off-tenter-freeze
 
@@ -30,10 +35,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-15 07:15 board-write by ly:orch: changed T9 hub-view-panel-fixes: released, status draft → none
 - 12-15 07:15 board-write by ly:orch: created T9 hub-view-panel-fixes (task); merged B1 hub-view-gate-list-too-long into hub-view-panel-fixes; merged B2 hub-view-farm-unpaired-per-hub into hub-view-panel-fixes; merged B3 hub-view-idle-orch-as-ask into hub-view-panel-fixes; merged B4 hub-view-farm-down-listener-idle into hub-view-panel-fixes
-
-## F1 farm-pair-per-machine
-
-- 12-15 07:15 board-write by ly:orch: created F1 farm-pair-per-machine (note)
 
 ## T7 board-render-commits-at-write
 
