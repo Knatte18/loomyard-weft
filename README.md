@@ -72,7 +72,7 @@ Owner `neve`
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T11 | **lint-pattern headroom check fails a parent merge that gate test passes** | [`lint-pattern-headroom-merge-base`](design-lint-pattern-headroom-merge-base.md) | darn · light | Darn-Write | neve | `A [1]` | 3m<br>2m | pattern, gate, landing, loom |
-| T12 | **Card gate can name a package its own card deletes; weaver stops after long attempts** | [`card-gate-names-deleted-package`](design-card-gate-names-deleted-package.md) | darn · light | starting · Seed-Child | neve |  | 3m<br>2m | loom, webster, gate |
+| T12 | **Card gate can name a package its own card deletes; weaver stops after long attempts** | [`card-gate-names-deleted-package`](design-card-gate-names-deleted-package.md) | darn · light | starting · Open-Window | neve |  | 3m<br>2m | loom, webster, gate |
 
 ### Layer A (1)
 
