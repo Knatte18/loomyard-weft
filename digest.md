@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T16:39:32Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T16:39:44Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## area-trial-lyt
 
+- 12-15 16:39 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-15 16:39 settle by ly:AUTONOMY: started an answerer for question #8451 from ly:area-trial-lyt:darn, because the answerer-start row gives lym the start at the run's level
 - 12-15 16:09 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8438 to ly:area-trial-lyt:darn, because the orch answered the forward of the question
 - 12-15 16:08 settle by ly:AUTONOMY: handed question #8438 on to ly:orch, because the answerer escalated: The entry and the decision record state neither option. Inspecting lyt:orch's pane and why its answer to #318 did not reach glyph-closed-probe is a view across runs and hubs, and the Plan section names no such check. Cutting steps 4 and 6's in-tent probes from the report as not run changes the run's scope: the Plan lists steps 1-8 and says the writer "stops at the first red step", and the Outcome says the README changes only "once every step is green". The record has no Decisions or Constraints entry for a stalled lyt agent, so this is a choice it leaves open. Cases: a design choice the record leaves open, a scope change, and a cross-run view.
