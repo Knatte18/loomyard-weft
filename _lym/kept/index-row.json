@@ -1,0 +1,16 @@
+{
+  "slug": "hub-view-panel-fixes",
+  "handle": "T9",
+  "title": "Hub view: gate list, farm pairing and state, and idle-orch inbox fixes",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "cbe73df48f59cb2a7cb9e9cece875505d9f2e5b6",
+  "landing_time": "2026-12-15T09:35:18Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
