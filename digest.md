@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T10:47:37Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T10:48:46Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T2 prreview-fixture-own-branch
@@ -897,6 +897,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-15 10:48 settle by ly:AUTONOMY: dropped ly:arras-drop-parent-align:darn's reply #8308, because its forward has no entry in the relay record
 - 12-15 10:47 settle by ly:triage: the triage agent settled its line: tasks made: `prreview-fixture-own-branch` (`prreview-fixture-own-branch`); notes skipped: none; notes waiting: none; notes gone: none, because B1 was the only listed note, so it became a draft darn task of its own with profile light, keeping its title and labels; no depends_on set and nothing released.
 - 12-15 10:47 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 - 12-15 10:46 settle by ly:AUTONOMY: dropped ly:tent-bolt-git-via-broker:fixer's reply #8303, because its forward has no entry in the relay record
@@ -1025,6 +1026,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 10:56 settle by ly:triage: the triage agent settled its line: tasks made: `triage-intake-note-quiet` (`triage-intake-note-quiet`); notes skipped: `hub-view-farm-state`; notes waiting: none; notes gone: `triage-drop-immediate`, because Made triage-intake-note-quiet a draft darn task with profile light, skipped hub-view-farm-state because the landed docs/design/gui sketches already show the farm state and throttle toggle and the hub view is unbuilt, and found triage-drop-immediate no longer on the board.
 - 12-14 10:56 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 - 12-14 10:51 board-write by operator: changed E2 hub-view-farm-state: depends_on; removed T5 gui-sketches
-- 12-14 10:47 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `hub-view-farm-state`; notes gone: none, because The one listed note, hub-view-farm-state, carries depends_on (gui-sketches), so it joins no group; no board writes were made.
-- 12-14 10:47 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 
