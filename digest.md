@@ -704,6 +704,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-15 18:13 settle by ly:triage: the triage agent settled its line: tasks made: `lint-pattern-hea-followup-cc85c2` (`lint-pattern-hea-followup-cc85c2`); notes skipped: none; notes waiting: none; notes gone: none, because E2 was a group of one note, so it became a draft darn task with profile light and its title kept; the project is unchanged.
 - 12-15 18:13 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 - 12-15 17:49 settle by ly:triage: the triage agent settled its line: tasks made: `fake-farm-end-read-deadline` (`fake-farm-end-read-deadline`), `lint-pattern-headroom-merge-base` (`lint-pattern-headroom-merge-base`), `card-gate-names-deleted-package` (`card-gate-names-deleted-package`), `insert-card-validate-plan-clash` (`insert-card-validate-plan-clash`); notes skipped: none; notes waiting: none; notes gone: none, because The four notes touch different packages (farm testkit, pattern lint, card gate and plan validation, planparser), so each became its own draft darn task with profile light and no project, since bundled_fixes_project is unset.
 - 12-15 17:49 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
