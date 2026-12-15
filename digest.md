@@ -1,7 +1,19 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T14:33:20Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T14:38:08Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T2 farm-pair-finds-machine-dest
+
+- 12-15 14:38 board-write by operator: removed T2 farm-pair-finds-machine-dest
+- 12-15 14:32 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-15 14:32 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-15 14:32 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-15 14:32 settle by arbiter: circling accept: Code-Bouncer round 1
+- 12-15 14:23 run-start by ly:DOBBY: started the run's first pass
+- 12-15 14:23 board-write by ly:orch: changed T2 farm-pair-finds-machine-dest: released, status draft → none
+- 12-15 14:22 board-write by ly:triage: changed T2 farm-pair-finds-machine-dest: handle B1 → T2, kind note → task, profile none → light, recipe none → darn, status none → draft, because B1 farm-pair-finds-machine-dest: group of one note, made a draft darn task by the create-write rule.
+- 12-15 14:22 board-write by ly:orch: created B1 farm-pair-finds-machine-dest (note)
 
 ## lym-peer-mesh
 
@@ -12,17 +24,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 14:12 board-write by ly:orch: changed F4 lym-peer-mesh: body
 - 12-15 14:04 board-write by ly:orch: changed F4 lym-peer-mesh: body
 - 12-14 15:33 board-write by ly:orch: changed F4 lym-peer-mesh: body
-
-## farm-pair-finds-machine-dest
-
-- 12-15 14:32 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-15 14:32 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-15 14:32 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-15 14:32 settle by arbiter: circling accept: Code-Bouncer round 1
-- 12-15 14:23 run-start by ly:DOBBY: started the run's first pass
-- 12-15 14:23 board-write by ly:orch: changed T2 farm-pair-finds-machine-dest: released, status draft → none
-- 12-15 14:22 board-write by ly:triage: changed T2 farm-pair-finds-machine-dest: handle B1 → T2, kind note → task, profile none → light, recipe none → darn, status none → draft, because B1 farm-pair-finds-machine-dest: group of one note, made a draft darn task by the create-write rule.
-- 12-15 14:22 board-write by ly:orch: created B1 farm-pair-finds-machine-dest (note)
 
 ## area-trial-lyt
 
@@ -619,20 +620,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## creel-smoke-load-timeouts
 
 - 12-14 15:01 landing by ly:DOBBY: creel-smoke-load-timeouts: landed as 2505cf4c6260
-- 12-14 14:36 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8094 to ly:creel-smoke-load-timeouts:darn, because the orch answered the forward of the question
-- 12-14 14:36 settle by ly:orch: decision add: No test seam: the smoke-test timeouts show only under a loaded tier-2 run, because The trace shows the brokered git path slow under load, not stalled: idle commits take about 200 ms, failures fell on three separate daemon paths and the daemon log shows each op served. The failures appear only under a loaded tier-2 run, which no test reproduces deterministically, and the changed tests pass on an idle machine.
-- 12-14 14:36 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-14 14:36 settle by ly:AUTONOMY: handed question #8094 on to ly:orch, because the answerer escalated: darn asks the parent to record a decision with `lym loom decision add`, titled 'No test seam'. The answerer may not record a decision or grant what the records do not state. Neither the board entry nor the decision record says the bug has no test seam: the record has no `Added after Discussion` entry, and its Decisions section is empty. The case that holds is "You are in doubt", and the record is the parent's to make. For the orch's judgment: - Commit 2a354a808 changes only test files in internal/creelcli. It gives the shim test's writer role and the merge test's writer and Master roles a 30 s cap, and keeps the broker caller's 5 s. It widens brokerCallWindow from 45 s to 120 s. - The fix takes the shape the entry's Design section allows: "A slow commit gets a test margin that holds under a loaded tier-2 run, or a wait on a readiness signal instead of a fixed time," "without slowing the broker tests that wait out the cap." - darn's trace (slow under load, not stalled; 201 ms idle median; daemon log shows ops served) was not verified here.
-- 12-14 14:36 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-14 14:35 settle by ly:AUTONOMY: started an answerer for question #8094 from ly:creel-smoke-load-timeouts:darn, because the answerer-start row gives lym the start at the run's level
 
 ## kwinplace-log-placed-outcome
 
 - 12-14 15:00 landing by ly:DOBBY: kwinplace-log-placed-outcome: landed as 5d81da852b78
-- 12-14 14:36 run-start by ly:DOBBY: started the run's first pass
-- 12-14 14:36 board-write by ly:orch: changed T4 kwinplace-log-placed-outcome: released, status draft → none
-- 12-14 14:36 board-write by ly:triage: changed T4 kwinplace-log-placed-outcome: handle E2 → T4, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: E2 is a group of one (termwindow enhancement, no Discussion needed), made a draft darn task with profile light
-- 12-14 14:35 board-write by ly:orch: created E2 kwinplace-log-placed-outcome (note)
 
 ## dependency-await-board-lock
 
@@ -645,10 +636,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## farm-rust-support
 
 - 12-14 14:38 landing by ly:DOBBY: farm-rust-support: landed as 146b08b51227
-
-## tent-mail-to-own-orch
-
-- 12-14 14:33 landing by ly:DOBBY: tent-mail-to-own-orch: landed as 5873bc568a34
 
 ## Events with no entry
 
@@ -733,6 +720,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 14:52 board-write by operator: changed T17 review-misses-later-ruling: depends_on; removed T14 dependency-await-board-lock
 - 12-14 14:45 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-14 14:38 board-write by operator: changed T16 scoping-whole-tree-tier2: depends_on; changed T8 rust-gate-scope-narrowing: depends_on; changed T10 farm-release-swap: depends_on; removed T12 scoped-gates-miss-breaks; removed T6 farm-rust-support
-- 12-14 14:36 settle by ly:triage: the triage agent settled its line: tasks made: `kwinplace-log-placed-outcome` (`kwinplace-log-placed-outcome`); notes skipped: none; notes waiting: none; notes gone: none, because E2 is a group of one, a termwindow enhancement in internal/kwinplace that needs no Discussion, so it is now the draft darn task T4 with profile light, with no depends_on and not released.
-- 12-14 14:36 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 
