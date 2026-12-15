@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T11:09:45Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T11:09:46Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T4 shipped-research-and-hub-rules
+## shipped-research-and-hub-rules
 
+- 12-15 11:09 run-start by ly:DOBBY: started the run's first pass
 - 12-15 11:09 board-write by ly:orch: changed T4 shipped-research-and-hub-rules: released, status draft → none
 - 12-15 11:09 board-write by ly:orch: created T4 shipped-research-and-hub-rules (task)
 
