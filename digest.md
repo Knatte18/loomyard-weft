@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## hub-view-board-cost
 
+- 12-15 08:56 settle by arbiter: driver restep at blocked of Parent-Align: arbiter resume, to Parent-Align
 - 12-15 08:56 settle by arbiter: driver spawn at blocked of Parent-Align: arbiter spawned, to attempt-2
 - 12-15 08:56 board-write by operator: replaced the decision record of T18 hub-view-board-cost
 - 12-15 08:56 settle by arbiter: decision add: PATTERN-research-preamble drops its list of preamble fields, because The background file's Rule section lists the preamble's fields (date, commit, by, status and outcome, and no other), so the overview loses no rule; the cut frees 40 bytes, bringing the four cuts to 173.
