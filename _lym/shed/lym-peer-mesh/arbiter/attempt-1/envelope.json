@@ -1,0 +1,15 @@
+{
+  "verdict": "resume",
+  "reason": "Round 1 of the Discussion review escalated with cause `decision`, refusal none, and one decision finding, F14 (osl46-userns-settings-unchecked).\nThe board entry's operator decision (2026-12-15) says OSL46 can serve peers with no user added, and makes it no condition that OSL46 does serve.\nD6's start probe is the real runner-namespace start. It refuses own-user mode safely and names what to check, whatever OSL46's sysctls, AppArmor setting, subordinate ranges or uidmap helpers are, so the gap leaves every D6 bound true.\nI recorded that answer as an arbiter decision: the gap is accepted and the Open risks lines stay.\nF1, F2 and F3 are still open BLOCKING entries in the ledger. That holds an accept at autonomy `full`.\nThe fixer has already reworked them in the record: a forced command per peer key, a one-time approval on both sides for the carry-over, and subordinate ids in own-user mode.\nRound 1 is below the hard cap, so I recorded a continue. Round 2 re-reviews the amended record against the round-2 focus.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom decision add lym-peer-mesh --by arbiter --title \"OSL46's user-namespace settings stay unchecked; the start probe decides\" --decision \"D6 accepts the gap that OSL46 may serve no peer in own-user mode: ...\" --rationale \"The board entry's operator decision (2026-12-15) says OSL46 can serve peers with no user added ... Ruling finding F14 (osl46-userns-settings-unchecked).\"",
+    "lym loom circling continue lym-peer-mesh"
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/lym-peer-mesh/_lym/shed/lym-peer-mesh/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/lym-peer-mesh/_lym/shed/lym-peer-mesh/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step lym-peer-mesh --until-stop --arbiter-attempt 1"
+}
