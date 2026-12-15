@@ -41,15 +41,14 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 | --- | --- | --- | --- | --- | --- |
 | T1 | **Tent: a Claude token refresh outside the tent ends every tented agent on that account** | [`tent-login-refresh-kills-start`](design-tent-login-refresh-kills-start.md) |  | 1h<br>38m | shuttle, claude |
 
-## [P0 Root: entries under no project](project-root.md) (9)
+## [P0 Root: entries under no project](project-root.md) (8)
 
 Owner `neve`
 
-### Running (3)
+### Running (2)
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **Recipe ladder: motif for new building, arras only after motif and past four darns, every Sketch part light**<br>• Arras with solid costs $53 a run against $7 for darn with light; raddle picks arras too readily and gives it solid by default | [`raddle-arras-only-when-needed`](design-raddle-arras-only-when-needed.md) | darn · light | landing · Finalize | neve | `B [2]` | 13h<br>1h | stencil, loom, board, profiles |
 | T7 | **Board writes leave renders uncommitted in Bolt until the pusher runs, and a landing then refuses** | [`board-render-commits-at-write`](design-board-render-commits-at-write.md) | darn · light | landing · Finalize | neve | `B [2]` | 2h<br>2h | board, fabric |
 | T12 | **Farm pairing per machine, not per hub** | [`farm-pair-per-machine`](design-farm-pair-per-machine.md) | darn · light | Darn-Write | neve | `B [2]` | 2h<br>2h | farm |
 
@@ -78,3 +77,9 @@ Owner `neve`
 | --- | --- | --- | --- | --- | --- | --- |
 | F1 |  | **Decide on Parent-Align for arras and tapestry after the study**<br>• Parent-Align moves conflicts 25 minutes earlier; its gate mostly catches guard breaches Weave never runs | [`parent-align-worth-decisions`](design-parent-align-worth-decisions.md) |  | 29m<br>29m |  |
 | F4 |  | **Let approved lym machines trade work, the gate farm among it**<br>• Every machine lym runs on can serve as a peer farm for machines it has approved, within limits it sets | [`lym-peer-mesh`](design-lym-peer-mesh.md) |  | 1d<br>2h | farm, creel |
+
+### Done (1)
+
+| # | Entry | Slug | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- |
+| T4 | **Recipe ladder: motif for new building, arras only after motif and past four darns, every Sketch part light**<br>• Arras with solid costs $53 a run against $7 for darn with light; raddle picks arras too readily and gives it solid by default | [`raddle-arras-only-when-needed`](design-raddle-arras-only-when-needed.md) |  | 13h<br>1h | stencil, loom, board, profiles |
