@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T17:53:20Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T17:53:30Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## card-gate-names-deleted-package
 
+- 12-15 17:53 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-15 17:53 settle by ly:AUTONOMY: handed question #8474 on to ly:orch, because the answerer escalated: The decision record has empty Scope, Decisions, Constraints and Acceptance criteria sections and no Added after Discussion entry, so it does not say whether a task already fixed by a landed commit may be closed with no change. The entry's "What to do" paragraph offers three alternatives: the card gate itself skipping the package, rejecting the plan at Plan-Bouncer, and the weaver classifying "directory not found" up front. Picking among them, or closing the task as done, is a design and scope choice the record leaves open. The asker also asks for a decision to be recorded, which the answerer may not do. The run has no plan directory to check against either.
 - 12-15 17:53 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-15 17:53 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
