@@ -33,14 +33,15 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| R1 |  | **Second lyt trial: steps 4 to 7 of the tenter area trial** | [`area-trial-lyt-steps-4-7`](design-area-trial-lyt-steps-4-7.md) | B2 |  | 3m<br>3m | shuttle, gate |
+| R1 |  | **Second lyt trial: steps 4 to 7 of the tenter area trial** | [`area-trial-lyt-steps-4-7`](design-area-trial-lyt-steps-4-7.md) | B2 |  | 4m<br>4m | shuttle, gate |
 
-## Bugs (2)
+## Bugs (3)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | B1 |  | **Tented rm guard fails with bad interpreter, and git revert is refused** | [`tent-rm-guard-bad-interpreter`](design-tent-rm-guard-bad-interpreter.md) |  | 0m<br>0m | shuttle |
 | B2 |  | **Tented agent gate call refused over its writable account grant** | [`tent-gate-refused-account-grant`](design-tent-gate-refused-account-grant.md) |  | 4m<br>4m | gate, shuttle |
+| B3 |  | **lym reed attach --help boots the session instead of printing help** | [`reed-attach-help-boots`](design-reed-attach-help-boots.md) |  | 0m<br>0m | reed |
 
 ## Enhancements (2)
 

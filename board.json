@@ -442,6 +442,24 @@
       "body": "## Seen\n\nIn the lyt sandbox trial `area-trial-lyt` (report `docs/research/area-trial-lyt.md`),\n`rm` of two files in `glyph-demo-greet`'s tented session failed with `/bin/sh: bad interpreter: Permission denied` from the rm guard wrapper,\nand `git revert --no-commit` was refused in the same session.\nThe source is that run's friction note, `_lym/loom/friction/Darn-Write-2.md` in its weft worktree.\n\n## Idea\n\nInside the tent, the rm guard wrapper runs: the agent policy grants execute on the interpreter its shebang names,\nor the wrapper needs none.\nThe run also finds why `git revert --no-commit` was refused, and grants it when nothing but the tent's policy stops it.\n",
       "created": "2026-12-15T17:27:25Z",
       "revised": "2026-12-15T17:27:25Z"
+    },
+    {
+      "id": 2889,
+      "handle": "B3",
+      "slug": "reed-attach-help-boots",
+      "title": "lym reed attach --help boots the session instead of printing help",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "reed"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "## Seen\n\n`lym reed attach --help` boots the hub's reed session and execs `tmux attach` instead of printing help\n(lyt sandbox trial `area-trial-lyt`, report `docs/research/area-trial-lyt.md`).\n\n## Idea\n\n`--help` on `lym reed attach` prints the verb's help and starts nothing, as on every other verb.\n",
+      "created": "2026-12-15T17:27:31Z",
+      "revised": "2026-12-15T17:27:31Z"
     }
   ],
   "prime_owner": "neve",
