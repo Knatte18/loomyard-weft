@@ -360,6 +360,7 @@
         "board"
       ],
       "issues": [],
+      "recipe": "darn",
       "depends_on": [
         "tent-records-git-via-broker",
         "board-render-commits-at-write"
@@ -369,27 +370,31 @@
       "body": "## Seen\n\nA tented session writes the records store's git far beyond its own-branch commits (scope call on tent-records-git-via-broker, 2026-12-15):\nBolt board commits from about 45 callers outside `fabricengine` (boardengine, loomcli, driftengine, configcli, hubevents, batten, beam, tender, weaver, webster and more),\nand every verb that fetches or pulls the records store (`Bolt.Pull`, `PullThenCommitWritten`, `PullWeft`, boltreplay and realign) writes refs and objects.\n\n## Idea\n\nExtend the broker's records request with Bolt board commits of paths and Bolt and records pulls, with host-side rules,\na `fabricengine` seam that takes the broker route inside a tent, and host-side locking that cannot deadlock with the board and records write locks the tented verb holds.",
       "status": "draft",
       "created": "2026-12-15T07:11:47Z",
-      "revised": "2026-12-15T07:13:13Z"
+      "revised": "2026-12-15T07:15:41Z",
+      "profile": "light"
     },
     {
       "id": 2861,
-      "handle": "E3",
+      "handle": "T11",
       "slug": "tent-drop-bolt-git-grants",
       "title": "Tent: drop the Bolt git write grants once every records write goes through the broker",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "enhancement",
         "fabric"
       ],
       "issues": [],
+      "recipe": "darn",
       "depends_on": [
         "tent-bolt-git-via-broker"
       ],
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\nThe agent policy grants a tent write access to the records store's git directories (bolt-git-objects, bolt-git-refs, bolt-git-logs) so tented `lym` verbs can commit and pull there.\n\n## Idea\n\nOnce every records write goes through creel's broker, drop the three grants from the agent policy and from tenter's test data, and add the three directories to the tent check's write probes.",
+      "status": "draft",
       "created": "2026-12-15T07:11:49Z",
-      "revised": "2026-12-15T07:11:49Z"
+      "revised": "2026-12-15T07:15:43Z",
+      "profile": "light"
     },
     {
       "id": 2862,
@@ -440,6 +445,24 @@
       "created": "2026-12-15T07:09:46Z",
       "revised": "2026-12-15T07:15:36Z",
       "profile": "light"
+    },
+    {
+      "id": 2864,
+      "handle": "F1",
+      "slug": "farm-pair-per-machine",
+      "title": "Farm pairing per machine, not per hub",
+      "kind": "note",
+      "labels": [
+        "feature",
+        "farm"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "## Seen\n\nThe operator (2026-12-15): pairing a farm should hold per machine, not for each hub.\nThe ssh key a hub offers the farm is its machine's, the same for every hub, yet `lym gate farm pair` records a key and packages per hub path (`Keys[hubPath]`, `Packages[hubPath]` in `internal/gatecli/farmmachine.go`),\nso a hub on a paired machine counts as unpaired until it runs the pair command itself.\n\n## Idea\n\nPair once per machine; every hub on it uses the pairing.\nA hub only adds the packages its gate needs, on its first gate or through a verb of its own, and the setup script carries the union.",
+      "created": "2026-12-15T07:15:44Z",
+      "revised": "2026-12-15T07:15:44Z"
     }
   ],
   "prime_owner": "neve",
