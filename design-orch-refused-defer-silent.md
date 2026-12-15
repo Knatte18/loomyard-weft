@@ -1,6 +1,6 @@
 # A defer reply to a hard orch cycle is dropped without telling the orch
 
-`orch-refused-defer-silent` · Task · bug · starting · Seed-Child
+`orch-refused-defer-silent` · Task · bug · starting · Open-Window
 
 Depends on: [`orch-watcher-stale-thresholds`](design-orch-watcher-stale-thresholds.md)
 
