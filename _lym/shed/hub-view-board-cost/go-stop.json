@@ -1,20 +1,15 @@
 {
   "stop": {
-    "id": "20261215T081204.093772714Z-1",
+    "id": "20261215T081340.614601396Z-2",
     "stop_key": {
       "current_producer": "Weave",
       "history_length": 16,
       "state": "blocked"
     },
     "history_index": 15,
-    "class": "stale-build",
-    "facts": {
-      "class": "stale-build",
-      "settle": "orch",
-      "halts_at_row": 1,
-      "halt": "Weave/20261215T081204.093772714Z-1"
-    }
+    "class": "unnamed",
+    "facts": {}
   },
-  "open": false,
-  "opened": 1
+  "open": true,
+  "opened": 2
 }

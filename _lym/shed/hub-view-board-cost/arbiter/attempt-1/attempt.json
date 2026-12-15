@@ -1,0 +1,20 @@
+{
+  "number": 1,
+  "stop_key": {
+    "current_producer": "Weave",
+    "history_length": 16,
+    "state": "blocked"
+  },
+  "pause_before": "",
+  "pause_after": "",
+  "spawned_at": "2026-12-15T09:13:40.847284333+01:00",
+  "deadline": "2026-12-15T09:43:40.847284333+01:00",
+  "strand_guid": "f8ca1fac269c217c6df2dff65532f6cf",
+  "envelope_path": "/home/knatte/Code/loomyard-LYMHUB/hub-view-board-cost/_lym/shed/hub-view-board-cost/drive-reports/drive-envelope-20261215-091340-aaa1.json",
+  "report_path": "/home/knatte/Code/loomyard-LYMHUB/hub-view-board-cost/_lym/shed/hub-view-board-cost/drive-reports/drive-report-20261215-091340-1f84.md",
+  "snapshot": {
+    "head": "af739aa1b730914c449e2cbc0d15f8dec9ea71be",
+    "branch": "hub-view-board-cost",
+    "dirty": {}
+  }
+}
