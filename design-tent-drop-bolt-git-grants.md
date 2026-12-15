@@ -2,8 +2,6 @@
 
 `tent-drop-bolt-git-grants` · Task · enhancement, fabric · starting · Open-Window
 
-Depends on: [`tent-bolt-git-via-broker`](design-tent-bolt-git-via-broker.md)
-
 ## Seen
 
 The agent policy grants a tent write access to the records store's git directories (bolt-git-objects, bolt-git-refs, bolt-git-logs) so tented `lym` verbs can commit and pull there.
