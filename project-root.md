@@ -10,18 +10,13 @@ Autonomy **full** · Triage cadence **immediate** · Triage types **bug,enhancem
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
 
-## Running (2)
+## Running (3)
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T1 | **Drop Parent-Align from arras and tapestry, with a guard pass on Weave**<br>• Parent-Align only moves Finalize conflicts earlier; its catches are guard breaches Weave never runs | [`arras-drop-parent-align`](design-arras-drop-parent-align.md) | darn · solid | Code-Bouncer | neve | `B [2]` | 1h<br>27m | loom, gate, landing |
+| T4 | **Ship two rules: a research note runs as a task, and every-hub rules go into shipped lym**<br>• A research note becomes a research or driver task, never done by hand; an operator rule for every hub goes into the shipped lym text | [`shipped-research-and-hub-rules`](design-shipped-research-and-hub-rules.md) | darn · speed | starting · Worktree-Create | neve |  | 0m<br>0m | heddle, board |
 | T11 | **Tent: drop the Bolt git write grants once every records write goes through the broker** | [`tent-drop-bolt-git-grants`](design-tent-drop-bolt-git-grants.md) | darn · light | Darn-Write | neve | `B [2]` | 3h<br>3h | fabric |
-
-## Ready (1)
-
-| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **Ship two rules: a research note runs as a task, and every-hub rules go into shipped lym**<br>• A research note becomes a research or driver task, never done by hand; an operator rule for every hub goes into the shipped lym text | [`shipped-research-and-hub-rules`](design-shipped-research-and-hub-rules.md) | darn · speed |  | 1 |  | 0m<br>0m | heddle, board |
 
 ## Layer A (1)
 
