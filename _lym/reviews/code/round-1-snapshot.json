@@ -7,5 +7,6 @@
       "title": "Weave's guard pass runs once at Done",
       "digest": "c6c012e54a76fe53e035e46217124e3e89f5332c0beb91d01a22143fad22c8a9"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
