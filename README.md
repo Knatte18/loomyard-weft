@@ -44,7 +44,7 @@ Owner `neve`
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T7 | **Board writes leave renders uncommitted in Bolt until the pusher runs, and a landing then refuses** | [`board-render-commits-at-write`](design-board-render-commits-at-write.md) | darn · light | landing · Finalize | neve | `B [2]` | 2h<br>2h | board, fabric |
-| T12 | **Farm pairing per machine, not per hub** | [`farm-pair-per-machine`](design-farm-pair-per-machine.md) | darn · light | Code-Bouncer | neve | `B [2]` | 2h<br>2h | farm |
+| T12 | **Farm pairing per machine, not per hub** | [`farm-pair-per-machine`](design-farm-pair-per-machine.md) | darn · light | Code-Burler-Review | neve | `B [2]` | 2h<br>2h | farm |
 
 ### Layer A (1)
 
