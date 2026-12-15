@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T10:45:38Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T10:46:14Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## arras-drop-parent-align
+
+- 12-15 10:46 settle by ly:AUTONOMY: started an answerer for question #8296 from ly:arras-drop-parent-align:darn, because the answerer-start row gives lym the start at the run's level
+- 12-15 10:42 run-start by ly:DOBBY: started the run's first pass
+- 12-15 10:42 board-write by ly:orch: changed T1 arras-drop-parent-align: released, status draft → none
+- 12-15 10:41 board-write by ly:orch: changed T1 arras-drop-parent-align: body, brief, labels, profile none → solid, recipe none → darn, title
+- 12-15 10:41 board-write by ly:orch: renamed parent-align-worth-decisions to arras-drop-parent-align
 
 ## tent-bolt-git-via-broker
 
@@ -12,13 +20,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 07:15 board-write by ly:orch: changed T10 tent-bolt-git-via-broker: handle E2 → T10, kind note → task, status none → draft
 - 12-15 07:13 board-write by ly:orch: changed E2 tent-bolt-git-via-broker: depends_on
 - 12-15 07:11 board-write by ly:orch: created E2 tent-bolt-git-via-broker (note)
-
-## arras-drop-parent-align
-
-- 12-15 10:42 run-start by ly:DOBBY: started the run's first pass
-- 12-15 10:42 board-write by ly:orch: changed T1 arras-drop-parent-align: released, status draft → none
-- 12-15 10:41 board-write by ly:orch: changed T1 arras-drop-parent-align: body, brief, labels, profile none → solid, recipe none → darn, title
-- 12-15 10:41 board-write by ly:orch: renamed parent-align-worth-decisions to arras-drop-parent-align
 
 ## T1 parent-align-worth-decisions
 
