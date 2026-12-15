@@ -1,6 +1,6 @@
 # A card gate tests a package the card deletes and fails on directory not found
 
-`card-gate-deleted-package` · Note · bug, webster, gate
+`card-gate-deleted-package` · Task · bug, webster, gate · draft
 
 ## Seen
 
