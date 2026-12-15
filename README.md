@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-15 14:27 UTC; every age below is as of then.
+Rendered 2026-12-15 14:29 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -43,14 +43,14 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Let lym gate farm pair find the paired farm machine without --ssh**<br>• pair without --ssh refuses although this machine has a paired farm record | [`farm-pair-finds-machine-dest`](design-farm-pair-finds-machine-dest.md) | darn · light | Code-Burler-Review | neve | `B [2]` | 5m<br>5m | farm |
+| T2 | **Let lym gate farm pair find the paired farm machine without --ssh**<br>• pair without --ssh refuses although this machine has a paired farm record | [`farm-pair-finds-machine-dest`](design-farm-pair-finds-machine-dest.md) | darn · light | Code-Burler-Fix | neve | `B [2]` | 7m<br>7m | farm |
 | T11 | **Tent: drop the Bolt git write grants once every records write goes through the broker** | [`tent-drop-bolt-git-grants`](design-tent-drop-bolt-git-grants.md) | darn · light | Darn-Write | neve | `B [2]` | 7h<br>7h | fabric |
 
 ### Layer A (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Keep the real Claude login outside tented sessions**<br>• Adopt tenter login injection: stand-in credentials in the session, real login read by the route | [`tent-login-outside-session`](design-tent-login-outside-session.md) | darn · solid | T11 |  |  | 1h<br>56m | fabric |
+| T1 | **Keep the real Claude login outside tented sessions**<br>• Adopt tenter login injection: stand-in credentials in the session, real login read by the route | [`tent-login-outside-session`](design-tent-login-outside-session.md) | darn · solid | T11 |  |  | 1h<br>58m | fabric |
 
 ### Enhancements (2)
 
@@ -63,4 +63,4 @@ Owner `neve`
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| F4 |  | **Let approved lym machines trade work, the gate farm among it**<br>• Every machine lym runs on can serve as a peer farm for machines it has approved, within limits it sets | [`lym-peer-mesh`](design-lym-peer-mesh.md) |  | 1d<br>14m | farm, creel |
+| F4 |  | **Let approved lym machines trade work, the gate farm among it**<br>• Every machine lym runs on can serve as a peer farm for machines it has approved, within limits it sets | [`lym-peer-mesh`](design-lym-peer-mesh.md) |  | 1d<br>17m | farm, creel |
