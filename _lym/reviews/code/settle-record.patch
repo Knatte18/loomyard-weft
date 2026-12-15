@@ -1,0 +1,117 @@
+diff --git a/tools/deploy/doc.go b/tools/deploy/doc.go
+index b8927b12f..0faa77789 100644
+--- a/tools/deploy/doc.go
++++ b/tools/deploy/doc.go
+@@ -5,9 +5,9 @@
+ // It refuses a dirty working tree or a HEAD that is not pushed to origin/main;
+ // it mirrors every installed loomyard plugin's git-tracked files into the Claude Code plugin cache,
+ // and it builds lym into the Go bin dir (`go env GOBIN`, else GOPATH/bin).
+-// Outside macOS the production lym is linked statically,
++// Outside macOS every lym it builds, production or dev, is linked statically,
+ // so it runs on a machine whose C library differs from the builder's.
+-// A gate farm machine runs it as its farm server.
++// A gate farm machine runs a hub's lym as its farm server, and a dev hub's lym is a dev build.
+ // Every deploy installs lym by building it beside its target and renaming it over the target,
+ // so a process starting it while it deploys never finds the file open for writing.
+ // No pointer on origin records the deployed commit, since machines take a new build at different times.
+diff --git a/tools/deploy/main.go b/tools/deploy/main.go
+index 7475c744b..1046e4cc8 100644
+--- a/tools/deploy/main.go
++++ b/tools/deploy/main.go
+@@ -80,7 +80,7 @@ func run(dev bool) error {
+ 	if dev {
+ 		ldflags = "-X github.com/Knatte18/loomyard/internal/buildinfo.Channel=dev"
+ 	}
+-	program := lymProgram(dev)
++	program := lymProgram()
+ 	dest := filepath.Join(destDir, program.name)
+ 	err = installBinary(dest, func(out string) error {
+ 		fmt.Printf("Building %s @ %s -> %s\n", program.name, tag, dest)
+@@ -144,14 +144,14 @@ const (
+ 	staticLinkFlags = "-linkmode external -extldflags -static"
+ )
+ 
+-// lymProgram returns the lym build a deploy installs; dev selects the dev build.
+-// The production build also serves as the gate farm's server, which runs it on a machine whose C library may differ.
+-func lymProgram(dev bool) buildProgram {
++// lymProgram returns the lym build a deploy installs, the same for a production and a dev deploy.
++// Either build also serves as the gate farm's server, which runs it on a machine whose C library may differ.
++func lymProgram() buildProgram {
+ 	// lym links quarry's tree-sitter grammars through cgo, so cgo is pinned on:
+ 	// an environment that has disabled it must fail at the compiler, not produce a binary silently missing that linkage.
+ 	lym := buildProgram{pkg: "./cmd/lym", name: binaryName(), cgoEnabled: "1"}
+ 	// Apple's linker links no static executable, so a macOS lym links its C library dynamically.
+-	if !dev && runtime.GOOS != "darwin" {
++	if runtime.GOOS != "darwin" {
+ 		lym.buildTags, lym.linkFlags = staticBuildTags, staticLinkFlags
+ 	}
+ 	return lym
+diff --git a/tools/deploy/main_test.go b/tools/deploy/main_test.go
+index de1976f19..6dfc7031d 100644
+--- a/tools/deploy/main_test.go
++++ b/tools/deploy/main_test.go
+@@ -237,50 +237,37 @@ func declaresExportedVar(file *ast.File, name string) bool {
+ 	return false
+ }
+ 
+-// TestBuildCommand_ProductionLymLinksStatically verifies the build flags that link the production lym statically.
+-// It also verifies that the dev lym carries none of them.
++// TestBuildCommand_LymLinksStatically verifies the build flags that link lym statically outside macOS.
++// A production and a dev deploy build lym alike,
++// so a dev lym serving the gate farm needs no C library on the farm machine.
+ // It checks the flags only: that the static lym parses source on an older userland is checked by hand.
+ // That check runs on a machine with a container tool, in the image buildpack-deps:bullseye-scm.
+ // The image is an older userland that holds the git the query needs.
+-// In the command, <checkout> is a plain clone of the repository and <lym> is the production lym:
++// In the command, <checkout> is a plain clone of the repository and <lym> is the deployed lym:
+ //
+ //	docker run --rm -v <checkout>:/src -v <lym>:/usr/local/bin/lym:ro -w /src \
+ //		buildpack-deps:bullseye-scm \
+ //		sh -c 'git config --global --add safe.directory /src && lym quarry toc internal/lymdirs/dirs.go'
+-func TestBuildCommand_ProductionLymLinksStatically(t *testing.T) {
++func TestBuildCommand_LymLinksStatically(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+ 	const stamp = "-X example.Channel=stamp"
+-	productionArgs := []string{"go", "build", "-o", "out",
++	wantArgs := []string{"go", "build", "-o", "out",
+ 		"-trimpath", "-tags", "netgo,osusergo",
+ 		"-ldflags", stamp + " -linkmode external -extldflags -static", "./cmd/lym"}
+ 	// macOS links no static executable.
+ 	if runtime.GOOS == "darwin" {
+-		productionArgs = []string{"go", "build", "-o", "out", "-ldflags", stamp, "./cmd/lym"}
++		wantArgs = []string{"go", "build", "-o", "out", "-ldflags", stamp, "./cmd/lym"}
+ 	}
+-	tests := []struct {
+-		name     string
+-		dev      bool
+-		wantArgs []string
+-		wantCgo  string
+-	}{
+-		{"ProductionLym", false, productionArgs, "CGO_ENABLED=1"},
+-		{"DevLym", true, []string{"go", "build", "-o", "out", "-ldflags", stamp, "./cmd/lym"}, "CGO_ENABLED=1"},
+-	}
+-	for _, tt := range tests {
+-		t.Run(tt.name, func(t *testing.T) {
+-			t.Parallel()
+ 
+-			build := buildCommand("", "out", stamp, lymProgram(tt.dev))
++	build := buildCommand("", "out", stamp, lymProgram())
+ 
+-			if !slices.Equal(build.Args, tt.wantArgs) {
+-				t.Errorf("argv = %q; want %q", build.Args, tt.wantArgs)
+-			}
+-			// The last entry of a repeated variable is the one the child sees.
+-			if got := build.Env[len(build.Env)-1]; got != tt.wantCgo {
+-				t.Errorf("last environment entry = %q; want %q", got, tt.wantCgo)
+-			}
+-		})
++	if !slices.Equal(build.Args, wantArgs) {
++		t.Errorf("argv = %q; want %q", build.Args, wantArgs)
++	}
++	// The last entry of a repeated variable is the one the child sees.
++	if got := build.Env[len(build.Env)-1]; got != "CGO_ENABLED=1" {
++		t.Errorf("last environment entry = %q; want %q", got, "CGO_ENABLED=1")
+ 	}
+ }
+ 
