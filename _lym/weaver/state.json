@@ -1,7 +1,7 @@
 {
   "runGuid": "1209443c2be64733df1d3c04ca447f11",
   "planRecordsCommit": "488e2e6c0fe01338a834bdaf79387482de0a0e8d",
-  "planFingerprint": "8bf21921cc67aaf0908a9936905d484e1f1504eff13eedc7ef53ba748e8239b1",
+  "planFingerprint": "c362309cbfcefd40d1ef34ecc6c9ab87e9d42a523811ca93a4f2fe50e65d30be",
   "planFileHashes": {
     "00-overview.md": "923c64e6ee2d7fae19adf063d974a86c62907d36826be8f63fbf7c22e98c456d",
     "01-peer-record-and-policy.md": "19f8e15f8aa0c477fa0f4209de86a5496320570f46a5b553a631a0fe02eb6113",
@@ -10,10 +10,10 @@
     "04-peer-shell-guard.md": "4cfc3ec09c2ae95d3c2b7677455ecc1ef30dc9cc7a63141909380584a0337f32",
     "05-farmwire-peer-fields.md": "ca14bed200a0664927ee08ee7e5d4e6e45acd3f705312859bb4854115d4b704c",
     "06-farmcore-peer-choice.md": "ceffbec31fb3dceeb66609f05de185a407b079513a4ac6e10a41d3771c32f7f2",
-    "07-farm-server-policy.md": "1b5fbdc1796fa2080389e2642da3b207e10f0ff9c8a2d30b985387eb89d9368b",
+    "07-farm-server-policy.md": "7c33d0d6e015ecba60f6597eb076032c6f633e8f6aa0d49f721eb2c7fcfdf160",
     "08-listener-mirrors-refusal.md": "4cf9e65c32b1b3bcac977564b0321b3e45e1aaeaa723e527980f7ba01bbb4f03",
     "09-sender-peer-routing.md": "e3bce4070497dab2cb99cdfef882d365263604491b19786105817eade071d97b",
-    "10-peer-link-acceptance.md": "4e6ffaa5541399de455937d87f98d2a88b27f5d6b080b1c5f030d9e1b0db65dd"
+    "10-peer-link-acceptance.md": "45f4553c82d7b2fe76b7bf3d8908a8b482316b5da55fc63a48dbbad35ea55ad7"
   },
   "planOverviewFrameHash": "052cd57a1f5ee6af1b4764db617a4f71dbcfb54d501c414a886a05e4b823e253",
   "partition": [
@@ -287,7 +287,7 @@
         "09-sender-peer-routing"
       ],
       "profile": "dag",
-      "estimate": 304004,
+      "estimate": 304016,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -303,7 +303,7 @@
         },
         "position": 7,
         "startup": 78600,
-        "read_union": 82472,
+        "read_union": 82484,
         "cards": [
           {
             "card": 9,
@@ -311,7 +311,7 @@
             "reads": {
               "file:docs/gate-farm.md": 5964,
               "file:docs/overview.md": 34596,
-              "file:internal/farmcore/doc.go": 132,
+              "file:internal/farmcore/doc.go": 144,
               "file:internal/gatecli/doc.go": 10932,
               "file:internal/gatecli/farmdoc.go": 3480,
               "file:internal/heddleengine/glossary.md": 720,
@@ -492,6 +492,42 @@
       "cardShas": [
         "3e99dacd598a23ef1807633d0ebadfdb14223920"
       ]
+    },
+    "7": {
+      "slug": "farm-server-policy",
+      "cards": [
+        "07-farm-server-policy"
+      ],
+      "cardHashes": {
+        "07-farm-server-policy": "7c33d0d6e015ecba60f6597eb076032c6f633e8f6aa0d49f721eb2c7fcfdf160"
+      },
+      "startSha": "3e99dacd598a23ef1807633d0ebadfdb14223920",
+      "kind": "strand",
+      "spawnedAt": "2026-12-15T16:46:19Z",
+      "begunAt": "2026-12-15T16:46:19Z",
+      "endedAt": "2026-12-15T17:01:11Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "07-farm-server-policy",
+        "status": "done",
+        "head_sha": "beb1cf22f2a929bcaf0993d0edb6fe26721be311",
+        "deviations": [
+          "internal/farmserve/connection.go",
+          "internal/farmserve/connection_test.go",
+          "internal/farmserve/pairings.go",
+          "internal/farmserve/peers.go",
+          "internal/farmserve/scheduler.go",
+          "internal/farmserve/serve_test.go",
+          "internal/farmserve/treestore_integration_test.go",
+          "internal/farmserve/update_test.go",
+          "internal/gatecli/farm_test.go",
+          "internal/testkit/farmkit/probes.go"
+        ]
+      },
+      "cardShas": [
+        "beb1cf22f2a929bcaf0993d0edb6fe26721be311"
+      ]
     }
   },
   "attempts": [
@@ -534,13 +570,24 @@
       "strandName": "ly:peer-link-core:weaver",
       "outcome": "done",
       "beganAt": "2026-12-15T16:42:20Z"
+    },
+    {
+      "batch": 7,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/peer-link-core/_lym/weaver/reports/07-farm-server-policy-a1.yaml",
+      "strandGuid": "5fb1112553205c6d0140485cbef3a425",
+      "strandName": "ly:peer-link-core:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-15T16:46:19Z"
     }
   ],
   "batchEnds": {
     "1": "7b28960d3169f8145cca37bc003e69c0736e9669",
     "2": "42f3193db9416dab99e42c2b489865d10058dc1a",
     "4": "389f4e109ffc44e6d033a2c8764da1eecdc83fd6",
-    "6": "3e99dacd598a23ef1807633d0ebadfdb14223920"
+    "6": "3e99dacd598a23ef1807633d0ebadfdb14223920",
+    "7": "beb1cf22f2a929bcaf0993d0edb6fe26721be311"
   },
-  "lastEnd": "3e99dacd598a23ef1807633d0ebadfdb14223920"
+  "lastEnd": "beb1cf22f2a929bcaf0993d0edb6fe26721be311"
 }

@@ -1,15 +1,15 @@
 # Card 7 — farm-server-policy
 
 **Create:**
-- `plan:internal/farmserve#peerShare` -> `type peerShare struct`
-- `plan:internal/farmserve#connection.admit` -> `func (c *connection) admit() (peerShare, string)`
-- `plan:internal/farmserve#connection.queueReport` -> `func (c *connection) queueReport() farmwire.QueueReport`
-- `plan:internal/farmserve#pairingKey` -> `func pairingKey(pairing farmwire.Pairing) string`
-- `plan:internal/farmserve#answerLog.askAs` -> `func (l *answerLog) askAs(s *scheduler, share peerShare, runID uint32, slots int)`
-- `plan:internal/testkit/farmkit#Peer` -> `const Peer = "peer"`
-- `plan:internal/testkit/farmkit#Origin` -> `const Origin = "https://example.invalid/hub.git"`
-- `plan:internal/testkit/farmkit#PolicyFile` -> `func PolicyFile(t testing.TB, policy peerengine.Policy) string`
-- `plan:internal/testkit/farmkit#WritePolicy` -> `func WritePolicy(t testing.TB, path string, policy peerengine.Policy)`
+- `internal/farmserve#peerShare`
+- `internal/farmserve#connection.admit`
+- `internal/farmserve#connection.queueReport`
+- `internal/farmserve#pairingKey`
+- `internal/farmserve#answerLog.askAs`
+- `internal/testkit/farmkit#Peer`
+- `internal/testkit/farmkit#Origin`
+- `internal/testkit/farmkit#PolicyFile`
+- `internal/testkit/farmkit#WritePolicy`
 
 **Edit:**
 - `internal/farmserve#Options`

@@ -11,8 +11,8 @@
 - `internal/gatecli#farmRig.reconnect`
 - `internal/gatecli#killServer`
 - `plan:internal/gatecli#writeSenderRecord`
-- `plan:internal/testkit/farmkit#PolicyFile`
-- `plan:internal/testkit/farmkit#WritePolicy`
+- `internal/testkit/farmkit#PolicyFile`
+- `internal/testkit/farmkit#WritePolicy`
 - `internal/peerengine#Policy`
 
 **After:**

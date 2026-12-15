@@ -51,3 +51,22 @@ The card gate's lint comments step wants one sentence per comment line; a fixer 
 Reads:
 - `internal/farmcore/placement.go`: Bar iota block, RunFacts and RunBar, where BarNoPeer and RunFacts.Peer were added.
 - `internal/gatecli/farmroute.go` lines 180-217: the switch over every farmcore bar, which card 9 extends with BarNoPeer.
+
+## Batch 07-farm-server-policy, attempt 1
+
+Card 7 added internal/farmserve/peers.go with peerShare, pairingKey, connection.admit and connection.queueReport.
+Options gained PolicyFile and PolicyRecheck; cmd/lym takes -test-policy and -test-policy-recheck only beside -test-root.
+scheduler.request takes a peerShare and scheduler.report takes a peer name, "" for the whole farm.
+Tree and build stores lie at <peer>/<hub>; pairings are stored at pairings/<peer>/<hub>.json.
+connection.reportQueue sends the first queue report before any lease answer, through sendLeaseAnswer; a nil reported channel never holds one back.
+The recheck waits at least a second (minPolicyRecheck) on a real timer, never Options.After.
+A test that drives requestLease needs admitKitPeer (connection_test.go) or a pairing and policy of its own, or the policy refuses the lease.
+farmkit.ProbeFlags now appends -test-policy; every caller passes -test-root.
+The card gate's cold fixer added Peers: []string{} to TestRereadListenerConfig's expected FarmConfig and split flagged comment lines.
+Card 9 must send Peer and Origin in gatecli's pairing, or every pairing is refused.
+
+Reads:
+- `internal/farmserve/scheduler.go`: the lease queue: request, grantHeads, measure and report, where the peer cap and the report filter live
+- `internal/farmserve/connection.go`: serveRuns, requestLease, queueLease, answerLease and the report loop that admit and queueReport plug into
+- `internal/farmserve/pairings.go`: checkServable, storePairing and loadPairings for the per-peer pairing directories
+- `internal/testkit/farmkit/probes.go`: Peer, Origin, PolicyFile, WritePolicy and ProbeFlags
