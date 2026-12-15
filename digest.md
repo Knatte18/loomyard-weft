@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T15:05:37Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T15:06:13Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## area-trial-lyt
 
+- 12-15 15:06 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8400 to ly:area-trial-lyt:darn, because the orch answered the forward of the question
 - 12-15 15:05 settle by ly:AUTONOMY: handed question #8400 on to ly:orch, because the answerer escalated: The question asks for a resume of a task held by lyt:orch, which is another run's state, and for a decision on whether to accept file names in a public change description or have lyt:orch narrow the agent's recording. That needs a view across runs and a design choice the run's own records do not settle. Resuming a hold is also a `lym` verb that changes a run, which an answerer never runs. Hand it to the orch, which can ask lyt:orch to lift the hold and to decide how the agent records results.
 - 12-15 15:05 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-15 15:05 settle by ly:AUTONOMY: started an answerer for question #8400 from ly:area-trial-lyt:darn, because the answerer-start row gives lym the start at the run's level
