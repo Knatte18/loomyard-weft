@@ -1,18 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T10:19:23Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T10:19:31Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## farm-pair-per-ma-followup-3ff309
-
-- 12-15 10:18 run-start by ly:DOBBY: started the run's first pass
-- 12-15 10:13 board-write by ly:orch: changed T1 farm-pair-per-ma-followup-3ff309: released, status draft → none
-- 12-15 10:12 board-write by ly:orch: changed T1 farm-pair-per-ma-followup-3ff309: depends_on
-- 12-15 10:12 board-write by ly:triage: changed T1 farm-pair-per-ma-followup-3ff309: handle E2 → T1, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage of note farm-pair-per-ma-followup-3ff309: a group of one note, made a draft darn task with profile light.
-- 12-15 10:12 board-write by operator: created E2 farm-pair-per-ma-followup-3ff309 (note)
 
 ## farm-pair-per-machine
 
+- 12-15 10:19 landing by ly:DOBBY: farm-pair-per-machine: landed as 267787011765
 - 12-15 10:12 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-15 10:12 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-15 10:12 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling F3: accept the gap (option a). A background pairing's lacking-package notice stays in the farm directory's join log, which farmdoc.go and docs/gate-farm.md already name as where the detached pairing's output goes; surfacing it in gate calls is a follow-up, outside the per-machine pairing goal. F1 is closed by the round's verification; no BLOCKING finding is open and the live gate is green.
@@ -22,6 +15,14 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 07:16 board-write by ly:orch: changed T12 farm-pair-per-machine: profile none → light, recipe none → darn
 - 12-15 07:16 board-write by ly:orch: changed T12 farm-pair-per-machine: depends_on, handle F1 → T12, kind note → task, status none → draft
 - 12-15 07:15 board-write by ly:orch: created F1 farm-pair-per-machine (note)
+
+## farm-pair-per-ma-followup-3ff309
+
+- 12-15 10:18 run-start by ly:DOBBY: started the run's first pass
+- 12-15 10:13 board-write by ly:orch: changed T1 farm-pair-per-ma-followup-3ff309: released, status draft → none
+- 12-15 10:12 board-write by ly:orch: changed T1 farm-pair-per-ma-followup-3ff309: depends_on
+- 12-15 10:12 board-write by ly:triage: changed T1 farm-pair-per-ma-followup-3ff309: handle E2 → T1, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage of note farm-pair-per-ma-followup-3ff309: a group of one note, made a draft darn task with profile light.
+- 12-15 10:12 board-write by operator: created E2 farm-pair-per-ma-followup-3ff309 (note)
 
 ## board-render-commits-at-write
 
