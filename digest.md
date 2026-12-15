@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## tenter-pin-v080-tag
 
+- 12-15 15:37 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-15 15:37 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-15 15:36 settle by tackler: driver spawn at failed of Seed-Child: tackler spawned, to attempt-1
 - 12-15 15:35 board-write by ly:orch: removed T6 tenter-pin-v080-tag
