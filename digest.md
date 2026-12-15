@@ -3,6 +3,10 @@
 The important events of the 24 hours up to 2026-12-15T15:36:03Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
+## peer-link-core
+
+- 12-15 15:36 run-start by ly:DOBBY: started the run's first pass
+
 ## T4 lym-peer-mesh
 
 - 12-15 15:36 board-write by operator: changed T4 lym-peer-mesh: status running · Raddle-File → done
