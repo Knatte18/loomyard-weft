@@ -72,7 +72,7 @@ Owner `neve`
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T1 | **Bind an intake vetting to the comments the operator read** | [`intake-vet-binds-comments`](design-intake-vet-binds-comments.md) | darn · light | Darn-Write | neve | `A [1]` | 20m<br>3m | board, dobby |
-| T14 | **A defer reply to a hard orch cycle is dropped without telling the orch**<br>• The orch believes a hard cycle is deferred until it times out | [`orch-refused-defer-silent`](design-orch-refused-defer-silent.md) | darn · light | Drift-Recheck | neve | `A [1]` | 51m<br>51m |  |
+| T14 | **A defer reply to a hard orch cycle is dropped without telling the orch**<br>• The orch believes a hard cycle is deferred until it times out | [`orch-refused-defer-silent`](design-orch-refused-defer-silent.md) | darn · light | Describe | neve | `A [1]` | 51m<br>51m |  |
 
 ### Layer E (1)
 

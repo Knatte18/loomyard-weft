@@ -1,6 +1,6 @@
 # A defer reply to a hard orch cycle is dropped without telling the orch
 
-`orch-refused-defer-silent` · Task · bug · running · Drift-Recheck
+`orch-refused-defer-silent` · Task · bug · running · Describe
 
 From the related part of issue #464.
 
