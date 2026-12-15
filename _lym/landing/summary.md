@@ -1,57 +1,55 @@
-# Arras only after motif and past four darns; Sketch parts run light
+# Raddle picks arras only past four darns; discussed tasks run light
 
-Landed `arras` runs with profile `solid` cost far more than `darn` runs: about $53 and 17 hours each, against $7 for `darn` with `light`.
-Raddle chose `arras` too readily, and every `arras` part it filed took the recipe default, `solid`.
-This change sets the ladder: `motif` is for new building that needs planning,
-`arras` runs only from a motif's stored decision record and only when a part cannot run as at most four chained darns,
-and every part filed from a Sketch runs `light`.
+Seven landed `arras` runs on profile `solid` averaged $53.02 and 17.19 hours each, against $7.17 for a `darn` run on `light` and $14.07 for a `darn` run on `solid` (`lym report cost --since 2026-12-13`).
+Two causes sat in the code.
+The raddle template kept a part `arras` whenever it shared one interface or data shape, which almost any multi-file part does.
+It also gave an `arras` part no profile rule, so every such part took the recipe default, `solid`.
 
 ## What changes
 
-- **Raddle checks** (`internal/raddleparser`): three new findings, run when a proposal is checked for approval and skipped at filing.
-  - `profile-not-allowed`: a `darn` part whose profile is not `light`, or an `arras` part whose profile is neither `light` nor `solid`.
-  - `profile-boundary-unnamed`: an `arras` part on `solid` whose `cost_line` names no boundary as `crosses the <name> boundary`.
-  - `arras-unreasoned`: an `arras` part whose `cost_line` states no `not four darns: <why>`.
-
-  The light and solid profile names reach the checks through two new `BoardContext` fields,
-  filled from new `runprofile.LightProfile` and `runprofile.SolidProfile` constants, since the parser imports no config package.
-- **Raddle template and proposal spec**: the template drops the loose "shares one interface" test for `arras`.
-  It states that a bug fix or an enhancement inside existing frames is a `darn` part.
-  It allows `arras` only past four chained darns, with the reason in the `cost_line`,
-  and gives every part `light` except the boundary-crossing `arras` part.
-  The spec documents the profile rule, the two cost-line phrases, the three checks and the filing skip.
-- **Profile resolution** (`runprofile.Profiles.TaskProfile`): a discussed task that names no profile takes `light` when `light` holds a block for its recipe;
-  any other task takes its recipe's default as before.
-  Seed-Child's run settings, the account pick's first-session read, the run usage record, the beam dobby's driver-run match and the orch role requests resolve through it.
-  `battenshed.RunSettings` carries the entry's `Discussed` flag for this.
-- **Release refusal** (`internal/boardengine`): a board write that releases a task running `arras`, by its own recipe or the board's default,
-  whose decision record is not stored is refused.
-  The way forward makes it a `motif` run and releases it again.
-  Raddle filings store each part's record in the same write before the check runs, so they still release.
-- **Start refusals**: the batten start guard, loom's first-start refusal and the Record-Seed Stuck reason of a recipe with no Discussion row
-  now name `motif` instead of `tapestry` as the run that discusses the work first.
-- **Board policy**: the motif line says motif is for new building that needs planning, never a bug fix or light enhancement inside existing frames,
-  and that `recipe: arras` is never set by hand.
+- The raddle template states the new rules, and the raddle checks enforce them in `internal/raddleparser/check.go`:
+  - `darn` is the recipe of every part that can run as darns.
+    A bug fix, or an enhancement inside frames and patterns the code already has, is a `darn` part.
+  - A part is `arras` only when it cannot be cut into at most four chained `darn` parts.
+    Its `cost_line` states why as `not four darns: <why>`; a part without that reason is refused (`arras-unreasoned`).
+  - Every part takes `light`.
+    The one exception is an `arras` part whose change crosses a trust or process boundary, such as tenting, the broker, release or the farm.
+    It may take `solid`, and its `cost_line` names the boundary as `crosses the <name> boundary` (`profile-boundary-unnamed`).
+    Any other profile is refused (`profile-not-allowed`).
+  - Filing runs skip these checks, as they skip the other approval-time checks.
+  - The template drops its old `docs`, `research` and `driver` profile lines, since the checks now refuse those profiles on a part.
+- A discussed task that names no profile resolves to `light` when `light` holds a block for its recipe, else to the recipe default.
+  The rule lives in the new `runprofile.Profiles.TaskProfile`.
+  Run seeding, the usage record, the driver-run matcher and the role-request settings (`profileRunSettings` in `internal/orchcli/rolerequests.go`) all resolve through it.
+  Seeding passes the task's discussed flag through `battenshed.RunSettings.Discussed`.
+- A write that releases a task of recipe `arras` with no stored record is refused (`internal/boardengine/arrasrelease.go`).
+  The run start refuses it the same way.
+  Both refusals name a `motif` run as the way forward; the start refusals formerly named `tapestry`.
+- `internal/heddleengine/board-policy.md` says `motif` is for building something new whose scope needs real planning, never for a bug fix or a light enhancement inside existing frames.
+  It also says never to set `recipe: arras` on an entry, since arras runs only on a part a raddle run files from a motif's stored record.
+- `contracts/specs/raddle-proposal-spec.md` documents the profile rule and the `not four darns` reason.
+  The study `docs/research/arras-second-plan-review-worth.md` is marked acted-on, and its index entry in `docs/research/README.md` matches.
+  Doc comments and `docs/overview.md` that said a task naming no profile takes its recipe's default now state the discussed-task case.
 
 ## Design decisions
 
-- An `arras` part whose change crosses a trust or process boundary, such as tenting, the broker, release or the farm, may keep `solid`.
-  Its `cost_line` names the boundary.
-  This follows the operator's later call, which overrides "every part light":
-  the second-plan-round study found all of the high-impact catches on such runs.
-- The checks read fixed phrases, `not four darns:` and `crosses the <name> boundary`, so a reason or a boundary is machine-checkable without judging prose.
-- The new checks are skipped at filing, like the cost-line and part-count checks, so a proposal approved before this change still files.
-- `TaskProfile` falls back to the recipe default when `light` holds no block for the recipe, so a hub that removed or narrowed `light` keeps a working profile instead of a Stuck seed.
-- The batten start-guard integration test now releases its task before setting the `arras` recipe, since the board refuses releasing an `arras` task with no record;
-  the start guard still refuses that run.
-  A smoke test that follows the Record-Seed way forward now re-seeds as `motif`.
+- The `solid` exception for boundary-crossing `arras` parts follows `docs/research/arras-second-plan-review-worth.md`, which finds the second plan review pays off on tenting, broker, release and farm runs.
+- `profileRunSettings` passes the discussed flag to `TaskProfile` only for a recipe with no Discussion of its own.
+  A `tapestry` or `motif` run is seeded with its recipe default and gets flagged discussed mid-run by its own Discussion approval, so resolving it to `light` afterwards would judge role keys against a block its pair never held.
+  An `arras` task is seeded `light` and keeps resolving to `light`.
 
-## Tests
+## To check by hand
 
-Table rows cover each new raddle finding and its way-forward text,
-the profile resolver's corners, the discussed-task seed settings, the usage record's resolved profile and the release refusal.
+- Merge danger: the grading is explained under its heading; confirm it at `internal/runprofile/runprofile.go` (`TaskProfile`) and `internal/boardengine/arrasrelease.go`.
+- Template profile rule: confirm `contracts/stencils/raddle/raddle-template-agent.md` offers raddle no profile that `sketchProfiles` in `internal/raddleparser/check.go` refuses.
+- No raddle proposal was run end to end against a stored decision record; only the unit tests exercise the new checks.
+  Run `lym loom raddle-propose` on one and confirm it files `light` parts and an `arras` part carrying a `not four darns:` reason.
+- Release an `arras` task with no stored record and confirm the refusal names `motif`.
 
 ## Merge danger
 
-**Door:** two-way
-**Blast radius:** board
+A revert does not undo the new meaning of the `defaults` entry for runs already seeded or for refused writes,
+and the change reaches board releases (`internal/boardengine/board.go`), seeded run profiles (`TaskProfile`) and raddle approval checks (`sketchProfiles`), not the board alone.
+
+**Door:** one-way
+**Blast radius:** hub
