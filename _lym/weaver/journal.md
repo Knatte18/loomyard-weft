@@ -105,3 +105,18 @@ The three cmd/lym guard tests the gate skips (daemon wakeups, file length, remov
 
 Reads:
 - `internal/boardcli/serveopen.go`: the single openCommand that calls viewcli.Open with the board layout segment
+
+## Batch 07-board-html-file-mode, attempt 1
+
+Card 7: board.html is rewritten whole to file mode (no live switch, requests, forms or write styles); view.go's header already named the Board panel, so it needed no edit.
+RoleBoardServer's comment is in internal/runproc/record.go and doc.go says the same.
+Card 8: three git mv renames in internal/boardcli, each header's file name changed; nothing else referenced the old names outside docs/research.
+Card 9: cmd/lym/browserserver_test.go scans net/http server names by AST (SharedMode) under internal, cmd and tools; internal/hubview holds the only use (run.go).
+PATTERN.md is 15561 bytes, under the 15564 line.
+The batch gate passed: tier0, tier1, vet and guard tier0.
+
+Reads:
+- `internal/boardengine/board.html`: the whole page script and styles, cut to file mode
+- `internal/runproc/record.go` lines 28-75: the Role constants, RoleBoardServer and RoleAdopt comments
+- `cmd/lym/ghguard_test.go`: the model of a scankit guard test with allowlist, floor and markers
+- `internal/testkit/scankit/scankit.go` lines 30-186: SharedMode, Options, File.AST and Walk

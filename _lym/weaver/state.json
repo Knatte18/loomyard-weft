@@ -756,6 +756,34 @@
       "cardShas": [
         "af739aa1b730914c449e2cbc0d15f8dec9ea71be"
       ]
+    },
+    "7": {
+      "slug": "board-html-file-mode",
+      "cards": [
+        "07-board-html-file-mode",
+        "08-board-open-file-names",
+        "09-pattern-hub-view"
+      ],
+      "cardHashes": {
+        "07-board-html-file-mode": "02bb48fd7d7c2783e44df36257226cb501f03c9603e573352a20b211c906eb88",
+        "08-board-open-file-names": "66ce13a097deb2834eac5a15ec0c8e2813fa305e5011e6bf7570150fc3c2cb92",
+        "09-pattern-hub-view": "efb2895651f15245493d46d1a7e40c5f911e9095e85a93a1eaf7d93748711271"
+      },
+      "startSha": "af739aa1b730914c449e2cbc0d15f8dec9ea71be",
+      "kind": "strand",
+      "spawnedAt": "2026-12-15T08:23:38Z",
+      "begunAt": "2026-12-15T08:23:38Z",
+      "endedAt": "2026-12-15T08:28:22Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "07-board-html-file-mode",
+        "status": "done",
+        "head_sha": "d08d6f13997a0d7c692ba66993c26aa8d41bb1ae"
+      },
+      "cardShas": [
+        "d08d6f13997a0d7c692ba66993c26aa8d41bb1ae"
+      ]
     }
   },
   "attempts": [
@@ -863,6 +891,16 @@
       "outcome": "done",
       "beganAt": "2026-12-15T08:22:57Z",
       "reentry": true
+    },
+    {
+      "batch": 7,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/hub-view-board-cost/_lym/weaver/reports/07-board-html-file-mode-a1.yaml",
+      "strandGuid": "326cca95a395852fe71b45ddd75a7add",
+      "strandName": "ly:hub-view-board-cost:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-15T08:23:38Z"
     }
   ],
   "batchEnds": {
@@ -871,7 +909,8 @@
     "3": "9420f050364146a8b7d6c797cb65a2154b42b245",
     "4": "83ca2f4cdee258e5b57626ad3ed5a53611061237",
     "5": "6289f0c1245b6ab5e1470ed405a8467f31a991e8",
-    "6": "af739aa1b730914c449e2cbc0d15f8dec9ea71be"
+    "6": "af739aa1b730914c449e2cbc0d15f8dec9ea71be",
+    "7": "d08d6f13997a0d7c692ba66993c26aa8d41bb1ae"
   },
-  "lastEnd": "af739aa1b730914c449e2cbc0d15f8dec9ea71be"
+  "lastEnd": "d08d6f13997a0d7c692ba66993c26aa8d41bb1ae"
 }

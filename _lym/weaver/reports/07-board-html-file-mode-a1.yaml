@@ -1,0 +1,20 @@
+status: OK
+head_sha: d08d6f13997a0d7c692ba66993c26aa8d41bb1ae
+journal: |
+  Card 7: board.html is rewritten whole to file mode (no live switch, requests, forms or write styles); view.go's header already named the Board panel, so it needed no edit.
+  RoleBoardServer's comment is in internal/runproc/record.go and doc.go says the same.
+  Card 8: three git mv renames in internal/boardcli, each header's file name changed; nothing else referenced the old names outside docs/research.
+  Card 9: cmd/lym/browserserver_test.go scans net/http server names by AST (SharedMode) under internal, cmd and tools; internal/hubview holds the only use (run.go).
+  PATTERN.md is 15561 bytes, under the 15564 line.
+  The batch gate passed: tier0, tier1, vet and guard tier0.
+reads:
+  - path: internal/boardengine/board.html
+    holds: "the whole page script and styles, cut to file mode"
+  - path: internal/runproc/record.go
+    lines: "28-75"
+    holds: "the Role constants, RoleBoardServer and RoleAdopt comments"
+  - path: cmd/lym/ghguard_test.go
+    holds: "the model of a scankit guard test with allowlist, floor and markers"
+  - path: internal/testkit/scankit/scankit.go
+    lines: "30-186"
+    holds: "SharedMode, Options, File.AST and Walk"
