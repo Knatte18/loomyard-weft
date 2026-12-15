@@ -17,5 +17,6 @@
       "title": "internal/viewcli joins the run's packages",
       "digest": "b0246ce419ef1edae71213884f3bf9c8ad4e2693c6d9f00a3c2420b43ede5aae"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
