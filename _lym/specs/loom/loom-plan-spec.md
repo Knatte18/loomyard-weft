@@ -1,4 +1,4 @@
-<!-- lym-stencil: sha256=b545d00ee7409ee9a39e9c0fd255e3860619fe829cb98ee494fa2f0669dd8b31 build=4b49c98d3805ddbcb8954eb339aafe006e820f6a time=2026-12-15T11:31:45Z -->
+<!-- lym-stencil: sha256=c1c14590279e281e5db28dc54aac7bc9c1a7ca8934dea231e089c7aa3bd5aedf build=488ab985a6cf3a7a263f0ccced5defd8f0f11f67 time=2026-12-15T18:11:36Z -->
 
 # Loom plan-spec — flat card list
 
@@ -318,6 +318,13 @@ The verbs leave both as they are and report their lines.
 A card id naming a moved card is rewritten and listed under `rewritten_refs`.
 One naming the removed card is left as it is and is not listed.
 `prose_mentions` holds bare references only.
+
+Once a batch has begun, the verbs leave the references in frozen plan text as they are.
+Frozen are each done card's file (`done-card-edited`) and `00-overview.md` outside its Card Index (`overview-frame-edited`).
+A reference there keeps the numbering it was written with, which is older than the numbering before the call
+when an earlier call already renumbered, so a card id's slug, not its number, names the card.
+The verbs list under `frozen_mentions` each line whose references the call would otherwise have rewritten or reported,
+so a line an earlier call left stale can be missing, and no one edits it.
 
 The default commit subject is `N: <name>`, from the heading.
 An explicit `**Commit:**` must start with the card's `N: ` (`commit-subject-mismatch`).
