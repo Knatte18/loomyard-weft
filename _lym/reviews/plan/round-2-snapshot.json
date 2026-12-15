@@ -1,0 +1,33 @@
+{
+  "fix_scope": "overlay",
+  "target_paths": [
+    "_lym/plan"
+  ],
+  "target_id": "0e82fa9485b78d622d4cf6c48f2d13462a3bcf5475d6cc38cdc627d5d5398164",
+  "added_decisions": [
+    {
+      "title": "Shorten two PATTERN entries to make room for PATTERN-hub-view",
+      "digest": "7a43f7e066b9c5d58109fd91e3bd8ea1670526c9e43d1c10376512cb38163d5e"
+    },
+    {
+      "title": "PATTERN-test-isolation names lymbin alone",
+      "digest": "482a430d75631879321b04306a0e5514a5879fde8a285ed1271b64521ac0c8ae"
+    },
+    {
+      "title": "internal/viewcli joins the run's packages",
+      "digest": "b0246ce419ef1edae71213884f3bf9c8ad4e2693c6d9f00a3c2420b43ede5aae"
+    },
+    {
+      "title": "internal/hubboard holds a hub's board-config wiring",
+      "digest": "f723c00adaa11ec95ad0b1038cd7a60549f04a8cfe416c0a75341b9704105a6b"
+    },
+    {
+      "title": "Card 6's gate drops the package it deletes",
+      "digest": "1d590e59156e5e590ca1b8764f4bdeb30561566bec4611ad875e0929b0163872"
+    },
+    {
+      "title": "Card 6 (06-retire-board-server) names the moved test as a Delete and a Create",
+      "digest": "81b63d6c8231ff07b8e02e8d538c4e2a32d321fc79e4e25c72bdf78cb373de1f"
+    }
+  ]
+}
