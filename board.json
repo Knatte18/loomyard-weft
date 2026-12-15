@@ -320,7 +320,7 @@
       "body": "## Seen\n\nOn the sandbox hub lyt (area-trial-lyt, 2026-12-14 20:47) the tented darn agent of dummy-r2-greet died mid-run.\nIts pane ends with tenter's line: a process outside the start replaced, removed or renamed `~/.claude-account2/.credentials.json`, a read-only path or pin, so its mount no longer holds; the start is ended.\nThe agent policy pins the login read-only (`account-login`, `${account_dir}/.credentials.json`, `missing: refuse` in `internal/tenting/agentpolicy/grants.yaml`),\nand the proxy route reads the access token from the same file.\nClaude Code renews its OAuth login by replacing that file, and any unconfined session on the same account, such as an orch in a prime, does so on its own schedule.\nSo every tented agent on an account dies at the next renewal by any other session on it: a tented run cannot finish while another session shares its account.\n\n## Idea\n\nKeep the start alive across a renewal of the login by a process outside it.\nEither the session gets no mount of the real file at all, since the proxy route already puts the token on each request from the file on the host,\nor tenter learns a pin that follows a replacement of the file by an outside writer, which is ten:orch's to build.\nThe start still must not let the session replace the account's login or plant a token.",
       "created": "2026-12-15T08:08:45Z",
       "revised": "2026-12-15T09:08:50Z",
-      "released": "2026-12-15T08:23:02Z",
+      "released": "2026-12-14T16:31:57Z",
       "profile": "light",
       "project": "closed-area"
     },
