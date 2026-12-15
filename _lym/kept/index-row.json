@@ -1,0 +1,17 @@
+{
+  "slug": "farm-pair-per-machine",
+  "handle": "T12",
+  "title": "Farm pairing per machine, not per hub",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "267787011765b072536911c0b72bdc9b83747d22",
+  "landing_time": "2026-12-15T10:18:29Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
