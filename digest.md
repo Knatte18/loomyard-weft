@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## tent-login-refresh-kills-start
 
+- 12-15 09:33 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-15 09:33 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-15 09:33 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling F4: tenter's own end line is the pane line; it and the halt reason name the same cause, the login file replaced from outside, so the decision's 'say the same' is met and no lym pane line is built. No fixer work; F1 closed, no open BLOCKING, live gate not red; F3's premise is false since reed relaunches into a fresh pane (internal/reedengine/spawn.go:98-105).
 - 12-15 09:11 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8258 to ly:tent-login-refresh-kills-start:darn, because the orch answered the forward of the question
