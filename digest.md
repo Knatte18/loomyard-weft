@@ -1,7 +1,22 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T11:38:28Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T11:45:13Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T2 prreview-fixture-own-branch
+
+- 12-15 11:45 board-write by operator: removed T2 prreview-fixture-own-branch
+- 12-15 11:34 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8322 to ly:prreview-fixture-own-branch:darn, because the orch answered the forward of the question
+- 12-15 11:34 settle by ly:orch: decision add: No bug fixed: the test's fixture moves to PR #6, because PR #2's branch belonged to a lyt run, so cancelling that run broke an unrelated ly gate; a branch no run slug can take does not.
+- 12-15 11:33 settle by ly:AUTONOMY: handed question #8322 on to ly:orch, because the answerer escalated: The records do not answer either point, and the answer would widen the run's scope. The entry's Idea says to point the test at a PR whose branch no lym run owns (such as `fixture/prreview`) and to say in the test how to restore it. It does not say who creates the branch and the PR on Knatte18/lym-test, or that the writer may do so with gh. That is an outward-facing GitHub write. The decision record's Scope, Decisions and Constraints sections are empty, so nothing grants it. The run has no plan. The question also asks for a `lym loom decision add` titled 'No bug fixed'. An answerer records no decisions, and the records do not state that decision. The orch decides who creates the fixture branch and PR, and whether to record the 'No bug fixed' decision.
+- 12-15 11:33 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
+- 12-15 11:33 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-15 11:33 settle by ly:AUTONOMY: started an answerer for question #8322 from ly:prreview-fixture-own-branch:darn, because the answerer-start row gives lym the start at the run's level
+- 12-15 11:32 run-start by ly:DOBBY: started the run's first pass
+- 12-15 10:47 board-write by ly:orch: changed T2 prreview-fixture-own-branch: released, status draft → none
+- 12-15 10:47 board-write by ly:orch: changed T2 prreview-fixture-own-branch: depends_on
+- 12-15 10:46 board-write by ly:triage: changed T2 prreview-fixture-own-branch: handle B1 → T2, kind note → task, profile none → light, recipe none → darn, status none → draft, because B1 alone in its group; single-note create write turns it into a draft darn task, profile light.
+- 12-15 10:46 board-write by ly:orch: created B1 prreview-fixture-own-branch (note)
 
 ## tent-drop-bolt-git-grants
 
@@ -18,20 +33,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 07:15 board-write by ly:orch: changed T11 tent-drop-bolt-git-grants: profile none → light, recipe none → darn
 - 12-15 07:15 board-write by ly:orch: changed T11 tent-drop-bolt-git-grants: handle E3 → T11, kind note → task, status none → draft
 - 12-15 07:11 board-write by ly:orch: created E3 tent-drop-bolt-git-grants (note)
-
-## prreview-fixture-own-branch
-
-- 12-15 11:34 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8322 to ly:prreview-fixture-own-branch:darn, because the orch answered the forward of the question
-- 12-15 11:34 settle by ly:orch: decision add: No bug fixed: the test's fixture moves to PR #6, because PR #2's branch belonged to a lyt run, so cancelling that run broke an unrelated ly gate; a branch no run slug can take does not.
-- 12-15 11:33 settle by ly:AUTONOMY: handed question #8322 on to ly:orch, because the answerer escalated: The records do not answer either point, and the answer would widen the run's scope. The entry's Idea says to point the test at a PR whose branch no lym run owns (such as `fixture/prreview`) and to say in the test how to restore it. It does not say who creates the branch and the PR on Knatte18/lym-test, or that the writer may do so with gh. That is an outward-facing GitHub write. The decision record's Scope, Decisions and Constraints sections are empty, so nothing grants it. The run has no plan. The question also asks for a `lym loom decision add` titled 'No bug fixed'. An answerer records no decisions, and the records do not state that decision. The orch decides who creates the fixture branch and PR, and whether to record the 'No bug fixed' decision.
-- 12-15 11:33 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-15 11:33 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-15 11:33 settle by ly:AUTONOMY: started an answerer for question #8322 from ly:prreview-fixture-own-branch:darn, because the answerer-start row gives lym the start at the run's level
-- 12-15 11:32 run-start by ly:DOBBY: started the run's first pass
-- 12-15 10:47 board-write by ly:orch: changed T2 prreview-fixture-own-branch: released, status draft → none
-- 12-15 10:47 board-write by ly:orch: changed T2 prreview-fixture-own-branch: depends_on
-- 12-15 10:46 board-write by ly:triage: changed T2 prreview-fixture-own-branch: handle B1 → T2, kind note → task, profile none → light, recipe none → darn, status none → draft, because B1 alone in its group; single-note create write turns it into a draft darn task, profile light.
-- 12-15 10:46 board-write by ly:orch: created B1 prreview-fixture-own-branch (note)
 
 ## arras-drop-parent-align
 
@@ -787,8 +788,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 12:24 settle by arbiter: driver restep at awaiting of Discussion-Bouncer: arbiter resume
 - 12-14 12:24 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-1
 - 12-14 12:24 settle by arbiter: circling accept: Discussion-Bouncer round 2
-- 12-14 11:42 run-start by ly:DOBBY: started the run's first pass
-- 12-14 11:41 run-start by ly:DOBBY: started the run's first pass
 
 ## fork-audit-git-dir-probe
 
@@ -827,10 +826,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## burler-git-tag-list-mutating
 
 - 12-14 11:50 landing by ly:DOBBY: burler-git-tag-list-mutating: landed as 68124b365faf
-
-## lang-rust-row
-
-- 12-14 11:41 landing by ly:DOBBY: lang-rust-row: landed as 0a0c9b06d0b4
 
 ## Events with no entry
 
@@ -953,5 +948,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 11:46 settle by ly:triage: the triage agent settled its line: tasks made: `fork-audit-git-dir-probe` (`fork-audit-git-dir-probe`); notes skipped: none; notes waiting: none; notes gone: none, because Made the one note a draft darn task with profile light, as a single burler fork audit bug. The body records that 9128f0e55 on main already resolves same-command variables, so the remaining gap is the --git-dir calls.
 - 12-14 11:46 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 - 12-14 11:45 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
-- 12-14 11:41 board-write by operator: changed T10 farm-two-machine-builds: depends_on; changed T11 gate-runs-view: depends_on; removed T3 lang-rust-row
 
