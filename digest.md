@@ -1,19 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T09:10:40Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T09:10:47Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## parent-align-worth
-
-- 12-15 09:10 settle by ly:orch: decision add: Parent-Align was meant for tapestry's long runs, because Operator, 2026-12-15: Parent-Align was mostly meant for tapestry, which runs far longer.
-- 12-15 09:08 run-start by ly:DOBBY: started the run's first pass
-- 12-15 09:08 board-write by ly:orch: changed T2 parent-align-worth: released, status draft → none
-- 12-15 09:08 board-write by ly:orch: changed T2 parent-align-worth: profile none → research, recipe none → darn
-- 12-15 09:08 board-write by ly:orch: changed T2 parent-align-worth: handle R1 → T2, kind note → task, status none → draft
-- 12-15 09:08 board-write by ly:orch: created R1 parent-align-worth (note)
 
 ## tent-login-refresh-kills-start
 
+- 12-15 09:10 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-15 09:10 settle by ly:AUTONOMY: started an answerer for question #8258 from ly:tent-login-refresh-kills-start:darn, because the answerer-start row gives lym the start at the run's level
 - 12-15 09:08 board-write by ly:orch: changed T1 tent-login-refresh-kills-start: released
 - 12-15 09:08 run-start by ly:DOBBY: started the run's first pass
@@ -23,6 +15,15 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 08:22 board-write by ly:orch: changed T1 tent-login-refresh-kills-start: recipe motif → darn
 - 12-15 08:12 board-write by ly:triage: changed T1 tent-login-refresh-kills-start: handle B1 → T1, kind note → task, profile none → light, recipe none → motif, status none → draft, because B1 triage: group of one; its fix has two designs (no mount of the login file, or a pin that follows replacement), so it needs a Discussion first: motif rule.
 - 12-15 08:08 board-write by ly:orch: created B1 tent-login-refresh-kills-start (note)
+
+## parent-align-worth
+
+- 12-15 09:10 settle by ly:orch: decision add: Parent-Align was meant for tapestry's long runs, because Operator, 2026-12-15: Parent-Align was mostly meant for tapestry, which runs far longer.
+- 12-15 09:08 run-start by ly:DOBBY: started the run's first pass
+- 12-15 09:08 board-write by ly:orch: changed T2 parent-align-worth: released, status draft → none
+- 12-15 09:08 board-write by ly:orch: changed T2 parent-align-worth: profile none → research, recipe none → darn
+- 12-15 09:08 board-write by ly:orch: changed T2 parent-align-worth: handle R1 → T2, kind note → task, status none → draft
+- 12-15 09:08 board-write by ly:orch: created R1 parent-align-worth (note)
 
 ## board-render-commits-at-write
 
