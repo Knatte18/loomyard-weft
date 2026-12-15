@@ -35,16 +35,15 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T3 | **Trial agents under tenter on the sandbox hub lyt before any real hub**<br>• Step-by-step trial of agents under tenter on lyt, way out first | [`area-trial-lyt`](design-area-trial-lyt.md) | darn · driver | Darn-Write | neve | `B [2]` | 8d<br>9m | shed, creel, slack, farm |
 
-## [P0 Root: entries under no project](project-root.md) (7)
+## [P0 Root: entries under no project](project-root.md) (6)
 
 Owner `neve`
 
-### Running (3)
+### Running (2)
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T1 | **Drop Parent-Align from arras and tapestry, with a guard pass on Weave**<br>• Parent-Align only moves Finalize conflicts earlier; its catches are guard breaches Weave never runs | [`arras-drop-parent-align`](design-arras-drop-parent-align.md) | darn · solid | Code-Burler-Fix | neve | `B [2]` | 1h<br>34m | loom, gate, landing |
-| T4 | **Ship two rules: a research note runs as a task, and every-hub rules go into shipped lym**<br>• A research note becomes a research or driver task, never done by hand; an operator rule for every hub goes into the shipped lym text | [`shipped-research-and-hub-rules`](design-shipped-research-and-hub-rules.md) | darn · speed | landing · Finalize | neve | `B [2]` | 7m<br>7m | heddle, board |
 | T11 | **Tent: drop the Bolt git write grants once every records write goes through the broker** | [`tent-drop-bolt-git-grants`](design-tent-drop-bolt-git-grants.md) | darn · light | Darn-Write | neve | `B [2]` | 4h<br>4h | fabric |
 
 ### Layer A (1)
@@ -65,3 +64,9 @@ Owner `neve`
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | F4 |  | **Let approved lym machines trade work, the gate farm among it**<br>• Every machine lym runs on can serve as a peer farm for machines it has approved, within limits it sets | [`lym-peer-mesh`](design-lym-peer-mesh.md) |  | 1d<br>4h | farm, creel |
+
+### Done (1)
+
+| # | Entry | Slug | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- |
+| T4 | **Ship two rules: a research note runs as a task, and every-hub rules go into shipped lym**<br>• A research note becomes a research or driver task, never done by hand; an operator rule for every hub goes into the shipped lym text | [`shipped-research-and-hub-rules`](design-shipped-research-and-hub-rules.md) |  | 7m<br>7m | heddle, board |
