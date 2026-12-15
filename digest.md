@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T08:57:56Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T08:59:12Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## hub-view-board-cost
@@ -640,7 +640,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 09:37 board-write by ly:orch: changed T1 fabric-pull-spins-after-rev-list: released, status draft → none
 - 12-14 09:37 board-write by ly:orch: changed T1 fabric-pull-spins-after-rev-list: profile none → solid, recipe none → darn
 - 12-14 09:37 board-write by ly:orch: changed T1 fabric-pull-spins-after-rev-list: depends_on, handle B1 → T1, kind note → task, status none → draft
-- 12-14 08:58 board-write by ly:orch: changed B1 fabric-pull-spins-after-rev-list: body, because operator chat 2026-12-14: cause read in replay.go, Bolt squash state, fix design
 
 ## tent-git-grants-drop
 
@@ -794,6 +793,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-15 08:59 board-write by operator: changed F1 arras-second-pl-cae873-decisions: depends_on; removed T2 arras-second-plan-review-worth
 - 12-15 08:44 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-15 08:30 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-15 08:12 settle by ly:triage: the triage agent settled its line: tasks made: `tent-login-refresh-kills-start` (`tent-login-refresh-kills-start`), `card-gate-deleted-package` (`card-gate-deleted-package`); notes skipped: none; notes waiting: none; notes gone: none, because Two notes in different packages, so two groups. B1 has two competing designs and became a draft motif task; B2 is a plain fix and became a draft darn task with profile light.
@@ -910,5 +910,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 10:47 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-14 10:47 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-14 10:47 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
-- 12-14 08:58 settle by ly:AUTONOMY: mailed ly:orch the intake item with its info instruction, because the info verdict of the item's row
 
