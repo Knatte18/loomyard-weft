@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T15:31:03Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T15:31:40Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## tent-login-outside-session
@@ -620,6 +620,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-15 15:31 board-write by operator: changed T1 tent-login-outside-session: depends_on; changed E2 tenter-pin-v080-tag: depends_on; removed T11 tent-drop-bolt-git-grants
 - 12-15 15:29 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-15 15:26 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-15 15:07 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `tenter-pin-v080-tag`; notes gone: none, because E2 tenter-pin-v080-tag carries depends_on on tent-drop-bolt-git-grants, so it joins no group and stays a note; no board writes were made.
