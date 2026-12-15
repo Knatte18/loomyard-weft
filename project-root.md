@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-15 17:25 UTC; every age below is as of then.
+Rendered 2026-12-15 17:26 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -14,8 +14,8 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Bind an intake vetting to the comments the operator read** | [`intake-vet-binds-comments`](design-intake-vet-binds-comments.md) | darn · light | Darn-Write | neve | `A [1]` | 18m<br>1m | board, dobby |
-| T14 | **A defer reply to a hard orch cycle is dropped without telling the orch**<br>• The orch believes a hard cycle is deferred until it times out | [`orch-refused-defer-silent`](design-orch-refused-defer-silent.md) | darn · light | Code-Burler-Fix | neve | `A [1]` | 50m<br>49m |  |
+| T1 | **Bind an intake vetting to the comments the operator read** | [`intake-vet-binds-comments`](design-intake-vet-binds-comments.md) | darn · light | Darn-Write | neve | `A [1]` | 19m<br>2m | board, dobby |
+| T14 | **A defer reply to a hard orch cycle is dropped without telling the orch**<br>• The orch believes a hard cycle is deferred until it times out | [`orch-refused-defer-silent`](design-orch-refused-defer-silent.md) | darn · light | Code-Bouncer | neve | `A [1]` | 51m<br>50m |  |
 
 ## Layer E (1)
 
@@ -33,13 +33,13 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| R1 |  | **Second lyt trial: steps 4 to 7 of the tenter area trial** | [`area-trial-lyt-steps-4-7`](design-area-trial-lyt-steps-4-7.md) | B2 |  | 1m<br>1m | shuttle, gate |
+| R1 |  | **Second lyt trial: steps 4 to 7 of the tenter area trial** | [`area-trial-lyt-steps-4-7`](design-area-trial-lyt-steps-4-7.md) | B2 |  | 2m<br>2m | shuttle, gate |
 
 ## Bugs (1)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| B2 |  | **Tented agent gate call refused over its writable account grant** | [`tent-gate-refused-account-grant`](design-tent-gate-refused-account-grant.md) |  | 1m<br>1m | gate, shuttle |
+| B2 |  | **Tented agent gate call refused over its writable account grant** | [`tent-gate-refused-account-grant`](design-tent-gate-refused-account-grant.md) |  | 2m<br>2m | gate, shuttle |
 
 ## Enhancements (2)
 
@@ -52,5 +52,5 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| F1 |  | **Review any remote branch, PR or not, in its own pair and session** | [`review-branch-own-session`](design-review-branch-own-session.md) |  | 39m<br>39m | fabric, reed, shuttle |
-| F2 |  | **Decide on the lyt tenter trial: steps 4 to 7 and four faults**<br>• docs/research/area-trial-lyt.md: steps 4-7 not run, findings that ask for a decision | [`area-trial-lyt-decisions`](design-area-trial-lyt-decisions.md) |  | 14m<br>14m |  |
+| F1 |  | **Review any remote branch, PR or not, in its own pair and session** | [`review-branch-own-session`](design-review-branch-own-session.md) |  | 40m<br>40m | fabric, reed, shuttle |
+| F2 |  | **Decide on the lyt tenter trial: steps 4 to 7 and four faults**<br>• docs/research/area-trial-lyt.md: steps 4-7 not run, findings that ask for a decision | [`area-trial-lyt-decisions`](design-area-trial-lyt-decisions.md) |  | 15m<br>15m |  |
