@@ -1,6 +1,6 @@
 # Keep the real Claude login outside tented sessions
 
-`tent-login-outside-session` · Task · enhancement, fabric · running · PR-Review
+`tent-login-outside-session` · Task · enhancement, fabric · landing · Finalize
 
 ## Seen
 
