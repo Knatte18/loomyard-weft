@@ -90,3 +90,9 @@ Reads:
 - `internal/boardcli/serveopen.go`: the old serve and open verbs, the open sequence and the detached spawn, all replaced by one openCommand
 - `internal/viewcli/open.go` lines 52-125: openCommand, Open(ctx, layout, devDir) and openDeps, which lym board open now calls
 - `internal/boardengine/view.go` lines 1-20: the header comment and imports that BoardRevision's removal changed
+
+## Batch 06-retire-board-server, attempt 2
+
+Card 6 stays committed as 68943b6b9 and af739aa1b (fix); this attempt added no commit.
+The verify gate again fails only on "./internal/boardserve: directory not found", with no recorded card touching it.
+Tier0, tier1, vet and guard tier0 pass otherwise.

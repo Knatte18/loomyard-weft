@@ -1,0 +1,7 @@
+status: NEEDS_PARENT
+head_sha: af739aa1b730914c449e2cbc0d15f8dec9ea71be
+need: "Drop ./internal/boardserve from the verify gate's package list: the only failing identity is that package, which card 6 deletes, so no source change clears it."
+journal: |
+  Card 6 stays committed as 68943b6b9 and af739aa1b (fix); this attempt added no commit.
+  The verify gate again fails only on "./internal/boardserve: directory not found", with no recorded card touching it.
+  Tier0, tier1, vet and guard tier0 pass otherwise.

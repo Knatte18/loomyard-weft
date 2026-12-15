@@ -357,7 +357,7 @@
         "09-pattern-hub-view"
       ],
       "profile": "dag",
-      "estimate": 176460,
+      "estimate": 173484,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -373,15 +373,15 @@
         },
         "position": 7,
         "startup": 78600,
-        "read_union": 59388,
+        "read_union": 56412,
         "cards": [
           {
             "card": 7,
             "card_text": 420,
             "reads": {
               "file:internal/boardengine/board.html": 11640,
-              "file:internal/boardengine/doc.go": 8220,
-              "file:internal/boardengine/view.go": 4824,
+              "file:internal/boardengine/doc.go": 8208,
+              "file:internal/boardengine/view.go": 4608,
               "file:internal/runproc/doc.go": 900,
               "package:internal/boardengine": 2000,
               "package:internal/runproc": 2000,
@@ -395,10 +395,10 @@
             "card": 8,
             "card_text": 180,
             "reads": {
-              "file:internal/boardcli/doc.go": 1452,
-              "file:internal/boardcli/serve_linux_integration_test.go": 1296,
-              "file:internal/boardcli/serveopen.go": 4284,
-              "file:internal/boardcli/serveopen_test.go": 648,
+              "file:internal/boardcli/doc.go": 1428,
+              "file:internal/boardcli/serve_linux_integration_test.go": 1944,
+              "file:internal/boardcli/serveopen.go": 900,
+              "file:internal/boardcli/serveopen_test.go": 660,
               "package:internal/boardcli": 2000,
               "tests:internal/boardcli": 2000
             },
@@ -428,7 +428,7 @@
         "12-cost-day-and-live-panels"
       ],
       "profile": "dag",
-      "estimate": 302452,
+      "estimate": 302464,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -444,13 +444,13 @@
         },
         "position": 8,
         "startup": 78600,
-        "read_union": 43372,
+        "read_union": 43384,
         "cards": [
           {
             "card": 12,
             "card_text": 1632,
             "reads": {
-              "file:docs/hub-view.md": 4872,
+              "file:docs/hub-view.md": 4884,
               "file:internal/hubview/doc.go": 972,
               "file:internal/hubview/static/view.css": 6360,
               "file:internal/viewcli/doc.go": 180,
@@ -482,7 +482,7 @@
         "13-cost-run-panels"
       ],
       "profile": "dag",
-      "estimate": 225390,
+      "estimate": 225402,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -498,13 +498,13 @@
         },
         "position": 9,
         "startup": 78600,
-        "read_union": 37656,
+        "read_union": 37668,
         "cards": [
           {
             "card": 13,
             "card_text": 1080,
             "reads": {
-              "file:docs/hub-view.md": 4872,
+              "file:docs/hub-view.md": 4884,
               "file:internal/hubview/doc.go": 972,
               "file:internal/hubview/static/view.css": 6360,
               "file:internal/viewcli/doc.go": 180,
@@ -754,6 +754,9 @@
       "strandGuid": "ff096f1df673744dac3d0fddbaa3de45",
       "strandName": "ly:hub-view-board-cost:weaver",
       "outcome": "done",
+      "delivered": [
+        "Added after Discussion (parent, 2026-12-15): Card 6's gate drops the package it deletes"
+      ],
       "beganAt": "2026-12-15T07:22:53Z"
     },
     {
@@ -764,6 +767,9 @@
       "strandGuid": "0346f33fb064d8390b02119421b63257",
       "strandName": "ly:hub-view-board-cost:weaver",
       "outcome": "done",
+      "delivered": [
+        "Added after Discussion (parent, 2026-12-15): Card 6's gate drops the package it deletes"
+      ],
       "beganAt": "2026-12-15T07:31:39Z"
     },
     {
@@ -774,6 +780,9 @@
       "strandGuid": "ca04dffe7beed08bc4f92673b07b460f",
       "strandName": "ly:hub-view-board-cost:weaver",
       "outcome": "done",
+      "delivered": [
+        "Added after Discussion (parent, 2026-12-15): Card 6's gate drops the package it deletes"
+      ],
       "beganAt": "2026-12-15T07:33:55Z"
     },
     {
@@ -784,6 +793,9 @@
       "strandGuid": "1ec626e82299eaa4dfbd31ed63a3b84e",
       "strandName": "ly:hub-view-board-cost:weaver",
       "outcome": "done",
+      "delivered": [
+        "Added after Discussion (parent, 2026-12-15): Card 6's gate drops the package it deletes"
+      ],
       "beganAt": "2026-12-15T07:41:18Z"
     },
     {
@@ -794,6 +806,9 @@
       "strandGuid": "98c91c8d396c0127ed22f5f6fff4fad9",
       "strandName": "ly:hub-view-board-cost:weaver",
       "outcome": "done",
+      "delivered": [
+        "Added after Discussion (parent, 2026-12-15): Card 6's gate drops the package it deletes"
+      ],
       "beganAt": "2026-12-15T07:59:03Z"
     },
     {
@@ -803,10 +818,28 @@
       "reportPath": "/home/knatte/Code/loomyard-LYMHUB/hub-view-board-cost/_lym/weaver/reports/06-retire-board-server-a1.yaml",
       "strandGuid": "37ad4b4534993c46a93ddfa081c9bbc5",
       "strandName": "ly:hub-view-board-cost:weaver",
-      "inFlight": true,
       "outcome": "needs_parent",
       "cause": "the card gate names the deleted ./internal/boardserve as a tier0 package and fails with directory not found; drop that package from the card's gate package list, or run the plan-level verify, since no source change clears it",
+      "delivered": [
+        "Added after Discussion (parent, 2026-12-15): Card 6's gate drops the package it deletes"
+      ],
       "beganAt": "2026-12-15T08:05:04Z"
+    },
+    {
+      "batch": 6,
+      "number": 2,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/hub-view-board-cost/_lym/weaver/reports/06-retire-board-server-a2.yaml",
+      "strandGuid": "a05873a0b83c9f4b336075de08268ab9",
+      "strandName": "ly:hub-view-board-cost:weaver",
+      "inFlight": true,
+      "outcome": "needs_parent",
+      "cause": "Drop ./internal/boardserve from the verify gate's package list: the only failing identity is that package, which card 6 deletes, so no source change clears it.",
+      "delivered": [
+        "Added after Discussion (parent, 2026-12-15): Card 6's gate drops the package it deletes"
+      ],
+      "beganAt": "2026-12-15T08:12:06Z",
+      "reentry": true
     }
   ],
   "batchEnds": {
@@ -817,5 +850,10 @@
     "5": "6289f0c1245b6ab5e1470ed405a8467f31a991e8",
     "6": "af739aa1b730914c449e2cbc0d15f8dec9ea71be"
   },
-  "lastEnd": "af739aa1b730914c449e2cbc0d15f8dec9ea71be"
+  "lastEnd": "af739aa1b730914c449e2cbc0d15f8dec9ea71be",
+  "stop": {
+    "kind": "needs_parent",
+    "batch": 6,
+    "reentered": true
+  }
 }
