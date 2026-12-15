@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T08:23:02Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T08:29:15Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T2 card-gate-deleted-package
+
+- 12-15 08:29 board-write by operator: removed T2 card-gate-deleted-package
+- 12-15 08:12 run-start by ly:DOBBY: started the run's first pass
+- 12-15 08:12 board-write by ly:orch: changed T2 card-gate-deleted-package: released, status draft → none
+- 12-15 08:12 board-write by ly:triage: changed T2 card-gate-deleted-package: handle B2 → T2, kind note → task, profile none → light, recipe none → darn, status none → draft, because B2 triage: group of one note, a plain fix in webster gate package list: darn light rule.
+- 12-15 08:12 board-write by ly:orch: created B2 card-gate-deleted-package (note)
 
 ## T1 tent-login-refresh-kills-start
 
@@ -44,13 +52,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 06:50 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-15 06:49 run-start by ly:DOBBY: started the run's first pass
 - 12-14 19:53 board-write by ly:orch: changed T18 hub-view-board-cost: profile solid → light
-
-## card-gate-deleted-package
-
-- 12-15 08:12 run-start by ly:DOBBY: started the run's first pass
-- 12-15 08:12 board-write by ly:orch: changed T2 card-gate-deleted-package: released, status draft → none
-- 12-15 08:12 board-write by ly:triage: changed T2 card-gate-deleted-package: handle B2 → T2, kind note → task, profile none → light, recipe none → darn, status none → draft, because B2 triage: group of one note, a plain fix in webster gate package list: darn light rule.
-- 12-15 08:12 board-write by ly:orch: created B2 card-gate-deleted-package (note)
 
 ## tent-records-git-via-broker
 
