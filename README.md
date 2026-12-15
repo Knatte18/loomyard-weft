@@ -33,7 +33,7 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Run untented with tenting n/a on a machine without Landlock, and switch tenting in Reed** | [`tenting-na-without-landlock`](design-tenting-na-without-landlock.md) | darn · solid | halted · Code-Bouncer | neve | `B [2]` | 1d<br>13h | shuttle, reed |
+| T1 | **Run untented with tenting n/a on a machine without Landlock, and switch tenting in Reed** | [`tenting-na-without-landlock`](design-tenting-na-without-landlock.md) | darn · solid | Describe | neve | `B [2]` | 1d<br>13h | shuttle, reed |
 
 ### Layer A (1)
 
@@ -68,7 +68,7 @@ Owner `neve`
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T10 | **Let the farm pin a release key and swap its server only to a verified, newer release** | [`farm-release-swap`](design-farm-release-swap.md)<br>[Sketch](decision-farm-release-swap.md) | arras · solid | Code-Burler-Fix | neve | `B [2]` | 18h<br>13h | farm, gate, docs, heddle, pattern |
-| T18 | **Hub view Board and Cost layouts, retiring the board server** | [`hub-view-board-cost`](design-hub-view-board-cost.md)<br>[Sketch](decision-hub-view-board-cost.md) | arras · light | Plan-Write | neve |  | 17h<br>17h | board, report, process, config, docs, pattern |
+| T18 | **Hub view Board and Cost layouts, retiring the board server** | [`hub-view-board-cost`](design-hub-view-board-cost.md)<br>[Sketch](decision-hub-view-board-cost.md) | arras · light | Plan-Write | neve | `A [1]` | 17h<br>17h | board, report, process, config, docs, pattern |
 
 ### Layer A (3)
 
