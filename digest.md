@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T14:38:09Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T14:46:08Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## farm-pair-finds-machine-dest
@@ -593,8 +593,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 15:08 settle by ly:orch: resume
 - 12-14 15:04 knock-off by ly:DOBBY: knock-off followup-slug-over-limit Finalize/20261214T144335.816651695Z-1: blocked at Finalize with settle: orch for 20 minutes; nothing settled it since its chase fell due at 2026-12-14T14:53:57Z; way forward: reply here with how to settle it
 - 12-14 14:53 settle by ly:AUTONOMY: mailed ly:orch the chase item with its orch instruction, because the orch verdict of the item's row
-- 12-14 14:43 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-14 14:43 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 
 ## scoping-whole-tree-tier2
 
@@ -602,7 +600,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 15:22 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-14 15:22 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-14 15:21 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling on F2: keep the warning as the reroute the goal asks for; it matches the board's existing warn-not-refuse handling of steps a run's session is refused, the call detector is a text heuristic that also fires on bodies that only quote a call, and the raddle filing mails each warning line to the parent at entry scoping. F1 is closed by verification, no BLOCKING entry is open and the live gate is not red; F3-F9 were fixed in round 1.
-- 12-14 14:38 run-start by ly:DOBBY: started the run's first pass
 
 ## U2 hostgit-policy-approve
 
@@ -615,8 +612,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 15:08 settle by ly:orch: resume
 - 12-14 15:04 knock-off by ly:DOBBY: knock-off farm-tier1-cmd-lym-oom Finalize/20261214T144341.273941974Z-3: blocked at Finalize with settle: orch for 20 minutes; nothing settled it since its chase fell due at 2026-12-14T14:53:57Z; way forward: reply here with how to settle it
 - 12-14 14:53 settle by ly:AUTONOMY: mailed ly:orch the chase item with its orch instruction, because the orch verdict of the item's row
-- 12-14 14:43 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-14 14:43 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 
 ## creel-smoke-load-timeouts
 
@@ -630,16 +625,9 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-14 14:52 landing by ly:DOBBY: dependency-await-board-lock: landed as 9551180618a5
 
-## scoped-gates-miss-breaks
-
-- 12-14 14:39 landing by ly:DOBBY: scoped-gates-miss-breaks: landed as bcf4eae57157
-
-## farm-rust-support
-
-- 12-14 14:38 landing by ly:DOBBY: farm-rust-support: landed as 146b08b51227
-
 ## Events with no entry
 
+- 12-15 14:46 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-15 14:23 settle by ly:triage: the triage agent settled its line: tasks made: `farm-pair-finds-machine-dest` (`farm-pair-finds-machine-dest`); notes skipped: none; notes waiting: none; notes gone: none, because B1 was the only note, a farm bug in a group of one, so I made it a draft darn task (T2) with profile light.
 - 12-15 14:22 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 - 12-15 13:46 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
@@ -719,6 +707,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 14:54 settle by ly:triage: the triage agent settled its line: tasks made: `kwinplace-untiled-window-covers` (`kwinplace-untiled-window-covers`); notes skipped: none; notes waiting: none; notes gone: none, because Note B1 `kwinplace-untiled-window-covers` is a group of one with a decided design in `internal/kwinplace`, so I made it a draft darn task (now T6) with profile `light`, with no `depends_on` and not released.
 - 12-14 14:54 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 - 12-14 14:52 board-write by operator: changed T17 review-misses-later-ruling: depends_on; removed T14 dependency-await-board-lock
-- 12-14 14:45 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
-- 12-14 14:38 board-write by operator: changed T16 scoping-whole-tree-tier2: depends_on; changed T8 rust-gate-scope-narrowing: depends_on; changed T10 farm-release-swap: depends_on; removed T12 scoped-gates-miss-breaks; removed T6 farm-rust-support
 
