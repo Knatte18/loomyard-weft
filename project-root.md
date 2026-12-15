@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-15 16:14 UTC; every age below is as of then.
+Rendered 2026-12-15 16:15 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -10,30 +10,29 @@ Autonomy **full** · Triage cadence **immediate** · Triage types **bug,enhancem
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
 
-## Running (2)
+## Running (1)
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T1 | **Keep the real Claude login outside tented sessions**<br>• Adopt tenter login injection: stand-in credentials in the session, real login read by the route | [`tent-login-outside-session`](design-tent-login-outside-session.md) | darn · solid | Code-Burler-Fix | neve | `B [2]` | 2h<br>2h | fabric |
-| T4 | **Scale the orch reserve by the time left to the seven-day reset**<br>• claude.pacing.orch_reserve is a fixed percentage, so it holds an account for the orchs close to the reset, when the orchs need far less than the reserved room. | [`orch-reserve-by-time-left`](design-orch-reserve-by-time-left.md) | darn · light | landing · Finalize | neve | `B [2]` | 27m<br>27m | shuttle, claude |
 
 ## Layer A (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T11 | **Retire the login-replaced death cause and the ahead-of-expiry restarts of confined sessions**<br>• Under the login-injecting agent policy no tented session holds its login read-only, so the login-replaced death never fires | [`tent-login-replaced-death-retire`](design-tent-login-replaced-death-retire.md) | darn · light | T1<br>T4 |  |  | 22m<br>21m | shuttle, claude, shed |
+| T11 | **Retire the login-replaced death cause and the ahead-of-expiry restarts of confined sessions**<br>• Under the login-injecting agent policy no tented session holds its login read-only, so the login-replaced death never fires | [`tent-login-replaced-death-retire`](design-tent-login-replaced-death-retire.md) | darn · light | T1 |  |  | 23m<br>23m | shuttle, claude, shed |
 
 ## Layer E (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **An EXTERNAL creel inject reaches an orch with no sender stamp and reads as the operator's typing** | [`creel-inject-external-no-stamp`](design-creel-inject-external-no-stamp.md) | darn · light | T3<br>T10 |  |  | 1h<br>38m | creel, orch |
+| T2 | **An EXTERNAL creel inject reaches an orch with no sender stamp and reads as the operator's typing** | [`creel-inject-external-no-stamp`](design-creel-inject-external-no-stamp.md) | darn · light | T3<br>T10 |  |  | 1h<br>39m | creel, orch |
 
 ## Layer F (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T5 | **A live darn session is read as dead (process-gone), so creel delivers it no mail** | [`darn-live-session-read-dead`](design-darn-live-session-read-dead.md) | darn · light | T3<br>T10<br>T2 |  |  | 1h<br>38m | tender, creel, darn, loom, reed |
+| T5 | **A live darn session is read as dead (process-gone), so creel delivers it no mail** | [`darn-live-session-read-dead`](design-darn-live-session-read-dead.md) | darn · light | T3<br>T10<br>T2 |  |  | 1h<br>39m | tender, creel, darn, loom, reed |
 
 ## Enhancements (2)
 
@@ -41,3 +40,9 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | E1 | L | `parked` **Run any seat on Codex in place of Claude**<br>• **Parked**: Codex is disabled; not now (operator, 2026-12-11)<br>• general Codex support: close or record each gap where a seat refuses or falls short on Codex | [`codex-engine-parity`](design-codex-engine-parity.md) |  |  | 9d<br>7h | codex, shuttle |
 | E4 |  | **Grant loomyard tented agents its sandbox hubs** | [`loomyard-tenter-grants-lyt`](design-loomyard-tenter-grants-lyt.md) | T3 |  | 2d<br>1d | shuttle |
+
+## Done (1)
+
+| # | Entry | Slug | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- |
+| T4 | **Scale the orch reserve by the time left to the seven-day reset**<br>• claude.pacing.orch_reserve is a fixed percentage, so it holds an account for the orchs close to the reset, when the orchs need far less than the reserved room. | [`orch-reserve-by-time-left`](design-orch-reserve-by-time-left.md) |  | 29m<br>28m | shuttle, claude |
