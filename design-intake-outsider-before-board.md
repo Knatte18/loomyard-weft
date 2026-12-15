@@ -1,6 +1,6 @@
 # Stop outsider issues at intake, before the board
 
-`intake-outsider-before-board` · Task · enhancement, board, dobby · starting · Worktree-Create
+`intake-outsider-before-board` · Task · enhancement, board, dobby · starting · Seed-Child
 
 ## Seen
 
