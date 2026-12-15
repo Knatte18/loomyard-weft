@@ -2,6 +2,8 @@
 
 `orch-refused-defer-silent` · Task · bug · draft
 
+Depends on: [`orch-watcher-stale-thresholds`](design-orch-watcher-stale-thresholds.md)
+
 From the related part of issue #464.
 
 A `defer` reply to a hard or requested cycle is ignored by the orch watcher (`readReplies` in `internal/orchengine/watcher.go`), which only logs it.
