@@ -73,11 +73,11 @@ Owner `neve`
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T11 | **lint-pattern headroom check fails a parent merge that gate test passes** | [`lint-pattern-headroom-merge-base`](design-lint-pattern-headroom-merge-base.md) | darn · light | Darn-Write | neve | `A [1]` | 6m<br>4m | pattern, gate, landing, loom |
 
-### Layer A (1)
+### Ready (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T13 | **loom insert-card and remove-card edits are refused by validate-plan** | [`insert-card-validate-plan-clash`](design-insert-card-validate-plan-clash.md) | darn · light | T12 |  |  | 5m<br>3m | loom, parsers |
+| T13 | **loom insert-card and remove-card edits are refused by validate-plan** | [`insert-card-validate-plan-clash`](design-insert-card-validate-plan-clash.md) | darn · light |  | 1 |  | 5m<br>0m | loom, parsers |
 
 ### Layer C (1)
 
@@ -113,7 +113,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T12 | `draft` **Card gate can name a package its own card deletes; weaver stops after long attempts** | [`card-gate-names-deleted-package`](design-card-gate-names-deleted-package.md) | darn · light |  |  |  | 5m<br>4m | loom, webster, gate |
+| T12 | `draft` **Card gate can name a package its own card deletes; weaver stops after long attempts** | [`card-gate-names-deleted-package`](design-card-gate-names-deleted-package.md) | darn · light |  |  |  | 6m<br>4m | loom, webster, gate |
 
 ### Research (1)
 
