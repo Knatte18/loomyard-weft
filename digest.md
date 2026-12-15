@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T11:57:11Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T12:03:10Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## tent-drop-bolt-git-grants
 
+- 12-15 12:03 settle by ly:AUTONOMY: mailed ly:orch the chase item with its orch instruction, because the orch verdict of the item's row
 - 12-15 11:57 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-15 11:38 settle by ly:AUTONOMY: batched the held-turn notice #8332 of ly:tent-drop-bolt-git-grants:darn, because its last question was answered at 2026-12-15T10:57:04Z and it has posted nothing since
 - 12-15 10:58 settle by ly:AUTONOMY: batched the held-turn notice #8320 of ly:tent-drop-bolt-git-grants:darn, because its last question was answered at 2026-12-15T10:57:04Z and it has posted nothing since
@@ -290,7 +291,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 18:26 board-write by ly:orch: changed T2 tent-records-git-via-broker: depends_on
 - 12-14 18:26 board-write by ly:orch: changed T2 tent-records-git-via-broker: profile none → solid, recipe none → darn
 - 12-14 18:26 board-write by ly:orch: changed T2 tent-records-git-via-broker: handle F1 → T2, kind note → task, status none → draft
-- 12-14 12:01 board-write by ly:orch: changed F1 tent-records-git-via-broker: depends_on
 
 ## E1 tented-codex-route
 
@@ -507,8 +507,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 12:03 board-write by ly:orch: changed T8 rust-gate-scope-narrowing: released, status draft → none, because triage made it from note rust-gate-scope-narrowing; glyph half split to note rust-gate-plan-glyphs (triage option 1)
 - 12-14 12:03 board-write by ly:orch: changed T8 rust-gate-scope-narrowing: depends_on
 - 12-14 12:03 board-write by ly:orch: changed T8 rust-gate-scope-narrowing: title
-- 12-14 12:03 board-write by ly:triage: changed T8 rust-gate-scope-narrowing: body, handle E5 → T8, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: E5 is the only note on gate scoping, so it is a task of its own (one note, darn, light); plan-glyph scoping is left out since quarry parses no Rust
-- 12-14 12:02 board-write by ly:orch: created E5 rust-gate-scope-narrowing (note)
 
 ## release-sign-install
 
@@ -655,8 +653,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 13:48 board-write by ly:orch: changed T6 farm-rust-support: depends_on
 - 12-14 12:03 board-write by ly:orch: changed T6 farm-rust-support: released, status draft → none, because triage made it from note farm-rust-support; waits on open gate and farm tasks
 - 12-14 12:03 board-write by ly:orch: changed T6 farm-rust-support: depends_on
-- 12-14 12:03 board-write by ly:triage: changed T6 farm-rust-support: body, handle E3 → T6, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: E3 is the only note on the farm package, so it is a task of its own (one note, darn, light)
-- 12-14 12:02 board-write by ly:orch: created E3 farm-rust-support (note)
 
 ## tent-mail-to-own-orch
 
@@ -738,10 +734,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 12:15 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-14 12:15 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
 - 12-14 12:15 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter ruling F7 (carries F4): accepted gap. The unbounded paged walk for local commits with no single outside first parent (a head sharing no history with origin, or two lines on distinct outside parents) stands, with no pre-lock split and no code change, as rulings arbiter-r1-df9c95 and parent-934ac2 in the decision record already state. The round is at the hard cap with no open BLOCKING finding and the live gate is not red. F8 (scope, MEDIUM) was fixed by the round-2 fixer in test-only commits 3363b2a38, a862ccf98 and 77cf9c700, which later rows' gates check.
-- 12-14 12:00 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-14 12:00 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-14 12:00 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-14 12:00 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling F4: the decision record's pre-lock-split fallback reaches the case where the floor cannot bound the walk for the board's ordinary local commits, a chain on origin's history or a squash realign with its twin; the shapes F4 names (no shared history and no twin, two local lines on distinct outside parents on a linear board branch) keep the paged git walk unbounded as the change description states, an accepted gap with no fixer work. Continue, not accept, because the round's judge verdict was CONTINUE and the fixes of F2, F3, F5, F6 in 00ac2553a, 7c8d043cf and 71780dfa1 are not yet re-reviewed; round 2's focus carries the unsettled lock-context question.
 
 ## tent-git-grants-drop
 
@@ -789,19 +781,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 12:06 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-14 12:06 settle by ly:AUTONOMY: started an answerer for question #8013 from ly:machine-setup-helper:raddle, because the answerer-start row gives lym the start at the run's level
 - 12-14 12:06 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-14 12:01 run-start by ly:DOBBY: started the run's first pass
-- 12-14 12:01 board-write by ly:orch: changed T2 machine-setup-helper: handle S1 → T2, kind note → task, recipe none → raddle, released
-- 12-14 12:01 landing by ly:DOBBY: machine-setup-helper: the motif run landed and left its entry a Sketch, which runs only once promoted; lym board get machine-setup-helper shows it
-- 12-14 12:00 board-write by operator: changed S1 machine-setup-helper: handle T8 → S1, kind task → note, labels, profile light → none, recipe motif → none, status running · Discussion-Bouncer → none
-- 12-14 12:00 board-write by operator: changed T8 machine-setup-helper: discussed, record_body_sha256
-- 12-14 12:00 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-14 12:00 settle by arbiter: driver restep at awaiting of Discussion-Bouncer: arbiter resume
-- 12-14 12:00 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-1
-- 12-14 12:00 settle by arbiter: circling accept: Discussion-Bouncer round 2, because Hard cap at round 2 with no BLOCKING open and live gate green. Open design-wrong F1 (apt cargo hides rustup; piped installers exit 0 on failed download) and F2 (no-route programs read present) are answered by the round-2 fix now in the decision record: rust row leads with rustup and bin_dir .cargo/bin, rustfmt probe, bash -o pipefail -c, PATH led by earlier bin_dirs, requires fact plus bound for no-route entries, matching acceptance rows. F3 (LOW) fixed by the toolfloor doc.go cite.
-
-## tent-prime-claude-settings-read
-
-- 12-14 11:59 landing by ly:DOBBY: tent-prime-claude-settings-read: landed as 1a67c514df49
 
 ## Events with no entry
 
@@ -913,7 +892,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 12:04 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `rust-gate-plan-glyphs`; notes gone: none, because rust-gate-plan-glyphs carries depends_on qry:rust-glyphs, so the triage rules leave it out of every group and no board write was made; the board listing shows that dependency as "(gone)".
 - 12-14 12:03 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-14 12:03 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
-- 12-14 12:01 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
-- 12-14 12:01 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
-- 12-14 11:59 board-write by operator: changed R2 area-trial-lyt: depends_on; removed T2 tent-prime-claude-settings-read
 
