@@ -165,7 +165,7 @@
       "isolated": false,
       "brief": "Close Bolt's common dir objects, refs and logs grants, the gap the code store's read-only grants leave",
       "body": "## The gap\n\nThe shipped agent policy, `internal/tenting/agentpolicy/grants.yaml`, no longer grants a tented session any write on the code store's `objects`, `refs` or `logs`:\nthe session's code-store git goes through lym's git shim and the strand broker, and the host runs it on the session's own branch.\n\nThe records store keeps its write grants.\nThe policy still grants `[read, write]` on Bolt's common dir's `objects`, `refs` and `logs`\n(the `bolt-git-objects`, `bolt-git-refs` and `bolt-git-logs` grants, under the `bolt_git_common_dir` placeholder).\nSo a tented session can still move, delete or forge any branch of the records store, Bolt's own included,\nand make an existing object id read as content it chose, which git outside every tent then reads.\n\n## Why it is a design of its own\n\nlym's own verbs write the records store from inside a tent every day: `lym board`, `lym loom decision add` and the records commits of a run.\nClosing these grants therefore means routing those verbs' records and board git writes through the broker to the host,\nas the code store's writes now go, rather than a change to the policy alone.\n\n## Change\n\nRoute a tented session's records and board git writes through the broker, run on the host,\nthen drop the `bolt-git-objects`, `bolt-git-refs` and `bolt-git-logs` grants from the shipped agent policy and tenter's matching test data,\nand add those three directories to the paths the tent check probes for writing.\n",
-      "status": "running · Describe",
+      "status": "landing · Finalize",
       "created": "2026-12-14T11:35:44Z",
       "revised": "2026-12-14T18:26:29Z",
       "released": "2026-12-14T18:26:31Z",
@@ -223,30 +223,6 @@
       "created": "2026-12-14T16:31:08Z",
       "revised": "2026-12-14T16:31:57Z",
       "released": "2026-12-14T16:31:58Z",
-      "profile": "light"
-    },
-    {
-      "id": 2852,
-      "handle": "T3",
-      "slug": "farm-git-off-tenter-freeze",
-      "title": "Keep the farm server's git off tenter's freeze verb",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "farm",
-        "gate",
-        "git"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "Since lym serves the farm, its git runs through lym tenter freeze when a tenter start is registered, and the stray-file check skips silently",
-      "body": "## Seen\n\nhub-view-actions' Finalize gate failed `TestFarmWorktreeFlowsOnOneLiveFarm/MatchesLocalAndSeesTheWorktree` (`internal/gatecli`) three times on neve, 19:26Z to 19:31Z on 2026-12-14, then passed on the unchanged branch at 19:33Z; on septim it passed.\nThe fixer's suspected cause, not confirmed:\nsince ea21839df the farm server is lym itself, so `internal/gitexec` (`freeze.go`) runs its git through `lym tenter freeze` whenever a tenter start is registered under `$XDG_RUNTIME_DIR/tenter`.\nInside the farm server's namespaces that seems to fail, and `gaterun.UntrackedFiles` (`internal/gaterun/strayfiles.go`) then logs at Info only and skips the stray-file check.\n\n## Idea\n\nConfirm the cause first.\nThen keep a farm server's git off the freeze verb, and make a failed untracked-files listing in a gate run fail or warn visibly rather than skip at Info.\n",
-      "status": "done",
-      "created": "2026-12-14T19:34:42Z",
-      "revised": "2026-12-14T19:35:09Z",
-      "released": "2026-12-14T19:35:10Z",
       "profile": "light"
     },
     {
