@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T11:45:13Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T11:45:14Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T2 prreview-fixture-own-branch
+## prreview-fixture-own-branch
 
+- 12-15 11:45 landing by ly:DOBBY: prreview-fixture-own-branch: landed as 8fe8e7048a4e
 - 12-15 11:45 board-write by operator: removed T2 prreview-fixture-own-branch
 - 12-15 11:34 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8322 to ly:prreview-fixture-own-branch:darn, because the orch answered the forward of the question
 - 12-15 11:34 settle by ly:orch: decision add: No bug fixed: the test's fixture moves to PR #6, because PR #2's branch belonged to a lyt run, so cancelling that run broke an unrelated ly gate; a branch no run slug can take does not.
