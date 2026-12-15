@@ -1,0 +1,199 @@
+{
+  "sketch": "lym-peer-mesh",
+  "shape": "project",
+  "project": {"slug": "peer-machines", "title": "Approved lym machines run each other's gate tier runs", "type": "feature"},
+  "board_checked": [
+    {"slug": "area-trial-lyt", "revised": "2026-12-15T11:07:42Z"},
+    {"slug": "closed-area", "revised": "2026-12-14T13:58:08Z"},
+    {"slug": "creel-inject-external-no-stamp", "revised": "2026-12-15T14:47:59Z"},
+    {"slug": "darn-live-session-read-dead", "revised": "2026-12-15T14:48:03Z"},
+    {"slug": "tent-drop-bolt-git-grants", "revised": "2026-12-15T07:15:43Z"},
+    {"slug": "tent-login-outside-session", "revised": "2026-12-15T13:31:08Z"}
+  ],
+  "parts": [
+    {
+      "slug": "peer-link-core",
+      "title": "Peers approved on both sides: the peer record, offer tokens, hub peer lists and the server's per-peer policy",
+      "type": "feature",
+      "labels": ["farm", "gate", "cwd", "process"],
+      "recipe": "arras",
+      "profile": "solid",
+      "decisions": ["D1", "D2", "D3", "D4"],
+      "packages": [
+        {"path": "internal/peerengine", "size": 1300},
+        {"path": "internal/peercli", "size": 600},
+        {"path": "internal/lymdirs", "size": 60},
+        {"path": "cmd/lym", "size": 40},
+        {"path": "internal/shellguard", "size": 60},
+        {"path": "internal/gateslot", "size": 150},
+        {"path": "internal/farmwire", "size": 120},
+        {"path": "internal/farmserve", "size": 700},
+        {"path": "internal/gatecli", "size": 550},
+        {"path": "internal/farmcore", "size": 100},
+        {"path": "internal/testkit/farmkit", "size": 100},
+        {"path": "internal/farmlisten", "size": 80}
+      ],
+      "contract": {
+        "takes": "The decision record's D1 to D4. D1: every clause except the forced-command line `revoke` removes on a sender and the forced command that refuses a revoked peer, which peer-ssh-entry-link builds; `revoke` on a farm-user machine still says the key stays until the peer setup script reruns. D3: every clause; the down cause names the peer setup script, which peer-ssh-entry-link builds. D4: every clause except the policy directory the peer setup script makes, which peer-ssh-entry-link builds; `lym peer serve on --own-user` records the mode here and peer-own-user-runner starts the server on it.",
+        "delivers": "The `lym peer` cobra subtree with `offer`, `approve` (with `--offer`, `--hubs`, `--slots`), `revoke`, `list` and `serve on|off` (`--own-user` recorded), refused inside a tent and under `LYM_STRAND_NAME` with the way forward, and denied to agents by the shell guard. The machine-wide peer record under the user state dir with per-hub loopback ports pinned from a `lymdirs` range, per-peer SSH keys in the credential dir, and the offer token checked against `lymrelease.Trusted`. D4's policy file, rewritten by every verb that changes it and reread by the server at every lease; per-peer hub origins and slot caps in the scheduler; a refusal cause in the queue report, apart from the slot count and `Hold`, which the listener mirrors with the time it was first reported. Pairings name the peer and the hub's origin; the server drops a pairing an earlier build stored at every start. The new `gate.farm.peers` key with a machine override; `gate.farm.ssh` matched to the D1 entry by user, host and port; the one-farm pairing rule in `internal/gatecli/farmmachine.go` removed; the farm down causes D3 names.",
+        "exports": "`lym peer` subtree, called by the operator from a shell; the peer record and policy file writers in `internal/peerengine`, called by the `lym peer` verbs here; the policy file reader, called by `internal/farmserve` at every lease here; `gate.farm.peers`, read by `internal/gatecli` farm routing here; the queue report's refusal cause field, written by `internal/farmserve` and mirrored by `internal/farmlisten` here, read by placement in peer-placement-keep-off."
+      },
+      "depends_on": [],
+      "open_risks": [],
+      "criteria": [
+        "D1, D3, D4: a tier1 test through `internal/testkit/farmkit` pins that a run reaches a server only when the hub's switch is on and lists the peer, the sender's record approves it and the server's policy accepts that peer for that hub;\neach missing approval, a revoke among them, keeps the run off the peer, a peer over its slot cap or with serving off takes no new lease while a running one finishes,\nand a hub paired through `gate.farm.ssh` runs here until both machines approve each other, then on the farm whose D1 entry's SSH destination equals `gate.farm.ssh`,\nand here again after a revoke on either side; a `gate.farm.ssh` that no approved entry or several match, by user, host and port, keeps the run here with `gate.farm.peers` named as the way forward while that key is unset,\na pairing an earlier build stored is dropped at start, and a missing policy file approves no peer.",
+        "D2: a tier0 test pins that an offer token round-trips into the approving machine's record and that a token trusting another release key is refused."
+      ],
+      "pattern_changes": [],
+      "expected_cost_usd": 45.4,
+      "cost_line": "arras solid cell, 10 runs: $8.90 fixed and $0.95 per 100 lines, about 14 h; 3,860 changed lines; crosses the farm boundary: it changes which peer and hub the farm server accepts; not four darns: the D1, D3 and D4 criterion is one test over the peer record, the policy file and the pairing's peer and origin fields, which the verbs, the server and the sender share, so no cut of it lands observable alone and one plan fixes those shapes; from this part's landing until peer-ssh-entry-link lands, a hub paired with today's farm runs on its own machine, as D3 states, since the peer setup script lands there"
+    },
+    {
+      "slug": "peer-own-user-runner",
+      "title": "Own-user farm server: subordinate ids, a home mask and per-peer directories",
+      "type": "feature",
+      "labels": ["farm", "cwd"],
+      "recipe": "darn",
+      "profile": "light",
+      "decisions": ["D6"],
+      "packages": [
+        {"path": "internal/farmserve", "size": 1650},
+        {"path": "internal/lymdirs", "size": 60},
+        {"path": "internal/machinecli", "size": 120},
+        {"path": "cmd/lym", "size": 50}
+      ],
+      "contract": {
+        "takes": "The decision record's D6 whole, and the `--own-user` serving mode peer-link-core records in the peer record. The server's outbound SSH sessions to its senders are peer-ssh-entry-link's.",
+        "delivers": "Per-peer pairings, run trees and stores under the install directory and the RAM root in both modes, a runner mounting only its own run's tree and its own peer's stores, and removal at start of the directory of each peer the D1 record no longer approves. Own-user mode: the server started by `lym machine start` while serving is on in own-user mode, in its own user namespace mapped through `newuidmap` and `newgidmap`, a tmpfs over `/srv` holding the RAM root, the install directory and toolchain parent under the user state dir bind-mounted at `lymdirs` paths, runners as subordinate ids with the serving user's home masked; the own-user start probe refusing with D6's named checks; releases installed through `lymrelease.Install` under `lymdirs.ReleaseInstallLockName`, a restart once runs drain, a Hello that takes releases and a refused Update frame.",
+        "exports": "the `lymdirs` own-user names, read by `internal/farmserve` here; the own-user start mode of `lym farm serve`, called by `lym machine start` in `internal/machinecli` here."
+      },
+      "depends_on": ["peer-link-core"],
+      "open_risks": [
+        "D6 rests on OSL46 allowing unprivileged user namespaces, which cannot be checked from Neve; the start probe refuses own-user mode where they are off, and OSL46 then serves no peer.",
+        "D6 also rests on OSL46 giving the operator subordinate id ranges and the uidmap package, which cannot be checked from Neve either; adding either is a root step."
+      ],
+      "criteria": [
+        "D6: a tier1 test pins that a run in own-user mode cannot read a file under the serving user's home, nor an operator's file of mode 0600 outside it,\nand that the start probe refuses own-user mode without unprivileged user namespaces or without a subordinate range."
+      ],
+      "pattern_changes": [],
+      "expected_cost_usd": 15.5,
+      "cost_line": "darn light cell with a stored record, 14 runs: $8.24 fixed and $0.38 per 100 lines, about 1.6 h; 1,880 changed lines; its own part since merging it into peer-link-core or peer-ssh-entry-link would pass the 4,000-line arras cut, and it runs between them because peer-ssh-entry-link's own-user runner needs this confinement and both edit internal/farmserve"
+    },
+    {
+      "slug": "peer-ssh-entry-link",
+      "title": "Peer logins over SSH: lym farm entry, the peer setup script, the lym peer link relay and one listener connection per peer",
+      "type": "feature",
+      "labels": ["farm", "gate", "testkit", "pattern"],
+      "recipe": "arras",
+      "profile": "solid",
+      "decisions": ["D5"],
+      "packages": [
+        {"path": "internal/farmserve", "size": 1200},
+        {"path": "cmd/lym", "size": 80},
+        {"path": "internal/peerengine", "size": 550},
+        {"path": "internal/peercli", "size": 450},
+        {"path": "internal/gatecli", "size": 450},
+        {"path": "internal/farmlisten", "size": 900},
+        {"path": "internal/testkit/farmkit", "size": 150},
+        {"path": "internal/farmwire", "size": 50},
+        {"path": "pattern", "size": 30}
+      ],
+      "contract": {
+        "takes": "The decision record's D5 whole, except the step of the peer setup script that makes D8's status directory, which peer-watch-release-docs adds; D1's forced-command line removed by `revoke` on a sender and the forced command refusing a revoked peer; D4's policy directory, made by the peer setup script. It builds on peer-link-core's peer record and policy file and peer-own-user-runner's own-user server.",
+        "delivers": "`lym farm entry <peer>` serving `forward`, `port <origin>`, `start` and `packages <name>…` from `SSH_ORIGINAL_COMMAND` and refusing any other command with D5's way forward; the serving machine's peer setup script rendered from the D1 record, owning the farm user's `authorized_keys` with `restrict`, the forced command and `permitlisten` lines, the sshd drop-in with `AllowTcpForwarding remote`, the policy directory and the farm install's `lym`; the sender's start, forward and package-probe paths sending command words, the forward argument as `-R <port>:<listener host>:<listener port>`, the `port` ask before each forward, and the sender's farm setup script without sshd or `authorized_keys` steps. The own-user runner's outbound SSH sessions, one per hub the `hubs` command lists, with doubling backoff and a refresh at least once a minute; `lym peer link <peer>` relaying stdio to the hub's listener after the pairing preamble, with D5's refusals; `approve` writing the relay's line only for an own-user offer and `revoke` removing it. The listener holding one connection per live peer, judging each peer's forward. The `PATTERN-gate-farm` change.",
+        "exports": "`lym farm entry`, called by sshd through the forced command the peer setup script writes here; `lym peer link`, called by sshd through the forced command `approve` writes here; the peer setup script renderer, called by `lym peer approve` and `revoke` here; the command-word senders, called by `internal/gatecli` start, forward and probe paths here; the own-user outbound link, called by the own-user server peer-own-user-runner starts."
+      },
+      "depends_on": ["peer-own-user-runner"],
+      "open_risks": [
+        "D5 reads the operator's link ruling as covering the sender role, and makes an own-user runner that takes no inbound connection dial its senders over its own outbound SSH session.\nThe ruling names the reverse forward of `gate.farm.transport: ssh`, which fits a sender; for the parent: does OSL46 serving over its own outbound session to each sender meet the ruling?"
+      ],
+      "criteria": [
+        "D5: a tier1 farmkit test pins that an own-user runner reaching the sender over the `lym peer link` relay takes and finishes a run, that the relay refuses a hub that does not name that peer,\nand that a revoke on the sender removes the relay's line from its `authorized_keys`.\nIt also pins that a farm-user run takes and finishes a run through `lym farm entry`, driven with `SSH_ORIGINAL_COMMAND` set for `start` and `packages` over the direct transport,\nthat `forward` prints the listener's ready line and holds while stdin stays open, and that the entry refuses any other command;\n`internal/testkit/farmkit` holds no sshd and no forward, so the reverse forward and sshd's denial of a pty, a local forward or an unpinned remote forward rest on D5's sshd(8) citation."
+      ],
+      "pattern_changes": ["PATTERN-gate-farm"],
+      "expected_cost_usd": 45.4,
+      "cost_line": "arras solid cell, 10 runs: $8.90 fixed and $0.95 per 100 lines, about 14 h; 3,860 changed lines; crosses the farm boundary: it adds the forced-command logins to the serving machine and the relay to the sender; not four darns: the D5 criterion is one test over `lym farm entry`, the `lym peer link` relay and the listener's per-peer connections, which share the command words and the relay's pairing preamble that one plan fixes; no edge to tent-drop-bolt-git-grants, which also changes a file under pattern/: it is landing and touches another file there, so the overlap merges by hand"
+    },
+    {
+      "slug": "peer-placement-keep-off",
+      "title": "Placement across connected peers, and keep-off by language row",
+      "type": "feature",
+      "labels": ["farm", "gate", "process"],
+      "recipe": "darn",
+      "profile": "light",
+      "decisions": ["D7"],
+      "packages": [
+        {"path": "internal/farmcore", "size": 650},
+        {"path": "internal/gateslot", "size": 450},
+        {"path": "internal/gatecli", "size": 350},
+        {"path": "internal/peerengine", "size": 120},
+        {"path": "internal/peercli", "size": 120},
+        {"path": "internal/farmserve", "size": 200},
+        {"path": "internal/farmwire", "size": 30},
+        {"path": "internal/shellguard", "size": 30}
+      ],
+      "contract": {
+        "takes": "The decision record's D7 whole, on peer-ssh-entry-link's listener holding one connection per peer and peer-link-core's refusal cause with the time it was first reported.",
+        "delivers": "`auto`, `farm-first` and `farm` over this machine and every connected peer the hub names, ties broken by `gate.farm.peers` order, the next connected peer tried before this machine; `lym peer keep-off <row>|all` and `--remove` writing the D1 record and the policy file, refused like `approve` and denied by the shell guard; the pairing naming the hub's `gate.scoper` row; the server refusing leases and a row-less pairing for a kept-off row, with a Provision down cause and a refusal cause; no local fallback for a kept-off row, a refusal past `RedialGrace` counting as unable to take the run, and the failure cause with its way forward; `RunBar` tiers, `beam.gate_host: local` and a switched-off hub running here; `lym peer list` naming each hub and beam keep-off does not move.",
+        "exports": "placement facts over a list of peers in `internal/farmcore`, read by `internal/gateslot`'s chooser here; `lym peer keep-off`, called by the operator from a shell; the pairing's row field, written by `internal/gatecli` and read by `internal/farmserve` here."
+      },
+      "depends_on": ["peer-ssh-entry-link"],
+      "open_risks": [],
+      "criteria": [
+        "D7: tier0 table rows in `internal/farmcore/` pin placement: peer order on a tie, the next connected peer when the first cannot take a run, no local fallback for a kept-off row,\na barred tier of a kept-off row running here, `beam.gate_host: local` winning, a kept-off row with the switch off running here,\na row the serving machine keeps off keeping a peer's run of that row off it,\nand a kept-off run failing with its way forward when every connected listed peer has reported a refusal cause past `RedialGrace`."
+      ],
+      "pattern_changes": [],
+      "expected_cost_usd": 15.7,
+      "cost_line": "darn light cell with a stored record, 14 runs: $8.24 fixed and $0.38 per 100 lines, about 1.6 h; 1,950 changed lines; its own part since merging it into peer-ssh-entry-link would pass the 4,000-line arras cut, and merging it with peer-watch-release-docs would make one darn past 2,000 lines"
+    },
+    {
+      "slug": "peer-watch-release-docs",
+      "title": "The serving machine's peer runs in lym farm watch and the hub view, releases over every peer link, and the docs",
+      "type": "feature",
+      "labels": ["farm", "cwd", "docs", "heddle"],
+      "recipe": "darn",
+      "profile": "light",
+      "decisions": ["D8", "D9", "D10"],
+      "packages": [
+        {"path": "internal/farmserve", "size": 600},
+        {"path": "cmd/lym", "size": 60},
+        {"path": "internal/hubview", "size": 350},
+        {"path": "internal/peerengine", "size": 70},
+        {"path": "internal/lymdirs", "size": 30},
+        {"path": "internal/farmlisten", "size": 450},
+        {"path": "docs", "size": 350},
+        {"path": "internal/heddleengine", "size": 15}
+      ],
+      "contract": {
+        "takes": "The decision record's D8, D9 and D10 whole, D5's step of the peer setup script that makes D8's status directory, and the work of every earlier part of this project, which `docs/gate-farm.md` describes.",
+        "delivers": "The server's status record of peer runs in a `lymdirs` directory per mode, masked from every runner; `lym farm watch` rendering it at most once a second; the peer setup script making the status directory and, on a farm-only machine, keeping a `lym farm watch` window beside the `lymfarm SSH` window; the hub view's `gate-runs` panel grouping peer runs by sending machine and hub and its farm panel listing the D1 record's peers. Release frames over every peer link in both directions, a peer of another build taking no runs. `docs/gate-farm.md` on peers as D10 lists, and the **peer** and new **farm** lines in `internal/heddleengine/glossary.md` and a **peer** line in `glossary-core.md`.",
+        "exports": "the status record writer, called by `internal/farmserve` at every peer-run change here; its reader, called by `lym farm watch` and `internal/hubview` here; the `lymdirs` status directory names, read by the writer and the peer setup script here."
+      },
+      "depends_on": ["peer-placement-keep-off"],
+      "open_risks": [],
+      "criteria": [
+        "D8: a tier0 test pins that the status record renders as `lym farm watch` rows and as `gate-runs` rows labelled with the sending machine and hub.",
+        "D9: a tier1 test pins that a release offered over a peer link in the direction away from the deploying machine installs on the receiver.",
+        "D10: Review: `docs/gate-farm.md` describes approval on both sides, the offer, `gate.farm.peers`, the serving limits, the forced-command logins and the peer setup script,\nthe runner-dials link, own-user mode and its subordinate ids, keep-off and `lym farm watch`.",
+        "D10: Review: `internal/heddleengine/glossary.md` holds the **peer** line and the new **farm** line, and `internal/heddleengine/glossary-core.md` a **peer** line."
+      ],
+      "pattern_changes": [],
+      "expected_cost_usd": 15.5,
+      "cost_line": "darn light cell with a stored record, 14 runs: $8.24 fixed and $0.38 per 100 lines, about 1.6 h; 1,925 changed lines; the last code part, so it carries the docs on the whole split; its own part since merging it with peer-placement-keep-off would make one darn past 2,000 lines, and both edit internal/farmserve, so it runs after that part"
+    }
+  ],
+  "parts_reason": "Cut by size. peer-placement-keep-off (1,950 lines) and peer-watch-release-docs (1,925 lines) cannot merge into peer-ssh-entry-link (3,860 lines) without passing the 4,000-line arras cut, nor into each other without one darn past 2,000 lines; merged, they would be one arras part, priced in next_best. peer-own-user-runner (1,880 lines) cannot merge into either arras part for the same 4,000-line cut.",
+  "cost": {
+    "expected_usd": 137.5,
+    "line": "5 runs, one per part: each arras solid run pays $8.90 fixed and about 14 h whatever its size, and each darn light run with a stored record $8.24 fixed and about 1.6 h, from `lym report cost` and `lym report timing`; the five run in one chain, about 33 h end to end, since every part edits internal/farmserve",
+    "next_best": {
+      "split": "four parts: peer-link-core, peer-own-user-runner, peer-ssh-entry-link, and peer-placement-keep-off with peer-watch-release-docs merged into one arras solid part of 3,875 lines",
+      "expected_usd": 151.5,
+      "line": "the merged part runs on the arras solid cell, 10 runs, at $45.2 against $31.2 for the two darns, and adds about 12 h to the chain; no other cut with fewer parts keeps each arras part under 4,000 lines"
+    },
+    "cells": [
+      {"recipe": "arras", "profile": "solid", "stored_record": true},
+      {"recipe": "darn", "profile": "light", "stored_record": true}
+    ]
+  }
+}
