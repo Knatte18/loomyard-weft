@@ -1,0 +1,16 @@
+{
+  "slug": "harness-cost-bench",
+  "handle": "T7",
+  "title": "Compare a darn light run with one plain Claude session on the same two tasks",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "90a3bca41b12ba45783d83a2ce69451a16804af9",
+  "landing_time": "2026-12-14T20:23:25Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
