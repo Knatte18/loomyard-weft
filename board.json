@@ -414,21 +414,24 @@
     },
     {
       "id": 2889,
-      "handle": "B3",
+      "handle": "T4",
       "slug": "reed-attach-help-boots",
       "title": "lym reed attach --help boots the session instead of printing help",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "bug",
         "reed"
       ],
       "issues": [],
+      "recipe": "darn",
       "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\n`lym reed attach --help` boots the hub's reed session and execs `tmux attach` instead of printing help\n(lyt sandbox trial `area-trial-lyt`, report `docs/research/area-trial-lyt.md`).\n\n## Idea\n\n`--help` on `lym reed attach` prints the verb's help and starts nothing, as on every other verb.\n",
+      "status": "draft",
       "created": "2026-12-15T17:27:31Z",
-      "revised": "2026-12-15T17:27:31Z"
+      "revised": "2026-12-15T17:27:58Z",
+      "profile": "light"
     }
   ],
   "prime_owner": "neve",
