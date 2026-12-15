@@ -1,6 +1,6 @@
 # Decide on Parent-Align for arras and tapestry after the study
 
-`parent-align-worth-decisions` · Note · feature
+`parent-align-worth-decisions` · Task · feature · draft
 
 The study `docs/research/parent-align-worth.md` read 21 landed arras runs, 34 tapestry runs and 1042 darn runs for what the Parent-Align row catches and costs.
 
