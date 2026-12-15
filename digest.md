@@ -3,8 +3,9 @@
 The important events of the 24 hours up to 2026-12-15T17:50:04Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T11 lint-pattern-headroom-merge-base
+## lint-pattern-headroom-merge-base
 
+- 12-15 17:50 run-start by ly:DOBBY: started the run's first pass
 - 12-15 17:50 board-write by ly:orch: changed T11 lint-pattern-headroom-merge-base: released, status draft → none
 - 12-15 17:48 board-write by ly:triage: changed T11 lint-pattern-headroom-merge-base: handle B2 → T11, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage 2026-12-15: single-note group for lint-pattern-headroom-merge-base, made a draft darn task by the create-write rule.
 
