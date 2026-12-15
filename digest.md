@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T16:31:09Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T16:31:22Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## tent-login-outside-session
+
+- 12-15 16:31 landing by ly:DOBBY: tent-login-outside-session: landed as 69ac601cd315
+- 12-15 15:31 run-start by ly:DOBBY: started the run's first pass
+- 12-15 13:31 board-write by ly:orch: changed T1 tent-login-outside-session: released, status draft → none
+- 12-15 13:31 board-write by ly:orch: changed T1 tent-login-outside-session: profile none → solid, recipe none → darn
+- 12-15 13:31 board-write by ly:orch: changed T1 tent-login-outside-session: handle E2 → T1, kind note → task, status none → draft
+- 12-15 13:17 board-write by ly:orch: created E2 tent-login-outside-session (note)
 
 ## tent-login-replaced-death-retire
 
@@ -179,14 +188,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 07:15 board-write by ly:orch: changed T11 tent-drop-bolt-git-grants: profile none → light, recipe none → darn
 - 12-15 07:15 board-write by ly:orch: changed T11 tent-drop-bolt-git-grants: handle E3 → T11, kind note → task, status none → draft
 - 12-15 07:11 board-write by ly:orch: created E3 tent-drop-bolt-git-grants (note)
-
-## tent-login-outside-session
-
-- 12-15 15:31 run-start by ly:DOBBY: started the run's first pass
-- 12-15 13:31 board-write by ly:orch: changed T1 tent-login-outside-session: released, status draft → none
-- 12-15 13:31 board-write by ly:orch: changed T1 tent-login-outside-session: profile none → solid, recipe none → darn
-- 12-15 13:31 board-write by ly:orch: changed T1 tent-login-outside-session: handle E2 → T1, kind note → task, status none → draft
-- 12-15 13:17 board-write by ly:orch: created E2 tent-login-outside-session (note)
 
 ## T5 darn-live-session-read-dead
 
@@ -501,7 +502,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 07:04 run-start by ly:DOBBY: started the run's first pass
 - 12-14 16:31 board-write by ly:orch: changed T5 dev-lym-static-farm: released, status draft → none
 - 12-14 16:31 board-write by ly:orch: changed T5 dev-lym-static-farm: depends_on
-- 12-14 16:31 board-write by ly:triage: changed T5 dev-lym-static-farm: handle B1 → T5, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage of B1: a single bug note in tools/deploy, made a draft darn task with profile light
 
 ## tenting-na-without-landlock
 
