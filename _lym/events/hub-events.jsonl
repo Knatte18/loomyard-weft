@@ -7714,3 +7714,4 @@
 {"time":"2026-12-15T16:46:05.735210839Z","id":"a102533a1e13ba75","machine":"neve","actor":"ly:orch","handle":"F1","slug":"review-branch-own-session","kind":"board-write","what":"created F1 review-branch-own-session (note)","why":""}
 {"time":"2026-12-15T16:46:49.300200695Z","id":"cfcc80dcd4ff980f","machine":"neve","actor":"ly:AUTONOMY","kind":"settle","what":"mailed ly:orch the report item with its info instruction","why":"the info verdict of the item's row","class":"lym-settle"}
 {"time":"2026-12-15T16:46:49.429574604Z","id":"c1872eadaa7acc99","machine":"neve","actor":"ly:DOBBY","kind":"report-flush","what":"reported 3 batched events to the orch: 4e4f3440dca0fb8a, 30e6bf7e5d77b7a4, b6a4583ba382963a","why":""}
+{"time":"2026-12-15T16:48:49.826781053Z","id":"250411cca631dc66","machine":"neve","actor":"operator","handle":"T13","slug":"root-beam-no-console-window","kind":"board-write","what":"removed T13 root-beam-no-console-window","why":""}
