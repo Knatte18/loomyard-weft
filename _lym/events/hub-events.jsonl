@@ -7477,3 +7477,4 @@
 {"time":"2026-12-15T11:07:46.435915163Z","id":"56ceda0b2f78fb74","machine":"neve","actor":"ly:DOBBY","slug":"area-trial-lyt","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-15T11:07:48.513829646Z","id":"bfe45bc50602dbf2","machine":"neve","actor":"ly:orch","handle":"T3","slug":"area-trial-lyt","kind":"board-write","what":"changed T3 area-trial-lyt: released","why":""}
 {"time":"2026-12-15T11:09:42.692844528Z","id":"b6b754567c46a7ad","machine":"neve","actor":"ly:orch","handle":"T4","slug":"shipped-research-and-hub-rules","kind":"board-write","what":"created T4 shipped-research-and-hub-rules (task)","why":""}
+{"time":"2026-12-15T11:09:45.715092522Z","id":"ff71db1caf954408","machine":"neve","actor":"ly:orch","handle":"T4","slug":"shipped-research-and-hub-rules","kind":"board-write","what":"changed T4 shipped-research-and-hub-rules: released, status draft → none","why":""}
