@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T08:12:05Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T08:12:29Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## hub-view-board-cost
 
+- 12-15 08:12 settle by ly:orch: decision add: Card 6's gate drops the package it deletes, because No source change can clear a test call on a package the card is meant to delete; the remaining packages' tiers, vet and guard passed.
 - 12-15 08:12 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-15 07:20 board-write by operator: replaced the decision record of T18 hub-view-board-cost
 - 12-15 07:20 settle by ly:orch: decision add: internal/hubboard holds a hub's board-config wiring, because boardcli imports viewcli for lym board open, so the wiring both need cannot live in either without an import cycle; a small shared package is the narrowest home.
