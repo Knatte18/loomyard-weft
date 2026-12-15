@@ -1,6 +1,6 @@
 # Keep the farm server's git off tenter's freeze verb
 
-`farm-git-off-tenter-freeze` · Task · bug, farm, gate, git
+`farm-git-off-tenter-freeze` · Task · bug, farm, gate, git · starting · Worktree-Create
 
 Depends on: [`dev-lym-static-farm`](design-dev-lym-static-farm.md)
 
