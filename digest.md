@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T14:23:00Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T14:23:11Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T2 farm-pair-finds-machine-dest
+
+- 12-15 14:23 board-write by ly:orch: changed T2 farm-pair-finds-machine-dest: released, status draft → none
+- 12-15 14:22 board-write by ly:triage: changed T2 farm-pair-finds-machine-dest: handle B1 → T2, kind note → task, profile none → light, recipe none → darn, status none → draft, because B1 farm-pair-finds-machine-dest: group of one note, made a draft darn task by the create-write rule.
+- 12-15 14:22 board-write by ly:orch: created B1 farm-pair-finds-machine-dest (note)
 
 ## area-trial-lyt
 
@@ -41,11 +47,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 11:07 board-write by ly:orch: changed T3 area-trial-lyt: handle R2 → T3, kind note → task, status none → draft
 - 12-15 11:07 board-write by ly:orch: changed R2 area-trial-lyt: body
 - 12-15 10:52 board-write by ly:orch: changed R2 area-trial-lyt: body
-
-## T2 farm-pair-finds-machine-dest
-
-- 12-15 14:22 board-write by ly:triage: changed T2 farm-pair-finds-machine-dest: handle B1 → T2, kind note → task, profile none → light, recipe none → darn, status none → draft, because B1 farm-pair-finds-machine-dest: group of one note, made a draft darn task by the create-write rule.
-- 12-15 14:22 board-write by ly:orch: created B1 farm-pair-finds-machine-dest (note)
 
 ## F4 lym-peer-mesh
 
@@ -606,10 +607,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 14:43 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-14 14:43 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-14 14:23 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8085 to ly:farm-tier1-cmd-lym-oom:fixer, because the orch answered the forward of the question
-- 12-14 14:23 settle by ly:AUTONOMY: handed question #8085 on to ly:orch, because the answerer escalated: The records do not answer this. The decision record covers the C# fixture compile (the "No test seam" entry and the two arbiter rulings on finding F1) and says nothing about a failing landing gate, TestSmokeTentedGitReachesTheHostThroughTheShim or brokerKeepWarmCap. Its Constraints, Open risks and Acceptance criteria sections are empty, and the board entry is silent too. Choosing between (a) raising the cap with a Loosened-Check trailer, (b) landing over a red gate and filing a follow-up, and (c) tracing the daemon-side broker-git path is a choice the record leaves open. (a) and (c) would widen the run's scope, and judging (b) needs a view across runs (whether the failure is known or also hits the merge base and other runs). The fixer recommends (b). Its claim that the test fails on the merge base the same way is not shown in the question, which reports only that the branch and main since d9c0253a0 do not touch the code involved, so check it before relying on it.
-- 12-14 14:23 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-14 14:23 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-14 14:23 settle by ly:AUTONOMY: batched the held-turn notice #8086 of ly:farm-tier1-cmd-lym-oom:fixer, because an answerer works on its question #8085
 
 ## creel-smoke-load-timeouts
 
