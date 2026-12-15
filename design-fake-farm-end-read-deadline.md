@@ -1,6 +1,6 @@
 # Fake farm end reads have no deadline; a hung row costs the 20 minute test timeout
 
-`fake-farm-end-read-deadline` · Task · bug, farm, testkit, gate · draft
+`fake-farm-end-read-deadline` · Task · bug, farm, testkit, gate
 
 Depends on: [`peer-ssh-entry-link`](design-peer-ssh-entry-link.md)
 
