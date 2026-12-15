@@ -1,7 +1,18 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T09:33:43Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T09:33:51Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## board-render-commits-at-write
+
+- 12-15 09:33 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling F1: keep the pusher's commitDirty. Board writes now commit their own renders under the write lock and the Bolt pull commits leftovers, which meets the entry's goal; heddle, stencil seed and hub reconcile write Bolt files outside the board write section and start the pusher to commit them, so dropping commitDirty would leave exactly the uncommitted files the operator's line forbids. F2-F4 fixed in round 1; no BLOCKING finding, live gate not red.
+- 12-15 09:10 run-start by ly:DOBBY: started the run's first pass
+- 12-15 09:10 run-start by ly:DOBBY: started the run's first pass
+- 12-15 09:09 run-start by ly:DOBBY: started the run's first pass
+- 12-15 07:13 board-write by ly:orch: changed T7 board-render-commits-at-write: released, status draft → none
+- 12-15 07:13 board-write by ly:orch: changed T7 board-render-commits-at-write: depends_on
+- 12-15 07:12 board-write by ly:triage: changed T7 board-render-commits-at-write: handle B5 → T7, kind note → task, profile none → light, recipe none → darn, status none → draft, because B5 alone in its group, no depends_on: group of one, made a draft darn task with profile light.
+- 12-15 07:11 board-write by ly:orch: created B5 board-render-commits-at-write (note)
 
 ## tent-login-refresh-kills-start
 
@@ -73,16 +84,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 19:59 board-write by ly:orch: changed T4 raddle-arras-only-when-needed: body, title
 - 12-14 19:58 board-write by ly:triage: changed T4 raddle-arras-only-when-needed: handle E2 → T4, kind note → task, labels, profile none → light, recipe none → darn, status none → draft, because Triage of E2: a group of one note becomes a draft darn task with profile light; profiles label added since the arras default profile changes.
 - 12-14 19:58 board-write by ly:orch: created E2 raddle-arras-only-when-needed (note)
-
-## board-render-commits-at-write
-
-- 12-15 09:10 run-start by ly:DOBBY: started the run's first pass
-- 12-15 09:10 run-start by ly:DOBBY: started the run's first pass
-- 12-15 09:09 run-start by ly:DOBBY: started the run's first pass
-- 12-15 07:13 board-write by ly:orch: changed T7 board-render-commits-at-write: released, status draft → none
-- 12-15 07:13 board-write by ly:orch: changed T7 board-render-commits-at-write: depends_on
-- 12-15 07:12 board-write by ly:triage: changed T7 board-render-commits-at-write: handle B5 → T7, kind note → task, profile none → light, recipe none → darn, status none → draft, because B5 alone in its group, no depends_on: group of one, made a draft darn task with profile light.
-- 12-15 07:11 board-write by ly:orch: created B5 board-render-commits-at-write (note)
 
 ## hub-view-board-cost
 
