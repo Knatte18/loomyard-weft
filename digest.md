@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T14:10:29Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T14:11:03Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## area-trial-lyt
 
+- 12-15 14:11 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8368 to ly:area-trial-lyt:darn, because the orch answered the forward of the question
 - 12-15 14:10 settle by ly:AUTONOMY: handed question #8368 on to ly:orch, because the answerer escalated: The question asks the operator to run two `lym tenter approve` steps and asks whether they are already done. The entry's Plan says "A step only the operator can take, such as `lym tenter approve`, goes to the parent orch by creel, and the writer waits for it." The entry and record neither say these approvals are done nor give a way to confirm it. Whether lyt's `_bolt/_tenter` and its `tenter-git` directory are approved is state outside this run's records, so it needs a view across runs and the operator. Cap counting: the Plan says "Cap: at most six `lyt` tasks in all", which fits counting the three filed tasks. The record does not say whether in-flight tasks count, so the answerer will not settle it; the orch can confirm. Cases that hold: the answer needs a view across runs and operator state, and the cap reading is in doubt.
 - 12-15 14:10 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-15 14:10 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
@@ -596,7 +597,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 14:22 settle by ly:AUTONOMY: started an answerer for question #8085 from ly:farm-tier1-cmd-lym-oom:fixer, because the answerer-start row gives lym the start at the run's level
 - 12-14 14:11 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-14 14:11 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
-- 12-14 14:10 settle by arbiter: circling continue: Code-Bouncer round 2, its segment's extra round past the hard cap granted, because Arbiter grants the segment's extra round: round 2's review (15:06) predates fixer commit 08b36acaa (15:08), which adds the Root-Cause trailer ruling arbiter-r1-4d1253 asks for, so F1 looks one review round short of closing. Ruling on F1: 08b36acaa's trailer meets arbiter-r1-4d1253; its wording, lym.test plus the Go link process as about 3.7 GB of the 4168-4209 MB tree that passed 4096 MB, is the correct reading of the ruling, since the two figures sum to 3678-3714 MB and do not pass 4096 MB by themselves; no further fixer work on F1.
 
 ## creel-smoke-load-timeouts
 
@@ -609,9 +609,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 14:35 settle by ly:AUTONOMY: started an answerer for question #8094 from ly:creel-smoke-load-timeouts:darn, because the answerer-start row gives lym the start at the run's level
 - 12-14 14:32 run-start by ly:DOBBY: started the run's first pass
 - 12-14 14:23 board-write by ly:orch: changed T20 creel-smoke-load-timeouts: body
-- 12-14 14:11 board-write by ly:orch: changed T20 creel-smoke-load-timeouts: released, status draft → none
-- 12-14 14:11 board-write by ly:orch: changed T20 creel-smoke-load-timeouts: depends_on
-- 12-14 14:10 board-write by ly:triage: changed T20 creel-smoke-load-timeouts: handle B1 → T20, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: B1 creel-smoke-load-timeouts is a single-note group (bug, creel smoke tests), made a draft darn task with profile light; no dependency set, not released
 
 ## kwinplace-log-placed-outcome
 
@@ -730,6 +727,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 14:36 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 - 12-14 14:33 board-write by operator: changed R2 area-trial-lyt: depends_on; changed T20 creel-smoke-load-timeouts: depends_on; removed T4 tent-mail-to-own-orch
 - 12-14 14:19 board-write by operator: changed T14 dependency-await-board-lock: depends_on; removed T9 dobby-recurring-tasks
-- 12-14 14:10 settle by ly:triage: the triage agent settled its line: tasks made: `creel-smoke-load-timeouts` (`creel-smoke-load-timeouts`); notes skipped: none; notes waiting: none; notes gone: none, because B1 creel-smoke-load-timeouts is a single bug note on the creel smoke tests, so it became a draft darn task of its own with profile light, with no dependency set and nothing released.
-- 12-14 14:10 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 
