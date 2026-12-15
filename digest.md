@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T09:34:05Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T09:42:52Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## farm-pair-per-machine
+
+- 12-15 09:42 run-start by ly:DOBBY: started the run's first pass
+- 12-15 07:16 board-write by ly:orch: changed T12 farm-pair-per-machine: released, status draft → none
+- 12-15 07:16 board-write by ly:orch: changed T12 farm-pair-per-machine: profile none → light, recipe none → darn
+- 12-15 07:16 board-write by ly:orch: changed T12 farm-pair-per-machine: depends_on, handle F1 → T12, kind note → task, status none → draft
+- 12-15 07:15 board-write by ly:orch: created F1 farm-pair-per-machine (note)
 
 ## board-render-commits-at-write
 
@@ -211,13 +219,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 16:31 board-write by ly:orch: changed T5 dev-lym-static-farm: depends_on
 - 12-14 16:31 board-write by ly:triage: changed T5 dev-lym-static-farm: handle B1 → T5, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage of B1: a single bug note in tools/deploy, made a draft darn task with profile light
 - 12-14 16:31 board-write by ly:orch: created B1 dev-lym-static-farm (note)
-
-## T12 farm-pair-per-machine
-
-- 12-15 07:16 board-write by ly:orch: changed T12 farm-pair-per-machine: released, status draft → none
-- 12-15 07:16 board-write by ly:orch: changed T12 farm-pair-per-machine: profile none → light, recipe none → darn
-- 12-15 07:16 board-write by ly:orch: changed T12 farm-pair-per-machine: depends_on, handle F1 → T12, kind note → task, status none → draft
-- 12-15 07:15 board-write by ly:orch: created F1 farm-pair-per-machine (note)
 
 ## T11 tent-drop-bolt-git-grants
 
@@ -488,7 +489,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 11:06 board-write by ly:orch: changed F4 lym-peer-mesh: body
 - 12-14 11:05 board-write by ly:orch: changed F4 lym-peer-mesh: body
 - 12-14 11:04 board-write by ly:orch: changed F4 lym-peer-mesh: body
-- 12-14 09:36 board-write by ly:orch: created F4 lym-peer-mesh (note)
 
 ## scoping-whole-tree-tier2
 
@@ -695,9 +695,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 11:30 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-14 11:29 settle by ly:AUTONOMY: started an answerer for question #7986 from ly:fabric-pull-spins-after-rev-list:darn, because the answerer-start row gives lym the start at the run's level
 - 12-14 11:25 run-start by ly:DOBBY: started the run's first pass
-- 12-14 09:37 board-write by ly:orch: changed T1 fabric-pull-spins-after-rev-list: released, status draft → none
-- 12-14 09:37 board-write by ly:orch: changed T1 fabric-pull-spins-after-rev-list: profile none → solid, recipe none → darn
-- 12-14 09:37 board-write by ly:orch: changed T1 fabric-pull-spins-after-rev-list: depends_on, handle B1 → T1, kind note → task, status none → draft
 
 ## tent-git-grants-drop
 
