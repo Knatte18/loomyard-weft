@@ -31,11 +31,14 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- | --- |
 | R1 | L | `parked` **Probe a Codex session web call before a Codex web hook**<br>• **Parked**: Codex is disabled; not now (operator, 2026-12-11) | [`codex-web-hook-probe`](design-codex-web-hook-probe.md) |  | 8d<br>7d | codex, claude |
 
-## Bugs (1)
+## Bugs (4)
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | B1 |  | **Hub view: gate panel lists every gate run of every hub for 24 hours** | [`hub-view-gate-list-too-long`](design-hub-view-gate-list-too-long.md) | T18 |  | 0m<br>0m | gate |
+| B2 |  | **Hub view: farm panel says unpaired for a hub whose machine is paired with another hub** | [`hub-view-farm-unpaired-per-hub`](design-hub-view-farm-unpaired-per-hub.md) | T18 |  | 0m<br>0m | farm |
+| B3 |  | **Hub view: an idle prime session counts as an ask in the inbox** | [`hub-view-idle-orch-as-ask`](design-hub-view-idle-orch-as-ask.md) | T18 |  | 0m<br>0m | shuttle |
+| B4 |  | **Hub view: says farm down when only the hub's listener is not running** | [`hub-view-farm-down-listener-idle`](design-hub-view-farm-down-listener-idle.md) | T18 |  | 0m<br>0m | farm |
 
 ## Enhancements (1)
 
