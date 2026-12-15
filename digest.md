@@ -1,19 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T15:35:50Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T15:35:51Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## T6 tenter-pin-v080-tag
-
-- 12-15 15:35 board-write by ly:orch: removed T6 tenter-pin-v080-tag
-- 12-15 15:35 run-start by ly:DOBBY: started the run's first pass
-- 12-15 15:35 board-write by ly:orch: changed T6 tenter-pin-v080-tag: released, status draft → none
-- 12-15 15:35 board-write by ly:orch: changed T6 tenter-pin-v080-tag: handle E2 → T6, kind note → task, status none → draft
-- 12-15 15:35 board-write by ly:orch: changed E2 tenter-pin-v080-tag: body, profile none → speed
-- 12-15 15:07 board-write by ly:orch: created E2 tenter-pin-v080-tag (note)
 
 ## lym-peer-mesh
 
+- 12-15 15:35 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8413 to ly:lym-peer-mesh:raddle, because the orch answered the forward of the question
 - 12-15 15:35 settle by ly:AUTONOMY: handed question #8413 on to ly:orch, because the answerer escalated: The question asks to approve a raddle proposal or name what to change in it. A raddle split's approval is the orch's alone, so the answerer hands it on without reading the records.
 - 12-15 15:35 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-15 15:35 settle by ly:AUTONOMY: started an answerer for question #8413 from ly:lym-peer-mesh:raddle, because the answerer-start row gives lym the start at the run's level
@@ -35,6 +27,15 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 14:33 board-write by ly:orch: changed T4 lym-peer-mesh: handle F4 → T4, kind note → task, status none → draft
 - 12-15 14:12 board-write by ly:orch: changed F4 lym-peer-mesh: body
 - 12-15 14:04 board-write by ly:orch: changed F4 lym-peer-mesh: body
+
+## T6 tenter-pin-v080-tag
+
+- 12-15 15:35 board-write by ly:orch: removed T6 tenter-pin-v080-tag
+- 12-15 15:35 run-start by ly:DOBBY: started the run's first pass
+- 12-15 15:35 board-write by ly:orch: changed T6 tenter-pin-v080-tag: released, status draft → none
+- 12-15 15:35 board-write by ly:orch: changed T6 tenter-pin-v080-tag: handle E2 → T6, kind note → task, status none → draft
+- 12-15 15:35 board-write by ly:orch: changed E2 tenter-pin-v080-tag: body, profile none → speed
+- 12-15 15:07 board-write by ly:orch: created E2 tenter-pin-v080-tag (note)
 
 ## tent-drop-bolt-git-grants
 
