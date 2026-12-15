@@ -1,6 +1,6 @@
 # Ship two rules: a research note runs as a task, and every-hub rules go into shipped lym
 
-`shipped-research-and-hub-rules` · Task · enhancement, heddle, board · running · Preflight
+`shipped-research-and-hub-rules` · Task · enhancement, heddle, board · running · Record-Write
 
 ## Rules (operator, 2026-12-15)
 
