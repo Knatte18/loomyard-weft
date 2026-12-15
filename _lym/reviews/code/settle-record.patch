@@ -1,0 +1,1039 @@
+diff --git a/internal/dobbyengine/doc.go b/internal/dobbyengine/doc.go
+index 63c5530f9..4228ae338 100644
+--- a/internal/dobbyengine/doc.go
++++ b/internal/dobbyengine/doc.go
+@@ -737,7 +737,7 @@
+ //   - Deps.Logins.Renew renews, from the dobby outside every tent, the login whose access token expires first.
+ //     It renews one account per keep, and only one whose token expires within fifteen minutes.
+ //     It renews nothing while sessions start outside tenter, and backs off an account whose renewal keeps failing.
+-//     A waiting run inside a tent cannot renew its session's login, and resumes the session on the token the keep stored.
++//     tenter reads the real login at each request, so a running tented session goes on with the token the keep stored.
+ //   - An account whose login runs out within two days, or ran out, posts one line to the orch through Deps.Notice,
+ //     naming the step that logs it in again.
+ //     State.Logins keeps the login end each notice named, so a restarted dobby posts no account twice;
+diff --git a/internal/dobbyengine/logins.go b/internal/dobbyengine/logins.go
+index 4c6c6153d..3f8ffb9af 100644
+--- a/internal/dobbyengine/logins.go
++++ b/internal/dobbyengine/logins.go
+@@ -18,8 +18,7 @@ const (
+ 	// loginKeepInterval is the shortest time the dobby lets pass between two keeps of the hub's logins.
+ 	loginKeepInterval = time.Minute
+ 	// loginRenewAhead is how long before an access token expires the keep renews its login.
+-	// A waiting run inside a tent renews its idle session's login as late as this before its expiry.
+-	// It then finds the token the keep stored by then.
++	// tenter reads the real login at each request of a tented session, so a login renewed in time never lapses under one.
+ 	loginRenewAhead = 15 * time.Minute
+ 	// loginNoticeWithin is how long before an account's login runs out the orch is told to have the operator log it in.
+ 	loginNoticeWithin = 48 * time.Hour
+diff --git a/internal/shedadapters/bouncer_judge_test.go b/internal/shedadapters/bouncer_judge_test.go
+index c19aee141..5d908aa2d 100644
+--- a/internal/shedadapters/bouncer_judge_test.go
++++ b/internal/shedadapters/bouncer_judge_test.go
+@@ -900,7 +900,6 @@ func TestBouncer_JudgeCall_ADiedJudgeIsAnInfrastructureFailure(t *testing.T) {
+ 		{"NeverStarted", shuttleengine.Result{Outcome: shuttleengine.OutcomeDied, NotStarted: true, StartError: "provider never became ready"}, nil, shuttleengine.ErrNotStarted, shuttleengine.ErrAgentDied, "provider never became ready", false},
+ 		{"NeverStartedWithNoStartError", shuttleengine.Result{Outcome: shuttleengine.OutcomeDied, NotStarted: true}, nil, shuttleengine.ErrNotStarted, shuttleengine.ErrAgentDied, "", false},
+ 		{"DiedAfterStarting", shuttleengine.Result{Outcome: shuttleengine.OutcomeDied}, nil, shuttleengine.ErrAgentDied, shuttleengine.ErrNotStarted, "", false},
+-		{"DiedOnLoginReplaced", shuttleengine.Result{Outcome: shuttleengine.OutcomeDied, DeathCause: shuttleengine.DeathCauseLoginReplaced}, nil, shuttleengine.ErrAgentDiedOnLoginReplaced, shuttleengine.ErrNotStarted, "lym loom resume", false},
+ 		{"RunErrored", shuttleengine.Result{}, startRefused, startRefused, shuttleengine.ErrAgentDied, "resource temporarily unavailable", false},
+ 		{"AttachedRunErrored", shuttleengine.Result{}, startRefused, startRefused, shuttleengine.ErrAgentDied, "resource temporarily unavailable", true},
+ 	}
+diff --git a/internal/shedadapters/bouncerdied.go b/internal/shedadapters/bouncerdied.go
+index 5dc82db15..d648189f3 100644
+--- a/internal/shedadapters/bouncerdied.go
++++ b/internal/shedadapters/bouncerdied.go
+@@ -12,11 +12,8 @@ import (
+ // It wraps shuttleengine.ErrNotStarted for a judge that never came up.
+ // The driver re-steps that error as a transient agent start.
+ // It wraps shuttleengine.ErrAgentDied for a judge that died after it started.
+-// A judge that tenter ended over a login renewed outside it also wraps shuttleengine.ErrAgentDiedOnLoginReplaced.
+ func judgeDiedError(producer string, result shuttleengine.Result) error {
+ 	switch {
+-	case result.DeathCause == shuttleengine.DeathCauseLoginReplaced:
+-		return fmt.Errorf("shedadapters: %s (%s): judge run outcome %s: %w (%w)", producer, bouncerEngineLabel, result.Outcome, shuttleengine.ErrAgentDied, shuttleengine.ErrAgentDiedOnLoginReplaced)
+ 	case result.NotStarted && result.StartError != "":
+ 		return fmt.Errorf("shedadapters: %s (%s): judge run outcome %s: %w: %s", producer, bouncerEngineLabel, result.Outcome, result.NotStartedCause(), result.StartError)
+ 	case result.NotStarted:
+diff --git a/internal/shedadapters/doc.go b/internal/shedadapters/doc.go
+index 64cde85ab..d2383a571 100644
+--- a/internal/shedadapters/doc.go
++++ b/internal/shedadapters/doc.go
+@@ -38,8 +38,6 @@
+ //     wrapping shuttleengine.ErrNotStarted or ErrAgentDied.
+ //     A death in an API-error stall also wraps shuttleengine.ErrAgentDiedOnAPIError and names the error,
+ //     so the step's failure classes as transient and the step loop re-steps it.
+-//     A session tenter ended because another session on its account renewed the login also wraps
+-//     shuttleengine.ErrAgentDiedOnLoginReplaced, which names `lym loom resume` as the way forward.
+ //     A writer seat that ended the step decides it instead of the chair.
+ //     Every such Stuck reason ends with the way forward of running `lym loom resume`.
+ //   - Bouncer: the judge's verdict is CONVERGED, CONTINUE or CIRCLING.
+@@ -48,8 +46,6 @@
+ //     All three report the round's ledger path.
+ //     Every other path reports an empty Path.
+ //     A judge that died with no verdict is an engine-level error wrapping shuttleengine.ErrNotStarted or ErrAgentDied.
+-//     One whose session tenter ended over a login renewed outside it also wraps
+-//     shuttleengine.ErrAgentDiedOnLoginReplaced.
+ //
+ // A pointer is either an existing file or empty, because Shed never stats a pointer.
+ // A gated producer is a gate carrier: its pointers carry the gate count and spans of the run.
+diff --git a/internal/shedadapters/multillm.go b/internal/shedadapters/multillm.go
+index 097c4a1ce..9340d1392 100644
+--- a/internal/shedadapters/multillm.go
++++ b/internal/shedadapters/multillm.go
+@@ -181,7 +181,6 @@ func (p *MultiLLMProducer) errorExit(ctx context.Context, what string, err error
+ // that error carries the chair's start error text when shuttle reported one;
+ // a chair that started and died is an engine-level error wrapping shuttleengine.ErrAgentDied.
+ // A chair whose session died stalled on an API error also wraps shuttleengine.ErrAgentDiedOnAPIError and its text.
+-// A chair that tenter ended over a login renewed outside it also wraps shuttleengine.ErrAgentDiedOnLoginReplaced.
+ // A genuine success survives cancellation, the one exception cancelErr never applies to.
+ func (p *MultiLLMProducer) mapOutcome(ctx context.Context, table seatengine.Table, result seatengine.Result) (shedengine.Outcome, shedengine.OutputPointer, error) {
+ 	for _, advisor := range result.Advisors {
+@@ -237,11 +236,8 @@ func (p *MultiLLMProducer) mapOutcome(ctx context.Context, table seatengine.Tabl
+ 
+ // diedError returns the error a died run's mapping wraps, which is shuttleengine.ErrAgentDied.
+ // A run whose session died stalled on an API error also gets shuttleengine.ErrAgentDiedOnAPIError and its text.
+-// A run that tenter ended over a login renewed outside it also gets shuttleengine.ErrAgentDiedOnLoginReplaced.
+ func diedError(run shuttleengine.Result) error {
+ 	switch {
+-	case run.DeathCause == shuttleengine.DeathCauseLoginReplaced:
+-		return fmt.Errorf("%w (%w)", shuttleengine.ErrAgentDied, shuttleengine.ErrAgentDiedOnLoginReplaced)
+ 	case run.DeathCause != shuttleengine.SessionCauseAPIError:
+ 		return shuttleengine.ErrAgentDied
+ 	case run.APIError == "":
+@@ -291,7 +287,6 @@ func timeoutDetail(run shuttleengine.Result, seatTimeout, tableTimeout time.Dura
+ // It wraps shuttleengine.ErrSetupScreen too when the provider showed its setup screen.
+ // A died run or a wait error wraps shuttleengine.ErrAgentDied and names the writer;
+ // a run whose session died stalled on an API error also wraps shuttleengine.ErrAgentDiedOnAPIError with the error's text.
+-// A run that tenter ended over a login renewed outside it wraps shuttleengine.ErrAgentDiedOnLoginReplaced.
+ // A timeout, a failed gate, an Accept error, and a writer lost at resume with its outputs missing are Stuck.
+ // The pointer is the seat's first output, so the part's files are committed.
+ // The reason names the seat and its part; a timeout's reason adds the elapsed time, the limit and the last session state.
+diff --git a/internal/shedadapters/multillm_test.go b/internal/shedadapters/multillm_test.go
+index 3a8a5d04e..2dde2562b 100644
+--- a/internal/shedadapters/multillm_test.go
++++ b/internal/shedadapters/multillm_test.go
+@@ -382,12 +382,6 @@ func TestMultiLLMProducer_MapsTheLeadResult(t *testing.T) {
+ 			wantDied:           true,
+ 			wantDiedOnAPIError: true,
+ 		},
+-		{
+-			name:     "a death on a login replaced from outside names the renewal and lym loom resume",
+-			result:   shuttleengine.Result{Outcome: shuttleengine.OutcomeDied, DeathCause: shuttleengine.DeathCauseLoginReplaced},
+-			wantErr:  "another session on the same account renewed the login this session holds read-only; way forward: run lym loom resume, which starts a fresh session on the renewed login",
+-			wantDied: true,
+-		},
+ 		{
+ 			name: "a timeout reads the elapsed time, the table's limit and the last session state",
+ 			result: shuttleengine.Result{
+diff --git a/internal/shuttleengine/accountrelaunch.go b/internal/shuttleengine/accountrelaunch.go
+index 7874a60db..fca96b937 100644
+--- a/internal/shuttleengine/accountrelaunch.go
++++ b/internal/shuttleengine/accountrelaunch.go
+@@ -29,8 +29,6 @@ const (
+ 	relaunchTenting
+ 	// relaunchLogin resumes the run's session, with the login restart line as its first turn.
+ 	relaunchLogin
+-	// relaunchLoginAhead resumes the run's session, with the line of a restart ahead of its login's expiry as its first turn.
+-	relaunchLoginAhead
+ )
+ 
+ // errRelaunchDeclined marks a relaunch that never began, so the caller handles the usage limit as it would without one.
+@@ -382,7 +380,7 @@ func (run *Run) relaunchUnderAccount(launch relaunchLaunch, startPath bool) (Res
+ func (run *Run) relaunchSpec(launch relaunchLaunch) (Spec, bool, error) {
+ 	spec := run.spec
+ 	switch launch {
+-	case relaunchContinue, relaunchTenting, relaunchLogin, relaunchLoginAhead:
++	case relaunchContinue, relaunchTenting, relaunchLogin:
+ 		if run.state.SessionID == "" {
+ 			return Spec{}, false, errors.New("the run records no session to resume")
+ 		}
+@@ -393,8 +391,6 @@ func (run *Run) relaunchSpec(launch relaunchLaunch) (Spec, bool, error) {
+ 			spec.Prompt = tentingRestartLine()
+ 		case relaunchLogin:
+ 			spec.Prompt = loginRestartLine
+-		case relaunchLoginAhead:
+-			spec.Prompt = loginAheadLine
+ 		default:
+ 			spec.Prompt = accountSwitchContinueLine
+ 		}
+diff --git a/internal/shuttleengine/accountrelaunch_test.go b/internal/shuttleengine/accountrelaunch_test.go
+index 1d1e39e75..7e8b09e99 100644
+--- a/internal/shuttleengine/accountrelaunch_test.go
++++ b/internal/shuttleengine/accountrelaunch_test.go
+@@ -55,13 +55,8 @@ type switchFakeEngine struct {
+ 	renewErr error
+ 	// onRenew runs inside every RenewLogin call.
+ 	onRenew func()
+-	// heldExpiry is when the session's held token expires, as HeldLoginExpiry answers it; zero answers none.
+-	heldExpiry time.Time
+-	// aheadErr is what RenewLoginAhead fails with once its call is recorded.
+-	aheadErr error
+ 
+ 	mu             sync.Mutex
+-	aheadRenewals  []time.Time
+ 	checks         int
+ 	prepared       []Spec
+ 	launches       []Launch
+@@ -173,17 +168,6 @@ func (e *switchFakeEngine) RenewLogin(runDir string, again bool) error {
+ 	return e.renewErr
+ }
+ 
+-func (e *switchFakeEngine) HeldLoginExpiry(string) (time.Time, bool) {
+-	return e.heldExpiry, !e.heldExpiry.IsZero()
+-}
+-
+-func (e *switchFakeEngine) RenewLoginAhead(_ string, validPast time.Time) error {
+-	e.mu.Lock()
+-	defer e.mu.Unlock()
+-	e.aheadRenewals = append(e.aheadRenewals, validPast)
+-	return e.aheadErr
+-}
+-
+ var (
+ 	_ LoginRenewer        = (*switchFakeEngine)(nil)
+ 	_ AccountSwitcher     = (*switchFakeEngine)(nil)
+@@ -659,81 +643,6 @@ func TestWait_UsageLimitSwitchRelaunchesInTheRun(t *testing.T) {
+ 				}
+ 			},
+ 		},
+-		{
+-			name: "AnIdleTentedSessionNearItsHeldLoginsExpiryIsRestartedOnALoginRenewedAhead", finishes: true,
+-			events: "START\nSTOP:held\n",
+-			setup: func(h *waitRelaunchHarness) {
+-				h.reed.Screen = "IDLE"
+-				h.run.state.Tented = true
+-				// The tenting switch stays on, so no restart for a change of the switch comes first.
+-				h.fx.Runner.cfg.Tenting = true
+-				h.fx.Runner.tenter.find = func() string { return "/opt/bin/lym" }
+-				h.fx.Runner.tenter.check = func(tenting.Confinement, string, []string, []string) (tenting.Check, error) {
+-					return tenting.Check{}, nil
+-				}
+-				h.engine.heldExpiry = h.run.clock.Now().Add(10 * time.Minute)
+-			},
+-			check: func(t *testing.T, h *waitRelaunchHarness) {
+-				h.checkRelaunched(t)
+-				if len(h.engine.aheadRenewals) != 1 || !h.engine.aheadRenewals[0].After(h.engine.heldExpiry) {
+-					t.Errorf("RenewLoginAhead calls = %v; want one asking for a token valid past the held one's expiry %v", h.engine.aheadRenewals, h.engine.heldExpiry)
+-				}
+-				if spec := h.engine.prepared[0]; spec.ResumeSessionID != "session-1" || spec.Prompt != loginAheadLine || !spec.SkipSkillLoadTurn {
+-					t.Errorf("the restart's Prepare spec = %+v; want session-1 resumed with the renewed-ahead line and no skill-load turn", spec)
+-				}
+-				// The turn that ended held without its output files is noticed as held; no login notice may follow it.
+-				if notices := slices.DeleteFunc(slices.Clone(h.notices), func(notice string) bool { return !strings.HasPrefix(notice, "[tenter]") }); len(notices) != 0 {
+-					t.Errorf("tenter notices = %q; want none", notices)
+-				}
+-			},
+-		},
+-		{
+-			name: "ATentedSessionWhoseLoginIsNotRenewedAheadKeepsRunningAndIsNoticedToNobody", timeout: 75 * time.Second,
+-			events: "START\nSTOP:held\n",
+-			setup: func(h *waitRelaunchHarness) {
+-				h.reed.Screen = "IDLE"
+-				h.run.state.Tented = true
+-				h.fx.Runner.cfg.Tenting = true
+-				h.fx.Runner.tenter.find = func() string { return "/opt/bin/lym" }
+-				h.fx.Runner.tenter.check = func(tenting.Confinement, string, []string, []string) (tenting.Check, error) {
+-					return tenting.Check{}, nil
+-				}
+-				h.engine.heldExpiry = h.run.clock.Now().Add(10 * time.Minute)
+-				h.engine.aheadErr = errors.New("the login was not renewed ahead of its expiry")
+-			},
+-			check: func(t *testing.T, h *waitRelaunchHarness) {
+-				// The first check, then one per tentingCheckEvery up to the 75 s timeout.
+-				if got := len(h.engine.aheadRenewals); got != 3 {
+-					t.Errorf("RenewLoginAhead calls = %d; want 3", got)
+-				}
+-				if got := callsOf(h.reed.CallLog, "EndStrandProcess") + callsOf(h.reed.CallLog, "RelaunchStrand"); got != 0 {
+-					t.Errorf("reed calls = %v; want the session neither ended nor relaunched", h.reed.CallLog)
+-				}
+-				// The turn that ended held without its output files is noticed as held; the failed renewals are noticed to nobody.
+-				if notices := slices.DeleteFunc(slices.Clone(h.notices), func(notice string) bool { return !strings.HasPrefix(notice, "[tenter]") }); len(notices) != 0 {
+-					t.Errorf("tenter notices = %q; want none", notices)
+-				}
+-			},
+-		},
+-		{
+-			name: "ATentedSessionWhoseHeldLoginOutlastsTheWindowRenewsNothingAhead", timeout: 2 * time.Minute,
+-			events: "START\nSTOP:held\n",
+-			setup: func(h *waitRelaunchHarness) {
+-				h.reed.Screen = "IDLE"
+-				h.run.state.Tented = true
+-				h.fx.Runner.cfg.Tenting = true
+-				h.fx.Runner.tenter.find = func() string { return "/opt/bin/lym" }
+-				h.fx.Runner.tenter.check = func(tenting.Confinement, string, []string, []string) (tenting.Check, error) {
+-					return tenting.Check{}, nil
+-				}
+-				h.engine.heldExpiry = h.run.clock.Now().Add(time.Hour)
+-			},
+-			check: func(t *testing.T, h *waitRelaunchHarness) {
+-				if len(h.engine.aheadRenewals) != 0 {
+-					t.Errorf("RenewLoginAhead calls = %v; want none", h.engine.aheadRenewals)
+-				}
+-			},
+-		},
+ 		{
+ 			name: "AFailedLoginOfASessionOutsideTenterRenewsNothing", timeout: 2 * time.Minute,
+ 			events: "START\nAUTHERR:authentication_failed\n",
+diff --git a/internal/shuttleengine/claudeengine/doc.go b/internal/shuttleengine/claudeengine/doc.go
+index 09a5fd6a9..c31789ac1 100644
+--- a/internal/shuttleengine/claudeengine/doc.go
++++ b/internal/shuttleengine/claudeengine/doc.go
+@@ -261,10 +261,7 @@
+ // one already unexpired counts without the command, unless the session failed its login again since its restart.
+ // After such a repeat failure, an unexpired token other than the one the restart resumed on counts without the command.
+ // The command's own output is never read.
+-// Each launch records in the run directory the digest and expiry of the token the session takes up.
+-// HeldLoginExpiry reads that expiry.
+-// RenewLoginAhead counts a token other than that one, valid past the time it is given, as renewed without the command.
+-// Otherwise it runs the same command, only outside every tent, and judges the credentials file it leaves the same way.
++// Each launch records in the run directory the digest of the real token the session runs on.
+ // RenewDueLogins runs that command, outside every tent, on one account per call.
+ // It picks the hub's account whose access token expires first before the time it is given.
+ // An account whose renewal keeps failing is left alone for a back-off that doubles up to an hour.
+diff --git a/internal/shuttleengine/claudeengine/loginrenew.go b/internal/shuttleengine/claudeengine/loginrenew.go
+index db522a195..ecedd659e 100644
+--- a/internal/shuttleengine/claudeengine/loginrenew.go
++++ b/internal/shuttleengine/claudeengine/loginrenew.go
+@@ -1,7 +1,7 @@
+ // loginrenew.go renews the Claude login of the account a tented session runs under, from a process outside every tent.
+ // A tented session cannot write the account's credentials file, so it cannot store a token it renews.
+ // The renewal runs Claude Code itself on the account's config directory and judges by the credentials file it leaves.
+-// It renews after a failed login, and ahead of the expiry of the token the session holds.
++// It renews after a failed login.
+ // It also renews the hub's account whose token runs out first, one per call, for a caller outside every tent.
+ // Every renewal of one config directory holds that directory's lock, so two never spend one refresh token.
+ 
+@@ -29,9 +29,8 @@ import (
+ )
+ 
+ var (
+-	_ shuttleengine.LoginRenewer    = (*Claude)(nil)
+-	_ shuttleengine.LoginKeeper     = (*Claude)(nil)
+-	_ shuttleengine.LoginFileReader = (*Claude)(nil)
++	_ shuttleengine.LoginRenewer = (*Claude)(nil)
++	_ shuttleengine.LoginKeeper  = (*Claude)(nil)
+ )
+ 
+ // loginRenewalArgs are the arguments of the Claude Code command a renewal runs.
+@@ -60,18 +59,15 @@ type loginRenewalBackoff struct {
+ 	RetryAt int64 `json:"retryAt,omitempty"`
+ }
+ 
+-// heldLoginFileName is the record, in a run's directory, of the access token the run's session holds.
++// heldLoginFileName is the record, in a run's directory, of the real access token the run's session runs on.
+ // A launch records the token its session takes up as it starts,
+ // and a renewal after a failed login records the token it counted as renewed.
+-// A run inside tenter records its token with no expiry, since no restart ahead of expiry applies to it.
+ // The record lives in the run's directory, so a process that attaches to the run anew reads it too.
+ const heldLoginFileName = "login-held.json"
+ 
+-// heldLogin is the record heldLoginFileName holds: the token's SHA-256 digest, never the token, and its expiry.
++// heldLogin is the record heldLoginFileName holds: the token's SHA-256 digest, never the token.
+ type heldLogin struct {
+ 	TokenSHA256 string `json:"tokenSha256"`
+-	// ExpiresAt is the token's expiry in Unix milliseconds, 0 for a login that records none.
+-	ExpiresAt int64 `json:"expiresAt,omitempty"`
+ }
+ 
+ // loginTokenDigest returns the hex SHA-256 digest of token.
+@@ -92,27 +88,23 @@ func readHeldLogin(runDir string) (heldLogin, bool) {
+ }
+ 
+ // rememberHeldLogin records login as the one the session of the run in runDir holds.
+-// confined marks a run inside tenter, whose record keeps no expiry.
+ // A failed write is logged at Warn, since the launch or renewal it follows still holds.
+-func rememberHeldLogin(runDir string, login loginToken, confined bool) {
++func rememberHeldLogin(runDir string, login loginToken) {
+ 	path := filepath.Join(runDir, heldLoginFileName)
+ 	record := heldLogin{TokenSHA256: loginTokenDigest(login.accessToken)}
+-	if !confined && !login.expiresAt.IsZero() {
+-		record.ExpiresAt = login.expiresAt.UnixMilli()
+-	}
+ 	if err := state.WriteJSON(path, lockPathOf(path), record); err != nil {
+ 		logger.Warn("claudeengine: record the token a run's session holds failed", "runDir", runDir, "error", err)
+ 	}
+ }
+ 
+ // recordLaunchLogin records the token the launch's session takes up, read from launched's login directory.
+-// A session inside tenter takes up the real token tenter injects, so the record holds that token's digest and no expiry.
+-// No renewal ahead of expiry so restarts such a session, and a renewal after a failed login compares the real token.
+-// A file that holds no readable token drops an earlier launch's record, so no stale expiry stands for the session.
++// A session inside tenter runs on the real token tenter injects, so the record holds that token's digest.
++// A renewal after a failed login so compares the real token, never the stand-in the session holds.
++// A file that holds no readable token drops an earlier launch's record, so no stale token stands for the session.
+ func recordLaunchLogin(runDir string, launched launchedAccount) {
+ 	login, err := readLoginToken(launched.loginDir())
+ 	if err == nil {
+-		rememberHeldLogin(runDir, login, launched.LoginDir != "")
++		rememberHeldLogin(runDir, login)
+ 		return
+ 	}
+ 	if err := os.Remove(filepath.Join(runDir, heldLoginFileName)); err != nil && !errors.Is(err, os.ErrNotExist) {
+@@ -123,18 +115,17 @@ func recordLaunchLogin(runDir string, launched launchedAccount) {
+ // renewalAccount returns the config directory that holds the real login of the account the run in runDir launched under,
+ // and the way forward that logs its account in again.
+ // For a session inside tenter that is the account's own directory, not the confined one the session runs on.
+-// confined reports whether the session runs inside tenter.
+ // It refuses a run that records no account.
+-func (c *Claude) renewalAccount(runDir string) (configDir, wayForward string, confined bool, err error) {
++func (c *Claude) renewalAccount(runDir string) (configDir, wayForward string, err error) {
+ 	launched, found, err := readLaunchedAccount(runDir)
+ 	if err != nil {
+-		return "", "", false, fmt.Errorf("claudeengine: read the account the run in %s launched under: %w", runDir, err)
++		return "", "", fmt.Errorf("claudeengine: read the account the run in %s launched under: %w", runDir, err)
+ 	}
+ 	if !found || launched.ConfigDir == "" {
+-		return "", "", false, fmt.Errorf("claudeengine: the run in %s records no account it launched under, so no login is renewed; way forward: log the run's account in again with %s",
++		return "", "", fmt.Errorf("claudeengine: the run in %s records no account it launched under, so no login is renewed; way forward: log the run's account in again with %s",
+ 			runDir, c.loginStep("<account>"))
+ 	}
+-	return launched.loginDir(), "way forward: log the account in again with " + c.loginStep(cmp.Or(launched.Account, "<account>")), launched.LoginDir != "", nil
++	return launched.loginDir(), "way forward: log the account in again with " + c.loginStep(cmp.Or(launched.Account, "<account>")), nil
+ }
+ 
+ // RenewLogin implements shuttleengine.LoginRenewer for the config directory the run's account record names.
+@@ -152,7 +143,7 @@ func (c *Claude) renewalAccount(runDir string) (configDir, wayForward string, co
+ // The executable is claude.binary when the engine is told a hub's directories, and `claude` on PATH otherwise.
+ // An error names `lym claude login` for the account as the way forward, and none holds the file's content.
+ func (c *Claude) RenewLogin(runDir string, again bool) error {
+-	configDir, wayForward, confined, err := c.renewalAccount(runDir)
++	configDir, wayForward, err := c.renewalAccount(runDir)
+ 	if err != nil {
+ 		return err
+ 	}
+@@ -160,7 +151,7 @@ func (c *Claude) RenewLogin(runDir string, again bool) error {
+ 	held, heldKnown := readHeldLogin(runDir)
+ 	refused := held.TokenSHA256
+ 	if beforeErr == nil && before.usableAt(c.now()) && (!again || heldKnown && loginTokenDigest(before.accessToken) != refused) {
+-		rememberHeldLogin(runDir, before, confined)
++		rememberHeldLogin(runDir, before)
+ 		return nil
+ 	}
+ 	if c.insideTent() {
+@@ -190,69 +181,7 @@ func (c *Claude) RenewLogin(runDir string, again bool) error {
+ 		return fmt.Errorf("claudeengine: the provider refused the login in %s again, and Claude Code did not replace its access token%s; %s",
+ 			configDir, causeSuffix(runErr), wayForward)
+ 	}
+-	rememberHeldLogin(runDir, after, confined)
+-	return nil
+-}
+-
+-// LoginFile implements shuttleengine.LoginFileReader.
+-// It returns the credentials file that holds the real login of the account the run's account record names.
+-// found is false for a run whose record is unreadable or names no config directory.
+-func (c *Claude) LoginFile(runDir string) (path string, found bool) {
+-	launched, found, err := readLaunchedAccount(runDir)
+-	if err != nil || !found || launched.ConfigDir == "" {
+-		return "", false
+-	}
+-	return filepath.Join(launched.loginDir(), credentialsFileName), true
+-}
+-
+-// HeldLoginExpiry implements shuttleengine.LoginRenewer from the run directory's record of the token its session holds.
+-// known is false for a run that records no token, and for a token that records no expiry.
+-func (c *Claude) HeldLoginExpiry(runDir string) (expiresAt time.Time, known bool) {
+-	held, found := readHeldLogin(runDir)
+-	if !found || held.ExpiresAt == 0 {
+-		return time.Time{}, false
+-	}
+-	return time.UnixMilli(held.ExpiresAt).UTC(), true
+-}
+-
+-// RenewLoginAhead implements shuttleengine.LoginRenewer for the config directory the run's account record names.
+-// A token other than the one the run's directory records for its session, valid past validPast, counts as renewed.
+-// Another session, a renewal by a process outside every tent, or a login may have stored such a token.
+-// Otherwise it runs `claude auth status` with CLAUDE_CONFIG_DIR set to that directory, only outside every tent.
+-// It runs it under the directory's renewal lock, and not at all when the file holds such a token once the lock is held.
+-// The login is then renewed when the credentials file holds such a token.
+-// It records nothing, since the restart that takes up the token records it at its launch.
+-// No error it returns holds the file's content.
+-func (c *Claude) RenewLoginAhead(runDir string, validPast time.Time) error {
+-	configDir, _, _, err := c.renewalAccount(runDir)
+-	if err != nil {
+-		return err
+-	}
+-	held, heldKnown := readHeldLogin(runDir)
+-	replaces := func(login loginToken) bool {
+-		return (!heldKnown || loginTokenDigest(login.accessToken) != held.TokenSHA256) &&
+-			(login.expiresAt.IsZero() || login.expiresAt.After(validPast))
+-	}
+-	if before, err := readLoginToken(configDir); err == nil && replaces(before) {
+-		return nil
+-	}
+-	if c.insideTent() {
+-		return fmt.Errorf("claudeengine: the login in %s was not renewed ahead of its expiry, since this process runs inside a tent, where a renewed login cannot be stored",
+-			configDir)
+-	}
+-	binary, err := c.configuredBinary()
+-	if err != nil {
+-		return err
+-	}
+-	runErr := c.renewLoginUnderLock(binary, configDir, replaces)
+-	after, err := readLoginToken(configDir)
+-	switch {
+-	case err != nil:
+-		return fmt.Errorf("claudeengine: the login in %s was not renewed ahead of its expiry: %w", configDir, errors.Join(runErr, err))
+-	case !replaces(after):
+-		return fmt.Errorf("claudeengine: the login in %s was not renewed ahead of its expiry: its credentials hold no access token other than the session's valid past %s%s",
+-			configDir, validPast.UTC().Format(time.RFC3339), causeSuffix(runErr))
+-	}
++	rememberHeldLogin(runDir, after)
+ 	return nil
+ }
+ 
+diff --git a/internal/shuttleengine/claudeengine/loginrenew_test.go b/internal/shuttleengine/claudeengine/loginrenew_test.go
+index da345cfd6..1b3fc62d3 100644
+--- a/internal/shuttleengine/claudeengine/loginrenew_test.go
++++ b/internal/shuttleengine/claudeengine/loginrenew_test.go
+@@ -29,6 +29,9 @@ func TestClaude_RenewLogin(t *testing.T) {
+ 		// expiresIn is how long after now the login's token expires.
+ 		expiresIn time.Duration
+ 		again     bool
++		// storedLate makes another renewer store token-stored, valid eight hours, while the tent check runs.
++		// The check falls after the renewal read the file and before it takes the renewal lock.
++		storedLate bool
+ 		// inside makes the process read as running inside a tent.
+ 		inside bool
+ 		// confined makes the run a confined launch: its session runs on a stand-in login and the real login sits in configDir.
+@@ -40,8 +43,9 @@ func TestClaude_RenewLogin(t *testing.T) {
+ 	}{
+ 		{name: "AnUnexpiredLoginCountsAsRenewedWithNoCommandRun", expiresIn: time.Hour},
+ 		{name: "AConfinedRunsLoginRefusedAgainWhoseRealTokenIsUnchangedIsNotRenewed", expiresIn: time.Hour, again: true, confined: true, wantRuns: 1, wantErr: true},
+-		{name: "AConfinedRunsRenewedLoginIsRecordedWithNoExpiry", expiresIn: -time.Minute, again: true, confined: true, renews: true, wantRuns: 1},
++		{name: "AConfinedRunsExpiredLoginIsRenewedInTheAccountsOwnDirectory", expiresIn: -time.Minute, again: true, confined: true, renews: true, wantRuns: 1},
+ 		{name: "AnExpiredLoginTheCommandRenewsIsRenewed", expiresIn: -time.Minute, renews: true, wantRuns: 1},
++		{name: "ATokenARenewalHoldingTheLockStoredIsTakenUpWithNoCommandRun", expiresIn: -time.Minute, storedLate: true, renews: true},
+ 		{name: "AnExpiredLoginTheCommandLeavesIsNotRenewed", expiresIn: -time.Minute, wantRuns: 1, wantErr: true},
+ 		{name: "AnExpiredLoginIsNotRenewedFromInsideATent", expiresIn: -time.Minute, inside: true, renews: true, wantErr: true},
+ 		{name: "ALoginRefusedAgainIsRenewedByANewToken", expiresIn: time.Hour, again: true, renews: true, wantRuns: 1},
+@@ -63,7 +67,13 @@ func TestClaude_RenewLogin(t *testing.T) {
+ 				t.Fatalf("record the run's account: %v", err)
+ 			}
+ 			var runs []string
+-			engine := &Claude{now: func() time.Time { return now }, stateDir: t.TempDir(), insideTentCheck: func() bool { return tt.inside }}
++			insideTent := func() bool {
++				if tt.storedLate {
++					writeLogin(t, configDir, "token-stored", now.Add(8*time.Hour))
++				}
++				return tt.inside
++			}
++			engine := &Claude{now: func() time.Time { return now }, stateDir: t.TempDir(), insideTentCheck: insideTent}
+ 			engine.loginRenewal = func(binary, dir string) error {
+ 				runs = append(runs, binary+" "+dir)
+ 				if tt.renews {
+@@ -87,9 +97,6 @@ func TestClaude_RenewLogin(t *testing.T) {
+ 			if (err != nil) != tt.wantErr {
+ 				t.Fatalf("RenewLogin(again %v) error = %v; want an error %v", tt.again, err, tt.wantErr)
+ 			}
+-			if got, known := engine.HeldLoginExpiry(runDir); tt.confined && known {
+-				t.Errorf("HeldLoginExpiry() = %v, true; want a confined run to record no expiry", got)
+-			}
+ 			if err != nil && (!strings.Contains(err.Error(), "`lym claude login 2`") || strings.Contains(err.Error(), "token-old")) {
+ 				t.Errorf("RenewLogin() error = %q; want it to name `lym claude login 2` and hold no token", err)
+ 			}
+@@ -100,85 +107,6 @@ func TestClaude_RenewLogin(t *testing.T) {
+ 	}
+ }
+ 
+-// TestClaude_RenewLoginAhead pins the record of the token a launch's session takes up.
+-// It also pins when a renewal ahead of that token's expiry runs Claude Code and counts a token as renewed.
+-func TestClaude_RenewLoginAhead(t *testing.T) {
+-	tiergate.Require(t, 0)
+-	t.Parallel()
+-
+-	now := time.Date(2026, 12, 11, 12, 0, 0, 0, time.UTC)
+-	held := now.Add(10 * time.Minute)
+-	validPast := now.Add(15 * time.Minute)
+-	tests := []struct {
+-		name string
+-		// stored, when set, is a token another process stored after the launch, expiring in storedIn.
+-		stored   string
+-		storedIn time.Duration
+-		// storedLate makes another renewer store token-stored, valid eight hours, while the tent check runs.
+-		// The check falls after the renewal read the file and before it takes the renewal lock.
+-		storedLate bool
+-		// inside makes the process read as running inside a tent.
+-		inside bool
+-		// renews makes the stand-in for Claude Code write a new token that expires in eight hours.
+-		renews   bool
+-		wantRuns int
+-		wantErr  bool
+-	}{
+-		{name: "ATokenAnotherProcessStoredThatOutlastsTheWindowCountsWithNoCommandRun", stored: "token-stored", storedIn: 8 * time.Hour},
+-		{name: "ATokenAnotherProcessStoredThatExpiresInsideTheWindowIsRenewedByTheCommand", stored: "token-stored", storedIn: 12 * time.Minute, renews: true, wantRuns: 1},
+-		{name: "TheSessionsOwnTokenIsRenewedByTheCommand", renews: true, wantRuns: 1},
+-		{name: "TheSessionsOwnTokenTheCommandLeavesIsNotRenewed", wantRuns: 1, wantErr: true},
+-		{name: "TheSessionsOwnTokenIsNotRenewedFromInsideATent", inside: true, renews: true, wantErr: true},
+-		{name: "ATokenAnotherProcessStoredCountsFromInsideATent", stored: "token-stored", storedIn: 8 * time.Hour, inside: true},
+-		{name: "ATokenARenewalHoldingTheLockStoredIsTakenUpWithNoCommandRun", storedLate: true, renews: true},
+-	}
+-	for _, tt := range tests {
+-		t.Run(tt.name, func(t *testing.T) {
+-			t.Parallel()
+-
+-			configDir := t.TempDir()
+-			runDir := t.TempDir()
+-			if err := writeLaunchedAccount(runDir, launchedAccount{ConfigDir: configDir, Account: "2"}); err != nil {
+-				t.Fatalf("record the run's account: %v", err)
+-			}
+-			writeLogin(t, configDir, "token-held", held)
+-			recordLaunchLogin(runDir, launchedAccount{ConfigDir: configDir, Account: "2"})
+-			if tt.stored != "" {
+-				writeLogin(t, configDir, tt.stored, now.Add(tt.storedIn))
+-			}
+-			var runs []string
+-			insideTent := func() bool {
+-				if tt.storedLate {
+-					writeLogin(t, configDir, "token-stored", now.Add(8*time.Hour))
+-				}
+-				return tt.inside
+-			}
+-			engine := &Claude{now: func() time.Time { return now }, stateDir: t.TempDir(), insideTentCheck: insideTent}
+-			engine.loginRenewal = func(binary, dir string) error {
+-				runs = append(runs, binary+" "+dir)
+-				if tt.renews {
+-					writeLogin(t, dir, "token-new", now.Add(8*time.Hour))
+-				}
+-				return nil
+-			}
+-
+-			if got, known := engine.HeldLoginExpiry(runDir); !known || !got.Equal(held) {
+-				t.Fatalf("HeldLoginExpiry() = %v, %v; want the launch's token's expiry %v, true", got, known, held)
+-			}
+-			err := engine.RenewLoginAhead(runDir, validPast)
+-			if (err != nil) != tt.wantErr {
+-				t.Fatalf("RenewLoginAhead() error = %v; want an error %v", err, tt.wantErr)
+-			}
+-			if err != nil && strings.Contains(err.Error(), "token-held") {
+-				t.Errorf("RenewLoginAhead() error = %q; want it to hold no token", err)
+-			}
+-			if want := slices.Repeat([]string{"claude " + configDir}, tt.wantRuns); !slices.Equal(runs, want) {
+-				t.Errorf("Claude Code runs = %q; want %q", runs, want)
+-			}
+-		})
+-	}
+-}
+-
+ // TestClaude_RenewDueLogins pins which of the hub's accounts a renewal for tented sessions runs Claude Code on.
+ // It also pins what that renewal counts as renewed.
+ func TestClaude_RenewDueLogins(t *testing.T) {
+diff --git a/internal/shuttleengine/claudeengine/tentaccount_test.go b/internal/shuttleengine/claudeengine/tentaccount_test.go
+index 75a45d117..97ee98bf2 100644
+--- a/internal/shuttleengine/claudeengine/tentaccount_test.go
++++ b/internal/shuttleengine/claudeengine/tentaccount_test.go
+@@ -175,7 +175,7 @@ func TestPrepare_AConfinedLaunchRunsOnTheConfinedConfigDirectory(t *testing.T) {
+ 	checkStandIn(t, filepath.Join(confined, credentialsFileName), now.Add(standInLifetime).UnixMilli())
+ 	wantHeld := heldLogin{TokenSHA256: loginTokenDigest("real-access")}
+ 	if got, found := readHeldLogin(runDir); !found || got != wantHeld {
+-		t.Errorf("login-held.json = %+v, found %v; want the real token's digest with no expiry %+v", got, found, wantHeld)
++		t.Errorf("login-held.json = %+v, found %v; want the real token's digest %+v", got, found, wantHeld)
+ 	}
+ 	wantGuarded := []string{filepath.Join(confined, pluginsDirName), filepath.Join(confined, accountSettingsFileName)}
+ 	if !slices.Equal(launch.GuardedPaths, wantGuarded) {
+diff --git a/internal/shuttleengine/doc.go b/internal/shuttleengine/doc.go
+index d7fe971fc..666702b28 100644
+--- a/internal/shuttleengine/doc.go
++++ b/internal/shuttleengine/doc.go
+@@ -138,7 +138,7 @@
+ // An account the worktree resolves to since that launch is first probed at the restart's launch.
+ // A session opened with no run record is not compared.
+ // A session whose record names no session, or whose engine resumes none, is never restarted.
+-// A tented session cannot store a login it renews, so its turns end on a failed login once the login it holds lapses.
++// A tented session holds a stand-in login, so its turns end on a failed login once its account's real login lapses.
+ // When the engine marks such a turn end AuthFailed and is a LoginRenewer, the run renews the login.
+ // The renewal runs only when the waiting process is outside every tent.
+ // A login renewed inside one cannot be stored.
+@@ -151,11 +151,7 @@
+ // The run's record keeps the restart and the notice, so a Wait that attaches anew repeats neither.
+ // A tented session that fails its login during a start's load turn is noticed the same way and not renewed;
+ // the start retries the turn as it does on any API error.
+-// A waiting run also renews the login of its idle tented session ahead of the expiry of the token the session holds.
+-// It checks at most once per tentingCheckEvery and acts within loginRenewAhead of that expiry.
+-// It asks the engine for a token other than the session's that outlasts the window, and resumes the session on it.
+-// A waiting process inside a tent takes up only a token another process stored, such as the prime's dobby.
+-// A renewal ahead of expiry that fails is logged once per episode and noticed to nobody.
++// No run renews a login ahead of its expiry: the prime's dobby does that for the real login of each account.
+ //
+ // RevivalWrap is the rewrite of a stored pane line that a resume or relaunch outside a Runner replays.
+ // The stored line lies where the session can edit it, so a tenter wrap read from it is never trusted:
+@@ -232,8 +228,6 @@
+ // A run ends only as done, died, timeout, api-error or a mechanism failure.
+ // A died run whose session stood stalled on an API error when it died says so on Result.DeathCause.
+ // Result.APIError carries that error's text.
+-// A died tented run whose pane shows tenter ending it over its login file, replaced from outside, says so there too:
+-// under a policy that held the login file read-only, any other session on the same account replaced it on a renewal.
+ // A hold never extends the run's deadline, and each Attach starts a fresh deadline.
+ // RunState.Outcome records whether a run ever ended, so "has this run already ended?" is a fact on disk.
+ // The run deadline counts awake, unpaused time.
+diff --git a/internal/shuttleengine/fakes_test.go b/internal/shuttleengine/fakes_test.go
+index 052325f3e..ba2828772 100644
+--- a/internal/shuttleengine/fakes_test.go
++++ b/internal/shuttleengine/fakes_test.go
+@@ -900,16 +900,6 @@ func (r *skillReed) CapturePane(guid string) (string, error) {
+ 
+ var _ ReedOps = (*skillReed)(nil)
+ 
+-// loginFileEngine is a fakeEngine whose sessions read their login from loginFile, whatever the run.
+-type loginFileEngine struct {
+-	*fakeEngine
+-	loginFile string
+-}
+-
+-func (e loginFileEngine) LoginFile(string) (string, bool) {
+-	return e.loginFile, true
+-}
+-
+ // sessionFakeEngine is a test engine that parses session signals and answers liveness, interrupts, activity, progress.
+ // ParseSessionSignals reads "START" as a turn start and "START:<text>" as one carrying <text> as its instruction.
+ // "APIERR" and "APIERR:<text>" are API-error turn ends, the second carrying <text> as its error.
+diff --git a/internal/shuttleengine/loginreplaced.go b/internal/shuttleengine/loginreplaced.go
+deleted file mode 100644
+index 0e3111828..000000000
+--- a/internal/shuttleengine/loginreplaced.go
++++ /dev/null
+@@ -1,79 +0,0 @@
+-// loginreplaced.go tells why a died run's session ended.
+-// tenter ended a session under a policy that held its login file read-only, once a process outside it replaced that file.
+-// Any other session on the same account replaced it when it renewed the login.
+-// Such a death is told apart from an API-error stall, so the run halts with that cause and its way forward.
+-
+-package shuttleengine
+-
+-import (
+-	"errors"
+-	"path/filepath"
+-
+-	"github.com/Knatte18/loomyard/internal/logger"
+-	"github.com/Knatte18/loomyard/internal/tenting"
+-)
+-
+-// DeathCauseLoginReplaced is Result.DeathCause on a died run whose tented session tenter ended.
+-// tenter ended it because a process outside the session replaced the login file a policy held read-only for it.
+-const DeathCauseLoginReplaced = "login-replaced"
+-
+-// ErrAgentDiedOnLoginReplaced reports that tenter ended a run's session over its login renewed from outside.
+-// A caller that turns such a died result into an error wraps it, beside ErrAgentDied.
+-var ErrAgentDiedOnLoginReplaced = errors.New("shuttle: tenter ended the session, " +
+-	"since another session on the same account renewed the login this session holds read-only; " +
+-	"way forward: run lym loom resume, which starts a fresh session on the renewed login")
+-
+-// LoginFileReader is an optional capability of an engine whose sessions read their provider login from a file.
+-// Without it, no death is told to come from a login replaced outside the session.
+-type LoginFileReader interface {
+-	// LoginFile returns the file holding the login of the account the run in runDir launched under.
+-	// found is false for a run that records no account.
+-	LoginFile(runDir string) (path string, found bool)
+-}
+-
+-// deathCause returns the cause and detail of a died run that no Stop of its own ended.
+-// A tented session that tenter ended over its login replaced from outside is DeathCauseLoginReplaced, with no detail.
+-// That wins over an API-error stall, since a renewal elsewhere can fail the session's login before tenter ends it.
+-// A session that stood stalled on an API error is SessionCauseAPIError, with the error's text.
+-// Any other death has no cause.
+-func (run *Run) deathCause() (cause, detail string) {
+-	if run.endedOnLoginReplaced() {
+-		return DeathCauseLoginReplaced, ""
+-	}
+-	if stall, ok := apiErrorStallBeforeDeath(run.shadow.states); ok {
+-		return stall.Cause, stall.Detail
+-	}
+-	return "", ""
+-}
+-
+-// endedOnLoginReplaced reports whether the run's pane shows tenter ending its session over the session's login file.
+-// A process outside the session replaced, removed or renamed that file.
+-// It reads only a session the record reads inside tenter, of an engine that names its login file.
+-// The file is matched as named and with its links resolved, since tenter names the path it mounted.
+-// A pane that cannot be captured reports false.
+-func (run *Run) endedOnLoginReplaced() bool {
+-	reader, reads := run.engine.(LoginFileReader)
+-	run.recordMu.Lock()
+-	tented, guid := run.state.Tented, run.state.StrandGUID
+-	run.recordMu.Unlock()
+-	if !reads || !tented {
+-		return false
+-	}
+-	loginFile, found := reader.LoginFile(run.runDir)
+-	if !found {
+-		return false
+-	}
+-	screen, err := run.runner.reed.CapturePane(guid)
+-	if err != nil {
+-		logger.Warn("shuttle: capture a died tented session's pane for tenter's end line failed", "strandGUID", guid, "error", err)
+-		return false
+-	}
+-	ended := tenting.EndedOnReplacedPath(screen, loginFile)
+-	if resolved, err := filepath.EvalSymlinks(loginFile); !ended && err == nil && resolved != loginFile {
+-		ended = tenting.EndedOnReplacedPath(screen, resolved)
+-	}
+-	if ended {
+-		logger.Warn("shuttle: tenter ended a session whose login a process outside it replaced", "strandGUID", guid, "loginFile", loginFile)
+-	}
+-	return ended
+-}
+diff --git a/internal/shuttleengine/loginrestart.go b/internal/shuttleengine/loginrestart.go
+index 6d4da039f..26f90748d 100644
+--- a/internal/shuttleengine/loginrestart.go
++++ b/internal/shuttleengine/loginrestart.go
+@@ -1,7 +1,6 @@
+ // loginrestart.go restarts a tented session on a renewed provider login.
+-// A tented session cannot store a login it renews, so its turns end on a failed login once the login it holds lapses.
+-// The run renews the login through the engine, which renews only from a process outside every tent.
+-// It renews once the session failed its login, and ahead of the expiry of the token an idle session holds.
++// A tented session holds a stand-in login, so its turns end on a failed login once its account's real login lapses.
++// The run then renews the real login through the engine, which renews only from a process outside every tent.
+ // It then resumes the session in its strand.
+ 
+ package shuttleengine
+@@ -25,31 +24,13 @@ type LoginRenewer interface {
+ 	// It returns nil once the login holds a token the session can resume on,
+ 	// and an error naming the operator's way forward when it does not.
+ 	RenewLogin(runDir string, again bool) error
+-	// HeldLoginExpiry returns when the token the session of the run in runDir holds expires.
+-	// It reads that from the record of the session's latest launch or renewal.
+-	// known is false when no expiry is recorded.
+-	HeldLoginExpiry(runDir string) (expiresAt time.Time, known bool)
+-	// RenewLoginAhead renews the login of the account the run in runDir launched under before the session's token expires.
+-	// It renews only from a process outside every tent;
+-	// inside one it returns nil only for a login some other process renewed.
+-	// It returns nil once the login holds a token other than the session's that stays valid past validPast.
+-	RenewLoginAhead(runDir string, validPast time.Time) error
+ }
+ 
+-// loginRenewAhead is how long before the expiry of the token a tented session holds its login is renewed.
+-// The session is then restarted on the renewed login, before it renews the token in memory itself.
+-const loginRenewAhead = 15 * time.Minute
+-
+ // loginRestartLine is the first turn of a session restarted after its login was renewed.
+ const loginRestartLine = "[lym] Your session was restarted after its login expired, " +
+ 	"since a session inside tenter cannot store a renewed login. Nothing else changed: " +
+ 	"carry on with your task where you stopped, and keep waiting for anything you were waiting for."
+ 
+-// loginAheadLine is the first turn of a session restarted on a login renewed before the one it held expired.
+-const loginAheadLine = "[lym] Your session was restarted on a renewed login before the one it held expired, " +
+-	"since a session inside tenter cannot store a renewed login. Nothing else changed: " +
+-	"carry on with your task where you stopped, and keep waiting for anything you were waiting for."
+-
+ // errLoginFailedAtStart is the cause a tented session's failed login during its start is noticed with.
+ var errLoginFailedAtStart = errors.New("the session failed its login during its start, and a start renews no login")
+ 
+@@ -64,10 +45,6 @@ type loginWatch struct {
+ 	// failedAt is when the latest renewal failed or its restart did not begin.
+ 	// It is zero when none failed since the last restart.
+ 	failedAt time.Time
+-	// nextAheadCheck is when the next check for a renewal ahead of the held token's expiry is due; zero before the first.
+-	nextAheadCheck time.Time
+-	// aheadFailures is the episode of renewals ahead of expiry that failed, logged once per episode.
+-	aheadFailures logger.Episode
+ }
+ 
+ // renewalDue reports whether a renewal may run at now.
+@@ -119,73 +96,6 @@ func (run *Run) restartAfterLoginFailure() (result Result, finished, handled boo
+ 	return result, finished, true, err
+ }
+ 
+-// restartIdleSession restarts the run's idle session for a change of the tenting switch since its launch.
+-// Without such a restart it renews the login of the run's idle tented session ahead of the held token's expiry.
+-// It then restarts the session on the renewed login.
+-// finished is true when a restart ended the run, and the Result and error are Wait's own.
+-func (run *Run) restartIdleSession() (Result, bool, error) {
+-	if result, finished, err := run.restartOnTentingChange(); finished {
+-		return result, finished, err
+-	}
+-	return run.restartAheadOfLoginExpiry()
+-}
+-
+-// restartAheadOfLoginExpiry renews the login of the run's idle tented session before the token it holds expires.
+-// It then resumes the session in its strand on the renewed login.
+-// A session that renews its token in memory may rotate away the refresh token the account's credentials file stores.
+-// Only the operator's new login then recovers the account, so the restart comes before that.
+-// It checks at most once per tentingCheckEvery, and acts only within loginRenewAhead of the held token's expiry.
+-// It leaves alone a run a pause covers, one at a gated boundary and one whose failed login is pending.
+-// It also leaves alone a session in a turn.
+-// The engine must renew logins and resume sessions, and the record must read the session as tented and name its id.
+-// A renewal that fails is logged once per episode and noticed to nobody, since the held token has not expired;
+-// the next check tries it again.
+-// finished is true when the restart ended the run, and the Result and error are Wait's own.
+-func (run *Run) restartAheadOfLoginExpiry() (Result, bool, error) {
+-	watch := &run.apiErrors.login
+-	now := run.clock.Now()
+-	if now.Before(watch.nextAheadCheck) || run.covered || run.gateAtBoundary || run.apiErrors.authFailed {
+-		return Result{}, false, nil
+-	}
+-	renewer, renews := run.engine.(LoginRenewer)
+-	_, resumes := run.engine.(SessionResumer)
+-	run.recordMu.Lock()
+-	tented, sessionID := run.state.Tented, run.state.SessionID
+-	run.recordMu.Unlock()
+-	if !renews || !resumes || !tented || sessionID == "" {
+-		return Result{}, false, nil
+-	}
+-	watch.nextAheadCheck = now.Add(tentingCheckEvery)
+-	expiresAt, known := renewer.HeldLoginExpiry(run.runDir)
+-	if !known || now.Add(loginRenewAhead).Before(expiresAt) {
+-		return Result{}, false, nil
+-	}
+-	probe, err := run.runner.SessionIdle(run.state.StrandGUID)
+-	if err != nil || !probe.Idle {
+-		logger.Debug("shuttle: the renewal ahead of the login's expiry waits for an idle session", "strandGUID", run.state.StrandGUID, "error", err)
+-		return Result{}, false, nil
+-	}
+-	if err := renewer.RenewLoginAhead(run.runDir, now.Add(loginRenewAhead)); err != nil {
+-		watch.aheadFailures.Fail("shuttle: the login of a tented session was not renewed ahead of its expiry; it is tried again later",
+-			"strandGUID", run.state.StrandGUID, "expiresAt", expiresAt, "error", err)
+-		return Result{}, false, nil
+-	}
+-	watch.aheadFailures.Recover("shuttle: the login of a tented session is renewed ahead of its expiry again", "strandGUID", run.state.StrandGUID)
+-	logger.Info("shuttle: restarting a tented session on a login renewed ahead of its expiry", "strandGUID", run.state.StrandGUID, "sessionID", sessionID, "expiresAt", expiresAt)
+-	result, finished, err := run.relaunchUnderAccount(relaunchLoginAhead, false)
+-	if errors.Is(err, errRelaunchDeclined) {
+-		logger.Warn("shuttle: the restart on a login renewed ahead of its expiry did not begin; it is tried again later", "strandGUID", run.state.StrandGUID, "error", err)
+-		return Result{}, false, nil
+-	}
+-	if err == nil && !finished {
+-		watch.restarted = true
+-		watch.noticed, watch.failedAt = false, time.Time{}
+-		run.recordLoginWatch()
+-		run.reseedAfterRelaunch()
+-	}
+-	return result, finished, err
+-}
+-
+ // noticeLoginNotRenewed logs that the login of the run's tented session was not renewed, for cause.
+ // It notices that through the runner's notifier once per episode, which a renewal ends.
+ // The notice is recorded in the run's record before it is sent, and a notice that fails to send is logged.
+diff --git a/internal/shuttleengine/run.go b/internal/shuttleengine/run.go
+index 3204f5ee4..12bf9fc28 100644
+--- a/internal/shuttleengine/run.go
++++ b/internal/shuttleengine/run.go
+@@ -289,7 +289,7 @@ type Result struct {
+ 	// It is empty on every other run.
+ 	APIError string
+ 	// DeathCause is SessionCauseAPIError on an OutcomeDied run whose session stood stalled on an API error when it died.
+-	// It is DeathCauseLoginReplaced when tenter ended it over a login replaced from outside; else empty, a stopped run's too.
++	// It is empty on every other run, a stopped one included.
+ 	DeathCause string
+ 	// EndedShells holds each background shell outstanding at the run's end, whatever ended it, in turn-end order.
+ 	EndedShells []EndedShell
+diff --git a/internal/shuttleengine/wait.go b/internal/shuttleengine/wait.go
+index ceceaefbe..bcfbd9ab7 100644
+--- a/internal/shuttleengine/wait.go
++++ b/internal/shuttleengine/wait.go
+@@ -446,7 +446,7 @@ func (run *Run) Wait() (Result, error) {
+ 			}
+ 		}
+ 
+-		if result, finished, terr := run.restartIdleSession(); finished {
++		if result, finished, terr := run.restartOnTentingChange(); finished {
+ 			return result, terr
+ 		}
+ 		run.advanceUsageLimitWait()
+@@ -2031,8 +2031,8 @@ func (run *Run) finalize(outcome Outcome) (Result, error) {
+ 		logger.Warn("shuttle: persist run outcome failed (non-fatal)", "runDir", run.runDir, "strandGUID", run.state.StrandGUID, "outcome", recorded, "error", saveErr)
+ 	}
+ 	// A run its own Stop ended died of the stop, whatever its session stood in.
+-	if outcome == OutcomeDied && !stopped {
+-		result.DeathCause, result.APIError = run.deathCause()
++	if stall, stalled := apiErrorStallBeforeDeath(run.shadow.states); stalled && outcome == OutcomeDied && !stopped {
++		result.DeathCause, result.APIError = stall.Cause, stall.Detail
+ 	}
+ 	// Stamped before the cleanup below removes the run directory;
+ 	// a reader that finds no running run still sees this one has just ended.
+diff --git a/internal/shuttleengine/wait_test.go b/internal/shuttleengine/wait_test.go
+index 9fa486a5b..c3488333d 100644
+--- a/internal/shuttleengine/wait_test.go
++++ b/internal/shuttleengine/wait_test.go
+@@ -222,10 +222,6 @@ func TestRun_Wait_Classification(t *testing.T) {
+ 		// wantDeathCause and wantAPIError are the Result's stall report; empty means the run reports none.
+ 		wantDeathCause string
+ 		wantAPIError   string
+-		// tented says the record reads the session inside tenter.
+-		// loginFile, when set, is the login file the engine names for the run's account.
+-		tented    bool
+-		loginFile string
+ 	}{
+ 		{
+ 			name: "a session that stalled on an API error and then died reports the stall", status: liveStrands, startup: ready,
+@@ -322,20 +318,6 @@ func TestRun_Wait_Classification(t *testing.T) {
+ 			status: []reedengine.StatusResult{{Strands: []reedengine.StrandStatus{{GUID: "strand-1", PaneID: "%0", OwnWindow: true, Present: true}}}}, startup: ready, capture: "last screen",
+ 			wantOutcome: OutcomeDied, wantCleanup: cleanupDiedCaptureKept,
+ 		},
+-		{
+-			// The pane wraps tenter's line mid-word.
+-			name: "a tented session tenter ended over its login replaced from outside reports that cause", status: deadPane,
+-			tented: true, loginFile: "/home/u/.claude-account2/.credentials.json",
+-			capture: "lym tenter: a process outside the start replaced, removed or renamed /home/u/.claude-acco\n" +
+-				"unt2/.credentials.json, a read-only path or pin, so its mount no longer holds; the start is ended; check the entry\n",
+-			wantOutcome: OutcomeDied, wantCleanup: cleanupSkipped, wantDeathCause: "login-replaced",
+-		},
+-		{
+-			name: "a tented session tenter ended over another read-only path reports no cause", status: deadPane,
+-			tented: true, loginFile: "/home/u/.claude-account2/.credentials.json",
+-			capture:     "lym tenter: a process outside the start replaced, removed or renamed /work/.git/config, a read-only path or pin, so its mount no longer holds; the start is ended\n",
+-			wantOutcome: OutcomeDied, wantCleanup: cleanupSkipped,
+-		},
+ 		{
+ 			name:   "a timed-out own-window run keeps its strand",
+ 			status: []reedengine.StatusResult{{Strands: []reedengine.StrandStatus{{GUID: "strand-1", PaneID: "%0", OwnWindow: true, Present: true, Live: true}}}}, startup: ready, timeout: heldTestTimeout,
+@@ -423,9 +405,6 @@ func TestRun_Wait_Classification(t *testing.T) {
+ 				reed.CaptureQueue = []string{tt.capture}
+ 			}
+ 			var engine Engine = &fakeEngine{StartupScript: tt.startup, ParseEventsErr: tt.parseEventsErr}
+-			if tt.loginFile != "" {
+-				engine = loginFileEngine{fakeEngine: engine.(*fakeEngine), loginFile: tt.loginFile}
+-			}
+ 			fc := newFakeClock(time.Now())
+ 			var runClock Clock = fc
+ 			if tt.death != nil {
+@@ -437,7 +416,7 @@ func TestRun_Wait_Classification(t *testing.T) {
+ 			fx := newFixture(t, reed, engine, withConfig(cfg))
+ 			run := fx.newRun(Spec{OutputFiles: []string{outputFile}, Timeout: timeout, KeepPane: tt.keepPane, Display: render.Display{Anchor: tt.anchor}},
+ 				withRunDir(runDir),
+-				withRunState(RunState{StrandGUID: "strand-1", SessionID: "session-1", EventsPath: eventsPath, Tented: tt.tented}),
++				withRunState(RunState{StrandGUID: "strand-1", SessionID: "session-1", EventsPath: eventsPath}),
+ 				withRunClock(runClock, fc.Now().Add(timeout)))
+ 
+ 			buf := logcapture.CaptureVerbose(t)
+diff --git a/internal/tenting/replacedline.go b/internal/tenting/replacedline.go
+deleted file mode 100644
+index b056685cb..000000000
+--- a/internal/tenting/replacedline.go
++++ /dev/null
+@@ -1,26 +0,0 @@
+-// replacedline.go reads, from a captured pane, tenter's line ending a start over a read-only path replaced from outside.
+-
+-package tenting
+-
+-import (
+-	"fmt"
+-	"strings"
+-)
+-
+-// replacedPathLine is the line tenter prints when it ends a start.
+-// A process outside the start replaced, removed or renamed the read-only path the verb names.
+-// The line opens with Program, after HostCommand when lym mounts tenter, which the white-space-free match tolerates.
+-const replacedPathLine = Program + ": a process outside the start replaced, removed or renamed %s, " +
+-	"a read-only path or pin, so its mount no longer holds; the start is ended"
+-
+-// EndedOnReplacedPath reports whether screen, the captured text of a pane that ran a start, holds tenter's end line.
+-// tenter prints that line when a process outside the start replaced, removed or renamed path.
+-// A pane wraps a long line over several rows, so the match ignores white space.
+-func EndedOnReplacedPath(screen, path string) bool {
+-	return strings.Contains(withoutSpace(screen), withoutSpace(fmt.Sprintf(replacedPathLine, path)))
+-}
+-
+-// withoutSpace returns s with every run of white space removed.
+-func withoutSpace(s string) string {
+-	return strings.Join(strings.Fields(s), "")
+-}
+diff --git a/internal/tenting/tenting.go b/internal/tenting/tenting.go
+index a30120b4c..25d59ea11 100644
+--- a/internal/tenting/tenting.go
++++ b/internal/tenting/tenting.go
+@@ -14,7 +14,6 @@
+ // It marks an agent session's start, so a lym verb the session runs can tell it runs inside the tent.
+ // It fingerprints a config directory's content, so a change to the policy can be told from the last one seen.
+ // It reads the path of the events file the policy's proxy appends to.
+-// It reads, from a captured pane, tenter's line ending a start whose read-only path was replaced from outside.
+ // It decides nothing about when to confine: each caller reads its own switch and hands a Confinement on.
+ //
+ // Its agentpolicy directory holds lym's tenter policy for a task session.
