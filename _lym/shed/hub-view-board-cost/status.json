@@ -92,6 +92,28 @@
       "routed_to": "Run-Shed",
       "reason": "child blocked → running at Plan-Burler-Review",
       "machine": "neve"
+    },
+    {
+      "producer": "Run-Shed",
+      "outcome": "stuck",
+      "output": "child running → blocked at Parent-Align",
+      "at": "2026-12-15T08:54:53Z",
+      "started_at": "2026-12-15T08:54:53Z",
+      "budget_exempt": true,
+      "routed_to": "Run-Shed",
+      "reason": "child running → blocked at Parent-Align",
+      "machine": "neve"
+    },
+    {
+      "producer": "Run-Shed",
+      "outcome": "stuck",
+      "output": "child blocked → running at Parent-Align",
+      "at": "2026-12-15T08:56:43Z",
+      "started_at": "2026-12-15T08:56:43Z",
+      "budget_exempt": true,
+      "routed_to": "Run-Shed",
+      "reason": "child blocked → running at Parent-Align",
+      "machine": "neve"
     }
   ]
 }
