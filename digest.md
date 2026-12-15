@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T10:56:27Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T10:56:41Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## tent-drop-bolt-git-grants
 
+- 12-15 10:56 settle by ly:orch: decision add: tenter's copy of the agent policy changes in tenter, then go.mod bumps, because tenter's repository belongs to its own hub; the parity test is right to fail until both copies match.
 - 12-15 10:56 settle by ly:AUTONOMY: handed question #8310 on to ly:orch, because the answerer escalated: The records do not say how to handle the tenter copy. The entry body asks to drop the three grants "from tenter's test data" but names no process for changing another repository, tagging a release or bumping go.mod. The decision record's Scope, Decisions, Constraints and Acceptance criteria sections are empty, and the run has no plan. Editing the tenter repository and tagging a release widens the run's scope beyond its own worktree, and it needs a view across repositories and runs, so the orch decides.
 - 12-15 10:56 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-15 10:55 settle by ly:AUTONOMY: started an answerer for question #8310 from ly:tent-drop-bolt-git-grants:darn, because the answerer-start row gives lym the start at the run's level
@@ -709,8 +710,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 13:08 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-14 13:08 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter: F2 is settled by the board entry's dated operator line (a note a run files is triaged at once; only the intake agent, a driver run or another burst filer waits). Ruled in scope: narrow FiledByRun/FilerInFlight to a filer task whose run profile is driver (runprofile.DriverProfile), so an ordinary run's note goes at once under immediate. F1 resolved; no open BLOCKING finding.
 - 12-14 12:42 run-start by ly:DOBBY: started the run's first pass
-- 12-14 10:56 board-write by ly:orch: changed T4 triage-intake-note-quiet: released, status draft → none, because release-draft at full: task from note triage-intake-note-quiet
-- 12-14 10:56 board-write by ly:orch: changed T4 triage-intake-note-quiet: depends_on, because triage line: shares the board label with fabric-pull-spins-after-rev-list
 
 ## machine-setup-install
 
