@@ -7644,3 +7644,4 @@
 {"time":"2026-12-15T15:47:11.519948229Z","id":"a236cc682005fbd0","machine":"neve","actor":"ly:orch","slug":"tenter-pin-v080-tag","kind":"settle","what":"cancel --remove","why":""}
 {"time":"2026-12-15T15:47:12.528918183Z","id":"4f38b62235ff548c","machine":"neve","actor":"ly:AUTONOMY","slug":"tenter-pin-v080-tag","kind":"settle","what":"mailed ly:orch the run-post item with its orch instruction","why":"the orch verdict of the item's row","class":"lym-settle"}
 {"time":"2026-12-15T15:47:22.553949809Z","id":"d86cb9193e90de07","machine":"neve","actor":"ly:orch","handle":"T4","slug":"orch-reserve-by-time-left","kind":"board-write","what":"changed T4 orch-reserve-by-time-left: released, status draft → none","why":""}
+{"time":"2026-12-15T15:47:22.945919369Z","id":"ecd598069630d4b8","machine":"neve","actor":"ly:DOBBY","slug":"orch-reserve-by-time-left","kind":"run-start","what":"started the run's first pass","why":""}
