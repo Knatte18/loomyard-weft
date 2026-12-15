@@ -1,6 +1,6 @@
 # Give TestReview_RealGitHub a fixture PR no lyt run owns
 
-`prreview-fixture-own-branch` · Task · bug, gate, testkit · starting · Open-Window
+`prreview-fixture-own-branch` · Task · bug, gate, testkit · starting · Seed-IDE
 
 ## Seen
 
