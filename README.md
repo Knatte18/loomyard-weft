@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-15 08:22 UTC; every age below is as of then.
+Rendered 2026-12-15 08:23 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -29,11 +29,11 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; next the sessions config dir in Bolt, restarts on a switch change, the network policy and the lyt trial.
 
-### Draft (1)
+### Layer B (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | `draft` **Tent: a Claude token refresh outside the tent ends every tented agent on that account** | [`tent-login-refresh-kills-start`](design-tent-login-refresh-kills-start.md) | motif · light |  |  |  | 14m<br>10m | shuttle, claude |
+| T1 | **Tent: a Claude token refresh outside the tent ends every tented agent on that account** | [`tent-login-refresh-kills-start`](design-tent-login-refresh-kills-start.md) | darn · light | T9 |  |  | 14m<br>0m | shuttle, claude |
 
 ### Research (1)
 

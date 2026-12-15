@@ -1,6 +1,8 @@
 # Tent: a Claude token refresh outside the tent ends every tented agent on that account
 
-`tent-login-refresh-kills-start` · Task · bug, shuttle, claude · draft
+`tent-login-refresh-kills-start` · Task · bug, shuttle, claude
+
+Depends on: [`hub-view-panel-fixes`](design-hub-view-panel-fixes.md)
 
 ## Seen
 
