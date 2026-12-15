@@ -1,7 +1,25 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T07:17:05Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T07:20:27Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## hub-view-board-cost
+
+- 12-15 07:20 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-15 06:54 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8211 to ly:hub-view-board-cost:plan, because the orch answered the forward of the question
+- 12-15 06:54 board-write by operator: replaced the decision record of T18 hub-view-board-cost
+- 12-15 06:54 settle by ly:orch: decision add: internal/viewcli joins the run's packages, because The Board and Cost layouts cannot reach their data otherwise; the change stays inside the record's delivered layouts.
+- 12-15 06:54 board-write by operator: replaced the decision record of T18 hub-view-board-cost
+- 12-15 06:54 settle by ly:orch: decision add: PATTERN-test-isolation names lymbin alone, because Second half of the 102 bytes the headroom needs.
+- 12-15 06:54 board-write by operator: replaced the decision record of T18 hub-view-board-cost
+- 12-15 06:54 settle by ly:orch: decision add: Shorten two PATTERN entries to make room for PATTERN-hub-view, because PATTERN.md's headroom refuses the record's fixed PATTERN-hub-view line by 99 bytes; these cuts free 102 bytes and lose no rule.
+- 12-15 06:54 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-15 06:54 settle by ly:AUTONOMY: handed question #8211 on to ly:orch, because the answerer escalated: The record does not answer this, and the answer would widen the run's scope. Its `## PATTERN changes` section lists one entry, an `adds` for `PATTERN-hub-view`, and no change to `PATTERN-test-stand-ins` or `PATTERN-test-isolation`. The record has no `Added after Discussion` entry. Recording two `changes` to those entries would add PATTERN edits the record does not declare. Which text to cut to make room is also a design choice the record leaves open. The record states that the adds text is fixed, so the answer cannot be to shorten it. The record's scope lists no `internal/viewcli`, and its `Exports` and `Delivers` lines do not name it. Adding that package to the run is likewise a scope decision for the orch. Cases: the question asks a design choice the record leaves open, and the answer would widen the run's scope.
+- 12-15 06:54 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
+- 12-15 06:53 settle by ly:AUTONOMY: started an answerer for question #8211 from ly:hub-view-board-cost:plan, because the answerer-start row gives lym the start at the run's level
+- 12-15 06:50 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-15 06:49 run-start by ly:DOBBY: started the run's first pass
+- 12-14 19:53 board-write by ly:orch: changed T18 hub-view-board-cost: profile solid → light
 
 ## dev-lym-static-farm
 
@@ -153,23 +171,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 15:16 board-write by ly:orch: changed T10 farm-release-swap: depends_on
 - 12-14 13:48 board-write by ly:orch: changed T10 farm-release-swap: depends_on
 - 12-14 12:33 board-write by ly:orch: changed T10 farm-release-swap: depends_on
-
-## hub-view-board-cost
-
-- 12-15 06:54 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8211 to ly:hub-view-board-cost:plan, because the orch answered the forward of the question
-- 12-15 06:54 board-write by operator: replaced the decision record of T18 hub-view-board-cost
-- 12-15 06:54 settle by ly:orch: decision add: internal/viewcli joins the run's packages, because The Board and Cost layouts cannot reach their data otherwise; the change stays inside the record's delivered layouts.
-- 12-15 06:54 board-write by operator: replaced the decision record of T18 hub-view-board-cost
-- 12-15 06:54 settle by ly:orch: decision add: PATTERN-test-isolation names lymbin alone, because Second half of the 102 bytes the headroom needs.
-- 12-15 06:54 board-write by operator: replaced the decision record of T18 hub-view-board-cost
-- 12-15 06:54 settle by ly:orch: decision add: Shorten two PATTERN entries to make room for PATTERN-hub-view, because PATTERN.md's headroom refuses the record's fixed PATTERN-hub-view line by 99 bytes; these cuts free 102 bytes and lose no rule.
-- 12-15 06:54 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-15 06:54 settle by ly:AUTONOMY: handed question #8211 on to ly:orch, because the answerer escalated: The record does not answer this, and the answer would widen the run's scope. Its `## PATTERN changes` section lists one entry, an `adds` for `PATTERN-hub-view`, and no change to `PATTERN-test-stand-ins` or `PATTERN-test-isolation`. The record has no `Added after Discussion` entry. Recording two `changes` to those entries would add PATTERN edits the record does not declare. Which text to cut to make room is also a design choice the record leaves open. The record states that the adds text is fixed, so the answer cannot be to shorten it. The record's scope lists no `internal/viewcli`, and its `Exports` and `Delivers` lines do not name it. Adding that package to the run is likewise a scope decision for the orch. Cases: the question asks a design choice the record leaves open, and the answer would widen the run's scope.
-- 12-15 06:54 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-15 06:53 settle by ly:AUTONOMY: started an answerer for question #8211 from ly:hub-view-board-cost:plan, because the answerer-start row gives lym the start at the run's level
-- 12-15 06:50 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-15 06:49 run-start by ly:DOBBY: started the run's first pass
-- 12-14 19:53 board-write by ly:orch: changed T18 hub-view-board-cost: profile solid → light
 
 ## hub-view-runs
 
@@ -783,9 +784,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 07:21 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-14 07:21 settle by ly:AUTONOMY: batched the held-turn notice #7915 of ly:sampler-start-at-once:darn, because an answerer works on its question #7914
 - 12-14 07:20 settle by ly:AUTONOMY: started an answerer for question #7914 from ly:sampler-start-at-once:darn, because the answerer-start row gives lym the start at the run's level
-- 12-14 07:18 run-start by ly:DOBBY: started the run's first pass
-- 12-14 07:18 board-write by ly:orch: changed T1 sampler-start-at-once: released, status draft → none
-- 12-14 07:18 board-write by ly:orch: created T1 sampler-start-at-once (task)
 
 ## Events with no entry
 
