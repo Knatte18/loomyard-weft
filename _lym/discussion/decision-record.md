@@ -51,6 +51,12 @@ and the farm switch writing `gate.farm.enabled` with the placement picker writin
 `docs/overview.md` lists the new packages and drops `internal/boardserve`.
 The research study `docs/research/gui-contents-research.md` and its index entry record that this task acted on it.
 
+### Added after Discussion (parent, 2026-12-15): Shorten two PATTERN entries to make room for PATTERN-hub-view
+
+Decision: PATTERN-test-stand-ins drops '; a rebuilt one stays marked; no note asks to re-record it', and PATTERN-test-isolation names lymbin without its two function names; both details already stand in their background files.
+
+Rationale: PATTERN.md's headroom refuses the record's fixed PATTERN-hub-view line by 99 bytes; these cuts free 102 bytes and lose no rule.
+
 ## Constraints
 
 - PATTERN-cwd-resolution, PATTERN-sole-parsers, PATTERN-owner-machine and PATTERN-github-auth bind D3 and D11 as those decisions say.
@@ -95,3 +101,4 @@ The research study `docs/research/gui-contents-research.md` and its index entry 
 ## PATTERN changes
 
 - `PATTERN-hub-view` — adds: Serving a browser page: only `lym view`'s one machine-wide loopback server, cookie token, own-origin CSP; its actions run lym verbs as children from its action table, board writes in process. (test)
+- `PATTERN-test-stand-ins` — changes: A stand-in: never for a repository module's state, records, config or output; drive that module or move the test there. Outside: below the one module reaching it, one per boundary, only recordings, held by a contract test. — added after Discussion (parent, 2026-12-15)
