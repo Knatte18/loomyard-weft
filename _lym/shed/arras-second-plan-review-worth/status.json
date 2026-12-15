@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-12-15T08:50:52Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/arras-second-plan-review-worth/_lym/landing/summary.md",
+      "at": "2026-12-15T08:58:32Z",
+      "started_at": "2026-12-15T08:50:53Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-15T08:58:16.327576906Z",
+          "end": "2026-12-15T08:58:16.344762298Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-15T08:58:16.406753468Z",
+          "end": "2026-12-15T08:58:31.71792109Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-15T08:58:31.758399796Z",
+          "end": "2026-12-15T08:58:31.7621125Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-15T08:58:31.801569685Z",
+          "end": "2026-12-15T08:58:31.922525726Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-15T08:58:31.970940104Z",
+          "end": "2026-12-15T08:58:31.9711304Z"
+        }
+      ]
     }
   ],
   "product": {
