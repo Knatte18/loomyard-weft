@@ -21,18 +21,23 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **An EXTERNAL creel inject reaches an orch with no sender stamp and reads as the operator's typing** | [`creel-inject-external-no-stamp`](design-creel-inject-external-no-stamp.md) | darn · light | T3<br>T4 |  |  | 48m<br>47m | creel, orch |
+| T2 | **An EXTERNAL creel inject reaches an orch with no sender stamp and reads as the operator's typing** | [`creel-inject-external-no-stamp`](design-creel-inject-external-no-stamp.md) | darn · light | T3<br>T4 |  |  | 49m<br>47m | creel, orch |
 
 ## Layer B (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T5 | **A live darn session is read as dead (process-gone), so creel delivers it no mail** | [`darn-live-session-read-dead`](design-darn-live-session-read-dead.md) | darn · light | T3<br>T4<br>T2 |  |  | 48m<br>47m | tender, creel, darn, loom, reed |
+| T5 | **A live darn session is read as dead (process-gone), so creel delivers it no mail** | [`darn-live-session-read-dead`](design-darn-live-session-read-dead.md) | darn · light | T3<br>T4<br>T2 |  |  | 49m<br>47m | tender, creel, darn, loom, reed |
 
-## Enhancements (3)
+## Draft (1)
+
+| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T6 | `draft` **Move the tenter dependency from a main-commit pseudo-version to the v0.8.0 tag**<br>• tent-drop-bolt-git-grants pins tenter to commit 37bce16 by pseudo-version; once tenter tags v0.8.0, go.mod moves to the tag. | [`tenter-pin-v080-tag`](design-tenter-pin-v080-tag.md) | darn · speed |  |  |  | 27m<br>0m | fabric |
+
+## Enhancements (2)
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | E1 | L | `parked` **Run any seat on Codex in place of Claude**<br>• **Parked**: Codex is disabled; not now (operator, 2026-12-11)<br>• general Codex support: close or record each gap where a seat refuses or falls short on Codex | [`codex-engine-parity`](design-codex-engine-parity.md) |  |  | 9d<br>6h | codex, shuttle |
-| E2 |  | **Move the tenter dependency from a main-commit pseudo-version to the v0.8.0 tag**<br>• tent-drop-bolt-git-grants pins tenter to commit 37bce16 by pseudo-version; once tenter tags v0.8.0, go.mod moves to the tag. | [`tenter-pin-v080-tag`](design-tenter-pin-v080-tag.md) |  |  | 27m<br>0m | fabric |
 | E4 |  | **Grant loomyard tented agents its sandbox hubs** | [`loomyard-tenter-grants-lyt`](design-loomyard-tenter-grants-lyt.md) | T3 |  | 2d<br>1d | shuttle |
