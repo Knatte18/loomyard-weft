@@ -1,6 +1,6 @@
 # Board writes leave renders uncommitted in Bolt until the pusher runs, and a landing then refuses
 
-`board-render-commits-at-write` · Task · bug, board, fabric · starting · Worktree-Create
+`board-render-commits-at-write` · Task · bug, board, fabric · running · Darn-Write
 
 ## Seen
 
