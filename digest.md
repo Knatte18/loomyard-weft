@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T15:35:29Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T15:35:30Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## lym-peer-mesh
 
+- 12-15 15:35 settle by ly:AUTONOMY: handed question #8413 on to ly:orch, because the answerer escalated: The question asks to approve a raddle proposal or name what to change in it. A raddle split's approval is the orch's alone, so the answerer hands it on without reading the records.
 - 12-15 15:35 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-15 15:35 settle by ly:AUTONOMY: started an answerer for question #8413 from ly:lym-peer-mesh:raddle, because the answerer-start row gives lym the start at the run's level
 - 12-15 15:35 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
