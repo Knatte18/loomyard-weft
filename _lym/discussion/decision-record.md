@@ -183,6 +183,16 @@ Rationale: The start script is rendered by unexported gatecli code that no farms
 
 ## Open risks
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 1: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-1-review.md; fixer report: _lym/reviews/code/round-1-fixer-report.md.
+  - older-release-finishing-later-downgrades-farm (class design, severity MEDIUM, open in rounds 1)
+  - repin-rejudges-only-repinning-connection (class design, severity MEDIUM, open in rounds 1)
+  - second-holder-of-pending-release-refused-and-not-blocked (class design, severity MEDIUM, open in rounds 1)
+  - stale-repin-mark-repins-farm-without-operator (class design, severity MEDIUM, open in rounds 1)
+  - start-script-refuses-release-it-did-not-probe (class design, severity MEDIUM, open in rounds 1)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
 
 - A test fails on the merge base and passes after the fix: a farm server started through `internal/testkit/lymbin/farm_linux.go` on build A,
