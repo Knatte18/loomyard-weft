@@ -17,5 +17,10 @@
       "started_at": "2026-12-15T15:35:54Z",
       "machine": "neve"
     }
-  ]
+  ],
+  "cancel": {
+    "started_at": "2026-12-15T16:46:44+01:00",
+    "machine": "neve",
+    "remove": true
+  }
 }
