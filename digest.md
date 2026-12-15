@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T10:52:53Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T10:55:53Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## tent-drop-bolt-git-grants
+
+- 12-15 10:55 settle by ly:AUTONOMY: started an answerer for question #8310 from ly:tent-drop-bolt-git-grants:darn, because the answerer-start row gives lym the start at the run's level
+- 12-15 10:50 run-start by ly:DOBBY: started the run's first pass
+- 12-15 07:15 board-write by ly:orch: changed T11 tent-drop-bolt-git-grants: released, status draft → none
+- 12-15 07:15 board-write by ly:orch: changed T11 tent-drop-bolt-git-grants: profile none → light, recipe none → darn
+- 12-15 07:15 board-write by ly:orch: changed T11 tent-drop-bolt-git-grants: handle E3 → T11, kind note → task, status none → draft
+- 12-15 07:11 board-write by ly:orch: created E3 tent-drop-bolt-git-grants (note)
 
 ## R2 area-trial-lyt
 
@@ -24,14 +33,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 07:15 board-write by ly:orch: changed T10 tent-bolt-git-via-broker: handle E2 → T10, kind note → task, status none → draft
 - 12-15 07:13 board-write by ly:orch: changed E2 tent-bolt-git-via-broker: depends_on
 - 12-15 07:11 board-write by ly:orch: created E2 tent-bolt-git-via-broker (note)
-
-## tent-drop-bolt-git-grants
-
-- 12-15 10:50 run-start by ly:DOBBY: started the run's first pass
-- 12-15 07:15 board-write by ly:orch: changed T11 tent-drop-bolt-git-grants: released, status draft → none
-- 12-15 07:15 board-write by ly:orch: changed T11 tent-drop-bolt-git-grants: profile none → light, recipe none → darn
-- 12-15 07:15 board-write by ly:orch: changed T11 tent-drop-bolt-git-grants: handle E3 → T11, kind note → task, status none → draft
-- 12-15 07:11 board-write by ly:orch: created E3 tent-drop-bolt-git-grants (note)
 
 ## T2 prreview-fixture-own-branch
 
@@ -709,7 +710,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 10:56 board-write by ly:orch: changed T4 triage-intake-note-quiet: released, status draft → none, because release-draft at full: task from note triage-intake-note-quiet
 - 12-14 10:56 board-write by ly:orch: changed T4 triage-intake-note-quiet: depends_on, because triage line: shares the board label with fabric-pull-spins-after-rev-list
 - 12-14 10:56 board-write by ly:triage: changed T4 triage-intake-note-quiet: handle E3 → T4, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: note triage-intake-note-quiet alone in its package group, so a darn task of its own with profile light
-- 12-14 10:55 board-write by ly:orch: changed E3 triage-intake-note-quiet: body, brief, handle B1 → E3, labels, title
 
 ## machine-setup-install
 
@@ -846,10 +846,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## lang-rust-row
 
 - 12-14 11:41 landing by ly:DOBBY: lang-rust-row: landed as 0a0c9b06d0b4
-- 12-14 10:54 run-start by ly:DOBBY: started the run's first pass
-- 12-14 10:54 run-start by ly:DOBBY: started the run's first pass
-- 12-14 10:54 board-write by ly:orch: changed T3 lang-rust-row: released, status draft → none
-- 12-14 10:54 board-write by ly:orch: created T3 lang-rust-row (task), because operator 2026-12-14 picked Rust from the harness gap survey
 
 ## tent-git-shim-broker
 
@@ -874,7 +870,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## F1 harness-gap-survey-decisions
 
 - 12-14 11:04 board-write by ly:orch: removed F1 harness-gap-survey-decisions, because operator settled every gap 2026-12-14: notes all-hubs-view, machine-setup-helper, dobby-recurring-tasks; Rust task lang-rust-row; the rest dropped
-- 12-14 10:54 board-write by ly:orch: changed F1 harness-gap-survey-decisions: body
 
 ## U1 kwinplace-retile-trial
 
@@ -883,11 +878,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## E2 hub-view-farm-state
 
 - 12-14 10:56 board-write by ly:triage: changed E2 hub-view-farm-state: triage_skip, because triage agent: note hub-view-farm-state has nothing to build until the hub view is built (skip rule: not for now)
-
-## E3 triage-drop-immediate
-
-- 12-14 10:55 board-write by ly:orch: removed E3 triage-drop-immediate, because operator 2026-12-14: keep immediate
-- 12-14 10:54 board-write by ly:orch: created E3 triage-drop-immediate (note)
 
 ## Events with no entry
 
