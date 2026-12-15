@@ -1,35 +1,42 @@
 # Build the dev lym statically outside macOS
 
-A gate farm machine runs the sending hub's lym as its farm server, and a dev hub's lym is the one `go run ./tools/deploy -dev` builds.
-That dev build linked its C library dynamically, while the production build was already static,
-so a farm machine whose C library differs from the dev machine's could refuse a dev hub's server.
+A dev hub sends its own lym to a gate farm machine, which runs it as `lym farm serve`.
+`tools/deploy` built that dev lym dynamically, while the production lym was already static.
+A farm machine whose C library differs from the dev machine's could therefore refuse the server.
 
-## Changes
+`lymProgram` in `tools/deploy/main.go` now sets `staticBuildTags` and `staticLinkFlags` whenever `runtime.GOOS != "darwin"`, for a production and a dev deploy alike.
+Its `dev` parameter is gone, since the program no longer depends on it; `run` still passes the dev channel stamp through `ldflags`.
+On macOS the linker builds no static executable, so both builds stay dynamic there.
+`tools/deploy/doc.go` now says every lym built outside macOS is static, and that a dev hub's lym can serve a farm.
 
-- `tools/deploy/main.go`: `lymProgram` applies the static build tags (`netgo,osusergo`) and link flags (`-linkmode external -extldflags -static`) to every lym build outside macOS, dev included.
-  It no longer takes a `dev` parameter, since nothing in the build differs by it; the channel stamp in `-ldflags` still tells a dev build from a production one.
-- `tools/deploy/main_test.go`: `TestBuildCommand_ProductionLymLinksStatically` becomes `TestBuildCommand_LymLinksStatically`.
-  With one build left, the production and dev rows collapse into one check of the static argv and `CGO_ENABLED=1`.
-- `tools/deploy/doc.go`: the package doc says every lym the deploy builds outside macOS, production or dev, is linked statically, and why a dev build reaches the farm.
+## Tests
 
-## Design decisions
-
-- The `dev` parameter of `lymProgram` is removed rather than kept unused, so the test no longer has separate production and dev rows.
-  Both would now pin the same argv.
+`TestBuildCommand_ProductionLymLinksStatically` is now `TestBuildCommand_LymLinksStatically`.
+Its production and dev subtests collapsed into one check, because both deploys build the same program.
+It pins `CGO_ENABLED=1` on both platforms, the static argv on Linux and the plain argv on macOS.
+Its doc comment keeps the by-hand check that the static lym parses source on an older userland, with `<lym>` now any deployed lym.
 
 ## Build time
 
-Builds of `./cmd/lym` with `CGO_ENABLED=1`, the dev channel stamp and `-o /dev/null`, on one 12-core Linux machine with Go 1.26.8, on a warm build cache:
+These figures come from a manual run on one machine, kept in no record or file of the repository.
+The commands were the plain dev-stamped `go build -o /dev/null ./cmd/lym` against the argv `buildCommand` gives on Linux,
+which adds `-trimpath -tags netgo,osusergo` and appends `-linkmode external -extldflags -static` to `-ldflags`.
+Each cold run used a fresh empty `GOCACHE`; the warm runs used the populated cache, three runs per build:
 
-| Build | Run 1 | Run 2 | Run 3 |
-|---|---|---|---|
-| Dynamic (before) | 3.05 s | 3.19 s | 3.30 s |
-| Static (after) | 3.20 s | 2.97 s | 3.02 s |
+| Build | Cold cache | Warm cache |
+| --- | --- | --- |
+| Dynamic (before) | 32.46 s | 2.98 s, 2.99 s, 3.09 s |
+| Static (after) | 35.24 s | 3.24 s, 3.06 s, 3.09 s |
 
-The static build is no slower on a warm cache.
-The static build's first run (3.18 s) did not show the one-off recompile that `-trimpath` and the tags bring.
-The cache already held that variant's packages from earlier production builds on this machine.
-On a machine that has never built production lym, the first static dev build recompiles every package once.
+The warm runs average about 3.02 s dynamic and about 3.13 s static, a difference within run-to-run noise.
+The cold run is about 3 s slower static.
+The cold cost should be paid once per machine, since the static variant should compile every package again under its own tags; no run checked this.
+
+## To check by hand
+
+- The timings above came from the equivalent `go build` argv, not from timing `go run ./tools/deploy -dev` itself.
+  Run that once and compare its `Building lym @ ...` step with the table.
+- The by-hand check in the test's doc comment, running the static lym in the `buildpack-deps:bullseye-scm` image, was not run for a dev build.
 
 ## Merge danger
 
