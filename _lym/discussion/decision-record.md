@@ -24,3 +24,10 @@ A hub only adds the packages its gate needs, on its first gate or through a verb
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-3ff309 -->
+- Ruled by arbiter on 2026-12-15, on finding F3, at round 1 at Code-Bouncer of run farm-pair-per-machine: Accept the gap. A background pairing's lacking-package notice stays in the farm directory's join log, which farmdoc.go and docs/gate-farm.md already name as the detached pairing's output; no change in this run.
+  Follow-up work outside the run, filed as the board note farm-pair-per-ma-followup-3ff309 (Surface a background pairing's lacking-package notice).
+<!-- /lym:ruling arbiter-r1-3ff309 -->
