@@ -1,10 +1,8 @@
 # Hub view Board and Cost layouts, retiring the board server
 
-`hub-view-board-cost` · Task · feature, board, report, process, config, docs, pattern · running · Record-Seed
+`hub-view-board-cost` · Task · feature, board, report, process, config, docs, pattern · running · Drift-Baseline
 
 Decision record: [Sketch](decision-hub-view-board-cost.md)
-
-Depends on: [`hub-view-runs`](design-hub-view-runs.md)
 
 Filed from the Sketch `hub-view`.
 

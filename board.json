@@ -227,31 +227,6 @@
       "record_body_sha256": "14d6114bd74601fd6f07421127729a051ad5e84b32718887fb782448d976f325"
     },
     {
-      "id": 2839,
-      "handle": "T11",
-      "slug": "hub-view-runs",
-      "title": "Hub view Runs layout with the markdown renderer",
-      "kind": "task",
-      "labels": [
-        "feature",
-        "config",
-        "docs"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Filed from the Sketch `hub-view`.\n\nTakes: hub-view-actions' action table and child runner and the frame's panel interface. D13 whole: goldmark as a new module dependency in go.mod, rendering no raw HTML, one renderer in internal/hubview that the Board layout of hub-view-board-cost reuses. D14's Runs steps: R1 to R5 and R8 as the spec draws them, the selected run a URL parameter, R5 rendering a run's tracked _lym/ records through D13's renderer and listing records not reached greyed, R8's actions run through D9's table. H1's counts and A4's and A6's run links become links to the Runs layout. The view template gains the Runs layout.\nDelivers: The Runs layout with the runs, run-rows, run-halts and run-records panels at the spec's smallest sizes; the markdown renderer; live H1, A4 and A6 links; docs/hub-view.md's Runs lines.\nExports: hubview's markdown renderer: called by the run-records panel in this part and by the Board panel in hub-view-board-cost.\n\nThe part changes these packages:\n\n- internal/hubview (about 1700 changed lines)\n- internal/viewconfig (about 20 changed lines)\n- . (about 4 changed lines)\n- docs (about 40 changed lines)\n",
-      "status": "done",
-      "created": "2026-12-14T13:26:52Z",
-      "revised": "2026-12-14T13:26:52Z",
-      "released": "2026-12-14T13:26:52Z",
-      "profile": "light",
-      "discussed": true,
-      "record_body_sha256": "4e37e3c6a7d9714e747380e41f27f05837132f478a97c4ea19905399ad23873a"
-    },
-    {
       "id": 2840,
       "handle": "T18",
       "slug": "hub-view-board-cost",
@@ -268,40 +243,17 @@
       ],
       "issues": [],
       "recipe": "arras",
-      "depends_on": [
-        "hub-view-runs"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `hub-view`.\n\nTakes: The Runs layout's markdown renderer, hub-view-actions' action hold that D12's board writes join, and the frame's panel interface. D12 whole: the Board layout as one panel laid out as the board README with B1 to B5, its writes in process through the board's exported methods (Board.Expecting, UpsertTaskReporting, MoveInQueue; park, unpark and priority through the upsert under checkParkChanges), the revision check under the write lock and the 409 answer showing the fresh entry beside the edit, the write handling and checks of internal/boardserve moved into hubview rather than rewritten, lym board open opening the hub's Board layout, internal/boardserve, lym board serve and board.html's served mode removed with runproc's RoleBoardServer kept for an older binary's record, board.html's file mode kept. D14's Cost steps: C1, C2, C3, C5 and C6 read through internal/reportengine, which gains the aggregate of cost by day and model with unknown-cost sessions apart, charts as SVG drawn in Go with a title on each mark. PATTERN-hub-view's entry in PATTERN.md and its tier0 scan, landing with the board server's removal as the record says. D18 whole: docs/hub-view.md completed, docs/design/gui/spec.md, docs/overview.md dropping internal/boardserve, the research study's preamble and index entry.\nDelivers: The Board and Cost layouts in the view template; every board write the board server had plus queue move, park, unpark and priority; the board server, its verb and served mode gone; the reportengine daily aggregate; PATTERN-hub-view with its scan; the docs of the whole split.\nExports: reportengine's cost by day and model: called by hubview's cost-daily panel in this part. hubview's board write handler: called by the Board panel's forms in this part. hubview's Board layout URL: opened by boardcli's lym board open in this part.\n\nThe part changes these packages:\n\n- internal/hubview (about 2800 changed lines)\n- internal/boardcli (about 150 changed lines)\n- internal/boardengine (about 60 changed lines)\n- internal/reportengine (about 250 changed lines)\n- internal/runproc (about 5 changed lines)\n- internal/viewconfig (about 30 changed lines)\n- docs (about 250 changed lines)\n- . (about 3 changed lines)\n",
-      "status": "running · Record-Seed",
+      "status": "running · Drift-Baseline",
       "created": "2026-12-14T13:26:52Z",
       "revised": "2026-12-14T13:26:52Z",
       "released": "2026-12-14T13:26:52Z",
       "profile": "light",
       "discussed": true,
       "record_body_sha256": "9f6ae4263a8e6ec9f49e6600215a898ff3f1313d227bd8fe18f2b2e4057cbf63"
-    },
-    {
-      "id": 2849,
-      "handle": "U1",
-      "slug": "release-trust-hand-steps",
-      "title": "Pin Neve's release key on each receiving machine",
-      "kind": "note",
-      "labels": [
-        "user",
-        "deploy",
-        "farm"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "Create Neve's release key, hand-deploy each receiving machine, and trust the key on each",
-      "body": "Hand steps that let receiving machines install a release Neve signs:\n\n1. On Neve, run `lym machine release key`; it creates Neve's release key and prints its public half.\n2. Deploy lym by hand on each receiving machine, so it runs a build that can verify a signed release.\n3. On each receiving machine, run `lym machine release trust neve \u003cpublic-key\u003e` with the public half from step 1.\n\nClose this note done once the operator says the steps are taken.\n",
-      "status": "done",
-      "created": "2026-12-14T16:24:37Z",
-      "revised": "2026-12-14T16:55:59Z",
-      "triage_skip": "triage agent 2026-12-14: hand steps only the operator can take on their machines; a user note never runs and is never promoted"
     },
     {
       "id": 2850,
@@ -340,7 +292,6 @@
       "issues": [],
       "recipe": "darn",
       "depends_on": [
-        "hub-view-runs",
         "hub-view-board-cost"
       ],
       "isolated": false,
@@ -402,29 +353,6 @@
       "revised": "2026-12-14T20:01:25Z",
       "released": "2026-12-14T19:59:25Z",
       "profile": "light"
-    },
-    {
-      "id": 2854,
-      "handle": "T7",
-      "slug": "harness-cost-bench",
-      "title": "Compare a darn light run with one plain Claude session on the same two tasks",
-      "kind": "task",
-      "labels": [
-        "research",
-        "loom",
-        "report"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "Cost and caught findings per arm, two landed darn light tasks re-done by one unreviewed session",
-      "body": "## Question\n\nHow much does a darn run with profile `light` cost per landed change, against one plain Claude session doing the same task with no review,\nand what does darn's review catch that the plain session leaves in?\n`lym report cost --since 2026-12-13` puts the writer at about 19% of a run's spend, review and fixes at about 27%.\n\n## Inputs\n\nTwo tasks that already landed as darn with profile `light` since 2026-12-13, chosen by the writer:\neach between 100 and 600 changed lines, each in a different package, both with at least one Code-Review finding taken.\nTheir landed runs are the darn arm; their cost comes from their usage records and is not run again.\n\n## Plain arm\n\nFor each input, the writer:\n\n1. Creates a bench worktree from the task's worktree with `lym fabric add`, reset to the input's parent commit on `main`.\n2. Starts one subagent through the Agent tool, model `opus`, effort `medium`, with the input's board body as its only brief,\n   working in the bench worktree, with no review, no plan and no gate before it says done.\n3. Records the subagent's token use and dollar cost from its session record.\n4. Runs `lym gate test ./internal/\u003cpkg\u003e` for each package the plain arm changed, naming each package, and compares its diff with the landed commit.\n\nCap: two inputs, one plain run each, one model and effort as above, no repeats.\nThe writer runs everything from its own pane; it lifts no standing rule.\n\n## Report\n\nA committed report under `docs/research/` with, for each input:\ndollars and tokens of each arm, changed lines of each, the gate result of the plain arm,\nand each Code-Review finding the darn run took, marked as present or absent in the plain arm's diff.\nEnd with the cost per landed line of each arm and what darn's review bought for the difference.\n",
-      "status": "done",
-      "created": "2026-12-14T20:06:51Z",
-      "revised": "2026-12-14T20:06:58Z",
-      "released": "2026-12-14T20:06:53Z",
-      "profile": "research"
     },
     {
       "id": 2855,
