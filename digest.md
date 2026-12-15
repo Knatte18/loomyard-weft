@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T07:48:29Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T08:08:45Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## B1 tent-login-refresh-kills-start
+
+- 12-15 08:08 board-write by ly:orch: created B1 tent-login-refresh-kills-start (note)
 
 ## tent-records-git-via-broker
 
@@ -765,15 +769,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 08:18 board-write by ly:orch: changed T1 tent-git-host-ru-followup-b52338: depends_on
 - 12-14 08:18 run-start by ly:DOBBY: started the run's first pass
 - 12-14 08:18 board-write by ly:orch: changed T1 tent-git-host-ru-followup-b52338: released, status draft → none
-- 12-14 08:07 board-write by ly:triage: changed T1 tent-git-host-ru-followup-b52338: handle E3 → T1, kind note → task, profile none → light, recipe none → darn, status none → draft, because note tent-git-host-ru-followup-b52338: a group of one note in package fabric/pattern, made a draft darn task with profile light by the triage rule
-- 12-14 08:02 board-write by operator: created E3 tent-git-host-ru-followup-b52338 (note)
 
 ## tent-git-host-runs
 
 - 12-14 08:18 landing by ly:DOBBY: tent-git-host-runs: landed as 8b174ba86b64
-- 12-14 08:02 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-14 08:02 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-3
-- 12-14 08:01 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F4: keep the new destroy.go host executors outside the pathRequest gate; they are host forms of primitives the base already runs ungated (updateLocalRef, readHeadIntoIndex, writeIndexToWorktree, switchWorktree), D7 places them in destroy.go with their own guards (compare-and-swap from the read tip, lease, no-follow access, confined handle). Fixer work: each new executor's doc comment states the guard it meets in place of the gate. Rewording PATTERN-fabric-boundary's Destruction chokepoint is filed as follow-up, since the task's PATTERN changes do not include that entry.
 
 ## Events with no entry
 
@@ -894,8 +893,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 08:39 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `hostgit-policy-approve`; notes waiting: none; notes gone: none, because The only listed note, U2, is a type-user step for the operator, so I set triage_skip on it and made no task.
 - 12-14 08:38 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-14 08:18 board-write by operator: changed T6 tent-git-shim-broker: ahead_of, depends_on; changed T7 tent-git-grants-drop: depends_on; removed T4 tent-git-host-runs
-- 12-14 08:08 settle by ly:triage: the triage agent settled its line: tasks made: `tent-git-host-ru-followup-b52338` (`tent-git-host-ru-followup-b52338`); notes skipped: none; notes waiting: `hub-view-farm-state`; notes gone: none, because tent-git-host-ru-followup-b52338 became a draft darn task, profile light, alone in its group; it names primitives that tent-git-host-runs adds and main does not have yet, so it should depend on that task. hub-view-farm-state carries depends_on gui-sketches, so it waits.
-- 12-14 08:08 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
-- 12-14 07:56 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `hub-view-farm-state`; notes gone: none, because The one listed note, hub-view-farm-state, carries depends_on gui-sketches, so it joins no group and no board write was made.
-- 12-14 07:55 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 
