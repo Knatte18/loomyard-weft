@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T16:55:46Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T16:59:00Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## root-beam-no-console-window
@@ -587,9 +587,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 17:19 settle by ly:orch: decision add: Shorter PATTERN-lym-release line, because PATTERN.md has about 171 bytes of headroom, which the record's line with its link overruns; the rule fits about 100 bytes of text and loses nothing the background file does not hold.
 - 12-14 17:19 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-14 17:19 settle by ly:AUTONOMY: started an answerer for question #8151 from ly:farm-release-swap:plan, because the answerer-start row gives lym the start at the run's level
-- 12-14 16:55 run-start by ly:DOBBY: started the run's first pass
-- 12-14 16:55 board-write by ly:orch: changed T10 farm-release-swap: depends_on
-- 12-14 16:55 board-write by ly:orch: changed T10 farm-release-swap: body
 
 ## hub-view-runs
 
@@ -619,7 +616,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## U1 release-trust-hand-steps
 
 - 12-14 19:46 board-write by ly:orch: changed U1 release-trust-hand-steps: status none → done
-- 12-14 16:55 board-write by ly:orch: changed U1 release-trust-hand-steps: body, brief
 
 ## hub-view-actions
 
@@ -632,6 +628,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-15 16:59 board-write by operator: removed T11 tent-login-replaced-death-retire; removed T12 format-ruff-nested-uv-venv
 - 12-15 16:50 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-15 16:46 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-15 16:35 settle by ly:triage: the triage agent settled its line: tasks made: `orch-refused-defer-silent` (`orch-refused-defer-silent`); notes skipped: none; notes waiting: none; notes gone: none, because B1 is a single-package bug in orchengine, so it became one draft darn task (profile light) in its own group, with no depends_on and no release.
