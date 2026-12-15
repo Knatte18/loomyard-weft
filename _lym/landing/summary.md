@@ -1,31 +1,46 @@
-# Format each Python file with the ruff of its own project
+# Format step finds ruff in each Python file's own project `.venv`
 
-The format step looked for ruff only in the `.venv` at the worktree root.
-A repository whose Python lives in standalone uv projects in subfolders has no `.venv` there,
-so none of its Python files were formatted, and every run posted a note saying so.
+The `ruff-format` formatter looked for ruff only at `.venv/bin/ruff` under the worktree root.
+A repository whose Python lives in standalone uv projects in subfolders has no root `.venv`, so no Python file was formatted.
+Each format step that touched Python also posted `python: .venv/bin/ruff is absent, so no python file was formatted`.
 
-The `ruff-format` kind now picks ruff per file, and runs it once per program found:
+Now each file takes the ruff in the `.venv` beside the nearest `pyproject.toml` above it that has ruff in it, else the one in the worktree root's `.venv`.
+Files that share a ruff are formatted in one `ruff format` run, so a worktree with several projects gets one run per environment.
+A `pyproject.toml` with no ruff beside it does not end the search, because a uv workspace's members share their root's `.venv`.
 
-1. the ruff in the `.venv` beside the nearest `pyproject.toml` above the file that has one;
-2. the ruff in the worktree root's `.venv`;
-3. the ruff on PATH, for a file in a project with no `.venv` at any of those places, such as one in a fresh worktree.
+When no `pyproject.toml` above a file has a `.venv` beside it, as in a fresh worktree, the file takes the ruff on PATH.
+A `.venv` without ruff beside a project manifest, or a file outside any project, gets no PATH stand-in, since nobody chose ruff for it.
+Those files are skipped with a note.
 
-When only some files of a language are skipped, the note counts them, as in `1 of 2 python files were not formatted`.
-When all are skipped, the note keeps its old ending, `no python file was formatted`.
+Closes #463
 
 ## Design decisions
 
-- **The search goes past a manifest that has no ruff beside it.**
-  The members of a uv workspace each have a `pyproject.toml` but share the `.venv` at the workspace root.
-- **PATH is used only for a project with no `.venv` at all.**
-  A `.venv` without ruff, or a Python file outside any project, is skipped with a note as before:
-  nothing there shows that the repository formats with ruff.
-- **The ruff on PATH may be another version than the project's lock names**, and can then format differently.
-- **`uv run ruff` is not used.**
-  It can create an environment and download packages, and the formatters download nothing.
-- **A formatter kind now answers its runs and its skips from one function.**
-  This replaces the separate program lookup and file split, since the program can now differ between files of one language.
-  The `node-package`, `dotnet-whitespace` and `rustfmt` kinds run the same programs with the same arguments as before.
+- `internal/sourceformat` formatter kinds now answer a list of program runs and a list of skips, through `runs` on `formatter`.
+  The per-kind `tool` function is gone.
+  The other kinds keep their behaviour: `node-package` and `dotnet-whitespace` go through `singleRun`, and `rustfmt` through `rustfmtRuns`.
+- A skip note counts its files.
+  It reads `python: <path> is absent, so no python file was formatted` when every file is skipped,
+  and `python: <path> is absent, so 1 of 2 python files were not formatted` when only some are.
+  `<path>` is the ruff the nearest project would have used, such as `a/.venv/bin/ruff`,
+  and the note ends `is absent and no ruff program is on PATH` when the PATH stand-in also failed.
+  Skips with the same reason share one note.
+- Only the PATH stand-in is implemented for a project whose `.venv` is missing.
+  The issue also offered `uv run ruff` in the project's folder; it is not implemented.
+- The new logic is in `internal/sourceformat/ruff.go`.
+  `docs/languages.md`, the `internal/sourceformat/doc.go` package comment and the `FormatterRuffFormat` comment in `internal/langtable/langtable.go` describe the new lookup.
+- No config key is added.
+  `gate.format` still only turns the step on or off.
+
+## To check by hand
+
+- In `ruffOf`, `internal/sourceformat/ruff.go`, a `.venv` without ruff gets no PATH stand-in,
+  so a project whose `.venv` lacks ruff is skipped with a note.
+  Check that this fits the repositories the step runs on, and how it behaves when the worktree root has a `.venv` without ruff.
+- The tests and the build were not run.
+  The new cases are `TestRuffRuns` in `internal/sourceformat/ruff_test.go`
+  and the `AProjectInASubfolder_IsFormattedByItsOwnRuff` subtest of `TestStepRun`, which is not generated on Windows.
+  The Windows layout (`.venv/Scripts/ruff.exe`) is covered only by the tests' own branching, not by a Windows run.
 
 ## Merge danger
 
