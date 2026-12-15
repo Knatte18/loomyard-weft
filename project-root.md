@@ -15,7 +15,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T1 | **Surface a background pairing's lacking-package notice** | [`farm-pair-per-ma-followup-3ff309`](design-farm-pair-per-ma-followup-3ff309.md) | darn · light | landing · Finalize | neve | `B [2]` | 26m<br>25m | farm |
-| T10 | **Tent: Bolt board commits and records pulls through the broker** | [`tent-bolt-git-via-broker`](design-tent-bolt-git-via-broker.md) | darn · light | Drift-Recheck | neve | `B [2]` | 3h<br>3h | fabric, board |
+| T10 | **Tent: Bolt board commits and records pulls through the broker** | [`tent-bolt-git-via-broker`](design-tent-bolt-git-via-broker.md) | darn · light | Describe | neve | `B [2]` | 3h<br>3h | fabric, board |
 
 ## Layer A (1)
 

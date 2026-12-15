@@ -1,6 +1,6 @@
 # Tent: Bolt board commits and records pulls through the broker
 
-`tent-bolt-git-via-broker` · Task · enhancement, fabric, board · running · Drift-Recheck
+`tent-bolt-git-via-broker` · Task · enhancement, fabric, board · running · Describe
 
 ## Seen
 
