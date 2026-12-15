@@ -7408,3 +7408,4 @@
 {"time":"2026-12-15T09:43:16.351051497Z","id":"1674e9308af965a9","machine":"neve","actor":"ly:DOBBY","slug":"farm-pair-per-machine","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-15T09:45:22.367428144Z","id":"27c3d49dba4aca17","machine":"neve","actor":"ly:AUTONOMY","kind":"settle","what":"mailed ly:orch the report item with its info instruction","why":"the info verdict of the item's row","class":"lym-settle"}
 {"time":"2026-12-15T09:45:22.573788911Z","id":"1cf9a318d25954d2","machine":"neve","actor":"ly:DOBBY","kind":"report-flush","what":"reported 4 batched events to the orch: 772180913f89fcc6, 882ef8aff00c6a88, 649864163eb829e7, c58a5cdeb6229235","why":""}
+{"time":"2026-12-15T09:48:07.17886303Z","id":"4bf78b6d6013bba2","machine":"neve","actor":"operator","kind":"board-write","what":"removed T4 raddle-arras-only-when-needed; removed T1 tent-login-refresh-kills-start","why":""}
