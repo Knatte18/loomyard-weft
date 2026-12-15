@@ -1,7 +1,48 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T07:05:23Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T07:05:31Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## farm-release-swap
+
+- 12-15 07:05 landing by ly:DOBBY: farm-release-swap: landed as 13b212e4515e
+- 12-14 17:40 board-write by operator: replaced the decision record of T10 farm-release-swap
+- 12-14 17:40 settle by ly:orch: decision add: The listener-without-release start is tested in TestStartScript, because The start script is rendered by unexported gatecli code that no farmserve test reaches; the operator wants few broad tests over contorted ones.
+- 12-14 17:40 board-write by operator: replaced the decision record of T10 farm-release-swap
+- 12-14 17:40 settle by ly:orch: decision add: A start with no binary able to run the refuse mode stops with a true way forward, because The script never deletes a release on its own guess; the stop names the step that clears it.
+- 12-14 17:40 board-write by operator: replaced the decision record of T10 farm-release-swap
+- 12-14 17:40 settle by ly:orch: decision add: A probe printing another handshake version refuses nothing, because A hub of another handshake version, a dev hub included, must never swap a healthy farm release off; a version mismatch is no failed release.
+- 12-14 17:40 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-14 17:21 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8158 to ly:farm-release-swap:plan, because the orch answered the forward of the question
+- 12-14 17:21 board-write by operator: replaced the decision record of T10 farm-release-swap
+- 12-14 17:21 settle by ly:orch: decision add: Declare PATTERN-lym-release with its final text, because About 160 bytes with the link, inside the 171 bytes of headroom.
+- 12-14 17:21 board-write by operator: replaced the decision record of T10 farm-release-swap
+- 12-14 17:21 settle by ly:orch: decision add: Withdraw the long PATTERN-lym-release bullet, because The declared text overruns PATTERN.md's headroom.
+- 12-14 17:21 settle by ly:AUTONOMY: handed question #8158 on to ly:orch, because the answerer escalated: The question asks for a new recorded decision, which the records leave open. The decision record's "Added after Discussion (parent, 2026-12-14): Shorter PATTERN-lym-release line" gives the adds text verbatim, so (a) a shorter text replaces a parent decision, and (b) dropping the background link is a choice no entry states (internal/pattern/doc.go calls the link optional; the record's Delivers line names "PATTERN-lym-release in PATTERN.md and its background file"). The asker reports the current verbatim line with its link as 191 bytes against 171 of headroom (not re-measured here). For the second part of the question: the record's "## PATTERN changes" bullet still holds the old long text, and internal/loomshed/plancontext.go (patternChangeMismatches) compares the plan overview's bullets with that section by id, action and text, not with the Added-after-Discussion entry. So whatever text is decided also has to reach the record's "## PATTERN changes" bullet (lym loom decision add with --pattern-text writes it), and the overview copies that bullet. Until then the overview must keep the section's text or the gate reports pattern-changes-mismatch.
+- 12-14 17:21 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
+- 12-14 17:20 board-write by operator: replaced the decision record of T10 farm-release-swap
+- 12-14 17:20 settle by ly:orch: decision add: PATTERN-lym-release line, final, because The planner measured the earlier line at 174 bytes with its link against 171 free; this text fits and keeps the link.
+- 12-14 17:20 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-14 17:20 settle by ly:AUTONOMY: started an answerer for question #8158 from ly:farm-release-swap:plan, because the answerer-start row gives lym the start at the run's level
+- 12-14 17:20 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8151 to ly:farm-release-swap:plan, because the orch answered the forward of the question
+- 12-14 17:19 settle by ly:AUTONOMY: handed question #8151 on to ly:orch, because the answerer escalated: The records do not settle this, and it falls under "a design choice the record leaves open". The decision record's "## PATTERN changes" section gives one `adds` text for PATTERN-lym-release and no `changes` entry, it has no "Added after Discussion" entry, and nothing in it or in board entry T10 covers PATTERN.md's headroom. Both of the planner's options need a new recorded decision: (a) replaces the recorded rule text, and (b) rewrites other PATTERN entries, which the record does not ask for. The orch needs to pick one and record it. The plan states the conflict under "Open conflict: PATTERN.md headroom" in _lym/plan/00-overview.md: PATTERN.md is 15393 bytes, pattern.HeadroomBytes is 15564, and the declared line takes 346 bytes. The planner's sample text for (a) is its own proposal; compare it with the recorded rule before taking it, since as quoted it does not mention relaying, or that a farm holding a release swaps only to such a release.
+- 12-14 17:19 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
+- 12-14 17:19 board-write by operator: replaced the decision record of T10 farm-release-swap
+- 12-14 17:19 settle by ly:orch: decision add: The farm runs lym, not lymfarm, because The record predates lym-farm-serve's landing, which removed the lymfarm binary the record names.
+- 12-14 17:19 board-write by operator: changed T10 farm-release-swap: record_body_sha256; replaced the decision record of T10 farm-release-swap
+- 12-14 17:19 settle by ly:orch: decision add: Shorter PATTERN-lym-release line, because PATTERN.md has about 171 bytes of headroom, which the record's line with its link overruns; the rule fits about 100 bytes of text and loses nothing the background file does not hold.
+- 12-14 17:19 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-14 17:19 settle by ly:AUTONOMY: started an answerer for question #8151 from ly:farm-release-swap:plan, because the answerer-start row gives lym the start at the run's level
+- 12-14 16:55 run-start by ly:DOBBY: started the run's first pass
+- 12-14 16:55 board-write by ly:orch: changed T10 farm-release-swap: depends_on
+- 12-14 16:55 board-write by ly:orch: changed T10 farm-release-swap: body
+- 12-14 16:24 board-write by ly:orch: changed T10 farm-release-swap: parked
+- 12-14 16:24 board-write by ly:orch: changed T10 farm-release-swap: depends_on
+- 12-14 15:33 board-write by ly:orch: changed T10 farm-release-swap: depends_on
+- 12-14 15:16 board-write by ly:orch: changed T10 farm-release-swap: parked
+- 12-14 15:16 board-write by ly:orch: changed T10 farm-release-swap: depends_on
+- 12-14 13:48 board-write by ly:orch: changed T10 farm-release-swap: depends_on
+- 12-14 12:33 board-write by ly:orch: changed T10 farm-release-swap: depends_on
 
 ## dev-lym-static-farm
 
@@ -122,46 +163,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 19:35 board-write by ly:orch: changed T3 farm-git-off-tenter-freeze: depends_on
 - 12-14 19:34 board-write by ly:triage: changed T3 farm-git-off-tenter-freeze: handle B1 → T3, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: note B1 farm-git-off-tenter-freeze is alone in its group (farm), so it becomes a draft darn task with profile light
 - 12-14 19:34 board-write by ly:orch: created B1 farm-git-off-tenter-freeze (note)
-
-## T10 farm-release-swap
-
-- 12-14 17:40 board-write by operator: replaced the decision record of T10 farm-release-swap
-- 12-14 17:40 settle by ly:orch: decision add: The listener-without-release start is tested in TestStartScript, because The start script is rendered by unexported gatecli code that no farmserve test reaches; the operator wants few broad tests over contorted ones.
-- 12-14 17:40 board-write by operator: replaced the decision record of T10 farm-release-swap
-- 12-14 17:40 settle by ly:orch: decision add: A start with no binary able to run the refuse mode stops with a true way forward, because The script never deletes a release on its own guess; the stop names the step that clears it.
-- 12-14 17:40 board-write by operator: replaced the decision record of T10 farm-release-swap
-- 12-14 17:40 settle by ly:orch: decision add: A probe printing another handshake version refuses nothing, because A hub of another handshake version, a dev hub included, must never swap a healthy farm release off; a version mismatch is no failed release.
-- 12-14 17:40 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-14 17:21 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8158 to ly:farm-release-swap:plan, because the orch answered the forward of the question
-- 12-14 17:21 board-write by operator: replaced the decision record of T10 farm-release-swap
-- 12-14 17:21 settle by ly:orch: decision add: Declare PATTERN-lym-release with its final text, because About 160 bytes with the link, inside the 171 bytes of headroom.
-- 12-14 17:21 board-write by operator: replaced the decision record of T10 farm-release-swap
-- 12-14 17:21 settle by ly:orch: decision add: Withdraw the long PATTERN-lym-release bullet, because The declared text overruns PATTERN.md's headroom.
-- 12-14 17:21 settle by ly:AUTONOMY: handed question #8158 on to ly:orch, because the answerer escalated: The question asks for a new recorded decision, which the records leave open. The decision record's "Added after Discussion (parent, 2026-12-14): Shorter PATTERN-lym-release line" gives the adds text verbatim, so (a) a shorter text replaces a parent decision, and (b) dropping the background link is a choice no entry states (internal/pattern/doc.go calls the link optional; the record's Delivers line names "PATTERN-lym-release in PATTERN.md and its background file"). The asker reports the current verbatim line with its link as 191 bytes against 171 of headroom (not re-measured here). For the second part of the question: the record's "## PATTERN changes" bullet still holds the old long text, and internal/loomshed/plancontext.go (patternChangeMismatches) compares the plan overview's bullets with that section by id, action and text, not with the Added-after-Discussion entry. So whatever text is decided also has to reach the record's "## PATTERN changes" bullet (lym loom decision add with --pattern-text writes it), and the overview copies that bullet. Until then the overview must keep the section's text or the gate reports pattern-changes-mismatch.
-- 12-14 17:21 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-14 17:20 board-write by operator: replaced the decision record of T10 farm-release-swap
-- 12-14 17:20 settle by ly:orch: decision add: PATTERN-lym-release line, final, because The planner measured the earlier line at 174 bytes with its link against 171 free; this text fits and keeps the link.
-- 12-14 17:20 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-14 17:20 settle by ly:AUTONOMY: started an answerer for question #8158 from ly:farm-release-swap:plan, because the answerer-start row gives lym the start at the run's level
-- 12-14 17:20 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8151 to ly:farm-release-swap:plan, because the orch answered the forward of the question
-- 12-14 17:19 settle by ly:AUTONOMY: handed question #8151 on to ly:orch, because the answerer escalated: The records do not settle this, and it falls under "a design choice the record leaves open". The decision record's "## PATTERN changes" section gives one `adds` text for PATTERN-lym-release and no `changes` entry, it has no "Added after Discussion" entry, and nothing in it or in board entry T10 covers PATTERN.md's headroom. Both of the planner's options need a new recorded decision: (a) replaces the recorded rule text, and (b) rewrites other PATTERN entries, which the record does not ask for. The orch needs to pick one and record it. The plan states the conflict under "Open conflict: PATTERN.md headroom" in _lym/plan/00-overview.md: PATTERN.md is 15393 bytes, pattern.HeadroomBytes is 15564, and the declared line takes 346 bytes. The planner's sample text for (a) is its own proposal; compare it with the recorded rule before taking it, since as quoted it does not mention relaying, or that a farm holding a release swaps only to such a release.
-- 12-14 17:19 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-14 17:19 board-write by operator: replaced the decision record of T10 farm-release-swap
-- 12-14 17:19 settle by ly:orch: decision add: The farm runs lym, not lymfarm, because The record predates lym-farm-serve's landing, which removed the lymfarm binary the record names.
-- 12-14 17:19 board-write by operator: changed T10 farm-release-swap: record_body_sha256; replaced the decision record of T10 farm-release-swap
-- 12-14 17:19 settle by ly:orch: decision add: Shorter PATTERN-lym-release line, because PATTERN.md has about 171 bytes of headroom, which the record's line with its link overruns; the rule fits about 100 bytes of text and loses nothing the background file does not hold.
-- 12-14 17:19 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-14 17:19 settle by ly:AUTONOMY: started an answerer for question #8151 from ly:farm-release-swap:plan, because the answerer-start row gives lym the start at the run's level
-- 12-14 16:55 run-start by ly:DOBBY: started the run's first pass
-- 12-14 16:55 board-write by ly:orch: changed T10 farm-release-swap: depends_on
-- 12-14 16:55 board-write by ly:orch: changed T10 farm-release-swap: body
-- 12-14 16:24 board-write by ly:orch: changed T10 farm-release-swap: parked
-- 12-14 16:24 board-write by ly:orch: changed T10 farm-release-swap: depends_on
-- 12-14 15:33 board-write by ly:orch: changed T10 farm-release-swap: depends_on
-- 12-14 15:16 board-write by ly:orch: changed T10 farm-release-swap: parked
-- 12-14 15:16 board-write by ly:orch: changed T10 farm-release-swap: depends_on
-- 12-14 13:48 board-write by ly:orch: changed T10 farm-release-swap: depends_on
-- 12-14 12:33 board-write by ly:orch: changed T10 farm-release-swap: depends_on
 
 ## hub-view-now-followup-802cd0
 
