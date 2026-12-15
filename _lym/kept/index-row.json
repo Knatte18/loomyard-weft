@@ -1,0 +1,16 @@
+{
+  "slug": "tenter-harden-bump",
+  "handle": "T8",
+  "title": "Require tenter's harden-confinement release and keep the agent policy in parity",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "80c38e671582e9c957932b9ea225bec8ab6b417e",
+  "landing_time": "2026-12-15T07:28:42Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
