@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-15 10:39 UTC; every age below is as of then.
+Rendered 2026-12-15 10:40 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -18,7 +18,7 @@ As read on `neve`.
 | Intake | every `60` min, triage wait `1` h; automatic, since the root's autonomy is full |
 | Default recipe | `darn` |
 | Default profiles | arras `solid`, darn `light`, motif `solid`, raddle `light`, tapestry `solid` |
-| Re-login | `A [1]` 15d 9h left, until Dec 30 19:48 UTC; `B [2]` 12d 23h left, until Dec 28 09:40 UTC |
+| Re-login | `A [1]` 15d 9h left, until Dec 30 19:48 UTC; `B [2]` 12d 22h left, until Dec 28 09:40 UTC |
 
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
@@ -43,7 +43,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T10 | **Tent: Bolt board commits and records pulls through the broker** | [`tent-bolt-git-via-broker`](design-tent-bolt-git-via-broker.md) | darn · light | Describe | neve | `B [2]` | 3h<br>3h | fabric, board |
+| T10 | **Tent: Bolt board commits and records pulls through the broker** | [`tent-bolt-git-via-broker`](design-tent-bolt-git-via-broker.md) | darn · light | PR-Review | neve | `B [2]` | 3h<br>3h | fabric, board |
 
 ### Layer A (1)
 
