@@ -1,6 +1,6 @@
 # A live darn session is read as dead (process-gone), so creel delivers it no mail
 
-`darn-live-session-read-dead` · Task · bug, tender, creel, darn, loom, reed · draft
+`darn-live-session-read-dead` · Task · bug, tender, creel, darn, loom, reed
 
 Depends on: [`area-trial-lyt`](design-area-trial-lyt.md), [`lym-peer-mesh`](design-lym-peer-mesh.md), [`creel-inject-external-no-stamp`](design-creel-inject-external-no-stamp.md)
 
