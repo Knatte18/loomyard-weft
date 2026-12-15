@@ -49,5 +49,10 @@
       "reason": "batten.open_ide = false",
       "machine": "neve"
     }
-  ]
+  ],
+  "cancel": {
+    "started_at": "2026-12-15T18:53:30+01:00",
+    "machine": "neve",
+    "remove": true
+  }
 }
