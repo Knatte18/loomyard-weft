@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T08:39:13Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T08:44:56Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## E1 codex-engine-parity
@@ -429,7 +429,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## U2 hostgit-policy-approve
 
 - 12-14 15:16 board-write by ly:orch: changed U2 hostgit-policy-approve: status none → done
-- 12-14 08:39 board-write by ly:triage: changed U2 hostgit-policy-approve: triage_skip, because triage agent: U2 is a type-user operator step, so it is skipped under rule 8
 
 ## farm-tier1-cmd-lym-oom
 
@@ -782,6 +781,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-15 08:44 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-15 08:30 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-15 08:12 settle by ly:triage: the triage agent settled its line: tasks made: `tent-login-refresh-kills-start` (`tent-login-refresh-kills-start`), `card-gate-deleted-package` (`card-gate-deleted-package`); notes skipped: none; notes waiting: none; notes gone: none, because Two notes in different packages, so two groups. B1 has two competing designs and became a draft motif task; B2 is a plain fix and became a draft darn task with profile light.
 - 12-15 08:12 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
@@ -900,5 +900,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 08:58 settle by ly:AUTONOMY: mailed ly:orch the intake item with its info instruction, because the info verdict of the item's row
 - 12-14 08:56 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `hub-view-farm-state`; notes gone: none, because hub-view-farm-state carries depends_on gui-sketches, which is still open, so it joins no group; I made no board write.
 - 12-14 08:55 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
-- 12-14 08:39 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `hostgit-policy-approve`; notes waiting: none; notes gone: none, because The only listed note, U2, is a type-user step for the operator, so I set triage_skip on it and made no task.
 
