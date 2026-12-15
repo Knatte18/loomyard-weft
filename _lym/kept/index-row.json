@@ -1,0 +1,17 @@
+{
+  "slug": "farm-git-off-tenter-freeze",
+  "handle": "T3",
+  "title": "Keep the farm server's git off tenter's freeze verb",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "5dfac824088ad4303ea1435719b13f2c5cf24f05",
+  "landing_time": "2026-12-15T07:42:39Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
