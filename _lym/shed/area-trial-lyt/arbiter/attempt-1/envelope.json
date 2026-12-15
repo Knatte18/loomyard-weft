@@ -1,0 +1,29 @@
+{
+  "verdict": "resume",
+  "reason": "The escalation's cause is decision, and its one decision finding is F5: steps 4 to 7 were not run.\nThe board entry settles F5. Its plan says the writer drives the trial step by step and stops at the first red step,\nand it caps the trial at six lyt tasks.\nF5 itself says the stop rule applies once step 3 is recorded as red.\nThe round-1 fixer made step 3 red (F2), and the verifier closed F2 against mail 276.\nThe report states the stop rule (docs/research/area-trial-lyt.md:63), names the six tasks as the cap used up,\nand lists \"Steps 4 to 7 are not run: they need a second trial\" among its findings, so the ruling leaves the fixer no work.\nRunning steps 4 to 7 in this run would go past the cap and widen the task's scope.\nThe ledger holds no open BLOCKING entry (F1 and F2 resolved), the escalation reads live_red false and unreadable false,\nand the round is below its hard cap. So I ruled F5 and accepted the round; the accept verb answered ok.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling accept area-trial-lyt --why \"Arbiter ruling F5: the board entry's stop rule ends the trial at the first red step; step 3 is red after the verified F2 fix and the six-task cap is used, so steps 4 to 7 stay not run and a second trial is filed as a follow-up. F1 and F2 are closed by the verifier, the live gate is green, and the ruling leaves no fixer work.\""
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/area-trial-lyt/_lym/shed/area-trial-lyt/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/area-trial-lyt/_lym/shed/area-trial-lyt/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step area-trial-lyt --until-stop --arbiter-attempt 1",
+  "rulings": [
+    {
+      "finding": "F5",
+      "call": "Steps 4 to 7 stay not run. The board entry's rule stops the trial at the first red step, step 3 is red, and the six-task cap is used up, so the trial ends at step 3 and a second trial covers steps 4 to 7.",
+      "follow_up": {
+        "title": "Second tenter trial on lyt for steps 4 to 7",
+        "body": "The trial area-trial-lyt stopped at step 3, which is red because a tented agent's local gate call is refused (nested tenter start, account grant writes the anthropic token file).\nIts steps 4 (closed means closed), 5 (daily use), 6 (creel to own and other hub's orch) and 7 (cost, tenting on vs off) were not run, under the plan's stop-at-first-red rule and its cap of six lyt tasks.\nOnce the step-3 faults are fixed (the local gate refusal, and the tented starts that die before their first prompt), run steps 4 to 7 on lyt as a trial of their own, with its own task cap.",
+        "labels": [
+          "research",
+          "shed",
+          "creel"
+        ]
+      }
+    }
+  ]
+}
