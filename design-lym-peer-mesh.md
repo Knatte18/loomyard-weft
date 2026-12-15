@@ -48,13 +48,17 @@ those rows wait for this work (hub view decision record, Out, 2026-12-14).
   lym never turns one on by itself.
 - **Slack:** for sporadic messages and first contact between machines only, as it is slow.
   SSH carries everything that runs over time: offers, approvals, results and data.
-- **OSL46:** gates run very slowly there today, as Cortex XDR holds each new binary about 10 s and scans every file opened.
-  Once its gates can run on Septim or Neve, LoomYard development on OSL46 can open up;
+- **The peer link builds on the farm's SSH pairing:** the pairing becomes a mutual approval,
+  and a peer's gate runs under a farm user of its own on the serving machine, as in Septim's distribution now,
+  so a peer's test never reaches the serving user's keys, logins or repositories.
+- **OSL46:** OSL46 is fast for most work; only Go is very slow there,
+  as Cortex XDR holds each new binary about 10 s and scans every file opened, and an exception may come.
+  So OSL46 can serve peers, but no other user can be added there, only the operator's own, which is already restricted.
+  Once its Go gates can run on Septim or Neve, LoomYard development on OSL46 can open up;
   that change of the standing rule is a later decision, outside this entry.
 
 ## Open questions
 
-- Whether the peer link replaces the farm's SSH pairing or builds on it,
-  and what keeps a peer's gate run off the serving machine's own user, as the farm user in Septim's distribution does now.
-- How a machine whose only user is the operator's own, such as OSL46, where no other user can be added, serves peers:
-  in a tent under that user, or not at all.
+- What keeps a peer's gate run off the serving user on a machine where no farm user can be added, such as OSL46:
+  a tent under the operator's user is the likely answer.
+- How a hub routes by language, so that its Go gates leave a machine where Go is slow while its other gates stay.
