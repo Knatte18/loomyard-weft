@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## board-render-commits-at-write
 
+- 12-15 09:34 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-15 09:34 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-15 09:33 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling F1: keep the pusher's commitDirty. Board writes now commit their own renders under the write lock and the Bolt pull commits leftovers, which meets the entry's goal; heddle, stencil seed and hub reconcile write Bolt files outside the board write section and start the pusher to commit them, so dropping commitDirty would leave exactly the uncommitted files the operator's line forbids. F2-F4 fixed in round 1; no BLOCKING finding, live gate not red.
 - 12-15 09:10 run-start by ly:DOBBY: started the run's first pass
