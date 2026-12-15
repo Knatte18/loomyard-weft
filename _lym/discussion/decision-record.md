@@ -51,3 +51,7 @@ The board then holds no entry that triage silently skips for outsider text.
 <!-- lym:ruling parent-d387b8 -->
 - Ruled by parent on 2026-12-15, on finding F3: In scope: bind the vetting to what was read. The import payload carries the number of comments the operator vetted, and intakeImport refuses when the fresh read's comment count differs, naming the new comments. Why: the entry's aim is that only vetted text reaches the board; a comment added after vetting is the likely way in. Edits of the body or an old comment stay unseen, accepted as a known gap.
 <!-- /lym:ruling parent-d387b8 -->
+
+<!-- lym:ruling parent-450d63 -->
+- Ruled by parent on 2026-12-15, on finding F6: Accept the gap: entries an older build marked stay marked. Why: this hub's board holds no marked note, only two tasks already in runs, and a clearing path fights replay's sticky merge for no live case.
+<!-- /lym:ruling parent-450d63 -->
