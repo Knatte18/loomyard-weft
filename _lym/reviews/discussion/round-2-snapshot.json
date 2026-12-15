@@ -1,0 +1,14 @@
+{
+  "fix_scope": "overlay",
+  "target_paths": [
+    "_lym/discussion/decision-record.md",
+    "_lym/discussion/support-log.md"
+  ],
+  "target_id": "d81d91a1de54d601835cfb5eb642ae0d9829469e702be2da3193b40fe5dfef59",
+  "added_decisions": [
+    {
+      "title": "OSL46's user-namespace settings stay unchecked; the start probe decides",
+      "digest": "d9c4311578c0c907eed1e9263d5ca00510f0944c948e31355669cfca8888eec2"
+    }
+  ]
+}

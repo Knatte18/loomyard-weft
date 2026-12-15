@@ -1,11 +1,11 @@
 {
-  "current_producer": "Discussion-Burler-Review",
+  "current_producer": "Discussion-Burler-Fix",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Discussion-Burler-Review",
-    "last": "Discussion-Bouncer → bounced to Discussion-Burler-Review",
+    "now": "Discussion-Burler-Fix",
+    "last": "Discussion-Burler-Review → bounced to Discussion-Burler-Fix",
     "wait": ""
   },
   "history": [
@@ -108,6 +108,66 @@
       "started_at": "2026-12-15T15:03:04Z",
       "routed_to": "Discussion-Burler-Review",
       "by": "shed"
+    },
+    {
+      "producer": "Discussion-Burler-Review",
+      "outcome": "stuck",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/lym-peer-mesh/_lym/reviews/discussion/round-2-review.md",
+      "at": "2026-12-15T15:10:52Z",
+      "started_at": "2026-12-15T15:03:05Z",
+      "gate_attempts": 2,
+      "gate_spans": [
+        {
+          "gate": "review",
+          "kind": "gate",
+          "start": "2026-12-15T15:10:36.975400515Z",
+          "end": "2026-12-15T15:10:36.975920236Z"
+        },
+        {
+          "gate": "review",
+          "kind": "gate",
+          "start": "2026-12-15T15:10:43.509322405Z",
+          "end": "2026-12-15T15:10:43.510207358Z"
+        },
+        {
+          "gate": "review",
+          "kind": "gate",
+          "start": "2026-12-15T15:10:52.027804279Z",
+          "end": "2026-12-15T15:10:52.028751408Z"
+        },
+        {
+          "gate": "round",
+          "kind": "gate",
+          "start": "2026-12-15T15:10:37.03014959Z",
+          "end": "2026-12-15T15:10:37.03097386Z"
+        },
+        {
+          "gate": "round",
+          "kind": "rework",
+          "start": "2026-12-15T15:10:37.442944193Z",
+          "end": "2026-12-15T15:10:43.472787945Z"
+        },
+        {
+          "gate": "round",
+          "kind": "gate",
+          "start": "2026-12-15T15:10:43.558203178Z",
+          "end": "2026-12-15T15:10:43.558848754Z"
+        },
+        {
+          "gate": "round",
+          "kind": "rework",
+          "start": "2026-12-15T15:10:43.984531673Z",
+          "end": "2026-12-15T15:10:51.993644936Z"
+        },
+        {
+          "gate": "round",
+          "kind": "gate",
+          "start": "2026-12-15T15:10:52.081671417Z",
+          "end": "2026-12-15T15:10:52.08250823Z"
+        }
+      ],
+      "budget_exempt": true,
+      "routed_to": "Discussion-Burler-Fix"
     }
   ],
   "product": {
