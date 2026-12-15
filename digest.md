@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T08:12:29Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T08:12:31Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## B2 card-gate-deleted-package
+
+- 12-15 08:12 board-write by ly:orch: created B2 card-gate-deleted-package (note)
 
 ## T18 hub-view-board-cost
 
