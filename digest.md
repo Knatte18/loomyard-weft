@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T17:07:44Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T17:08:49Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## orch-refused-defer-silent
@@ -637,6 +637,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-15 17:08 board-write by operator: changed T14 orch-refused-defer-silent: depends_on; removed T4 orch-watcher-stale-thresholds
 - 12-15 17:07 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `intake-vet-binds-comments`; notes gone: none, because B1 carries depends_on on intake-outsider-before-board, so it joins no group; I made no task and changed nothing on the board.
 - 12-15 16:59 board-write by operator: removed T11 tent-login-replaced-death-retire; removed T12 format-ruff-nested-uv-venv
 - 12-15 16:50 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
