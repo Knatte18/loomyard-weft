@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T15:47:12Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T15:47:22Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T4 orch-reserve-by-time-left
+
+- 12-15 15:47 board-write by ly:orch: changed T4 orch-reserve-by-time-left: released, status draft → none
+- 12-15 15:46 board-write by ly:triage: changed T4 orch-reserve-by-time-left: handle E2 → T4, kind note → task, labels, profile none → light, recipe none → darn, status none → draft, because E2 orch-reserve-by-time-left: single-note group in claudeengine pacing, made a draft darn task by the triage create-write rule.
+- 12-15 15:46 board-write by ly:orch: created E2 orch-reserve-by-time-left (note)
 
 ## tenter-pin-v080-tag
 
@@ -18,11 +24,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 15:35 board-write by ly:orch: changed T6 tenter-pin-v080-tag: handle E2 → T6, kind note → task, status none → draft
 - 12-15 15:35 board-write by ly:orch: changed E2 tenter-pin-v080-tag: body, profile none → speed
 - 12-15 15:07 board-write by ly:orch: created E2 tenter-pin-v080-tag (note)
-
-## T4 orch-reserve-by-time-left
-
-- 12-15 15:46 board-write by ly:triage: changed T4 orch-reserve-by-time-left: handle E2 → T4, kind note → task, labels, profile none → light, recipe none → darn, status none → draft, because E2 orch-reserve-by-time-left: single-note group in claudeengine pacing, made a draft darn task by the triage create-write rule.
-- 12-15 15:46 board-write by ly:orch: created E2 orch-reserve-by-time-left (note)
 
 ## area-trial-lyt
 
