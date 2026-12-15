@@ -1,6 +1,6 @@
 # Retire the login-replaced death cause and the ahead-of-expiry restarts of confined sessions
 
-`tent-login-replaced-death-retire` · Task · enhancement, shuttle, claude, shed · draft
+`tent-login-replaced-death-retire` · Task · enhancement, shuttle, claude, shed
 
 Depends on: [`tent-login-outside-session`](design-tent-login-outside-session.md)
 
