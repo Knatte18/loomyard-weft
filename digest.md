@@ -1,7 +1,28 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T15:35:15Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T15:35:16Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## lym-peer-mesh
+
+- 12-15 15:35 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-15 15:27 run-start by ly:DOBBY: started the run's first pass
+- 12-15 15:27 board-write by ly:orch: changed T4 lym-peer-mesh: handle S1 → T4, kind note → task, recipe none → raddle, released
+- 12-15 15:26 landing by ly:DOBBY: lym-peer-mesh: the motif run landed and left its entry a Sketch, which runs only once promoted; lym board get lym-peer-mesh shows it
+- 12-15 15:26 board-write by operator: changed S1 lym-peer-mesh: handle T4 → S1, kind task → note, labels, recipe motif → none, status running · Discussion-Bouncer → none
+- 12-15 15:26 board-write by operator: changed T4 lym-peer-mesh: discussed, record_body_sha256
+- 12-15 15:03 settle by ly:orch: decision add: OSL46 user-namespace check is an accepted gap, because Operator, 2026-12-15 (task body, Decided section): OSL46 serving is a later decision and need not be settled now; the Open risks line already records the doubt.
+- 12-15 15:03 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-15 15:03 settle by arbiter: driver restep at awaiting of Discussion-Bouncer: arbiter resume
+- 12-15 15:03 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-1
+- 12-15 15:02 settle by arbiter: circling continue: Discussion-Bouncer round 1
+- 12-15 15:02 settle by arbiter: decision add: OSL46's user-namespace settings stay unchecked; the start probe decides, because The board entry's operator decision (2026-12-15) says OSL46 can serve peers with no user added, and makes it no condition that OSL46 does serve. No run agent can read OSL46's settings from Neve. A probe that refuses safely keeps every bound of D6 true whatever those settings are, so the only cost of the gap is that OSL46 may serve no peer until its operator changes them, which the Open risks lines already state. Ruling finding F14 (osl46-userns-settings-unchecked).
+- 12-15 14:33 run-start by ly:DOBBY: started the run's first pass
+- 12-15 14:33 board-write by ly:orch: changed T4 lym-peer-mesh: released, status draft → none
+- 12-15 14:33 board-write by ly:orch: changed T4 lym-peer-mesh: recipe none → motif
+- 12-15 14:33 board-write by ly:orch: changed T4 lym-peer-mesh: handle F4 → T4, kind note → task, status none → draft
+- 12-15 14:12 board-write by ly:orch: changed F4 lym-peer-mesh: body
+- 12-15 14:04 board-write by ly:orch: changed F4 lym-peer-mesh: body
 
 ## E2 tenter-pin-v080-tag
 
@@ -84,26 +105,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 11:07 board-write by ly:orch: changed T3 area-trial-lyt: handle R2 → T3, kind note → task, status none → draft
 - 12-15 11:07 board-write by ly:orch: changed R2 area-trial-lyt: body
 - 12-15 10:52 board-write by ly:orch: changed R2 area-trial-lyt: body
-
-## lym-peer-mesh
-
-- 12-15 15:27 run-start by ly:DOBBY: started the run's first pass
-- 12-15 15:27 board-write by ly:orch: changed T4 lym-peer-mesh: handle S1 → T4, kind note → task, recipe none → raddle, released
-- 12-15 15:26 landing by ly:DOBBY: lym-peer-mesh: the motif run landed and left its entry a Sketch, which runs only once promoted; lym board get lym-peer-mesh shows it
-- 12-15 15:26 board-write by operator: changed S1 lym-peer-mesh: handle T4 → S1, kind task → note, labels, recipe motif → none, status running · Discussion-Bouncer → none
-- 12-15 15:26 board-write by operator: changed T4 lym-peer-mesh: discussed, record_body_sha256
-- 12-15 15:03 settle by ly:orch: decision add: OSL46 user-namespace check is an accepted gap, because Operator, 2026-12-15 (task body, Decided section): OSL46 serving is a later decision and need not be settled now; the Open risks line already records the doubt.
-- 12-15 15:03 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-15 15:03 settle by arbiter: driver restep at awaiting of Discussion-Bouncer: arbiter resume
-- 12-15 15:03 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-1
-- 12-15 15:02 settle by arbiter: circling continue: Discussion-Bouncer round 1
-- 12-15 15:02 settle by arbiter: decision add: OSL46's user-namespace settings stay unchecked; the start probe decides, because The board entry's operator decision (2026-12-15) says OSL46 can serve peers with no user added, and makes it no condition that OSL46 does serve. No run agent can read OSL46's settings from Neve. A probe that refuses safely keeps every bound of D6 true whatever those settings are, so the only cost of the gap is that OSL46 may serve no peer until its operator changes them, which the Open risks lines already state. Ruling finding F14 (osl46-userns-settings-unchecked).
-- 12-15 14:33 run-start by ly:DOBBY: started the run's first pass
-- 12-15 14:33 board-write by ly:orch: changed T4 lym-peer-mesh: released, status draft → none
-- 12-15 14:33 board-write by ly:orch: changed T4 lym-peer-mesh: recipe none → motif
-- 12-15 14:33 board-write by ly:orch: changed T4 lym-peer-mesh: handle F4 → T4, kind note → task, status none → draft
-- 12-15 14:12 board-write by ly:orch: changed F4 lym-peer-mesh: body
-- 12-15 14:04 board-write by ly:orch: changed F4 lym-peer-mesh: body
 
 ## T5 darn-live-session-read-dead
 
