@@ -33,7 +33,7 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Tent: a Claude token refresh outside the tent ends every tented agent on that account** | [`tent-login-refresh-kills-start`](design-tent-login-refresh-kills-start.md) | darn · light | Code-Bouncer | neve | `B [2]` | 1h<br>10m | shuttle, claude |
+| T1 | **Tent: a Claude token refresh outside the tent ends every tented agent on that account** | [`tent-login-refresh-kills-start`](design-tent-login-refresh-kills-start.md) | darn · light | Code-Burler-Review | neve | `B [2]` | 1h<br>10m | shuttle, claude |
 
 ### Research (1)
 
@@ -71,12 +71,12 @@ Owner `neve`
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| E1 | L | `parked` **Run any seat on Codex in place of Claude**<br>• **Parked**: Codex is disabled; not now (operator, 2026-12-11)<br>• general Codex support: close or record each gap where a seat refuses or falls short on Codex | [`codex-engine-parity`](design-codex-engine-parity.md) |  |  | 8d<br>39m | codex, shuttle |
+| E1 | L | `parked` **Run any seat on Codex in place of Claude**<br>• **Parked**: Codex is disabled; not now (operator, 2026-12-11)<br>• general Codex support: close or record each gap where a seat refuses or falls short on Codex | [`codex-engine-parity`](design-codex-engine-parity.md) |  |  | 8d<br>40m | codex, shuttle |
 | E4 |  | **Grant loomyard tented agents its sandbox hubs** | [`loomyard-tenter-grants-lyt`](design-loomyard-tenter-grants-lyt.md) | R2 |  | 1d<br>1d | shuttle |
 
 ### Features (2)
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| F1 |  | **Decide on Parent-Align for arras and tapestry after the study**<br>• Parent-Align moves conflicts 25 minutes earlier; its gate mostly catches guard breaches Weave never runs | [`parent-align-worth-decisions`](design-parent-align-worth-decisions.md) | T2 |  | 0m<br>0m |  |
+| F1 |  | **Decide on Parent-Align for arras and tapestry after the study**<br>• Parent-Align moves conflicts 25 minutes earlier; its gate mostly catches guard breaches Weave never runs | [`parent-align-worth-decisions`](design-parent-align-worth-decisions.md) | T2 |  | 1m<br>1m |  |
 | F4 |  | **Let approved lym machines trade work, the gate farm among it**<br>• Every machine lym runs on can serve as a peer farm for machines it has approved, within limits it sets | [`lym-peer-mesh`](design-lym-peer-mesh.md) |  |  | 23h<br>2h | farm, creel |
