@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T12:11:46Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T12:53:15Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## area-trial-lyt
 
+- 12-15 12:53 settle by ly:AUTONOMY: mailed ly:orch the chase item with its orch instruction, because the orch verdict of the item's row
 - 12-15 12:11 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8342 to ly:area-trial-lyt:darn, because the orch answered the forward of the question
 - 12-15 12:11 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-15 12:11 settle by ly:AUTONOMY: handed question #8342 on to ly:orch, because the answerer escalated: The entry and the record do not say who starts or runs `lyt`'s orch. The Plan line "This run's writer drives the trial on `lyt` step by step from its own pane" limits the writer to `lym config` and `lym board` verbs run through `env -C`. Running `lym beam start root` on the lyt prime, and answering its agents' questions through that orch, is not among them. Granting it would widen the run's scope, and it is a choice the record leaves open. The entry says only that `lyt`'s orch "runs unconfined in the prime" and that "A step only the operator can take ... goes to the parent orch by creel". Whether the operator or the parent orch runs lyt:orch is a view across runs that the records do not hold. The profile question (r4-crash-hub on the default profile, not `speed`) also asks the orch to decide: the Plan names profile `speed` but gives no way to change a profile the writer is refused. Also relevant to the orch: the writer's stray post to lyt:orch as #219, and glyph-demo-greet's message #199 to lyt:orch, which wants a `lym loom decision add` choosing drop, rename Greeting, or keep separate.
@@ -407,7 +408,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 15:16 board-write by ly:orch: changed T10 farm-release-swap: parked
 - 12-14 15:16 board-write by ly:orch: changed T10 farm-release-swap: depends_on
 - 12-14 13:48 board-write by ly:orch: changed T10 farm-release-swap: depends_on
-- 12-14 12:33 board-write by ly:orch: changed T10 farm-release-swap: depends_on
 
 ## hub-view-runs
 
@@ -441,9 +441,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 16:24 board-write by ly:triage: changed U1 release-trust-hand-steps: triage_skip, because triage agent: note release-trust-hand-steps, rule 8 (needs manual input from the operator and other machines), so it is skipped
 - 12-14 16:24 board-write by ly:orch: created U1 release-trust-hand-steps (note)
 - 12-14 15:16 board-write by ly:orch: removed U1 release-trust-hand-steps
-- 12-14 12:42 board-write by ly:orch: changed U1 release-trust-hand-steps: body
-- 12-14 12:33 board-write by ly:triage: changed U1 release-trust-hand-steps: triage_skip, because triage of U1 release-trust-hand-steps: skip rule for a note that needs manual operator input and work on other machines
-- 12-14 12:33 board-write by ly:orch: created U1 release-trust-hand-steps (note)
 
 ## hub-view-actions
 
@@ -516,8 +513,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 13:15 board-write by operator: replaced the decision record of T5 release-sign-install
 - 12-14 13:15 settle by ly:orch: decision add: D2's container check runs off the run, because Plan-Burler-Fix F3: a card the implementer cannot carry out on Neve stalls the run; installing a container tool widens what the machine runs and is the operator's call.
 - 12-14 13:15 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-14 12:47 run-start by ly:DOBBY: started the run's first pass
-- 12-14 12:47 run-start by ly:DOBBY: started the run's first pass
 
 ## cmd-lym-tier1-memory
 
@@ -696,10 +691,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 13:16 landing by ly:DOBBY: hub-view: the motif run landed and left its entry a Sketch, which runs only once promoted; lym board get hub-view shows it
 - 12-14 13:16 board-write by operator: changed S1 hub-view: handle T2 → S1, kind task → note, labels, recipe motif → none, status running · Discussion-Bouncer → none
 - 12-14 13:16 board-write by operator: changed T2 hub-view: discussed, record_body_sha256
-- 12-14 12:21 board-write by ly:orch: changed T2 hub-view: released
-- 12-14 12:21 run-start by ly:DOBBY: started the run's first pass
-- 12-14 12:21 board-write by ly:orch: changed T2 hub-view: released, status draft → none, because operator 2026-12-14 agreed to build the hub view as one entry
-- 12-14 12:21 board-write by ly:orch: changed T9 dobby-recurring-tasks: depends_on; changed T14 dependency-await-board-lock: depends_on; changed T13 farm-tier1-cmd-lym-oom: depends_on; changed T15 followup-slug-over-limit: depends_on; changed T16 scoping-whole-tree-tier2: depends_on; changed T12 scoped-gates-miss-breaks: depends_on; changed T6 farm-rust-support: depends_on; changed T8 rust-gate-scope-narrowing: depends_on; created T2 hub-view (task); merged E2 hub-view-farm-state into hub-view; merged T5 all-hubs-view into hub-view; merged T11 gate-runs-view into hub-view, because operator 2026-12-14: one hub view from the GUI spec, with all-hubs, gate runs and farm state as parts of it
 
 ## triage-intake-note-quiet
 
@@ -708,61 +699,11 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 13:08 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-14 13:08 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-14 13:08 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter: F2 is settled by the board entry's dated operator line (a note a run files is triaged at once; only the intake agent, a driver run or another burst filer waits). Ruled in scope: narrow FiledByRun/FilerInFlight to a filer task whose run profile is driver (runprofile.DriverProfile), so an ordinary run's note goes at once under immediate. F1 resolved; no open BLOCKING finding.
-- 12-14 12:42 run-start by ly:DOBBY: started the run's first pass
 
 ## machine-setup-install
 
 - 12-14 13:10 landing by ly:DOBBY: machine-setup-install: landed as 1e13a238dea0
 - 12-14 13:10 board-write by operator: removed T19 machine-setup-install
-- 12-14 12:47 run-start by ly:DOBBY: started the run's first pass
-- 12-14 12:47 run-start by ly:DOBBY: started the run's first pass
-
-## machine-setup-report
-
-- 12-14 12:47 landing by ly:DOBBY: machine-setup-report: landed as 16d7b7e7ed49
-
-## fabric-pull-spins-after-rev-list
-
-- 12-14 12:43 landing by ly:DOBBY: fabric-pull-spins-after-rev-list: landed as c0179e05d24d
-- 12-14 12:24 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8027 to ly:fabric-pull-spins-after-rev-list:fixer, because the orch answered the forward of the question
-- 12-14 12:24 settle by ly:orch: decision add: Pre-lock split once the floor bound fails, because The record's fallback names the pre-lock split when no bound holds; a commit-date bound adds a clock and a margin the record does not state, and the Rationale rejects the unbounded walk.
-- 12-14 12:24 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-14 12:24 settle by ly:AUTONOMY: handed question #8027 on to ly:orch, because the answerer escalated: The question asks a design choice the record leaves open, and I am in doubt about reading any option into it. The record's entry "Added after Discussion (parent, 2026-12-14): Keep the ended read under the locks, bounded" says: "Stop the walk once it passes the history any slug of the local Bolt commits ahead of upstream can appear in, such as the oldest of those commits' parent, and read an undecided slug as not ended; if no such bound holds, do the pre-lock split after all." The floor at the parent is only the entry's example. The fixer reports that it is unsound for a stamped run pruned before the floor (rows a and c of TestEndedSetOnOrigin; I did not run or verify this). The record does not say whether a commit-date bound with a margin (option 1) counts as a bound that "holds", or whether the fallback to the pre-lock split (option 3) now applies. Option 1 adds a reliance on commit dates and a margin value that neither the board entry nor the record states. Option 2 brings back the unbounded walk for never-held slugs, which the same entry's Rationale rejects. The orch should also know that ruling parent-934ac2 accepted the unbounded walk for other shapes on the ground that "the bounded walk covers every ordinary pull", and ruling arbiter-r1-df9c95 limits the pre-lock-split fallback to cases where the floor cannot bound the walk for the board's ordinary local commits. Whether a local re-add of a run origin pruned is such an ordinary commit is also not stated.
-- 12-14 12:24 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-14 12:23 settle by ly:AUTONOMY: started an answerer for question #8027 from ly:fabric-pull-spins-after-rev-list:fixer, because the answerer-start row gives lym the start at the run's level
-- 12-14 12:15 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-14 12:15 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
-- 12-14 12:15 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter ruling F7 (carries F4): accepted gap. The unbounded paged walk for local commits with no single outside first parent (a head sharing no history with origin, or two lines on distinct outside parents) stands, with no pre-lock split and no code change, as rulings arbiter-r1-df9c95 and parent-934ac2 in the decision record already state. The round is at the hard cap with no open BLOCKING finding and the live gate is not red. F8 (scope, MEDIUM) was fixed by the round-2 fixer in test-only commits 3363b2a38, a862ccf98 and 77cf9c700, which later rows' gates check.
-
-## tent-git-grants-drop
-
-- 12-14 12:39 landing by ly:DOBBY: tent-git-grants-drop: landed as 38da69d6aaea
-- 12-14 12:25 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-14 12:25 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-14 12:25 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-14 12:25 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F4: option (a). The board entry's operator decision (2026-12-13) asks only that D9's own probes and the prime refusal never refuse a not-enforced start, which checkStart already does; the remaining refusal comes from the pre-existing userStateDir guard, whose lift is the board note tenting-na-without-landlock's work (it depends on this task). The fixer only rewords the comment of the TestTentReach row ALaunchThatCanWriteTheCodeStoresRefsWithoutLandlockStarts to say it pins the lift of D9's probes, not a start a real host without Landlock makes. Continue so round 2 reviews the F1-F5 fix commits.
-
-## farm-two-machine-builds
-
-- 12-14 12:33 landing by ly:DOBBY: farm-two-machine-builds: landed, commit unknown
-- 12-14 12:33 board-write by operator: removed T3 farm-two-machine-builds
-- 12-14 12:32 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-14 12:32 board-write by operator: changed T3 farm-two-machine-builds: status running · Raddle-File → done
-- 12-14 12:32 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8039 to ly:farm-two-machine-builds:raddle, because the orch answered the forward of the question
-- 12-14 12:32 settle by ly:AUTONOMY: handed question #8039 on to ly:orch, because the answerer escalated: The question asks to approve the raddle proposal for farm-two-machine-builds, or to name what to change in it. A raddle split's approval is the orch's alone. The proposal is at /home/knatte/Code/loomyard-LYMHUB/farm-two-machine-builds/_lym/raddle/proposal.yaml.
-- 12-14 12:32 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-14 12:32 settle by ly:AUTONOMY: started an answerer for question #8039 from ly:farm-two-machine-builds:raddle, because the answerer-start row gives lym the start at the run's level
-- 12-14 12:32 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-14 12:25 board-write by ly:orch: changed T3 farm-two-machine-builds: released
-- 12-14 12:24 run-start by ly:DOBBY: started the run's first pass
-- 12-14 12:24 board-write by ly:orch: changed T3 farm-two-machine-builds: handle S1 → T3, kind note → task, recipe none → raddle, released
-- 12-14 12:24 landing by ly:DOBBY: farm-two-machine-builds: the motif run landed and left its entry a Sketch, which runs only once promoted; lym board get farm-two-machine-builds shows it
-- 12-14 12:24 board-write by operator: changed S1 farm-two-machine-builds: handle T10 → S1, kind task → note, labels, profile light → none, recipe motif → none, status running · Discussion-Bouncer → none
-- 12-14 12:24 board-write by operator: changed T10 farm-two-machine-builds: discussed, record_body_sha256
-- 12-14 12:24 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-14 12:24 settle by arbiter: driver restep at awaiting of Discussion-Bouncer: arbiter resume
-- 12-14 12:24 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-1
-- 12-14 12:24 settle by arbiter: circling accept: Discussion-Bouncer round 2
 
 ## Events with no entry
 
@@ -861,12 +802,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 13:09 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-14 13:05 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `rust-gate-plan-glyphs`; notes gone: none, because rust-gate-plan-glyphs carries depends_on qry:rust-verbs-docs, so it joins no group; no task was made and nothing was written to the board.
 - 12-14 13:04 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `rust-gate-plan-glyphs`; notes gone: none, because rust-gate-plan-glyphs carries depends_on qry:rust-verbs-docs, so it joins no group; I made no task and wrote nothing to the board.
-- 12-14 12:47 board-write by operator: changed T19 machine-setup-install: depends_on; changed T5 release-sign-install: depends_on; removed T18 machine-setup-report
-- 12-14 12:45 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
-- 12-14 12:43 board-write by operator: changed T4 triage-intake-note-quiet: depends_on; changed T9 dobby-recurring-tasks: depends_on; changed T14 dependency-await-board-lock: depends_on; changed T15 followup-slug-over-limit: depends_on; changed T16 scoping-whole-tree-tier2: depends_on; removed T1 fabric-pull-spins-after-rev-list
-- 12-14 12:41 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
-- 12-14 12:39 board-write by operator: changed R2 area-trial-lyt: depends_on; changed F2 tenting-na-without-landlock: depends_on; changed F1 tent-records-git-via-broker: depends_on; changed T10 farm-release-swap: depends_on; removed T7 tent-git-grants-drop
-- 12-14 12:33 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `release-trust-hand-steps`; notes waiting: none; notes gone: none, because U1 is an operator-only step of type user that carries depends_on release-sign-install, so it joins no group and no task was made; I set triage_skip on it because it needs manual operator input on other machines.
-- 12-14 12:32 board-write by operator: changed T13 farm-tier1-cmd-lym-oom: depends_on; changed T16 scoping-whole-tree-tier2: depends_on; changed T12 scoped-gates-miss-breaks: depends_on; changed T6 farm-rust-support: depends_on; changed T8 rust-gate-scope-narrowing: depends_on; created T5 release-sign-install (task); created T10 farm-release-swap (task)
-- 12-14 12:24 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 
