@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T12:53:15Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T13:17:46Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E2 tent-login-outside-session
+
+- 12-15 13:17 board-write by ly:orch: created E2 tent-login-outside-session (note)
 
 ## area-trial-lyt
 
@@ -469,8 +473,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 16:20 run-start by ly:DOBBY: started the run's first pass
 - 12-14 13:58 board-write by ly:orch: changed T1 rust-gate-plan-glyphs: released, status draft → none, because operator 2026-12-14: Rust scoping runs locally now, after rust-gate-scope-narrowing
 - 12-14 13:58 board-write by ly:orch: changed T1 rust-gate-plan-glyphs: depends_on, handle E3 → T1, kind note → task, status none → draft
-- 12-14 13:11 board-write by ly:orch: changed E3 rust-gate-plan-glyphs: body
-- 12-14 13:11 board-write by ly:orch: changed E3 rust-gate-plan-glyphs: body, depends_on
 
 ## hub-view-now
 
@@ -510,9 +512,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## release-sign-install
 
 - 12-14 15:54 landing by ly:DOBBY: release-sign-install: landed as 2a08bab77e37
-- 12-14 13:15 board-write by operator: replaced the decision record of T5 release-sign-install
-- 12-14 13:15 settle by ly:orch: decision add: D2's container check runs off the run, because Plan-Burler-Fix F3: a card the implementer cannot carry out on Neve stalls the run; installing a container tool widens what the machine runs and is the operator's call.
-- 12-14 13:15 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 
 ## cmd-lym-tier1-memory
 
@@ -685,25 +684,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 13:26 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-14 13:26 settle by ly:AUTONOMY: started an answerer for question #8058 from ly:hub-view:raddle, because the answerer-start row gives lym the start at the run's level
 - 12-14 13:25 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-14 13:16 run-start by ly:DOBBY: started the run's first pass
-- 12-14 13:16 board-write by ly:orch: changed T1 hub-view: released
-- 12-14 13:16 board-write by ly:orch: changed T1 hub-view: handle S1 → T1, kind note → task, recipe none → raddle, released
-- 12-14 13:16 landing by ly:DOBBY: hub-view: the motif run landed and left its entry a Sketch, which runs only once promoted; lym board get hub-view shows it
-- 12-14 13:16 board-write by operator: changed S1 hub-view: handle T2 → S1, kind task → note, labels, recipe motif → none, status running · Discussion-Bouncer → none
-- 12-14 13:16 board-write by operator: changed T2 hub-view: discussed, record_body_sha256
 
 ## triage-intake-note-quiet
 
 - 12-14 13:27 landing by ly:DOBBY: triage-intake-note-quiet: landed as d9c0253a0f76
-- 12-14 13:08 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-14 13:08 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-14 13:08 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-14 13:08 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter: F2 is settled by the board entry's dated operator line (a note a run files is triaged at once; only the intake agent, a driver run or another burst filer waits). Ruled in scope: narrow FiledByRun/FilerInFlight to a filer task whose run profile is driver (runprofile.DriverProfile), so an ordinary run's note goes at once under immediate. F1 resolved; no open BLOCKING finding.
-
-## machine-setup-install
-
-- 12-14 13:10 landing by ly:DOBBY: machine-setup-install: landed as 1e13a238dea0
-- 12-14 13:10 board-write by operator: removed T19 machine-setup-install
 
 ## Events with no entry
 
@@ -798,8 +782,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 13:30 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-14 13:27 board-write by operator: changed T9 dobby-recurring-tasks: depends_on; changed T14 dependency-await-board-lock: depends_on; changed T15 followup-slug-over-limit: depends_on; changed T16 scoping-whole-tree-tier2: depends_on; changed T2 hub-view-frame: depends_on; removed T4 triage-intake-note-quiet; removed T1 hub-view
 - 12-14 13:26 board-write by operator: created T2 hub-view-frame (task); created T3 hub-view-now (task); created T7 hub-view-actions (task); created T11 hub-view-runs (task); created T18 hub-view-board-cost (task)
-- 12-14 13:16 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
-- 12-14 13:09 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
-- 12-14 13:05 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `rust-gate-plan-glyphs`; notes gone: none, because rust-gate-plan-glyphs carries depends_on qry:rust-verbs-docs, so it joins no group; no task was made and nothing was written to the board.
-- 12-14 13:04 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `rust-gate-plan-glyphs`; notes gone: none, because rust-gate-plan-glyphs carries depends_on qry:rust-verbs-docs, so it joins no group; I made no task and wrote nothing to the board.
 
