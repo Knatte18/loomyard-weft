@@ -1,0 +1,1609 @@
+diff --git a/docs/hub-view.md b/docs/hub-view.md
+index b342f7983..073f3f9dc 100644
+--- a/docs/hub-view.md
++++ b/docs/hub-view.md
+@@ -150,8 +150,7 @@ Every layout's page shows its hub's header above the tiles, read again every 5 s
+ 
+ - the hub's run counts by state, each a link to the run list of its `Runs` layout filtered to that state;
+   these and the inbox's run links go to the layout named `Runs`, and stay plain text on a hub whose layouts have none;
+-- one square per gate slot, filled when held, the runs waiting for one, and whether the farm is up,
+-  which it is while the farm listener mirrors a queue;
++- one square per gate slot, filled when held, the runs waiting for one, and the farm's state as the [farm panel](#farm) reads it;
+ - a dot for the dobby and for the orch of the prime and of each local beam, lit while it runs, with the beam count;
+   a root-driven beam is counted and has no dots;
+ - a bar for each usage window of each account, with its used share and reset time, and no bar when no engine keeps accounts;
+@@ -185,9 +184,9 @@ A panel refreshes itself every 5 seconds, and its filter is part of the page's U
+ | Panel | Smallest tile | Shows |
+ |---|---|---|
+ | `hubs` | 4×2 | every hub of the machine with its path, its run counts by state, one line per run in flight with halted runs in red, and the count of inbox items the operator settles, linked to the hub's `Now` layout; why a hub cannot be read; filters to the unreadable ones. A tile of two rows keeps one line per hub with its counts, drops the run lines and shows the path only on hover |
+-| `gate-runs` | 4×2 | the tier runs of every hub, waiting or running here or on the farm, and those that ended in the last 24 hours, with their progress; filters by state and hub. A tile of two rows shows only the runs in flight |
++| `gate-runs` | 4×2 | the tier runs of the page's hub, waiting or running here or on the farm, and the ten latest that ended in the last two hours, failed and blocked ones first, with their progress; filters by state. A tile of two rows shows only the runs in flight |
+ | `inbox` | 4×2 | the attention inbox of the page's hub, grouped by kind, oldest first; filters by kind. A tile smaller than 8×4 shows one line per item, which opens its kind in the full inbox |
+-| `farm` | 4×2 | the farm of the page's hub: up or down, its switches, its paired farm machines with their throttles, slots and holders, and its queue. A tile of two rows shows the state, the farm switch and one line per machine |
++| `farm` | 4×2 | the farm of the page's hub: up, idle or down, its switches, its queue, and every farm machine of this machine, with its throttle, slots and holders when paired with the hub and the pair command when not. A tile of two rows shows the state, the farm switch and one line per machine |
+ | `runs` | 6×2 | the runs of the page's hub: state, name, title, recipe, beam, row strip, current row, time at that row and owner machine; filters by state, in flight by default, by recipe and by beam, and sorts by a column, time at row by default. A tile narrower than the grid or of two rows drops title, beam and machine and folds the state filter into a picker |
+ | `run-rows` | 6×3 | the selected run's actions, its row strip, and one line per row it reached on a time axis from its start to now; the rows it has not reached. A tile smaller than 8×4 drops the time axis, folds all but the last four rows and folds the actions into a menu |
+ | `run-halts` | 4×2 | the selected run's halts, newest first, with class, settler and how each ended |
+@@ -224,12 +223,18 @@ A waiting run shows how long it has waited.
+ 
+ ### Farm
+ 
+-The panel reads whether the farm is up from the hub's farm listener record.
+-While `gate.farm.enabled` is on and the farm is down, it shows why, with the way forward;
+-with no listener that is the hub's next `lym gate test`, or why the last listener's bind failed.
+-It lists each farm machine paired with the hub by the name `lym gate farm throttle status` lists.
++The panel reads the farm's state from the hub's farm listener record.
++The farm is idle while no listener runs, which the hub's next `lym gate test` starts.
++It is down while a listener runs and its farm takes no run, or when the last listener's bind failed,
++and up otherwise.
++While `gate.farm.enabled` is on, an idle farm says the next `lym gate test` starts its listener,
++and a down farm shows why, with the way forward.
++It lists every farm machine of this machine by the name `lym gate farm throttle status` lists.
++A machine not paired with the hub shows the `lym gate farm pair` command that pairs it,
++and one whose record does not read shows why.
+ A run of another hub's worktree, holding or waiting, shows without its name.
+-For a hub no farm machine is paired with, the panel says how to pair one and shows nothing else.
++For a hub no farm machine is paired with, the panel shows its machines alone, with no state or switch.
++For a machine with no farm machine, it says how to pair one and shows nothing else.
+ 
+ Each switch runs one `lym` verb in the hub's prime, under the [action](#actions) rules:
+ 
+@@ -402,7 +407,7 @@ A landed, cancelled or queued run gives no item.
+ | Parent asks | asks of a run to its parent that wait for an answer, with the deadline, red under ten minutes away |
+ | Dobby notices | `driver-dead`, `quiet`, `api-error` and `usage-limit` notices whose episode still lasts, aged by the time since the run's notices last changed |
+ | Pull requests | runs whose pull request waits for the operator's word, read from the run's record with no GitHub call |
+-| Sessions asking | sessions of a run or of the hub's prime that wait on a dialog no one answers |
++| Sessions asking | sessions of a run or of the hub's prime that ask a question no one has answered; a session idle at its prompt asks nothing |
+ | Halts others settle | halted runs the orch or lym settles, in muted type, with `beam.halt_chase_min`; an awaiting run whose halt records no class shows as `waits`, with no chase time |
+ 
+ The count beside a hub in the `hubs` panel counts every item but the halts others settle.
+@@ -411,7 +416,7 @@ A panel does not refresh while one of its forms holds something typed or picked.
+ 
+ ## Actions
+ 
+-An inbox tile of at least 8×4 offers the first eight actions on its items, and the `run-rows` panel the `run-` ones on its run.
++An inbox tile of at least 8×4 offers the actions above the `run-` ones on its items, and the `run-rows` panel the `run-` ones on its run.
+ Each runs one `lym` verb as a child process.
+ 
+ | Action | Offered on | Verb | Runs in |
+@@ -424,6 +429,7 @@ Each runs one `lym` verb as a child process.
+ | `decision` | a halt you settle, with a title, decision and rationale | `lym loom decision add --by operator` | the run's task worktree |
+ | `answer` | a run's latest parent ask, satisfied or with findings | `lym loom parent-review answer` | the run's task worktree |
+ | `pr-continue` | a pull request | `lym loom pr-continue` | the run's task worktree |
++| `open-pane` | a session asking | `lym reed window .`, a terminal window on the session's worktree | the run's task worktree, or the hub's prime for a session of the prime |
+ | `run-pause` | the selected run, before or after a row of its recipe | `lym loom pause --by operator --before <row>` or `--after <row>` | the run's task worktree |
+ | `run-resume` | the selected run | `lym loom resume` | the run's task worktree |
+ | `run-goto` | the selected run, with a row of its recipe | `lym loom goto --to <row>` | the run's task worktree |
+diff --git a/internal/gatecli/farmthrottle.go b/internal/gatecli/farmthrottle.go
+index 7c836fc16..9ba46d80f 100644
+--- a/internal/gatecli/farmthrottle.go
++++ b/internal/gatecli/farmthrottle.go
+@@ -1,6 +1,6 @@
+ // farmthrottle.go implements `lym gate farm throttle`, which holds a farm machine at one slot and a parallel of 2.
+ // The throttle is machine state in the farm machine's directory under the per-user lym state directory.
+-// The file also finds the farm machines a hub is paired with.
++// The file also lists this machine's farm machines with whether each is paired with a hub.
+ // It keeps this machine's runs on a throttled one to one at a time, and renders the farm field of reed's status bar.
+ 
+ package gatecli
+@@ -137,33 +137,62 @@ func pickFarmMachine(machines []pairedFarmMachine, name string, hubMachines []pa
+ func hubFarmMachines(machines []pairedFarmMachine, hubPath string) []pairedFarmMachine {
+ 	var paired []pairedFarmMachine
+ 	for _, machine := range machines {
+-		path := filepath.Join(machine.dir, lymdirs.FarmMachineRecordName)
+-		record, _, err := state.ReadJSON[farmMachine](path, path+".lock")
++		listed, err := machine.listsHub(hubPath)
+ 		if err != nil {
+-			logger.Debug("gate farm: a farm machine record cannot be read, so it lists no hub", "path", path, "err", err)
++			logger.Debug("gate farm: a farm machine record cannot be read, so it lists no hub", "machine", machine.name, "err", err)
+ 			continue
+ 		}
+-		if _, listed := record.Keys[hubPath]; listed {
++		if listed {
+ 			paired = append(paired, machine)
+ 		}
+ 	}
+ 	return paired
+ }
+ 
+-// FarmMachinesOfHub returns the directory of each farm machine under stateDir that is paired with the hub at hubPath.
+-// The map is keyed by farm machine name.
+-// The names are the ones `lym gate farm throttle status` lists.
+-// The map is empty when no farm machine is paired with the hub.
+-func FarmMachinesOfHub(stateDir, hubPath string) (map[string]string, error) {
++// listsHub reports whether the machine's record lists the hub at hubPath among its paired hubs.
++func (m pairedFarmMachine) listsHub(hubPath string) (bool, error) {
++	path := filepath.Join(m.dir, lymdirs.FarmMachineRecordName)
++	record, _, err := state.ReadJSON[farmMachine](path, path+".lock")
++	if err != nil {
++		return false, err
++	}
++	_, listed := record.Keys[hubPath]
++	return listed, nil
++}
++
++// FarmMachine is one farm machine paired with this machine, with whether it is paired with one hub.
++type FarmMachine struct {
++	// Name is the name `lym gate farm throttle status` lists, the SSH host and port joined by a dash.
++	Name string
++	// Dir is the machine's directory under the per-user lym state directory.
++	Dir string
++	// SSHHost and SSHPort are the host and port of the machine's name.
++	SSHHost string
++	SSHPort string
++	// PairedWithHub reports that the machine's record lists the hub.
++	PairedWithHub bool
++	// RecordCause is why the machine's record does not read, and empty when it reads.
++	RecordCause string
++}
++
++// FarmMachines returns every farm machine under stateDir, by name.
++// Each says whether it is paired with the hub at hubPath.
++// A machine whose record does not read carries the cause and is not paired.
++// The list is empty when no farm machine is paired with this machine.
++func FarmMachines(stateDir, hubPath string) ([]FarmMachine, error) {
+ 	machines, err := listPairedFarmMachines(stateDir)
+ 	if err != nil {
+ 		return nil, err
+ 	}
+-	dirs := map[string]string{}
+-	for _, machine := range hubFarmMachines(machines, hubPath) {
+-		dirs[machine.name] = machine.dir
++	listed := make([]FarmMachine, 0, len(machines))
++	for _, machine := range machines {
++		row := FarmMachine{Name: machine.name, Dir: machine.dir, SSHHost: machine.host(), SSHPort: machine.port()}
++		if row.PairedWithHub, err = machine.listsHub(hubPath); err != nil {
++			row.RecordCause = strings.ReplaceAll(err.Error(), "\n", " ")
++		}
++		listed = append(listed, row)
+ 	}
+-	return dirs, nil
++	return listed, nil
+ }
+ 
+ // activeThrottle is a throttle that holds over a hub's farm runs: its farm machine and when it ends.
+@@ -303,14 +332,33 @@ func throttleEnd(until, now time.Time) string {
+ 	return until.Format("Mon 15:04")
+ }
+ 
++// The states the farm field of reed's status bar shows of a hub's farm.
++const (
++	farmBarUp = "up"
++	// farmBarIdle is a farm whose listener does not run, which the hub's next gate call starts.
++	farmBarIdle = "idle"
++	// farmBarDown is a farm that takes no run, or whose state cannot be read.
++	farmBarDown = "down"
++)
++
++// farmBarState returns the state of a hub's farm from its listener's record, liveness and read error.
++func farmBarState(record farmlisten.State, live bool, readErr error) string {
++	switch {
++	case readErr != nil:
++		return farmBarDown
++	case !live && record.BindCause == "":
++		return farmBarIdle
++	case record.DownReason(live) != "":
++		return farmBarDown
++	}
++	return farmBarUp
++}
++
+ // farmBarText returns the farm field of reed's status bar.
+-// It says whether a farm is connected, then gateHost, the hub's beam.gate_host, which is empty when unread.
++// It says farmState, then gateHost, the hub's beam.gate_host, which is empty when unread.
+ // A throttle that holds follows, with its end.
+-func farmBarText(connected bool, gateHost string, throttle activeThrottle, now time.Time) string {
+-	parts := []string{"farm down"}
+-	if connected {
+-		parts[0] = "farm up"
+-	}
++func farmBarText(farmState, gateHost string, throttle activeThrottle, now time.Time) string {
++	parts := []string{"farm " + farmState}
+ 	if gateHost != "" {
+ 		parts = append(parts, gateHost)
+ 	}
+@@ -349,7 +397,7 @@ func FarmBarLine(hubPath string, now time.Time) string {
+ 	if err != nil {
+ 		logger.Debug("gate farm: the farm listener's state cannot be read, so the bar shows the farm down", "hub", hubPath, "err", err)
+ 	}
+-	return farmBarText(err == nil && record.DownReason(live) == "", primeGateHost(hubPath), throttle, now)
++	return farmBarText(farmBarState(record, live, err), primeGateHost(hubPath), throttle, now)
+ }
+ 
+ // primeGateHost returns the beam.gate_host of the prime of the hub at hubPath, empty when it cannot be read.
+diff --git a/internal/gatecli/farmthrottle_test.go b/internal/gatecli/farmthrottle_test.go
+index d7b940ba9..6d6cc2993 100644
+--- a/internal/gatecli/farmthrottle_test.go
++++ b/internal/gatecli/farmthrottle_test.go
+@@ -68,6 +68,36 @@ func TestPickFarmMachine(t *testing.T) {
+ 	}
+ }
+ 
++// TestFarmMachines_ListsEveryMachineWithItsPairingOfTheHub lists the farm machines of a temp state directory.
++// A machine whose record does not read is listed with its cause.
++func TestFarmMachines_ListsEveryMachineWithItsPairingOfTheHub(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	stateDir := t.TempDir()
++	if got, err := FarmMachines(stateDir, "/hubs/a"); err != nil || len(got) != 0 {
++		t.Errorf("FarmMachines() with no machine = %+v, %v; want none", got, err)
++	}
++	neve := writeFarmMachineRecord(t, stateDir, "neve.local-2222", "/hubs/a")
++	septim := writeFarmMachineRecord(t, stateDir, "septim-2223", "/hubs/b")
++	unread := writeFarmMachineRecord(t, stateDir, "octavia-2222", "/hubs/a")
++	if err := os.WriteFile(filepath.Join(unread.dir, lymdirs.FarmMachineRecordName), []byte("not json"), 0o600); err != nil {
++		t.Fatal(err)
++	}
++
++	got, err := FarmMachines(stateDir, "/hubs/a")
++	if err != nil || len(got) != 3 {
++		t.Fatalf("FarmMachines(a) = %+v, %v; want three machines", got, err)
++	}
++	want := []FarmMachine{
++		{Name: neve.name, Dir: neve.dir, SSHHost: "neve.local", SSHPort: "2222", PairedWithHub: true},
++		{Name: unread.name, Dir: unread.dir, SSHHost: "octavia", SSHPort: "2222", RecordCause: got[1].RecordCause},
++		{Name: septim.name, Dir: septim.dir, SSHHost: "septim", SSHPort: "2223"},
++	}
++	if !reflect.DeepEqual(got, want) || got[1].RecordCause == "" {
++		t.Errorf("FarmMachines(a) = %+v; want %+v, the unread record with its cause", got, want)
++	}
++}
++
+ // TestHubThrottle_FollowsTheRecordOfTheHubsFarmMachine sets, lists and ends a throttle.
+ // It reads and writes the records under a temp state directory.
+ // A hub is under its own farm machine's throttle alone, and a throttle past its end holds no more.
+@@ -112,13 +142,6 @@ func TestHubThrottle_FollowsTheRecordOfTheHubsFarmMachine(t *testing.T) {
+ 	if err := os.WriteFile(gateslot.FarmThrottlePath(broken.dir), []byte("not json"), 0o600); err != nil {
+ 		t.Fatal(err)
+ 	}
+-	wantDirs := map[string]string{neve.name: neve.dir, broken.name: broken.dir}
+-	if got, err := FarmMachinesOfHub(stateDir, "/hubs/a"); err != nil || !reflect.DeepEqual(got, wantDirs) {
+-		t.Errorf("FarmMachinesOfHub(a) = %v, %v; want %v", got, err, wantDirs)
+-	}
+-	if got, err := FarmMachinesOfHub(stateDir, "/hubs/c"); err != nil || !reflect.DeepEqual(got, map[string]string{}) {
+-		t.Errorf("FarmMachinesOfHub(c) = %v, %v; want an empty map", got, err)
+-	}
+ 	if _, err := setFarmThrottle(stateDir, "", "neve.local", until); err != nil {
+ 		t.Fatalf("setFarmThrottle() on = %v", err)
+ 	}
+@@ -173,20 +196,21 @@ func TestFarmBarText(t *testing.T) {
+ 	neve := pairedFarmMachine{name: "neve.local-2222", dir: "/state/neve.local-2222"}
+ 	tests := []struct {
+ 		name      string
+-		connected bool
++		farmState string
+ 		gateHost  string
+ 		throttle  activeThrottle
+ 		want      string
+ 	}{
+-		{"UpWithItsGateHost", true, "farm-first", activeThrottle{}, "farm up · farm-first"},
+-		{"DownWithAnUnreadGateHost", false, "", activeThrottle{}, "farm down"},
+-		{"AThrottleEndingTodayShowsItsTime", true, "auto", activeThrottle{machine: neve, until: now.Add(4 * time.Hour)}, "farm up · auto · throttled to 14:00"},
+-		{"AThrottleEndingLaterShowsItsDay", true, "auto", activeThrottle{machine: neve, until: now.Add(30 * time.Hour)}, "farm up · auto · throttled to Mon 16:00"},
++		{"UpWithItsGateHost", farmBarUp, "farm-first", activeThrottle{}, "farm up · farm-first"},
++		{"DownWithAnUnreadGateHost", farmBarDown, "", activeThrottle{}, "farm down"},
++		{"IdleWhileNoListenerRuns", farmBarIdle, "", activeThrottle{}, "farm idle"},
++		{"AThrottleEndingTodayShowsItsTime", farmBarUp, "auto", activeThrottle{machine: neve, until: now.Add(4 * time.Hour)}, "farm up · auto · throttled to 14:00"},
++		{"AThrottleEndingLaterShowsItsDay", farmBarUp, "auto", activeThrottle{machine: neve, until: now.Add(30 * time.Hour)}, "farm up · auto · throttled to Mon 16:00"},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+-			if got := farmBarText(tt.connected, tt.gateHost, tt.throttle, now); got != tt.want {
++			if got := farmBarText(tt.farmState, tt.gateHost, tt.throttle, now); got != tt.want {
+ 				t.Errorf("farmBarText() = %q; want %q", got, tt.want)
+ 			}
+ 		})
+diff --git a/internal/hubview/actions.go b/internal/hubview/actions.go
+index 6bd9b5fc2..c64ab0aaa 100644
+--- a/internal/hubview/actions.go
++++ b/internal/hubview/actions.go
+@@ -36,6 +36,7 @@ const (
+ 	actionDecision         = "decision"
+ 	actionAnswer           = "answer"
+ 	actionPRContinue       = "pr-continue"
++	actionOpenPane         = "open-pane"
+ 	actionTenting          = "tenting"
+ 	actionThrottleOn       = "throttle-on"
+ 	actionThrottleOff      = "throttle-off"
+@@ -134,6 +135,11 @@ func actionTable() map[string]actionSpec {
+ 			kind: KindPullRequest, verb: []string{"loom", "pr-continue"},
+ 			args: func(InboxItem, url.Values) (actionArgs, error) { return actionArgs{}, nil },
+ 		},
++		// The verb runs in the session's worktree, so its window attaches to that worktree's panes.
++		actionOpenPane: {
++			kind: KindAsking, verb: []string{"reed", "window", "."},
++			args: func(InboxItem, url.Values) (actionArgs, error) { return actionArgs{}, nil },
++		},
+ 		// The key is a confinement key, which only the hub's default layer takes.
+ 		actionTenting: {
+ 			verb: []string{"config", "shuttle", "--layer", "default", "--set"}, inPrime: true, args: tentingArgs,
+@@ -191,7 +197,7 @@ func checkMachine(hub Hub, machine string) error {
+ 			return fmt.Errorf("the farm of this hub cannot be read: %w", err)
+ 		}
+ 	}
+-	if !slices.ContainsFunc(facts.Machines, func(row FarmMachineRow) bool { return row.Name == machine }) {
++	if !slices.ContainsFunc(facts.Machines, func(row FarmMachineRow) bool { return row.Name == machine && row.Paired }) {
+ 		return fmt.Errorf("no farm machine %q is paired with this hub; refresh the page for the ones that are", machine)
+ 	}
+ 	return nil
+@@ -298,6 +304,14 @@ func itemKey(kind InboxKind, slug string, ask int) string {
+ 	return fmt.Sprintf("%s/%s/%d", kind, slug, ask)
+ }
+ 
++// key returns the item's key within its hub, which names an asking session by its run and strand.
++func (i InboxItem) key() string {
++	if i.Kind == KindAsking {
++		return fmt.Sprintf("%s/%s/%s", i.Kind, i.Slug, i.Strand)
++	}
++	return itemKey(i.Kind, i.Slug, i.Ask)
++}
++
+ // runActionKey names the actions of the Runs layout on the run of slug within its hub.
+ func runActionKey(slug string) string {
+ 	return "run/" + slug
+@@ -344,9 +358,19 @@ func checkAction(name string, hub Hub, form url.Values) (actionRequest, error) {
+ 	}
+ 	slug := form.Get("slug")
+ 	items := slices.DeleteFunc(InboxItems(runs), func(item InboxItem) bool {
+-		return item.Kind != spec.kind || item.Slug != slug || slug == ""
++		if item.Kind != spec.kind || item.Slug != slug {
++			return true
++		}
++		// A session of the hub's prime belongs to no run, so its item has no slug and is named by its strand.
++		if spec.kind == KindAsking {
++			return item.Strand != form.Get("strand")
++		}
++		return slug == ""
+ 	})
+ 	if len(items) == 0 {
++		if spec.kind == KindAsking {
++			return actionRequest{}, fmt.Errorf("no asking item of the session %s waits now; refresh the page for the items that do", form.Get("strand"))
++		}
+ 		return actionRequest{}, fmt.Errorf("no %s item of the run %s waits now; refresh the page for the items that do", spec.kind, slug)
+ 	}
+ 	item := items[0]
+@@ -372,8 +396,12 @@ func checkAction(name string, hub Hub, form url.Values) (actionRequest, error) {
+ 	if err != nil {
+ 		return actionRequest{}, err
+ 	}
++	owner := slug
++	if slug == "" {
++		owner = runproc.HubOwner
++	}
+ 	return actionRequest{
+-		name: name, slug: slug, owner: slug, key: itemKey(item.Kind, item.Slug, item.Ask), dir: dir,
++		name: name, slug: slug, owner: owner, key: item.key(), dir: dir,
+ 		args: append(slices.Clone(spec.verb), args.words...), findings: args.findings,
+ 	}, nil
+ }
+@@ -414,8 +442,9 @@ func checkRunAction(name string, spec actionSpec, hub Hub, form url.Values) (act
+ }
+ 
+ // actionDir returns the worktree an action's verb on the run of slug runs in: the hub's prime or the run's task worktree.
++// An empty slug is an item of the hub's prime, whose verb runs there.
+ func actionDir(hub Hub, spec actionSpec, slug string) (string, error) {
+-	if spec.inPrime {
++	if spec.inPrime || slug == "" {
+ 		return hub.Prime, nil
+ 	}
+ 	if hub.WorktreeOf != nil {
+diff --git a/internal/hubview/doc.go b/internal/hubview/doc.go
+index 323827593..fbe84aac8 100644
+--- a/internal/hubview/doc.go
++++ b/internal/hubview/doc.go
+@@ -10,8 +10,10 @@
+ // A Hub carries a reader of its runs, which the CLI layer builds, since a run's records are found from the hub's prime.
+ // The hubs panel counts each hub's runs by state and lists those in flight.
+ // InboxItems builds a hub's attention inbox from its runs, and OperatorCount counts the items the operator settles.
+-// The gate-runs panel reads each hub's slot pool, farm listener record and tier-run records by the hub's path.
+-// The farm panel shows the page hub's farm, its paired farm machines and its queue.
++// The gate-runs panel reads the page hub's slot pool, farm listener record and tier-run records by the hub's path.
++// It lists the runs in flight and the latest that ended, failed and blocked ones first.
++// The farm panel shows the page hub's farm: up, idle while no listener runs, or down, and its queue.
++// It lists every farm machine of this machine, with the pair command for the hub on one not paired with it.
+ // A Hub carries a reader of its farm settings and machines, which the CLI layer builds.
+ // The panel's switches throttle a machine, turn the farm on or off and pick where tier runs go.
+ //
+diff --git a/internal/hubview/farm.go b/internal/hubview/farm.go
+index 90e91bf46..bcba73c27 100644
+--- a/internal/hubview/farm.go
++++ b/internal/hubview/farm.go
+@@ -1,5 +1,5 @@
+ // farm.go implements the panel of the page hub's farm.
+-// The panel shows the farm's listener, the farm machines paired with it and its queue.
++// The panel shows the farm's state, this machine's farm machines with whether each is paired with the hub, and its queue.
+ // Its switches throttle a machine, turn the farm on or off and pick where tier runs go.
+ 
+ package hubview
+@@ -22,6 +22,15 @@ import (
+ 
+ const farmPanelName = "farm"
+ 
++// The states the farm panel and the header show of a hub's farm.
++const (
++	farmUp = "up"
++	// farmIdle is a farm whose listener does not run, which the hub's next gate call starts.
++	farmIdle = "idle"
++	// farmDown is a farm whose listener runs and takes no run, or whose last listener failed to bind.
++	farmDown = "down"
++)
++
+ // throttleDurations are how long the panel's throttle switch can hold a farm machine.
+ var throttleDurations = []time.Duration{time.Hour, 2 * time.Hour, 4 * time.Hour, 8 * time.Hour}
+ 
+@@ -30,8 +39,8 @@ var farmFiles embed.FS
+ 
+ var farmTemplate = template.Must(template.ParseFS(farmFiles, "templates/farm.html", "templates/inbox.html"))
+ 
+-// FarmFacts is what a hub's farm panel shows of the hub's settings and paired farm machines.
+-// The zero FarmFacts is that of a hub no farm machine is paired with.
++// FarmFacts is what a hub's farm panel shows of the hub's settings and of this machine's farm machines.
++// The zero FarmFacts is that of a machine no farm machine is paired with.
+ type FarmFacts struct {
+ 	// Enabled reports that the hub sends tier runs to a farm.
+ 	Enabled bool
+@@ -41,14 +50,20 @@ type FarmFacts struct {
+ 	Overrides map[string]string
+ 	// OverridesCause is why Overrides cannot be read, and empty when they read.
+ 	OverridesCause string
+-	// Machines holds the farm machines paired with the hub, by name.
++	// Machines holds every farm machine paired with this machine, by name.
+ 	Machines []FarmMachineRow
+ }
+ 
+-// FarmMachineRow is one farm machine paired with a hub.
++// FarmMachineRow is one farm machine paired with this machine, as a hub's farm panel lists it.
+ type FarmMachineRow struct {
+ 	// Name is the farm machine's host and SSH port, joined by a dash.
+ 	Name string
++	// SSHAddress is the host and port of the machine's SSH destination, as a pairing names them.
++	SSHAddress string
++	// Paired reports that the machine is paired with the hub.
++	Paired bool
++	// RecordCause is why the machine's record does not read, and empty when it reads.
++	RecordCause string
+ 	// ThrottledUntil is when the machine's throttle ends, zero while none holds.
+ 	ThrottledUntil time.Time
+ 	// Cause is why the machine's throttle record does not read, and empty when it reads.
+@@ -60,10 +75,13 @@ type farmPanel struct{}
+ 
+ // farmMachineView is one farm machine as the panel shows it.
+ type farmMachineView struct {
+-	Name     string
+-	Until    string
+-	Cause    string
+-	Throttle actionStatus
++	Name string
++	// Paired reports that the machine is paired with the hub, and SSHAddress is what the pair command names otherwise.
++	Paired     bool
++	SSHAddress string
++	Until      string
++	Cause      string
++	Throttle   actionStatus
+ 	// Connected reports that the listener's farm is this machine.
+ 	Connected bool
+ 	Slots     int
+@@ -74,12 +92,16 @@ type farmMachineView struct {
+ type farmPage struct {
+ 	Compact bool
+ 	// Cause is why the farm's facts cannot be read, and empty when they read.
+-	Cause    string
+-	Unpaired bool
++	Cause string
++	// Unpaired reports that no farm machine is paired with this machine, and HubPaired that one is paired with the hub.
++	Unpaired  bool
++	HubPaired bool
+ 	// PairUser is the user a pairing's SSH destination logs in as.
+ 	PairUser string
+-	Up       bool
+-	// Down is why the farm takes no run, shown while the farm is on.
++	// State is the farm's state: up, idle or down.
++	State string
++	// Idle and Down, why the farm takes no run, are shown while the farm is on.
++	Idle      bool
+ 	Down      string
+ 	Enabled   bool
+ 	Farm      actionStatus
+@@ -107,6 +129,7 @@ func (farmPanel) Smallest() Size {
+ 
+ // Render implements Panel.
+ // A tile of two rows shows the farm's state, the farm switch and one line per machine.
++// A hub no farm machine is paired with shows its machines alone, each with the pair command for the hub.
+ func (farmPanel) Render(w io.Writer, request PanelRequest) error {
+ 	page := farmPage{
+ 		Compact:   request.Size.Height <= 2,
+@@ -128,16 +151,34 @@ func (farmPanel) Render(w io.Writer, request PanelRequest) error {
+ 		page.Unpaired = true
+ 		return markup.Execute(w, page)
+ 	}
++	for _, machine := range facts.Machines {
++		view := farmMachineView{Name: machine.Name, Paired: machine.Paired, SSHAddress: machine.SSHAddress, Cause: machine.Cause}
++		if machine.RecordCause != "" {
++			view.Cause = "its record cannot be read: " + machine.RecordCause
++		}
++		if machine.Paired {
++			page.HubPaired = true
++			view.Throttle = switchStatus(request, throttleKey(machine.Name))
++			if !machine.ThrottledUntil.IsZero() {
++				view.Until = machine.ThrottledUntil.Local().Format("Mon 15:04")
++			}
++		}
++		page.Machines = append(page.Machines, view)
++	}
++	if !page.HubPaired {
++		return markup.Execute(w, page)
++	}
+ 
+-	down, queue, err := readFarmState(request.Hub)
++	state, down, queue, err := readFarmState(request.Hub)
+ 	if err != nil {
+ 		page.Cause = "the farm's listener cannot be read: " + strings.ReplaceAll(err.Error(), "\n", " ")
++		state = farmDown
+ 	}
+-	page.Up = err == nil && down == ""
++	page.State = state
+ 	page.Enabled, page.GateHost = facts.Enabled, facts.GateHost
+ 	page.Overrides, page.OverridesCause = facts.Overrides, facts.OverridesCause
+ 	if facts.Enabled {
+-		page.Down = down
++		page.Idle, page.Down = state == farmIdle, down
+ 	}
+ 	page.Placements = []string{beamsetting.GateHostAuto, beamsetting.GateHostFarmFirst}
+ 	page.PickCurrent = slices.Contains(page.Placements, facts.GateHost)
+@@ -158,13 +199,6 @@ func (farmPanel) Render(w io.Writer, request PanelRequest) error {
+ 	}
+ 	page.Farm = switchStatus(request, actionFarm)
+ 	page.Placement = switchStatus(request, actionPlacement)
+-	for _, machine := range facts.Machines {
+-		view := farmMachineView{Name: machine.Name, Cause: machine.Cause, Throttle: switchStatus(request, throttleKey(machine.Name))}
+-		if !machine.ThrottledUntil.IsZero() {
+-			view.Until = machine.ThrottledUntil.Local().Format("Mon 15:04")
+-		}
+-		page.Machines = append(page.Machines, view)
+-	}
+ 	if queue != nil {
+ 		var holders []string
+ 		for _, entry := range queue.Running {
+@@ -182,32 +216,46 @@ func (farmPanel) Render(w io.Writer, request PanelRequest) error {
+ 	return markup.Execute(w, page)
+ }
+ 
+-// readFarmState returns why hub's farm takes no run, empty while it takes runs, and its queue.
++// readFarmState returns the state of hub's farm, why it takes no run while it is down, and its queue.
++// A farm whose listener does not run, and whose last listener recorded no failed bind, is idle.
+ // The queue is nil while the listener does not run or holds no queue report.
+-func readFarmState(hub Hub) (down string, queue *farmQueue, err error) {
++func readFarmState(hub Hub) (state, down string, queue *farmQueue, err error) {
+ 	paths := farmlisten.NewPaths(fabriclayout.HubScratchDir(hub.Path))
+ 	live, err := farmlisten.Held(paths)
+ 	if err != nil {
+-		return "", nil, err
++		return "", "", nil, err
+ 	}
+ 	// The record of a listener that is gone still names why its bind failed.
+ 	record, _, err := farmlisten.ReadState(paths)
+ 	if err != nil {
+-		return "", nil, err
++		return "", "", nil, err
++	}
++	if !live && record.BindCause == "" {
++		return farmIdle, "", nil, nil
+ 	}
+ 	queue, err = readFarmQueue(hub)
+-	return record.DownReason(live), queue, err
++	if down = record.DownReason(live); down != "" {
++		return farmDown, down, queue, err
++	}
++	return farmUp, "", queue, err
+ }
+ 
+ // connectedRow returns the index of the machine of machines that the connected farm named host is, or -1.
++// Only a machine paired with the hub is a candidate.
+ // A hub with one paired machine connects to that one, and any other farm is matched by its host name.
+ func connectedRow(machines []FarmMachineRow, host string) int {
+-	if len(machines) == 1 {
+-		return 0
++	var paired []int
++	for at, machine := range machines {
++		if machine.Paired {
++			paired = append(paired, at)
++		}
++	}
++	if len(paired) == 1 {
++		return paired[0]
+ 	}
+ 	return slices.IndexFunc(machines, func(machine FarmMachineRow) bool {
+ 		at := strings.LastIndex(machine.Name, "-")
+-		return at >= 0 && strings.EqualFold(machine.Name[:at], host)
++		return machine.Paired && at >= 0 && strings.EqualFold(machine.Name[:at], host)
+ 	})
+ }
+ 
+diff --git a/internal/hubview/farm_test.go b/internal/hubview/farm_test.go
+new file mode 100644
+index 000000000..462282e67
+--- /dev/null
++++ b/internal/hubview/farm_test.go
+@@ -0,0 +1,68 @@
++// farm_test.go covers what the farm panel shows of this machine's farm machines and of the hub's farm listener.
++
++package hubview
++
++import (
++	"strings"
++	"testing"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/lymdirs"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++func TestFarmPanel(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	septim := FarmMachineRow{Name: "septim-2222", SSHAddress: "septim:2222", Paired: true}
++	neve := FarmMachineRow{Name: "neve-2222", SSHAddress: "neve:2222"}
++	unread := FarmMachineRow{Name: "octavia-2222", SSHAddress: "octavia:2222", RecordCause: "bad json"}
++	pairNeve := "<b>neve-2222</b> not paired with this hub; way forward: run <code>lym gate farm pair --ssh ssh://" +
++		lymdirs.FarmUserName + "@neve:2222</code>"
++	tests := []struct {
++		name    string
++		facts   FarmFacts
++		want    []string
++		notWant []string
++	}{
++		{
++			// The hub's path holds no farm listener, as one holds before the hub's first gate call.
++			"PairedHubWithNoListenerIsIdle",
++			FarmFacts{Enabled: true, Machines: []FarmMachineRow{neve, unread, septim}},
++			[]string{
++				"farm <b>idle</b>", "the hub's next <code>lym gate test</code> starts it",
++				"<b>septim-2222</b> not throttled", pairNeve,
++				`<b>octavia-2222</b> <span class="cause">its record cannot be read: bad json</span>`,
++			},
++			[]string{"farm <b>down</b>", "No farm machine", "octavia-2222</b> not paired"},
++		},
++		{
++			"HubPairedWithNoMachineListsThemWithThePairCommand",
++			FarmFacts{Enabled: true, Machines: []FarmMachineRow{neve}},
++			[]string{pairNeve},
++			[]string{"farm switch", "No farm machine"},
++		},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			hub := Hub{Shortname: "aa", Path: t.TempDir(), ReadFarm: func() (FarmFacts, error) { return tt.facts, nil }}
++			var page strings.Builder
++			request := PanelRequest{Hub: hub, Hubs: []Hub{hub}, Layout: "now", Size: Size{Width: 4, Height: 3}, Now: time.Now()}
++			if err := (farmPanel{}).Render(&page, request); err != nil {
++				t.Fatalf("Render() error = %v", err)
++			}
++			for _, want := range tt.want {
++				if !strings.Contains(page.String(), want) {
++					t.Errorf("Render() = %s; want it to hold %q", page.String(), want)
++				}
++			}
++			for _, notWant := range tt.notWant {
++				if strings.Contains(page.String(), notWant) {
++					t.Errorf("Render() = %s; want it without %q", page.String(), notWant)
++				}
++			}
++		})
++	}
++}
+diff --git a/internal/hubview/gateruns.go b/internal/hubview/gateruns.go
+index eee45675b..1ba29b7fd 100644
+--- a/internal/hubview/gateruns.go
++++ b/internal/hubview/gateruns.go
+@@ -1,5 +1,5 @@
+-// gateruns.go implements the panel that lists the tier runs of every live hub:
+-// those waiting for or holding a slot here or on the farm, and those that ended in the last day, with their progress.
++// gateruns.go implements the panel that lists the tier runs of the page's hub:
++// those waiting for or holding a slot here or on the farm, and the latest that ended, with their progress.
+ 
+ package hubview
+ 
+@@ -23,11 +23,12 @@ import (
+ 
+ const (
+ 	gateRunsPanelName = "gate-runs"
+-	// gateStatusParam and gateHubParam are the page's query parameters that hold the panel's status and hub filters.
++	// gateStatusParam is the page's query parameter that holds the panel's status filter.
+ 	gateStatusParam = "gate-status"
+-	gateHubParam    = "gate-hub"
+ 	// gateRunsWindow is how long after its end a tier run stays listed.
+-	gateRunsWindow = 24 * time.Hour
++	gateRunsWindow = 2 * time.Hour
++	// gateEndedCap is how many ended tier runs the panel lists at most.
++	gateEndedCap = 10
+ )
+ 
+ // The states of a tier run in flight, and the status filter of the runs that ended; an ended run shows its outcome.
+@@ -35,6 +36,8 @@ const (
+ 	gateWaiting = "waiting"
+ 	gateRunning = "running"
+ 	gateEnded   = "ended"
++	// gateFailed is the outcome of a tier whose tests failed.
++	gateFailed = "failed"
+ 	// gateBlocked is the outcome of a tier a failed build kept from running.
+ 	gateBlocked = "blocked"
+ )
+@@ -76,7 +79,6 @@ type hubGate struct {
+ 
+ // gateRow is one tier run as the panel shows it.
+ type gateRow struct {
+-	Hub  string
+ 	Name string
+ 	Tier string
+ 	Host string
+@@ -98,7 +100,7 @@ type progress struct {
+ 	Over bool
+ }
+ 
+-// gateRunsPanel lists the tier runs of every live hub.
++// gateRunsPanel lists the tier runs of the page's hub.
+ type gateRunsPanel struct{}
+ 
+ // Smallest implements Panel.
+@@ -109,30 +111,23 @@ func (gateRunsPanel) Smallest() Size {
+ // Render implements Panel.
+ // A tile of two rows shows only the runs in flight, with no filter.
+ func (gateRunsPanel) Render(w io.Writer, request PanelRequest) error {
+-	var gates []hubGate
+ 	var causes []string
+-	for _, hub := range request.Hubs {
+-		if hub.Cause != "" || hub.Shortname == "" {
+-			continue
+-		}
+-		gate, err := readHubGate(hub)
+-		if err != nil {
+-			causes = append(causes, hub.Shortname+": "+err.Error())
+-		}
+-		gates = append(gates, gate)
++	gate, err := readHubGate(request.Hub)
++	if err != nil {
++		causes = append(causes, err.Error())
+ 	}
+ 	localHost, err := machinename.Name()
+ 	if err != nil {
+ 		causes = append(causes, "this machine's name cannot be read: "+err.Error())
+ 	}
+ 	compact := request.Size.Height <= 2
+-	status, hubFilter := request.Query.Get(gateStatusParam), request.Query.Get(gateHubParam)
++	status := request.Query.Get(gateStatusParam)
+ 	var rows []gateRow
+-	for _, row := range gateRows(gates, localHost, request.Now) {
++	for _, row := range gateRows(gate, localHost, request.Now) {
+ 		if compact && !row.InFlight {
+ 			continue
+ 		}
+-		if !compact && !gateRowMatches(row, status, hubFilter) {
++		if !compact && !gateRowMatches(row, status) {
+ 			continue
+ 		}
+ 		rows = append(rows, row)
+@@ -154,27 +149,17 @@ func (gateRunsPanel) Render(w io.Writer, request PanelRequest) error {
+ 	})
+ }
+ 
+-// gateFilters returns the panel's filter links: every status, then every hub.
++// gateFilters returns the panel's filter links, one per status.
+ func gateFilters(request PanelRequest) []hubsFilterLink {
+-	all := filterURL(request, map[string]string{gateStatusParam: "", gateHubParam: ""})
+-	filters := []hubsFilterLink{{Label: "All runs", URL: all}}
++	filters := []hubsFilterLink{{Label: "All runs", URL: filterURL(request, map[string]string{gateStatusParam: ""})}}
+ 	for _, status := range []string{gateWaiting, gateRunning, gateEnded} {
+ 		filters = append(filters, hubsFilterLink{Label: status, URL: filterURL(request, map[string]string{gateStatusParam: status})})
+ 	}
+-	for _, hub := range request.Hubs {
+-		if hub.Cause == "" && hub.Shortname != "" {
+-			link := filterURL(request, map[string]string{gateHubParam: hub.Shortname})
+-			filters = append(filters, hubsFilterLink{Label: hub.Shortname, URL: link})
+-		}
+-	}
+ 	return filters
+ }
+ 
+-// gateRowMatches reports whether row passes the status and hub filters, each empty for none.
+-func gateRowMatches(row gateRow, status, hub string) bool {
+-	if hub != "" && row.Hub != hub {
+-		return false
+-	}
++// gateRowMatches reports whether row passes the status filter, empty for none.
++func gateRowMatches(row gateRow, status string) bool {
+ 	switch status {
+ 	case "":
+ 		return true
+@@ -227,93 +212,106 @@ func readFarmQueue(hub Hub) (*farmQueue, error) {
+ 	return queue, nil
+ }
+ 
+-// gateRows returns the rows of gates at now: the runs in flight by their start, then the runs that ended, newest first.
++// gateRows returns the rows of gate at now: the runs in flight by their start, then the runs that ended.
++// The ended runs are at most gateEndedCap of those that ended within gateRunsWindow.
++// Failed and blocked runs come first, and newest first within each.
+ // A local holder or waiter of the same worktree root and tier as one of the farm's shows once, as the farm's.
+ // A run moving between the two shows in both until the request it leaves is cancelled.
+ // A farm entry whose worktree is not the hub's belongs to another hub, which lists it itself.
+ // localHost is this machine's name, which a local run and a record that names no host ran on.
+-func gateRows(gates []hubGate, localHost string, now time.Time) []gateRow {
++func gateRows(gate hubGate, localHost string, now time.Time) []gateRow {
+ 	var inFlight, ended []gateRow
+-	for _, gate := range gates {
+-		hub := gate.hub
+-		history := gateslot.RecentRunHistory(gate.records, localHost, now)
+-		type runKey struct{ root, tier string }
+-		onFarm := map[runKey]bool{}
+-		farmHost := ""
+-		if gate.farm != nil {
+-			farmHost = gate.farm.Host
+-			for _, entries := range []struct {
+-				state string
+-				list  []farmEntry
+-			}{{gateRunning, gate.farm.Running}, {gateWaiting, gate.farm.Waiting}} {
+-				for _, entry := range entries.list {
+-					root, ours := worktreeRoot(hub.Path, entry.Worktree)
+-					if !ours {
+-						continue
+-					}
+-					onFarm[runKey{root, entry.Tier}] = true
+-					row := gateRow{Hub: hub.Shortname, Name: filepath.Base(root), Tier: entry.Tier, Host: farmHost,
+-						State: entries.state, InFlight: true, Start: entry.Since}
+-					if entries.state == gateRunning {
+-						row.Progress = runProgress(now.Sub(entry.Since), entry.Expected)
+-					} else {
+-						row.Progress = waitProgress(now.Sub(entry.Since))
+-					}
+-					inFlight = append(inFlight, row)
++	hub := gate.hub
++	history := gateslot.RecentRunHistory(gate.records, localHost, now)
++	type runKey struct{ root, tier string }
++	onFarm := map[runKey]bool{}
++	farmHost := ""
++	if gate.farm != nil {
++		farmHost = gate.farm.Host
++		for _, entries := range []struct {
++			state string
++			list  []farmEntry
++		}{{gateRunning, gate.farm.Running}, {gateWaiting, gate.farm.Waiting}} {
++			for _, entry := range entries.list {
++				root, ours := worktreeRoot(hub.Path, entry.Worktree)
++				if !ours {
++					continue
+ 				}
++				onFarm[runKey{root, entry.Tier}] = true
++				row := gateRow{Name: filepath.Base(root), Tier: entry.Tier, Host: farmHost,
++					State: entries.state, InFlight: true, Start: entry.Since}
++				if entries.state == gateRunning {
++					row.Progress = runProgress(now.Sub(entry.Since), entry.Expected)
++				} else {
++					row.Progress = waitProgress(now.Sub(entry.Since))
++				}
++				inFlight = append(inFlight, row)
+ 			}
+ 		}
+-		for _, holder := range gate.holders {
+-			root, _ := worktreeRoot(hub.Path, holder.Worktree)
+-			if holder.Tier == "" || onFarm[runKey{root, holder.Tier}] {
+-				continue
+-			}
+-			inFlight = append(inFlight, gateRow{
+-				Hub: hub.Shortname, Name: filepath.Base(root), Tier: holder.Tier, Host: localHost,
+-				State: gateRunning, InFlight: true, Start: holder.Started,
+-				Progress: runProgress(now.Sub(holder.Started), history.Expected(localHost, farmHost, holder.Tier, holder.GateKey)),
+-			})
++	}
++	for _, holder := range gate.holders {
++		root, _ := worktreeRoot(hub.Path, holder.Worktree)
++		if holder.Tier == "" || onFarm[runKey{root, holder.Tier}] {
++			continue
+ 		}
+-		for _, waiter := range gate.waiters {
+-			name := "pid " + strconv.Itoa(waiter.PID)
+-			if waiter.Worktree != "" {
+-				root, _ := worktreeRoot(hub.Path, waiter.Worktree)
+-				if onFarm[runKey{root, waiter.Tier}] {
+-					continue
+-				}
+-				name = filepath.Base(root)
+-			}
+-			if waiter.Tier == "" {
++		inFlight = append(inFlight, gateRow{
++			Name: filepath.Base(root), Tier: holder.Tier, Host: localHost,
++			State: gateRunning, InFlight: true, Start: holder.Started,
++			Progress: runProgress(now.Sub(holder.Started), history.Expected(localHost, farmHost, holder.Tier, holder.GateKey)),
++		})
++	}
++	for _, waiter := range gate.waiters {
++		name := "pid " + strconv.Itoa(waiter.PID)
++		if waiter.Worktree != "" {
++			root, _ := worktreeRoot(hub.Path, waiter.Worktree)
++			if onFarm[runKey{root, waiter.Tier}] {
+ 				continue
+ 			}
+-			inFlight = append(inFlight, gateRow{
+-				Hub: hub.Shortname, Name: name, Tier: waiter.Tier, Host: localHost,
+-				State: gateWaiting, InFlight: true, Start: waiter.Started, Progress: waitProgress(now.Sub(waiter.Started)),
+-			})
++			name = filepath.Base(root)
+ 		}
+-		for _, record := range gate.records {
+-			if record.Carried || record.Build || record.End.Before(now.Add(-gateRunsWindow)) {
+-				continue
+-			}
+-			name := record.Slug
+-			if name == "" {
+-				root, _ := worktreeRoot(hub.Path, record.Worktree)
+-				name = filepath.Base(root)
+-			}
+-			outcome := record.Outcome
+-			if record.BlockedBy != "" {
+-				outcome = gateBlocked
+-			}
+-			ended = append(ended, gateRow{
+-				Hub: hub.Shortname, Name: name, Tier: record.TierKey(), Host: record.HostOr(localHost),
+-				State: outcome, Start: record.Start,
+-				Progress: progress{Text: formatSpan(time.Duration(record.WallSec * float64(time.Second)))},
+-			})
++		if waiter.Tier == "" {
++			continue
++		}
++		inFlight = append(inFlight, gateRow{
++			Name: name, Tier: waiter.Tier, Host: localHost,
++			State: gateWaiting, InFlight: true, Start: waiter.Started, Progress: waitProgress(now.Sub(waiter.Started)),
++		})
++	}
++	for _, record := range gate.records {
++		if record.Carried || record.Build || record.End.Before(now.Add(-gateRunsWindow)) {
++			continue
++		}
++		name := record.Slug
++		if name == "" {
++			root, _ := worktreeRoot(hub.Path, record.Worktree)
++			name = filepath.Base(root)
+ 		}
++		outcome := record.Outcome
++		if record.BlockedBy != "" {
++			outcome = gateBlocked
++		}
++		ended = append(ended, gateRow{
++			Name: name, Tier: record.TierKey(), Host: record.HostOr(localHost),
++			State: outcome, Start: record.Start,
++			Progress: progress{Text: formatSpan(time.Duration(record.WallSec * float64(time.Second)))},
++		})
+ 	}
+ 	slices.SortStableFunc(inFlight, func(a, b gateRow) int { return a.Start.Compare(b.Start) })
+-	slices.SortStableFunc(ended, func(a, b gateRow) int { return cmp.Compare(b.Start.UnixNano(), a.Start.UnixNano()) })
+-	return append(inFlight, ended...)
++	slices.SortStableFunc(ended, func(a, b gateRow) int {
++		if order := cmp.Compare(endedRank(a), endedRank(b)); order != 0 {
++			return order
++		}
++		return cmp.Compare(b.Start.UnixNano(), a.Start.UnixNano())
++	})
++	return append(inFlight, ended[:min(len(ended), gateEndedCap)]...)
++}
++
++// endedRank returns the place of an ended run's outcome in the panel's order: a failed or blocked run before any other.
++func endedRank(row gateRow) int {
++	if row.State == gateFailed || row.State == gateBlocked {
++		return 0
++	}
++	return 1
+ }
+ 
+ // worktreeRoot returns the root of the worktree of hubPath that path lies in, and whether it lies in one.
+diff --git a/internal/hubview/gateruns_integration_linux_test.go b/internal/hubview/gateruns_integration_linux_test.go
+index 9e7f84a7d..fc84b646a 100644
+--- a/internal/hubview/gateruns_integration_linux_test.go
++++ b/internal/hubview/gateruns_integration_linux_test.go
+@@ -44,7 +44,7 @@ func TestGateRows_ShowTheHubsRunOfItsListenersQueueReport(t *testing.T) {
+ 	if err != nil {
+ 		t.Fatalf("readHubGate() error = %v", err)
+ 	}
+-	rows := gateRows([]hubGate{gate}, "here", time.Now())
++	rows := gateRows(gate, "here", time.Now())
+ 
+ 	if len(rows) != 1 {
+ 		t.Fatalf("gateRows() = %+v; want the run of this hub's worktree alone", rows)
+diff --git a/internal/hubview/gateruns_test.go b/internal/hubview/gateruns_test.go
+index 096cf9422..20a109771 100644
+--- a/internal/hubview/gateruns_test.go
++++ b/internal/hubview/gateruns_test.go
+@@ -1,5 +1,5 @@
+-// gateruns_test.go covers the gate-runs panel's rows over a hub's real slot pool and tier-run records,
+-// and the progress a row shows.
++// gateruns_test.go covers the gate-runs panel's rows over a hub's real slot pool and tier-run records.
++// It also covers the page hub the panel keeps to and the progress a row shows.
+ 
+ package hubview
+ 
+@@ -7,6 +7,9 @@ import (
+ 	"context"
+ 	"os"
+ 	"path/filepath"
++	"slices"
++	"strconv"
++	"strings"
+ 	"sync/atomic"
+ 	"testing"
+ 	"time"
+@@ -41,7 +44,7 @@ func TestRunProgress(t *testing.T) {
+ 	}
+ }
+ 
+-func TestGateRows_ShowTheHubsRunsInFlightAndOfTheLastDay(t *testing.T) {
++func TestGateRows_ShowTheHubsRunsInFlightAndItsLatestEnded(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+ 
+@@ -99,14 +102,29 @@ func TestGateRows_ShowTheHubsRunsInFlightAndOfTheLastDay(t *testing.T) {
+ 
+ 	base := time.Now()
+ 	runLog := gateslot.RunLogDir(gateDir)
+-	for _, record := range []gateslot.RunRecord{
++	records := []gateslot.RunRecord{
+ 		{Worktree: worktree("landed"), Slug: "landed", Tier: 1, GateKey: "card", Command: "go test", Outcome: "passed",
+ 			Start: base.Add(-65 * time.Minute), End: base.Add(-time.Hour), WallSec: 300},
+ 		{Worktree: worktree("old"), Slug: "old", Tier: 1, Command: "go test", Outcome: "passed",
+ 			Start: base.Add(-31 * time.Hour), End: base.Add(-30 * time.Hour), WallSec: 3600},
++		{Worktree: worktree("stale"), Slug: "stale", Tier: 0, Command: "go test", Outcome: "passed",
++			Start: base.Add(-181 * time.Minute), End: base.Add(-3 * time.Hour), WallSec: 60},
+ 		{Worktree: worktree("carried"), Slug: "carried", Tier: 0, Carried: true, Outcome: "passed",
+ 			Start: base.Add(-2 * time.Hour), End: base.Add(-2 * time.Hour)},
+-	} {
++		{Worktree: worktree("broken"), Slug: "broken", Tier: 0, Command: "go test", Outcome: "failed",
++			Start: base.Add(-101 * time.Minute), End: base.Add(-100 * time.Minute), WallSec: 60},
++	}
++	// Ten passed runs newer than the failed one fill the cap together with it.
++	var wantEnded []string
++	for i := range 10 {
++		slug := "recent-" + strconv.Itoa(i)
++		end := base.Add(-time.Duration(10+i) * time.Minute)
++		records = append(records, gateslot.RunRecord{Worktree: worktree(slug), Slug: slug, Tier: 0, Command: "go test",
++			Outcome: "passed", Start: end.Add(-time.Minute), End: end, WallSec: 60})
++		wantEnded = append(wantEnded, slug)
++	}
++	wantEnded = append([]string{"broken"}, wantEnded[:9]...)
++	for _, record := range records {
+ 		// A record's file is named by its write time, tier and process, so each is written at its own end.
+ 		if _, err := gateslot.WriteRunRecord(runLog, record, []byte("log\n"), record.End); err != nil {
+ 			t.Fatal(err)
+@@ -130,25 +148,36 @@ func TestGateRows_ShowTheHubsRunsInFlightAndOfTheLastDay(t *testing.T) {
+ 	}}
+ 
+ 	rows := map[string]gateRow{}
+-	for _, row := range gateRows([]hubGate{gate}, "here", now) {
+-		rows[row.Name] = row
++	endedRows := map[string]gateRow{}
++	var ended []string
++	for _, row := range gateRows(gate, "here", now) {
++		if row.InFlight {
++			rows[row.Name] = row
++		} else {
++			endedRows[row.Name] = row
++			ended = append(ended, row.Name)
++		}
++	}
++	if row := endedRows["broken"]; row.Tier != "tier0" || row.Host != "here" || row.State != gateFailed || row.InFlight {
++		t.Errorf("ended row broken = %+v; want tier tier0, host here, state %s, not in flight", row, gateFailed)
+ 	}
+-	if len(rows) != 4 {
+-		t.Errorf("gateRows() = %+v; want the rows held, waiting, onfarm and landed alone", rows)
++	if len(rows) != 3 {
++		t.Errorf("gateRows() in flight = %+v; want the rows held, waiting and onfarm alone", rows)
++	}
++	if !slices.Equal(ended, wantEnded) {
++		t.Errorf("gateRows() ended = %v; want %v, the failed run first and the cap's newest after it", ended, wantEnded)
+ 	}
+ 	want := map[string]struct {
+ 		tier, host, state string
+-		inFlight          bool
+ 	}{
+-		"held":    {"tier1", "here", gateRunning, true},
+-		"waiting": {"tier2", "here", gateWaiting, true},
+-		"onfarm":  {"tier1", "farmbox", gateRunning, true},
+-		"landed":  {"tier1", "here", "passed", false},
++		"held":    {"tier1", "here", gateRunning},
++		"waiting": {"tier2", "here", gateWaiting},
++		"onfarm":  {"tier1", "farmbox", gateRunning},
+ 	}
+ 	for name, w := range want {
+ 		row, found := rows[name]
+-		if !found || row.Hub != "aa" || row.Tier != w.tier || row.Host != w.host || row.State != w.state || row.InFlight != w.inFlight {
+-			t.Errorf("row %s = %+v, found %v; want tier %s, host %s, state %s, in flight %v", name, row, found, w.tier, w.host, w.state, w.inFlight)
++		if !found || row.Tier != w.tier || row.Host != w.host || row.State != w.state {
++			t.Errorf("row %s = %+v, found %v; want tier %s, host %s, state %s", name, row, found, w.tier, w.host, w.state)
+ 		}
+ 	}
+ 	if got := rows["onfarm"].Progress; got != (progress{Text: "1m0s / 2m0s", Bar: true, Fill: 50}) {
+@@ -160,4 +189,20 @@ func TestGateRows_ShowTheHubsRunsInFlightAndOfTheLastDay(t *testing.T) {
+ 	if got := rows["waiting"].Progress; got.Bar || len(got.Text) < len("waiting ") || got.Text[:len("waiting ")] != "waiting " {
+ 		t.Errorf("waiting run's progress = %+v; want its wait alone", got)
+ 	}
++
++	// The panel of this hub leaves out the runs of another hub the page lists.
++	otherPath := t.TempDir()
++	theirs := gateslot.RunRecord{Worktree: filepath.Join(otherPath, "theirs"), Slug: "theirs", Tier: 0, Command: "go test",
++		Outcome: "failed", Start: base.Add(-2 * time.Minute), End: base.Add(-time.Minute), WallSec: 60}
++	if _, err := gateslot.WriteRunRecord(gateslot.RunLogDir(gateslot.Dir(fabriclayout.BoltDir(otherPath))), theirs, []byte("log\n"), theirs.End); err != nil {
++		t.Fatal(err)
++	}
++	var page strings.Builder
++	request := PanelRequest{Hub: hub, Hubs: []Hub{hub, {Shortname: "bb", Path: otherPath}}, Layout: "now", Size: Size{Width: 12, Height: 3}, Now: now}
++	if err := (gateRunsPanel{}).Render(&page, request); err != nil {
++		t.Fatalf("Render() error = %v", err)
++	}
++	if !strings.Contains(page.String(), "<td>broken</td>") || strings.Contains(page.String(), "theirs") {
++		t.Errorf("Render() = %s; want this hub's broken run and none of the other hub's", page.String())
++	}
+ }
+diff --git a/internal/hubview/header.go b/internal/hubview/header.go
+index aa1a6475e..7d33f2a2f 100644
+--- a/internal/hubview/header.go
++++ b/internal/hubview/header.go
+@@ -127,8 +127,9 @@ type headerPage struct {
+ 	Held    int
+ 	Waiting int
+ 	// Slots holds one entry for each gate slot, true for a held one.
+-	Slots     []bool
+-	FarmUp    bool
++	Slots []bool
++	// FarmState is the farm's state: up, idle or down.
++	FarmState string
+ 	GateCause string
+ 	// Cause is why the facts of the prime cannot be read, and empty when they read.
+ 	Cause       string
+@@ -166,10 +167,19 @@ func (s *Server) serveHeader(w http.ResponseWriter, r *http.Request) {
+ 	gate, gateErr := readHubGate(hub)
+ 	// A config that does not read leaves the slot count zero, so only the held slots show.
+ 	config, configErr := gateslot.LoadConfig(hub.ConfigDirs)
+-	if err := errors.Join(gateErr, configErr); err != nil {
++	farmState, _, _, farmErr := readFarmState(hub)
++	if farmErr != nil {
++		farmState = farmDown
++	}
++	// readHubGate reports a failed lock probe and a failed queue read already,
++	// so the farm state's error joins only when the gate's does not hold it.
++	if farmErr != nil && gateErr != nil && strings.Contains(gateErr.Error(), farmErr.Error()) {
++		farmErr = nil
++	}
++	if err := errors.Join(gateErr, configErr, farmErr); err != nil {
+ 		page.GateCause = strings.ReplaceAll(err.Error(), "\n", " ")
+ 	}
+-	page.Held, page.Waiting, page.FarmUp = len(gate.holders), len(gate.waiters), gate.farm != nil
++	page.Held, page.Waiting, page.FarmState = len(gate.holders), len(gate.waiters), farmState
+ 	page.Slots = slotSquares(config.Slots, page.Held)
+ 	facts, err := hub.ReadHeader()
+ 	if err != nil {
+diff --git a/internal/hubview/inbox.go b/internal/hubview/inbox.go
+index 148894e5d..9a1453ae0 100644
+--- a/internal/hubview/inbox.go
++++ b/internal/hubview/inbox.go
+@@ -35,7 +35,7 @@ const (
+ 	KindNotice InboxKind = "notices"
+ 	// KindPullRequest is a pull request that waits for the operator's word.
+ 	KindPullRequest InboxKind = "pull-requests"
+-	// KindAsking is a session that waits on a dialog no one answers.
++	// KindAsking is a session that asks a question no one has answered.
+ 	KindAsking InboxKind = "asking"
+ 	// KindHeldHalt is a halt the operator does not settle: one the orch or lym holds, or a wait by design.
+ 	KindHeldHalt InboxKind = "held"
+@@ -81,6 +81,8 @@ type InboxItem struct {
+ 	ChaseAfter time.Duration
+ 	// URL is a pull request's web address, empty for any other kind.
+ 	URL string
++	// Strand is the strand of an asking session, empty for any other kind.
++	Strand string
+ 	// Ask is a parent ask's number, 0 for any other kind.
+ 	// Latest reports that it is the run's latest ask, which alone takes an answer.
+ 	Ask    int
+@@ -146,6 +148,7 @@ func InboxItems(runs []HubRun) []InboxItem {
+ 		}
+ 		for _, session := range run.Asking {
+ 			entry := item(KindAsking, session.Since, session.Strand+" asks")
++			entry.Strand = session.Strand
+ 			if run.Slug == "" {
+ 				entry.Name, entry.Detail = session.Strand, "asks"
+ 			}
+@@ -253,14 +256,16 @@ type inboxLine struct {
+ 	OwnerRefusal string
+ 	// Open is the inbox filtered to the line's kind, which a line of the smallest tile opens.
+ 	Open string
+-	// Halt, Answer and PullRequest say which forms the line offers.
++	// Halt, Answer, PullRequest and OpenPane say which forms the line offers.
+ 	Halt             bool
+ 	Answer           bool
+ 	PullRequest      bool
++	OpenPane         bool
+ 	CirclingContinue bool
+ 	CirclingAccept   bool
+ 	Rows             []string
+ 	Slug             string
++	Strand           string
+ 	Ask              int
+ 	// Status is the line's latest action, the zero actionStatus when it shows none.
+ 	Status actionStatus
+@@ -296,9 +301,10 @@ func (inboxPanel) Render(w io.Writer, request PanelRequest) error {
+ 			Kind: item.Kind, Run: item.Name, Title: item.Title, Detail: item.Detail, URL: item.URL, Open: kindURL(item.Kind),
+ 			Halt: item.Kind == KindOperatorHalt, Answer: item.Kind == KindAsk && item.Latest,
+ 			PullRequest:      item.Kind == KindPullRequest,
++			OpenPane:         item.Kind == KindAsking,
+ 			CirclingContinue: slices.Contains(item.Circling, ActionCirclingContinue),
+ 			CirclingAccept:   slices.Contains(item.Circling, ActionCirclingAccept),
+-			Rows:             item.Rows, Slug: item.Slug, Ask: item.Ask,
++			Rows:             item.Rows, Slug: item.Slug, Strand: item.Strand, Ask: item.Ask,
+ 			OwnerRefusal: item.ownerRefusal(),
+ 		}
+ 		if linksRuns && (item.Kind == KindNotice || item.Kind == KindAsking) && item.Slug != "" {
+@@ -311,7 +317,7 @@ func (inboxPanel) Render(w io.Writer, request PanelRequest) error {
+ 			}
+ 		}
+ 		if request.Flights != nil {
+-			key := itemKey(item.Kind, item.Slug, item.Ask)
++			key := item.key()
+ 			// An action that ended with no refusal shows nothing; its item leaves once its source record changes.
+ 			// A refusal from before the item began answered an earlier item of the same key.
+ 			if run, found := request.Flights(key); found && (!run.done || run.refusal != "" && !run.finished.Before(item.Since)) {
+diff --git a/internal/hubview/inbox_test.go b/internal/hubview/inbox_test.go
+index 9d5b812f5..c5ce616da 100644
+--- a/internal/hubview/inbox_test.go
++++ b/internal/hubview/inbox_test.go
+@@ -165,12 +165,14 @@ func TestInboxPanel(t *testing.T) {
+ 			`<textarea name="change"`:             1,
+ 			`<select name="severity"`:             1,
+ 			"<option>BLOCKING</option><option>MEDIUM</option><option>LOW</option><option>NIT</option>": 1,
+-			`class="add-finding"`:             1,
+-			`hx-post="/h/aa/a/pr-continue"`:   1,
+-			`<option>Code-Review</option>`:    1,
+-			"<fieldset disabled>":             0,
+-			`hx-post="/h/aa/end"`:             0,
+-			`<input type="hidden" name="key"`: 0,
++			`class="add-finding"`:                    1,
++			`hx-post="/h/aa/a/pr-continue"`:          1,
++			`hx-post="/h/aa/a/open-pane"`:            1,
++			`name="strand" value="ly:delta:webster"`: 1,
++			`<option>Code-Review</option>`:           1,
++			"<fieldset disabled>":                    0,
++			`hx-post="/h/aa/end"`:                    0,
++			`<input type="hidden" name="key"`:        0,
+ 		} {
+ 			if got := strings.Count(page, want); got != n {
+ 				t.Errorf("Render() holds %q %d times; want %d: %s", want, got, n, page)
+diff --git a/internal/hubview/runspanel_test.go b/internal/hubview/runspanel_test.go
+index 1fa3cce94..0230c297b 100644
+--- a/internal/hubview/runspanel_test.go
++++ b/internal/hubview/runspanel_test.go
+@@ -352,4 +352,16 @@ func TestCheckRunAction(t *testing.T) {
+ 			}
+ 		})
+ 	}
++
++	t.Run("OpenThePaneOfAnAskingSessionOfThePrime", func(t *testing.T) {
++		t.Parallel()
++		request, err := checkAction(actionOpenPane, hub, url.Values{"slug": {""}, "strand": {"ly:orch"}})
++		if err != nil || request.dir != "/hubs/aa/prime" || !slices.Equal(request.args, []string{"reed", "window", "."}) ||
++			request.key != "asking//ly:orch" {
++			t.Errorf("checkAction(open-pane) = %+v, %v; want reed window in the prime, keyed by the strand", request, err)
++		}
++		if _, err := checkAction(actionOpenPane, hub, url.Values{"slug": {""}, "strand": {"ly:gone"}}); err == nil {
++			t.Error("checkAction(open-pane) of a strand that asks nothing = nil; want a refusal")
++		}
++	})
+ }
+diff --git a/internal/hubview/server_test.go b/internal/hubview/server_test.go
+index 8c58b5f73..ed62b3064 100644
+--- a/internal/hubview/server_test.go
++++ b/internal/hubview/server_test.go
+@@ -162,9 +162,9 @@ func TestServer(t *testing.T) {
+ 	t.Run("FarmPanelOfAnUnpairedHub", func(t *testing.T) {
+ 		t.Parallel()
+ 		response, body := send(t, server, exchange{target: "/h/aa/p/farm?l=now&w=4&h=3"})
+-		want := "No farm machine is paired with this hub; way forward: run <code>lym gate farm pair"
+-		if response.StatusCode != http.StatusOK || !strings.Contains(body, want) {
+-			t.Errorf("farm panel = %d, %s; want 200 holding %q", response.StatusCode, body, want)
++		want := "No farm machine is paired with this machine; way forward: run <code>lym gate farm pair"
++		if response.StatusCode != http.StatusOK || !strings.Contains(body, want) || strings.Contains(body, "farm switch") {
++			t.Errorf("farm panel = %d, %s; want 200 holding %q and no farm switch", response.StatusCode, body, want)
+ 		}
+ 	})
+ 
+diff --git a/internal/hubview/templates/farm.html b/internal/hubview/templates/farm.html
+index 1af792de0..b682805c8 100644
+--- a/internal/hubview/templates/farm.html
++++ b/internal/hubview/templates/farm.html
+@@ -2,16 +2,20 @@
+ <p class="cause">{{.Cause}}</p>
+ {{- end}}
+ {{- if .Unpaired}}
+-<p class="quiet">No farm machine is paired with this hub; way forward: run <code>lym gate farm pair --ssh ssh://{{.PairUser}}@&lt;farm machine&gt;:2222</code> from the hub's prime.</p>
++<p class="quiet">No farm machine is paired with this machine; way forward: run <code>lym gate farm pair --ssh ssh://{{.PairUser}}@&lt;farm machine&gt;:2222</code> from the hub's prime.</p>
+ {{- else if .Machines}}
+ <div class="farm">
+-<span>farm <b>{{if .Up}}up{{else}}down{{end}}</b></span>
++{{- if .HubPaired}}
++<span>farm <b>{{.State}}</b></span>
+ <span class="switch">farm switch
+ <form hx-post="{{.ActionURL}}/farm" hx-target="next .status">
+ <button name="farm" value="true"{{if .Enabled}} class="current"{{end}}{{if .Farm.Running}} disabled{{end}}>on</button>
+ <button name="farm" value="false"{{if not .Enabled}} class="current"{{end}}{{if .Farm.Running}} disabled{{end}}>off</button>
+ </form>
+ <span class="status">{{template "status" .Farm}}</span></span>
++{{- if .Idle}}
++<p class="quiet">The farm listener is not running; the hub's next <code>lym gate test</code> starts it.</p>
++{{- end}}
+ {{- with .Down}}
+ <p class="cause">{{.}}</p>
+ {{- end}}
+@@ -32,8 +36,10 @@
+ <p class="cause">own placements cannot be read: {{.}}</p>
+ {{- end}}
+ {{- end}}
++{{- end}}
+ <ul class="farm-machines">
+ {{- range .Machines}}
++{{- if .Paired}}
+ <li><b>{{.Name}}</b> {{if .Until}}throttled until {{.Until}}{{else}}not throttled{{end}}
+ {{- if .Connected}} · {{len .Holders}} of {{.Slots}} slots held{{end}}
+ {{- with .Cause}} <span class="cause">{{.}}</span>{{end}}
+@@ -48,9 +54,12 @@
+ <div class="quiet">{{.}}</div>
+ {{- end}}
+ {{- end}}</li>
++{{- else}}
++<li><b>{{.Name}}</b>{{with .Cause}} <span class="cause">{{.}}</span>{{else}} not paired with this hub; way forward: run <code>lym gate farm pair --ssh ssh://{{$.PairUser}}@{{.SSHAddress}}</code> from the hub's prime{{end}}</li>
++{{- end}}
+ {{- end}}
+ </ul>
+-{{- if not .Compact}}
++{{- if and .HubPaired (not .Compact)}}
+ {{- with .Elsewhere}}
+ <p>connected farm {{.}} · {{len $.ElsewhereHolders}} of {{$.ElsewhereSlots}} slots held{{range $.ElsewhereHolders}} · {{.}}{{end}}</p>
+ {{- end}}
+diff --git a/internal/hubview/templates/gateruns.html b/internal/hubview/templates/gateruns.html
+index 688dd76fe..d06ceb41d 100644
+--- a/internal/hubview/templates/gateruns.html
++++ b/internal/hubview/templates/gateruns.html
+@@ -13,10 +13,10 @@
+ {{- else}}
+ <table class="gate-runs">
+ {{- if not .Compact}}
+-<tr><th>Hub</th><th>Run</th><th>Tier</th><th>Host</th><th>State</th><th>Start</th><th>Progress</th></tr>
++<tr><th>Run</th><th>Tier</th><th>Host</th><th>State</th><th>Start</th><th>Progress</th></tr>
+ {{- end}}
+ {{- range .Rows}}
+-<tr class="state-{{.State}}"><td>{{.Hub}}</td><td>{{.Name}}</td><td>{{.Tier}}</td><td>{{.Host}}</td><td>{{.State}}</td><td>{{.Start.Format "01-02 15:04"}}</td><td>
++<tr class="state-{{.State}}"><td>{{.Name}}</td><td>{{.Tier}}</td><td>{{.Host}}</td><td>{{.State}}</td><td>{{.Start.Format "01-02 15:04"}}</td><td>
+ {{- if .Progress.Bar}}<svg class="bar{{if .Progress.Over}} over{{end}}" viewBox="0 0 100 6" preserveAspectRatio="none"><rect class="track" width="100" height="6"></rect><rect class="fill" width="{{.Progress.Fill}}" height="6"></rect></svg> {{end}}
+ {{- .Progress.Text}}</td></tr>
+ {{- end}}
+diff --git a/internal/hubview/templates/header.html b/internal/hubview/templates/header.html
+index 4cbb81262..eb18add9a 100644
+--- a/internal/hubview/templates/header.html
++++ b/internal/hubview/templates/header.html
+@@ -10,7 +10,7 @@ still running since {{.Age}}{{with .PID}} as pid {{.}}; end that process if it h
+ {{- range .Block.Counts}}{{if .URL}}<a class="state-{{.State}}" href="{{.URL}}">{{.State}} {{.Count}}</a>{{else}}<span class="state-{{.State}}">{{.State}} {{.Count}}</span>{{end}}{{else}}<span class="quiet">no runs</span>{{end -}}
+ </span>
+ {{- with .Block.RunsCause}}<span class="cause">{{.}}</span>{{end}}
+-<span>gate slots <span title="{{.Held}} held">{{range .Slots}}<span class="slot{{if .}} held{{end}}"></span>{{end}}</span> {{.Waiting}} waiting · farm {{if .FarmUp}}up{{else}}down{{end}}</span>
++<span>gate slots <span title="{{.Held}} held">{{range .Slots}}<span class="slot{{if .}} held{{end}}"></span>{{end}}</span> {{.Waiting}} waiting · farm {{.FarmState}}</span>
+ {{- with .GateCause}}<span class="cause">{{.}}</span>{{end}}
+ {{- if .Cause}}
+ <span class="cause">{{.Cause}}</span>
+diff --git a/internal/hubview/templates/inbox.html b/internal/hubview/templates/inbox.html
+index e650f9195..f1e5ea374 100644
+--- a/internal/hubview/templates/inbox.html
++++ b/internal/hubview/templates/inbox.html
+@@ -36,10 +36,10 @@ running {{.Action}} since {{.Age}}
+ {{- if .Due}} <span class="deadline{{if .DueNear}} near{{end}}">{{.Due}}</span>{{end}}
+ {{- with .Chase}} <span class="age">chased after {{.}}</span>{{end}}
+ {{- with .OwnedBy}} <span class="age">{{.}}</span>{{end}}
+-{{- if or .Halt .Answer .PullRequest .Status.Running .Status.Refusal}}
++{{- if or .Halt .Answer .PullRequest .OpenPane .Status.Running .Status.Refusal}}
+ <div class="status">{{template "status" .Status}}</div>
+ {{- end}}
+-{{- if or .Halt .Answer .PullRequest}}
++{{- if or .Halt .Answer .PullRequest .OpenPane}}
+ <fieldset{{if or .Status.Running .OwnerRefusal}} disabled{{end}}{{with .OwnerRefusal}} title="{{.}}"{{end}}>
+ {{- $line := .}}
+ {{- if .Halt}}
+@@ -68,6 +68,9 @@ running {{.Action}} since {{.Age}}
+ {{- if .PullRequest}}
+ <form hx-post="{{$.ActionURL}}/pr-continue" hx-target="previous .status"><input type="hidden" name="slug" value="{{.Slug}}"><button>pr-continue</button></form>
+ {{- end}}
++{{- if .OpenPane}}
++<form hx-post="{{$.ActionURL}}/open-pane" hx-target="previous .status"><input type="hidden" name="slug" value="{{.Slug}}"><input type="hidden" name="strand" value="{{.Strand}}"><button>open pane</button></form>
++{{- end}}
+ </fieldset>
+ {{- end}}</li>
+ {{- end}}
+diff --git a/internal/viewcli/farm.go b/internal/viewcli/farm.go
+index b45aa3a85..ccf6e9ff4 100644
+--- a/internal/viewcli/farm.go
++++ b/internal/viewcli/farm.go
+@@ -1,10 +1,10 @@
+-// farm.go reads what a hub's farm panel shows: the prime's farm settings and the farm machines paired with the hub.
++// farm.go reads what a hub's farm panel shows: the prime's farm settings and this machine's farm machines.
+ 
+ package viewcli
+ 
+ import (
+ 	"fmt"
+-	"maps"
++	"net"
+ 	"slices"
+ 	"strings"
+ 	"time"
+@@ -26,12 +26,12 @@ func farmOf(prime *lymcwd.Location, stateDir string) func() (hubview.FarmFacts,
+ 	return func() (hubview.FarmFacts, error) { return readFarm(prime, stateDir) }
+ }
+ 
+-// readFarm reads the farm settings of the hub whose prime is prime and the farm machines under stateDir paired with it.
+-// A hub with no paired machine reads as the zero FarmFacts, with nothing else read.
+-// A machine whose throttle record does not read carries its cause.
++// readFarm reads the farm settings of the hub whose prime is prime and every farm machine under stateDir.
++// A machine with no farm machine reads as the zero FarmFacts, with nothing else read.
++// A machine whose record or throttle record does not read carries its cause.
+ // Overrides that do not read carry their cause too, so the hub's switches still show.
+ func readFarm(prime *lymcwd.Location, stateDir string) (hubview.FarmFacts, error) {
+-	machines, err := gatecli.FarmMachinesOfHub(stateDir, prime.HubPath)
++	machines, err := gatecli.FarmMachines(stateDir, prime.HubPath)
+ 	if err != nil || len(machines) == 0 {
+ 		return hubview.FarmFacts{}, err
+ 	}
+@@ -51,14 +51,19 @@ func readFarm(prime *lymcwd.Location, stateDir string) (hubview.FarmFacts, error
+ 		facts.OverridesCause = strings.ReplaceAll(err.Error(), "\n", " ")
+ 	}
+ 	now := time.Now()
+-	for _, name := range slices.Sorted(maps.Keys(machines)) {
+-		row := hubview.FarmMachineRow{Name: name}
+-		throttle, err := gateslot.ReadFarmThrottle(machines[name])
+-		switch {
+-		case err != nil:
+-			row.Cause = strings.ReplaceAll(err.Error(), "\n", " ")
+-		case throttle.On(now):
+-			row.ThrottledUntil = throttle.Until
++	for _, machine := range machines {
++		row := hubview.FarmMachineRow{
++			Name: machine.Name, SSHAddress: net.JoinHostPort(machine.SSHHost, machine.SSHPort),
++			Paired: machine.PairedWithHub, RecordCause: machine.RecordCause,
++		}
++		if machine.PairedWithHub {
++			throttle, err := gateslot.ReadFarmThrottle(machine.Dir)
++			switch {
++			case err != nil:
++				row.Cause = strings.ReplaceAll(err.Error(), "\n", " ")
++			case throttle.On(now):
++				row.ThrottledUntil = throttle.Until
++			}
+ 		}
+ 		facts.Machines = append(facts.Machines, row)
+ 	}
+diff --git a/internal/viewcli/farm_linux_integration_test.go b/internal/viewcli/farm_linux_integration_test.go
+index 44f8be1ca..bcfb94530 100644
+--- a/internal/viewcli/farm_linux_integration_test.go
++++ b/internal/viewcli/farm_linux_integration_test.go
+@@ -99,10 +99,12 @@ func TestViewFarm_SwitchesRunTheirVerbsAndAHungChildEnds(t *testing.T) {
+ 	stateHome := t.TempDir()
+ 	machine := pairFarmMachine(t, bin, hub.PrimeWorktree(), stateHome)
+ 	stateDir := filepath.Join(stateHome, "lym")
+-	machines, err := gatecli.FarmMachinesOfHub(stateDir, hub.Location.HubPath)
+-	if err != nil || machines[machine] == "" {
+-		t.Fatalf("FarmMachinesOfHub() = %v, %v; want the machine %s", machines, err, machine)
++	machines, err := gatecli.FarmMachines(stateDir, hub.Location.HubPath)
++	listedAt := slices.IndexFunc(machines, func(listed gatecli.FarmMachine) bool { return listed.Name == machine })
++	if err != nil || listedAt < 0 || !machines[listedAt].PairedWithHub {
++		t.Fatalf("FarmMachines() = %+v, %v; want the machine %s paired with the hub", machines, err, machine)
+ 	}
++	machineDir := machines[listedAt].Dir
+ 
+ 	st, _ := startBuiltServer(t, bin, stateHome, []string{agentname.StrandNameEnv + "=ly:orch"}, "--action-wait", "1s")
+ 	if status, body := postAction(t, st, hubview.HubsRoute, url.Values{hubview.HubsPathField: {hub.Path}}); status != http.StatusNoContent {
+@@ -154,7 +156,7 @@ func TestViewFarm_SwitchesRunTheirVerbsAndAHungChildEnds(t *testing.T) {
+ 
+ 	before := time.Now()
+ 	run("throttle-on", url.Values{"machine": {machine}, "for": {"2h"}})
+-	throttle, err := gateslot.ReadFarmThrottle(machines[machine])
++	throttle, err := gateslot.ReadFarmThrottle(machineDir)
+ 	if err != nil {
+ 		t.Fatal(err)
+ 	}
+diff --git a/internal/viewcli/runs.go b/internal/viewcli/runs.go
+index 10eb9ac3f..f692f18b3 100644
+--- a/internal/viewcli/runs.go
++++ b/internal/viewcli/runs.go
+@@ -328,7 +328,7 @@ func readPullRequest(pair *lymcwd.Location, slug string, child shedengine.Status
+ 	return &hubview.PullRequest{Number: facts.Number, URL: facts.URL}
+ }
+ 
+-// readAsking returns the sessions of worktree that wait on a dialog, read at now.
++// readAsking returns the sessions of worktree that ask a question, read at now.
+ // It also reports whether any session's state is neither dead nor unknown, which is a session that still lives.
+ func readAsking(worktree *lymcwd.Location, now time.Time) (asking []hubview.AskingSession, live bool) {
+ 	path := worktree.AnchorPath()
+@@ -348,8 +348,15 @@ func readAsking(worktree *lymcwd.Location, now time.Time) (asking []hubview.Aski
+ 		logger.Warn("view: a worktree's sessions do not read", "worktree", path, "error", err)
+ 		return nil, false
+ 	}
++	return askingSessions(states)
++}
++
++// askingSessions returns the sessions of states that ask a question.
++// It also reports whether any session's state is neither dead nor unknown.
++// A session idle at its prompt after a turn that wrote no output asks nothing, so it is left out.
++func askingSessions(states []shuttleengine.RunSessionState) (asking []hubview.AskingSession, live bool) {
+ 	for _, session := range states {
+-		if session.State.Name == shuttleengine.SessionAsking {
++		if session.State.Name == shuttleengine.SessionAsking && session.State.Cause == shuttleengine.SessionCauseAsk {
+ 			asking = append(asking, hubview.AskingSession{Strand: session.StrandName, Since: session.State.Since})
+ 		}
+ 		if session.State.Name != shuttleengine.SessionDead && session.State.Name != shuttleengine.SessionUnknown {
+diff --git a/internal/viewcli/runs_test.go b/internal/viewcli/runs_test.go
+index 40f0721da..4bc888435 100644
+--- a/internal/viewcli/runs_test.go
++++ b/internal/viewcli/runs_test.go
+@@ -1,17 +1,61 @@
+ // runs_test.go covers which circling actions a halt takes and which verbs a run's state refuses.
++// It also covers which sessions count as asking.
+ 
+ package viewcli
+ 
+ import (
+ 	"slices"
+ 	"testing"
++	"time"
+ 
++	"github.com/Knatte18/loomyard/internal/hubview"
+ 	"github.com/Knatte18/loomyard/internal/loomshed"
+ 	"github.com/Knatte18/loomyard/internal/shedengine"
++	"github.com/Knatte18/loomyard/internal/shuttleengine"
+ 	"github.com/Knatte18/loomyard/internal/stopclass"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
++func TestAskingSessions(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	at := time.Date(2030, 1, 1, 12, 0, 0, 0, time.UTC)
++	session := func(strand string, name shuttleengine.SessionStateName, cause string) shuttleengine.RunSessionState {
++		return shuttleengine.RunSessionState{StrandName: strand, State: shuttleengine.SessionState{Name: name, Cause: cause, Since: at}}
++	}
++	tests := []struct {
++		name       string
++		states     []shuttleengine.RunSessionState
++		wantAsking []hubview.AskingSession
++		wantLive   bool
++	}{
++		{
++			"AQuestionAsksAndAnIdlePromptDoesNot",
++			[]shuttleengine.RunSessionState{
++				session("ly:orch", shuttleengine.SessionAsking, shuttleengine.SessionCauseAwaitingInput),
++				session("ly:task:webster", shuttleengine.SessionAsking, shuttleengine.SessionCauseAsk),
++			},
++			[]hubview.AskingSession{{Strand: "ly:task:webster", Since: at}},
++			true,
++		},
++		{
++			"DeadSessionsAskNothingAndNoneLives",
++			[]shuttleengine.RunSessionState{session("ly:orch", shuttleengine.SessionDead, "")},
++			nil,
++			false,
++		},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			asking, live := askingSessions(tt.states)
++			if !slices.Equal(asking, tt.wantAsking) || live != tt.wantLive {
++				t.Errorf("askingSessions() = %+v, %v; want %+v, %v", asking, live, tt.wantAsking, tt.wantLive)
++			}
++		})
++	}
++}
++
+ func TestVerbRefusals(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
