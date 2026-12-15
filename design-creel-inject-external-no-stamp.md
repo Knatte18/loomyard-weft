@@ -2,7 +2,7 @@
 
 `creel-inject-external-no-stamp` · Task · bug, creel, orch
 
-Depends on: [`area-trial-lyt`](design-area-trial-lyt.md), [`lym-peer-mesh`](design-lym-peer-mesh.md)
+Depends on: [`area-trial-lyt`](design-area-trial-lyt.md), [`peer-watch-release-docs`](design-peer-watch-release-docs.md)
 
 Imported from [issue #466](https://github.com/Knatte18/loomyard/issues/466).
 
