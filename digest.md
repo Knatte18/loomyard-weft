@@ -1,17 +1,18 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T16:28:59Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T16:29:00Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## format-ruff-nested-uv-venv
+
+- 12-15 16:29 run-start by ly:DOBBY: started the run's first pass
+- 12-15 16:28 board-write by ly:orch: changed T12 format-ruff-nested-uv-venv: released, status draft → none
+- 12-15 16:28 board-write by ly:orch: changed T12 format-ruff-nested-uv-venv: profile none → light, recipe none → darn
+- 12-15 16:28 board-write by ly:orch: changed T12 format-ruff-nested-uv-venv: handle B2 → T12, kind note → task, status none → draft
 
 ## T13 root-beam-no-console-window
 
 - 12-15 16:28 board-write by ly:orch: changed T13 root-beam-no-console-window: handle B3 → T13, kind note → task, status none → draft
-
-## T12 format-ruff-nested-uv-venv
-
-- 12-15 16:28 board-write by ly:orch: changed T12 format-ruff-nested-uv-venv: released, status draft → none
-- 12-15 16:28 board-write by ly:orch: changed T12 format-ruff-nested-uv-venv: profile none → light, recipe none → darn
-- 12-15 16:28 board-write by ly:orch: changed T12 format-ruff-nested-uv-venv: handle B2 → T12, kind note → task, status none → draft
 
 ## orch-watcher-stale-thresholds
 
