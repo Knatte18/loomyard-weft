@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T11:32:02Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T11:32:33Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## prreview-fixture-own-branch
@@ -828,6 +828,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-15 11:32 board-write by operator: changed T2 prreview-fixture-own-branch: depends_on; removed T1 arras-drop-parent-align
 - 12-15 10:57 settle by ly:AUTONOMY: dropped ly:tent-drop-bolt-git-grants:darn's reply #8319, because its forward has no entry in the relay record
 - 12-15 10:52 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-15 10:51 board-write by operator: changed T11 tent-drop-bolt-git-grants: depends_on; removed T10 tent-bolt-git-via-broker
