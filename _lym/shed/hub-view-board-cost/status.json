@@ -1,13 +1,13 @@
 {
   "current_producer": "Weave",
-  "state": "running",
-  "error": "",
+  "state": "blocked",
+  "error": "batch 06-retire-board-server (cards 06-retire-board-server) stopped: Drop ./internal/boardserve from the verify gate's package list: the only failing identity is that package, which card 6 deletes, so no source change clears it.; plan directory /home/knatte/Code/loomyard-LYMHUB/hub-view-board-cost/_lym/plan; state file /home/knatte/Code/loomyard-LYMHUB/hub-view-board-cost/_lym/weaver/state.json; last report /home/knatte/Code/loomyard-LYMHUB/hub-view-board-cost/_lym/weaver/reports/06-retire-board-server-a2.yaml; journal /home/knatte/Code/loomyard-LYMHUB/hub-view-board-cost/_lym/weaver/journal.md; decision record /home/knatte/Code/loomyard-LYMHUB/hub-view-board-cost/_lym/discussion/decision-record.md; way forward: fix what the stop names, then re-step the Weave row",
   "pending_by": "shed",
   "pause_requested": false,
   "activity": {
     "now": "Weave",
     "last": "Weave → stuck",
-    "wait": ""
+    "wait": "batch 06-retire-board-server (cards 06-retire-board-server) stopped: Drop ./internal/boardserve from the verify gate's package list: the only failing identity is that package, which card 6 deletes, so no source change clears it.; plan directory /home/knatte/Code/loomyard-LYMHUB/hub-view-board-cost/_lym/plan; state file /home/knatte/Code/loomyard-LYMHUB/hub-view-board-cost/_lym/weaver/state.json; last report /home/knatte/Code/loomyard-LYMHUB/hub-view-board-cost/_lym/weaver/reports/06-retire-board-server-a2.yaml; journal /home/knatte/Code/loomyard-LYMHUB/hub-view-board-cost/_lym/weaver/journal.md; decision record /home/knatte/Code/loomyard-LYMHUB/hub-view-board-cost/_lym/discussion/decision-record.md; way forward: fix what the stop names, then re-step the Weave row"
   },
   "history": [
     {
@@ -166,10 +166,8 @@
       "at": "2026-12-15T08:12:03Z",
       "started_at": "2026-12-15T07:22:51Z",
       "budget_exempt": true,
-      "class": "stale-build",
-      "settle": "orch",
-      "halts_at_row": 1,
-      "halt": "Weave/20261215T081204.093772714Z-1"
+      "repeats": 1,
+      "last_at": "2026-12-15T08:13:40Z"
     }
   ],
   "product": {
