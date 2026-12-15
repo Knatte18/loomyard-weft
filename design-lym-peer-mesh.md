@@ -2,6 +2,8 @@
 
 `lym-peer-mesh` · Task · feature, farm, creel · running · Discussion-Bouncer
 
+Decision record: [Sketch](decision-lym-peer-mesh.md)
+
 ## Seen
 
 A gate farm today is `lym farm serve` (ea21839df), a server that a hub's machine pairs with once over SSH (`docs/gate-farm.md`):
