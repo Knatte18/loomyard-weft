@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T07:29:32Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T07:43:18Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T3 farm-git-off-tenter-freeze
+
+- 12-15 07:43 board-write by operator: removed T3 farm-git-off-tenter-freeze
+- 12-15 07:16 run-start by ly:DOBBY: started the run's first pass
+- 12-14 19:35 board-write by ly:orch: changed T3 farm-git-off-tenter-freeze: released, status draft → none
+- 12-14 19:35 board-write by ly:orch: changed T3 farm-git-off-tenter-freeze: depends_on
+- 12-14 19:34 board-write by ly:triage: changed T3 farm-git-off-tenter-freeze: handle B1 → T3, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: note B1 farm-git-off-tenter-freeze is alone in its group (farm), so it becomes a draft darn task with profile light
+- 12-14 19:34 board-write by ly:orch: created B1 farm-git-off-tenter-freeze (note)
 
 ## tenter-harden-bump
 
@@ -49,14 +58,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 07:16 board-write by ly:orch: changed T12 farm-pair-per-machine: profile none → light, recipe none → darn
 - 12-15 07:16 board-write by ly:orch: changed T12 farm-pair-per-machine: depends_on, handle F1 → T12, kind note → task, status none → draft
 - 12-15 07:15 board-write by ly:orch: created F1 farm-pair-per-machine (note)
-
-## farm-git-off-tenter-freeze
-
-- 12-15 07:16 run-start by ly:DOBBY: started the run's first pass
-- 12-14 19:35 board-write by ly:orch: changed T3 farm-git-off-tenter-freeze: released, status draft → none
-- 12-14 19:35 board-write by ly:orch: changed T3 farm-git-off-tenter-freeze: depends_on
-- 12-14 19:34 board-write by ly:triage: changed T3 farm-git-off-tenter-freeze: handle B1 → T3, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: note B1 farm-git-off-tenter-freeze is alone in its group (farm), so it becomes a draft darn task with profile light
-- 12-14 19:34 board-write by ly:orch: created B1 farm-git-off-tenter-freeze (note)
 
 ## T11 tent-drop-bolt-git-grants
 
@@ -607,7 +608,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 11:27 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-14 11:27 settle by ly:AUTONOMY: started an answerer for question #7980 from ly:tent-git-grants-drop:darn, because the answerer-start row gives lym the start at the run's level
 - 12-14 11:25 run-start by ly:DOBBY: started the run's first pass
-- 12-14 07:41 board-write by ly:orch: changed T7 tent-git-grants-drop: record_body_sha256; replaced the decision record of T7 tent-git-grants-drop
 
 ## farm-two-machine-builds
 
@@ -769,13 +769,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 08:02 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-3
 - 12-14 08:01 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F4: keep the new destroy.go host executors outside the pathRequest gate; they are host forms of primitives the base already runs ungated (updateLocalRef, readHeadIntoIndex, writeIndexToWorktree, switchWorktree), D7 places them in destroy.go with their own guards (compare-and-swap from the read tip, lease, no-follow access, confined handle). Fixer work: each new executor's doc comment states the guard it meets in place of the gate. Rewording PATTERN-fabric-boundary's Destruction chokepoint is filed as follow-up, since the task's PATTERN changes do not include that entry.
 
-## farm-throttle-switch
-
-- 12-14 07:43 landing by ly:DOBBY: farm-throttle-switch: landed as a7cb7aaf9035
-- 12-14 07:29 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-14 07:29 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-14 07:29 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-
 ## Events with no entry
 
 - 12-15 07:16 board-write by operator: changed T2 tent-records-git-via-broker: depends_on; changed T3 farm-git-off-tenter-freeze: depends_on; removed T1 tenting-na-without-landlock; removed T5 dev-lym-static-farm
@@ -897,5 +890,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 08:08 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 - 12-14 07:56 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `hub-view-farm-state`; notes gone: none, because The one listed note, hub-view-farm-state, carries depends_on gui-sketches, so it joins no group and no board write was made.
 - 12-14 07:55 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
-- 12-14 07:43 board-write by operator: changed E2 hub-view-farm-state: depends_on; removed T3 farm-throttle-switch
 
