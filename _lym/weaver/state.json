@@ -1,7 +1,7 @@
 {
   "runGuid": "7df9569aa66d746231d1683ed0ce28f4",
   "planRecordsCommit": "eaed948a3301e6032304aa8a8df30a609c4c37f4",
-  "planFingerprint": "ba71be5b6fc6b2042d4e8dc6f06208593fb1cece3b3197e3e812d7d8bf3a917d",
+  "planFingerprint": "046093c8e9052b51b303963caa910825b334b099425ecb362f8e1059dbcacdc6",
   "planFileHashes": {
     "00-overview.md": "aa78036067b13e890d921cffaf0014c955d61b0a4fc53b39f910ec59482dc446",
     "01-board-view-fields.md": "1e40f13b6645cf461e1cce3a9713aee03d206a40ca81ab47d6f5cb4511e15343",
@@ -16,7 +16,7 @@
     "10-cost-by-day.md": "68efa4f5ac188cb27570eefd61edd53bb5d7c369c93dcc1859f18caaec8c75bd",
     "11-cost-per-run.md": "9671089d3ba1ad4801ddf3209ecc890f374dd5ac7e95595b7ecd69020c517c31",
     "12-cost-day-and-live-panels.md": "0e301d99985fdcc346d32aafe30487c5abd34a10ea75201ea8480f18b538146f",
-    "13-cost-run-panels.md": "20bbd91b9ae3ae1dfcec5a1176e3247bee16f4426a275dd7e4fc61f703820287",
+    "13-cost-run-panels.md": "19c14a67212749ecfe12833f16068e299e32e3c6d56acdd97f560ee5d27c9d5d",
     "14-spec-and-study.md": "900d61d24e1ee9a85885811da0d2317bfc978a93e78b0575a33b9a3205c97cff"
   },
   "planOverviewFrameHash": "55ffedfa9bf1015944c16f05ca45e29b216a9a2ee164ce3dc7d19787848bb6a5",
@@ -482,7 +482,7 @@
         "13-cost-run-panels"
       ],
       "profile": "dag",
-      "estimate": 225402,
+      "estimate": 226890,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -498,17 +498,17 @@
         },
         "position": 9,
         "startup": 78600,
-        "read_union": 37668,
+        "read_union": 39156,
         "cards": [
           {
             "card": 13,
             "card_text": 1080,
             "reads": {
-              "file:docs/hub-view.md": 4884,
-              "file:internal/hubview/doc.go": 972,
-              "file:internal/hubview/static/view.css": 6360,
-              "file:internal/viewcli/doc.go": 180,
-              "file:internal/viewconfig/template.yaml": 192,
+              "file:docs/hub-view.md": 5196,
+              "file:internal/hubview/doc.go": 1044,
+              "file:internal/hubview/static/view.css": 7368,
+              "file:internal/viewcli/doc.go": 228,
+              "file:internal/viewconfig/template.yaml": 240,
               "package:docs": 2000,
               "package:internal/hubview": 2000,
               "package:internal/hubview/static": 2000,
@@ -639,6 +639,35 @@
       },
       "cardShas": [
         "6e58930bd0c84e9860a1206e58787d6b8d8b1860"
+      ]
+    },
+    "13": {
+      "slug": "cost-run-panels",
+      "cards": [
+        "13-cost-run-panels"
+      ],
+      "cardHashes": {
+        "13-cost-run-panels": "19c14a67212749ecfe12833f16068e299e32e3c6d56acdd97f560ee5d27c9d5d"
+      },
+      "startSha": "6e58930bd0c84e9860a1206e58787d6b8d8b1860",
+      "kind": "strand",
+      "spawnedAt": "2026-12-15T08:37:21Z",
+      "begunAt": "2026-12-15T08:37:21Z",
+      "endedAt": "2026-12-15T08:45:43Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "13-cost-run-panels",
+        "status": "done",
+        "head_sha": "089767122c0f5842d16ffdd13dac4848bb9817e4",
+        "deviations": [
+          "internal/hubview/cost_test.go",
+          "internal/hubview/costruns.go",
+          "internal/viewcli/costs.go"
+        ]
+      },
+      "cardShas": [
+        "089767122c0f5842d16ffdd13dac4848bb9817e4"
       ]
     },
     "2": {
@@ -939,11 +968,22 @@
       "strandName": "ly:hub-view-board-cost:weaver",
       "outcome": "done",
       "beganAt": "2026-12-15T08:28:23Z"
+    },
+    {
+      "batch": 13,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/hub-view-board-cost/_lym/weaver/reports/13-cost-run-panels-a1.yaml",
+      "strandGuid": "233c82fba51c1c00391d76226c2c4f00",
+      "strandName": "ly:hub-view-board-cost:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-15T08:37:21Z"
     }
   ],
   "batchEnds": {
     "1": "5beb2b1300a3984f5b91e095e90109813583f6f9",
     "12": "6e58930bd0c84e9860a1206e58787d6b8d8b1860",
+    "13": "089767122c0f5842d16ffdd13dac4848bb9817e4",
     "2": "d5cf15bf9aadae63b203955c43fc3f389a487eb9",
     "3": "9420f050364146a8b7d6c797cb65a2154b42b245",
     "4": "83ca2f4cdee258e5b57626ad3ed5a53611061237",
@@ -951,5 +991,5 @@
     "6": "af739aa1b730914c449e2cbc0d15f8dec9ea71be",
     "7": "d08d6f13997a0d7c692ba66993c26aa8d41bb1ae"
   },
-  "lastEnd": "6e58930bd0c84e9860a1206e58787d6b8d8b1860"
+  "lastEnd": "089767122c0f5842d16ffdd13dac4848bb9817e4"
 }

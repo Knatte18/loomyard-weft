@@ -1,0 +1,22 @@
+status: OK
+head_sha: 089767122c0f5842d16ffdd13dac4848bb9817e4
+journal: |
+  Card 13: internal/hubview/costruns.go holds LandedCost, RowCost, SessionCost, both panels, per100Lines, sortRunCosts and the median; templates costlanded.html and costrun.html.
+  CostFacts.Landed is filled by viewcli's landedCostOf (internal/viewcli/costs.go); LandedCost.Lines is nil unless the run's landed-size record exists, so per100Lines needs a known cost and a size above zero.
+  Cost selections are the page's query: cost-recipe, cost-sort, cost-run (an archive tag) and cost-row; a row with no name is opened as "(no row)".
+  The Cost layout now has four tiles; cost-landed is 7x3 at 0,3 and cost-run 5x3 at 7,3.
+  TestRunPanels_ShowARunsRowsAndRecords tags the usage commit with fabriclayout.ArchiveTagName, so the run is landed and cost-live shows "No run is live." instead of its bar.
+  A hub whose layouts hold Runs renders the run name as a link, so tier1 expects the link form.
+  The gate runs a cold fixer; it adjusted two test expectations (hx- attributes on the clear-day link, the run link) and split comment lines in costruns.go.
+reads:
+  - path: internal/hubview/cost.go
+    holds: "CostFacts, costWindow, readCosts, formatUSD, countSessions, and the daily and live panels the new panels sit beside"
+  - path: internal/hubview/cost_test.go
+    holds: "costTestFacts, costTestHub, renderCost, TestCostPanels and now TestCostRunPanels with costTestLanded"
+  - path: internal/hubview/costruns.go
+    holds: "the landed and run panels, their facts and helpers"
+  - path: internal/viewcli/costs.go
+    lines: 131-200
+    holds: "costFactsOf, landedCostOf and stampOf, which map the report to the panels' facts"
+  - path: internal/viewcli/runpanels_test.go
+    holds: "the tier1 test that writes usage records, tags the commit and drives every cost panel"

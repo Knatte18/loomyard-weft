@@ -1,26 +1,26 @@
 # Card 13 — cost-run-panels
 
 **Create:**
-- `plan:internal/hubview#LandedCost` -> `type LandedCost struct`
-- `plan:internal/hubview#RowCost` -> `type RowCost struct`
-- `plan:internal/hubview#SessionCost` -> `type SessionCost struct`
-- `plan:internal/hubview#costRecipeParam` -> `const costRecipeParam = "cost-recipe"`
-- `plan:internal/hubview#costSortParam` -> `const costSortParam = "cost-sort"`
-- `plan:internal/hubview#costRunParam` -> `const costRunParam = "cost-run"`
-- `plan:internal/hubview#costRowParam` -> `const costRowParam = "cost-row"`
-- `plan:internal/hubview#costLandedPanelName` -> `const costLandedPanelName = "cost-landed"`
-- `plan:internal/hubview#costRunPanelName` -> `const costRunPanelName = "cost-run"`
-- `plan:internal/hubview#costLandedPanel` -> `type costLandedPanel struct`
-- `plan:internal/hubview#costLandedPanel.Smallest` -> `func (costLandedPanel) Smallest() Size`
-- `plan:internal/hubview#costLandedPanel.Render` -> `func (costLandedPanel) Render(w io.Writer, request PanelRequest) error`
-- `plan:internal/hubview#per100Lines` -> `func per100Lines(run LandedCost) (float64, bool)`
-- `plan:internal/hubview#sortRunCosts` -> `func sortRunCosts(runs []LandedCost, key string)`
-- `plan:internal/hubview#costRunPanel` -> `type costRunPanel struct`
-- `plan:internal/hubview#costRunPanel.Smallest` -> `func (costRunPanel) Smallest() Size`
-- `plan:internal/hubview#costRunPanel.Render` -> `func (costRunPanel) Render(w io.Writer, request PanelRequest) error`
+- `internal/hubview#LandedCost`
+- `internal/hubview#RowCost`
+- `internal/hubview#SessionCost`
+- `internal/hubview#costRecipeParam`
+- `internal/hubview#costSortParam`
+- `internal/hubview#costRunParam`
+- `internal/hubview#costRowParam`
+- `internal/hubview#costLandedPanelName`
+- `internal/hubview#costRunPanelName`
+- `internal/hubview#costLandedPanel`
+- `internal/hubview#costLandedPanel.Smallest`
+- `internal/hubview#costLandedPanel.Render`
+- `internal/hubview#per100Lines`
+- `internal/hubview#sortRunCosts`
+- `internal/hubview#costRunPanel`
+- `internal/hubview#costRunPanel.Smallest`
+- `internal/hubview#costRunPanel.Render`
 - `internal/hubview/templates/costlanded.html`
 - `internal/hubview/templates/costrun.html`
-- `plan:internal/hubview#TestCostRunPanels` -> `func TestCostRunPanels(t *testing.T)`
+- `internal/hubview#TestCostRunPanels`
 
 **Edit:**
 - `internal/hubview#CostFacts`

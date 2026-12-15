@@ -139,3 +139,20 @@ Reads:
 - `internal/viewcli/hubs.go` lines 18-70: listHubs and readHub, where each hub's readers are set
 - `internal/hubview/runspanel.go` lines 88-211: runsLink and the run list's chips, which the daily panel's chips reuse
 - `internal/viewcli/runpanels_test.go`: the tier1 test that now writes usage records and drives the cost panels
+
+## Batch 13-cost-run-panels, attempt 1
+
+Card 13: internal/hubview/costruns.go holds LandedCost, RowCost, SessionCost, both panels, per100Lines, sortRunCosts and the median; templates costlanded.html and costrun.html.
+CostFacts.Landed is filled by viewcli's landedCostOf (internal/viewcli/costs.go); LandedCost.Lines is nil unless the run's landed-size record exists, so per100Lines needs a known cost and a size above zero.
+Cost selections are the page's query: cost-recipe, cost-sort, cost-run (an archive tag) and cost-row; a row with no name is opened as "(no row)".
+The Cost layout now has four tiles; cost-landed is 7x3 at 0,3 and cost-run 5x3 at 7,3.
+TestRunPanels_ShowARunsRowsAndRecords tags the usage commit with fabriclayout.ArchiveTagName, so the run is landed and cost-live shows "No run is live." instead of its bar.
+A hub whose layouts hold Runs renders the run name as a link, so tier1 expects the link form.
+The gate runs a cold fixer; it adjusted two test expectations (hx- attributes on the clear-day link, the run link) and split comment lines in costruns.go.
+
+Reads:
+- `internal/hubview/cost.go`: CostFacts, costWindow, readCosts, formatUSD, countSessions, and the daily and live panels the new panels sit beside
+- `internal/hubview/cost_test.go`: costTestFacts, costTestHub, renderCost, TestCostPanels and now TestCostRunPanels with costTestLanded
+- `internal/hubview/costruns.go`: the landed and run panels, their facts and helpers
+- `internal/viewcli/costs.go` lines 131-200: costFactsOf, landedCostOf and stampOf, which map the report to the panels' facts
+- `internal/viewcli/runpanels_test.go`: the tier1 test that writes usage records, tags the commit and drives every cost panel
