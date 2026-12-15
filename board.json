@@ -358,29 +358,6 @@
       "record_body_sha256": "0bcd34d3b00ac2a959f6e60537e1ef388e4d92e6175fa73bb11c950b9d90a6af"
     },
     {
-      "id": 2876,
-      "handle": "T4",
-      "slug": "orch-reserve-by-time-left",
-      "title": "Scale the orch reserve by the time left to the seven-day reset",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "shuttle",
-        "claude"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "claude.pacing.orch_reserve is a fixed percentage, so it holds an account for the orchs close to the reset, when the orchs need far less than the reserved room.",
-      "body": "**Seen (2026-12-15):** account A stood at 87 % of its seven-day window with about 21 h to its reset. Past `claude.pacing.orch_reserve` (85), every task session went to account B, which reached 94 %, while A sat with only the orch on it. The operator called 85 % conservative that close to the reset.\n\n**Idea:** size the reserve as the room the hub's orchs are forecast to need until the reset, from their measured rates, in place of a fixed percentage: the reserve shrinks as the reset nears, and a task session may take an orch account up to its limit less that room. The key stays as a floor or a cap, not the sole rule.",
-      "status": "done",
-      "created": "2026-12-15T15:46:31Z",
-      "revised": "2026-12-15T15:46:50Z",
-      "released": "2026-12-15T15:47:21Z",
-      "profile": "light"
-    },
-    {
       "id": 2877,
       "handle": "T11",
       "slug": "tent-login-replaced-death-retire",
@@ -395,8 +372,7 @@
       "issues": [],
       "recipe": "darn",
       "depends_on": [
-        "tent-login-outside-session",
-        "orch-reserve-by-time-left"
+        "tent-login-outside-session"
       ],
       "isolated": false,
       "brief": "Under the login-injecting agent policy no tented session holds its login read-only, so the login-replaced death never fires",
