@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T16:33:23Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T16:33:30Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## E2 intake-outsider-before-board
+## T1 intake-outsider-before-board
 
+- 12-15 16:33 board-write by ly:triage: changed T1 intake-outsider-before-board: handle E2 → T1, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage of E2 intake-outsider-before-board: group of one note becomes a draft darn task, profile light.
 - 12-15 16:33 board-write by ly:orch: created E2 intake-outsider-before-board (note)
 
 ## tent-login-replaced-death-retire
