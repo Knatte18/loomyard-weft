@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T15:30:21Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T15:31:03Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## tent-login-outside-session
+
+- 12-15 15:31 run-start by ly:DOBBY: started the run's first pass
+- 12-15 13:31 board-write by ly:orch: changed T1 tent-login-outside-session: released, status draft → none
+- 12-15 13:31 board-write by ly:orch: changed T1 tent-login-outside-session: profile none → solid, recipe none → darn
+- 12-15 13:31 board-write by ly:orch: changed T1 tent-login-outside-session: handle E2 → T1, kind note → task, status none → draft
+- 12-15 13:17 board-write by ly:orch: created E2 tent-login-outside-session (note)
 
 ## area-trial-lyt
 
@@ -120,13 +128,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 14:23 board-write by ly:orch: changed T2 farm-pair-finds-machine-dest: released, status draft → none
 - 12-15 14:22 board-write by ly:triage: changed T2 farm-pair-finds-machine-dest: handle B1 → T2, kind note → task, profile none → light, recipe none → darn, status none → draft, because B1 farm-pair-finds-machine-dest: group of one note, made a draft darn task by the create-write rule.
 - 12-15 14:22 board-write by ly:orch: created B1 farm-pair-finds-machine-dest (note)
-
-## T1 tent-login-outside-session
-
-- 12-15 13:31 board-write by ly:orch: changed T1 tent-login-outside-session: released, status draft → none
-- 12-15 13:31 board-write by ly:orch: changed T1 tent-login-outside-session: profile none → solid, recipe none → darn
-- 12-15 13:31 board-write by ly:orch: changed T1 tent-login-outside-session: handle E2 → T1, kind note → task, status none → draft
-- 12-15 13:17 board-write by ly:orch: created E2 tent-login-outside-session (note)
 
 ## prreview-fixture-own-branch
 
