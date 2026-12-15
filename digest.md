@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T06:54:48Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T06:54:52Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T18 hub-view-board-cost
+## hub-view-board-cost
 
+- 12-15 06:54 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8211 to ly:hub-view-board-cost:plan, because the orch answered the forward of the question
 - 12-15 06:54 board-write by operator: replaced the decision record of T18 hub-view-board-cost
 - 12-15 06:54 settle by ly:orch: decision add: internal/viewcli joins the run's packages, because The Board and Cost layouts cannot reach their data otherwise; the change stays inside the record's delivered layouts.
 - 12-15 06:54 board-write by operator: replaced the decision record of T18 hub-view-board-cost
