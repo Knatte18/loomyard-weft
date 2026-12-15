@@ -72,7 +72,7 @@ Owner `neve`
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T11 | **lint-pattern headroom check fails a parent merge that gate test passes** | [`lint-pattern-headroom-merge-base`](design-lint-pattern-headroom-merge-base.md) | darn · light | Darn-Write | neve | `A [1]` | 3m<br>2m | pattern, gate, landing, loom |
-| T12 | **Card gate can name a package its own card deletes; weaver stops after long attempts** | [`card-gate-names-deleted-package`](design-card-gate-names-deleted-package.md) | darn · light | Record-Write | neve |  | 3m<br>2m | loom, webster, gate |
+| T12 | **Card gate can name a package its own card deletes; weaver stops after long attempts** | [`card-gate-names-deleted-package`](design-card-gate-names-deleted-package.md) | darn · light | Drift-Baseline | neve |  | 3m<br>2m | loom, webster, gate |
 
 ### Layer A (1)
 
@@ -90,7 +90,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | **Tented agent gate call and rm guard refused under the tent policy** | [`tent-gate-refused-account-grant`](design-tent-gate-refused-account-grant.md) | darn · solid | T6<br>T8<br>T9 |  |  | 27m<br>23m | gate, shuttle |
+| T3 | **Tented agent gate call and rm guard refused under the tent policy** | [`tent-gate-refused-account-grant`](design-tent-gate-refused-account-grant.md) | darn · solid | T6<br>T8<br>T9 |  |  | 28m<br>23m | gate, shuttle |
 
 ### Layer E (1)
 
