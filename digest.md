@@ -652,6 +652,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-15 14:22 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 - 12-15 13:46 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-15 13:18 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `tent-login-outside-session`; notes gone: none, because E2 carries depends_on (tent-drop-bolt-git-grants), so it joins no group and stays a note.
 - 12-15 11:45 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
