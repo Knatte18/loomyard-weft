@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-15 09:47 UTC; every age below is as of then.
+Rendered 2026-12-15 09:48 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -34,12 +34,6 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | R2 |  | **Trial agents under tenter on the sandbox hub lyt before any real hub**<br>• Step-by-step trial of agents under tenter on lyt, way out first | [`area-trial-lyt`](design-area-trial-lyt.md) |  | 8d<br>18h | shed, creel, slack, farm |
-
-### Done (1)
-
-| # | Entry | Slug | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- |
-| T1 | **Tent: a Claude token refresh outside the tent ends every tented agent on that account** | [`tent-login-refresh-kills-start`](design-tent-login-refresh-kills-start.md) |  | 1h<br>38m | shuttle, claude |
 
 ## [P0 Root: entries under no project](project-root.md) (8)
 
@@ -77,9 +71,3 @@ Owner `neve`
 | --- | --- | --- | --- | --- | --- | --- |
 | F1 |  | **Decide on Parent-Align for arras and tapestry after the study**<br>• Parent-Align moves conflicts 25 minutes earlier; its gate mostly catches guard breaches Weave never runs | [`parent-align-worth-decisions`](design-parent-align-worth-decisions.md) |  | 29m<br>29m |  |
 | F4 |  | **Let approved lym machines trade work, the gate farm among it**<br>• Every machine lym runs on can serve as a peer farm for machines it has approved, within limits it sets | [`lym-peer-mesh`](design-lym-peer-mesh.md) |  | 1d<br>2h | farm, creel |
-
-### Done (1)
-
-| # | Entry | Slug | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- |
-| T4 | **Recipe ladder: motif for new building, arras only after motif and past four darns, every Sketch part light**<br>• Arras with solid costs $53 a run against $7 for darn with light; raddle picks arras too readily and gives it solid by default | [`raddle-arras-only-when-needed`](design-raddle-arras-only-when-needed.md) |  | 13h<br>1h | stencil, loom, board, profiles |
