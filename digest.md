@@ -1,49 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T16:07:43Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T16:08:29Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## orch-reserve-by-time-left
-
-- 12-15 16:07 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-15 16:07 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-15 16:07 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-15 16:07 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F4: keep the count of every orch on the account, since every orch on it draws on the same seven-day window and the limit never falls under claude.pacing.orch_reserve. The ruling leaves no fixer work; the round continues because the judge's verdict is CONTINUE on F1 and the fixer's round-1 fixes of F1, F2, F3 and F5 await round 2's review.
-- 12-15 15:47 run-start by ly:DOBBY: started the run's first pass
-- 12-15 15:47 board-write by ly:orch: changed T4 orch-reserve-by-time-left: released, status draft → none
-- 12-15 15:46 board-write by ly:triage: changed T4 orch-reserve-by-time-left: handle E2 → T4, kind note → task, labels, profile none → light, recipe none → darn, status none → draft, because E2 orch-reserve-by-time-left: single-note group in claudeengine pacing, made a draft darn task by the triage create-write rule.
-- 12-15 15:46 board-write by ly:orch: created E2 orch-reserve-by-time-left (note)
-
-## T8 peer-ssh-entry-link
-
-- 12-15 15:52 board-write by ly:orch: changed T8 peer-ssh-entry-link: profile light → solid
-- 12-15 15:51 board-write by ly:orch: changed T8 peer-ssh-entry-link: profile solid → light
-
-## T11 tent-login-replaced-death-retire
-
-- 12-15 15:52 board-write by ly:orch: changed T11 tent-login-replaced-death-retire: depends_on
-- 12-15 15:52 board-write by ly:orch: changed T11 tent-login-replaced-death-retire: released, status draft → none
-- 12-15 15:52 board-write by ly:orch: changed T11 tent-login-replaced-death-retire: depends_on
-- 12-15 15:52 board-write by ly:triage: changed T11 tent-login-replaced-death-retire: handle E2 → T11, kind note → task, labels, profile none → light, recipe none → darn, status none → draft, because Triage of E2: group of one note, enhancement removing dead paths in shuttle, claude engine and shed adapters, so a draft darn task with profile light.
-
-## tenter-pin-v080-tag
-
-- 12-15 15:47 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-15 15:47 settle by ly:orch: cancel --remove
-- 12-15 15:46 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-15 15:46 settle by ly:AUTONOMY: mailed ly:orch the chase item with its orch instruction, because the orch verdict of the item's row
-- 12-15 15:37 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-15 15:37 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-15 15:36 settle by tackler: driver spawn at failed of Seed-Child: tackler spawned, to attempt-1
-- 12-15 15:35 board-write by ly:orch: removed T6 tenter-pin-v080-tag
-- 12-15 15:35 run-start by ly:DOBBY: started the run's first pass
-- 12-15 15:35 board-write by ly:orch: changed T6 tenter-pin-v080-tag: released, status draft → none
-- 12-15 15:35 board-write by ly:orch: changed T6 tenter-pin-v080-tag: handle E2 → T6, kind note → task, status none → draft
-- 12-15 15:35 board-write by ly:orch: changed E2 tenter-pin-v080-tag: body, profile none → speed
-- 12-15 15:07 board-write by ly:orch: created E2 tenter-pin-v080-tag (note)
 
 ## area-trial-lyt
 
+- 12-15 16:08 settle by ly:AUTONOMY: started an answerer for question #8438 from ly:area-trial-lyt:darn, because the answerer-start row gives lym the start at the run's level
 - 12-15 15:37 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-15 15:36 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-15 15:30 settle by piecer: the piecer settled the chase overrun-Darn-Write-6 with none, because The stop is Darn-Write running 81 minutes past its 60-minute bound, and the dobby's nudge reply (creel
@@ -87,6 +49,45 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 11:07 board-write by ly:orch: changed T3 area-trial-lyt: handle R2 → T3, kind note → task, status none → draft
 - 12-15 11:07 board-write by ly:orch: changed R2 area-trial-lyt: body
 - 12-15 10:52 board-write by ly:orch: changed R2 area-trial-lyt: body
+
+## orch-reserve-by-time-left
+
+- 12-15 16:07 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-15 16:07 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-15 16:07 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-15 16:07 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F4: keep the count of every orch on the account, since every orch on it draws on the same seven-day window and the limit never falls under claude.pacing.orch_reserve. The ruling leaves no fixer work; the round continues because the judge's verdict is CONTINUE on F1 and the fixer's round-1 fixes of F1, F2, F3 and F5 await round 2's review.
+- 12-15 15:47 run-start by ly:DOBBY: started the run's first pass
+- 12-15 15:47 board-write by ly:orch: changed T4 orch-reserve-by-time-left: released, status draft → none
+- 12-15 15:46 board-write by ly:triage: changed T4 orch-reserve-by-time-left: handle E2 → T4, kind note → task, labels, profile none → light, recipe none → darn, status none → draft, because E2 orch-reserve-by-time-left: single-note group in claudeengine pacing, made a draft darn task by the triage create-write rule.
+- 12-15 15:46 board-write by ly:orch: created E2 orch-reserve-by-time-left (note)
+
+## T8 peer-ssh-entry-link
+
+- 12-15 15:52 board-write by ly:orch: changed T8 peer-ssh-entry-link: profile light → solid
+- 12-15 15:51 board-write by ly:orch: changed T8 peer-ssh-entry-link: profile solid → light
+
+## T11 tent-login-replaced-death-retire
+
+- 12-15 15:52 board-write by ly:orch: changed T11 tent-login-replaced-death-retire: depends_on
+- 12-15 15:52 board-write by ly:orch: changed T11 tent-login-replaced-death-retire: released, status draft → none
+- 12-15 15:52 board-write by ly:orch: changed T11 tent-login-replaced-death-retire: depends_on
+- 12-15 15:52 board-write by ly:triage: changed T11 tent-login-replaced-death-retire: handle E2 → T11, kind note → task, labels, profile none → light, recipe none → darn, status none → draft, because Triage of E2: group of one note, enhancement removing dead paths in shuttle, claude engine and shed adapters, so a draft darn task with profile light.
+
+## tenter-pin-v080-tag
+
+- 12-15 15:47 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-15 15:47 settle by ly:orch: cancel --remove
+- 12-15 15:46 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-15 15:46 settle by ly:AUTONOMY: mailed ly:orch the chase item with its orch instruction, because the orch verdict of the item's row
+- 12-15 15:37 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-15 15:37 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-15 15:36 settle by tackler: driver spawn at failed of Seed-Child: tackler spawned, to attempt-1
+- 12-15 15:35 board-write by ly:orch: removed T6 tenter-pin-v080-tag
+- 12-15 15:35 run-start by ly:DOBBY: started the run's first pass
+- 12-15 15:35 board-write by ly:orch: changed T6 tenter-pin-v080-tag: released, status draft → none
+- 12-15 15:35 board-write by ly:orch: changed T6 tenter-pin-v080-tag: handle E2 → T6, kind note → task, status none → draft
+- 12-15 15:35 board-write by ly:orch: changed E2 tenter-pin-v080-tag: body, profile none → speed
+- 12-15 15:07 board-write by ly:orch: created E2 tenter-pin-v080-tag (note)
 
 ## lym-peer-mesh
 
