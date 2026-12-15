@@ -43,5 +43,6 @@
       "title": "PATTERN-research-preamble drops its list of preamble fields",
       "digest": "6a240b5b5d476fbfdef9612e76a4de7b9ccec1c43c5fadec294bae773fbf5a27"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
