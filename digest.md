@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T07:15:36Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T07:15:37Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T10 tent-bolt-git-via-broker
+
+- 12-15 07:15 board-write by ly:orch: changed T10 tent-bolt-git-via-broker: handle E2 → T10, kind note → task, status none → draft
+- 12-15 07:13 board-write by ly:orch: changed E2 tent-bolt-git-via-broker: depends_on
+- 12-15 07:11 board-write by ly:orch: created E2 tent-bolt-git-via-broker (note)
 
 ## T9 hub-view-panel-fixes
 
@@ -13,11 +19,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 07:13 board-write by ly:orch: changed T7 board-render-commits-at-write: depends_on
 - 12-15 07:12 board-write by ly:triage: changed T7 board-render-commits-at-write: handle B5 → T7, kind note → task, profile none → light, recipe none → darn, status none → draft, because B5 alone in its group, no depends_on: group of one, made a draft darn task with profile light.
 - 12-15 07:11 board-write by ly:orch: created B5 board-render-commits-at-write (note)
-
-## E2 tent-bolt-git-via-broker
-
-- 12-15 07:13 board-write by ly:orch: changed E2 tent-bolt-git-via-broker: depends_on
-- 12-15 07:11 board-write by ly:orch: created E2 tent-bolt-git-via-broker (note)
 
 ## tenter-harden-bump
 
@@ -726,7 +727,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 08:52 settle by ly:AUTONOMY: handed question #7938 on to ly:orch, because the answerer escalated: The records do not answer this. The operator asks for a fresh review of the redrawn sketches, from the recipient of the sampler's earlier mail, which an answerer started cold is not. What should change is a design choice the record leaves open: the decision record's Scope, Decisions and Acceptance criteria sections are empty, and the board entry says the operator views each SVG and says what to change. It also asks for your judgment on whether the work is complete. One fact for that review: the entry says "The sketches draw each panel so it works at more than one tile size", while the "Panel sizes" table in docs/design/gui/spec.md lists two sketched sizes only for inbox and farm, and one for every other panel. The SVGs themselves were not checked.
 - 12-14 08:52 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-14 08:51 settle by ly:AUTONOMY: started an answerer for question #7938 from ly:gui-sketches:sampler, because the answerer-start row gives lym the start at the run's level
-- 12-14 07:15 run-start by ly:DOBBY: started the run's first pass
 
 ## F3 farm-tier2-throttle-decisions
 
