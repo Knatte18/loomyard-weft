@@ -1,6 +1,6 @@
 # Tent: Bolt board commits and records pulls through the broker
 
-`tent-bolt-git-via-broker` · Note · enhancement, fabric, board
+`tent-bolt-git-via-broker` · Task · enhancement, fabric, board · draft
 
 Depends on: [`tent-records-git-via-broker`](design-tent-records-git-via-broker.md), [`board-render-commits-at-write`](design-board-render-commits-at-write.md)
 

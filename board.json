@@ -349,91 +349,11 @@
       "project": "closed-area"
     },
     {
-      "id": 2856,
-      "handle": "B1",
-      "slug": "hub-view-gate-list-too-long",
-      "title": "Hub view: gate panel lists every gate run of every hub for 24 hours",
-      "kind": "note",
-      "labels": [
-        "bug",
-        "gate"
-      ],
-      "issues": [],
-      "depends_on": [
-        "hub-view-board-cost"
-      ],
-      "isolated": false,
-      "brief": "",
-      "body": "## Seen\n\nThe operator (2026-12-15): the gate list in the hub view shows too many gates, every one run hours ago.\nThe panel keeps every ended run from the last 24 hours (`gateRunsWindow`, `internal/hubview/gateruns.go`), with no count cap,\nand collects runs from every live hub (the loop over `request.Hubs`), not only the page's hub.\n\n## Idea\n\nShow only the page's hub, ended runs only within a short window or under a small cap, and failed or blocked ones first.",
-      "created": "2026-12-15T07:09:46Z",
-      "revised": "2026-12-15T07:09:46Z"
-    },
-    {
-      "id": 2857,
-      "handle": "B2",
-      "slug": "hub-view-farm-unpaired-per-hub",
-      "title": "Hub view: farm panel says unpaired for a hub whose machine is paired with another hub",
-      "kind": "note",
-      "labels": [
-        "bug",
-        "farm"
-      ],
-      "issues": [],
-      "depends_on": [
-        "hub-view-board-cost"
-      ],
-      "isolated": false,
-      "brief": "",
-      "body": "## Seen\n\nThe operator (2026-12-15): the view says \"No farm machine is paired with this hub\" though Septim is paired.\nThe panel (`internal/hubview/templates/farm.html`, `internal/hubview/farm.go`) gets its machines from `gatecli.FarmMachinesOfHub`,\nwhich keeps a machine record only when its `Keys` name this exact hub path.\nThe one machine record lists only the loomyard and lym-typescript hubs, so every other hub's page (scr, odd, lyt, cs, sbone) says unpaired.\nA machine record that fails to read is also skipped in silence and shows as unpaired.\n\n## Idea\n\nList every farm machine of the user, and show a machine that does not hold this hub's key as its own state, naming the pair command for this hub.\nShow a record that fails to read as an error, never as unpaired.",
-      "created": "2026-12-15T07:09:48Z",
-      "revised": "2026-12-15T07:09:48Z"
-    },
-    {
-      "id": 2858,
-      "handle": "B3",
-      "slug": "hub-view-idle-orch-as-ask",
-      "title": "Hub view: an idle prime session counts as an ask in the inbox",
-      "kind": "note",
-      "labels": [
-        "bug",
-        "shuttle"
-      ],
-      "issues": [],
-      "depends_on": [
-        "hub-view-board-cost"
-      ],
-      "isolated": false,
-      "brief": "",
-      "body": "## Seen\n\nThe operator (2026-12-15): many hubs show \"inbox 1\", such as \"scr:orch · asks 18h41m44s ago\", with nothing for the operator there,\nand clicking the item leads nowhere.\nThe item is no mail: it is a `KindAsking` item for a prime session in `SessionAsking` (`internal/viewcli/runs.go`, `internal/hubview/inbox.go`).\n`judgeTurnEnd` (`internal/shuttleengine/sessionstate.go`) puts any interactive session whose turn ended without output files in `SessionAsking`\nwith cause `SessionCauseAwaitingInput`, so an orch idle at its prompt asks for as long as it sits there, and `OperatorCount` counts it.\nA prime session has no slug, so the item has no `RunURL`, and the inbox template gives only halts, answers and pull requests a form.\n\n## Idea\n\nCount and list only a session that asks a question (`SessionCauseAsk`), never one idle at its prompt.\nGive an asking item a way to the session, such as opening its pane.",
-      "created": "2026-12-15T07:09:50Z",
-      "revised": "2026-12-15T07:09:50Z"
-    },
-    {
-      "id": 2859,
-      "handle": "B4",
-      "slug": "hub-view-farm-down-listener-idle",
-      "title": "Hub view: says farm down when only the hub's listener is not running",
-      "kind": "note",
-      "labels": [
-        "bug",
-        "farm"
-      ],
-      "issues": [],
-      "depends_on": [
-        "hub-view-board-cost"
-      ],
-      "isolated": false,
-      "brief": "",
-      "body": "## Seen\n\nThe operator (2026-12-15): the view says \"farm down\" while the farm is up.\n`internal/hubview/farm.go` reads up as no error and an empty `State.DownReason` (`internal/farmlisten/state.go`),\nwhich is non-empty whenever the hub has no live listener or the listener holds no connection.\nThe listener starts only on demand, at the hub's next `lym gate test`, so a hub that ran no gate lately shows down; hubs with no `_bolt/.lym/farm` always do.\n\n## Idea\n\nTell apart a listener that is not running (idle, starts at the next gate) from a listener that runs and cannot reach the farm, and say \"farm down\" only for the second.",
-      "created": "2026-12-15T07:09:52Z",
-      "revised": "2026-12-15T07:09:52Z"
-    },
-    {
       "id": 2860,
-      "handle": "E2",
+      "handle": "T10",
       "slug": "tent-bolt-git-via-broker",
       "title": "Tent: Bolt board commits and records pulls through the broker",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "enhancement",
         "fabric",
@@ -447,6 +367,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\nA tented session writes the records store's git far beyond its own-branch commits (scope call on tent-records-git-via-broker, 2026-12-15):\nBolt board commits from about 45 callers outside `fabricengine` (boardengine, loomcli, driftengine, configcli, hubevents, batten, beam, tender, weaver, webster and more),\nand every verb that fetches or pulls the records store (`Bolt.Pull`, `PullThenCommitWritten`, `PullWeft`, boltreplay and realign) writes refs and objects.\n\n## Idea\n\nExtend the broker's records request with Bolt board commits of paths and Bolt and records pulls, with host-side rules,\na `fabricengine` seam that takes the broker route inside a tent, and host-side locking that cannot deadlock with the board and records write locks the tented verb holds.",
+      "status": "draft",
       "created": "2026-12-15T07:11:47Z",
       "revised": "2026-12-15T07:13:13Z"
     },
@@ -493,6 +414,31 @@
       "created": "2026-12-15T07:11:53Z",
       "revised": "2026-12-15T07:13:11Z",
       "released": "2026-12-15T07:13:14Z",
+      "profile": "light"
+    },
+    {
+      "id": 2863,
+      "handle": "T9",
+      "slug": "hub-view-panel-fixes",
+      "title": "Hub view: gate list, farm pairing and state, and idle-orch inbox fixes",
+      "kind": "task",
+      "labels": [
+        "bug",
+        "farm",
+        "gate",
+        "shuttle"
+      ],
+      "issues": [],
+      "recipe": "darn",
+      "depends_on": [
+        "hub-view-board-cost"
+      ],
+      "isolated": false,
+      "brief": "",
+      "body": "## Seen\n\nThe operator's review of the hub view (2026-12-15) found four panels that mislead.\n\n### Gate list too long\n\nThe gate panel keeps every ended run from the last 24 hours (`gateRunsWindow`, `internal/hubview/gateruns.go`), with no count cap,\nand collects runs from every live hub (the loop over `request.Hubs`), not only the page's hub.\n\n### Farm unpaired on a paired machine\n\nThe view says \"No farm machine is paired with this hub\" though Septim is paired.\nThe panel (`internal/hubview/templates/farm.html`, `internal/hubview/farm.go`) gets its machines from `gatecli.FarmMachinesOfHub`,\nwhich keeps a machine record only when its `Keys` name this exact hub path.\nThe one machine record lists only the loomyard and lym-typescript hubs, so every other hub's page says unpaired.\nA machine record that fails to read is also skipped in silence and shows as unpaired.\n\n### Idle orch counted as an ask\n\nMany hubs show \"inbox 1\", such as \"scr:orch · asks 18h41m44s ago\", with nothing for the operator there,\nand clicking the item leads nowhere.\nThe item is no mail: it is a `KindAsking` item for a prime session in `SessionAsking` (`internal/viewcli/runs.go`, `internal/hubview/inbox.go`).\n`judgeTurnEnd` (`internal/shuttleengine/sessionstate.go`) puts any interactive session whose turn ended without output files in `SessionAsking`\nwith cause `SessionCauseAwaitingInput`, so an orch idle at its prompt asks for as long as it sits there, and `OperatorCount` counts it.\nA prime session has no slug, so the item has no `RunURL`, and the inbox template gives only halts, answers and pull requests a form.\n\n### Farm down while it is up\n\n`internal/hubview/farm.go` reads up as no error and an empty `State.DownReason` (`internal/farmlisten/state.go`),\nwhich is non-empty whenever the hub has no live listener or the listener holds no connection.\nThe listener starts only on demand, at the hub's next `lym gate test`, so a hub that ran no gate lately shows down.\n\n## Change\n\n- Gate panel: show only the page's hub; ended runs only within a short window and under a small cap, failed or blocked ones first.\n- Farm panel: list every farm machine of the user.\n  A machine that holds no record of this hub is its own state, naming the pair command for this hub.\n  A record that fails to read shows as an error, never as unpaired.\n- Inbox: count and list only a session that asks a question (`SessionCauseAsk`), never one idle at its prompt.\n  Give an asking item a way to the session, such as opening its pane.\n- Farm state: tell apart a listener that is not running (idle, starts at the next gate) from one that runs and cannot reach the farm;\n  say \"farm down\" only for the second.\n",
+      "status": "draft",
+      "created": "2026-12-15T07:09:46Z",
+      "revised": "2026-12-15T07:15:36Z",
       "profile": "light"
     }
   ],
