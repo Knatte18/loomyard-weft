@@ -1,6 +1,6 @@
 # Tent: Bolt board commits and records pulls through the broker
 
-`tent-bolt-git-via-broker` · Task · enhancement, fabric, board · running · PR-Review
+`tent-bolt-git-via-broker` · Task · enhancement, fabric, board · landing · Finalize
 
 ## Seen
 
