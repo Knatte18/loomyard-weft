@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T09:10:47Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T09:10:48Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## tent-login-refresh-kills-start
 
+- 12-15 09:10 settle by ly:AUTONOMY: handed question #8258 on to ly:orch, because the answerer escalated: The question asks for a design choice the record leaves open: depend on a tenter release (a), or narrow the run to a lym-only change (b). The decision record's Scope, Decisions, Constraints and Acceptance criteria sections are empty, and there is no plan. The only text is the entry's Idea, which offers two options without choosing. Choosing (a) adds a tenter dependency, and choosing (b) changes what the run delivers, so either widens or reshapes the run's scope. The asker's finding that the Idea's first option fails at tenter v0.7.0 is not something the record answers either. The orch decides.
 - 12-15 09:10 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-15 09:10 settle by ly:AUTONOMY: started an answerer for question #8258 from ly:tent-login-refresh-kills-start:darn, because the answerer-start row gives lym the start at the run's level
 - 12-15 09:08 board-write by ly:orch: changed T1 tent-login-refresh-kills-start: released
