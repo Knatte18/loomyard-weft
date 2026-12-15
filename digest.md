@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T15:02:42Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T15:02:44Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## lym-peer-mesh
 
+- 12-15 15:02 settle by arbiter: circling continue: Discussion-Bouncer round 1
 - 12-15 15:02 settle by arbiter: decision add: OSL46's user-namespace settings stay unchecked; the start probe decides, because The board entry's operator decision (2026-12-15) says OSL46 can serve peers with no user added, and makes it no condition that OSL46 does serve. No run agent can read OSL46's settings from Neve. A probe that refuses safely keeps every bound of D6 true whatever those settings are, so the only cost of the gap is that OSL46 may serve no peer until its operator changes them, which the Open risks lines already state. Ruling finding F14 (osl46-userns-settings-unchecked).
 - 12-15 14:33 run-start by ly:DOBBY: started the run's first pass
 - 12-15 14:33 board-write by ly:orch: changed T4 lym-peer-mesh: released, status draft → none
