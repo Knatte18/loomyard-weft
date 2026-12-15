@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T16:28:47Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T16:28:49Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T4 orch-watcher-stale-thresholds
 
+- 12-15 16:28 board-write by ly:orch: changed T4 orch-watcher-stale-thresholds: released, status draft → none
 - 12-15 16:28 board-write by ly:orch: changed T4 orch-watcher-stale-thresholds: profile none → light, recipe none → darn
 - 12-15 16:28 board-write by ly:orch: changed T4 orch-watcher-stale-thresholds: handle B1 → T4, kind note → task, status none → draft
 
