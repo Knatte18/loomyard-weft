@@ -3,6 +3,14 @@
 The important events of the 24 hours up to 2026-12-15T09:09:40Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
+## board-render-commits-at-write
+
+- 12-15 09:09 run-start by ly:DOBBY: started the run's first pass
+- 12-15 07:13 board-write by ly:orch: changed T7 board-render-commits-at-write: released, status draft → none
+- 12-15 07:13 board-write by ly:orch: changed T7 board-render-commits-at-write: depends_on
+- 12-15 07:12 board-write by ly:triage: changed T7 board-render-commits-at-write: handle B5 → T7, kind note → task, profile none → light, recipe none → darn, status none → draft, because B5 alone in its group, no depends_on: group of one, made a draft darn task with profile light.
+- 12-15 07:11 board-write by ly:orch: created B5 board-render-commits-at-write (note)
+
 ## raddle-arras-only-when-needed
 
 - 12-15 09:09 run-start by ly:DOBBY: started the run's first pass
@@ -182,13 +190,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-15 07:15 board-write by ly:orch: changed T9 hub-view-panel-fixes: released, status draft → none
 - 12-15 07:15 board-write by ly:orch: created T9 hub-view-panel-fixes (task); merged B1 hub-view-gate-list-too-long into hub-view-panel-fixes; merged B2 hub-view-farm-unpaired-per-hub into hub-view-panel-fixes; merged B3 hub-view-idle-orch-as-ask into hub-view-panel-fixes; merged B4 hub-view-farm-down-listener-idle into hub-view-panel-fixes
-
-## T7 board-render-commits-at-write
-
-- 12-15 07:13 board-write by ly:orch: changed T7 board-render-commits-at-write: released, status draft → none
-- 12-15 07:13 board-write by ly:orch: changed T7 board-render-commits-at-write: depends_on
-- 12-15 07:12 board-write by ly:triage: changed T7 board-render-commits-at-write: handle B5 → T7, kind note → task, profile none → light, recipe none → darn, status none → draft, because B5 alone in its group, no depends_on: group of one, made a draft darn task with profile light.
-- 12-15 07:11 board-write by ly:orch: created B5 board-render-commits-at-write (note)
 
 ## tenting-na-without-landlock
 
