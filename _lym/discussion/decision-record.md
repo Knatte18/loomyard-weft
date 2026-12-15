@@ -87,6 +87,12 @@ Decision: In card 6, 06-retire-board-server, replace the **Move:** group, whose 
 
 Rationale: The card gate takes a card's packages from its target directories and drops a directory only when every target in it is a Delete (planparser.CardPackages). A Move entry counts as a non-Delete target in its old directory, so internal/boardserve stayed in the gate's package list after the card deleted it, and the earlier decision to drop it could not be carried out by the implementer, which does not set the gate's package list. Naming the move as a Delete of the old path and a Create of the new one makes internal/boardserve delete-only, so the gate drops it and tests internal/hubview, where the file now lives.
 
+### Added after Discussion (arbiter, 2026-12-15): PATTERN-file-length drops its ratchet bookkeeping detail to make room after the parent merge
+
+Decision: PATTERN-file-length's overview line in PATTERN.md drops ', its entry lowered as it does, and leaves the list at the cap' and becomes the text below; pattern/PATTERN-file-length.md stays as it is. This is one of four cuts (PATTERN-file-length, PATTERN-test-only-code, PATTERN-test-speed, PATTERN-research-preamble) that together free 173 bytes, taking the merged PATTERN.md from 15731 to 15558 bytes, under the 15564-byte headroom line. Parent-Align makes all four in the merged tree and checks them with lym loom lint-pattern --base <merge base>.
+
+Rationale: The parent's PATTERN-lym-release entry and longer PATTERN-strand-broker put the merged PATTERN.md 167 bytes past the headroom line, which the verify gate lints from the merge base. The dropped clause already stands in the background file's Rule section (a shrinking listed file lowers its entry; a file at the cap leaves the list), so no rule is lost. With the four cuts the task's net growth of PATTERN.md against its parent is below zero, so a later parent at or under the line stays under it after a merge.
+
 ## Constraints
 
 - PATTERN-cwd-resolution, PATTERN-sole-parsers, PATTERN-owner-machine and PATTERN-github-auth bind D3 and D11 as those decisions say.
@@ -133,3 +139,4 @@ Rationale: The card gate takes a card's packages from its target directories and
 - `PATTERN-hub-view` — adds: Serving a browser page: only `lym view`'s one machine-wide loopback server, cookie token, own-origin CSP; its actions run lym verbs as children from its action table, board writes in process. (test)
 - `PATTERN-test-stand-ins` — changes: A stand-in: never for a repository module's state, records, config or output; drive that module or move the test there. Outside: below the one module reaching it, one per boundary, only recordings, held by a contract test. — added after Discussion (parent, 2026-12-15)
 - `PATTERN-test-isolation` — changes: Testing package: hermetic git and `tmuxkit.Main`; shared support in one `internal/testkit/<kit>/`; a read-only or unreadable directory via `permkit.Chmod`; hub fixtures via `hubforge`; a farm server started only through `lymbin`. (test) — added after Discussion (parent, 2026-12-15)
+- `PATTERN-file-length` — changes: Writing a production Go file under `internal/` or `cmd/`: at most 1000 lines; a file the ratchet lists may only shrink. (test) — added after Discussion (arbiter, 2026-12-15)
