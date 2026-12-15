@@ -1,0 +1,18 @@
+{
+  "slug": "tent-bolt-git-via-broker",
+  "handle": "T10",
+  "title": "Tent: Bolt board commits and records pulls through the broker",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "3110d4d13f1104ac5f778392a3fef179c4eef54b",
+  "landing_time": "2026-12-15T10:50:17Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
