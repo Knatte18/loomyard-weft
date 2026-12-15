@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T06:53:20Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T06:53:57Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## hub-view-board-cost
+
+- 12-15 06:53 settle by ly:AUTONOMY: started an answerer for question #8211 from ly:hub-view-board-cost:plan, because the answerer-start row gives lym the start at the run's level
+- 12-15 06:50 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-15 06:49 run-start by ly:DOBBY: started the run's first pass
+- 12-14 19:53 board-write by ly:orch: changed T18 hub-view-board-cost: profile solid → light
 
 ## tenting-na-without-landlock
 
@@ -39,12 +46,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 20:06 run-start by ly:DOBBY: started the run's first pass
 - 12-14 20:06 board-write by ly:orch: changed T7 harness-cost-bench: released, status draft → none
 - 12-14 20:06 board-write by ly:orch: created T7 harness-cost-bench (task)
-
-## hub-view-board-cost
-
-- 12-15 06:50 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-15 06:49 run-start by ly:DOBBY: started the run's first pass
-- 12-14 19:53 board-write by ly:orch: changed T18 hub-view-board-cost: profile solid → light
 
 ## F1 harness-cost-bench-decisions
 
