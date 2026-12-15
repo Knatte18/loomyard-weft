@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T06:50:25Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T06:50:32Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## tenting-na-without-landlock
+
+- 12-15 06:50 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-14 19:38 run-start by ly:DOBBY: started the run's first pass
+- 12-14 17:22 board-write by ly:orch: changed T1 tenting-na-without-landlock: released, status draft → none
+- 12-14 17:22 board-write by ly:orch: changed T1 tenting-na-without-landlock: profile none → solid, recipe none → darn
+- 12-14 17:22 board-write by ly:orch: changed T1 tenting-na-without-landlock: depends_on, handle F2 → T1, kind note → task, status none → draft
+- 12-14 17:21 board-write by ly:orch: changed F2 tenting-na-without-landlock: body
 
 ## hub-view-board-cost
 
@@ -73,14 +82,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 19:38 landing by ly:DOBBY: hub-view-actions: landed as 87eb9563362c
 - 12-14 19:34 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-14 16:44 run-start by ly:DOBBY: started the run's first pass
-
-## tenting-na-without-landlock
-
-- 12-14 19:38 run-start by ly:DOBBY: started the run's first pass
-- 12-14 17:22 board-write by ly:orch: changed T1 tenting-na-without-landlock: released, status draft → none
-- 12-14 17:22 board-write by ly:orch: changed T1 tenting-na-without-landlock: profile none → solid, recipe none → darn
-- 12-14 17:22 board-write by ly:orch: changed T1 tenting-na-without-landlock: depends_on, handle F2 → T1, kind note → task, status none → draft
-- 12-14 17:21 board-write by ly:orch: changed F2 tenting-na-without-landlock: body
 
 ## hub-view-runs
 
