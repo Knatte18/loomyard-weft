@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T18:17:08Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T18:17:16Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## lint-pattern-headroom-merge-base
+
+- 12-15 18:17 landing by ly:DOBBY: lint-pattern-headroom-merge-base: landed as 94f30a9503d2
+- 12-15 18:12 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-15 18:12 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-15 18:12 settle by arbiter: circling accept: Code-Bouncer round 1, because Ruling on F1: accept the gap. The record asks for a task's merge of its own parent, which the diff handles; a beam's merge task merges its parent's parent, and its body already tells it to fix what the merge broke. No fixer work, no open BLOCKING finding, green gate. The widening goes to a follow-up.
+- 12-15 17:50 run-start by ly:DOBBY: started the run's first pass
+- 12-15 17:50 board-write by ly:orch: changed T11 lint-pattern-headroom-merge-base: released, status draft → none
+- 12-15 17:48 board-write by ly:triage: changed T11 lint-pattern-headroom-merge-base: handle B2 → T11, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage 2026-12-15: single-note group for lint-pattern-headroom-merge-base, made a draft darn task by the create-write rule.
 
 ## lint-pattern-hea-followup-cc85c2
 
@@ -20,15 +30,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 17:54 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-15 17:54 settle by arbiter: driver spawn at blocked of Weave: arbiter spawned, to attempt-1
 - 12-15 15:36 run-start by ly:DOBBY: started the run's first pass
-
-## lint-pattern-headroom-merge-base
-
-- 12-15 18:12 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-15 18:12 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-15 18:12 settle by arbiter: circling accept: Code-Bouncer round 1, because Ruling on F1: accept the gap. The record asks for a task's merge of its own parent, which the diff handles; a beam's merge task merges its parent's parent, and its body already tells it to fix what the merge broke. No fixer work, no open BLOCKING finding, green gate. The widening goes to a follow-up.
-- 12-15 17:50 run-start by ly:DOBBY: started the run's first pass
-- 12-15 17:50 board-write by ly:orch: changed T11 lint-pattern-headroom-merge-base: released, status draft → none
-- 12-15 17:48 board-write by ly:triage: changed T11 lint-pattern-headroom-merge-base: handle B2 → T11, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage 2026-12-15: single-note group for lint-pattern-headroom-merge-base, made a draft darn task by the create-write rule.
 
 ## insert-card-validate-plan-clash
 
