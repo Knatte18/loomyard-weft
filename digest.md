@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T14:48:00Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T14:48:02Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T2 creel-inject-external-no-stamp
 
+- 12-15 14:48 board-write by ly:orch: changed T2 creel-inject-external-no-stamp: released, status draft → none
 - 12-15 14:48 board-write by ly:orch: changed T2 creel-inject-external-no-stamp: depends_on
 - 12-15 14:47 board-write by ly:triage: changed T2 creel-inject-external-no-stamp: handle B1 → T2, kind note → task, profile none → light, recipe none → darn, status none → draft, because B1 alone in its group (creel); group-of-one rule makes it a draft darn task.
 
