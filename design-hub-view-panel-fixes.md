@@ -1,6 +1,6 @@
 # Hub view: gate list, farm pairing and state, and idle-orch inbox fixes
 
-`hub-view-panel-fixes` · Task · bug, farm, gate, shuttle · draft
+`hub-view-panel-fixes` · Task · bug, farm, gate, shuttle
 
 Depends on: [`hub-view-board-cost`](design-hub-view-board-cost.md)
 
