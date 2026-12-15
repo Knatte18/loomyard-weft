@@ -1,0 +1,17 @@
+{
+  "slug": "arras-drop-parent-align",
+  "handle": "T1",
+  "title": "Drop Parent-Align from arras and tapestry, with a guard pass on Weave",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "4b49c98d3805ddbcb8954eb339aafe006e820f6a",
+  "landing_time": "2026-12-15T11:31:45Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
