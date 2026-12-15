@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T09:13:07Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T09:13:37Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## viewcli-halt-seed-config-set
 
+- 12-15 09:13 settle by ly:AUTONOMY: started an answerer for question #8273 from ly:viewcli-halt-seed-config-set:darn, because the answerer-start row gives lym the start at the run's level
 - 12-15 09:13 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8264 to ly:viewcli-halt-seed-config-set:darn, because the orch answered the forward of the question
 - 12-15 09:12 settle by ly:orch: decision add: Overtaken: close with no change, because The asker and the answerer both confirmed no SeedBoltConfig call or literal remains in internal/viewcli.
 - 12-15 09:11 settle by ly:AUTONOMY: handed question #8264 on to ly:orch, because the answerer escalated: The entry body and the decision record's Goal (identical text) state only the change to make: replace the `hubforge.SeedBoltConfig` call with `configengine.Set` over `dobbyengine.ConfigSpec()`. A read-only grep of the run's worktree confirms the asker's finding: `internal/viewcli/hubs_test.go:241` sets `dobbyengine.AutonomyKey` to `beamsetting.AutonomyHalts`, and no `SeedBoltConfig` call or `autonomy: halts` literal remains in `internal/viewcli`. The records say nothing on closing an overtaken task with no change, or on a bug-labelled task with no red test. The record's Scope, Decisions, Constraints and Acceptance criteria sections are empty, and the run has no plan. That disposition is a call the records leave open, and I am in doubt, so the orch decides.
