@@ -30,7 +30,8 @@ and each can reach the others over SSH, so they trade data and run work for each
 - Every machine can be a farm for the others, a hub's machine too:
   Neve can run OSL46's gates, and OSL46 Neve's.
 - Every linked machine runs the same `lym` version, deployed from Neve over the links.
-  The signed release and a receiver's verified install are built (2a08bab77); task farm-release-swap builds the farm's side.
+  The signed release and a receiver's verified install are built (2a08bab77),
+  and so is the farm's side (13b212e45): a farm pins one release key and swaps its server only to a newer verified release.
 - Two machines work together only after each has approved the other, and each states what it accepts from a peer:
   which kinds of work, which hubs, and what limits on load.
 
