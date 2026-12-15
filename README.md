@@ -51,6 +51,12 @@ Owner `neve`
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T18 | **Hub view Board and Cost layouts, retiring the board server** | [`hub-view-board-cost`](design-hub-view-board-cost.md)<br>[Sketch](decision-hub-view-board-cost.md) | arras · light | Parent-Align | neve | `B [2]` | 19h<br>19h | board, report, process, config, docs, pattern |
 
+### Ready (1)
+
+| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T2 | **Measure what a second Plan-Review round on arras catches and costs**<br>• from landed run records: second plan round findings sorted against Code-Review and gates, and its price | [`arras-second-plan-review-worth`](design-arras-second-plan-review-worth.md) | darn · research |  | 1 |  | 0m<br>0m | loom, report |
+
 ### Layer A (4)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
@@ -72,12 +78,6 @@ Owner `neve`
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T11 | **Tent: drop the Bolt git write grants once every records write goes through the broker** | [`tent-drop-bolt-git-grants`](design-tent-drop-bolt-git-grants.md) | darn · light | T10 |  |  | 1h<br>1h | fabric |
-
-### Draft (1)
-
-| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | `draft` **Measure what a second Plan-Review round on arras catches and costs**<br>• from landed run records: second plan round findings sorted against Code-Review and gates, and its price | [`arras-second-plan-review-worth`](design-arras-second-plan-review-worth.md) | darn · research |  |  |  | 0m<br>0m | loom, report |
 
 ### Enhancements (2)
 
