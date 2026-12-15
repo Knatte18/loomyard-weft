@@ -3,8 +3,9 @@
 The important events of the 24 hours up to 2026-12-15T09:08:38Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T2 parent-align-worth
+## parent-align-worth
 
+- 12-15 09:08 run-start by ly:DOBBY: started the run's first pass
 - 12-15 09:08 board-write by ly:orch: changed T2 parent-align-worth: released, status draft → none
 - 12-15 09:08 board-write by ly:orch: changed T2 parent-align-worth: profile none → research, recipe none → darn
 - 12-15 09:08 board-write by ly:orch: changed T2 parent-align-worth: handle R1 → T2, kind note → task, status none → draft
