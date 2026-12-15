@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T14:22:17Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T14:22:23Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## B1 farm-pair-finds-machine-dest
+## T2 farm-pair-finds-machine-dest
 
+- 12-15 14:22 board-write by ly:triage: changed T2 farm-pair-finds-machine-dest: handle B1 → T2, kind note → task, profile none → light, recipe none → darn, status none → draft, because B1 farm-pair-finds-machine-dest: group of one note, made a draft darn task by the create-write rule.
 - 12-15 14:22 board-write by ly:orch: created B1 farm-pair-finds-machine-dest (note)
 
 ## area-trial-lyt
