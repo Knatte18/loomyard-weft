@@ -1,0 +1,17 @@
+{
+  "slug": "intake-outsider-before-board",
+  "handle": "T1",
+  "title": "Stop outsider issues at intake, before the board",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "8b1a167163136eb5069be946c7ef005288376861",
+  "landing_time": "2026-12-15T17:12:31Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
