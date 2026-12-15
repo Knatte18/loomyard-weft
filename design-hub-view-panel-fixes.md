@@ -2,8 +2,6 @@
 
 `hub-view-panel-fixes` · Task · bug, farm, gate, shuttle · starting · Worktree-Create
 
-Depends on: [`hub-view-board-cost`](design-hub-view-board-cost.md)
-
 ## Seen
 
 The operator's review of the hub view (2026-12-15) found four panels that mislead.
