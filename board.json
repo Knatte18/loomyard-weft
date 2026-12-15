@@ -467,7 +467,7 @@
       "isolated": false,
       "brief": "",
       "body": "Imported from [issue #467](https://github.com/Knatte18/loomyard/issues/467).\n\n`lym loom insert-card` and `lym loom remove-card` rewrite card references that `lym loom validate-plan` then refuses.\n\nWhat happened: a plan reviewer fixing round 3 of a plan found that inserting a follow-up card ahead of unstarted cards\nrewrites card references in done cards and in the overview outside the Card Index.\n`lym loom validate-plan` then refuses those edits as `done-card-edited` and `overview-frame-edited`.\nThe agent's note:\n\n\u003e `lym loom insert-card` (and `remove-card`) rewrites card references in done cards and in the overview outside the Card Index,\n\u003e and `lym loom validate-plan` then refuses those edits as `done-card-edited` and `overview-frame-edited`.\n\u003e Inserting a follow-up card ahead of unstarted cards therefore needs every rewritten reference restored by hand.\n\u003e Appending the card at the end avoids it, which the review's `fix` key did not foresee.\n\nWhy it is abnormal: the verb that renumbers cards produces a plan that the plan validator rejects, so the two disagree about which edits are legitimate.\n\nWhat to do: make `insert-card` and `remove-card` leave references the validator protects untouched, or teach `validate-plan` to accept the renumbering these verbs make.\nAlternatively, have the verbs refuse a mid-plan insert up front and say that appending avoids the problem.\n\nProvenance: farm-release-swap/burler-plan-r3.md\n",
-      "status": "starting · Worktree-Create",
+      "status": "starting · Seed-Child",
       "created": "2026-12-15T17:47:54Z",
       "revised": "2026-12-15T17:53:50Z",
       "released": "2026-12-15T17:50:07Z",
