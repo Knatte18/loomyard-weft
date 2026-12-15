@@ -1,6 +1,6 @@
 # Format step finds ruff only in the worktree root's .venv, so uv projects in subfolders are never formatted
 
-`format-ruff-nested-uv-venv` · Task · bug, gate, lint, profiles · starting · Open-Window
+`format-ruff-nested-uv-venv` · Task · bug, gate, lint, profiles · starting · Seed-IDE
 
 Imported from [issue #463](https://github.com/Knatte18/loomyard/issues/463).
 
