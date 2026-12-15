@@ -1,6 +1,6 @@
 # Trial agents under tenter on the sandbox hub lyt before any real hub
 
-`area-trial-lyt` · Task · research, shed, creel, slack, farm · starting · Seed-IDE
+`area-trial-lyt` · Task · research, shed, creel, slack, farm · starting · Open-IDE
 
 ## Why
 
