@@ -3,8 +3,9 @@
 The important events of the 24 hours up to 2026-12-15T17:53:51Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T13 insert-card-validate-plan-clash
+## insert-card-validate-plan-clash
 
+- 12-15 17:53 run-start by ly:DOBBY: started the run's first pass
 - 12-15 17:53 board-write by ly:orch: changed T13 insert-card-validate-plan-clash: depends_on
 - 12-15 17:50 board-write by ly:orch: changed T13 insert-card-validate-plan-clash: released, status draft → none
 - 12-15 17:49 board-write by ly:orch: changed T13 insert-card-validate-plan-clash: depends_on
