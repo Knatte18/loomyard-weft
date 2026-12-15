@@ -1,7 +1,18 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T09:09:39Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T09:09:40Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## raddle-arras-only-when-needed
+
+- 12-15 09:09 run-start by ly:DOBBY: started the run's first pass
+- 12-15 08:45 board-write by ly:orch: changed T4 raddle-arras-only-when-needed: body, title
+- 12-14 20:01 board-write by ly:orch: changed T4 raddle-arras-only-when-needed: body, title
+- 12-14 19:59 board-write by ly:orch: changed T4 raddle-arras-only-when-needed: released, status draft → none
+- 12-14 19:59 board-write by ly:orch: changed T4 raddle-arras-only-when-needed: depends_on
+- 12-14 19:59 board-write by ly:orch: changed T4 raddle-arras-only-when-needed: body, title
+- 12-14 19:58 board-write by ly:triage: changed T4 raddle-arras-only-when-needed: handle E2 → T4, kind note → task, labels, profile none → light, recipe none → darn, status none → draft, because Triage of E2: a group of one note becomes a draft darn task with profile light; profiles label added since the arras default profile changes.
+- 12-14 19:58 board-write by ly:orch: created E2 raddle-arras-only-when-needed (note)
 
 ## viewcli-halt-seed-config-set
 
@@ -75,16 +86,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 06:50 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-15 06:49 run-start by ly:DOBBY: started the run's first pass
 - 12-14 19:53 board-write by ly:orch: changed T18 hub-view-board-cost: profile solid → light
-
-## T4 raddle-arras-only-when-needed
-
-- 12-15 08:45 board-write by ly:orch: changed T4 raddle-arras-only-when-needed: body, title
-- 12-14 20:01 board-write by ly:orch: changed T4 raddle-arras-only-when-needed: body, title
-- 12-14 19:59 board-write by ly:orch: changed T4 raddle-arras-only-when-needed: released, status draft → none
-- 12-14 19:59 board-write by ly:orch: changed T4 raddle-arras-only-when-needed: depends_on
-- 12-14 19:59 board-write by ly:orch: changed T4 raddle-arras-only-when-needed: body, title
-- 12-14 19:58 board-write by ly:triage: changed T4 raddle-arras-only-when-needed: handle E2 → T4, kind note → task, labels, profile none → light, recipe none → darn, status none → draft, because Triage of E2: a group of one note becomes a draft darn task with profile light; profiles label added since the arras default profile changes.
-- 12-14 19:58 board-write by ly:orch: created E2 raddle-arras-only-when-needed (note)
 
 ## E1 codex-engine-parity
 
