@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T08:56:22Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T08:56:40Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T18 hub-view-board-cost
+## hub-view-board-cost
 
+- 12-15 08:56 settle by arbiter: driver spawn at blocked of Parent-Align: arbiter spawned, to attempt-2
 - 12-15 08:56 board-write by operator: replaced the decision record of T18 hub-view-board-cost
 - 12-15 08:56 settle by arbiter: decision add: PATTERN-research-preamble drops its list of preamble fields, because The background file's Rule section lists the preamble's fields (date, commit, by, status and outcome, and no other), so the overview loses no rule; the cut frees 40 bytes, bringing the four cuts to 173.
 - 12-15 08:56 board-write by operator: replaced the decision record of T18 hub-view-board-cost
@@ -908,5 +909,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 10:47 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-14 10:47 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-14 08:58 settle by ly:AUTONOMY: mailed ly:orch the intake item with its info instruction, because the info verdict of the item's row
-- 12-14 08:56 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `hub-view-farm-state`; notes gone: none, because hub-view-farm-state carries depends_on gui-sketches, which is still open, so it joins no group; I made no board write.
 
