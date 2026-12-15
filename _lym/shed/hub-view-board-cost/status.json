@@ -1,12 +1,12 @@
 {
   "current_producer": "Weave",
-  "state": "running",
-  "error": "",
+  "state": "blocked",
+  "error": "batch 06-retire-board-server (cards 06-retire-board-server) stopped: the card gate names the deleted ./internal/boardserve as a tier0 package and fails with directory not found; drop that package from the card's gate package list, or run the plan-level verify, since no source change clears it; plan directory /home/knatte/Code/loomyard-LYMHUB/hub-view-board-cost/_lym/plan; state file /home/knatte/Code/loomyard-LYMHUB/hub-view-board-cost/_lym/weaver/state.json; last report /home/knatte/Code/loomyard-LYMHUB/hub-view-board-cost/_lym/weaver/reports/06-retire-board-server-a1.yaml; journal /home/knatte/Code/loomyard-LYMHUB/hub-view-board-cost/_lym/weaver/journal.md; decision record /home/knatte/Code/loomyard-LYMHUB/hub-view-board-cost/_lym/discussion/decision-record.md; way forward: fix what the stop names, then re-step the Weave row",
   "pause_requested": false,
   "activity": {
     "now": "Weave",
-    "last": "Drift-Expect → skipped",
-    "wait": ""
+    "last": "Weave → stuck",
+    "wait": "batch 06-retire-board-server (cards 06-retire-board-server) stopped: the card gate names the deleted ./internal/boardserve as a tier0 package and fails with directory not found; drop that package from the card's gate package list, or run the plan-level verify, since no source change clears it; plan directory /home/knatte/Code/loomyard-LYMHUB/hub-view-board-cost/_lym/plan; state file /home/knatte/Code/loomyard-LYMHUB/hub-view-board-cost/_lym/weaver/state.json; last report /home/knatte/Code/loomyard-LYMHUB/hub-view-board-cost/_lym/weaver/reports/06-retire-board-server-a1.yaml; journal /home/knatte/Code/loomyard-LYMHUB/hub-view-board-cost/_lym/weaver/journal.md; decision record /home/knatte/Code/loomyard-LYMHUB/hub-view-board-cost/_lym/discussion/decision-record.md; way forward: fix what the stop names, then re-step the Weave row"
   },
   "history": [
     {
@@ -157,6 +157,14 @@
       "output": "",
       "at": "2026-12-15T07:22:51Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Weave",
+      "outcome": "stuck",
+      "output": "",
+      "at": "2026-12-15T08:12:03Z",
+      "started_at": "2026-12-15T07:22:51Z",
+      "budget_exempt": true
     }
   ],
   "product": {
