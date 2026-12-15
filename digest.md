@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## hub-view-board-cost
 
+- 12-15 08:14 settle by arbiter: driver restep at blocked of Weave: arbiter resume, to Plan-Burler-Review
 - 12-15 08:14 settle by arbiter: driver spawn at blocked of Weave: arbiter spawned, to attempt-1
 - 12-15 08:14 board-write by operator: replaced the decision record of T18 hub-view-board-cost
 - 12-15 08:14 settle by arbiter: decision add: Card 6 (06-retire-board-server) names the moved test as a Delete and a Create, because The card gate takes a card's packages from its target directories and drops a directory only when every target in it is a Delete (planparser.CardPackages). A Move entry counts as a non-Delete target in its old directory, so internal/boardserve stayed in the gate's package list after the card deleted it, and the earlier decision to drop it could not be carried out by the implementer, which does not set the gate's package list. Naming the move as a Delete of the old path and a Create of the new one makes internal/boardserve delete-only, so the gate drops it and tests internal/hubview, where the file now lives.
