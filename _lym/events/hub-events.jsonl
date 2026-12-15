@@ -7242,3 +7242,4 @@
 {"time":"2026-12-15T07:09:46.899769376Z","id":"c815d02faae6e4eb","machine":"neve","actor":"ly:orch","handle":"B1","slug":"hub-view-gate-list-too-long","kind":"board-write","what":"created B1 hub-view-gate-list-too-long (note)","why":""}
 {"time":"2026-12-15T07:09:48.965695177Z","id":"77a7acb1585c5685","machine":"neve","actor":"ly:orch","handle":"B2","slug":"hub-view-farm-unpaired-per-hub","kind":"board-write","what":"created B2 hub-view-farm-unpaired-per-hub (note)","why":""}
 {"time":"2026-12-15T07:09:51.01015043Z","id":"6d6bb8f870e4cfef","machine":"neve","actor":"ly:orch","handle":"B3","slug":"hub-view-idle-orch-as-ask","kind":"board-write","what":"created B3 hub-view-idle-orch-as-ask (note)","why":""}
+{"time":"2026-12-15T07:09:52.697109455Z","id":"e01bdc06d228a5fd","machine":"neve","actor":"ly:orch","handle":"B4","slug":"hub-view-farm-down-listener-idle","kind":"board-write","what":"created B4 hub-view-farm-down-listener-idle (note)","why":""}
