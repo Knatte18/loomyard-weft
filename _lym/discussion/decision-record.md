@@ -36,3 +36,10 @@ Provenance: hub-view-board-cost/loom-halt-3.md
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-cc85c2 -->
+- Ruled by arbiter on 2026-12-15, on finding F1, at round 1 at Code-Bouncer of run lint-pattern-headroom-merge-base: Accept the gap: the goal covers a task's merge of its own parent branch, so a beam's merge task stays measured against the headroom line and cuts the combined growth itself; this run changes nothing for it.
+  Follow-up work outside the run, filed as the board note lint-pattern-hea-followup-cc85c2 (Headroom lint charges a beam's merge task for the growth its merge of the beam's parent brings in).
+<!-- /lym:ruling arbiter-r1-cc85c2 -->
