@@ -1,6 +1,6 @@
 # Recipe ladder: motif for new building, arras only after motif and past four darns, every Sketch part light
 
-`raddle-arras-only-when-needed` · Task · enhancement, stencil, loom, board, profiles · running · Preflight
+`raddle-arras-only-when-needed` · Task · enhancement, stencil, loom, board, profiles · running · Darn-Write
 
 ## Seen
 
