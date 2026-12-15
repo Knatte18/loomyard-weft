@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-12-15T07:13:28Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/tenter-harden-bump/_lym/landing/summary.md",
+      "at": "2026-12-15T07:18:50Z",
+      "started_at": "2026-12-15T07:13:28Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-15T07:16:23.954706925Z",
+          "end": "2026-12-15T07:16:23.971645138Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-15T07:16:24.019407466Z",
+          "end": "2026-12-15T07:18:48.982957544Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-15T07:18:49.108889136Z",
+          "end": "2026-12-15T07:18:49.113602222Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-15T07:18:49.213287962Z",
+          "end": "2026-12-15T07:18:49.427701208Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-15T07:18:49.577052117Z",
+          "end": "2026-12-15T07:18:49.577229318Z"
+        }
+      ]
     }
   ],
   "product": {
