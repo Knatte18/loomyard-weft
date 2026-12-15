@@ -33,6 +33,12 @@ Give Weave a guard pass first, so the task's own guard breaches are still caught
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-15): Weave's guard pass runs once at Done
+
+Decision: Weave runs the darn-guards guard pass once, when the implementer reports Done, before Drift-Verify and Code-Review, as a row-level step in shedrecipe like the format step, the same for weaver and webster. A failure spawns one cold gate fixer through Env.GateFixer and re-runs the call within a set number of attempts; what the fixer leaves goes to Finalize with a notice to the orch, as on Darn-Write. The recipe carries a Weave gates element named guards with fixer: arras.gate_fixer (new setting, default opus[high]) and guards: darn-guards. A hub with no darn-guards key, or the fixer off, runs no pass. The hub's _bolt gate.yaml key parent-align stays: the orch removes it with lym config after this run lands.
+
+Rationale: One pass at Done catches the task's own guard breaches before Code-Review, as Parent-Align's gate did, without running guard tests at every batch end or sharing one fixer record across strands; the hub config key must outlive the production binary that still runs Parent-Align until this lands.
+
 ## Constraints
 
 ## Auto-mode assumptions
