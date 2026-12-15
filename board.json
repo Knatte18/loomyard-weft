@@ -336,33 +336,6 @@
       "record_body_sha256": "0bcd34d3b00ac2a959f6e60537e1ef388e4d92e6175fa73bb11c950b9d90a6af"
     },
     {
-      "id": 2878,
-      "handle": "T4",
-      "slug": "orch-watcher-stale-thresholds",
-      "title": "Orch watcher keeps the old context thresholds after lym config orch changes them",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "orch",
-        "config",
-        "creel"
-      ],
-      "issues": [
-        464
-      ],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Imported from [issue #464](https://github.com/Knatte18/loomyard/issues/464).\n\n## What happened\n\nThe hub's orch thresholds were raised with `lym config orch` from 120000/160000 (soft/hard) to 200000/250000.\nThe running watcher went on asking for cycles as if the old values still held.\n`lym orch status` showed the new values throughout, so the config looked applied.\n\n## Evidence\n\nTimes are local, 2026-12-15. The config commit is from 13:22:07.\nThe watcher process was started on 2026-12-11; its current trace log began on 2026-12-14 09:50, when the binary was replaced.\nThe token count is the last usage in the session transcript before each request (input, cache read, cache creation and output).\n\n| Request | Tokens | Trigger | Expected at 200000/250000 |\n|---|---|---|---|\n| 13:21:19, before the change | 141580 | soft (the mail offered a defer) | - |\n| 13:27:07 | 185712 | hard | none |\n| 13:43:04 | 261536 | hard | hard |\n| 14:02:34 | 319660 | not logged | hard |\n| 14:25:26 | 194841 | not logged | none |\n| 14:54:56 | 181428 | hard | none |\n| 15:06:13 | 195274 | hard | none |\n\nEvery request fits 120000/160000.\nAt the last one `lym orch status` printed `context_tokens` 194271, `threshold_tokens` 250000 and `cycle_trigger` `hard` together.\n\n## Likely cause\n\nInferred from the behaviour, not read in the source: the watcher reads the thresholds when it starts and never again,\nwhile `lym orch status` reads them from the config file.\n\n## Suggested fix\n\n- The watcher reads its config again on each tick, or when the file changes.\n- `lym orch status` prints the thresholds the watcher is using, so a difference shows.\n- Until then, `lym config orch` says that a running watcher needs a restart.\n\n## Related\n\nA `defer` reply to a hard request is ignored, which the trace logs as \"defer ignored, only a soft cycle may be declined\".\n`lym creel post --reply \u003cid\u003e defer` still answers `ok: true`, so the orch believes the cycle is deferred until it times out.\nThe answer could say that the defer was refused.\n",
-      "status": "done",
-      "created": "2026-12-15T16:23:42Z",
-      "revised": "2026-12-15T16:28:46Z",
-      "released": "2026-12-15T16:28:48Z",
-      "profile": "light",
-      "outsider_text": true
-    },
-    {
       "id": 2881,
       "handle": "T1",
       "slug": "intake-outsider-before-board",
@@ -396,9 +369,7 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "orch-watcher-stale-thresholds"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "The orch believes a hard cycle is deferred until it times out",
       "body": "From the related part of issue #464.\n\nA `defer` reply to a hard or requested cycle is ignored by the orch watcher (`readReplies` in `internal/orchengine/watcher.go`), which only logs it.\n`lym creel post --reply \u003cid\u003e defer` still answers `ok: true`, since the post confirms delivery alone and the watcher reads the reply later.\nThe orch so believes the cycle is deferred until the handoff times out.\n\nThe fix tells the orch that its defer was refused.\nA mail from the watcher during the note phase starts another turn, which the note gate and the following `/clear` or `/compact` must allow for.\nThe run picks the way to tell the orch and keeps that interplay working.",
