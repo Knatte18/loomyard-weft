@@ -1,17 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T13:46:07Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T13:48:29Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## T1 tent-login-outside-session
-
-- 12-15 13:31 board-write by ly:orch: changed T1 tent-login-outside-session: released, status draft → none
-- 12-15 13:31 board-write by ly:orch: changed T1 tent-login-outside-session: profile none → solid, recipe none → darn
-- 12-15 13:31 board-write by ly:orch: changed T1 tent-login-outside-session: handle E2 → T1, kind note → task, status none → draft
-- 12-15 13:17 board-write by ly:orch: created E2 tent-login-outside-session (note)
 
 ## area-trial-lyt
 
+- 12-15 13:48 settle by ly:AUTONOMY: started an answerer for question #8358 from ly:area-trial-lyt:darn, because the answerer-start row gives lym the start at the run's level
 - 12-15 12:53 settle by ly:AUTONOMY: mailed ly:orch the chase item with its orch instruction, because the orch verdict of the item's row
 - 12-15 12:11 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8342 to ly:area-trial-lyt:darn, because the orch answered the forward of the question
 - 12-15 12:11 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
@@ -27,6 +21,13 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 10:52 board-write by ly:orch: changed R2 area-trial-lyt: body
 - 12-14 13:58 board-write by ly:orch: changed R2 area-trial-lyt: depends_on
 - 12-14 13:58 board-write by ly:orch: changed R2 area-trial-lyt: body
+
+## T1 tent-login-outside-session
+
+- 12-15 13:31 board-write by ly:orch: changed T1 tent-login-outside-session: released, status draft → none
+- 12-15 13:31 board-write by ly:orch: changed T1 tent-login-outside-session: profile none → solid, recipe none → darn
+- 12-15 13:31 board-write by ly:orch: changed T1 tent-login-outside-session: handle E2 → T1, kind note → task, status none → draft
+- 12-15 13:17 board-write by ly:orch: created E2 tent-login-outside-session (note)
 
 ## tent-drop-bolt-git-grants
 
