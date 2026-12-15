@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T18:12:51Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T18:12:58Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T12 lint-pattern-hea-followup-cc85c2
+
+- 12-15 18:12 board-write by ly:triage: changed T12 lint-pattern-hea-followup-cc85c2: handle E2 → T12, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage of E2 lint-pattern-hea-followup-cc85c2: group of one note, made a draft darn task with profile light.
+- 12-15 18:12 board-write by operator: created E2 lint-pattern-hea-followup-cc85c2 (note)
 
 ## lint-pattern-headroom-merge-base
 
@@ -11,10 +16,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 17:50 run-start by ly:DOBBY: started the run's first pass
 - 12-15 17:50 board-write by ly:orch: changed T11 lint-pattern-headroom-merge-base: released, status draft → none
 - 12-15 17:48 board-write by ly:triage: changed T11 lint-pattern-headroom-merge-base: handle B2 → T11, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage 2026-12-15: single-note group for lint-pattern-headroom-merge-base, made a draft darn task by the create-write rule.
-
-## E2 lint-pattern-hea-followup-cc85c2
-
-- 12-15 18:12 board-write by operator: created E2 lint-pattern-hea-followup-cc85c2 (note)
 
 ## insert-card-validate-plan-clash
 
