@@ -1,15 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T14:22:23Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T14:22:59Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## T2 farm-pair-finds-machine-dest
-
-- 12-15 14:22 board-write by ly:triage: changed T2 farm-pair-finds-machine-dest: handle B1 → T2, kind note → task, profile none → light, recipe none → darn, status none → draft, because B1 farm-pair-finds-machine-dest: group of one note, made a draft darn task by the create-write rule.
-- 12-15 14:22 board-write by ly:orch: created B1 farm-pair-finds-machine-dest (note)
 
 ## area-trial-lyt
 
+- 12-15 14:22 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-15 14:16 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8380 to ly:area-trial-lyt:darn, because the orch answered the forward of the question
 - 12-15 14:15 settle by ly:AUTONOMY: handed question #8380 on to ly:orch, because the answerer escalated: The entry and decision record say only that step 3 includes "one whose gate uses the farm and a gate test" (entry Plan, step 3). They name no farm machine, say nothing about lyt's pairing, and do not allow the writer to pair one. Pairing is an SSH pairing the asker calls the operator's call, and which machine to use is a design choice the record leaves open. The record's six-task cap and "one task at a time" also bear on the 4th task, but they do not settle the farm question. Cases: the question asks a design choice the record leaves open; granting the pairing would go beyond what the record states; lyt's pairing state is a view across hubs that this answerer cannot read.
 - 12-15 14:15 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
@@ -45,6 +41,11 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 11:07 board-write by ly:orch: changed T3 area-trial-lyt: handle R2 → T3, kind note → task, status none → draft
 - 12-15 11:07 board-write by ly:orch: changed R2 area-trial-lyt: body
 - 12-15 10:52 board-write by ly:orch: changed R2 area-trial-lyt: body
+
+## T2 farm-pair-finds-machine-dest
+
+- 12-15 14:22 board-write by ly:triage: changed T2 farm-pair-finds-machine-dest: handle B1 → T2, kind note → task, profile none → light, recipe none → darn, status none → draft, because B1 farm-pair-finds-machine-dest: group of one note, made a draft darn task by the create-write rule.
+- 12-15 14:22 board-write by ly:orch: created B1 farm-pair-finds-machine-dest (note)
 
 ## F4 lym-peer-mesh
 
@@ -609,7 +610,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 14:23 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-14 14:23 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-14 14:23 settle by ly:AUTONOMY: batched the held-turn notice #8086 of ly:farm-tier1-cmd-lym-oom:fixer, because an answerer works on its question #8085
-- 12-14 14:22 settle by ly:AUTONOMY: started an answerer for question #8085 from ly:farm-tier1-cmd-lym-oom:fixer, because the answerer-start row gives lym the start at the run's level
 
 ## creel-smoke-load-timeouts
 
