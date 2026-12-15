@@ -10,6 +10,7 @@
 - `internal/boardcli/doc.go`
 - `internal/boardengine_test#TestRenderBoardData`
 - `internal/boardengine/doc.go`
+- `internal/hubview#TestHardenFileGrantsOnlyTheOwner`
 - `cmd/lym#fileLengthRatchet`
 - `cmd/lym#unboundedWaitFiles`
 - `cmd/lym#removedVerbs`
@@ -47,11 +48,9 @@
 - `internal/boardserve/state.go`
 - `internal/boardserve/testmain_test.go`
 - `internal/boardserve/write.go`
+- `internal/boardserve/owneronly_windows_test.go`
 - `internal/lymdirs#BoardServeDirName`
 - `internal/boardengine#BoardRevision`
-
-**Move:**
-- `internal/boardserve/owneronly_windows_test.go`
 
 **Uses:**
 - `internal/lymdirs/doc.go`
@@ -86,6 +85,7 @@ It exits once its binary is replaced or it idles, and `runproc` still ends its r
 Every file of `internal/boardserve` goes.
 `git mv` carries `owneronly_windows_test.go` to `internal/hubview/owneronly_windows_test.go` with its package clause changed,
 since `hubview`'s own `hardenFile` is the same function and has no such test.
+`internal/hubview/owneronly_windows_test.go` is `tier0`: its one test, `TestHardenFileGrantsOnlyTheOwner`, opens with `tiergate.Require(t, 0)`.
 `BoardServeDirName` goes with its one reader; `internal/lymdirs/doc.go` does not name it.
 `BoardRevision` goes too, since the long poll was its one production caller:
 `TestRenderBoardData` drops its `BoardRevisionIsTheHashOfBoardJSON` row, and `boardengine`'s `doc.go` stops naming it and the viewer server.

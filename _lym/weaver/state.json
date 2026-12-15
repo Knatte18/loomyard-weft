@@ -832,7 +832,6 @@
       "reportPath": "/home/knatte/Code/loomyard-LYMHUB/hub-view-board-cost/_lym/weaver/reports/06-retire-board-server-a2.yaml",
       "strandGuid": "a05873a0b83c9f4b336075de08268ab9",
       "strandName": "ly:hub-view-board-cost:weaver",
-      "inFlight": true,
       "outcome": "needs_parent",
       "cause": "Drop ./internal/boardserve from the verify gate's package list: the only failing identity is that package, which card 6 deletes, so no source change clears it.",
       "delivered": [
@@ -853,7 +852,6 @@
   "lastEnd": "af739aa1b730914c449e2cbc0d15f8dec9ea71be",
   "stop": {
     "kind": "needs_parent",
-    "batch": 6,
-    "reentered": true
+    "batch": 6
   }
 }
