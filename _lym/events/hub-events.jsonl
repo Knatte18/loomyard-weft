@@ -7459,3 +7459,4 @@
 {"time":"2026-12-15T10:48:46.681389187Z","id":"5f5e69bcfd1e9625","machine":"neve","actor":"ly:AUTONOMY","kind":"settle","what":"dropped ly:arras-drop-parent-align:darn's reply #8308","why":"its forward has no entry in the relay record","class":"lym-settle"}
 {"time":"2026-12-15T10:50:35.302370735Z","id":"82ecb99ff7eaff6a","machine":"neve","actor":"ly:DOBBY","slug":"tent-drop-bolt-git-grants","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-15T10:51:06.690320543Z","id":"926363d138039fda","machine":"neve","actor":"operator","kind":"board-write","what":"changed T11 tent-drop-bolt-git-grants: depends_on; removed T10 tent-bolt-git-via-broker","why":""}
+{"time":"2026-12-15T10:51:08.142307933Z","id":"2db585131beb270f","machine":"neve","actor":"ly:DOBBY","slug":"tent-bolt-git-via-broker","kind":"landing","what":"tent-bolt-git-via-broker: landed as 3110d4d13f11","why":"","class":"landing","beam":"loomyard","delivery":"batched"}

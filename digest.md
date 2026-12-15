@@ -1,7 +1,23 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T10:51:06Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T10:51:08Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## tent-bolt-git-via-broker
+
+- 12-15 10:51 landing by ly:DOBBY: tent-bolt-git-via-broker: landed as 3110d4d13f11
+- 12-15 10:46 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8294 to ly:tent-bolt-git-via-broker:fixer, because the orch answered the forward of the question
+- 12-15 10:46 settle by ly:AUTONOMY: handed question #8294 on to ly:orch, because the answerer escalated: Neither the board entry nor the decision record mentions `internal/prreview`, `TestReview_RealGitHub`, the `Knatte18/lym-test` fixture, or what to do when a gate test fails for an external reason. The run has no plan. All three options widen the run's scope or leave a choice open: restoring the GitHub fixture changes an external repo, repointing the test constants edits code outside the entry's scope, and landing without the test waives a gate. This is the case "The question asks a design choice the record leaves open", and also "The answer would widen the run's scope".
+- 12-15 10:46 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
+- 12-15 10:46 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-15 10:46 settle by ly:AUTONOMY: batched the held-turn notice #8297 of ly:tent-bolt-git-via-broker:fixer, because an answerer works on its question #8294
+- 12-15 10:45 settle by ly:AUTONOMY: started an answerer for question #8294 from ly:tent-bolt-git-via-broker:fixer, because the answerer-start row gives lym the start at the run's level
+- 12-15 10:02 run-start by ly:DOBBY: started the run's first pass
+- 12-15 07:15 board-write by ly:orch: changed T10 tent-bolt-git-via-broker: released, status draft → none
+- 12-15 07:15 board-write by ly:orch: changed T10 tent-bolt-git-via-broker: profile none → light, recipe none → darn
+- 12-15 07:15 board-write by ly:orch: changed T10 tent-bolt-git-via-broker: handle E2 → T10, kind note → task, status none → draft
+- 12-15 07:13 board-write by ly:orch: changed E2 tent-bolt-git-via-broker: depends_on
+- 12-15 07:11 board-write by ly:orch: created E2 tent-bolt-git-via-broker (note)
 
 ## tent-drop-bolt-git-grants
 
@@ -29,21 +45,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 10:42 board-write by ly:orch: changed T1 arras-drop-parent-align: released, status draft → none
 - 12-15 10:41 board-write by ly:orch: changed T1 arras-drop-parent-align: body, brief, labels, profile none → solid, recipe none → darn, title
 - 12-15 10:41 board-write by ly:orch: renamed parent-align-worth-decisions to arras-drop-parent-align
-
-## tent-bolt-git-via-broker
-
-- 12-15 10:46 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8294 to ly:tent-bolt-git-via-broker:fixer, because the orch answered the forward of the question
-- 12-15 10:46 settle by ly:AUTONOMY: handed question #8294 on to ly:orch, because the answerer escalated: Neither the board entry nor the decision record mentions `internal/prreview`, `TestReview_RealGitHub`, the `Knatte18/lym-test` fixture, or what to do when a gate test fails for an external reason. The run has no plan. All three options widen the run's scope or leave a choice open: restoring the GitHub fixture changes an external repo, repointing the test constants edits code outside the entry's scope, and landing without the test waives a gate. This is the case "The question asks a design choice the record leaves open", and also "The answer would widen the run's scope".
-- 12-15 10:46 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-15 10:46 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-15 10:46 settle by ly:AUTONOMY: batched the held-turn notice #8297 of ly:tent-bolt-git-via-broker:fixer, because an answerer works on its question #8294
-- 12-15 10:45 settle by ly:AUTONOMY: started an answerer for question #8294 from ly:tent-bolt-git-via-broker:fixer, because the answerer-start row gives lym the start at the run's level
-- 12-15 10:02 run-start by ly:DOBBY: started the run's first pass
-- 12-15 07:15 board-write by ly:orch: changed T10 tent-bolt-git-via-broker: released, status draft → none
-- 12-15 07:15 board-write by ly:orch: changed T10 tent-bolt-git-via-broker: profile none → light, recipe none → darn
-- 12-15 07:15 board-write by ly:orch: changed T10 tent-bolt-git-via-broker: handle E2 → T10, kind note → task, status none → draft
-- 12-15 07:13 board-write by ly:orch: changed E2 tent-bolt-git-via-broker: depends_on
-- 12-15 07:11 board-write by ly:orch: created E2 tent-bolt-git-via-broker (note)
 
 ## T1 parent-align-worth-decisions
 
