@@ -1,43 +1,46 @@
-# Remove login-replaced deaths and ahead-of-expiry session restarts
+# Retire the login-replaced death and ahead-of-expiry restarts
 
-A Claude session inside tenter runs on a stand-in login that expires a year ahead,
-and tenter reads the account's real login at each request.
-The shipped agent policy holds no login file read-only.
-tenter therefore never ends a session over a renewed login,
-and no session holds a token whose expiry a restart has to get ahead of.
-This change removes the code that handled those two cases.
+A confined Claude session runs on a config dir with a stand-in login, and tenter reads the real login at each request.
+The shipped agent policy holds no login file read-only any more, and lym refuses a policy that declares `account_dir` without `login_file`.
+tenter therefore never ends a session over a renewed login, and a confined session holds a stand-in that expires a year ahead.
+The code that acted on those two cases has nothing left to act on, and this change removes it.
 
 ## What changes
 
-- The login-replaced death cause is gone:
-  - `internal/shuttleengine/loginreplaced.go`, with `DeathCauseLoginReplaced`, `ErrAgentDiedOnLoginReplaced` and `LoginFileReader`;
-  - `internal/tenting/replacedline.go`, with `EndedOnReplacedPath`;
-  - the Claude engine's `LoginFile`;
-  - the wraps of the error in `internal/shedadapters/bouncerdied.go` and `multillm.go`.
-- `Result.DeathCause` is now `api-error` or empty. `Wait` sets it from the API-error stall alone.
-- The restart ahead of a login's expiry is gone:
-  - `restartAheadOfLoginExpiry` and `restartIdleSession`, so `Wait` calls `restartOnTentingChange` directly;
-  - the relaunch kind and first-turn line that restart used;
-  - `HeldLoginExpiry` and `RenewLoginAhead` on `LoginRenewer` and the Claude engine.
-- `login-held.json` in a run's directory keeps only the token's digest.
-- The package docs of `shuttleengine`, `claudeengine`, `shedadapters`, `tenting` and `dobbyengine` follow.
+- `shuttleengine`: removes `loginreplaced.go` whole.
+  That drops `DeathCauseLoginReplaced`, `ErrAgentDiedOnLoginReplaced`, `LoginFileReader` and `Run.endedOnLoginReplaced`.
+  `finalize` in `wait.go` now sets `Result.DeathCause` and `Result.APIError` straight from `apiErrorStallBeforeDeath`, so an API-error stall is the only death cause left.
+- `shuttleengine/loginrestart.go`: removes `restartAheadOfLoginExpiry`, `restartIdleSession`, `loginRenewAhead`, `loginAheadLine`, `relaunchLoginAhead` and the `loginWatch` fields behind them.
+  `Wait` calls `restartOnTentingChange` directly.
+  `restartAfterLoginFailure` stays: it still renews a lapsed real login from outside the tent.
+  The ahead-of-expiry renewal of the real login stays with the dobby's `RenewDueLogins`.
+- `LoginRenewer` shrinks to `RenewLogin`.
+  `HeldLoginExpiry` and `RenewLoginAhead` go, along with their `claudeengine` implementations and `LoginFile`.
+- `claudeengine/loginrenew.go`: the held-login record `login-held.json` keeps only the token digest.
+  The `ExpiresAt` field is gone, and `renewalAccount` no longer returns a `confined` flag.
+  A record written earlier with an `expiresAt` field still reads, since the field is ignored.
+- `shedadapters`: `judgeDiedError` in `bouncerdied.go` and `diedError` in `multillm.go` no longer wrap `ErrAgentDiedOnLoginReplaced`.
+- `tenting`: removes `replacedline.go` and `EndedOnReplacedPath`.
+- `dobbyengine`: the `doc.go` text and the `loginRenewAhead` comment in `logins.go` now say that tenter reads the real login at each request, so a running tented session goes on with the token the keep stored.
+- Package docs and tests for the removed paths are removed or reworded to match.
+  `grep` finds no remaining reference to a removed symbol.
 
 ## Design decisions
 
-- `restartAfterLoginFailure` stays.
-  When the real login lapses, a tented session's turn still ends on a failed login,
-  and the run then renews the login from outside the tent and resumes the session.
-- Renewal of the real login ahead of its expiry stays with the prime's dobby, through `RenewDueLogins`.
-- The digest in `login-held.json` stays, since a renewal after a repeated failure compares the refused token with it.
-  A record an older build wrote may still hold `expiresAt`, which is ignored.
-- The renewal tests keep the case of a token another renewer stored while this one waited for the lock.
-  It moved from the removed `TestClaude_RenewLoginAhead` to `TestClaude_RenewLogin`.
-- `docs/research/claude/token-refresh-margin-2026-12-11.md` still names `loginrestart.go` as a renewer.
-  It records one reading of the code at its commit, and its open question still applies to the dobby's renewal.
+- `restartAfterLoginFailure` is kept, not removed.
+  A session whose account's real login lapsed still ends its turns on a failed login, and only a renewal from outside the tent recovers it.
+- Result consumers needed no new handling:
+  a died run that is not an API-error stall now carries an empty `DeathCause`, as any other death did.
+
+## To check by hand
+
+- No regression check ran and the integration suite was not run for this change.
+  Run the `shuttleengine`, `shedadapters`, `claudeengine`, `tenting` and `dobbyengine` package tests.
+- Confirm no operator-facing text or script still tells a user to run `lym loom resume` for a login-replaced death.
 
 ## Merge danger
 
 **Door:** two-way
-**Blast radius:** shuttleengine
+**Blast radius:** shuttle
 
-A mistake would show in how a waiting run restarts a tented session or reports why a session died.
+The change reaches `shuttleengine` with its `claudeengine`, plus `shedadapters` and `tenting`; `dobbyengine` changes comments only.
