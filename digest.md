@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T16:31:02Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T16:31:09Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## tent-login-replaced-death-retire
@@ -385,7 +385,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 16:31 board-write by ly:orch: changed T6 viewcli-halt-seed-config-set: released, status draft → none
 - 12-14 16:31 board-write by ly:orch: changed T6 viewcli-halt-seed-config-set: depends_on
 - 12-14 16:31 board-write by ly:triage: changed T6 viewcli-halt-seed-config-set: handle B2 → T6, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: note viewcli-halt-seed-config-set is a group of one, so it becomes a draft darn task with profile light
-- 12-14 16:31 board-write by ly:orch: created B2 viewcli-halt-seed-config-set (note)
 
 ## F1 arras-second-pl-cae873-decisions
 
@@ -503,7 +502,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 16:31 board-write by ly:orch: changed T5 dev-lym-static-farm: released, status draft → none
 - 12-14 16:31 board-write by ly:orch: changed T5 dev-lym-static-farm: depends_on
 - 12-14 16:31 board-write by ly:triage: changed T5 dev-lym-static-farm: handle B1 → T5, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage of B1: a single bug note in tools/deploy, made a draft darn task with profile light
-- 12-14 16:31 board-write by ly:orch: created B1 dev-lym-static-farm (note)
 
 ## tenting-na-without-landlock
 
@@ -635,6 +633,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-15 16:31 board-write by operator: changed T11 tent-login-replaced-death-retire: depends_on; removed T1 tent-login-outside-session
 - 12-15 16:24 settle by ly:AUTONOMY: mailed ly:orch the intake item with its info instruction, because the info verdict of the item's row
 - 12-15 16:15 board-write by operator: changed T11 tent-login-replaced-death-retire: depends_on; removed T4 orch-reserve-by-time-left
 - 12-15 15:52 settle by ly:triage: the triage agent settled its line: tasks made: `tent-login-replaced-death-retire` (`tent-login-replaced-death-retire`); notes skipped: none; notes waiting: none; notes gone: none, because E2 was a lone enhancement note with no dependencies, so it became one draft darn task with profile light.
