@@ -3,6 +3,15 @@
 The important events of the 24 hours up to 2026-12-15T09:11:15Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
+## viewcli-halt-seed-config-set
+
+- 12-15 09:11 settle by ly:AUTONOMY: started an answerer for question #8264 from ly:viewcli-halt-seed-config-set:darn, because the answerer-start row gives lym the start at the run's level
+- 12-15 09:09 run-start by ly:DOBBY: started the run's first pass
+- 12-14 16:31 board-write by ly:orch: changed T6 viewcli-halt-seed-config-set: released, status draft → none
+- 12-14 16:31 board-write by ly:orch: changed T6 viewcli-halt-seed-config-set: depends_on
+- 12-14 16:31 board-write by ly:triage: changed T6 viewcli-halt-seed-config-set: handle B2 → T6, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: note viewcli-halt-seed-config-set is a group of one, so it becomes a draft darn task with profile light
+- 12-14 16:31 board-write by ly:orch: created B2 viewcli-halt-seed-config-set (note)
+
 ## F1 arras-second-pl-cae873-decisions
 
 - 12-15 09:11 board-write by ly:orch: removed F1 arras-second-pl-cae873-decisions
@@ -99,14 +108,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 09:09 run-start by ly:DOBBY: started the run's first pass
 - 12-15 07:15 board-write by ly:orch: changed T9 hub-view-panel-fixes: released, status draft → none
 - 12-15 07:15 board-write by ly:orch: created T9 hub-view-panel-fixes (task); merged B1 hub-view-gate-list-too-long into hub-view-panel-fixes; merged B2 hub-view-farm-unpaired-per-hub into hub-view-panel-fixes; merged B3 hub-view-idle-orch-as-ask into hub-view-panel-fixes; merged B4 hub-view-farm-down-listener-idle into hub-view-panel-fixes
-
-## viewcli-halt-seed-config-set
-
-- 12-15 09:09 run-start by ly:DOBBY: started the run's first pass
-- 12-14 16:31 board-write by ly:orch: changed T6 viewcli-halt-seed-config-set: released, status draft → none
-- 12-14 16:31 board-write by ly:orch: changed T6 viewcli-halt-seed-config-set: depends_on
-- 12-14 16:31 board-write by ly:triage: changed T6 viewcli-halt-seed-config-set: handle B2 → T6, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: note viewcli-halt-seed-config-set is a group of one, so it becomes a draft darn task with profile light
-- 12-14 16:31 board-write by ly:orch: created B2 viewcli-halt-seed-config-set (note)
 
 ## arras-second-plan-review-worth
 
