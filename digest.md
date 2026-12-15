@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T17:34:31Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T17:34:34Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T14 orch-refused-defer-silent
+## orch-refused-defer-silent
 
+- 12-15 17:34 landing by ly:DOBBY: orch-refused-defer-silent: landed as cad19876175c
 - 12-15 17:34 board-write by operator: removed T14 orch-refused-defer-silent
 - 12-15 17:07 run-start by ly:DOBBY: started the run's first pass
 - 12-15 16:35 board-write by ly:orch: changed T14 orch-refused-defer-silent: released, status draft → none
