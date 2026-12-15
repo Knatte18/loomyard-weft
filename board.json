@@ -463,6 +463,24 @@
       "revised": "2026-12-15T16:33:28Z",
       "released": "2026-12-15T16:33:45Z",
       "profile": "light"
+    },
+    {
+      "id": 2882,
+      "handle": "B1",
+      "slug": "orch-refused-defer-silent",
+      "title": "A defer reply to a hard orch cycle is dropped without telling the orch",
+      "kind": "note",
+      "labels": [
+        "bug"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "The orch believes a hard cycle is deferred until it times out",
+      "body": "From the related part of issue #464.\n\nA `defer` reply to a hard or requested cycle is ignored by the orch watcher (`readReplies` in `internal/orchengine/watcher.go`), which only logs it.\n`lym creel post --reply \u003cid\u003e defer` still answers `ok: true`, since the post confirms delivery alone and the watcher reads the reply later.\nThe orch so believes the cycle is deferred until the handoff times out.\n\nOpen question: how to tell the orch. A mail from the watcher during the note phase starts another turn, which the note gate and the following `/clear` or `/compact` must allow for.",
+      "created": "2026-12-15T16:35:01Z",
+      "revised": "2026-12-15T16:35:01Z",
+      "filed_by": "orch-watcher-stale-thresholds"
     }
   ],
   "prime_owner": "neve",
