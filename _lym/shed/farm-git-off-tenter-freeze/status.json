@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-12-15T07:17:22Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/farm-git-off-tenter-freeze/_lym/landing/summary.md",
+      "at": "2026-12-15T07:30:15Z",
+      "started_at": "2026-12-15T07:17:22Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-15T07:26:10.395365677Z",
+          "end": "2026-12-15T07:26:10.412696472Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-15T07:26:10.487056487Z",
+          "end": "2026-12-15T07:30:13.287799481Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-15T07:30:13.335036845Z",
+          "end": "2026-12-15T07:30:14.68035153Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-15T07:30:14.72936067Z",
+          "end": "2026-12-15T07:30:14.88557044Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-15T07:30:14.93623677Z",
+          "end": "2026-12-15T07:30:14.936415274Z"
+        }
+      ]
     }
   ],
   "product": {

@@ -1,0 +1,16 @@
+[
+  {
+    "strandGuid": "793a2d244bee3d5dfbe2f0a02a3f86c4",
+    "sessionId": "c5915155-0da6-42ba-bc79-1bcc213faa80",
+    "engine": "claude",
+    "spawnedAt": "2026-12-15T07:26:47Z",
+    "shuttleRunDir": "/home/knatte/Code/loomyard-LYMHUB/farm-git-off-tenter-freeze/.lym/shuttle/4f8c55d503b284f7c569c8d4c46bafc0",
+    "eventsPath": "/home/knatte/Code/loomyard-LYMHUB/farm-git-off-tenter-freeze/.lym/shuttle/4f8c55d503b284f7c569c8d4c46bafc0/events.jsonl",
+    "eventsOffset": 2236,
+    "reportPath": "/home/knatte/Code/loomyard-LYMHUB/farm-git-off-tenter-freeze/_lym/kept/gatefix/Darn-Write-5-0/verify/report-1.md",
+    "replyPath": "/home/knatte/Code/loomyard-LYMHUB/farm-git-off-tenter-freeze/_lym/kept/gatefix/Darn-Write-5-0/verify/reply-1.md",
+    "status": "done",
+    "endedAt": "2026-12-15T07:29:18Z",
+    "verdict": "passed"
+  }
+]
