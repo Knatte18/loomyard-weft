@@ -1,0 +1,11 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "1200fb71c20e9fd57996ee90f797f9438fda6c60",
+  "added_decisions": [
+    {
+      "title": "Sketch parts crossing a trust or process boundary keep solid",
+      "digest": "86416a710f4cc8d700a364f3c9efe58e1e0ebd296b5b76b65a370dbff332dd80"
+    }
+  ]
+}
