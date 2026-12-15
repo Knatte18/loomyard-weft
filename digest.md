@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T15:37:26Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T15:46:32Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E2 orch-reserve-by-time-left
+
+- 12-15 15:46 board-write by ly:orch: created E2 orch-reserve-by-time-left (note)
 
 ## area-trial-lyt
 
@@ -610,26 +614,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 15:49 landing by ly:DOBBY: cmd-lym-tier1-memory: landed as 139d6325b6fa
 - 12-14 15:49 board-write by operator: removed T19 cmd-lym-tier1-memory
 
-## kwinplace-untiled-window-covers
-
-- 12-14 15:45 landing by ly:DOBBY: kwinplace-untiled-window-covers: landed as 0a6c3f1b0472
-
-## user-note-only-when-actionable
-
-- 12-14 15:45 landing by ly:DOBBY: user-note-only-when-actionable: landed as e120d14ac017
-
-## review-misses-later-ruling
-
-- 12-14 15:44 landing by ly:DOBBY: review-misses-later-ruling: landed as 59fcc9cf1fd9
-
-## hub-view-frame
-
-- 12-14 15:44 landing by ly:DOBBY: hub-view-frame: landed as 0cfa0a248ba2
-
-## followup-slug-over-limit
-
-- 12-14 15:43 landing by ly:DOBBY: followup-slug-over-limit: landed as 900d6e4966d4
-
 ## Events with no entry
 
 - 12-15 15:36 board-write by operator: changed T2 creel-inject-external-no-stamp: depends_on; changed T5 darn-live-session-read-dead: depends_on; created P1 peer-machines (project); created T6 peer-link-core (task); created T7 peer-own-user-runner (task); created T8 peer-ssh-entry-link (task); created T9 peer-placement-keep-off (task); created T10 peer-watch-release-docs (task)
@@ -711,6 +695,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 15:54 board-write by operator: changed T10 farm-release-swap: depends_on; changed T2 lym-farm-serve: depends_on; removed T5 release-sign-install
 - 12-14 15:51 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-14 15:46 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
-- 12-14 15:46 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
-- 12-14 15:43 board-write by operator: removed T15 followup-slug-over-limit; removed T6 kwinplace-untiled-window-covers; removed T4 user-note-only-when-actionable
 
