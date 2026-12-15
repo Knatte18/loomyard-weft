@@ -49,8 +49,8 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **A card gate tests a package the card deletes and fails on directory not found** | [`card-gate-deleted-package`](design-card-gate-deleted-package.md) | darn · light | starting · Worktree-Create | neve |  | 0m<br>0m | webster, gate |
-| T18 | **Hub view Board and Cost layouts, retiring the board server** | [`hub-view-board-cost`](design-hub-view-board-cost.md)<br>[Sketch](decision-hub-view-board-cost.md) | arras · light | Weave · Weaver | neve | `B [2]` | 18h<br>18h | board, report, process, config, docs, pattern |
+| T2 | **A card gate tests a package the card deletes and fails on directory not found** | [`card-gate-deleted-package`](design-card-gate-deleted-package.md) | darn · light | Darn-Write | neve | `B [2]` | 1m<br>0m | webster, gate |
+| T18 | **Hub view Board and Cost layouts, retiring the board server** | [`hub-view-board-cost`](design-hub-view-board-cost.md)<br>[Sketch](decision-hub-view-board-cost.md) | arras · light | halted · Weave · Weaver | neve | `B [2]` | 18h<br>18h | board, report, process, config, docs, pattern |
 
 ### Layer A (4)
 
@@ -59,7 +59,7 @@ Owner `neve`
 | T4 | **Raddle chooses arras only when darn cannot build the part, and an arras task with a Sketch runs light**<br>• Arras with solid costs $53 a run against $7 for darn with light; raddle picks arras too readily and gives it solid by default | [`raddle-arras-only-when-needed`](design-raddle-arras-only-when-needed.md) | darn · light | T18 |  |  | 12h<br>12h | stencil, loom, board, profiles |
 | T6 | **Seed the halted run's autonomy through configengine in viewcli's test**<br>• seedHaltedRun writes beam config by hand, which PATTERN-test-stand-ins forbids | [`viewcli-halt-seed-config-set`](design-viewcli-halt-seed-config-set.md) | darn · light | T18 |  |  | 15h<br>15h | config |
 | T7 | **Board writes leave renders uncommitted in Bolt until the pusher runs, and a landing then refuses** | [`board-render-commits-at-write`](design-board-render-commits-at-write.md) | darn · light | T18 |  |  | 1h<br>1h | board, fabric |
-| T9 | **Hub view: gate list, farm pairing and state, and idle-orch inbox fixes** | [`hub-view-panel-fixes`](design-hub-view-panel-fixes.md) | darn · light | T18 |  |  | 1h<br>57m | farm, gate, shuttle |
+| T9 | **Hub view: gate list, farm pairing and state, and idle-orch inbox fixes** | [`hub-view-panel-fixes`](design-hub-view-panel-fixes.md) | darn · light | T18 |  |  | 1h<br>58m | farm, gate, shuttle |
 
 ### Layer B (2)
 
