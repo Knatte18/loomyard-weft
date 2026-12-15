@@ -1,0 +1,17 @@
+{
+  "slug": "orch-watcher-stale-thresholds",
+  "handle": "T4",
+  "title": "Orch watcher keeps the old context thresholds after lym config orch changes them",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "aceed60344a1f933294a625e0f8690614c11a8ba",
+  "landing_time": "2026-12-15T17:07:30Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
