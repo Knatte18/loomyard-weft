@@ -43,7 +43,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **Let approved lym machines trade work, the gate farm among it**<br>• Every machine lym runs on can serve as a peer farm for machines it has approved, within limits it sets | [`lym-peer-mesh`](design-lym-peer-mesh.md)<br>[Sketch](decision-lym-peer-mesh.md) | raddle | starting · Open-Window | neve |  | 1d<br>0m | farm, creel |
+| T4 | **Let approved lym machines trade work, the gate farm among it**<br>• Every machine lym runs on can serve as a peer farm for machines it has approved, within limits it sets | [`lym-peer-mesh`](design-lym-peer-mesh.md)<br>[Sketch](decision-lym-peer-mesh.md) | raddle | starting · Seed-IDE | neve |  | 1d<br>0m | farm, creel |
 | T11 | **Tent: drop the Bolt git write grants once every records write goes through the broker** | [`tent-drop-bolt-git-grants`](design-tent-drop-bolt-git-grants.md) | darn · light | landing · Finalize | neve | `B [2]` | 8h<br>8h | fabric |
 
 ### Layer A (2)
@@ -64,5 +64,5 @@ Owner `neve`
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | E1 | L | `parked` **Run any seat on Codex in place of Claude**<br>• **Parked**: Codex is disabled; not now (operator, 2026-12-11)<br>• general Codex support: close or record each gap where a seat refuses or falls short on Codex | [`codex-engine-parity`](design-codex-engine-parity.md) |  |  | 9d<br>6h | codex, shuttle |
-| E2 |  | **Move the tenter dependency from a main-commit pseudo-version to the v0.8.0 tag**<br>• tent-drop-bolt-git-grants pins tenter to commit 37bce16 by pseudo-version; once tenter tags v0.8.0, go.mod moves to the tag. | [`tenter-pin-v080-tag`](design-tenter-pin-v080-tag.md) | T11 |  | 19m<br>19m | fabric |
+| E2 |  | **Move the tenter dependency from a main-commit pseudo-version to the v0.8.0 tag**<br>• tent-drop-bolt-git-grants pins tenter to commit 37bce16 by pseudo-version; once tenter tags v0.8.0, go.mod moves to the tag. | [`tenter-pin-v080-tag`](design-tenter-pin-v080-tag.md) | T11 |  | 20m<br>20m | fabric |
 | E4 |  | **Grant loomyard tented agents its sandbox hubs** | [`loomyard-tenter-grants-lyt`](design-loomyard-tenter-grants-lyt.md) | T3 |  | 2d<br>1d | shuttle |
