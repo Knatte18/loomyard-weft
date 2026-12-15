@@ -3,8 +3,9 @@
 The important events of the 24 hours up to 2026-12-15T15:27:06Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T4 lym-peer-mesh
+## lym-peer-mesh
 
+- 12-15 15:27 run-start by ly:DOBBY: started the run's first pass
 - 12-15 15:27 board-write by ly:orch: changed T4 lym-peer-mesh: handle S1 → T4, kind note → task, recipe none → raddle, released
 - 12-15 15:26 landing by ly:DOBBY: lym-peer-mesh: the motif run landed and left its entry a Sketch, which runs only once promoted; lym board get lym-peer-mesh shows it
 - 12-15 15:26 board-write by operator: changed S1 lym-peer-mesh: handle T4 → S1, kind task → note, labels, recipe motif → none, status running · Discussion-Bouncer → none
