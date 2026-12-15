@@ -1,0 +1,16 @@
+verdict: resume
+reason: |-
+  Round 1 escalated with cause decision on one finding, F1: the board pusher keeps commitDirty ("board sync") though the entry's Idea says the pusher only pushes.
+  The board entry and the record leave that point open, so I ruled on it. The operator's line in the entry is that Bolt must never hold uncommitted renders a later write trips on.
+  The diff already makes every board write commit its renders under the write lock (board.go commitBoardFiles), and the Bolt pull commits leftovers.
+  Other writers of the Bolt checkout write files outside the board write section and call boardengine.SpawnSync to commit them: heddlecli/cli.go startSync, cmd/lym/stencilseed.go seedStencilsAt, hubreconcile/walk.go spawnBoardSync and tendercli/deps.go SyncBoardIfOwed.
+  If commitDirty were dropped, those files would stay uncommitted, which is the failure the operator's line forbids. Moving each writer under the write lock would widen the task's scope.
+  So keeping commitDirty serves the entry's goal, and the ruling leaves no fixer work.
+  The fixer already fixed F2 to F4 in round 1 (commits 05ef23b60, 5bc0c38e5, cf4b22b62). The round has no BLOCKING finding, the live gate is not red and every input could be read, so I accepted the round.
+verbs:
+  - |-
+    lym loom circling accept board-render-commits-at-write --why "Arbiter ruling F1: keep the pusher's commitDirty. Board writes now commit their own renders under the write lock and the Bolt pull commits leftovers, which meets the entry's goal; heddle, stencil seed and hub reconcile write Bolt files outside the board write section and start the pusher to commit them, so dropping commitDirty would leave exactly the uncommitted files the operator's line forbids. F2-F4 fixed in round 1; no BLOCKING finding, live gate not red."
+rulings:
+  - finding: F1
+    call: |-
+      Keep the departure: PusherSync keeps commitDirty. Every board write now commits its own renders under the write lock, so the pusher stays only the committer for Bolt writers outside the board write section (heddle, stencil seed, hub reconcile, tender), and dropping it would leave their files uncommitted.
