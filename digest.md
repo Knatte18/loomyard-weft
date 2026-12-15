@@ -712,6 +712,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-15 06:51 board-write by operator: changed T18 hub-view-board-cost: depends_on; changed T6 viewcli-halt-seed-config-set: depends_on; removed T11 hub-view-runs; removed U1 release-trust-hand-steps; removed T7 harness-cost-bench
 - 12-14 20:10 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-14 20:10 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-14 20:10 settle by ly:triage: the triage agent settled its line: tasks made: `tenter-harden-bump` (`tenter-harden-bump`); notes skipped: none; notes waiting: none; notes gone: none, because E2 was a group of one, so it is now draft darn task tenter-harden-bump (T8, profile light, project closed-area). Do not release it yet: it needs a tenter release holding 9dd6a60, the newest tag read is v0.6.0, and tenter's board lists no entry that makes the release, so the orch needs one to set depends_on on.
