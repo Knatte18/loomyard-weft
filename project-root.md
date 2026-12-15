@@ -14,7 +14,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Let lym gate farm pair find the paired farm machine without --ssh**<br>• pair without --ssh refuses although this machine has a paired farm record | [`farm-pair-finds-machine-dest`](design-farm-pair-finds-machine-dest.md) | darn · light | Drift-Recheck | neve | `B [2]` | 10m<br>10m | farm |
+| T2 | **Let lym gate farm pair find the paired farm machine without --ssh**<br>• pair without --ssh refuses although this machine has a paired farm record | [`farm-pair-finds-machine-dest`](design-farm-pair-finds-machine-dest.md) | darn · light | Describe | neve | `B [2]` | 10m<br>10m | farm |
 | T11 | **Tent: drop the Bolt git write grants once every records write goes through the broker** | [`tent-drop-bolt-git-grants`](design-tent-drop-bolt-git-grants.md) | darn · light | Darn-Write | neve | `B [2]` | 7h<br>7h | fabric |
 
 ## Layer A (1)
