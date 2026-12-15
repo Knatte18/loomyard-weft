@@ -212,6 +212,12 @@ Decision: D6 accepts the gap that OSL46 may serve no peer in own-user mode: the 
 
 Rationale: The board entry's operator decision (2026-12-15) says OSL46 can serve peers with no user added, and makes it no condition that OSL46 does serve. No run agent can read OSL46's settings from Neve. A probe that refuses safely keeps every bound of D6 true whatever those settings are, so the only cost of the gap is that OSL46 may serve no peer until its operator changes them, which the Open risks lines already state. Ruling finding F14 (osl46-userns-settings-unchecked).
 
+### Added after Discussion (parent, 2026-12-15): OSL46 user-namespace check is an accepted gap
+
+Decision: F14: accept the gap that OSL46 may serve no peer in own-user mode; keep the Open risks line. No probe of OSL46's userns settings is part of this task.
+
+Rationale: Operator, 2026-12-15 (task body, Decided section): OSL46 serving is a later decision and need not be settled now; the Open risks line already records the doubt.
+
 ## Constraints
 
 - Placement facts stay in `internal/farmcore/`, which runs no git and no I/O and is tested as table rows.
