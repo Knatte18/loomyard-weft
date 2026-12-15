@@ -1,6 +1,6 @@
 # Measure what a second Plan-Review round on arras catches and costs
 
-`arras-second-plan-review-worth` · Task · research, loom, report · landing · Finalize
+`arras-second-plan-review-worth` · Task · research, loom, report · done
 
 ## Question
 
