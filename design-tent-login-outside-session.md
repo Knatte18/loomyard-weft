@@ -1,6 +1,6 @@
 # Keep the real Claude login outside tented sessions
 
-`tent-login-outside-session` · Note · enhancement, fabric
+`tent-login-outside-session` · Task · enhancement, fabric · draft
 
 Depends on: [`tent-drop-bolt-git-grants`](design-tent-drop-bolt-git-grants.md)
 
