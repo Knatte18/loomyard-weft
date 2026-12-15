@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T10:41:59Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T10:42:06Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T1 arras-drop-parent-align
 
+- 12-15 10:42 board-write by ly:orch: changed T1 arras-drop-parent-align: released, status draft → none
 - 12-15 10:41 board-write by ly:orch: changed T1 arras-drop-parent-align: body, brief, labels, profile none → solid, recipe none → darn, title
 - 12-15 10:41 board-write by ly:orch: renamed parent-align-worth-decisions to arras-drop-parent-align
 
