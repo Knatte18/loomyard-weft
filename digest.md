@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T13:48:29Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T13:49:01Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## area-trial-lyt
 
+- 12-15 13:49 settle by ly:AUTONOMY: batched the held-turn notice #8359 of ly:area-trial-lyt:darn, because an answerer works on its question #8358
 - 12-15 13:48 settle by ly:AUTONOMY: started an answerer for question #8358 from ly:area-trial-lyt:darn, because the answerer-start row gives lym the start at the run's level
 - 12-15 12:53 settle by ly:AUTONOMY: mailed ly:orch the chase item with its orch instruction, because the orch verdict of the item's row
 - 12-15 12:11 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8342 to ly:area-trial-lyt:darn, because the orch answered the forward of the question
@@ -415,7 +416,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 15:33 board-write by ly:orch: changed T10 farm-release-swap: depends_on
 - 12-14 15:16 board-write by ly:orch: changed T10 farm-release-swap: parked
 - 12-14 15:16 board-write by ly:orch: changed T10 farm-release-swap: depends_on
-- 12-14 13:48 board-write by ly:orch: changed T10 farm-release-swap: depends_on
 
 ## hub-view-runs
 
@@ -511,7 +511,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-14 16:21 landing by ly:DOBBY: rust-gate-scope-narrowing: landed as 391b9a3e399b
 - 12-14 15:32 run-start by ly:DOBBY: started the run's first pass
-- 12-14 13:48 board-write by ly:orch: changed T8 rust-gate-scope-narrowing: depends_on
 
 ## release-sign-install
 
@@ -560,8 +559,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 14:53 settle by ly:AUTONOMY: mailed ly:orch the chase item with its orch instruction, because the orch verdict of the item's row
 - 12-14 14:43 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-14 14:43 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-14 13:48 run-start by ly:DOBBY: started the run's first pass
-- 12-14 13:48 board-write by ly:orch: changed T15 followup-slug-over-limit: depends_on
 
 ## F4 lym-peer-mesh
 
@@ -574,7 +571,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 15:22 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-14 15:21 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling on F2: keep the warning as the reroute the goal asks for; it matches the board's existing warn-not-refuse handling of steps a run's session is refused, the call detector is a text heuristic that also fires on bodies that only quote a call, and the raddle filing mails each warning line to the parent at entry scoping. F1 is closed by verification, no BLOCKING entry is open and the live gate is not red; F3-F9 were fixed in round 1.
 - 12-14 14:38 run-start by ly:DOBBY: started the run's first pass
-- 12-14 13:48 board-write by ly:orch: changed T16 scoping-whole-tree-tier2: depends_on
 
 ## U2 hostgit-policy-approve
 
@@ -606,9 +602,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 13:52 settle by ly:AUTONOMY: handed question #8069 on to ly:orch, because the answerer escalated: The asker wants a `No test seam` decision recorded with `lym loom decision add`, which is the run's parent's record to make, and neither the board entry nor the decision record grants it: the record's Scope, Decisions, Constraints and Acceptance criteria sections are empty, it has no `Added after Discussion` entry, and the run has no plan. The case is doubt, plus granting what the records do not state. For the orch: commit cf9a7794d in the run's worktree changes only `cmd/lym/csharpfixtures_integration_test.go`, adding `-maxcpucount:1` to the `dotnet build` call and `DOTNET_gcServer=0` to `runDotnet`'s environment. The asker's cause (the farm host's processor count and memory drive the excess, so no test fails on the merge base on the gate host) is its own account; I did not measure or verify it.
 - 12-14 13:52 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-14 13:52 settle by ly:AUTONOMY: started an answerer for question #8069 from ly:farm-tier1-cmd-lym-oom:darn, because the answerer-start row gives lym the start at the run's level
-- 12-14 13:48 run-start by ly:DOBBY: started the run's first pass
-- 12-14 13:48 run-start by ly:DOBBY: started the run's first pass
-- 12-14 13:48 board-write by ly:orch: changed T13 farm-tier1-cmd-lym-oom: depends_on
 
 ## creel-smoke-load-timeouts
 
@@ -642,14 +635,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## scoped-gates-miss-breaks
 
 - 12-14 14:39 landing by ly:DOBBY: scoped-gates-miss-breaks: landed as bcf4eae57157
-- 12-14 13:48 run-start by ly:DOBBY: started the run's first pass
-- 12-14 13:48 board-write by ly:orch: changed T12 scoped-gates-miss-breaks: depends_on
 
 ## farm-rust-support
 
 - 12-14 14:38 landing by ly:DOBBY: farm-rust-support: landed as 146b08b51227
-- 12-14 13:48 run-start by ly:DOBBY: started the run's first pass
-- 12-14 13:48 board-write by ly:orch: changed T6 farm-rust-support: depends_on
 
 ## tent-mail-to-own-orch
 
