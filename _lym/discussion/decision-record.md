@@ -27,3 +27,9 @@ Rationale: tenter's repository belongs to its own hub; the parity test is right 
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-2f1343 -->
+- Ruled by arbiter on 2026-12-15, on finding F1, at round 1 at Code-Bouncer of run tent-drop-bolt-git-grants: Keep the pin v0.7.1-0.20261215110401-37bce16a5b99. It is the version the orch mailed the run (creel #8404: pin tenter commit 37bce16, a later task moves to v0.8.0), so it meets the record's decision. The v0.8.0 bump belongs to tent-login-outside-session.
+<!-- /lym:ruling arbiter-r1-2f1343 -->
