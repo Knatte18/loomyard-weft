@@ -1,14 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T07:11:48Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T07:11:49Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## E2 tent-bolt-git-via-broker
-
-- 12-15 07:11 board-write by ly:orch: created E2 tent-bolt-git-via-broker (note)
 
 ## tent-records-git-via-broker
 
+- 12-15 07:11 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8229 to ly:tent-records-git-via-broker:darn, because the orch answered the forward of the question
 - 12-15 07:11 settle by ly:orch: decision add: Scope: records worktree own-branch commits only, because The narrower reading of the record: the full routing spans about 45 callers and several sessions, more than one darn run; the grants can drop only once every records write goes through the broker.
 - 12-15 07:11 settle by ly:AUTONOMY: handed question #8229 on to ly:orch, because the answerer escalated: The question asks a design choice the record leaves open, and either option changes the run's scope. The board entry's Change section and the decision record's Goal both say to route the tented session's records and board git writes through the broker, then drop the three grants and extend the tent check's write probes, as one task. The record's Scope, Decisions, Constraints and Acceptance criteria sections are empty, and the run has no plan. Neither the entry nor the record states whether to split the work into three tasks or to make it a project (arras). Narrowing this task to the records worktree's own-branch commits, or turning it into a project, widens or reshapes the run's scope, which is the orch's call.
 - 12-15 07:11 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
@@ -20,6 +17,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 18:26 board-write by ly:orch: changed T2 tent-records-git-via-broker: profile none → solid, recipe none → darn
 - 12-14 18:26 board-write by ly:orch: changed T2 tent-records-git-via-broker: handle F1 → T2, kind note → task, status none → draft
 - 12-14 12:01 board-write by ly:orch: changed F1 tent-records-git-via-broker: depends_on
+
+## E2 tent-bolt-git-via-broker
+
+- 12-15 07:11 board-write by ly:orch: created E2 tent-bolt-git-via-broker (note)
 
 ## B4 hub-view-farm-down-listener-idle
 
