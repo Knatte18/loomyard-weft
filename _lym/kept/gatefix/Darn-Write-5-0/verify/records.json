@@ -1,0 +1,16 @@
+[
+  {
+    "strandGuid": "110b706605dc5da7e5108ab87a56ccb5",
+    "sessionId": "78f32aac-d66b-4875-a5c8-2d48a38b6ed6",
+    "engine": "claude",
+    "spawnedAt": "2026-12-15T10:18:47Z",
+    "shuttleRunDir": "/home/knatte/Code/loomyard-LYMHUB/tent-bolt-git-via-broker/.lym/shuttle/9c962912cc8372836446af0fa3933210",
+    "eventsPath": "/home/knatte/Code/loomyard-LYMHUB/tent-bolt-git-via-broker/.lym/shuttle/9c962912cc8372836446af0fa3933210/events.jsonl",
+    "eventsOffset": 2220,
+    "reportPath": "/home/knatte/Code/loomyard-LYMHUB/tent-bolt-git-via-broker/_lym/kept/gatefix/Darn-Write-5-0/verify/report-1.md",
+    "replyPath": "/home/knatte/Code/loomyard-LYMHUB/tent-bolt-git-via-broker/_lym/kept/gatefix/Darn-Write-5-0/verify/reply-1.md",
+    "status": "done",
+    "endedAt": "2026-12-15T10:20:19Z",
+    "verdict": "passed"
+  }
+]
