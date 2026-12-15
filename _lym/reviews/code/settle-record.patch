@@ -1,0 +1,236 @@
+diff --git a/cmd/lym/filelength_test.go b/cmd/lym/filelength_test.go
+index 9b70bc395..db00c9a09 100644
+--- a/cmd/lym/filelength_test.go
++++ b/cmd/lym/filelength_test.go
+@@ -26,7 +26,7 @@ var fileLengthRoots = []string{"internal", "cmd"}
+ // and the entry goes once the file is at or under the cap, or the file is gone.
+ var fileLengthRatchet = map[string]int{
+ 	"internal/battencli/arm.go":               1157,
+-	"internal/battencli/wire.go":              1772,
++	"internal/battencli/wire.go":              1764,
+ 	"internal/battenshed/innerrun.go":         1273,
+ 	"internal/beamcli/dobbydeps.go":           1303,
+ 	"internal/boardcli/cli.go":                1514,
+diff --git a/docs/overview.md b/docs/overview.md
+index 749a623e6..32d900b46 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -2208,6 +2208,8 @@ User-facing modules each get one `lym <module>` namespace:
+   Each runs only when its entry gate's `batten.yaml` setting is on, and a task's `run_settings` may set that setting.
+   `Open-Window` (`batten.open_window`, on by default, command `batten.open_window_command`) opens one desktop terminal window.
+   The window opens on the task worktree through `lym reed window`.
++  A root-driven beam's own run opens none, at the row or at a resume, whatever `batten.open_window` holds;
++  `lym reed window` and `lym reed attach` still open one there.
+   The window is titled with the task's console title, `<T#> [<hub shortname>:<P#>] <slug>`, through the command's `{title}` placeholder.
+   A part the hub or board does not give is left out.
+   `Seed-IDE` (`batten.seed_ide`, on, command `batten.seed_ide_command`) runs `lym ide seed`.
+diff --git a/internal/battencli/reopen_window_test.go b/internal/battencli/reopen_window_test.go
+index 0fd1f6fc1..258d3480d 100644
+--- a/internal/battencli/reopen_window_test.go
++++ b/internal/battencli/reopen_window_test.go
+@@ -1,21 +1,95 @@
+ // reopen_window_test.go asserts when battenPreRun reopens the terminal window of a resumed run.
+ // It does so only when no client is attached, --no-reopen is not set and the window is not closed for good.
++// It also asserts that a root-driven beam's own run opens no window, at the Open-Window row or at a resume.
+ 
+ package battencli
+ 
+ import (
+ 	"context"
+ 	"errors"
++	"slices"
++	"strings"
+ 	"testing"
+ 	"time"
+ 
++	"github.com/Knatte18/loomyard/contracts/recipes"
+ 	"github.com/Knatte18/loomyard/internal/battenrecipe"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
+ 	"github.com/Knatte18/loomyard/internal/shedadapters"
++	"github.com/Knatte18/loomyard/internal/shedbuild"
+ 	"github.com/Knatte18/loomyard/internal/shedengine"
++	"github.com/Knatte18/loomyard/internal/testkit/boardkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
++// TestWire_OpensNoWindowForARootDrivenBeam pins the Open-Window row's gate and a resume's reopening over a wired run.
++// The run's worktree is absent, so a run that reads the switch from its own layers is refused naming the slug.
++// A root-driven beam's run is off before that read, so its gate does not hold and its resume runs no command.
++func TestWire_OpensNoWindowForARootDrivenBeam(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	recipe, err := shedbuild.Parse(recipes.BattenRecipe)
++	if err != nil {
++		t.Fatalf("shedbuild.Parse(BattenRecipe) = %v; want nil", err)
++	}
++	index := slices.IndexFunc(recipe.Producers, func(row shedbuild.Row) bool { return row.Name == battenrecipe.NameOpenWindow })
++	if index < 0 {
++		t.Fatalf("the batten recipe holds no %s row", battenrecipe.NameOpenWindow)
++	}
++
++	tests := []struct {
++		name            string
++		entry           string
++		wantReadsLayers bool
++	}{
++		{"RootDrivenBeam", `{"id":1,"slug":"a-slug","title":"A","kind":"project","labels":["bug"],"beam":true,"root_driven":true}`, false},
++		{"SelfDrivenBeam", `{"id":1,"slug":"a-slug","title":"A","kind":"project","labels":["bug"],"beam":true}`, true},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			c, location := wiredPrime(t)
++			boardkit.WriteBoard(t, fabriclayout.BoardDir(location.HubPath), tt.entry)
++			c.clientAttached = func() (bool, error) { return false, nil }
++			commands := 0
++			c.env.Command.Run = func(context.Context, string, string, string, time.Duration) (shedadapters.CommandResult, error) {
++				commands++
++				return shedadapters.CommandResult{}, nil
++			}
++			checkErr := func(call string, err error) {
++				t.Helper()
++				if tt.wantReadsLayers {
++					if err == nil || !strings.Contains(err.Error(), "a-slug") {
++						t.Errorf("%s error = %v; want the absent-worktree refusal naming the slug", call, err)
++					}
++				} else if err != nil {
++					t.Errorf("%s error = %v; want nil", call, err)
++				}
++			}
++
++			gate, err := shedbuild.RowEntryGate(recipe.Producers[index], c.env)
++			if err != nil {
++				t.Fatalf("RowEntryGate(%s) = %v; want nil", battenrecipe.NameOpenWindow, err)
++			}
++			holds, _, err := gate()
++			checkErr("Open-Window gate", err)
++			if holds {
++				t.Error("Open-Window gate holds; want it not to hold")
++			}
++
++			checkErr("reopenWindow()", c.reopenWindow(context.Background(), shedengine.Status{
++				CurrentProducer: battenrecipe.NameRunShed,
++				State:           shedengine.StateRunning,
++				History:         []shedengine.HistoryEntry{{Producer: battenrecipe.NameOpenWindow, Outcome: shedengine.Done}},
++			}))
++			if commands != 0 {
++				t.Errorf("reopenWindow() ran %d commands; want 0", commands)
++			}
++		})
++	}
++}
++
+ // TestBattenPreRun_ReopensTheWindowWithNoClientAttached runs the pre-run over a fake receiver.
+ // Its command runner records each command.
+ // The test covers every status, client answer and setting that decides whether the Open-Window command runs.
+diff --git a/internal/battencli/window.go b/internal/battencli/window.go
+index 1326f3697..84bda451f 100644
+--- a/internal/battencli/window.go
++++ b/internal/battencli/window.go
+@@ -1,5 +1,6 @@
+ // window.go reopens the terminal window of a resumed run, and holds the predicates that decide whether it may:
+ // the run is past Open-Window, and its window is not closed for good at Close-Window or a later row.
++// It also holds the rows' setting lookup, which turns the window off for a root-driven beam.
+ 
+ package battencli
+ 
+@@ -9,7 +10,11 @@ import (
+ 	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/battenrecipe"
++	"github.com/Knatte18/loomyard/internal/configreg"
++	"github.com/Knatte18/loomyard/internal/fabricengine"
++	"github.com/Knatte18/loomyard/internal/hubgeom"
+ 	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/shedadapters"
+ 	"github.com/Knatte18/loomyard/internal/shedengine"
+ )
+@@ -17,6 +22,34 @@ import (
+ // openWindowTimeout is the time the reopened Open-Window command may run, the default of any Command row.
+ const openWindowTimeout = 30 * time.Second
+ 
++// openWindowKey is the batten.yaml key that switches a run's terminal window on.
++const openWindowKey = "open_window"
++
++// rowSettings returns the setting lookup of the rows of slug's run, over the hub of prime.
++// Each setting is read when its row is reached, over the task worktree locateTask finds then,
++// so a task's run_settings in that worktree's local layer switch a row for that task alone.
++// batten.open_window reads as false for a root-driven beam, whatever its layers hold:
++// such a beam has no orch or dobby of its own, so nobody works in its session.
++// The board is read at each lookup, so a beam made self-driven since the run started reads its layers again.
++func rowSettings(prime *lymcwd.Location, slug string, locateTask func() (*lymcwd.Location, error)) func(module, key string) (any, error) {
++	return func(module, key string) (any, error) {
++		if module == "batten" && key == openWindowKey {
++			rootDriven, err := hubgeom.RootDriven(prime, slug)
++			if err != nil {
++				return nil, err
++			}
++			if rootDriven {
++				return false, nil
++			}
++		}
++		taskLocation, err := locateTask()
++		if err != nil {
++			return nil, err
++		}
++		return configreg.SettingLookup(fabricengine.ConfigDirs(taskLocation))(module, key)
++	}
++}
++
+ // reopenWindow runs the Open-Window row's command once for a resumed run past the row.
+ // It does so only when no client is attached to the task worktree's reed session:
+ // the window the first run opened is gone with that client.
+@@ -46,7 +79,7 @@ func (c *battenCLI) reopenWindow(ctx context.Context, status shedengine.Status)
+ 	if err != nil || closed {
+ 		return err
+ 	}
+-	enabled, err := c.battenSwitch("open_window")
++	enabled, err := c.battenSwitch(openWindowKey)
+ 	if err != nil || !enabled {
+ 		return err
+ 	}
+diff --git a/internal/battencli/wire.go b/internal/battencli/wire.go
+index 107c86893..e66dc9a2e 100644
+--- a/internal/battencli/wire.go
++++ b/internal/battencli/wire.go
+@@ -1622,15 +1622,7 @@ func (c *battenCLI) wire(location *lymcwd.Location, slug string) error {
+ 		},
+ 	}
+ 
+-	// Each setting is read when its row is reached, over the task worktree located then,
+-	// so a task's run_settings in that worktree's local layer switch a row for that task alone.
+-	env.Setting = func(module, key string) (any, error) {
+-		taskLocation, err := locateTask()
+-		if err != nil {
+-			return nil, err
+-		}
+-		return configreg.SettingLookup(fabricengine.ConfigDirs(taskLocation))(module, key)
+-	}
++	env.Setting = rowSettings(location, slug, locateTask)
+ 	// A Command row's command is read from the template and the board default layer only.
+ 	// That is unlike `landing.deploy` and darn's verify.
+ 	env.ExecutableSetting = configreg.SettingLookup(configengine.Dirs{Board: fabricengine.ConfigDirs(location).Board})
+diff --git a/internal/battenshed/doc.go b/internal/battenshed/doc.go
+index 950ef3b82..5f234fd37 100644
+--- a/internal/battenshed/doc.go
++++ b/internal/battenshed/doc.go
+@@ -38,6 +38,7 @@
+ // Each runs only when its setting (batten.open_window, batten.seed_ide, batten.open_ide) is on, and is Done either way;
+ // a failed command only warns.
+ // The settings are read from the pair's own config stack, so a task's run_settings sets them per task.
++// batten.open_window reads as off for a root-driven beam's own run, since nobody works in that beam's session.
+ // Close-Window is a Command row too, between Run-Shed and Land, run only when batten.close_window is on.
+ // Its default command, `lym reed detach`, detaches every client of the task worktree's reed session,
+ // so the task's window closes once the task's own run is done, while Land still runs.
+diff --git a/internal/battenshed/template.yaml b/internal/battenshed/template.yaml
+index 0efb6b44b..a584d33f3 100644
+--- a/internal/battenshed/template.yaml
++++ b/internal/battenshed/template.yaml
+@@ -1,4 +1,4 @@
+-open_window: true  # the Open-Window row's entry gate: the row runs batten.open_window_command when this is on
++open_window: true  # the Open-Window row's entry gate: the row runs batten.open_window_command when this is on; a root-driven beam's own run opens no window whatever this holds
+ open_window_command: "{lym} reed window {task_dir} --title {title}"  # the Open-Window row's command, opening a terminal window attached to the task worktree's reed session; placeholders {lym}, {slug}, {task_dir} and {title}, the task's console title such as `T7 [ly:P3] <slug>`; change it with `lym config batten --layer default --set open_window_command=<value>` from the prime
+ seed_ide: true  # the Seed-IDE row's entry gate: the row runs batten.seed_ide_command when this is on
+ seed_ide_command: "{lym} ide seed {slug}"  # the Seed-IDE row's command, writing the task worktree's VS Code title, colours and .vscode/ config and the user's key bindings; placeholders {lym}, {slug}, {task_dir} and {title}; change it with `lym config batten --layer default --set seed_ide_command=<value>` from the prime
