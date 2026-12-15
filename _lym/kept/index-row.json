@@ -1,0 +1,16 @@
+{
+  "slug": "tent-login-refresh-kills-start",
+  "handle": "T1",
+  "title": "Tent: a Claude token refresh outside the tent ends every tented agent on that account",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "2fc0433bbe9d51cddb23cbe09e90442b6cb1720f",
+  "landing_time": "2026-12-15T09:42:41Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
