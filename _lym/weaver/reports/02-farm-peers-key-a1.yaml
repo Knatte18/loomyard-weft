@@ -1,0 +1,24 @@
+status: OK
+head_sha: 42f3193db9416dab99e42c2b489865d10058dc1a
+journal: |
+  New package internal/peercli (doc.go, cli.go, verbs.go, list.go) holds the lym peer subtree over a deps value.
+  Deps fields: dirs, machine, farmUser, inTent, strandName and hubFarm; hubFarm returns a hubFarm with Peers and SSH.
+  gateslot gained FarmPeersKey, FarmPeersKeyName and FarmSSHKeyName; Config.Farm.Peers holds gate.farm.peers.
+  A new CLI module also needs its name in root.Long in cmd/lym/main.go and an entry in excludedModules in cmd/lym/sandbox_coverage_test.go.
+  The card gate's lint comments step wants one sentence per comment line.
+  peercli matches gate.farm.ssh to a peer lexically through destinationParts, with port 22 as the default.
+reads:
+  - path: internal/gateslot/config.go
+    lines: 108-160
+    holds: "FarmConfig and farmFile, where a farm key is declared."
+  - path: internal/gateslot/config.go
+    lines: 505-545
+    holds: "the farm key checks in LoadConfig and the Config build."
+  - path: internal/gateslot/keynames.go
+    holds: "the gate.yaml key constants and the key-name helpers."
+  - path: internal/machinecli/cli.go
+    lines: 186-210
+    holds: "the cobra group, audience annotation and ShouldAbort pattern a CLI module follows."
+  - path: cmd/lym/main.go
+    lines: 300-345
+    holds: "root.AddCommand list where a module is mounted."

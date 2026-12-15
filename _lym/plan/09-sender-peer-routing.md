@@ -49,7 +49,7 @@
 - `internal/peerengine#ReadRecord`
 - `internal/peerengine#UserDirs`
 - `internal/peerengine#Dirs.RecordPath`
-- `plan:internal/gateslot#FarmPeersKey`
+- `internal/gateslot#FarmPeersKey`
 - `internal/fabricengine#HubOriginURL`
 - `internal/gatecli#callEnv`
 

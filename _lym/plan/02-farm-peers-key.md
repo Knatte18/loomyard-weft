@@ -1,7 +1,7 @@
 # Card 2 — farm-peers-key
 
 **Create:**
-- `plan:internal/gateslot#FarmPeersKey` -> `const FarmPeersKey = "farm.peers"`
+- `internal/gateslot#FarmPeersKey`
 
 **Edit:**
 - `internal/gateslot#FarmConfig`

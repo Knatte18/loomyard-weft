@@ -2,9 +2,9 @@
 
 **Create:**
 - `internal/peercli/doc.go`
-- `plan:internal/peercli#Command` -> `func Command() *cobra.Command`
-- `plan:internal/peercli#deps` -> `type deps struct`
-- `plan:internal/peercli#TestPeerVerbs` -> `func TestPeerVerbs(t *testing.T)`
+- `internal/peercli#Command`
+- `internal/peercli#deps`
+- `internal/peercli#TestPeerVerbs`
 
 **Extends:**
 - `cmd/lym#newRoot`
@@ -18,7 +18,7 @@
 - `internal/peerengine#SetServing`
 - `internal/peerengine#ReadRecord`
 - `internal/peerengine#UserDirs`
-- `plan:internal/gateslot#FarmPeersKey`
+- `internal/gateslot#FarmPeersKey`
 - `internal/gateslot#LoadConfig`
 
 **After:**
