@@ -1,0 +1,24 @@
+{
+  "verdict": "resume",
+  "reason": "The stop's cause is two decision findings, F3 and F6, in round 1, below the hard cap.\nThe board entry and the decision record settle neither, so both are ruled here, and both rulings accept a gap and leave no fixer work.\nThe round holds no open BLOCKING finding: the verifier closed F1, and the `vet-issue` row stands in internal/stopclass/actions.go.\nThe escalation brief reads `live_red: false` and `unreadable: false`.\nThe fixer reports F2, F4, F5, F7, F8 and F9 fixed. I read the non-test code changes for F1, F4, F5, F7 and F9 and they match that report; no second review round has judged them.\nThe accept verb took the accept.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling accept intake-outsider-before-board --why \"Arbiter rulings: F3 accept the gap, the operator's vetting covers the issue as the import reads it, as the change description states; F6 accept the gap, entries an older build marked outsider_text keep the mark, since the board entry changes intake of new issues. Neither leaves fixer work; F1, the one BLOCKING finding, is verified fixed and no gate is red.\""
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/intake-outsider-before-board/_lym/shed/intake-outsider-before-board/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/intake-outsider-before-board/_lym/shed/intake-outsider-before-board/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step intake-outsider-before-board --until-stop --arbiter-attempt 1",
+  "rulings": [
+    {
+      "finding": "F3",
+      "call": "Accept the gap: a vetted import carries the issue as its own fresh read finds it, a comment added after the operator's reading included, as the change description says; a comment count would still miss an edited body or comment, and would bind nothing when the orch, not the operator, supplies it."
+    },
+    {
+      "finding": "F6",
+      "call": "Accept the gap for older entries: the board entry asks to stop outsider issues at intake, so an entry an older build marked `outsider_text` keeps its mark and triage still skips it, as the change description says; the live board file holds one such entry now, a task in landing and no note."
+    }
+  ]
+}
