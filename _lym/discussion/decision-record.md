@@ -57,6 +57,12 @@ Decision: PATTERN-test-stand-ins drops '; a rebuilt one stays marked; no note as
 
 Rationale: PATTERN.md's headroom refuses the record's fixed PATTERN-hub-view line by 99 bytes; these cuts free 102 bytes and lose no rule.
 
+### Added after Discussion (parent, 2026-12-15): PATTERN-test-isolation names lymbin alone
+
+Decision: PATTERN-test-isolation's text becomes the line below; StartFarm and StartUnprivilegedFarm stay named in its background file.
+
+Rationale: Second half of the 102 bytes the headroom needs.
+
 ## Constraints
 
 - PATTERN-cwd-resolution, PATTERN-sole-parsers, PATTERN-owner-machine and PATTERN-github-auth bind D3 and D11 as those decisions say.
@@ -102,3 +108,4 @@ Rationale: PATTERN.md's headroom refuses the record's fixed PATTERN-hub-view lin
 
 - `PATTERN-hub-view` — adds: Serving a browser page: only `lym view`'s one machine-wide loopback server, cookie token, own-origin CSP; its actions run lym verbs as children from its action table, board writes in process. (test)
 - `PATTERN-test-stand-ins` — changes: A stand-in: never for a repository module's state, records, config or output; drive that module or move the test there. Outside: below the one module reaching it, one per boundary, only recordings, held by a contract test. — added after Discussion (parent, 2026-12-15)
+- `PATTERN-test-isolation` — changes: Testing package: hermetic git and `tmuxkit.Main`; shared support in one `internal/testkit/<kit>/`; a read-only or unreadable directory via `permkit.Chmod`; hub fixtures via `hubforge`; a farm server started only through `lymbin`. (test) — added after Discussion (parent, 2026-12-15)
