@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## prreview-fixture-own-branch
 
+- 12-15 11:33 settle by ly:AUTONOMY: handed question #8322 on to ly:orch, because the answerer escalated: The records do not answer either point, and the answer would widen the run's scope. The entry's Idea says to point the test at a PR whose branch no lym run owns (such as `fixture/prreview`) and to say in the test how to restore it. It does not say who creates the branch and the PR on Knatte18/lym-test, or that the writer may do so with gh. That is an outward-facing GitHub write. The decision record's Scope, Decisions and Constraints sections are empty, so nothing grants it. The run has no plan. The question also asks for a `lym loom decision add` titled 'No bug fixed'. An answerer records no decisions, and the records do not state that decision. The orch decides who creates the fixture branch and PR, and whether to record the 'No bug fixed' decision.
 - 12-15 11:33 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-15 11:33 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-15 11:33 settle by ly:AUTONOMY: started an answerer for question #8322 from ly:prreview-fixture-own-branch:darn, because the answerer-start row gives lym the start at the run's level
