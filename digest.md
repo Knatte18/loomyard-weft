@@ -3,8 +3,9 @@
 The important events of the 24 hours up to 2026-12-15T08:56:22Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## hub-view-board-cost
+## T18 hub-view-board-cost
 
+- 12-15 08:56 board-write by operator: replaced the decision record of T18 hub-view-board-cost
 - 12-15 08:56 settle by arbiter: decision add: PATTERN-research-preamble drops its list of preamble fields, because The background file's Rule section lists the preamble's fields (date, commit, by, status and outcome, and no other), so the overview loses no rule; the cut frees 40 bytes, bringing the four cuts to 173.
 - 12-15 08:56 board-write by operator: replaced the decision record of T18 hub-view-board-cost
 - 12-15 08:56 settle by arbiter: decision add: PATTERN-test-speed drops its pointer to the markers, because The clause only points at the background file, whose marker rules stand there unchanged and which the entry links anyway; the cut frees 28 bytes.
