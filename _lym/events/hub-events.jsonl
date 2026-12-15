@@ -7691,3 +7691,4 @@
 {"time":"2026-12-15T16:30:19.288322652Z","id":"d30eb87d6b1fe1f6","machine":"neve","actor":"ly:DOBBY","slug":"tent-login-replaced-death-retire","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-15T16:31:02.506342419Z","id":"df14a33c06abaf50","machine":"neve","actor":"ly:DOBBY","slug":"tent-login-replaced-death-retire","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-15T16:31:09.033380396Z","id":"12892b565fbeb64b","machine":"neve","actor":"operator","kind":"board-write","what":"changed T11 tent-login-replaced-death-retire: depends_on; removed T1 tent-login-outside-session","why":""}
+{"time":"2026-12-15T16:31:22.533125413Z","id":"b6a4583ba382963a","machine":"neve","actor":"ly:DOBBY","slug":"tent-login-outside-session","kind":"landing","what":"tent-login-outside-session: landed as 69ac601cd315","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
