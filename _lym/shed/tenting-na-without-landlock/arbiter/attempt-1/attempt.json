@@ -1,0 +1,20 @@
+{
+  "number": 1,
+  "stop_key": {
+    "current_producer": "Code-Bouncer",
+    "history_length": 11,
+    "state": "awaiting"
+  },
+  "pause_before": "",
+  "pause_after": "",
+  "spawned_at": "2026-12-15T07:50:29.726768422+01:00",
+  "deadline": "2026-12-15T08:20:29.726768422+01:00",
+  "strand_guid": "9a0d16bdc4e0fc3477cc593abbf9a4b5",
+  "envelope_path": "/home/knatte/Code/loomyard-LYMHUB/tenting-na-without-landlock/_lym/shed/tenting-na-without-landlock/drive-reports/drive-envelope-20261215-075029-c4e2.json",
+  "report_path": "/home/knatte/Code/loomyard-LYMHUB/tenting-na-without-landlock/_lym/shed/tenting-na-without-landlock/drive-reports/drive-report-20261215-075029-4d32.md",
+  "snapshot": {
+    "head": "54a56119b2e8c829a53e972f8e3b1bbd9afcb3ae",
+    "branch": "tenting-na-without-landlock",
+    "dirty": {}
+  }
+}

@@ -195,7 +195,11 @@
       "outcome": "awaiting",
       "output": "/home/knatte/Code/loomyard-LYMHUB/tenting-na-without-landlock/_lym/reviews/code/round-1-bouncer-ledger.md",
       "at": "2026-12-15T06:50:29Z",
-      "started_at": "2026-12-15T06:50:08Z"
+      "started_at": "2026-12-15T06:50:08Z",
+      "class": "review-escalation",
+      "settle": "orch",
+      "halts_at_row": 1,
+      "halt": "Code-Bouncer/20261215T065029.539865190Z-1"
     }
   ],
   "product": {
