@@ -1,38 +1,37 @@
-# Open no console window for a root-driven beam's own worktree
+# Open no console window for a root-driven beam's own run
 
 A root-driven beam has no orch or dobby of its own, so nobody works in its reed session.
-Its batten run opened a desktop terminal window there all the same.
-The `Open-Window` row opened one when the run started,
-and each resume of the run opened another whenever no terminal was attached, which is the case after the window is closed by hand.
+Its run still reached the `Open-Window` row, and a resumed run reopened the window, so console windows kept appearing and were closed by hand.
 
-A root-driven beam's own run now opens no window, at the row or at a resume.
-`lym reed window` and `lym reed attach` still open one there on request.
+`batten.open_window` now reads as `false` for a root-driven beam's own run, whatever its config layers hold.
+The row's entry gate does not hold, and the reopening of a resumed run runs no command.
+`lym reed window` and `lym reed attach` still open a window on that worktree when the operator asks.
 
-## What changes
+Closes #462
 
-- `batten.open_window` reads as false for the run of a beam the board marks root-driven.
-  The lookup is `rowSettings` in `internal/battencli/window.go`, which replaces the closure `wire` held.
-  The row's entry gate and the resume's `reopenWindow` both read the switch through it, so one check covers both.
-- The package doc of `internal/battenshed`, the comment of the key in its `template.yaml` and `docs/overview.md` state the exception.
-- `internal/battencli/wire.go` shrinks, so its entry in the file-length ratchet is lowered to the new count.
+## Design
 
-`TestWire_OpensNoWindowForARootDrivenBeam` covers the gate and the resume.
-Its self-driven case pins that such a beam still reads its own layers.
+- The setting lookup the rows read through moves from `wire` into `rowSettings` in `internal/battencli/window.go`.
+  It answers `false` for `batten.open_window` when `hubgeom.RootDriven` holds for the slug, and reads the task worktree's layers otherwise.
+  Every other setting reads as before.
+- The override sits in the lookup, not in the row, so both consumers of the switch agree: the `Open-Window` entry gate and `reopenWindow`.
+- The board is read at each lookup, so a beam made self-driven after the run started reads its layers again.
+- The root-driven check runs before the worktree is located, so a root-driven beam's run needs no task worktree to resolve the switch.
+- `internal/battenshed/template.yaml`, `internal/battenshed/doc.go` and `docs/overview.md` state the exception.
+- The `wire.go` entry in the file-length ratchet in `cmd/lym/filelength_test.go` drops from 1772 to 1764 lines.
 
-## Design decisions
+## Tests
 
-- **The rule is fixed, not a new setting.**
-  A `window_placement` value meaning "no window" would mix whether a window opens with where it is placed,
-  and the beam's own file would carry that value on to its tasks.
-- **It wins over a set `batten.open_window: true`.**
-  That key is on by default and shared by every run, so a value in a layer says nothing about this beam.
-- **The board is read at each lookup.**
-  A beam that becomes self-driven while its run goes on gets its window at the next resume.
-- **Tasks in the beam are unaffected.**
-  Their windows still follow their own `batten.open_window` and `beam.window_placement`.
-- `lym machine start` needed no change: it opens windows only for the worktrees it starts, and it leaves root-driven beams out.
+`TestWire_OpensNoWindowForARootDrivenBeam` in `internal/battencli/reopen_window_test.go` runs a wired run over a board entry that is root-driven and one that is not.
+It checks the `Open-Window` gate and `reopenWindow`.
+The root-driven run's gate does not hold and no command runs.
+The self-driven run reads its layers, which the absent worktree refuses by naming the slug.
+
+## To check by hand
+
+Not run: `lym beam create` of a root-driven beam with `window_placement: next`, then a task run and a resume, to see that no window opens for the beam's own worktree.
 
 ## Merge danger
 
 **Door:** two-way
-**Blast radius:** batten
+**Blast radius:** battencli
