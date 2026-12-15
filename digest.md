@@ -619,6 +619,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-15 15:47 settle by ly:triage: the triage agent settled its line: tasks made: `orch-reserve-by-time-left` (`orch-reserve-by-time-left`); notes skipped: none; notes waiting: none; notes gone: none, because E2 was a single enhancement note touching the claudeengine pacing code, so it became a draft darn task (profile light) of its own.
 - 12-15 15:47 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 - 12-15 15:46 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-15 15:36 board-write by operator: changed T2 creel-inject-external-no-stamp: depends_on; changed T5 darn-live-session-read-dead: depends_on; created P1 peer-machines (project); created T6 peer-link-core (task); created T7 peer-own-user-runner (task); created T8 peer-ssh-entry-link (task); created T9 peer-placement-keep-off (task); created T10 peer-watch-release-docs (task)
