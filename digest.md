@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T07:08:46Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T07:09:46Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## B1 hub-view-gate-list-too-long
+
+- 12-15 07:09 board-write by ly:orch: created B1 hub-view-gate-list-too-long (note)
 
 ## tent-records-git-via-broker
 
