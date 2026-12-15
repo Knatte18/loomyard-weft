@@ -1,6 +1,6 @@
 # P7 Bring tenter into lym: the agents lym spawns run confined by tenter
 
-Rendered 2026-12-15 07:11 UTC; every age below is as of then.
+Rendered 2026-12-15 07:13 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 [`closed-area`](design-closed-area.md) · Age 2w · Owner `neve`
@@ -51,17 +51,12 @@ The study `docs/research/llm-code-run-unconfined.md` maps every such path.
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
 
-## Running (1)
+## Running (2)
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T2 | **Route a tented session's records and board git writes through the broker**<br>• Close Bolt's common dir objects, refs and logs grants, the gap the code store's read-only grants leave | [`tent-records-git-via-broker`](design-tent-records-git-via-broker.md) | darn · light | Darn-Write | neve | `B [2]` | 19h<br>12h |  |
-
-## Draft (1)
-
-| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T8 | `draft` **Require tenter's harden-confinement release and keep the agent policy in parity**<br>• lym requires tenter v0.6.0; harden-confinement refuses home reads, links under write grants and moves the store lock | [`tenter-harden-bump`](design-tenter-harden-bump.md) | darn · light |  |  |  | 11h<br>11h | shuttle |
+| T8 | **Require tenter's harden-confinement release and keep the agent policy in parity**<br>• lym requires tenter v0.6.0; harden-confinement refuses home reads, links under write grants and moves the store lock | [`tenter-harden-bump`](design-tenter-harden-bump.md) | darn · light | starting · Worktree-Create | neve |  | 11h<br>11h | shuttle |
 
 ## Research (1)
 
