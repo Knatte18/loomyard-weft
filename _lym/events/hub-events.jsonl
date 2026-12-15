@@ -7687,3 +7687,4 @@
 {"time":"2026-12-15T16:29:01.504036097Z","id":"267db118d88f7d33","machine":"neve","actor":"ly:orch","handle":"T13","slug":"root-beam-no-console-window","kind":"board-write","what":"changed T13 root-beam-no-console-window: profile none → light, recipe none → darn","why":""}
 {"time":"2026-12-15T16:29:04.358540378Z","id":"8a1befc67f1a5a79","machine":"neve","actor":"ly:orch","handle":"T13","slug":"root-beam-no-console-window","kind":"board-write","what":"changed T13 root-beam-no-console-window: released, status draft → none","why":""}
 {"time":"2026-12-15T16:29:06.865570668Z","id":"4daad7d869e07952","machine":"neve","actor":"ly:DOBBY","slug":"root-beam-no-console-window","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-15T16:29:09.511747271Z","id":"0001fc9082d5f808","machine":"neve","actor":"ly:DOBBY","slug":"orch-watcher-stale-thresholds","kind":"run-start","what":"started the run's first pass","why":""}
