@@ -2,8 +2,6 @@
 
 `insert-card-validate-plan-clash` · Task · bug, loom, parsers
 
-Depends on: [`card-gate-names-deleted-package`](design-card-gate-names-deleted-package.md)
-
 Imported from [issue #467](https://github.com/Knatte18/loomyard/issues/467).
 
 `lym loom insert-card` and `lym loom remove-card` rewrite card references that `lym loom validate-plan` then refuses.
