@@ -1,0 +1,23 @@
+## Goal
+
+```markdown
+## Seen
+
+The agent policy grants a tent write access to the records store's git directories (bolt-git-objects, bolt-git-refs, bolt-git-logs) so tented `lym` verbs can commit and pull there.
+
+## Idea
+
+Once every records write goes through creel's broker, drop the three grants from the agent policy and from tenter's test data, and add the three directories to the tent check's write probes.
+```
+
+## Scope
+
+## Decisions
+
+## Constraints
+
+## Auto-mode assumptions
+
+## Open risks
+
+## Acceptance criteria
