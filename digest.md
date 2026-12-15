@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T10:55:53Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T10:56:27Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## tent-drop-bolt-git-grants
 
+- 12-15 10:56 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-15 10:55 settle by ly:AUTONOMY: started an answerer for question #8310 from ly:tent-drop-bolt-git-grants:darn, because the answerer-start row gives lym the start at the run's level
 - 12-15 10:50 run-start by ly:DOBBY: started the run's first pass
 - 12-15 07:15 board-write by ly:orch: changed T11 tent-drop-bolt-git-grants: released, status draft → none
@@ -709,7 +710,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 12:42 run-start by ly:DOBBY: started the run's first pass
 - 12-14 10:56 board-write by ly:orch: changed T4 triage-intake-note-quiet: released, status draft → none, because release-draft at full: task from note triage-intake-note-quiet
 - 12-14 10:56 board-write by ly:orch: changed T4 triage-intake-note-quiet: depends_on, because triage line: shares the board label with fabric-pull-spins-after-rev-list
-- 12-14 10:56 board-write by ly:triage: changed T4 triage-intake-note-quiet: handle E3 → T4, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: note triage-intake-note-quiet alone in its package group, so a darn task of its own with profile light
 
 ## machine-setup-install
 
@@ -871,14 +871,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-14 11:04 board-write by ly:orch: removed F1 harness-gap-survey-decisions, because operator settled every gap 2026-12-14: notes all-hubs-view, machine-setup-helper, dobby-recurring-tasks; Rust task lang-rust-row; the rest dropped
 
-## U1 kwinplace-retile-trial
-
-- 12-14 10:56 board-write by ly:orch: changed U1 kwinplace-retile-trial: status none → done, because norce:orch on osl46 ran lym reed retile with desktop.window_placement=same; it moved the live panes to B2
-
-## E2 hub-view-farm-state
-
-- 12-14 10:56 board-write by ly:triage: changed E2 hub-view-farm-state: triage_skip, because triage agent: note hub-view-farm-state has nothing to build until the hub view is built (skip rule: not for now)
-
 ## Events with no entry
 
 - 12-15 10:52 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
@@ -1009,6 +1001,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 11:05 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 - 12-14 11:04 settle by ly:triage: the triage agent settled its line: tasks made: `all-hubs-view` (`all-hubs-view`); notes skipped: none; notes waiting: none; notes gone: none, because Made all-hubs-view a draft motif task of its own (profile light), since the form of the view (board viewer, lym report verb or the unbuilt hub view) needs a Discussion before any code.
 - 12-14 11:04 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
-- 12-14 10:56 settle by ly:triage: the triage agent settled its line: tasks made: `triage-intake-note-quiet` (`triage-intake-note-quiet`); notes skipped: `hub-view-farm-state`; notes waiting: none; notes gone: `triage-drop-immediate`, because Made triage-intake-note-quiet a draft darn task with profile light, skipped hub-view-farm-state because the landed docs/design/gui sketches already show the farm state and throttle toggle and the hub view is unbuilt, and found triage-drop-immediate no longer on the board.
-- 12-14 10:56 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 
