@@ -1,0 +1,16 @@
+verdict: resume
+reason: |-
+  The stop's one open question is F2: a `defer` reply to a hard cycle request is dropped with only a log line.
+  The board entry names it under Related, outside its suggested fixes, and words it as "could", so the entry's goal, a running watcher that follows changed thresholds, is met without it.
+  The work already has a released board task of its own, T14 `orch-refused-defer-silent`, filed from this run and depending on this task.
+  That task leaves the way to tell the orch to its own run, because a mail during the note phase starts another turn that the note gate and the following `/clear` or `/compact` must allow for.
+  Building it here would duplicate that task, so the gap is accepted and no new follow-up is filed.
+  F1, the round's only BLOCKING finding, is fixed in commit 16d5046ba and the round's verification closed it; F3 is fixed in the change description.
+  The escalation brief reads `live_red: false`, so the rulings leave no fixer work, no open BLOCKING finding and no red gate, and the round is accepted.
+verbs:
+  - |-
+    lym loom circling accept orch-watcher-stale-thresholds --why "F2 ruled an accepted gap: released board task T14 (orch-refused-defer-silent), which depends on this task, carries the refused-defer message; F1 is verified fixed and F3 is fixed, so no fixer work is left"
+rulings:
+  - finding: F2
+    call: |-
+      Accepted gap: this run leaves the dropped `defer` reply to a hard cycle as it is, since the released board task T14 `orch-refused-defer-silent`, which depends on this task, already carries telling the orch that its defer was refused.

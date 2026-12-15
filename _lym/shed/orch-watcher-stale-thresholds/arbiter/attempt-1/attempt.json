@@ -1,0 +1,20 @@
+{
+  "number": 1,
+  "stop_key": {
+    "current_producer": "Code-Bouncer",
+    "history_length": 15,
+    "state": "awaiting"
+  },
+  "pause_before": "",
+  "pause_after": "",
+  "spawned_at": "2026-12-15T18:03:38.810526299+01:00",
+  "deadline": "2026-12-15T18:33:38.810526299+01:00",
+  "strand_guid": "7057e769bc554735b7010ed50a263ab7",
+  "envelope_path": "/home/knatte/Code/loomyard-LYMHUB/orch-watcher-stale-thresholds/_lym/shed/orch-watcher-stale-thresholds/drive-reports/drive-envelope-20261215-180338-f3fc.json",
+  "report_path": "/home/knatte/Code/loomyard-LYMHUB/orch-watcher-stale-thresholds/_lym/shed/orch-watcher-stale-thresholds/drive-reports/drive-report-20261215-180338-7bfc.md",
+  "snapshot": {
+    "head": "16d5046ba4e3b44722bc514d6a843f5b1a31a1f4",
+    "branch": "orch-watcher-stale-thresholds",
+    "dirty": {}
+  }
+}
