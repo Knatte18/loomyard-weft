@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T08:12:49Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T08:12:57Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T2 card-gate-deleted-package
 
+- 12-15 08:12 board-write by ly:orch: changed T2 card-gate-deleted-package: released, status draft → none
 - 12-15 08:12 board-write by ly:triage: changed T2 card-gate-deleted-package: handle B2 → T2, kind note → task, profile none → light, recipe none → darn, status none → draft, because B2 triage: group of one note, a plain fix in webster gate package list: darn light rule.
 - 12-15 08:12 board-write by ly:orch: created B2 card-gate-deleted-package (note)
 
