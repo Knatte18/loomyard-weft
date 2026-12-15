@@ -39,9 +39,9 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T1 | `draft` **Fake farm end reads have no deadline; a hung row costs the 20 minute test timeout** | [`fake-farm-end-read-deadline`](design-fake-farm-end-read-deadline.md) | darn · light | T8 |  |  | 2m<br>0m | farm, testkit, gate |
-| T11 | `draft` **lint-pattern headroom check fails a parent merge that gate test passes** | [`lint-pattern-headroom-merge-base`](design-lint-pattern-headroom-merge-base.md) | darn · light |  |  |  | 2m<br>0m | pattern, gate, landing, loom |
+| T11 | `draft` **lint-pattern headroom check fails a parent merge that gate test passes** | [`lint-pattern-headroom-merge-base`](design-lint-pattern-headroom-merge-base.md) | darn · light |  |  |  | 2m<br>1m | pattern, gate, landing, loom |
 | T12 | `draft` **Card gate can name a package its own card deletes; weaver stops after long attempts** | [`card-gate-names-deleted-package`](design-card-gate-names-deleted-package.md) | darn · light |  |  |  | 2m<br>0m | loom, webster, gate |
-| T13 | `draft` **loom insert-card and remove-card edits are refused by validate-plan** | [`insert-card-validate-plan-clash`](design-insert-card-validate-plan-clash.md) | darn · light |  |  |  | 2m<br>0m | loom, parsers |
+| T13 | `draft` **loom insert-card and remove-card edits are refused by validate-plan** | [`insert-card-validate-plan-clash`](design-insert-card-validate-plan-clash.md) | darn · light | T12 |  |  | 2m<br>0m | loom, parsers |
 
 ## Research (1)
 
