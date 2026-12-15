@@ -1,0 +1,807 @@
+diff --git a/contracts/specs/loom-plan-spec.md b/contracts/specs/loom-plan-spec.md
+index 7a5b7bc5d..9a72b7dfb 100644
+--- a/contracts/specs/loom-plan-spec.md
++++ b/contracts/specs/loom-plan-spec.md
+@@ -317,6 +317,13 @@ A card id naming a moved card is rewritten and listed under `rewritten_refs`.
+ One naming the removed card is left as it is and is not listed.
+ `prose_mentions` holds bare references only.
+ 
++Once a batch has begun, the verbs leave the references in frozen plan text as they are.
++Frozen are each done card's file (`done-card-edited`) and `00-overview.md` outside its Card Index (`overview-frame-edited`).
++A reference there keeps the numbering it was written with, which is older than the numbering before the call
++when an earlier call already renumbered, so a card id's slug, not its number, names the card.
++The verbs list under `frozen_mentions` each line whose references the call would otherwise have rewritten or reported,
++so a line an earlier call left stale can be missing, and no one edits it.
++
+ The default commit subject is `N: <name>`, from the heading.
+ An explicit `**Commit:**` must start with the card's `N: ` (`commit-subject-mismatch`).
+ The `N:` subjects are the resume trail:
+diff --git a/docs/overview.md b/docs/overview.md
+index b37d4370b..f325b0002 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -1465,6 +1465,7 @@ User-facing modules each get one `lym <module>` namespace:
+   They add or drop one card and renumber the cards after it through `internal/planparser`.
+   A journal makes an interrupted call restorable.
+   They refuse a position at or before the last card the active implementer has begun.
++  They leave card references in done cards, and in the overview outside its Card Index once a batch has begun, as they are.
+   They hold the active implementer's state-mutation lease while they run.
+   A second embedded recipe, `contracts/recipes/darn-recipe.yaml`, drives a darn run.
+   `Record-Write` writes the decision record and support log from the board entry, with no agent.
+diff --git a/internal/loomcli/doc.go b/internal/loomcli/doc.go
+index 58beadfcc..07259e00b 100644
+--- a/internal/loomcli/doc.go
++++ b/internal/loomcli/doc.go
+@@ -182,6 +182,10 @@
+ // A renumber rewrites card ids, headings, `Commit:` prefixes and the Card Index.
+ // The success envelope's `prose_mentions` lists the lines holding a bare card reference with no faithful rewrite.
+ // The agent fixes those by hand.
++// Done cards, and the overview outside its Card Index once a batch has begun, are frozen and keep their references.
++// A reference there keeps the numbering it was written with.
++// The envelope's `frozen_mentions` lists the lines there that the call would otherwise have rewritten or reported,
++// so a line an earlier call left stale can be missing.
+ // `insert-card` and `remove-card` refuse a position at or before the last card of any batch the implementer has begun.
+ // They touch only the current generation's card files and the overview's Card Index, and never commit or approve.
+ // Every call writes a journal before it changes the plan directory.
+diff --git a/internal/loomcli/renumber.go b/internal/loomcli/renumber.go
+index 195581361..6fa723c2f 100644
+--- a/internal/loomcli/renumber.go
++++ b/internal/loomcli/renumber.go
+@@ -111,21 +111,22 @@ func renumberDepsFor(anchor string, active weaverengine.ActiveDeps) renumberDeps
+ // insertCardVerb inserts a heading-only card at position and renumbers the cards from there up.
+ // It returns the process exit code and emits exactly one envelope on out.
+ func insertCardVerb(out io.Writer, d renumberDeps, position, slug, intent string) int {
+-	return runCardVerb(out, d, "insert-card", position, func(number int) (*planparser.RenumberResult, error) {
+-		return planparser.InsertCard(d.ops, d.planDir, d.journalPath, number, slug, intent)
++	return runCardVerb(out, d, "insert-card", position, func(number int, frozen []string) (*planparser.RenumberResult, error) {
++		return planparser.InsertCard(d.ops, d.planDir, d.journalPath, frozen, number, slug, intent)
+ 	})
+ }
+ 
+ // removeCardVerb removes the card at position and renumbers the cards after it.
+ // It returns the process exit code and emits exactly one envelope on out.
+ func removeCardVerb(out io.Writer, d renumberDeps, position string) int {
+-	return runCardVerb(out, d, "remove-card", position, func(number int) (*planparser.RenumberResult, error) {
+-		return planparser.RemoveCard(d.ops, d.planDir, d.journalPath, number)
++	return runCardVerb(out, d, "remove-card", position, func(number int, frozen []string) (*planparser.RenumberResult, error) {
++		return planparser.RemoveCard(d.ops, d.planDir, d.journalPath, frozen, number)
+ 	})
+ }
+ 
+ // runCardVerb holds the lease around the begun-bound check and the renumber, and releases it before it prints.
+-func runCardVerb(out io.Writer, d renumberDeps, verb, position string, renumber func(number int) (*planparser.RenumberResult, error)) int {
++// It hands renumber the plan files the run record freezes, which the plan checks refuse an edit to.
++func runCardVerb(out io.Writer, d renumberDeps, verb, position string, renumber func(number int, frozen []string) (*planparser.RenumberResult, error)) int {
+ 	release, err := d.acquireLease()
+ 	if err != nil {
+ 		return output.Err(out, renumberRefusal(verb, rawIORefusal("take the active implementer's state-mutation lease", err)))
+@@ -142,7 +143,7 @@ func runCardVerb(out io.Writer, d renumberDeps, verb, position string, renumber
+ 		if bound := runplan.LastBegunCard(st); number <= bound {
+ 			return nil, begunBoundError{position: number, bound: bound}
+ 		}
+-		return renumber(number)
++		return renumber(number, runplan.FrozenPlanFiles(st))
+ 	}()
+ 	// A failed release leaves a lock file the process exit frees,
+ 	// and the renumber's own outcome is the verb's result.
+@@ -227,6 +228,7 @@ func renumberRefusal(verb string, err error) string {
+ // renumberEnvelope is the success envelope of insert-card and remove-card.
+ // The rewritten refs are the card ids and bare card references that the renumber moved to their new numbers.
+ // The prose mentions are lines left with a bare reference and no faithful rewrite; the agent fixes them by hand.
++// The frozen mentions are lines of frozen plan text left with the old numbers; the agent leaves them as they are.
+ func renumberEnvelope(planDir string, res *planparser.RenumberResult) map[string]any {
+ 	moved := make([]map[string]any, 0, len(res.Moved))
+ 	for _, m := range res.Moved {
+@@ -241,16 +243,13 @@ func renumberEnvelope(planDir string, res *planparser.RenumberResult) map[string
+ 	for _, r := range res.RewrittenRefs {
+ 		rewritten = append(rewritten, map[string]any{"file": r.File, "line": r.Line, "from": r.From, "to": r.To})
+ 	}
+-	mentions := make([]map[string]any, 0, len(res.ProseMentions))
+-	for _, p := range res.ProseMentions {
+-		mentions = append(mentions, map[string]any{"file": p.File, "line": p.Line, "text": p.Text})
+-	}
+ 
+ 	envelope := map[string]any{
+-		"plan_dir":       planDir,
+-		"moved":          moved,
+-		"rewritten_refs": rewritten,
+-		"prose_mentions": mentions,
++		"plan_dir":        planDir,
++		"moved":           moved,
++		"rewritten_refs":  rewritten,
++		"prose_mentions":  mentionEntries(res.ProseMentions),
++		"frozen_mentions": mentionEntries(res.FrozenMentions),
+ 	}
+ 	if len(res.Created) > 0 {
+ 		envelope["created"] = res.Created[0]
+@@ -261,6 +260,15 @@ func renumberEnvelope(planDir string, res *planparser.RenumberResult) map[string
+ 	return envelope
+ }
+ 
++// mentionEntries renders mentions as envelope entries, an empty list for none.
++func mentionEntries(mentions []planparser.ProseMention) []map[string]any {
++	entries := make([]map[string]any, 0, len(mentions))
++	for _, m := range mentions {
++		entries = append(entries, map[string]any{"file": m.File, "line": m.Line, "text": m.Text})
++	}
++	return entries
++}
++
+ // insertCardCmd builds the `insert-card` subcommand.
+ func (c *loomCLI) insertCardCmd() *cobra.Command {
+ 	var intent string
+@@ -279,6 +287,13 @@ reference is read as the numbering before the call. A bare range the new card
+ falls inside is left as is and its line reported under prose_mentions, so fix
+ each by hand.
+ 
++Once a batch has begun, validate-plan refuses an edit to a done card's file or
++to the overview outside its Card Index. A reference there keeps the numbering
++it was written with, which an earlier call may have left behind the plan's.
++The lines this call would otherwise have rewritten or reported appear under
++frozen_mentions, so a line an earlier call left stale can be missing:
++leave those lines as they are.
++
+ N runs from first_card to one past the last card, and must come after the last
+ card the active implementer has begun. The call is journaled, and an interrupted one is
+ undone by lym loom restore-renumber. It never commits and never approves.
+@@ -314,6 +329,13 @@ under rewritten_refs. Every reference is read as the numbering before the
+ call. A bare reference naming card N, or a range card N falls inside, is left
+ as is and its line reported under prose_mentions, so fix each by hand.
+ 
++Once a batch has begun, validate-plan refuses an edit to a done card's file or
++to the overview outside its Card Index. A reference there keeps the numbering
++it was written with, which an earlier call may have left behind the plan's.
++The lines this call would otherwise have rewritten or reported appear under
++frozen_mentions, so a line an earlier call left stale can be missing:
++leave those lines as they are.
++
+ N runs from first_card to the last card, must come after the last card the
+ active implementer has begun, and cannot be the plan's only card. The call is journaled, and an
+ interrupted one is undone by lym loom restore-renumber. It never commits and
+diff --git a/internal/loomcli/renumber_test.go b/internal/loomcli/renumber_test.go
+index 4d17da2df..a2afd1d1a 100644
+--- a/internal/loomcli/renumber_test.go
++++ b/internal/loomcli/renumber_test.go
+@@ -1,11 +1,13 @@
+ // renumber_test.go pins what loomcli owns of the card verbs:
+-// the lease held around every apply step, the begun bound, and the wording of each refusal.
++// the lease held around every apply step, the begun bound, the frozen plan text, and the wording of each refusal.
+ // The renumber itself is pinned by internal/planparser's tests.
+ 
+ package loomcli
+ 
+ import (
+ 	"bytes"
++	"crypto/sha256"
++	"encoding/hex"
+ 	"encoding/json"
+ 	"errors"
+ 	"fmt"
+@@ -18,8 +20,12 @@ import (
+ 	"strings"
+ 	"testing"
+ 
++	"github.com/Knatte18/loomyard/internal/clihelp"
++	"github.com/Knatte18/loomyard/internal/fabricengine"
++	"github.com/Knatte18/loomyard/internal/planglyph"
+ 	"github.com/Knatte18/loomyard/internal/planparser"
+ 	"github.com/Knatte18/loomyard/internal/runplan"
++	"github.com/Knatte18/loomyard/internal/shedrecipe"
+ 	"github.com/Knatte18/loomyard/internal/testkit/plankit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ 	"github.com/Knatte18/loomyard/internal/weaverengine"
+@@ -295,6 +301,117 @@ func TestRenumberVerbs(t *testing.T) {
+ 	}
+ }
+ 
++// TestRenumberVerbs_KeepFrozenPlanText covers a renumber after a batch is done:
++// validate-plan reports no edit of frozen plan text, while pending cards and the Card Index follow the new numbers.
++func TestRenumberVerbs_KeepFrozenPlanText(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	tests := []struct {
++		name string
++		run  cardVerbRun
++		// wantDelta is delta's card id after the call.
++		wantDelta string
++	}{
++		{"insert", runInsert("3"), "5-delta"},
++		{"remove", runRemove("3"), "3-delta"},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			anchor := t.TempDir()
++			c := &loomCLI{location: hubLocationAt(t, anchor, ""), env: shedrecipe.Env{
++				PlanIndex:    planglyph.NewSlottedIndex(fabricengine.NewReferenceRule(), nil, "", nil),
++				AnchorPath:   anchor,
++				WorktreeRoot: t.TempDir(),
++			}}
++			c.env.ImplementerSeam.AnchorRoot = anchor
++			d := c.newRenumberDeps()
++			card := func(number int, slug, intent string) plankit.Card {
++				return plankit.Card{
++					Number:  number,
++					Slug:    slug,
++					Summary: intent,
++					Groups:  []plankit.Group{{Label: "Create", Targets: []string{slug + ".txt"}}},
++					Intent:  intent,
++				}
++			}
++			plankit.Write(t, d.planDir, plankit.Plan{
++				Approved: true,
++				Language: "none",
++				Framing:  "Card 4 closes the plan.",
++				Sections: []plankit.Section{{Heading: "Shared Decisions", Body: "- **Applies to:** 4-delta"}},
++				Cards: []plankit.Card{
++					card(1, "alpha", "Feeds card 4 and 4-delta."),
++					card(2, "beta", "Precedes 4-delta."),
++					card(3, "gamma", "Stands apart."),
++					card(4, "delta", "Closes the plan."),
++				},
++			})
++
++			before := planDirTree(t, d.planDir)
++			alphaSum := sha256.Sum256([]byte(before["01-alpha.md"]))
++			frame, err := runplan.OverviewFrameHash(d.planDir)
++			if err != nil {
++				t.Fatalf("OverviewFrameHash: %v", err)
++			}
++			st := &websterengine.State{State: runplan.State{
++				PlanOverviewFrameHash: frame,
++				Batches: map[int]*runplan.BatchState{1: {
++					Slug:       "alpha",
++					Cards:      []string{"01-alpha"},
++					CardHashes: map[string]string{"01-alpha": hex.EncodeToString(alphaSum[:])},
++					Terminal:   true,
++					Status:     websterengine.DigestStatusDone,
++				}},
++			}}
++			if err := websterengine.SaveState(websterengine.Dir(anchor), websterengine.ScratchDir(anchor), st); err != nil {
++				t.Fatalf("SaveState: %v", err)
++			}
++			var baseline bytes.Buffer
++			if code := clihelp.Execute(c.validatePlanCmd(), &baseline, nil); code != 0 {
++				t.Fatalf("validate-plan before the call exit = %d (%s); want 0", code, baseline.String())
++			}
++
++			var out bytes.Buffer
++			if code := tt.run(d, &out); code != 0 {
++				t.Fatalf("exit = %d (%s); want 0", code, out.String())
++			}
++
++			var validated bytes.Buffer
++			clihelp.Execute(c.validatePlanCmd(), &validated, nil)
++			for _, check := range []string{"done-card-edited", "overview-frame-edited"} {
++				if strings.Contains(validated.String(), check) {
++					t.Errorf("validate-plan after the call = %s; want no %s", validated.String(), check)
++				}
++			}
++
++			after := planDirTree(t, d.planDir)
++			if want := "**Intent:** Precedes " + tt.wantDelta + "."; !strings.Contains(after["02-beta.md"], want) {
++				t.Errorf("02-beta.md = %q; want it to hold %q", after["02-beta.md"], want)
++			}
++			if want := "2 — beta — Precedes " + tt.wantDelta + "."; !strings.Contains(after["00-overview.md"], want) {
++				t.Errorf("00-overview.md = %q; want the Card Index line %q", after["00-overview.md"], want)
++			}
++
++			var frozen []string
++			mentions, _ := decodeEnvelope(t, out.Bytes())["frozen_mentions"].([]any)
++			for _, m := range mentions {
++				mention := m.(map[string]any)
++				frozen = append(frozen, fmt.Sprintf("%v: %v", mention["file"], mention["text"]))
++			}
++			want := []string{
++				"00-overview.md: Card 4 closes the plan.",
++				"00-overview.md: - **Applies to:** 4-delta",
++				"01-alpha.md: **Intent:** Feeds card 4 and 4-delta.",
++			}
++			if !slices.Equal(frozen, want) {
++				t.Errorf("frozen_mentions = %q; want %q", frozen, want)
++			}
++		})
++	}
++}
++
+ func TestRenumberVerbs_Refusals(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+diff --git a/internal/planparser/doc.go b/internal/planparser/doc.go
+index 07ce3a006..3883499bc 100644
+--- a/internal/planparser/doc.go
++++ b/internal/planparser/doc.go
+@@ -25,6 +25,8 @@
+ // InsertCard and RemoveCard write the renumber journal before they touch the plan directory.
+ // They remove it when they finish, so a journal found on disk is an interrupted renumber.
+ // RestoreRenumber undoes it, and discards any edit made to the journaled files since.
++// InsertCard and RemoveCard rewrite no reference in a plan file the caller names frozen.
++// A frozen overview still gets its Card Index renumbered.
+ // The package never resolves cwd; the caller supplies the anchor path.
+ // In a lym worktree that is lymcwd.Location.AnchorPath() and never WorktreePath().
+ //
+diff --git a/internal/planparser/renumber.go b/internal/planparser/renumber.go
+index e3af7b8c3..6f24a35de 100644
+--- a/internal/planparser/renumber.go
++++ b/internal/planparser/renumber.go
+@@ -11,6 +11,7 @@ import (
+ 	"os"
+ 	"path/filepath"
+ 	"regexp"
++	"slices"
+ 	"sort"
+ 	"strconv"
+ 	"strings"
+@@ -64,7 +65,7 @@ type MovedCard struct {
+ 	NewFile   string
+ }
+ 
+-// ProseMention is one line left holding a bare card reference a renumber has no faithful rewrite for: one naming the removed card, or a range the inserted or removed card falls inside.
++// ProseMention is one plan line a renumber left holding a card reference it did not rewrite.
+ // Text is the line as the renumber leaves it.
+ type ProseMention struct {
+ 	File string
+@@ -83,13 +84,18 @@ type RewrittenRef struct {
+ 
+ // RenumberResult is what InsertCard and RemoveCard changed.
+ // Created holds the inserted card's file name, and Removed the removed card's.
+-// RewrittenRefs holds the references rewritten to a moved card's new number, and ProseMentions the lines left holding a bare reference with no faithful rewrite.
++// RewrittenRefs holds the references rewritten to a moved card's new number.
++// ProseMentions holds the lines left with a bare reference that has no faithful rewrite.
++// FrozenMentions holds the frozen plan lines the call would otherwise have rewritten or reported.
++// A reference there keeps the numbering it was written with, so a line an earlier call left stale can be missing.
++// A line in FrozenMentions is in neither of the other two.
+ type RenumberResult struct {
+-	Moved         []MovedCard
+-	Created       []string
+-	Removed       []string
+-	RewrittenRefs []RewrittenRef
+-	ProseMentions []ProseMention
++	Moved          []MovedCard
++	Created        []string
++	Removed        []string
++	RewrittenRefs  []RewrittenRef
++	ProseMentions  []ProseMention
++	FrozenMentions []ProseMention
+ }
+ 
+ var (
+@@ -120,10 +126,13 @@ type renumberJournal struct {
+ 	Created []string          `json:"created"`
+ }
+ 
+-// InsertCard adds an empty card numbered number with the given slug, moves every card from number up one place, and adds the card's line to the overview's Card Index.
++// InsertCard adds an empty card numbered number with the given slug and moves every card from number up one place.
++// It adds the card's line to the overview's Card Index.
+ // number runs from the plan's first card to one past its last; intent is the new card's Card Index text.
++// frozen names the plan files whose references stay as written, the overview's outside its Card Index only.
++// The caller freezes no card file the call moves.
+ // journalPath receives the journal for the duration of the call, and a call that fails is undone before it returns.
+-func InsertCard(ops RenumberIO, planDir, journalPath string, number int, slug, intent string) (*RenumberResult, error) {
++func InsertCard(ops RenumberIO, planDir, journalPath string, frozen []string, number int, slug, intent string) (*RenumberResult, error) {
+ 	plan, err := renumberPrecheck(ops, planDir, journalPath)
+ 	if err != nil {
+ 		return nil, err
+@@ -155,13 +164,17 @@ func InsertCard(ops RenumberIO, planDir, journalPath string, number int, slug, i
+ 		createdNew: fmt.Sprintf("# Card %d — %s\n", number, slug),
+ 		indexLine:  fmt.Sprintf("%d — %s — %s", number, slug, intent),
+ 		position:   number,
++		frozen:     frozen,
+ 	})
+ }
+ 
+-// RemoveCard deletes the card numbered number, moves every later card down one place, and drops the card's line from the overview's Card Index.
++// RemoveCard deletes the card numbered number and moves every later card down one place.
++// It drops the card's line from the overview's Card Index.
+ // number runs from the plan's first card to its last, and a plan with one card cannot lose it.
++// frozen names the plan files whose references stay as written, the overview's outside its Card Index only.
++// The caller freezes no card file the call moves or removes.
+ // journalPath receives the journal for the duration of the call, and a call that fails is undone before it returns.
+-func RemoveCard(ops RenumberIO, planDir, journalPath string, number int) (*RenumberResult, error) {
++func RemoveCard(ops RenumberIO, planDir, journalPath string, frozen []string, number int) (*RenumberResult, error) {
+ 	plan, err := renumberPrecheck(ops, planDir, journalPath)
+ 	if err != nil {
+ 		return nil, err
+@@ -190,11 +203,14 @@ func RemoveCard(ops RenumberIO, planDir, journalPath string, number int) (*Renum
+ 		moved:    moved,
+ 		removed:  removed,
+ 		position: number,
++		frozen:   frozen,
+ 	})
+ }
+ 
+ // renumberEdit is one renumber computed from the plan before any file is touched.
+-// A non-empty removed drops that card's file and its Card Index line at position; a non-empty created adds the file with createdNew's bytes and indexLine at position.
++// A non-empty removed drops that card's file and its Card Index line at position.
++// A non-empty created adds the file with createdNew's bytes and indexLine at position.
++// frozen names the plan files whose references stay as written.
+ type renumberEdit struct {
+ 	moved      []MovedCard
+ 	removed    string
+@@ -202,6 +218,7 @@ type renumberEdit struct {
+ 	createdNew string
+ 	indexLine  string
+ 	position   int
++	frozen     []string
+ }
+ 
+ // cardRange returns the lowest and highest card number of a consistent plan.
+@@ -269,7 +286,7 @@ func applyRenumber(ops RenumberIO, planDir, journalPath string, plan *Plan, edit
+ 	headingLine := func(i int, _ string) bool { return i == 0 }
+ 
+ 	var rewritten []RewrittenRef
+-	var kept []ProseMention
++	var kept, stale []ProseMention
+ 	journal := renumberJournal{Files: map[string][]byte{}}
+ 	newBytes := make(map[string][]byte, len(edit.moved))
+ 	for _, m := range edit.moved {
+@@ -297,6 +314,11 @@ func applyRenumber(ops RenumberIO, planDir, journalPath string, plan *Plan, edit
+ 			return nil, err
+ 		}
+ 		after, refs, left := renumberReferences(string(data), name, refEdit, headingLine)
++		if slices.Contains(edit.frozen, name) {
++			var held []ProseMention
++			_, refs, left, held = keepFrozenLines(string(data), after, name, refs, left, func(int) bool { return true })
++			stale = append(stale, held...)
++		}
+ 		kept = append(kept, left...)
+ 		if len(refs) == 0 {
+ 			continue
+@@ -322,11 +344,17 @@ func applyRenumber(ops RenumberIO, planDir, journalPath string, plan *Plan, edit
+ 		return nil, err
+ 	}
+ 	journal.Files[overviewFileName] = overview
+-	newOverview, err := renumberCardIndex(string(overview), edit)
++	reindexed, err := renumberCardIndex(string(overview), edit)
+ 	if err != nil {
+ 		return nil, err
+ 	}
+-	newOverview, overviewRefs, overviewLeft := renumberReferences(newOverview, overviewFileName, refEdit, cardIndexLines(newOverview))
++	newOverview, overviewRefs, overviewLeft := renumberReferences(reindexed, overviewFileName, refEdit, cardIndexLines(reindexed))
++	if slices.Contains(edit.frozen, overviewFileName) {
++		first, end := cardIndexSpan(reindexed)
++		var held []ProseMention
++		newOverview, overviewRefs, overviewLeft, held = keepFrozenLines(reindexed, newOverview, overviewFileName, overviewRefs, overviewLeft, func(i int) bool { return i < first || i >= end })
++		stale = append(stale, held...)
++	}
+ 	rewritten = append(rewritten, overviewRefs...)
+ 	kept = append(kept, overviewLeft...)
+ 	sort.SliceStable(rewritten, func(i, j int) bool {
+@@ -335,18 +363,14 @@ func applyRenumber(ops RenumberIO, planDir, journalPath string, plan *Plan, edit
+ 		}
+ 		return rewritten[i].Line < rewritten[j].Line
+ 	})
+-	sort.SliceStable(kept, func(i, j int) bool {
+-		if kept[i].File != kept[j].File {
+-			return kept[i].File < kept[j].File
+-		}
+-		return kept[i].Line < kept[j].Line
+-	})
++	sortMentions(kept)
++	sortMentions(stale)
+ 
+ 	if err := writeRenumberJournal(ops, journalPath, journal); err != nil {
+ 		return nil, err
+ 	}
+ 
+-	result := &RenumberResult{Moved: edit.moved, RewrittenRefs: rewritten, ProseMentions: kept}
++	result := &RenumberResult{Moved: edit.moved, RewrittenRefs: rewritten, ProseMentions: kept, FrozenMentions: stale}
+ 	var steps []func() error
+ 	if edit.removed != "" {
+ 		steps = append(steps, func() error { return ops.Remove(filepath.Join(planDir, edit.removed)) })
+@@ -386,6 +410,46 @@ func applyRenumber(ops RenumberIO, planDir, journalPath string, plan *Plan, edit
+ 	return result, nil
+ }
+ 
++// sortMentions sorts mentions by file, then by line.
++func sortMentions(mentions []ProseMention) {
++	sort.SliceStable(mentions, func(i, j int) bool {
++		if mentions[i].File != mentions[j].File {
++			return mentions[i].File < mentions[j].File
++		}
++		return mentions[i].Line < mentions[j].Line
++	})
++}
++
++// keepFrozenLines puts each line of after that frozen reports back as it stands in before.
++// after is before with its references rewritten line by line, so both hold the same number of lines.
++// refs and kept are the references rewritten and the mentions kept in after.
++// They come back without those on a frozen line.
++// held is one mention per frozen line that had any, located in file.
++func keepFrozenLines(before, after, file string, refs []RewrittenRef, kept []ProseMention, frozen func(i int) bool) (text string, thawedRefs []RewrittenRef, thawedKept, held []ProseMention) {
++	beforeLines, afterLines := strings.Split(before, "\n"), strings.Split(after, "\n")
++	heldLines := map[int]bool{}
++	for _, ref := range refs {
++		if frozen(ref.Line - 1) {
++			heldLines[ref.Line] = true
++			continue
++		}
++		thawedRefs = append(thawedRefs, ref)
++	}
++	for _, mention := range kept {
++		if frozen(mention.Line - 1) {
++			heldLines[mention.Line] = true
++			continue
++		}
++		thawedKept = append(thawedKept, mention)
++	}
++	for number := range heldLines {
++		line := beforeLines[number-1]
++		afterLines[number-1] = line
++		held = append(held, ProseMention{File: file, Line: number, Text: strings.TrimSpace(line)})
++	}
++	return strings.Join(afterLines, "\n"), thawedRefs, thawedKept, held
++}
++
+ // cardIDMove is the slug of a moved card and the number it moves to, keyed by its old number.
+ type cardIDMove struct {
+ 	slug string
+@@ -762,13 +826,20 @@ func (e referenceEdit) mapsFaithfully(ref string, tokens [][]int) bool {
+ // cardIndexLines returns a skip test that holds for each Card Index line of overview.
+ // overview must have a Card Index section; cardIndexLines does not check for one.
+ func cardIndexLines(overview string) func(i int, line string) bool {
++	heading, end := cardIndexSpan(overview)
++	return func(i int, line string) bool {
++		return i > heading && i < end && cardIndexLineRe.MatchString(strings.TrimSpace(strings.TrimPrefix(strings.TrimSpace(line), "- ")))
++	}
++}
++
++// cardIndexSpan returns the zero-based line of overview's Card Index heading and the line its section ends before.
++// overview must have a Card Index section; cardIndexSpan does not check for one.
++func cardIndexSpan(overview string) (heading, end int) {
+ 	_, body, _, _ := splitFrontmatter(overview)
+ 	bodyLines := strings.Split(body, "\n")
+-	headingIdx, end, _ := cardIndexBounds(bodyLines)
++	heading, end, _ = cardIndexBounds(bodyLines)
+ 	shift := len(strings.Split(overview, "\n")) - len(bodyLines)
+-	return func(i int, line string) bool {
+-		return i > shift+headingIdx && i < shift+end && cardIndexLineRe.MatchString(strings.TrimSpace(strings.TrimPrefix(strings.TrimSpace(line), "- ")))
+-	}
++	return shift + heading, shift + end
+ }
+ 
+ // maskCardIDs blanks every card-id token of line for a card slugOf knows,
+diff --git a/internal/planparser/renumber_test.go b/internal/planparser/renumber_test.go
+index 55f235ac6..33d549275 100644
+--- a/internal/planparser/renumber_test.go
++++ b/internal/planparser/renumber_test.go
+@@ -33,6 +33,8 @@ type renumberFixture struct {
+ 	planDir     string
+ 	journalPath string
+ 	first       int
++	// frozen names the plan files the call may not rewrite a reference in.
++	frozen []string
+ }
+ 
+ // newRenumberFixture writes cards alpha, beta, gamma and delta numbered from first.
+@@ -244,13 +246,13 @@ type renumberCall func(ops planparser.RenumberIO, fx renumberFixture) (*planpars
+ 
+ func insertAt(offset int) renumberCall {
+ 	return func(ops planparser.RenumberIO, fx renumberFixture) (*planparser.RenumberResult, error) {
+-		return planparser.InsertCard(ops, fx.planDir, fx.journalPath, fx.first+offset, "new", "a new card")
++		return planparser.InsertCard(ops, fx.planDir, fx.journalPath, fx.frozen, fx.first+offset, "new", "a new card")
+ 	}
+ }
+ 
+ func removeAt(offset int) renumberCall {
+ 	return func(ops planparser.RenumberIO, fx renumberFixture) (*planparser.RenumberResult, error) {
+-		return planparser.RemoveCard(ops, fx.planDir, fx.journalPath, fx.first+offset)
++		return planparser.RemoveCard(ops, fx.planDir, fx.journalPath, fx.frozen, fx.first+offset)
+ 	}
+ }
+ 
+@@ -433,19 +435,30 @@ func newCardIDFixture(t *testing.T) renumberFixture {
+ // A token that runs on into a longer slug or word and a removed card's id stay.
+ // A card id is never read as a bare reference.
+ // A bare reference moves with its card unless it names the removed one, which is reported.
++// A frozen file keeps every reference, and each line holding a stale one is reported once.
+ func TestRenumber_RewritesCardIDs(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+ 
++	const (
++		framing     = "Order: 9-beta then 10-gamma; card 9 is bare."
++		alphaIntent = "**Intent:** Feeds `10-gamma` and `09-beta.md`; see 9-beta, not 9-betamax, 9-beta-two or x10-gamma."
++	)
++	frozenFiles := []string{renumberOverview, "08-alpha.md"}
++	frozenLines := []string{renumberOverview + ": " + framing, "08-alpha.md: " + alphaIntent}
++
+ 	tests := []struct {
+-		name string
+-		call renumberCall
++		name   string
++		call   renumberCall
++		frozen []string
+ 		// wantLines are lines each named plan file must hold afterwards.
+ 		wantLines map[string]string
+ 		// wantRewritten are the rewritten refs as "file: from -> to", in report order.
+ 		wantRewritten []string
+ 		// wantMentions are the prose mentions as "file: text".
+ 		wantMentions []string
++		// wantFrozen are the frozen mentions as "file: text".
++		wantFrozen []string
+ 	}{
+ 		{
+ 			name: "Insert",
+@@ -481,11 +494,39 @@ func TestRenumber_RewritesCardIDs(t *testing.T) {
+ 			},
+ 			wantMentions: []string{renumberOverview + ": Order: 9-beta then 9-gamma; card 9 is bare."},
+ 		},
++		{
++			name:   "Insert_FrozenFiles",
++			call:   insertAt(1),
++			frozen: frozenFiles,
++			wantLines: map[string]string{
++				renumberOverview: framing,
++				"08-alpha.md":    alphaIntent,
++				"12-delta.md":    "**Intent:** Follows 11-gamma, run with `--card 10-beta`.",
++			},
++			wantRewritten: []string{
++				"12-delta.md: 10-gamma -> 11-gamma",
++				"12-delta.md: 9-beta -> 10-beta",
++			},
++			wantFrozen: frozenLines,
++		},
++		{
++			name:   "Remove_FrozenFiles",
++			call:   removeAt(1),
++			frozen: frozenFiles,
++			wantLines: map[string]string{
++				renumberOverview: framing,
++				"08-alpha.md":    alphaIntent,
++				"10-delta.md":    "**Intent:** Follows 9-gamma, run with `--card 9-beta`.",
++			},
++			wantRewritten: []string{"10-delta.md: 10-gamma -> 9-gamma"},
++			wantFrozen:    frozenLines,
++		},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+ 			fx := newCardIDFixture(t)
++			fx.frozen = tt.frozen
+ 
+ 			result, err := tt.call(planparser.OSRenumberIO(), fx)
+ 			if err != nil {
+@@ -518,6 +559,18 @@ func TestRenumber_RewritesCardIDs(t *testing.T) {
+ 			if !slices.Equal(gotMentions, tt.wantMentions) {
+ 				t.Errorf("ProseMentions = %q; want %q", gotMentions, tt.wantMentions)
+ 			}
++
++			var gotFrozen []string
++			for _, p := range result.FrozenMentions {
++				gotFrozen = append(gotFrozen, p.File+": "+p.Text)
++				lines := strings.Split(after[p.File], "\n")
++				if p.Line < 1 || p.Line > len(lines) || strings.TrimSpace(lines[p.Line-1]) != p.Text {
++					t.Errorf("FrozenMention %+v does not point at its line", p)
++				}
++			}
++			if !slices.Equal(gotFrozen, tt.wantFrozen) {
++				t.Errorf("FrozenMentions = %q; want %q", gotFrozen, tt.wantFrozen)
++			}
+ 		})
+ 	}
+ }
+@@ -543,11 +596,11 @@ func TestRenumber_Refusals(t *testing.T) {
+ 
+ 	verbs := map[string]func(ops planparser.RenumberIO, fx renumberFixture, position int, slug, intent string) error{
+ 		"insert": func(ops planparser.RenumberIO, fx renumberFixture, position int, slug, intent string) error {
+-			_, err := planparser.InsertCard(ops, fx.planDir, fx.journalPath, position, slug, intent)
++			_, err := planparser.InsertCard(ops, fx.planDir, fx.journalPath, fx.frozen, position, slug, intent)
+ 			return err
+ 		},
+ 		"remove": func(ops planparser.RenumberIO, fx renumberFixture, position int, _, _ string) error {
+-			_, err := planparser.RemoveCard(ops, fx.planDir, fx.journalPath, position)
++			_, err := planparser.RemoveCard(ops, fx.planDir, fx.journalPath, fx.frozen, position)
+ 			return err
+ 		},
+ 	}
+diff --git a/internal/runplan/begun.go b/internal/runplan/begun.go
+index 134c79079..da8f2624c 100644
+--- a/internal/runplan/begun.go
++++ b/internal/runplan/begun.go
+@@ -22,6 +22,34 @@ import (
+ // The loom plan gate uses it to scope its tree-dependent checks:
+ // a done card's work is already in the tree, so it is history, not a target.
+ func DoneCards(plan *planparser.Plan, st *State) []planparser.Card {
++	done := doneCardIDs(st)
++	var cards []planparser.Card
++	for _, c := range plan.Cards {
++		if done[CardID(c)] {
++			cards = append(cards, c)
++		}
++	}
++	return cards
++}
++
++// FrozenPlanFiles returns, sorted, the names of the plan files st freezes, so a plan edit can leave them as they are.
++// The card file of each card in a batch recorded terminal with status done is frozen.
++// The overview is frozen outside its Card Index once st holds a batch record.
++// A nil state, or one with no batch record, freezes nothing.
++func FrozenPlanFiles(st *State) []string {
++	if st == nil || len(st.Batches) == 0 {
++		return nil
++	}
++	files := []string{PlanOverviewFile}
++	for id := range doneCardIDs(st) {
++		files = append(files, id+".md")
++	}
++	sort.Strings(files)
++	return files
++}
++
++// doneCardIDs returns the NN-<slug> ids of the cards st's batch records hold terminal with status done.
++func doneCardIDs(st *State) map[string]bool {
+ 	if st == nil {
+ 		return nil
+ 	}
+@@ -39,14 +67,7 @@ func DoneCards(plan *planparser.Plan, st *State) []planparser.Card {
+ 			done[id] = true
+ 		}
+ 	}
+-
+-	var cards []planparser.Card
+-	for _, c := range plan.Cards {
+-		if done[CardID(c)] {
+-			cards = append(cards, c)
+-		}
+-	}
+-	return cards
++	return done
+ }
+ 
+ // LastBegunCard returns the highest card number among the cards of every batch record st holds, terminal or not.
+diff --git a/internal/runplan/begun_test.go b/internal/runplan/begun_test.go
+index dae47d7b8..7462aee7c 100644
+--- a/internal/runplan/begun_test.go
++++ b/internal/runplan/begun_test.go
+@@ -1,9 +1,10 @@
+-// begun_test.go pins LastBegunCard, the bound the card verbs read from a run's batch records.
++// begun_test.go pins LastBegunCard and FrozenPlanFiles, which the card verbs read from a run's batch records.
+ // Tier 0: states built in memory.
+ 
+ package runplan
+ 
+ import (
++	"slices"
+ 	"testing"
+ 
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+@@ -40,3 +41,36 @@ func TestLastBegunCard(t *testing.T) {
+ 		})
+ 	}
+ }
++
++func TestFrozenPlanFiles(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	tests := []struct {
++		name string
++		st   *State
++		want []string
++	}{
++		{"nil state", nil, nil},
++		{"no records", &State{Batches: map[int]*BatchState{}}, nil},
++		{"batch in flight freezes the overview alone", &State{Batches: map[int]*BatchState{
++			1: {Cards: []string{"01-a"}},
++		}}, []string{"00-overview.md"}},
++		{"failed batch freezes the overview alone", &State{Batches: map[int]*BatchState{
++			1: {Cards: []string{"01-a"}, Terminal: true, Status: "failed"},
++		}}, []string{"00-overview.md"}},
++		{"done batches freeze their cards", &State{Batches: map[int]*BatchState{
++			1: {Cards: []string{"01-a", "02-b"}, Terminal: true, Status: "done"},
++			3: {Slug: "old", Terminal: true, Status: "done"},
++			4: {Cards: []string{"04-d"}},
++		}}, []string{"00-overview.md", "01-a.md", "02-b.md", "03-old.md"}},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			if got := FrozenPlanFiles(tt.st); !slices.Equal(got, tt.want) {
++				t.Errorf("FrozenPlanFiles() = %q; want %q", got, tt.want)
++			}
++		})
++	}
++}
