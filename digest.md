@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T10:47:35Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T10:47:37Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T2 prreview-fixture-own-branch
 
+- 12-15 10:47 board-write by ly:orch: changed T2 prreview-fixture-own-branch: released, status draft → none
 - 12-15 10:47 board-write by ly:orch: changed T2 prreview-fixture-own-branch: depends_on
 - 12-15 10:46 board-write by ly:triage: changed T2 prreview-fixture-own-branch: handle B1 → T2, kind note → task, profile none → light, recipe none → darn, status none → draft, because B1 alone in its group; single-note create write turns it into a draft darn task, profile light.
 - 12-15 10:46 board-write by ly:orch: created B1 prreview-fixture-own-branch (note)
@@ -1026,5 +1027,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 10:51 board-write by operator: changed E2 hub-view-farm-state: depends_on; removed T5 gui-sketches
 - 12-14 10:47 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `hub-view-farm-state`; notes gone: none, because The one listed note, hub-view-farm-state, carries depends_on (gui-sketches), so it joins no group; no board writes were made.
 - 12-14 10:47 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
-- 12-14 10:47 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 
