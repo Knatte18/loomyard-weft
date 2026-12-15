@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T16:40:06Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T16:46:05Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## F1 review-branch-own-session
+
+- 12-15 16:46 board-write by ly:orch: created F1 review-branch-own-session (note)
 
 ## area-trial-lyt
 
@@ -619,22 +623,15 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-14 19:38 landing by ly:DOBBY: hub-view-actions: landed as 87eb9563362c
 - 12-14 19:34 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-14 16:44 run-start by ly:DOBBY: started the run's first pass
 
 ## hub-view-now-followup-802cd0
 
 - 12-14 17:03 landing by ly:DOBBY: hub-view-now-followup-802cd0: landed as 28dabdb571c5
-- 12-14 16:44 run-start by ly:DOBBY: started the run's first pass
 
 ## rust-gate-plan-glyphs
 
 - 12-14 16:53 landing by ly:DOBBY: rust-gate-plan-glyphs: landed as 0a5fbb8bc669
 - 12-14 16:52 board-write by operator: removed T1 rust-gate-plan-glyphs
-- 12-14 16:44 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-
-## hub-view-now
-
-- 12-14 16:45 landing by ly:DOBBY: hub-view-now: landed as a8402fdcde78
 
 ## Events with no entry
 
@@ -716,5 +713,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 17:03 board-write by operator: changed T6 viewcli-halt-seed-config-set: depends_on; removed T4 hub-view-now-followup-802cd0
 - 12-14 16:55 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-14 16:46 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
-- 12-14 16:45 board-write by operator: changed T7 hub-view-actions: depends_on; changed T4 hub-view-now-followup-802cd0: depends_on; changed T6 viewcli-halt-seed-config-set: depends_on; removed T3 hub-view-now
 
