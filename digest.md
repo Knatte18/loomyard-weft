@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T09:19:42Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T09:19:44Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## parent-align-worth
+
+- 12-15 09:19 landing by ly:DOBBY: parent-align-worth: landed as 67047537e257
+- 12-15 09:10 settle by ly:orch: decision add: Parent-Align was meant for tapestry's long runs, because Operator, 2026-12-15: Parent-Align was mostly meant for tapestry, which runs far longer.
+- 12-15 09:08 run-start by ly:DOBBY: started the run's first pass
+- 12-15 09:08 board-write by ly:orch: changed T2 parent-align-worth: released, status draft → none
+- 12-15 09:08 board-write by ly:orch: changed T2 parent-align-worth: profile none → research, recipe none → darn
+- 12-15 09:08 board-write by ly:orch: changed T2 parent-align-worth: handle R1 → T2, kind note → task, status none → draft
+- 12-15 09:08 board-write by ly:orch: created R1 parent-align-worth (note)
 
 ## viewcli-halt-seed-config-set
 
@@ -72,15 +82,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 07:13 board-write by ly:orch: changed T7 board-render-commits-at-write: depends_on
 - 12-15 07:12 board-write by ly:triage: changed T7 board-render-commits-at-write: handle B5 → T7, kind note → task, profile none → light, recipe none → darn, status none → draft, because B5 alone in its group, no depends_on: group of one, made a draft darn task with profile light.
 - 12-15 07:11 board-write by ly:orch: created B5 board-render-commits-at-write (note)
-
-## parent-align-worth
-
-- 12-15 09:10 settle by ly:orch: decision add: Parent-Align was meant for tapestry's long runs, because Operator, 2026-12-15: Parent-Align was mostly meant for tapestry, which runs far longer.
-- 12-15 09:08 run-start by ly:DOBBY: started the run's first pass
-- 12-15 09:08 board-write by ly:orch: changed T2 parent-align-worth: released, status draft → none
-- 12-15 09:08 board-write by ly:orch: changed T2 parent-align-worth: profile none → research, recipe none → darn
-- 12-15 09:08 board-write by ly:orch: changed T2 parent-align-worth: handle R1 → T2, kind note → task, status none → draft
-- 12-15 09:08 board-write by ly:orch: created R1 parent-align-worth (note)
 
 ## hub-view-board-cost
 
