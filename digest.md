@@ -895,6 +895,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-15 10:47 settle by ly:triage: the triage agent settled its line: tasks made: `prreview-fixture-own-branch` (`prreview-fixture-own-branch`); notes skipped: none; notes waiting: none; notes gone: none, because B1 was the only listed note, so it became a draft darn task of its own with profile light, keeping its title and labels; no depends_on set and nothing released.
 - 12-15 10:47 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 - 12-15 10:46 settle by ly:AUTONOMY: dropped ly:tent-bolt-git-via-broker:fixer's reply #8303, because its forward has no entry in the relay record
 - 12-15 10:45 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
