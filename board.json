@@ -368,24 +368,6 @@
       "profile": "light"
     },
     {
-      "id": 2885,
-      "handle": "F2",
-      "slug": "area-trial-lyt-decisions",
-      "title": "Decide on the lyt tenter trial: steps 4 to 7 and four faults",
-      "kind": "note",
-      "labels": [
-        "feature"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "docs/research/area-trial-lyt.md: steps 4-7 not run, findings that ask for a decision",
-      "body": "Report: docs/research/area-trial-lyt.md.\n\nSteps 1 to 3 and 8 are green; steps 4 (closed means closed), 5 (daily use), 6 (creel) and 7 (cost) are not run.\n\nFindings that ask for a decision:\n- Run steps 4 to 7 in a second trial with an agent not held by a pause; step 4 needs an agent that tries reads outside its grants.\n- A task filed by another hub's agent is held by the hub orch, and the held agent's question to its parent goes unanswered at autonomy off.\n- A writer session may not set a task profile or run settings.\n- lym reed attach --help boots the reed session and execs tmux attach instead of printing help.",
-      "created": "2026-12-15T17:10:53Z",
-      "revised": "2026-12-15T17:10:55Z",
-      "filed_by": "area-trial-lyt"
-    },
-    {
       "id": 2886,
       "handle": "B2",
       "slug": "tent-gate-refused-account-grant",
