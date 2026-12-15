@@ -1,6 +1,6 @@
 # Route a tented session's records and board git writes through the broker
 
-`tent-records-git-via-broker` · Task · feature · starting · Open-IDE
+`tent-records-git-via-broker` · Task · feature · running · Darn-Write
 
 Depends on: [`tenting-na-without-landlock`](design-tenting-na-without-landlock.md)
 
