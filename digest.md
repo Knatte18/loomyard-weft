@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T17:27:59Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T17:28:05Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T4 reed-attach-help-boots
@@ -651,6 +651,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-15 17:28 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 - 12-15 17:26 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-15 17:25 board-write by operator: changed P7 closed-area: order; changed E4 loomyard-tenter-grants-lyt: depends_on; changed T2 creel-inject-external-no-stamp: depends_on; changed T5 darn-live-session-read-dead: depends_on; changed F2 area-trial-lyt-decisions: depends_on; changed B2 tent-gate-refused-account-grant: depends_on; changed R1 area-trial-lyt-steps-4-7: depends_on; removed T3 area-trial-lyt
 - 12-15 17:24 settle by ly:triage: the triage agent settled its line: tasks made: `intake-vet-binds-comments` (`intake-vet-binds-comments`); notes skipped: none; notes waiting: `tent-gate-refused-account-grant`; notes gone: none, because B1 became a draft darn task with profile light, a group of one note. B2 carries depends_on on area-trial-lyt, so it waits.
