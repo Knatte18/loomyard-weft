@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## area-trial-lyt
 
+- 12-15 16:08 settle by ly:AUTONOMY: handed question #8438 on to ly:orch, because the answerer escalated: The entry and the decision record state neither option. Inspecting lyt:orch's pane and why its answer to #318 did not reach glyph-closed-probe is a view across runs and hubs, and the Plan section names no such check. Cutting steps 4 and 6's in-tent probes from the report as not run changes the run's scope: the Plan lists steps 1-8 and says the writer "stops at the first red step", and the Outcome says the README changes only "once every step is green". The record has no Decisions or Constraints entry for a stalled lyt agent, so this is a choice it leaves open. Cases: a design choice the record leaves open, a scope change, and a cross-run view.
 - 12-15 16:08 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-15 16:08 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-15 16:08 settle by ly:AUTONOMY: batched the held-turn notice #8439 of ly:area-trial-lyt:darn, because an answerer works on its question #8438
