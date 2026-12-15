@@ -81,6 +81,12 @@ Decision: Card 6's verify failure './internal/boardserve: directory not found' i
 
 Rationale: No source change can clear a test call on a package the card is meant to delete; the remaining packages' tiers, vet and guard passed.
 
+### Added after Discussion (arbiter, 2026-12-15): Card 6 (06-retire-board-server) names the moved test as a Delete and a Create
+
+Decision: In card 6, 06-retire-board-server, replace the **Move:** group, whose one entry is internal/boardserve/owneronly_windows_test.go, with that path added to the card's **Delete:** list and a new **Create:** group holding internal/hubview/owneronly_windows_test.go. The card's prose (git mv carries the file to internal/hubview with its package clause changed) and every other group stay as written. The code needs no change: commits 68943b6b9 and af739aa1b already hold the move, and the card's gate then runs without ./internal/boardserve.
+
+Rationale: The card gate takes a card's packages from its target directories and drops a directory only when every target in it is a Delete (planparser.CardPackages). A Move entry counts as a non-Delete target in its old directory, so internal/boardserve stayed in the gate's package list after the card deleted it, and the earlier decision to drop it could not be carried out by the implementer, which does not set the gate's package list. Naming the move as a Delete of the old path and a Create of the new one makes internal/boardserve delete-only, so the gate drops it and tests internal/hubview, where the file now lives.
+
 ## Constraints
 
 - PATTERN-cwd-resolution, PATTERN-sole-parsers, PATTERN-owner-machine and PATTERN-github-auth bind D3 and D11 as those decisions say.
