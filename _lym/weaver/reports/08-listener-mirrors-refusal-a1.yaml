@@ -1,0 +1,16 @@
+status: OK
+head_sha: 20c4df6d9462ec496be122b6bb07f12f471fa105
+journal: |
+  State gained RefusedSince; hub.control sets it when the report's Refusal is new, keeps it while the same refusal repeats, clears it when empty; hub.drop clears it too.
+  DownReason's refusal case is the last one, after the protocol case.
+  The tier0 TestDownReason row pins the text; card 10's tier1 test pins live mirroring.
+reads:
+  - path: internal/farmlisten/state.go
+    lines: "47-164"
+    holds: "State record and DownReason switch"
+  - path: internal/farmlisten/accept.go
+    lines: "162-195"
+    holds: "hub.control's queue report case"
+  - path: internal/farmlisten/accept.go
+    lines: "274-289"
+    holds: "hub.drop, which clears the queue on a lost farm"

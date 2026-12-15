@@ -70,3 +70,14 @@ Reads:
 - `internal/farmserve/connection.go`: serveRuns, requestLease, queueLease, answerLease and the report loop that admit and queueReport plug into
 - `internal/farmserve/pairings.go`: checkServable, storePairing and loadPairings for the per-peer pairing directories
 - `internal/testkit/farmkit/probes.go`: Peer, Origin, PolicyFile, WritePolicy and ProbeFlags
+
+## Batch 08-listener-mirrors-refusal, attempt 1
+
+State gained RefusedSince; hub.control sets it when the report's Refusal is new, keeps it while the same refusal repeats, clears it when empty; hub.drop clears it too.
+DownReason's refusal case is the last one, after the protocol case.
+The tier0 TestDownReason row pins the text; card 10's tier1 test pins live mirroring.
+
+Reads:
+- `internal/farmlisten/state.go` lines 47-164: State record and DownReason switch
+- `internal/farmlisten/accept.go` lines 162-195: hub.control's queue report case
+- `internal/farmlisten/accept.go` lines 274-289: hub.drop, which clears the queue on a lost farm

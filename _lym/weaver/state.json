@@ -528,6 +528,33 @@
       "cardShas": [
         "beb1cf22f2a929bcaf0993d0edb6fe26721be311"
       ]
+    },
+    "8": {
+      "slug": "listener-mirrors-refusal",
+      "cards": [
+        "08-listener-mirrors-refusal"
+      ],
+      "cardHashes": {
+        "08-listener-mirrors-refusal": "4cf9e65c32b1b3bcac977564b0321b3e45e1aaeaa723e527980f7ba01bbb4f03"
+      },
+      "startSha": "beb1cf22f2a929bcaf0993d0edb6fe26721be311",
+      "kind": "strand",
+      "spawnedAt": "2026-12-15T17:01:12Z",
+      "begunAt": "2026-12-15T17:01:12Z",
+      "endedAt": "2026-12-15T17:03:19Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "08-listener-mirrors-refusal",
+        "status": "done",
+        "head_sha": "20c4df6d9462ec496be122b6bb07f12f471fa105",
+        "deviations": [
+          "internal/farmlisten/accept.go"
+        ]
+      },
+      "cardShas": [
+        "20c4df6d9462ec496be122b6bb07f12f471fa105"
+      ]
     }
   },
   "attempts": [
@@ -580,6 +607,16 @@
       "strandName": "ly:peer-link-core:weaver",
       "outcome": "done",
       "beganAt": "2026-12-15T16:46:19Z"
+    },
+    {
+      "batch": 8,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/peer-link-core/_lym/weaver/reports/08-listener-mirrors-refusal-a1.yaml",
+      "strandGuid": "5eca7fbea44838204033f946a197666c",
+      "strandName": "ly:peer-link-core:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-15T17:01:12Z"
     }
   ],
   "batchEnds": {
@@ -587,7 +624,8 @@
     "2": "42f3193db9416dab99e42c2b489865d10058dc1a",
     "4": "389f4e109ffc44e6d033a2c8764da1eecdc83fd6",
     "6": "3e99dacd598a23ef1807633d0ebadfdb14223920",
-    "7": "beb1cf22f2a929bcaf0993d0edb6fe26721be311"
+    "7": "beb1cf22f2a929bcaf0993d0edb6fe26721be311",
+    "8": "20c4df6d9462ec496be122b6bb07f12f471fa105"
   },
-  "lastEnd": "beb1cf22f2a929bcaf0993d0edb6fe26721be311"
+  "lastEnd": "20c4df6d9462ec496be122b6bb07f12f471fa105"
 }
