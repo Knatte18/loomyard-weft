@@ -1,7 +1,7 @@
 {
   "runGuid": "1209443c2be64733df1d3c04ca447f11",
   "planRecordsCommit": "488e2e6c0fe01338a834bdaf79387482de0a0e8d",
-  "planFingerprint": "58a3fa500dd5164c3bbfdf44d2224b658864ae7bf681f42d99d1494537869327",
+  "planFingerprint": "238c83252d3e4029518bb2e99203f85b12139e03cbf03c02926f32f16dc828c4",
   "planFileHashes": {
     "00-overview.md": "923c64e6ee2d7fae19adf063d974a86c62907d36826be8f63fbf7c22e98c456d",
     "01-peer-record-and-policy.md": "19f8e15f8aa0c477fa0f4209de86a5496320570f46a5b553a631a0fe02eb6113",
@@ -13,7 +13,7 @@
     "07-farm-server-policy.md": "7c33d0d6e015ecba60f6597eb076032c6f633e8f6aa0d49f721eb2c7fcfdf160",
     "08-listener-mirrors-refusal.md": "4cf9e65c32b1b3bcac977564b0321b3e45e1aaeaa723e527980f7ba01bbb4f03",
     "09-sender-peer-routing.md": "ef878b9ca65d99a19d776d8f570afd811ca1b1792d73b47b03f3d41f87e713fc",
-    "10-peer-link-acceptance.md": "b0c7d7b98d1bfb4c9bcc1de6d0dec1ea493dcc37dbb2113bfd800082dab31930"
+    "10-peer-link-acceptance.md": "25aa423616d90832d0c3181f82e4f3b3fcd1bb7689e3fd80556e3c8caa73e658"
   },
   "planOverviewFrameHash": "052cd57a1f5ee6af1b4764db617a4f71dbcfb54d501c414a886a05e4b823e253",
   "partition": [
@@ -403,6 +403,33 @@
         "7b28960d3169f8145cca37bc003e69c0736e9669"
       ]
     },
+    "10": {
+      "slug": "peer-link-acceptance",
+      "cards": [
+        "10-peer-link-acceptance"
+      ],
+      "cardHashes": {
+        "10-peer-link-acceptance": "25aa423616d90832d0c3181f82e4f3b3fcd1bb7689e3fd80556e3c8caa73e658"
+      },
+      "startSha": "8784c3b423a1a2f29955d2c3c1fee13d2ef8be63",
+      "kind": "strand",
+      "spawnedAt": "2026-12-15T17:17:53Z",
+      "begunAt": "2026-12-15T17:17:53Z",
+      "endedAt": "2026-12-15T17:33:12Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "10-peer-link-acceptance",
+        "status": "done",
+        "head_sha": "e1fe7f93fa47f558b2bcb9406fed07796f9fe245",
+        "deviations": [
+          "internal/gatecli/farmpeerlink_integration_linux_test.go"
+        ]
+      },
+      "cardShas": [
+        "e1fe7f93fa47f558b2bcb9406fed07796f9fe245"
+      ]
+    },
     "2": {
       "slug": "farm-peers-key",
       "cards": [
@@ -661,10 +688,21 @@
       "strandName": "ly:peer-link-core:weaver",
       "outcome": "done",
       "beganAt": "2026-12-15T17:03:20Z"
+    },
+    {
+      "batch": 10,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/peer-link-core/_lym/weaver/reports/10-peer-link-acceptance-a1.yaml",
+      "strandGuid": "1a1881da83c1d59d5358158caf1ea997",
+      "strandName": "ly:peer-link-core:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-15T17:17:53Z"
     }
   ],
   "batchEnds": {
     "1": "7b28960d3169f8145cca37bc003e69c0736e9669",
+    "10": "e1fe7f93fa47f558b2bcb9406fed07796f9fe245",
     "2": "42f3193db9416dab99e42c2b489865d10058dc1a",
     "4": "389f4e109ffc44e6d033a2c8764da1eecdc83fd6",
     "6": "3e99dacd598a23ef1807633d0ebadfdb14223920",
@@ -672,5 +710,5 @@
     "8": "20c4df6d9462ec496be122b6bb07f12f471fa105",
     "9": "8784c3b423a1a2f29955d2c3c1fee13d2ef8be63"
   },
-  "lastEnd": "8784c3b423a1a2f29955d2c3c1fee13d2ef8be63"
+  "lastEnd": "e1fe7f93fa47f558b2bcb9406fed07796f9fe245"
 }

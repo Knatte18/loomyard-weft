@@ -1,7 +1,7 @@
 # Card 10 — peer-link-acceptance
 
 **Create:**
-- `plan:internal/gatecli#TestPeerLinkDecidesWhichRunsReachAFarm` -> `func TestPeerLinkDecidesWhichRunsReachAFarm(t *testing.T)`
+- `internal/gatecli#TestPeerLinkDecidesWhichRunsReachAFarm`
 
 **Uses:**
 - `internal/gatecli#newFarmRig`

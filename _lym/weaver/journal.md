@@ -101,3 +101,18 @@ Reads:
 - `internal/gatecli/pair.go` lines 141-356: runFarmPair: destination, probe and start flow
 - `internal/gatecli/farmmachine.go` lines 105-201: writeFarmMachineSetup and pairedFarmDestination
 - `internal/gatecli/farmrun_integration_linux_test.go` lines 122-270: farmRig, newFarmRig, pair and replaceListener
+
+## Batch 10-peer-link-acceptance, attempt 1
+
+The acceptance test is internal/gatecli/farmpeerlink_integration_linux_test.go, marked //lym:only finalize like the other farm flow tests.
+The card gate runs tier0 only, so run it with `lym gate test --tier 1 ./internal/gatecli -- -run TestPeerLinkDecidesWhichRunsReachAFarm`.
+A changed gate.farm.ssh drains a live listener, so the steps that set gate.farm.ssh or gate.farm.peers run before startFarm.
+Calls that must stay here for a peer bar use --host farm, since a barred peer prints its cause only on a call that asks for the farm.
+The cap step needs an earlier hour-long tier1 run record on the farm, or the machine choice waits on the farm's held slot.
+A farm server's log lines go to the log in its RAM root, readable at /proc/<server pid>/root/<ramRoot>/<lymdirs.FarmLogName>, not to its stderr.
+
+Reads:
+- `internal/gatecli/farmrun_integration_linux_test.go` lines 123-440: farmRig, newFarmRig, pair, startFarm, reconnect, killServer, awaitState and mustGate
+- `internal/farmserve/peers.go`: the server's refusal texts for serving off, an unapproved peer and an unaccepted origin
+- `internal/gatecli/farmpeer.go`: peerCause texts of the sender's peer bars
+- `internal/farmserve/pairings.go` lines 55-125: storePairing, and loadPairings removing an earlier build's pairing
