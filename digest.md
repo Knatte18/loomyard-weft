@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T15:35:32Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T15:35:50Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## tenter-pin-v080-tag
+## T6 tenter-pin-v080-tag
 
+- 12-15 15:35 board-write by ly:orch: removed T6 tenter-pin-v080-tag
 - 12-15 15:35 run-start by ly:DOBBY: started the run's first pass
 - 12-15 15:35 board-write by ly:orch: changed T6 tenter-pin-v080-tag: released, status draft → none
 - 12-15 15:35 board-write by ly:orch: changed T6 tenter-pin-v080-tag: handle E2 → T6, kind note → task, status none → draft
