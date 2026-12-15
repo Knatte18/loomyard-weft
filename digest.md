@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T10:51:08Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T10:52:23Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## tent-bolt-git-via-broker
@@ -888,12 +888,9 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 10:55 board-write by ly:orch: removed E3 triage-drop-immediate, because operator 2026-12-14: keep immediate
 - 12-14 10:54 board-write by ly:orch: created E3 triage-drop-immediate (note)
 
-## gui-sketches
-
-- 12-14 10:51 landing by ly:DOBBY: gui-sketches: landed as d51c8237e8e6
-
 ## Events with no entry
 
+- 12-15 10:52 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-15 10:51 board-write by operator: changed T11 tent-drop-bolt-git-grants: depends_on; removed T10 tent-bolt-git-via-broker
 - 12-15 10:48 settle by ly:AUTONOMY: dropped ly:arras-drop-parent-align:darn's reply #8308, because its forward has no entry in the relay record
 - 12-15 10:47 settle by ly:triage: the triage agent settled its line: tasks made: `prreview-fixture-own-branch` (`prreview-fixture-own-branch`); notes skipped: none; notes waiting: none; notes gone: none, because B1 was the only listed note, so it became a draft darn task of its own with profile light, keeping its title and labels; no depends_on set and nothing released.
@@ -1023,5 +1020,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 11:04 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 - 12-14 10:56 settle by ly:triage: the triage agent settled its line: tasks made: `triage-intake-note-quiet` (`triage-intake-note-quiet`); notes skipped: `hub-view-farm-state`; notes waiting: none; notes gone: `triage-drop-immediate`, because Made triage-intake-note-quiet a draft darn task with profile light, skipped hub-view-farm-state because the landed docs/design/gui sketches already show the farm state and throttle toggle and the hub view is unbuilt, and found triage-drop-immediate no longer on the board.
 - 12-14 10:56 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
-- 12-14 10:51 board-write by operator: changed E2 hub-view-farm-state: depends_on; removed T5 gui-sketches
 
