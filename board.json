@@ -317,7 +317,7 @@
       "isolated": false,
       "brief": "The orch believes a hard cycle is deferred until it times out",
       "body": "From the related part of issue #464.\n\nA `defer` reply to a hard or requested cycle is ignored by the orch watcher (`readReplies` in `internal/orchengine/watcher.go`), which only logs it.\n`lym creel post --reply \u003cid\u003e defer` still answers `ok: true`, since the post confirms delivery alone and the watcher reads the reply later.\nThe orch so believes the cycle is deferred until the handoff times out.\n\nThe fix tells the orch that its defer was refused.\nA mail from the watcher during the note phase starts another turn, which the note gate and the following `/clear` or `/compact` must allow for.\nThe run picks the way to tell the orch and keeps that interplay working.",
-      "status": "running · Code-Bouncer",
+      "status": "running · Drift-Recheck",
       "created": "2026-12-15T16:35:01Z",
       "revised": "2026-12-15T16:35:42Z",
       "released": "2026-12-15T16:35:46Z",
