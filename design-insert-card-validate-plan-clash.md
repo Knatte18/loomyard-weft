@@ -1,6 +1,6 @@
 # loom insert-card and remove-card edits are refused by validate-plan
 
-`insert-card-validate-plan-clash` · Task · bug, loom, parsers · running · Darn-Write
+`insert-card-validate-plan-clash` · Task · bug, loom, parsers · running · Drift-Verify
 
 Imported from [issue #467](https://github.com/Knatte18/loomyard/issues/467).
 
