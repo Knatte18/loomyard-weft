@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T07:12:52Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T07:12:54Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T8 tenter-harden-bump
+
+- 12-15 07:12 board-write by ly:orch: changed T8 tenter-harden-bump: released, status draft → none
+- 12-14 20:10 board-write by ly:triage: changed T8 tenter-harden-bump: handle E2 → T8, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage: note E2 is a group of one, so it becomes a draft darn task with profile light
+- 12-14 20:09 board-write by ly:orch: created E2 tenter-harden-bump (note)
 
 ## T7 board-render-commits-at-write
 
@@ -164,11 +170,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 20:20 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 - 12-14 13:58 board-write by ly:orch: changed P7 closed-area: body
 - 12-14 08:18 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-
-## T8 tenter-harden-bump
-
-- 12-14 20:10 board-write by ly:triage: changed T8 tenter-harden-bump: handle E2 → T8, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage: note E2 is a group of one, so it becomes a draft darn task with profile light
-- 12-14 20:09 board-write by ly:orch: created E2 tenter-harden-bump (note)
 
 ## T4 raddle-arras-only-when-needed
 
