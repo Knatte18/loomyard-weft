@@ -1,6 +1,6 @@
 # Peers approved on both sides: the peer record, offer tokens, hub peer lists and the server's per-peer policy
 
-`peer-link-core` · Task · feature, farm, gate, cwd, process · running · Plan-Burler-Fix
+`peer-link-core` · Task · feature, farm, gate, cwd, process · running · Plan-Bouncer
 
 Decision record: [Sketch](decision-peer-link-core.md)
 
