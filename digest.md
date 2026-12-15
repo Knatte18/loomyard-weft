@@ -1,14 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T15:07:56Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T15:25:03Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## E2 tenter-pin-v080-tag
-
-- 12-15 15:07 board-write by ly:orch: created E2 tenter-pin-v080-tag (note)
 
 ## tent-drop-bolt-git-grants
 
+- 12-15 15:25 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling on F1: keep the tenter pseudo-version pin; it is the version the orch mailed the run (creel #8404: pin tenter to 37bce16, a later task moves it to v0.8.0), so the record's bump-to-the-mailed-version decision is met; tent-login-outside-session already carries the v0.8.0 bump. No fixer work, no BLOCKING finding, gate green.
 - 12-15 15:07 settle by ly:orch: hold lift
 - 12-15 12:03 settle by ly:orch: hold: waiting for the tenter v0.8.0 release, which needs the operator's go-ahead at ten
 - 12-15 12:03 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
@@ -27,6 +24,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 07:15 board-write by ly:orch: changed T11 tent-drop-bolt-git-grants: profile none → light, recipe none → darn
 - 12-15 07:15 board-write by ly:orch: changed T11 tent-drop-bolt-git-grants: handle E3 → T11, kind note → task, status none → draft
 - 12-15 07:11 board-write by ly:orch: created E3 tent-drop-bolt-git-grants (note)
+
+## E2 tenter-pin-v080-tag
+
+- 12-15 15:07 board-write by ly:orch: created E2 tenter-pin-v080-tag (note)
 
 ## area-trial-lyt
 
@@ -482,8 +483,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 16:24 board-write by ly:orch: changed T10 farm-release-swap: parked
 - 12-14 16:24 board-write by ly:orch: changed T10 farm-release-swap: depends_on
 - 12-14 15:33 board-write by ly:orch: changed T10 farm-release-swap: depends_on
-- 12-14 15:16 board-write by ly:orch: changed T10 farm-release-swap: parked
-- 12-14 15:16 board-write by ly:orch: changed T10 farm-release-swap: depends_on
 
 ## hub-view-runs
 
@@ -516,7 +515,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 16:55 board-write by ly:orch: changed U1 release-trust-hand-steps: body, brief
 - 12-14 16:24 board-write by ly:triage: changed U1 release-trust-hand-steps: triage_skip, because triage agent: note release-trust-hand-steps, rule 8 (needs manual input from the operator and other machines), so it is skipped
 - 12-14 16:24 board-write by ly:orch: created U1 release-trust-hand-steps (note)
-- 12-14 15:16 board-write by ly:orch: removed U1 release-trust-hand-steps
 
 ## hub-view-actions
 
@@ -586,7 +584,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-14 15:49 landing by ly:DOBBY: cmd-lym-tier1-memory: landed as 139d6325b6fa
 - 12-14 15:49 board-write by operator: removed T19 cmd-lym-tier1-memory
-- 12-14 15:14 run-start by ly:DOBBY: started the run's first pass
 
 ## kwinplace-untiled-window-covers
 
@@ -595,9 +592,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## user-note-only-when-actionable
 
 - 12-14 15:45 landing by ly:DOBBY: user-note-only-when-actionable: landed as e120d14ac017
-- 12-14 15:23 run-start by ly:DOBBY: started the run's first pass
-- 12-14 15:23 board-write by ly:orch: changed T4 user-note-only-when-actionable: released, status draft → none
-- 12-14 15:23 board-write by ly:orch: created T4 user-note-only-when-actionable (task)
 
 ## review-misses-later-ruling
 
@@ -610,25 +604,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## followup-slug-over-limit
 
 - 12-14 15:43 landing by ly:DOBBY: followup-slug-over-limit: landed as 900d6e4966d4
-- 12-14 15:08 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-14 15:08 settle by ly:orch: resume
 
 ## scoping-whole-tree-tier2
 
 - 12-14 15:33 landing by ly:DOBBY: scoping-whole-tree-tier2: landed as 786f5c5df2b7
-- 12-14 15:22 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-14 15:22 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-14 15:21 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling on F2: keep the warning as the reroute the goal asks for; it matches the board's existing warn-not-refuse handling of steps a run's session is refused, the call detector is a text heuristic that also fires on bodies that only quote a call, and the raddle filing mails each warning line to the parent at entry scoping. F1 is closed by verification, no BLOCKING entry is open and the live gate is not red; F3-F9 were fixed in round 1.
-
-## U2 hostgit-policy-approve
-
-- 12-14 15:16 board-write by ly:orch: changed U2 hostgit-policy-approve: status none → done
-
-## farm-tier1-cmd-lym-oom
-
-- 12-14 15:14 landing by ly:DOBBY: farm-tier1-cmd-lym-oom: landed as 47e0dc311645
-- 12-14 15:08 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-14 15:08 settle by ly:orch: resume
 
 ## Events with no entry
 
@@ -710,5 +689,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 15:46 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-14 15:43 board-write by operator: removed T15 followup-slug-over-limit; removed T6 kwinplace-untiled-window-covers; removed T4 user-note-only-when-actionable
 - 12-14 15:33 board-write by operator: changed T8 rust-gate-scope-narrowing: depends_on; changed T3 hub-view-now: depends_on; removed U2 hostgit-policy-approve; removed T16 scoping-whole-tree-tier2; removed T17 review-misses-later-ruling; removed T2 hub-view-frame
-- 12-14 15:14 board-write by operator: changed T19 cmd-lym-tier1-memory: depends_on; removed T13 farm-tier1-cmd-lym-oom
 
