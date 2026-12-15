@@ -121,7 +121,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\nA tented session writes the records store's git far beyond its own-branch commits (scope call on tent-records-git-via-broker, 2026-12-15):\nBolt board commits from about 45 callers outside `fabricengine` (boardengine, loomcli, driftengine, configcli, hubevents, batten, beam, tender, weaver, webster and more),\nand every verb that fetches or pulls the records store (`Bolt.Pull`, `PullThenCommitWritten`, `PullWeft`, boltreplay and realign) writes refs and objects.\n\n## Idea\n\nExtend the broker's records request with Bolt board commits of paths and Bolt and records pulls, with host-side rules,\na `fabricengine` seam that takes the broker route inside a tent, and host-side locking that cannot deadlock with the board and records write locks the tented verb holds.",
-      "status": "running · Code-Bouncer",
+      "status": "running · Drift-Recheck",
       "created": "2026-12-15T07:11:47Z",
       "revised": "2026-12-15T07:15:41Z",
       "released": "2026-12-15T07:15:47Z",
