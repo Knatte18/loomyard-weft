@@ -1,6 +1,6 @@
 # Farm pairing per machine, not per hub
 
-`farm-pair-per-machine` · Task · feature, farm · running · Describe
+`farm-pair-per-machine` · Task · feature, farm · running · PR-Review
 
 ## Seen
 
