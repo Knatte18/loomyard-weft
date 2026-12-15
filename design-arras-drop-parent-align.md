@@ -1,22 +1,30 @@
-# Decide on Parent-Align for arras and tapestry after the study
+# Drop Parent-Align from arras and tapestry, with a guard pass on Weave
 
-`arras-drop-parent-align` · Task · feature · draft
+`arras-drop-parent-align` · Task · enhancement, loom, gate, landing · draft
 
-The study `docs/research/parent-align-worth.md` read 21 landed arras runs, 34 tapestry runs and 1042 darn runs for what the Parent-Align row catches and costs.
+## Seen
 
-## Findings that ask for a decision
+The study `docs/research/parent-align-worth.md` read 21 landed arras runs and 34 tapestry runs.
 
-- **Drop Parent-Align from arras.**
-  Every conflict it resolved (10 of 21 arras runs) recurs at Finalize's merge on the branches still readable,
-  and Finalize's `finalize` gate runs every guard test its gate ran.
-  It costs $0.86 and a median 6.4 minutes an arras run (1.5% of run dollars); dropping it saves about $0.30 and 5 minutes,
-  since Finalize then takes on the conflicts and failures.
-- **Give Weave a guard pass before or with the drop.**
-  9 of the 13 Parent-Align fixer commits fixed guard tests the task broke itself, marked for `darn-guards`, `parent-align` and `finalize` alone.
-  Darn-Write runs `darn-guards` as a guard pass; Weave has none, and only Darn-Write, Plan-Write and Discussion-Write accept the `guards` key today.
-- **Decide whether tapestry keeps the row.**
-  The records show no run-length effect: tapestry runs a median 4.2 hours to Parent-Align against arras's 2.7,
-  but Parent-Align sits 0.4 to 0.5 hours before Finalize in both, and tapestry had fewer conflicts there (24% of runs against 48%).
-  Tapestry runs arras's rows inline, so keeping the row for tapestry alone needs an entry gate that tells the two recipes apart.
-- **Leave the merge-only option aside** unless Code-Review of conflict resolutions is wanted:
-  it drew no behaviour finding on record, and it leaves guard and merge breaks to Finalize.
+- Every conflict Parent-Align resolved recurs at Finalize's merge, about 25 minutes later.
+- 9 of the 13 commits its fixer made fixed guard tests the task broke by itself,
+  such as a file over its length cap or `t.Parallel` before the tier gate.
+  Parent-Align's gate is the first gate of an arras run to run them:
+  they are marked for the `darn-guards`, `parent-align` and `finalize` gate keys alone,
+  and Weave, unlike Darn-Write, has no guard pass.
+- Tapestry gives no reason of its own to keep the row: it sits as close to Finalize there as in arras.
+
+## Decision (operator, 2026-12-15)
+
+Drop `Parent-Align` from arras, and with it from tapestry, which runs arras's rows inline.
+Give Weave a guard pass first, so the task's own guard breaches are still caught before Code-Review.
+
+## Change
+
+- Let Weave's gate element accept the `guards` key, which today only Darn-Write, Plan-Write and Discussion-Write accept,
+  and give Weave in `arras-recipe.yaml` a guard pass on the `darn-guards` gate key, as Darn-Write has.
+- Remove the `Parent-Align` row from `arras-recipe.yaml`, with every reference to it in code, tests, stencils and docs.
+  Finalize's merge and its `finalize` gate then take the conflicts and merge breaks, as in every darn run.
+- Remove the `parent-align` gate key from the hub's `gate.yaml` and from the `//lym:only` markers in `cmd/lym`,
+  unless something else still uses it.
+- Leave `internal/landingshed`'s Finalize path working without the row; drop code only Parent-Align used.

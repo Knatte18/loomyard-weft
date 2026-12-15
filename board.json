@@ -175,19 +175,24 @@
       "id": 2870,
       "handle": "T1",
       "slug": "arras-drop-parent-align",
-      "title": "Decide on Parent-Align for arras and tapestry after the study",
+      "title": "Drop Parent-Align from arras and tapestry, with a guard pass on Weave",
       "kind": "task",
       "labels": [
-        "feature"
+        "enhancement",
+        "loom",
+        "gate",
+        "landing"
       ],
       "issues": [],
+      "recipe": "darn",
       "depends_on": [],
       "isolated": false,
-      "brief": "Parent-Align moves conflicts 25 minutes earlier; its gate mostly catches guard breaches Weave never runs",
-      "body": "The study `docs/research/parent-align-worth.md` read 21 landed arras runs, 34 tapestry runs and 1042 darn runs for what the Parent-Align row catches and costs.\n\n## Findings that ask for a decision\n\n- **Drop Parent-Align from arras.**\n  Every conflict it resolved (10 of 21 arras runs) recurs at Finalize's merge on the branches still readable,\n  and Finalize's `finalize` gate runs every guard test its gate ran.\n  It costs $0.86 and a median 6.4 minutes an arras run (1.5% of run dollars); dropping it saves about $0.30 and 5 minutes,\n  since Finalize then takes on the conflicts and failures.\n- **Give Weave a guard pass before or with the drop.**\n  9 of the 13 Parent-Align fixer commits fixed guard tests the task broke itself, marked for `darn-guards`, `parent-align` and `finalize` alone.\n  Darn-Write runs `darn-guards` as a guard pass; Weave has none, and only Darn-Write, Plan-Write and Discussion-Write accept the `guards` key today.\n- **Decide whether tapestry keeps the row.**\n  The records show no run-length effect: tapestry runs a median 4.2 hours to Parent-Align against arras's 2.7,\n  but Parent-Align sits 0.4 to 0.5 hours before Finalize in both, and tapestry had fewer conflicts there (24% of runs against 48%).\n  Tapestry runs arras's rows inline, so keeping the row for tapestry alone needs an entry gate that tells the two recipes apart.\n- **Leave the merge-only option aside** unless Code-Review of conflict resolutions is wanted:\n  it drew no behaviour finding on record, and it leaves guard and merge breaks to Finalize.\n",
+      "brief": "Parent-Align only moves Finalize conflicts earlier; its catches are guard breaches Weave never runs",
+      "body": "## Seen\n\nThe study `docs/research/parent-align-worth.md` read 21 landed arras runs and 34 tapestry runs.\n\n- Every conflict Parent-Align resolved recurs at Finalize's merge, about 25 minutes later.\n- 9 of the 13 commits its fixer made fixed guard tests the task broke by itself,\n  such as a file over its length cap or `t.Parallel` before the tier gate.\n  Parent-Align's gate is the first gate of an arras run to run them:\n  they are marked for the `darn-guards`, `parent-align` and `finalize` gate keys alone,\n  and Weave, unlike Darn-Write, has no guard pass.\n- Tapestry gives no reason of its own to keep the row: it sits as close to Finalize there as in arras.\n\n## Decision (operator, 2026-12-15)\n\nDrop `Parent-Align` from arras, and with it from tapestry, which runs arras's rows inline.\nGive Weave a guard pass first, so the task's own guard breaches are still caught before Code-Review.\n\n## Change\n\n- Let Weave's gate element accept the `guards` key, which today only Darn-Write, Plan-Write and Discussion-Write accept,\n  and give Weave in `arras-recipe.yaml` a guard pass on the `darn-guards` gate key, as Darn-Write has.\n- Remove the `Parent-Align` row from `arras-recipe.yaml`, with every reference to it in code, tests, stencils and docs.\n  Finalize's merge and its `finalize` gate then take the conflicts and merge breaks, as in every darn run.\n- Remove the `parent-align` gate key from the hub's `gate.yaml` and from the `//lym:only` markers in `cmd/lym`,\n  unless something else still uses it.\n- Leave `internal/landingshed`'s Finalize path working without the row; drop code only Parent-Align used.\n",
       "status": "draft",
       "created": "2026-12-15T09:18:09Z",
-      "revised": "2026-12-15T09:18:11Z",
+      "revised": "2026-12-15T10:41:58Z",
+      "profile": "solid",
       "filed_by": "parent-align-worth"
     }
   ],
