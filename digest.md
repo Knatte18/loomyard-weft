@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T14:23:11Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T14:32:45Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## farm-pair-finds-machine-dest
 
+- 12-15 14:32 settle by arbiter: circling accept: Code-Bouncer round 1
 - 12-15 14:23 run-start by ly:DOBBY: started the run's first pass
 - 12-15 14:23 board-write by ly:orch: changed T2 farm-pair-finds-machine-dest: released, status draft → none
 - 12-15 14:22 board-write by ly:triage: changed T2 farm-pair-finds-machine-dest: handle B1 → T2, kind note → task, profile none → light, recipe none → darn, status none → draft, because B1 farm-pair-finds-machine-dest: group of one note, made a draft darn task by the create-write rule.
@@ -607,7 +608,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 14:53 settle by ly:AUTONOMY: mailed ly:orch the chase item with its orch instruction, because the orch verdict of the item's row
 - 12-14 14:43 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-14 14:43 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-14 14:23 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8085 to ly:farm-tier1-cmd-lym-oom:fixer, because the orch answered the forward of the question
 
 ## creel-smoke-load-timeouts
 
@@ -618,8 +618,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 14:36 settle by ly:AUTONOMY: handed question #8094 on to ly:orch, because the answerer escalated: darn asks the parent to record a decision with `lym loom decision add`, titled 'No test seam'. The answerer may not record a decision or grant what the records do not state. Neither the board entry nor the decision record says the bug has no test seam: the record has no `Added after Discussion` entry, and its Decisions section is empty. The case that holds is "You are in doubt", and the record is the parent's to make. For the orch's judgment: - Commit 2a354a808 changes only test files in internal/creelcli. It gives the shim test's writer role and the merge test's writer and Master roles a 30 s cap, and keeps the broker caller's 5 s. It widens brokerCallWindow from 45 s to 120 s. - The fix takes the shape the entry's Design section allows: "A slow commit gets a test margin that holds under a loaded tier-2 run, or a wait on a readiness signal instead of a fixed time," "without slowing the broker tests that wait out the cap." - darn's trace (slow under load, not stalled; 201 ms idle median; daemon log shows ops served) was not verified here.
 - 12-14 14:36 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-14 14:35 settle by ly:AUTONOMY: started an answerer for question #8094 from ly:creel-smoke-load-timeouts:darn, because the answerer-start row gives lym the start at the run's level
-- 12-14 14:32 run-start by ly:DOBBY: started the run's first pass
-- 12-14 14:23 board-write by ly:orch: changed T20 creel-smoke-load-timeouts: body
 
 ## kwinplace-log-placed-outcome
 
@@ -644,9 +642,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## tent-mail-to-own-orch
 
 - 12-14 14:33 landing by ly:DOBBY: tent-mail-to-own-orch: landed as 5873bc568a34
-- 12-14 14:24 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-14 14:24 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-14 14:24 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling F2: keep the narrowing; a tented sender's post, reply or forward reaches its own hub's orch, while an inject (which types text or a command straight into the unconfined orch's turn) stays refused, its text form pointed at a post. Round 1 has no BLOCKING finding and no red gate; F1, F3, F4 are fixed in 29ecf0c73, d1e746579, 870b8102e.
 
 ## Events with no entry
 
