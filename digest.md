@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T09:08:38Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T09:08:50Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T1 tent-login-refresh-kills-start
+
+- 12-15 09:08 board-write by ly:orch: changed T1 tent-login-refresh-kills-start: depends_on
+- 12-15 08:23 board-write by ly:orch: changed T1 tent-login-refresh-kills-start: released, status draft → none
+- 12-15 08:23 board-write by ly:orch: changed T1 tent-login-refresh-kills-start: depends_on
+- 12-15 08:22 board-write by ly:orch: changed T1 tent-login-refresh-kills-start: recipe motif → darn
+- 12-15 08:12 board-write by ly:triage: changed T1 tent-login-refresh-kills-start: handle B1 → T1, kind note → task, profile none → light, recipe none → motif, status none → draft, because B1 triage: group of one; its fix has two designs (no mount of the login file, or a pin that follows replacement), so it needs a Discussion first: motif rule.
+- 12-15 08:08 board-write by ly:orch: created B1 tent-login-refresh-kills-start (note)
 
 ## parent-align-worth
 
@@ -79,14 +88,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 08:12 board-write by ly:orch: changed T2 card-gate-deleted-package: released, status draft → none
 - 12-15 08:12 board-write by ly:triage: changed T2 card-gate-deleted-package: handle B2 → T2, kind note → task, profile none → light, recipe none → darn, status none → draft, because B2 triage: group of one note, a plain fix in webster gate package list: darn light rule.
 - 12-15 08:12 board-write by ly:orch: created B2 card-gate-deleted-package (note)
-
-## T1 tent-login-refresh-kills-start
-
-- 12-15 08:23 board-write by ly:orch: changed T1 tent-login-refresh-kills-start: released, status draft → none
-- 12-15 08:23 board-write by ly:orch: changed T1 tent-login-refresh-kills-start: depends_on
-- 12-15 08:22 board-write by ly:orch: changed T1 tent-login-refresh-kills-start: recipe motif → darn
-- 12-15 08:12 board-write by ly:triage: changed T1 tent-login-refresh-kills-start: handle B1 → T1, kind note → task, profile none → light, recipe none → motif, status none → draft, because B1 triage: group of one; its fix has two designs (no mount of the login file, or a pin that follows replacement), so it needs a Discussion first: motif rule.
-- 12-15 08:08 board-write by ly:orch: created B1 tent-login-refresh-kills-start (note)
 
 ## closed-area
 
