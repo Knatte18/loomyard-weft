@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-15 10:19 UTC; every age below is as of then.
+Rendered 2026-12-15 10:20 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -43,8 +43,8 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Surface a background pairing's lacking-package notice** | [`farm-pair-per-ma-followup-3ff309`](design-farm-pair-per-ma-followup-3ff309.md) | darn · light | Darn-Write | neve |  | 7m<br>6m | farm |
-| T10 | **Tent: Bolt board commits and records pulls through the broker** | [`tent-bolt-git-via-broker`](design-tent-bolt-git-via-broker.md) | darn · light | Darn-Write | neve | `B [2]` | 3h<br>3h | fabric, board |
+| T1 | **Surface a background pairing's lacking-package notice** | [`farm-pair-per-ma-followup-3ff309`](design-farm-pair-per-ma-followup-3ff309.md) | darn · light | Darn-Write | neve | `B [2]` | 8m<br>7m | farm |
+| T10 | **Tent: Bolt board commits and records pulls through the broker** | [`tent-bolt-git-via-broker`](design-tent-bolt-git-via-broker.md) | darn · light | Code-Bouncer | neve | `B [2]` | 3h<br>3h | fabric, board |
 
 ### Layer A (1)
 
