@@ -1,0 +1,16 @@
+{
+  "slug": "arras-second-plan-review-worth",
+  "handle": "T2",
+  "title": "Measure what a second Plan-Review round on arras catches and costs",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "e8d1866eb581271415695e1b5f6cb465b50529d6",
+  "landing_time": "2026-12-15T08:58:46Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
