@@ -1,6 +1,6 @@
 # Retire the login-replaced death cause and the ahead-of-expiry restarts of confined sessions
 
-`tent-login-replaced-death-retire` · Task · enhancement, shuttle, claude, shed
+`tent-login-replaced-death-retire` · Task · enhancement, shuttle, claude, shed · starting · Worktree-Create
 
 Since tent-login-outside-session, a confined Claude session runs on a config dir with a stand-in login, and tenter reads the real login at each request.
 The shipped agent policy no longer holds any login file read-only, and lym refuses a policy that declares account_dir without login_file.
