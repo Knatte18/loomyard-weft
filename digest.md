@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T06:50:32Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T06:50:46Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## tenting-na-without-landlock
 
+- 12-15 06:50 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-15 06:50 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-14 19:38 run-start by ly:DOBBY: started the run's first pass
 - 12-14 17:22 board-write by ly:orch: changed T1 tenting-na-without-landlock: released, status draft → none
