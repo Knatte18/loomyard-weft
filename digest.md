@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## tent-bolt-git-via-broker
 
+- 12-15 10:46 settle by ly:AUTONOMY: handed question #8294 on to ly:orch, because the answerer escalated: Neither the board entry nor the decision record mentions `internal/prreview`, `TestReview_RealGitHub`, the `Knatte18/lym-test` fixture, or what to do when a gate test fails for an external reason. The run has no plan. All three options widen the run's scope or leave a choice open: restoring the GitHub fixture changes an external repo, repointing the test constants edits code outside the entry's scope, and landing without the test waives a gate. This is the case "The question asks a design choice the record leaves open", and also "The answer would widen the run's scope".
 - 12-15 10:46 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-15 10:46 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-15 10:46 settle by ly:AUTONOMY: batched the held-turn notice #8297 of ly:tent-bolt-git-via-broker:fixer, because an answerer works on its question #8294
