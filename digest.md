@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T17:27:56Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T17:27:59Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T4 reed-attach-help-boots
+
+- 12-15 17:27 board-write by ly:triage: changed T4 reed-attach-help-boots: handle B3 → T4, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage group of one note B3, single reed bug (group-of-one rule).
+- 12-15 17:27 board-write by ly:orch: created B3 reed-attach-help-boots (note)
 
 ## T3 tent-gate-refused-account-grant
 
@@ -15,10 +20,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## F2 area-trial-lyt-decisions
 
 - 12-15 17:27 board-write by ly:orch: removed F2 area-trial-lyt-decisions
-
-## B3 reed-attach-help-boots
-
-- 12-15 17:27 board-write by ly:orch: created B3 reed-attach-help-boots (note)
 
 ## B1 tent-rm-guard-bad-interpreter
 
