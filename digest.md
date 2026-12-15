@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T07:02:21Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T07:04:50Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## dev-lym-static-farm
+
+- 12-15 07:04 run-start by ly:DOBBY: started the run's first pass
+- 12-14 16:31 board-write by ly:orch: changed T5 dev-lym-static-farm: released, status draft → none
+- 12-14 16:31 board-write by ly:orch: changed T5 dev-lym-static-farm: depends_on
+- 12-14 16:31 board-write by ly:triage: changed T5 dev-lym-static-farm: handle B1 → T5, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage of B1: a single bug note in tools/deploy, made a draft darn task with profile light
+- 12-14 16:31 board-write by ly:orch: created B1 dev-lym-static-farm (note)
 
 ## tenting-na-without-landlock
 
@@ -216,13 +224,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 16:31 board-write by ly:orch: changed T6 viewcli-halt-seed-config-set: depends_on
 - 12-14 16:31 board-write by ly:triage: changed T6 viewcli-halt-seed-config-set: handle B2 → T6, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: note viewcli-halt-seed-config-set is a group of one, so it becomes a draft darn task with profile light
 - 12-14 16:31 board-write by ly:orch: created B2 viewcli-halt-seed-config-set (note)
-
-## T5 dev-lym-static-farm
-
-- 12-14 16:31 board-write by ly:orch: changed T5 dev-lym-static-farm: released, status draft → none
-- 12-14 16:31 board-write by ly:orch: changed T5 dev-lym-static-farm: depends_on
-- 12-14 16:31 board-write by ly:triage: changed T5 dev-lym-static-farm: handle B1 → T5, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage of B1: a single bug note in tools/deploy, made a draft darn task with profile light
-- 12-14 16:31 board-write by ly:orch: created B1 dev-lym-static-farm (note)
 
 ## rust-gate-scope-narrowing
 
@@ -842,8 +843,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 07:55 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-14 07:43 board-write by operator: changed E2 hub-view-farm-state: depends_on; removed T3 farm-throttle-switch
 - 12-14 07:15 board-write by operator: changed F3 farm-tier2-throttle-decisions: depends_on; removed T1 farm-tier2-after-throttle
-- 12-14 07:04 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `hub-view-farm-state`; notes gone: none, because hub-view-farm-state carries depends_on (farm-throttle-switch, gui-sketches), so it joins no group and waits. I made no board writes.
-- 12-14 07:04 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
-- 12-14 07:03 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `hub-view-farm-state`; notes gone: none, because hub-view-farm-state carries depends_on (farm-throttle-switch, gui-sketches), so it joins no group; I made no board write.
-- 12-14 07:03 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 
