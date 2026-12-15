@@ -1,6 +1,6 @@
 # Let lym gate farm pair find the paired farm machine without --ssh
 
-`farm-pair-finds-machine-dest` · Task · bug, farm · starting · Open-Window
+`farm-pair-finds-machine-dest` · Task · bug, farm · starting · Seed-IDE
 
 ## Seen
 
