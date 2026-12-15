@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T09:33:57Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T09:33:58Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## tent-login-refresh-kills-start
 
+- 12-15 09:33 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-15 09:33 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-15 09:33 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-15 09:33 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling F4: tenter's own end line is the pane line; it and the halt reason name the same cause, the login file replaced from outside, so the decision's 'say the same' is met and no lym pane line is built. No fixer work; F1 closed, no open BLOCKING, live gate not red; F3's premise is false since reed relaunches into a fresh pane (internal/reedengine/spawn.go:98-105).
