@@ -26,3 +26,15 @@ Reads:
 - `internal/gateslot/keynames.go`: the gate.yaml key constants and the key-name helpers.
 - `internal/machinecli/cli.go` lines 186-210: the cobra group, audience annotation and ShouldAbort pattern a CLI module follows.
 - `cmd/lym/main.go` lines 300-345: root.AddCommand list where a module is mounted.
+
+## Batch 04-peer-shell-guard, attempt 1
+
+Card 4 added the peer-grant row to rowsAfterRawGo; its test rows lie in internal/shellguard/rows_integration_test.go.
+Card 5 moved farmwire.ProtocolVersion to 15 and added Pairing.Peer, Pairing.Origin and QueueReport.Refusal.
+The card gate's lint comments step wants one sentence per comment line; a long doc.go line was split once by a fixer.
+
+Reads:
+- `internal/shellguard/rows.go` lines 377-394: the adopt-take-hold steer, notice and pattern that peerGrantCommandPattern follows
+- `internal/shellguard/rows.go` lines 781-792: the adopt-take-hold row in rowsAfterRawGo
+- `internal/shellguard/rows_integration_test.go` lines 340-348: the adopt-take-hold rows of TestRows_PatternsDenyAndAllow
+- `internal/farmwire/pairing_test.go` lines 64-230: TestDecodePairing's rows and its FieldNames table

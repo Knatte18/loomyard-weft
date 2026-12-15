@@ -1,0 +1,19 @@
+status: OK
+head_sha: 389f4e109ffc44e6d033a2c8764da1eecdc83fd6
+journal: |
+  Card 4 added the peer-grant row to rowsAfterRawGo; its test rows lie in internal/shellguard/rows_integration_test.go.
+  Card 5 moved farmwire.ProtocolVersion to 15 and added Pairing.Peer, Pairing.Origin and QueueReport.Refusal.
+  The card gate's lint comments step wants one sentence per comment line; a long doc.go line was split once by a fixer.
+reads:
+  - path: internal/shellguard/rows.go
+    lines: 377-394
+    holds: "the adopt-take-hold steer, notice and pattern that peerGrantCommandPattern follows"
+  - path: internal/shellguard/rows.go
+    lines: 781-792
+    holds: "the adopt-take-hold row in rowsAfterRawGo"
+  - path: internal/shellguard/rows_integration_test.go
+    lines: 340-348
+    holds: "the adopt-take-hold rows of TestRows_PatternsDenyAndAllow"
+  - path: internal/farmwire/pairing_test.go
+    lines: 64-230
+    holds: "TestDecodePairing's rows and its FieldNames table"

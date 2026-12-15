@@ -1,9 +1,9 @@
 # Card 4 — peer-shell-guard
 
 **Create:**
-- `plan:internal/shellguard#peerGrantCommandPattern` -> `var peerGrantCommandPattern string`
-- `plan:internal/shellguard#steerPeerGrantDeny` -> `const steerPeerGrantDeny = ""`
-- `plan:internal/shellguard#noticePeerGrantDeny` -> `const noticePeerGrantDeny = ""`
+- `internal/shellguard#peerGrantCommandPattern`
+- `internal/shellguard#steerPeerGrantDeny`
+- `internal/shellguard#noticePeerGrantDeny`
 
 **Extends:**
 - `internal/shellguard#rowsAfterRawGo`

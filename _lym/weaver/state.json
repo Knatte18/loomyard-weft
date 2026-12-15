@@ -1,13 +1,13 @@
 {
   "runGuid": "1209443c2be64733df1d3c04ca447f11",
   "planRecordsCommit": "488e2e6c0fe01338a834bdaf79387482de0a0e8d",
-  "planFingerprint": "f9a3dd84f9fea4f3d5d11b78758c9e1443669462fb78b447b9287e30f80d4e1e",
+  "planFingerprint": "c6a41fd62eb6d430d2af2cf217256102bed7479bafcd164318f4f093daf61ff2",
   "planFileHashes": {
     "00-overview.md": "923c64e6ee2d7fae19adf063d974a86c62907d36826be8f63fbf7c22e98c456d",
     "01-peer-record-and-policy.md": "19f8e15f8aa0c477fa0f4209de86a5496320570f46a5b553a631a0fe02eb6113",
     "02-farm-peers-key.md": "24dc9845256a62cdc3cbd867724b5be36137189e5d7aa142cad34dc3365b9500",
     "03-peer-cli.md": "1b12620698daf38e3d82637f4a8230bac1f525f9b72f1e791212b61667ceb3fe",
-    "04-peer-shell-guard.md": "b3744e366115b0398390251dcb632130623a056047891319d64b3e086562df37",
+    "04-peer-shell-guard.md": "4cfc3ec09c2ae95d3c2b7677455ecc1ef30dc9cc7a63141909380584a0337f32",
     "05-farmwire-peer-fields.md": "ca14bed200a0664927ee08ee7e5d4e6e45acd3f705312859bb4854115d4b704c",
     "06-farmcore-peer-choice.md": "08964ca97c7bff5804524ec6f5ce35947578f6e41bea9487c3dae1e7f8a8ea98",
     "07-farm-server-policy.md": "d2037e66dc839e31fe4383b298f23275267283f1a0ec77ce928af5274656716f",
@@ -287,7 +287,7 @@
         "09-sender-peer-routing"
       ],
       "profile": "dag",
-      "estimate": 303980,
+      "estimate": 304004,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -303,14 +303,14 @@
         },
         "position": 7,
         "startup": 78600,
-        "read_union": 82448,
+        "read_union": 82472,
         "cards": [
           {
             "card": 9,
             "card_text": 1344,
             "reads": {
               "file:docs/gate-farm.md": 5964,
-              "file:docs/overview.md": 34572,
+              "file:docs/overview.md": 34596,
               "file:internal/farmcore/doc.go": 132,
               "file:internal/gatecli/doc.go": 10932,
               "file:internal/gatecli/farmdoc.go": 3480,
@@ -438,6 +438,32 @@
       "cardShas": [
         "42f3193db9416dab99e42c2b489865d10058dc1a"
       ]
+    },
+    "4": {
+      "slug": "peer-shell-guard",
+      "cards": [
+        "04-peer-shell-guard",
+        "05-farmwire-peer-fields"
+      ],
+      "cardHashes": {
+        "04-peer-shell-guard": "4cfc3ec09c2ae95d3c2b7677455ecc1ef30dc9cc7a63141909380584a0337f32",
+        "05-farmwire-peer-fields": "ca14bed200a0664927ee08ee7e5d4e6e45acd3f705312859bb4854115d4b704c"
+      },
+      "startSha": "42f3193db9416dab99e42c2b489865d10058dc1a",
+      "kind": "strand",
+      "spawnedAt": "2026-12-15T16:37:42Z",
+      "begunAt": "2026-12-15T16:37:42Z",
+      "endedAt": "2026-12-15T16:42:18Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "04-peer-shell-guard",
+        "status": "done",
+        "head_sha": "389f4e109ffc44e6d033a2c8764da1eecdc83fd6"
+      },
+      "cardShas": [
+        "389f4e109ffc44e6d033a2c8764da1eecdc83fd6"
+      ]
     }
   },
   "attempts": [
@@ -460,11 +486,22 @@
       "strandName": "ly:peer-link-core:weaver",
       "outcome": "done",
       "beganAt": "2026-12-15T16:28:15Z"
+    },
+    {
+      "batch": 4,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/peer-link-core/_lym/weaver/reports/04-peer-shell-guard-a1.yaml",
+      "strandGuid": "56973b9eaa09baabca87b1029613a956",
+      "strandName": "ly:peer-link-core:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-15T16:37:42Z"
     }
   ],
   "batchEnds": {
     "1": "7b28960d3169f8145cca37bc003e69c0736e9669",
-    "2": "42f3193db9416dab99e42c2b489865d10058dc1a"
+    "2": "42f3193db9416dab99e42c2b489865d10058dc1a",
+    "4": "389f4e109ffc44e6d033a2c8764da1eecdc83fd6"
   },
-  "lastEnd": "42f3193db9416dab99e42c2b489865d10058dc1a"
+  "lastEnd": "389f4e109ffc44e6d033a2c8764da1eecdc83fd6"
 }
