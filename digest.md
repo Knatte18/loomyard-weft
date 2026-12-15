@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T08:14:45Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T08:22:46Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## closed-area
+
+- 12-15 08:22 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
+- 12-14 20:20 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
+- 12-14 13:58 board-write by ly:orch: changed P7 closed-area: body
 
 ## hub-view-board-cost
 
@@ -227,12 +233,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## F1 harness-cost-bench-decisions
 
 - 12-14 20:23 board-write by ly:orch: removed F1 harness-cost-bench-decisions
-
-## closed-area
-
-- 12-14 20:20 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-- 12-14 13:58 board-write by ly:orch: changed P7 closed-area: body
-- 12-14 08:18 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 
 ## T4 raddle-arras-only-when-needed
 
@@ -730,9 +730,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 08:32 settle by tackler: driver restep at failed of Plan-Burler-Fix: tackler resume
 - 12-14 08:32 settle by tackler: driver spawn at failed of Plan-Burler-Fix: tackler spawned, to attempt-1
 - 12-14 08:31 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-14 08:21 board-write by operator: replaced the decision record of T6 tent-git-shim-broker
-- 12-14 08:18 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-14 08:18 settle by piecer: the piecer settled the run-notice quiet|running|1797190550000000000 with none, because The dobby's stop said no agent activity since 2026-12-13T18:40:36Z, but the run has moved on: `lym loom status` shows it running at Dependency-Await with no halt or pause, and its live trace (trace-20261214T081750Z-80beb7c38399fb57) logged commits, a staged merge and a newly opened ahead-align window at 08:18Z today. The stop is no longer as the line says, so no verb was needed.
 
 ## T11 gate-runs-view
 
@@ -782,13 +779,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-14 08:36 landing by ly:DOBBY: tent-git-host-ru-followup-b52338: landed as db3364b5e2d5
 - 12-14 08:35 board-write by operator: removed T1 tent-git-host-ru-followup-b52338
-- 12-14 08:18 board-write by ly:orch: changed T1 tent-git-host-ru-followup-b52338: depends_on
-- 12-14 08:18 run-start by ly:DOBBY: started the run's first pass
-- 12-14 08:18 board-write by ly:orch: changed T1 tent-git-host-ru-followup-b52338: released, status draft → none
-
-## tent-git-host-runs
-
-- 12-14 08:18 landing by ly:DOBBY: tent-git-host-runs: landed as 8b174ba86b64
 
 ## Events with no entry
 
@@ -911,5 +901,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 08:55 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-14 08:39 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `hostgit-policy-approve`; notes waiting: none; notes gone: none, because The only listed note, U2, is a type-user step for the operator, so I set triage_skip on it and made no task.
 - 12-14 08:38 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
-- 12-14 08:18 board-write by operator: changed T6 tent-git-shim-broker: ahead_of, depends_on; changed T7 tent-git-grants-drop: depends_on; removed T4 tent-git-host-runs
 
