@@ -190,7 +190,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\nThe operator (2026-12-15): pairing a farm should hold per machine, not for each hub.\nThe ssh key a hub offers the farm is its machine's, the same for every hub, yet `lym gate farm pair` records a key and packages per hub path (`Keys[hubPath]`, `Packages[hubPath]` in `internal/gatecli/farmmachine.go`),\nso a hub on a paired machine counts as unpaired until it runs the pair command itself.\n\n## Idea\n\nPair once per machine; every hub on it uses the pairing.\nA hub only adds the packages its gate needs, on its first gate or through a verb of its own, and the setup script carries the union.",
-      "status": "running · Code-Bouncer",
+      "status": "running · Code-Burler-Review",
       "created": "2026-12-15T07:15:44Z",
       "revised": "2026-12-15T07:16:49Z",
       "released": "2026-12-15T07:16:51Z",
