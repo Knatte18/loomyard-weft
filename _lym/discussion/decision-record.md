@@ -45,3 +45,9 @@ The hub view's tenting switch writes the same layer and gains the `n/a` state wi
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling parent-f80563 -->
+- Ruled by parent on 2026-12-15, on finding F1: n/a replaces the refusal, as built: the operator's 2026-12-13 decision says lym runs on a machine without Landlock with no refusal, warning or extra step, and machine setup takes the n/a state into account; a non-zero setup exit on every such machine would be that refusal.
+<!-- /lym:ruling parent-f80563 -->
