@@ -12,9 +12,22 @@ A fault the tests miss could stop every agent of a hub, so the setup is tried on
 
 ## Plan
 
-The ly orch drives the trial on `lyt` step by step, setting `lyt`'s config and filing and releasing its tasks from a shell outside tenter,
+This run's writer drives the trial on `lyt` step by step from its own pane, which runs outside tenter,
 and stops at the first red step.
-Runs on `lyt` do the work; the orch runs no test itself.
+It sets `lyt`'s config with `env -C /home/knatte/Code/lym-test-LYMHUB/lym-test lym config shuttle --set tenting=<true|false>`,
+and files and releases `lyt`'s tasks with `lym board` verbs run the same way, profile `speed`, one task at a time.
+It reads each `lyt` run's state with `lym board get` and the run's `_lym/shed/<slug>/status.json`,
+and sees whether an agent runs under tenter from its process chain (`ps`) and its environment.
+Runs on `lyt` do the work; the writer runs no test itself, and lyt's agents run every gate.
+A step only the operator can take, such as `lym tenter approve`, goes to the parent orch by creel, and the writer waits for it.
+Cap: at most six `lyt` tasks in all; each step tried once, and once more after a fix lands.
+The writer commits its report as `docs/research/area-trial-lyt.md`: each step, what it ran, what it saw, green or red.
+
+State when the run starts (2026-12-15):
+`lyt`'s agent policy and host git policy match the shipped ones byte for byte.
+`lyt` task `glyph-demo-greet` started with `shuttle.tenting` off and its agent ran unconfined (step 1, first half, green).
+`shuttle.tenting` was then set on and `lyt` task `glyph-rename-format` released, for the tented start.
+`lyt`'s PR #2 on `Knatte18/lym-test` (branch `dummy-r2-greet`) is a fixture of lym's own tests: never close it or delete its branch.
 `lyt` reads its own `_tenter/grants.yaml`, which lym never writes,
 so before step 2 it takes the shipped agent policy of 38da69d6a or later, keeping the hub's own additions,
 and is approved with `lym tenter approve`.
