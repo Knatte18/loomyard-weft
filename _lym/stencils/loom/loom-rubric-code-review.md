@@ -6,7 +6,7 @@
      Each recipe sets the perch's answer key through the rows' artifact_paths and fasit, never through this rubric.
      It is a marker VALUE, never a template: it carries no top-level stencil markers,
      and internal/stencil's StripLeadingComment removes this comment before either consumer sees it.
-lym-stencil: sha256=98ea1ba3f3672e9055ea5101949c6c58a3966b9cb99b34ef694255715b63142e build=5bb4178ecb56363608cdcd13b70630c05313dcf3 time=2026-12-11T15:49:06Z -->
+lym-stencil: sha256=4c7c32cb4f8c1920db9c5c5e0d025db13a5fe6b272bf33e5701144913c6b49f8 build=4b49c98d3805ddbcb8954eb339aafe006e820f6a time=2026-12-15T11:31:45Z -->
 
 # Code-Review rubric
 
@@ -190,16 +190,6 @@ Do not flag any of the following as a finding:
 {{.amendment}}
 
 When the note above is not `none`, this round reviews an amendment: review only the change it names, and report nothing about the settled remainder.
-
-## Review input
-
-{{.review_input}}
-
-When the note above is not `none`, this generation reviews the whole range, and each file it lists is a review input written after this perch last settled.
-Read each such file as an input besides the diff.
-When the amendment note names a review input, that file is a report written after this perch last settled: the merge fixer's report of the latest Parent-Align.
-Read it as an input besides the diff: judge from it whether the alignment it reports, and the parent changes it names, keep the code consistent with the answer key.
-A finding about an input file itself is never raised; each finding is about the code.
 
 ## Finding class
 
