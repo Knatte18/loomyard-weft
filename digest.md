@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T16:28:56Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T16:28:59Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T13 root-beam-no-console-window
+
+- 12-15 16:28 board-write by ly:orch: changed T13 root-beam-no-console-window: handle B3 → T13, kind note → task, status none → draft
 
 ## T12 format-ruff-nested-uv-venv
 
@@ -610,7 +614,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 16:52 board-write by operator: removed T1 rust-gate-plan-glyphs
 - 12-14 16:44 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-14 16:29 settle by ly:orch: decision add: Formatters leave testdata fixtures alone, because The Darn-Write gate failed because Neve has no rustfmt on PATH and the format step tried to format the run's Rust fixtures. A fixture's bytes are what a test reads, the reason Go files under testdata are already skipped, and that reason holds for every language.
-- 12-14 16:28 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 
 ## hub-view-now
 
