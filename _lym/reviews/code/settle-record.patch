@@ -1,0 +1,131 @@
+diff --git a/internal/gatecli/doc.go b/internal/gatecli/doc.go
+index e3d453878..917fd9af1 100644
+--- a/internal/gatecli/doc.go
++++ b/internal/gatecli/doc.go
+@@ -217,6 +217,8 @@
+ // A `--gate` call of `gateslot.FinalizeGateKey` takes the merge base too, never a green ancestor.
+ // `--base` names one base for every tier.
+ // `--card`, repeatable, reads the plan and takes the packages of the named cards.
++// A package the cards only removed files from, by deleting, moving or renaming, is left out.
++// That holds once it holds no .go file.
+ // An id is a card's number or its `N-slug`; an unknown id and a worktree with no plan are refused.
+ //
+ // Under the `none` scoper each scoped form is whole, so a tier takes its `all_targets`, and no guard step is planned.
+diff --git a/internal/planparser/cardpackages_test.go b/internal/planparser/cardpackages_test.go
+index f5c024519..693493464 100644
+--- a/internal/planparser/cardpackages_test.go
++++ b/internal/planparser/cardpackages_test.go
+@@ -41,6 +41,9 @@ func TestCardPackages(t *testing.T) {
+ 	deleted := func(refs ...string) planparser.TargetGroup {
+ 		return planparser.TargetGroup{Type: planparser.CardTypeDelete, Refs: refs}
+ 	}
++	moved := func(refs ...string) planparser.TargetGroup {
++		return planparser.TargetGroup{Type: planparser.CardTypeMove, Refs: refs}
++	}
+ 
+ 	tests := []struct {
+ 		name  string
+@@ -65,6 +68,22 @@ func TestCardPackages(t *testing.T) {
+ 			cards: []planparser.Card{card(1, deleted("internal/old/old.go"), edit("stencils/x.md"))},
+ 			want:  nil,
+ 		},
++		{
++			name:  "a package the cards delete and move out of is dropped once its directory is gone",
++			cards: []planparser.Card{card(1, deleted("internal/gone/gone.go"), moved("internal/gone/gone_test.go"))},
++			want:  nil,
++		},
++		{
++			name: "a package the cards delete from and write a new file into is kept",
++			cards: []planparser.Card{card(1, deleted("internal/redo/old.go"),
++				planparser.TargetGroup{Type: planparser.CardTypeCreate, Refs: []string{"internal/redo/new.go"}})},
++			want: []planparser.ModulePackages{{Dir: ".", Packages: []string{"./internal/redo"}}},
++		},
++		{
++			name:  "a package the cards move out of is kept while its directory stays",
++			cards: []planparser.Card{card(1, moved("internal/disk/disk_test.go"))},
++			want:  []planparser.ModulePackages{{Dir: ".", Packages: []string{"./internal/disk"}}},
++		},
+ 		{
+ 			name:  "a directory holding a Go file on disk is kept without naming Go",
+ 			cards: []planparser.Card{card(1, edit("internal/disk"))},
+diff --git a/internal/planparser/targetdirs.go b/internal/planparser/targetdirs.go
+index 0646ee4ad..9cd90fb42 100644
+--- a/internal/planparser/targetdirs.go
++++ b/internal/planparser/targetdirs.go
+@@ -88,6 +88,9 @@ type ModulePackages struct {
+ // CardPackages returns the Go package arguments that the cards' targets live in, grouped per module.
+ // The root module comes first when it has any, then each nested module in first-seen order.
+ // A directory drops out when every target in it is a Delete.
++// It also drops out when every target the cards place in it is a removal, a Delete, a Move or a Rename's old side,
++// and it directly holds no .go file in worktree.
++// The cards then removed that package.
+ // It also drops out when it neither names Go source nor directly holds a .go file in worktree,
+ // so a stencil or doc folder never reaches `go test`.
+ // A directory belongs to a nested module as the plan stands once the last card in cards has run.
+@@ -96,11 +99,28 @@ func CardPackages(plan *Plan, cards []Card, worktree string) []ModulePackages {
+ 		return nil
+ 	}
+ 	modules := NestedModules(plan, cards[len(cards)-1].Number, worktree)
++	removedFrom := map[string]bool{}
++	writtenTo := map[string]bool{}
++	for _, card := range cards {
++		for _, ref := range removedRefs(card) {
++			if dir, _, ok := targetDir(plan, ref); ok {
++				removedFrom[dir] = true
++			}
++		}
++		for _, ref := range writtenRefs(card) {
++			if dir, _, ok := targetDir(plan, ref); ok {
++				writtenTo[dir] = true
++			}
++		}
++	}
+ 	root := ModulePackages{Dir: "."}
+ 	var nested []ModulePackages
+ 	for _, card := range cards {
+ 		for _, td := range CardTargetDirs(plan, card) {
+-			if td.DeleteOnly || !(td.NamesGo || holdsGoFile(filepath.Join(worktree, filepath.FromSlash(td.Dir)))) {
++			dirPath := filepath.Join(worktree, filepath.FromSlash(td.Dir))
++			holdsGo := holdsGoFile(dirPath)
++			removedPackage := removedFrom[td.Dir] && !writtenTo[td.Dir] && !holdsGo
++			if td.DeleteOnly || removedPackage || !(td.NamesGo || holdsGo) {
+ 				continue
+ 			}
+ 			module := ModuleOf(modules, td.Dir)
+@@ -138,6 +158,36 @@ func appendPackage(packages []string, dir string) []string {
+ 	return append(packages, arg)
+ }
+ 
++// removedRefs returns the refs whose code a card takes out of their place: its covers and its Move sources.
++// A Move group lists the source alone, so the moved code leaves that source's directory.
++func removedRefs(card Card) []string {
++	refs := CardCovers(card)
++	for _, group := range card.TargetGroups {
++		if group.Type == CardTypeMove {
++			refs = append(refs, group.Refs...)
++		}
++	}
++	return refs
++}
++
++// writtenRefs returns the refs a card places code at: every target that is neither a Delete nor a Move source.
++// A Rename group contributes its pairs' New side alone.
++func writtenRefs(card Card) []string {
++	var refs []string
++	for _, group := range card.TargetGroups {
++		switch group.Type {
++		case CardTypeDelete, CardTypeMove:
++		case CardTypeRename:
++			for _, pair := range group.Pairs {
++				refs = append(refs, pair.New)
++			}
++		default:
++			refs = append(refs, group.Refs...)
++		}
++	}
++	return refs
++}
++
+ // holdsGoFile reports whether dir directly holds a .go file.
+ func holdsGoFile(dir string) bool {
+ 	entries, err := os.ReadDir(dir)
