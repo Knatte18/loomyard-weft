@@ -161,6 +161,7 @@
         "fabric"
       ],
       "issues": [],
+      "recipe": "darn",
       "depends_on": [
         "tent-drop-bolt-git-grants"
       ],
@@ -169,7 +170,8 @@
       "body": "## Seen\n\nTenter's main (dfd1564) can inject the Claude login into a trusted route.\nA route's credential names a JSON field, as a dotted path, and a scheme, such as Bearer.\nTenter reads the field from `credential.file` at each request, so a login renewed by rename-replace counts at the next request.\nA missing or bad field answers 502 and forwards nothing.\nTenter's `cli/testdata/lym-agent/grants.yaml` fixture now has this shape:\n\n- a `login_file` placeholder for the real login;\n- its anthropic route sets `Authorization` from that file with field `claudeAiOauth.accessToken`;\n- the route drops `authorization_tokens` and no longer forwards the session's own `Authorization`;\n- the read-only account-login entry is gone.\n\nLym's tented agent sessions still hold the real login inside their config dir.\n\n## Idea\n\nMove lym's tented starts to that shape, so a confined session never holds a real token:\n\n1. Move lym's agent policy to tenter's fixture shape, `login_file` included.\n2. Before each confined start, write a stand-in `${account_dir}/.credentials.json`.\n   It holds no real token and an expiry far ahead.\n3. Run confined sessions on a `CLAUDE_CONFIG_DIR` apart from the unconfined sessions' login,\n   since the real login must lie outside the session's config dir.\n4. Update the parity test between lym's agent policy and tenter's fixture.\n\nThis needs the tenter release that carries dfd1564; bump `go.mod` and `go.sum` to it.\n",
       "status": "draft",
       "created": "2026-12-15T13:17:45Z",
-      "revised": "2026-12-15T13:17:45Z"
+      "revised": "2026-12-15T13:31:08Z",
+      "profile": "solid"
     }
   ],
   "prime_owner": "neve",
