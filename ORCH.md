@@ -85,6 +85,8 @@ Add a settled term it lacks to `internal/heddleengine/glossary.md` in lym's repo
 - Sandbox hubs, PR review off, the orch drives them: `lyt` general trials, `cs` C# only, `sbone` one-repository trials.
   loomyard owns them: the orch and loomyard's runs write their config, `_tenter/` policy and board themselves, unasked;
   only `lym tenter approve`, which needs the operator's terminal, stays the operator's (operator, 2026-12-13).
+- Never carry out a `research` note yourself, a trial included: make it a task, profile `driver` for a trial,
+  so it runs and shows as running on the board (operator, 2026-12-15).
 - Work for the scribe plugin, such as a new language's skills, goes to `scr:orch` by creel mail;
   never create or release an entry on the scribe board yourself (operator, 2026-12-11).
 - Keep the hub's `beam.triage_cadence` at `immediate`: most bugs are triaged the moment they are filed.
