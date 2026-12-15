@@ -29,3 +29,9 @@ Bolt must never hold uncommitted renders a later write trips on (operator, 2026-
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-916164 -->
+- Ruled by arbiter on 2026-12-15, on finding F1, at round 1 at Code-Bouncer of run board-render-commits-at-write: Keep the departure: PusherSync keeps commitDirty. Every board write now commits its own renders under the write lock, so the pusher stays only the committer for Bolt writers outside the board write section (heddle, stencil seed, hub reconcile, tender), and dropping it would leave their files uncommitted.
+<!-- /lym:ruling arbiter-r1-916164 -->
