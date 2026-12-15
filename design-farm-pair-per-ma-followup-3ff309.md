@@ -1,6 +1,6 @@
 # Surface a background pairing's lacking-package notice
 
-`farm-pair-per-ma-followup-3ff309` · Task · enhancement, farm
+`farm-pair-per-ma-followup-3ff309` · Task · enhancement, farm · starting · Worktree-Create
 
 Depends on: [`farm-pair-per-machine`](design-farm-pair-per-machine.md)
 
