@@ -1,6 +1,6 @@
 # Build the dev lym statically outside macOS
 
-`dev-lym-static-farm` · Task · bug, deploy, farm · starting · Seed-Child
+`dev-lym-static-farm` · Task · bug, deploy, farm · starting · Seed-IDE
 
 Depends on: [`farm-release-swap`](design-farm-release-swap.md)
 
