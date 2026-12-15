@@ -7212,3 +7212,4 @@
 {"time":"2026-12-15T06:51:20.668619433Z","id":"160697575a8f7017","machine":"neve","actor":"ly:DOBBY","slug":"harness-cost-bench","kind":"landing","what":"harness-cost-bench: landed as 90a3bca41b12","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
 {"time":"2026-12-15T06:51:34.382141356Z","id":"52d5826237977160","machine":"neve","actor":"ly:orch","slug":"tenting-na-without-landlock","kind":"settle","what":"resume","why":""}
 {"time":"2026-12-15T06:51:51.427127028Z","id":"7da1037b52d369a3","machine":"neve","actor":"tackler","slug":"tenting-na-without-landlock","kind":"settle","what":"driver spawn at failed of Run-Shed: tackler spawned, to attempt-1","why":""}
+{"time":"2026-12-15T06:51:51.636566066Z","id":"836cad6959d17fb6","machine":"neve","actor":"parent","slug":"tenting-na-without-landlock","kind":"settle","what":"driver hand-back at failed of Run-Shed: the tackler handed the stop back","why":""}
