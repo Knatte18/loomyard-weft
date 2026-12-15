@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T13:53:49Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T14:04:24Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## F4 lym-peer-mesh
+
+- 12-15 14:04 board-write by ly:orch: changed F4 lym-peer-mesh: body
+- 12-14 15:33 board-write by ly:orch: changed F4 lym-peer-mesh: body
 
 ## area-trial-lyt
 
@@ -25,8 +30,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 11:07 board-write by ly:orch: changed T3 area-trial-lyt: handle R2 → T3, kind note → task, status none → draft
 - 12-15 11:07 board-write by ly:orch: changed R2 area-trial-lyt: body
 - 12-15 10:52 board-write by ly:orch: changed R2 area-trial-lyt: body
-- 12-14 13:58 board-write by ly:orch: changed R2 area-trial-lyt: depends_on
-- 12-14 13:58 board-write by ly:orch: changed R2 area-trial-lyt: body
 
 ## T1 tent-login-outside-session
 
@@ -297,7 +300,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-15 08:22 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 - 12-14 20:20 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-- 12-14 13:58 board-write by ly:orch: changed P7 closed-area: body
 
 ## tent-records-git-via-broker
 
@@ -480,8 +482,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 16:28 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-14 16:21 run-start by ly:DOBBY: started the run's first pass
 - 12-14 16:20 run-start by ly:DOBBY: started the run's first pass
-- 12-14 13:58 board-write by ly:orch: changed T1 rust-gate-plan-glyphs: released, status draft → none, because operator 2026-12-14: Rust scoping runs locally now, after rust-gate-scope-narrowing
-- 12-14 13:58 board-write by ly:orch: changed T1 rust-gate-plan-glyphs: depends_on, handle E3 → T1, kind note → task, status none → draft
 
 ## hub-view-now
 
@@ -565,10 +565,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 14:43 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-14 14:43 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 
-## F4 lym-peer-mesh
-
-- 12-14 15:33 board-write by ly:orch: changed F4 lym-peer-mesh: body
-
 ## scoping-whole-tree-tier2
 
 - 12-14 15:33 landing by ly:DOBBY: scoping-whole-tree-tier2: landed as 786f5c5df2b7
@@ -646,10 +642,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 14:24 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-14 14:24 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-14 14:24 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling F2: keep the narrowing; a tented sender's post, reply or forward reaches its own hub's orch, while an inject (which types text or a command straight into the unconfined orch's turn) stays refused, its text form pointed at a post. Round 1 has no BLOCKING finding and no red gate; F1, F3, F4 are fixed in 29ecf0c73, d1e746579, 870b8102e.
-- 12-14 13:58 run-start by ly:DOBBY: started the run's first pass
-- 12-14 13:58 board-write by ly:orch: changed T4 tent-mail-to-own-orch: released, status draft → none, because triage made it a light darn task; no open task changes creelengine
-- 12-14 13:58 board-write by ly:triage: changed T4 tent-mail-to-own-orch: handle B1 → T4, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage of B1 tent-mail-to-own-orch: a group of one note becomes a draft darn task, profile light
-- 12-14 13:58 board-write by ly:orch: created B1 tent-mail-to-own-orch (note)
 
 ## dobby-recurring-tasks
 
@@ -753,6 +745,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 14:10 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 - 12-14 14:06 settle by ly:triage: the triage agent settled its line: tasks made: `farm-tier1-cmd-l-followup-4d1253` (`farm-tier1-cmd-l-followup-4d1253`); notes skipped: none; notes waiting: none; notes gone: none, because Note E2 was a group of one, so it became a draft darn task, profile light, scoped to the test-side fix; raising gate.memory_quit_mb is left to the operator or orch.
 - 12-14 14:06 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
-- 12-14 13:58 settle by ly:triage: the triage agent settled its line: tasks made: `rust-gate-plan-glyphs` (`rust-gate-plan-glyphs`), `tent-mail-to-own-orch` (`tent-mail-to-own-orch`); notes skipped: none; notes waiting: none; notes gone: none, because B1 is a single creel bug with its design stated, so it became a draft darn task with profile light; E3 is no longer a note, since it is already the task rust-gate-plan-glyphs, so nothing was written for it.
-- 12-14 13:58 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 
