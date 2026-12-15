@@ -1,6 +1,6 @@
 # Let approved lym machines trade work, the gate farm among it
 
-`lym-peer-mesh` · Note · sketch, farm, creel
+`lym-peer-mesh` · Task · sketch, farm, creel
 
 Decision record: [Sketch](decision-lym-peer-mesh.md)
 
