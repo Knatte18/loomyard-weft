@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T16:31:22Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T16:31:23Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## tent-login-replaced-death-retire
+
+- 12-15 16:31 run-start by ly:DOBBY: started the run's first pass
+- 12-15 16:31 run-start by ly:DOBBY: started the run's first pass
+- 12-15 16:30 run-start by ly:DOBBY: started the run's first pass
+- 12-15 15:52 board-write by ly:orch: changed T11 tent-login-replaced-death-retire: depends_on
+- 12-15 15:52 board-write by ly:orch: changed T11 tent-login-replaced-death-retire: released, status draft → none
+- 12-15 15:52 board-write by ly:orch: changed T11 tent-login-replaced-death-retire: depends_on
+- 12-15 15:52 board-write by ly:triage: changed T11 tent-login-replaced-death-retire: handle E2 → T11, kind note → task, labels, profile none → light, recipe none → darn, status none → draft, because Triage of E2: group of one note, enhancement removing dead paths in shuttle, claude engine and shed adapters, so a draft darn task with profile light.
 
 ## tent-login-outside-session
 
@@ -11,15 +21,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 13:31 board-write by ly:orch: changed T1 tent-login-outside-session: profile none → solid, recipe none → darn
 - 12-15 13:31 board-write by ly:orch: changed T1 tent-login-outside-session: handle E2 → T1, kind note → task, status none → draft
 - 12-15 13:17 board-write by ly:orch: created E2 tent-login-outside-session (note)
-
-## tent-login-replaced-death-retire
-
-- 12-15 16:31 run-start by ly:DOBBY: started the run's first pass
-- 12-15 16:30 run-start by ly:DOBBY: started the run's first pass
-- 12-15 15:52 board-write by ly:orch: changed T11 tent-login-replaced-death-retire: depends_on
-- 12-15 15:52 board-write by ly:orch: changed T11 tent-login-replaced-death-retire: released, status draft → none
-- 12-15 15:52 board-write by ly:orch: changed T11 tent-login-replaced-death-retire: depends_on
-- 12-15 15:52 board-write by ly:triage: changed T11 tent-login-replaced-death-retire: handle E2 → T11, kind note → task, labels, profile none → light, recipe none → darn, status none → draft, because Triage of E2: group of one note, enhancement removing dead paths in shuttle, claude engine and shed adapters, so a draft darn task with profile light.
 
 ## orch-watcher-stale-thresholds
 
