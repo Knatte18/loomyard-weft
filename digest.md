@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T16:46:49Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T16:48:49Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T13 root-beam-no-console-window
+
+- 12-15 16:48 board-write by operator: removed T13 root-beam-no-console-window
+- 12-15 16:29 run-start by ly:DOBBY: started the run's first pass
+- 12-15 16:29 board-write by ly:orch: changed T13 root-beam-no-console-window: released, status draft → none
+- 12-15 16:29 board-write by ly:orch: changed T13 root-beam-no-console-window: profile none → light, recipe none → darn
+- 12-15 16:28 board-write by ly:orch: changed T13 root-beam-no-console-window: handle B3 → T13, kind note → task, status none → draft
 
 ## F1 review-branch-own-session
 
@@ -102,13 +110,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 16:28 board-write by ly:orch: changed T4 orch-watcher-stale-thresholds: released, status draft → none
 - 12-15 16:28 board-write by ly:orch: changed T4 orch-watcher-stale-thresholds: profile none → light, recipe none → darn
 - 12-15 16:28 board-write by ly:orch: changed T4 orch-watcher-stale-thresholds: handle B1 → T4, kind note → task, status none → draft
-
-## root-beam-no-console-window
-
-- 12-15 16:29 run-start by ly:DOBBY: started the run's first pass
-- 12-15 16:29 board-write by ly:orch: changed T13 root-beam-no-console-window: released, status draft → none
-- 12-15 16:29 board-write by ly:orch: changed T13 root-beam-no-console-window: profile none → light, recipe none → darn
-- 12-15 16:28 board-write by ly:orch: changed T13 root-beam-no-console-window: handle B3 → T13, kind note → task, status none → draft
 
 ## format-ruff-nested-uv-venv
 
