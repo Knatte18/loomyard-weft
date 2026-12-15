@@ -1,96 +1,67 @@
-# Keep the real Claude login outside confined sessions
+# Keep the real Claude login outside tented sessions
 
-A Claude session started inside tenter no longer holds its account's real login.
-tenter v0.8.0 can set a trusted route's `Authorization` from a JSON field of a login file it reads at each request.
-The shipped agent policy now uses that, and lym starts each confined session on a config dir of its own.
-That dir holds a stand-in login with no real token.
-A login renewed by any other session on the same account now counts at the confined session's next request, and the session is never ended over it.
+A Claude session started inside tenter no longer holds the account's real login.
+It runs on a confined config directory that holds a stand-in `.credentials.json`,
+and tenter's `anthropic` route sets `Authorization` from the real login file at each request.
+A token stolen from inside the session is the stand-in, which no provider accepts.
 
 ## What changes
 
-- **tenter v0.8.0.** `go.mod` pins `github.com/Knatte18/tenter v0.8.0` in place of the main-commit pseudo-version.
-- **Agent policy** (`internal/tenting/agentpolicy/grants.yaml`) takes the shape of tenter's `cli/testdata/lym-agent/grants.yaml`:
-  - it declares a `login_file` placeholder (`kind: file`) for the account's real login;
-  - the `anthropic` route sets `Authorization` from `${login_file}`, field `claudeAiOauth.accessToken`, scheme `Bearer`;
-  - the route no longer forwards the session's own `Authorization` and drops `authorization_tokens`;
-  - the read-only `account-login` entry is gone.
-
-  `docs/tenter-network.md` shows the same route and placeholder.
-  The existing parity test holds the policy to tenter's fixture at the pinned version.
-- **Placeholders** (`internal/tenting`). `ForAgent` takes a `tenting.Account` (config dir and real login file) and fills `account_dir` and `login_file`.
-  It refuses a policy that declares `account_dir` without `login_file`.
-  The refusal names the shipped policy and its approval as the way forward:
-  such an older policy would send the stand-in token to the provider.
-- **Confined config dirs** (`internal/shuttleengine/claudeengine/tentconfig.go`).
-  Each account gets one under the per-user lym state dir, `claude-tent/<n>` (`claude-tent/default` for the default account).
-  `lymdirs.ClaudeTentConfigDirName` names the dir.
-  lym makes the dir ready before each confined start:
-  - it links in the entries `~/.claude` shares with every account (`settings.json`, `plugins`, `CLAUDE.md`);
-  - it copies the account's `.claude.json` when the dir has none, so Claude Code skips its first-run screens;
-  - it writes a stand-in `.credentials.json`.
-
-  The stand-in is the real login's `claudeAiOauth` object.
-  Both tokens are replaced by `stand-in`, and its expiry is set a year ahead, so Claude Code never tries a refresh.
-  A real login with no `claudeAiOauth` object refuses the start, naming `lym claude login <n>`.
-- **The engine is told it is confined.** The runner sets the new `Spec.Confined` and `OpenSpec.Confined` before `Prepare`/`OpenLaunch`.
-  It decides that the same way it decides to wrap the launch in tenter.
-  A confined Claude launch exports the confined dir as `CLAUDE_CONFIG_DIR` on both its launch and resume lines.
-  Its `account.json` records the confined dir and, in the new `login_dir`, the account's own dir.
-  - Login renewal and `LoginFile` read `login_dir`.
-  - The stand-in is not a guarded path, since the session may rewrite it with no effect.
-  - The confined dir's links are still checked and repaired around the session.
-    They name no register command, since the next confined start remakes a missing link.
-- **Resume.** `TranscriptCarrier.CarryTranscript` and `SessionResumer.CheckResume` take a `confined` flag.
-  A session restarted into tenter, for example after the tenting switch turns on, gets its transcript copied into the confined dir.
-  It then resumes there.
-  The known config dirs include every registered account's confined dir, so transcript and session-holder lookups find confined sessions.
-- **TentAccountReader** answers the confined account, with `TentAccount.LoginFile` beside `Dir`.
-  Its `CLAUDE_CONFIG_DIR` is always set to the confined dir.
-  It also makes the dir ready, so code that lym runs for a confined session gets a resolvable `account_dir` too.
-- **Operator sessions.** Inside tenter, `lym claude run` uses the same confined account (`OperatorLaunch.Tent`).
-  `lym claude login` now always runs outside tenter.
+- The shipped agent policy, `internal/tenting/agentpolicy/grants.yaml`, takes the shape of tenter's own fixture:
+  - a `login_file` placeholder for the account's real login, which no grant reaches;
+  - the `anthropic` route's `credential` reads `claudeAiOauth.accessToken` from `${login_file}` with scheme `Bearer`,
+    and forwards no `Authorization` the session sends;
+  - the route drops `authorization_tokens`, and the read-only `account-login` entry is gone.
+- `tenting.ForAgent` takes a `tenting.Account` with a `ConfigDir` and a `LoginFile`, and fills `account_dir` and `login_file` from it.
+  A policy that declares `account_dir` without `login_file` is refused, naming the shipped policy as the way forward,
+  since such a policy would hand the provider the stand-in.
+- `internal/shuttleengine/claudeengine/tentconfig.go` makes the confined directory before each start, one per account,
+  under the new `claude-tent` directory in the per-user lym state directory (`lymdirs.ClaudeTentConfigDirName`).
+  The directory is private to the user and links the entries every account shares from `~/.claude`.
+  It copies the account's `.claude.json` once, so the session skips first-run setup,
+  and writes the stand-in login over whatever the last start or session left there.
+  The stand-in is the real login's OAuth object with both tokens replaced and an expiry a year ahead,
+  written in one rename.
+  A real login with no OAuth object refuses the start and names the login verb.
+- Starts inside tenter set `CLAUDE_CONFIG_DIR` to the confined directory:
+  the shuttle's launches, its opens and resumes, `NextTentAccount` and `LaunchedTentAccount`, and the operator's `lym claude run`.
+- A confined run records the account's own directory as `login_dir` in `account.json`.
+  Login renewal, the login-replaced check and `LoginFile` read the real login there.
+  The held-token record of a confined run keeps the real token's digest and no expiry,
+  so no renewal ahead of expiry restarts a session that tenter keeps supplied.
+  The account guard names the credentials file only for a session that runs on the account's own directory.
+- `lym claude login` always starts outside tenter, since the login it stores belongs in the account's own directory.
+  `docs/overview.md` and `docs/tenter-network.md` say so, and the network page's policy block takes the new route.
+- `go.mod` and `go.sum` move tenter to `v0.8.0`, which carries the route's login injection.
 
 ## Design decisions
 
-- **The confined dir lives under the per-user lym state dir, one per account, shared across hubs.**
-  It is machine state lym owns, named by `lymdirs`.
-  The policy's `lym-state-*` grants name specific entries, and `claude-tent` matches none of them, the hub-dir pattern included.
-  So only the `account_dir` grant reaches it.
-  The real login stays at `~/.claude-account<n>/.credentials.json` (or `~/.claude/.credentials.json`), which no grant reaches.
-  tenter refuses a start where one does.
-- **`lym claude login` runs outside tenter.** Inside tenter it would run on the confined dir, which already holds a stand-in, so the login could not land in the account's own dir.
-  This replaces the earlier rule that both `run` and `login` start inside tenter while tenting is on.
-- **An older hub policy is refused rather than run.** A hub whose `_tenter/grants.yaml` predates this change declares `account_dir` and not `login_file`.
-  Its route would check the session's `Authorization` against the stand-in and forward it, and the provider would answer 401.
-  The start is therefore refused with the copy-and-approve way forward.
-  The operator has to copy the shipped policy into each hub's `_tenter/` and approve it before tented sessions start again.
-- **The stand-in is the held login.** A confined launch records the stand-in's token as the one its session holds.
-  Its expiry is a year ahead, so the restart ahead of login expiry never acts on a confined session.
-  The real login is kept fresh by the existing machine-wide renewal outside every tent.
-  A failed login still renews the real login from outside and resumes the session.
-- **Left as is.** The death cause for a session tenter ended over a replaced login file can no longer fire under the shipped policy.
-  It is left in place for a separate removal.
-  A stored pane line replayed after a reboot keeps the config dir its launch chose.
-  A tenting switch flipped while the machine was down therefore needs the session restarted afresh.
+- The confined directory sits beside the hub directories under the state directory and its name opens with no eight hex characters,
+  so no grant on a hub's directory pattern covers it.
+- The real login is never copied into the confined directory; only the stand-in is, rebuilt at every start.
+  A session that rewrites the stand-in changes nothing the route reads.
+- A login renewed in the account's own directory, by rename-replace or otherwise, counts at the next request,
+  since tenter reads the file each time and a missing or bad field answers 502 without forwarding.
 
-## Tests
+## To check by hand
 
-- `tenting`: `TestForAgent` rows fill both account placeholders.
-  Other rows refuse an account with no login file, and a policy with `account_dir` alone.
-  The hub-shaped start test runs on a confined dir with the real login outside it.
-- `claudeengine`: `TestTentAccountReader` checks for each case:
-  - the confined dir, login file and `CLAUDE_CONFIG_DIR`;
-  - the stand-in's exact content and expiry;
-  - the seeded `.claude.json` and the shared settings link;
-  - the refusal of a login with no OAuth object.
+- Start a tented session, such as `lym claude run` with tenting on, on an account with a real login.
+  Confirm the session's `.credentials.json` holds the stand-in and the session still answers through the `anthropic` route.
+  This needs the real network and a real login, which the tests do not use.
+- Check that a renewal after a failed login in a confined run compares the real token's digest,
+  as `recordLaunchLogin` in `internal/shuttleengine/claudeengine/loginrenew.go` records it.
 
-  `TestPrepare_AConfinedLaunchRunsOnTheConfinedConfigDirectory` checks the exported dir, the `account.json` record, the guarded paths and the links.
-  `TestClaude_ResumeFollowsTheRunDirRecord` gains a confined resume.
-- `shuttleengine`: `TestTentAccount` expects `--set` for both placeholders, and each tented session start checks the engine was told `Confined`.
-- `tenternetdoc` checks the doc's `login_file` placeholder.
-  The creel broker smoke test fits the policy to the confined dir.
+## Parity with tenter's fixture
+
+`TestAgentPolicy_MatchesTenterLymAgentTestData` in `internal/tenting/agentpolicy_test.go` is unchanged.
+It reads `cli/testdata/lym-agent/grants.yaml` from the tenter module the build requires,
+so the bump to `v0.8.0` makes it compare the shipped policy against the new fixture.
 
 ## Merge danger
 
-**Door:** two-way
-**Blast radius:** tenting
+**Door:** one-way
+**Blast radius:** claudeengine
+
+A hub that copied the new shipped policy into `_tenter/` holds a `login_file` placeholder that older code rejects,
+so a revert of this change does not undo that copy.
+The change reaches every Claude session start inside tenter, the login renewal, `lym claude login` and `lym claude run`.
