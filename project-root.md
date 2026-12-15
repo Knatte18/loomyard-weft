@@ -10,30 +10,29 @@ Autonomy **full** · Triage cadence **immediate** · Triage types **bug,enhancem
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
 
-## Running (2)
+## Running (1)
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Measure whether arras still needs Parent-Align before Code-Review** | [`parent-align-worth`](design-parent-align-worth.md) | darn · research | starting · Seed-Child | neve |  | 0m<br>0m | landing, loom |
-| T18 | **Hub view Board and Cost layouts, retiring the board server** | [`hub-view-board-cost`](design-hub-view-board-cost.md)<br>[Sketch](decision-hub-view-board-cost.md) | arras · light | landing · Finalize | neve | `B [2]` | 19h<br>19h | board, report, process, config, docs, pattern |
+| T2 | **Measure whether arras still needs Parent-Align before Code-Review** | [`parent-align-worth`](design-parent-align-worth.md) | darn · research | Darn-Write | neve | `B [2]` | 1m<br>1m | landing, loom |
 
-## Layer A (4)
+## Ready (4)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **Recipe ladder: motif for new building, arras only after motif and past four darns, every Sketch part light**<br>• Arras with solid costs $53 a run against $7 for darn with light; raddle picks arras too readily and gives it solid by default | [`raddle-arras-only-when-needed`](design-raddle-arras-only-when-needed.md) | darn · light | T18 |  |  | 13h<br>23m | stencil, loom, board, profiles |
-| T6 | **Seed the halted run's autonomy through configengine in viewcli's test**<br>• seedHaltedRun writes beam config by hand, which PATTERN-test-stand-ins forbids | [`viewcli-halt-seed-config-set`](design-viewcli-halt-seed-config-set.md) | darn · light | T18 |  |  | 16h<br>16h | config |
-| T7 | **Board writes leave renders uncommitted in Bolt until the pusher runs, and a landing then refuses** | [`board-render-commits-at-write`](design-board-render-commits-at-write.md) | darn · light | T18 |  |  | 1h<br>1h | board, fabric |
-| T9 | **Hub view: gate list, farm pairing and state, and idle-orch inbox fixes** | [`hub-view-panel-fixes`](design-hub-view-panel-fixes.md) | darn · light | T18 |  |  | 1h<br>1h | farm, gate, shuttle |
+| T4 | **Recipe ladder: motif for new building, arras only after motif and past four darns, every Sketch part light**<br>• Arras with solid costs $53 a run against $7 for darn with light; raddle picks arras too readily and gives it solid by default | [`raddle-arras-only-when-needed`](design-raddle-arras-only-when-needed.md) | darn · light |  | 2 |  | 13h<br>23m | stencil, loom, board, profiles |
+| T6 | **Seed the halted run's autonomy through configengine in viewcli's test**<br>• seedHaltedRun writes beam config by hand, which PATTERN-test-stand-ins forbids | [`viewcli-halt-seed-config-set`](design-viewcli-halt-seed-config-set.md) | darn · light |  | 1 |  | 16h<br>16h | config |
+| T7 | **Board writes leave renders uncommitted in Bolt until the pusher runs, and a landing then refuses** | [`board-render-commits-at-write`](design-board-render-commits-at-write.md) | darn · light |  | 3 |  | 1h<br>1h | board, fabric |
+| T9 | **Hub view: gate list, farm pairing and state, and idle-orch inbox fixes** | [`hub-view-panel-fixes`](design-hub-view-panel-fixes.md) | darn · light |  | 4 |  | 1h<br>1h | farm, gate, shuttle |
 
-## Layer B (2)
+## Layer A (2)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T10 | **Tent: Bolt board commits and records pulls through the broker** | [`tent-bolt-git-via-broker`](design-tent-bolt-git-via-broker.md) | darn · light | T7 |  |  | 1h<br>1h | fabric, board |
 | T12 | **Farm pairing per machine, not per hub** | [`farm-pair-per-machine`](design-farm-pair-per-machine.md) | darn · light | T9 |  |  | 1h<br>1h | farm |
 
-## Layer C (1)
+## Layer B (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -43,7 +42,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| E1 | L | `parked` **Run any seat on Codex in place of Claude**<br>• **Parked**: Codex is disabled; not now (operator, 2026-12-11)<br>• general Codex support: close or record each gap where a seat refuses or falls short on Codex | [`codex-engine-parity`](design-codex-engine-parity.md) |  |  | 8d<br>29m | codex, shuttle |
+| E1 | L | `parked` **Run any seat on Codex in place of Claude**<br>• **Parked**: Codex is disabled; not now (operator, 2026-12-11)<br>• general Codex support: close or record each gap where a seat refuses or falls short on Codex | [`codex-engine-parity`](design-codex-engine-parity.md) |  |  | 8d<br>30m | codex, shuttle |
 | E4 |  | **Grant loomyard tented agents its sandbox hubs** | [`loomyard-tenter-grants-lyt`](design-loomyard-tenter-grants-lyt.md) | R2 |  | 1d<br>1d | shuttle |
 
 ## Features (2)
@@ -52,3 +51,9 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- | --- |
 | F1 |  | **Decide on the arras plan perch after the second-round study**<br>• second Plan-Review round on solid arras found 14 uncaught defects in 10 runs at $5.27 a run | [`arras-second-pl-cae873-decisions`](design-arras-second-pl-cae873-decisions.md) |  | 11m<br>11m |  |
 | F4 |  | **Let approved lym machines trade work, the gate farm among it**<br>• Every machine lym runs on can serve as a peer farm for machines it has approved, within limits it sets | [`lym-peer-mesh`](design-lym-peer-mesh.md) |  | 23h<br>2h | farm, creel |
+
+## Done (1)
+
+| # | Entry | Slug | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- |
+| T18 | **Hub view Board and Cost layouts, retiring the board server** | [`hub-view-board-cost`](design-hub-view-board-cost.md)<br>[Sketch](decision-hub-view-board-cost.md) |  | 19h<br>19h | board, report, process, config, docs, pattern |
