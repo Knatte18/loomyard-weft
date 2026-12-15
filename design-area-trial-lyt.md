@@ -1,6 +1,6 @@
 # Trial agents under tenter on the sandbox hub lyt before any real hub
 
-`area-trial-lyt` · Task · research, shed, creel, slack, farm · running · Preflight
+`area-trial-lyt` · Task · research, shed, creel, slack, farm · running · Record-Write
 
 ## Why
 
