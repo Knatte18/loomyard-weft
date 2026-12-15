@@ -1,6 +1,6 @@
 # An EXTERNAL creel inject reaches an orch with no sender stamp and reads as the operator's typing
 
-`creel-inject-external-no-stamp` · Task · bug, creel, orch · draft
+`creel-inject-external-no-stamp` · Task · bug, creel, orch
 
 Depends on: [`area-trial-lyt`](design-area-trial-lyt.md), [`lym-peer-mesh`](design-lym-peer-mesh.md)
 
