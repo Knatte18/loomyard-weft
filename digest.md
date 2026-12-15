@@ -630,6 +630,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-15 17:24 settle by ly:triage: the triage agent settled its line: tasks made: `intake-vet-binds-comments` (`intake-vet-binds-comments`); notes skipped: none; notes waiting: `tent-gate-refused-account-grant`; notes gone: none, because B1 became a draft darn task with profile light, a group of one note. B2 carries depends_on on area-trial-lyt, so it waits.
 - 12-15 17:24 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 - 12-15 17:13 board-write by operator: changed B1 intake-vet-binds-comments: depends_on; removed T1 intake-outsider-before-board
 - 12-15 17:08 board-write by operator: changed T14 orch-refused-defer-silent: depends_on; removed T4 orch-watcher-stale-thresholds
