@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T16:59:04Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T17:04:14Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## orch-watcher-stale-thresholds
+
+- 12-15 17:04 settle by arbiter: circling accept: Code-Bouncer round 1, because F2 ruled an accepted gap: released board task T14 (orch-refused-defer-silent), which depends on this task, carries the refused-defer message; F1 is verified fixed and F3 is fixed, so no fixer work is left
+- 12-15 16:29 run-start by ly:DOBBY: started the run's first pass
+- 12-15 16:28 run-start by ly:DOBBY: started the run's first pass
+- 12-15 16:28 board-write by ly:orch: changed T4 orch-watcher-stale-thresholds: released, status draft → none
+- 12-15 16:28 board-write by ly:orch: changed T4 orch-watcher-stale-thresholds: profile none → light, recipe none → darn
+- 12-15 16:28 board-write by ly:orch: changed T4 orch-watcher-stale-thresholds: handle B1 → T4, kind note → task, status none → draft
 
 ## tent-login-replaced-death-retire
 
@@ -104,14 +113,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 13:31 board-write by ly:orch: changed T1 tent-login-outside-session: profile none → solid, recipe none → darn
 - 12-15 13:31 board-write by ly:orch: changed T1 tent-login-outside-session: handle E2 → T1, kind note → task, status none → draft
 - 12-15 13:17 board-write by ly:orch: created E2 tent-login-outside-session (note)
-
-## orch-watcher-stale-thresholds
-
-- 12-15 16:29 run-start by ly:DOBBY: started the run's first pass
-- 12-15 16:28 run-start by ly:DOBBY: started the run's first pass
-- 12-15 16:28 board-write by ly:orch: changed T4 orch-watcher-stale-thresholds: released, status draft → none
-- 12-15 16:28 board-write by ly:orch: changed T4 orch-watcher-stale-thresholds: profile none → light, recipe none → darn
-- 12-15 16:28 board-write by ly:orch: changed T4 orch-watcher-stale-thresholds: handle B1 → T4, kind note → task, status none → draft
 
 ## format-ruff-nested-uv-venv
 
@@ -623,10 +624,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 19:38 landing by ly:DOBBY: hub-view-actions: landed as 87eb9563362c
 - 12-14 19:34 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 
-## hub-view-now-followup-802cd0
-
-- 12-14 17:03 landing by ly:DOBBY: hub-view-now-followup-802cd0: landed as 28dabdb571c5
-
 ## Events with no entry
 
 - 12-15 16:59 board-write by operator: removed T11 tent-login-replaced-death-retire; removed T12 format-ruff-nested-uv-venv
@@ -707,5 +704,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 19:35 settle by ly:triage: the triage agent settled its line: tasks made: `farm-git-off-tenter-freeze` (`farm-git-off-tenter-freeze`); notes skipped: none; notes waiting: none; notes gone: none, because B1 is alone in its group, so it became the draft darn task farm-git-off-tenter-freeze with profile light; no depends_on set and nothing released.
 - 12-14 19:35 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 - 12-14 17:46 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
-- 12-14 17:03 board-write by operator: changed T6 viewcli-halt-seed-config-set: depends_on; removed T4 hub-view-now-followup-802cd0
 
