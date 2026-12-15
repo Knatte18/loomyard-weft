@@ -1,6 +1,6 @@
 # Stop outsider issues at intake, before the board
 
-`intake-outsider-before-board` · Note · enhancement, board, dobby
+`intake-outsider-before-board` · Task · enhancement, board, dobby · draft
 
 ## Seen
 
