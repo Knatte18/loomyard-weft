@@ -35,3 +35,9 @@ Rationale: The asker showed option 1 fails at tenter v0.7.0 and option 2 is tent
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-51d73c -->
+- Ruled by arbiter on 2026-12-15, on finding F4, at round 1 at Code-Bouncer of run tent-login-refresh-kills-start: Accept tenter's own end line as the pane line; it and the halt reason (ErrAgentDiedOnLoginReplaced) both name the login file replaced from outside as the cause, which meets the decision's "say the same", so no lym line is written to the pane.
+<!-- /lym:ruling arbiter-r1-51d73c -->
