@@ -1,6 +1,6 @@
 # Bind an intake vetting to the comments the operator read
 
-`intake-vet-binds-comments` · Task · bug, board, dobby
+`intake-vet-binds-comments` · Task · bug, board, dobby · starting · Worktree-Create
 
 ## Seen
 
