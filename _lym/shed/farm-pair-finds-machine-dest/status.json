@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-12-15T14:24:06Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/farm-pair-finds-machine-dest/_lym/landing/summary.md",
+      "at": "2026-12-15T14:27:00Z",
+      "started_at": "2026-12-15T14:24:07Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-15T14:25:51.688643722Z",
+          "end": "2026-12-15T14:25:51.70375615Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-15T14:25:51.765185641Z",
+          "end": "2026-12-15T14:26:55.35709582Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-15T14:26:55.411798878Z",
+          "end": "2026-12-15T14:26:59.398934307Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-15T14:26:59.441073677Z",
+          "end": "2026-12-15T14:26:59.568193449Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-15T14:26:59.609562219Z",
+          "end": "2026-12-15T14:26:59.609690729Z"
+        }
+      ]
     }
   ],
   "product": {
