@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T11:32:42Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T11:33:43Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## prreview-fixture-own-branch
+
+- 12-15 11:33 settle by ly:AUTONOMY: started an answerer for question #8322 from ly:prreview-fixture-own-branch:darn, because the answerer-start row gives lym the start at the run's level
+- 12-15 11:32 run-start by ly:DOBBY: started the run's first pass
+- 12-15 10:47 board-write by ly:orch: changed T2 prreview-fixture-own-branch: released, status draft → none
+- 12-15 10:47 board-write by ly:orch: changed T2 prreview-fixture-own-branch: depends_on
+- 12-15 10:46 board-write by ly:triage: changed T2 prreview-fixture-own-branch: handle B1 → T2, kind note → task, profile none → light, recipe none → darn, status none → draft, because B1 alone in its group; single-note create write turns it into a draft darn task, profile light.
+- 12-15 10:46 board-write by ly:orch: created B1 prreview-fixture-own-branch (note)
 
 ## arras-drop-parent-align
 
@@ -15,14 +24,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 10:42 board-write by ly:orch: changed T1 arras-drop-parent-align: released, status draft → none
 - 12-15 10:41 board-write by ly:orch: changed T1 arras-drop-parent-align: body, brief, labels, profile none → solid, recipe none → darn, title
 - 12-15 10:41 board-write by ly:orch: renamed parent-align-worth-decisions to arras-drop-parent-align
-
-## prreview-fixture-own-branch
-
-- 12-15 11:32 run-start by ly:DOBBY: started the run's first pass
-- 12-15 10:47 board-write by ly:orch: changed T2 prreview-fixture-own-branch: released, status draft → none
-- 12-15 10:47 board-write by ly:orch: changed T2 prreview-fixture-own-branch: depends_on
-- 12-15 10:46 board-write by ly:triage: changed T2 prreview-fixture-own-branch: handle B1 → T2, kind note → task, profile none → light, recipe none → darn, status none → draft, because B1 alone in its group; single-note create write turns it into a draft darn task, profile light.
-- 12-15 10:46 board-write by ly:orch: created B1 prreview-fixture-own-branch (note)
 
 ## shipped-research-and-hub-rules
 
