@@ -93,6 +93,12 @@ Decision: PATTERN-file-length's overview line in PATTERN.md drops ', its entry l
 
 Rationale: The parent's PATTERN-lym-release entry and longer PATTERN-strand-broker put the merged PATTERN.md 167 bytes past the headroom line, which the verify gate lints from the merge base. The dropped clause already stands in the background file's Rule section (a shrinking listed file lowers its entry; a file at the cap leaves the list), so no rule is lost. With the four cuts the task's net growth of PATTERN.md against its parent is below zero, so a later parent at or under the line stays under it after a merge.
 
+### Added after Discussion (arbiter, 2026-12-15): PATTERN-test-only-code drops its list of test-support packages
+
+Decision: PATTERN-test-only-code's overview line in PATTERN.md drops ' (`internal/testkit`, `gitkit`, `hubforge`)' and becomes the text below; pattern/PATTERN-test-only-code.md stays as it is. Second of the four cuts the PATTERN-file-length decision of this date names.
+
+Rationale: The background file's Rule section names the test-support packages (internal/testkit with its kits, internal/gitkit and internal/hubforge), so the overview loses no rule; the cut frees 43 of the 167 bytes the headroom line needs.
+
 ## Constraints
 
 - PATTERN-cwd-resolution, PATTERN-sole-parsers, PATTERN-owner-machine and PATTERN-github-auth bind D3 and D11 as those decisions say.
@@ -140,3 +146,4 @@ Rationale: The parent's PATTERN-lym-release entry and longer PATTERN-strand-brok
 - `PATTERN-test-stand-ins` — changes: A stand-in: never for a repository module's state, records, config or output; drive that module or move the test there. Outside: below the one module reaching it, one per boundary, only recordings, held by a contract test. — added after Discussion (parent, 2026-12-15)
 - `PATTERN-test-isolation` — changes: Testing package: hermetic git and `tmuxkit.Main`; shared support in one `internal/testkit/<kit>/`; a read-only or unreadable directory via `permkit.Chmod`; hub fixtures via `hubforge`; a farm server started only through `lymbin`. (test) — added after Discussion (parent, 2026-12-15)
 - `PATTERN-file-length` — changes: Writing a production Go file under `internal/` or `cmd/`: at most 1000 lines; a file the ratchet lists may only shrink. (test) — added after Discussion (arbiter, 2026-12-15)
+- `PATTERN-test-only-code` — changes: Writing a function only tests call: it lives in a `_test.go` file or a test-support package, never a production file; every other function is reachable from a `main` package. (test) — added after Discussion (arbiter, 2026-12-15)
