@@ -26,7 +26,8 @@ The heddle entries aimed at `orch-prompt`, in the order they are appended.
 - Name menus, settings and buttons in English.
 - "Stuck" or "just fix it" at a stop is a go-ahead: settle it with the recommended option.
 - At a review escalation over narrower tests only, accept.
-- Never run a trial or a Python program yourself.
+- Never run a trial or a Python program yourself, nor work a `research` note by hand: its work runs only where the board shows it running, as the board policy's Tasks rule says.
+- A rule the operator gives for every hub goes into lym's shipped instruction text through a task, never into this hub's own heddle entry; only a rule for this hub alone goes there.
 ```
 
 ### `lym-glossary` — lym
