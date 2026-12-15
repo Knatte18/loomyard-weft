@@ -365,7 +365,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\nhub-view-board-cost's card 6 deletes `internal/boardserve` (2026-12-15).\nIts card verify still names `./internal/boardserve` as a tier 0 package and fails with directory not found,\nso the weaver reports NEEDS_PARENT although every other tier, vet and guard pass; no source change can clear it.\n\n## Idea\n\nWhen webster builds a card's gate package list from the card's files, leave out a package whose directory the card removed.",
-      "status": "running · Code-Bouncer",
+      "status": "running · Code-Burler-Review",
       "created": "2026-12-15T08:12:31Z",
       "revised": "2026-12-15T08:12:44Z",
       "released": "2026-12-15T08:12:57Z",
