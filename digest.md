@@ -1,7 +1,20 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T09:49:53Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T09:53:10Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## raddle-arras-only-when-needed
+
+- 12-15 09:53 landing by ly:DOBBY: raddle-arras-only-when-needed: landed as 237aa6dae39a
+- 12-15 09:11 settle by ly:orch: decision add: Sketch parts crossing a trust or process boundary keep solid, because Operator, 2026-12-15, after docs/research/arras-second-plan-review-worth.md: all eight high-impact catches of a second plan round came from tent, broker, release and farm runs.
+- 12-15 09:09 run-start by ly:DOBBY: started the run's first pass
+- 12-15 08:45 board-write by ly:orch: changed T4 raddle-arras-only-when-needed: body, title
+- 12-14 20:01 board-write by ly:orch: changed T4 raddle-arras-only-when-needed: body, title
+- 12-14 19:59 board-write by ly:orch: changed T4 raddle-arras-only-when-needed: released, status draft → none
+- 12-14 19:59 board-write by ly:orch: changed T4 raddle-arras-only-when-needed: depends_on
+- 12-14 19:59 board-write by ly:orch: changed T4 raddle-arras-only-when-needed: body, title
+- 12-14 19:58 board-write by ly:triage: changed T4 raddle-arras-only-when-needed: handle E2 → T4, kind note → task, labels, profile none → light, recipe none → darn, status none → draft, because Triage of E2: a group of one note becomes a draft darn task with profile light; profiles label added since the arras default profile changes.
+- 12-14 19:58 board-write by ly:orch: created E2 raddle-arras-only-when-needed (note)
 
 ## tent-login-refresh-kills-start
 
@@ -94,18 +107,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## F1 arras-second-pl-cae873-decisions
 
 - 12-15 09:11 board-write by ly:orch: removed F1 arras-second-pl-cae873-decisions
-
-## raddle-arras-only-when-needed
-
-- 12-15 09:11 settle by ly:orch: decision add: Sketch parts crossing a trust or process boundary keep solid, because Operator, 2026-12-15, after docs/research/arras-second-plan-review-worth.md: all eight high-impact catches of a second plan round came from tent, broker, release and farm runs.
-- 12-15 09:09 run-start by ly:DOBBY: started the run's first pass
-- 12-15 08:45 board-write by ly:orch: changed T4 raddle-arras-only-when-needed: body, title
-- 12-14 20:01 board-write by ly:orch: changed T4 raddle-arras-only-when-needed: body, title
-- 12-14 19:59 board-write by ly:orch: changed T4 raddle-arras-only-when-needed: released, status draft → none
-- 12-14 19:59 board-write by ly:orch: changed T4 raddle-arras-only-when-needed: depends_on
-- 12-14 19:59 board-write by ly:orch: changed T4 raddle-arras-only-when-needed: body, title
-- 12-14 19:58 board-write by ly:triage: changed T4 raddle-arras-only-when-needed: handle E2 → T4, kind note → task, labels, profile none → light, recipe none → darn, status none → draft, because Triage of E2: a group of one note becomes a draft darn task with profile light; profiles label added since the arras default profile changes.
-- 12-14 19:58 board-write by ly:orch: created E2 raddle-arras-only-when-needed (note)
 
 ## hub-view-board-cost
 
