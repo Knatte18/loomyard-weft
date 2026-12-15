@@ -2,6 +2,8 @@
 
 `area-trial-lyt-decisions` · Note · feature
 
+Depends on: [`area-trial-lyt`](design-area-trial-lyt.md)
+
 Report: docs/research/area-trial-lyt.md.
 
 Steps 1 to 3 and 8 are green; steps 4 (closed means closed), 5 (daily use), 6 (creel) and 7 (cost) are not run.
