@@ -1,0 +1,20 @@
+{
+  "number": 1,
+  "stop_key": {
+    "current_producer": "Code-Bouncer",
+    "history_length": 11,
+    "state": "awaiting"
+  },
+  "pause_before": "",
+  "pause_after": "",
+  "spawned_at": "2026-12-15T17:06:54.834127706+01:00",
+  "deadline": "2026-12-15T17:36:54.834127706+01:00",
+  "strand_guid": "17c2b28e0eb0f528d4e382e3c9804cb6",
+  "envelope_path": "/home/knatte/Code/loomyard-LYMHUB/orch-reserve-by-time-left/_lym/shed/orch-reserve-by-time-left/drive-reports/drive-envelope-20261215-170654-968b.json",
+  "report_path": "/home/knatte/Code/loomyard-LYMHUB/orch-reserve-by-time-left/_lym/shed/orch-reserve-by-time-left/drive-reports/drive-report-20261215-170654-1937.md",
+  "snapshot": {
+    "head": "d47d2be811c3e9f03e6a66ff1bf164c4ccfd1210",
+    "branch": "orch-reserve-by-time-left",
+    "dirty": {}
+  }
+}

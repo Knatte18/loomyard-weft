@@ -1,0 +1,10 @@
+verdict: resume
+reason: |-
+  Cause decision at round 1, below the hard cap, scope closed. The one decision finding, F4 (LOW), asks whether the forecast may count the orchs of every hub on the account rather than only this hub's. The board entry and record do not settle it, and rulings are open at full, so I ruled it: keep the count. Every orch on an account draws on the same seven-day window, so the room this hub's orchs need cannot exist without the room the other orchs take. orchReserveLimit returns max(pacing.orchReserve, 100 - need), so a larger count only lowers the limit toward the key and never under it. That keeps the change within the Goal, which keeps the key as a floor. The change description already states this design. The ruling leaves no fixer work.
+  I did not accept. The judge's verdict is CONTINUE because F1 (MEDIUM design) is gating. The fixer has fixed F1, F2, F3 and F5 in commits 4e0499940, 35bd5ca7e and d47d2be81, and round-2-focus.md is set up to review those fixes. So I recorded a plain continue with no --in-scope, and round 2 reviews them. The live gate is not red, no input failed to read, and I made no commit of my own.
+verbs:
+  - |-
+    lym loom circling continue orch-reserve-by-time-left --why "Arbiter ruling on F4: keep the count of every orch on the account, since every orch on it draws on the same seven-day window and the limit never falls under claude.pacing.orch_reserve. The ruling leaves no fixer work; the round continues because the judge's verdict is CONTINUE on F1 and the fixer's round-1 fixes of F1, F2, F3 and F5 await round 2's review."
+rulings:
+  - finding: F4
+    call: Keep the count of every orch on the account, all hubs included. They all draw on the same seven-day window, and the limit stays max(orch_reserve, 100 - need), so it never falls under the key. This needs no fix.
