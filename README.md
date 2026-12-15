@@ -56,7 +56,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | `draft` **Surface a background pairing's lacking-package notice** | [`farm-pair-per-ma-followup-3ff309`](design-farm-pair-per-ma-followup-3ff309.md) | darn · light |  |  |  | 0m<br>0m | farm |
+| T1 | `draft` **Surface a background pairing's lacking-package notice** | [`farm-pair-per-ma-followup-3ff309`](design-farm-pair-per-ma-followup-3ff309.md) | darn · light | T12 |  |  | 0m<br>0m | farm |
 
 ### Enhancements (2)
 
