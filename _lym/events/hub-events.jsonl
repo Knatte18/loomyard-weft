@@ -7461,3 +7461,4 @@
 {"time":"2026-12-15T10:51:06.690320543Z","id":"926363d138039fda","machine":"neve","actor":"operator","kind":"board-write","what":"changed T11 tent-drop-bolt-git-grants: depends_on; removed T10 tent-bolt-git-via-broker","why":""}
 {"time":"2026-12-15T10:51:08.142307933Z","id":"2db585131beb270f","machine":"neve","actor":"ly:DOBBY","slug":"tent-bolt-git-via-broker","kind":"landing","what":"tent-bolt-git-via-broker: landed as 3110d4d13f11","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
 {"time":"2026-12-15T10:52:23.073405332Z","id":"ad2a76486d7ebec0","machine":"neve","actor":"ly:AUTONOMY","kind":"settle","what":"mailed ly:orch the notice item with its info instruction","why":"the info verdict of the item's row","class":"lym-settle"}
+{"time":"2026-12-15T10:52:53.639901052Z","id":"b48334cd7b9a3d4a","machine":"neve","actor":"ly:orch","handle":"R2","slug":"area-trial-lyt","kind":"board-write","what":"changed R2 area-trial-lyt: body","why":""}
