@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T14:16:56Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T14:22:11Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## B1 farm-pair-finds-machine-dest
+
+- 12-15 14:22 board-write by ly:orch: created B1 farm-pair-finds-machine-dest (note)
 
 ## area-trial-lyt
 
@@ -629,7 +633,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## dependency-await-board-lock
 
 - 12-14 14:52 landing by ly:DOBBY: dependency-await-board-lock: landed as 9551180618a5
-- 12-14 14:17 run-start by ly:DOBBY: started the run's first pass
 
 ## scoped-gates-miss-breaks
 
@@ -645,10 +648,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 14:24 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-14 14:24 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-14 14:24 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling F2: keep the narrowing; a tented sender's post, reply or forward reaches its own hub's orch, while an inject (which types text or a command straight into the unconfined orch's turn) stays refused, its text form pointed at a post. Round 1 has no BLOCKING finding and no red gate; F1, F3, F4 are fixed in 29ecf0c73, d1e746579, 870b8102e.
-
-## dobby-recurring-tasks
-
-- 12-14 14:19 landing by ly:DOBBY: dobby-recurring-tasks: landed as f903fedf904b
 
 ## Events with no entry
 
@@ -734,5 +733,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 14:36 settle by ly:triage: the triage agent settled its line: tasks made: `kwinplace-log-placed-outcome` (`kwinplace-log-placed-outcome`); notes skipped: none; notes waiting: none; notes gone: none, because E2 is a group of one, a termwindow enhancement in internal/kwinplace that needs no Discussion, so it is now the draft darn task T4 with profile light, with no depends_on and not released.
 - 12-14 14:36 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 - 12-14 14:33 board-write by operator: changed R2 area-trial-lyt: depends_on; changed T20 creel-smoke-load-timeouts: depends_on; removed T4 tent-mail-to-own-orch
-- 12-14 14:19 board-write by operator: changed T14 dependency-await-board-lock: depends_on; removed T9 dobby-recurring-tasks
 
