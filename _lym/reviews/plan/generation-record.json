@@ -3,6 +3,9 @@
   "amendment": true,
   "base": "8f154b3ad0df5fb800672affc1212042117b2bd5",
   "judge_subject": {
-    "kind": ""
-  }
+    "kind": "document",
+    "hash": "7f6ac945ecc958e6d5c2746e8c07c9b0757e96f756c83f4b74ccf15f9a4c0daa"
+  },
+  "judge_base": "a08cea31f30808860f4ad969e49c9de4b3896fee",
+  "judge_at": "2026-12-15T08:22:31Z"
 }
