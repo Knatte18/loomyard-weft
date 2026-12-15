@@ -1,0 +1,124 @@
+{
+  "session_id": "95f2c514-71b1-4de5-b58c-871389bd264c",
+  "row": "Plan-Write",
+  "role": "plan",
+  "model": "claude-opus-5-5",
+  "engine": "claude",
+  "input_tokens": 216,
+  "cache_write_tokens": 826984,
+  "cache_read_tokens": 17861407,
+  "output_tokens": 191043,
+  "cost_usd": 10.9902514,
+  "started": "2026-12-15T15:37:54Z",
+  "ended": "2026-12-15T15:59:28Z",
+  "models": [
+    {
+      "model": "claude-opus-5-5",
+      "input_tokens": 174,
+      "cache_write_tokens": 684288,
+      "cache_read_tokens": 17302776,
+      "output_tokens": 172858,
+      "cost_usd": 10.3398512
+    },
+    {
+      "model": "claude-sonnet-5-5",
+      "input_tokens": 42,
+      "cache_write_tokens": 142696,
+      "cache_read_tokens": 558631,
+      "output_tokens": 18185,
+      "cost_usd": 0.6504002
+    }
+  ],
+  "forks": [
+    {
+      "id": "agent-a042630186ecd4525.jsonl",
+      "role": "plan-fork",
+      "model": "claude-opus-5-5",
+      "input_tokens": 4,
+      "cache_write_tokens": 1917,
+      "cache_read_tokens": 243978,
+      "output_tokens": 8415,
+      "cost_usd": 0.2266966
+    },
+    {
+      "id": "agent-a206e79c352242208.jsonl",
+      "role": "plan-subagent",
+      "model": "claude-sonnet-5-5",
+      "input_tokens": 12,
+      "cache_write_tokens": 50857,
+      "cache_read_tokens": 162538,
+      "output_tokens": 6440,
+      "cost_usd": 0.2240741
+    },
+    {
+      "id": "agent-a4f7f09c25e577be8.jsonl",
+      "role": "plan-fork",
+      "model": "claude-opus-5-5",
+      "input_tokens": 38,
+      "cache_write_tokens": 94473,
+      "cache_read_tokens": 4802896,
+      "output_tokens": 59461,
+      "cost_usd": 2.6223161999999998
+    },
+    {
+      "id": "agent-a8b7fac495cebdc73.jsonl",
+      "role": "plan-fork",
+      "model": "claude-opus-5-5",
+      "input_tokens": 10,
+      "cache_write_tokens": 14657,
+      "cache_read_tokens": 997896,
+      "output_tokens": 8706,
+      "cost_usd": 0.44702420000000004
+    },
+    {
+      "id": "agent-a8daba568d025c01b.jsonl",
+      "role": "plan-subagent",
+      "model": "claude-sonnet-5-5",
+      "input_tokens": 16,
+      "cache_write_tokens": 54096,
+      "cache_read_tokens": 247572,
+      "output_tokens": 6434,
+      "cost_usd": 0.24912640000000003
+    },
+    {
+      "id": "agent-a99d84dbd87469e24.jsonl",
+      "role": "plan-fork",
+      "model": "claude-opus-5-5",
+      "input_tokens": 8,
+      "cache_write_tokens": 7665,
+      "cache_read_tokens": 739975,
+      "output_tokens": 6396,
+      "cost_usd": 0.314272
+    },
+    {
+      "id": "agent-ad93783402201201f.jsonl",
+      "role": "plan-fork",
+      "model": "claude-opus-5-5",
+      "input_tokens": 16,
+      "cache_write_tokens": 27675,
+      "cache_read_tokens": 1810227,
+      "output_tokens": 11277,
+      "cost_usd": 0.7260244
+    },
+    {
+      "id": "agent-aea8b5f620ef74cff.jsonl",
+      "role": "plan-subagent",
+      "model": "claude-sonnet-5-5",
+      "input_tokens": 14,
+      "cache_write_tokens": 37743,
+      "cache_read_tokens": 148521,
+      "output_tokens": 5311,
+      "cost_usd": 0.17719970000000002
+    },
+    {
+      "id": "agent-af0a4569d4b6a2438.jsonl",
+      "role": "plan-fork",
+      "model": "claude-opus-5-5",
+      "input_tokens": 4,
+      "cache_write_tokens": 1462,
+      "cache_read_tokens": 243978,
+      "output_tokens": 7141,
+      "cost_usd": 0.1989416
+    }
+  ]
+}
