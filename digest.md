@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T09:11:14Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T09:11:15Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## F1 arras-second-pl-cae873-decisions
+
+- 12-15 09:11 board-write by ly:orch: removed F1 arras-second-pl-cae873-decisions
 
 ## raddle-arras-only-when-needed
 
