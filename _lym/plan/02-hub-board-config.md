@@ -1,7 +1,7 @@
 # Card 2 — hub-board-config
 
 **Create:**
-- `plan:internal/hubboard#Config` -> `func Config(layout *lymcwd.Location) (boardengine.Config, error)`
+- `internal/hubboard#Config`
 - `internal/hubboard/doc.go`
 
 **Move:**

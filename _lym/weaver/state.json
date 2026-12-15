@@ -1,11 +1,11 @@
 {
   "runGuid": "7df9569aa66d746231d1683ed0ce28f4",
   "planRecordsCommit": "eaed948a3301e6032304aa8a8df30a609c4c37f4",
-  "planFingerprint": "0f781e26363833e4b0c0e5fd68e8913eca5ad4c218627c7b3b0429e2eb0c446c",
+  "planFingerprint": "82d9f569effa217df23fd2113b846f04c56a676d68f7d71c834519936cdc49e0",
   "planFileHashes": {
     "00-overview.md": "aa78036067b13e890d921cffaf0014c955d61b0a4fc53b39f910ec59482dc446",
     "01-board-view-fields.md": "1e40f13b6645cf461e1cce3a9713aee03d206a40ca81ab47d6f5cb4511e15343",
-    "02-hub-board-config.md": "1ab8f49d9d8f6793e238156c68988cdd6329143a4ea9f13973a457a935afeefb",
+    "02-hub-board-config.md": "444262c81b995cc20d3e6bf71434f1accd76ea90493507d625be89b16c30104b",
     "03-board-panel.md": "9dbfd16182f407dc62ca3e4448b72fd78aa8db287d1fee7972b7136e20f596d7",
     "04-board-writes.md": "6959614cb3c85d9918b678b3d7c6587a2e217a6267e83f16db80b3643336ba30",
     "05-open-at-a-layout.md": "56a714966238e233b5ecebef5f2bc8df5bd6dc7a1e473b787ffbdc2b55e6cbc5",
@@ -230,7 +230,7 @@
         "11-cost-per-run"
       ],
       "profile": "dag",
-      "estimate": 187252,
+      "estimate": 187372,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -246,7 +246,7 @@
         },
         "position": 5,
         "startup": 78600,
-        "read_union": 25420,
+        "read_union": 25540,
         "cards": [
           {
             "card": 5,
@@ -269,7 +269,7 @@
             "card": 11,
             "card_text": 708,
             "reads": {
-              "file:internal/reportengine/doc.go": 3492,
+              "file:internal/reportengine/doc.go": 3612,
               "package:internal/reportengine": 2000,
               "tests:internal/reportengine": 2000
             },
@@ -284,7 +284,7 @@
         "06-retire-board-server"
       ],
       "profile": "dag",
-      "estimate": 373582,
+      "estimate": 373630,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -300,7 +300,7 @@
         },
         "position": 6,
         "startup": 78600,
-        "read_union": 118216,
+        "read_union": 118264,
         "cards": [
           {
             "card": 6,
@@ -313,7 +313,7 @@
               "file:internal/boardcli/opener_linux.go": 216,
               "file:internal/boardcli/opener_windows.go": 216,
               "file:internal/boardcli/serveopts_test.go": 1884,
-              "file:internal/boardengine/doc.go": 8172,
+              "file:internal/boardengine/doc.go": 8220,
               "file:internal/boardserve/doc.go": 588,
               "file:internal/boardserve/owneronly_other.go": 228,
               "file:internal/boardserve/owneronly_windows.go": 648,
@@ -356,7 +356,7 @@
         "09-pattern-hub-view"
       ],
       "profile": "dag",
-      "estimate": 175512,
+      "estimate": 176460,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -372,15 +372,15 @@
         },
         "position": 7,
         "startup": 78600,
-        "read_union": 58440,
+        "read_union": 59388,
         "cards": [
           {
             "card": 7,
             "card_text": 420,
             "reads": {
               "file:internal/boardengine/board.html": 11640,
-              "file:internal/boardengine/doc.go": 8172,
-              "file:internal/boardengine/view.go": 3924,
+              "file:internal/boardengine/doc.go": 8220,
+              "file:internal/boardengine/view.go": 4824,
               "file:internal/runproc/doc.go": 900,
               "package:internal/boardengine": 2000,
               "package:internal/runproc": 2000,
@@ -611,6 +611,34 @@
       "cardShas": [
         "5beb2b1300a3984f5b91e095e90109813583f6f9"
       ]
+    },
+    "2": {
+      "slug": "hub-board-config",
+      "cards": [
+        "02-hub-board-config"
+      ],
+      "cardHashes": {
+        "02-hub-board-config": "444262c81b995cc20d3e6bf71434f1accd76ea90493507d625be89b16c30104b"
+      },
+      "startSha": "5beb2b1300a3984f5b91e095e90109813583f6f9",
+      "kind": "strand",
+      "spawnedAt": "2026-12-15T07:31:39Z",
+      "begunAt": "2026-12-15T07:31:39Z",
+      "endedAt": "2026-12-15T07:33:53Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "02-hub-board-config",
+        "status": "done",
+        "head_sha": "d5cf15bf9aadae63b203955c43fc3f389a487eb9",
+        "deviations": [
+          "internal/hubboard/foreignhub.go",
+          "internal/hubboard/layoutseams.go"
+        ]
+      },
+      "cardShas": [
+        "d5cf15bf9aadae63b203955c43fc3f389a487eb9"
+      ]
     }
   },
   "attempts": [
@@ -623,10 +651,21 @@
       "strandName": "ly:hub-view-board-cost:weaver",
       "outcome": "done",
       "beganAt": "2026-12-15T07:22:53Z"
+    },
+    {
+      "batch": 2,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/hub-view-board-cost/_lym/weaver/reports/02-hub-board-config-a1.yaml",
+      "strandGuid": "0346f33fb064d8390b02119421b63257",
+      "strandName": "ly:hub-view-board-cost:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-15T07:31:39Z"
     }
   ],
   "batchEnds": {
-    "1": "5beb2b1300a3984f5b91e095e90109813583f6f9"
+    "1": "5beb2b1300a3984f5b91e095e90109813583f6f9",
+    "2": "d5cf15bf9aadae63b203955c43fc3f389a487eb9"
   },
-  "lastEnd": "5beb2b1300a3984f5b91e095e90109813583f6f9"
+  "lastEnd": "d5cf15bf9aadae63b203955c43fc3f389a487eb9"
 }

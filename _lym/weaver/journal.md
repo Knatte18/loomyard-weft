@@ -15,3 +15,12 @@ Reads:
 - `internal/boardengine/view_test.go` lines 37-262: viewFixture and TestRenderBoardData
 - `internal/reportengine/cost.go`: CostOptions, CostReport, ComputeCost, readRunUsage, readUsageFiles
 - `internal/reportengine/cost_test.go`: usage-file helpers, TestComputeCost, TestComputeCostByDayAndModel
+
+## Batch 02-hub-board-config, attempt 1
+
+internal/hubboard holds Config plus the moved layoutseams.go and foreignhub.go; boardcli's pre-run calls hubboard.Config.
+cli.go is now 1515 lines and its ratchet entry says so.
+Config applies ApplySkipEnv and sets no strand name; callers set it.
+
+Reads:
+- `internal/boardcli/cli.go` lines 153-206: PersistentPreRunE, where the config load and seam calls were replaced

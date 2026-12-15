@@ -1,0 +1,10 @@
+status: OK
+head_sha: d5cf15bf9aadae63b203955c43fc3f389a487eb9
+journal: |
+  internal/hubboard holds Config plus the moved layoutseams.go and foreignhub.go; boardcli's pre-run calls hubboard.Config.
+  cli.go is now 1515 lines and its ratchet entry says so.
+  Config applies ApplySkipEnv and sets no strand name; callers set it.
+reads:
+  - path: internal/boardcli/cli.go
+    lines: 153-206
+    holds: "PersistentPreRunE, where the config load and seam calls were replaced"
