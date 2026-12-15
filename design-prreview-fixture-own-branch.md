@@ -1,6 +1,6 @@
 # Give TestReview_RealGitHub a fixture PR no lyt run owns
 
-`prreview-fixture-own-branch` · Task · bug, gate, testkit · draft
+`prreview-fixture-own-branch` · Task · bug, gate, testkit
 
 Depends on: [`arras-drop-parent-align`](design-arras-drop-parent-align.md)
 
