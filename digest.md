@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T16:48:49Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T16:49:01Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T13 root-beam-no-console-window
+## root-beam-no-console-window
 
+- 12-15 16:49 landing by ly:DOBBY: root-beam-no-console-window: landed as 34241d0b0b37
 - 12-15 16:48 board-write by operator: removed T13 root-beam-no-console-window
 - 12-15 16:29 run-start by ly:DOBBY: started the run's first pass
 - 12-15 16:29 board-write by ly:orch: changed T13 root-beam-no-console-window: released, status draft → none
