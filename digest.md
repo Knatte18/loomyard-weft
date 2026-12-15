@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T07:12:44Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T07:12:52Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T7 board-render-commits-at-write
+
+- 12-15 07:12 board-write by ly:triage: changed T7 board-render-commits-at-write: handle B5 → T7, kind note → task, profile none → light, recipe none → darn, status none → draft, because B5 alone in its group, no depends_on: group of one, made a draft darn task with profile light.
+- 12-15 07:11 board-write by ly:orch: created B5 board-render-commits-at-write (note)
 
 ## tenting-na-without-landlock
 
@@ -21,10 +26,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 17:22 board-write by ly:orch: changed T1 tenting-na-without-landlock: profile none → solid, recipe none → darn
 - 12-14 17:22 board-write by ly:orch: changed T1 tenting-na-without-landlock: depends_on, handle F2 → T1, kind note → task, status none → draft
 - 12-14 17:21 board-write by ly:orch: changed F2 tenting-na-without-landlock: body
-
-## B5 board-render-commits-at-write
-
-- 12-15 07:11 board-write by ly:orch: created B5 board-render-commits-at-write (note)
 
 ## E3 tent-drop-bolt-git-grants
 
