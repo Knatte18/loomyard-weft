@@ -7796,3 +7796,4 @@
 {"time":"2026-12-15T17:50:04.563134309Z","id":"6b7b129c1daa9542","machine":"neve","actor":"ly:DOBBY","slug":"lint-pattern-headroom-merge-base","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-15T17:50:06.422980271Z","id":"0590f010f2fee798","machine":"neve","actor":"ly:orch","handle":"T12","slug":"card-gate-names-deleted-package","kind":"board-write","what":"changed T12 card-gate-names-deleted-package: released, status draft → none","why":""}
 {"time":"2026-12-15T17:50:07.525358102Z","id":"68946e9b66de15b5","machine":"neve","actor":"ly:DOBBY","slug":"card-gate-names-deleted-package","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-15T17:50:08.729056174Z","id":"1551a982f7ebfc24","machine":"neve","actor":"ly:orch","handle":"T13","slug":"insert-card-validate-plan-clash","kind":"board-write","what":"changed T13 insert-card-validate-plan-clash: released, status draft → none","why":""}
