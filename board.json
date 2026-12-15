@@ -353,7 +353,7 @@
       "isolated": false,
       "brief": "Under the login-injecting agent policy no tented session holds its login read-only, so the login-replaced death never fires",
       "body": "Since tent-login-outside-session, a confined Claude session runs on a config dir with a stand-in login, and tenter reads the real login at each request.\nThe shipped agent policy no longer holds any login file read-only, and lym refuses a policy that declares account_dir without login_file.\nSo tenter never ends a session over a renewed login, and these paths are left with nothing to act on:\n\n- shuttleengine: DeathCauseLoginReplaced, ErrAgentDiedOnLoginReplaced, LoginFileReader and Run.endedOnLoginReplaced (loginreplaced.go), and tenting.EndedOnReplacedPath for the login file.\n- shedadapters: the wraps of ErrAgentDiedOnLoginReplaced in bouncerdied.go and multillm.go.\n- loginrestart.go: restartAheadOfLoginExpiry restarts a session ahead of the expiry of the token it holds; a confined session holds a stand-in a year ahead, so it never acts. The renewal ahead of expiry of the real login is the dobby's RenewDueLogins.\n\nRemove them, or keep restartAfterLoginFailure alone, which still renews a lapsed real login from outside the tent.",
-      "status": "running · Code-Burler-Fix",
+      "status": "running · Code-Bouncer",
       "created": "2026-12-15T15:51:57Z",
       "revised": "2026-12-15T15:52:31Z",
       "released": "2026-12-15T15:52:26Z",
