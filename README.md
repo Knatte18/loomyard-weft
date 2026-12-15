@@ -73,17 +73,12 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 
 Owner `neve`
 
-### Running (1)
+### Running (2)
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T1 | **Bind an intake vetting to the comments the operator read** | [`intake-vet-binds-comments`](design-intake-vet-binds-comments.md) | darn · light | starting · Worktree-Create | neve |  | 17m<br>0m | board, dobby |
 | T14 | **A defer reply to a hard orch cycle is dropped without telling the orch**<br>• The orch believes a hard cycle is deferred until it times out | [`orch-refused-defer-silent`](design-orch-refused-defer-silent.md) | darn · light | Code-Burler-Fix | neve | `A [1]` | 49m<br>48m |  |
-
-### Ready (1)
-
-| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Bind an intake vetting to the comments the operator read** | [`intake-vet-binds-comments`](design-intake-vet-binds-comments.md) | darn · light |  | 1 |  | 17m<br>0m | board, dobby |
 
 ### Layer E (1)
 
@@ -101,13 +96,13 @@ Owner `neve`
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| R1 |  | **Second lyt trial: steps 4 to 7 of the tenter area trial** | [`area-trial-lyt-steps-4-7`](design-area-trial-lyt-steps-4-7.md) | T3<br>B2 |  | 0m<br>0m | shuttle, gate |
+| R1 |  | **Second lyt trial: steps 4 to 7 of the tenter area trial** | [`area-trial-lyt-steps-4-7`](design-area-trial-lyt-steps-4-7.md) | T3<br>B2 |  | 1m<br>1m | shuttle, gate |
 
 ### Bugs (1)
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| B2 |  | **Tented agent gate call refused over its writable account grant** | [`tent-gate-refused-account-grant`](design-tent-gate-refused-account-grant.md) | T3 |  | 0m<br>0m | gate, shuttle |
+| B2 |  | **Tented agent gate call refused over its writable account grant** | [`tent-gate-refused-account-grant`](design-tent-gate-refused-account-grant.md) | T3 |  | 1m<br>1m | gate, shuttle |
 
 ### Enhancements (2)
 
