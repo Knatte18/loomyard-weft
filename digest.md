@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## farm-pair-finds-machine-dest
 
+- 12-15 14:32 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-15 14:32 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-15 14:32 settle by arbiter: circling accept: Code-Bouncer round 1
 - 12-15 14:23 run-start by ly:DOBBY: started the run's first pass
