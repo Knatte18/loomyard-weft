@@ -1,0 +1,16 @@
+{
+  "slug": "format-ruff-nested-uv-venv",
+  "handle": "T12",
+  "title": "Format step finds ruff only in the worktree root's .venv, so uv projects in subfolders are never formatted",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "077602413c051609164a1338c6d050b082a2ae78",
+  "landing_time": "2026-12-15T16:50:53Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
