@@ -1,0 +1,398 @@
+diff --git a/docs/overview.md b/docs/overview.md
+index 039b26461..749a623e6 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -573,8 +573,9 @@ User-facing modules each get one `lym <module>` namespace:
+   Under `auto`, each fresh session picks its account at launch by a forecast of the accounts' usage windows.
+   Accounts that admit the session come first.
+   The five-hour window's forecast refuses a session close to its limit, and a seven-day window refuses one only at its limit.
+-  An account the hub's orchs run on is kept for them past `claude.pacing.orch_reserve` of its seven-day window:
+-  a task session takes it then only when no other account admits the session.
++  An account the hub's orchs run on keeps the seven-day room the orch sessions on it are forecast to need until the reset:
++  a task session takes it past that only when no other account admits the session.
++  The kept room shrinks as the reset nears, and `claude.pacing.orch_reserve` is the least percentage the account is kept past.
+   The forecast counts the burn over the next hour by default, so a fresh five-hour window is spent from its start.
+   Of the admitting accounts, the pick weighs the five-hour room against the weekly headroom per hour to the weekly reset.
+   Each scores about 1 at its even reference, so the account with more of its week left takes more sessions.
+diff --git a/docs/reference/claude-accounts.md b/docs/reference/claude-accounts.md
+index 229412234..c882cc8a9 100644
+--- a/docs/reference/claude-accounts.md
++++ b/docs/reference/claude-accounts.md
+@@ -141,7 +141,12 @@ A launch whose expected session time is known is also held to the seven-day limi
+ as the paragraph on expected session time below describes.
+ With pacing on, a seven-day window already at its limit does refuse, until its reset.
+ With pacing on, an account the hub's orchs run on is also kept for them
+-once its seven-day window is used past `claude.pacing.orch_reserve`, 85 % by default.
++once its seven-day window leaves only the room the orch sessions on it are forecast to need until the seven-day reset.
++That room is their measured rate times the time to the reset, so the reserve shrinks as the reset nears.
++The rate is the orchs' share of the seven-day rise over the samples of the window's period, per hour of wall time from the first samples an orch ran in,
++so hours after that in which no orch ran count as hours they used nothing, and hours before it do not count.
++`claude.pacing.orch_reserve`, 85 % by default, is the least percentage the account is kept past,
++and the whole rule while no orch rate is measured.
+ Those accounts are the ones the rows of the prime and of each beam name, as each one's latest fresh launch on the machine wrote it.
+ A task session's pick, its run's start, its launch's wait for room and its usage-limit switch then refuse such an account
+ while another logged-in account admits the session, and take it when none does.
+diff --git a/internal/shuttleengine/claudeengine/accountverbs.go b/internal/shuttleengine/claudeengine/accountverbs.go
+index 1d3ae1d97..dabed4433 100644
+--- a/internal/shuttleengine/claudeengine/accountverbs.go
++++ b/internal/shuttleengine/claudeengine/accountverbs.go
+@@ -7,6 +7,7 @@ import (
+ 	"encoding/json"
+ 	"fmt"
+ 	"runtime"
++	"strconv"
+ 	"strings"
+ 	"time"
+ 
+@@ -231,8 +232,13 @@ func (c *Claude) ShowAccounts() (string, error) {
+ 			lines = append(lines, "  reserved: "+kindCountsText(kindCounts(forecast.reserved)))
+ 		}
+ 		if pacing.enabled && orchs[forecast.account.number] {
++			basis := keyName(pacingOrchReserveKey)
++			if forecast.orchWeekRated {
++				basis = fmt.Sprintf("the room the orch sessions' measured %s points an hour need to its reset, never under %s%%, %s",
++					strconv.FormatFloat(forecast.orchWeekRate, 'g', 2, 64), percentText(pacing.orchReserve), keyName(pacingOrchReserveKey))
++			}
+ 			lines = append(lines, fmt.Sprintf("  orch reserve: kept for the hub's orchs past %s%% of its seven-day window, %s; "+
+-				"a task session takes it past that only when no other account admits one", percentText(pacing.orchReserve), keyName(pacingOrchReserveKey)))
++				"a task session takes it past that only when no other account admits one", percentText(forecast.orchReserveLimit(pacing)), basis))
+ 		}
+ 	}
+ 	if len(accounts) > 0 {
+diff --git a/internal/shuttleengine/claudeengine/doc.go b/internal/shuttleengine/claudeengine/doc.go
+index 6f5796fa0..d3b08607f 100644
+--- a/internal/shuttleengine/claudeengine/doc.go
++++ b/internal/shuttleengine/claudeengine/doc.go
+@@ -184,7 +184,11 @@
+ // then an admitting one first, then the higher weighted total of the named factors, then the lower number.
+ // With pacing on, a refusing account whose seven-day window is at its limit comes after the other refusing ones.
+ // With pacing on, an account the row of the prime or a beam runs on is kept for the hub's orchs.
+-// Once its seven-day window is used past `claude.pacing.orch_reserve`, a task session passes it over.
++// Once its seven-day window is used past its orch limit, a task session passes it over.
++// The limit is 100 less the room the orch sessions on it are forecast to need until the seven-day reset.
++// It is never under `claude.pacing.orch_reserve`, which alone decides while no orch rate is measured.
++// The orchs' rate is their share of the seven-day rise per hour of wall time over the sample log's current period.
++// As the reset nears, the reserve shrinks.
+ // That holds for a task's pick, reservation and usage-limit switch while another logged-in account admits the session.
+ // With no such account the task session takes it.
+ // An orch's own session is never held by the reserve.
+diff --git a/internal/shuttleengine/claudeengine/forecast.go b/internal/shuttleengine/claudeengine/forecast.go
+index 095b4b33e..9f9ee4574 100644
+--- a/internal/shuttleengine/claudeengine/forecast.go
++++ b/internal/shuttleengine/claudeengine/forecast.go
+@@ -4,6 +4,7 @@
+ // and its seven-day window is below its limit.
+ // A session whose expected time is known also needs room in each window to the end of that time.
+ // A window the session alone would outrun is exempt.
++// It also forecasts the seven-day room the orch sessions on an account need until that window's reset.
+ 
+ package claudeengine
+ 
+@@ -17,6 +18,7 @@ import (
+ 	"strings"
+ 	"time"
+ 
++	"github.com/Knatte18/loomyard/internal/agentname"
+ 	"github.com/Knatte18/loomyard/internal/durfmt"
+ )
+ 
+@@ -172,6 +174,10 @@ type accountForecast struct {
+ 	rated bool
+ 	// weekPerWindowPoint is how many seven-day points one five-hour point used over the sample log, 0 when not measured.
+ 	weekPerWindowPoint float64
++	// orchWeekRate is the seven-day points an hour of wall time the orch sessions on the account used over the sample log.
++	orchWeekRate float64
++	// orchWeekRated reports that the orch sessions ran long enough over the sample log for orchWeekRate to count.
++	orchWeekRated bool
+ }
+ 
+ // forecastAccount judges account at now from its usage record, its sample log, oldest first, and the session ledger.
+@@ -186,6 +192,7 @@ func forecastAccount(account numberedAccount, usage usageRecord, samples []usage
+ 		active: activeLaunches(ledger, id, now), reserved: openReservations(ledger, id, now),
+ 		weekPerWindowPoint: weekPerWindowPoint(samples),
+ 	}
++	forecast.orchWeekRate, forecast.orchWeekRated = orchWeekRate(samples, pacing.minimumActiveTime, now)
+ 	burning := slices.Concat(forecast.active, forecast.reserved)
+ 	for _, name := range accountWindows {
+ 		window := windowForecast{window: name, resetsIn: statusLineWindowLengths[name], rates: measureRates(samples, name, now.Add(-pacing.rateSpan))}
+@@ -232,6 +239,18 @@ func (f accountForecast) weekSpent() bool {
+ 	return !week.lacking && week.used >= usageLimitPercentage
+ }
+ 
++// orchReserveLimit returns the seven-day percentage past which the account is kept for the orchs that run on it.
++// It is the limit less the room the orch sessions are forecast to use until the window's reset at their measured rate,
++// so the reserve shrinks as the reset nears.
++// It is never under the orch reserve, which is also the whole limit while no orch rate is measured.
++func (f accountForecast) orchReserveLimit(pacing pacingSettings) float64 {
++	if !f.orchWeekRated {
++		return pacing.orchReserve
++	}
++	need := f.orchWeekRate * f.window(sevenDayWindow).resetsIn.Hours()
++	return max(pacing.orchReserve, usageLimitPercentage-need)
++}
++
+ // fitRefusal returns why the account has no room for session to run for expected from now; empty when it has room.
+ // Each window the account's plan holds is forecast to the session's expected end, or to its reset when that comes first.
+ // The session's rate is added to the burn of the account's active launches and open reservations.
+@@ -377,6 +396,59 @@ func weekPerWindowPoint(samples []usageSample) float64 {
+ 	return week / five
+ }
+ 
++// orchWeekRate returns the seven-day points an hour of wall time the orch sessions used over samples, oldest first.
++// It reads only the samples of the seven-day period the latest sample holding that window lies in.
++// The whole log counts, not the rate span, since the seven-day percentage ticks far more slowly than the five-hour one.
++// A pair of consecutive samples, each holding an active launch, gives the orchs their share of its rise:
++// the rise over the launches active at its later sample, once per orch among them.
++// The rate is the summed share over the time from the earlier sample of the first pair that counts an orch to now,
++// so the hours after an orch first ran in which none ran count as hours the orchs used nothing,
++// and the hours before it do not dilute the rate.
++// A window that never rose over the pairs the orchs ran in counts one point, the tick it lacks.
++// rated is false when the orchs' summed active time falls short of minimumActive.
++func orchWeekRate(samples []usageSample, minimumActive time.Duration, now time.Time) (rate float64, rated bool) {
++	var reset int64
++	for _, sample := range samples {
++		if window, held := sample.Windows[sevenDayWindow]; held {
++			reset = window.ResetsAt
++		}
++	}
++	period := slices.DeleteFunc(slices.Clone(samples), func(sample usageSample) bool {
++		window, held := sample.Windows[sevenDayWindow]
++		return !held || window.ResetsAt != reset
++	})
++	var rise float64
++	var active time.Duration
++	rose := false
++	var orchsFirstRan time.Time
++	for i := 1; i < len(period); i++ {
++		earlier, later := period[i-1], period[i]
++		orchs := 0
++		for _, launch := range later.Active {
++			if agentname.MatchesRole(launch.Kind, agentname.RoleOrch) {
++				orchs++
++			}
++		}
++		if orchs == 0 || len(earlier.Active) == 0 {
++			continue
++		}
++		if orchsFirstRan.IsZero() {
++			orchsFirstRan = earlier.At
++		}
++		step := max(later.Windows[sevenDayWindow].UsedPercentage-earlier.Windows[sevenDayWindow].UsedPercentage, 0)
++		rose = rose || step > 0
++		rise += step * float64(orchs) / float64(len(later.Active))
++		active += later.At.Sub(earlier.At) * time.Duration(orchs)
++	}
++	if active < minimumActive {
++		return 0, false
++	}
++	if !rose {
++		rise = 1
++	}
++	return rise / now.Sub(orchsFirstRan).Hours(), true
++}
++
+ // percentText renders a percentage rounded to one decimal, with no trailing zero, such as `82` or `82.5`.
+ func percentText(percentage float64) string {
+ 	return strconv.FormatFloat(math.Round(percentage*10)/10, 'f', -1, 64)
+diff --git a/internal/shuttleengine/claudeengine/pacing.go b/internal/shuttleengine/claudeengine/pacing.go
+index 402cf581b..0dde8de6b 100644
+--- a/internal/shuttleengine/claudeengine/pacing.go
++++ b/internal/shuttleengine/claudeengine/pacing.go
+@@ -38,9 +38,11 @@ type PacingConfig struct {
+ 	// It sits close to the limit and bounds the forecast over the horizon only.
+ 	// Sessions admitted early keep burning past it and can take the window to its limit before the reset.
+ 	FiveHourTarget float64 `yaml:"five_hour_target"`
+-	// OrchReserve is the seven-day percentage past which an account the hub's orchs run on is kept for them.
+-	// A task session takes such an account past it only when no other logged-in account admits the session,
+-	// so the orchs keep the rest of its week.
++	// OrchReserve is the least seven-day percentage past which an account the hub's orchs run on is kept for them.
++	// The account is kept past the higher of it and 100 less the room the orch sessions on it are forecast to need.
++	// That room is their measured rate times the time to the seven-day reset, so it shrinks as the reset nears.
++	// With no orch rate measured it alone decides.
++	// A task session takes a kept account only when no other logged-in account admits the session.
+ 	OrchReserve float64 `yaml:"orch_reserve"`
+ 	// RateSpan is how far back the measured rates reach, a Go duration no longer than the samples are kept.
+ 	RateSpan string `yaml:"rate_span"`
+diff --git a/internal/shuttleengine/claudeengine/pickorder.go b/internal/shuttleengine/claudeengine/pickorder.go
+index 547ba4eef..4e0699f95 100644
+--- a/internal/shuttleengine/claudeengine/pickorder.go
++++ b/internal/shuttleengine/claudeengine/pickorder.go
+@@ -133,6 +133,8 @@ type pickCandidate struct {
+ 	weekSpent bool
+ 	// weekUsed is the percentage of the account's seven-day window used, 0 when its plan lacks that window.
+ 	weekUsed float64
++	// orchLimit is the seven-day percentage past which the account is kept for the orchs that run on it.
++	orchLimit float64
+ 	// blockedUntil is the time a usage limit blocks the account until; the zero time means no block.
+ 	blockedUntil time.Time
+ 	// factors holds each factor's part in the total, in factor order.
+@@ -163,7 +165,7 @@ func orderCandidates(forecasts []accountForecast, session activeLaunch, pacing p
+ 		candidate := pickCandidate{
+ 			account: forecast.account, refusal: forecast.refusal(session, pacing, now),
+ 			weekSpent: pacing.enabled && forecast.weekSpent(), weekUsed: forecast.window(sevenDayWindow).used,
+-			blockedUntil: forecast.usage.BlockedUntil,
++			orchLimit: forecast.orchReserveLimit(pacing), blockedUntil: forecast.usage.BlockedUntil,
+ 		}
+ 		for _, factor := range factors {
+ 			score, inputs := factor.score(forecast, session, pacing)
+@@ -199,15 +201,17 @@ func fitOrder(order []pickCandidate, forecasts []accountForecast, session active
+ 
+ // holdOrchReserve returns order with the orch reserve held against a task session.
+ // orchs holds the numbers of the accounts the hub's orchs run on.
+-// An admitting candidate among them whose seven-day window is used past the reserve is refused.
+-// It then ranks first of the refusing ones.
++// An admitting candidate among them whose seven-day window is used past its orch limit is refused.
++// That limit leaves the orchs the room they are forecast to need until the window's reset.
++// It is never under the orch reserve.
++// The refused candidate then ranks first of the refusing ones.
+ // That happens only while another candidate that holds a login admits the session.
+ // The account numbered exclude, which the pick never takes, is no such candidate; 0 excludes none.
+ // With no such other candidate, or with pacing off, order is returned as it is,
+ // so the session falls back to an account the orchs run on.
+ func holdOrchReserve(order []pickCandidate, orchs map[int]bool, exclude int, pacing pacingSettings, holdsLogin func(numberedAccount) bool) []pickCandidate {
+ 	held := func(candidate pickCandidate) bool {
+-		return candidate.refusal == "" && orchs[candidate.account.number] && candidate.weekUsed > pacing.orchReserve
++		return candidate.refusal == "" && orchs[candidate.account.number] && candidate.weekUsed > candidate.orchLimit
+ 	}
+ 	otherAdmits := slices.ContainsFunc(order, func(candidate pickCandidate) bool {
+ 		return candidate.refusal == "" && !held(candidate) && candidate.account.number != exclude && holdsLogin(candidate.account)
+@@ -217,8 +221,8 @@ func holdOrchReserve(order []pickCandidate, orchs map[int]bool, exclude int, pac
+ 	}
+ 	for i, candidate := range order {
+ 		if held(candidate) {
+-			order[i].refusal = fmt.Sprintf("%s is %s%% used, past the reserve of %s%% kept for the hub's orchs, and another account admits the session",
+-				sevenDayWindow, percentText(candidate.weekUsed), percentText(pacing.orchReserve))
++			order[i].refusal = fmt.Sprintf("%s is %s%% used, past the %s%% that leaves the hub's orchs their reserve, and another account admits the session",
++				sevenDayWindow, percentText(candidate.weekUsed), percentText(candidate.orchLimit))
+ 		}
+ 	}
+ 	slices.SortStableFunc(order, func(a, b pickCandidate) int { return falseFirst(a.refusal != "", b.refusal != "") })
+diff --git a/internal/shuttleengine/claudeengine/pickorder_test.go b/internal/shuttleengine/claudeengine/pickorder_test.go
+index b18379b52..aaf6483aa 100644
+--- a/internal/shuttleengine/claudeengine/pickorder_test.go
++++ b/internal/shuttleengine/claudeengine/pickorder_test.go
+@@ -7,6 +7,7 @@ import (
+ 	"testing"
+ 	"time"
+ 
++	"github.com/Knatte18/loomyard/internal/agentname"
+ 	"github.com/Knatte18/loomyard/internal/beamsetting"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+@@ -121,6 +122,103 @@ func TestOrderCandidates(t *testing.T) {
+ 	}
+ }
+ 
++// TestHoldOrchReserve pins when the account the orchs run on is held from a task session while another account admits it.
++// It is held past 100 less the room the orchs' measured seven-day rate needs to the reset, never under the orch reserve;
++// with no orch rate measured, past the orch reserve alone.
++func TestHoldOrchReserve(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	orch := activeLaunch{Kind: agentname.RoleOrch, Model: "opus"}
++	in := func(d time.Duration) time.Time { return forecastNow.Add(d) }
++	week := func(used float64) map[string]float64 { return map[string]float64{sevenDayWindow: used} }
++	// tenthAnHour has the orchs use one seven-day point over ten hours, which they share with a build session.
++	tenthAnHour := func(reset time.Time) []usageSample {
++		return []usageSample{sampleAt(10*time.Hour, reset, week(80), orch, buildOpus), sampleAt(0, reset, week(82), orch, buildOpus)}
++	}
++	tests := []struct {
++		name string
++		// used and resetsIn are the orchs' account's seven-day use and the time to its reset.
++		used     float64
++		resetsIn time.Duration
++		samples  func(reset time.Time) []usageSample
++		wantHeld bool
++	}{
++		{name: "WithNoOrchRateTheReserveHoldsTheAccount", used: 86, resetsIn: 20 * time.Hour, wantHeld: true},
++		{name: "NearTheResetTheOrchsNeedLessRoomThanTheReserve", used: 86, resetsIn: 20 * time.Hour, samples: tenthAnHour},
++		{name: "UsePastTheRoomTheOrchsNeedIsHeld", used: 99, resetsIn: 20 * time.Hour, samples: tenthAnHour, wantHeld: true},
++		{name: "FarFromTheResetTheReserveIsTheLeastLimit", used: 84.5, resetsIn: 160 * time.Hour, samples: tenthAnHour},
++		{
++			name: "ANumberedOrchStrandCountsAsAnOrch", used: 86, resetsIn: 20 * time.Hour,
++			samples: func(reset time.Time) []usageSample {
++				numbered := activeLaunch{Kind: "orch-2", Model: "opus"}
++				return []usageSample{sampleAt(10*time.Hour, reset, week(80), numbered, buildOpus), sampleAt(0, reset, week(82), numbered, buildOpus)}
++			},
++		},
++		{
++			name: "HoursBeforeTheFirstOrchPairDoNotDiluteTheRate", used: 99, resetsIn: 20 * time.Hour, wantHeld: true,
++			samples: func(reset time.Time) []usageSample {
++				return []usageSample{
++					sampleAt(20*time.Hour, reset, week(80), buildOpus),
++					sampleAt(10*time.Hour, reset, week(80), buildOpus),
++					sampleAt(0, reset, week(82), orch, buildOpus),
++				}
++			},
++		},
++		{
++			name: "AWindowThatNeverRoseCountsOnePointForTheOrchs", used: 99, resetsIn: 20 * time.Hour, wantHeld: true,
++			samples: func(reset time.Time) []usageSample {
++				return []usageSample{sampleAt(10*time.Hour, reset, week(82), orch), sampleAt(0, reset, week(82), orch)}
++			},
++		},
++		{
++			name: "OrchsActiveUnderTheMinimumGiveNoRate", used: 86, resetsIn: 20 * time.Hour, wantHeld: true,
++			samples: func(reset time.Time) []usageSample {
++				return []usageSample{
++					sampleAt(10*time.Hour, reset, week(81), orch),
++					sampleAt(10*time.Hour-10*time.Minute, reset, week(81), orch),
++					sampleAt(0, reset, week(82), buildOpus),
++				}
++			},
++		},
++		{
++			name: "SamplesOfAnEarlierWeekAddNoWallTime", used: 99, resetsIn: 20 * time.Hour, wantHeld: true,
++			samples: func(reset time.Time) []usageSample {
++				earlier := sampleAt(20*time.Hour, in(-time.Hour), week(97), orch)
++				return append([]usageSample{earlier}, tenthAnHour(reset)...)
++			},
++		},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++
++			pacing := templatePacing(t)
++			reset := in(tt.resetsIn)
++			var samples []usageSample
++			if tt.samples != nil {
++				samples = tt.samples(reset)
++			}
++			forecasts := []accountForecast{
++				forecastAccount(numberedAccount{number: 1}, windowsRecord(reset, week(tt.used)), samples, sessionLedger{}, pacing, forecastNow),
++				forecastAccount(numberedAccount{number: 2}, windowsRecord(in(100*time.Hour), week(90)), nil, sessionLedger{}, pacing, forecastNow),
++			}
++			order := holdOrchReserve(orderCandidates(forecasts, activeLaunch{}, pacing, forecastNow), map[int]bool{1: true}, 0, pacing,
++				func(numberedAccount) bool { return true })
++
++			held := false
++			for _, candidate := range order {
++				if candidate.account.number == 1 {
++					held = candidate.refusal != ""
++				}
++			}
++			if held != tt.wantHeld {
++				t.Errorf("holdOrchReserve() = %+v; want account 1 held %v", order, tt.wantHeld)
++			}
++		})
++	}
++}
++
+ // TestPrepare_RecordsTheAutoPick pins the record an auto pick at a launch writes to the session ledger:
+ // the time, each candidate in order with its factors, total and admission, and the chosen account marked.
+ func TestPrepare_RecordsTheAutoPick(t *testing.T) {
+diff --git a/internal/shuttleengine/claudeengine/template.yaml b/internal/shuttleengine/claudeengine/template.yaml
+index 7029a5805..a4a8ee215 100644
+--- a/internal/shuttleengine/claudeengine/template.yaml
++++ b/internal/shuttleengine/claudeengine/template.yaml
+@@ -22,7 +22,7 @@ account_numbers: {}  # this machine's account number per letter, such as {B: 3};
+ pacing:  # the forecast that orders the auto pick of a Claude account and admits a session to one, from the rates the machine's sessions were measured at; this machine's own values, set with lym config claude --layer machine --set pacing.<key>=<value> from the prime, and read at every pick and admission, so a change takes effect at the next one
+   enabled: true  # forecast and admit; false admits every account and orders the pick by each account's least headroom alone
+   five_hour_target: 95  # the percentage the five-hour window's forecast with one more session may not pass for an account to admit it; close to the limit, and it bounds the forecast over claude.pacing.horizon only, so sessions admitted early keep burning past it and can take the window to its limit before the reset; the seven-day horizon forecast refuses no session, but a seven-day window already at its limit does, and a launch whose expected session time is known is held to the seven-day limit to its end; above 0 and at most 100
+-  orch_reserve: 85  # the seven-day percentage past which an account the hub's orchs run on, by the account rows of the prime and the beams, is kept for them: a task session on auto takes it past that only when no other logged-in account admits the session, so the orchs keep the rest of its week; an orch's own session is never held by it; above 0 and at most 100
++  orch_reserve: 85  # the least seven-day percentage past which an account the hub's orchs run on, by the account rows of the prime and the beams, is kept for them: the account is kept past the higher of this and 100 less the room the orch sessions on it are forecast to need until the seven-day reset, their rate measured over the kept samples times the time to that reset, so the reserve shrinks as the reset nears, and this alone decides while no orch rate is measured; a task session on auto takes a kept account only when no other logged-in account admits the session; an orch's own session is never held by it; above 0 and at most 100
+   rate_span: 1h  # how far back the measured rates reach, a Go duration of at most 24h, the age past which the samples are pruned
+   minimum_active_time: 15m  # the least summed active time a rate key's launches need within claude.pacing.rate_span to give a rate, keys tried by kind and model, then kind, then the whole account
+   fallback_cap: 2  # the most active launches and open reservations an account admits while none of its keys gives a rate, lifted once its five-hour reading has reset since it was taken; at least 1
