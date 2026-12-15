@@ -1,16 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T14:12:52Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T14:15:16Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## F4 lym-peer-mesh
-
-- 12-15 14:12 board-write by ly:orch: changed F4 lym-peer-mesh: body
-- 12-15 14:04 board-write by ly:orch: changed F4 lym-peer-mesh: body
-- 12-14 15:33 board-write by ly:orch: changed F4 lym-peer-mesh: body
 
 ## area-trial-lyt
 
+- 12-15 14:15 settle by ly:AUTONOMY: started an answerer for question #8380 from ly:area-trial-lyt:darn, because the answerer-start row gives lym the start at the run's level
 - 12-15 14:12 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8374 to ly:area-trial-lyt:darn, because the orch answered the forward of the question
 - 12-15 14:12 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-15 14:12 settle by ly:AUTONOMY: handed question #8374 on to ly:orch, because the answerer escalated: The question needs a view across runs. It asks why the run glyph-rename-format sits in Finalize, asks lyt:orch to settle it, and asks whether a fourth farm-gate task may be filed while glyph-demo-greet and r4-crash-hub are still running. Those are other runs' states and a start-queue and concurrency decision. The run's own entry and decision record cannot answer them, so the orch decides.
@@ -42,6 +37,12 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 11:07 board-write by ly:orch: changed T3 area-trial-lyt: handle R2 → T3, kind note → task, status none → draft
 - 12-15 11:07 board-write by ly:orch: changed R2 area-trial-lyt: body
 - 12-15 10:52 board-write by ly:orch: changed R2 area-trial-lyt: body
+
+## F4 lym-peer-mesh
+
+- 12-15 14:12 board-write by ly:orch: changed F4 lym-peer-mesh: body
+- 12-15 14:04 board-write by ly:orch: changed F4 lym-peer-mesh: body
+- 12-14 15:33 board-write by ly:orch: changed F4 lym-peer-mesh: body
 
 ## T1 tent-login-outside-session
 
