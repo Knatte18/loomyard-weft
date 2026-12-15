@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-15 10:35 UTC; every age below is as of then.
+Rendered 2026-12-15 10:38 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -14,8 +14,8 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Surface a background pairing's lacking-package notice** | [`farm-pair-per-ma-followup-3ff309`](design-farm-pair-per-ma-followup-3ff309.md) | darn · light | landing · Finalize | neve | `B [2]` | 22m<br>22m | farm |
-| T10 | **Tent: Bolt board commits and records pulls through the broker** | [`tent-bolt-git-via-broker`](design-tent-bolt-git-via-broker.md) | darn · light | Code-Burler-Fix | neve | `B [2]` | 3h<br>3h | fabric, board |
+| T1 | **Surface a background pairing's lacking-package notice** | [`farm-pair-per-ma-followup-3ff309`](design-farm-pair-per-ma-followup-3ff309.md) | darn · light | landing · Finalize | neve | `B [2]` | 25m<br>25m | farm |
+| T10 | **Tent: Bolt board commits and records pulls through the broker** | [`tent-bolt-git-via-broker`](design-tent-bolt-git-via-broker.md) | darn · light | Code-Bouncer | neve | `B [2]` | 3h<br>3h | fabric, board |
 
 ## Layer A (1)
 
