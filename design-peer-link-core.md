@@ -1,6 +1,6 @@
 # Peers approved on both sides: the peer record, offer tokens, hub peer lists and the server's per-peer policy
 
-`peer-link-core` · Task · feature, farm, gate, cwd, process · starting · Seed-IDE
+`peer-link-core` · Task · feature, farm, gate, cwd, process · starting · Open-IDE
 
 Decision record: [Sketch](decision-peer-link-core.md)
 
