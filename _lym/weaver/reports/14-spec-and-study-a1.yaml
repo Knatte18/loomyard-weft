@@ -1,0 +1,15 @@
+status: OK
+head_sha: 49a8b22f3a5cdf0c52c6b34090d420fac7d2acc9
+journal: |
+  Card 14 is docs only: spec.md (Farm, Board, Cost), the study's preamble outcome, its README entry and overview.md.
+  The study's outcome names hub-view-frame, hub-view-now, hub-view-actions, hub-view-runs (Lym-Landing trailers) and hub-view-board-cost.
+  The card gate ran no tier0 tests (empty scope) and passed the guard tests, which include the research preamble guard.
+reads:
+  - path: docs/design/gui/spec.md
+    holds: "the Farm, Board and Cost sections the card edits"
+  - path: docs/research/README.md
+    lines: 11-40, 57-58
+    holds: "the preamble rules and the study's index entry"
+  - path: docs/overview.md
+    lines: 428-431, 602-607
+    holds: "the internal/hubview line and the view passage"

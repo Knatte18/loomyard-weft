@@ -670,6 +670,30 @@
         "089767122c0f5842d16ffdd13dac4848bb9817e4"
       ]
     },
+    "14": {
+      "slug": "spec-and-study",
+      "cards": [
+        "14-spec-and-study"
+      ],
+      "cardHashes": {
+        "14-spec-and-study": "900d61d24e1ee9a85885811da0d2317bfc978a93e78b0575a33b9a3205c97cff"
+      },
+      "startSha": "089767122c0f5842d16ffdd13dac4848bb9817e4",
+      "kind": "strand",
+      "spawnedAt": "2026-12-15T08:45:43Z",
+      "begunAt": "2026-12-15T08:45:43Z",
+      "endedAt": "2026-12-15T08:46:52Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "14-spec-and-study",
+        "status": "done",
+        "head_sha": "49a8b22f3a5cdf0c52c6b34090d420fac7d2acc9"
+      },
+      "cardShas": [
+        "49a8b22f3a5cdf0c52c6b34090d420fac7d2acc9"
+      ]
+    },
     "2": {
       "slug": "hub-board-config",
       "cards": [
@@ -978,12 +1002,23 @@
       "strandName": "ly:hub-view-board-cost:weaver",
       "outcome": "done",
       "beganAt": "2026-12-15T08:37:21Z"
+    },
+    {
+      "batch": 14,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/hub-view-board-cost/_lym/weaver/reports/14-spec-and-study-a1.yaml",
+      "strandGuid": "f26e6f37fe0415a2cc2d347d563139a6",
+      "strandName": "ly:hub-view-board-cost:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-15T08:45:43Z"
     }
   ],
   "batchEnds": {
     "1": "5beb2b1300a3984f5b91e095e90109813583f6f9",
     "12": "6e58930bd0c84e9860a1206e58787d6b8d8b1860",
     "13": "089767122c0f5842d16ffdd13dac4848bb9817e4",
+    "14": "49a8b22f3a5cdf0c52c6b34090d420fac7d2acc9",
     "2": "d5cf15bf9aadae63b203955c43fc3f389a487eb9",
     "3": "9420f050364146a8b7d6c797cb65a2154b42b245",
     "4": "83ca2f4cdee258e5b57626ad3ed5a53611061237",
@@ -991,5 +1026,5 @@
     "6": "af739aa1b730914c449e2cbc0d15f8dec9ea71be",
     "7": "d08d6f13997a0d7c692ba66993c26aa8d41bb1ae"
   },
-  "lastEnd": "089767122c0f5842d16ffdd13dac4848bb9817e4"
+  "lastEnd": "49a8b22f3a5cdf0c52c6b34090d420fac7d2acc9"
 }

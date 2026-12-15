@@ -156,3 +156,14 @@ Reads:
 - `internal/hubview/costruns.go`: the landed and run panels, their facts and helpers
 - `internal/viewcli/costs.go` lines 131-200: costFactsOf, landedCostOf and stampOf, which map the report to the panels' facts
 - `internal/viewcli/runpanels_test.go`: the tier1 test that writes usage records, tags the commit and drives every cost panel
+
+## Batch 14-spec-and-study, attempt 1
+
+Card 14 is docs only: spec.md (Farm, Board, Cost), the study's preamble outcome, its README entry and overview.md.
+The study's outcome names hub-view-frame, hub-view-now, hub-view-actions, hub-view-runs (Lym-Landing trailers) and hub-view-board-cost.
+The card gate ran no tier0 tests (empty scope) and passed the guard tests, which include the research preamble guard.
+
+Reads:
+- `docs/design/gui/spec.md`: the Farm, Board and Cost sections the card edits
+- `docs/research/README.md` lines 11-40, 57-58: the preamble rules and the study's index entry
+- `docs/overview.md` lines 428-431, 602-607: the internal/hubview line and the view passage
