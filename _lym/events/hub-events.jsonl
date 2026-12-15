@@ -7241,3 +7241,4 @@
 {"time":"2026-12-15T07:08:46.785589054Z","id":"74a5da2d72176d2d","machine":"neve","actor":"ly:DOBBY","slug":"tent-records-git-via-broker","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-15T07:09:46.899769376Z","id":"c815d02faae6e4eb","machine":"neve","actor":"ly:orch","handle":"B1","slug":"hub-view-gate-list-too-long","kind":"board-write","what":"created B1 hub-view-gate-list-too-long (note)","why":""}
 {"time":"2026-12-15T07:09:48.965695177Z","id":"77a7acb1585c5685","machine":"neve","actor":"ly:orch","handle":"B2","slug":"hub-view-farm-unpaired-per-hub","kind":"board-write","what":"created B2 hub-view-farm-unpaired-per-hub (note)","why":""}
+{"time":"2026-12-15T07:09:51.01015043Z","id":"6d6bb8f870e4cfef","machine":"neve","actor":"ly:orch","handle":"B3","slug":"hub-view-idle-orch-as-ask","kind":"board-write","what":"created B3 hub-view-idle-orch-as-ask (note)","why":""}

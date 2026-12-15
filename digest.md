@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T07:09:48Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T07:09:51Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## B3 hub-view-idle-orch-as-ask
+
+- 12-15 07:09 board-write by ly:orch: created B3 hub-view-idle-orch-as-ask (note)
 
 ## B2 hub-view-farm-unpaired-per-hub
 
