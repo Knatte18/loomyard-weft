@@ -7213,3 +7213,4 @@
 {"time":"2026-12-15T06:51:34.382141356Z","id":"52d5826237977160","machine":"neve","actor":"ly:orch","slug":"tenting-na-without-landlock","kind":"settle","what":"resume","why":""}
 {"time":"2026-12-15T06:51:51.427127028Z","id":"7da1037b52d369a3","machine":"neve","actor":"tackler","slug":"tenting-na-without-landlock","kind":"settle","what":"driver spawn at failed of Run-Shed: tackler spawned, to attempt-1","why":""}
 {"time":"2026-12-15T06:51:51.636566066Z","id":"836cad6959d17fb6","machine":"neve","actor":"parent","slug":"tenting-na-without-landlock","kind":"settle","what":"driver hand-back at failed of Run-Shed: the tackler handed the stop back","why":""}
+{"time":"2026-12-15T06:52:00.054867542Z","id":"2294e553b04fdf0b","machine":"neve","actor":"ly:AUTONOMY","slug":"tenting-na-without-landlock","kind":"settle","what":"mailed ly:orch the run-watch item with its info instruction","why":"the info verdict of the item's row","class":"lym-settle"}
