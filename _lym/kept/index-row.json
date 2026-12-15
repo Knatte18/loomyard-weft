@@ -1,0 +1,17 @@
+{
+  "slug": "lint-pattern-headroom-merge-base",
+  "handle": "T11",
+  "title": "lint-pattern headroom check fails a parent merge that gate test passes",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "94f30a9503d227347c76a74aed31c3c1ae76a3ff",
+  "landing_time": "2026-12-15T18:16:27Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
