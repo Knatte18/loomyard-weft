@@ -244,7 +244,7 @@
       "isolated": false,
       "brief": "A dev hub sends its dynamically linked dev lym to the farm, which may lack its C library",
       "body": "Since the farm runs `lym farm serve`, a dev hub sends the farm its dev lym, which tools/deploy builds dynamically linked, while lymfarm was always static (CGO_ENABLED=0).\nA farm machine whose C library differs from the dev machine's can then refuse the server.\n\nIdea: in `lymProgram` (tools/deploy/main.go) set `staticBuildTags` and `staticLinkFlags` for the dev lym too whenever `runtime.GOOS != \"darwin\"`, and update the `DevLym` row of `TestBuildCommand_ProductionLymLinksStatically` and its doc comment.\nMeasure a static dev build's time against today's.\n\nSeen as finding F2 of lym-farm-serve's Code-Bouncer round 1, whose round passed before the parent's ruling reached it.",
-      "status": "starting · Open-IDE",
+      "status": "running · Darn-Write",
       "created": "2026-12-14T16:31:07Z",
       "revised": "2026-12-14T16:31:31Z",
       "released": "2026-12-14T16:31:33Z",
