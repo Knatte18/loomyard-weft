@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T18:13:12Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T18:13:15Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T12 lint-pattern-hea-followup-cc85c2
 
+- 12-15 18:13 board-write by ly:orch: changed T12 lint-pattern-hea-followup-cc85c2: released, status draft → none
 - 12-15 18:13 board-write by ly:orch: changed T12 lint-pattern-hea-followup-cc85c2: depends_on
 - 12-15 18:12 board-write by ly:triage: changed T12 lint-pattern-hea-followup-cc85c2: handle E2 → T12, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage of E2 lint-pattern-hea-followup-cc85c2: group of one note, made a draft darn task with profile light.
 - 12-15 18:12 board-write by operator: created E2 lint-pattern-hea-followup-cc85c2 (note)
