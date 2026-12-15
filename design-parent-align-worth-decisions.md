@@ -2,6 +2,8 @@
 
 `parent-align-worth-decisions` · Note · feature
 
+Depends on: [`parent-align-worth`](design-parent-align-worth.md)
+
 The study `docs/research/parent-align-worth.md` read 21 landed arras runs, 34 tapestry runs and 1042 darn runs for what the Parent-Align row catches and costs.
 
 ## Findings that ask for a decision
