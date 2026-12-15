@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T17:24:13Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T17:24:14Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T1 intake-vet-binds-comments
+## intake-vet-binds-comments
 
+- 12-15 17:24 run-start by ly:DOBBY: started the run's first pass
 - 12-15 17:24 board-write by ly:orch: changed T1 intake-vet-binds-comments: released, status draft → none
 - 12-15 17:23 board-write by ly:triage: changed T1 intake-vet-binds-comments: handle B1 → T1, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage of B1: a group of one note, a bug in the board and dobby packages, made a draft darn task.
 - 12-15 17:06 board-write by ly:orch: created B1 intake-vet-binds-comments (note)
