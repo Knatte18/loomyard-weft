@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## area-trial-lyt
 
+- 12-15 13:49 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-15 13:49 settle by ly:AUTONOMY: batched the held-turn notice #8359 of ly:area-trial-lyt:darn, because an answerer works on its question #8358
 - 12-15 13:48 settle by ly:AUTONOMY: started an answerer for question #8358 from ly:area-trial-lyt:darn, because the answerer-start row gives lym the start at the run's level
 - 12-15 12:53 settle by ly:AUTONOMY: mailed ly:orch the chase item with its orch instruction, because the orch verdict of the item's row
