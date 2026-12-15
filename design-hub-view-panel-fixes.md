@@ -1,6 +1,6 @@
 # Hub view: gate list, farm pairing and state, and idle-orch inbox fixes
 
-`hub-view-panel-fixes` · Task · bug, farm, gate, shuttle · starting · Open-IDE
+`hub-view-panel-fixes` · Task · bug, farm, gate, shuttle · running · Darn-Write
 
 ## Seen
 
