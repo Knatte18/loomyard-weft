@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T07:20:27Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T07:20:36Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## hub-view-board-cost
 
+- 12-15 07:20 settle by ly:orch: decision add: internal/hubboard holds a hub's board-config wiring, because boardcli imports viewcli for lym board open, so the wiring both need cannot live in either without an import cycle; a small shared package is the narrowest home.
 - 12-15 07:20 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-15 06:54 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8211 to ly:hub-view-board-cost:plan, because the orch answered the forward of the question
 - 12-15 06:54 board-write by operator: replaced the decision record of T18 hub-view-board-cost
@@ -783,7 +784,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 07:21 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-14 07:21 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-14 07:21 settle by ly:AUTONOMY: batched the held-turn notice #7915 of ly:sampler-start-at-once:darn, because an answerer works on its question #7914
-- 12-14 07:20 settle by ly:AUTONOMY: started an answerer for question #7914 from ly:sampler-start-at-once:darn, because the answerer-start row gives lym the start at the run's level
 
 ## Events with no entry
 
