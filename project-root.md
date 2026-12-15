@@ -14,7 +14,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Let lym gate farm pair find the paired farm machine without --ssh**<br>• pair without --ssh refuses although this machine has a paired farm record | [`farm-pair-finds-machine-dest`](design-farm-pair-finds-machine-dest.md) | darn · light | starting · Seed-IDE | neve |  | 1m<br>1m | farm |
+| T2 | **Let lym gate farm pair find the paired farm machine without --ssh**<br>• pair without --ssh refuses although this machine has a paired farm record | [`farm-pair-finds-machine-dest`](design-farm-pair-finds-machine-dest.md) | darn · light | starting · Open-IDE | neve |  | 1m<br>1m | farm |
 | T11 | **Tent: drop the Bolt git write grants once every records write goes through the broker** | [`tent-drop-bolt-git-grants`](design-tent-drop-bolt-git-grants.md) | darn · light | Darn-Write | neve | `B [2]` | 7h<br>7h | fabric |
 
 ## Layer A (1)
@@ -34,4 +34,4 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| F4 |  | **Let approved lym machines trade work, the gate farm among it**<br>• Every machine lym runs on can serve as a peer farm for machines it has approved, within limits it sets | [`lym-peer-mesh`](design-lym-peer-mesh.md) |  | 1d<br>10m | farm, creel |
+| F4 |  | **Let approved lym machines trade work, the gate farm among it**<br>• Every machine lym runs on can serve as a peer farm for machines it has approved, within limits it sets | [`lym-peer-mesh`](design-lym-peer-mesh.md) |  | 1d<br>11m | farm, creel |
