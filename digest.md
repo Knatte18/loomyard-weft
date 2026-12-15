@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T09:14:21Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T09:14:50Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## viewcli-halt-seed-config-set
 
+- 12-15 09:14 settle by tackler: driver spawn at blocked of Darn-Write: tackler spawned, to attempt-1
 - 12-15 09:14 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8273 to ly:viewcli-halt-seed-config-set:darn, because the orch answered the forward of the question
 - 12-15 09:13 settle by ly:orch: decision add: No bug fixed: the change already landed on main, because 28dabdb57 and 87eb95633 already made the change; nothing fails on the merge base.
 - 12-15 09:13 settle by ly:AUTONOMY: handed question #8273 on to ly:orch, because the answerer escalated: The record states the no-change close ("Added after Discussion (parent, 2026-12-15): Overtaken: close with no change"), but it says nothing about the red-first gate, a 'No bug fixed' or 'No test seam' decision title, or recording one. The question asks for a new decision to be recorded, which the answerer never does, and for an exemption from the gate that the entry and the record do not grant. This is a design choice the record leaves open, and in doubt the orch decides.
