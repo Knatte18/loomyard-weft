@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## area-trial-lyt
 
+- 12-15 14:15 settle by ly:AUTONOMY: handed question #8380 on to ly:orch, because the answerer escalated: The entry and decision record say only that step 3 includes "one whose gate uses the farm and a gate test" (entry Plan, step 3). They name no farm machine, say nothing about lyt's pairing, and do not allow the writer to pair one. Pairing is an SSH pairing the asker calls the operator's call, and which machine to use is a design choice the record leaves open. The record's six-task cap and "one task at a time" also bear on the 4th task, but they do not settle the farm question. Cases: the question asks a design choice the record leaves open; granting the pairing would go beyond what the record states; lyt's pairing state is a view across hubs that this answerer cannot read.
 - 12-15 14:15 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-15 14:15 settle by ly:AUTONOMY: started an answerer for question #8380 from ly:area-trial-lyt:darn, because the answerer-start row gives lym the start at the run's level
 - 12-15 14:12 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8374 to ly:area-trial-lyt:darn, because the orch answered the forward of the question
