@@ -1,4 +1,4 @@
-<!-- lym-stencil: sha256=9d02dc8ac74fe8cfe4ec35929c9621f54ad4d2f3a040ac48760993a955433871 build=5bb4178ecb56363608cdcd13b70630c05313dcf3 time=2026-12-11T15:49:06Z -->
+<!-- lym-stencil: sha256=b545d00ee7409ee9a39e9c0fd255e3860619fe829cb98ee494fa2f0669dd8b31 build=4b49c98d3805ddbcb8954eb339aafe006e820f6a time=2026-12-15T11:31:45Z -->
 
 # Loom plan-spec — flat card list
 
@@ -348,7 +348,7 @@ The `card` key runs per card over the cards' packages alone,
 and the `batch` key per batch, scoped as its bullet below states;
 `webster-fix` in Webster's verify fixers;
 `webster` once for the whole plan;
-`parent-align` and `finalize` at Parent-Align and Finalize.
+`finalize` at Finalize.
 The plan writer and reviewer get the hub's tiers and gate keys in their prompts,
 so a plan names no gate, tier list or target list.
 
@@ -369,9 +369,9 @@ so a plan names no gate, tier list or target list.
 - **Per plan.** The `webster` gate runs once, a must-pass gate on Merriam that sends a failure back to Merriam.
 - Tier 3 tests drive a real LLM or a real desktop session; no gate runs them.
 
-Parent-Align and Finalize run their own gate keys whenever the tree differs from the last verified tree.
+Finalize runs its own gate key whenever the tree differs from the last verified tree.
 `internal/verifytree` records that tree.
-On a failure they run the merge fixer before anything lands.
+On a failure it runs the merge fixer before anything lands.
 Both halt Stuck on a dirty tree.
 
 The per-card **`**Verify:**`** field is the rare escape hatch for a check no gate expresses.
