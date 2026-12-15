@@ -1,6 +1,6 @@
 # Let approved lym machines trade work, the gate farm among it
 
-`lym-peer-mesh` · Task · feature, farm, creel · halted · Discussion-Bouncer
+`lym-peer-mesh` · Task · feature, farm, creel · running · Discussion-Bouncer
 
 ## Seen
 
