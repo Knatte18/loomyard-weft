@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T16:07:27Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T16:07:43Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## orch-reserve-by-time-left
 
+- 12-15 16:07 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-15 16:07 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F4: keep the count of every orch on the account, since every orch on it draws on the same seven-day window and the limit never falls under claude.pacing.orch_reserve. The ruling leaves no fixer work; the round continues because the judge's verdict is CONTINUE on F1 and the fixer's round-1 fixes of F1, F2, F3 and F5 await round 2's review.
 - 12-15 15:47 run-start by ly:DOBBY: started the run's first pass
 - 12-15 15:47 board-write by ly:orch: changed T4 orch-reserve-by-time-left: released, status draft → none
