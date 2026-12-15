@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-15 17:23 UTC; every age below is as of then.
+Rendered 2026-12-15 17:24 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -67,7 +67,7 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | **Trial agents under tenter on the sandbox hub lyt before any real hub**<br>• Step-by-step trial of agents under tenter on lyt, way out first | [`area-trial-lyt`](design-area-trial-lyt.md) | darn · driver | PR-Review | neve | `A [1]` | 9d<br>6h | shed, creel, slack, farm |
+| T3 | **Trial agents under tenter on the sandbox hub lyt before any real hub**<br>• Step-by-step trial of agents under tenter on lyt, way out first | [`area-trial-lyt`](design-area-trial-lyt.md) | darn · driver | landing · Finalize | neve | `A [1]` | 9d<br>6h | shed, creel, slack, farm |
 
 ## [P0 Root: entries under no project](project-root.md) (10)
 
