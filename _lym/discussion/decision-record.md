@@ -14,6 +14,12 @@ Seen as finding F15 of hub-view-now's Code-Bouncer round 2, accepted at the hard
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-15): Overtaken: close with no change
+
+Decision: The change is already on main (28dabdb57, 87eb95633): seedHaltedRun sets the autonomy through configengine.Set. The task is overtaken; write the stop report as its description and close it with no code change.
+
+Rationale: The asker and the answerer both confirmed no SeedBoltConfig call or literal remains in internal/viewcli.
+
 ## Constraints
 
 ## Auto-mode assumptions
