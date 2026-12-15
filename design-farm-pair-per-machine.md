@@ -1,8 +1,6 @@
 # Farm pairing per machine, not per hub
 
-`farm-pair-per-machine` · Task · feature, farm
-
-Depends on: [`hub-view-panel-fixes`](design-hub-view-panel-fixes.md)
+`farm-pair-per-machine` · Task · feature, farm · starting · Worktree-Create
 
 ## Seen
 
