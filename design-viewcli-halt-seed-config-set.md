@@ -1,6 +1,6 @@
 # Seed the halted run's autonomy through configengine in viewcli's test
 
-`viewcli-halt-seed-config-set` · Task · bug, config · starting · Open-Window
+`viewcli-halt-seed-config-set` · Task · bug, config · running · Drift-Baseline
 
 `seedHaltedRun` in internal/viewcli/hubs_test.go writes the beam module's config with `hubforge.SeedBoltConfig` and the literal text `autonomy: halts`.
 PATTERN-test-stand-ins writes another module's config only through `configengine.Set` over that module's template.
