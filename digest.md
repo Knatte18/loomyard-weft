@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T16:15:57Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T16:15:58Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## orch-reserve-by-time-left
 
+- 12-15 16:15 landing by ly:DOBBY: orch-reserve-by-time-left: landed as 96e4f40fa487
 - 12-15 16:09 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-15 16:09 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
 - 12-15 16:09 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter ruling on F1 (carries F4, LOW decision): keep the count of every orch on the account, all hubs included; every orch on it draws on the same seven-day window, and orchReserveLimit returns max(orch_reserve, 100 - need), so the limit never falls under the key. The ruling leaves no fixer work; round 2 is at the hard cap with no open BLOCKING finding and no red gate, and prior F1, F2, F3 and F5 are resolved.
