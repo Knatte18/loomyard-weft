@@ -2,7 +2,7 @@
 
 `area-trial-lyt-steps-4-7` · Note · research, shuttle, gate
 
-Depends on: [`area-trial-lyt`](design-area-trial-lyt.md), [`tent-gate-refused-account-grant`](design-tent-gate-refused-account-grant.md)
+Depends on: [`tent-gate-refused-account-grant`](design-tent-gate-refused-account-grant.md)
 
 ## Seen
 

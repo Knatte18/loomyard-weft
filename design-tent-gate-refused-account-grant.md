@@ -2,8 +2,6 @@
 
 `tent-gate-refused-account-grant` · Note · bug, gate, shuttle
 
-Depends on: [`area-trial-lyt`](design-area-trial-lyt.md)
-
 ## Seen
 
 In the lyt sandbox trial `area-trial-lyt` (report `docs/research/area-trial-lyt.md`, step 3),
