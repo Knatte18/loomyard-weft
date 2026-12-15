@@ -1,14 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T15:36:03Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T15:36:04Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## peer-link-core
+## lym-peer-mesh
 
-- 12-15 15:36 run-start by ly:DOBBY: started the run's first pass
-
-## T4 lym-peer-mesh
-
+- 12-15 15:36 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-15 15:36 board-write by operator: changed T4 lym-peer-mesh: status running · Raddle-File → done
 - 12-15 15:35 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8413 to ly:lym-peer-mesh:raddle, because the orch answered the forward of the question
 - 12-15 15:35 settle by ly:AUTONOMY: handed question #8413 on to ly:orch, because the answerer escalated: The question asks to approve a raddle proposal or name what to change in it. A raddle split's approval is the orch's alone, so the answerer hands it on without reading the records.
@@ -32,6 +29,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 14:33 board-write by ly:orch: changed T4 lym-peer-mesh: handle F4 → T4, kind note → task, status none → draft
 - 12-15 14:12 board-write by ly:orch: changed F4 lym-peer-mesh: body
 - 12-15 14:04 board-write by ly:orch: changed F4 lym-peer-mesh: body
+
+## peer-link-core
+
+- 12-15 15:36 run-start by ly:DOBBY: started the run's first pass
 
 ## T6 tenter-pin-v080-tag
 
