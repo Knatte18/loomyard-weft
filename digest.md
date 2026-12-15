@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T14:38:08Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T14:38:09Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T2 farm-pair-finds-machine-dest
+## farm-pair-finds-machine-dest
 
+- 12-15 14:38 landing by ly:DOBBY: farm-pair-finds-machine-dest: landed as 2826f0930557
 - 12-15 14:38 board-write by operator: removed T2 farm-pair-finds-machine-dest
 - 12-15 14:32 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-15 14:32 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume

@@ -7563,3 +7563,4 @@
 {"time":"2026-12-15T14:33:19.918320861Z","id":"2d3ed6e1862a1f0c","machine":"neve","actor":"ly:orch","handle":"T4","slug":"lym-peer-mesh","kind":"board-write","what":"changed T4 lym-peer-mesh: released, status draft → none","why":""}
 {"time":"2026-12-15T14:33:20.213098662Z","id":"99dd0c334ead2464","machine":"neve","actor":"ly:DOBBY","slug":"lym-peer-mesh","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-15T14:38:08.118712711Z","id":"6f64a78720c4d75d","machine":"neve","actor":"operator","handle":"T2","slug":"farm-pair-finds-machine-dest","kind":"board-write","what":"removed T2 farm-pair-finds-machine-dest","why":""}
+{"time":"2026-12-15T14:38:09.332588025Z","id":"b5f8e320416bcab9","machine":"neve","actor":"ly:DOBBY","slug":"farm-pair-finds-machine-dest","kind":"landing","what":"farm-pair-finds-machine-dest: landed as 2826f0930557","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
