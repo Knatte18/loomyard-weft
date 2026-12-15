@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## tent-drop-bolt-git-grants
 
+- 12-15 10:56 settle by ly:AUTONOMY: handed question #8310 on to ly:orch, because the answerer escalated: The records do not say how to handle the tenter copy. The entry body asks to drop the three grants "from tenter's test data" but names no process for changing another repository, tagging a release or bumping go.mod. The decision record's Scope, Decisions, Constraints and Acceptance criteria sections are empty, and the run has no plan. Editing the tenter repository and tagging a release widens the run's scope beyond its own worktree, and it needs a view across repositories and runs, so the orch decides.
 - 12-15 10:56 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-15 10:55 settle by ly:AUTONOMY: started an answerer for question #8310 from ly:tent-drop-bolt-git-grants:darn, because the answerer-start row gives lym the start at the run's level
 - 12-15 10:50 run-start by ly:DOBBY: started the run's first pass
