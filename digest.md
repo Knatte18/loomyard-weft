@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T07:15:37Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T07:15:39Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T11 tent-drop-bolt-git-grants
+
+- 12-15 07:15 board-write by ly:orch: changed T11 tent-drop-bolt-git-grants: handle E3 → T11, kind note → task, status none → draft
+- 12-15 07:11 board-write by ly:orch: created E3 tent-drop-bolt-git-grants (note)
 
 ## T10 tent-bolt-git-via-broker
 
@@ -45,10 +50,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 17:22 board-write by ly:orch: changed T1 tenting-na-without-landlock: profile none → solid, recipe none → darn
 - 12-14 17:22 board-write by ly:orch: changed T1 tenting-na-without-landlock: depends_on, handle F2 → T1, kind note → task, status none → draft
 - 12-14 17:21 board-write by ly:orch: changed F2 tenting-na-without-landlock: body
-
-## E3 tent-drop-bolt-git-grants
-
-- 12-15 07:11 board-write by ly:orch: created E3 tent-drop-bolt-git-grants (note)
 
 ## tent-records-git-via-broker
 
