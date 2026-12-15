@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T07:11:06Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T07:11:07Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## tent-records-git-via-broker
@@ -752,6 +752,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-15 07:11 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `hub-view-gate-list-too-long`, `hub-view-farm-unpaired-per-hub`, `hub-view-idle-orch-as-ask`, `hub-view-farm-down-listener-idle`; notes gone: none, because Every listed note carries `depends_on` naming `hub-view-board-cost`, so each is left out of every group and reported `waits`; no write was made.
 - 12-15 07:10 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `hub-view-gate-list-too-long`; notes gone: none, because B1 carries depends_on (hub-view-board-cost), so it joins no group; reported waits and wrote nothing to the board.
 - 12-15 07:06 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-15 07:05 board-write by operator: changed T5 dev-lym-static-farm: depends_on; changed T3 farm-git-off-tenter-freeze: depends_on; removed T10 farm-release-swap
