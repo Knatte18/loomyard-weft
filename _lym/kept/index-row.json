@@ -1,0 +1,16 @@
+{
+  "slug": "insert-card-validate-plan-clash",
+  "handle": "T13",
+  "title": "loom insert-card and remove-card edits are refused by validate-plan",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "488ab985a6cf3a7a263f0ccced5defd8f0f11f67",
+  "landing_time": "2026-12-15T18:11:36Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
