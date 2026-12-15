@@ -2,7 +2,7 @@
 
 `darn-live-session-read-dead` · Task · bug, tender, creel, darn, loom, reed
 
-Depends on: [`area-trial-lyt`](design-area-trial-lyt.md), [`lym-peer-mesh`](design-lym-peer-mesh.md), [`creel-inject-external-no-stamp`](design-creel-inject-external-no-stamp.md)
+Depends on: [`area-trial-lyt`](design-area-trial-lyt.md), [`peer-watch-release-docs`](design-peer-watch-release-docs.md), [`creel-inject-external-no-stamp`](design-creel-inject-external-no-stamp.md)
 
 Imported from [issue #465](https://github.com/Knatte18/loomyard/issues/465).
 
