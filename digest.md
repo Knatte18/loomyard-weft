@@ -617,6 +617,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-15 15:46 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-15 15:36 board-write by operator: changed T2 creel-inject-external-no-stamp: depends_on; changed T5 darn-live-session-read-dead: depends_on; created P1 peer-machines (project); created T6 peer-link-core (task); created T7 peer-own-user-runner (task); created T8 peer-ssh-entry-link (task); created T9 peer-placement-keep-off (task); created T10 peer-watch-release-docs (task)
 - 12-15 15:31 board-write by operator: changed T1 tent-login-outside-session: depends_on; changed E2 tenter-pin-v080-tag: depends_on; removed T11 tent-drop-bolt-git-grants
 - 12-15 15:29 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
