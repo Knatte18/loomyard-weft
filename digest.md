@@ -1,19 +1,20 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T17:50:08Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T17:52:46Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## card-gate-names-deleted-package
+
+- 12-15 17:52 settle by ly:AUTONOMY: started an answerer for question #8474 from ly:card-gate-names-deleted-package:darn, because the answerer-start row gives lym the start at the run's level
+- 12-15 17:50 run-start by ly:DOBBY: started the run's first pass
+- 12-15 17:50 board-write by ly:orch: changed T12 card-gate-names-deleted-package: released, status draft → none
+- 12-15 17:49 board-write by ly:triage: changed T12 card-gate-names-deleted-package: handle B3 → T12, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage 2026-12-15: single-note group for card-gate-names-deleted-package, made a draft darn task by the create-write rule.
 
 ## T13 insert-card-validate-plan-clash
 
 - 12-15 17:50 board-write by ly:orch: changed T13 insert-card-validate-plan-clash: released, status draft → none
 - 12-15 17:49 board-write by ly:orch: changed T13 insert-card-validate-plan-clash: depends_on
 - 12-15 17:49 board-write by ly:triage: changed T13 insert-card-validate-plan-clash: handle B4 → T13, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage 2026-12-15: single-note group for insert-card-validate-plan-clash, made a draft darn task by the create-write rule.
-
-## card-gate-names-deleted-package
-
-- 12-15 17:50 run-start by ly:DOBBY: started the run's first pass
-- 12-15 17:50 board-write by ly:orch: changed T12 card-gate-names-deleted-package: released, status draft → none
-- 12-15 17:49 board-write by ly:triage: changed T12 card-gate-names-deleted-package: handle B3 → T12, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage 2026-12-15: single-note group for card-gate-names-deleted-package, made a draft darn task by the create-write rule.
 
 ## lint-pattern-headroom-merge-base
 
