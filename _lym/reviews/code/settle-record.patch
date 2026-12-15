@@ -1,0 +1,759 @@
+diff --git a/cmd/lym/farm.go b/cmd/lym/farm.go
+index 8e241f4fd..b30d77b4e 100644
+--- a/cmd/lym/farm.go
++++ b/cmd/lym/farm.go
+@@ -20,6 +20,7 @@ import (
+ 
+ 	"github.com/Knatte18/loomyard/internal/farmserve"
+ 	"github.com/Knatte18/loomyard/internal/farmwire"
++	"github.com/Knatte18/loomyard/internal/gitexec"
+ 	"github.com/Knatte18/loomyard/internal/lymdirs"
+ 	"github.com/Knatte18/loomyard/internal/machinename"
+ )
+@@ -78,6 +79,7 @@ func farmModeArgs(args []string) ([]string, bool) {
+ 
+ // runFarm runs the farm mode that args names, whose first element is the mode word, and ends the process.
+ // The modes run on the farm machine as its unprivileged farm user, and none of the cobra root's wiring runs for them.
++// Their git runs without tenter's freeze verb, whatever tenter start the machine has registered.
+ //
+ // `lym farm serve` reads one pairing from stdin and serves every stored pairing until SIGINT or SIGTERM.
+ // The directory of its own executable is its install directory.
+@@ -154,6 +156,9 @@ func farmModeArgs(args []string) ([]string, bool) {
+ // `-test-fail-start <sha256>` fails the start probes of a server whose own build id it names.
+ // A broken update's start fails them the same way.
+ func runFarm(args []string) {
++	// A farm runs git only on its own copies, which no tenter start can write,
++	// and the freeze verb cannot run inside a runner's namespaces.
++	gitexec.SkipFreeze()
+ 	switch {
+ 	case len(args) > 0 && args[0] == farmServeMode:
+ 		farmServeCommand(args)
+diff --git a/internal/gatecli/budget.go b/internal/gatecli/budget.go
+index f5f55e47a..078bd3fe3 100644
+--- a/internal/gatecli/budget.go
++++ b/internal/gatecli/budget.go
+@@ -401,8 +401,8 @@ func narrowToPackages(run tierRun, root string, packages []string) (tierRun, boo
+ // rerunInSlots returns the budget rerunner that runs inside slots the caller holds, with env.
+ func (e *execution) rerunInSlots(env []string) budgetRerunner {
+ 	return func(run tierRun) (tierResult, string) {
+-		before, listed := e.untrackedFiles(run)
+-		return e.attempter().attempt(e.ctx, e.out, run, env, e.request, before, listed), ""
++		before, listed, warning := e.untrackedFiles(run)
++		return withUncheckedWarning(e.attempter().attempt(e.ctx, e.out, run, env, e.request, before, listed), warning), ""
+ 	}
+ }
+ 
+diff --git a/internal/gatecli/farmroute.go b/internal/gatecli/farmroute.go
+index a93badb09..3a7fc8057 100644
+--- a/internal/gatecli/farmroute.go
++++ b/internal/gatecli/farmroute.go
+@@ -754,8 +754,8 @@ func (e *execution) rerunAfterFarm(run tierRun, wait slotWait, line, signal stri
+ 		}
+ 	}
+ 	// The listing is taken with the slots held, so files local work wrote during the farm attempt are not the rerun's.
+-	before, listed := e.untrackedFiles(run)
+-	retried := e.attempter().attempt(e.ctx, e.out, run, env, e.request, before, listed)
++	before, listed, warning := e.untrackedFiles(run)
++	retried := withUncheckedWarning(e.attempter().attempt(e.ctx, e.out, run, env, e.request, before, listed), warning)
+ 	retried.record.Rerun = true
+ 	retried.rerunWait = rerunWait
+ 	retried.shortage = failedOnShortage(retried)
+@@ -779,13 +779,14 @@ func (e *execution) attempter() executor {
+ 
+ // untrackedFiles returns the listing a local attempt of run is checked against.
+ // A run with no invocation runs no command, so it takes no listing and reports false.
+-func (e *execution) untrackedFiles(run tierRun) (map[string]bool, bool) {
++// The third value is the warning of a failed listing, empty otherwise.
++func (e *execution) untrackedFiles(run tierRun) (map[string]bool, bool, string) {
+ 	if len(run.invocations) == 0 {
+-		return nil, false
++		return nil, false, ""
+ 	}
+ 	list := gaterun.UntrackedFiles
+ 	if e.listUntracked != nil {
+ 		list = e.listUntracked
+ 	}
+-	return list(e.request.root)
++	return listUntrackedOrWarn(list, e.request, tierName(run.number))
+ }
+diff --git a/internal/gatecli/farmroute_integration_linux_test.go b/internal/gatecli/farmroute_integration_linux_test.go
+index f4547cdfb..ff49e230e 100644
+--- a/internal/gatecli/farmroute_integration_linux_test.go
++++ b/internal/gatecli/farmroute_integration_linux_test.go
+@@ -424,7 +424,7 @@ func (r *farmRig) runFallbackCase(t *testing.T, tt fallbackCase) {
+ 			clock = clock.Add(time.Second)
+ 			return clock
+ 		},
+-		listUntracked: func(root string) (map[string]bool, bool) {
++		listUntracked: func(root string) (map[string]bool, error) {
+ 			listedAfterFarm = leaser.ran
+ 			requireHeldSlot("the untracked listing")
+ 			return gaterun.UntrackedFiles(root)
+diff --git a/internal/gatecli/farmrun_integration_linux_test.go b/internal/gatecli/farmrun_integration_linux_test.go
+index 85539c3f4..6a7a3d80f 100644
+--- a/internal/gatecli/farmrun_integration_linux_test.go
++++ b/internal/gatecli/farmrun_integration_linux_test.go
+@@ -51,6 +51,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/testkit/farmkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/lymbin"
+ 	"github.com/Knatte18/loomyard/internal/testkit/scankit"
++	"github.com/Knatte18/loomyard/internal/testkit/tenterkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tmuxkit"
+ )
+@@ -135,6 +136,9 @@ type farmRig struct {
+ 	// serverUmask, when set, is the umask in octal the rig's farm servers start under.
+ 	// The test process keeps its own.
+ 	serverUmask string
++	// serverRuntimeDir, when set, is the XDG_RUNTIME_DIR the rig's farm servers start with.
++	// The test process keeps its own.
++	serverRuntimeDir string
+ 	// listenerEnv holds environment entries the listener a pairing starts runs with, beside the pairing's own.
+ 	listenerEnv []string
+ }
+@@ -314,6 +318,10 @@ func (r *farmRig) startServer(t *testing.T, binary, testRoot string, port int, f
+ 		[]string{binary, farmwire.FarmCommand, farmwire.ServeMode, "-test-root", testRoot, "-test-backoff", farmTestWait},
+ 		sharedFarmFlags(t, r.ownCaches), farmkit.ProbeFlags(t), flags,
+ 	)
++	if r.serverRuntimeDir != "" {
++		// env execs the server in its place, so the server keeps the pid StartFarm returns.
++		argv = slices.Concat([]string{"env", "XDG_RUNTIME_DIR=" + r.serverRuntimeDir}, argv)
++	}
+ 	if r.serverUmask != "" {
+ 		// The shell sets the umask and execs the server in its place, so the server keeps the pid StartFarm returns.
+ 		argv = slices.Concat([]string{"/bin/sh", "-c", "umask " + r.serverUmask + ` && exec "$0" "$@"`}, argv)
+@@ -773,12 +781,16 @@ func TestFarmLeaseFlowsOnOneLiveFarm(t *testing.T) {
+ // runs that match local ones and see the worktree, then runs that get the modules the farm lacks.
+ // Every tier the flows run is declared before the listener starts:
+ // the listener can read a config file half rewritten as one with the farm off, and drain.
++// The farm server sees a tenter start registered, as on a machine whose agents run tented,
++// and its git still lists the worktree's untracked files.
+ //
+ //lym:only parent-align finalize
+ func TestFarmWorktreeFlowsOnOneLiveFarm(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+ 	rig := newFarmRig(t)
++	rig.serverRuntimeDir = t.TempDir()
++	tenterkit.RegisterStaleStart(t, rig.serverRuntimeDir, t.TempDir())
+ 	rig.declareTier(t, "tier4", `command: "go test -json {targets}", all_targets: ./tagged`)
+ 	rig.declareTier(t, "tier5", `command: "go test -json {targets}", all_targets: ./..., dir: sub`)
+ 	rig.declareTier(t, "tier6", `command: "\"$LYM_PREBUILT_LYM\"", prebuilt_lym: true`)
+diff --git a/internal/gatecli/run.go b/internal/gatecli/run.go
+index 80ae31eb4..427a312ce 100644
+--- a/internal/gatecli/run.go
++++ b/internal/gatecli/run.go
+@@ -577,7 +577,7 @@ type execution struct {
+ 	// The run of it on local slots then reports no second start.
+ 	startReported bool
+ 	// listUntracked lists the untracked files a local attempt is checked against; nil means gaterun.UntrackedFiles.
+-	listUntracked func(root string) (map[string]bool, bool)
++	listUntracked func(root string) (map[string]bool, error)
+ 	// budget is the call's package time budget.
+ 	budget budgetPolicy
+ 	// touched holds the directories of the packages the change under test touches, once a budget check read them.
+@@ -686,9 +686,9 @@ func (e *execution) runGreenAware(run tierRun) runEnd {
+ 					return result
+ 				}
+ 			}
+-			before, listed := e.untrackedFiles(run)
++			before, listed, warning := e.untrackedFiles(run)
+ 			result := retryTier(e.ctx, e.request.stderr, runLabel(run), e.request.rerunDelay, func() tierResult {
+-				return e.attempter().attempt(e.ctx, e.out, run, env, e.request, before, listed)
++				return withUncheckedWarning(e.attempter().attempt(e.ctx, e.out, run, env, e.request, before, listed), warning)
+ 			}, func(first tierResult) {
+ 				first.record.WaitStart, first.record.SlotsHeld = wait.start, wait.held
+ 				first.record.ReusedFrom = run.reusedFrom
+diff --git a/internal/gatecli/strayfiles_integration_test.go b/internal/gatecli/strayfiles_integration_test.go
+index 78bb5deca..9f113b324 100644
+--- a/internal/gatecli/strayfiles_integration_test.go
++++ b/internal/gatecli/strayfiles_integration_test.go
+@@ -117,15 +117,20 @@ func TestRunTierStrayFiles(t *testing.T) {
+ 		})
+ 	}
+ 
+-	t.Run("ADirectoryOutsideEveryRepositoryIsNotChecked", func(t *testing.T) {
++	t.Run("ADirectoryOutsideEveryRepositoryIsNotCheckedAndSaysSo", func(t *testing.T) {
+ 		outside := t.TempDir()
+ 		var stderr bytes.Buffer
+ 
+ 		result := runTier(context.Background(), io.Discard, strayRun("touch new.lock", outside), env, strayRequest(outside, &stderr))
+ 
+-		if result.refusal != "" || result.record.ExitCode != 0 || stderr.Len() != 0 || len(result.causes) != 0 {
+-			t.Errorf("runTier() = refusal %q, exit %d, stderr %q, causes %q; want a pass with no stray-file line",
+-				result.refusal, result.record.ExitCode, stderr.String(), result.causes)
++		if result.refusal != "" || result.record.ExitCode != 0 || len(result.causes) != 0 {
++			t.Errorf("runTier() = refusal %q, exit %d, causes %q; want a pass with no cause",
++				result.refusal, result.record.ExitCode, result.causes)
++		}
++		wantPrefix := "gate test: tier1 is not checked for files it leaves in the worktree " + outside + ", "
++		line, oneLine := strings.CutSuffix(stderr.String(), "\n")
++		if !oneLine || strings.Contains(line, "\n") || !strings.HasPrefix(line, wantPrefix) || !strings.Contains(line, "; way forward: ") {
++			t.Errorf("runTier() stderr = %q; want one line opening %q with a way forward", stderr.String(), wantPrefix)
+ 		}
+ 	})
+ 
+@@ -145,14 +150,14 @@ func TestRunTierStrayFiles(t *testing.T) {
+ 	})
+ 
+ 	t.Run("EveryAttemptIsHeldToTheFirstListing", func(t *testing.T) {
+-		before, listed := gaterun.UntrackedFiles(root)
+-		if !listed {
+-			t.Fatal("UntrackedFiles() = not listed; want the repository listed")
++		before, err := gaterun.UntrackedFiles(root)
++		if err != nil {
++			t.Fatalf("UntrackedFiles() = %v; want the repository listed", err)
+ 		}
+ 
+-		first := runTierChecked(context.Background(), io.Discard, strayRun("touch a1.lock; exit 1", root), env, strayRequest(root, io.Discard), before, listed)
++		first := runTierChecked(context.Background(), io.Discard, strayRun("touch a1.lock; exit 1", root), env, strayRequest(root, io.Discard), before, true)
+ 		var stderr bytes.Buffer
+-		second := runTierChecked(context.Background(), io.Discard, strayRun("true", root), env, strayRequest(root, &stderr), before, listed)
++		second := runTierChecked(context.Background(), io.Discard, strayRun("true", root), env, strayRequest(root, &stderr), before, true)
+ 
+ 		if first.record.ExitCode != 1 {
+ 			t.Fatalf("first attempt exit = %d; want 1", first.record.ExitCode)
+diff --git a/internal/gatecli/tierrun.go b/internal/gatecli/tierrun.go
+index f2625a071..64735cd83 100644
+--- a/internal/gatecli/tierrun.go
++++ b/internal/gatecli/tierrun.go
+@@ -130,23 +130,55 @@ func isDirectoryTarget(target string) bool {
+ 
+ // untrackedBeforeRun returns the listing a tier run is checked against, taken before its first attempt.
+ // A run with no invocation runs no command, so it takes no listing and reports false.
+-func untrackedBeforeRun(run tierRun, root string) (map[string]bool, bool) {
++// The third value is the warning of a failed listing, empty otherwise.
++func untrackedBeforeRun(run tierRun, request testRequest) (map[string]bool, bool, string) {
+ 	if len(run.invocations) == 0 {
+-		return nil, false
++		return nil, false, ""
+ 	}
+-	return gaterun.UntrackedFiles(root)
++	return listUntrackedOrWarn(gaterun.UntrackedFiles, request, tierName(run.number))
++}
++
++// listUntrackedOrWarn returns the untracked, non-ignored files under the request's root, as list lists them.
++// When list fails it reports false.
++// It then prints to stderr and logs the warning that the tier's run is not checked, and returns the warning.
++// The warning is empty when list succeeds.
++func listUntrackedOrWarn(list func(root string) (map[string]bool, error), request testRequest, tier string) (map[string]bool, bool, string) {
++	files, err := list(request.root)
++	if err != nil {
++		return nil, false, warnUnchecked(request, tier, err)
++	}
++	return files, true, ""
++}
++
++// withUncheckedWarning returns result with the warning line that its run is not checked at the head of its log.
++// An empty warning leaves result as it is.
++func withUncheckedWarning(result tierResult, warning string) tierResult {
++	if warning != "" {
++		result.log = append([]byte(warning+"\n"), result.log...)
++	}
++	return result
++}
++
++// warnUnchecked prints to stderr and logs the warning that the tier's run is not checked for the files it leaves.
++// It returns the warning.
++// cause is why git could not list the untracked files of the request's root.
++func warnUnchecked(request testRequest, tier string, cause error) string {
++	line := gaterun.UncheckedLine(tier, request.root, cause)
++	logger.Warn(line)
++	printLine(request.stderr, line)
++	return line
+ }
+ 
+ // runTier runs the tier of run in ctx with its slots held, once or as copies.
+ // A request with copiesRun above 0 runs that many copies of the tier side by side, each under the same bounds.
+ // A run with an invocation lists the worktree's untracked, non-ignored files before and after it.
+ // It fails when the run left a file the first listing lacked.
+-// A worktree git cannot list is not checked.
++// A worktree git cannot list is not checked, and a warning that says so goes to stderr.
+ // A run with an invocation first prints envOverrideLine for the tier's env against the session's.
+ // The line is printed once, whatever the copies, and heads the result's log.
+ func runTier(ctx context.Context, out io.Writer, run tierRun, env []string, request testRequest) tierResult {
+-	before, listed := untrackedBeforeRun(run, request.root)
+-	return runTierChecked(ctx, out, run, env, request, before, listed)
++	before, listed, warning := untrackedBeforeRun(run, request)
++	return withUncheckedWarning(runTierChecked(ctx, out, run, env, request, before, listed), warning)
+ }
+ 
+ // runTierChecked runs the tier of run in ctx with its slots held, once or as copies, and fails it on a stray file.
+@@ -156,8 +188,9 @@ func runTier(ctx context.Context, out io.Writer, run tierRun, env []string, requ
+ // so a file an earlier attempt left still fails the run.
+ // A stray file is one the listing did not hold.
+ // The line naming them goes to stderr and the log, joins the causes and is kept in strayLine.
+-// A passing run's exit code turns to 1, a failing run keeps its own code,
+-// and a listing that cannot be taken after the run leaves the result as it is.
++// A passing run's exit code turns to 1, and a failing run keeps its own code.
++// A listing that cannot be taken after the run leaves the result's outcome as it is;
++// the warning that the run is not checked then goes to stderr and the log.
+ func runTierChecked(ctx context.Context, out io.Writer, run tierRun, env []string, request testRequest, before map[string]bool, listed bool) tierResult {
+ 	envLine := ""
+ 	if len(run.invocations) > 0 {
+@@ -178,7 +211,11 @@ func runTierChecked(ctx context.Context, out io.Writer, run tierRun, env []strin
+ 	if !listed || result.refusal != "" {
+ 		return result
+ 	}
+-	line := gaterun.StrayLine(before, request.root, tierName(run.number))
++	line, err := gaterun.StrayLine(before, request.root, tierName(run.number))
++	if err != nil {
++		result.log = append(result.log, warnUnchecked(request, tierName(run.number), err)+"\n"...)
++		return result
++	}
+ 	if line == "" {
+ 		return result
+ 	}
+diff --git a/internal/gatecli/tierrun_spawn_test.go b/internal/gatecli/tierrun_spawn_test.go
+index 196417114..b5276c16c 100644
+--- a/internal/gatecli/tierrun_spawn_test.go
++++ b/internal/gatecli/tierrun_spawn_test.go
+@@ -167,7 +167,7 @@ The test running when the crash occurred: Ns.Tests.Kept</Text></RunInfo>`
+ 				args:        args,
+ 			}
+ 
+-			result := runTier(context.Background(), io.Discard, run, []string{"PATH=" + os.Getenv("PATH")}, request)
++			result := runTierUnlisted(context.Background(), io.Discard, run, []string{"PATH=" + os.Getenv("PATH")}, request)
+ 
+ 			if tt.wantRefusal != "" {
+ 				if result.refusal != tt.wantRefusal {
+@@ -414,7 +414,7 @@ func TestRunTierNamesEnvThatDiffersFromTheSession(t *testing.T) {
+ 			request := testRequest{root: dir, stderr: &stderr, timeoutUnit: 30 * time.Second, pipeWaitDelay: defaultPipeWaitDelay, sessionEnv: session, copiesRun: tt.copies}
+ 			run := tierRun{number: 1, tier: gateslot.Tier{Command: "true", Env: tt.env, Counter: counterGoJSON, TimeoutMin: 1}, invocations: []invocation{{dir: dir}}}
+ 
+-			result := runTier(context.Background(), io.Discard, run, []string{"PATH=" + os.Getenv("PATH")}, request)
++			result := runTierUnlisted(context.Background(), io.Discard, run, []string{"PATH=" + os.Getenv("PATH")}, request)
+ 
+ 			if result.refusal != "" || result.record.ExitCode != 0 {
+ 				t.Fatalf("runTier() = refusal %q, exit %d; want exit 0 and no refusal", result.refusal, result.record.ExitCode)
+diff --git a/internal/gatecli/tierrun_test.go b/internal/gatecli/tierrun_test.go
+index d9f4128b0..6f5bd3888 100644
+--- a/internal/gatecli/tierrun_test.go
++++ b/internal/gatecli/tierrun_test.go
+@@ -26,6 +26,12 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
++// runTierUnlisted runs a tier as runTier does, without the stray-file check.
++// A test whose root is no git worktree uses it, so the warning that the run is not checked stays out of its stderr.
++func runTierUnlisted(ctx context.Context, out io.Writer, run tierRun, env []string, request testRequest) tierResult {
++	return runTierChecked(ctx, out, run, env, request, nil, false)
++}
++
+ // cancelOnWrite cancels a call at its first write.
+ // It stands in for a cancellation that arrives while a tier waits to rerun.
+ type cancelOnWrite struct {
+@@ -431,7 +437,7 @@ func TestRunTierProcessCap(t *testing.T) {
+ 				invocations: []invocation{{dir: dir}},
+ 			}
+ 
+-			result := runTier(context.Background(), io.Discard, run, env, request)
++			result := runTierUnlisted(context.Background(), io.Discard, run, env, request)
+ 
+ 			if got := starts.Load(); got != tt.wantStarts {
+ 				t.Errorf("runTier() started the process cap %d times; want %d", got, tt.wantStarts)
+@@ -550,7 +556,7 @@ func TestRunTierMemoryGuard(t *testing.T) {
+ 				invocations: []invocation{{dir: dir}},
+ 			}
+ 
+-			result := runTier(context.Background(), io.Discard, run, []string{"PATH=" + os.Getenv("PATH")}, request)
++			result := runTierUnlisted(context.Background(), io.Discard, run, []string{"PATH=" + os.Getenv("PATH")}, request)
+ 
+ 			if got := starts.Load(); got != tt.wantStarts {
+ 				t.Errorf("runTier() built the memory guard %d times; want %d", got, tt.wantStarts)
+@@ -702,7 +708,7 @@ func TestRunTierNoTestNotice(t *testing.T) {
+ 			request := testRequest{root: dir, stderr: &stderr, timeoutUnit: 30 * time.Second, pipeWaitDelay: defaultPipeWaitDelay}
+ 			run := tierRun{number: 0, tier: gateslot.Tier{Command: command, Counter: tt.counter, TimeoutMin: 1}, invocations: tt.invocations, args: tt.args, otherTiers: tt.otherTiers}
+ 
+-			result := runTier(context.Background(), io.Discard, run, []string{"PATH=" + os.Getenv("PATH")}, request)
++			result := runTierUnlisted(context.Background(), io.Discard, run, []string{"PATH=" + os.Getenv("PATH")}, request)
+ 
+ 			if result.refusal != "" || result.record.ExitCode != tt.wantExit {
+ 				t.Fatalf("runTier() = refusal %q, exit %d; want exit %d and no refusal", result.refusal, result.record.ExitCode, tt.wantExit)
+diff --git a/internal/gaterun/attempt.go b/internal/gaterun/attempt.go
+index 24845c32d..849d529a4 100644
+--- a/internal/gaterun/attempt.go
++++ b/internal/gaterun/attempt.go
+@@ -82,8 +82,13 @@ type AttemptResult struct {
+ // The attempt's final override set applies to each command's environment after that entry.
+ // A failed attempt whose prebuilt binary is gone once its commands end writes gateslot.PrebuiltLostNoticeLine to output.
+ // A failed build and a shell that could not start are reported as a Refusal.
++// When git cannot list the root's untracked files, before or after the commands, no stray file is checked for.
++// UncheckedLine's warning then goes to output.
+ func RunAttempt(ctx context.Context, attempt Attempt, output io.Writer) AttemptResult {
+-	before, listed := UntrackedFiles(attempt.Root)
++	before, listErr := UntrackedFiles(attempt.Root)
++	if listErr != nil {
++		warnUnchecked(output, attempt, listErr)
++	}
+ 	bounded, cancel := context.WithTimeout(ctx, attempt.Timeout)
+ 	defer cancel()
+ 	// timedOut reports that the attempt's own bound ended the context, not the caller.
+@@ -173,12 +178,26 @@ func RunAttempt(ctx context.Context, attempt Attempt, output io.Writer) AttemptR
+ 	if ctx.Err() != nil && unfinished {
+ 		result.ExitCode = 1
+ 	}
+-	if listed {
+-		result.StrayLine = StrayLine(before, attempt.Root, attempt.Tier)
++	if listErr == nil {
++		line, err := StrayLine(before, attempt.Root, attempt.Tier)
++		if err != nil {
++			warnUnchecked(shared, attempt, err)
++		}
++		result.StrayLine = line
+ 	}
+ 	return result
+ }
+ 
++// warnUnchecked writes to output, and logs, the warning that attempt is not checked for the files it leaves.
++// cause is why git could not list the untracked files of the attempt's root.
++func warnUnchecked(output io.Writer, attempt Attempt, cause error) {
++	line := UncheckedLine(attempt.Tier, attempt.Root, cause)
++	logger.Warn(line)
++	if _, err := fmt.Fprintln(output, line); err != nil {
++		logger.Warn("gate test: the warning that the run is not checked for stray files did not reach its output", "tier", attempt.Tier, "err", err)
++	}
++}
++
+ // CrashSignals names the signals a test runner dies of when it crashes, as opposed to being stopped from outside:
+ // an abort, a bad instruction, a trap, a bus or segmentation fault and a floating-point fault.
+ var CrashSignals = map[syscall.Signal]string{
+diff --git a/internal/gaterun/doc.go b/internal/gaterun/doc.go
+index e539703eb..9b9b7c94e 100644
+--- a/internal/gaterun/doc.go
++++ b/internal/gaterun/doc.go
+@@ -29,7 +29,7 @@
+ // StrayLine lists them again after it and renders the line naming the new ones.
+ // The line's way forward is to move the write under the test's temp directory.
+ // The caller fails the run on that line.
+-// A worktree git cannot list is not checked.
++// A worktree git cannot list is not checked, and UncheckedLine renders the warning that says so, which fails no run.
+ // Bound: a file another process makes in the worktree while the attempt runs is reported as well.
+ //
+ // # Child lifetime
+diff --git a/internal/gaterun/strayfiles.go b/internal/gaterun/strayfiles.go
+index f11a01e64..1b2b67584 100644
+--- a/internal/gaterun/strayfiles.go
++++ b/internal/gaterun/strayfiles.go
+@@ -9,19 +9,17 @@ import (
+ 	"strings"
+ 
+ 	"github.com/Knatte18/loomyard/internal/gitexec"
+-	"github.com/Knatte18/loomyard/internal/logger"
+ )
+ 
+ // strayFilesListed caps how many new untracked files the stray-file line names.
+ const strayFilesListed = 10
+ 
+ // UntrackedFiles returns the root-relative paths of the untracked, non-ignored files under root.
+-// It reports false when root is in no git worktree or git cannot list the files.
+-func UntrackedFiles(root string) (map[string]bool, bool) {
++// It fails when root is in no git worktree or git cannot list the files.
++func UntrackedFiles(root string) (map[string]bool, error) {
+ 	out, err := gitexec.Run([]string{"ls-files", "--others", "--exclude-standard", "-z"}, root)
+ 	if err != nil {
+-		logger.Info("gate test: cannot list the untracked files, so the run is not checked for files it leaves", "root", root, "cause", err)
+-		return nil, false
++		return nil, err
+ 	}
+ 	files := map[string]bool{}
+ 	for _, path := range strings.Split(out, "\x00") {
+@@ -29,16 +27,17 @@ func UntrackedFiles(root string) (map[string]bool, bool) {
+ 			files[path] = true
+ 		}
+ 	}
+-	return files, true
++	return files, nil
+ }
+ 
+ // StrayLine lists the untracked, non-ignored files under root after a run of the tier named tier.
+ // It returns the line naming each such file that before, the listing taken ahead of the run, does not hold.
+-// It returns "" when there is no such file or git cannot list the files.
+-func StrayLine(before map[string]bool, root, tier string) string {
+-	after, listed := UntrackedFiles(root)
+-	if !listed {
+-		return ""
++// It returns "" when there is no such file.
++// It fails when git cannot list the files, so the run is not checked.
++func StrayLine(before map[string]bool, root, tier string) (string, error) {
++	after, err := UntrackedFiles(root)
++	if err != nil {
++		return "", err
+ 	}
+ 	var stray []string
+ 	for path := range after {
+@@ -47,10 +46,20 @@ func StrayLine(before map[string]bool, root, tier string) string {
+ 		}
+ 	}
+ 	if len(stray) == 0 {
+-		return ""
++		return "", nil
+ 	}
+ 	sort.Strings(stray)
+-	return strayFilesLine(tier, stray)
++	return strayFilesLine(tier, stray), nil
++}
++
++// UncheckedLine returns the warning that a run of the tier named tier is not checked for the files it leaves under root.
++// cause is why git could not list the untracked files there; each of its line breaks becomes a space,
++// so the warning stays one line.
++// The run's outcome stays its own: the warning fails no run.
++func UncheckedLine(tier, root string, cause error) string {
++	return fmt.Sprintf("gate test: %s is not checked for files it leaves in the worktree %s, since git cannot list its untracked files: %s; "+
++		"way forward: read the cause, make git able to list the untracked files there, then re-run the same command",
++		tier, root, strings.ReplaceAll(cause.Error(), "\n", " "))
+ }
+ 
+ // strayFilesLine returns the line naming the new untracked files a tier run left, sorted, and its way forward.
+diff --git a/internal/gitexec/doc.go b/internal/gitexec/doc.go
+index 3e546017d..9cf393600 100644
+--- a/internal/gitexec/doc.go
++++ b/internal/gitexec/doc.go
+@@ -129,6 +129,7 @@
+ // The real git is the first git on PATH that is no git shim.
+ // Every unwrapped spawn of the package resolves it through RealGit, so none of them reaches the shim.
+ // Off Linux, and under go test, git runs itself too.
++// So does every git of a process that called SkipFreeze, one that runs git only on trees no start can write.
+ // The check reads the call's directory alone, not a --git-dir the call names.
+ // Bound: a start that registers while git runs is not frozen for that git.
+ //
+diff --git a/internal/gitexec/export_test.go b/internal/gitexec/export_test.go
+index 46201bc06..fe5ec179a 100644
+--- a/internal/gitexec/export_test.go
++++ b/internal/gitexec/export_test.go
+@@ -3,7 +3,7 @@
+ // It injects a git version line, runs the floor check alone and makes a git start fail.
+ // It also reads the host a command reaches, notes an outcome of a command on a host and swaps the machine's host gate.
+ // It builds the config overrides from a listing and the flags that turn off a diff's external programs.
+-// It names the binary that runs tenter's freeze verb.
++// It names the binary that runs tenter's freeze verb, and turns the verb off for the process.
+ 
+ package gitexec
+ 
+@@ -185,6 +185,15 @@ func SetLymBinaryForTest(t *testing.T, path string) {
+ 	t.Cleanup(func() { lymBinary = previous })
+ }
+ 
++// SkipFreezeForTest calls SkipFreeze and undoes it when the test ends.
++// It changes process-global state, so the calling test must not be parallel.
++func SkipFreezeForTest(t *testing.T) {
++	t.Helper()
++
++	SkipFreeze()
++	t.Cleanup(func() { freezeSkipped.Store(false) })
++}
++
+ // SetRemoteDeadlineForTest sets remoteDeadline to d until the test ends.
+ // It changes process-global state, so the calling test must not be parallel.
+ func SetRemoteDeadlineForTest(t *testing.T, d time.Duration) {
+diff --git a/internal/gitexec/freeze.go b/internal/gitexec/freeze.go
+index 274b0b5d2..5de15f94d 100644
+--- a/internal/gitexec/freeze.go
++++ b/internal/gitexec/freeze.go
+@@ -13,6 +13,7 @@ import (
+ 	"runtime"
+ 	"strconv"
+ 	"strings"
++	"sync/atomic"
+ 	"syscall"
+ 	"time"
+ 
+@@ -54,6 +55,17 @@ const registrationSuffix = ".json"
+ // It is a variable only so a test can run the verb through its own binary.
+ var lymBinary = selfexec.LymBinary
+ 
++// freezeSkipped is set once SkipFreeze is called.
++var freezeSkipped atomic.Bool
++
++// SkipFreeze makes every later git child of this process run without tenter's freeze verb.
++// A process calls it when it runs git only on trees no tenter start can write, such as a gate farm's own copies.
++// The verb may not run in such a process at all.
++// A tenter start registered on the machine then neither holds nor refuses that git.
++func SkipFreeze() {
++	freezeSkipped.Store(true)
++}
++
+ // FreezeRefusedError reports that tenter's freeze verb refused a git command, so git did not run.
+ // The verb refuses while a start it must hold holds a git lock, and when its hold times out.
+ // It also refuses when its check finds a change it cannot settle, and when it cannot make the command's cgroup.
+@@ -84,11 +96,12 @@ func (e *FreezeRefusedError) Error() string {
+ // It is program itself, or the lym binary running tenter's freeze verb over program, with frozen set.
+ // A child runs through the verb on Linux while a start is registered, unless this process runs inside a tent:
+ // a tented process cannot hold a start, and its own git is confined with it.
++// It runs without the verb too once SkipFreeze was called.
+ // Under go test the lym binary is the test binary, so the child runs without the verb.
+ // It fails when the lym binary cannot be found while a start is registered.
+ // git run then could meet what a start's program wrote unchecked.
+ func gitCommandLine(program string, argv []string) (startProgram string, args []string, frozen bool, err error) {
+-	if runtime.GOOS != freezeHostOS || tenting.Inside() || !startRegistered() {
++	if runtime.GOOS != freezeHostOS || tenting.Inside() || freezeSkipped.Load() || !startRegistered() {
+ 		return program, argv, false, nil
+ 	}
+ 	lym, err := lymBinary()
+diff --git a/internal/gitexec/freeze_linux_test.go b/internal/gitexec/freeze_linux_test.go
+index e5c7d4de6..65f9bf532 100644
+--- a/internal/gitexec/freeze_linux_test.go
++++ b/internal/gitexec/freeze_linux_test.go
+@@ -4,7 +4,6 @@
+ package gitexec_test
+ 
+ import (
+-	"encoding/json"
+ 	"errors"
+ 	"os"
+ 	"path/filepath"
+@@ -12,14 +11,16 @@ import (
+ 
+ 	"github.com/Knatte18/loomyard/internal/gitexec"
+ 	"github.com/Knatte18/loomyard/internal/tenting"
++	"github.com/Knatte18/loomyard/internal/testkit/tenterkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+ // TestRun_RunsGitUnderTenterFreezeWhileAStartIsRegistered runs a commit while a start's registration stands.
+ // A start whose trees hold the repository and whose watcher is gone makes the freeze verb refuse.
+ // git then commits nothing.
+-// A start over another tree lets the verb run git, and a process inside a tent runs git without the verb.
+-// Not parallel: it sets XDG_RUNTIME_DIR and the tent mark, and swaps the binary that runs the verb.
++// A start over another tree lets the verb run git.
++// A process inside a tent, and one that skips the verb, run git without it.
++// Not parallel: it sets XDG_RUNTIME_DIR and the tent mark, swaps the binary that runs the verb and skips it.
+ func TestRun_RunsGitUnderTenterFreezeWhileAStartIsRegistered(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	self, err := os.Executable()
+@@ -32,14 +33,19 @@ func TestRun_RunsGitUnderTenterFreezeWhileAStartIsRegistered(t *testing.T) {
+ 		name          string
+ 		startOverRepo bool
+ 		tented        bool
++		freezeSkipped bool
+ 		wantRefused   bool
+ 	}{
+-		{"StartOverTheRepository", true, false, true},
+-		{"StartOverAnotherTree", false, false, false},
+-		{"InsideATent", true, true, false},
++		{"StartOverTheRepository", true, false, false, true},
++		{"StartOverAnotherTree", false, false, false, false},
++		{"InsideATent", true, true, false, false},
++		{"FreezeSkipped", true, false, true, false},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
++			if tt.freezeSkipped {
++				gitexec.SkipFreezeForTest(t)
++			}
+ 			// The runtime directory is the test's own before any git runs, so no start of the machine's is frozen.
+ 			runtimeDir := t.TempDir()
+ 			t.Setenv("XDG_RUNTIME_DIR", runtimeDir)
+@@ -59,7 +65,7 @@ func TestRun_RunsGitUnderTenterFreezeWhileAStartIsRegistered(t *testing.T) {
+ 			if tt.startOverRepo {
+ 				tree = repo
+ 			}
+-			registerStaleStart(t, runtimeDir, tree)
++			tenterkit.RegisterStaleStart(t, runtimeDir, tree)
+ 
+ 			_, err = gitexec.Run([]string{"commit", "--allow-empty", "-q", "-m", "frozen"}, repo)
+ 
+@@ -115,7 +121,7 @@ func TestRunWrapped_RunsTheWrapperUnderTenterFreeze(t *testing.T) {
+ 			if tt.startOverRepo {
+ 				tree = repo
+ 			}
+-			registerStaleStart(t, runtimeDir, tree)
++			tenterkit.RegisterStaleStart(t, runtimeDir, tree)
+ 
+ 			_, err = gitexec.RunWrapped(envWrap(nil, nil), []string{"commit", "--allow-empty", "-q", "-m", "frozen"}, repo, "", nil)
+ 
+@@ -136,28 +142,3 @@ func TestRunWrapped_RunsTheWrapperUnderTenterFreeze(t *testing.T) {
+ 		})
+ 	}
+ }
+-
+-// registerStaleStart writes the registration of a start over tree into tenter's registration directory under runtimeDir.
+-// The start's socket and cgroup do not exist and its file is unlocked, so it reads as a start that died unsettled.
+-func registerStaleStart(t *testing.T, runtimeDir, tree string) {
+-	t.Helper()
+-	dir := filepath.Join(runtimeDir, "tenter")
+-	if err := os.Mkdir(dir, 0o700); err != nil {
+-		t.Fatal(err)
+-	}
+-	if err := os.WriteFile(filepath.Join(dir, "lock"), nil, 0o600); err != nil {
+-		t.Fatal(err)
+-	}
+-	body, err := json.Marshal(map[string]any{
+-		"Trees":  []string{tree},
+-		"Writes": []string{},
+-		"Cgroup": filepath.Join(runtimeDir, "tenter-gone"),
+-		"Socket": filepath.Join(runtimeDir, "tenter-gone.sock"),
+-	})
+-	if err != nil {
+-		t.Fatal(err)
+-	}
+-	if err := os.WriteFile(filepath.Join(dir, "tenter-gone.json"), body, 0o600); err != nil {
+-		t.Fatal(err)
+-	}
+-}
+diff --git a/internal/testkit/tenterkit/tenterkit.go b/internal/testkit/tenterkit/tenterkit.go
+new file mode 100644
+index 000000000..9ca1d6edd
+--- /dev/null
++++ b/internal/testkit/tenterkit/tenterkit.go
+@@ -0,0 +1,37 @@
++// Package tenterkit writes the files a tenter start leaves in its registration directory under a runtime directory.
++// A test that hands a process that runtime directory makes the process see a start as registered,
++// so its git children run under tenter's freeze verb.
++package tenterkit
++
++import (
++	"encoding/json"
++	"os"
++	"path/filepath"
++	"testing"
++)
++
++// RegisterStaleStart writes the registration of a start over tree into tenter's registration directory under runtimeDir.
++// The start's socket and cgroup do not exist and its file is unlocked, so it reads as a start that died unsettled.
++// It fails tb when the registration directory exists already or a file cannot be written.
++func RegisterStaleStart(tb testing.TB, runtimeDir, tree string) {
++	tb.Helper()
++	dir := filepath.Join(runtimeDir, "tenter")
++	if err := os.Mkdir(dir, 0o700); err != nil {
++		tb.Fatal(err)
++	}
++	if err := os.WriteFile(filepath.Join(dir, "lock"), nil, 0o600); err != nil {
++		tb.Fatal(err)
++	}
++	body, err := json.Marshal(map[string]any{
++		"Trees":  []string{tree},
++		"Writes": []string{},
++		"Cgroup": filepath.Join(runtimeDir, "tenter-gone"),
++		"Socket": filepath.Join(runtimeDir, "tenter-gone.sock"),
++	})
++	if err != nil {
++		tb.Fatal(err)
++	}
++	if err := os.WriteFile(filepath.Join(dir, "tenter-gone.json"), body, 0o600); err != nil {
++		tb.Fatal(err)
++	}
++}
+diff --git a/pattern/PATTERN-gitrepo-client-boundary.md b/pattern/PATTERN-gitrepo-client-boundary.md
+index 225f45d39..20a552e27 100644
+--- a/pattern/PATTERN-gitrepo-client-boundary.md
++++ b/pattern/PATTERN-gitrepo-client-boundary.md
+@@ -65,7 +65,7 @@ It is the only production caller of `goGit()`.
+ 
+ ## Repository programs
+ 
+-Rule: Starting git: every child but the unconfined spawns `gitexec`'s package doc names takes `core.hooksPath` from lym's own hooks directory, runs with the file system monitor off and with no external diff or textconv on a diff, takes a bare repository only when the call names it with `--git-dir`, stays out of submodules, and has the program-running keys `gitexec`'s package doc lists overridden where a repository scope sets them; outside a tent, on Linux and outside a go test binary, while a tenter start with a `git_check` section is registered, it runs under `lym tenter freeze`. (test)
++Rule: Starting git: every child but the unconfined spawns `gitexec`'s package doc names takes `core.hooksPath` from lym's own hooks directory, runs with the file system monitor off and with no external diff or textconv on a diff, takes a bare repository only when the call names it with `--git-dir`, stays out of submodules, and has the program-running keys `gitexec`'s package doc lists overridden where a repository scope sets them; outside a tent, the gate farm server's modes and a go test binary, on Linux, while a tenter start with a `git_check` section is registered, it runs under `lym tenter freeze`. (test)
+ 
+ A hook or a program-running config key an agent writes in a worktree would otherwise run at lym's next git call,
+ outside every tent.
+@@ -93,6 +93,9 @@ outside every tent.
+   A process inside a tent runs git itself, since its git is confined with it.
+   That git is the real git, the first `git` on PATH that is no shim, which every `gitexec` spawn resolves through `RealGit`.
+   A host off Linux and a go test binary run git itself too.
++  So do the gate farm server's modes, through `gitexec.SkipFreeze`:
++  a farm runs git only on its own copies, which no start can write,
++  and the verb cannot run inside a runner's namespaces.
+ - The tent's git shim is the one exception to the rule for a repository's own programs.
+   `lym gitshim` passes the agent's own git calls through to the real git, raw,
+   and runs the repository's commit hooks inside the tent, while the host runs none.
