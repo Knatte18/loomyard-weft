@@ -86,9 +86,3 @@ Owner `neve`
 | --- | --- | --- | --- | --- | --- | --- |
 | F1 |  | **Decide on the arras plan perch after the second-round study**<br>• second Plan-Review round on solid arras found 14 uncaught defects in 10 runs at $5.27 a run | [`arras-second-pl-cae873-decisions`](design-arras-second-pl-cae873-decisions.md) |  | 1m<br>1m |  |
 | F4 |  | **Let approved lym machines trade work, the gate farm among it**<br>• Every machine lym runs on can serve as a peer farm for machines it has approved, within limits it sets | [`lym-peer-mesh`](design-lym-peer-mesh.md) |  | 23h<br>1h | farm, creel |
-
-### Done (1)
-
-| # | Entry | Slug | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- |
-| T2 | **Measure what a second Plan-Review round on arras catches and costs**<br>• from landed run records: second plan round findings sorted against Code-Review and gates, and its price | [`arras-second-plan-review-worth`](design-arras-second-plan-review-worth.md) |  | 9m<br>9m | loom, report |
