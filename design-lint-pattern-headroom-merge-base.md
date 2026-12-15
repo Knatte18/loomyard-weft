@@ -1,6 +1,6 @@
 # lint-pattern headroom check fails a parent merge that gate test passes
 
-`lint-pattern-headroom-merge-base` · Task · bug, pattern, gate, landing, loom · starting · Seed-Child
+`lint-pattern-headroom-merge-base` · Task · bug, pattern, gate, landing, loom · starting · Open-Window
 
 Imported from [issue #469](https://github.com/Knatte18/loomyard/issues/469).
 
