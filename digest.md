@@ -3,8 +3,9 @@
 The important events of the 24 hours up to 2026-12-15T06:54:46Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## hub-view-board-cost
+## T18 hub-view-board-cost
 
+- 12-15 06:54 board-write by operator: replaced the decision record of T18 hub-view-board-cost
 - 12-15 06:54 settle by ly:orch: decision add: Shorten two PATTERN entries to make room for PATTERN-hub-view, because PATTERN.md's headroom refuses the record's fixed PATTERN-hub-view line by 99 bytes; these cuts free 102 bytes and lose no rule.
 - 12-15 06:54 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-15 06:54 settle by ly:AUTONOMY: handed question #8211 on to ly:orch, because the answerer escalated: The record does not answer this, and the answer would widen the run's scope. Its `## PATTERN changes` section lists one entry, an `adds` for `PATTERN-hub-view`, and no change to `PATTERN-test-stand-ins` or `PATTERN-test-isolation`. The record has no `Added after Discussion` entry. Recording two `changes` to those entries would add PATTERN edits the record does not declare. Which text to cut to make room is also a design choice the record leaves open. The record states that the adds text is fixed, so the answer cannot be to shorten it. The record's scope lists no `internal/viewcli`, and its `Exports` and `Delivers` lines do not name it. Adding that package to the run is likewise a scope decision for the orch. Cases: the question asks a design choice the record leaves open, and the answer would widen the run's scope.
