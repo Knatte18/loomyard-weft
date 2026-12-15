@@ -80,7 +80,7 @@ Owner `neve`
 | T1 | **Stop outsider issues at intake, before the board** | [`intake-outsider-before-board`](design-intake-outsider-before-board.md) | darn · light | Darn-Write | neve | `A [1]` | 16m<br>16m | board, dobby |
 | T4 | **Orch watcher keeps the old context thresholds after lym config orch changes them** | [`orch-watcher-stale-thresholds`](design-orch-watcher-stale-thresholds.md) | darn · light | Code-Burler-Fix | neve | `A [1]` | 25m<br>20m | orch, config, creel |
 | T11 | **Retire the login-replaced death cause and the ahead-of-expiry restarts of confined sessions**<br>• Under the login-injecting agent policy no tented session holds its login read-only, so the login-replaced death never fires | [`tent-login-replaced-death-retire`](design-tent-login-replaced-death-retire.md) | darn · light | landing · Finalize | neve | `A [1]` | 57m<br>57m | shuttle, claude, shed |
-| T12 | **Format step finds ruff only in the worktree root's .venv, so uv projects in subfolders are never formatted** | [`format-ruff-nested-uv-venv`](design-format-ruff-nested-uv-venv.md) | darn · light | Drift-Recheck | neve | `A [1]` | 25m<br>20m | gate, lint, profiles |
+| T12 | **Format step finds ruff only in the worktree root's .venv, so uv projects in subfolders are never formatted** | [`format-ruff-nested-uv-venv`](design-format-ruff-nested-uv-venv.md) | darn · light | Describe | neve | `A [1]` | 25m<br>20m | gate, lint, profiles |
 
 ### Layer A (1)
 
