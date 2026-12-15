@@ -1,0 +1,16 @@
+{
+  "slug": "dev-lym-static-farm",
+  "handle": "T5",
+  "title": "Build the dev lym statically outside macOS",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "e17e613783ee8c2b5ce2e9c94ddd0898ba99cab4",
+  "landing_time": "2026-12-15T07:16:13Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
