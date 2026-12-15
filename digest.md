@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T07:20:36Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T07:29:28Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T8 tenter-harden-bump
+
+- 12-15 07:29 board-write by operator: removed T8 tenter-harden-bump
+- 12-15 07:12 run-start by ly:DOBBY: started the run's first pass
+- 12-15 07:12 board-write by ly:orch: changed T8 tenter-harden-bump: released, status draft → none
+- 12-14 20:10 board-write by ly:triage: changed T8 tenter-harden-bump: handle E2 → T8, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage: note E2 is a group of one, so it becomes a draft darn task with profile light
+- 12-14 20:09 board-write by ly:orch: created E2 tenter-harden-bump (note)
 
 ## T18 hub-view-board-cost
 
@@ -75,13 +83,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 07:13 board-write by ly:orch: changed T7 board-render-commits-at-write: depends_on
 - 12-15 07:12 board-write by ly:triage: changed T7 board-render-commits-at-write: handle B5 → T7, kind note → task, profile none → light, recipe none → darn, status none → draft, because B5 alone in its group, no depends_on: group of one, made a draft darn task with profile light.
 - 12-15 07:11 board-write by ly:orch: created B5 board-render-commits-at-write (note)
-
-## tenter-harden-bump
-
-- 12-15 07:12 run-start by ly:DOBBY: started the run's first pass
-- 12-15 07:12 board-write by ly:orch: changed T8 tenter-harden-bump: released, status draft → none
-- 12-14 20:10 board-write by ly:triage: changed T8 tenter-harden-bump: handle E2 → T8, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage: note E2 is a group of one, so it becomes a draft darn task with profile light
-- 12-14 20:09 board-write by ly:orch: created E2 tenter-harden-bump (note)
 
 ## tenting-na-without-landlock
 
@@ -773,18 +774,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 07:29 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-14 07:29 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-14 07:29 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-14 07:29 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F3: option (a). While a throttle holds, this machine's runs reach the throttled farm in slot-lock order, not by farm priority, and the farm weighing does not count lock waiters; the board entry asks only for one slot and -p=2 while a throttle holds, so priority-ordered lock waiters would add work beyond its goal. The fixer states this behaviour in the holdThrottleSlot doc comment and in the throttle section of docs/gate-farm.md. The round's verdict is CONTINUE anyway: F1 and F2 are fixed and need a re-review.
-
-## sampler-start-at-once
-
-- 12-14 07:26 landing by ly:DOBBY: sampler-start-at-once: landed as f078d3757ade
-- 12-14 07:26 board-write by operator: removed T1 sampler-start-at-once
-- 12-14 07:21 settle by ly:AUTONOMY: relayed ly:orch's answer to question #7914 to ly:sampler-start-at-once:darn, because the orch answered the forward of the question
-- 12-14 07:21 settle by ly:orch: decision add: No test seam: the fix is stencil prose only, because A test of the stencil's wording would pin prompt prose, which tests here never do.
-- 12-14 07:21 settle by ly:AUTONOMY: handed question #7914 on to ly:orch, because the answerer escalated: The question asks for a record the answerer may not make and the run's records do not state. `darn` wants a parent decision under a title opening "No test seam", which lifts the red-first gate. Neither the board entry nor the decision record says the bug has no test seam, and the record has no `Added after Discussion` entry. The only related line is the entry's "Update any test or doc that quotes the old start text." Granting it would be a grant the record does not state, and the gate takes that entry from the parent only (`contracts/specs/loom-discussion-spec.md`, lines 145-146). The orch decides. What I checked, for the decision: - The entry is labelled `bug`. - The branch's diff from 5ecc9571d changes only `contracts/stencils/sampler/sampler-template-agent.md` (Start and Working) and comment lines in `internal/samplerengine/doc.go`, so `darn`'s "no Go behaviour changes" holds. - I did not verify `darn`'s claim that the repository's testing rules forbid a test on the stencil's wording.
-- 12-14 07:21 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-14 07:21 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-14 07:21 settle by ly:AUTONOMY: batched the held-turn notice #7915 of ly:sampler-start-at-once:darn, because an answerer works on its question #7914
 
 ## Events with no entry
 
