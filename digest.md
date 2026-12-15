@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T16:28:49Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T16:28:51Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T12 format-ruff-nested-uv-venv
+
+- 12-15 16:28 board-write by ly:orch: changed T12 format-ruff-nested-uv-venv: handle B2 → T12, kind note → task, status none → draft
 
 ## orch-watcher-stale-thresholds
 
