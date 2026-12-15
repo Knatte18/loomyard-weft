@@ -76,7 +76,10 @@ Every lens returned a report.
 
 ## Rejected alternatives
 
-- One farm user per peer: more root setup per peer for isolation the runner's namespaces already give between runs.
+- One farm user per peer: more root setup per peer, where a forced command per peer key already gives the server a peer identity no peer can forge.
+- Today's farm carrying over with its pairing as acceptance and no approval: neither machine's record would name the other, and no revoke, `serve off` or cap could end it.
+- Masking every mount the operator can write in own-user mode: a mount the list misses stays readable to the operator's id, while a subordinate id matches no owner bit anywhere.
+- A sysctl read as the own-user start probe: it misses the AppArmor restriction that the real namespace start meets.
 - A forwarded port for the own-user link: a stdio relay under a forced command opens no port on the sender and limits the session to one hub's listener.
 - Tenting own-user runs with tenter: tenter's file grants are not enforced on a kernel without Landlock ABI 9, such as OSL46's.
 - Keep-off per hub through `beam.gate_host`: slowness belongs to the machine and the language, and `farm` there still falls back to this machine.
@@ -88,17 +91,28 @@ Every lens returned a report.
 
 ## Review rounds
 
-_No rounds yet._
+### Round 1
+
+- F1: the shared farm user let any peer run any command. Fixed: a forced command per peer key on the serving machine, per-peer directories, releases only (D5, D6).
+- F2: the carry-over had no approvals and no end. Fixed: today's farm needs both approvals once (D3).
+- F3, F4: own-user runs read operator files outside home, and had no RAM root. Fixed: subordinate ids, and a tmpfs over `/srv` in the server's namespace (D6).
+- F5, F6, F7, F8, F12, F13: relay revoke site, serving mode, checks, one session per hub, sshd(8) citation and stray callers. Fixed (D1, D2, D5).
+- F9: no step authorized a new peer's key. Fixed: the serving machine renders the setup script, named as the way forward (D5).
+- F10: no bound on granting verbs without a tent. Fixed: strand-name refusal and the shell guard, with the gap stated (D1).
+- F11, F15, F16, F17, F18, F19: keep-off wait, start probe, policy file owner, install lock, operator's releases, Rationale trims. Fixed (D4, D6, D7, D9).
+- F14: a decision for the parent; Open risks keeps it.
+- Self-check: the packages stay in the sender's setup script while a peer setup script on the serving machine owns the keys (D5);
+  the relay's listing has its own command word; Septim's one-time step names installing its operator's `lym`; strand refusals name a way forward.
 
 ## Question ledger
 
 - Q1 (auto-pick): the sender dials the runner over SSH as the farm does today. Rationale: operator's Decided, Links.
 - Q2 (auto-pick): an own-user runner that takes no inbound connection holds an outbound SSH session to each sender, through a forced-command stdio relay. Rationale: it cannot be dialled; open for the parent under Open risks.
-- Q3 (auto-pick): one farm user per serving machine, shared by its peers. Rationale: namespaces already isolate runs; fewer root steps.
-- Q4 (auto-pick, changed after the lens review): own-user mode masks the serving user's home in the runner's mount namespace and mounts its RAM root in a user namespace. Rationale: tenter does not enforce on OSL46's kernel.
+- Q3 (auto-pick, amended in round 1): one farm user per serving machine, shared by its peers, each peer's key held to a forced command naming it. Rationale: a peer identity without a user per peer.
+- Q4 (auto-pick, amended in round 1): own-user mode runs each runner as a subordinate id, masks the serving user's home in its mount namespace and mounts its RAM root in a user namespace. Rationale: tenter does not enforce on OSL46's kernel, and the operator's id would match owner bits outside home.
 - Q5 (auto-pick): keep-off is machine-wide per language row, or `all`. Rationale: Go is slow on OSL46 only, and a hub has one row.
 - Q6 (auto-pick): a kept-off row never falls back here for a tier that may leave, never turns remote runs on, and yields to `beam.gate_host: local`. Rationale: falling back defeats it; the rest are the operator's explicit calls.
 - Q7 (auto-pick): the server names hubs by origin repository and caps each peer's slots, 1 by default. Rationale: shortnames vary; a cautious default.
 - Q8 (auto-pick): a status record feeds `lym farm watch` and the hub view's `gate-runs` rows. Rationale: one source for both displays.
 - Q9 (auto-pick): first contact is an offer token the orch carries over Slack or the operator pastes. Rationale: operator's Decided, Slack.
-- Q10 (auto-pick): today's farm carries over through `gate.farm.ssh` keeping its meaning. Rationale: no hub that runs on Septim today should stop.
+- Q10 (auto-pick, amended in round 1): today's farm carries over through `gate.farm.ssh` keeping its meaning, once both machines approve each other. Rationale: no config change, and approval on both sides holds for every link.

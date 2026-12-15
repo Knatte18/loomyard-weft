@@ -31,11 +31,13 @@ the peer's public key from its offer, and what D4 says this machine accepts from
 A link is live only while both machines' records name each other: a sender offers a run only to a peer its own record approves,
 and a server takes a run only from a peer its own record approves for that run's hub.
 `lym peer revoke <machine>` removes the peer from the record; no lease from or to it starts after, and a run already started finishes.
-On an own-user machine, D6, revoke also removes the forced-command line D5 installed.
-On a farm-user machine the peer's key stays in the farm user's `authorized_keys` until the operator runs the setup script again, and `revoke` says so;
-the server refuses the peer's leases from the revoke on, since it reads D4's policy file.
+On a sender, revoke also removes the forced-command line, D5, that this machine's `approve` wrote for an own-user peer.
+On a farm-user machine the peer's key stays in the farm user's `authorized_keys` until the operator reruns the peer setup script, D5, and `revoke` says so;
+from the revoke on, the key's forced command reads D4's policy file and refuses the peer.
 `lym peer list` names each peer, its link state, and every name in a hub's `gate.farm.peers` that no record approves.
-The verbs refuse inside a tent, as `lym machine release trust` does.
+`approve`, `serve on` and `keep-off` grant, and refuse inside a tent, as `lym machine release trust` does, and in a process whose environment names a lym strand (`LYM_STRAND_NAME`);
+each refusal names running the verb from a shell outside any lym session as the way forward, and the shell guard also denies the verbs to agents.
+The orch may still run `offer`, `list`, `revoke` and `serve off`, which grant nothing.
 Glossary: **peer**: a machine linked with this one by approval on both sides, which may run this machine's gate tier runs and send it its own. Never: node, cluster member, mesh member.
 The **farm** line becomes: a machine that runs another machine's gate tier runs through its farm server, a peer or a machine that only serves. Never: worker, build server.
 
@@ -43,11 +45,13 @@ Rationale: the operator asked for mutual approval with a key per peer (entry, De
 A peer is a machine relation every hub on the machine shares, as `slack-peers.json` already is.
 
 Bound: `approve` grants nothing until the other side approves too.
-A revoked peer that still holds a farm user's login can run the farm user's start script until the setup script is rerun, the gap `PATTERN-lym-release` already names for a hostile paired machine.
+A revoked peer whose key the farm user's `authorized_keys` still holds reaches only its forced command, which refuses it, until the peer setup script drops the key.
+On a machine with no tent, an agent that clears its strand name and passes the shell guard can still run a granting verb; only a tent bounds that.
 
 ### D2 — First contact is one offer token, carried orch to orch over Slack or pasted
 
-`lym peer offer <machine>` prints an offer token: this machine's name, its public key for that peer, its SSH destination when it takes inbound connections, and the release key it trusts.
+`lym peer offer <machine>` prints an offer token: this machine's name, its public key for that peer, its SSH destination when it takes inbound connections, the release key it trusts,
+and the mode it serves in: farm-user, own-user or none.
 The orch carries the token as creel machine mail to an orch of the other machine, over the Slack relay, or the operator pastes it.
 `lym peer approve <machine> --offer <token>` on the other machine takes it; the orch relays the token and never approves.
 Every later exchange, approvals, pairings, runs, results and releases, goes over SSH.
@@ -64,7 +68,10 @@ Bound: the token holds only public data and grants nothing until the receiving o
 A new key `gate.farm.peers` lists the peer machine names the hub's code may go to, in preference order, and takes a machine override as `gate.farm.ssh` does.
 A machine skips its own name, so one list serves every machine of the hub: `[septim, neve, osl46]` sends Neve's runs to Septim first, then OSL46.
 `gate.farm.ssh` keeps its meaning, the hub's farm machine reached as the farm user, and that machine counts as the first entry of the hub's peers;
-a hub paired with Septim today goes on running there with no config change, and Septim's existing pairing for the hub counts as its acceptance under D4 at the machine's slot count until the operator approves that peer anew.
+like every peer it takes the hub's runs only once both machines approve each other, D1, and it accepts the hub, D4.
+Until then a hub paired with Septim today runs on its own machine, and the gate's farm down cause and `lym peer list` name the way forward:
+the operator's `lym` installed on Septim and trusting the release key through `lym machine release trust`, the two approvals, and a run of Septim's peer setup script, D5,
+a one-time step per pair of machines that changes no config.
 Pairing a hub with one peer leaves its pairings with the others in place; the rule that a hub pairs with one farm machine at a time goes.
 The keys are set by the operator or the hub orch from the prime worktree, never by a run.
 
@@ -76,61 +83,93 @@ Bound: a machine outside the hub's peers never receives the hub's code, whatever
 ### D4 — The serving side states what it accepts from each peer
 
 `lym peer approve <machine> --hubs <origin>,… --slots <n>` records, per peer, the hubs this machine runs work for, named by the hub's origin repository, and a slot cap, 1 by default.
+A pairing names the hub's origin repository, which the server matches against the peer's accepted hubs.
 The server takes a lease only for an accepted hub, and at most the peer's cap of its slots at once, inside the machine's farm slot count of today;
 it reports that cap, not its whole pool, in the queue the peer's listener mirrors, so the peer's `auto` chooser weighs the slots it can get.
 `lym peer serve off` stops this machine taking new leases from every peer, and leases already running finish; `serve on` takes them again.
-A machine serves from its first approval on, in farm-user mode, once the farm user exists; own-user mode starts only on `lym peer serve on --own-user`.
+A machine serves a peer from its approval on, in farm-user mode, once the farm user exists and the peer setup script, D5, has run since that approval; own-user mode starts only on `lym peer serve on --own-user`.
 The server reads these facts from a policy file it rereads at every lease.
-On an own-user machine that file is the D1 record; on a farm-user machine it is a file the operator's `lym peer` verbs write and the farm user reads, in a directory the setup script makes once.
+On an own-user machine that file is the D1 record; on a farm-user machine it is a file the operator's `lym peer` verbs write and the farm user reads, in a directory the peer setup script makes.
+The peer setup script makes that directory owned by the operator's user, and the verbs write the file owned by it; the farm user may read both and write neither.
 
 Rationale: the operator asked each machine to state which hubs and what load it accepts per peer, and to be able to opt out of serving.
 
-Bound: the hub list limits whose code the operator agreed to run, as the approved peer names it; the security bound is the approval of the peer and the runner's confinement, D6.
+Bound: the hub list limits whose code the operator agreed to run, as the approved peer names it;
+the security bound is the approval of the peer, the forced command that names the peer on its login, D5, and the runner's confinement, D6.
 A peer's runs never take more than its cap; this machine's own gate runs keep their own slots, so a machine that serves and runs its own hubs bounds the sum by the caps it grants.
 
 ### D5 — The sender dials the runner; an own-user runner dials out instead
 
-Where the serving machine has a farm user, the link is today's: the sender logs in over SSH with its key for that peer as the farm user, starts the server,
-and the server dials the sender's listener directly or through the sender's reverse forward under `gate.farm.transport: ssh`.
-An own-user runner, D6, starts its own server and holds an outbound SSH session to each sender it serves, with its key for that sender.
-On the sender that key is authorized with `restrict` and the forced command `lym peer link <peer>`, which reads the hub the session asks for from the client's command,
-refuses a hub that does not name the peer in `gate.farm.peers` or that the sender's record does not approve for it, starts that hub's listener as a gate call would,
-and relays the session's stdio to the listener.
+Where the serving machine has a farm user, the sender logs in over SSH as the farm user with its key for that peer.
+The serving machine's peer setup script, which `lym peer` there renders from the D1 record, owns the farm user's `authorized_keys` whole:
+it authorizes each peer key the record holds with `restrict,port-forwarding` and the forced command `lym farm entry <peer>` from the farm install, so the login names the peer and runs nothing else,
+and sets the farm user's sshd to `AllowTcpForwarding remote`, so a login opens no local forward.
+It also makes D4's policy directory and installs the operator's `lym` into the farm install; later the server takes a new `lym` only as a signed release, D9, and refuses a bare binary.
+`lym peer approve` and `revoke` on the serving machine rewrite it, and since only root writes the farm user's `authorized_keys`, both name the operator's run of it as the way forward.
+A sender's farm setup script keeps its other steps, its hubs' OS packages among them, and authorizes no key any more.
+`lym farm entry` refuses a peer D4's policy file does not approve, and otherwise starts or reaches the server for that peer,
+which dials the sender's listener directly or through the sender's reverse forward under `gate.farm.transport: ssh`.
+An own-user runner, D6, starts its own server and holds outbound SSH sessions to each sender it serves, with its key for that sender.
+On the sender that key is authorized with `restrict` and the forced command `lym peer link <peer>`, which reads the hub the session asks for from `SSH_ORIGINAL_COMMAND`.
+A session whose command is `hubs` gets, for a peer the sender's record approves, the sender's hubs whose `gate.farm.enabled` is on and whose `gate.farm.peers` names the peer;
+the runner holds one session per such hub, and asks for the list again at each redial and at least once a minute.
+For a hub, the relay refuses one whose `gate.farm.enabled` is off, one whose `gate.farm.peers` does not name the peer, and a peer the sender's record does not approve;
+otherwise it starts that hub's listener as a gate call would and relays the session's stdio to the listener.
+`lym peer link` refuses inside a tent, and unless sshd started it, with `SSH_ORIGINAL_COMMAND` and `SSH_CONNECTION` set;
+a local caller of the operator's user that sets both gets only the hub's pairing, which that user's own files already hold.
 Over the relay the server first receives the hub's pairing, its token included, then speaks `farmwire` as it would over TCP.
 A runner whose session ends redials with doubling backoff, capped as the listener's SSH sessions are.
 The listener holds one connection per live peer, judging the forward of each peer it reaches under `gate.farm.transport: ssh`.
 
 Rationale: the operator ruled that the sender dials the runner and that a machine taking no inbound connection reaches its peers through its own outbound SSH session.
-OSL46 takes none and can add no farm user, so its own session carries the link, and a stdio relay opens no port on the sender.
+OSL46 takes none and can add no farm user, so its own session carries the link.
+A forced command per peer key gives a farm user's server a peer identity no peer can forge, with no user per peer.
 
-Bound: the forced command reaches only a listener of a hub that names that peer and that the sender approves for it; it grants no shell, no pty and no forward.
-`lym peer approve` writes it into the operator's `authorized_keys` only for a peer whose offer says it serves in own-user mode.
+Bound: in both modes a peer's login runs only its forced command, which names the peer, in place of the command the client asks for;
+`restrict` turns off port, agent and X11 forwarding, pty allocation and `~/.ssh/rc`, and a farm-user login gets back only the remote forward its transport uses
+(sshd(8), section AUTHORIZED_KEYS FILE FORMAT, for `restrict`, `command=` and `SSH_ORIGINAL_COMMAND`).
+The relay reaches only a listener of a hub that is on and names that peer, for a peer the sender approves.
+`lym peer approve` on a sender writes the relay's line into the operator's `authorized_keys` only for a peer whose offer names own-user mode, D2.
+`lym peer serve on --own-user` on a machine whose offers named another mode says that each sender needs a new offer, whose `approve` replaces the peer's entry and its mode;
+until then the sender's sshd refuses the runner's login, and the runner's down cause names the same way forward.
 
 ### D6 — A peer's run never reaches the serving user's keys, logins or repositories
 
 In farm-user mode a peer's runs run under the one farm user of today, shared by every peer, with today's namespaces, masks and RAM root.
+No peer runs anything as that user but its forced command, D5, so the farm user's processes are lym's server and its runners.
+The server keeps each peer's pairings, run trees and stores in a directory of that peer's under the install directory and the RAM root,
+and a runner mounts only its own run's tree and its own peer's stores.
 In own-user mode, as on OSL46, the server runs as the operator's user, started by `lym machine start` while serving is on.
-It enters a user namespace of its own and mounts its RAM root there, which an unprivileged user may do for tmpfs (Linux `user_namespaces(7)`, "Restrictions on mount operations"), so no root step runs.
-Each runner keeps today's namespaces, masks, loopback-only network and seccomp filter, and also mounts an empty tmpfs over the serving user's home directory,
-so a run sees the system's world-readable files and its own tree, toolchain and stores, as a farm user's run does, and nothing of the operator's.
+It enters a user namespace of its own, mapped through `newuidmap` and `newgidmap` to the operator's ids and the operator's subordinate ranges in `/etc/subuid` and `/etc/subgid`, as a rootless container is.
+In its own mount namespace it mounts a tmpfs over `/srv`, which needs no write right on `/srv` (Linux `user_namespaces(7)`, "Restrictions on mount operations"),
+and makes the RAM root at `lymdirs.FarmRAMRootDir` inside it, so no root step runs and the RAM root lies outside every runner mask.
+Each runner keeps today's namespaces, masks, loopback-only network and seccomp filter, runs as a subordinate id with no supplementary group, which owns its tree and stores,
+and also mounts an empty tmpfs over the serving user's home directory.
+No owner or group bit of an operator's file applies to a subordinate id, so a run sees the system's world-readable files outside the home and its own tree, toolchain and stores, as a farm user's run does.
 Own-user mode does not use tenter: on a kernel without Landlock ABI 9, OSL46's, tenter's file grants are not enforced (decision record of `tenting-na-without-landlock`), and the mount namespace confines on any kernel that has user namespaces.
-The server's start probe refuses own-user mode where unprivileged user namespaces are off, naming the kernel setting, and never runs a peer's run unmasked.
-An own-user server swaps no binary of its own: it runs the operator's installed `lym`, installs an offered release through `lymrelease` under one machine-wide lock it shares with the listener's install, and restarts on the new `lym` once its runs drain.
+The own-user start probe is today's runner-namespace start with the subordinate ids, the home mask and the RAM root mount, beside today's other start probes, the Windows-drive and interop probes among them.
+When that start fails it refuses own-user mode, naming `kernel.unprivileged_userns_clone`, `kernel.apparmor_restrict_unprivileged_userns`,
+the operator's `/etc/subuid` and `/etc/subgid` entries, and `newuidmap` and `newgidmap` from the uidmap package as what to check, and it never runs a peer's run unmasked.
+Adding a subordinate range or the uidmap package is a root step; a machine that lacks either serves no peer in own-user mode until its operator takes that step.
+An own-user server swaps no binary of its own: it runs the operator's installed `lym`, installs an offered release through `lymrelease.Install`,
+under the machine-wide lock `lymdirs.ReleaseInstallLockName` that every hub's listener install already takes, and restarts on the new `lym` once its runs drain.
+Its Hello says it takes releases, so the listener sends it no bare binary;
+an Update frame that reaches it anyway is refused, with the down cause that it takes a new `lym` only as a signed release.
 
 Rationale: the operator ruled a farm user per serving machine, as on Septim, and that OSL46 can serve peers with no user added.
-The entry's likely answer, a tent, cannot confine on OSL46's kernel; the runner's mount namespace can.
 
 Bound: own-user mode confines the run, not the server, which is lym's own reviewed code; no peer logs in to an own-user machine, D5, so none can replace its server.
-A file outside the serving user's home that the system lets every user read stays readable to a run, as for a farm user's run today.
+A file outside the serving user's home that the system lets every user read stays readable to a run, as for a farm user's run today; no other file of the operator's does.
 
 ### D7 — Placement chooses among this machine and every connected peer, and a machine can keep a language off itself
 
 `auto` compares the expected finish on this machine and on every connected peer the hub names, with today's margin, and breaks a tie inside the margin by `gate.farm.peers` order.
 `farm-first` takes the first connected peer in that order with a free slot; `farm` waits for any connected listed peer.
-Placement weighs connected peers alone, so a peer that is down costs no dial wait; when a peer cannot take a run, the next connected peer is tried before this machine.
+Outside keep-off, placement weighs connected peers alone, so a peer that is down costs no dial wait; when a peer cannot take a run, the next connected peer is tried before this machine.
 `lym peer keep-off <row>|all` records in the D1 record the language rows whose gates never run on this machine; `all` covers every row.
 A hub whose `gate.scoper` names a kept-off row places every tier run that may leave the machine on its peers alone, with no fallback here,
-and a run no peer can take fails with a cause naming the way forward: connect a listed peer, or `lym peer keep-off --remove <row>`.
+Such a run waits for a free slot on a connected listed peer, and for a listed peer the listener still expects within its first-dial or redial grace (`FirstDialGrace` and `RedialGrace` in `internal/farmlisten`);
+it fails only when no listed peer is connected or expected, with a cause naming the way forward: connect a listed peer, or `lym peer keep-off --remove <row>`.
 A tier that `RunBar` in `internal/farmcore/placement.go` keeps off every farm, by its counter, its memory cap or `gate.tiers.<t>.farm: false`, still runs here.
 `beam.gate_host: local` wins over keep-off for its beam's runs, and a kept-off row never turns remote runs on: a hub with `gate.farm.enabled` off or no peers runs here.
 `lym peer list` names each hub and beam keep-off does not move.
@@ -155,15 +194,23 @@ Rationale: the operator asked a farm-only machine to keep a window showing which
 
 Every peer link carries releases with `farmwire`'s release frames of today, in both directions, so a deploy on Neve reaches each machine linked to it, directly or through a peer that holds it.
 A peer whose build differs from this machine's verified release takes no runs, as a farm of another build does today.
+On a farm-user machine a link reaches the farm user's server; the operator's own `lym` there takes releases over its own hubs' links, and with no such hub the operator installs it by hand.
 
 Rationale: the operator asked every linked machine to run the same lym, deployed from Neve over the links; the signed release, the receiver's install and the farm's side are built (2a08bab77, 13b212e45).
 
 ### D10 — Docs follow the change
 
-`docs/gate-farm.md` describes peers: approval on both sides, the offer, the hub keys, the serving side's limits, the runner-dials link, own-user mode, keep-off and the watch window.
+`docs/gate-farm.md` describes peers: approval on both sides, the offer, the hub keys, the serving side's limits, the forced-command logins and the peer setup script,
+the runner-dials link, own-user mode and its subordinate ids, keep-off and the watch window.
 `internal/heddleengine/glossary.md` gains the **peer** line and the new **farm** line of D1, and `internal/heddleengine/glossary-core.md` gains a one-clause **peer** line.
 
 Rationale: the operator and agents name these machines by the glossary.
+
+### Added after Discussion (arbiter, 2026-12-15): OSL46's user-namespace settings stay unchecked; the start probe decides
+
+Decision: D6 accepts the gap that OSL46 may serve no peer in own-user mode: the record asks for no measurement on OSL46 before the plan. The design does not rest on OSL46's settings. Own-user mode's start probe, D6, is the real runner-namespace start, so it meets kernel.unprivileged_userns_clone, kernel.apparmor_restrict_unprivileged_userns, a missing subordinate range and a missing newuidmap/newgidmap alike. It refuses own-user mode where any of them blocks the start, names each as what to check, and never runs a peer's run unmasked. Keep both Open risks lines on OSL46 (user namespaces; subordinate ranges and the uidmap package) as they stand. No reviewer re-raises the unchecked OSL46 settings as a finding, and the D6 acceptance criterion's probe-refusal rows are the proof.
+
+Rationale: The board entry's operator decision (2026-12-15) says OSL46 can serve peers with no user added, and makes it no condition that OSL46 does serve. No run agent can read OSL46's settings from Neve. A probe that refuses safely keeps every bound of D6 true whatever those settings are, so the only cost of the gap is that OSL46 may serve no peer until its operator changes them, which the Open risks lines already state. Ruling finding F14 (osl46-userns-settings-unchecked).
 
 ## Constraints
 
@@ -172,46 +219,53 @@ Rationale: the operator and agents name these machines by the glossary.
 - `PATTERN-lym-release` holds unchanged: a machine installs only a verified, newer release, probed first; D9 adds no channel.
 - `PATTERN-lym-files`: the D1 record, D4's policy file and D8's status record are named by `lymdirs`; keys for peers live in the credential dir.
 - `PATTERN-config-layers`: `gate.farm.peers` is a new key; `gate.farm.ssh` keeps its meaning, so no reinterpretation ships. The D1 record is a record set by verbs, as `slack-peers.json` is, not a config layer.
-- `PATTERN-cli-cobra`: `lym peer` is one cobra subtree under the root; `lym farm watch` joins the farm modes.
+- `PATTERN-cli-cobra`: `lym peer` is one cobra subtree under the root; `lym farm watch` and `lym farm entry` join the farm modes.
 - `PATTERN-agent-addressing`: D2's mail goes orch to orch over the Slack relay.
 - `PATTERN-refusal-way-forward`: every refusal D1 to D7 add names its way forward.
 
 ## Auto-mode assumptions
 
-- One farm user per serving machine, shared by its peers (D6).
+- One farm user per serving machine, shared by its peers, each peer's login held to a forced command naming it (D5, D6).
+- A hub on today's farm runs there again only after both machines approve each other, once (D3).
 - Hubs named to a server by origin repository; a peer's slot cap defaults to 1 (D4).
 - The own-user link is a forced-command stdio relay (D5).
 - Keep-off has no fallback here for a tier that may leave the machine (D7).
-- Own-user isolation is a mount namespace masking the serving user's home, not tenter (D6).
+- Own-user isolation is a subordinate id and a mount namespace masking the serving user's home, not tenter (D6).
 
 ## Open risks
 
 - D5 reads the operator's link ruling as covering the sender role, and makes an own-user runner that takes no inbound connection dial its senders over its own outbound SSH session.
   The ruling names the reverse forward of `gate.farm.transport: ssh`, which fits a sender; for the parent: does OSL46 serving over its own outbound session to each sender meet the ruling?
 - D6 rests on OSL46 allowing unprivileged user namespaces, which cannot be checked from Neve; the start probe refuses own-user mode where they are off, and OSL46 then serves no peer.
+- D6 also rests on OSL46 giving the operator subordinate id ranges and the uidmap package, which cannot be checked from Neve either; adding either is a root step.
 
 ## Acceptance criteria
 
 - D1, D3, D4: a tier1 test through `internal/testkit/farmkit` pins that a run reaches a server only when the hub's switch is on and lists the peer, the sender's record approves it and the server's policy accepts that peer for that hub;
   each missing approval, a revoke among them, keeps the run off the peer, a peer over its slot cap or with serving off takes no new lease while a running one finishes,
-  and a hub paired through `gate.farm.ssh` alone runs on that farm as before.
+  and a hub paired through `gate.farm.ssh` runs here until both machines approve each other, then on that farm, and here again after a revoke on either side.
 - D2: a tier0 test pins that an offer token round-trips into the approving machine's record and that a token trusting another release key is refused.
-- D5: a tier1 farmkit test pins that an own-user runner reaching the sender over the `lym peer link` relay takes and finishes a run, and that the relay refuses a hub that does not name that peer.
-- D6: a tier1 test pins that a run in own-user mode cannot read a file under the serving user's home, and that the start probe refuses own-user mode without unprivileged user namespaces.
+- D5: a tier1 farmkit test pins that an own-user runner reaching the sender over the `lym peer link` relay takes and finishes a run, that the relay refuses a hub that does not name that peer,
+  and that a revoke on the sender removes the relay's line from its `authorized_keys`; sshd's denial of a pty or a forward rests on D5's sshd(8) citation.
+- D6: a tier1 test pins that a run in own-user mode cannot read a file under the serving user's home, nor an operator's file of mode 0600 outside it,
+  and that the start probe refuses own-user mode without unprivileged user namespaces or without a subordinate range.
 - D7: tier0 table rows in `internal/farmcore/` pin placement: peer order on a tie, the next connected peer when the first cannot take a run, no local fallback for a kept-off row,
   a barred tier of a kept-off row running here, `beam.gate_host: local` winning, and a kept-off row with the switch off running here.
 - D8: a tier0 test pins that the status record renders as `lym farm watch` rows and as `gate-runs` rows labelled with the sending machine and hub.
 - D9: a tier1 test pins that a release offered over a peer link in the direction away from the deploying machine installs on the receiver.
-- D10: Review: `docs/gate-farm.md` describes approval on both sides, the offer, `gate.farm.peers`, the serving limits, the runner-dials link, own-user mode, keep-off and `lym farm watch`.
+- D10: Review: `docs/gate-farm.md` describes approval on both sides, the offer, `gate.farm.peers`, the serving limits, the forced-command logins and the peer setup script,
+  the runner-dials link, own-user mode and its subordinate ids, keep-off and `lym farm watch`.
 - D10: Review: `internal/heddleengine/glossary.md` holds the **peer** line and the new **farm** line, and `internal/heddleengine/glossary-core.md` a **peer** line.
 
 ## PATTERN changes
 
-- `PATTERN-gate-farm` — changes: Peer tier runs: only via `farmlisten` and `farmserve` over `farmwire`, both machines approving it for the hub; only the caller's tree, excludes, builds, toolchain, dependencies, settings travel; RAM, loopback-only, `/run` masked, no vsock; never root; serving user's home masked.
+- `PATTERN-gate-farm` — changes: Peer tier runs: only `farmlisten` to `farmserve` over `farmwire`, both machines approving the hub; only the caller's tree, excludes, builds, toolchain, deps, settings travel; RAM, loopback only, no `/run`, no vsock, no root; forced-command logins; home masked; own-user: subuids.
 
 ## Notes for the plan writer
 
 - The listener's one-farm rule is in `internal/farmlisten/`'s doc, its start and refusal facts in `internal/farmcore/listener.go`, placement in `internal/farmcore/placement.go` and the `auto` chooser in `internal/gateslot/chooser.go`.
 - The pairing that drops a hub from other farm machines is in `internal/gatecli/farmmachine.go`; the farm's Hello names its machine in `internal/farmwire/messages.go`.
-- `farm-pair-finds-machine-dest`, at Finalize, adds the SSH destination to the farm-machine record that D3's carry-over reads.
+- `farm-pair-finds-machine-dest`, at Finalize, adds the SSH destination to the farm-machine record, through which `gate.farm.ssh` reaches the farm machine (D3).
+- The farm setup script, rendered on the sender today with the farm-machine record's keys and packages, is in `internal/gatecli/farmssh.go` and `internal/gatecli/farmmachine.go`;
+  D5 moves its key lines to the serving machine's peer setup script.
 - The RAM root mount is in `internal/farmserve/ramroot.go`; the server's start probes in `internal/farmserve/probe.go`.
