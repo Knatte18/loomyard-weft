@@ -26,3 +26,9 @@ so a second hub on a paired machine pairs without `--ssh`, as the verb's help pr
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-7dcd6c -->
+- Ruled by arbiter on 2026-12-15, on finding F3, at round 1 at Code-Bouncer of run farm-pair-finds-machine-dest: Accept the gap; a name-derived destination for an older alias-paired record drops the alias's ssh settings, but the probe names the untrusted key and \`--ssh <alias>\` restores it, and the goal asks for the name fallback.
+<!-- /lym:ruling arbiter-r1-7dcd6c -->
