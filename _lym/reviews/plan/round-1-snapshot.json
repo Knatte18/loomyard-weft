@@ -1,0 +1,21 @@
+{
+  "fix_scope": "overlay",
+  "target_paths": [
+    "_lym/plan"
+  ],
+  "target_id": "922fcdf94c8fb7e640d2c57dfc7a6607bd73b594216140e8735a78392da4f8b6",
+  "added_decisions": [
+    {
+      "title": "Shorten two PATTERN entries to make room for PATTERN-hub-view",
+      "digest": "7a43f7e066b9c5d58109fd91e3bd8ea1670526c9e43d1c10376512cb38163d5e"
+    },
+    {
+      "title": "PATTERN-test-isolation names lymbin alone",
+      "digest": "482a430d75631879321b04306a0e5514a5879fde8a285ed1271b64521ac0c8ae"
+    },
+    {
+      "title": "internal/viewcli joins the run's packages",
+      "digest": "b0246ce419ef1edae71213884f3bf9c8ad4e2693c6d9f00a3c2420b43ede5aae"
+    }
+  ]
+}
