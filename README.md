@@ -33,7 +33,7 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | **Trial agents under tenter on the sandbox hub lyt before any real hub**<br>• Step-by-step trial of agents under tenter on lyt, way out first | [`area-trial-lyt`](design-area-trial-lyt.md) | darn · driver | Darn-Write | neve | `B [2]` | 8d<br>1m | shed, creel, slack, farm |
+| T3 | **Trial agents under tenter on the sandbox hub lyt before any real hub**<br>• Step-by-step trial of agents under tenter on lyt, way out first | [`area-trial-lyt`](design-area-trial-lyt.md) | darn · driver | Darn-Write | neve | `B [2]` | 8d<br>2m | shed, creel, slack, farm |
 
 ## [P0 Root: entries under no project](project-root.md) (7)
 
@@ -46,17 +46,17 @@ Owner `neve`
 | T1 | **Drop Parent-Align from arras and tapestry, with a guard pass on Weave**<br>• Parent-Align only moves Finalize conflicts earlier; its catches are guard breaches Weave never runs | [`arras-drop-parent-align`](design-arras-drop-parent-align.md) | darn · solid | Darn-Write | neve | `B [2]` | 1h<br>27m | loom, gate, landing |
 | T11 | **Tent: drop the Bolt git write grants once every records write goes through the broker** | [`tent-drop-bolt-git-grants`](design-tent-drop-bolt-git-grants.md) | darn · light | Darn-Write | neve | `B [2]` | 3h<br>3h | fabric |
 
+### Ready (1)
+
+| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T4 | **Ship two rules: a research note runs as a task, and every-hub rules go into shipped lym**<br>• A research note becomes a research or driver task, never done by hand; an operator rule for every hub goes into the shipped lym text | [`shipped-research-and-hub-rules`](design-shipped-research-and-hub-rules.md) | darn · speed |  | 1 |  | 0m<br>0m | heddle, board |
+
 ### Layer A (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Give TestReview_RealGitHub a fixture PR no lyt run owns**<br>• The test reads lym-test PR #2, whose branch belongs to a lyt run; cancelling that run closed the PR and failed the gate | [`prreview-fixture-own-branch`](design-prreview-fixture-own-branch.md) | darn · light | T1 |  |  | 22m<br>22m | gate, testkit |
-
-### Draft (1)
-
-| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | `draft` **Ship two rules: a research note runs as a task, and every-hub rules go into shipped lym**<br>• A research note becomes a research or driver task, never done by hand; an operator rule for every hub goes into the shipped lym text | [`shipped-research-and-hub-rules`](design-shipped-research-and-hub-rules.md) | darn · speed |  |  |  | 0m<br>0m | heddle, board |
+| T2 | **Give TestReview_RealGitHub a fixture PR no lyt run owns**<br>• The test reads lym-test PR #2, whose branch belongs to a lyt run; cancelling that run closed the PR and failed the gate | [`prreview-fixture-own-branch`](design-prreview-fixture-own-branch.md) | darn · light | T1 |  |  | 23m<br>22m | gate, testkit |
 
 ### Enhancements (2)
 
