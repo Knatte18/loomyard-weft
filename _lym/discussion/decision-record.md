@@ -99,6 +99,12 @@ Decision: PATTERN-test-only-code's overview line in PATTERN.md drops ' (`interna
 
 Rationale: The background file's Rule section names the test-support packages (internal/testkit with its kits, internal/gitkit and internal/hubforge), so the overview loses no rule; the cut frees 43 of the 167 bytes the headroom line needs.
 
+### Added after Discussion (arbiter, 2026-12-15): PATTERN-test-speed drops its pointer to the markers
+
+Decision: PATTERN-test-speed's overview line in PATTERN.md drops '; markers per the background' and becomes the text below; pattern/PATTERN-test-speed.md stays as it is. Third of the four cuts the PATTERN-file-length decision of this date names.
+
+Rationale: The clause only points at the background file, whose marker rules stand there unchanged and which the entry links anyway; the cut frees 28 bytes.
+
 ## Constraints
 
 - PATTERN-cwd-resolution, PATTERN-sole-parsers, PATTERN-owner-machine and PATTERN-github-auth bind D3 and D11 as those decisions say.
@@ -147,3 +153,4 @@ Rationale: The background file's Rule section names the test-support packages (i
 - `PATTERN-test-isolation` — changes: Testing package: hermetic git and `tmuxkit.Main`; shared support in one `internal/testkit/<kit>/`; a read-only or unreadable directory via `permkit.Chmod`; hub fixtures via `hubforge`; a farm server started only through `lymbin`. (test) — added after Discussion (parent, 2026-12-15)
 - `PATTERN-file-length` — changes: Writing a production Go file under `internal/` or `cmd/`: at most 1000 lines; a file the ratchet lists may only shrink. (test) — added after Discussion (arbiter, 2026-12-15)
 - `PATTERN-test-only-code` — changes: Writing a function only tests call: it lives in a `_test.go` file or a test-support package, never a production file; every other function is reachable from a `main` package. (test) — added after Discussion (arbiter, 2026-12-15)
+- `PATTERN-test-speed` — changes: Writing or running a test: via `lym gate test` by key; one `tiergate.Require` tier, lowest that fits; few broad tests, none redundant, a case's own only if it broke before or is critical; a package within the gate's time budget. (test) — added after Discussion (arbiter, 2026-12-15)
