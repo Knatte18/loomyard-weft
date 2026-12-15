@@ -1,110 +1,61 @@
-# Send tented board commits and records-store pulls through the broker
+# Tent: route Bolt board commits and records pulls through the broker
 
-A session confined by tenter already sent its own records commits to the host through the strand broker.
-It still wrote the records store's git itself in two other ways:
-- Bolt board commits, which reach the board's git from the board engine, loom, drift, config, hub events, batten, beam and more;
-- every fetch and pull of the board or of its own records, which writes refs and objects.
-
-This change moves both onto the host as three new operations of the broker's `git` request.
-The `bolt-git-*` write grants stay for now; they can only go once every records write reaches the host.
+A tented session holds no write grant on the records store's `objects`, `refs` or `logs`, except for the records commit the broker already served.
+Its other writes of that store's git failed there:
+the Bolt board commits that about 45 callers make through `fabricengine`,
+and every fetch or pull of the records store (`Bolt.Pull`, `PullThenCommitWritten`, `PullWeft`, and the replay and realign a rejected push runs).
+This change sends those writes to the host through the strand broker's `git` request.
 
 ## What changes
 
-- **New broker operations** (`internal/strandbroker`):
-  - `board-commit` takes a message and pathspecs relative to the hub's Bolt checkout, and nothing else.
-    It answers the commit it landed in `commit`, empty when the paths change nothing.
-  - `board-pull` takes no field. It answers in the new `skip` and `skipDetail` answer fields why the board was left where it was.
-  - `records-pull` takes no field. It fast-forwards the caller's own pair's records branch.
-
-  Any caller placed outside the prime may ask for them; the prime stays refused for every git request.
-  The rules match the records commit:
-  - HEAD must be on the branch;
-  - no merge, rebase, cherry-pick or revert may be unfinished;
-  - a board commit whose pathspecs reach a nested repository or gitlink is refused.
-
-  The Bolt checkout's branch is the one its HEAD names, and a detached or unborn HEAD is refused.
-  A pull that carries any field is malformed, and so is a board commit with allow-empty or with no message or pathspecs.
-- **Host side, board** (`internal/fabricengine/hostbolt.go`).
-  `ReadHostBoltFacts` reads HEAD, unfinished operations and embedded repositories of the Bolt checkout.
-  `RunHostBoltOperation` runs a board commit through `Bolt.CommitPathsHeld` and a board pull through `Bolt.Pull`, in the daemon's process.
-  The handler opens no `HostGit` for these two operations.
-- **Host side, records pull** (`runHostRecordsPull` in `internal/fabricengine/hostrecords.go`). It works like `git pull --ff-only`:
-  1. fetch the records store under its remote-refs lock;
-  2. read the branch's configured upstream;
-  3. refuse with nothing moved when there is no upstream or the branch is not an ancestor of its upstream;
-  4. move the branch by compare-and-swap;
-  5. move the index and worktree with a confined `read-tree -m -u`, which keeps uncommitted changes.
-
-  When the worktree move fails, it moves the branch back.
-- **Tent side** (`internal/fabricengine/tentrecords.go`, `bolt.go`, `recordsgit.go`).
-  `InstallTentRecordsCommitter` becomes `InstallTentHost`, which takes a `TentHost` of four routes:
-  records commit, records pull, board commit and board pull.
-  Inside a tent, these go to the host:
-  - for the hub's own Bolt checkout: `Bolt.Commit`, `Bolt.CommitWritten`, `Bolt.CommitPathsHeld`, `Bolt.Pull` and `Bolt.PullThenCommitWritten`;
-  - for the pair's own records worktree: `Fabric.PullWeft`.
-
-  Every other process and checkout works in process, as before.
-  `creelcli.TentHost` builds the routes from broker requests, and `cmd/lym/main.go` installs them.
-- `PATTERN-tent-git-writes` gains the sections "The board writes and the records pulls" and "The locks across the broker".
-  `PATTERN-strand-broker`, its `PATTERN.md` entry, `docs/overview.md` and the package docs name the new operations.
+- The broker's `git` request takes three more operations: `records-pull`, `board-commit` and `board-pull`.
+  `checkGitRequest` and `decideGit` in `internal/strandbroker` admit them for any caller outside the prime.
+  A pull takes no field beside its operation, and a board commit takes a message and pathspecs.
+  Each is refused while HEAD is off its branch or an operation is unfinished, and a commit whose pathspecs reach a nested repository or gitlink is refused.
+- `fabricengine` replaces `InstallTentRecordsCommitter` with `InstallTentHost`, which installs four routes:
+  `CommitRecords`, `PullRecords`, `CommitBoard` and `PullBoard`.
+  `creelcli.TentHost` supplies them, each sending the broker request of the same name.
+- Inside a tent, for the hub's own Bolt checkout, `Bolt.Commit`, `CommitWritten`, `CommitPathsHeld`, `PullThenCommitWritten`, `Pull` and `retryBoltPush` take the host route.
+  `Fabric.PullWeft` takes it for the session's own pair's records worktree.
+  Every other Bolt checkout and records worktree is written in process, as before.
+- `retryBoltPush` moves from `pushclassified.go` into the new `boltpushretry.go`.
+  In a tent it asks the host for the board pull in place of its own fetch, replay and realign, and pushes in process.
+- A board commit runs in `hostbolt.go` (`ReadHostBoltFacts`, `RunHostBoltOperation`).
+  The records pull runs in `runHostRecordsPull`: it fetches the store, moves the records branch to its upstream by compare-and-swap,
+  then moves the index and worktree with a two-tree read, and moves the branch back if that move fails.
+- `GitAnswer` and `HostGitResult` carry `Skip` and `SkipDetail`, so a board pull the host skipped reaches the tented verb.
+- `refuseEmbedded` now words the refusal for a records commit and a board commit alike.
 
 ## Design decisions
 
-- **Board operations run in the daemon's process, not under the host git policy.**
-  The Bolt checkout is the records store's main checkout, and `openHostGitAt` refuses a main checkout,
-  since the policy's admin-dir grant would then cover the whole common dir.
-  Host-side lym verbs, the dobby's pull and the pusher among them, already run Bolt's git unconfined over the same tent-writable worktree.
-  The tent cannot write Bolt's git config or hooks.
-- **Records pull runs confined.**
-  The records worktree is a linked worktree, so the move of its index and worktree runs under the host git policy, as a records commit's does.
-  Only the fetch and the ref move run as host plumbing.
-- **Locking.** The host takes no lock the asking verb may hold across its request, and a verb asks for a lock-taking operation holding none of that lock:
-  - a board commit takes no board write lock, because `CommitWritten`, `PullThenCommitWritten` and `CommitPathsHeld`'s callers hold it;
-  - a records pull takes only the store's remote-refs lock, for its fetch, and in-process callers of `PullWeft` cannot hold that lock either;
-  - a board pull takes the push lock and board write lock itself, and `Bolt.Pull` takes neither before it asks.
-
-  Inside a tent, `PullThenCommitWritten` asks for the pull first and only then takes the board write lock for its writes.
-  So inside a tent a write can follow a commit another writer landed after the pull.
-  In process the lock is held from the replay through every write.
-- **What a routed pull reports.** A board pull's replay losses and moved refs are logged on the host, not recorded in the caller's `Mutations`.
-  The caller gets the skip and its detail.
-- **`Bolt.Commit` inside a tent** sends every uncommitted file as a board commit.
-  It seeds no excludes, because the tent cannot write the store's `info/exclude`.
-- **Left out.**
-  - The records side of `Fabric.Pull`, the pair pull rule with its anchor, dirty and conflict stops.
-    That flow also fetches the code store, which a tent cannot write anyway.
-  - `Bolt.Push` and records pushes.
-  - Commits a tented verb makes in another pair's records worktree.
-  - Dropping the `bolt-git-*` grants and their probes in the tent check.
-
-## Tests
-
-- `TestDecide` (`internal/strandbroker/decide_test.go`) adds these rows:
-  - records pull: served on the own records branch; refused off it; refused with a message;
-  - board commit: served; refused when it reaches an embedded repository; refused during a merge; refused with no pathspec; refused with allow-empty;
-  - board pull: served; refused with no Bolt branch; refused with pathspecs.
-- `TestClient_SpeaksTheBrokerVerbs` checks that `skip` and `skipDetail` travel.
-- `TestHostGitRequest_ActsOnTheOwnBranchFromItsFacts` (real tenter and host git policy) adds these subtests:
-  - a records pull fast-forwards the records branch to a pushed upstream and keeps an untracked file;
-  - a board commit's facts name the Bolt branch, and the commit takes its path alone and leaves another untracked file;
-  - the tented-routes subtest now installs a `TentHost` whose routes record what they are sent.
-    It checks that `PullWeft`, `CommitPathsHeld` and `Bolt.Pull` of the own pair and hub reach their routes.
-    It also checks that another pair's records commit stays in process.
-
-No test was run while this description was written.
+- The Bolt checkout is the records store's main checkout, where no confined host git opens.
+  The board commit and board pull therefore run in the host process through `Bolt`'s own verbs, as every host verb that writes the board does.
+  The broker reads their facts without a host git, so `gitFacts` returns a nil `HostGit` for them and `Serve` guards its `Close`.
+- Locks cannot cross the broker, so the rule is: the host takes no lock the asking verb may hold across its request,
+  and a verb asks for a host operation that takes a lock while it holds none of that lock.
+  Records commit, records pull and board commit take no write lock; the verb that asks holds it.
+  A board pull takes the push lock and the board write lock itself, so `Bolt.Pull` asks holding neither.
+- `PullThenCommitWritten` asks for the pull first, then takes the board write lock and holds it across its writes.
+  A write can therefore follow a commit that another writer landed after the pull.
+  The pull also records nothing of what it moved in the process's `Mutations`, which the host holds.
+- A board commit through `Bolt.Commit` stages every uncommitted file as explicit pathspecs and seeds no git excludes.
+- `runBoardPull` compares the board's HEAD before and after the pull, because a host pull leaves `env.rec` unchanged.
+- The rules and their tests are written up in `pattern/PATTERN-tent-git-writes.md` (new sections "The board writes and the records pulls" and "The locks across the broker") and `pattern/PATTERN-strand-broker.md`.
 
 ## To check by hand
 
-- The tmux-tier smoke `TestSmokeTentedGitReachesTheHostThroughTheShim` does not cover the new operations.
-  No test drives a board commit or pull through a real daemon.
-- The records pull subtest assumes the broad hub's records branch tracks `origin`, which `addBroadPair`'s push sets up.
-  It fails fast with a named precondition if not.
+Nothing here ran end to end against a real tent; the unit tests cover the broker's decisions and `RunHostGitOperation` on the records pull's facts.
+
+- `retryBoltPush` in `internal/fabricengine/boltpushretry.go`: in a tent the replay and realign run on the host, and a pull the host skips defers the push.
+  Check that this keeps the in-process retry's behaviour for a conflict and for a second rejection.
+- `runBoardPull` in `internal/fabricengine/hubpull.go`: a pull the host skips reads as no move, and an unreadable HEAD reads as no move too.
+  Check that a hub-side pull never reports a skipped board as up to date.
+- `runHostRecordsPull` in `internal/fabricengine/hostrecords.go`: the unit tests cover a fast-forward that keeps uncommitted files,
+  a branch ahead of its upstream, and the refusal of a move that would overwrite an uncommitted change.
+  The refusals of a branch with no upstream and of a diverged branch, and the undo of the branch move after a failed worktree move, are not covered.
+  Run each by hand in a tent.
 
 ## Merge danger
 
 **Door:** two-way
-**Blast radius:** board
-
-A tented session running this lym against a creel daemon started by an older lym gets every board commit and pull refused as an unknown git operation.
-Its board writes then fail until the daemon is restarted on the new binary.
-A revert restores the in-process writes, since the grants are unchanged.
+**Blast radius:** tent
