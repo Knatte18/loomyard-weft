@@ -1,6 +1,6 @@
 # loom insert-card and remove-card edits are refused by validate-plan
 
-`insert-card-validate-plan-clash` · Task · bug, loom, parsers · draft
+`insert-card-validate-plan-clash` · Task · bug, loom, parsers
 
 Depends on: [`card-gate-names-deleted-package`](design-card-gate-names-deleted-package.md)
 
