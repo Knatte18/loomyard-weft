@@ -7812,3 +7812,4 @@
 {"time":"2026-12-15T17:53:55.691215383Z","id":"5fdc8acb8c8fa2fe","machine":"neve","actor":"ly:orch","handle":"T12","slug":"card-gate-names-deleted-package","kind":"board-write","what":"removed T12 card-gate-names-deleted-package","why":""}
 {"time":"2026-12-15T17:54:36.838302202Z","id":"4fc96bc2820f611d","machine":"neve","actor":"arbiter","slug":"peer-link-core","kind":"settle","what":"driver spawn at blocked of Weave: arbiter spawned, to attempt-1","why":""}
 {"time":"2026-12-15T17:54:37.03025918Z","id":"05e6c03db04feedb","machine":"neve","actor":"parent","slug":"peer-link-core","kind":"settle","what":"driver hand-back at blocked of Weave: the arbiter handed the stop on","why":""}
+{"time":"2026-12-15T17:54:38.234556085Z","id":"6a4ed098e05514ba","machine":"neve","actor":"ly:AUTONOMY","slug":"peer-link-core","kind":"settle","what":"mailed ly:orch the run-post item with its orch instruction","why":"the orch verdict of the item's row","class":"lym-settle"}
