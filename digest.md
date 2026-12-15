@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T10:57:07Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T10:58:16Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## tent-drop-bolt-git-grants
 
+- 12-15 10:58 settle by ly:AUTONOMY: batched the held-turn notice #8320 of ly:tent-drop-bolt-git-grants:darn, because its last question was answered at 2026-12-15T10:57:04Z and it has posted nothing since
 - 12-15 10:57 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8310 to ly:tent-drop-bolt-git-grants:darn, because the orch answered the forward of the question
 - 12-15 10:57 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-15 10:56 settle by ly:orch: decision add: tenter's copy of the agent policy changes in tenter, then go.mod bumps, because tenter's repository belongs to its own hub; the parity test is right to fail until both copies match.
