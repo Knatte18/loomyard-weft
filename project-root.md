@@ -14,14 +14,14 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Let lym gate farm pair find the paired farm machine without --ssh**<br>• pair without --ssh refuses although this machine has a paired farm record | [`farm-pair-finds-machine-dest`](design-farm-pair-finds-machine-dest.md) | darn · light | Code-Bouncer | neve | `B [2]` | 4m<br>4m | farm |
+| T2 | **Let lym gate farm pair find the paired farm machine without --ssh**<br>• pair without --ssh refuses although this machine has a paired farm record | [`farm-pair-finds-machine-dest`](design-farm-pair-finds-machine-dest.md) | darn · light | Code-Burler-Review | neve | `B [2]` | 5m<br>5m | farm |
 | T11 | **Tent: drop the Bolt git write grants once every records write goes through the broker** | [`tent-drop-bolt-git-grants`](design-tent-drop-bolt-git-grants.md) | darn · light | Darn-Write | neve | `B [2]` | 7h<br>7h | fabric |
 
 ## Layer A (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Keep the real Claude login outside tented sessions**<br>• Adopt tenter login injection: stand-in credentials in the session, real login read by the route | [`tent-login-outside-session`](design-tent-login-outside-session.md) | darn · solid | T11 |  |  | 1h<br>55m | fabric |
+| T1 | **Keep the real Claude login outside tented sessions**<br>• Adopt tenter login injection: stand-in credentials in the session, real login read by the route | [`tent-login-outside-session`](design-tent-login-outside-session.md) | darn · solid | T11 |  |  | 1h<br>56m | fabric |
 
 ## Enhancements (2)
 
