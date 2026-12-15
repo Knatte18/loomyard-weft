@@ -1,7 +1,19 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T16:09:14Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T16:09:30Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## orch-reserve-by-time-left
+
+- 12-15 16:09 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter ruling on F1 (carries F4, LOW decision): keep the count of every orch on the account, all hubs included; every orch on it draws on the same seven-day window, and orchReserveLimit returns max(orch_reserve, 100 - need), so the limit never falls under the key. The ruling leaves no fixer work; round 2 is at the hard cap with no open BLOCKING finding and no red gate, and prior F1, F2, F3 and F5 are resolved.
+- 12-15 16:07 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-15 16:07 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-15 16:07 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-15 16:07 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F4: keep the count of every orch on the account, since every orch on it draws on the same seven-day window and the limit never falls under claude.pacing.orch_reserve. The ruling leaves no fixer work; the round continues because the judge's verdict is CONTINUE on F1 and the fixer's round-1 fixes of F1, F2, F3 and F5 await round 2's review.
+- 12-15 15:47 run-start by ly:DOBBY: started the run's first pass
+- 12-15 15:47 board-write by ly:orch: changed T4 orch-reserve-by-time-left: released, status draft → none
+- 12-15 15:46 board-write by ly:triage: changed T4 orch-reserve-by-time-left: handle E2 → T4, kind note → task, labels, profile none → light, recipe none → darn, status none → draft, because E2 orch-reserve-by-time-left: single-note group in claudeengine pacing, made a draft darn task by the triage create-write rule.
+- 12-15 15:46 board-write by ly:orch: created E2 orch-reserve-by-time-left (note)
 
 ## area-trial-lyt
 
@@ -54,17 +66,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 11:07 board-write by ly:orch: changed T3 area-trial-lyt: handle R2 → T3, kind note → task, status none → draft
 - 12-15 11:07 board-write by ly:orch: changed R2 area-trial-lyt: body
 - 12-15 10:52 board-write by ly:orch: changed R2 area-trial-lyt: body
-
-## orch-reserve-by-time-left
-
-- 12-15 16:07 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-15 16:07 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-15 16:07 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-15 16:07 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F4: keep the count of every orch on the account, since every orch on it draws on the same seven-day window and the limit never falls under claude.pacing.orch_reserve. The ruling leaves no fixer work; the round continues because the judge's verdict is CONTINUE on F1 and the fixer's round-1 fixes of F1, F2, F3 and F5 await round 2's review.
-- 12-15 15:47 run-start by ly:DOBBY: started the run's first pass
-- 12-15 15:47 board-write by ly:orch: changed T4 orch-reserve-by-time-left: released, status draft → none
-- 12-15 15:46 board-write by ly:triage: changed T4 orch-reserve-by-time-left: handle E2 → T4, kind note → task, labels, profile none → light, recipe none → darn, status none → draft, because E2 orch-reserve-by-time-left: single-note group in claudeengine pacing, made a draft darn task by the triage create-write rule.
-- 12-15 15:46 board-write by ly:orch: created E2 orch-reserve-by-time-left (note)
 
 ## T8 peer-ssh-entry-link
 
