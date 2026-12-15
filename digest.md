@@ -1,7 +1,18 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T14:48:07Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T15:02:42Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## lym-peer-mesh
+
+- 12-15 15:02 settle by arbiter: decision add: OSL46's user-namespace settings stay unchecked; the start probe decides, because The board entry's operator decision (2026-12-15) says OSL46 can serve peers with no user added, and makes it no condition that OSL46 does serve. No run agent can read OSL46's settings from Neve. A probe that refuses safely keeps every bound of D6 true whatever those settings are, so the only cost of the gap is that OSL46 may serve no peer until its operator changes them, which the Open risks lines already state. Ruling finding F14 (osl46-userns-settings-unchecked).
+- 12-15 14:33 run-start by ly:DOBBY: started the run's first pass
+- 12-15 14:33 board-write by ly:orch: changed T4 lym-peer-mesh: released, status draft → none
+- 12-15 14:33 board-write by ly:orch: changed T4 lym-peer-mesh: recipe none → motif
+- 12-15 14:33 board-write by ly:orch: changed T4 lym-peer-mesh: handle F4 → T4, kind note → task, status none → draft
+- 12-15 14:12 board-write by ly:orch: changed F4 lym-peer-mesh: body
+- 12-15 14:04 board-write by ly:orch: changed F4 lym-peer-mesh: body
+- 12-14 15:33 board-write by ly:orch: changed F4 lym-peer-mesh: body
 
 ## T5 darn-live-session-read-dead
 
@@ -27,16 +38,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 14:23 board-write by ly:orch: changed T2 farm-pair-finds-machine-dest: released, status draft → none
 - 12-15 14:22 board-write by ly:triage: changed T2 farm-pair-finds-machine-dest: handle B1 → T2, kind note → task, profile none → light, recipe none → darn, status none → draft, because B1 farm-pair-finds-machine-dest: group of one note, made a draft darn task by the create-write rule.
 - 12-15 14:22 board-write by ly:orch: created B1 farm-pair-finds-machine-dest (note)
-
-## lym-peer-mesh
-
-- 12-15 14:33 run-start by ly:DOBBY: started the run's first pass
-- 12-15 14:33 board-write by ly:orch: changed T4 lym-peer-mesh: released, status draft → none
-- 12-15 14:33 board-write by ly:orch: changed T4 lym-peer-mesh: recipe none → motif
-- 12-15 14:33 board-write by ly:orch: changed T4 lym-peer-mesh: handle F4 → T4, kind note → task, status none → draft
-- 12-15 14:12 board-write by ly:orch: changed F4 lym-peer-mesh: body
-- 12-15 14:04 board-write by ly:orch: changed F4 lym-peer-mesh: body
-- 12-14 15:33 board-write by ly:orch: changed F4 lym-peer-mesh: body
 
 ## area-trial-lyt
 
@@ -576,11 +577,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## kwinplace-untiled-window-covers
 
 - 12-14 15:45 landing by ly:DOBBY: kwinplace-untiled-window-covers: landed as 0a6c3f1b0472
-- 12-14 15:00 run-start by ly:DOBBY: started the run's first pass
-- 12-14 14:54 board-write by ly:orch: changed T6 kwinplace-untiled-window-covers: released, status draft → none
-- 12-14 14:54 board-write by ly:orch: changed T6 kwinplace-untiled-window-covers: depends_on
-- 12-14 14:53 board-write by ly:triage: changed T6 kwinplace-untiled-window-covers: handle B1 → T6, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage: note B1 is a group of one, so it becomes its own draft darn task with profile light
-- 12-14 14:53 board-write by ly:orch: created B1 kwinplace-untiled-window-covers (note)
 
 ## user-note-only-when-actionable
 
@@ -592,7 +588,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## review-misses-later-ruling
 
 - 12-14 15:44 landing by ly:DOBBY: review-misses-later-ruling: landed as 59fcc9cf1fd9
-- 12-14 14:51 run-start by ly:DOBBY: started the run's first pass
 
 ## hub-view-frame
 
@@ -604,7 +599,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 15:08 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-14 15:08 settle by ly:orch: resume
 - 12-14 15:04 knock-off by ly:DOBBY: knock-off followup-slug-over-limit Finalize/20261214T144335.816651695Z-1: blocked at Finalize with settle: orch for 20 minutes; nothing settled it since its chase fell due at 2026-12-14T14:53:57Z; way forward: reply here with how to settle it
-- 12-14 14:53 settle by ly:AUTONOMY: mailed ly:orch the chase item with its orch instruction, because the orch verdict of the item's row
 
 ## scoping-whole-tree-tier2
 
@@ -623,19 +617,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 15:08 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-14 15:08 settle by ly:orch: resume
 - 12-14 15:04 knock-off by ly:DOBBY: knock-off farm-tier1-cmd-lym-oom Finalize/20261214T144341.273941974Z-3: blocked at Finalize with settle: orch for 20 minutes; nothing settled it since its chase fell due at 2026-12-14T14:53:57Z; way forward: reply here with how to settle it
-- 12-14 14:53 settle by ly:AUTONOMY: mailed ly:orch the chase item with its orch instruction, because the orch verdict of the item's row
-
-## creel-smoke-load-timeouts
-
-- 12-14 15:01 landing by ly:DOBBY: creel-smoke-load-timeouts: landed as 2505cf4c6260
-
-## kwinplace-log-placed-outcome
-
-- 12-14 15:00 landing by ly:DOBBY: kwinplace-log-placed-outcome: landed as 5d81da852b78
-
-## dependency-await-board-lock
-
-- 12-14 14:52 landing by ly:DOBBY: dependency-await-board-lock: landed as 9551180618a5
 
 ## Events with no entry
 
@@ -717,9 +698,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 15:43 board-write by operator: removed T15 followup-slug-over-limit; removed T6 kwinplace-untiled-window-covers; removed T4 user-note-only-when-actionable
 - 12-14 15:33 board-write by operator: changed T8 rust-gate-scope-narrowing: depends_on; changed T3 hub-view-now: depends_on; removed U2 hostgit-policy-approve; removed T16 scoping-whole-tree-tier2; removed T17 review-misses-later-ruling; removed T2 hub-view-frame
 - 12-14 15:14 board-write by operator: changed T19 cmd-lym-tier1-memory: depends_on; removed T13 farm-tier1-cmd-lym-oom
-- 12-14 15:00 board-write by operator: changed T6 kwinplace-untiled-window-covers: depends_on; removed T20 creel-smoke-load-timeouts; removed T4 kwinplace-log-placed-outcome
-- 12-14 14:54 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
-- 12-14 14:54 settle by ly:triage: the triage agent settled its line: tasks made: `kwinplace-untiled-window-covers` (`kwinplace-untiled-window-covers`); notes skipped: none; notes waiting: none; notes gone: none, because Note B1 `kwinplace-untiled-window-covers` is a group of one with a decided design in `internal/kwinplace`, so I made it a draft darn task (now T6) with profile `light`, with no `depends_on` and not released.
-- 12-14 14:54 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
-- 12-14 14:52 board-write by operator: changed T17 review-misses-later-ruling: depends_on; removed T14 dependency-await-board-lock
 
