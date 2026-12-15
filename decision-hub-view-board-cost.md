@@ -75,6 +75,12 @@ Decision: The run may add the package internal/hubboard as the home of a hub's b
 
 Rationale: boardcli imports viewcli for lym board open, so the wiring both need cannot live in either without an import cycle; a small shared package is the narrowest home.
 
+### Added after Discussion (parent, 2026-12-15): Card 6's gate drops the package it deletes
+
+Decision: Card 6's verify failure './internal/boardserve: directory not found' is the card's own removal of that package and is no fault: drop ./internal/boardserve from the card's gate package list, or take the plan-level verify as the card's proof. Every other tier of the card's gate passed (report 06-retire-board-server-a1, head af739aa1b).
+
+Rationale: No source change can clear a test call on a package the card is meant to delete; the remaining packages' tiers, vet and guard passed.
+
 ## Constraints
 
 - PATTERN-cwd-resolution, PATTERN-sole-parsers, PATTERN-owner-machine and PATTERN-github-auth bind D3 and D11 as those decisions say.
@@ -102,6 +108,14 @@ Rationale: boardcli imports viewcli for lym board open, so the wiring both need 
 - D1, D4, D6's 24-hour window, D7, D8's farm switch on `gate.farm.enabled`, D9, D12 and the five-second refresh of D4 are self-picked; the support log's question ledger gives each reason.
 
 ## Open risks
+
+<!-- lym:carry-over Plan-Review -->
+- Plan-Review, round 1: converged; each finding below was fixed or disputed by the round's fixer, and no fresh reviewer has seen the result; the fixer report says which.
+  Review: _lym/reviews/plan/round-1-review.md; fixer report: _lym/reviews/plan/round-1-fixer-report.md.
+  - card2-delete-create-vs-move (class consistency, severity MEDIUM, open in rounds 1)
+  - hubboard-package-unlicensed (class decision, severity MEDIUM, open in rounds 1)
+  - serveopen-header-names-removed-verb (class consistency, severity MEDIUM, open in rounds 1)
+<!-- /lym:carry-over Plan-Review -->
 
 ## Acceptance criteria
 
