@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T17:27:39Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T17:27:41Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E4 loomyard-tenter-grants-lyt
+
+- 12-15 17:27 board-write by ly:orch: changed E4 loomyard-tenter-grants-lyt: depends_on
 
 ## F2 area-trial-lyt-decisions
 
