@@ -71,7 +71,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T11 | **lint-pattern headroom check fails a parent merge that gate test passes** | [`lint-pattern-headroom-merge-base`](design-lint-pattern-headroom-merge-base.md) | darn · light | Code-Bouncer | neve | `A [1]` | 13m<br>12m | pattern, gate, landing, loom |
+| T11 | **lint-pattern headroom check fails a parent merge that gate test passes** | [`lint-pattern-headroom-merge-base`](design-lint-pattern-headroom-merge-base.md) | darn · light | Code-Burler-Review | neve | `A [1]` | 13m<br>12m | pattern, gate, landing, loom |
 | T13 | **loom insert-card and remove-card edits are refused by validate-plan** | [`insert-card-validate-plan-clash`](design-insert-card-validate-plan-clash.md) | darn · light | Code-Burler-Review | neve | `A [1]` | 13m<br>7m | loom, parsers |
 
 ### Layer C (1)
