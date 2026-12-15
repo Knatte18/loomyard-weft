@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T16:29:09Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T16:30:19Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## tent-login-replaced-death-retire
+
+- 12-15 16:30 run-start by ly:DOBBY: started the run's first pass
+- 12-15 15:52 board-write by ly:orch: changed T11 tent-login-replaced-death-retire: depends_on
+- 12-15 15:52 board-write by ly:orch: changed T11 tent-login-replaced-death-retire: released, status draft → none
+- 12-15 15:52 board-write by ly:orch: changed T11 tent-login-replaced-death-retire: depends_on
+- 12-15 15:52 board-write by ly:triage: changed T11 tent-login-replaced-death-retire: handle E2 → T11, kind note → task, labels, profile none → light, recipe none → darn, status none → draft, because Triage of E2: group of one note, enhancement removing dead paths in shuttle, claude engine and shed adapters, so a draft darn task with profile light.
 
 ## orch-watcher-stale-thresholds
 
@@ -96,13 +104,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-15 15:52 board-write by ly:orch: changed T8 peer-ssh-entry-link: profile light → solid
 - 12-15 15:51 board-write by ly:orch: changed T8 peer-ssh-entry-link: profile solid → light
-
-## T11 tent-login-replaced-death-retire
-
-- 12-15 15:52 board-write by ly:orch: changed T11 tent-login-replaced-death-retire: depends_on
-- 12-15 15:52 board-write by ly:orch: changed T11 tent-login-replaced-death-retire: released, status draft → none
-- 12-15 15:52 board-write by ly:orch: changed T11 tent-login-replaced-death-retire: depends_on
-- 12-15 15:52 board-write by ly:triage: changed T11 tent-login-replaced-death-retire: handle E2 → T11, kind note → task, labels, profile none → light, recipe none → darn, status none → draft, because Triage of E2: group of one note, enhancement removing dead paths in shuttle, claude engine and shed adapters, so a draft darn task with profile light.
 
 ## tenter-pin-v080-tag
 
@@ -618,15 +619,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 16:53 landing by ly:DOBBY: rust-gate-plan-glyphs: landed as 0a5fbb8bc669
 - 12-14 16:52 board-write by operator: removed T1 rust-gate-plan-glyphs
 - 12-14 16:44 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-14 16:29 settle by ly:orch: decision add: Formatters leave testdata fixtures alone, because The Darn-Write gate failed because Neve has no rustfmt on PATH and the format step tried to format the run's Rust fixtures. A fixture's bytes are what a test reads, the reason Go files under testdata are already skipped, and that reason holds for every language.
 
 ## hub-view-now
 
 - 12-14 16:45 landing by ly:DOBBY: hub-view-now: landed as a8402fdcde78
-- 12-14 16:30 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-14 16:30 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-14 16:30 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
-- 12-14 16:29 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter ruling F6 at the hard cap: keep the split A5 coverage already ruled (arbiter-r1-802cd0) — landingshed TestReadPullRequestFacts over records pullrequest.WriteRecord writes, plus hubview TestInboxPanel rendering the A5 item, meet D11's A5 criterion; PATTERN-github-auth bars a pull-request record writer serving viewcli, and the end-to-end test stays with board note hub-view-now-followup-802cd0. The ruling leaves no fixer work. F15, the round's only BLOCKING finding, is closed by the verifier at ae732320b and the live gate is not red.
 
 ## lym-farm-serve
 
@@ -638,7 +634,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 16:30 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-14 16:30 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-14 16:30 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-14 16:30 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling F2: accept the gap that a dev hub's lym reaches the farm dynamically linked; the farm's update probe refuses a build it cannot run, naming the cause, and keeps its own, production lym stays static, and the change description records this. The round's other findings F1, F3-F7 are fixed by the round's fixer, no BLOCKING finding is open and the live gate is green.
 
 ## Events with no entry
 
