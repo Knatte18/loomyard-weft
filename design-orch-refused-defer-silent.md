@@ -1,6 +1,6 @@
 # A defer reply to a hard orch cycle is dropped without telling the orch
 
-`orch-refused-defer-silent` · Task · bug · running · Drift-Await
+`orch-refused-defer-silent` · Task · bug · running · Drift-Expect
 
 Depends on: [`orch-watcher-stale-thresholds`](design-orch-watcher-stale-thresholds.md)
 
