@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T16:50:26Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T16:55:46Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## root-beam-no-console-window
@@ -630,11 +630,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-14 17:03 landing by ly:DOBBY: hub-view-now-followup-802cd0: landed as 28dabdb571c5
 
-## rust-gate-plan-glyphs
-
-- 12-14 16:53 landing by ly:DOBBY: rust-gate-plan-glyphs: landed as 0a5fbb8bc669
-- 12-14 16:52 board-write by operator: removed T1 rust-gate-plan-glyphs
-
 ## Events with no entry
 
 - 12-15 16:50 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
@@ -715,5 +710,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 19:35 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 - 12-14 17:46 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-14 17:03 board-write by operator: changed T6 viewcli-halt-seed-config-set: depends_on; removed T4 hub-view-now-followup-802cd0
-- 12-14 16:55 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 
