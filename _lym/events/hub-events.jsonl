@@ -7625,3 +7625,4 @@
 {"time":"2026-12-15T15:36:36.745364907Z","id":"5aa7cfac017b2b62","machine":"neve","actor":"ly:AUTONOMY","slug":"area-trial-lyt","kind":"settle","what":"mailed ly:orch the run-post item with its orch instruction","why":"the orch verdict of the item's row","class":"lym-settle"}
 {"time":"2026-12-15T15:36:41.146720225Z","id":"cbadd6f612ba9332","machine":"neve","actor":"operator","handle":"T4","slug":"lym-peer-mesh","kind":"board-write","what":"removed T4 lym-peer-mesh","why":""}
 {"time":"2026-12-15T15:36:42.438181644Z","id":"bf727fdcd5baacf3","machine":"neve","actor":"ly:DOBBY","slug":"lym-peer-mesh","kind":"landing","what":"lym-peer-mesh: landed, commit unknown","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
+{"time":"2026-12-15T15:36:48.017352906Z","id":"68f420a53a0c5396","machine":"neve","actor":"tackler","slug":"tenter-pin-v080-tag","kind":"settle","what":"driver spawn at failed of Seed-Child: tackler spawned, to attempt-1","why":""}

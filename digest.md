@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T15:36:42Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T15:36:48Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## tenter-pin-v080-tag
+
+- 12-15 15:36 settle by tackler: driver spawn at failed of Seed-Child: tackler spawned, to attempt-1
+- 12-15 15:35 board-write by ly:orch: removed T6 tenter-pin-v080-tag
+- 12-15 15:35 run-start by ly:DOBBY: started the run's first pass
+- 12-15 15:35 board-write by ly:orch: changed T6 tenter-pin-v080-tag: released, status draft → none
+- 12-15 15:35 board-write by ly:orch: changed T6 tenter-pin-v080-tag: handle E2 → T6, kind note → task, status none → draft
+- 12-15 15:35 board-write by ly:orch: changed E2 tenter-pin-v080-tag: body, profile none → speed
+- 12-15 15:07 board-write by ly:orch: created E2 tenter-pin-v080-tag (note)
 
 ## lym-peer-mesh
 
@@ -80,15 +90,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## peer-link-core
 
 - 12-15 15:36 run-start by ly:DOBBY: started the run's first pass
-
-## T6 tenter-pin-v080-tag
-
-- 12-15 15:35 board-write by ly:orch: removed T6 tenter-pin-v080-tag
-- 12-15 15:35 run-start by ly:DOBBY: started the run's first pass
-- 12-15 15:35 board-write by ly:orch: changed T6 tenter-pin-v080-tag: released, status draft → none
-- 12-15 15:35 board-write by ly:orch: changed T6 tenter-pin-v080-tag: handle E2 → T6, kind note → task, status none → draft
-- 12-15 15:35 board-write by ly:orch: changed E2 tenter-pin-v080-tag: body, profile none → speed
-- 12-15 15:07 board-write by ly:orch: created E2 tenter-pin-v080-tag (note)
 
 ## tent-drop-bolt-git-grants
 
