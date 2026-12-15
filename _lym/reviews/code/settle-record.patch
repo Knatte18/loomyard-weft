@@ -1,0 +1,478 @@
+diff --git a/internal/boardengine/board.go b/internal/boardengine/board.go
+index f6d7e6c88..11b325b09 100644
+--- a/internal/boardengine/board.go
++++ b/internal/boardengine/board.go
+@@ -8,6 +8,7 @@ import (
+ 	"fmt"
+ 	"os"
+ 	"path/filepath"
++	"slices"
+ 	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+@@ -19,8 +20,8 @@ import (
+ )
+ 
+ // Board is the high-level facade over a board directory.
+-// Every mutating method acquires an exclusive file lock, mutates the store, and renders output files;
+-// the remote backup (commit + push) is left to the board's background pusher.
++// Every mutating method acquires an exclusive file lock, mutates the store, renders output files and commits them;
++// the push is left to the board's background pusher.
+ type Board struct {
+ 	boardPath string
+ 	out       Outputs
+@@ -140,6 +141,8 @@ func (b *Board) boardCriticalSection(fn func(store *Store) (any, error), afterSa
+ // It saves board.json and runs afterSave when non-nil.
+ // It then moves or removes the decision record files of the entries the write renamed or removed,
+ // and it renders the outputs.
++// It commits, still under the lock, every file of the board that holds an uncommitted change,
++// so the checkout never holds a render that a later pull of the board trips on.
+ // A write that changed an entry appends one event to the hub's event record, with the board's why, and commits it;
+ // it then starts the board's background pusher.
+ // A fn returning a RenameResult has its dates and run lock judged against the loaded entries with that rename applied.
+@@ -326,6 +329,10 @@ func (b *Board) boardCriticalSectionRollingBack(fn func(store *Store) (any, erro
+ 		renderWarning = fmt.Sprintf("%s (cause: %v)", renderFailedWarning, err)
+ 	}
+ 
++	if !b.skipGit {
++		b.commitBoardFiles()
++	}
++
+ 	if !b.noEvent {
+ 		if draft, changed := b.boardWriteDraft(loaded, store.Tasks(), result, renamedFrom, renamedTo); changed {
+ 			// The pusher start below pushes the event's commit, so the append starts none.
+@@ -340,6 +347,27 @@ func (b *Board) boardCriticalSectionRollingBack(fn func(store *Store) (any, erro
+ 	return result, renderWarning, recordErr
+ }
+ 
++// boardWriteCommitMessage is the message of the commit a board write makes of the board's files.
++const boardWriteCommitMessage = "board write"
++
++// commitBoardFiles commits every file of the board that holds an uncommitted change.
++// Its caller is a write that holds the board write lock.
++// Those are the files the write saved, moved, removed or rendered, and any an earlier write left uncommitted.
++// A failed commit is logged and fails no write, since board.json already holds it;
++// the next board write or sync commits the files.
++func (b *Board) commitBoardFiles() {
++	bolt := fabricengine.NewBolt(b.boardPath)
++	changed, err := bolt.UncommittedFiles()
++	if err == nil {
++		owned := slices.DeleteFunc(changed, func(path string) bool { return !(FabricReplay{}).Claims(path) })
++		_, _, err = bolt.CommitPathsHeld(boardWriteCommitMessage, owned)
++	}
++	if err != nil {
++		logger.Warn("boardengine: the board write is saved, but committing its files failed; the next board write or sync commits them",
++			"path", b.boardPath, "cause", err)
++	}
++}
++
+ // checkRenders refuses entries the board cannot render into files in its directory:
+ // a render that fails, or one that names a file outside the board directory.
+ // A write that saved such entries would fail at its render after the save, and so would every later write.
+diff --git a/internal/boardengine/doc.go b/internal/boardengine/doc.go
+index 131a31ee5..e2ec4ef01 100644
+--- a/internal/boardengine/doc.go
++++ b/internal/boardengine/doc.go
+@@ -591,7 +591,8 @@
+ // # Concurrency and sync
+ //
+ // Board sequences all mutating operations with a file lock:
+-// lock → load → mutate → save board.json → move or remove decision record files → render → write files.
++// lock → load → mutate → save board.json → move or remove decision record files → render → write files → commit.
++// The commit holds every file of the board with an uncommitted change, so no render is left for a later pull to trip on.
+ // A render that fails after the save fails no write, since board.json already holds it:
+ // the write returns its result and logs a warning naming `lym board rerender`.
+ // The writes the board CLI and the hub view report on return that warning with the render's cause.
+@@ -599,7 +600,8 @@
+ // so are SetStatusReleasingProject, RemoveTaskReporting, Rename, Prune, ImportIssue and MoveInQueue.
+ // The run claim, the owner write, a landing's `done` and the plan-ahead mark are exceptions to the background push.
+ // After every other write, spawn.go starts the board's pusher.
+-// That process commits and pushes the changes to the remote, and the write returns without waiting for it.
++// That process pushes the write's commit to the remote, and the write returns without waiting for it.
++// A pull of the board commits first each board file a write left uncommitted, as one that ended before its commit does.
+ // Those exceptions each pull the Bolt first, commit, wait for their push and spawn no sync.
+ // The one exception to that wait is a run claim whose push is still deferred after its retry:
+ // the claim stands committed, and the write starts the board's pusher to carry it.
+@@ -614,7 +616,8 @@
+ // The check covers only the entry it names.
+ //
+ // The push path talks to git through fabricengine.Bolt, never hand-rolled gitexec calls.
+-// The write starts `lym loom pusher --board`, whose Board.PusherSync commits and pushes once per interval in force.
++// The write starts `lym loom pusher --board`, whose Board.PusherSync pushes once per interval in force.
++// It also commits what other writers of the Bolt checkout left uncommitted.
+ // It waits for the board's push lock only for a bounded time,
+ // and a lock still held leaves the push owed for its next attempt.
+ // Its network gate is held under the hub scope, and under a pause it yields, leaving the change for the next start.
+diff --git a/internal/boardengine/statuspushed_integration_test.go b/internal/boardengine/statuspushed_integration_test.go
+index 95c87c21b..c1f1d7de6 100644
+--- a/internal/boardengine/statuspushed_integration_test.go
++++ b/internal/boardengine/statuspushed_integration_test.go
+@@ -1,5 +1,6 @@
+ // statuspushed_integration_test.go covers Board.SetStatusPushed against a real board repository and a bare origin.
+-// It also covers the board writes BOARD_SKIP_GIT and BOARD_SKIP_PUSH cut short.
++// It also covers the board writes BOARD_SKIP_GIT and BOARD_SKIP_PUSH cut short,
++// and a done mark written after other writes, with origin moved meanwhile.
+ // It reuses the owner write's fixture, whose Bolt checkout sits beside the hub's records repository.
+ 
+ package boardengine
+@@ -7,6 +8,7 @@ package boardengine
+ import (
+ 	"errors"
+ 	"slices"
++	"strings"
+ 	"testing"
+ 	"time"
+ 
+@@ -117,6 +119,86 @@ func TestBoard_SetStatusPushed(t *testing.T) {
+ 	}
+ }
+ 
++// uncommittedBoardFiles returns the board's own files in the checkout at dir that hold an uncommitted change.
++func uncommittedBoardFiles(t *testing.T, dir string) []string {
++	t.Helper()
++	changed := strings.Fields(gitkit.Git(t, dir, "diff", "--name-only", "HEAD"))
++	changed = append(changed, strings.Fields(gitkit.Git(t, dir, "ls-files", "--others", "--exclude-standard"))...)
++	return slices.DeleteFunc(changed, func(path string) bool { return !(FabricReplay{}).Claims(path) })
++}
++
++// TestBoard_DoneMarkLandsAfterEarlierWritesOnAMovedOrigin asserts a done mark reaches origin after origin moved.
++// It does so whatever board files the writes before it left, and the board is left with none of its files uncommitted.
++// A run status write commits the files it saved and rendered.
++// A board.json left uncommitted, as by a write that ended before its commit, is committed by the done mark's pull.
++func TestBoard_DoneMarkLandsAfterEarlierWritesOnAMovedOrigin(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++	installReplayers()
++
++	rows := []struct {
++		name string
++		// before writes the board ahead of the done mark.
++		before func(t *testing.T, f *ownerFixture, board *Board)
++	}{
++		{
++			name: "AfterARunStatusWrite",
++			before: func(t *testing.T, f *ownerFixture, board *Board) {
++				if err := board.SetRunStatus(statusSlug, RunStatus("running", "Darn-Write")); err != nil {
++					t.Fatalf("SetRunStatus() error = %v", err)
++				}
++				if left := uncommittedBoardFiles(t, f.boardDir); len(left) > 0 {
++					t.Errorf("board files left uncommitted after SetRunStatus = %v; want none", left)
++				}
++				subjects := strings.Split(gitkit.Git(t, f.boardDir, "log", "--format=%s", f.seedHead+"..HEAD"), "\n")
++				if !slices.Contains(subjects, boardWriteCommitMessage) {
++					t.Errorf("commit subjects after SetRunStatus = %q; want one %q", subjects, boardWriteCommitMessage)
++				}
++			},
++		},
++		{
++			name: "AfterAWriteLeftBoardJSONUncommitted",
++			before: func(t *testing.T, f *ownerFixture, _ *Board) {
++				store := NewStore(f.boardDir)
++				if err := store.Load(); err != nil {
++					t.Fatalf("load the board: %v", err)
++				}
++				if _, err := store.UpsertTask(map[string]any{"slug": "beta", "title": "Beta retitled"}); err != nil {
++					t.Fatalf("retitle beta: %v", err)
++				}
++				if err := store.Save(); err != nil {
++					t.Fatalf("save the board: %v", err)
++				}
++			},
++		},
++	}
++	for _, tt := range rows {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			f := newOwnerFixture(t, "neve")
++			board := openStatusBoard(t, f, nil)
++			tt.before(t, f, board)
++			f.pushFromOther(t, func(store *Store) {
++				if _, err := store.UpsertTask(map[string]any{"slug": "grouping", "title": "Grouping retitled"}); err != nil {
++					t.Fatalf("retitle grouping on the second clone: %v", err)
++				}
++			})
++			done := StatusDone
++
++			if err := board.SetStatusPushed(statusSlug, &done); err != nil {
++				t.Fatalf("SetStatusPushed() error = %v; want nil", err)
++			}
++
++			if got := originStatus(t, f); got != StatusDone {
++				t.Errorf("origin status of %s = %q; want %q", statusSlug, got, StatusDone)
++			}
++			if left := uncommittedBoardFiles(t, f.boardDir); len(left) > 0 {
++				t.Errorf("board files left uncommitted = %v; want none", left)
++			}
++		})
++	}
++}
++
+ // TestBoardWrites_UnderTheSkipVariables runs an owner write under BOARD_SKIP_GIT.
+ // It then runs a status write under BOARD_SKIP_PUSH on the same board.
+ // The first writes board.json with no commit and the second commits without pushing; both leave origin at the seed.
+diff --git a/internal/fabriccore/action.go b/internal/fabriccore/action.go
+index 7e4703037..0a6054388 100644
+--- a/internal/fabriccore/action.go
++++ b/internal/fabriccore/action.go
+@@ -99,7 +99,9 @@ const (
+ 	// With Slug it commits that pair's pending records instead: Slug, Ref, the pair's task branch, and Local.
+ 	// Local makes one attempt at the records write lock.
+ 	// Of StoreCode it stages and commits Paths in the code worktree of the verb's pair instead: Store, Paths and Message.
+-	// A commit with Slug or with no Fork produces Committed, and one of StoreCode produces Commit too.
++	// Of StoreBolt it commits Paths in the board checkout at Path, whose board write lock the verb holds:
++	// Store, Path, Paths and Message.
++	// A commit with Slug or with no Fork produces Committed, and one of StoreCode or StoreBolt produces Commit too.
+ 	ActionCommit ActionKind = "commit"
+ 	// ActionPendingWrite writes the pending record at Path: Path and Message, the record's content.
+ 	ActionPendingWrite ActionKind = "pending_write"
+diff --git a/internal/fabriccore/boltpull.go b/internal/fabriccore/boltpull.go
+index 2af26acd8..c7714a394 100644
+--- a/internal/fabriccore/boltpull.go
++++ b/internal/fabriccore/boltpull.go
+@@ -20,6 +20,8 @@ const (
+ 	FieldBoltEarly Field = "bolt_early"
+ 	// FieldBoltUpstream is the board branch's upstream.
+ 	FieldBoltUpstream Field = "bolt_upstream"
++	// FieldBoltLeftover is the board checkout's files with an uncommitted change that a registered Bolt replayer claims.
++	FieldBoltLeftover Field = "bolt_leftover"
+ 	// FieldBoltSides is the board's head and the commits each side lacks.
+ 	FieldBoltSides Field = "bolt_sides"
+ 	// FieldBoltRealign is what the realign verdict reads of the board branch against its upstream.
+@@ -53,6 +55,12 @@ type BoltPullFacts struct {
+ 	Upstream     string
+ 	UpstreamErr  error
+ 
++	LeftoverRead bool
++	// Leftover are the board's own files that hold an uncommitted change, Bolt-root-relative slash paths:
++	// a board write that ended between its write and its commit leaves them.
++	Leftover    []string
++	LeftoverErr error
++
+ 	SidesRead bool
+ 	Head      string
+ 	// Ahead are the local commits the upstream lacks, and Behind the upstream's commits the head lacks.
+@@ -104,8 +112,13 @@ type BoltPullOutcome struct {
+ 	Stale bool
+ }
+ 
++// BoltLeftoverCommitMessage is the message of the commit a Bolt pull makes of the board's own uncommitted files.
++const BoltLeftoverCommitMessage = "board: commit the files a board write left uncommitted"
++
+ // BoltPullRule answers the next step of a Bolt pull.
+ // The fetch is judged once the upstream is read under the locks.
++// The board's own files a write left uncommitted are then committed under the locks,
++// so they never keep the board from being brought up to date.
+ // A board only behind is fast-forwarded, and one with local commits has them replayed onto its upstream.
+ // A board whose upstream does not descend from the upstream tip it last held is realigned.
+ // The realign verdict says whether it moves or replays from that tip.
+@@ -129,6 +142,25 @@ func BoltPullRule(snapshot Snapshot) Answer {
+ 		return askPull(PhaseUnderLock, FieldBoltUpstream)
+ 	case facts.FetchErr != nil || facts.UpstreamErr != nil || !facts.HasUpstream:
+ 		return Answer{}
++	case !facts.LeftoverRead:
++		return askPull(PhaseUnderLock, FieldBoltLeftover)
++	case facts.LeftoverErr != nil:
++		return Answer{}
++	}
++
++	if len(facts.Leftover) > 0 {
++		committed, ran := ranKind(snapshot, ActionCommit)
++		if !ran {
++			return Answer{Actions: []Action{{
++				Kind: ActionCommit, Store: StoreBolt, Path: facts.Path, Paths: facts.Leftover, Message: BoltLeftoverCommitMessage,
++			}}}
++		}
++		if committed.Class != OutcomeDone {
++			return Answer{}
++		}
++	}
++
++	switch {
+ 	case !facts.SidesRead:
+ 		return askPull(PhaseUnderLock, FieldBoltSides)
+ 	case facts.SidesErr != nil || len(facts.Behind) == 0:
+@@ -180,11 +212,14 @@ func BoltPullVerdict(snapshot Snapshot) BoltPullOutcome {
+ 		}
+ 		return BoltPullOutcome{Skip: fabriclayout.BoltSkipFetchFailed, Cause: facts.FetchErr}
+ 	}
+-	for _, err := range []error{facts.EarlyErr, facts.UpstreamErr, facts.SidesErr, facts.RealignErr, facts.EndedErr} {
++	for _, err := range []error{facts.EarlyErr, facts.UpstreamErr, facts.LeftoverErr, facts.SidesErr, facts.RealignErr, facts.EndedErr} {
+ 		if err != nil {
+ 			return BoltPullOutcome{Err: err}
+ 		}
+ 	}
++	if committed, ran := ranKind(snapshot, ActionCommit); ran && committed.Class != OutcomeDone {
++		return BoltPullOutcome{Err: committed.Err}
++	}
+ 	if moved, ran := ranKind(snapshot, ActionUpstreamFastForward); ran && moved.Class != OutcomeDone {
+ 		return BoltPullOutcome{Skip: fabriclayout.BoltSkipDirty, Cause: moved.Err}
+ 	}
+diff --git a/internal/fabriccore/boltpull_test.go b/internal/fabriccore/boltpull_test.go
+index 34492236a..766676c89 100644
+--- a/internal/fabriccore/boltpull_test.go
++++ b/internal/fabriccore/boltpull_test.go
+@@ -20,7 +20,7 @@ func TestBoltAndHubPullFlows(t *testing.T) {
+ 	bolt := func(change func(*fabriccore.BoltPullFacts), outcomes []fabriccore.Outcome) fabriccore.Snapshot {
+ 		facts := fabriccore.BoltPullFacts{
+ 			Path: "/bolt", NamespaceRead: true, FetchRead: true, EarlyRead: true,
+-			UpstreamRead: true, HasUpstream: true, Upstream: "up",
++			UpstreamRead: true, HasUpstream: true, Upstream: "up", LeftoverRead: true,
+ 			SidesRead: true, Head: "head", Behind: []string{"up"}, Ahead: []string{"head"},
+ 			RealignRead: true, EndedRead: true,
+ 		}
+@@ -74,6 +74,12 @@ func TestBoltAndHubPullFlows(t *testing.T) {
+ 	conflicted[0].Produced.Paths = []string{"c"}
+ 	branchRead := func(f *fabriccore.BoltPullFacts) { f.BranchRead, f.Branch = true, "main" }
+ 	fastForwardFailed := []fabriccore.Outcome{{Action: fastForward, Class: fabriccore.OutcomeFailed, Err: failure}}
++	// leftover is a board a write left README.md uncommitted in, with its sides not yet read.
++	leftover := func(f *fabriccore.BoltPullFacts) { f.Leftover, f.SidesRead = []string{"README.md"}, false }
++	leftoverCommit := fabriccore.Action{
++		Kind: fabriccore.ActionCommit, Store: fabriccore.StoreBolt, Path: "/bolt", Paths: []string{"README.md"}, Message: fabriccore.BoltLeftoverCommitMessage,
++	}
++	leftoverCommitFailed := []fabriccore.Outcome{{Action: leftoverCommit, Class: fabriccore.OutcomeFailed, Err: failure}}
+ 	under := func(field fabriccore.Field) fabriccore.Answer { return read(fabriccore.PhaseUnderLock, field) }
+ 	list := func(actions ...fabriccore.Action) fabriccore.Answer { return fabriccore.Answer{Actions: actions} }
+ 
+@@ -88,6 +94,12 @@ func TestBoltAndHubPullFlows(t *testing.T) {
+ 		{"AFailedFetchWithNoUpstreamReadsNothingMore", bolt(func(f *fabriccore.BoltPullFacts) { noUpstream(f); f.FetchErr = failure }, nil), fabriccore.Answer{}},
+ 		{"AFailedFetchWithAnUpstreamReadsNothingMore", bolt(unfetched, nil), fabriccore.Answer{}},
+ 		{"AFailedFetchWithAnUpstreamReadErrorReadsNothingMore", bolt(func(f *fabriccore.BoltPullFacts) { unfetched(f); f.UpstreamErr = failure }, nil), fabriccore.Answer{}},
++		{"TheLeftoverFilesAreAskedBeforeTheSides", bolt(func(f *fabriccore.BoltPullFacts) { f.LeftoverRead, f.SidesRead = false, false }, nil),
++			under(fabriccore.FieldBoltLeftover)},
++		{"AnUnreadableLeftoverEnds", bolt(func(f *fabriccore.BoltPullFacts) { f.LeftoverErr, f.SidesRead = failure, false }, nil), fabriccore.Answer{}},
++		{"LeftoverFilesAreCommittedBeforeTheSides", bolt(leftover, nil), list(leftoverCommit)},
++		{"CommittedLeftoverFilesGoOnToTheSides", bolt(leftover, ranActions(false, leftoverCommit)), under(fabriccore.FieldBoltSides)},
++		{"AFailedLeftoverCommitEnds", bolt(leftover, leftoverCommitFailed), fabriccore.Answer{}},
+ 		{"TheSidesAreAskedAfterAFetch", bolt(func(f *fabriccore.BoltPullFacts) { f.SidesRead = false }, nil), under(fabriccore.FieldBoltSides)},
+ 		{"NoUpstreamEnds", bolt(noUpstream, nil), fabriccore.Answer{}},
+ 		{"NothingBehindEnds", bolt(func(f *fabriccore.BoltPullFacts) { f.Behind = nil }, nil), fabriccore.Answer{}},
+@@ -131,6 +143,8 @@ func TestBoltAndHubPullFlows(t *testing.T) {
+ 		{"EarlyJudgmentError", bolt(func(f *fabriccore.BoltPullFacts) { f.EarlyErr = failure }, nil), fabriccore.BoltPullOutcome{Err: failure}},
+ 		{"MovedSinceTheJudgment", bolt(upstreamMoved, nil), fabriccore.BoltPullOutcome{Stale: true}},
+ 		{"UpstreamReadError", bolt(func(f *fabriccore.BoltPullFacts) { f.UpstreamErr = failure }, nil), fabriccore.BoltPullOutcome{Err: failure}},
++		{"LeftoverReadError", bolt(func(f *fabriccore.BoltPullFacts) { f.LeftoverErr = failure }, nil), fabriccore.BoltPullOutcome{Err: failure}},
++		{"FailedLeftoverCommit", bolt(leftover, leftoverCommitFailed), fabriccore.BoltPullOutcome{Err: failure}},
+ 		{"SidesReadError", bolt(func(f *fabriccore.BoltPullFacts) { f.SidesErr = failure }, nil), fabriccore.BoltPullOutcome{Err: failure}},
+ 		{"RealignReadError", bolt(func(f *fabriccore.BoltPullFacts) { f.RealignErr = failure }, nil), fabriccore.BoltPullOutcome{Err: failure}},
+ 		{"EndedReadError", bolt(func(f *fabriccore.BoltPullFacts) { f.EndedErr = failure }, nil), fabriccore.BoltPullOutcome{Err: failure}},
+diff --git a/internal/fabriccore/doc.go b/internal/fabriccore/doc.go
+index f3048c351..b501e926f 100644
+--- a/internal/fabriccore/doc.go
++++ b/internal/fabriccore/doc.go
+@@ -106,7 +106,8 @@
+ // So is the flow of the Bolt pull.
+ // It fetches with no lock, reads under the push and board write locks, and fast-forwards or replays.
+ // A board whose upstream does not descend from the upstream tip it last held is realigned from that tip.
+-// It skips a failed fetch, a dirty board and a diverged one.
++// Under the locks it first commits the uncommitted files a registered Bolt replayer claims.
++// It skips a failed fetch, a board dirty with a file no replayer claims, and a diverged board.
+ //
+ // So is the flow of the hub pull.
+ // It pulls the board, the prime and each local beam in turn.
+diff --git a/internal/fabricengine/bolt.go b/internal/fabricengine/bolt.go
+index 73b22ee4d..9d3c58de9 100644
+--- a/internal/fabricengine/bolt.go
++++ b/internal/fabricengine/bolt.go
+@@ -179,6 +179,18 @@ func (b *Bolt) HasUncommitted() (bool, error) {
+ 	return len(changed) > 0, err
+ }
+ 
++// UncommittedFiles returns the files of the Bolt's worktree with an uncommitted change, untracked included.
++// It reads them from local state.
++// Each is a slash-separated path relative to the checkout root, and they are sorted.
++func (b *Bolt) UncommittedFiles() ([]string, error) {
++	changed, err := newSnapshotReader("", nil).repo(b.path).WorktreeChangedFiles()
++	if err != nil {
++		return nil, fmt.Errorf("fabricengine: board checkout worktree changes: %w", err)
++	}
++	slices.Sort(changed)
++	return changed, nil
++}
++
+ // FileUncommitted reports whether the Bolt's worktree holds an uncommitted change to file, untracked included.
+ // file is relative to the checkout root.
+ func (b *Bolt) FileUncommitted(file string) (bool, error) {
+@@ -200,6 +212,8 @@ type BoltWrite struct {
+ // It then runs each write in order and commits each one's paths as its own commit.
+ // When Bolt cannot be brought up to date, nothing is written and the result's Skipped says why.
+ // With no upstream there is nothing to pull, and the writes run.
++// Before the pull moves the board, it commits each uncommitted file that a registered Bolt replayer claims.
++// A board write that ended before its commit then never keeps the board from being brought up to date.
+ //
+ // It passes the process's pause gate before it fetches and stays admitted until it returns.
+ // It fetches holding no lock and never holds the board write lock while it waits on the push lock.
+@@ -258,7 +272,8 @@ func (b *Bolt) PullThenCommitWritten(writes []BoltWrite, rec *Mutations) (res fa
+ 
+ // Pull brings Bolt up to date with its upstream, replaying under the board write lock.
+ // It records in rec what moved.
+-// A dirty or diverged Bolt cannot be brought up to date:
++// It first commits each file with an uncommitted change that a registered Bolt replayer claims.
++// A Bolt dirty with any other file, or diverged, cannot be brought up to date:
+ // it returns a non-empty skip with a detail naming the way forward.
+ // A Bolt with no upstream, and a pull honoring SkipGit, does nothing.
+ // It passes the process's pause gate before it fetches and stays admitted until it returns.
+@@ -419,6 +434,11 @@ func (s *boltPullRead) register(reader *snapshotReader) {
+ 		s.readUpstream(reader)
+ 		return nil
+ 	})
++	reader.field(fabriccore.FieldBoltLeftover, func(*fabriccore.Snapshot) error {
++		s.facts.LeftoverRead = true
++		s.facts.Leftover, s.facts.LeftoverErr = claimedUncommitted(reader.repo(s.b.path))
++		return nil
++	})
+ 	reader.field(fabriccore.FieldBoltSides, func(*fabriccore.Snapshot) error {
+ 		s.facts.SidesRead = true
+ 		s.facts.SidesErr = s.readSides(reader)
+@@ -461,6 +481,23 @@ func (s *boltPullRead) readUpstream(reader *snapshotReader) {
+ 	}
+ }
+ 
++// claimedUncommitted returns the uncommitted files of the board checkout repo that a registered Bolt replayer claims.
++// They are sorted, and nil when there are none.
++func claimedUncommitted(repo *gitrepo.Repo) ([]string, error) {
++	changed, err := repo.WorktreeChangedFiles()
++	if err != nil {
++		return nil, fmt.Errorf("read the uncommitted files of the board checkout: %w", err)
++	}
++	var claimed []string
++	for _, path := range changed {
++		if _, held := claimantOf(path); held {
++			claimed = append(claimed, path)
++		}
++	}
++	slices.Sort(claimed)
++	return claimed, nil
++}
++
+ func (s *boltPullRead) readSides(reader *snapshotReader) (err error) {
+ 	if s.facts.Head, err = reader.headCommit(s.b.path); err != nil {
+ 		return err
+diff --git a/internal/fabricengine/runners.go b/internal/fabricengine/runners.go
+index 72799f31e..a3bb96135 100644
+--- a/internal/fabricengine/runners.go
++++ b/internal/fabricengine/runners.go
+@@ -541,6 +541,8 @@ func wireNewPair(env *runEnv, action fabriccore.Action) error {
+ // With Fork it commits Paths in the records worktree at Path, scoped to the new pair's anchor.
+ // With neither it commits Paths in the verb's records worktree, scoped to the verb's anchor.
+ // Of the code store it stages and commits Paths in the run's code worktree, and produces the commit.
++// Of the board checkout it commits Paths in the checkout at Path and produces the commit.
++// The verb holds its board write lock.
+ // It produces whether a commit landed.
+ func runCommit(env *runEnv, action fabriccore.Action) (fabriccore.Produced, error) {
+ 	switch {
+@@ -550,6 +552,15 @@ func runCommit(env *runEnv, action fabriccore.Action) (fabriccore.Produced, erro
+ 	case action.Store == fabriccore.StoreCode:
+ 		sha, committed, err := env.fabric.code.StageAndCommit(action.Message, action.Paths)
+ 		return fabriccore.Produced{Commit: sha, Committed: committed}, err
++	case action.Store == fabriccore.StoreBolt:
++		sha, committed, err := NewBolt(action.Path).CommitPathsHeld(action.Message, action.Paths)
++		if err != nil {
++			return fabriccore.Produced{}, fmt.Errorf("commit %s in the board checkout %s: %w", strings.Join(action.Paths, ", "), action.Path, err)
++		}
++		if committed {
++			env.rec.Append(fabriclayout.KindCommitCreated, action.Path, sha)
++		}
++		return fabriccore.Produced{Commit: sha, Committed: committed}, nil
+ 	case action.Fork != "":
+ 		at, err := env.pairAt(action)
+ 		if err == nil {
