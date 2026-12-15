@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T18:26:29Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T18:26:35Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T12 lint-pattern-hea-followup-cc85c2
+## lint-pattern-hea-followup-cc85c2
 
+- 12-15 18:26 landing by ly:DOBBY: lint-pattern-hea-followup-cc85c2: landed as 8f763a4cd0de
 - 12-15 18:26 board-write by operator: removed T12 lint-pattern-hea-followup-cc85c2
 - 12-15 18:16 run-start by ly:DOBBY: started the run's first pass
 - 12-15 18:13 board-write by ly:orch: changed T12 lint-pattern-hea-followup-cc85c2: released, status draft → none
@@ -604,8 +605,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 07:11 settle by ly:AUTONOMY: started an answerer for question #8229 from ly:tent-records-git-via-broker:darn, because the answerer-start row gives lym the start at the run's level
 - 12-15 07:08 run-start by ly:DOBBY: started the run's first pass
 - 12-14 19:53 board-write by ly:orch: changed T2 tent-records-git-via-broker: profile solid → light
-- 12-14 18:26 board-write by ly:orch: changed T2 tent-records-git-via-broker: released, status draft → none
-- 12-14 18:26 board-write by ly:orch: changed T2 tent-records-git-via-broker: depends_on
 
 ## E1 tented-codex-route
 
