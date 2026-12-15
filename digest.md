@@ -1,18 +1,19 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T07:15:39Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T07:15:42Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T10 tent-bolt-git-via-broker
+
+- 12-15 07:15 board-write by ly:orch: changed T10 tent-bolt-git-via-broker: profile none → light, recipe none → darn
+- 12-15 07:15 board-write by ly:orch: changed T10 tent-bolt-git-via-broker: handle E2 → T10, kind note → task, status none → draft
+- 12-15 07:13 board-write by ly:orch: changed E2 tent-bolt-git-via-broker: depends_on
+- 12-15 07:11 board-write by ly:orch: created E2 tent-bolt-git-via-broker (note)
 
 ## T11 tent-drop-bolt-git-grants
 
 - 12-15 07:15 board-write by ly:orch: changed T11 tent-drop-bolt-git-grants: handle E3 → T11, kind note → task, status none → draft
 - 12-15 07:11 board-write by ly:orch: created E3 tent-drop-bolt-git-grants (note)
-
-## T10 tent-bolt-git-via-broker
-
-- 12-15 07:15 board-write by ly:orch: changed T10 tent-bolt-git-via-broker: handle E2 → T10, kind note → task, status none → draft
-- 12-15 07:13 board-write by ly:orch: changed E2 tent-bolt-git-via-broker: depends_on
-- 12-15 07:11 board-write by ly:orch: created E2 tent-bolt-git-via-broker (note)
 
 ## T9 hub-view-panel-fixes
 
