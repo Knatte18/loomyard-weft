@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-15 16:44 UTC; every age below is as of then.
+Rendered 2026-12-15 16:45 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -77,17 +77,17 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Stop outsider issues at intake, before the board** | [`intake-outsider-before-board`](design-intake-outsider-before-board.md) | darn · light | Darn-Write | neve | `A [1]` | 10m<br>10m | board, dobby |
-| T4 | **Orch watcher keeps the old context thresholds after lym config orch changes them** | [`orch-watcher-stale-thresholds`](design-orch-watcher-stale-thresholds.md) | darn · light | Code-Burler-Fix | neve | `A [1]` | 20m<br>15m | orch, config, creel |
-| T11 | **Retire the login-replaced death cause and the ahead-of-expiry restarts of confined sessions**<br>• Under the login-injecting agent policy no tented session holds its login read-only, so the login-replaced death never fires | [`tent-login-replaced-death-retire`](design-tent-login-replaced-death-retire.md) | darn · light | Describe | neve | `A [1]` | 52m<br>51m | shuttle, claude, shed |
-| T12 | **Format step finds ruff only in the worktree root's .venv, so uv projects in subfolders are never formatted** | [`format-ruff-nested-uv-venv`](design-format-ruff-nested-uv-venv.md) | darn · light | Code-Burler-Fix | neve | `A [1]` | 20m<br>15m | gate, lint, profiles |
-| T13 | **Root-driven beam keeps opening a console window for its own worktree** | [`root-beam-no-console-window`](design-root-beam-no-console-window.md) | darn · light | landing · Finalize | neve | `A [1]` | 20m<br>15m | reed, termwindow, pawl |
+| T1 | **Stop outsider issues at intake, before the board** | [`intake-outsider-before-board`](design-intake-outsider-before-board.md) | darn · light | Darn-Write | neve | `A [1]` | 12m<br>11m | board, dobby |
+| T4 | **Orch watcher keeps the old context thresholds after lym config orch changes them** | [`orch-watcher-stale-thresholds`](design-orch-watcher-stale-thresholds.md) | darn · light | Code-Burler-Fix | neve | `A [1]` | 21m<br>16m | orch, config, creel |
+| T11 | **Retire the login-replaced death cause and the ahead-of-expiry restarts of confined sessions**<br>• Under the login-injecting agent policy no tented session holds its login read-only, so the login-replaced death never fires | [`tent-login-replaced-death-retire`](design-tent-login-replaced-death-retire.md) | darn · light | PR-Review | neve | `A [1]` | 53m<br>52m | shuttle, claude, shed |
+| T12 | **Format step finds ruff only in the worktree root's .venv, so uv projects in subfolders are never formatted** | [`format-ruff-nested-uv-venv`](design-format-ruff-nested-uv-venv.md) | darn · light | Code-Burler-Fix | neve | `A [1]` | 21m<br>16m | gate, lint, profiles |
+| T13 | **Root-driven beam keeps opening a console window for its own worktree** | [`root-beam-no-console-window`](design-root-beam-no-console-window.md) | darn · light | landing · Finalize | neve | `A [1]` | 21m<br>16m | reed, termwindow, pawl |
 
 ### Layer A (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T14 | **A defer reply to a hard orch cycle is dropped without telling the orch**<br>• The orch believes a hard cycle is deferred until it times out | [`orch-refused-defer-silent`](design-orch-refused-defer-silent.md) | darn · light | T4 |  |  | 9m<br>8m |  |
+| T14 | **A defer reply to a hard orch cycle is dropped without telling the orch**<br>• The orch believes a hard cycle is deferred until it times out | [`orch-refused-defer-silent`](design-orch-refused-defer-silent.md) | darn · light | T4 |  |  | 10m<br>9m |  |
 
 ### Layer E (1)
 
