@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## viewcli-halt-seed-config-set
 
+- 12-15 09:11 settle by ly:AUTONOMY: handed question #8264 on to ly:orch, because the answerer escalated: The entry body and the decision record's Goal (identical text) state only the change to make: replace the `hubforge.SeedBoltConfig` call with `configengine.Set` over `dobbyengine.ConfigSpec()`. A read-only grep of the run's worktree confirms the asker's finding: `internal/viewcli/hubs_test.go:241` sets `dobbyengine.AutonomyKey` to `beamsetting.AutonomyHalts`, and no `SeedBoltConfig` call or `autonomy: halts` literal remains in `internal/viewcli`. The records say nothing on closing an overtaken task with no change, or on a bug-labelled task with no red test. The record's Scope, Decisions, Constraints and Acceptance criteria sections are empty, and the run has no plan. That disposition is a call the records leave open, and I am in doubt, so the orch decides.
 - 12-15 09:11 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-15 09:11 settle by ly:AUTONOMY: started an answerer for question #8264 from ly:viewcli-halt-seed-config-set:darn, because the answerer-start row gives lym the start at the run's level
 - 12-15 09:09 run-start by ly:DOBBY: started the run's first pass
