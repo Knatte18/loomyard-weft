@@ -1,0 +1,17 @@
+{
+  "slug": "tenting-na-without-landlock",
+  "handle": "T1",
+  "title": "Run untented with tenting n/a on a machine without Landlock, and switch tenting in Reed",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "f073f2f54e6f046fceb63ba1880a3e59967595f2",
+  "landing_time": "2026-12-15T07:08:33Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
