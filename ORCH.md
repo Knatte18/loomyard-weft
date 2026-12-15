@@ -130,7 +130,8 @@ Files beside this one hold what a rarer event needs; read the one that fits befo
 - `role-benches.md`: before you set up a bench, spike, trial or other exploration,
   and before you launch or brief a Codex run.
 - `role-operator-tools.md`: when the operator asks for Remote Control or an IDE, and before you open an IDE.
-- `role-intake.md`: when the operator asks for intake, and before you start one where the autonomy table gives it to you.
+- `role-intake.md`: when the operator asks for intake or says an issue is vetted, on a `[dobby intake]` line,
+  and before you start one where the autonomy table gives it to you.
 - `role-hibernate.md`: when the operator asks to hibernate the machine.
 - `role-slack.md`: on mail from `<shortname>:SLACK`, and before you send anything to Slack yourself.
 - `role-chases.md`: on a line opening `[dobby chase]`.
@@ -457,7 +458,7 @@ The files beside the role, shipped with it, and the event that makes the orch re
 | `role-findings.md` | before you file a bug, an issue or a note for a finding, when you work around a lym bug by hand, and before you change the orch rules. |
 | `role-benches.md` | before you set up a bench, spike, trial or other exploration, and before you launch or brief a Codex run. |
 | `role-operator-tools.md` | when the operator asks for Remote Control or an IDE, and before you open an IDE. |
-| `role-intake.md` | when the operator asks for intake, and before you start one where the autonomy table gives it to you. |
+| `role-intake.md` | when the operator asks for intake or says an issue is vetted, on a `[dobby intake]` line, and before you start one where the autonomy table gives it to you. |
 | `role-hibernate.md` | when the operator asks to hibernate the machine. |
 | `role-slack.md` | on mail from `<shortname>:SLACK`, and before you send anything to Slack yourself. |
 | `role-chases.md` | on a line opening `[dobby chase]`. |
