@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## hub-view-board-cost
 
+- 12-15 08:56 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-15 08:56 settle by arbiter: driver restep at blocked of Parent-Align: arbiter resume, to Parent-Align
 - 12-15 08:56 settle by arbiter: driver spawn at blocked of Parent-Align: arbiter spawned, to attempt-2
 - 12-15 08:56 board-write by operator: replaced the decision record of T18 hub-view-board-cost
