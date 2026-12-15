@@ -1,23 +1,31 @@
-# Leave a package the cards removed out of a card's gate packages
+# Skip a package the cards removed in a card's gate package list
 
-A card that removes a whole Go package, deleting its files and moving one of them to another package, kept that package in the list `lym gate test --card` runs.
-`planparser.CardPackages` counts a Move group's ref, which names the move's source, as a written target that names Go source,
-so the emptied directory stayed in the list and the card's verify failed with directory not found however the code was written.
+A card that removes a whole Go package kept that package in the list `lym gate test --card` runs.
+The card deleted some of its files and moved the rest elsewhere, so the directory was gone.
+`go test` then failed with directory not found, and no source change could clear it.
 
-`CardPackages` now collects the directories that hold a removed ref of the cards: a Delete ref, a Move source or a Rename's old side.
-Such a directory drops out of the list when it is gone from the worktree.
+`planparser.CardPackages` now collects the directories the cards removed code from:
+a Delete ref, a cover of a card, a Move source, or a Rename's old side.
+Such a directory drops out of the list when both hold:
+
+- no card writes a target into it; a Create, an edit and a Rename's new side count as a write;
+- it directly holds no `.go` file in the worktree.
+
+`internal/gatecli/doc.go` states the rule for `--card`.
 
 ## Design decisions
 
-- A directory is left out only when the cards removed something from it and it is absent on disk.
-  A package a card should create but did not still reaches `go test`, which then reports the missing directory as before.
-- A Move source whose directory still exists stays in the list, since the package that remains there still needs its tests run.
+- A directory that still holds a `.go` file stays listed, so a Move out of a package that remains still runs its tests.
+- A directory a card both deletes from and writes a new file into stays listed.
+  A package a card should have written but did not still reaches `go test`, which reports the missing directory as before.
+- The removal test reads the cards given, not the whole plan, so a gate over some cards judges only what those cards did.
 
-## Tests
+## To check by hand
 
-`TestCardPackages` gains two rows:
-a package the cards delete from and move out of, absent from the worktree, yields no packages;
-a package the cards move a file out of, still present, stays listed.
+- A directory the cards both remove from and write into must stay listed.
+  `writtenTo` in `CardPackages` guards this for a write by a card in the same call.
+  Check that a directory written only by a card outside the given cards is not wrongly dropped from the list.
+- The new rows of `TestCardPackages` in `internal/planparser/cardpackages_test.go` were not run by hand here.
 
 ## Merge danger
 
