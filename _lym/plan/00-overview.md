@@ -1,6 +1,6 @@
 ---
 format: 5
-approved: false
+approved: true
 language: go
 ---
 
@@ -35,7 +35,9 @@ the listener's mirror of that cause, and the sender's peer choice that gates eve
 - **Policy file location.** The farm-user policy file is `lymdirs.FarmPolicyDir`/`lymdirs.FarmPolicyFileName`; the peer setup script that makes the directory is peer-ssh-entry-link's.
   Until it exists, the verbs record changes in the D1 record alone and name that script (card 1, card 3).
   An own-user machine's policy is the D1 record itself, read through the same `peerengine#ReadPolicy`; starting the own-user server on it is peer-own-user-runner's.
-  Tests point a server at a policy with the serve mode's `-test-policy` flag; `farmkit.ProbeFlags` carries an approving one, so existing farm tests stay admitted.
+  Tests point a server at a policy with the serve mode's `-test-policy` flag; `farmkit.ProbeFlags` carries one approving `farmkit.Peer` for `farmkit.Origin`, so every server a test starts with the kit's pairing stays admitted;
+  the serve mode honours `-test-policy` only beside `-test-root` (card 7).
+- **One batch.** Cards 7, 8 and 9 land in one batch with one gate: card 7's pairing check refuses an empty peer or origin, which `gatecli` first sends in card 9.
 - **Denied steps in ways forward.** `lym peer approve` and `lym peer serve on` are denied to agents (card 4), yet D1 and D3 have refusals and the farm down cause name the approvals.
   Every such text names the step as the operator's, run from a shell outside any lym session, never as the reading agent's own step (`PATTERN-refusal-way-forward`'s "No denied recovery").
   No spec, stencil or skill names the verbs as an agent's step.
@@ -43,4 +45,4 @@ the listener's mirror of that cause, and the sender's peer choice that gates eve
 - **Protocol.** `farmwire.ProtocolVersion` moves to 15, so an earlier-build server, which would serve with no policy, takes no run until `lym gate farm pair` hands it this build.
 - **Out of this part.** The forced-command line `revoke` removes on a sender and the forced command that refuses a revoked peer (peer-ssh-entry-link), D5 to D7, and `keep-off`.
 - **Config writes.** No card writes `gate.farm.peers`, `gate.farm.ssh` or any key in a hub's config; the operator or the hub orch sets them from the prime.
-- **tier0 budget.** Cards 1 and 3 add about 1 second each, card 7 about 1 second, and cards 2, 5, 6, 8 and 9 well under a second together: about 4 seconds of the 60.
+- **tier0 budget.** Cards 1 and 3 add about 1 second each, card 7 about 1 second, and cards 2, 4, 5, 6, 8 and 9 well under a second together: about 4 seconds of the 60.

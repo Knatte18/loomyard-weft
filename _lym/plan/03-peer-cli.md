@@ -39,7 +39,9 @@ Leaves, each a thin call into `peerengine` through `deps` (the `peerengine.Dirs`
   Run inside a hub, it also names every entry of `gate.farm.peers` that no record entry approves, and a `gate.farm.ssh` that no approved entry matches by user, host and port, each with the way forward: the operator's lym on that machine trusting the release key through `lym machine release trust`, `lym peer offer` and `lym peer approve` on both machines, and a run of that machine's peer setup script. Outside a hub it lists the peers alone.
 - `serve on [--own-user]` and `serve off`, under a `serve` group that is not invocable itself. `serve off` stops new leases from every peer while running ones finish; `--own-user` records the mode, and peer-own-user-runner starts the server on it.
 
-A verb whose policy rewrite reports `PolicyAwaitsSetup` says the change is in the record alone and names a run of the peer setup script as the way forward.
+The farm-user fact in `deps` feeds `Approve`, `Revoke` and `SetServing` alike.
+A verb whose policy rewrite reports `PolicyAwaitsSetup` says the change is in the record alone and names a run of the peer setup script as the way forward;
+`PolicyNone`, a machine that only sends runs, names no setup script.
 `approve` and `serve on` grant, so they refuse inside a tent, as `lym machine release trust` does, and in a process whose `LYM_STRAND_NAME` is set; each refusal names running the verb from a shell outside any lym session as the way forward.
 That is the bound on the new verbs: on a tented machine an agent cannot grant; on an untented one the strand check and card 4's shell guard rows stop the plain forms, and an agent that clears its strand name and passes the guard still can, as D1's Bound states.
 `offer`, `list`, `revoke` and `serve off` grant nothing and refuse neither.

@@ -27,12 +27,13 @@
 - `plan:internal/peerengine#ReadOffer` -> `func ReadOffer(token string) (Offer, error)`
 - `plan:internal/peerengine#Approval` -> `type Approval struct`
 - `plan:internal/peerengine#Approve` -> `func Approve(dirs Dirs, approval Approval) (Record, PolicyWrite, error)`
-- `plan:internal/peerengine#Revoke` -> `func Revoke(dirs Dirs, peer string) (Record, PolicyWrite, error)`
-- `plan:internal/peerengine#SetServing` -> `func SetServing(dirs Dirs, on bool, mode Mode) (Record, PolicyWrite, error)`
+- `plan:internal/peerengine#Revoke` -> `func Revoke(dirs Dirs, peer string, farmUser bool) (Record, PolicyWrite, error)`
+- `plan:internal/peerengine#SetServing` -> `func SetServing(dirs Dirs, on bool, mode Mode, farmUser bool) (Record, PolicyWrite, error)`
 - `plan:internal/peerengine#PolicyWrite` -> `type PolicyWrite int`
 - `plan:internal/peerengine#PolicyWritten` -> `const PolicyWritten PolicyWrite = iota`
 - `plan:internal/peerengine#PolicyInRecord` -> `const PolicyInRecord PolicyWrite = 1`
 - `plan:internal/peerengine#PolicyAwaitsSetup` -> `const PolicyAwaitsSetup PolicyWrite = 2`
+- `plan:internal/peerengine#PolicyNone` -> `const PolicyNone PolicyWrite = 3`
 - `plan:internal/peerengine#Policy` -> `type Policy struct`
 - `plan:internal/peerengine#PolicyPeer` -> `type PolicyPeer struct`
 - `plan:internal/peerengine#ReadPolicy` -> `func ReadPolicy(path string) (Policy, error)`
@@ -94,9 +95,11 @@ Its JSON names are the record's own, so on an own-user machine `ReadPolicy` read
 Every verb that changes the record (`Approve`, `Revoke`, `SetServing`) rewrites the policy in the same locked step and reports how as `PolicyWrite`:
 `PolicyInRecord` on an own-user machine, where the record is the policy;
 `PolicyWritten` when `Dirs.PolicyFile`'s directory exists, the whole policy written from the record atomically, mode 0644 so the farm user may read it;
-`PolicyAwaitsSetup` when that directory does not exist yet, the record alone taking the change.
-The CLI then names a run of the peer setup script followed by the same verb again as the way forward: the rerun finds the directory and writes the whole policy from the record, so no earlier change is lost.
-`Revoke` on a farm-user machine moves the peer's ports to `Revoked`; it never touches `authorized_keys`, which the CLI's message names.
+`PolicyAwaitsSetup` when that directory does not exist yet on a farm-user machine, the record alone taking the change;
+`PolicyNone` on a machine that is neither farm-user nor own-user, which only sends runs: the record alone changes, no policy file is written and no setup script is named.
+`Approve`'s `Approval`, `Revoke` and `SetServing` all take the farm-user fact; the own-user fact is the record's `Mode` as the call leaves it, so `SetServing(on, ModeOwnUser, …)` counts as own-user.
+On a farm-user machine the CLI then names a run of the peer setup script followed by the same verb again as the way forward: the rerun finds the directory and writes the whole policy from the record, so no earlier change is lost.
+`Revoke` moves the peer's ports to `Revoked` only when `farmUser` is set; it never touches `authorized_keys`, which the CLI's message names.
 `SetServing` records `serve on|off` and, for `serve on --own-user`, `ModeOwnUser`; `serve off` keeps the mode.
 
 Tests, tier0, under temporary directories with a stand-in release key written through `lymrelease`:
@@ -105,7 +108,8 @@ a token naming another release key is refused and leaves B's record without the 
 `TestPolicyFileFollowsEveryChange`: an approval with two hubs writes a policy naming both with distinct ports from the range and slot cap 1; a second peer's ports differ from the first's;
 `serve off` sets `serving_off`; a revoke drops the peer from the policy and, as a farm-user machine, keeps its ports out of a later approval;
 a missing policy file reads as approving no peer; with no policy directory the result is `PolicyAwaitsSetup` and the record still changes, and the same verb after the directory exists writes a policy holding the earlier change;
-`ReadPolicy` of the record's own path, as an own-user machine reads it, accepts the approved peer for its hubs.
+`ReadPolicy` of the record's own path, as an own-user machine reads it, accepts the approved peer for its hubs;
+a verb on a machine that is neither farm-user nor own-user returns `PolicyNone` and writes no policy file.
 Together they add about 1 second to one tier0 run.
 
 **ImpactSummary:** go.mod only promotes an already-required module to direct; everything else is a new package and new lymdirs names with no existing caller.

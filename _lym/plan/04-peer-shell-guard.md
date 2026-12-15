@@ -23,5 +23,6 @@ The forms join `cmd/lym/norecoverydeny_test.go`'s denied list through `shellGuar
 Bound: a written script, a command substitution in a quoted string or a variable-spelled word passes, as for every pattern row; card 3's strand and tent checks stand behind it.
 
 `TestRows_PatternsDenyAndAllow` gains rows: `lym peer approve septim --offer x` and `/usr/local/bin/lym peer serve on --own-user` are denied; `lym peer offer septim`, `lym peer serve off` and `lym peer list` pass.
+The rows add well under a second to one tier0 run.
 
 **ImpactSummary:** one new `SwitchNone` row in `rowsAfterRawGo` that every engine installs; commands outside `lym peer approve` and `lym peer serve on` keep their verdicts.

@@ -4,6 +4,7 @@
 - `plan:internal/gatecli#resolvePeer` -> `func resolvePeer(cfg gateslot.Config) (farmcore.PeerChoice, error)`
 - `plan:internal/gatecli#choosePeerFarm` -> `func choosePeerFarm(cfg gateslot.Config) (gateslot.Config, farmcore.PeerChoice)`
 - `plan:internal/gatecli#peerCause` -> `func peerCause(choice farmcore.PeerChoice, cfg gateslot.Config) string`
+- `plan:internal/gatecli#farmStartScriptPath` -> `func farmStartScriptPath(pairing farmwire.Pairing) string`
 - `plan:internal/gatecli#writeSenderRecord` -> `func writeSenderRecord(t *testing.T, stateHome string, peers ...peerengine.Peer)`
 
 **Edit:**
@@ -13,6 +14,8 @@
 - `internal/gatecli#listenerLeaser.Farm`
 - `internal/gatecli#newFarmPairing` -> `func newFarmPairing(hubName, peer, origin string, token []byte, digest string, farm gateslot.FarmConfig, hostname func() (string, error), addrs func() ([]net.Addr, error)) (farmwire.Pairing, error)`
 - `internal/gatecli#startFarmOverSSH`
+- `internal/gatecli#renderFarmStartProgram`
+- `internal/gatecli#renderInstallProgram`
 - `internal/gatecli#startFarmInBackground`
 - `internal/gatecli#runFarmStart`
 - `internal/gatecli#runFarmListen`
@@ -74,10 +77,16 @@ A chosen peer that moves makes the listener drain for its moved forward (`farmco
 
 `runTest` resolves the peer once for an in-hub call with the farm on and keeps the choice in a new `execution` field `peer`; a hand-built `execution` holds the zero choice, which `farmcore` defines as chosen.
 `farmBar` passes `peer.Bar` as `RunFacts.Peer` and maps `BarNoPeer` to `peerCause`, printed only where today's bars are, so with the switch on and no approval each tier run stays here naming the way forward.
-`startFarmInBackground` starts nothing while the call's peer is barred; `startFarmOverSSH` resolves the peer itself and refuses a start while it is barred, returning `peerCause`, so `lym gate farm start` names it; `runFarmPair` still writes its keys and setup script, prints the peer cause in place of the start line while barred, and starts nothing.
+`startFarmInBackground` starts nothing while the call's peer is barred; `startFarmOverSSH` resolves the peer itself and refuses a start while it is barred, returning `peerCause`, so `lym gate farm start` names it.
+`runFarmStart` checks the peer choice after it loads the config and before its empty-`Farm.SSH` check, since a barred choice leaves `Farm.SSH` empty for a hub that names only `gate.farm.peers`: a barred choice refuses with `peerCause`, and the empty-SSH refusal stands for a hub that sets neither `gate.farm.ssh` nor `gate.farm.peers`, which has no peer cause to name; `runFarmPair` still writes its keys and setup script, prints the peer cause in place of the start line while barred, and starts nothing.
 That bounds the farm route: a run leaves the machine only for the peer the hub's switch, its peers and this machine's record admit, at that peer's farm-user destination, and the server's policy (card 7) bounds the other side.
 
 `newFarmPairing` takes the peer, this machine's name as the server's policy names it, and the origin, `fabricengine.HubOriginURL` of the hub, and writes both into the pairing; `startFarmOverSSH` passes them.
+`farmStartScriptPath` returns the start script's path on the farm, `<InstallDir>/<peer>/<FarmStartScriptPrefix><hub>`, and its log is that path with `FarmStartLogSuffix`;
+a directory per peer, as the server keys its pairings, since a hub and a peer name may both hold a hyphen and no separator but `/` is free of a clash.
+So two peers' hubs of one short name neither overwrite each other's script, which carries the pairing token, nor share a log.
+`renderInstallProgram` writes the script there, making the peer's directory with mode 0700 as it does the install directory; `renderFarmStartProgram` runs it there; the log path `startFarmOverSSH` returns follows the same name.
+`newStartScriptRig` and `TestStartScript`, edited in card 7 for their pairings, read the script and its log at `farmStartScriptPath` of their pairing.
 A hub whose prime has no origin remote, or one with no URL, refuses the start with `HubOriginURL`'s error, naming `git -C <prime> remote add origin <url>` as the way forward, so no pairing without an origin is sent.
 `listenerLeaser.Farm` returns an error naming the farm's refusal, as `DownReason` renders it, when the connected farm's last queue report names one, so a call places its run here at once with that cause instead of asking for a lease; card 7's recheck keeps that report current.
 
@@ -96,6 +105,7 @@ Tests: `TestFarmBar`'s table gains a `peer farmcore.PeerChoice` column, zero in 
 `writeSenderRecord` writes a `peerengine.Record` approving the given peers under `<stateHome>/lym`, where `standalonestate.UserStateDir` resolves under `LYM_STATE_HOME` on Linux, through `state.WriteJSON` at `Dirs.RecordPath`, needing no release key.
 `newFarmRig` makes a state home of the test's own; `farmRig.pair` writes, through `writeSenderRecord`, a record approving the peer whose destination is the `--ssh` `sshPairing` passes and adds `standalonestate.StateHomeEnv=<state home>` to the pair's environment;
 `farmRig.gate` appends the same entry after `callEnv`'s, whose clearing of every lym variable it follows, so it wins; `newDotnetFarmRig`'s gate closure calls go through `farmRig.gate`.
+The rig's servers read `farmkit.Pairing`, which names `farmkit.Peer` and `farmkit.Origin`, and `ProbeFlags`' policy approves exactly those, so the rig needs no policy of its own; no tier1 test runs a server on a pairing `gatecli` writes.
 So every tier1 farm test is admitted as today, and no gate call of a test reads the operator's own record.
 The tier0 rows add well under a second to one tier0 run.
 
