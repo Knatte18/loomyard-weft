@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-15 10:18 UTC; every age below is as of then.
+Rendered 2026-12-15 10:19 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -39,17 +39,12 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 
 Owner `neve`
 
-### Running (1)
+### Running (2)
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T1 | **Surface a background pairing's lacking-package notice** | [`farm-pair-per-ma-followup-3ff309`](design-farm-pair-per-ma-followup-3ff309.md) | darn · light | starting · Worktree-Create | neve |  | 6m<br>6m | farm |
 | T10 | **Tent: Bolt board commits and records pulls through the broker** | [`tent-bolt-git-via-broker`](design-tent-bolt-git-via-broker.md) | darn · light | Darn-Write | neve | `B [2]` | 3h<br>3h | fabric, board |
-
-### Ready (1)
-
-| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Surface a background pairing's lacking-package notice** | [`farm-pair-per-ma-followup-3ff309`](design-farm-pair-per-ma-followup-3ff309.md) | darn · light |  | 1 |  | 6m<br>5m | farm |
 
 ### Layer A (1)
 
