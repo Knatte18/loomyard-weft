@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T12:03:10Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T12:03:40Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## tent-drop-bolt-git-grants
 
+- 12-15 12:03 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-15 12:03 settle by ly:AUTONOMY: mailed ly:orch the chase item with its orch instruction, because the orch verdict of the item's row
 - 12-15 11:57 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-15 11:38 settle by ly:AUTONOMY: batched the held-turn notice #8332 of ly:tent-drop-bolt-git-grants:darn, because its last question was answered at 2026-12-15T10:57:04Z and it has posted nothing since
@@ -891,5 +892,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 12:06 board-write by operator: created T18 machine-setup-report (task); created T19 machine-setup-install (task)
 - 12-14 12:04 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `rust-gate-plan-glyphs`; notes gone: none, because rust-gate-plan-glyphs carries depends_on qry:rust-glyphs, so the triage rules leave it out of every group and no board write was made; the board listing shows that dependency as "(gone)".
 - 12-14 12:03 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
-- 12-14 12:03 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 
