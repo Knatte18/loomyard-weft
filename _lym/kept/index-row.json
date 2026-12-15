@@ -1,0 +1,17 @@
+{
+  "slug": "area-trial-lyt",
+  "handle": "T3",
+  "title": "Trial agents under tenter on the sandbox hub lyt before any real hub",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "217e3b05c9e998401475e13416c15e885469b313",
+  "landing_time": "2026-12-15T17:24:14Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
