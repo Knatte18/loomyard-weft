@@ -7,5 +7,6 @@
       "title": "Scope: records worktree own-branch commits only",
       "digest": "3b5a409f67055b3c6a2e281f24567530aca4990713bc53342f5110eb618606b7"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
