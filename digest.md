@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T13:31:11Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T13:46:07Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T1 tent-login-outside-session
@@ -676,6 +676,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-15 13:46 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-15 13:18 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `tent-login-outside-session`; notes gone: none, because E2 carries depends_on (tent-drop-bolt-git-grants), so it joins no group and stays a note.
 - 12-15 11:45 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-15 11:35 settle by ly:AUTONOMY: dropped ly:prreview-fixture-own-branch:darn's reply #8329, because its forward has no entry in the relay record
@@ -764,5 +765,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 14:06 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 - 12-14 13:58 settle by ly:triage: the triage agent settled its line: tasks made: `rust-gate-plan-glyphs` (`rust-gate-plan-glyphs`), `tent-mail-to-own-orch` (`tent-mail-to-own-orch`); notes skipped: none; notes waiting: none; notes gone: none, because B1 is a single creel bug with its design stated, so it became a draft darn task with profile light; E3 is no longer a note, since it is already the task rust-gate-plan-glyphs, so nothing was written for it.
 - 12-14 13:58 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
-- 12-14 13:45 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 
