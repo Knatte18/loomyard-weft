@@ -7403,3 +7403,4 @@
 {"time":"2026-12-15T09:34:05.274824072Z","id":"d3c4d8d4a8f22560","machine":"neve","actor":"arbiter","slug":"board-render-commits-at-write","kind":"settle","what":"driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1","why":""}
 {"time":"2026-12-15T09:34:05.514922921Z","id":"bd1dcdb29521b788","machine":"neve","actor":"arbiter","slug":"board-render-commits-at-write","kind":"settle","what":"driver restep at awaiting of Code-Bouncer: arbiter resume","why":"","class":"lym-settle"}
 {"time":"2026-12-15T09:42:52.426355836Z","id":"0af7d2e6d73326d9","machine":"neve","actor":"ly:DOBBY","slug":"farm-pair-per-machine","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-15T09:43:00.600555446Z","id":"8fa730b4e26bf576","machine":"neve","actor":"operator","kind":"board-write","what":"changed T12 farm-pair-per-machine: depends_on; removed T9 hub-view-panel-fixes","why":""}
