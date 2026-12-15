@@ -3,8 +3,9 @@
 The important events of the 24 hours up to 2026-12-15T06:54:47Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## hub-view-board-cost
+## T18 hub-view-board-cost
 
+- 12-15 06:54 board-write by operator: replaced the decision record of T18 hub-view-board-cost
 - 12-15 06:54 settle by ly:orch: decision add: PATTERN-test-isolation names lymbin alone, because Second half of the 102 bytes the headroom needs.
 - 12-15 06:54 board-write by operator: replaced the decision record of T18 hub-view-board-cost
 - 12-15 06:54 settle by ly:orch: decision add: Shorten two PATTERN entries to make room for PATTERN-hub-view, because PATTERN.md's headroom refuses the record's fixed PATTERN-hub-view line by 99 bytes; these cuts free 102 bytes and lose no rule.
