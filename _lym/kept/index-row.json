@@ -1,0 +1,16 @@
+{
+  "slug": "lint-pattern-hea-followup-cc85c2",
+  "handle": "T12",
+  "title": "Headroom lint charges a beam's merge task for the growth its merge of the beam's parent brings in",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "8f763a4cd0de2679a2b9c2f86a02d2d84b7c55d4",
+  "landing_time": "2026-12-15T18:26:06Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
