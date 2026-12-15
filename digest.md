@@ -1,7 +1,19 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T09:10:26Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T09:10:36Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## tent-login-refresh-kills-start
+
+- 12-15 09:10 settle by ly:AUTONOMY: started an answerer for question #8258 from ly:tent-login-refresh-kills-start:darn, because the answerer-start row gives lym the start at the run's level
+- 12-15 09:08 board-write by ly:orch: changed T1 tent-login-refresh-kills-start: released
+- 12-15 09:08 run-start by ly:DOBBY: started the run's first pass
+- 12-15 09:08 board-write by ly:orch: changed T1 tent-login-refresh-kills-start: depends_on
+- 12-15 08:23 board-write by ly:orch: changed T1 tent-login-refresh-kills-start: released, status draft → none
+- 12-15 08:23 board-write by ly:orch: changed T1 tent-login-refresh-kills-start: depends_on
+- 12-15 08:22 board-write by ly:orch: changed T1 tent-login-refresh-kills-start: recipe motif → darn
+- 12-15 08:12 board-write by ly:triage: changed T1 tent-login-refresh-kills-start: handle B1 → T1, kind note → task, profile none → light, recipe none → motif, status none → draft, because B1 triage: group of one; its fix has two designs (no mount of the login file, or a pin that follows replacement), so it needs a Discussion first: motif rule.
+- 12-15 08:08 board-write by ly:orch: created B1 tent-login-refresh-kills-start (note)
 
 ## board-render-commits-at-write
 
@@ -76,17 +88,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 16:31 board-write by ly:orch: changed T6 viewcli-halt-seed-config-set: depends_on
 - 12-14 16:31 board-write by ly:triage: changed T6 viewcli-halt-seed-config-set: handle B2 → T6, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: note viewcli-halt-seed-config-set is a group of one, so it becomes a draft darn task with profile light
 - 12-14 16:31 board-write by ly:orch: created B2 viewcli-halt-seed-config-set (note)
-
-## T1 tent-login-refresh-kills-start
-
-- 12-15 09:08 board-write by ly:orch: changed T1 tent-login-refresh-kills-start: released
-- 12-15 09:08 run-start by ly:DOBBY: started the run's first pass
-- 12-15 09:08 board-write by ly:orch: changed T1 tent-login-refresh-kills-start: depends_on
-- 12-15 08:23 board-write by ly:orch: changed T1 tent-login-refresh-kills-start: released, status draft → none
-- 12-15 08:23 board-write by ly:orch: changed T1 tent-login-refresh-kills-start: depends_on
-- 12-15 08:22 board-write by ly:orch: changed T1 tent-login-refresh-kills-start: recipe motif → darn
-- 12-15 08:12 board-write by ly:triage: changed T1 tent-login-refresh-kills-start: handle B1 → T1, kind note → task, profile none → light, recipe none → motif, status none → draft, because B1 triage: group of one; its fix has two designs (no mount of the login file, or a pin that follows replacement), so it needs a Discussion first: motif rule.
-- 12-15 08:08 board-write by ly:orch: created B1 tent-login-refresh-kills-start (note)
 
 ## parent-align-worth
 
