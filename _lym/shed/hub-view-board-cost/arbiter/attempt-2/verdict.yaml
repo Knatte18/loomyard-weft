@@ -1,0 +1,26 @@
+verdict: resume
+reason: |-
+  The stop is a PATTERN.md headroom conflict at Parent-Align, and the record's own precedent settles it.
+  After the parent merge PATTERN.md is 15731 bytes. That is 167 past the 15564-byte headroom line (HeadroomBytes, 95% of the 16 KiB cap in internal/pattern/check.go), and the verify gate lints it from the merge base.
+  A "no fault" ruling would not clear that lint, so the branch could not land.
+  The record already holds the parent's call for this case: shorten PATTERN entries whose detail already stands in their background files.
+  The fixer stopped only because the record allowed no cut to any other entry.
+  The scope is still open, since Code-Review comes after Parent-Align. So I recorded four more such cuts as arbiter decisions, each with its PATTERN change text:
+  - PATTERN-file-length drops ", its entry lowered as it does, and leaves the list at the cap" (62 bytes).
+  - PATTERN-test-only-code drops its list of test-support packages (43 bytes).
+  - PATTERN-test-speed drops "; markers per the background" (28 bytes).
+  - PATTERN-research-preamble drops its list of preamble fields (40 bytes).
+  I checked each dropped detail against its background file's Rule section, so no rule is lost.
+  Together the four cuts free 173 bytes and bring the merged file to 15558, which I measured on the current tree.
+  This also leaves the task's net growth of PATTERN.md against the parent below zero.
+  I made no commit to the code. Parent-Align runs again so its fixer makes the four cuts in the merged tree and its gate checks them.
+verbs:
+  - |-
+    lym loom decision add hub-view-board-cost --by arbiter --title "PATTERN-file-length drops its ratchet bookkeeping detail to make room after the parent merge" --pattern-entry PATTERN-file-length --pattern-action changes --pattern-text "Writing a production Go file under `internal/` or `cmd/`: at most 1000 lines; a file the ratchet lists may only shrink. (test)" --decision "..." --rationale "..."
+  - |-
+    lym loom decision add hub-view-board-cost --by arbiter --title "PATTERN-test-only-code drops its list of test-support packages" --pattern-entry PATTERN-test-only-code --pattern-action changes --pattern-text "..." --decision "..." --rationale "..."
+  - |-
+    lym loom decision add hub-view-board-cost --by arbiter --title "PATTERN-test-speed drops its pointer to the markers" --pattern-entry PATTERN-test-speed --pattern-action changes --pattern-text "..." --decision "..." --rationale "..."
+  - |-
+    lym loom decision add hub-view-board-cost --by arbiter --title "PATTERN-research-preamble drops its list of preamble fields" --pattern-entry PATTERN-research-preamble --pattern-action changes --pattern-text "..." --decision "..." --rationale "..."
+goto: Parent-Align

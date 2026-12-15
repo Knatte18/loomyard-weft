@@ -1,9 +1,8 @@
 {
   "current_producer": "Parent-Align",
-  "state": "paused",
+  "state": "running",
   "error": "",
   "pause_requested": false,
-  "pause_reason": "re-launched onto Parent-Align",
   "activity": {
     "now": "Parent-Align",
     "last": "Parent-Align → goto",

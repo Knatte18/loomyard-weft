@@ -1,15 +1,15 @@
 {
   "stop": {
-    "id": "20261215T081340.614601396Z-2",
+    "id": "20261215T085451.945197919Z-3",
     "stop_key": {
-      "current_producer": "Weave",
-      "history_length": 16,
+      "current_producer": "Parent-Align",
+      "history_length": 28,
       "state": "blocked"
     },
-    "history_index": 15,
+    "history_index": 27,
     "class": "unnamed",
     "facts": {}
   },
   "open": true,
-  "opened": 2
+  "opened": 3
 }

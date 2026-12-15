@@ -1,0 +1,20 @@
+{
+  "number": 2,
+  "stop_key": {
+    "current_producer": "Parent-Align",
+    "history_length": 28,
+    "state": "blocked"
+  },
+  "pause_before": "",
+  "pause_after": "",
+  "spawned_at": "2026-12-15T09:54:52.095821546+01:00",
+  "deadline": "2026-12-15T10:24:52.095821546+01:00",
+  "strand_guid": "463ad8f2e5ea354e45f038095623a718",
+  "envelope_path": "/home/knatte/Code/loomyard-LYMHUB/hub-view-board-cost/_lym/shed/hub-view-board-cost/drive-reports/drive-envelope-20261215-095451-e700.json",
+  "report_path": "/home/knatte/Code/loomyard-LYMHUB/hub-view-board-cost/_lym/shed/hub-view-board-cost/drive-reports/drive-report-20261215-095451-9442.md",
+  "snapshot": {
+    "head": "b32813bdf5f571705a31eb21cd96e99ea35acc3d",
+    "branch": "hub-view-board-cost",
+    "dirty": {}
+  }
+}
