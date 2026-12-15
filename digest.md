@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T18:12:23Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T18:12:24Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T13 insert-card-validate-plan-clash
+## insert-card-validate-plan-clash
 
+- 12-15 18:12 landing by ly:DOBBY: insert-card-validate-plan-clash: landed as 488ab985a6cf
 - 12-15 18:12 board-write by operator: removed T13 insert-card-validate-plan-clash
 - 12-15 17:53 run-start by ly:DOBBY: started the run's first pass
 - 12-15 17:53 board-write by ly:orch: changed T13 insert-card-validate-plan-clash: depends_on
