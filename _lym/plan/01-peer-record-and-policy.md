@@ -2,44 +2,44 @@
 
 **Create:**
 - `internal/peerengine/doc.go`
-- `plan:internal/lymdirs#PeersDirName` -> `const PeersDirName = "peers"`
-- `plan:internal/lymdirs#PeerRecordName` -> `const PeerRecordName = "peers.json"`
-- `plan:internal/lymdirs#PeerKeyPrefix` -> `const PeerKeyPrefix = "peer-"`
-- `plan:internal/lymdirs#PeerPortFirst` -> `const PeerPortFirst = 42100`
-- `plan:internal/lymdirs#PeerPortLast` -> `const PeerPortLast = 42999`
-- `plan:internal/lymdirs#FarmPolicyDir` -> `const FarmPolicyDir = "/var/lib/lymfarm-policy"`
-- `plan:internal/lymdirs#FarmPolicyFileName` -> `const FarmPolicyFileName = "policy.json"`
-- `plan:internal/peerengine#Mode` -> `type Mode string`
-- `plan:internal/peerengine#ModeFarmUser` -> `const ModeFarmUser Mode = "farm-user"`
-- `plan:internal/peerengine#ModeOwnUser` -> `const ModeOwnUser Mode = "own-user"`
-- `plan:internal/peerengine#ModeNone` -> `const ModeNone Mode = "none"`
-- `plan:internal/peerengine#Dirs` -> `type Dirs struct`
-- `plan:internal/peerengine#UserDirs` -> `func UserDirs() (Dirs, error)`
-- `plan:internal/peerengine#Dirs.RecordPath` -> `func (d Dirs) RecordPath() string`
-- `plan:internal/peerengine#AcceptedHub` -> `type AcceptedHub struct`
-- `plan:internal/peerengine#Peer` -> `type Peer struct`
-- `plan:internal/peerengine#RevokedPeer` -> `type RevokedPeer struct`
-- `plan:internal/peerengine#Record` -> `type Record struct`
-- `plan:internal/peerengine#ReadRecord` -> `func ReadRecord(dirs Dirs) (Record, error)`
-- `plan:internal/peerengine#Offer` -> `type Offer struct`
-- `plan:internal/peerengine#OfferRequest` -> `type OfferRequest struct`
-- `plan:internal/peerengine#MakeOffer` -> `func MakeOffer(dirs Dirs, request OfferRequest) (string, error)`
-- `plan:internal/peerengine#ReadOffer` -> `func ReadOffer(token string) (Offer, error)`
-- `plan:internal/peerengine#Approval` -> `type Approval struct`
-- `plan:internal/peerengine#Approve` -> `func Approve(dirs Dirs, approval Approval) (Record, PolicyWrite, error)`
-- `plan:internal/peerengine#Revoke` -> `func Revoke(dirs Dirs, peer string, farmUser bool) (Record, PolicyWrite, error)`
-- `plan:internal/peerengine#SetServing` -> `func SetServing(dirs Dirs, on bool, mode Mode, farmUser bool) (Record, PolicyWrite, error)`
-- `plan:internal/peerengine#PolicyWrite` -> `type PolicyWrite int`
-- `plan:internal/peerengine#PolicyWritten` -> `const PolicyWritten PolicyWrite = iota`
-- `plan:internal/peerengine#PolicyInRecord` -> `const PolicyInRecord PolicyWrite = 1`
-- `plan:internal/peerengine#PolicyAwaitsSetup` -> `const PolicyAwaitsSetup PolicyWrite = 2`
-- `plan:internal/peerengine#PolicyNone` -> `const PolicyNone PolicyWrite = 3`
-- `plan:internal/peerengine#Policy` -> `type Policy struct`
-- `plan:internal/peerengine#PolicyPeer` -> `type PolicyPeer struct`
-- `plan:internal/peerengine#ReadPolicy` -> `func ReadPolicy(path string) (Policy, error)`
-- `plan:internal/peerengine#Policy.Accepts` -> `func (p Policy) Accepts(peer string) (PolicyPeer, bool)`
-- `plan:internal/peerengine#TestOfferRoundTripsIntoTheApprovingRecord` -> `func TestOfferRoundTripsIntoTheApprovingRecord(t *testing.T)`
-- `plan:internal/peerengine#TestPolicyFileFollowsEveryChange` -> `func TestPolicyFileFollowsEveryChange(t *testing.T)`
+- `internal/lymdirs#PeersDirName`
+- `internal/lymdirs#PeerRecordName`
+- `internal/lymdirs#PeerKeyPrefix`
+- `internal/lymdirs#PeerPortFirst`
+- `internal/lymdirs#PeerPortLast`
+- `internal/lymdirs#FarmPolicyDir`
+- `internal/lymdirs#FarmPolicyFileName`
+- `internal/peerengine#Mode`
+- `internal/peerengine#ModeFarmUser`
+- `internal/peerengine#ModeOwnUser`
+- `internal/peerengine#ModeNone`
+- `internal/peerengine#Dirs`
+- `internal/peerengine#UserDirs`
+- `internal/peerengine#Dirs.RecordPath`
+- `internal/peerengine#AcceptedHub`
+- `internal/peerengine#Peer`
+- `internal/peerengine#RevokedPeer`
+- `internal/peerengine#Record`
+- `internal/peerengine#ReadRecord`
+- `internal/peerengine#Offer`
+- `internal/peerengine#OfferRequest`
+- `internal/peerengine#MakeOffer`
+- `internal/peerengine#ReadOffer`
+- `internal/peerengine#Approval`
+- `internal/peerengine#Approve`
+- `internal/peerengine#Revoke`
+- `internal/peerengine#SetServing`
+- `internal/peerengine#PolicyWrite`
+- `internal/peerengine#PolicyWritten`
+- `internal/peerengine#PolicyInRecord`
+- `internal/peerengine#PolicyAwaitsSetup`
+- `internal/peerengine#PolicyNone`
+- `internal/peerengine#Policy`
+- `internal/peerengine#PolicyPeer`
+- `internal/peerengine#ReadPolicy`
+- `internal/peerengine#Policy.Accepts`
+- `internal/peerengine_test#TestOfferRoundTripsIntoTheApprovingRecord`
+- `internal/peerengine_test#TestPolicyFileFollowsEveryChange`
 
 **Edit:**
 - `go.mod`

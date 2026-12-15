@@ -1,0 +1,423 @@
+{
+  "runGuid": "1209443c2be64733df1d3c04ca447f11",
+  "planRecordsCommit": "488e2e6c0fe01338a834bdaf79387482de0a0e8d",
+  "planFingerprint": "f6dbfa6843e629b0292b3492f88304b4b37390612457b807309f85abd3385cb4",
+  "planFileHashes": {
+    "00-overview.md": "923c64e6ee2d7fae19adf063d974a86c62907d36826be8f63fbf7c22e98c456d",
+    "01-peer-record-and-policy.md": "19f8e15f8aa0c477fa0f4209de86a5496320570f46a5b553a631a0fe02eb6113",
+    "02-farm-peers-key.md": "ad169112e04c620d1b57b89de18fe415db209f2ecf1168b8e0df38f4cf29b59b",
+    "03-peer-cli.md": "816f5ad90cbd8b5b8c9dc64a4658ec74089dab34d68d7c6eead65b8238c7419c",
+    "04-peer-shell-guard.md": "b3744e366115b0398390251dcb632130623a056047891319d64b3e086562df37",
+    "05-farmwire-peer-fields.md": "ca14bed200a0664927ee08ee7e5d4e6e45acd3f705312859bb4854115d4b704c",
+    "06-farmcore-peer-choice.md": "08964ca97c7bff5804524ec6f5ce35947578f6e41bea9487c3dae1e7f8a8ea98",
+    "07-farm-server-policy.md": "d2037e66dc839e31fe4383b298f23275267283f1a0ec77ce928af5274656716f",
+    "08-listener-mirrors-refusal.md": "4cf9e65c32b1b3bcac977564b0321b3e45e1aaeaa723e527980f7ba01bbb4f03",
+    "09-sender-peer-routing.md": "994a4750442ca188b286e3892488ab0e2a7a706ebafff1cc522f898f2984a7c0",
+    "10-peer-link-acceptance.md": "4e6ffaa5541399de455937d87f98d2a88b27f5d6b080b1c5f030d9e1b0db65dd"
+  },
+  "planOverviewFrameHash": "052cd57a1f5ee6af1b4764db617a4f71dbcfb54d501c414a886a05e4b823e253",
+  "partition": [
+    {
+      "cards": [
+        "01-peer-record-and-policy"
+      ],
+      "profile": "dag",
+      "estimate": 247314,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 1,
+        "startup": 78600,
+        "read_union": 14568,
+        "cards": [
+          {
+            "card": 1,
+            "card_text": 1380,
+            "reads": {
+              "file:go.mod": 672,
+              "file:internal/lymdirs/doc.go": 516,
+              "package:.": 2000,
+              "package:internal/lymdirs": 2000,
+              "package:internal/peerengine": 2000,
+              "tests:.": 2000,
+              "tests:internal/lymdirs": 2000,
+              "tests:internal/peerengine": 2000
+            },
+            "messages": 22.14,
+            "written": 154146
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "02-farm-peers-key",
+        "03-peer-cli"
+      ],
+      "profile": "dag",
+      "estimate": 196670,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 2,
+        "startup": 78600,
+        "read_union": 61136,
+        "cards": [
+          {
+            "card": 2,
+            "card_text": 360,
+            "reads": {
+              "file:internal/gateslot/doc.go": 3216,
+              "file:internal/gateslot/template.yaml": 1140,
+              "package:internal/gateslot": 2000,
+              "tests:internal/gateslot": 2000
+            },
+            "messages": 4.32,
+            "written": 30168.000000000004
+          },
+          {
+            "card": 3,
+            "card_text": 684,
+            "reads": {
+              "file:docs/overview.md": 34572,
+              "file:pattern/PATTERN-cli-cobra.md": 1164,
+              "package:cmd/lym": 2000,
+              "package:docs": 2000,
+              "package:internal/peercli": 2000,
+              "package:pattern": 2000,
+              "tests:cmd/lym": 2000,
+              "tests:docs": 2000,
+              "tests:internal/peercli": 2000,
+              "tests:pattern": 2000
+            },
+            "messages": 3.7800000000000002,
+            "written": 26766
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "04-peer-shell-guard",
+        "05-farmwire-peer-fields"
+      ],
+      "profile": "dag",
+      "estimate": 132338,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 3,
+        "startup": 78600,
+        "read_union": 12140,
+        "cards": [
+          {
+            "card": 4,
+            "card_text": 336,
+            "reads": {
+              "file:internal/shellguard/doc.go": 1404,
+              "package:internal/shellguard": 2000,
+              "tests:internal/shellguard": 2000
+            },
+            "messages": 3.24,
+            "written": 22692
+          },
+          {
+            "card": 5,
+            "card_text": 276,
+            "reads": {
+              "file:internal/farmwire/doc.go": 2124,
+              "package:internal/farmwire": 2000,
+              "tests:internal/farmwire": 2000
+            },
+            "messages": 2.7,
+            "written": 18906
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "06-farmcore-peer-choice"
+      ],
+      "profile": "dag",
+      "estimate": 181192,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 4,
+        "startup": 78600,
+        "read_union": 4924,
+        "cards": [
+          {
+            "card": 6,
+            "card_text": 792,
+            "reads": {
+              "file:internal/farmcore/doc.go": 132,
+              "package:internal/farmcore": 2000,
+              "tests:internal/farmcore": 2000
+            },
+            "messages": 14.040000000000001,
+            "written": 97668
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "07-farm-server-policy"
+      ],
+      "profile": "dag",
+      "estimate": 300346,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 5,
+        "startup": 78600,
+        "read_union": 22552,
+        "cards": [
+          {
+            "card": 7,
+            "card_text": 1716,
+            "reads": {
+              "file:internal/farmserve/doc.go": 4836,
+              "package:cmd/lym": 2000,
+              "package:internal/farmserve": 2000,
+              "package:internal/gatecli": 2000,
+              "package:internal/testkit/farmkit": 2000,
+              "tests:cmd/lym": 2000,
+              "tests:internal/farmserve": 2000,
+              "tests:internal/gatecli": 2000,
+              "tests:internal/testkit/farmkit": 2000
+            },
+            "messages": 28.62,
+            "written": 199194
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "08-listener-mirrors-refusal"
+      ],
+      "profile": "dag",
+      "estimate": 104794,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 6,
+        "startup": 78600,
+        "read_union": 7240,
+        "cards": [
+          {
+            "card": 8,
+            "card_text": 324,
+            "reads": {
+              "file:internal/farmlisten/doc.go": 2916,
+              "package:internal/farmlisten": 2000,
+              "tests:internal/farmlisten": 2000
+            },
+            "messages": 2.7,
+            "written": 18954
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "09-sender-peer-routing"
+      ],
+      "profile": "dag",
+      "estimate": 303980,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 7,
+        "startup": 78600,
+        "read_union": 82448,
+        "cards": [
+          {
+            "card": 9,
+            "card_text": 1344,
+            "reads": {
+              "file:docs/gate-farm.md": 5964,
+              "file:docs/overview.md": 34572,
+              "file:internal/farmcore/doc.go": 132,
+              "file:internal/gatecli/doc.go": 10932,
+              "file:internal/gatecli/farmdoc.go": 3480,
+              "file:internal/heddleengine/glossary.md": 720,
+              "file:internal/tenting/agentpolicy/grants.yaml": 5304,
+              "package:docs": 2000,
+              "package:internal/farmcore": 2000,
+              "package:internal/gatecli": 2000,
+              "package:internal/heddleengine": 2000,
+              "package:internal/tenting/agentpolicy": 2000,
+              "tests:docs": 2000,
+              "tests:internal/farmcore": 2000,
+              "tests:internal/gatecli": 2000,
+              "tests:internal/heddleengine": 2000,
+              "tests:internal/tenting/agentpolicy": 2000
+            },
+            "messages": 20.520000000000003,
+            "written": 142932.00000000003
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "10-peer-link-acceptance"
+      ],
+      "profile": "dag",
+      "estimate": 87238,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 8,
+        "startup": 78600,
+        "read_union": 4456,
+        "cards": [
+          {
+            "card": 10,
+            "card_text": 456,
+            "reads": {
+              "package:internal/gatecli": 2000,
+              "tests:internal/gatecli": 2000
+            },
+            "messages": 0.54,
+            "written": 4182
+          }
+        ]
+      }
+    }
+  ],
+  "batches": {
+    "1": {
+      "slug": "peer-record-and-policy",
+      "cards": [
+        "01-peer-record-and-policy"
+      ],
+      "cardHashes": {
+        "01-peer-record-and-policy": "19f8e15f8aa0c477fa0f4209de86a5496320570f46a5b553a631a0fe02eb6113"
+      },
+      "startSha": "f71ae30170d9ad38270dc6680bc3d97059d3d070",
+      "kind": "strand",
+      "spawnedAt": "2026-12-15T16:22:28Z",
+      "begunAt": "2026-12-15T16:22:28Z",
+      "endedAt": "2026-12-15T16:28:13Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "01-peer-record-and-policy",
+        "status": "done",
+        "head_sha": "7b28960d3169f8145cca37bc003e69c0736e9669",
+        "deviations": [
+          "internal/peerengine/dirs.go",
+          "internal/peerengine/offer.go",
+          "internal/peerengine/peerengine_test.go",
+          "internal/peerengine/policy.go",
+          "internal/peerengine/record.go",
+          "internal/peerengine/testmain_test.go"
+        ]
+      },
+      "cardShas": [
+        "7b28960d3169f8145cca37bc003e69c0736e9669"
+      ]
+    }
+  },
+  "attempts": [
+    {
+      "batch": 1,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/peer-link-core/_lym/weaver/reports/01-peer-record-and-policy-a1.yaml",
+      "strandGuid": "c656b8cdaa2faef3210e20b27fe97c09",
+      "strandName": "ly:peer-link-core:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-15T16:22:28Z"
+    }
+  ],
+  "batchEnds": {
+    "1": "7b28960d3169f8145cca37bc003e69c0736e9669"
+  },
+  "lastEnd": "7b28960d3169f8145cca37bc003e69c0736e9669"
+}

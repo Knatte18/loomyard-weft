@@ -12,12 +12,12 @@
 - `docs/overview.md`
 
 **Uses:**
-- `plan:internal/peerengine#MakeOffer`
-- `plan:internal/peerengine#Approve`
-- `plan:internal/peerengine#Revoke`
-- `plan:internal/peerengine#SetServing`
-- `plan:internal/peerengine#ReadRecord`
-- `plan:internal/peerengine#UserDirs`
+- `internal/peerengine#MakeOffer`
+- `internal/peerengine#Approve`
+- `internal/peerengine#Revoke`
+- `internal/peerengine#SetServing`
+- `internal/peerengine#ReadRecord`
+- `internal/peerengine#UserDirs`
 - `plan:internal/gateslot#FarmPeersKey`
 - `internal/gateslot#LoadConfig`
 

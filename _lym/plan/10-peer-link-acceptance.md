@@ -13,7 +13,7 @@
 - `plan:internal/gatecli#writeSenderRecord`
 - `plan:internal/testkit/farmkit#PolicyFile`
 - `plan:internal/testkit/farmkit#WritePolicy`
-- `plan:internal/peerengine#Policy`
+- `internal/peerengine#Policy`
 
 **After:**
 - `9-sender-peer-routing`

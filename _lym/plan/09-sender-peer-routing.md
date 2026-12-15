@@ -46,9 +46,9 @@
 
 **Uses:**
 - `plan:internal/farmcore#ChoosePeer`
-- `plan:internal/peerengine#ReadRecord`
-- `plan:internal/peerengine#UserDirs`
-- `plan:internal/peerengine#Dirs.RecordPath`
+- `internal/peerengine#ReadRecord`
+- `internal/peerengine#UserDirs`
+- `internal/peerengine#Dirs.RecordPath`
 - `plan:internal/gateslot#FarmPeersKey`
 - `internal/fabricengine#HubOriginURL`
 - `internal/gatecli#callEnv`

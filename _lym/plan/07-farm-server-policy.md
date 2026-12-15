@@ -58,11 +58,11 @@
 - `internal/gatecli#TestStartScript`
 
 **Uses:**
-- `plan:internal/peerengine#ReadPolicy`
-- `plan:internal/peerengine#Policy.Accepts`
+- `internal/peerengine#ReadPolicy`
+- `internal/peerengine#Policy.Accepts`
 - `plan:internal/farmcore#Admit`
-- `plan:internal/lymdirs#FarmPolicyDir`
-- `plan:internal/lymdirs#FarmPolicyFileName`
+- `internal/lymdirs#FarmPolicyDir`
+- `internal/lymdirs#FarmPolicyFileName`
 
 **After:**
 - `1-peer-record-and-policy`
