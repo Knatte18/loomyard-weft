@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-15 17:04 UTC; every age below is as of then.
+Rendered 2026-12-15 17:05 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -77,14 +77,14 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Stop outsider issues at intake, before the board** | [`intake-outsider-before-board`](design-intake-outsider-before-board.md) | darn · light | Code-Bouncer | neve | `A [1]` | 31m<br>31m | board, dobby |
-| T4 | **Orch watcher keeps the old context thresholds after lym config orch changes them** | [`orch-watcher-stale-thresholds`](design-orch-watcher-stale-thresholds.md) | darn · light | Describe | neve | `A [1]` | 40m<br>35m | orch, config, creel |
+| T1 | **Stop outsider issues at intake, before the board** | [`intake-outsider-before-board`](design-intake-outsider-before-board.md) | darn · light | Code-Bouncer | neve | `A [1]` | 32m<br>31m | board, dobby |
+| T4 | **Orch watcher keeps the old context thresholds after lym config orch changes them** | [`orch-watcher-stale-thresholds`](design-orch-watcher-stale-thresholds.md) | darn · light | PR-Review | neve | `A [1]` | 41m<br>36m | orch, config, creel |
 
 ### Layer A (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T14 | **A defer reply to a hard orch cycle is dropped without telling the orch**<br>• The orch believes a hard cycle is deferred until it times out | [`orch-refused-defer-silent`](design-orch-refused-defer-silent.md) | darn · light | T4 |  |  | 29m<br>28m |  |
+| T14 | **A defer reply to a hard orch cycle is dropped without telling the orch**<br>• The orch believes a hard cycle is deferred until it times out | [`orch-refused-defer-silent`](design-orch-refused-defer-silent.md) | darn · light | T4 |  |  | 30m<br>29m |  |
 
 ### Layer E (1)
 
@@ -109,4 +109,4 @@ Owner `neve`
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| F1 |  | **Review any remote branch, PR or not, in its own pair and session** | [`review-branch-own-session`](design-review-branch-own-session.md) |  | 18m<br>18m | fabric, reed, shuttle |
+| F1 |  | **Review any remote branch, PR or not, in its own pair and session** | [`review-branch-own-session`](design-review-branch-own-session.md) |  | 19m<br>19m | fabric, reed, shuttle |
