@@ -1,0 +1,16 @@
+{
+  "slug": "card-gate-deleted-package",
+  "handle": "T2",
+  "title": "A card gate tests a package the card deletes and fails on directory not found",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "3f71fd290a23e814e1972f082741375f9d944b6a",
+  "landing_time": "2026-12-15T08:28:47Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
