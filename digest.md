@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T06:51:34Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T06:51:51Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## tenting-na-without-landlock
 
+- 12-15 06:51 settle by tackler: driver spawn at failed of Run-Shed: tackler spawned, to attempt-1
 - 12-15 06:51 settle by ly:orch: resume
 - 12-15 06:51 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-15 06:50 settle by ly:orch: circling accept: Code-Bouncer round 1, the arbiter's attempt 1 ended
