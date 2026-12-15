@@ -1,0 +1,337 @@
+diff --git a/docs/gate-farm.md b/docs/gate-farm.md
+index a44a19b74..ff51b4eb4 100644
+--- a/docs/gate-farm.md
++++ b/docs/gate-farm.md
+@@ -114,6 +114,10 @@ at most once per `farmcore.JoinRetry`, and logs its output to `.lym/farm/join.lo
+ The farm machine already trusts the machine's key, so the second hub sets up its own token, listener and start script over SSH,
+ with no step on the farm machine unless the farm machine lacks one of its packages.
+ The farm user cannot install a package, since that needs root, so a lacking package is the one case that runs the setup script again.
++A pairing that reaches the farm machine records the packages it lacks in `.lym/farm/lacking.json`,
++and every gate call that may send tier runs to the farm prints a line naming them and the setup script,
++so the notice of a detached pairing reaches the operator, not only `join.log`.
++The line stays until a pairing finds nothing lacking: run the setup script, then `lym gate farm pair`.
+ A hub that reaches the farm machine at another SSH host or port pairs with it as with another farm machine, under a script of its own.
+ A hub pairs with one farm machine at a time:
+ pairing it with another drops it from the first one's record and rewrites that machine's script without it.
+diff --git a/internal/gatecli/farm_test.go b/internal/gatecli/farm_test.go
+index 2b4b6be23..2e6932cb5 100644
+--- a/internal/gatecli/farm_test.go
++++ b/internal/gatecli/farm_test.go
+@@ -851,6 +851,50 @@ func TestLackingPackages(t *testing.T) {
+ 	}
+ }
+ 
++func TestFarmLackingWarning(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	const lackingLine = "gate test: the farm machine at ssh://lymfarm@farm.lan:2222 lacks tmux, libicu-dev, which this hub's runs need; " +
++		"way forward: run /state/lymfarm-setup.cmd on it once more, which installs them, then run `lym gate farm pair`, which clears this warning"
++	lacking := farmLackingNotice{SSH: "ssh://lymfarm@farm.lan:2222", SetupScript: "/state/lymfarm-setup.cmd", Packages: []string{"tmux", "libicu-dev"}}
++	tests := []struct {
++		name     string
++		recorded []farmLackingNotice
++		// current is the SSH destination the hub is paired with now.
++		current string
++		want    string
++	}{
++		{"NoNoticeWarnsOfNothing", nil, lacking.SSH, ""},
++		{"ANoticeNamingPackagesWarnsOfThemAndTheSetupScript", []farmLackingNotice{lacking}, lacking.SSH, lackingLine},
++		{"APairingThatFindsNothingLackingClearsTheWarning", []farmLackingNotice{lacking, {SSH: lacking.SSH, SetupScript: lacking.SetupScript}}, lacking.SSH, ""},
++		{"ANoticeOfAFarmMachineTheHubNoLongerUsesWarnsOfNothing", []farmLackingNotice{lacking}, "ssh://lymfarm@other.lan:2222", ""},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			path := filepath.Join(t.TempDir(), lymdirs.FarmLackingName)
++			for _, notice := range tt.recorded {
++				if err := recordFarmLacking(path, notice); err != nil {
++					t.Fatal(err)
++				}
++			}
++			if got := farmLackingWarning(path, tt.current); got != tt.want {
++				t.Errorf("farmLackingWarning() = %q; want %q", got, tt.want)
++			}
++		})
++	}
++	t.Run("AnUnreadableNoticeWarnsOfNothing", func(t *testing.T) {
++		t.Parallel()
++		path := filepath.Join(t.TempDir(), lymdirs.FarmLackingName)
++		if err := os.WriteFile(path, []byte("{not json"), 0o600); err != nil {
++			t.Fatal(err)
++		}
++		if got := farmLackingWarning(path, lacking.SSH); got != "" {
++			t.Errorf("farmLackingWarning() of a malformed notice = %q; want \"\"", got)
++		}
++	})
++}
++
+ func TestOffersSlots(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+diff --git a/internal/gatecli/farmdoc.go b/internal/gatecli/farmdoc.go
+index 02b15d10c..9a81bbedb 100644
+--- a/internal/gatecli/farmdoc.go
++++ b/internal/gatecli/farmdoc.go
+@@ -58,6 +58,11 @@
+ // A farm machine that does not answer or refuses this machine's key is no refusal:
+ // pair asks for the setup script to run there, starts nothing, and the hub's gate calls start the farm later.
+ // One that trusts the key needs no setup step for this hub, unless it lacks a package, which pair names.
++// pair records the lacking packages in the farm directory's lacking-package notice,
++// and a pairing that finds none lacking clears it.
++// While the notice names a package, a gate call that may send tier runs to the farm prints a line.
++// The line names the packages and the setup script.
++// So the packages a detached pairing finds lacking reach the operator, though its output goes to the join log alone.
+ // Any other failure of that login is a refusal, which names the written setup script.
+ // Once the farm machine trusts the key, pair starts the farm over SSH as `lym gate farm start` does.
+ // While another start holds the start lock, pair waits for it.
+diff --git a/internal/gatecli/farmlacking.go b/internal/gatecli/farmlacking.go
+new file mode 100644
+index 000000000..b49d46f00
+--- /dev/null
++++ b/internal/gatecli/farmlacking.go
+@@ -0,0 +1,57 @@
++// farmlacking.go keeps the hub's lacking-package notice:
++// the packages its farm machine lacked at the last pairing that reached it.
++// A gate call that may send tier runs to the farm warns from it, so a background pairing's notice reaches the operator.
++
++package gatecli
++
++import (
++	"fmt"
++	"path/filepath"
++	"strings"
++
++	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/lymcwd"
++	"github.com/Knatte18/loomyard/internal/lymdirs"
++	"github.com/Knatte18/loomyard/internal/state"
++)
++
++// farmLackingNotice records which of the hub's packages its farm machine lacked when a pairing last asked it.
++// A notice with no packages says the farm machine held them all.
++type farmLackingNotice struct {
++	// SSH is the farm machine's SSH destination.
++	SSH string `json:"ssh"`
++	// SetupScript is the path of the farm machine's setup script, which installs the lacking packages.
++	SetupScript string `json:"setup_script"`
++	// Packages are the lacking packages, in the order the setup script installs them.
++	Packages []string `json:"packages"`
++}
++
++// farmLackingPath returns the path of the lacking-package notice in the farm directory of the hub of location.
++func farmLackingPath(location *lymcwd.Location) string {
++	return filepath.Join(filepath.Dir(farmPaths(location).Lock), lymdirs.FarmLackingName)
++}
++
++// recordFarmLacking writes notice to the lacking-package notice at path.
++// A notice with no packages clears the warning a gate call prints.
++func recordFarmLacking(path string, notice farmLackingNotice) error {
++	return state.WriteJSON(path, path+".lock", notice)
++}
++
++// farmLackingWarning returns the line a gate call prints while the notice at path names a lacking package.
++// The notice counts only when it is of the farm machine at currentSSH, the SSH destination the hub is paired with now.
++// The line names the packages, the farm machine and the setup script that installs them.
++// It returns "" when no notice names one, and when the notice is of another farm machine.
++// It also returns "" for a notice that cannot be read, which is only a cache.
++func farmLackingWarning(path, currentSSH string) string {
++	notice, _, err := state.ReadJSON[farmLackingNotice](path, path+".lock")
++	if err != nil {
++		logger.Debug("gate test: the farm's lacking-package notice cannot be read, so no warning is printed", "path", path, "err", err)
++		return ""
++	}
++	if len(notice.Packages) == 0 || notice.SSH != currentSSH {
++		return ""
++	}
++	return fmt.Sprintf("gate test: the farm machine at %s lacks %s, which this hub's runs need; "+
++		"way forward: run %s on it once more, which installs them, then run `lym gate farm pair`, which clears this warning",
++		notice.SSH, strings.Join(notice.Packages, ", "), notice.SetupScript)
++}
+diff --git a/internal/gatecli/pair.go b/internal/gatecli/pair.go
+index 0850b3564..6ef5803d1 100644
+--- a/internal/gatecli/pair.go
++++ b/internal/gatecli/pair.go
+@@ -100,6 +100,7 @@ The script authorizes this machine's key and installs the packages of every hub
+ pair then logs in to the farm machine over SSH as the farm user and asks which of this hub's packages it holds.
+ A farm machine that refuses this machine's key or does not answer needs the script run there.
+ One that trusts the key needs nothing more for this hub, or the script run once more when it lacks a package this hub names.
++pair records the packages it lacks, and the hub's gate calls warn of them until a pairing finds none lacking.
+ pair then starts the farm's server over SSH as lym gate farm start does, handing a running farm server the pairing again.
+ It says which run slot count holds.
+ A start that fails for another cause is a refusal naming it.`,
+@@ -320,6 +321,11 @@ func runFarmPair(ctx context.Context, out io.Writer, destination, listenHost str
+ 			"%s, the farm machine's one setup script, runs there again after a reboot or a closed %s window.", cfg.Farm.SSH, setupScript, farmSetupTitle)
+ 	}
+ 	if probeErr == nil {
++		notice := farmLackingNotice{SSH: cfg.Farm.SSH, SetupScript: setupScript, Packages: lacking}
++		// The notice reaches the operator through later gate calls, which a background pairing's output never does.
++		if err := recordFarmLacking(farmLackingPath(location), notice); err != nil {
++			logger.Warn("gate farm pair: gate calls cannot warn of the packages the farm machine lacks", "err", err)
++		}
+ 		starting, err := lock.AcquireWriteLock(filepath.Join(filepath.Dir(paths.Lock), lymdirs.FarmStartLockName))
+ 		if err != nil {
+ 			return refuse("lock the farm's start: %v; way forward: re-run the same command", err)
+diff --git a/internal/gatecli/pair_integration_linux_test.go b/internal/gatecli/pair_integration_linux_test.go
+index 369fc9341..9ddd4eb10 100644
+--- a/internal/gatecli/pair_integration_linux_test.go
++++ b/internal/gatecli/pair_integration_linux_test.go
+@@ -884,10 +884,18 @@ func TestFarmPair(t *testing.T) {
+ 	if _, _, lacking := pair(); !strings.Contains(lacking, "already trusts this machine's key, but lacks tmux") || !strings.Contains(lacking, "run "+setupScript+" on it once more") {
+ 		t.Errorf("gate farm pair with tmux lacking printed %q; want the lacking tmux and the setup script named", lacking)
+ 	}
++	// The hub's gate calls warn of the lacking package until a pairing finds it held.
++	notice := farmLackingPath(h.Location)
++	if warning := farmLackingWarning(notice, destination); !strings.Contains(warning, "lacks tmux,") || !strings.Contains(warning, "run "+setupScript+" on it once more") {
++		t.Errorf("farmLackingWarning() after a pairing with tmux lacking = %q; want the lacking tmux and the setup script named", warning)
++	}
+ 	if err := os.WriteFile(answer, []byte("git installed\ntmux installed\ngcc installed\njq installed\n"), 0o600); err != nil {
+ 		t.Fatal(err)
+ 	}
+ 	if _, _, held := pair(); !strings.Contains(held, "holds this hub's packages, so this hub needs no setup step there") {
+ 		t.Errorf("gate farm pair with every package held printed %q; want no setup step asked for", held)
+ 	}
++	if warning := farmLackingWarning(notice, destination); warning != "" {
++		t.Errorf("farmLackingWarning() after a pairing with every package held = %q; want \"\"", warning)
++	}
+ }
+diff --git a/internal/gatecli/run.go b/internal/gatecli/run.go
+index 9ab3ecb0d..e46fd7687 100644
+--- a/internal/gatecli/run.go
++++ b/internal/gatecli/run.go
+@@ -22,8 +22,6 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/agentname"
+ 	"github.com/Knatte18/loomyard/internal/beamsetting"
+ 	"github.com/Knatte18/loomyard/internal/envconfig"
+-	"github.com/Knatte18/loomyard/internal/fabricengine"
+-	"github.com/Knatte18/loomyard/internal/fabriclayout"
+ 	"github.com/Knatte18/loomyard/internal/farmcore"
+ 	"github.com/Knatte18/loomyard/internal/farmwire"
+ 	"github.com/Knatte18/loomyard/internal/gatecore"
+@@ -33,7 +31,6 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/output"
+-	"github.com/Knatte18/loomyard/internal/parentlock"
+ 	"github.com/Knatte18/loomyard/internal/proc"
+ )
+ 
+@@ -225,6 +222,9 @@ func runTest(ctx context.Context, out io.Writer, request testRequest) int {
+ 	if farmcore.MayStartListener(listener) {
+ 		exe.placeOn = gateHost(location, request)
+ 		if exe.placeOn != beamsetting.GateHostLocal {
++			if warning := farmLackingWarning(farmLackingPath(location), cfg.Farm.SSH); warning != "" {
++				printLine(request.stderr, warning)
++			}
+ 			if err := ensureFarmListener(location); err != nil {
+ 				printLine(request.stderr, fmt.Sprintf("gate test: cannot start the farm listener, so the tiers run on this machine: %v", err))
+ 			} else if err := startFarmInBackground(location, cfg); err != nil {
+@@ -499,35 +499,6 @@ func tierNumbers(plan []tierRun) []int {
+ 	return numbers
+ }
+ 
+-// originSlug returns the task slug that the pair's fabric origin record names for location.
+-// It returns "" for the prime and for a pair with no record.
+-func originSlug(location *lymcwd.Location) string {
+-	_, found, err := fabricengine.ReadOrigin(location)
+-	if err != nil {
+-		logger.Warn("gate test: could not read the fabric origin record; the run record carries no slug", "cause", err)
+-		return ""
+-	}
+-	if !found {
+-		return ""
+-	}
+-	return location.WorktreeName
+-}
+-
+-// holdsParentLock reports whether the run of slug holds a live parent lock of location's hub.
+-// A slug of "" holds none, and a lock store that cannot be read is logged and reads as held by none.
+-func holdsParentLock(location *lymcwd.Location, slug string) bool {
+-	if slug == "" {
+-		return false
+-	}
+-	store := &parentlock.Store{Dir: parentlock.Dir(fabriclayout.BoltDir(location.HubPath))}
+-	held, err := store.HeldBy(slug)
+-	if err != nil {
+-		logger.Warn("gate test: could not read the parent locks; the call takes its slots as a run holding none", "cause", err)
+-		return false
+-	}
+-	return held
+-}
+-
+ // execution holds the state of one call's tier runs after planning.
+ // It records where slots come from, the environment the tiers get, and where their records go.
+ type execution struct {
+diff --git a/internal/gatecli/runparentlock.go b/internal/gatecli/runparentlock.go
+new file mode 100644
+index 000000000..530b8682f
+--- /dev/null
++++ b/internal/gatecli/runparentlock.go
+@@ -0,0 +1,40 @@
++// runparentlock.go finds the task slug of the pair a gate call runs in, and whether that run holds a live parent lock.
++
++package gatecli
++
++import (
++	"github.com/Knatte18/loomyard/internal/fabricengine"
++	"github.com/Knatte18/loomyard/internal/fabriclayout"
++	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/lymcwd"
++	"github.com/Knatte18/loomyard/internal/parentlock"
++)
++
++// originSlug returns the task slug that the pair's fabric origin record names for location.
++// It returns "" for the prime and for a pair with no record.
++func originSlug(location *lymcwd.Location) string {
++	_, found, err := fabricengine.ReadOrigin(location)
++	if err != nil {
++		logger.Warn("gate test: could not read the fabric origin record; the run record carries no slug", "cause", err)
++		return ""
++	}
++	if !found {
++		return ""
++	}
++	return location.WorktreeName
++}
++
++// holdsParentLock reports whether the run of slug holds a live parent lock of location's hub.
++// A slug of "" holds none, and a lock store that cannot be read is logged and reads as held by none.
++func holdsParentLock(location *lymcwd.Location, slug string) bool {
++	if slug == "" {
++		return false
++	}
++	store := &parentlock.Store{Dir: parentlock.Dir(fabriclayout.BoltDir(location.HubPath))}
++	held, err := store.HeldBy(slug)
++	if err != nil {
++		logger.Warn("gate test: could not read the parent locks; the call takes its slots as a run holding none", "cause", err)
++		return false
++	}
++	return held
++}
+diff --git a/internal/lymdirs/dirs.go b/internal/lymdirs/dirs.go
+index cd9f4ae51..12f6694ae 100644
+--- a/internal/lymdirs/dirs.go
++++ b/internal/lymdirs/dirs.go
+@@ -468,6 +468,11 @@ const FarmJoinLockName = "join.lock"
+ // It sits on the calling machine.
+ const FarmJoinLogName = "join.log"
+ 
++// FarmLackingName is the file under the farm directory that names the packages the hub's farm machine lacks.
++// A pairing that reaches the farm machine writes it, and a gate call warns from it.
++// It sits on the calling machine.
++const FarmLackingName = "lacking.json"
++
+ // FarmSetupScriptName is the file under a farm machine's directory that holds that farm machine's setup script.
+ // The operator runs it on the farm machine, and again after a reboot or a closed keeper window.
+ // It sits on the calling machine.
+diff --git a/pattern/PATTERN-sole-parsers.md b/pattern/PATTERN-sole-parsers.md
+index 46c1e3fb2..fd7731b91 100644
+--- a/pattern/PATTERN-sole-parsers.md
++++ b/pattern/PATTERN-sole-parsers.md
+@@ -22,6 +22,7 @@ Each on-disk format has one parser; consumers read only its model.
+ - The farm listener's state record: `internal/farmlisten`, through `ReadState`.
+ - A farm wheel root's held marker: `internal/farmserve`, through `heldWheelsItem`, with `internal/farmlisten`'s `holdWheels` its one writer.
+ - A worktree's `package-lock.json`, read for a farm run: `internal/farmlisten`, through `readLockedTarballs`.
++- A hub's farm lacking-package notice: `internal/gatecli`, through `farmLackingWarning`, with `recordFarmLacking` its one writer.
+ - A run's landing wait record: `internal/landingwait`, through `Parse`, with `Append` its one writer.
+ - A run's index row: `internal/shedrun`, through `ParseIndexRow`, with `WriteIndexRow` its one writer; the landing record through `ReadLandingRecord` and `WriteLandingRecord`.
+ - The hub's event record: `internal/hubevents`, through `ReadSpan`, with its `Recorder` the one writer and its `Replayer` the one merge.
