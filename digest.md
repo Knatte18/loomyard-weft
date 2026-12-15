@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T10:58:16Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T11:07:38Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## R2 area-trial-lyt
+
+- 12-15 11:07 board-write by ly:orch: changed R2 area-trial-lyt: body
+- 12-15 10:52 board-write by ly:orch: changed R2 area-trial-lyt: body
+- 12-14 13:58 board-write by ly:orch: changed R2 area-trial-lyt: depends_on
+- 12-14 13:58 board-write by ly:orch: changed R2 area-trial-lyt: body
 
 ## tent-drop-bolt-git-grants
 
@@ -17,12 +24,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 07:15 board-write by ly:orch: changed T11 tent-drop-bolt-git-grants: profile none → light, recipe none → darn
 - 12-15 07:15 board-write by ly:orch: changed T11 tent-drop-bolt-git-grants: handle E3 → T11, kind note → task, status none → draft
 - 12-15 07:11 board-write by ly:orch: created E3 tent-drop-bolt-git-grants (note)
-
-## R2 area-trial-lyt
-
-- 12-15 10:52 board-write by ly:orch: changed R2 area-trial-lyt: body
-- 12-14 13:58 board-write by ly:orch: changed R2 area-trial-lyt: depends_on
-- 12-14 13:58 board-write by ly:orch: changed R2 area-trial-lyt: body
 
 ## tent-bolt-git-via-broker
 
@@ -550,9 +551,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 15:33 board-write by ly:orch: changed F4 lym-peer-mesh: body
 - 12-14 11:30 board-write by ly:orch: changed F4 lym-peer-mesh: body
 - 12-14 11:18 board-write by ly:orch: changed F4 lym-peer-mesh: body
-- 12-14 11:06 board-write by ly:orch: changed F4 lym-peer-mesh: body
-- 12-14 11:05 board-write by ly:orch: changed F4 lym-peer-mesh: body
-- 12-14 11:04 board-write by ly:orch: changed F4 lym-peer-mesh: body
 
 ## scoping-whole-tree-tier2
 
@@ -673,10 +671,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 14:10 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-14 14:09 settle by ly:AUTONOMY: started an answerer for question #8080 from ly:dobby-recurring-tasks:fixer, because the answerer-start row gives lym the start at the run's level
 - 12-14 13:26 run-start by ly:DOBBY: started the run's first pass
-- 12-14 11:05 board-write by ly:orch: changed T9 dobby-recurring-tasks: released, status draft → none, because release-draft at full: darn task from note dobby-recurring-tasks
-- 12-14 11:05 board-write by ly:orch: changed T9 dobby-recurring-tasks: depends_on, because triage line waits, plus all-hubs-view released since, sharing board
-- 12-14 11:05 board-write by ly:triage: changed T9 dobby-recurring-tasks: handle E6 → T9, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage of note E6 (dobby-recurring-tasks): a group of one note in the dobby and board packages becomes its own darn task; the operator has set its scope.
-- 12-14 11:04 board-write by ly:orch: created E6 dobby-recurring-tasks (note)
 
 ## T19 farm-tier1-cmd-l-followup-4d1253
 
@@ -827,10 +821,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 12:00 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-1
 - 12-14 12:00 settle by arbiter: circling accept: Discussion-Bouncer round 2, because Hard cap at round 2 with no BLOCKING open and live gate green. Open design-wrong F1 (apt cargo hides rustup; piped installers exit 0 on failed download) and F2 (no-route programs read present) are answered by the round-2 fix now in the decision record: rust row leads with rustup and bin_dir .cargo/bin, rustfmt probe, bash -o pipefail -c, PATH led by earlier bin_dirs, requires fact plus bound for no-route entries, matching acceptance rows. F3 (LOW) fixed by the toolfloor doc.go cite.
 - 12-14 11:25 run-start by ly:DOBBY: started the run's first pass
-- 12-14 11:05 board-write by ly:orch: changed T8 machine-setup-helper: released, status draft → none, because release-draft at full: motif task from note machine-setup-helper
-- 12-14 11:05 board-write by ly:orch: changed T8 machine-setup-helper: depends_on, because triage line: shares the cli label
-- 12-14 11:05 board-write by ly:triage: changed T8 machine-setup-helper: handle E5 → T8, kind note → task, profile none → light, recipe none → motif, status none → draft, because Triage of note E5 (machine-setup-helper): a note whose work needs a Discussion before any code becomes a motif task of its own; how the verb installs, and what it runs on the operator behalf, is undecided.
-- 12-14 11:04 board-write by ly:orch: created E5 machine-setup-helper (note)
 
 ## tent-prime-claude-settings-read
 
@@ -862,17 +852,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 11:19 board-write by ly:orch: changed T11 gate-runs-view: depends_on, because triage line waits, plus farm-two-machine-builds released since, sharing gate and farm
 - 12-14 11:19 board-write by ly:triage: changed T11 gate-runs-view: body, handle E3 → T11, kind note → task, profile none → light, recipe none → motif, status none → draft, because triage agent: note gate-runs-view needs a Discussion on which view holds the section before any code, so a group of one becomes a motif task
 - 12-14 11:18 board-write by ly:orch: created E3 gate-runs-view (note)
-
-## T5 all-hubs-view
-
-- 12-14 11:05 board-write by ly:orch: changed T5 all-hubs-view: released, status draft → none, because release-draft at full: motif task from note all-hubs-view
-- 12-14 11:05 board-write by ly:orch: changed T5 all-hubs-view: depends_on, because triage line: shares board and dobby labels with them
-- 12-14 11:04 board-write by ly:triage: changed T5 all-hubs-view: handle E3 → T5, kind note → task, profile none → light, recipe none → motif, status none → draft, because triage agent: note all-hubs-view becomes a draft motif task of its own, since the form of the view (board viewer, lym report verb or the unbuilt hub view) needs a Discussion before any code
-- 12-14 11:04 board-write by ly:orch: created E3 all-hubs-view (note)
-
-## F1 harness-gap-survey-decisions
-
-- 12-14 11:04 board-write by ly:orch: removed F1 harness-gap-survey-decisions, because operator settled every gap 2026-12-14: notes all-hubs-view, machine-setup-helper, dobby-recurring-tasks; Rust task lang-rust-row; the rest dropped
 
 ## Events with no entry
 
@@ -1001,8 +980,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 11:19 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 - 12-14 11:18 settle by ly:triage: the triage agent settled its line: tasks made: `farm-two-machine-builds` (`farm-two-machine-builds`); notes skipped: none; notes waiting: none; notes gone: none, because Made farm-two-machine-builds a draft motif task, profile light: the note names two designs (serve callers of several builds, or keep one build every caller accepts), so it needs a Discussion before any code.
 - 12-14 11:18 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
-- 12-14 11:05 settle by ly:triage: the triage agent settled its line: tasks made: `machine-setup-helper` (`machine-setup-helper`), `dobby-recurring-tasks` (`dobby-recurring-tasks`); notes skipped: none; notes waiting: none; notes gone: none, because Made machine-setup-helper a draft motif task, since how it installs prerequisites needs a Discussion before code, and dobby-recurring-tasks a draft darn task of its own, since its work touches other packages and its scope is set.
-- 12-14 11:05 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
-- 12-14 11:04 settle by ly:triage: the triage agent settled its line: tasks made: `all-hubs-view` (`all-hubs-view`); notes skipped: none; notes waiting: none; notes gone: none, because Made all-hubs-view a draft motif task of its own (profile light), since the form of the view (board viewer, lym report verb or the unbuilt hub view) needs a Discussion before any code.
-- 12-14 11:04 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 
