@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## peer-link-core
 
+- 12-15 17:54 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-15 17:54 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-15 17:54 settle by arbiter: driver spawn at blocked of Weave: arbiter spawned, to attempt-1
 - 12-15 15:36 run-start by ly:DOBBY: started the run's first pass
