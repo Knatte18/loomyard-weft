@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T10:46:59Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T10:47:28Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## arras-drop-parent-align
 
+- 12-15 10:47 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8296 to ly:arras-drop-parent-align:darn, because the orch answered the forward of the question
 - 12-15 10:46 settle by ly:orch: decision add: Weave's guard pass runs once at Done, because One pass at Done catches the task's own guard breaches before Code-Review, as Parent-Align's gate did, without running guard tests at every batch end or sharing one fixer record across strands; the hub config key must outlive the production binary that still runs Parent-Align until this lands.
 - 12-15 10:46 settle by ly:AUTONOMY: handed question #8296 on to ly:orch, because the answerer escalated: The question asks a design choice the record leaves open, and it touches a file outside the run. The decision record's Change section says only "Let Weave's gate element accept the `guards` key" and "give Weave in `arras-recipe.yaml` a guard pass on the `darn-guards` gate key, as Darn-Write has". It does not say where the pass runs (once at Done, at every batch end, or inside weaver's verify ladder), nor whether to add an `arras.gate_fixer` setting with a default of opus[high]. Its Scope, Decisions and Constraints sections are empty. The proposal also adds a row-level step in shedrecipe and a new setting, which may widen the run's scope. Removing `parent-align` from the hub's `_bolt/_lym/config/gate.yaml` is outside the run's worktree, and the records name no way to do it. The record's line "Remove the `parent-align` gate key from the hub's `gate.yaml`" states the goal but not the means. Both parts go to the orch.
 - 12-15 10:46 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
