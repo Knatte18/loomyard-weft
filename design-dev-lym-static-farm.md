@@ -1,6 +1,6 @@
 # Build the dev lym statically outside macOS
 
-`dev-lym-static-farm` · Task · bug, deploy, farm
+`dev-lym-static-farm` · Task · bug, deploy, farm · starting · Worktree-Create
 
 Depends on: [`farm-release-swap`](design-farm-release-swap.md)
 

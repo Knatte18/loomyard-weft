@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-15 07:04 UTC; every age below is as of then.
+Rendered 2026-12-15 07:05 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -63,17 +63,12 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 
 Owner `neve`
 
-### Running (1)
+### Running (2)
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T5 | **Build the dev lym statically outside macOS**<br>• A dev hub sends its dynamically linked dev lym to the farm, which may lack its C library | [`dev-lym-static-farm`](design-dev-lym-static-farm.md) | darn · light | starting · Worktree-Create | neve |  | 14h<br>14h | deploy, farm |
 | T18 | **Hub view Board and Cost layouts, retiring the board server** | [`hub-view-board-cost`](design-hub-view-board-cost.md)<br>[Sketch](decision-hub-view-board-cost.md) | arras · light | Plan-Write | neve | `A [1]` | 17h<br>17h | board, report, process, config, docs, pattern |
-
-### Ready (1)
-
-| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T5 | **Build the dev lym statically outside macOS**<br>• A dev hub sends its dynamically linked dev lym to the farm, which may lack its C library | [`dev-lym-static-farm`](design-dev-lym-static-farm.md) | darn · light |  | 1 |  | 14h<br>14h | deploy, farm |
 
 ### Layer A (3)
 
