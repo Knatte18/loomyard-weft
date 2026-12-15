@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T15:35:16Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T15:35:21Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## lym-peer-mesh
 
+- 12-15 15:35 settle by ly:AUTONOMY: started an answerer for question #8413 from ly:lym-peer-mesh:raddle, because the answerer-start row gives lym the start at the run's level
 - 12-15 15:35 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-15 15:27 run-start by ly:DOBBY: started the run's first pass
 - 12-15 15:27 board-write by ly:orch: changed T4 lym-peer-mesh: handle S1 → T4, kind note → task, recipe none → raddle, released
