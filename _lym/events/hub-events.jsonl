@@ -7288,3 +7288,4 @@
 {"time":"2026-12-15T07:20:36.752053825Z","id":"0cc8182b98be64ea","machine":"neve","actor":"operator","handle":"T18","slug":"hub-view-board-cost","kind":"board-write","what":"replaced the decision record of T18 hub-view-board-cost","why":""}
 {"time":"2026-12-15T07:29:28.946760433Z","id":"8a5b58302826ddc9","machine":"neve","actor":"operator","handle":"T8","slug":"tenter-harden-bump","kind":"board-write","what":"removed T8 tenter-harden-bump","why":""}
 {"time":"2026-12-15T07:29:32.43577454Z","id":"e4d0aaea84ecc33d","machine":"neve","actor":"ly:DOBBY","slug":"tenter-harden-bump","kind":"landing","what":"tenter-harden-bump: landed as 80c38e671582","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
+{"time":"2026-12-15T07:43:18.310563034Z","id":"6d294a4f8698f2f3","machine":"neve","actor":"operator","handle":"T3","slug":"farm-git-off-tenter-freeze","kind":"board-write","what":"removed T3 farm-git-off-tenter-freeze","why":""}
