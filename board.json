@@ -89,28 +89,6 @@
       "triage_skip": "triage agent 2026-12-07: the orch drives this trial on the sandbox hub lyt step by step with the operator, stopping at the first red step, and it waits on area-claude-login-print and area-shell-bashrc; it is no darn run"
     },
     {
-      "id": 2706,
-      "handle": "E1",
-      "slug": "tented-codex-route",
-      "title": "Give a tented Codex session a chatgpt trusted route",
-      "kind": "note",
-      "labels": [
-        "enhancement",
-        "codex",
-        "shuttle"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "chatgpt route, base URL on the command line, pinned token file under a placeholder lym fills",
-      "body": "A tented Codex session reaches no model API under the starting network section in `docs/tenter-network.md`: it holds only the `anthropic`, `github` and `github-api` trusted routes.\n\nA Codex session under tenter needs:\n\n- a `chatgpt` trusted route to the Codex backend, with the headers and allow patterns the Codex CLI sends;\n- a base URL lym passes on the Codex command line, pointing at that route on the proxy port;\n- a pinned token file under a placeholder lym fills at each start, as `account_dir` is for Claude.\n\nCodex is on operator hold (`codex-web-hook-probe`), and no hub runs Codex under tenter yet, so the route waits until it does.\n",
-      "created": "2026-12-11T14:15:48Z",
-      "revised": "2026-12-11T14:15:48Z",
-      "project": "closed-area",
-      "parked": "Codex is disabled; not now (operator, 2026-12-11)",
-      "triage_skip": "triage agent 2026-12-11: waits on the operator hold on Codex (codex-web-hook-probe); no hub runs Codex under tenter yet."
-    },
-    {
       "id": 2776,
       "handle": "E4",
       "slug": "loomyard-tenter-grants-lyt",
