@@ -10,17 +10,12 @@ Autonomy **full** · Triage cadence **immediate** · Triage types **bug,enhancem
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
 
-## Running (1)
+## Running (2)
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T2 | **Measure whether arras still needs Parent-Align before Code-Review** | [`parent-align-worth`](design-parent-align-worth.md) | darn · research | starting · Worktree-Create | neve |  | 0m<br>0m | landing, loom |
 | T18 | **Hub view Board and Cost layouts, retiring the board server** | [`hub-view-board-cost`](design-hub-view-board-cost.md)<br>[Sketch](decision-hub-view-board-cost.md) | arras · light | landing · Finalize | neve | `B [2]` | 19h<br>19h | board, report, process, config, docs, pattern |
-
-## Ready (1)
-
-| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Measure whether arras still needs Parent-Align before Code-Review** | [`parent-align-worth`](design-parent-align-worth.md) | darn · research |  | 1 |  | 0m<br>0m | landing, loom |
 
 ## Layer A (4)
 

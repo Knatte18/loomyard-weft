@@ -2,8 +2,6 @@
 
 `tent-login-refresh-kills-start` · Task · bug, shuttle, claude
 
-Depends on: [`hub-view-panel-fixes`](design-hub-view-panel-fixes.md)
-
 ## Seen
 
 On the sandbox hub lyt (area-trial-lyt, 2026-12-14 20:47) the tented darn agent of dummy-r2-greet died mid-run.
