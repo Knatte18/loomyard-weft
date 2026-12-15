@@ -2,8 +2,6 @@
 
 `arras-second-pl-cae873-decisions` · Note · feature
 
-Depends on: [`arras-second-plan-review-worth`](design-arras-second-plan-review-worth.md)
-
 Report: `docs/research/arras-second-plan-review-worth.md`.
 
 On the 10 landed `solid` arras runs with a second Plan-Review round, the round raised 30 findings.
