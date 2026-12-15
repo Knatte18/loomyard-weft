@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-12-15T17:54:43Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/insert-card-validate-plan-clash/_lym/landing/summary.md",
+      "at": "2026-12-15T18:00:51Z",
+      "started_at": "2026-12-15T17:54:45Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-15T17:59:09.588862435Z",
+          "end": "2026-12-15T17:59:09.622902225Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-15T17:59:09.751473814Z",
+          "end": "2026-12-15T18:00:39.948476123Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-15T18:00:39.999554693Z",
+          "end": "2026-12-15T18:00:50.555478769Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-15T18:00:50.591971597Z",
+          "end": "2026-12-15T18:00:50.714031212Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-15T18:00:50.753338665Z",
+          "end": "2026-12-15T18:00:50.753487353Z"
+        }
+      ]
     }
   ],
   "product": {
