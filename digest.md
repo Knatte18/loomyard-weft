@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T09:15:26Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T09:15:27Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## viewcli-halt-seed-config-set
 
+- 12-15 09:15 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-15 09:15 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-15 09:15 settle by arbiter: driver spawn at blocked of Darn-Write: arbiter spawned, to attempt-1
 - 12-15 09:14 settle by tackler: driver spawn at blocked of Darn-Write: tackler spawned, to attempt-1
