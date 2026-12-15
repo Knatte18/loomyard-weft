@@ -20,6 +20,12 @@ Decision: The change is already on main (28dabdb57, 87eb95633): seedHaltedRun se
 
 Rationale: The asker and the answerer both confirmed no SeedBoltConfig call or literal remains in internal/viewcli.
 
+### Added after Discussion (parent, 2026-12-15): No bug fixed: the change already landed on main
+
+Decision: The run makes no change, so it adds no test; the red-first gate passes on this record.
+
+Rationale: 28dabdb57 and 87eb95633 already made the change; nothing fails on the merge base.
+
 ## Constraints
 
 ## Auto-mode assumptions
