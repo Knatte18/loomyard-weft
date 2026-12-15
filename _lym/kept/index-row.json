@@ -1,0 +1,16 @@
+{
+  "slug": "orch-reserve-by-time-left",
+  "handle": "T4",
+  "title": "Scale the orch reserve by the time left to the seven-day reset",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "96e4f40fa487f7f1a222ea1c7044dbccd972fbf8",
+  "landing_time": "2026-12-15T16:15:26Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
