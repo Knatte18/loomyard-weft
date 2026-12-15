@@ -55,7 +55,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | `draft` **Decide on Parent-Align for arras and tapestry after the study**<br>• Parent-Align moves conflicts 25 minutes earlier; its gate mostly catches guard breaches Weave never runs | [`parent-align-worth-decisions`](design-parent-align-worth-decisions.md) | darn |  |  |  | 1h<br>1h |  |
+| T1 | `draft` **Decide on Parent-Align for arras and tapestry after the study**<br>• Parent-Align moves conflicts 25 minutes earlier; its gate mostly catches guard breaches Weave never runs | [`arras-drop-parent-align`](design-arras-drop-parent-align.md) | darn |  |  |  | 1h<br>1h |  |
 
 ### Enhancements (2)
 
