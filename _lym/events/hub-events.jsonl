@@ -7206,3 +7206,4 @@
 {"time":"2026-12-15T06:50:58.777121465Z","id":"09e798c05dfec683","machine":"neve","actor":"ly:orch","kind":"config-change","what":"beam.autonomy changed in the local layer; its value is not recorded","why":""}
 {"time":"2026-12-15T06:50:59.853112223Z","id":"35425be4d41c964f","machine":"neve","actor":"ly:orch","slug":"tenting-na-without-landlock","kind":"settle","what":"circling accept: Code-Bouncer round 1, the arbiter's attempt 1 ended","why":""}
 {"time":"2026-12-15T06:51:00.077866725Z","id":"68d21fc0032946f6","machine":"neve","actor":"ly:orch","kind":"config-change","what":"beam.autonomy changed in the local layer; its value is not recorded","why":""}
+{"time":"2026-12-15T06:51:11.225606472Z","id":"16bdc90e38f7686d","machine":"neve","actor":"arbiter","slug":"tenting-na-without-landlock","kind":"settle","what":"driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1","why":""}
