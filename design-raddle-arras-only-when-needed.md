@@ -1,4 +1,4 @@
-# Raddle chooses arras only when darn cannot build the part, and an arras task with a Sketch runs light
+# Recipe ladder: motif for new building, arras only after motif and past four darns, every Sketch part light
 
 `raddle-arras-only-when-needed` · Task · enhancement, stencil, loom, board, profiles
 
@@ -18,18 +18,20 @@ Two causes in the code:
 - The template gives a `darn` part a profile rule (`light`, `solid` only on data risk) and an `arras` part none,
   so every `arras` part takes the recipe default, `solid` (`lym board profiles` `defaults`).
 
-## Idea
+## Rules (operator, 2026-12-15)
 
-Choose `arras` only when a `darn` part cannot build the work: a part past the 2,000-line `darn` cap with no seam,
-or work whose cards a single `darn` writer cannot hold in one session.
-Make the part's `cost_line` name which of those holds, and have the raddle checks refuse an `arras` part whose `cost_line` names neither.
-## Profile of an `arras` part (operator, 2026-12-14)
+- `motif` is for building something new whose scope needs real planning.
+  A bug fix, or an enhancement inside frames and patterns the code already has, runs `darn` without a `motif` first.
+- `arras` runs only after a `motif`: every `arras` task builds from a stored decision record (a Sketch).
+- Raddle chooses `arras` for a part only when the part cannot be cut into at most four chained `darn` parts.
+  The part's `cost_line` says why it cannot, and the raddle checks refuse an `arras` part whose `cost_line` gives no reason.
+- Every part raddle files from a Sketch runs with the profile `light`, `darn` and `arras` alike:
+  the Discussion already reviewed its design, so the extra review `solid` buys is spent twice.
 
-An `arras` task with a stored decision record (a Sketch) always runs with the profile `light`,
-a standing rule decided long ago that no code enforces today:
-the seven runs above were `arras` with a stored record, all at `solid`.
-The Discussion already reviewed its design, so the extra review `solid` buys is spent twice.
+## Change
 
-- The raddle template states it, and raddle's checks refuse an `arras` part with any other profile.
-- A discussed `arras` task with no profile resolves to `light`, not the recipe default.
-- An `arras` task with no stored record keeps the recipe default, `solid`.
+- The raddle template states the rules above, and raddle's checks refuse a part with any profile but `light`.
+- A discussed task with no profile resolves to `light`, not the recipe default.
+- A task with recipe `arras` and no stored record is refused at release and at run start, with a way forward naming `motif`.
+- The motif line under Recipes in `internal/heddleengine/board-policy.md` says `motif` is for new building that needs planning,
+  never for a bug fix or a light enhancement inside existing frames.
