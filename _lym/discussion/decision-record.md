@@ -63,6 +63,12 @@ Decision: PATTERN-test-isolation's text becomes the line below; StartFarm and St
 
 Rationale: Second half of the 102 bytes the headroom needs.
 
+### Added after Discussion (parent, 2026-12-15): internal/viewcli joins the run's packages
+
+Decision: The run also changes internal/viewcli, to carry the board and the cost reader to hubview in the Hub value it builds.
+
+Rationale: The Board and Cost layouts cannot reach their data otherwise; the change stays inside the record's delivered layouts.
+
 ## Constraints
 
 - PATTERN-cwd-resolution, PATTERN-sole-parsers, PATTERN-owner-machine and PATTERN-github-auth bind D3 and D11 as those decisions say.
