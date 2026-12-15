@@ -1,0 +1,16 @@
+{
+  "slug": "shipped-research-and-hub-rules",
+  "handle": "T4",
+  "title": "Ship two rules: a research note runs as a task, and every-hub rules go into shipped lym",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "cb8d767f909a1667cde59ddddcf9cd3bb9ca6ab9",
+  "landing_time": "2026-12-15T11:16:41Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
