@@ -27,3 +27,13 @@ The board then holds no entry that triage silently skips for outsider text.
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-708318 -->
+- Ruled by arbiter on 2026-12-15, on finding F3, at round 1 at Code-Bouncer of run intake-outsider-before-board: Accept the gap: a vetted import carries the issue as its own fresh read finds it, a comment added after the operator's reading included, as the change description says; a comment count would still miss an edited body or comment, and would bind nothing when the orch, not the operator, supplies it.
+<!-- /lym:ruling arbiter-r1-708318 -->
+
+<!-- lym:ruling arbiter-r1-c36c41 -->
+- Ruled by arbiter on 2026-12-15, on finding F6, at round 1 at Code-Bouncer of run intake-outsider-before-board: Accept the gap for older entries: the board entry asks to stop outsider issues at intake, so an entry an older build marked \`outsider_text\` keeps its mark and triage still skips it, as the change description says; the live board file holds one such entry now, a task in landing and no note.
+<!-- /lym:ruling arbiter-r1-c36c41 -->
