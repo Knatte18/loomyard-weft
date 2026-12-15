@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-12-15T16:34:53Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/intake-outsider-before-board/_lym/landing/summary.md",
+      "at": "2026-12-15T16:50:37Z",
+      "started_at": "2026-12-15T16:34:55Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-15T16:43:13.997520604Z",
+          "end": "2026-12-15T16:43:14.013217832Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-15T16:43:14.102389786Z",
+          "end": "2026-12-15T16:50:36.479533753Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-15T16:50:36.536917123Z",
+          "end": "2026-12-15T16:50:36.540068369Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-15T16:50:36.597385024Z",
+          "end": "2026-12-15T16:50:36.738148593Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-15T16:50:36.788140764Z",
+          "end": "2026-12-15T16:50:36.788300323Z"
+        }
+      ]
     }
   ],
   "product": {
