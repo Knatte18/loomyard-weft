@@ -3,8 +3,9 @@
 The important events of the 24 hours up to 2026-12-15T09:08:51Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## tent-login-refresh-kills-start
+## T1 tent-login-refresh-kills-start
 
+- 12-15 09:08 board-write by ly:orch: changed T1 tent-login-refresh-kills-start: released
 - 12-15 09:08 run-start by ly:DOBBY: started the run's first pass
 - 12-15 09:08 board-write by ly:orch: changed T1 tent-login-refresh-kills-start: depends_on
 - 12-15 08:23 board-write by ly:orch: changed T1 tent-login-refresh-kills-start: released, status draft → none
