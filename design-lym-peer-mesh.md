@@ -1,6 +1,6 @@
 # Let approved lym machines trade work, the gate farm among it
 
-`lym-peer-mesh` · Task · sketch, farm, creel · starting · Seed-Child
+`lym-peer-mesh` · Task · sketch, farm, creel · starting · Open-Window
 
 Decision record: [Sketch](decision-lym-peer-mesh.md)
 
