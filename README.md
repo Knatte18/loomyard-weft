@@ -90,9 +90,3 @@ Owner `neve`
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | F4 |  | **Let approved lym machines trade work, the gate farm among it**<br>• Every machine lym runs on can serve as a peer farm for machines it has approved, within limits it sets | [`lym-peer-mesh`](design-lym-peer-mesh.md) |  | 22h<br>1h | farm, creel |
-
-### Done (1)
-
-| # | Entry | Slug | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- |
-| T2 | **A card gate tests a package the card deletes and fails on directory not found** | [`card-gate-deleted-package`](design-card-gate-deleted-package.md) |  | 16m<br>16m | webster, gate |
