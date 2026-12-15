@@ -1,0 +1,17 @@
+{
+  "slug": "tent-login-outside-session",
+  "handle": "T1",
+  "title": "Keep the real Claude login outside tented sessions",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "69ac601cd315e88b924aab57bf76104ba7e16e75",
+  "landing_time": "2026-12-15T16:30:00Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
