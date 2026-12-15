@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T10:18:44Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T10:19:23Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## farm-pair-per-ma-followup-3ff309
@@ -865,6 +865,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-15 10:19 board-write by operator: changed T1 farm-pair-per-ma-followup-3ff309: depends_on; removed T12 farm-pair-per-machine
 - 12-15 10:12 settle by ly:triage: the triage agent settled its line: tasks made: `farm-pair-per-ma-followup-3ff309` (`farm-pair-per-ma-followup-3ff309`); notes skipped: none; notes waiting: none; notes gone: none, because The one listed note carried no depends_on, outsider_text, park or skip, so it became a group of one and a draft darn task with profile light, kept in no project.
 - 12-15 10:12 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 - 12-15 10:03 board-write by operator: changed T10 tent-bolt-git-via-broker: depends_on; removed T7 board-render-commits-at-write
