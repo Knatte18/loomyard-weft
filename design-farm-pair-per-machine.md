@@ -1,6 +1,6 @@
 # Farm pairing per machine, not per hub
 
-`farm-pair-per-machine` · Task · feature, farm · starting · Worktree-Create
+`farm-pair-per-machine` · Task · feature, farm · running · Darn-Write
 
 ## Seen
 
