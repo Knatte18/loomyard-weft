@@ -1,0 +1,11 @@
+{
+  "verdict": "hand-back",
+  "reason": "The stop is a bootstrap refusal at Seed-Child (trace ae34e2e110d551e2, status.json, steps/ae34e2e110d551e2.stderr.log line 3). battencli says origin ended \"tenter-pin-v080-tag\" because its board entry was removed, and that the run must be cleaned up from the prime (\"lym cleanup --apply\", whose hub reconcile tears the pair down) rather than resumed. A plain re-launch would hit the same refusal, so resume does not settle it. I confirmed the state read-only: `git ls-remote origin` returns no line containing \"tenter-pin\", so the records branch is absent from origin, and status.json history holds only Worktree-Create → done (machine neve, 2026-12-15T15:36:15Z). The local pair therefore exists with no remote counterpart. Clearing it means a teardown of the task's worktree pair, a destructive step that only the run's parent can authorise, so this is hand-back, not resume.",
+  "question": "Run \"tenter-pin-v080-tag\" was ended on origin (board entry removed) after Worktree-Create finished, and origin holds no records branch for it. Options: (1) RECOMMENDED: from the prime, run \"lym cleanup --apply\" to tear down the pair, then start the run fresh with a new batten, since the run has no origin state to continue from; (2) re-add the task's board entry and resume the run at Seed-Child, if the removal was accidental; (3) leave the run stopped and abandon the task. I recommend option 1 first: it is the path battencli names, and the run has made no progress beyond Worktree-Create, so nothing is lost by a fresh start. Which option do you want?",
+  "goto": "",
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/loomyard/_lym/shed/tenter-pin-v080-tag/tackler/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/loomyard/_lym/shed/tenter-pin-v080-tag/tackler/attempt-1/verdict.yaml",
+  "case_brief_path": ""
+}
