@@ -1,0 +1,20 @@
+{
+  "verdict": "resume",
+  "reason": "Round 1 of Code-Bouncer escalated with cause decision on one finding, F1 (MEDIUM, class decision): go.mod pins tenter to the pseudo-version v0.7.1-0.20261215110401-37bce16a5b99, while the record's added entry says the run bumps tenter to the version the orch mails. The review could not see the mailed version.\nThe creel journal shows it: ly:orch's mail #8404 to ly:tent-drop-bolt-git-grants:darn (2026-12-15T15:07Z) reads \"don't wait for tenter v0.8.0. Pin tenter to commit 37bce16 on its main ... so go.mod carries its pseudo-version. ... A later task moves it to the v0.8.0 tag.\" So the mailed version is the pin in go.mod, and the record's decision is met as it stands. Tenter's 37bce16 drops the three grants from cli/testdata/lym-agent/grants.yaml, and the review confirms the parity test holds at the pin.\nThe move to v0.8.0 is already work on the board: tent-login-outside-session (T1), which depends on this task, bumps go.mod and go.sum to the tenter release carrying dfd1564, which is v0.8.0 (tagged on 4e8bdcd, contains 37bce16). So no follow-up note is needed.\nThe ruling leaves no fixer work. The round has no BLOCKING finding and its live gate is green (live_red false), so I accepted the round.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling accept tent-drop-bolt-git-grants --why \"Arbiter ruling on F1: keep the tenter pseudo-version pin; it is the version the orch mailed the run (creel #8404: pin tenter to 37bce16, a later task moves it to v0.8.0), so the record's bump-to-the-mailed-version decision is met; tent-login-outside-session already carries the v0.8.0 bump. No fixer work, no BLOCKING finding, gate green.\""
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/tent-drop-bolt-git-grants/_lym/shed/tent-drop-bolt-git-grants/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/tent-drop-bolt-git-grants/_lym/shed/tent-drop-bolt-git-grants/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step tent-drop-bolt-git-grants --until-stop --arbiter-attempt 1",
+  "rulings": [
+    {
+      "finding": "F1",
+      "call": "Keep the pin v0.7.1-0.20261215110401-37bce16a5b99. It is the version the orch mailed the run (creel #8404: pin tenter commit 37bce16, a later task moves to v0.8.0), so it meets the record's decision. The v0.8.0 bump belongs to tent-login-outside-session."
+    }
+  ]
+}
