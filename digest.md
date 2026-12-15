@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T15:47:22Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T15:51:00Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T8 peer-ssh-entry-link
+
+- 12-15 15:51 board-write by ly:orch: changed T8 peer-ssh-entry-link: profile solid → light
 
 ## orch-reserve-by-time-left
 
@@ -615,11 +619,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## release-sign-install
 
 - 12-14 15:54 landing by ly:DOBBY: release-sign-install: landed as 2a08bab77e37
-
-## cmd-lym-tier1-memory
-
-- 12-14 15:49 landing by ly:DOBBY: cmd-lym-tier1-memory: landed as 139d6325b6fa
-- 12-14 15:49 board-write by operator: removed T19 cmd-lym-tier1-memory
 
 ## Events with no entry
 
