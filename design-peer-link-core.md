@@ -1,6 +1,6 @@
 # Peers approved on both sides: the peer record, offer tokens, hub peer lists and the server's per-peer policy
 
-`peer-link-core` · Task · feature, farm, gate, cwd, process · running · Drift-Baseline
+`peer-link-core` · Task · feature, farm, gate, cwd, process · running · Parts-Write
 
 Decision record: [Sketch](decision-peer-link-core.md)
 
