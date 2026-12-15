@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T16:09:41Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T16:15:57Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## orch-reserve-by-time-left
@@ -638,6 +638,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-15 16:15 board-write by operator: changed T11 tent-login-replaced-death-retire: depends_on; removed T4 orch-reserve-by-time-left
 - 12-15 15:52 settle by ly:triage: the triage agent settled its line: tasks made: `tent-login-replaced-death-retire` (`tent-login-replaced-death-retire`); notes skipped: none; notes waiting: none; notes gone: none, because E2 was a lone enhancement note with no dependencies, so it became one draft darn task with profile light.
 - 12-15 15:52 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 - 12-15 15:47 settle by ly:triage: the triage agent settled its line: tasks made: `orch-reserve-by-time-left` (`orch-reserve-by-time-left`); notes skipped: none; notes waiting: none; notes gone: none, because E2 was a single enhancement note touching the claudeengine pacing code, so it became a draft darn task (profile light) of its own.
