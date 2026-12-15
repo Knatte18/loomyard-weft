@@ -7808,3 +7808,4 @@
 {"time":"2026-12-15T17:53:47.077466485Z","id":"8615ab874bb4748f","machine":"neve","actor":"ly:orch","slug":"card-gate-names-deleted-package","kind":"settle","what":"cancel --remove","why":""}
 {"time":"2026-12-15T17:53:51.377799974Z","id":"e6af66a7203ad0ba","machine":"neve","actor":"ly:orch","handle":"T13","slug":"insert-card-validate-plan-clash","kind":"board-write","what":"changed T13 insert-card-validate-plan-clash: depends_on","why":""}
 {"time":"2026-12-15T17:53:51.881732983Z","id":"e0b2ecc8effae7ab","machine":"neve","actor":"ly:DOBBY","slug":"insert-card-validate-plan-clash","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-15T17:53:54.088787048Z","id":"acea076538c9607c","machine":"neve","actor":"ly:AUTONOMY","slug":"card-gate-names-deleted-package","kind":"settle","what":"mailed ly:orch the run-post item with its orch instruction","why":"the orch verdict of the item's row","class":"lym-settle"}
