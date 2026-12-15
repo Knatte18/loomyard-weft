@@ -29,5 +29,6 @@
       "title": "Card 6 (06-retire-board-server) names the moved test as a Delete and a Create",
       "digest": "81b63d6c8231ff07b8e02e8d538c4e2a32d321fc79e4e25c72bdf78cb373de1f"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
