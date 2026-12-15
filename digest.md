@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T17:28:20Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T17:34:31Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T14 orch-refused-defer-silent
+
+- 12-15 17:34 board-write by operator: removed T14 orch-refused-defer-silent
+- 12-15 17:07 run-start by ly:DOBBY: started the run's first pass
+- 12-15 16:35 board-write by ly:orch: changed T14 orch-refused-defer-silent: released, status draft → none
+- 12-15 16:35 board-write by ly:orch: changed T14 orch-refused-defer-silent: depends_on
+- 12-15 16:35 board-write by ly:triage: changed T14 orch-refused-defer-silent: body, handle B1 → T14, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage of B1 orch-refused-defer-silent: a single-package bug note in orchengine becomes a draft darn task of one note.
 
 ## T4 reed-attach-help-boots
 
@@ -126,13 +134,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 16:28 board-write by ly:orch: changed T4 orch-watcher-stale-thresholds: released, status draft → none
 - 12-15 16:28 board-write by ly:orch: changed T4 orch-watcher-stale-thresholds: profile none → light, recipe none → darn
 - 12-15 16:28 board-write by ly:orch: changed T4 orch-watcher-stale-thresholds: handle B1 → T4, kind note → task, status none → draft
-
-## orch-refused-defer-silent
-
-- 12-15 17:07 run-start by ly:DOBBY: started the run's first pass
-- 12-15 16:35 board-write by ly:orch: changed T14 orch-refused-defer-silent: released, status draft → none
-- 12-15 16:35 board-write by ly:orch: changed T14 orch-refused-defer-silent: depends_on
-- 12-15 16:35 board-write by ly:triage: changed T14 orch-refused-defer-silent: body, handle B1 → T14, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage of B1 orch-refused-defer-silent: a single-package bug note in orchengine becomes a draft darn task of one note.
 
 ## tent-login-replaced-death-retire
 
