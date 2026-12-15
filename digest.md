@@ -1,7 +1,19 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T17:08:49Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T17:08:53Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## orch-watcher-stale-thresholds
+
+- 12-15 17:08 landing by ly:DOBBY: orch-watcher-stale-thresholds: landed as aceed60344a1
+- 12-15 17:04 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-15 17:04 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-15 17:04 settle by arbiter: circling accept: Code-Bouncer round 1, because F2 ruled an accepted gap: released board task T14 (orch-refused-defer-silent), which depends on this task, carries the refused-defer message; F1 is verified fixed and F3 is fixed, so no fixer work is left
+- 12-15 16:29 run-start by ly:DOBBY: started the run's first pass
+- 12-15 16:28 run-start by ly:DOBBY: started the run's first pass
+- 12-15 16:28 board-write by ly:orch: changed T4 orch-watcher-stale-thresholds: released, status draft → none
+- 12-15 16:28 board-write by ly:orch: changed T4 orch-watcher-stale-thresholds: profile none → light, recipe none → darn
+- 12-15 16:28 board-write by ly:orch: changed T4 orch-watcher-stale-thresholds: handle B1 → T4, kind note → task, status none → draft
 
 ## orch-refused-defer-silent
 
@@ -24,17 +36,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 16:33 board-write by ly:orch: changed T1 intake-outsider-before-board: released, status draft → none
 - 12-15 16:33 board-write by ly:triage: changed T1 intake-outsider-before-board: handle E2 → T1, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage of E2 intake-outsider-before-board: group of one note becomes a draft darn task, profile light.
 - 12-15 16:33 board-write by ly:orch: created E2 intake-outsider-before-board (note)
-
-## orch-watcher-stale-thresholds
-
-- 12-15 17:04 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-15 17:04 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-15 17:04 settle by arbiter: circling accept: Code-Bouncer round 1, because F2 ruled an accepted gap: released board task T14 (orch-refused-defer-silent), which depends on this task, carries the refused-defer message; F1 is verified fixed and F3 is fixed, so no fixer work is left
-- 12-15 16:29 run-start by ly:DOBBY: started the run's first pass
-- 12-15 16:28 run-start by ly:DOBBY: started the run's first pass
-- 12-15 16:28 board-write by ly:orch: changed T4 orch-watcher-stale-thresholds: released, status draft → none
-- 12-15 16:28 board-write by ly:orch: changed T4 orch-watcher-stale-thresholds: profile none → light, recipe none → darn
-- 12-15 16:28 board-write by ly:orch: changed T4 orch-watcher-stale-thresholds: handle B1 → T4, kind note → task, status none → draft
 
 ## tent-login-replaced-death-retire
 
