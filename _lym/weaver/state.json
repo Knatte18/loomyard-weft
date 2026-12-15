@@ -1,7 +1,7 @@
 {
   "runGuid": "7df9569aa66d746231d1683ed0ce28f4",
   "planRecordsCommit": "eaed948a3301e6032304aa8a8df30a609c4c37f4",
-  "planFingerprint": "2081bac64029348196d9fa96e03e209838303f91b25828d2e472bef204492ad9",
+  "planFingerprint": "0df53443f7b61a894748df94dda51537963eac6a61561af7e6b66e81497b3705",
   "planFileHashes": {
     "00-overview.md": "aa78036067b13e890d921cffaf0014c955d61b0a4fc53b39f910ec59482dc446",
     "01-board-view-fields.md": "1e40f13b6645cf461e1cce3a9713aee03d206a40ca81ab47d6f5cb4511e15343",
@@ -9,7 +9,7 @@
     "03-board-panel.md": "b40717323885c99557d23d462c9039e1a9004e6c8053865102d522f7e2be3e15",
     "04-board-writes.md": "5c03ab9d84ce37a6389e3a9516c76b1673fcd6fe56238eb6800ac07258f9f037",
     "05-open-at-a-layout.md": "adc1c04ba84cb84de0fecc7fe41cd7b8cce4234337778ab1877a3474e53a04b0",
-    "06-retire-board-server.md": "25f3b721f1e18f92e0807cd768de15bbf0026d797c326dbb765b8716257521a2",
+    "06-retire-board-server.md": "cea5f492c91e528a8e14ee04f751c3fbfa61e3c184802a3adeb9079781a5a394",
     "07-board-html-file-mode.md": "02bb48fd7d7c2783e44df36257226cb501f03c9603e573352a20b211c906eb88",
     "08-board-open-file-names.md": "66ce13a097deb2834eac5a15ec0c8e2813fa305e5011e6bf7570150fc3c2cb92",
     "09-pattern-hub-view.md": "efb2895651f15245493d46d1a7e40c5f911e9095e85a93a1eaf7d93748711271",
@@ -741,8 +741,21 @@
       "kind": "strand",
       "spawnedAt": "2026-12-15T08:05:04Z",
       "begunAt": "2026-12-15T08:05:04Z",
-      "terminal": false,
-      "status": "waiting"
+      "endedAt": "2026-12-15T08:23:37Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "06-retire-board-server",
+        "status": "done",
+        "head_sha": "af739aa1b730914c449e2cbc0d15f8dec9ea71be",
+        "deviations": [
+          "internal/boardcli/serve_linux_integration_test.go",
+          "internal/boardcli/serveopen.go"
+        ]
+      },
+      "cardShas": [
+        "af739aa1b730914c449e2cbc0d15f8dec9ea71be"
+      ]
     }
   },
   "attempts": [
@@ -839,6 +852,17 @@
       ],
       "beganAt": "2026-12-15T08:12:06Z",
       "reentry": true
+    },
+    {
+      "batch": 6,
+      "number": 3,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/hub-view-board-cost/_lym/weaver/reports/06-retire-board-server-a3.yaml",
+      "strandGuid": "db52407880187ed21829b27c00482ab6",
+      "strandName": "ly:hub-view-board-cost:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-15T08:22:57Z",
+      "reentry": true
     }
   ],
   "batchEnds": {
@@ -849,9 +873,5 @@
     "5": "6289f0c1245b6ab5e1470ed405a8467f31a991e8",
     "6": "af739aa1b730914c449e2cbc0d15f8dec9ea71be"
   },
-  "lastEnd": "af739aa1b730914c449e2cbc0d15f8dec9ea71be",
-  "stop": {
-    "kind": "needs_parent",
-    "batch": 6
-  }
+  "lastEnd": "af739aa1b730914c449e2cbc0d15f8dec9ea71be"
 }

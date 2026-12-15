@@ -96,3 +96,12 @@ Reads:
 Card 6 stays committed as 68943b6b9 and af739aa1b (fix); this attempt added no commit.
 The verify gate again fails only on "./internal/boardserve: directory not found", with no recorded card touching it.
 Tier0, tier1, vet and guard tier0 pass otherwise.
+
+## Batch 06-retire-board-server, attempt 3
+
+Card 6 stays committed as 68943b6b9 and af739aa1b (fix); this attempt added no commit.
+The card gate now passes: tier0 (1856 passed), tier1 (95 passed), vet and guard tier0, with no boardserve failure.
+The three cmd/lym guard tests the gate skips (daemon wakeups, file length, removed verbs) were run apart in attempt 1 and passed.
+
+Reads:
+- `internal/boardcli/serveopen.go`: the single openCommand that calls viewcli.Open with the board layout segment

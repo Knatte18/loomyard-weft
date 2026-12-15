@@ -1,0 +1,9 @@
+status: OK
+head_sha: af739aa1b730914c449e2cbc0d15f8dec9ea71be
+journal: |
+  Card 6 stays committed as 68943b6b9 and af739aa1b (fix); this attempt added no commit.
+  The card gate now passes: tier0 (1856 passed), tier1 (95 passed), vet and guard tier0, with no boardserve failure.
+  The three cmd/lym guard tests the gate skips (daemon wakeups, file length, removed verbs) were run apart in attempt 1 and passed.
+reads:
+  - path: internal/boardcli/serveopen.go
+    holds: "the single openCommand that calls viewcli.Open with the board layout segment"
