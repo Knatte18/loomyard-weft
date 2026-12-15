@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T14:33:17Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T14:33:19Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T4 lym-peer-mesh
 
+- 12-15 14:33 board-write by ly:orch: changed T4 lym-peer-mesh: released, status draft → none
 - 12-15 14:33 board-write by ly:orch: changed T4 lym-peer-mesh: recipe none → motif
 - 12-15 14:33 board-write by ly:orch: changed T4 lym-peer-mesh: handle F4 → T4, kind note → task, status none → draft
 - 12-15 14:12 board-write by ly:orch: changed F4 lym-peer-mesh: body
