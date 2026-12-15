@@ -1,6 +1,6 @@
 # Keep the real Claude login outside tented sessions
 
-`tent-login-outside-session` · Task · enhancement, fabric · running · Code-Burler-Fix
+`tent-login-outside-session` · Task · enhancement, fabric · running · Code-Bouncer
 
 ## Seen
 
