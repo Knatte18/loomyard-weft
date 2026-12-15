@@ -1,7 +1,28 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T15:06:13Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T15:07:33Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## tent-drop-bolt-git-grants
+
+- 12-15 15:07 settle by ly:orch: hold lift
+- 12-15 12:03 settle by ly:orch: hold: waiting for the tenter v0.8.0 release, which needs the operator's go-ahead at ten
+- 12-15 12:03 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-15 12:03 settle by ly:AUTONOMY: mailed ly:orch the chase item with its orch instruction, because the orch verdict of the item's row
+- 12-15 11:57 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-15 11:38 settle by ly:AUTONOMY: batched the held-turn notice #8332 of ly:tent-drop-bolt-git-grants:darn, because its last question was answered at 2026-12-15T10:57:04Z and it has posted nothing since
+- 12-15 10:58 settle by ly:AUTONOMY: batched the held-turn notice #8320 of ly:tent-drop-bolt-git-grants:darn, because its last question was answered at 2026-12-15T10:57:04Z and it has posted nothing since
+- 12-15 10:57 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8310 to ly:tent-drop-bolt-git-grants:darn, because the orch answered the forward of the question
+- 12-15 10:57 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-15 10:56 settle by ly:orch: decision add: tenter's copy of the agent policy changes in tenter, then go.mod bumps, because tenter's repository belongs to its own hub; the parity test is right to fail until both copies match.
+- 12-15 10:56 settle by ly:AUTONOMY: handed question #8310 on to ly:orch, because the answerer escalated: The records do not say how to handle the tenter copy. The entry body asks to drop the three grants "from tenter's test data" but names no process for changing another repository, tagging a release or bumping go.mod. The decision record's Scope, Decisions, Constraints and Acceptance criteria sections are empty, and the run has no plan. Editing the tenter repository and tagging a release widens the run's scope beyond its own worktree, and it needs a view across repositories and runs, so the orch decides.
+- 12-15 10:56 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
+- 12-15 10:55 settle by ly:AUTONOMY: started an answerer for question #8310 from ly:tent-drop-bolt-git-grants:darn, because the answerer-start row gives lym the start at the run's level
+- 12-15 10:50 run-start by ly:DOBBY: started the run's first pass
+- 12-15 07:15 board-write by ly:orch: changed T11 tent-drop-bolt-git-grants: released, status draft → none
+- 12-15 07:15 board-write by ly:orch: changed T11 tent-drop-bolt-git-grants: profile none → light, recipe none → darn
+- 12-15 07:15 board-write by ly:orch: changed T11 tent-drop-bolt-git-grants: handle E3 → T11, kind note → task, status none → draft
+- 12-15 07:11 board-write by ly:orch: created E3 tent-drop-bolt-git-grants (note)
 
 ## area-trial-lyt
 
@@ -93,26 +114,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 13:31 board-write by ly:orch: changed T1 tent-login-outside-session: profile none → solid, recipe none → darn
 - 12-15 13:31 board-write by ly:orch: changed T1 tent-login-outside-session: handle E2 → T1, kind note → task, status none → draft
 - 12-15 13:17 board-write by ly:orch: created E2 tent-login-outside-session (note)
-
-## tent-drop-bolt-git-grants
-
-- 12-15 12:03 settle by ly:orch: hold: waiting for the tenter v0.8.0 release, which needs the operator's go-ahead at ten
-- 12-15 12:03 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-15 12:03 settle by ly:AUTONOMY: mailed ly:orch the chase item with its orch instruction, because the orch verdict of the item's row
-- 12-15 11:57 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-15 11:38 settle by ly:AUTONOMY: batched the held-turn notice #8332 of ly:tent-drop-bolt-git-grants:darn, because its last question was answered at 2026-12-15T10:57:04Z and it has posted nothing since
-- 12-15 10:58 settle by ly:AUTONOMY: batched the held-turn notice #8320 of ly:tent-drop-bolt-git-grants:darn, because its last question was answered at 2026-12-15T10:57:04Z and it has posted nothing since
-- 12-15 10:57 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8310 to ly:tent-drop-bolt-git-grants:darn, because the orch answered the forward of the question
-- 12-15 10:57 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-15 10:56 settle by ly:orch: decision add: tenter's copy of the agent policy changes in tenter, then go.mod bumps, because tenter's repository belongs to its own hub; the parity test is right to fail until both copies match.
-- 12-15 10:56 settle by ly:AUTONOMY: handed question #8310 on to ly:orch, because the answerer escalated: The records do not say how to handle the tenter copy. The entry body asks to drop the three grants "from tenter's test data" but names no process for changing another repository, tagging a release or bumping go.mod. The decision record's Scope, Decisions, Constraints and Acceptance criteria sections are empty, and the run has no plan. Editing the tenter repository and tagging a release widens the run's scope beyond its own worktree, and it needs a view across repositories and runs, so the orch decides.
-- 12-15 10:56 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-15 10:55 settle by ly:AUTONOMY: started an answerer for question #8310 from ly:tent-drop-bolt-git-grants:darn, because the answerer-start row gives lym the start at the run's level
-- 12-15 10:50 run-start by ly:DOBBY: started the run's first pass
-- 12-15 07:15 board-write by ly:orch: changed T11 tent-drop-bolt-git-grants: released, status draft → none
-- 12-15 07:15 board-write by ly:orch: changed T11 tent-drop-bolt-git-grants: profile none → light, recipe none → darn
-- 12-15 07:15 board-write by ly:orch: changed T11 tent-drop-bolt-git-grants: handle E3 → T11, kind note → task, status none → draft
-- 12-15 07:11 board-write by ly:orch: created E3 tent-drop-bolt-git-grants (note)
 
 ## prreview-fixture-own-branch
 
