@@ -29,6 +29,12 @@ and add those three directories to the paths the tent check probes for writing.
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-15): Scope: records worktree own-branch commits only
+
+Decision: This task adds the broker's records request and routes the records worktree's own-branch commits (CommitRecordsPaths, CommitAnchoredPaths and its trailers form, CommitEmptyWithTrailers, Fabric.Commit's weft commit) through it inside a tent. The agent policy's grants stay. Bolt board commits, Bolt and records pulls, and dropping the three grants with the tent check's write probes are follow-ups the orch files, not this run's work.
+
+Rationale: The narrower reading of the record: the full routing spans about 45 callers and several sessions, more than one darn run; the grants can drop only once every records write goes through the broker.
+
 ## Constraints
 
 ## Auto-mode assumptions
