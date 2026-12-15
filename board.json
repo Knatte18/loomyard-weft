@@ -145,7 +145,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\nThe agent policy grants a tent write access to the records store's git directories (bolt-git-objects, bolt-git-refs, bolt-git-logs) so tented `lym` verbs can commit and pull there.\n\n## Idea\n\nOnce every records write goes through creel's broker, drop the three grants from the agent policy and from tenter's test data, and add the three directories to the tent check's write probes.",
-      "status": "starting · Worktree-Create",
+      "status": "starting · Seed-Child",
       "created": "2026-12-15T07:11:49Z",
       "revised": "2026-12-15T07:15:43Z",
       "released": "2026-12-15T07:15:49Z",

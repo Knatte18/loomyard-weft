@@ -1,6 +1,6 @@
 # Tent: drop the Bolt git write grants once every records write goes through the broker
 
-`tent-drop-bolt-git-grants` · Task · enhancement, fabric · starting · Worktree-Create
+`tent-drop-bolt-git-grants` · Task · enhancement, fabric · starting · Seed-Child
 
 Depends on: [`tent-bolt-git-via-broker`](design-tent-bolt-git-via-broker.md)
 
