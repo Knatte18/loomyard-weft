@@ -15,7 +15,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T1 | **Stop outsider issues at intake, before the board** | [`intake-outsider-before-board`](design-intake-outsider-before-board.md) | darn · light | landing · Finalize | neve | `A [1]` | 35m<br>35m | board, dobby |
-| T14 | **A defer reply to a hard orch cycle is dropped without telling the orch**<br>• The orch believes a hard cycle is deferred until it times out | [`orch-refused-defer-silent`](design-orch-refused-defer-silent.md) | darn · light | Drift-Expect | neve |  | 33m<br>32m |  |
+| T14 | **A defer reply to a hard orch cycle is dropped without telling the orch**<br>• The orch believes a hard cycle is deferred until it times out | [`orch-refused-defer-silent`](design-orch-refused-defer-silent.md) | darn · light | Darn-Write | neve |  | 33m<br>32m |  |
 
 ## Layer E (1)
 
