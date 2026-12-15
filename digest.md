@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T09:43:00Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T09:43:05Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## hub-view-panel-fixes
+
+- 12-15 09:43 landing by ly:DOBBY: hub-view-panel-fixes: landed as cbe73df48f59
+- 12-15 09:09 run-start by ly:DOBBY: started the run's first pass
+- 12-15 07:15 board-write by ly:orch: changed T9 hub-view-panel-fixes: released, status draft → none
+- 12-15 07:15 board-write by ly:orch: created T9 hub-view-panel-fixes (task); merged B1 hub-view-gate-list-too-long into hub-view-panel-fixes; merged B2 hub-view-farm-unpaired-per-hub into hub-view-panel-fixes; merged B3 hub-view-idle-orch-as-ask into hub-view-panel-fixes; merged B4 hub-view-farm-down-listener-idle into hub-view-panel-fixes
 
 ## farm-pair-per-machine
 
@@ -137,12 +144,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 06:50 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-15 06:49 run-start by ly:DOBBY: started the run's first pass
 - 12-14 19:53 board-write by ly:orch: changed T18 hub-view-board-cost: profile solid → light
-
-## hub-view-panel-fixes
-
-- 12-15 09:09 run-start by ly:DOBBY: started the run's first pass
-- 12-15 07:15 board-write by ly:orch: changed T9 hub-view-panel-fixes: released, status draft → none
-- 12-15 07:15 board-write by ly:orch: created T9 hub-view-panel-fixes (task); merged B1 hub-view-gate-list-too-long into hub-view-panel-fixes; merged B2 hub-view-farm-unpaired-per-hub into hub-view-panel-fixes; merged B3 hub-view-idle-orch-as-ask into hub-view-panel-fixes; merged B4 hub-view-farm-down-listener-idle into hub-view-panel-fixes
 
 ## arras-second-plan-review-worth
 
