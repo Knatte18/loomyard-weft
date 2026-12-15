@@ -59,7 +59,7 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 | --- | --- | --- | --- | --- | --- |
 | T1 | **Run untented with tenting n/a on a machine without Landlock, and switch tenting in Reed** | [`tenting-na-without-landlock`](design-tenting-na-without-landlock.md) |  | 1d<br>13h | shuttle, reed |
 
-## [P0 Root: entries under no project](project-root.md) (14)
+## [P0 Root: entries under no project](project-root.md) (15)
 
 Owner `neve`
 
@@ -84,14 +84,15 @@ Owner `neve`
 | --- | --- | --- | --- | --- | --- | --- |
 | R1 | L | `parked` **Probe a Codex session web call before a Codex web hook**<br>• **Parked**: Codex is disabled; not now (operator, 2026-12-11) | [`codex-web-hook-probe`](design-codex-web-hook-probe.md) |  | 8d<br>7d | codex, claude |
 
-### Bugs (4)
+### Bugs (5)
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | B1 |  | **Hub view: gate panel lists every gate run of every hub for 24 hours** | [`hub-view-gate-list-too-long`](design-hub-view-gate-list-too-long.md) | T18 |  | 2m<br>2m | gate |
 | B2 |  | **Hub view: farm panel says unpaired for a hub whose machine is paired with another hub** | [`hub-view-farm-unpaired-per-hub`](design-hub-view-farm-unpaired-per-hub.md) | T18 |  | 2m<br>2m | farm |
-| B3 |  | **Hub view: an idle prime session counts as an ask in the inbox** | [`hub-view-idle-orch-as-ask`](design-hub-view-idle-orch-as-ask.md) | T18 |  | 1m<br>1m | shuttle |
-| B4 |  | **Hub view: says farm down when only the hub's listener is not running** | [`hub-view-farm-down-listener-idle`](design-hub-view-farm-down-listener-idle.md) | T18 |  | 1m<br>1m | farm |
+| B3 |  | **Hub view: an idle prime session counts as an ask in the inbox** | [`hub-view-idle-orch-as-ask`](design-hub-view-idle-orch-as-ask.md) | T18 |  | 2m<br>2m | shuttle |
+| B4 |  | **Hub view: says farm down when only the hub's listener is not running** | [`hub-view-farm-down-listener-idle`](design-hub-view-farm-down-listener-idle.md) | T18 |  | 2m<br>2m | farm |
+| B5 |  | **Board writes leave renders uncommitted in Bolt until the pusher runs, and a landing then refuses** | [`board-render-commits-at-write`](design-board-render-commits-at-write.md) |  |  | 0m<br>0m | board, fabric |
 
 ### Enhancements (3)
 
