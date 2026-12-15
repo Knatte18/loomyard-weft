@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T16:24:04Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T16:28:45Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T4 orch-watcher-stale-thresholds
+
+- 12-15 16:28 board-write by ly:orch: changed T4 orch-watcher-stale-thresholds: handle B1 → T4, kind note → task, status none → draft
 
 ## orch-reserve-by-time-left
 
@@ -549,8 +553,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 16:55 run-start by ly:DOBBY: started the run's first pass
 - 12-14 16:55 board-write by ly:orch: changed T10 farm-release-swap: depends_on
 - 12-14 16:55 board-write by ly:orch: changed T10 farm-release-swap: body
-- 12-14 16:24 board-write by ly:orch: changed T10 farm-release-swap: parked
-- 12-14 16:24 board-write by ly:orch: changed T10 farm-release-swap: depends_on
 
 ## hub-view-runs
 
@@ -581,8 +583,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-14 19:46 board-write by ly:orch: changed U1 release-trust-hand-steps: status none → done
 - 12-14 16:55 board-write by ly:orch: changed U1 release-trust-hand-steps: body, brief
-- 12-14 16:24 board-write by ly:triage: changed U1 release-trust-hand-steps: triage_skip, because triage agent: note release-trust-hand-steps, rule 8 (needs manual input from the operator and other machines), so it is skipped
-- 12-14 16:24 board-write by ly:orch: created U1 release-trust-hand-steps (note)
 
 ## hub-view-actions
 
@@ -594,9 +594,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-14 17:03 landing by ly:DOBBY: hub-view-now-followup-802cd0: landed as 28dabdb571c5
 - 12-14 16:44 run-start by ly:DOBBY: started the run's first pass
-- 12-14 16:24 board-write by ly:orch: changed T4 hub-view-now-followup-802cd0: released, status draft → none
-- 12-14 16:24 board-write by ly:orch: changed T4 hub-view-now-followup-802cd0: depends_on
-- 12-14 16:24 board-write by ly:orch: changed T4 hub-view-now-followup-802cd0: recipe motif → darn
 
 ## rust-gate-plan-glyphs
 
@@ -707,7 +704,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 16:31 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 - 12-14 16:31 settle by ly:triage: the triage agent settled its line: tasks made: `dev-lym-static-farm` (`dev-lym-static-farm`); notes skipped: none; notes waiting: none; notes gone: none, because B1 is a single bug note in tools/deploy whose fix it describes, so it became a draft darn task with profile light; no release and no depends_on.
 - 12-14 16:31 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
-- 12-14 16:25 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `release-trust-hand-steps`; notes waiting: none; notes gone: none, because release-trust-hand-steps is a user note of hand steps only the operator can take on their machines, so I set triage_skip on it and made no task.
-- 12-14 16:24 settle by ly:triage: the triage agent settled its line: tasks made: `hub-view-now-followup-802cd0` (`hub-view-now-followup-802cd0`); notes skipped: none; notes waiting: none; notes gone: none, because Made E2 (now T4) a draft motif task of its own, profile light, because its body says a decision on PATTERN-github-auth is needed before any code. The code it tests, internal/viewcli/runs.go, is not in this worktree yet and comes from run hub-view-now (T3), so the orch should set depends_on to it.
-- 12-14 16:24 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 
