@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T07:13:14Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T07:15:36Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T9 hub-view-panel-fixes
+
+- 12-15 07:15 board-write by ly:orch: created T9 hub-view-panel-fixes (task); merged B1 hub-view-gate-list-too-long into hub-view-panel-fixes; merged B2 hub-view-farm-unpaired-per-hub into hub-view-panel-fixes; merged B3 hub-view-idle-orch-as-ask into hub-view-panel-fixes; merged B4 hub-view-farm-down-listener-idle into hub-view-panel-fixes
 
 ## T7 board-render-commits-at-write
 
@@ -723,7 +727,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 08:52 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-14 08:51 settle by ly:AUTONOMY: started an answerer for question #7938 from ly:gui-sketches:sampler, because the answerer-start row gives lym the start at the run's level
 - 12-14 07:15 run-start by ly:DOBBY: started the run's first pass
-- 12-14 07:15 board-write by ly:orch: changed T5 gui-sketches: released, status draft → none
 
 ## F3 farm-tier2-throttle-decisions
 
@@ -768,10 +771,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 07:18 run-start by ly:DOBBY: started the run's first pass
 - 12-14 07:18 board-write by ly:orch: changed T1 sampler-start-at-once: released, status draft → none
 - 12-14 07:18 board-write by ly:orch: created T1 sampler-start-at-once (task)
-
-## farm-tier2-after-throttle
-
-- 12-14 07:15 landing by ly:DOBBY: farm-tier2-after-throttle: landed as 5ecc9571dfbc
 
 ## Events with no entry
 
@@ -894,5 +893,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 07:56 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `hub-view-farm-state`; notes gone: none, because The one listed note, hub-view-farm-state, carries depends_on gui-sketches, so it joins no group and no board write was made.
 - 12-14 07:55 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-14 07:43 board-write by operator: changed E2 hub-view-farm-state: depends_on; removed T3 farm-throttle-switch
-- 12-14 07:15 board-write by operator: changed F3 farm-tier2-throttle-decisions: depends_on; removed T1 farm-tier2-after-throttle
 
