@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T08:08:51Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T08:09:25Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## B1 tent-login-refresh-kills-start
@@ -776,6 +776,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-15 08:09 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 - 12-15 07:48 board-write by operator: changed T10 tent-bolt-git-via-broker: depends_on; changed T7 board-render-commits-at-write: depends_on; removed T2 tent-records-git-via-broker
 - 12-15 07:44 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-15 07:16 board-write by operator: changed T2 tent-records-git-via-broker: depends_on; changed T3 farm-git-off-tenter-freeze: depends_on; removed T1 tenting-na-without-landlock; removed T5 dev-lym-static-farm
