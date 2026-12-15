@@ -19,6 +19,12 @@ Recommend keeping it, dropping it from `arras` as `darn` has, or keeping only it
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-15): Parent-Align was meant for tapestry's long runs
+
+Decision: Weigh Parent-Align by run length: it was built for tapestry, whose runs last far longer, so the parent moves more under them. Report on arras and tapestry apart, and say whether arras, being shorter, can drop it while tapestry keeps it.
+
+Rationale: Operator, 2026-12-15: Parent-Align was mostly meant for tapestry, which runs far longer.
+
 ## Constraints
 
 ## Auto-mode assumptions
