@@ -1,0 +1,16 @@
+{
+  "slug": "root-beam-no-console-window",
+  "handle": "T13",
+  "title": "Root-driven beam keeps opening a console window for its own worktree",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "34241d0b0b37c0ef52f63074899442237df101fb",
+  "landing_time": "2026-12-15T16:48:10Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
