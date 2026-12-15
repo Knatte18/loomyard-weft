@@ -55,7 +55,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | `draft` **Tent: a Claude token refresh outside the tent ends every tented agent on that account** | [`tent-login-refresh-kills-start`](design-tent-login-refresh-kills-start.md) | motif · light |  |  |  | 5m<br>1m | shuttle, claude |
+| T1 | `draft` **Tent: a Claude token refresh outside the tent ends every tented agent on that account** | [`tent-login-refresh-kills-start`](design-tent-login-refresh-kills-start.md) | motif · light |  |  |  | 6m<br>2m | shuttle, claude |
 
 ## Research (1)
 

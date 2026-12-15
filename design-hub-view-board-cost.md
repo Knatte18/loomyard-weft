@@ -1,6 +1,6 @@
 # Hub view Board and Cost layouts, retiring the board server
 
-`hub-view-board-cost` · Task · feature, board, report, process, config, docs, pattern · halted · Weave · Weaver
+`hub-view-board-cost` · Task · feature, board, report, process, config, docs, pattern · running · Plan-Burler-Review
 
 Decision record: [Sketch](decision-hub-view-board-cost.md)
 
