@@ -458,9 +458,9 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\nIntake imports an issue an outsider wrote to as a normal note marked `outsider_text`.\nTriage, the sweep and tidy then skip that note, so it sits on the board with no run and no line telling anyone why.\nOn 2026-12-15 issues #462, #463 and #464 landed this way: written by a second account of the operator's,\nnot the hub's own token, and the orch found them only when the operator asked why triage had not started.\n\n## Idea\n\nStop an outsider's issue at intake, before it reaches the board.\nThe intake agent leaves such an issue open on GitHub, imports nothing from it, and reports it in its report and its `[dobby intake]` line as waiting for the operator's vetting.\nOnly after the operator vets it does it come onto the board, as an ordinary note that triage covers.\nThe board then holds no entry that triage silently skips for outsider text.\n",
-      "status": "draft",
       "created": "2026-12-15T16:33:13Z",
       "revised": "2026-12-15T16:33:28Z",
+      "released": "2026-12-15T16:33:45Z",
       "profile": "light"
     }
   ],
