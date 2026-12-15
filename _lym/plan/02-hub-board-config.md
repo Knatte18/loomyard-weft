@@ -2,14 +2,9 @@
 
 **Create:**
 - `plan:internal/hubboard#Config` -> `func Config(layout *lymcwd.Location) (boardengine.Config, error)`
-- `plan:internal/hubboard#setLayoutSeams` -> `func setLayoutSeams(cfg *boardengine.Config, layout *lymcwd.Location)`
-- `plan:internal/hubboard#setForeignHubSeams` -> `func setForeignHubSeams(cfg *boardengine.Config)`
-- `plan:internal/hubboard#listedHub` -> `func listedHub(shortname string) error`
-- `plan:internal/hubboard#hubEntries` -> `func hubEntries(shortname string) ([]boardengine.Task, error)`
-- `plan:internal/hubboard#hubPathOf` -> `func hubPathOf(shortname string) (string, error)`
 - `internal/hubboard/doc.go`
 
-**Delete:**
+**Move:**
 - `internal/boardcli/layoutseams.go`
 - `internal/boardcli/foreignhub.go`
 

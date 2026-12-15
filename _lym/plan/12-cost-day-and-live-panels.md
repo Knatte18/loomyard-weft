@@ -108,6 +108,8 @@ Sizes and colours are SVG attributes and classes, since the server's policy admi
 
 **`cost-live`**, smallest 3×2.
 One line per live run, longest bar first, with its known cost; a dot marks a run whose `LiveSession` holds.
+Each run's bar is SVG drawn in Go with a `<title>` holding the run and its known cost.
+A run that already has its archive tag is not in `Live`, so a landing run shows no bar here.
 Under them stand the window's sessions of unknown cost by engine and model, with their count and reason.
 A line opens its sessions through `cost-unknown`, which holds the engine and model, and lists each with run, row, role and day.
 A tile narrower than four columns or lower than three rows shows their count alone.
@@ -123,7 +125,7 @@ Costs that do not read show the error in the panel, with no chart, and say that 
 `cost_test.go` is `tier0`, in package `hubview`.
 `TestCostPanels` renders both panels from a `CostFacts` value handed through `Hub.ReadCosts`, as the runs panels' tests hand in runs.
 Its rows check the bars' titles, the missing day, today's class, the unknown count, the link of a day, the window the reader was asked for,
-the live order and dot, the two reasons and the opened sessions, and what the smallest tiles drop.
+the live order, dot and bar titles, the two reasons and the opened sessions, and what the smallest tiles drop.
 It adds about 0.1 seconds to a `tier0` run.
 `TestValidateLayouts` expects the segment `cost` and the two names.
 `TestRunPanels_ShowARunsRowsAndRecords`, `tier1`, passes a cache and drives the real report.

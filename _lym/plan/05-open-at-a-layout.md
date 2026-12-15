@@ -4,6 +4,8 @@
 - `internal/hubview#WriteLauncher` -> `func WriteLauncher(paths StatePaths, st State, shortname, layout string) (string, error)`
 - `internal/hubview#Server.serveAuth`
 - `internal/hubview#refuseLayout`
+- `internal/hubview#Server.serveLayout`
+- `internal/hubview#Server.serveStylesheet`
 - `internal/hubview_test#TestRun`
 - `internal/hubview_test#TestServer`
 - `internal/viewcli#openDeps`
@@ -34,6 +36,8 @@ It returns the fields of the verb's envelope, `address`, `launcher` and `started
 `refuseLayout` is what a hub whose own `view.layouts` lacks the asked layout answers.
 It keeps naming the hub's first layout and adds that `lym config view` from the prime adds one,
 with the key spelled through `configengine.KeyName`.
+It takes the server's dev directory, which its two callers, `serveLayout` and `serveStylesheet`, pass, since both reach it in dev mode too:
+there it names the dev directory's layouts file, as `loadLayouts` does, and `lym config view` from the prime otherwise.
 
 Tests, both `tier0`: `TestServer`'s auth row gains a layout and checks the page's `lym-next` address,
 and `TestRun`'s launcher check passes an empty layout and keeps its expected address.

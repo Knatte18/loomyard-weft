@@ -71,7 +71,12 @@ It runs `refuseBoardVerb`, then `viewcli.Open(ctx, "board", "")`, and takes the 
 The segment is one named constant in `serveopen.go` beside the verb.
 Its help says that it opens the Board layout of the hub view, starting that server when none runs.
 The two refusals stay, for a run agent's session and for `--board-path`; with one verb left they drop their `verb` parameter.
+`refuseBoardVerb`'s nil-location text names why the refusal stands now:
+`lym board open` opens the hub of a worktree, which `--board-path` does not resolve.
+The refusal itself stays.
 `lym board serve` is gone, so the group refuses it as it refuses any unknown subcommand.
+`serveopen.go`'s header comment names `lym board open` alone and no longer names `lym board serve`,
+since the `removedVerbs` scan reads every production `.go` file.
 `refuseRunAgent`'s text names the hub view in place of the viewer and its server.
 
 An older binary's board server may still run when this lands.

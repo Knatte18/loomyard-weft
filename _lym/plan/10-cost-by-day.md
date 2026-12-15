@@ -43,6 +43,8 @@ each archive tag in the window, before `ComputeCost`'s landed test drops any,
 and the runs in flight named by the new `CostOptions.Live`, a list of slugs.
 `liveRuns` reads the usage directory at the tip of each such slug's records branch in `src.Branches`;
 a directory that does not decode is a finding, as it is for a tag.
+A live slug with no branch in `src.Branches`, or whose branch holds no usage directory or no run record,
+adds no session and no finding, and stays a live run at zero known cost.
 A nil `Live` reads no branch.
 
 A session falls on the day it ended, or started when its record has no end, and one dated before `Since` is left out.
