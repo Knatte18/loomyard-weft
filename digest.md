@@ -1,7 +1,60 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T16:35:50Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T16:39:32Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## area-trial-lyt
+
+- 12-15 16:39 settle by ly:AUTONOMY: started an answerer for question #8451 from ly:area-trial-lyt:darn, because the answerer-start row gives lym the start at the run's level
+- 12-15 16:09 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8438 to ly:area-trial-lyt:darn, because the orch answered the forward of the question
+- 12-15 16:08 settle by ly:AUTONOMY: handed question #8438 on to ly:orch, because the answerer escalated: The entry and the decision record state neither option. Inspecting lyt:orch's pane and why its answer to #318 did not reach glyph-closed-probe is a view across runs and hubs, and the Plan section names no such check. Cutting steps 4 and 6's in-tent probes from the report as not run changes the run's scope: the Plan lists steps 1-8 and says the writer "stops at the first red step", and the Outcome says the README changes only "once every step is green". The record has no Decisions or Constraints entry for a stalled lyt agent, so this is a choice it leaves open. Cases: a design choice the record leaves open, a scope change, and a cross-run view.
+- 12-15 16:08 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
+- 12-15 16:08 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-15 16:08 settle by ly:AUTONOMY: batched the held-turn notice #8439 of ly:area-trial-lyt:darn, because an answerer works on its question #8438
+- 12-15 16:08 settle by ly:AUTONOMY: started an answerer for question #8438 from ly:area-trial-lyt:darn, because the answerer-start row gives lym the start at the run's level
+- 12-15 15:37 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-15 15:36 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-15 15:30 settle by piecer: the piecer settled the chase overrun-Darn-Write-6 with none, because The stop is Darn-Write running 81 minutes past its 60-minute bound, and the dobby's nudge reply (creel
+- 12-15 15:06 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8400 to ly:area-trial-lyt:darn, because the orch answered the forward of the question
+- 12-15 15:05 settle by ly:AUTONOMY: handed question #8400 on to ly:orch, because the answerer escalated: The question asks for a resume of a task held by lyt:orch, which is another run's state, and for a decision on whether to accept file names in a public change description or have lyt:orch narrow the agent's recording. That needs a view across runs and a design choice the run's own records do not settle. Resuming a hold is also a `lym` verb that changes a run, which an answerer never runs. Hand it to the orch, which can ask lyt:orch to lift the hold and to decide how the agent records results.
+- 12-15 15:05 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
+- 12-15 15:05 settle by ly:AUTONOMY: started an answerer for question #8400 from ly:area-trial-lyt:darn, because the answerer-start row gives lym the start at the run's level
+- 12-15 14:22 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-15 14:16 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8380 to ly:area-trial-lyt:darn, because the orch answered the forward of the question
+- 12-15 14:15 settle by ly:AUTONOMY: handed question #8380 on to ly:orch, because the answerer escalated: The entry and decision record say only that step 3 includes "one whose gate uses the farm and a gate test" (entry Plan, step 3). They name no farm machine, say nothing about lyt's pairing, and do not allow the writer to pair one. Pairing is an SSH pairing the asker calls the operator's call, and which machine to use is a design choice the record leaves open. The record's six-task cap and "one task at a time" also bear on the 4th task, but they do not settle the farm question. Cases: the question asks a design choice the record leaves open; granting the pairing would go beyond what the record states; lyt's pairing state is a view across hubs that this answerer cannot read.
+- 12-15 14:15 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
+- 12-15 14:15 settle by ly:AUTONOMY: started an answerer for question #8380 from ly:area-trial-lyt:darn, because the answerer-start row gives lym the start at the run's level
+- 12-15 14:12 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8374 to ly:area-trial-lyt:darn, because the orch answered the forward of the question
+- 12-15 14:12 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-15 14:12 settle by ly:AUTONOMY: handed question #8374 on to ly:orch, because the answerer escalated: The question needs a view across runs. It asks why the run glyph-rename-format sits in Finalize, asks lyt:orch to settle it, and asks whether a fourth farm-gate task may be filed while glyph-demo-greet and r4-crash-hub are still running. Those are other runs' states and a start-queue and concurrency decision. The run's own entry and decision record cannot answer them, so the orch decides.
+- 12-15 14:12 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
+- 12-15 14:11 settle by ly:AUTONOMY: started an answerer for question #8374 from ly:area-trial-lyt:darn, because the answerer-start row gives lym the start at the run's level
+- 12-15 14:11 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8368 to ly:area-trial-lyt:darn, because the orch answered the forward of the question
+- 12-15 14:10 settle by ly:AUTONOMY: handed question #8368 on to ly:orch, because the answerer escalated: The question asks the operator to run two `lym tenter approve` steps and asks whether they are already done. The entry's Plan says "A step only the operator can take, such as `lym tenter approve`, goes to the parent orch by creel, and the writer waits for it." The entry and record neither say these approvals are done nor give a way to confirm it. Whether lyt's `_bolt/_tenter` and its `tenter-git` directory are approved is state outside this run's records, so it needs a view across runs and the operator. Cap counting: the Plan says "Cap: at most six `lyt` tasks in all", which fits counting the three filed tasks. The record does not say whether in-flight tasks count, so the answerer will not settle it; the orch can confirm. Cases that hold: the answer needs a view across runs and operator state, and the cap reading is in doubt.
+- 12-15 14:10 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
+- 12-15 14:10 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-15 14:10 settle by ly:AUTONOMY: batched the held-turn notice #8369 of ly:area-trial-lyt:darn, because an answerer works on its question #8368
+- 12-15 14:09 settle by ly:AUTONOMY: started an answerer for question #8368 from ly:area-trial-lyt:darn, because the answerer-start row gives lym the start at the run's level
+- 12-15 13:53 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-15 13:49 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8358 to ly:area-trial-lyt:darn, because the orch answered the forward of the question
+- 12-15 13:49 settle by ly:AUTONOMY: handed question #8358 on to ly:orch, because the answerer escalated: The question asks whether lyt:orch received creel mail #199 and is answering. That is another run's live state and the creel delivery log, which is a view across runs, not something the entry or the decision record of area-trial-lyt states. Answering it would need a check of lyt:orch's session and an action to restart or nudge it, which only the orch can take.
+- 12-15 13:49 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
+- 12-15 13:49 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-15 13:49 settle by ly:AUTONOMY: batched the held-turn notice #8359 of ly:area-trial-lyt:darn, because an answerer works on its question #8358
+- 12-15 13:48 settle by ly:AUTONOMY: started an answerer for question #8358 from ly:area-trial-lyt:darn, because the answerer-start row gives lym the start at the run's level
+- 12-15 12:53 settle by ly:AUTONOMY: mailed ly:orch the chase item with its orch instruction, because the orch verdict of the item's row
+- 12-15 12:11 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8342 to ly:area-trial-lyt:darn, because the orch answered the forward of the question
+- 12-15 12:11 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-15 12:11 settle by ly:AUTONOMY: handed question #8342 on to ly:orch, because the answerer escalated: The entry and the record do not say who starts or runs `lyt`'s orch. The Plan line "This run's writer drives the trial on `lyt` step by step from its own pane" limits the writer to `lym config` and `lym board` verbs run through `env -C`. Running `lym beam start root` on the lyt prime, and answering its agents' questions through that orch, is not among them. Granting it would widen the run's scope, and it is a choice the record leaves open. The entry says only that `lyt`'s orch "runs unconfined in the prime" and that "A step only the operator can take ... goes to the parent orch by creel". Whether the operator or the parent orch runs lyt:orch is a view across runs that the records do not hold. The profile question (r4-crash-hub on the default profile, not `speed`) also asks the orch to decide: the Plan names profile `speed` but gives no way to change a profile the writer is refused. Also relevant to the orch: the writer's stray post to lyt:orch as #219, and glyph-demo-greet's message #199 to lyt:orch, which wants a `lym loom decision add` choosing drop, rename Greeting, or keep separate.
+- 12-15 12:11 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
+- 12-15 12:10 settle by ly:AUTONOMY: started an answerer for question #8342 from ly:area-trial-lyt:darn, because the answerer-start row gives lym the start at the run's level
+- 12-15 11:07 board-write by ly:orch: changed T3 area-trial-lyt: released
+- 12-15 11:07 run-start by ly:DOBBY: started the run's first pass
+- 12-15 11:07 board-write by ly:orch: changed T3 area-trial-lyt: released, status draft → none
+- 12-15 11:07 board-write by ly:orch: changed T3 area-trial-lyt: profile none → driver, recipe none → darn, triage_skip
+- 12-15 11:07 board-write by ly:orch: changed T3 area-trial-lyt: handle R2 → T3, kind note → task, status none → draft
+- 12-15 11:07 board-write by ly:orch: changed R2 area-trial-lyt: body
+- 12-15 10:52 board-write by ly:orch: changed R2 area-trial-lyt: body
 
 ## T14 orch-refused-defer-silent
 
@@ -71,58 +124,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 15:47 board-write by ly:orch: changed T4 orch-reserve-by-time-left: released, status draft → none
 - 12-15 15:46 board-write by ly:triage: changed T4 orch-reserve-by-time-left: handle E2 → T4, kind note → task, labels, profile none → light, recipe none → darn, status none → draft, because E2 orch-reserve-by-time-left: single-note group in claudeengine pacing, made a draft darn task by the triage create-write rule.
 - 12-15 15:46 board-write by ly:orch: created E2 orch-reserve-by-time-left (note)
-
-## area-trial-lyt
-
-- 12-15 16:09 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8438 to ly:area-trial-lyt:darn, because the orch answered the forward of the question
-- 12-15 16:08 settle by ly:AUTONOMY: handed question #8438 on to ly:orch, because the answerer escalated: The entry and the decision record state neither option. Inspecting lyt:orch's pane and why its answer to #318 did not reach glyph-closed-probe is a view across runs and hubs, and the Plan section names no such check. Cutting steps 4 and 6's in-tent probes from the report as not run changes the run's scope: the Plan lists steps 1-8 and says the writer "stops at the first red step", and the Outcome says the README changes only "once every step is green". The record has no Decisions or Constraints entry for a stalled lyt agent, so this is a choice it leaves open. Cases: a design choice the record leaves open, a scope change, and a cross-run view.
-- 12-15 16:08 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-15 16:08 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-15 16:08 settle by ly:AUTONOMY: batched the held-turn notice #8439 of ly:area-trial-lyt:darn, because an answerer works on its question #8438
-- 12-15 16:08 settle by ly:AUTONOMY: started an answerer for question #8438 from ly:area-trial-lyt:darn, because the answerer-start row gives lym the start at the run's level
-- 12-15 15:37 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-15 15:36 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-15 15:30 settle by piecer: the piecer settled the chase overrun-Darn-Write-6 with none, because The stop is Darn-Write running 81 minutes past its 60-minute bound, and the dobby's nudge reply (creel
-- 12-15 15:06 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8400 to ly:area-trial-lyt:darn, because the orch answered the forward of the question
-- 12-15 15:05 settle by ly:AUTONOMY: handed question #8400 on to ly:orch, because the answerer escalated: The question asks for a resume of a task held by lyt:orch, which is another run's state, and for a decision on whether to accept file names in a public change description or have lyt:orch narrow the agent's recording. That needs a view across runs and a design choice the run's own records do not settle. Resuming a hold is also a `lym` verb that changes a run, which an answerer never runs. Hand it to the orch, which can ask lyt:orch to lift the hold and to decide how the agent records results.
-- 12-15 15:05 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-15 15:05 settle by ly:AUTONOMY: started an answerer for question #8400 from ly:area-trial-lyt:darn, because the answerer-start row gives lym the start at the run's level
-- 12-15 14:22 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-15 14:16 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8380 to ly:area-trial-lyt:darn, because the orch answered the forward of the question
-- 12-15 14:15 settle by ly:AUTONOMY: handed question #8380 on to ly:orch, because the answerer escalated: The entry and decision record say only that step 3 includes "one whose gate uses the farm and a gate test" (entry Plan, step 3). They name no farm machine, say nothing about lyt's pairing, and do not allow the writer to pair one. Pairing is an SSH pairing the asker calls the operator's call, and which machine to use is a design choice the record leaves open. The record's six-task cap and "one task at a time" also bear on the 4th task, but they do not settle the farm question. Cases: the question asks a design choice the record leaves open; granting the pairing would go beyond what the record states; lyt's pairing state is a view across hubs that this answerer cannot read.
-- 12-15 14:15 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-15 14:15 settle by ly:AUTONOMY: started an answerer for question #8380 from ly:area-trial-lyt:darn, because the answerer-start row gives lym the start at the run's level
-- 12-15 14:12 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8374 to ly:area-trial-lyt:darn, because the orch answered the forward of the question
-- 12-15 14:12 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-15 14:12 settle by ly:AUTONOMY: handed question #8374 on to ly:orch, because the answerer escalated: The question needs a view across runs. It asks why the run glyph-rename-format sits in Finalize, asks lyt:orch to settle it, and asks whether a fourth farm-gate task may be filed while glyph-demo-greet and r4-crash-hub are still running. Those are other runs' states and a start-queue and concurrency decision. The run's own entry and decision record cannot answer them, so the orch decides.
-- 12-15 14:12 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-15 14:11 settle by ly:AUTONOMY: started an answerer for question #8374 from ly:area-trial-lyt:darn, because the answerer-start row gives lym the start at the run's level
-- 12-15 14:11 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8368 to ly:area-trial-lyt:darn, because the orch answered the forward of the question
-- 12-15 14:10 settle by ly:AUTONOMY: handed question #8368 on to ly:orch, because the answerer escalated: The question asks the operator to run two `lym tenter approve` steps and asks whether they are already done. The entry's Plan says "A step only the operator can take, such as `lym tenter approve`, goes to the parent orch by creel, and the writer waits for it." The entry and record neither say these approvals are done nor give a way to confirm it. Whether lyt's `_bolt/_tenter` and its `tenter-git` directory are approved is state outside this run's records, so it needs a view across runs and the operator. Cap counting: the Plan says "Cap: at most six `lyt` tasks in all", which fits counting the three filed tasks. The record does not say whether in-flight tasks count, so the answerer will not settle it; the orch can confirm. Cases that hold: the answer needs a view across runs and operator state, and the cap reading is in doubt.
-- 12-15 14:10 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-15 14:10 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-15 14:10 settle by ly:AUTONOMY: batched the held-turn notice #8369 of ly:area-trial-lyt:darn, because an answerer works on its question #8368
-- 12-15 14:09 settle by ly:AUTONOMY: started an answerer for question #8368 from ly:area-trial-lyt:darn, because the answerer-start row gives lym the start at the run's level
-- 12-15 13:53 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-15 13:49 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8358 to ly:area-trial-lyt:darn, because the orch answered the forward of the question
-- 12-15 13:49 settle by ly:AUTONOMY: handed question #8358 on to ly:orch, because the answerer escalated: The question asks whether lyt:orch received creel mail #199 and is answering. That is another run's live state and the creel delivery log, which is a view across runs, not something the entry or the decision record of area-trial-lyt states. Answering it would need a check of lyt:orch's session and an action to restart or nudge it, which only the orch can take.
-- 12-15 13:49 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-15 13:49 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-15 13:49 settle by ly:AUTONOMY: batched the held-turn notice #8359 of ly:area-trial-lyt:darn, because an answerer works on its question #8358
-- 12-15 13:48 settle by ly:AUTONOMY: started an answerer for question #8358 from ly:area-trial-lyt:darn, because the answerer-start row gives lym the start at the run's level
-- 12-15 12:53 settle by ly:AUTONOMY: mailed ly:orch the chase item with its orch instruction, because the orch verdict of the item's row
-- 12-15 12:11 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8342 to ly:area-trial-lyt:darn, because the orch answered the forward of the question
-- 12-15 12:11 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-15 12:11 settle by ly:AUTONOMY: handed question #8342 on to ly:orch, because the answerer escalated: The entry and the record do not say who starts or runs `lyt`'s orch. The Plan line "This run's writer drives the trial on `lyt` step by step from its own pane" limits the writer to `lym config` and `lym board` verbs run through `env -C`. Running `lym beam start root` on the lyt prime, and answering its agents' questions through that orch, is not among them. Granting it would widen the run's scope, and it is a choice the record leaves open. The entry says only that `lyt`'s orch "runs unconfined in the prime" and that "A step only the operator can take ... goes to the parent orch by creel". Whether the operator or the parent orch runs lyt:orch is a view across runs that the records do not hold. The profile question (r4-crash-hub on the default profile, not `speed`) also asks the orch to decide: the Plan names profile `speed` but gives no way to change a profile the writer is refused. Also relevant to the orch: the writer's stray post to lyt:orch as #219, and glyph-demo-greet's message #199 to lyt:orch, which wants a `lym loom decision add` choosing drop, rename Greeting, or keep separate.
-- 12-15 12:11 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-15 12:10 settle by ly:AUTONOMY: started an answerer for question #8342 from ly:area-trial-lyt:darn, because the answerer-start row gives lym the start at the run's level
-- 12-15 11:07 board-write by ly:orch: changed T3 area-trial-lyt: released
-- 12-15 11:07 run-start by ly:DOBBY: started the run's first pass
-- 12-15 11:07 board-write by ly:orch: changed T3 area-trial-lyt: released, status draft → none
-- 12-15 11:07 board-write by ly:orch: changed T3 area-trial-lyt: profile none → driver, recipe none → darn, triage_skip
-- 12-15 11:07 board-write by ly:orch: changed T3 area-trial-lyt: handle R2 → T3, kind note → task, status none → draft
-- 12-15 11:07 board-write by ly:orch: changed R2 area-trial-lyt: body
-- 12-15 10:52 board-write by ly:orch: changed R2 area-trial-lyt: body
 
 ## T8 peer-ssh-entry-link
 
@@ -632,10 +633,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-14 16:45 landing by ly:DOBBY: hub-view-now: landed as a8402fdcde78
 
-## lym-farm-serve
-
-- 12-14 16:38 landing by ly:DOBBY: lym-farm-serve: landed as ea21839df9dc
-
 ## Events with no entry
 
 - 12-15 16:35 settle by ly:triage: the triage agent settled its line: tasks made: `orch-refused-defer-silent` (`orch-refused-defer-silent`); notes skipped: none; notes waiting: none; notes gone: none, because B1 is a single-package bug in orchengine, so it became one draft darn task (profile light) in its own group, with no depends_on and no release.
@@ -717,5 +714,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 16:55 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-14 16:46 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-14 16:45 board-write by operator: changed T7 hub-view-actions: depends_on; changed T4 hub-view-now-followup-802cd0: depends_on; changed T6 viewcli-halt-seed-config-set: depends_on; removed T3 hub-view-now
-- 12-14 16:38 board-write by operator: changed T10 farm-release-swap: depends_on; changed T5 dev-lym-static-farm: depends_on; removed T2 lym-farm-serve
 
