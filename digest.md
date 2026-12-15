@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T10:52:23Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T10:52:53Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## R2 area-trial-lyt
+
+- 12-15 10:52 board-write by ly:orch: changed R2 area-trial-lyt: body
+- 12-14 13:58 board-write by ly:orch: changed R2 area-trial-lyt: depends_on
+- 12-14 13:58 board-write by ly:orch: changed R2 area-trial-lyt: body
 
 ## tent-bolt-git-via-broker
 
@@ -669,11 +675,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-14 14:06 board-write by ly:triage: changed T19 farm-tier1-cmd-l-followup-4d1253: body, handle E2 → T19, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: note E2 (farm-tier1-cmd-l-followup-4d1253) as a group of one note becomes a draft darn task, profile light
 - 12-14 14:05 board-write by operator: created E2 farm-tier1-cmd-l-followup-4d1253 (note)
-
-## R2 area-trial-lyt
-
-- 12-14 13:58 board-write by ly:orch: changed R2 area-trial-lyt: depends_on
-- 12-14 13:58 board-write by ly:orch: changed R2 area-trial-lyt: body
 
 ## hub-view
 
