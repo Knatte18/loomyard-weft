@@ -71,7 +71,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T12 | **Headroom lint charges a beam's merge task for the growth its merge of the beam's parent brings in** | [`lint-pattern-hea-followup-cc85c2`](design-lint-pattern-hea-followup-cc85c2.md) | darn · light | Drift-Verify | neve | `A [1]` | 6m<br>6m | pattern, gate |
+| T12 | **Headroom lint charges a beam's merge task for the growth its merge of the beam's parent brings in** | [`lint-pattern-hea-followup-cc85c2`](design-lint-pattern-hea-followup-cc85c2.md) | darn · light | Code-Bouncer | neve | `A [1]` | 6m<br>6m | pattern, gate |
 
 ### Layer C (1)
 
