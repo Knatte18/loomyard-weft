@@ -1,0 +1,17 @@
+{
+  "slug": "raddle-arras-only-when-needed",
+  "handle": "",
+  "title": "",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "237aa6dae39a950b5b1032958561d8ecd95d8bad",
+  "landing_time": "2026-12-15T09:42:41Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
