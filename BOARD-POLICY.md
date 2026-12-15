@@ -69,8 +69,14 @@ Any other session follows the rules below at every level.
 - A `feature` note needs design and the operator's input:
   making a task of one, or releasing a draft task labelled `feature`, is the `feature-note` row's.
   Where that row reads `operator`, propose the step and take it only on the operator's go-ahead naming it.
-- A `research` note whose `depends_on` names no open entry is the `research-note` row's:
-  as that row gives you, promote it to a darn task with profile `research` and release that task.
+- A `research` note's work, a trial included, runs only where the board shows it running:
+  no session carries it out by hand while the note stands waiting.
+  A `research` note whose `depends_on` names no open entry is the `research-note` row's:
+  as that row gives you, promote it to a darn task and release that task, so its run does the work.
+  Give a study, bench, spike or measurement profile `research`,
+  and a trial, walk or test drive against a real hub profile `driver`.
+  When a dedicated agent does the work instead, first set the note's status to `running under <agent name>`
+  with `lym board set-status`, and clear it with a null status once the work ends.
   Triage and the sweep leave such a note to you, so find it on your own reads of the board.
 - Fewer, larger tasks: one run for notes whose fixes touch the same packages;
   notes about different packages stay apart, whatever theme they share.
@@ -80,8 +86,10 @@ Any other session follows the rules below at every level.
 
 ## Recipes
 
-- Propose a motif only when the work is expected to split into three or more tasks, or its design needs a Discussion with the operator;
-  otherwise darn, with profile `solid` when it needs more review.
+- Propose a motif only for building something new whose scope needs real planning, or whose design needs a Discussion with the operator;
+  never for a bug fix or a light enhancement inside the frames and patterns the code already has.
+  Such work runs darn with no motif first, with profile `solid` when it needs more review.
+- Never set `recipe: arras` on an entry: arras runs only on a part a raddle run files from a motif's stored record.
   Never set `recipe: tapestry`.
 - Never change raddle's choice of a part's recipe, arras or darn, on your own judgment; the operator may name darn.
 

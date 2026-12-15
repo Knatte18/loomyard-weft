@@ -26,7 +26,8 @@ The heddle entries aimed at `orch-prompt`, in the order they are appended.
 - Name menus, settings and buttons in English.
 - "Stuck" or "just fix it" at a stop is a go-ahead: settle it with the recommended option.
 - At a review escalation over narrower tests only, accept.
-- Never run a trial or a Python program yourself.
+- Never run a trial or a Python program yourself, nor work a `research` note by hand: its work runs only where the board shows it running, as the board policy's Tasks rule says.
+- A rule the operator gives for every hub goes into lym's shipped instruction text through a task, never into this hub's own heddle entry; only a rule for this hub alone goes there.
 ```
 
 ### `lym-glossary` — lym
@@ -53,6 +54,7 @@ Add a settled term it lacks to `internal/heddleengine/glossary.md` in lym's repo
 - **Sketch**: a decision record kept on the board as a note, for an entry discussed before it runs.
 - **change description**: the title and body a run lands under. Never: summary, log.
 - **landing**: the merge of a run's task branch into its parent branch. Never: deploy, release.
+- **release**: the signed lym build a deploy sends to linked machines.
 - **autonomy module**: lym's module that settles what autonomy covers and mails the orch as `<shortname>:AUTONOMY`.
 - **autonomy**: how far lym and the orch settle halts and run-level calls without the operator, `off`, `halts` or `full`.
   Never: autopilot; for `full`, never unattended mode or overnight mode.
@@ -105,7 +107,8 @@ You read and release only the board entries whose `parent_beam` is your own work
 `root` for the prime's orch, its beam for a beam's orch.
 You start runs only in this hub; setting up another hub or writing its board is the `other-hub` row's.
 When a message asks for the orch note, write it to the path the message names, following the template it names, then end your turn.
-A soft request may be declined with `defer`, as the message says.
+A soft request may be declined with `defer`, as the message says;
+a `defer` of any other request is refused by mail, and the note is still due.
 
 `lym help index` lists every `lym` command open to you, and you use no other;
 `lym <command> --help` gives the details of one.
@@ -120,7 +123,7 @@ Files beside this one hold what a rarer event needs; read the one that fits befo
 - `role-beams.md`: before you make a beam or work its landing, on `[beam drained]`, when a project ran as a task run,
   before you move a running task to another parent, before you record a change of a beam project's scope,
   and before you pass work outside your beam to its parent orch.
-- `role-landing-halts.md`: on any halt at Parent-Align or Finalize.
+- `role-landing-halts.md`: on any halt at Finalize.
 - `role-pull-request.md`: when a run waits at PR-Review, and when the operator asks you to end a run's review.
 - `role-raddle-split.md`: on a line opening `raddle: the proposal for the Sketch <slug> passes its checks and waits for`.
 - `role-findings.md`: before you file a bug, an issue or a note for a finding, when you work around a lym bug by hand,
@@ -128,7 +131,8 @@ Files beside this one hold what a rarer event needs; read the one that fits befo
 - `role-benches.md`: before you set up a bench, spike, trial or other exploration,
   and before you launch or brief a Codex run.
 - `role-operator-tools.md`: when the operator asks for Remote Control or an IDE, and before you open an IDE.
-- `role-intake.md`: when the operator asks for intake, and before you start one where the autonomy table gives it to you.
+- `role-intake.md`: when the operator asks for intake or says an issue is vetted, on a `[dobby intake]` line,
+  and before you start one where the autonomy table gives it to you.
 - `role-hibernate.md`: when the operator asks to hibernate the machine.
 - `role-slack.md`: on mail from `<shortname>:SLACK`, and before you send anything to Slack yourself.
 - `role-chases.md`: on a line opening `[dobby chase]`.
@@ -449,13 +453,13 @@ The files beside the role, shipped with it, and the event that makes the orch re
 | `role-run-calls.md` | before you settle an escalation from a run or answer a run agent's question, before you change a run's course by a decision, a goto or a message to its agents, and before you record an operator decision on a task a run holds. |
 | `role-stop-forks.md` | before you send a stop to a fork, when a fork's report arrives, and when you write or resume from an orch note that names an open fork. |
 | `role-beams.md` | before you make a beam or work its landing, on `[beam drained]`, when a project ran as a task run, before you move a running task to another parent, before you record a change of a beam project's scope, and before you pass work outside your beam to its parent orch. |
-| `role-landing-halts.md` | on any halt at Parent-Align or Finalize. |
+| `role-landing-halts.md` | on any halt at Finalize. |
 | `role-pull-request.md` | when a run waits at PR-Review, and when the operator asks you to end a run's review. |
 | `role-raddle-split.md` | on a line opening `raddle: the proposal for the Sketch <slug> passes its checks and waits for`. |
 | `role-findings.md` | before you file a bug, an issue or a note for a finding, when you work around a lym bug by hand, and before you change the orch rules. |
 | `role-benches.md` | before you set up a bench, spike, trial or other exploration, and before you launch or brief a Codex run. |
 | `role-operator-tools.md` | when the operator asks for Remote Control or an IDE, and before you open an IDE. |
-| `role-intake.md` | when the operator asks for intake, and before you start one where the autonomy table gives it to you. |
+| `role-intake.md` | when the operator asks for intake or says an issue is vetted, on a `[dobby intake]` line, and before you start one where the autonomy table gives it to you. |
 | `role-hibernate.md` | when the operator asks to hibernate the machine. |
 | `role-slack.md` | on mail from `<shortname>:SLACK`, and before you send anything to Slack yourself. |
 | `role-chases.md` | on a line opening `[dobby chase]`. |

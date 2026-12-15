@@ -6,10 +6,10 @@
      It then hands the result to shuttle as the fixing agent's whole prompt.
      Every marker below is a top-level {{.X}} substitution.
      stencil.FillWith requires each to be non-empty except the table's Optional values:
-     plan_dir, failure_record_path, fix_review_path and, in finalize mode, aligned_tip.
+     plan_dir, failure_record_path and fix_review_path.
      internal/parentdirective renders parent_directive, and internal/editdirective renders edit_directive unconditionally.
      There are no {{if}}/{{range}} conditionals in this file.
-lym-stencil: sha256=a91ac5d771358cbbf1c249fd66f7192a6d4483b695f1c807293ac174af92b868 build=6ca0452223f177b502b6a0056474fcb9b979592d time=2026-11-28T21:12:00Z -->
+lym-stencil: sha256=3b50b88e474077c4174cdc32ad17aa89f70d982beee62a137b2e88615d1b2e3d build=4b49c98d3805ddbcb8954eb339aafe006e820f6a time=2026-12-15T11:31:45Z -->
 
 # Merge fixer — fix the merge or the failing tests on the task branch
 
@@ -24,22 +24,19 @@ The task branch is `{{.task_branch}}` and it lands on `{{.parent_branch}}`.
 
 - The decision record, `{{.decision_record_path}}`.
 - The merge record, `{{.merge_record_path}}`.
+- The merged tip, the tip the merge left on the task branch: `{{.merged_tip}}`.
 - The plan directory, when this line names one: `{{.plan_dir}}`.
 - The landing failure record, when this line names one: `{{.failure_record_path}}`.
   It names the gate's log, which you read as well.
 - The fix review report, when this line names one: `{{.fix_review_path}}`.
 
-## What to do in each mode
-
-In `parent-align` mode the parent has moved since the task was aligned, and its changes are in the tree now.
-Read what the parent brought in since the aligned tip `{{.aligned_tip}}` up to the merged tip `{{.merged_tip}}`, judge each change against the decision record, and fix what follows from the record and from the failing tests.
-When a change of the parent conflicts with a decision of the record, do not choose between them: escalate, and name the conflict in your report.
+## What to do
 
 In `finalize` mode fix the failing tests only.
 Judge no parent change and align nothing.
 When the fix review report is named above, Finalize's fix review rejected the merge fixer's change: fix each finding of its `## Findings` section on the task branch, keeping every test's meaning, and keep the landing gate passing.
 
-When the landing failure record holds `build: true`, the gate failed in its build step before any test ran, so in either mode fix the compile error the record's log names, in place of failing tests.
+When the landing failure record holds `build: true`, the gate failed in its build step before any test ran, so fix the compile error the record's log names, in place of failing tests.
 
 ## Rules
 

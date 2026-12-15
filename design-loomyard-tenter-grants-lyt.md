@@ -2,7 +2,7 @@
 
 `loomyard-tenter-grants-lyt` · Note · enhancement, shuttle
 
-Depends on: [`area-trial-lyt`](design-area-trial-lyt.md)
+Depends on: [`tent-gate-refused-account-grant`](design-tent-gate-refused-account-grant.md)
 
 ## Seen
 

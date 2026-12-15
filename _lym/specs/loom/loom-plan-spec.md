@@ -1,4 +1,4 @@
-<!-- lym-stencil: sha256=9d02dc8ac74fe8cfe4ec35929c9621f54ad4d2f3a040ac48760993a955433871 build=5bb4178ecb56363608cdcd13b70630c05313dcf3 time=2026-12-11T15:49:06Z -->
+<!-- lym-stencil: sha256=c1c14590279e281e5db28dc54aac7bc9c1a7ca8934dea231e089c7aa3bd5aedf build=488ab985a6cf3a7a263f0ccced5defd8f0f11f67 time=2026-12-15T18:11:36Z -->
 
 # Loom plan-spec — flat card list
 
@@ -319,6 +319,13 @@ A card id naming a moved card is rewritten and listed under `rewritten_refs`.
 One naming the removed card is left as it is and is not listed.
 `prose_mentions` holds bare references only.
 
+Once a batch has begun, the verbs leave the references in frozen plan text as they are.
+Frozen are each done card's file (`done-card-edited`) and `00-overview.md` outside its Card Index (`overview-frame-edited`).
+A reference there keeps the numbering it was written with, which is older than the numbering before the call
+when an earlier call already renumbered, so a card id's slug, not its number, names the card.
+The verbs list under `frozen_mentions` each line whose references the call would otherwise have rewritten or reported,
+so a line an earlier call left stale can be missing, and no one edits it.
+
 The default commit subject is `N: <name>`, from the heading.
 An explicit `**Commit:**` must start with the card's `N: ` (`commit-subject-mismatch`).
 The `N:` subjects are the resume trail:
@@ -348,7 +355,7 @@ The `card` key runs per card over the cards' packages alone,
 and the `batch` key per batch, scoped as its bullet below states;
 `webster-fix` in Webster's verify fixers;
 `webster` once for the whole plan;
-`parent-align` and `finalize` at Parent-Align and Finalize.
+`finalize` at Finalize.
 The plan writer and reviewer get the hub's tiers and gate keys in their prompts,
 so a plan names no gate, tier list or target list.
 
@@ -369,9 +376,9 @@ so a plan names no gate, tier list or target list.
 - **Per plan.** The `webster` gate runs once, a must-pass gate on Merriam that sends a failure back to Merriam.
 - Tier 3 tests drive a real LLM or a real desktop session; no gate runs them.
 
-Parent-Align and Finalize run their own gate keys whenever the tree differs from the last verified tree.
+Finalize runs its own gate key whenever the tree differs from the last verified tree.
 `internal/verifytree` records that tree.
-On a failure they run the merge fixer before anything lands.
+On a failure it runs the merge fixer before anything lands.
 Both halt Stuck on a dirty tree.
 
 The per-card **`**Verify:**`** field is the rare escape hatch for a check no gate expresses.
