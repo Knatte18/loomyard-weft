@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-12-15T17:50:53Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/lint-pattern-headroom-merge-base/_lym/landing/summary.md",
+      "at": "2026-12-15T18:01:05Z",
+      "started_at": "2026-12-15T17:50:55Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-15T17:57:17.801022543Z",
+          "end": "2026-12-15T17:57:17.818062796Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-15T17:57:17.880877188Z",
+          "end": "2026-12-15T18:00:54.915602505Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-15T18:00:54.961943743Z",
+          "end": "2026-12-15T18:01:04.522132891Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-15T18:01:04.580803651Z",
+          "end": "2026-12-15T18:01:04.715511765Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-15T18:01:04.76062632Z",
+          "end": "2026-12-15T18:01:04.760783113Z"
+        }
+      ]
     }
   ],
   "product": {
