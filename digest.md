@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T15:52:45Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T16:07:27Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## orch-reserve-by-time-left
+
+- 12-15 16:07 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F4: keep the count of every orch on the account, since every orch on it draws on the same seven-day window and the limit never falls under claude.pacing.orch_reserve. The ruling leaves no fixer work; the round continues because the judge's verdict is CONTINUE on F1 and the fixer's round-1 fixes of F1, F2, F3 and F5 await round 2's review.
+- 12-15 15:47 run-start by ly:DOBBY: started the run's first pass
+- 12-15 15:47 board-write by ly:orch: changed T4 orch-reserve-by-time-left: released, status draft → none
+- 12-15 15:46 board-write by ly:triage: changed T4 orch-reserve-by-time-left: handle E2 → T4, kind note → task, labels, profile none → light, recipe none → darn, status none → draft, because E2 orch-reserve-by-time-left: single-note group in claudeengine pacing, made a draft darn task by the triage create-write rule.
+- 12-15 15:46 board-write by ly:orch: created E2 orch-reserve-by-time-left (note)
 
 ## T8 peer-ssh-entry-link
 
@@ -14,13 +22,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 15:52 board-write by ly:orch: changed T11 tent-login-replaced-death-retire: released, status draft → none
 - 12-15 15:52 board-write by ly:orch: changed T11 tent-login-replaced-death-retire: depends_on
 - 12-15 15:52 board-write by ly:triage: changed T11 tent-login-replaced-death-retire: handle E2 → T11, kind note → task, labels, profile none → light, recipe none → darn, status none → draft, because Triage of E2: group of one note, enhancement removing dead paths in shuttle, claude engine and shed adapters, so a draft darn task with profile light.
-
-## orch-reserve-by-time-left
-
-- 12-15 15:47 run-start by ly:DOBBY: started the run's first pass
-- 12-15 15:47 board-write by ly:orch: changed T4 orch-reserve-by-time-left: released, status draft → none
-- 12-15 15:46 board-write by ly:triage: changed T4 orch-reserve-by-time-left: handle E2 → T4, kind note → task, labels, profile none → light, recipe none → darn, status none → draft, because E2 orch-reserve-by-time-left: single-note group in claudeengine pacing, made a draft darn task by the triage create-write rule.
-- 12-15 15:46 board-write by ly:orch: created E2 orch-reserve-by-time-left (note)
 
 ## tenter-pin-v080-tag
 
@@ -618,15 +619,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 16:30 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-14 16:30 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-14 16:30 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling F2: accept the gap that a dev hub's lym reaches the farm dynamically linked; the farm's update probe refuses a build it cannot run, naming the cause, and keeps its own, production lym stays static, and the change description records this. The round's other findings F1, F3-F7 are fixed by the round's fixer, no BLOCKING finding is open and the live gate is green.
-- 12-14 15:54 run-start by ly:DOBBY: started the run's first pass
 
 ## rust-gate-scope-narrowing
 
 - 12-14 16:21 landing by ly:DOBBY: rust-gate-scope-narrowing: landed as 391b9a3e399b
-
-## release-sign-install
-
-- 12-14 15:54 landing by ly:DOBBY: release-sign-install: landed as 2a08bab77e37
 
 ## Events with no entry
 
@@ -711,5 +707,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 16:24 settle by ly:triage: the triage agent settled its line: tasks made: `hub-view-now-followup-802cd0` (`hub-view-now-followup-802cd0`); notes skipped: none; notes waiting: none; notes gone: none, because Made E2 (now T4) a draft motif task of its own, profile light, because its body says a decision on PATTERN-github-auth is needed before any code. The code it tests, internal/viewcli/runs.go, is not in this worktree yet and comes from run hub-view-now (T3), so the orch should set depends_on to it.
 - 12-14 16:24 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 - 12-14 16:21 board-write by operator: changed T1 rust-gate-plan-glyphs: depends_on; removed T8 rust-gate-scope-narrowing
-- 12-14 15:54 board-write by operator: changed T10 farm-release-swap: depends_on; changed T2 lym-farm-serve: depends_on; removed T5 release-sign-install
 
