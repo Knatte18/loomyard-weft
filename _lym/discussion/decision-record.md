@@ -80,3 +80,7 @@ Once every step is green, the README says agents under tenter are supported.
 - Ruled by arbiter on 2026-12-15, on finding F5, at round 1 at Code-Bouncer of run area-trial-lyt: Steps 4 to 7 stay not run. The board entry's rule stops the trial at the first red step, step 3 is red, and the six-task cap is used up, so the trial ends at step 3 and a second trial covers steps 4 to 7.
   Follow-up work outside the run, filed as the board note area-trial-lyt-followup-657658 (Second tenter trial on lyt for steps 4 to 7).
 <!-- /lym:ruling arbiter-r1-657658 -->
+
+<!-- lym:ruling parent-1b91a0 -->
+- Ruled by parent on 2026-12-15, on finding F5: Accept the trial as ended at step 3: step 3 is red (tenter refused the tented gate call, F2), and the plan's stop rule ends the trial at the first red step. Steps 4 to 7 stay recorded as not run, with that reason; the orch files a second trial for them once the gate refusal is fixed. Why: running more steps over a red step 3 tests nothing the refusal does not already block.
+<!-- /lym:ruling parent-1b91a0 -->
