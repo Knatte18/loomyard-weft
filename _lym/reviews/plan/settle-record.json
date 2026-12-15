@@ -1,0 +1,12 @@
+{
+  "subject": {
+    "kind": "document",
+    "hash": "ad76507cf12d6cd0ddcee559753fc9cd9da3b0bc8f91452bba31081245b78359"
+  },
+  "base": "0e3ee4bb3240d65660d7f72a08f503249344271a",
+  "generation": 1,
+  "round": 2,
+  "settled_at": "2026-12-15T16:22:13Z",
+  "round_started_at": "2026-12-15T16:14:20Z",
+  "settled": true
+}
