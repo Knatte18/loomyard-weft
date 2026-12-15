@@ -1,7 +1,19 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T17:13:29Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T17:13:32Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## intake-outsider-before-board
+
+- 12-15 17:13 landing by ly:DOBBY: intake-outsider-before-board: landed as 8b1a16716313
+- 12-15 17:06 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-15 17:06 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-15 17:06 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-15 17:05 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter rulings: F3 accept the gap, the operator's vetting covers the issue as the import reads it, as the change description states; F6 accept the gap, entries an older build marked outsider_text keep the mark, since the board entry changes intake of new issues. Neither leaves fixer work; F1, the one BLOCKING finding, is verified fixed and no gate is red.
+- 12-15 16:33 run-start by ly:DOBBY: started the run's first pass
+- 12-15 16:33 board-write by ly:orch: changed T1 intake-outsider-before-board: released, status draft → none
+- 12-15 16:33 board-write by ly:triage: changed T1 intake-outsider-before-board: handle E2 → T1, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage of E2 intake-outsider-before-board: group of one note becomes a draft darn task, profile light.
+- 12-15 16:33 board-write by ly:orch: created E2 intake-outsider-before-board (note)
 
 ## orch-watcher-stale-thresholds
 
@@ -25,17 +37,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## B1 intake-vet-binds-comments
 
 - 12-15 17:06 board-write by ly:orch: created B1 intake-vet-binds-comments (note)
-
-## intake-outsider-before-board
-
-- 12-15 17:06 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-15 17:06 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-15 17:06 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-15 17:05 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter rulings: F3 accept the gap, the operator's vetting covers the issue as the import reads it, as the change description states; F6 accept the gap, entries an older build marked outsider_text keep the mark, since the board entry changes intake of new issues. Neither leaves fixer work; F1, the one BLOCKING finding, is verified fixed and no gate is red.
-- 12-15 16:33 run-start by ly:DOBBY: started the run's first pass
-- 12-15 16:33 board-write by ly:orch: changed T1 intake-outsider-before-board: released, status draft → none
-- 12-15 16:33 board-write by ly:triage: changed T1 intake-outsider-before-board: handle E2 → T1, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage of E2 intake-outsider-before-board: group of one note becomes a draft darn task, profile light.
-- 12-15 16:33 board-write by ly:orch: created E2 intake-outsider-before-board (note)
 
 ## tent-login-replaced-death-retire
 
