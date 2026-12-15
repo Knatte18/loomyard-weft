@@ -1,25 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T17:25:16Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T17:25:31Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## intake-vet-binds-comments
-
-- 12-15 17:24 run-start by ly:DOBBY: started the run's first pass
-- 12-15 17:24 board-write by ly:orch: changed T1 intake-vet-binds-comments: released, status draft → none
-- 12-15 17:23 board-write by ly:triage: changed T1 intake-vet-binds-comments: handle B1 → T1, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage of B1: a group of one note, a bug in the board and dobby packages, made a draft darn task.
-- 12-15 17:06 board-write by ly:orch: created B1 intake-vet-binds-comments (note)
-
-## R1 area-trial-lyt-steps-4-7
-
-- 12-15 17:23 board-write by ly:orch: created R1 area-trial-lyt-steps-4-7 (note)
-
-## B2 tent-gate-refused-account-grant
-
-- 12-15 17:23 board-write by ly:orch: created B2 tent-gate-refused-account-grant (note)
 
 ## area-trial-lyt
 
+- 12-15 17:25 landing by ly:DOBBY: area-trial-lyt: landed as 217e3b05c9e9
 - 12-15 17:22 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-15 17:22 settle by ly:orch: resume
 - 12-15 17:22 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
@@ -79,6 +65,21 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 11:07 board-write by ly:orch: changed T3 area-trial-lyt: handle R2 → T3, kind note → task, status none → draft
 - 12-15 11:07 board-write by ly:orch: changed R2 area-trial-lyt: body
 - 12-15 10:52 board-write by ly:orch: changed R2 area-trial-lyt: body
+
+## intake-vet-binds-comments
+
+- 12-15 17:24 run-start by ly:DOBBY: started the run's first pass
+- 12-15 17:24 board-write by ly:orch: changed T1 intake-vet-binds-comments: released, status draft → none
+- 12-15 17:23 board-write by ly:triage: changed T1 intake-vet-binds-comments: handle B1 → T1, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage of B1: a group of one note, a bug in the board and dobby packages, made a draft darn task.
+- 12-15 17:06 board-write by ly:orch: created B1 intake-vet-binds-comments (note)
+
+## R1 area-trial-lyt-steps-4-7
+
+- 12-15 17:23 board-write by ly:orch: created R1 area-trial-lyt-steps-4-7 (note)
+
+## B2 tent-gate-refused-account-grant
+
+- 12-15 17:23 board-write by ly:orch: created B2 tent-gate-refused-account-grant (note)
 
 ## intake-outsider-before-board
 
