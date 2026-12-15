@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T08:30:33Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T08:39:13Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E1 codex-engine-parity
+
+- 12-15 08:39 board-write by ly:orch: created E1 codex-engine-parity (note); merged R1 codex-web-hook-probe into codex-engine-parity
 
 ## card-gate-deleted-package
 
@@ -426,7 +430,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-14 15:16 board-write by ly:orch: changed U2 hostgit-policy-approve: status none → done
 - 12-14 08:39 board-write by ly:triage: changed U2 hostgit-policy-approve: triage_skip, because triage agent: U2 is a type-user operator step, so it is skipped under rule 8
-- 12-14 08:39 board-write by ly:orch: created U2 hostgit-policy-approve (note)
 
 ## farm-tier1-cmd-lym-oom
 
@@ -732,9 +735,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 11:26 landing by ly:DOBBY: tent-git-shim-broker: landed as 9f75b6735581
 - 12-14 11:21 settle by lym: driver landing-rerun at blocked of Finalize: a landing halt of a transient kind, the first of its row's visit, that the settlement table gives lym: re-run the landing once
 - 12-14 11:21 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-14 08:32 settle by tackler: driver restep at failed of Plan-Burler-Fix: tackler resume
-- 12-14 08:32 settle by tackler: driver spawn at failed of Plan-Burler-Fix: tackler spawned, to attempt-1
-- 12-14 08:31 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 
 ## T11 gate-runs-view
 
@@ -779,11 +779,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## F3 farm-tier2-throttle-decisions
 
 - 12-14 10:49 board-write by ly:orch: removed F3 farm-tier2-throttle-decisions, because operator 2026-12-14: no more farm tier2 runs; the throttle keeps -p=2
-
-## tent-git-host-ru-followup-b52338
-
-- 12-14 08:36 landing by ly:DOBBY: tent-git-host-ru-followup-b52338: landed as db3364b5e2d5
-- 12-14 08:35 board-write by operator: removed T1 tent-git-host-ru-followup-b52338
 
 ## Events with no entry
 
@@ -906,5 +901,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 08:56 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `hub-view-farm-state`; notes gone: none, because hub-view-farm-state carries depends_on gui-sketches, which is still open, so it joins no group; I made no board write.
 - 12-14 08:55 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-14 08:39 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `hostgit-policy-approve`; notes waiting: none; notes gone: none, because The only listed note, U2, is a type-user step for the operator, so I set triage_skip on it and made no task.
-- 12-14 08:38 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 
