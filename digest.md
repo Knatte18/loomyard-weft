@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T17:04:14Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T17:04:25Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## orch-watcher-stale-thresholds
 
+- 12-15 17:04 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-15 17:04 settle by arbiter: circling accept: Code-Bouncer round 1, because F2 ruled an accepted gap: released board task T14 (orch-refused-defer-silent), which depends on this task, carries the refused-defer message; F1 is verified fixed and F3 is fixed, so no fixer work is left
 - 12-15 16:29 run-start by ly:DOBBY: started the run's first pass
 - 12-15 16:28 run-start by ly:DOBBY: started the run's first pass
