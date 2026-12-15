@@ -1,7 +1,20 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T11:32:33Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T11:32:42Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## arras-drop-parent-align
+
+- 12-15 11:32 landing by ly:DOBBY: arras-drop-parent-align: landed as 4b49c98d3805
+- 12-15 10:47 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8296 to ly:arras-drop-parent-align:darn, because the orch answered the forward of the question
+- 12-15 10:46 settle by ly:orch: decision add: Weave's guard pass runs once at Done, because One pass at Done catches the task's own guard breaches before Code-Review, as Parent-Align's gate did, without running guard tests at every batch end or sharing one fixer record across strands; the hub config key must outlive the production binary that still runs Parent-Align until this lands.
+- 12-15 10:46 settle by ly:AUTONOMY: handed question #8296 on to ly:orch, because the answerer escalated: The question asks a design choice the record leaves open, and it touches a file outside the run. The decision record's Change section says only "Let Weave's gate element accept the `guards` key" and "give Weave in `arras-recipe.yaml` a guard pass on the `darn-guards` gate key, as Darn-Write has". It does not say where the pass runs (once at Done, at every batch end, or inside weaver's verify ladder), nor whether to add an `arras.gate_fixer` setting with a default of opus[high]. Its Scope, Decisions and Constraints sections are empty. The proposal also adds a row-level step in shedrecipe and a new setting, which may widen the run's scope. Removing `parent-align` from the hub's `_bolt/_lym/config/gate.yaml` is outside the run's worktree, and the records name no way to do it. The record's line "Remove the `parent-align` gate key from the hub's `gate.yaml`" states the goal but not the means. Both parts go to the orch.
+- 12-15 10:46 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
+- 12-15 10:46 settle by ly:AUTONOMY: started an answerer for question #8296 from ly:arras-drop-parent-align:darn, because the answerer-start row gives lym the start at the run's level
+- 12-15 10:42 run-start by ly:DOBBY: started the run's first pass
+- 12-15 10:42 board-write by ly:orch: changed T1 arras-drop-parent-align: released, status draft → none
+- 12-15 10:41 board-write by ly:orch: changed T1 arras-drop-parent-align: body, brief, labels, profile none → solid, recipe none → darn, title
+- 12-15 10:41 board-write by ly:orch: renamed parent-align-worth-decisions to arras-drop-parent-align
 
 ## prreview-fixture-own-branch
 
@@ -62,18 +75,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 07:15 board-write by ly:orch: changed T10 tent-bolt-git-via-broker: handle E2 → T10, kind note → task, status none → draft
 - 12-15 07:13 board-write by ly:orch: changed E2 tent-bolt-git-via-broker: depends_on
 - 12-15 07:11 board-write by ly:orch: created E2 tent-bolt-git-via-broker (note)
-
-## arras-drop-parent-align
-
-- 12-15 10:47 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8296 to ly:arras-drop-parent-align:darn, because the orch answered the forward of the question
-- 12-15 10:46 settle by ly:orch: decision add: Weave's guard pass runs once at Done, because One pass at Done catches the task's own guard breaches before Code-Review, as Parent-Align's gate did, without running guard tests at every batch end or sharing one fixer record across strands; the hub config key must outlive the production binary that still runs Parent-Align until this lands.
-- 12-15 10:46 settle by ly:AUTONOMY: handed question #8296 on to ly:orch, because the answerer escalated: The question asks a design choice the record leaves open, and it touches a file outside the run. The decision record's Change section says only "Let Weave's gate element accept the `guards` key" and "give Weave in `arras-recipe.yaml` a guard pass on the `darn-guards` gate key, as Darn-Write has". It does not say where the pass runs (once at Done, at every batch end, or inside weaver's verify ladder), nor whether to add an `arras.gate_fixer` setting with a default of opus[high]. Its Scope, Decisions and Constraints sections are empty. The proposal also adds a row-level step in shedrecipe and a new setting, which may widen the run's scope. Removing `parent-align` from the hub's `_bolt/_lym/config/gate.yaml` is outside the run's worktree, and the records name no way to do it. The record's line "Remove the `parent-align` gate key from the hub's `gate.yaml`" states the goal but not the means. Both parts go to the orch.
-- 12-15 10:46 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-15 10:46 settle by ly:AUTONOMY: started an answerer for question #8296 from ly:arras-drop-parent-align:darn, because the answerer-start row gives lym the start at the run's level
-- 12-15 10:42 run-start by ly:DOBBY: started the run's first pass
-- 12-15 10:42 board-write by ly:orch: changed T1 arras-drop-parent-align: released, status draft → none
-- 12-15 10:41 board-write by ly:orch: changed T1 arras-drop-parent-align: body, brief, labels, profile none → solid, recipe none → darn, title
-- 12-15 10:41 board-write by ly:orch: renamed parent-align-worth-decisions to arras-drop-parent-align
 
 ## T1 parent-align-worth-decisions
 
