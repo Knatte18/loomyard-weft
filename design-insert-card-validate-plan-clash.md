@@ -1,6 +1,6 @@
 # loom insert-card and remove-card edits are refused by validate-plan
 
-`insert-card-validate-plan-clash` · Task · bug, loom, parsers
+`insert-card-validate-plan-clash` · Task · bug, loom, parsers · starting · Worktree-Create
 
 Imported from [issue #467](https://github.com/Knatte18/loomyard/issues/467).
 
