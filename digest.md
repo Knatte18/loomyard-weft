@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T15:31:53Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T15:35:15Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E2 tenter-pin-v080-tag
+
+- 12-15 15:35 board-write by ly:orch: changed E2 tenter-pin-v080-tag: body, profile none → speed
+- 12-15 15:07 board-write by ly:orch: created E2 tenter-pin-v080-tag (note)
 
 ## tent-drop-bolt-git-grants
 
@@ -99,11 +104,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 14:33 board-write by ly:orch: changed T4 lym-peer-mesh: handle F4 → T4, kind note → task, status none → draft
 - 12-15 14:12 board-write by ly:orch: changed F4 lym-peer-mesh: body
 - 12-15 14:04 board-write by ly:orch: changed F4 lym-peer-mesh: body
-- 12-14 15:33 board-write by ly:orch: changed F4 lym-peer-mesh: body
-
-## E2 tenter-pin-v080-tag
-
-- 12-15 15:07 board-write by ly:orch: created E2 tenter-pin-v080-tag (note)
 
 ## T5 darn-live-session-read-dead
 
@@ -492,7 +492,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 16:55 board-write by ly:orch: changed T10 farm-release-swap: body
 - 12-14 16:24 board-write by ly:orch: changed T10 farm-release-swap: parked
 - 12-14 16:24 board-write by ly:orch: changed T10 farm-release-swap: depends_on
-- 12-14 15:33 board-write by ly:orch: changed T10 farm-release-swap: depends_on
 
 ## hub-view-runs
 
@@ -562,8 +561,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 16:23 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-14 16:23 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-14 16:22 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling F6: accept the split A5 coverage (landingshed TestReadPullRequestFacts over records pullrequest.WriteRecord writes, plus hubview TestInboxPanel); PATTERN-github-auth bars a test-support writer serving viewcli, so viewcli's readPullRequest glue stays untested and a board note follows up. Continue, not accept: the round's judge verdict is CONTINUE on gating MEDIUM design findings F2, F3 and F5, whose fixes (several fixed differently) no reviewer has yet checked; F1 is verified closed.
-- 12-14 15:33 run-start by ly:DOBBY: started the run's first pass
-- 12-14 15:33 run-start by ly:DOBBY: started the run's first pass
 
 ## lym-farm-serve
 
@@ -577,14 +574,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 16:30 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-14 16:30 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling F2: accept the gap that a dev hub's lym reaches the farm dynamically linked; the farm's update probe refuses a build it cannot run, naming the cause, and keeps its own, production lym stays static, and the change description records this. The round's other findings F1, F3-F7 are fixed by the round's fixer, no BLOCKING finding is open and the live gate is green.
 - 12-14 15:54 run-start by ly:DOBBY: started the run's first pass
-- 12-14 15:33 board-write by ly:orch: changed T2 lym-farm-serve: released, status draft → none
-- 12-14 15:33 board-write by ly:orch: changed T2 lym-farm-serve: depends_on
-- 12-14 15:33 board-write by ly:orch: created T2 lym-farm-serve (task)
 
 ## rust-gate-scope-narrowing
 
 - 12-14 16:21 landing by ly:DOBBY: rust-gate-scope-narrowing: landed as 391b9a3e399b
-- 12-14 15:32 run-start by ly:DOBBY: started the run's first pass
 
 ## release-sign-install
 
@@ -614,10 +607,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## followup-slug-over-limit
 
 - 12-14 15:43 landing by ly:DOBBY: followup-slug-over-limit: landed as 900d6e4966d4
-
-## scoping-whole-tree-tier2
-
-- 12-14 15:33 landing by ly:DOBBY: scoping-whole-tree-tier2: landed as 786f5c5df2b7
 
 ## Events with no entry
 
@@ -701,5 +690,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 15:46 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-14 15:46 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-14 15:43 board-write by operator: removed T15 followup-slug-over-limit; removed T6 kwinplace-untiled-window-covers; removed T4 user-note-only-when-actionable
-- 12-14 15:33 board-write by operator: changed T8 rust-gate-scope-narrowing: depends_on; changed T3 hub-view-now: depends_on; removed U2 hostgit-policy-approve; removed T16 scoping-whole-tree-tier2; removed T17 review-misses-later-ruling; removed T2 hub-view-frame
 
