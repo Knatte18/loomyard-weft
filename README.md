@@ -59,15 +59,14 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 | --- | --- | --- | --- | --- | --- | --- |
 | E1 |  | `parked` **Give a tented Codex session a chatgpt trusted route**<br>• **Parked**: Codex is disabled; not now (operator, 2026-12-11)<br>• chatgpt route, base URL on the command line, pinned token file under a placeholder lym fills | [`tented-codex-route`](design-tented-codex-route.md) |  | 3d<br>3d | codex, shuttle |
 
-## [P0 Root: entries under no project](project-root.md) (10)
+## [P0 Root: entries under no project](project-root.md) (9)
 
 Owner `neve`
 
-### Running (2)
+### Running (1)
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T7 | **Compare a darn light run with one plain Claude session on the same two tasks**<br>• Cost and caught findings per arm, two landed darn light tasks re-done by one unreviewed session | [`harness-cost-bench`](design-harness-cost-bench.md) | darn · research | landing · Finalize | neve | `A [1]` | 10h<br>10h | loom, report |
 | T10 | **Let the farm pin a release key and swap its server only to a verified, newer release** | [`farm-release-swap`](design-farm-release-swap.md)<br>[Sketch](decision-farm-release-swap.md) | arras · solid | Code-Burler-Fix | neve | `B [2]` | 18h<br>13h | farm, gate, docs, heddle, pattern |
 
 ### Ready (1)
@@ -108,9 +107,10 @@ Owner `neve`
 | --- | --- | --- | --- | --- | --- | --- |
 | F4 |  | **Let approved lym machines trade work, the gate farm among it**<br>• Every machine lym runs on can serve as a peer farm for machines it has approved, within limits it sets | [`lym-peer-mesh`](design-lym-peer-mesh.md) |  | 21h<br>13h | farm, creel |
 
-### Done (2)
+### Done (3)
 
 | # | Entry | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- |
+| T7 | **Compare a darn light run with one plain Claude session on the same two tasks**<br>• Cost and caught findings per arm, two landed darn light tasks re-done by one unreviewed session | [`harness-cost-bench`](design-harness-cost-bench.md) |  | 10h<br>10h | loom, report |
 | T11 | **Hub view Runs layout with the markdown renderer** | [`hub-view-runs`](design-hub-view-runs.md)<br>[Sketch](decision-hub-view-runs.md) |  | 17h<br>17h | config, docs |
 | U1 | **Pin Neve's release key on each receiving machine**<br>• Create Neve's release key, hand-deploy each receiving machine, and trust the key on each | [`release-trust-hand-steps`](design-release-trust-hand-steps.md) |  | 14h<br>13h | deploy, farm |
