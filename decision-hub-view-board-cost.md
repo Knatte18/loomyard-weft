@@ -69,6 +69,12 @@ Decision: The run also changes internal/viewcli, to carry the board and the cost
 
 Rationale: The Board and Cost layouts cannot reach their data otherwise; the change stays inside the record's delivered layouts.
 
+### Added after Discussion (parent, 2026-12-15): internal/hubboard holds a hub's board-config wiring
+
+Decision: The run may add the package internal/hubboard as the home of a hub's board-config wiring, used by both boardcli and viewcli; cards 2, 3 and 6 stand as written.
+
+Rationale: boardcli imports viewcli for lym board open, so the wiring both need cannot live in either without an import cycle; a small shared package is the narrowest home.
+
 ## Constraints
 
 - PATTERN-cwd-resolution, PATTERN-sole-parsers, PATTERN-owner-machine and PATTERN-github-auth bind D3 and D11 as those decisions say.
