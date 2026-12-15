@@ -369,6 +369,24 @@
       "revised": "2026-12-15T08:50:03Z",
       "released": "2026-12-15T08:50:05Z",
       "profile": "research"
+    },
+    {
+      "id": 2868,
+      "handle": "F1",
+      "slug": "arras-second-pl-cae873-decisions",
+      "title": "Decide on the arras plan perch after the second-round study",
+      "kind": "note",
+      "labels": [
+        "feature"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "second Plan-Review round on solid arras found 14 uncaught defects in 10 runs at $5.27 a run",
+      "body": "Report: `docs/research/arras-second-plan-review-worth.md`.\n\nOn the 10 landed `solid` arras runs with a second Plan-Review round, the round raised 30 findings.\n14 changed the build in ways no gate or routine Code-Review check was sure to catch, 8 of them high-impact,\nfor $5.27 and 15 minutes a run (10.6% of the run's dollars), $3.76 per such defect.\nA gate would have caught 5, Code-Review the kind of 10, and 1 changed nothing.\n\nFindings that ask for a decision:\n\n- Keep two plan rounds in `solid` for arras; the study recommends it, against the expectation that the round costs more than it catches.\n- If arras runs move to `light` by default (as `raddle-arras-only-when-needed` weighs), keep `solid`, or its second plan round,\n  for runs whose change crosses a trust or process boundary: all 8 high-impact catches came from tent, broker, release and farm runs.\n- No `light` arras run with a plan review has landed, so what one round leaves to Code-Review and the gates is unmeasured;\n  decide whether to measure it once such runs land.\n",
+      "created": "2026-12-15T08:57:53Z",
+      "revised": "2026-12-15T08:57:53Z",
+      "filed_by": "arras-second-plan-review-worth"
     }
   ],
   "prime_owner": "neve",
