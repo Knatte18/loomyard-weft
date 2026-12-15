@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## viewcli-halt-seed-config-set
 
+- 12-15 09:15 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-15 09:15 settle by arbiter: driver spawn at blocked of Darn-Write: arbiter spawned, to attempt-1
 - 12-15 09:14 settle by tackler: driver spawn at blocked of Darn-Write: tackler spawned, to attempt-1
 - 12-15 09:14 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8273 to ly:viewcli-halt-seed-config-set:darn, because the orch answered the forward of the question
