@@ -7568,3 +7568,4 @@
 {"time":"2026-12-15T14:46:08.536970583Z","id":"4b584cb131d8f29a","machine":"neve","actor":"ly:DOBBY","kind":"report-flush","what":"reported 3 batched events to the orch: 0d2c8f34f9f32137, fbbb80fabcf0b9d6, b5f8e320416bcab9","why":""}
 {"time":"2026-12-15T14:46:13.533686362Z","id":"bdf9754e499ac56b","machine":"neve","actor":"ly:DOBBY","kind":"intake-start","what":"started the intake agent ly:intake over #466, #465","why":""}
 {"time":"2026-12-15T14:46:21.596944872Z","id":"aa829a3a7129425c","machine":"neve","actor":"ly:intake","handle":"B1","slug":"creel-inject-external-no-stamp","kind":"intake-import","what":"imported issue #466 as note B1 creel-inject-external-no-stamp","why":""}
+{"time":"2026-12-15T14:46:26.258536146Z","id":"52354f3e2ec479a9","machine":"neve","actor":"ly:intake","handle":"B2","slug":"darn-live-session-read-dead","kind":"intake-import","what":"imported issue #465 as note B2 darn-live-session-read-dead","why":""}
