@@ -1,6 +1,6 @@
 # Let approved lym machines trade work, the gate farm among it
 
-`lym-peer-mesh` · Task · feature, farm, creel · starting · Open-Window
+`lym-peer-mesh` · Task · feature, farm, creel · starting · Seed-IDE
 
 ## Seen
 
