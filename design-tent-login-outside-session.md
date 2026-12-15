@@ -2,8 +2,6 @@
 
 `tent-login-outside-session` · Task · enhancement, fabric · starting · Open-Window
 
-Depends on: [`tent-drop-bolt-git-grants`](design-tent-drop-bolt-git-grants.md)
-
 ## Seen
 
 Tenter's main (dfd1564) can inject the Claude login into a trusted route.
