@@ -895,6 +895,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-15 10:47 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 - 12-15 10:46 settle by ly:AUTONOMY: dropped ly:tent-bolt-git-via-broker:fixer's reply #8303, because its forward has no entry in the relay record
 - 12-15 10:45 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-15 10:19 board-write by operator: changed T1 farm-pair-per-ma-followup-3ff309: depends_on; removed T12 farm-pair-per-machine
