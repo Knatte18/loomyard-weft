@@ -2,6 +2,8 @@
 
 `prreview-fixture-own-branch` · Task · bug, gate, testkit · draft
 
+Depends on: [`arras-drop-parent-align`](design-arras-drop-parent-align.md)
+
 ## Seen
 
 `internal/prreview`'s `TestReview_RealGitHub` (tier 4) reads PR #2 on `Knatte18/lym-test`, whose head branch is `dummy-r2-greet`.
