@@ -1,0 +1,1350 @@
+diff --git a/contracts/specs/raddle-proposal-spec.md b/contracts/specs/raddle-proposal-spec.md
+index 03f16b42d..e07cfab30 100644
+--- a/contracts/specs/raddle-proposal-spec.md
++++ b/contracts/specs/raddle-proposal-spec.md
+@@ -50,7 +50,9 @@ A part holds:
+   Raddle-File files the part with its `type` and these labels, and the project with its `type` and every label its parts carry.
+ - `recipe` — `arras` or `darn`.
+   A part is filed with its decision record, so a part that needs a plan names `arras`, which builds from that record, and never `tapestry`.
+-- `profile` — a profile of `profiles.yaml` that holds a block for that recipe.
++- `profile` — a profile of `profiles.yaml` that holds a block for that recipe: `light`, since the Sketch's Discussion already reviewed the design.
++  An `arras` part whose change crosses a trust or process boundary, such as tenting, the broker, release or the farm, takes `solid` instead,
++  and its `cost_line` names the boundary as `crosses the <name> boundary`.
+ - `decisions` — the Sketch decision ids the part builds, such as `D3`.
+ - `packages` — a list of `{path, size}`, `size` the rough number of changed lines.
+ - `contract` — `{takes, delivers, exports}`, each a text.
+@@ -63,6 +65,7 @@ A part holds:
+ - `expected_cost_usd` — a number, or null when a cell the figure rests on reads "too few runs".
+ - `cost_line` — one line saying what the figure rests on and why the part's split stands.
+   It states the sum of the part's package sizes as `<N> changed lines`, `N` in digits with or without thousands commas.
++  An `arras` part's line states why the part cannot be cut into at most four chained `darn` parts, as `not four darns: <why>`.
+ 
+ `cost` holds:
+ 
+@@ -113,6 +116,9 @@ The gate, `raddle-propose` and `raddle-approve` run the checks of the proposal a
+ - `packages-shared` — two parts with no `depends_on` path between them that list a common package.
+ - `recipe-invalid` — a recipe that is neither `arras` nor `darn`; for a part naming `tapestry` the finding names `arras` as the recipe of a part filed from a Sketch.
+ - `profile-unknown` — a profile that `profiles.yaml` does not hold, or holds without a block for the part's recipe.
++- `profile-not-allowed` — a `darn` part's profile other than `light`, or an `arras` part's profile other than `light` and `solid`.
++- `profile-boundary-unnamed` — an `arras` part with profile `solid` whose `cost_line` names no boundary as `crosses the <name> boundary`.
++- `arras-unreasoned` — an `arras` part whose `cost_line` states no `not four darns: <why>`.
+ - `type-invalid` — a part's or the project's type that is not in the board's vocabulary, or is `sketch`.
+ - `labels-missing` — a part with no module label.
+ - `label-unknown` — a part label that is not a module label of the board's vocabulary, a type label included.
+@@ -128,8 +134,9 @@ The gate, `raddle-propose` and `raddle-approve` run the checks of the proposal a
+ - `parts-over-bound` — a proposal of more than three parts with no `parts_reason`.
+ - `darn-over-size` — a `darn` part whose package sizes sum past 2,000 changed lines.
+ 
+-Raddle-File runs every check but `depends-landed`, `depends-missing`, `cost-line-sum`,
+-`cost-runs` and `parts-over-bound`, which weigh the board, the cost lines and the part count as the approval saw them.
++Raddle-File runs every check but `depends-landed`, `depends-missing`, `cost-line-sum`, `cost-runs`, `parts-over-bound`,
++`profile-not-allowed`, `profile-boundary-unnamed` and `arras-unreasoned`,
++which weigh the board, the cost lines, the part count and the profiles as the approval saw them.
+ 
+ The re-check against the board runs at `raddle-approve` and in Raddle-File, which runs it before its first step and again inside its board write.
+ It passes only when it names none of these failures:
+@@ -164,7 +171,7 @@ Auto mode files with no approval match.
+       "type": "feature",
+       "labels": ["shed"],
+       "recipe": "arras",
+-      "profile": "standard",
++      "profile": "light",
+       "decisions": ["D1", "D2"],
+       "packages": [{"path": "internal/shedrun", "size": 120}],
+       "contract": {"takes": "a session's usage reading", "delivers": "one record file per session", "exports": "WriteSessionUsage"},
+@@ -173,14 +180,14 @@ Auto mode files with no approval match.
+       "criteria": ["D1 and D2: every session leaves one record file"],
+       "pattern_changes": [],
+       "expected_cost_usd": null,
+-      "cost_line": "the arras cell reads too few runs; 120 changed lines in one part, since the work changes a single package"
++      "cost_line": "the arras cell reads too few runs; 120 changed lines in one part, since the work changes a single package; not four darns: the writer and the cost report share the record's shape, which one plan fixes"
+     }
+   ],
+   "cost": {
+     "expected_usd": null,
+     "line": "1 run of one arras part; its cell reads too few runs",
+     "next_best": {"split": "two parts", "expected_usd": null, "line": "two arras parts; the same cell reads too few runs"},
+-    "cells": [{"recipe": "arras", "profile": "standard", "stored_record": true}]
++    "cells": [{"recipe": "arras", "profile": "light", "stored_record": true}]
+   }
+ }
+ ```
+diff --git a/contracts/stencils/raddle/raddle-template-agent.md b/contracts/stencils/raddle/raddle-template-agent.md
+index 6461be78d..56d41c1a5 100644
+--- a/contracts/stencils/raddle/raddle-template-agent.md
++++ b/contracts/stencils/raddle/raddle-template-agent.md
+@@ -75,24 +75,26 @@ Put no design question to the operator before the proposal passes the spec's che
+   and the fixed cost each run pays whatever its size, from `lym report cost` and `lym report timing`,
+   so the approver sees what each part adds.
+   The checks read the first `<N> runs` the line states, and refuse it when it differs from the number of parts.
+-- Keep work in one `arras` part only when it shares one interface or data shape that a single plan must fix,
+-  and name that interface in the part's `cost_line`.
++- `darn` is the recipe of every part that can run as darns.
++  A bug fix, or an enhancement inside frames and patterns the code already has, is a `darn` part.
++  Choose `arras` for a part only when it cannot be cut into at most four chained `darn` parts,
++  and state why in its `cost_line` as `not four darns: <why>`, naming the interface or data shape a single plan must fix.
++  The checks refuse an `arras` part whose `cost_line` states no such reason.
+   A part is filed with its decision record, so a part that needs a plan names `arras`, never `tapestry`.
+   Cut an `arras` part past about 4,000 changed lines, tests included and deleted lines left out,
+   at a seam into chained parts; when no seam holds, say why in its `cost_line` and price the cut in `next_best`.
+ - A split with more than two `arras` parts is expensive.
+   For each, say why it needs its own plan and cannot run as darns,
+   and put the cheaper split and its price in `next_best`.
+-- `darn` is the default recipe.
+-  Give a darn part the profile `light`, and `solid` only when it risks data;
+-  in the text around the table, name each `solid` part and the data it risks.
+-  A part's size, the packages it touches or the lines it changes are no reason for `solid`:
+-  the Sketch's Discussion already reviewed its design.
++- Give every part the profile `light`, `darn` and `arras` alike:
++  the Sketch's Discussion already reviewed its design, so the extra review `solid` buys is spent twice.
++  The one exception is an `arras` part whose change crosses a trust or process boundary, such as tenting, the broker, release or the farm:
++  give it `solid`, and name the boundary in its `cost_line` as `crosses the <name> boundary`.
++  The checks refuse any other profile.
++  A part's size, the packages it touches or the lines it changes are no reason for `solid`.
+   Split a part that bundles unrelated changes on different packages instead of raising it to `solid`.
+ - Put the docs a part's change makes stale in that part, and the docs on the split's work as a whole in its last code part.
+   File a part that only writes docs only for docs no code part of the split touches.
+-  A part that only writes docs takes `docs`, and one that only measures or studies takes `research`.
+-  A part that only runs things, such as a trial, walk or test drive against a real hub, takes `driver`.
+ - Order the parts by what each takes from the others, and keep two parts with no order between them off the same package.
+ - Compare each part's packages with the changed paths of every run in flight, with every released task,
+   and with the packages of every open task another raddle run filed, which `lym board raddle <slug>` prints.
+diff --git a/docs/overview.md b/docs/overview.md
+index 8d4542402..7b51ec34b 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -647,7 +647,7 @@ User-facing modules each get one `lym <module>` namespace:
+   `configreg`'s `LocalKeys` and `LocalDenied` bound them.
+   A task's `profile` names a run profile in the hub-wide, seed-only `profiles.yaml`.
+   Seed-Child writes the profile's block for the task's recipe under the task's `run_settings`.
+-  A task naming no profile takes its recipe's default profile.
++  A task naming no profile takes its recipe's default profile, or `light` when its Discussion was approved and `light` holds a block for the recipe.
+   The starting profiles are the ladder `speed`, `light`, `solid` and `wide`, plus the darn-only `docs` for documentation changes, `research` for studies, whose writer commits a report under `docs/research`, and `driver` for trials, walks and test drives against a real hub, whose Sonnet writer commits a report of what it ran and recorded there.
+   No starting profile or default covers `pawl`, a beam's run, whose rows hold no review perch a block could tune.
+   `lym config profiles --set <name>='<json object>'` adds or replaces one whole profile,
+diff --git a/docs/research/README.md b/docs/research/README.md
+index 4ca9ff591..6e0305616 100644
+--- a/docs/research/README.md
++++ b/docs/research/README.md
+@@ -72,7 +72,7 @@ and leaves the rest of the report as it was.
+ - [arras-code-perch-yield](arras-code-perch-yield.md) — what the Code-Review perch found on 35 plan-reviewed arras runs and 40 darn runs of the same weeks: defects against test, docs, convention and scope findings, by round and lens, its cost, and a cheaper perch per recipe.
+   Outcome: the code-tests lens left the review-code fans (`492ad0530`), and every starting profile runs the Code-Review perch for one round (`324ef1cda`); the reviewer models are unchanged.
+ - [arras-second-plan-review-worth](arras-second-plan-review-worth.md) — what the second Plan-Review round that `solid` gives arras found on the 10 runs that had one, sorted against the gates and Code-Review, its price, and whether to keep it.
+-  Outcome: open; nothing has yet acted on the study.
++  Outcome: parts filed from a Sketch run light, and only an arras part whose change crosses a trust or process boundary (tenting, the broker, release, the farm) keeps solid, the second Plan-Review round it buys.
+ - [sonnet-fan-bench](sonnet-fan-bench.md) — six first rounds of Discussion, Plan and Code-Review replayed with their full lens fans on Sonnet, against the recorded Opus rounds: defects each found, cost and time, and a model per perch.
+   Outcome: open; nothing has yet acted on the study.
+ - [burler-fan-tuning-bench-2026-10-16](burler/burler-fan-tuning-bench-2026-10-16/report.md) — whether a tuned lens fan broadens a Burler review.
+diff --git a/docs/research/arras-second-plan-review-worth.md b/docs/research/arras-second-plan-review-worth.md
+index 2126f70d1..9a66863d1 100644
+--- a/docs/research/arras-second-plan-review-worth.md
++++ b/docs/research/arras-second-plan-review-worth.md
+@@ -4,9 +4,10 @@
+ date: 2026-12-15
+ commit: 3f71fd290
+ by: arras-second-plan-review-worth, darn writer on claude-opus-5-5
+-status: open
++status: acted-on
+ outcome: >-
+-  open; nothing has yet acted on the study.
++  parts filed from a Sketch run light, and only an arras part whose change crosses a trust or process boundary
++  (tenting, the broker, release, the farm) keeps solid, the second Plan-Review round it buys.
+ ```
+ 
+ Does the second Plan-Review round that the `solid` profile gives an `arras` run pay for itself?
+diff --git a/internal/battencli/accountpick.go b/internal/battencli/accountpick.go
+index e9361115d..0b3cd2aed 100644
+--- a/internal/battencli/accountpick.go
++++ b/internal/battencli/accountpick.go
+@@ -132,7 +132,7 @@ func firstSessionKindAndModel(prime *lymcwd.Location, slug string) (kind, model
+ 	}
+ 	recipe := boardRecipe(board, task)
+ 	documents, err := prepareRunSettings(configengine.Dirs{Board: fabriclayout.BoltDir(prime.HubPath)},
+-		battenshed.RunSettings{Recipe: recipe, Profile: task.Profile, Settings: task.RunSettings})
++		battenshed.RunSettings{Recipe: recipe, Profile: task.Profile, Discussed: task.Discussed, Settings: task.RunSettings})
+ 	if err != nil {
+ 		return "", "", err
+ 	}
+diff --git a/internal/battencli/runsettings.go b/internal/battencli/runsettings.go
+index b693f7ee6..9655500d6 100644
+--- a/internal/battencli/runsettings.go
++++ b/internal/battencli/runsettings.go
+@@ -77,8 +77,9 @@ func layLocalOverride(anchor, module string, document []byte, added [][]byte) (l
+ // prepareRunSettings returns the local-layer document of each module for a board task's run settings.
+ // Each document lays the task's keys over the block its run profile holds for the task's recipe.
+ // An old key name in either is moved in memory before any check, and nothing is written back.
+-// The profile is the task's own, else that recipe's default from the run profiles under dirs;
+-// with neither, the task's settings stand alone.
++// The profile is the one the run profiles under dirs give the task:
++// its own, else light for a discussed task, else its recipe's default.
++// With none, the task's settings stand alone.
+ // A refusal wraps battenshed.ErrInvalidRunSettings.
+ // It covers an unknown profile, a profile with no block for the recipe, or a profiles file that does not decode.
+ // So is a refusal of the profile's or the task's settings.
+@@ -92,12 +93,9 @@ func prepareRunSettings(dirs configengine.Dirs, settings battenshed.RunSettings)
+ 		return nil, err
+ 	}
+ 	recipe := settings.Recipe
+-	name := settings.Profile
+-	if name == "" {
+-		name, err = profiles.Default(recipe)
+-		if err != nil {
+-			return nil, fmt.Errorf("%w: %s", battenshed.ErrInvalidRunSettings, err.Error())
+-		}
++	name, err := profiles.TaskProfile(settings.Profile, recipe, settings.Discussed)
++	if err != nil {
++		return nil, fmt.Errorf("%w: %s", battenshed.ErrInvalidRunSettings, err.Error())
+ 	}
+ 	// The old names of the task's settings and the profile's block move in memory.
+ 	// An entry or profile an older build wrote still seeds its run under the new names.
+diff --git a/internal/battencli/runsettings_test.go b/internal/battencli/runsettings_test.go
+index a05f1e777..2e5a7cabd 100644
+--- a/internal/battencli/runsettings_test.go
++++ b/internal/battencli/runsettings_test.go
+@@ -80,6 +80,12 @@ func TestPrepareRunSettings(t *testing.T) {
+ 			settings:    battenshed.RunSettings{Recipe: "tapestry", Settings: map[string]any{"darn": map[string]any{"verify_attempts": float64(1)}}},
+ 			wantDocs:    map[string]string{"darn": "verify_attempts: 1\n"},
+ 		},
++		{
++			name:        "a discussed task naming no profile takes light's block where the recipe has no default",
++			profilesYML: profiles,
++			settings:    battenshed.RunSettings{Recipe: "tapestry", Discussed: true},
++			wantDocs:    map[string]string{"arras": "plan:\n    max_bounces: 1\n", "loom": "code:\n    max_bounces: 1\n"},
++		},
+ 		{
+ 			name:        "no profile takes the recipe's default profile",
+ 			profilesYML: profiles,
+diff --git a/internal/battencli/startguard.go b/internal/battencli/startguard.go
+index d29e37dc6..329d3c0dc 100644
+--- a/internal/battencli/startguard.go
++++ b/internal/battencli/startguard.go
+@@ -278,10 +278,10 @@ func readStoredRecordStartRefusal(location *lymcwd.Location, slug string) error
+ }
+ 
+ // storedRecordStartRefusal refuses the start of slug, whose recipe builds from a stored decision record its entry lacks.
+-// Its way forward sets the entry's recipe to tapestry, which discusses the entry first, and runs it again.
++// Its way forward sets the entry's recipe to motif, whose Discussion stores the record, and runs it again.
+ func storedRecordStartRefusal(slug string) error {
+ 	return startRefusal{fmt.Sprintf("%s; way forward: run its Discussion first as %s: `lym board upsert '{\"slug\":\"%s\",\"recipe\":\"%s\"}'`, then `lym batten run %s`",
+-		loomrecipe.NoStoredRecordRefusal(slug), shedrun.RecipeTapestry, slug, shedrun.RecipeTapestry, slug)}
++		loomrecipe.NoStoredRecordRefusal(slug), shedrun.RecipeMotif, slug, shedrun.RecipeMotif, slug)}
+ }
+ 
+ // raddleStartRefusal judges the start of a raddle entry.
+diff --git a/internal/battencli/startguard_integration_test.go b/internal/battencli/startguard_integration_test.go
+index f826c438f..6f3913a16 100644
+--- a/internal/battencli/startguard_integration_test.go
++++ b/internal/battencli/startguard_integration_test.go
+@@ -153,7 +153,7 @@ func TestArmAt_StartGuardRefusesBeforeAnyWrite(t *testing.T) {
+ 
+ // TestArmAt_ArrasEntryWithNoStoredRecordRefusesBeforeAnyWrite runs an arras entry that holds no stored record.
+ // The guard refuses before any write: no board pull or claim, no seed, no status file and no task worktree.
+-// The refusal names the upsert that runs the entry as tapestry.
++// The refusal names the upsert that runs the entry as motif.
+ func TestArmAt_ArrasEntryWithNoStoredRecordRefusesBeforeAnyWrite(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+@@ -166,13 +166,17 @@ func TestArmAt_ArrasEntryWithNoStoredRecordRefusesBeforeAnyWrite(t *testing.T) {
+ 	}
+ 	cfg.Path = h.BoardDir()
+ 	board := boardengine.New(cfg)
+-	if _, err := board.UpsertTask(map[string]any{"slug": slug, "title": slug, "kind": "task", "labels": []string{"bug"}, "recipe": shedrun.RecipeArras}); err != nil {
++	if _, err := board.UpsertTask(map[string]any{"slug": slug, "title": slug, "kind": "task", "labels": []string{"bug"}}); err != nil {
+ 		t.Fatalf("seed board entry %s: %v", slug, err)
+ 	}
+ 	// A new task is a draft, which a fresh run refuses before this check.
+ 	if err := board.SetStatus(slug, nil); err != nil {
+ 		t.Fatalf("release board task %s: %v", slug, err)
+ 	}
++	// The board refuses to release an arras task with no stored record, so the recipe is set after the release.
++	if _, err := board.UpsertTask(map[string]any{"slug": slug, "recipe": shedrun.RecipeArras}); err != nil {
++		t.Fatalf("set the arras recipe of %s: %v", slug, err)
++	}
+ 	fake := &fakeOwners{machine: "here", owners: boardengine.Owners{Prime: "here", Entries: map[string]boardengine.OwnerEntry{}}}
+ 	c := &battenCLI{owner: fake.seams()}
+ 
+@@ -181,7 +185,7 @@ func TestArmAt_ArrasEntryWithNoStoredRecordRefusesBeforeAnyWrite(t *testing.T) {
+ 	if err == nil {
+ 		t.Fatal("armAt(run) of an arras entry with no stored record = nil; want a refusal")
+ 	}
+-	for _, want := range []string{loomrecipe.NoStoredRecordRefusal(slug), `lym board upsert '{"slug":"` + slug + `","recipe":"tapestry"}'`} {
++	for _, want := range []string{loomrecipe.NoStoredRecordRefusal(slug), `lym board upsert '{"slug":"` + slug + `","recipe":"motif"}'`} {
+ 		if !strings.Contains(err.Error(), want) {
+ 			t.Errorf("armAt(run) error = %q; want it to carry %q", err.Error(), want)
+ 		}
+diff --git a/internal/battencli/startguard_test.go b/internal/battencli/startguard_test.go
+index 826d470d4..e3c138010 100644
+--- a/internal/battencli/startguard_test.go
++++ b/internal/battencli/startguard_test.go
+@@ -811,7 +811,7 @@ func TestRaddleStartRefusal(t *testing.T) {
+ 
+ // Over a fixture board, readStoredRecordStartRefusal refuses an arras entry that holds no stored record.
+ // The recipe may be the entry's own or the board's default.
+-// The refusal names the upsert to tapestry and the re-run.
++// The refusal names the upsert to motif and the re-run.
+ // An entry flagged discussed with its record file passes.
+ // A tapestry entry, an absent entry and a recipe no task worktree runs pass too.
+ // A board that does not read is a probe error.
+@@ -824,8 +824,8 @@ func TestReadStoredRecordStartRefusal(t *testing.T) {
+ 		return fmt.Sprintf(`{"id":0,"slug":%q,"title":"J","kind":"task","labels":["bug"],"recipe":%q,"discussed":%v}`, name, recipe, discussed)
+ 	}
+ 	refusal := "some-slug runs the arras recipe, which builds from a stored decision record, and it holds none; " +
+-		"way forward: run its Discussion first as tapestry: " +
+-		"`lym board upsert '{\"slug\":\"some-slug\",\"recipe\":\"tapestry\"}'`, then `lym batten run some-slug`"
++		"way forward: run its Discussion first as motif: " +
++		"`lym board upsert '{\"slug\":\"some-slug\",\"recipe\":\"motif\"}'`, then `lym batten run some-slug`"
+ 	tests := []struct {
+ 		name string
+ 		// board is the entry list of board.json, or the whole file when rawBoard is set.
+diff --git a/internal/battencli/wire.go b/internal/battencli/wire.go
+index 333554793..107c86893 100644
+--- a/internal/battencli/wire.go
++++ b/internal/battencli/wire.go
+@@ -1527,7 +1527,7 @@ func (c *battenCLI) wire(location *lymcwd.Location, slug string) error {
+ 				if !found {
+ 					return battenshed.RunSettings{}, fmt.Errorf("battencli: board task %q not found", slug)
+ 				}
+-				return battenshed.RunSettings{Profile: task.Profile, Settings: task.RunSettings}, nil
++				return battenshed.RunSettings{Profile: task.Profile, Discussed: task.Discussed, Settings: task.RunSettings}, nil
+ 			},
+ 			// PrepareRunSettings reads the named profile from the hub's profiles.yaml.
+ 			// It lays the task's settings over that profile through configreg.
+diff --git a/internal/battenshed/deps.go b/internal/battenshed/deps.go
+index 6e4e3be5c..c07692eec 100644
+--- a/internal/battenshed/deps.go
++++ b/internal/battenshed/deps.go
+@@ -33,12 +33,14 @@ var ErrInvalidRunSettings = errors.New("battenshed: the board task's run setting
+ 
+ // RunSettings is a Board task's run settings as the seed step reads them.
+ // Recipe is the recipe the task runs; its block of the run profile lies under Settings.
+-// Profile names that run profile, empty for the recipe's default.
++// Profile names that run profile, empty for the one the task takes when it names none.
++// Discussed reports whether the task's Discussion was approved, which makes a task naming no profile take the light one.
+ // Settings maps a module name to that module's keys.
+ type RunSettings struct {
+-	Recipe   string
+-	Profile  string
+-	Settings map[string]any
++	Recipe    string
++	Profile   string
++	Discussed bool
++	Settings  map[string]any
+ }
+ 
+ // ErrDisagreeingChildSeed is the sentinel a seed writer wraps when the task worktree's seed already exists.
+@@ -365,7 +367,8 @@ type SeedChildDeps struct {
+ 	// ReadRunSettings returns the Board task's run profile and settings, read afresh each call; SeedChild sets the Recipe.
+ 	ReadRunSettings func(ctx context.Context) (RunSettings, error)
+ 	// PrepareRunSettings returns each module's local-layer document, the task's keys laid over the profile's block.
+-	// An empty profile takes the recipe's default profile, and a recipe with none takes the task's settings alone.
++	// An empty profile takes light for a discussed task when light holds a block for the recipe.
++	// Any other task takes the recipe's default profile, and a recipe with none takes the task's settings alone.
+ 	// An error wrapping ErrInvalidRunSettings (unknown profile, no block, bad key) goes to Stuck; other errors are hard.
+ 	PrepareRunSettings func(settings RunSettings) (map[string][]byte, error)
+ 	// LayLocalOverride returns document with the keys of the module's local-layer file in the task worktree laid over it.
+diff --git a/internal/beamcli/dobbytriage.go b/internal/beamcli/dobbytriage.go
+index 5e59214b3..045c02d0e 100644
+--- a/internal/beamcli/dobbytriage.go
++++ b/internal/beamcli/dobbytriage.go
+@@ -160,7 +160,8 @@ func bundledFixesReading(prime *lymcwd.Location, tasks []boardengine.Task, slug
+ }
+ 
+ // driverRunMatcher returns a report of whether the run of a task takes the driver run profile.
+-// A task naming no profile takes the default of its recipe, and a task naming no recipe runs defaultRecipe.
++// A task naming no profile takes light when it is discussed, else the default of its recipe.
++// A task naming no recipe runs defaultRecipe.
+ // The run profiles under dirs are read once, at the first task that names no profile.
+ func driverRunMatcher(dirs configengine.Dirs, defaultRecipe string) func(boardengine.Task) (bool, error) {
+ 	loadProfiles := sync.OnceValues(func() (runprofile.Profiles, error) { return runprofile.Load(dirs) })
+@@ -172,7 +173,7 @@ func driverRunMatcher(dirs configengine.Dirs, defaultRecipe string) func(boarden
+ 		if err != nil {
+ 			return false, err
+ 		}
+-		name, err := profiles.Default(cmp.Or(task.Recipe, defaultRecipe))
++		name, err := profiles.TaskProfile(task.Profile, cmp.Or(task.Recipe, defaultRecipe), task.Discussed)
+ 		return name == runprofile.DriverProfile, err
+ 	}
+ }
+diff --git a/internal/boardcli/cli.go b/internal/boardcli/cli.go
+index 6c25eafa4..4f92740b8 100644
+--- a/internal/boardcli/cli.go
++++ b/internal/boardcli/cli.go
+@@ -488,7 +488,7 @@ Example:
+ 		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceOperator},
+ 		Long: `Print every run profile in the hub's profiles.yaml, in name order, with its settings:
+ one block per recipe, each module name to config keys, the shape of a task's run_settings. An empty list prints as [].
+-Seed-Child writes only the task recipe's block; defaults maps a recipe to the profile its task takes naming none.
++Seed-Child writes only the task recipe's block; defaults maps a recipe to the profile its task takes naming none, a discussed task taking light instead.
+ Darn-only: docs for documentation, research for studies, driver for trials, walks and test drives against a real hub.
+ Takes no payload. Edit the profiles with "lym config profiles".
+ 
+diff --git a/internal/boardengine/arrasrelease.go b/internal/boardengine/arrasrelease.go
+new file mode 100644
+index 000000000..dacb6f069
+--- /dev/null
++++ b/internal/boardengine/arrasrelease.go
+@@ -0,0 +1,33 @@
++// arrasrelease.go holds the refusal of a write that releases an arras task with no stored decision record.
++
++package boardengine
++
++import (
++	"fmt"
++
++	"github.com/Knatte18/loomyard/internal/shedrun"
++)
++
++// checkArrasReleases refuses a write that releases a task running the arras recipe with no stored decision record.
++// An arras run builds only from the record a motif run's Discussion stores, so such a task has nothing to build from.
++// A write releases a task as stampReleases judges it, and recipeOf resolves the recipe of a task that names none.
++// The record is stored when the task carries the discussed flag and recordStored finds its file.
++// The refusal names the motif run as the way forward, and it returns the first refusal in after's order.
++func checkArrasReleases(loaded, after []Task, recipeOf func(Task) string, recordStored func(slug string) bool) error {
++	loadedBySlug := make(map[string]Task, len(loaded))
++	for _, task := range loaded {
++		loadedBySlug[task.Slug] = task
++	}
++	for _, task := range after {
++		before, existed := loadedBySlug[task.Slug]
++		if !releases(before, existed, task) || recipeOf(task) != shedrun.RecipeArras || (task.Discussed && recordStored(task.Slug)) {
++			continue
++		}
++		return fmt.Errorf("task %q runs the %s recipe, which builds from a stored decision record, and it holds none, so it is not released: "+
++			"%s runs only after a %s run has discussed the work and stored its record; "+
++			"way forward: make it a %s run with `lym board upsert '{\"slug\":\"%s\",\"recipe\":\"%s\"}'`, then release it with `%s`",
++			task.Slug, shedrun.RecipeArras, shedrun.RecipeArras, shedrun.RecipeMotif,
++			shedrun.RecipeMotif, task.Slug, shedrun.RecipeMotif, releaseCommand(task.Slug))
++	}
++	return nil
++}
+diff --git a/internal/boardengine/arrasrelease_test.go b/internal/boardengine/arrasrelease_test.go
+new file mode 100644
+index 000000000..786e92c46
+--- /dev/null
++++ b/internal/boardengine/arrasrelease_test.go
+@@ -0,0 +1,74 @@
++// arrasrelease_test.go pins the board's refusal to release an arras task that holds no stored decision record.
++
++package boardengine_test
++
++import (
++	"strings"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/boardengine"
++	"github.com/Knatte18/loomyard/internal/shedrun"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// TestArrasRelease asserts that releasing an arras task with no stored decision record is refused and leaves it draft.
++// The recipe may be the task's own or the board's default, and the refusal names the motif run as the way forward.
++// An arras task whose record is stored, and a task of another recipe, are released.
++func TestArrasRelease(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	tests := []struct {
++		name          string
++		recipe        string
++		defaultRecipe string
++		stored        bool
++		wantRefused   bool
++	}{
++		{"ArrasTaskWithNoStoredRecordIsRefused", shedrun.RecipeArras, shedrun.RecipeDarn, false, true},
++		{"TaskUnderAnArrasDefaultIsRefused", "", shedrun.RecipeArras, false, true},
++		{"ArrasTaskWithAStoredRecordIsReleased", shedrun.RecipeArras, shedrun.RecipeDarn, true, false},
++		{"DarnTaskIsReleased", shedrun.RecipeDarn, shedrun.RecipeDarn, false, false},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			types := append([]boardengine.Label{{Name: boardengine.SketchType}}, testTypes...)
++			b := boardengine.New(boardengine.Config{
++				Path: t.TempDir(), Readme: "Home.md", DesignPrefix: "proposal-", DefaultRecipe: tt.defaultRecipe,
++				Types: types, Labels: []boardengine.Label{{Name: "board"}}, SkipGit: true,
++			})
++			fields := map[string]any{"slug": "work", "title": "Work", "kind": boardengine.KindTask, "labels": bugLabels}
++			if tt.recipe != "" {
++				fields["recipe"] = tt.recipe
++			}
++			mustUpsertEntry(t, b, fields)
++			if tt.stored {
++				if err := b.StoreDecisionRecord("work", []byte("record\n")); err != nil {
++					t.Fatalf("StoreDecisionRecord() error = %v; want nil", err)
++				}
++			}
++
++			err := b.SetStatus("work", nil)
++
++			released := mustGetEntry(t, b, "work").Status == nil
++			if !tt.wantRefused {
++				if err != nil || !released {
++					t.Errorf("SetStatus(work, nil) = %v, released %v; want nil, released", err, released)
++				}
++				return
++			}
++			if err == nil || released {
++				t.Fatalf("SetStatus(work, nil) = %v, released %v; want a refusal, still draft", err, released)
++			}
++			for _, want := range []string{
++				`task "work" runs the arras recipe`, "arras runs only after a motif run",
++				`lym board upsert '{"slug":"work","recipe":"motif"}'`, `lym board set-status '{"slug":"work","status":null}'`,
++			} {
++				if !strings.Contains(err.Error(), want) {
++					t.Errorf("SetStatus(work, nil) error = %q; want it to name %q", err, want)
++				}
++			}
++		})
++	}
++}
+diff --git a/internal/boardengine/board.go b/internal/boardengine/board.go
+index f6d7e6c88..24cb94475 100644
+--- a/internal/boardengine/board.go
++++ b/internal/boardengine/board.go
+@@ -131,6 +131,7 @@ func (b *Board) boardCriticalSection(fn func(store *Store) (any, error), afterSa
+ // It refuses a new wait on a raddle task, and a new wait on another hub's entry of a hub `lym creel hubs` does not list.
+ // It records what that hub's board holds of each new wait it passes.
+ // It refuses a change to a park from any session but the operator's or an orch's, and the release of a task under a park.
++// It refuses the release of an arras task with no stored decision record.
+ // From any such session it also refuses making a note recur, reopening a done recurring note and changing what one files.
+ // It refuses an intake strand's net change its listing does not allow.
+ // It marks what that strand writes when its listing holds outsider text.
+@@ -289,6 +290,9 @@ func (b *Board) boardCriticalSectionRollingBack(fn func(store *Store) (any, erro
+ 	if err := checkParkedReleases(loaded, store.Tasks()); err != nil {
+ 		return nil, "", err
+ 	}
++	if err := checkArrasReleases(loaded, store.Tasks(), b.out.recipeOf, b.recordStored); err != nil {
++		return nil, "", err
++	}
+ 	if err := checkRenders(store.Tasks(), store.primeOwner, store.holds, b.out, now); err != nil {
+ 		return nil, "", err
+ 	}
+diff --git a/internal/boardengine/doc.go b/internal/boardengine/doc.go
+index 131a31ee5..c8fe11513 100644
+--- a/internal/boardengine/doc.go
++++ b/internal/boardengine/doc.go
+@@ -331,6 +331,9 @@
+ // No other write releases a member.
+ // A write may release the tasks it makes: the draft rule skips the slugs it is told.
+ // The owner write and the replay of a local commit run no draft rule.
++// A write that releases an arras task with no stored decision record is refused.
++// The recipe is the task's own or the board's default.
++// Arras runs only after a motif run has discussed the work and stored its record, and the refusal names that run.
+ //
+ // # Park
+ //
+diff --git a/internal/boardengine/render.go b/internal/boardengine/render.go
+index 619f683f8..c06557325 100644
+--- a/internal/boardengine/render.go
++++ b/internal/boardengine/render.go
+@@ -1006,7 +1006,7 @@ func codeSpan(s string) string {
+ 
+ // recipeCell is the recipe the task runs, followed by the run profile it names, if any.
+ // An empty recipe field falls back to the default recipe of out.
+-// A task naming no profile takes its recipe's default profile, so the cell shows the recipe alone.
++// A task naming no profile takes the profile its run resolves for it, so the cell shows the recipe alone.
+ func recipeCell(t Task, out Outputs) string {
+ 	recipe := cellText(out.recipeOf(t))
+ 	if t.Profile == "" {
+diff --git a/internal/fabriccli/roleguard.go b/internal/fabriccli/roleguard.go
+index 6b0e49ebf..2494f2fd6 100644
+--- a/internal/fabriccli/roleguard.go
++++ b/internal/fabriccli/roleguard.go
+@@ -167,7 +167,8 @@ var benchPairProfiles = []string{runprofile.ResearchProfile, runprofile.DriverPr
+ // benchPairAdmitted reports whether the run of the task worktree at task may touch the bench pair benchSlug.
+ // It may when the run's identity record there names the darn recipe and the research or driver profile,
+ // and no batten run directory on the prime names benchSlug, which would make the pair another run's.
+-// The run's seed writes the record with the profile the run took, the entry's own or the recipe's default.
++// The run's seed writes the record with the profile the run took.
++// That is the entry's own, else light for a discussed entry, else the recipe's default.
+ // The board is not read, so a slug that only a board entry names is not caught.
+ // A non-nil error says why an otherwise admitted run is barred from the pair, or which read failed.
+ func benchPairAdmitted(task *lymcwd.Location, benchSlug string) (bool, error) {
+diff --git a/internal/heddleengine/board-policy.md b/internal/heddleengine/board-policy.md
+index 1a0d27002..bd697bb5c 100644
+--- a/internal/heddleengine/board-policy.md
++++ b/internal/heddleengine/board-policy.md
+@@ -59,8 +59,10 @@ Any other session follows the rules below at every level.
+ 
+ ## Recipes
+ 
+-- Propose a motif only when the work is expected to split into three or more tasks, or its design needs a Discussion with the operator;
+-  otherwise darn, with profile `solid` when it needs more review.
++- Propose a motif only for building something new whose scope needs real planning, or whose design needs a Discussion with the operator;
++  never for a bug fix or a light enhancement inside the frames and patterns the code already has.
++  Such work runs darn with no motif first, with profile `solid` when it needs more review.
++- Never set `recipe: arras` on an entry: arras runs only on a part a raddle run files from a motif's stored record.
+   Never set `recipe: tapestry`.
+ - Never change raddle's choice of a part's recipe, arras or darn, on your own judgment; the operator may name darn.
+ 
+diff --git a/internal/loomcli/doc.go b/internal/loomcli/doc.go
+index d0fc8a62f..ea75fab2b 100644
+--- a/internal/loomcli/doc.go
++++ b/internal/loomcli/doc.go
+@@ -96,7 +96,7 @@
+ // A first start is one with no status file.
+ // Some recipes build only from a stored decision record.
+ // A first start of such a recipe refuses an entry that holds none.
+-// It refuses before the status file is seeded, naming the re-run as tapestry.
++// It refuses before the status file is seeded, naming the re-run as motif.
+ // A resume, and a start over an existing status file, pass over that check.
+ // It brings up the worktree's tmux session, ensures the status strand and spawns the per-hub watchdog best-effort.
+ // A failure of the follow-state and window selection is logged and never fails the start.
+diff --git a/internal/loomcli/raddlecontext.go b/internal/loomcli/raddlecontext.go
+index 76d74e88c..3eb68aebd 100644
+--- a/internal/loomcli/raddlecontext.go
++++ b/internal/loomcli/raddlecontext.go
+@@ -35,6 +35,8 @@ import (
+ // A run whose changes cannot be read, such as one on another machine, adds no paths and is logged.
+ // TypeLabels holds the board config's type labels, and LabelVocabulary its module labels.
+ // Profiles names the profiles that hold a block for each recipe a part may name.
++// SketchProfile is the light profile every part takes.
++// BoundaryProfile is the solid one an arras part crossing a trust or process boundary takes instead.
+ // LivePattern answers from the worktree's PATTERN.md, and a worktree with none holds no live entry.
+ // ValidateSlug applies the board's length and root rules and the pair slug rule with the hub's junction names.
+ // The pair rule is the one that `lym board` writes and pair creation refuse a slug by.
+@@ -77,6 +79,8 @@ func raddleBoardContext(location *lymcwd.Location, filing bool) (raddleparser.Bo
+ 		TypeLabels:      vocabulary.Types,
+ 		LabelVocabulary: vocabulary.Labels,
+ 		Profiles:        map[string][]string{},
++		SketchProfile:   runprofile.LightProfile,
++		BoundaryProfile: runprofile.SolidProfile,
+ 		Filing:          filing,
+ 		LivePattern: func(id string) bool {
+ 			_, live := pattern.EntryBullet(overview, id)
+diff --git a/internal/loomcli/raddleverbs_test.go b/internal/loomcli/raddleverbs_test.go
+index f2c014ab1..5495e9c6f 100644
+--- a/internal/loomcli/raddleverbs_test.go
++++ b/internal/loomcli/raddleverbs_test.go
+@@ -37,9 +37,9 @@ func raddleTestProposal(t *testing.T, costLine string, checked ...raddleparser.B
+ 		Shape:        raddleparser.ShapeTapestry,
+ 		BoardChecked: checked,
+ 		Parts: []raddleparser.Part{{
+-			Slug: "part-a", Title: "Part A", Type: "enhancement", Labels: []string{"mod-a"}, Recipe: raddleparser.RecipeArras, Profile: "standard",
++			Slug: "part-a", Title: "Part A", Type: "enhancement", Labels: []string{"mod-a"}, Recipe: raddleparser.RecipeArras, Profile: "light",
+ 			Decisions: []string{"D1"}, Packages: []raddleparser.Package{{Path: "internal/a", Size: 10}},
+-			Criteria: []string{"D1: first holds."}, CostLine: "10 changed lines",
++			Criteria: []string{"D1: first holds."}, CostLine: "10 changed lines; not four darns: one record shape",
+ 		}},
+ 		Cost: raddleparser.Cost{Line: "1 run: " + costLine, NextBest: raddleparser.NextBest{Split: "two parts", Line: "two tapestry parts"}},
+ 	})
+@@ -61,7 +61,9 @@ func raddleTestBoard() raddleparser.BoardContext {
+ 		},
+ 		TypeLabels:      []string{"bug", "enhancement", "sketch"},
+ 		LabelVocabulary: []string{"mod-a"},
+-		Profiles:        map[string][]string{raddleparser.RecipeArras: {"standard"}},
++		Profiles:        map[string][]string{raddleparser.RecipeArras: {"light"}},
++		SketchProfile:   "light",
++		BoundaryProfile: "solid",
+ 	}
+ }
+ 
+diff --git a/internal/loomcli/sharedbootstrap.go b/internal/loomcli/sharedbootstrap.go
+index 987b31dbe..333ceb381 100644
+--- a/internal/loomcli/sharedbootstrap.go
++++ b/internal/loomcli/sharedbootstrap.go
+@@ -234,16 +234,16 @@ func (c *loomCLI) writeRunUsage(recipe, slug string) bool {
+ 		logger.Warn("loom: could not read the run's board entry for its usage record; recording it without the entry", "slug", slug, "error", err)
+ 		entry, found = boardengine.Task{}, false
+ 	}
+-	defaultProfile := ""
++	profile := entry.Profile
+ 	profiles, err := runprofile.Load(fabricengine.ConfigDirs(c.location))
+ 	if err == nil {
+-		defaultProfile, err = profiles.Default(recipe)
++		profile, err = profiles.TaskProfile(entry.Profile, recipe, entry.Discussed)
+ 	}
+ 	if err != nil {
+-		logger.Warn("loom: could not read the run profiles for its usage record; recording it without the default profile", "recipe", recipe, "error", err)
+-		defaultProfile = ""
++		logger.Warn("loom: could not read the run profiles for its usage record; recording it with the entry's own profile", "recipe", recipe, "error", err)
++		profile = entry.Profile
+ 	}
+-	if err := shedrun.WriteRunUsage(shedrun.UsageDir(c.location), runUsageRecord(recipe, entry, found, defaultProfile)); err != nil {
++	if err := shedrun.WriteRunUsage(shedrun.UsageDir(c.location), runUsageRecord(recipe, entry, found, profile)); err != nil {
+ 		logger.Warn("loom: could not write the run's usage record", "slug", slug, "error", err)
+ 		return false
+ 	}
+@@ -251,18 +251,15 @@ func (c *loomCLI) writeRunUsage(recipe, slug string) bool {
+ }
+ 
+ // runUsageRecord builds the run's identity record for its cost report.
+-// The profile is the entry's own, else defaultProfile, the one the recipe takes when an entry names none.
++// profile is the one the run takes, resolved from the entry and the run profiles.
+ // stored_record is true when the entry is flagged discussed, so the run starts from a stored record.
+ // An absent entry records an empty profile and no stored record.
+-func runUsageRecord(recipe string, entry boardengine.Task, found bool, defaultProfile string) shedrun.RunUsageRecord {
++func runUsageRecord(recipe string, entry boardengine.Task, found bool, profile string) shedrun.RunUsageRecord {
+ 	record := shedrun.RunUsageRecord{Recipe: recipe}
+ 	if !found {
+ 		return record
+ 	}
+-	record.Profile = entry.Profile
+-	if record.Profile == "" {
+-		record.Profile = defaultProfile
+-	}
++	record.Profile = profile
+ 	record.StoredRecord = entry.Discussed
+ 	return record
+ }
+@@ -297,9 +294,9 @@ func (c *loomCLI) refuseMissingStoredRecord(slug, recipe, driver, parent string)
+ // noStoredRecordStartRefusal renders the refusal of a first start that lacks a stored record.
+ // The recipe needs that record and the entry slug holds none.
+ // The run's recipe comes from the seed at seedPath, which a board edit does not change,
+-// so the way forward runs the task as tapestry in both of its cases:
+-// a pair batten made is cancelled and run again from the prime with its entry's recipe set to tapestry;
+-// any other pair re-seeds as tapestry, keeping its driver and parent, and starts again.
++// so the way forward runs the task as motif, whose Discussion stores the record, in both of its cases:
++// a pair batten made is cancelled and run again from the prime with its entry's recipe set to motif;
++// any other pair re-seeds as motif, keeping its driver and parent, and starts again.
+ func noStoredRecordStartRefusal(slug, seedPath, driver, parent string) error {
+ 	return fmt.Errorf("loom: %s; way forward: run the task as %s, which discusses it first. "+
+ 		"For a pair batten made, from the hub's prime worktree: \"lym batten cancel %s --remove\", "+
+@@ -307,9 +304,9 @@ func noStoredRecordStartRefusal(slug, seedPath, driver, parent string) error {
+ 		"\"lym board set-status '{\"slug\":\"%s\",\"status\":null}'\", then \"lym batten run %s\". "+
+ 		"For any other pair, from its task worktree: \"rm '%s'\", "+
+ 		"\"lym shed seed self --recipe %s --driver %s --param %s=%s\", then \"lym loom start\"",
+-		loomrecipe.NoStoredRecordRefusal(slug), shedrun.RecipeTapestry,
+-		slug, slug, shedrun.RecipeTapestry, slug, slug,
+-		seedPath, shedrun.RecipeTapestry, driver, loomshed.SeedParentParam, parent)
++		loomrecipe.NoStoredRecordRefusal(slug), shedrun.RecipeMotif,
++		slug, slug, shedrun.RecipeMotif, slug, slug,
++		seedPath, shedrun.RecipeMotif, driver, loomshed.SeedParentParam, parent)
+ }
+ 
+ // resolveSeedDriver returns the driver a run records when it is seeded.
+diff --git a/internal/loomcli/sharedbootstrap_test.go b/internal/loomcli/sharedbootstrap_test.go
+index e1862bb60..81b6d85a8 100644
+--- a/internal/loomcli/sharedbootstrap_test.go
++++ b/internal/loomcli/sharedbootstrap_test.go
+@@ -95,12 +95,12 @@ func TestNoStoredRecordStartRefusal(t *testing.T) {
+ 	got := noStoredRecordStartRefusal("t1", "/hub/t1/_lym/shed/self/seed.json", "go", "main").Error()
+ 
+ 	want := `loom: t1 runs the arras recipe, which builds from a stored decision record, and it holds none; ` +
+-		`way forward: run the task as tapestry, which discusses it first. ` +
++		`way forward: run the task as motif, which discusses it first. ` +
+ 		`For a pair batten made, from the hub's prime worktree: "lym batten cancel t1 --remove", ` +
+-		`"lym board upsert '{"slug":"t1","recipe":"tapestry"}'", "lym board set-status '{"slug":"t1","status":null}'", ` +
++		`"lym board upsert '{"slug":"t1","recipe":"motif"}'", "lym board set-status '{"slug":"t1","status":null}'", ` +
+ 		`then "lym batten run t1". ` +
+ 		`For any other pair, from its task worktree: "rm '/hub/t1/_lym/shed/self/seed.json'", ` +
+-		`"lym shed seed self --recipe tapestry --driver go --param parent=main", then "lym loom start"`
++		`"lym shed seed self --recipe motif --driver go --param parent=main", then "lym loom start"`
+ 	if got != want {
+ 		t.Errorf("noStoredRecordStartRefusal() = %q; want %q", got, want)
+ 	}
+@@ -250,29 +250,28 @@ func TestBootstrapCommitPaths(t *testing.T) {
+ }
+ 
+ // TestRunUsageRecord asserts the identity record of a run.
+-// An entry's own profile wins; an entry naming none takes the recipe's default.
++// A found entry records the profile its run takes.
+ // A discussed entry starts from its stored record, and an absent entry records neither profile nor stored record.
+ func TestRunUsageRecord(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+ 
+ 	tests := []struct {
+-		name           string
+-		entry          boardengine.Task
+-		found          bool
+-		defaultProfile string
+-		want           shedrun.RunUsageRecord
++		name    string
++		entry   boardengine.Task
++		found   bool
++		profile string
++		want    shedrun.RunUsageRecord
+ 	}{
+-		{"EntryWithItsOwnProfile", boardengine.Task{Profile: "fast"}, true, "careful", shedrun.RunUsageRecord{Recipe: "tapestry", Profile: "fast"}},
+-		{"EntryWithNoProfileTakesTheDefault", boardengine.Task{}, true, "careful", shedrun.RunUsageRecord{Recipe: "tapestry", Profile: "careful"}},
+-		{"DiscussedEntryStartsFromAStoredRecord", boardengine.Task{Discussed: true}, true, "", shedrun.RunUsageRecord{Recipe: "tapestry", StoredRecord: true}},
+-		{"AbsentEntryRecordsNoProfile", boardengine.Task{Profile: "fast", Discussed: true}, false, "careful", shedrun.RunUsageRecord{Recipe: "tapestry"}},
++		{"EntryRecordsTheProfileItsRunTakes", boardengine.Task{}, true, "careful", shedrun.RunUsageRecord{Recipe: "tapestry", Profile: "careful"}},
++		{"DiscussedEntryStartsFromAStoredRecord", boardengine.Task{Discussed: true}, true, "light", shedrun.RunUsageRecord{Recipe: "tapestry", Profile: "light", StoredRecord: true}},
++		{"AbsentEntryRecordsNoProfile", boardengine.Task{Profile: "fast", Discussed: true}, false, "fast", shedrun.RunUsageRecord{Recipe: "tapestry"}},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+-			if got := runUsageRecord("tapestry", tt.entry, tt.found, tt.defaultProfile); got != tt.want {
+-				t.Errorf("runUsageRecord(%+v, %v, %q) = %+v; want %+v", tt.entry, tt.found, tt.defaultProfile, got, tt.want)
++			if got := runUsageRecord("tapestry", tt.entry, tt.found, tt.profile); got != tt.want {
++				t.Errorf("runUsageRecord(%+v, %v, %q) = %+v; want %+v", tt.entry, tt.found, tt.profile, got, tt.want)
+ 			}
+ 		})
+ 	}
+diff --git a/internal/loomcli/smoke_prebootstrap_integration_test.go b/internal/loomcli/smoke_prebootstrap_integration_test.go
+index 094afc5ae..015ebbd46 100644
+--- a/internal/loomcli/smoke_prebootstrap_integration_test.go
++++ b/internal/loomcli/smoke_prebootstrap_integration_test.go
+@@ -270,7 +270,7 @@ func TestLoomVerbsOverABadReedPair(t *testing.T) {
+ 		for _, want := range []string{
+ 			`"lym batten cancel ` + slug + ` --remove"`,
+ 			`"rm '` + shedrun.SeedFile(loc, shedrun.SelfRunID) + `'"`,
+-			`"lym shed seed self --recipe tapestry --driver go --param parent=` + parent + `"`,
++			`"lym shed seed self --recipe motif --driver go --param parent=` + parent + `"`,
+ 		} {
+ 			if !strings.Contains(message, want) {
+ 				t.Errorf("lym loom start error lacks %q; error: %s", want, message)
+diff --git a/internal/loomcli/smoke_recordseedresume_test.go b/internal/loomcli/smoke_recordseedresume_test.go
+index 59352e58d..c03570fd9 100644
+--- a/internal/loomcli/smoke_recordseedresume_test.go
++++ b/internal/loomcli/smoke_recordseedresume_test.go
+@@ -41,14 +41,14 @@ func holdDiscussionWriteRunning(t *testing.T, loc *lymcwd.Location) {
+ 	}
+ }
+ 
+-// reseedAsTapestry replaces loc's seed with a go-driven tapestry seed.
++// reseedAsMotif replaces loc's seed with a go-driven motif seed.
+ // It does what an operator does to re-seed a pair batten did not make.
+-func reseedAsTapestry(t *testing.T, loc *lymcwd.Location) {
++func reseedAsMotif(t *testing.T, loc *lymcwd.Location) {
+ 	t.Helper()
+ 	if err := os.Remove(shedrun.SeedFile(loc, shedrun.SelfRunID)); err != nil {
+ 		t.Fatalf("remove the seed: %v", err)
+ 	}
+-	seedGoRun(t, loc, shedrun.RecipeTapestry)
++	seedGoRun(t, loc, shedrun.RecipeMotif)
+ }
+ 
+ // recordSeedWayForward is one way forward of a run Stuck at Record-Seed.
+@@ -123,13 +123,13 @@ func runRecordSeedResume(t *testing.T, exe string, loc *lymcwd.Location, worktre
+ }
+ 
+ // runReseededArrasResume follows the way forward of an arras run Stuck at Record-Seed in a pair batten did not make.
+-// The run is re-seeded as tapestry and started, which puts the driver to work on Discussion-Write,
++// The run is re-seeded as motif and started, which puts the driver to work on Discussion-Write,
+ // so the resume is a no-op success over a running run.
+ func runReseededArrasResume(t *testing.T, exe string, loc *lymcwd.Location, worktree string) {
+ 	recordSeedWayForward{
+ 		slug:              flowRecordSeedArrasSlug,
+ 		recipe:            shedrun.RecipeArras,
+-		reseed:            reseedAsTapestry,
++		reseed:            reseedAsMotif,
+ 		beforeResume:      []string{"start"},
+ 		wantResumeMessage: "the run is already running",
+ 	}.follow(t, exe, loc, worktree)
+diff --git a/internal/loomcli/wiring.go b/internal/loomcli/wiring.go
+index e8364d520..31b26c3c4 100644
+--- a/internal/loomcli/wiring.go
++++ b/internal/loomcli/wiring.go
+@@ -564,7 +564,7 @@ func recordSeedDeps(l *lymcwd.Location, record runRecord, runID, discussionRow s
+ 		SeedPath:       shedrun.SeedFile(l, runID),
+ 		ReadSeed: func() (loomshed.ReseedValues, error) {
+ 			seed, _, err := shedrun.ReadSeed(l, runID)
+-			return loomshed.ReseedValues{Recipe: shedrun.RecipeTapestry, Driver: seed.Driver, Parent: seed.Params[loomshed.SeedParentParam]}, err
++			return loomshed.ReseedValues{Recipe: shedrun.RecipeMotif, Driver: seed.Driver, Parent: seed.Params[loomshed.SeedParentParam]}, err
+ 		},
+ 	}
+ }
+diff --git a/internal/loomcli/wiring_test.go b/internal/loomcli/wiring_test.go
+index 38e44fcdd..bbb6f6b2c 100644
+--- a/internal/loomcli/wiring_test.go
++++ b/internal/loomcli/wiring_test.go
+@@ -1524,7 +1524,7 @@ func TestRecordSeedDeps_ReadsTheRunsSeed(t *testing.T) {
+ 	deps := recordSeedDeps(loc, runRecord{}, shedrun.SelfRunID, "")
+ 
+ 	got, err := deps.ReadSeed()
+-	want := loomshed.ReseedValues{Recipe: "tapestry", Driver: "llm", Parent: "feature-x"}
++	want := loomshed.ReseedValues{Recipe: "motif", Driver: "llm", Parent: "feature-x"}
+ 	if err != nil || got != want {
+ 		t.Errorf("ReadSeed() = %+v, %v; want %+v, nil", got, err, want)
+ 	}
+diff --git a/internal/loomshed/raddlecheck_test.go b/internal/loomshed/raddlecheck_test.go
+index 32408c288..912e94e15 100644
+--- a/internal/loomshed/raddlecheck_test.go
++++ b/internal/loomshed/raddlecheck_test.go
+@@ -52,16 +52,16 @@ func validRaddleProposal() raddleparser.Proposal {
+ 		BoardChecked: []raddleparser.BoardCheck{{Slug: "other-open", Revised: "2026-11-01T10:00:00Z"}},
+ 		Parts: []raddleparser.Part{
+ 			{
+-				Slug: "part-a", Title: "Part A", Type: "feature", Labels: []string{"mod-a"}, Recipe: raddleparser.RecipeArras, Profile: "standard",
++				Slug: "part-a", Title: "Part A", Type: "feature", Labels: []string{"mod-a"}, Recipe: raddleparser.RecipeArras, Profile: "light",
+ 				Decisions: []string{"D1"}, Packages: []raddleparser.Package{{Path: "internal/a", Size: 10}},
+ 				OpenRisks: []string{"Risk one"}, Criteria: []string{"D1: first holds."}, PatternChanges: []string{"PATTERN-a"},
+-				CostLine: "10 changed lines",
++				CostLine: "10 changed lines; not four darns: one record shape",
+ 			},
+ 			{
+-				Slug: "part-b", Title: "Part B", Type: "feature", Labels: []string{"mod-a", "mod-b"}, Recipe: raddleparser.RecipeArras, Profile: "standard",
++				Slug: "part-b", Title: "Part B", Type: "feature", Labels: []string{"mod-a", "mod-b"}, Recipe: raddleparser.RecipeArras, Profile: "light",
+ 				Decisions: []string{"D2"}, Packages: []raddleparser.Package{{Path: "internal/b", Size: 10}}, DependsOn: []string{"part-a"},
+ 				OpenRisks: []string{"Risk two"}, Criteria: []string{"D2: second holds."}, PatternChanges: []string{"PATTERN-b"},
+-				CostLine: "10 changed lines",
++				CostLine: "10 changed lines; not four darns: one record shape",
+ 			},
+ 		},
+ 		Cost: raddleparser.Cost{Line: "2 runs of two arras parts", NextBest: raddleparser.NextBest{Split: "one part", Line: "one tapestry part"}},
+@@ -80,7 +80,9 @@ func validRaddleBoard() raddleparser.BoardContext {
+ 		},
+ 		TypeLabels:      []string{"feature", "fix", "sketch"},
+ 		LabelVocabulary: []string{"mod-a", "mod-b", "mod-z"},
+-		Profiles:        map[string][]string{raddleparser.RecipeArras: {"standard"}, raddleparser.RecipeDarn: {"quick"}},
++		Profiles:        map[string][]string{raddleparser.RecipeArras: {"light"}, raddleparser.RecipeDarn: {"light"}},
++		SketchProfile:   "light",
++		BoundaryProfile: "solid",
+ 	}
+ }
+ 
+diff --git a/internal/loomshed/recordseed.go b/internal/loomshed/recordseed.go
+index 61a59304b..0a34e6575 100644
+--- a/internal/loomshed/recordseed.go
++++ b/internal/loomshed/recordseed.go
+@@ -58,7 +58,7 @@ const noStoredRecordReason = "the decision record is missing and the board entry
+ // A file that exists is never overwritten, so an approved record and every entry added to it survive.
+ // With the record missing and no stored record, the row is Stuck with nothing written.
+ // The reason's way forward takes a run with a Discussion row back to it.
+-// For a run with none it names the re-run as tapestry.
++// For a run with none it names the re-run as motif, whose Discussion stores the record.
+ // It gives the steps for a pair batten made and for any other pair, with the seed's path, driver and parent filled in.
+ func NewRecordSeed(name string, deps RecordSeedDeps) shedengine.ShedProducer {
+ 	return &recordWrite{
+diff --git a/internal/orchcli/rolerequests.go b/internal/orchcli/rolerequests.go
+index 3f9a5a201..3707722d8 100644
+--- a/internal/orchcli/rolerequests.go
++++ b/internal/orchcli/rolerequests.go
+@@ -17,6 +17,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/hubgeom"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/loomengine"
++	"github.com/Knatte18/loomyard/internal/loomrecipe"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/orchengine"
+ 	"github.com/Knatte18/loomyard/internal/runprofile"
+@@ -98,7 +99,9 @@ func releasedRunSettingsAt(location *lymcwd.Location, lookup func(module, key st
+ // A task's orch is that of the beam or prime that drives it, past each root-driven beam above it.
+ // The empty beam names the prime.
+ // A released task is one past draft that is neither done nor abandoned, so its run may still send mail.
+-// Its profile is the one it names, else the one profiles name as the default of its recipe.
++// Its profile is the one it names.
++// Naming none, a discussed task whose recipe holds no Discussion of its own takes light.
++// Any other task takes the one profiles name as its recipe's default.
+ // A recipe-less task runs defaultRecipe.
+ // The old key names of both settings are moved to their current names.
+ // A task's driver is driverOf's answer, "" for the prime, for a task with a status, since its run has a pair.
+@@ -149,12 +152,18 @@ func profileRunSettings(task boardengine.Task, defaultRecipe string, profiles ru
+ 	if recipe == "" {
+ 		recipe = defaultRecipe
+ 	}
+-	name := task.Profile
+-	if name == "" {
+-		var err error
+-		if name, err = profiles.Default(recipe); err != nil || name == "" {
++	discussed := task.Discussed
++	if discussed {
++		// A recipe with a Discussion of its own sets the flag mid-run, after the run was seeded with its default.
++		_, hasOwnDiscussion, err := loomrecipe.DiscussionApprovalRow(recipe)
++		if err != nil {
+ 			return nil, err
+ 		}
++		discussed = !hasOwnDiscussion
++	}
++	name, err := profiles.TaskProfile(task.Profile, recipe, discussed)
++	if err != nil || name == "" {
++		return nil, err
+ 	}
+ 	settings, err := profiles.Settings(name, recipe)
+ 	if err != nil {
+diff --git a/internal/orchcli/rolerequests_test.go b/internal/orchcli/rolerequests_test.go
+index 844fdcfc6..f77a78205 100644
+--- a/internal/orchcli/rolerequests_test.go
++++ b/internal/orchcli/rolerequests_test.go
+@@ -44,8 +44,16 @@ func TestReleasedRunSettings_TurnARequestOnOnlyForAReleasedTaskOfTheOrchsBeam(t
+ 	profiles := runprofile.Profiles{
+ 		ByName: map[string]runprofile.Profile{
+ 			"reviewed": {"darn": {"loom": map[string]any{"code": map[string]any{"review_ask_parent": true}}}},
++			"light": {
++				"motif": {"loom": map[string]any{"code": map[string]any{"review_ask_parent": false}}},
++				"arras": {"loom": map[string]any{"code": map[string]any{"review_ask_parent": false}}},
++			},
++			"heavy": {
++				"motif": {"loom": map[string]any{"code": map[string]any{"review_ask_parent": true}}},
++				"arras": {"loom": map[string]any{"code": map[string]any{"review_ask_parent": true}}},
++			},
+ 		},
+-		Defaults: map[string]string{"darn": "reviewed"},
++		Defaults: map[string]string{"darn": "reviewed", "motif": "heavy", "arras": "heavy"},
+ 	}
+ 	beamProject := boardengine.Task{Slug: "payments", Kind: boardengine.KindProject, Beam: true}
+ 	codeReview := roleRequestKeys[orchengine.RequestCodeReview]
+@@ -74,6 +82,8 @@ func TestReleasedRunSettings_TurnARequestOnOnlyForAReleasedTaskOfTheOrchsBeam(t
+ 		{name: "NamedProfileSetsTheKey", tasks: []boardengine.Task{{Slug: "a", Kind: boardengine.KindTask, Recipe: "darn", Profile: "reviewed"}}, key: codeReview, want: true},
+ 		{name: "DefaultProfileOfTheDefaultRecipe", tasks: []boardengine.Task{{Slug: "a", Kind: boardengine.KindTask}}, defaultRecipe: "darn", key: codeReview, want: true},
+ 		{name: "OwnSettingOverTheProfile", tasks: []boardengine.Task{{Slug: "a", Kind: boardengine.KindTask, Recipe: "darn", RunSettings: codeReviewOff}}, key: codeReview},
++		{name: "RunningDiscussedMotifTaskKeepsItsSeededDefault", tasks: []boardengine.Task{{Slug: "a", Kind: boardengine.KindTask, Recipe: "motif", Status: status("running · Darn-Write"), Discussed: true}}, key: codeReview, want: true},
++		{name: "DiscussedArrasTaskTakesLight", tasks: []boardengine.Task{{Slug: "a", Kind: boardengine.KindTask, Recipe: "arras", Status: status("running · Darn-Write"), Discussed: true}}, key: codeReview},
+ 		{name: "UnknownProfile", tasks: []boardengine.Task{{Slug: "a", Kind: boardengine.KindTask, Recipe: "darn", Profile: "missing"}}, key: codeReview, wantErr: true},
+ 	}
+ 	for _, tt := range tests {
+diff --git a/internal/raddleparser/check.go b/internal/raddleparser/check.go
+index 2f8f853df..48358b5c2 100644
+--- a/internal/raddleparser/check.go
++++ b/internal/raddleparser/check.go
+@@ -41,6 +41,9 @@ const (
+ 	CheckPackagesShared         = "packages-shared"
+ 	CheckRecipeInvalid          = "recipe-invalid"
+ 	CheckProfileUnknown         = "profile-unknown"
++	CheckProfileNotAllowed      = "profile-not-allowed"
++	CheckProfileBoundaryUnnamed = "profile-boundary-unnamed"
++	CheckArrasUnreasoned        = "arras-unreasoned"
+ 	CheckTypeInvalid            = "type-invalid"
+ 	CheckLabelsMissing          = "labels-missing"
+ 	CheckLabelUnknown           = "label-unknown"
+@@ -71,6 +74,14 @@ const partsBound = 3
+ // runCountPattern matches a run count a cost line states, such as `2 runs` or `1 run`.
+ var runCountPattern = regexp.MustCompile(`\b(\d+)\s+runs?\b`)
+ 
++// arrasReasonPattern matches the reason an arras part's cost_line gives for needing a plan.
++// An example is `not four darns: the writer and the reader share one record shape`.
++// A part that can be cut into at most four chained darn parts runs as darns.
++var arrasReasonPattern = regexp.MustCompile(`\bnot four darns:\s*\S`)
++
++// boundaryPattern matches the trust or process boundary a cost_line names, such as `crosses the broker boundary`.
++var boundaryPattern = regexp.MustCompile(`\bcrosses the \S[^;.]*? boundary\b`)
++
+ // The board entry kinds the checks count as work another proposal could collide with.
+ const (
+ 	KindTask    = "task"
+@@ -118,8 +129,11 @@ type BoardEntry struct {
+ // TypeLabels are the board's type labels.
+ // LabelVocabulary holds the board's module labels, the configured labels that are not type labels.
+ // Profiles maps each part recipe to the profiles of `profiles.yaml` that hold a block for it.
++// SketchProfile is the profile every part takes, since the Sketch's Discussion already reviewed its design.
++// BoundaryProfile is the one an arras part takes instead when its change crosses a trust or process boundary.
+ // Filing is true at Raddle-File's run, where a dependency on an entry gone from the board is dropped.
+ // A filing run skips the edge checks, the cost-line sum and run count checks and the parts bound check.
++// It also skips the checks of the parts' profiles and arras reasons.
+ // The approval already weighed them.
+ // LivePattern reports whether the run's PATTERN.md holds the entry id.
+ // ValidateSlug returns the refusal of a filed slug by the board's slug rules and the pair slug rule.
+@@ -133,6 +147,8 @@ type BoardContext struct {
+ 	TypeLabels      []string
+ 	LabelVocabulary []string
+ 	Profiles        map[string][]string
++	SketchProfile   string
++	BoundaryProfile string
+ 	Filing          bool
+ 	LivePattern     func(id string) bool
+ 	ValidateSlug    func(slug string) error
+@@ -162,6 +178,7 @@ func Check(p Proposal, record []byte, board BoardContext) []Finding {
+ 	findings = append(findings, c.missingDependencies()...)
+ 	findings = append(findings, c.sharedPackages()...)
+ 	findings = append(findings, c.vocabulary()...)
++	findings = append(findings, c.sketchProfiles()...)
+ 	findings = append(findings, c.slugs()...)
+ 	findings = append(findings, c.shape()...)
+ 	findings = append(findings, c.partCount()...)
+@@ -614,6 +631,41 @@ func (c *checker) vocabulary() []Finding {
+ 	return findings
+ }
+ 
++// sketchProfiles reports a part whose profile a split of a Sketch does not allow,
++// and an arras part whose cost_line gives no reason it cannot run as chained darns.
++// Every part takes the board's SketchProfile.
++// An arras part may take its BoundaryProfile instead when its cost_line names the boundary its change crosses.
++// A part whose recipe is neither arras nor darn is left to the recipe check.
++// A filing run reports nothing, since the approval already weighed the profiles and the reasons.
++func (c *checker) sketchProfiles() []Finding {
++	if c.board.Filing {
++		return nil
++	}
++	sketch, boundary := c.board.SketchProfile, c.board.BoundaryProfile
++	var findings []Finding
++	for _, part := range c.proposal.Parts {
++		arras := part.Recipe == RecipeArras
++		if !arras && part.Recipe != RecipeDarn {
++			continue
++		}
++		switch {
++		case part.Profile == sketch:
++		case arras && part.Profile == boundary:
++			if !boundaryPattern.MatchString(part.CostLine) {
++				findings = append(findings, Finding{Check: CheckProfileBoundaryUnnamed, Part: part.Slug, Detail: fmt.Sprintf("the arras part takes the %s profile, and its cost_line names no trust or process boundary its change crosses; way forward: name it in the cost_line as \"crosses the <name> boundary\", such as the tenting, broker, release or farm boundary, or set the part's profile to %s, then run lym loom raddle-propose again", boundary, sketch)})
++			}
++		case arras:
++			findings = append(findings, Finding{Check: CheckProfileNotAllowed, Part: part.Slug, Detail: fmt.Sprintf("profile %q is neither %s nor %s; a part filed from a Sketch takes %s, since the Sketch's Discussion already reviewed its design, and an arras part takes %s only when its change crosses a trust or process boundary; way forward: set the part's profile to %s, then run lym loom raddle-propose again", part.Profile, sketch, boundary, sketch, boundary, sketch)})
++		default:
++			findings = append(findings, Finding{Check: CheckProfileNotAllowed, Part: part.Slug, Detail: fmt.Sprintf("profile %q is not %s; a darn part filed from a Sketch takes %s, since the Sketch's Discussion already reviewed its design; way forward: set the part's profile to %s, then run lym loom raddle-propose again", part.Profile, sketch, sketch, sketch)})
++		}
++		if arras && !arrasReasonPattern.MatchString(part.CostLine) {
++			findings = append(findings, Finding{Check: CheckArrasUnreasoned, Part: part.Slug, Detail: "the arras part's cost_line gives no reason it cannot be cut into at most four chained darn parts; way forward: state the reason in the cost_line as \"not four darns: <why>\", or cut the part into chained darn parts, then run lym loom raddle-propose again"})
++		}
++	}
++	return findings
++}
++
+ // filedSlugs returns the slug of the project, when there is one, then of each part.
+ func filedSlugs(p Proposal) []string {
+ 	var slugs []string
+diff --git a/internal/raddleparser/check_test.go b/internal/raddleparser/check_test.go
+index c23d9d57f..d9025ea7b 100644
+--- a/internal/raddleparser/check_test.go
++++ b/internal/raddleparser/check_test.go
+@@ -128,6 +128,7 @@ func TestCheck(t *testing.T) {
+ 			addParts(p, 2)
+ 			p.Cost.Line = "four arras parts"
+ 			p.Parts[0].CostLine = "about 12 changed lines"
++			p.Parts[1].Profile = "solid"
+ 			b.Entries = append(b.Entries, BoardEntry{Slug: "draft-elsewhere", Kind: KindTask, Labels: []string{"mod-z"}, Open: true, Paths: []string{"internal/b"}})
+ 			p.Parts[1].DependsOn = append(p.Parts[1].DependsOn, "done-task")
+ 			b.Filing = true
+@@ -140,20 +141,31 @@ func TestCheck(t *testing.T) {
+ 		{"TapestryPartIsRecipeInvalid", func(p *Proposal, _ *BoardContext) { p.Parts[0].Recipe = "tapestry" }, []string{CheckRecipeInvalid}},
+ 		{"DarnPartPasses", func(p *Proposal, _ *BoardContext) {
+ 			p.Parts[0].Recipe = RecipeDarn
+-			p.Parts[0].Profile = "quick"
++			p.Parts[0].CostLine = "10 changed lines"
+ 		}, nil},
++		{"DarnPartTakingTheBoundaryProfile", func(p *Proposal, _ *BoardContext) {
++			p.Parts[0].Recipe = RecipeDarn
++			p.Parts[0].Profile = "solid"
++			p.Parts[0].CostLine = "10 changed lines; crosses the broker boundary"
++		}, []string{CheckProfileNotAllowed}},
++		{"ArrasPartTakingTheBoundaryProfileAcrossANamedBoundaryPasses", func(p *Proposal, _ *BoardContext) {
++			p.Parts[0].Profile = "solid"
++			p.Parts[0].CostLine += "; crosses the tenting boundary"
++		}, nil},
++		{"ArrasPartTakingTheBoundaryProfileWithNoBoundary", func(p *Proposal, _ *BoardContext) { p.Parts[0].Profile = "solid" }, []string{CheckProfileBoundaryUnnamed}},
++		{"ArrasPartTakingAThirdProfile", func(p *Proposal, _ *BoardContext) { p.Parts[0].Profile = "wide" }, []string{CheckProfileNotAllowed}},
++		{"ArrasPartWithNoReasonItCannotRunAsDarns", func(p *Proposal, _ *BoardContext) { p.Parts[0].CostLine = "10 changed lines" }, []string{CheckArrasUnreasoned}},
+ 		{"DarnPartPastTheSizeCut", func(p *Proposal, _ *BoardContext) {
+ 			p.Parts[0].Recipe = RecipeDarn
+-			p.Parts[0].Profile = "quick"
+ 			p.Parts[0].Packages = []Package{{Path: "internal/a", Size: 1500}, {Path: "internal/a2", Size: 501}}
+ 			p.Parts[0].CostLine = "2,001 changed lines"
+ 		}, []string{CheckDarnOverSize}},
+ 		{"ArrasPartPastTheDarnCutPasses", func(p *Proposal, _ *BoardContext) {
+ 			p.Parts[0].Packages = []Package{{Path: "internal/a", Size: 3000}}
+-			p.Parts[0].CostLine = "3000 changed lines"
++			p.Parts[0].CostLine = "3000 changed lines; " + arrasReason
+ 		}, nil},
+-		{"CostLineStatesAnotherSum", func(p *Proposal, _ *BoardContext) { p.Parts[0].CostLine = "about 12 changed lines" }, []string{CheckCostLineSum}},
+-		{"CostLineStatesNoLineCount", func(p *Proposal, _ *BoardContext) { p.Parts[0].CostLine = "0.1 hundred lines" }, []string{CheckCostLineSum}},
++		{"CostLineStatesAnotherSum", func(p *Proposal, _ *BoardContext) { p.Parts[0].CostLine = "about 12 changed lines; " + arrasReason }, []string{CheckCostLineSum}},
++		{"CostLineStatesNoLineCount", func(p *Proposal, _ *BoardContext) { p.Parts[0].CostLine = "0.1 hundred lines; " + arrasReason }, []string{CheckCostLineSum}},
+ 		{"ProposalCostLineMisstatesTheRunCount", func(p *Proposal, _ *BoardContext) { p.Cost.Line = "3 runs of two arras parts" }, []string{CheckCostRuns}},
+ 		{"ProposalCostLineMisstatesTheRunCountBeforeACellsSampleCount", func(p *Proposal, _ *BoardContext) {
+ 			p.Cost.Line = "5 runs; the cell rests on 2 runs"
+@@ -163,7 +175,7 @@ func TestCheck(t *testing.T) {
+ 			addParts(p, 2)
+ 			p.PartsReason = "each extra part changes a module of its own and runs beside the others"
+ 		}, nil},
+-		{"ProfileUnknown", func(p *Proposal, _ *BoardContext) { p.Parts[0].Profile = "ghost" }, []string{CheckProfileUnknown}},
++		{"ProfileUnknown", func(p *Proposal, _ *BoardContext) { p.Parts[0].Profile = "ghost" }, []string{CheckProfileNotAllowed, CheckProfileUnknown}},
+ 		{"PartTypedSketch", func(p *Proposal, _ *BoardContext) { p.Parts[0].Type = TypeSketch }, []string{CheckTypeInvalid}},
+ 		{"PartWithNoModuleLabel", func(p *Proposal, _ *BoardContext) { p.Parts[0].Labels = nil }, []string{CheckLabelsMissing}},
+ 		{"PartLabelOutsideTheBoardsVocabulary", func(p *Proposal, _ *BoardContext) { p.Parts[0].Labels = []string{"mod-a", "ghost"} }, []string{CheckLabelUnknown}},
+@@ -180,7 +192,7 @@ func TestCheck(t *testing.T) {
+ 		}, []string{CheckSlugTaken}},
+ 		{"SlugEqualToTheSketchs", func(p *Proposal, _ *BoardContext) { p.Parts[1].Slug = "sketch-x" }, []string{CheckSlugSketch}},
+ 		{"SlugFiledTwice", func(p *Proposal, _ *BoardContext) {
+-			p.Parts = append(p.Parts, Part{Slug: "part-b", Type: "feature", Labels: []string{"mod-a"}, Recipe: RecipeArras, Profile: "standard", Packages: []Package{{Path: "internal/c", Size: 1}}, CostLine: "1 changed lines"})
++			p.Parts = append(p.Parts, Part{Slug: "part-b", Type: "feature", Labels: []string{"mod-a"}, Recipe: RecipeArras, Profile: "light", Packages: []Package{{Path: "internal/c", Size: 1}}, CostLine: "1 changed lines; " + arrasReason})
+ 			p.Cost.Line = "3 runs"
+ 		}, []string{CheckSlugDuplicate}},
+ 		{"SlugTheBoardRefuses", func(p *Proposal, _ *BoardContext) { p.Parts[1].Slug = refusedSlug }, []string{CheckSlugInvalid}},
+@@ -238,6 +250,12 @@ func TestCheck_DetailNamesTheWayForward(t *testing.T) {
+ 			`recipe "tapestry" is neither arras nor darn`, "a part filed from a Sketch is filed with its decision record",
+ 			"arras is the recipe that builds from it", "set the part's recipe to arras or darn", "lym loom raddle-propose",
+ 		}},
++		{"ArrasPartGivesNoReason", CheckArrasUnreasoned, func(p *Proposal, _ *BoardContext) { p.Parts[0].CostLine = "10 changed lines" }, []string{
++			"at most four chained darn parts", `"not four darns: <why>"`, "lym loom raddle-propose",
++		}},
++		{"BoundaryProfileNamesNoBoundary", CheckProfileBoundaryUnnamed, func(p *Proposal, _ *BoardContext) { p.Parts[0].Profile = "solid" }, []string{
++			"takes the solid profile", `"crosses the <name> boundary"`, "set the part's profile to light", "lym loom raddle-propose",
++		}},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+@@ -275,7 +293,7 @@ func settleRiskOnDoneTask(p *Proposal) {
+ func addParts(p *Proposal, count int) {
+ 	for i := range count {
+ 		slug := fmt.Sprintf("part-extra-%d", i)
+-		p.Parts = append(p.Parts, Part{Slug: slug, Title: "Extra", Type: "feature", Labels: []string{"mod-a"}, Recipe: RecipeArras, Profile: "standard", Packages: []Package{{Path: "internal/" + slug, Size: 1}}, CostLine: "1 changed lines"})
++		p.Parts = append(p.Parts, Part{Slug: slug, Title: "Extra", Type: "feature", Labels: []string{"mod-a"}, Recipe: RecipeArras, Profile: "light", Packages: []Package{{Path: "internal/" + slug, Size: 1}}, CostLine: "1 changed lines; " + arrasReason})
+ 	}
+ 	p.Cost.Line = fmt.Sprintf("%d runs", len(p.Parts))
+ }
+diff --git a/internal/raddleparser/doc.go b/internal/raddleparser/doc.go
+index 61a65fa4e..0b37a9880 100644
+--- a/internal/raddleparser/doc.go
++++ b/internal/raddleparser/doc.go
+@@ -20,6 +20,9 @@
+ // The BoardContext names the paths each board entry's work changes.
+ // Check refuses a part that shares a package with an open task it has no depends_on path to.
+ // Check also refuses a part whose cost line misstates the sum of its package sizes, and a darn part past the darn cut.
++// Every part takes the BoardContext's Sketch profile;
++// an arras part may take its boundary profile instead when its cost line names the boundary its change crosses.
++// An arras part's cost line states why it cannot be cut into at most four chained darn parts.
+ // It refuses a proposal cost line that misstates the run count, one run per part,
+ // and a split past the parts bound that states no reason.
+ // RecheckBoard is the second look at the board at approval and at filing.
+diff --git a/internal/raddleparser/fixture_test.go b/internal/raddleparser/fixture_test.go
+index 115d9c54a..e3608f271 100644
+--- a/internal/raddleparser/fixture_test.go
++++ b/internal/raddleparser/fixture_test.go
+@@ -46,22 +46,25 @@ func validProposal() Proposal {
+ 		BoardChecked: []BoardCheck{{Slug: "other-open", Revised: "2026-11-01T10:00:00Z"}},
+ 		Parts: []Part{
+ 			{
+-				Slug: "part-a", Title: "Part A", Type: "feature", Labels: []string{"mod-a"}, Recipe: RecipeArras, Profile: "standard",
++				Slug: "part-a", Title: "Part A", Type: "feature", Labels: []string{"mod-a"}, Recipe: RecipeArras, Profile: "light",
+ 				Decisions: []string{"D1"}, Packages: []Package{{Path: "internal/a", Size: 10}},
+ 				OpenRisks: []string{"Risk one"}, Criteria: []string{"D1: first holds."}, PatternChanges: []string{"PATTERN-a"},
+-				CostLine: "about 10 changed lines in one package",
++				CostLine: "about 10 changed lines in one package; " + arrasReason,
+ 			},
+ 			{
+-				Slug: "part-b", Title: "Part B", Type: "feature", Labels: []string{"mod-b"}, Recipe: RecipeArras, Profile: "standard",
++				Slug: "part-b", Title: "Part B", Type: "feature", Labels: []string{"mod-b"}, Recipe: RecipeArras, Profile: "light",
+ 				Decisions: []string{"D2"}, Packages: []Package{{Path: "internal/b", Size: 10}}, DependsOn: []string{"part-a"},
+ 				OpenRisks: []string{riskOnDoneTask}, Criteria: []string{"D2: second holds."}, PatternChanges: []string{"PATTERN-b"},
+-				CostLine: "about 10 changed lines in one package",
++				CostLine: "about 10 changed lines in one package; " + arrasReason,
+ 			},
+ 		},
+ 		Cost: Cost{Line: "2 runs of two arras parts", NextBest: NextBest{Split: "one part", Line: "one tapestry part"}},
+ 	}
+ }
+ 
++// arrasReason is the reason an arras part's cost line gives for needing a plan.
++const arrasReason = "not four darns: both packages read one record shape a single plan fixes"
++
+ // riskOnDoneTask is the fixture record's Open risks bullet that names the landed task done-task.
+ const riskOnDoneTask = "Risk two waits on `done-task`."
+ 
+@@ -81,7 +84,9 @@ func validBoard() BoardContext {
+ 		},
+ 		TypeLabels:      []string{"feature", "fix", "sketch"},
+ 		LabelVocabulary: []string{"mod-a", "mod-b", "mod-z"},
+-		Profiles:        map[string][]string{RecipeArras: {"standard"}, RecipeDarn: {"quick"}},
++		Profiles:        map[string][]string{RecipeArras: {"light", "solid", "wide"}, RecipeDarn: {"light", "solid"}},
++		SketchProfile:   "light",
++		BoundaryProfile: "solid",
+ 		LivePattern:     func(id string) bool { return id == "PATTERN-live" },
+ 		ValidateSlug: func(slug string) error {
+ 			if slug == refusedSlug {
+diff --git a/internal/runprofile/doc.go b/internal/runprofile/doc.go
+index dd34f6e1d..e43983db6 100644
+--- a/internal/runprofile/doc.go
++++ b/internal/runprofile/doc.go
+@@ -11,9 +11,12 @@
+ // so a profile holding either key does not load, and an entry's `run_settings` refuse it too.
+ // The reserved top-level `defaults` entry maps a recipe name to the profile a task of that recipe takes.
+ // A task takes it when it names no profile.
++// A discussed task naming no profile takes `light` instead when `light` holds a block for its recipe:
++// its Discussion already reviewed the design.
+ // A board task names a profile in its `profile` field.
+ // Batten's Seed-Child writes the block of the recipe the task runs into the pair's local config layers.
+-// The block comes from the task's profile or else the recipe's default;
++// The block comes from the profile the task resolves to:
++// the one it names, else `light` for a discussed task, else the recipe's default;
+ // the task's own `run_settings` are layered on top.
+ // A later change of the profile never reaches a run already seeded.
+ // The exception is the Code-Review settings of a profile picked by risk level.
+diff --git a/internal/runprofile/runprofile.go b/internal/runprofile/runprofile.go
+index eca08fe7f..0b8a99fb4 100644
+--- a/internal/runprofile/runprofile.go
++++ b/internal/runprofile/runprofile.go
+@@ -48,6 +48,15 @@ func RefuseAccountSetting(module string, keys map[string]any) error {
+ // It maps a recipe name to the profile a task of that recipe takes when it names none.
+ const DefaultsEntry = "defaults"
+ 
++// LightProfile names the template's profile of an ordinary change.
++// A part filed from a Sketch takes it, and so does a discussed task that names no profile.
++// Their Discussion already reviewed the design.
++const LightProfile = "light"
++
++// SolidProfile names the template's profile of a change that needs more review.
++// A part filed from a Sketch takes it only as an arras part whose change crosses a trust or process boundary.
++const SolidProfile = "solid"
++
+ // DocsProfile names the template's darn-only profile for documentation changes and config value edits.
+ // Its writer writes no report.
+ const DocsProfile = "docs"
+@@ -200,6 +209,26 @@ func (p Profiles) Default(recipe string) (string, error) {
+ 	return "", nil
+ }
+ 
++// TaskProfile returns the profile name a task's run takes: named, when the task names one.
++// A discussed task that names none takes LightProfile when that profile holds a block for recipe.
++// Its Discussion already reviewed the design, so the extra review a heavier default buys is spent twice.
++// Any other task takes recipe's default, as Default returns it.
++func (p Profiles) TaskProfile(named, recipe string, discussed bool) (string, error) {
++	if named != "" {
++		return named, nil
++	}
++	if discussed {
++		_, held, err := p.Block(LightProfile, recipe)
++		if err != nil {
++			return "", err
++		}
++		if held {
++			return LightProfile, nil
++		}
++	}
++	return p.Default(recipe)
++}
++
+ // Load reads the hub's run profiles through the layer stack under dirs.
+ // The merged layers are decoded as they stand, never filled from the template.
+ // A profile removed from the file therefore stays removed;
+diff --git a/internal/runprofile/runprofile_test.go b/internal/runprofile/runprofile_test.go
+index 8c6e9d9de..c24aed7d8 100644
+--- a/internal/runprofile/runprofile_test.go
++++ b/internal/runprofile/runprofile_test.go
+@@ -29,6 +29,40 @@ func boardWithProfiles(t *testing.T, contents string) string {
+ 	return board
+ }
+ 
++// TestTaskProfile pins the profile a task's run takes.
++// A named profile wins, a discussed task naming none takes light when light holds the recipe's block,
++// and any other task takes the recipe's default.
++func TestTaskProfile(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	profiles, err := runprofile.Load(configengine.Dirs{Board: boardWithProfiles(t, "defaults: {arras: solid, darn: docs}\n"+
++		"light:\n  arras:\n    arras: {plan: {max_bounces: 1}}\n"+
++		"solid:\n  arras:\n    arras: {plan: {max_bounces: 2}}\n"+
++		"docs:\n  darn:\n    darn: {writer: opus}\n")})
++	if err != nil {
++		t.Fatal(err)
++	}
++
++	tests := []struct {
++		name, named, recipe string
++		discussed           bool
++		want                string
++	}{
++		{"NamedProfileWins", "solid", "arras", true, "solid"},
++		{"DiscussedTaskTakesLight", "", "arras", true, "light"},
++		{"UndiscussedTaskTakesTheDefault", "", "arras", false, "solid"},
++		{"DiscussedTaskWhoseRecipeLightLacksTakesTheDefault", "", "darn", true, "docs"},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			if got, err := profiles.TaskProfile(tt.named, tt.recipe, tt.discussed); got != tt.want || err != nil {
++				t.Errorf("TaskProfile(%q, %q, %v) = %q, %v; want %q", tt.named, tt.recipe, tt.discussed, got, err, tt.want)
++			}
++		})
++	}
++}
++
+ // TestLoad pins what Load reads: the hub file as it stands, never filled from the template;
+ // the template when no file is present;
+ // a refusal naming the entry for a wrong shape or a default that names no fitting profile.
+diff --git a/internal/runprofile/template.yaml b/internal/runprofile/template.yaml
+index b0f5b4b86..f10dda27a 100644
+--- a/internal/runprofile/template.yaml
++++ b/internal/runprofile/template.yaml
+@@ -4,7 +4,7 @@
+ # a block has the shape of a board task's run_settings: module name to that module's config keys;
+ # a tapestry block sets the plan perch's keys under the arras module, the discussion perch's keys under the motif module and the other perches' keys under loom;
+ # an arras block holds its profile's tapestry block but the motif module, since an arras run has no Discussion.
+-# A task names a profile in its board entry's profile field, or takes its recipe's entry under defaults when it names none;
++# A task names a profile in its board entry's profile field, or takes its recipe's entry under defaults when it names none, a discussed task taking light instead when light holds a block for its recipe;
+ # batten's Seed-Child writes the block of the recipe the task runs into the pair's local config, with the task's own run_settings layered on top.
+ # Each perch's hard cap is its rounds plus one, so `lym loom circling continue` can grant one more round.
+ # The Code-Review perch runs at most one round in every profile, since a second round found almost no defect.
