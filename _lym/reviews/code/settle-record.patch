@@ -1,0 +1,522 @@
+diff --git a/docs/languages.md b/docs/languages.md
+index 81431af0c..67cbe2e7a 100644
+--- a/docs/languages.md
++++ b/docs/languages.md
+@@ -193,7 +193,7 @@ bar the scope kinds' packages, the test kits and lym's own Go tooling that runs
+ | build cache | `none` keeps no cache; `go` trims the go command's build cache | `trims` in `internal/buildcache/buildcache.go` |
+ | farm toolchain | `go-env` reads the toolchain `go env` names and keeps its build cache on the farm; `dotnet-sdk` reads the SDK `dotnet --version` names, sends that one SDK of the distribution and sets `DOTNET_ROOT` from the program a run uses; `uv-python` reads the uv-managed CPython install the interpreter `uv python find` prints resolves into, and sends it with this machine's `uv` in its `bin`; `node-dist` reads the official Node.js tarball two levels above the resolved `node`, keeps a system node, a version manager's shim or another layout local, and sends `node` and npm's package alone, with `npm` and `npx` written as scripts that run npm's own files with that `node`; `rustup` reads the rustup toolchain directory `rustc --print sysroot` names, keeps a system rustc local, and sends it without its documentation and standard library source, with this machine's `cargo-nextest` in its `bin` | `hubToolchains` in `internal/farmlisten/language.go`; `serverToolchains` in `internal/farmserve/language.go` |
+ | plan | `none` runs no check of its own and seeds a `--card` scope through the hub row's plan kind, or, on a hub whose kind is `none` too, from the files a card names by path or by a glyph whose unit is a source file of the hub's row; `go` runs the checks that read Go source or the Go toolchain, the method signature check among them; `csharp` rebinds a re-signed C# member to its minted glyph, and a re-sign draws a batch boundary; `python` runs no check of its own and seeds a `--card` scope from the Python files and modules a card names | `planKinds` in `internal/planparser/plankind.go` |
+-| formatter | `none` ships no formatter; `go-format` rewrites a Go file to its go/format form in-process; `ruff-format` runs `ruff format` from the worktree's `.venv`; `node-package` runs prettier, else `biome format`, whichever the worktree's `package.json` declares, from its `node_modules`, and nothing when it declares neither; `dotnet-whitespace` runs `dotnet format whitespace` in folder mode; `rustfmt` runs `rustfmt` from PATH once per crate edition, taking each file's edition from its nearest `Cargo.toml` | `formatters` in `internal/sourceformat/format.go` |
++| formatter | `none` ships no formatter; `go-format` rewrites a Go file to its go/format form in-process; `ruff-format` runs `ruff format` from the `.venv` beside the nearest `pyproject.toml` above each file that has ruff in it, else from the worktree root's, and from PATH for a project when no `pyproject.toml` above the file has a `.venv` beside it; `node-package` runs prettier, else `biome format`, whichever the worktree's `package.json` declares, from its `node_modules`, and nothing when it declares neither; `dotnet-whitespace` runs `dotnet format whitespace` in folder mode; `rustfmt` runs `rustfmt` from PATH once per crate edition, taking each file's edition from its nearest `Cargo.toml` | `formatters` in `internal/sourceformat/format.go` |
+ | farm dependencies | `none` names none; `go-sum` sends the module versions of the go.sum into the farm's module cache; `nuget-lock` sends the NuGet packages of the lock and assets files into the farm's global packages folder; `uv-lock` sends the wheels that fit the farm of the registry packages an install from the worktree's `uv.lock` reaches, fetched from the lock's URLs, into the farm's flat wheel directory; `npm-lock` sends the registry tarballs of the worktree's `package-lock.json` that an install on the farm takes, fetched from the lock's URLs and checked against its SHA-512, into an npm cache's content directory by digest, and gives each run its own npm cache linked to it; `cargo-lock` sends the crates.io crates of the worktree's `Cargo.lock`, fetched from crates.io, checked against the lock's SHA-256 and unpacked, into a cargo directory source, and gives each run a cargo home whose config replaces crates.io with links to the crates of the run's `Cargo.lock` that the farm holds whole | `dependencyLayouts` in `internal/farmwire/dependency.go`; `hubDependencyKinds` in `internal/farmlisten/language.go`; `serverDependencyKinds` in `internal/farmserve/language.go` |
+ | counter | a hub's tier names the kind, not a row; `go-json` reads `go test -json` events; `vstest` reads VSTest's console summaries, or its TRX files with `results: trx`; `pytest` and `vitest` read the JUnit XML file their tier asks for with `results: junit`; `nextest` reads the JUnit XML file cargo-nextest writes with `results: junit`, under a profile the gate declares in a tool config file, which a farm run's request carries for the farm to write | `counterKinds` in `internal/gatecli/counterkinds.go` |
+ 
+diff --git a/internal/langtable/langtable.go b/internal/langtable/langtable.go
+index 72a2fb8b9..9f80fe979 100644
+--- a/internal/langtable/langtable.go
++++ b/internal/langtable/langtable.go
+@@ -182,7 +182,7 @@ const (
+ 	FormatterNone FormatterKind = iota
+ 	// FormatterGoFormat rewrites a Go source file in-process to its go/format form.
+ 	FormatterGoFormat
+-	// FormatterRuffFormat rewrites Python source files with `ruff format` from the worktree's own environment.
++	// FormatterRuffFormat rewrites Python source files with `ruff format` from the environment of each file's project.
+ 	FormatterRuffFormat
+ 	// FormatterNodePackage rewrites source files with the formatter the worktree's package manifest declares:
+ 	// prettier, else Biome's formatter, else none.
+diff --git a/internal/sourceformat/doc.go b/internal/sourceformat/doc.go
+index 54f75eb50..ac0613f5c 100644
+--- a/internal/sourceformat/doc.go
++++ b/internal/sourceformat/doc.go
+@@ -8,17 +8,21 @@
+ // a formatter keeps the code's behaviour, while a lint fix such as import sorting can change it.
+ //
+ //   - `go-format` rewrites a Go file in-process to its go/format form, with no `gofmt` binary.
+-//   - `ruff-format` runs `ruff format` from the worktree's `.venv`.
++//   - `ruff-format` runs `ruff format` once per virtual environment:
++//     each file takes the ruff in the `.venv` beside the nearest `pyproject.toml` above it that has one,
++//     else the one in the worktree root's `.venv`.
++//     A project takes the ruff on PATH when no `pyproject.toml` above the file has a `.venv` beside it.
+ //   - `node-package` runs the formatter the worktree's package manifest declares:
+ //     prettier, else Biome's formatter, from the worktree's `node_modules`; a manifest that declares neither formats nothing.
+ //   - `dotnet-whitespace` runs `dotnet format whitespace` in folder mode, which changes only whitespace.
+ //   - `rustfmt` runs `rustfmt` once per crate edition:
+ //     each file takes the edition its nearest `Cargo.toml` names, when it names one.
+ //
+-// A program comes from the worktree's own environment or, for `dotnet` and `rustfmt`, from PATH; nothing is downloaded.
++// A program comes from the worktree's own environments or from PATH, as its kind says; nothing is downloaded.
++// `dotnet` and `rustfmt` always come from PATH.
+ // The repository's own formatter config decides the style.
+ // A file of any language under a `testdata` directory is a fixture a test reads, so it is never rewritten.
+-// A missing program skips its language, and the outcome names the skip.
++// A missing program skips the files it would format, and the outcome names the skip.
+ // A program that fails leaves its files as it left them and adds a note; formatting never fails its caller.
+ // Each program runs from the worktree root inside the tenter the caller names, bounded by a timeout.
+ //
+diff --git a/internal/sourceformat/format.go b/internal/sourceformat/format.go
+index a3caf3dbc..c898d65fc 100644
+--- a/internal/sourceformat/format.go
++++ b/internal/sourceformat/format.go
+@@ -34,32 +34,51 @@ const toolOutputTailBytes = 2048
+ type formatter struct {
+ 	// source formats one file's bytes in-process.
+ 	source func(source []byte) ([]byte, error)
+-	// tool answers the program, from the worktree at root, that rewrites files in place,
+-	// and the arguments that come before the files.
+-	// An empty program formats nothing, and a non-empty reason then names why the language was skipped.
+-	tool func(root string) (program string, args []string, reason string)
+-	// runs splits files into the runs of tool's program, each with the arguments it adds ahead of its files;
+-	// nil runs the program once over all of them.
+-	runs func(root string, files []string) []toolRun
++	// runs splits files, slash paths under root, into the program runs that rewrite them in place.
++	// Each skip names why some of the files are in no run; with neither a run nor a skip, nothing is formatted or noted.
++	runs func(root string, files []string) (runs []toolRun, skips []toolSkip)
+ }
+ 
+ // formatters maps each formatter kind to the code that formats a source file of it.
+ var formatters = map[langtable.FormatterKind]formatter{
+ 	langtable.FormatterNone:             {},
+ 	langtable.FormatterGoFormat:         {source: format.Source},
+-	langtable.FormatterRuffFormat:       {tool: ruffTool},
+-	langtable.FormatterNodePackage:      {tool: nodePackageTool},
+-	langtable.FormatterDotnetWhitespace: {tool: dotnetWhitespaceTool},
+-	langtable.FormatterRustfmt:          {tool: rustfmtTool, runs: rustfmtEditionRuns},
++	langtable.FormatterRuffFormat:       {runs: ruffRuns},
++	langtable.FormatterNodePackage:      {runs: singleRun(nodePackageTool)},
++	langtable.FormatterDotnetWhitespace: {runs: singleRun(dotnetWhitespaceTool)},
++	langtable.FormatterRustfmt:          {runs: rustfmtRuns},
+ }
+ 
+ // toolRun is one run of a formatting program.
+ type toolRun struct {
+-	// args come after the program's own arguments and before the files.
++	program string
++	// args come before the files.
+ 	args  []string
+ 	files []string
+ }
+ 
++// toolSkip is why a number of files are left unformatted.
++type toolSkip struct {
++	reason string
++	files  int
++}
++
++// singleRun returns the runs function of a kind that formats every file of the worktree at root with one program.
++// tool answers that program and the arguments that come before the files.
++// An empty program formats nothing, and a non-empty reason then names why.
++func singleRun(tool func(root string) (program string, args []string, reason string)) func(string, []string) ([]toolRun, []toolSkip) {
++	return func(root string, files []string) ([]toolRun, []toolSkip) {
++		program, args, reason := tool(root)
++		switch {
++		case program != "":
++			return []toolRun{{program: program, args: args, files: files}}, nil
++		case reason != "":
++			return nil, []toolSkip{{reason: reason, files: len(files)}}
++		}
++		return nil, nil
++	}
++}
++
+ // underTestdata reports whether the slash path file has a `testdata` element.
+ // A file there is a fixture whose bytes a test reads, so rewriting it can change what the test does.
+ func underTestdata(file string) bool {
+@@ -83,7 +102,7 @@ type Request struct {
+ type Outcome struct {
+ 	// Rewritten are the files of the request whose bytes changed, in request order.
+ 	Rewritten []string
+-	// Notes are one line per language or file whose formatting was skipped or failed, naming why.
++	// Notes are one line per file, group of files or program run whose formatting was skipped or failed, naming why.
+ 	// A note quotes no parser error or program output, since both can carry a file's text to whoever reads the note;
+ 	// the log holds them.
+ 	Notes []string
+@@ -101,7 +120,8 @@ type languageFiles struct {
+ // A file whose extension no row holds, or whose row ships no formatter, is left alone.
+ // So is a file of any language under a `testdata` directory.
+ // A file an in-process formatter cannot parse is left alone with a note.
+-// A language whose program is missing or fails gets a note; a failed program's rewrites so far stand.
++// Files whose program is missing get one note per reason, and a program run that fails gets one;
++// a failed program's rewrites so far stand.
+ // Format returns no error: formatting never fails its caller.
+ func Format(ctx context.Context, request Request) Outcome {
+ 	before := map[string][]byte{}
+@@ -184,24 +204,22 @@ func formatInProcess(root string, files []string, before map[string][]byte, form
+ 	return notes
+ }
+ 
+-// runTool runs the program code answers over group's files from request's root, inside request's tenter.
++// runTool makes the program runs code answers for group's files from request's root, inside request's tenter.
+ // It returns the notes that name a skip or a failure, none when every run was clean or no program was declared.
+ func runTool(ctx context.Context, request Request, group *languageFiles, code formatter) []string {
+-	program, args, reason := code.tool(request.Root)
+-	if program == "" {
+-		if reason == "" {
+-			return nil
++	language := group.row.Name
++	runs, skips := code.runs(request.Root, group.files)
++	var notes []string
++	for _, skip := range skips {
++		unformatted := fmt.Sprintf("no %s file was formatted", language)
++		if skip.files < len(group.files) {
++			unformatted = fmt.Sprintf("%d of %d %s files were not formatted", skip.files, len(group.files), language)
+ 		}
+-		return []string{fmt.Sprintf("%s: %s, so no %s file was formatted", group.row.Name, reason, group.row.Name)}
++		notes = append(notes, fmt.Sprintf("%s: %s, so %s", language, skip.reason, unformatted))
+ 	}
+-	runs := []toolRun{{files: group.files}}
+-	if code.runs != nil {
+-		runs = code.runs(request.Root, group.files)
+-	}
+-	var notes []string
+ 	for _, run := range runs {
+-		words := slices.Concat([]string{program}, args, run.args, run.files)
+-		if note := runProgram(ctx, request, group.row.Name, words, len(run.files)); note != "" {
++		words := slices.Concat([]string{run.program}, run.args, run.files)
++		if note := runProgram(ctx, request, language, words, len(run.files)); note != "" {
+ 			notes = append(notes, note)
+ 		}
+ 	}
+@@ -245,25 +263,6 @@ func outputTail(output []byte) string {
+ 	return strings.TrimSpace(string(output))
+ }
+ 
+-// The paths of ruff in a worktree's virtual environment, relative to the worktree root, per venv layout.
+-var (
+-	ruffPosixProgram   = filepath.Join(".venv", "bin", "ruff")
+-	ruffWindowsProgram = filepath.Join(".venv", "Scripts", "ruff.exe")
+-)
+-
+-// ruffTool answers `ruff format` from the worktree's `.venv`.
+-func ruffTool(root string) (string, []string, string) {
+-	relative := ruffPosixProgram
+-	if runtime.GOOS == "windows" {
+-		relative = ruffWindowsProgram
+-	}
+-	program := filepath.Join(root, relative)
+-	if !isFile(program) {
+-		return "", nil, filepath.ToSlash(relative) + " is absent"
+-	}
+-	return program, []string{"format"}, ""
+-}
+-
+ // dotnetProgram is the name of the .NET SDK's program.
+ const dotnetProgram = "dotnet"
+ 
+@@ -281,3 +280,9 @@ func isFile(path string) bool {
+ 	info, err := os.Stat(path)
+ 	return err == nil && !info.IsDir()
+ }
++
++// isDirectory reports whether path names a directory, following a symlink.
++func isDirectory(path string) bool {
++	info, err := os.Stat(path)
++	return err == nil && info.IsDir()
++}
+diff --git a/internal/sourceformat/ruff.go b/internal/sourceformat/ruff.go
+new file mode 100644
+index 000000000..064dca022
+--- /dev/null
++++ b/internal/sourceformat/ruff.go
+@@ -0,0 +1,93 @@
++// ruff.go implements the ruff-format formatter kind: `ruff format` from the virtual environment of each file's project.
++// It runs the program once per environment, or from PATH for a project whose environment is not made yet.
++
++package sourceformat
++
++import (
++	"os/exec"
++	"path"
++	"path/filepath"
++	"runtime"
++	"slices"
++)
++
++// ruffProgram is the name of ruff's program.
++const ruffProgram = "ruff"
++
++// pythonManifestName is the base name of the manifest that marks a directory as a Python project.
++const pythonManifestName = "pyproject.toml"
++
++// venvName is the base name of a project's virtual environment directory.
++const venvName = ".venv"
++
++// The slash paths of ruff relative to the directory that holds its virtual environment, per venv layout.
++const (
++	ruffPosixProgram   = venvName + "/bin/" + ruffProgram
++	ruffWindowsProgram = venvName + "/Scripts/" + ruffProgram + ".exe"
++)
++
++// ruffRuns groups the slash paths files under root by the ruff that formats them, one run per program.
++// A file no ruff formats is counted in the skip that names why.
++func ruffRuns(root string, files []string) (runs []toolRun, skips []toolSkip) {
++	for _, file := range files {
++		program, reason := ruffOf(root, file)
++		if program == "" {
++			at := slices.IndexFunc(skips, func(skip toolSkip) bool { return skip.reason == reason })
++			if at < 0 {
++				skips = append(skips, toolSkip{reason: reason})
++				at = len(skips) - 1
++			}
++			skips[at].files++
++			continue
++		}
++		at := slices.IndexFunc(runs, func(run toolRun) bool { return run.program == program })
++		if at < 0 {
++			runs = append(runs, toolRun{program: program, args: []string{"format"}})
++			at = len(runs) - 1
++		}
++		runs[at].files = append(runs[at].files, file)
++	}
++	return runs, skips
++}
++
++// ruffOf returns the ruff that formats the slash path file under root, or the reason there is none.
++// It takes the first ruff in a `.venv` beside a project manifest above the file, the nearest first, then in root's.
++// A manifest with no ruff beside it does not end the search, since a uv workspace's members share its root's `.venv`.
++// The ruff on PATH stands in only for a file in a project when no manifest above it has a `.venv` beside it.
++// A fresh worktree is such a case.
++// A `.venv` without ruff beside such a manifest, or a file outside any project, gets no stand-in.
++// Nobody chose ruff for such a file.
++func ruffOf(root, file string) (program, reason string) {
++	relative := ruffPosixProgram
++	if runtime.GOOS == "windows" {
++		relative = ruffWindowsProgram
++	}
++	project := "."
++	inProject, hasVenv := false, false
++	for dir := path.Dir(file); ; dir = path.Dir(dir) {
++		full := filepath.Join(root, filepath.FromSlash(dir))
++		isProject := isFile(filepath.Join(full, pythonManifestName))
++		if isProject && !inProject {
++			project, inProject = dir, true
++		}
++		if isProject || dir == "." {
++			candidate := filepath.Join(full, filepath.FromSlash(relative))
++			if isFile(candidate) {
++				return candidate, ""
++			}
++			hasVenv = hasVenv || isProject && isDirectory(filepath.Join(full, venvName))
++		}
++		if dir == "." {
++			break
++		}
++	}
++	reason = path.Join(project, relative) + " is absent"
++	if !inProject || hasVenv {
++		return "", reason
++	}
++	program, err := exec.LookPath(ruffProgram)
++	if err != nil {
++		return "", reason + " and no " + ruffProgram + " program is on PATH"
++	}
++	return program, ""
++}
+diff --git a/internal/sourceformat/ruff_test.go b/internal/sourceformat/ruff_test.go
+new file mode 100644
+index 000000000..b505602b5
+--- /dev/null
++++ b/internal/sourceformat/ruff_test.go
+@@ -0,0 +1,115 @@
++// ruff_test.go covers which ruff the ruff-format formatter kind picks for each file, and the skips it names.
++
++package sourceformat
++
++import (
++	"os"
++	"path/filepath"
++	"reflect"
++	"runtime"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// TestRuffRuns is not parallel, since each case sets PATH.
++func TestRuffRuns(t *testing.T) {
++	tiergate.Require(t, 0)
++	venvRuff, pathRuff := ".venv/bin/ruff", "ruff"
++	if runtime.GOOS == "windows" {
++		venvRuff, pathRuff = ".venv/Scripts/ruff.exe", "ruff.exe"
++	}
++	// run is one expected run; its program is a slash path under the worktree, or empty for the ruff on PATH.
++	type run struct {
++		program string
++		files   []string
++	}
++	tests := []struct {
++		name string
++		// present are the files the worktree holds beside the formatted ones.
++		present   []string
++		onPath    bool
++		files     []string
++		wantRuns  []run
++		wantSkips []toolSkip
++	}{
++		{
++			name:    "EachFile_TakesTheRuffOfItsNearestProject",
++			present: []string{venvRuff, "a/pyproject.toml", "a/" + venvRuff, "b/pyproject.toml", "b/" + venvRuff},
++			onPath:  true,
++			files:   []string{"a/src/x.py", "top.py", "b/y.py", "a/z.py"},
++			wantRuns: []run{
++				{"a/" + venvRuff, []string{"a/src/x.py", "a/z.py"}},
++				{venvRuff, []string{"top.py"}},
++				{"b/" + venvRuff, []string{"b/y.py"}},
++			},
++		},
++		{
++			name:     "AWorkspaceMember_TakesTheRuffOfTheProjectAboveIt",
++			present:  []string{"ws/pyproject.toml", "ws/" + venvRuff, "ws/member/pyproject.toml"},
++			onPath:   true,
++			files:    []string{"ws/member/x.py"},
++			wantRuns: []run{{"ws/" + venvRuff, []string{"ws/member/x.py"}}},
++		},
++		{
++			name:     "AProjectWithNoVenv_BesideARootVenvWithoutAProject_TakesTheRuffOnPath",
++			present:  []string{"a/pyproject.toml", ".venv/pyvenv.cfg"},
++			onPath:   true,
++			files:    []string{"a/x.py"},
++			wantRuns: []run{{"", []string{"a/x.py"}}},
++		},
++		{
++			name:      "AProjectWithNoVenv_AndNoRuffOnPath_IsSkipped",
++			present:   []string{"a/pyproject.toml"},
++			files:     []string{"a/x.py", "a/y.py"},
++			wantSkips: []toolSkip{{reason: "a/" + venvRuff + " is absent and no ruff program is on PATH", files: 2}},
++		},
++		{
++			name:    "AVenvWithoutRuff_AndAFileOutsideAnyProject_LeaveTheRuffOnPathUnused",
++			present: []string{"a/pyproject.toml", "a/.venv/pyvenv.cfg"},
++			onPath:  true,
++			files:   []string{"a/x.py", "top.py"},
++			wantSkips: []toolSkip{
++				{reason: "a/" + venvRuff + " is absent", files: 1},
++				{reason: venvRuff + " is absent", files: 1},
++			},
++		},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			root, pathDir := t.TempDir(), t.TempDir()
++			write := func(full string) {
++				if err := os.MkdirAll(filepath.Dir(full), 0o755); err != nil {
++					t.Fatalf("MkdirAll: %v", err)
++				}
++				if err := os.WriteFile(full, nil, 0o755); err != nil {
++					t.Fatalf("WriteFile: %v", err)
++				}
++			}
++			for _, name := range tt.present {
++				write(filepath.Join(root, filepath.FromSlash(name)))
++			}
++			if tt.onPath {
++				write(filepath.Join(pathDir, pathRuff))
++			}
++			t.Setenv("PATH", pathDir)
++			var wantRuns []toolRun
++			for _, want := range tt.wantRuns {
++				program := filepath.Join(pathDir, pathRuff)
++				if want.program != "" {
++					program = filepath.Join(root, filepath.FromSlash(want.program))
++				}
++				wantRuns = append(wantRuns, toolRun{program: program, args: []string{"format"}, files: want.files})
++			}
++
++			runs, skips := ruffRuns(root, tt.files)
++
++			if !reflect.DeepEqual(runs, wantRuns) {
++				t.Errorf("ruffRuns(%q) runs = %v; want %v", tt.files, runs, wantRuns)
++			}
++			if !reflect.DeepEqual(skips, tt.wantSkips) {
++				t.Errorf("ruffRuns(%q) skips = %v; want %v", tt.files, skips, tt.wantSkips)
++			}
++		})
++	}
++}
+diff --git a/internal/sourceformat/rustfmt.go b/internal/sourceformat/rustfmt.go
+index d626c5f98..d6a79c3c9 100644
+--- a/internal/sourceformat/rustfmt.go
++++ b/internal/sourceformat/rustfmt.go
+@@ -31,16 +31,21 @@ type cargoManifest struct {
+ 	} `toml:"workspace"`
+ }
+ 
+-// rustfmtTool answers `rustfmt` from PATH.
+-func rustfmtTool(string) (string, []string, string) {
++// rustfmtRuns splits the slash paths files under root into one run of the `rustfmt` on PATH per crate edition.
++func rustfmtRuns(root string, files []string) ([]toolRun, []toolSkip) {
+ 	program, err := exec.LookPath(rustfmtProgram)
+ 	if err != nil {
+-		return "", nil, "no " + rustfmtProgram + " program is on PATH"
++		return nil, []toolSkip{{reason: "no " + rustfmtProgram + " program is on PATH", files: len(files)}}
+ 	}
+-	return program, nil, ""
++	runs := rustfmtEditionRuns(root, files)
++	for i := range runs {
++		runs[i].program = program
++	}
++	return runs, nil
+ }
+ 
+ // rustfmtEditionRuns groups the slash paths files under root by their crate's edition, one run per edition.
++// It leaves each run's program unset.
+ // Run on files alone, rustfmt parses them as the 2015 edition unless a rustfmt.toml names another,
+ // so each run passes its edition; files whose manifest names none leave the choice to rustfmt and its config.
+ func rustfmtEditionRuns(root string, files []string) []toolRun {
+diff --git a/internal/sourceformat/step.go b/internal/sourceformat/step.go
+index b3fb85c88..569250cd7 100644
+--- a/internal/sourceformat/step.go
++++ b/internal/sourceformat/step.go
+@@ -39,7 +39,7 @@ type Report struct {
+ 	Commit string
+ 	// Rewritten are the files the commit holds.
+ 	Rewritten []string
+-	// Notes name each language or file whose formatting was skipped or failed,
++	// Notes name each file, group of files or program run whose formatting was skipped or failed,
+ 	// and each source file a program changed without being asked that was not put back.
+ 	Notes []string
+ }
+diff --git a/internal/sourceformat/step_integration_test.go b/internal/sourceformat/step_integration_test.go
+index a6b49a1d0..b60db13c2 100644
+--- a/internal/sourceformat/step_integration_test.go
++++ b/internal/sourceformat/step_integration_test.go
+@@ -137,6 +137,40 @@ func TestStepRun(t *testing.T) {
+ 		}
+ 	})
+ 
++	// The stand-in formatter is a shell script, so the subtest is not generated on Windows.
++	if runtime.GOOS != "windows" {
++		t.Run("AProjectInASubfolder_IsFormattedByItsOwnRuff", func(t *testing.T) {
++			t.Parallel()
++			root, base, step := newBranch(t)
++			gitkit.CommitFile(t, root, "top.py", "x=1\n", "add top")
++			gitkit.CommitFile(t, root, "app/pyproject.toml", "[project]\nname = \"app\"\n", "add the project")
++			gitkit.CommitFile(t, root, "app/src/a.py", "x=1\n", "add a")
++			program := filepath.Join(root, "app", ".venv", "bin", "ruff")
++			if err := os.MkdirAll(filepath.Dir(program), 0o755); err != nil {
++				t.Fatalf("MkdirAll: %v", err)
++			}
++			// The stand-in rewrites the files it is given after its `format` argument.
++			if err := os.WriteFile(program, []byte("#!/bin/sh\nshift\nfor file in \"$@\"; do echo 'x = 1' > \"$file\"; done\n"), 0o755); err != nil {
++				t.Fatalf("WriteFile: %v", err)
++			}
++			if err := os.WriteFile(filepath.Join(root, ".git", "info", "exclude"), []byte(".venv/\n"), 0o644); err != nil {
++				t.Fatalf("WriteFile: %v", err)
++			}
++
++			report, err := step.Run(context.Background(), base)
++
++			if err != nil || !slices.Equal(report.Rewritten, []string{"app/src/a.py"}) {
++				t.Errorf("Run() = rewritten %v, error %v; want [app/src/a.py] and no error", report.Rewritten, err)
++			}
++			if want := []string{"python: .venv/bin/ruff is absent, so 1 of 2 python files were not formatted"}; !slices.Equal(report.Notes, want) {
++				t.Errorf("Run().Notes = %q; want %q", report.Notes, want)
++			}
++			if got := read(t, root, "app/src/a.py"); got != "x = 1\n" {
++				t.Errorf("app/src/a.py = %q; want %q", got, "x = 1\n")
++			}
++		})
++	}
++
+ 	for _, tt := range []struct {
+ 		name string
+ 		// script writes files from the worktree root.
