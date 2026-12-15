@@ -2,8 +2,6 @@
 
 `farm-git-off-tenter-freeze` · Task · bug, farm, gate, git · starting · Worktree-Create
 
-Depends on: [`dev-lym-static-farm`](design-dev-lym-static-farm.md)
-
 ## Seen
 
 hub-view-actions' Finalize gate failed `TestFarmWorktreeFlowsOnOneLiveFarm/MatchesLocalAndSeesTheWorktree` (`internal/gatecli`) three times on neve, 19:26Z to 19:31Z on 2026-12-14, then passed on the unchanged branch at 19:33Z; on septim it passed.

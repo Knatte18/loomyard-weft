@@ -132,30 +132,6 @@
       "triage_skip": "triage agent 2026-12-13: not for now and needs the operator; it waits on area-trial-lyt, and it edits the hub _tenter/ policy, not the repository, which the operator approves with lym tenter approve."
     },
     {
-      "id": 2804,
-      "handle": "T1",
-      "slug": "tenting-na-without-landlock",
-      "title": "Run untented with tenting n/a on a machine without Landlock, and switch tenting in Reed",
-      "kind": "task",
-      "labels": [
-        "feature",
-        "shuttle",
-        "reed"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## What was seen\n\nOn a machine whose kernel lacks Landlock ABI 9 (Linux older than 7.1), such as OSL46,\na tented start goes on with tenter's `not enforced` line, and the file grants are not enforced.\nThe session looks tented but is not.\nThe code-store write probes and the prime refusal of 38da69d6a already step aside there,\nbut the older check on lym's per-user state directory can still refuse such a start.\n\n## What lym does instead (operator, 2026-12-13)\n\nlym runs on such a machine as it does anywhere else, with no refusal, warning or extra step.\nTenting has three states, shown where the operator sees a session's state, such as Reed's status bar:\n\n- `on`: tenting is set and the kernel enforces it.\n- `off`: tenting is not set.\n- `n/a`: the kernel cannot enforce it; sessions start untented, whatever `shuttle.tenting` says.\n\nlym probes Landlock once per start and never starts tenter where it would not enforce.\nNo guard refuses a start for a missing Landlock: `tentGuards` and the prime refusal apply only in state `on`.\n\n`lym machine setup` (16d7b7e7e) also judges the kernel: for a live hub with `shuttle.tenting` on,\nit reads the Landlock check as refused and exits non-zero where the kernel fails it.\nThat report takes the state `n/a` into account too.\n\n## Reed switch (operator, 2026-12-14)\n\nOn a machine where tenting can be `on`, Reed has a switch between `on` and `off`.\nIt writes `shuttle.tenting` in the hub's default layer, the one layer `configengine` takes the key in\n(`internal/configengine/layers.go`), so the switch is hub-wide.\nOn a machine in state `n/a` the switch shows `n/a` and does nothing.\nThe hub view's tenting switch writes the same layer and gains the `n/a` state with this work.\n",
-      "status": "done",
-      "created": "2026-12-13T20:02:09Z",
-      "revised": "2026-12-14T17:22:01Z",
-      "released": "2026-12-14T17:22:03Z",
-      "profile": "solid",
-      "project": "closed-area"
-    },
-    {
       "id": 2808,
       "handle": "F4",
       "slug": "lym-peer-mesh",
@@ -185,9 +161,7 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "tenting-na-without-landlock"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "Close Bolt's common dir objects, refs and logs grants, the gap the code store's read-only grants leave",
       "body": "## The gap\n\nThe shipped agent policy, `internal/tenting/agentpolicy/grants.yaml`, no longer grants a tented session any write on the code store's `objects`, `refs` or `logs`:\nthe session's code-store git goes through lym's git shim and the strand broker, and the host runs it on the session's own branch.\n\nThe records store keeps its write grants.\nThe policy still grants `[read, write]` on Bolt's common dir's `objects`, `refs` and `logs`\n(the `bolt-git-objects`, `bolt-git-refs` and `bolt-git-logs` grants, under the `bolt_git_common_dir` placeholder).\nSo a tented session can still move, delete or forge any branch of the records store, Bolt's own included,\nand make an existing object id read as content it chose, which git outside every tent then reads.\n\n## Why it is a design of its own\n\nlym's own verbs write the records store from inside a tent every day: `lym board`, `lym loom decision add` and the records commits of a run.\nClosing these grants therefore means routing those verbs' records and board git writes through the broker to the host,\nas the code store's writes now go, rather than a change to the policy alone.\n\n## Change\n\nRoute a tented session's records and board git writes through the broker, run on the host,\nthen drop the `bolt-git-objects`, `bolt-git-refs` and `bolt-git-logs` grants from the shipped agent policy and tenter's matching test data,\nand add those three directories to the paths the tent check probes for writing.\n",
@@ -229,29 +203,6 @@
       "record_body_sha256": "9f6ae4263a8e6ec9f49e6600215a898ff3f1313d227bd8fe18f2b2e4057cbf63"
     },
     {
-      "id": 2850,
-      "handle": "T5",
-      "slug": "dev-lym-static-farm",
-      "title": "Build the dev lym statically outside macOS",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "deploy",
-        "farm"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "A dev hub sends its dynamically linked dev lym to the farm, which may lack its C library",
-      "body": "Since the farm runs `lym farm serve`, a dev hub sends the farm its dev lym, which tools/deploy builds dynamically linked, while lymfarm was always static (CGO_ENABLED=0).\nA farm machine whose C library differs from the dev machine's can then refuse the server.\n\nIdea: in `lymProgram` (tools/deploy/main.go) set `staticBuildTags` and `staticLinkFlags` for the dev lym too whenever `runtime.GOOS != \"darwin\"`, and update the `DevLym` row of `TestBuildCommand_ProductionLymLinksStatically` and its doc comment.\nMeasure a static dev build's time against today's.\n\nSeen as finding F2 of lym-farm-serve's Code-Bouncer round 1, whose round passed before the parent's ruling reached it.",
-      "status": "done",
-      "created": "2026-12-14T16:31:07Z",
-      "revised": "2026-12-14T16:31:31Z",
-      "released": "2026-12-14T16:31:33Z",
-      "profile": "light"
-    },
-    {
       "id": 2851,
       "handle": "T6",
       "slug": "viewcli-halt-seed-config-set",
@@ -288,9 +239,7 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "dev-lym-static-farm"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "Since lym serves the farm, its git runs through lym tenter freeze when a tenter start is registered, and the stray-file check skips silently",
       "body": "## Seen\n\nhub-view-actions' Finalize gate failed `TestFarmWorktreeFlowsOnOneLiveFarm/MatchesLocalAndSeesTheWorktree` (`internal/gatecli`) three times on neve, 19:26Z to 19:31Z on 2026-12-14, then passed on the unchanged branch at 19:33Z; on septim it passed.\nThe fixer's suspected cause, not confirmed:\nsince ea21839df the farm server is lym itself, so `internal/gitexec` (`freeze.go`) runs its git through `lym tenter freeze` whenever a tenter start is registered under `$XDG_RUNTIME_DIR/tenter`.\nInside the farm server's namespaces that seems to fail, and `gaterun.UntrackedFiles` (`internal/gaterun/strayfiles.go`) then logs at Info only and skips the stray-file check.\n\n## Idea\n\nConfirm the cause first.\nThen keep a farm server's git off the freeze verb, and make a failed untracked-files listing in a gate run fail or warn visibly rather than skip at Info.\n",
@@ -449,21 +398,26 @@
     },
     {
       "id": 2864,
-      "handle": "F1",
+      "handle": "T12",
       "slug": "farm-pair-per-machine",
       "title": "Farm pairing per machine, not per hub",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "feature",
         "farm"
       ],
       "issues": [],
-      "depends_on": [],
+      "recipe": "darn",
+      "depends_on": [
+        "hub-view-panel-fixes"
+      ],
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\nThe operator (2026-12-15): pairing a farm should hold per machine, not for each hub.\nThe ssh key a hub offers the farm is its machine's, the same for every hub, yet `lym gate farm pair` records a key and packages per hub path (`Keys[hubPath]`, `Packages[hubPath]` in `internal/gatecli/farmmachine.go`),\nso a hub on a paired machine counts as unpaired until it runs the pair command itself.\n\n## Idea\n\nPair once per machine; every hub on it uses the pairing.\nA hub only adds the packages its gate needs, on its first gate or through a verb of its own, and the setup script carries the union.",
       "created": "2026-12-15T07:15:44Z",
-      "revised": "2026-12-15T07:15:44Z"
+      "revised": "2026-12-15T07:16:49Z",
+      "released": "2026-12-15T07:16:51Z",
+      "profile": "light"
     }
   ],
   "prime_owner": "neve",

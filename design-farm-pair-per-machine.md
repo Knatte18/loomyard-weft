@@ -1,6 +1,8 @@
 # Farm pairing per machine, not per hub
 
-`farm-pair-per-machine` · Note · feature, farm
+`farm-pair-per-machine` · Task · feature, farm
+
+Depends on: [`hub-view-panel-fixes`](design-hub-view-panel-fixes.md)
 
 ## Seen
 

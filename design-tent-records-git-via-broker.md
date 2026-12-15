@@ -2,8 +2,6 @@
 
 `tent-records-git-via-broker` · Task · feature · running · Darn-Write
 
-Depends on: [`tenting-na-without-landlock`](design-tenting-na-without-landlock.md)
-
 ## The gap
 
 The shipped agent policy, `internal/tenting/agentpolicy/grants.yaml`, no longer grants a tented session any write on the code store's `objects`, `refs` or `logs`:
