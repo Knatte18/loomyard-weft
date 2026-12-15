@@ -1,6 +1,6 @@
 # Run untented with tenting n/a on a machine without Landlock, and switch tenting in Reed
 
-`tenting-na-without-landlock` · Task · feature, shuttle, reed · halted · Code-Bouncer
+`tenting-na-without-landlock` · Task · feature, shuttle, reed · running · Describe
 
 ## What was seen
 
