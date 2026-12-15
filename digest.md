@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T11:09:46Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T11:10:39Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## shipped-research-and-hub-rules
 
+- 12-15 11:10 settle by ly:orch: decision add: Rule 1: what counts is that the work shows as running on the board, because Operator, 2026-12-15: a dedicated agent may do research, but the board must show it running; R2 stood as a waiting note while it was worked, so the operator could not see it ran.
 - 12-15 11:09 run-start by ly:DOBBY: started the run's first pass
 - 12-15 11:09 board-write by ly:orch: changed T4 shipped-research-and-hub-rules: released, status draft → none
 - 12-15 11:09 board-write by ly:orch: created T4 shipped-research-and-hub-rules (task)
