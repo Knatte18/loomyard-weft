@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T07:16:51Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T07:16:53Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T12 farm-pair-per-machine
@@ -788,6 +788,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-15 07:16 board-write by operator: changed T2 tent-records-git-via-broker: depends_on; changed T3 farm-git-off-tenter-freeze: depends_on; removed T1 tenting-na-without-landlock; removed T5 dev-lym-static-farm
 - 12-15 07:12 settle by ly:triage: the triage agent settled its line: tasks made: `board-render-commits-at-write` (`board-render-commits-at-write`); notes skipped: none; notes waiting: `hub-view-gate-list-too-long`, `hub-view-farm-unpaired-per-hub`, `hub-view-idle-orch-as-ask`, `hub-view-farm-down-listener-idle`, `tent-bolt-git-via-broker`, `tent-drop-bolt-git-grants`; notes gone: none, because B5 had no depends_on and became its own draft darn task (profile light); the other six notes carry depends_on, so they are left out and wait.
 - 12-15 07:12 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 - 12-15 07:12 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `hub-view-gate-list-too-long`, `hub-view-farm-unpaired-per-hub`, `hub-view-idle-orch-as-ask`, `hub-view-farm-down-listener-idle`, `tent-bolt-git-via-broker`, `tent-drop-bolt-git-grants`; notes gone: none, because Every listed note carries `depends_on` (B1-B4 on `hub-view-board-cost`, E2 on `tent-records-git-via-broker`, E3 on `tent-bolt-git-via-broker`), so each is left out of every group and reported `waits`; no board write was made.
