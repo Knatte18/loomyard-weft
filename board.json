@@ -216,7 +216,7 @@
       "isolated": false,
       "brief": "A research note becomes a research or driver task, never done by hand; an operator rule for every hub goes into the shipped lym text",
       "body": "## Rules (operator, 2026-12-15)\n\nBoth hold for every lym hub.\n\n1. A `research` note is never carried out by the orch or any other session by hand, a trial included:\n   it becomes a task, so its work runs as a run and shows as running on the board.\n   A study, bench, spike or measurement takes profile `research`;\n   a trial, walk or test drive against a real hub takes profile `driver`.\n2. A rule the operator gives for every lym hub goes into lym's shipped instruction text, through a task,\n   never into a hub's own heddle entry.\n   Only a rule for one hub goes into that hub's entry.\n\n## Change\n\n- In `internal/heddleengine/board-policy.md`, rewrite the Tasks bullet on a `research` note,\n  which says only to promote it to a darn task with profile `research` and release it, to carry rule 1.\n- In the `lym-orch-rules` entry of `internal/heddleengine/shipped.json`, add rule 2 as one line,\n  and widen its line \"Never run a trial or a Python program yourself\" to cover a `research` note as rule 1 says,\n  or point it at the board policy.\n- Change any test that pins either text.\n",
-      "status": "starting · Seed-IDE",
+      "status": "starting · Open-IDE",
       "created": "2026-12-15T11:09:41Z",
       "revised": "2026-12-15T11:09:41Z",
       "released": "2026-12-15T11:09:44Z",
