@@ -2,8 +2,6 @@
 
 `board-render-commits-at-write` · Task · bug, board, fabric
 
-Depends on: [`hub-view-board-cost`](design-hub-view-board-cost.md)
-
 ## Seen
 
 Twice on 2026-12-15 Bolt held modified renders no commit carried, and a landing refused with "branch main is dirty against origin" until the orch committed them by hand.
