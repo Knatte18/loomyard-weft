@@ -1,0 +1,16 @@
+[
+  {
+    "strandGuid": "9af0490fd4e52dd3f9fe563d8823a0c7",
+    "sessionId": "38f83869-23e4-4268-8199-dbb26d7e0a74",
+    "engine": "claude",
+    "spawnedAt": "2026-12-15T16:35:39Z",
+    "shuttleRunDir": "/home/knatte/Code/loomyard-LYMHUB/orch-watcher-stale-thresholds/.lym/shuttle/53a30899fe0d5564656ecfc60e512447",
+    "eventsPath": "/home/knatte/Code/loomyard-LYMHUB/orch-watcher-stale-thresholds/.lym/shuttle/53a30899fe0d5564656ecfc60e512447/events.jsonl",
+    "eventsOffset": 2260,
+    "reportPath": "/home/knatte/Code/loomyard-LYMHUB/orch-watcher-stale-thresholds/_lym/kept/gatefix/Darn-Write-5-0/verify/report-1.md",
+    "replyPath": "/home/knatte/Code/loomyard-LYMHUB/orch-watcher-stale-thresholds/_lym/kept/gatefix/Darn-Write-5-0/verify/reply-1.md",
+    "status": "done",
+    "endedAt": "2026-12-15T16:37:41Z",
+    "verdict": "passed"
+  }
+]

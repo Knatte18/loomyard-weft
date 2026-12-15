@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-12-15T16:30:55Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/orch-watcher-stale-thresholds/_lym/landing/summary.md",
+      "at": "2026-12-15T16:38:22Z",
+      "started_at": "2026-12-15T16:30:59Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-15T16:35:07.981398455Z",
+          "end": "2026-12-15T16:35:07.995061696Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-15T16:35:08.060274734Z",
+          "end": "2026-12-15T16:38:17.380552896Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-15T16:38:17.511439323Z",
+          "end": "2026-12-15T16:38:20.27112269Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-15T16:38:20.361706912Z",
+          "end": "2026-12-15T16:38:20.526655Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-15T16:38:20.623903689Z",
+          "end": "2026-12-15T16:38:20.624111949Z"
+        }
+      ]
     }
   ],
   "product": {
