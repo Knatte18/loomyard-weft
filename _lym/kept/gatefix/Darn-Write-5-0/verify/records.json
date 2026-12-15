@@ -1,0 +1,30 @@
+[
+  {
+    "strandGuid": "c627cb16ac484a743ff6be0733ba917d",
+    "sessionId": "1d36e9e3-95a2-4b32-af88-fbdd7ce408c4",
+    "engine": "claude",
+    "spawnedAt": "2026-12-15T15:08:22Z",
+    "shuttleRunDir": "/home/knatte/Code/loomyard-LYMHUB/tent-drop-bolt-git-grants/.lym/shuttle/93fc90e18cf4156dab0cf2d7b9867ff1",
+    "eventsPath": "/home/knatte/Code/loomyard-LYMHUB/tent-drop-bolt-git-grants/.lym/shuttle/93fc90e18cf4156dab0cf2d7b9867ff1/events.jsonl",
+    "eventsOffset": 2228,
+    "reportPath": "/home/knatte/Code/loomyard-LYMHUB/tent-drop-bolt-git-grants/_lym/kept/gatefix/Darn-Write-5-0/verify/report-1.md",
+    "replyPath": "/home/knatte/Code/loomyard-LYMHUB/tent-drop-bolt-git-grants/_lym/kept/gatefix/Darn-Write-5-0/verify/reply-1.md",
+    "status": "done",
+    "endedAt": "2026-12-15T15:08:40Z",
+    "verdict": "handed-back"
+  },
+  {
+    "strandGuid": "9f7cb09c143cccb815cdd3adb6299caa",
+    "sessionId": "1b0cb686-74cf-45a3-a0d9-b7867fa5707e",
+    "engine": "claude",
+    "spawnedAt": "2026-12-15T15:11:56Z",
+    "shuttleRunDir": "/home/knatte/Code/loomyard-LYMHUB/tent-drop-bolt-git-grants/.lym/shuttle/16870fe9fe51970dab3d9081849b7c1a",
+    "eventsPath": "/home/knatte/Code/loomyard-LYMHUB/tent-drop-bolt-git-grants/.lym/shuttle/16870fe9fe51970dab3d9081849b7c1a/events.jsonl",
+    "eventsOffset": 2228,
+    "reportPath": "/home/knatte/Code/loomyard-LYMHUB/tent-drop-bolt-git-grants/_lym/kept/gatefix/Darn-Write-5-0/verify/report-2.md",
+    "replyPath": "/home/knatte/Code/loomyard-LYMHUB/tent-drop-bolt-git-grants/_lym/kept/gatefix/Darn-Write-5-0/verify/reply-2.md",
+    "status": "done",
+    "endedAt": "2026-12-15T15:15:00Z",
+    "verdict": "passed"
+  }
+]
