@@ -1,40 +1,39 @@
-# Warn gate calls of the packages the hub's farm machine lacks
+# Warn when a paired farm machine lacks the hub's packages
 
-A gate call in a hub whose farm is enabled but has no listen address pairs the hub in the background.
-When that pairing finds the farm machine trusts this machine's key but lacks one of the hub's packages,
-the line asking for the setup script to run again went only to `.lym/farm/join.log`, so the operator might never see it.
+A background pairing with a farm machine that trusts the key but lacks some of the hub's packages still starts the farm.
+Its line asking for the setup script to run again went only to `.lym/farm/join.log`, so the operator might never see it.
 
-`lym gate farm pair` now records the outcome of its package probe in a lacking-package notice, `.lym/farm/lacking.json` in the hub's farm directory.
-The notice holds the farm machine's SSH destination, the setup script's path and the lacking packages.
-A pairing whose probe finds nothing lacking writes an empty list, which clears the warning.
-While the notice names a package, every gate call that may send tier runs to the farm prints one line to stderr.
-The line names the packages, the farm machine and the setup script, and gives the way forward:
-run the setup script on the farm machine, then `lym gate farm pair`, which clears the warning.
+`lym gate farm pair` now records the lacking packages in `.lym/farm/lacking.json`.
+Every `lym gate test` call that may send tier runs to the farm prints a line while the file names a package.
+The line names the farm machine, the lacking packages and the setup script, and says to run the script and then `lym gate farm pair`.
+A pairing that finds nothing lacking rewrites the file with no packages, which clears the warning.
 
 ## Design decisions
 
-- **Only a probe that answered writes the notice.**
-  A farm machine that does not answer or refuses the key leaves the notice as it was:
-  the probe learned nothing about its packages, and pair already asks for the setup script in that case.
-- **The notice clears only through a pairing.**
-  Once a hub is paired, no background pairing runs again, so the operator's `lym gate farm pair` after the setup script is what re-probes.
-  The warning names that step.
-- **A call placed on this machine alone prints nothing.**
-  A call whose host is `local` never asks the farm, so it gets no warning.
-- **A failed write of the notice is logged, not refused.**
-  The notice is a cache; pair's own output still names the lacking packages.
-  A notice that cannot be read likewise prints nothing.
-- The notice is a JSON record written and read through `internal/state`.
-  Its one writer and one reader are in `internal/gatecli/farmlacking.go`; `PATTERN-sole-parsers` lists them.
-  The file name is the constant `lymdirs.FarmLackingName`.
+- `internal/gatecli/farmlacking.go` holds the notice: `recordFarmLacking` is its one writer and `farmLackingWarning` its one reader.
+  `pattern/PATTERN-sole-parsers.md` lists both.
+- The notice carries the farm machine's SSH destination.
+  A notice of a farm machine other than the one the hub is paired with now warns of nothing, so re-pairing the hub elsewhere drops a stale warning.
+- The notice is a cache of the last pairing, not a record.
+  An unreadable file warns of nothing and is logged at debug level.
+  A failed write is logged as a warning and does not fail the pairing.
+- The warning prints only on the path that may send tier runs to the farm, before the farm listener starts.
+  A call that runs every tier locally prints none.
+- `originSlug` and `holdsParentLock` move unchanged from `run.go` to the new `runparentlock.go`.
+  This takes the imports they needed out of `run.go` and has no effect on behavior.
+- `docs/gate-farm.md`, the `farmdoc.go` package comment and the `pair` help text describe the notice and the warning.
 
-## Tests
+## To check by hand
 
-- `TestFarmLackingWarning` (tier0) covers the write, the warning line exactly, the clear and an unreadable notice.
-- `TestFarmPair` now checks that a pairing with `tmux` lacking leaves a warning naming it and the setup script,
-  and that the next pairing with every package held clears it.
+- `TestFarmLackingWarning` covers the warning's text, the clearing, a notice of another farm machine and an unreadable file.
+  `TestFarmPair` covers record and clear through a real pairing.
+  Neither ran against a live farm machine.
+  Pair a hub with a farm machine that lacks a package, then run `lym gate test` with a tier that goes to the farm, and confirm the line appears.
+  Run the setup script and `lym gate farm pair` again, and confirm the line is gone.
+
+Closes nothing: no issue is tracked for this change.
 
 ## Merge danger
 
 **Door:** two-way
-**Blast radius:** farm
+**Blast radius:** gatecli
