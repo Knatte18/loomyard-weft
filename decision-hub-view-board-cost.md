@@ -105,6 +105,12 @@ Decision: PATTERN-test-speed's overview line in PATTERN.md drops '; markers per 
 
 Rationale: The clause only points at the background file, whose marker rules stand there unchanged and which the entry links anyway; the cut frees 28 bytes.
 
+### Added after Discussion (arbiter, 2026-12-15): PATTERN-research-preamble drops its list of preamble fields
+
+Decision: PATTERN-research-preamble's overview line in PATTERN.md drops ' of date, commit, by, status and outcome' and becomes the text below; pattern/PATTERN-research-preamble.md stays as it is. Fourth of the four cuts the PATTERN-file-length decision of this date names.
+
+Rationale: The background file's Rule section lists the preamble's fields (date, commit, by, status and outcome, and no other), so the overview loses no rule; the cut frees 40 bytes, bringing the four cuts to 173.
+
 ## Constraints
 
 - PATTERN-cwd-resolution, PATTERN-sole-parsers, PATTERN-owner-machine and PATTERN-github-auth bind D3 and D11 as those decisions say.
@@ -154,3 +160,4 @@ Rationale: The clause only points at the background file, whose marker rules sta
 - `PATTERN-file-length` — changes: Writing a production Go file under `internal/` or `cmd/`: at most 1000 lines; a file the ratchet lists may only shrink. (test) — added after Discussion (arbiter, 2026-12-15)
 - `PATTERN-test-only-code` — changes: Writing a function only tests call: it lives in a `_test.go` file or a test-support package, never a production file; every other function is reachable from a `main` package. (test) — added after Discussion (arbiter, 2026-12-15)
 - `PATTERN-test-speed` — changes: Writing or running a test: via `lym gate test` by key; one `tiergate.Require` tier, lowest that fits; few broad tests, none redundant, a case's own only if it broke before or is critical; a package within the gate's time budget. (test) — added after Discussion (arbiter, 2026-12-15)
+- `PATTERN-research-preamble` — changes: Writing or acting on a study under `docs/research/`: each listed report opens with the index's yaml preamble; a change that acts on, declines or replaces a study updates its preamble and index entry with it. (test) — added after Discussion (arbiter, 2026-12-15)
