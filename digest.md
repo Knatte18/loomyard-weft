@@ -1,7 +1,18 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T07:16:53Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T07:17:05Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## dev-lym-static-farm
+
+- 12-15 07:17 landing by ly:DOBBY: dev-lym-static-farm: landed as e17e613783ee
+- 12-15 07:07 settle by ly:AUTONOMY: relayed the answerer's answer to question #8225 to ly:dev-lym-static-farm:darn, because the answerer answered within the run's records
+- 12-15 07:06 settle by ly:AUTONOMY: started an answerer for question #8225 from ly:dev-lym-static-farm:darn, because the answerer-start row gives lym the start at the run's level
+- 12-15 07:04 run-start by ly:DOBBY: started the run's first pass
+- 12-14 16:31 board-write by ly:orch: changed T5 dev-lym-static-farm: released, status draft → none
+- 12-14 16:31 board-write by ly:orch: changed T5 dev-lym-static-farm: depends_on
+- 12-14 16:31 board-write by ly:triage: changed T5 dev-lym-static-farm: handle B1 → T5, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage of B1: a single bug note in tools/deploy, made a draft darn task with profile light
+- 12-14 16:31 board-write by ly:orch: created B1 dev-lym-static-farm (note)
 
 ## T12 farm-pair-per-machine
 
@@ -101,16 +112,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## B1 hub-view-gate-list-too-long
 
 - 12-15 07:09 board-write by ly:orch: created B1 hub-view-gate-list-too-long (note)
-
-## dev-lym-static-farm
-
-- 12-15 07:07 settle by ly:AUTONOMY: relayed the answerer's answer to question #8225 to ly:dev-lym-static-farm:darn, because the answerer answered within the run's records
-- 12-15 07:06 settle by ly:AUTONOMY: started an answerer for question #8225 from ly:dev-lym-static-farm:darn, because the answerer-start row gives lym the start at the run's level
-- 12-15 07:04 run-start by ly:DOBBY: started the run's first pass
-- 12-14 16:31 board-write by ly:orch: changed T5 dev-lym-static-farm: released, status draft → none
-- 12-14 16:31 board-write by ly:orch: changed T5 dev-lym-static-farm: depends_on
-- 12-14 16:31 board-write by ly:triage: changed T5 dev-lym-static-farm: handle B1 → T5, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage of B1: a single bug note in tools/deploy, made a draft darn task with profile light
-- 12-14 16:31 board-write by ly:orch: created B1 dev-lym-static-farm (note)
 
 ## farm-release-swap
 
