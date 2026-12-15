@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T07:43:18Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T07:43:28Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T3 farm-git-off-tenter-freeze
+## farm-git-off-tenter-freeze
 
+- 12-15 07:43 landing by ly:DOBBY: farm-git-off-tenter-freeze: landed as 5dfac824088a
 - 12-15 07:43 board-write by operator: removed T3 farm-git-off-tenter-freeze
 - 12-15 07:16 run-start by ly:DOBBY: started the run's first pass
 - 12-14 19:35 board-write by ly:orch: changed T3 farm-git-off-tenter-freeze: released, status draft → none
