@@ -1,0 +1,146 @@
+diff --git a/internal/farmcore/listener.go b/internal/farmcore/listener.go
+index 93eaaf706..07c9313b7 100644
+--- a/internal/farmcore/listener.go
++++ b/internal/farmcore/listener.go
+@@ -40,14 +40,14 @@ func MayJoinFarm(facts ListenerFacts) bool {
+ 
+ // JoinFacts are the facts about the calling machine's farm pairing and the hub's last pairing that JoinDue reads.
+ type JoinFacts struct {
+-	// MachinePaired says one farm machine paired with the calling machine keeps its SSH destination and lists a paired hub.
++	// MachinePaired says one farm machine paired with the calling machine names its SSH destination and lists a paired hub.
+ 	MachinePaired bool
+ 	// SinceLastJoin is how long ago a gate call last started the hub's pairing.
+ 	SinceLastJoin time.Duration
+ }
+ 
+ // JoinDue reports whether a gate call that MayJoinFarm admits starts its hub's pairing.
+-// The calling machine must be paired with one farm machine that keeps its SSH destination and lists a paired hub,
++// The calling machine must be paired with one farm machine that names its SSH destination and lists a paired hub,
+ // and the last pairing a gate call started must lie JoinRetry or more back.
+ func JoinDue(facts JoinFacts) bool {
+ 	return facts.MachinePaired && facts.SinceLastJoin >= JoinRetry
+diff --git a/internal/gatecli/farm_test.go b/internal/gatecli/farm_test.go
+index 2e6932cb5..b58795f8c 100644
+--- a/internal/gatecli/farm_test.go
++++ b/internal/gatecli/farm_test.go
+@@ -802,6 +802,29 @@ func TestWriteFarmMachineSetup(t *testing.T) {
+ 		t.Errorf("pairedFarmDestination() over an unreadable record = %v; want a refusal naming %s", err, brokenRecord)
+ 	}
+ 
++	// A record written before the destination was kept names the one its directory name carries.
++	// A name that replaced characters of the host names none.
++	writeOlderRecord := func(stateDir, name string) {
++		t.Helper()
++		dir := filepath.Join(stateDir, lymdirs.FarmMachinesDirName, name)
++		if err := os.MkdirAll(dir, 0o700); err != nil {
++			t.Fatal(err)
++		}
++		if err := os.WriteFile(filepath.Join(dir, lymdirs.FarmMachineRecordName), fmt.Appendf(nil, `{"packages":{%q:["git"]}}`, hubs), 0o600); err != nil {
++			t.Fatal(err)
++		}
++	}
++	olderState := t.TempDir()
++	writeOlderRecord(olderState, "100.106.191.82-2222")
++	if got, err := pairedFarmDestination(olderState); err != nil || got != "ssh://lymfarm@100.106.191.82:2222" {
++		t.Errorf("pairedFarmDestination() over a record that keeps no destination = %q, %v; want ssh://lymfarm@100.106.191.82:2222", got, err)
++	}
++	olderIPv6State := t.TempDir()
++	writeOlderRecord(olderIPv6State, "fe80__1-2222")
++	if _, err := pairedFarmDestination(olderIPv6State); err == nil || !strings.Contains(err.Error(), "no farm machine this machine is paired with records its SSH destination") {
++		t.Errorf("pairedFarmDestination() over an IPv6 record that keeps no destination = %v; want a refusal that none records a destination", err)
++	}
++
+ 	// A record kept before the key was this machine's authorizes each hub's key beside it, and refuses one that is no key.
+ 	older := farmMachine{Key: keyA, Keys: map[string]string{hubB: keyB, hubA: keyA}}
+ 	if keys, err := machineSetupKeys(older); err != nil || !slices.Equal(keys, []string{keyA, keyB}) {
+diff --git a/internal/gatecli/farmdoc.go b/internal/gatecli/farmdoc.go
+index 9a81bbedb..38bae2985 100644
+--- a/internal/gatecli/farmdoc.go
++++ b/internal/gatecli/farmdoc.go
+@@ -11,8 +11,9 @@
+ // `--ssh` writes `gate.farm.ssh`, the farm machine's SSH destination, to the machine layer.
+ // It writes it only once the two checks below pass.
+ // A pairing holds for every hub on this machine, which reaches the farm machine at one destination with one key.
+-// So while `gate.farm.ssh` is empty and no `--ssh` is given, pair takes the destination the farm machine's record keeps.
+-// It refuses when no record, or more than one, keeps a destination.
++// So while `gate.farm.ssh` is empty and no `--ssh` is given, pair takes the destination the farm machine's record names:
++// the one it keeps, or for a record that keeps none, the one its directory name carries.
++// It refuses when no record, or more than one, names a destination.
+ // A record counts only while it lists a paired hub whose path still exists.
+ // It refuses when `ssh -G` resolves it to a user other than the farm user `lymfarm`, root above all.
+ // It also refuses when no identity file ssh offers there has a public key file beside it.
+@@ -93,7 +94,7 @@
+ // It drains instead for a server of another handshake version or of more slots.
+ // So hubs that name different slot counts never replace each other's server, and the larger count holds.
+ // A gate call in a hub's own worktree with the farm on and `gate.farm.listen` empty runs pair detached, with no `--ssh`.
+-// It does so once one farm machine's record keeps its SSH destination and lists a paired hub.
++// It does so once one farm machine's record names its SSH destination and lists a paired hub.
+ // It starts none while a gate call started a pairing of the hub less than `farmcore.JoinRetry` ago.
+ // The farm directory's join stamp records the last such start.
+ // The detached pairing's output goes to the farm directory's join log; that call's tier runs stay on this machine.
+diff --git a/internal/gatecli/farmmachine.go b/internal/gatecli/farmmachine.go
+index cc69ce21e..9f69f9f67 100644
+--- a/internal/gatecli/farmmachine.go
++++ b/internal/gatecli/farmmachine.go
+@@ -12,6 +12,7 @@ import (
+ 	"fmt"
+ 	"io/fs"
+ 	"maps"
++	"net"
+ 	"os"
+ 	"os/exec"
+ 	"path/filepath"
+@@ -140,9 +141,27 @@ func writeFarmMachineSetup(stateDir, hubPath string, target sshTarget, destinati
+ 	return script, installed, nil
+ }
+ 
++// farmMachineNamePattern matches a farm machine's directory name whose host is a host name or an IPv4 address.
++// Such a host kept every character in the name.
++// Its groups are the host and the port.
++var farmMachineNamePattern = regexp.MustCompile(`^([A-Za-z0-9.-]+)-([0-9]+)$`)
++
++// nameDestination returns the SSH destination that machine's directory name carries, logging in as the farm user.
++// It returns "" for a name whose host had characters replaced, such as an IPv6 address.
++// That host cannot be read back from the name.
++func nameDestination(machine pairedFarmMachine) string {
++	parts := farmMachineNamePattern.FindStringSubmatch(machine.name)
++	if parts == nil {
++		return ""
++	}
++	return "ssh://" + lymdirs.FarmUserName + "@" + net.JoinHostPort(parts[1], parts[2])
++}
++
+ // pairedFarmDestination returns the SSH destination of the one farm machine paired with this machine.
+ // It reads the records under the per-user lym state directory stateDir.
+-// A record names a destination only while it keeps one and lists a paired hub whose path still exists.
++// A record names a destination only while it lists a paired hub whose path still exists.
++// The destination is the one the record keeps.
++// A record written before it was kept names the one its directory name carries.
+ // A record that cannot be read names none.
+ // It fails, naming the way forward, when no record or several records name one.
+ func pairedFarmDestination(stateDir string) (string, error) {
+@@ -159,8 +178,9 @@ func pairedFarmDestination(stateDir string) (string, error) {
+ 			unreadable = append(unreadable, path)
+ 			continue
+ 		}
+-		if record.SSH != "" && listsExistingHub(record) {
+-			destinations = append(destinations, record.SSH)
++		destination := cmp.Or(record.SSH, nameDestination(machine))
++		if destination != "" && listsExistingHub(record) {
++			destinations = append(destinations, destination)
+ 		}
+ 	}
+ 	switch len(destinations) {
+diff --git a/internal/gatecli/farmssh.go b/internal/gatecli/farmssh.go
+index 64e7cca8c..d52c1ccf4 100644
+--- a/internal/gatecli/farmssh.go
++++ b/internal/gatecli/farmssh.go
+@@ -707,7 +707,7 @@ func startDetachedFarmVerb(location *lymcwd.Location, logName string, args ...st
+ }
+ 
+ // joinFarmInBackground starts `lym gate farm pair` detached in the hub of location when a pairing of the hub is due.
+-// One is due once the one farm machine paired with this machine keeps its SSH destination and lists a paired hub.
++// One is due once the one farm machine paired with this machine names its SSH destination and lists a paired hub.
+ // It is not due while the join stamp dates a pairing a gate call started less than the join retry span ago.
+ // The pairing takes that destination, so the hub's later calls use the farm this machine is paired with.
+ // It touches the join stamp first, so the gate calls of the next retry span start none.
