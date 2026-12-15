@@ -73,3 +73,10 @@ Once every step is green, the README says agents under tenter are supported.
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-657658 -->
+- Ruled by arbiter on 2026-12-15, on finding F5, at round 1 at Code-Bouncer of run area-trial-lyt: Steps 4 to 7 stay not run. The board entry's rule stops the trial at the first red step, step 3 is red, and the six-task cap is used up, so the trial ends at step 3 and a second trial covers steps 4 to 7.
+  Follow-up work outside the run, filed as the board note area-trial-lyt-followup-657658 (Second tenter trial on lyt for steps 4 to 7).
+<!-- /lym:ruling arbiter-r1-657658 -->
