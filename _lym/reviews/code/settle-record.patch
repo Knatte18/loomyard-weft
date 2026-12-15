@@ -1,0 +1,34 @@
+diff --git a/internal/heddleengine/board-policy.md b/internal/heddleengine/board-policy.md
+index bd697bb5c..18a8d2975 100644
+--- a/internal/heddleengine/board-policy.md
++++ b/internal/heddleengine/board-policy.md
+@@ -48,8 +48,14 @@ Any other session follows the rules below at every level.
+ - A `feature` note needs design and the operator's input:
+   making a task of one, or releasing a draft task labelled `feature`, is the `feature-note` row's.
+   Where that row reads `operator`, propose the step and take it only on the operator's go-ahead naming it.
+-- A `research` note whose `depends_on` names no open entry is the `research-note` row's:
+-  as that row gives you, promote it to a darn task with profile `research` and release that task.
++- A `research` note's work, a trial included, runs only where the board shows it running:
++  no session carries it out by hand while the note stands waiting.
++  A `research` note whose `depends_on` names no open entry is the `research-note` row's:
++  as that row gives you, promote it to a darn task and release that task, so its run does the work.
++  Give a study, bench, spike or measurement profile `research`,
++  and a trial, walk or test drive against a real hub profile `driver`.
++  When a dedicated agent does the work instead, first set the note's status to `running under <agent name>`
++  with `lym board set-status`, and clear it with a null status once the work ends.
+   Triage and the sweep leave such a note to you, so find it on your own reads of the board.
+ - Fewer, larger tasks: one run for notes whose fixes touch the same packages;
+   notes about different packages stay apart, whatever theme they share.
+diff --git a/internal/heddleengine/shipped.json b/internal/heddleengine/shipped.json
+index ce1b1bfa5..aee840393 100644
+--- a/internal/heddleengine/shipped.json
++++ b/internal/heddleengine/shipped.json
+@@ -85,7 +85,7 @@
+     },
+     {
+       "slug": "lym-orch-rules",
+-      "text": "## Orch rules\n\n- Keep Haiku workers under 100k context.\n- A note is planned or deleted, never left idle.\n- Name an entry by its handle, slug and what it does.\n- Name menus, settings and buttons in English.\n- \"Stuck\" or \"just fix it\" at a stop is a go-ahead: settle it with the recommended option.\n- At a review escalation over narrower tests only, accept.\n- Never run a trial or a Python program yourself.",
++      "text": "## Orch rules\n\n- Keep Haiku workers under 100k context.\n- A note is planned or deleted, never left idle.\n- Name an entry by its handle, slug and what it does.\n- Name menus, settings and buttons in English.\n- \"Stuck\" or \"just fix it\" at a stop is a go-ahead: settle it with the recommended option.\n- At a review escalation over narrower tests only, accept.\n- Never run a trial or a Python program yourself, nor work a `research` note by hand: its work runs only where the board shows it running, as the board policy's Tasks rule says.\n- A rule the operator gives for every hub goes into lym's shipped instruction text through a task, never into this hub's own heddle entry; only a rule for this hub alone goes there.",
+       "order": 200,
+       "targets": [
+         "orch-prompt"
