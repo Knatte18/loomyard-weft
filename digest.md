@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T07:04:50Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T07:05:23Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## dev-lym-static-farm
@@ -730,6 +730,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-15 07:05 board-write by operator: changed T5 dev-lym-static-farm: depends_on; changed T3 farm-git-off-tenter-freeze: depends_on; removed T10 farm-release-swap
 - 12-15 06:51 board-write by operator: changed T18 hub-view-board-cost: depends_on; changed T6 viewcli-halt-seed-config-set: depends_on; removed T11 hub-view-runs; removed U1 release-trust-hand-steps; removed T7 harness-cost-bench
 - 12-14 20:10 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-14 20:10 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
