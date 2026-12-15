@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T07:12:57Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T07:13:11Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T7 board-render-commits-at-write
+
+- 12-15 07:13 board-write by ly:orch: changed T7 board-render-commits-at-write: depends_on
+- 12-15 07:12 board-write by ly:triage: changed T7 board-render-commits-at-write: handle B5 → T7, kind note → task, profile none → light, recipe none → darn, status none → draft, because B5 alone in its group, no depends_on: group of one, made a draft darn task with profile light.
+- 12-15 07:11 board-write by ly:orch: created B5 board-render-commits-at-write (note)
 
 ## tenter-harden-bump
 
@@ -9,11 +15,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 07:12 board-write by ly:orch: changed T8 tenter-harden-bump: released, status draft → none
 - 12-14 20:10 board-write by ly:triage: changed T8 tenter-harden-bump: handle E2 → T8, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage: note E2 is a group of one, so it becomes a draft darn task with profile light
 - 12-14 20:09 board-write by ly:orch: created E2 tenter-harden-bump (note)
-
-## T7 board-render-commits-at-write
-
-- 12-15 07:12 board-write by ly:triage: changed T7 board-render-commits-at-write: handle B5 → T7, kind note → task, profile none → light, recipe none → darn, status none → draft, because B5 alone in its group, no depends_on: group of one, made a draft darn task with profile light.
-- 12-15 07:11 board-write by ly:orch: created B5 board-render-commits-at-write (note)
 
 ## tenting-na-without-landlock
 
