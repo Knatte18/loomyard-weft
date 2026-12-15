@@ -2,7 +2,7 @@
 
 `board-render-commits-at-write` · Task · bug, board, fabric
 
-Depends on: [`hub-view-board-cost`](design-hub-view-board-cost.md), [`tent-records-git-via-broker`](design-tent-records-git-via-broker.md)
+Depends on: [`hub-view-board-cost`](design-hub-view-board-cost.md)
 
 ## Seen
 

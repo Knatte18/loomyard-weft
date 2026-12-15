@@ -2,7 +2,7 @@
 
 `tent-bolt-git-via-broker` · Task · enhancement, fabric, board
 
-Depends on: [`tent-records-git-via-broker`](design-tent-records-git-via-broker.md), [`board-render-commits-at-write`](design-board-render-commits-at-write.md)
+Depends on: [`board-render-commits-at-write`](design-board-render-commits-at-write.md)
 
 ## Seen
 
