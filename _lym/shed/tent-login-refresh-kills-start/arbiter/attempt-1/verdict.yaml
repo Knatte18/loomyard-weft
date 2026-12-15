@@ -1,0 +1,13 @@
+verdict: resume
+reason: |-
+  Round 1 escalated at cause decision with one decision finding, F4. The task's scope is closed, so I ruled F4 under the open rulings at full.
+  The record decision reads that the pane line and the halt reason say the same. tenter's own end line names the login file as replaced from outside the start. ErrAgentDiedOnLoginReplaced names the same cause and adds the way forward. So they agree on the cause, and building a lym line in a dead pane would go further than the decision asks.
+  The ruling leaves no fixer work. F1, the one BLOCKING finding, is closed in the verification (commit 2a9b0e604). The escalation reads live_red false and unreadable false. No refusal is named.
+  The open design-wrong MEDIUM F3 rests on a false premise, as the fixer disputed. I checked it: reed's launchStrandLocked creates a new own-window pane and kills the replaced one (internal/reedengine/spawn.go:98-105), and RelaunchStrand calls it (internal/reedengine/hold.go:121) from relaunchUnderAccount (internal/shuttleengine/accountrelaunch.go:342). So no earlier end line is left on the captured pane.
+  So the round was accepted. A continue would spend a review round with no fixer work for it.
+verbs:
+  - |-
+    lym loom circling accept tent-login-refresh-kills-start --why "Arbiter ruling F4: tenter's own end line is the pane line; it and the halt reason name the same cause, the login file replaced from outside, so the decision's 'say the same' is met and no lym pane line is built. No fixer work; F1 closed, no open BLOCKING, live gate not red; F3's premise is false since reed relaunches into a fresh pane (internal/reedengine/spawn.go:98-105)."
+rulings:
+  - finding: F4
+    call: Accept tenter's own end line as the pane line; it and the halt reason (ErrAgentDiedOnLoginReplaced) both name the login file replaced from outside as the cause, which meets the decision's "say the same", so no lym line is written to the pane.
