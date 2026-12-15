@@ -1,6 +1,6 @@
 # Seed the halted run's autonomy through configengine in viewcli's test
 
-`viewcli-halt-seed-config-set` · Task · bug, config
+`viewcli-halt-seed-config-set` · Task · bug, config · starting · Worktree-Create
 
 Depends on: [`hub-view-board-cost`](design-hub-view-board-cost.md)
 
