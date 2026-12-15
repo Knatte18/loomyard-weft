@@ -1,6 +1,6 @@
 # Give TestReview_RealGitHub a fixture PR no lyt run owns
 
-`prreview-fixture-own-branch` · Task · bug, gate, testkit · running · PR-Review
+`prreview-fixture-own-branch` · Task · bug, gate, testkit · landing · Finalize
 
 ## Seen
 
