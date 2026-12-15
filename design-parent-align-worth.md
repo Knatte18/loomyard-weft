@@ -1,6 +1,6 @@
 # Measure whether arras still needs Parent-Align before Code-Review
 
-`parent-align-worth` · Task · research, landing, loom · starting · Worktree-Create
+`parent-align-worth` · Task · research, landing, loom · starting · Seed-Child
 
 ## Seen
 
