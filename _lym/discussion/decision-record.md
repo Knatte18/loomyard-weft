@@ -27,6 +27,12 @@ Both hold for every lym hub.
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-15): Rule 1: what counts is that the work shows as running on the board
+
+Decision: Rule 1 reads: a research note's work, a trial included, runs only where the board shows it running. It becomes a task, profile research or driver, whose run does the work; or, when a dedicated agent does it instead, the entry is first marked on the board as running under that agent, and cleared when the work ends. A note that only stands waiting while someone works it is the failure the rule forbids.
+
+Rationale: Operator, 2026-12-15: a dedicated agent may do research, but the board must show it running; R2 stood as a waiting note while it was worked, so the operator could not see it ran.
+
 ## Constraints
 
 ## Auto-mode assumptions
