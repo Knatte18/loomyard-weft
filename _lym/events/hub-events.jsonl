@@ -7233,3 +7233,4 @@
 {"time":"2026-12-15T07:04:50.608358612Z","id":"e1cc6e13f672e89b","machine":"neve","actor":"ly:DOBBY","slug":"dev-lym-static-farm","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-15T07:05:23.83884969Z","id":"6eba2a2eb458b013","machine":"neve","actor":"operator","kind":"board-write","what":"changed T5 dev-lym-static-farm: depends_on; changed T3 farm-git-off-tenter-freeze: depends_on; removed T10 farm-release-swap","why":""}
 {"time":"2026-12-15T07:05:31.496293153Z","id":"e5180f3c97de9d48","machine":"neve","actor":"ly:DOBBY","slug":"farm-release-swap","kind":"landing","what":"farm-release-swap: landed as 13b212e4515e","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
+{"time":"2026-12-15T07:06:46.323445482Z","id":"03c6831f4aa96197","machine":"neve","actor":"ly:board-tidy","handle":"F4","slug":"lym-peer-mesh","kind":"board-write","what":"changed F4 lym-peer-mesh: body","why":""}
