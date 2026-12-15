@@ -167,7 +167,7 @@
       "isolated": false,
       "brief": "The test reads lym-test PR #2, whose branch belongs to a lyt run; cancelling that run closed the PR and failed the gate",
       "body": "## Seen\n\n`internal/prreview`'s `TestReview_RealGitHub` (tier 4) reads PR #2 on `Knatte18/lym-test`, whose head branch is `dummy-r2-greet`.\nThat branch belongs to the lyt run of the same slug.\nOn 2026-12-15 `lym batten cancel dummy-r2-greet --remove` on lyt closed the PR and deleted the branch,\nand the next gate of an unrelated ly run (tent-bolt-git-via-broker, at Finalize) failed on it.\nThe orch pushed the branch back at 536f1b90ad1a and reopened the PR by hand.\n\n## Idea\n\nPoint the test at a PR whose branch no lym run owns, named so that no run slug can take it (such as `fixture/prreview`),\nand say in the test which repository and PR it needs and how to restore them.\n",
-      "status": "landing · Finalize",
+      "status": "done",
       "created": "2026-12-15T10:46:43Z",
       "revised": "2026-12-15T10:47:34Z",
       "released": "2026-12-15T10:47:36Z",
