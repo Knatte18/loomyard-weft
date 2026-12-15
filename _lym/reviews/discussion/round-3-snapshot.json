@@ -1,0 +1,18 @@
+{
+  "fix_scope": "overlay",
+  "target_paths": [
+    "_lym/discussion/decision-record.md",
+    "_lym/discussion/support-log.md"
+  ],
+  "target_id": "01fc524eeb0886d988b1964e30f054e2505fbfe04e1bc6da9b7e136e8ead7160",
+  "added_decisions": [
+    {
+      "title": "OSL46's user-namespace settings stay unchecked; the start probe decides",
+      "digest": "d9c4311578c0c907eed1e9263d5ca00510f0944c948e31355669cfca8888eec2"
+    },
+    {
+      "title": "OSL46 user-namespace check is an accepted gap",
+      "digest": "d8f299925ee157320d349175a8686a47579df69b1c2be7eeb4a9ca3536e88c28"
+    }
+  ]
+}
