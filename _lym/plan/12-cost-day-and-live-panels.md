@@ -1,34 +1,34 @@
 # Card 12 — cost-day-and-live-panels
 
 **Create:**
-- `plan:internal/hubview#CostFacts` -> `type CostFacts struct`
-- `plan:internal/hubview#CostDay` -> `type CostDay struct`
-- `plan:internal/hubview#ModelCost` -> `type ModelCost struct`
-- `plan:internal/hubview#UnknownCost` -> `type UnknownCost struct`
-- `plan:internal/hubview#LiveCost` -> `type LiveCost struct`
-- `plan:internal/hubview#costDaysParam` -> `const costDaysParam = "cost-days"`
-- `plan:internal/hubview#costDayParam` -> `const costDayParam = "cost-day"`
-- `plan:internal/hubview#costUnknownParam` -> `const costUnknownParam = "cost-unknown"`
-- `plan:internal/hubview#costDailyPanelName` -> `const costDailyPanelName = "cost-daily"`
-- `plan:internal/hubview#costLivePanelName` -> `const costLivePanelName = "cost-live"`
-- `plan:internal/hubview#costWindow` -> `func costWindow(request PanelRequest) (days int, since time.Time)`
-- `plan:internal/hubview#readCosts` -> `func readCosts(request PanelRequest) (CostFacts, []HubRun, error)`
-- `plan:internal/hubview#formatUSD` -> `func formatUSD(usd float64) string`
-- `plan:internal/hubview#costDailyPanel` -> `type costDailyPanel struct`
-- `plan:internal/hubview#costDailyPanel.Smallest` -> `func (costDailyPanel) Smallest() Size`
-- `plan:internal/hubview#costDailyPanel.Render` -> `func (costDailyPanel) Render(w io.Writer, request PanelRequest) error`
-- `plan:internal/hubview#dayChart` -> `type dayChart struct`
-- `plan:internal/hubview#drawDays` -> `func drawDays(request PanelRequest, days []CostDay, window int, since time.Time) dayChart`
-- `plan:internal/hubview#costLivePanel` -> `type costLivePanel struct`
-- `plan:internal/hubview#costLivePanel.Smallest` -> `func (costLivePanel) Smallest() Size`
-- `plan:internal/hubview#costLivePanel.Render` -> `func (costLivePanel) Render(w io.Writer, request PanelRequest) error`
-- `plan:internal/viewcli#costKeep` -> `const costKeep = 2 * time.Minute`
-- `plan:internal/viewcli#costErrorKeep` -> `const costErrorKeep = 15 * time.Second`
-- `plan:internal/viewcli#costCache` -> `type costCache struct`
-- `plan:internal/viewcli#newCostCache` -> `func newCostCache() *costCache`
-- `plan:internal/viewcli#costCache.of` -> `func (c *costCache) of(prime *lymcwd.Location) func(since time.Time, live []string) (hubview.CostFacts, error)`
-- `plan:internal/viewcli#computeCosts` -> `func computeCosts(prime *lymcwd.Location, since time.Time, live []string) (hubview.CostFacts, error)`
-- `plan:internal/viewcli#costFactsOf` -> `func costFactsOf(report reportengine.CostReport, priced map[string]bool) hubview.CostFacts`
+- `internal/hubview#CostFacts`
+- `internal/hubview#CostDay`
+- `internal/hubview#ModelCost`
+- `internal/hubview#UnknownCost`
+- `internal/hubview#LiveCost`
+- `internal/hubview#costDaysParam`
+- `internal/hubview#costDayParam`
+- `internal/hubview#costUnknownParam`
+- `internal/hubview#costDailyPanelName`
+- `internal/hubview#costLivePanelName`
+- `internal/hubview#costWindow`
+- `internal/hubview#readCosts`
+- `internal/hubview#formatUSD`
+- `internal/hubview#costDailyPanel`
+- `internal/hubview#costDailyPanel.Smallest`
+- `internal/hubview#costDailyPanel.Render`
+- `internal/hubview#dayChart`
+- `internal/hubview#drawDays`
+- `internal/hubview#costLivePanel`
+- `internal/hubview#costLivePanel.Smallest`
+- `internal/hubview#costLivePanel.Render`
+- `internal/viewcli#costKeep`
+- `internal/viewcli#costErrorKeep`
+- `internal/viewcli#costCache`
+- `internal/viewcli#newCostCache`
+- `internal/viewcli#costCache.of`
+- `internal/viewcli#computeCosts`
+- `internal/viewcli#costFactsOf`
 - `internal/hubview/templates/costdaily.html`
 - `internal/hubview/templates/costlive.html`
 - `internal/hubview/cost_test.go`

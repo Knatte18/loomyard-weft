@@ -23,8 +23,8 @@
 - `plan:internal/hubview#TestCostRunPanels` -> `func TestCostRunPanels(t *testing.T)`
 
 **Edit:**
-- `plan:internal/hubview#CostFacts`
-- `plan:internal/viewcli#costFactsOf`
+- `internal/hubview#CostFacts`
+- `internal/viewcli#costFactsOf`
 - `internal/hubview#panels`
 - `internal/hubview#TestValidateLayouts`
 - `internal/viewcli#TestRunPanels_ShowARunsRowsAndRecords`

@@ -120,3 +120,22 @@ Reads:
 - `internal/runproc/record.go` lines 28-75: the Role constants, RoleBoardServer and RoleAdopt comments
 - `cmd/lym/ghguard_test.go`: the model of a scankit guard test with allowlist, floor and markers
 - `internal/testkit/scankit/scankit.go` lines 30-186: SharedMode, Options, File.AST and Walk
+
+## Batch 12-cost-day-and-live-panels, attempt 1
+
+Card 12: internal/hubview/cost.go holds CostFacts and its types, costWindow, readCosts, drawDays and both panels; templates costdaily.html and costlive.html.
+Hub.ReadCosts is nil for a hub whose costs are not read; HubRun.LiveSession is set by viewcli's readAsking, which now also returns whether a session lives.
+internal/viewcli/costs.go holds costCache (nil receiver of `of` gives a nil reader), computeCosts and costFactsOf.
+listHubs and readHub take a *costCache; serveOptions makes the one cache of the server.
+The Cost layout is the fourth shipped layout, after Now, Runs and Board.
+Cost selections are the page's query: cost-days, cost-day and cost-unknown (engine/model).
+The gate runs a cold fixer for lint-comments findings; it split comment lines in cost.go, costs.go and viewcli/doc.go.
+A template's {{if}}..{{else if}} parses; only {{with}}..{{else if}} is refused.
+
+Reads:
+- `internal/reportengine/costdays.go`: CostDay, CostDayModel, UnpricedSession and liveRuns, which the cost facts map from
+- `internal/reportengine/costruns.go`: RunCost, whose KnownUSD feeds the live panel
+- `internal/viewcli/runs.go` lines 331-357: readAsking, which reads the session states of a worktree
+- `internal/viewcli/hubs.go` lines 18-70: listHubs and readHub, where each hub's readers are set
+- `internal/hubview/runspanel.go` lines 88-211: runsLink and the run list's chips, which the daily panel's chips reuse
+- `internal/viewcli/runpanels_test.go`: the tier1 test that now writes usage records and drives the cost panels

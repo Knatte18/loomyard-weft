@@ -1,0 +1,27 @@
+status: OK
+head_sha: 6e58930bd0c84e9860a1206e58787d6b8d8b1860
+journal: |
+  Card 12: internal/hubview/cost.go holds CostFacts and its types, costWindow, readCosts, drawDays and both panels; templates costdaily.html and costlive.html.
+  Hub.ReadCosts is nil for a hub whose costs are not read; HubRun.LiveSession is set by viewcli's readAsking, which now also returns whether a session lives.
+  internal/viewcli/costs.go holds costCache (nil receiver of `of` gives a nil reader), computeCosts and costFactsOf.
+  listHubs and readHub take a *costCache; serveOptions makes the one cache of the server.
+  The Cost layout is the fourth shipped layout, after Now, Runs and Board.
+  Cost selections are the page's query: cost-days, cost-day and cost-unknown (engine/model).
+  The gate runs a cold fixer for lint-comments findings; it split comment lines in cost.go, costs.go and viewcli/doc.go.
+  A template's {{if}}..{{else if}} parses; only {{with}}..{{else if}} is refused.
+reads:
+  - path: internal/reportengine/costdays.go
+    holds: "CostDay, CostDayModel, UnpricedSession and liveRuns, which the cost facts map from"
+  - path: internal/reportengine/costruns.go
+    holds: "RunCost, whose KnownUSD feeds the live panel"
+  - path: internal/viewcli/runs.go
+    lines: 331-357
+    holds: "readAsking, which reads the session states of a worktree"
+  - path: internal/viewcli/hubs.go
+    lines: 18-70
+    holds: "listHubs and readHub, where each hub's readers are set"
+  - path: internal/hubview/runspanel.go
+    lines: 88-211
+    holds: "runsLink and the run list's chips, which the daily panel's chips reuse"
+  - path: internal/viewcli/runpanels_test.go
+    holds: "the tier1 test that now writes usage records and drives the cost panels"
