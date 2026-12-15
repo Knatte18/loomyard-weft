@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T18:12:26Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T18:12:43Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## lint-pattern-headroom-merge-base
 
+- 12-15 18:12 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-15 18:12 settle by arbiter: circling accept: Code-Bouncer round 1, because Ruling on F1: accept the gap. The record asks for a task's merge of its own parent, which the diff handles; a beam's merge task merges its parent's parent, and its body already tells it to fix what the merge broke. No fixer work, no open BLOCKING finding, green gate. The widening goes to a follow-up.
 - 12-15 17:50 run-start by ly:DOBBY: started the run's first pass
 - 12-15 17:50 board-write by ly:orch: changed T11 lint-pattern-headroom-merge-base: released, status draft → none
