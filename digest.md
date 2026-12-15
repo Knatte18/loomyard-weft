@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T15:07:33Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T15:07:41Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E2 tenter-pin-v080-tag
+
+- 12-15 15:07 board-write by ly:orch: created E2 tenter-pin-v080-tag (note)
 
 ## tent-drop-bolt-git-grants
 
