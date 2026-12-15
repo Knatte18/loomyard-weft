@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T16:35:34Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T16:35:44Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T14 orch-refused-defer-silent
 
+- 12-15 16:35 board-write by ly:orch: changed T14 orch-refused-defer-silent: depends_on
 - 12-15 16:35 board-write by ly:triage: changed T14 orch-refused-defer-silent: body, handle B1 → T14, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage of B1 orch-refused-defer-silent: a single-package bug note in orchengine becomes a draft darn task of one note.
 
 ## intake-outsider-before-board
