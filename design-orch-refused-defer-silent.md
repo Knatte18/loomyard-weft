@@ -1,6 +1,6 @@
 # A defer reply to a hard orch cycle is dropped without telling the orch
 
-`orch-refused-defer-silent` · Task · bug · running · PR-Review
+`orch-refused-defer-silent` · Task · bug · landing · Finalize
 
 From the related part of issue #464.
 
