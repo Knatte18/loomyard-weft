@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T10:57:04Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T10:57:07Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## tent-drop-bolt-git-grants
@@ -875,6 +875,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-15 10:57 settle by ly:AUTONOMY: dropped ly:tent-drop-bolt-git-grants:darn's reply #8319, because its forward has no entry in the relay record
 - 12-15 10:52 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-15 10:51 board-write by operator: changed T11 tent-drop-bolt-git-grants: depends_on; removed T10 tent-bolt-git-via-broker
 - 12-15 10:48 settle by ly:AUTONOMY: dropped ly:arras-drop-parent-align:darn's reply #8308, because its forward has no entry in the relay record
