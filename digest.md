@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T10:48:46Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T10:50:35Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## tent-drop-bolt-git-grants
+
+- 12-15 10:50 run-start by ly:DOBBY: started the run's first pass
+- 12-15 07:15 board-write by ly:orch: changed T11 tent-drop-bolt-git-grants: released, status draft → none
+- 12-15 07:15 board-write by ly:orch: changed T11 tent-drop-bolt-git-grants: profile none → light, recipe none → darn
+- 12-15 07:15 board-write by ly:orch: changed T11 tent-drop-bolt-git-grants: handle E3 → T11, kind note → task, status none → draft
+- 12-15 07:11 board-write by ly:orch: created E3 tent-drop-bolt-git-grants (note)
 
 ## T2 prreview-fixture-own-branch
 
@@ -276,13 +284,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 16:31 board-write by ly:orch: changed T5 dev-lym-static-farm: depends_on
 - 12-14 16:31 board-write by ly:triage: changed T5 dev-lym-static-farm: handle B1 → T5, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage of B1: a single bug note in tools/deploy, made a draft darn task with profile light
 - 12-14 16:31 board-write by ly:orch: created B1 dev-lym-static-farm (note)
-
-## T11 tent-drop-bolt-git-grants
-
-- 12-15 07:15 board-write by ly:orch: changed T11 tent-drop-bolt-git-grants: released, status draft → none
-- 12-15 07:15 board-write by ly:orch: changed T11 tent-drop-bolt-git-grants: profile none → light, recipe none → darn
-- 12-15 07:15 board-write by ly:orch: changed T11 tent-drop-bolt-git-grants: handle E3 → T11, kind note → task, status none → draft
-- 12-15 07:11 board-write by ly:orch: created E3 tent-drop-bolt-git-grants (note)
 
 ## tenting-na-without-landlock
 
@@ -707,7 +708,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 10:56 board-write by ly:orch: changed T4 triage-intake-note-quiet: depends_on, because triage line: shares the board label with fabric-pull-spins-after-rev-list
 - 12-14 10:56 board-write by ly:triage: changed T4 triage-intake-note-quiet: handle E3 → T4, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: note triage-intake-note-quiet alone in its package group, so a darn task of its own with profile light
 - 12-14 10:55 board-write by ly:orch: changed E3 triage-intake-note-quiet: body, brief, handle B1 → E3, labels, title
-- 12-14 10:49 board-write by ly:orch: created B1 triage-intake-note-quiet (note)
 
 ## machine-setup-install
 
@@ -890,10 +890,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## gui-sketches
 
 - 12-14 10:51 landing by ly:DOBBY: gui-sketches: landed as d51c8237e8e6
-
-## F3 farm-tier2-throttle-decisions
-
-- 12-14 10:49 board-write by ly:orch: removed F3 farm-tier2-throttle-decisions, because operator 2026-12-14: no more farm tier2 runs; the throttle keeps -p=2
 
 ## Events with no entry
 
