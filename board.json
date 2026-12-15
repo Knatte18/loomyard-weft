@@ -467,6 +467,25 @@
       "body": "## Seen\n\nThe agent policy grants a tent write access to the records store's git directories (bolt-git-objects, bolt-git-refs, bolt-git-logs) so tented `lym` verbs can commit and pull there.\n\n## Idea\n\nOnce every records write goes through creel's broker, drop the three grants from the agent policy and from tenter's test data, and add the three directories to the tent check's write probes.",
       "created": "2026-12-15T07:11:49Z",
       "revised": "2026-12-15T07:11:49Z"
+    },
+    {
+      "id": 2862,
+      "handle": "B5",
+      "slug": "board-render-commits-at-write",
+      "title": "Board writes leave renders uncommitted in Bolt until the pusher runs, and a landing then refuses",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "board",
+        "fabric"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "## Seen\n\nTwice on 2026-12-15 Bolt held modified renders no commit carried, and a landing refused with \"branch main is dirty against origin\" until the orch committed them by hand.\nBoth hand commits carried only run status changes.\nWrites through `boardCriticalSectionRollingBack` (`SetRunStatus`, `SetStatus`, in `internal/boardengine/board.go`) save, render to disk, and only spawn the board pusher;\nthey commit nothing. The pusher commits as \"board sync\" no sooner than its interval since its last attempt (1 to 5 minutes, `internal/runpusher/run.go`),\nyields to a hub pause, and a failed spawn is dropped.\nEvery render rewrites the README timestamp and age columns, so the render files stay dirty until then.\nA landing's done mark goes through `PullThenCommitWritten` (`internal/fabricengine/bolt.go`), whose pull refuses a dirty Bolt.\n\n## Idea\n\nEvery board write commits the paths it rendered under its own write lock, as `writePushed` does through `CommitWritten`; the pusher only pushes.\nBeside that, `PullThenCommitWritten` commits leftover render files under the lock it holds instead of refusing, which covers a crash between render and commit.\nBolt must never hold uncommitted renders a later write trips on (operator, 2026-12-15).",
+      "created": "2026-12-15T07:11:53Z",
+      "revised": "2026-12-15T07:11:53Z"
     }
   ],
   "prime_owner": "neve",
