@@ -32,6 +32,9 @@ That also comes before step 2.
 2. Start: an agent of `lyt` runs under `lym tenter` with lym's agent policy; the orch, the dobby and creel's daemon run outside it.
 3. Two runs: a small darn task that lands, and one whose gate uses the farm and a gate test.
    Tools, git, network and the Claude login work inside each agent, and the local gate tiers run under the same policy.
+   Since 3110d4d13 a tented session's Bolt board commits and records pulls go to the host through the broker:
+   see a board write from inside a tent commit and push, and a records pull land,
+   and see `runHostRecordsPull` refuse a diverged Bolt and one with no upstream.
 4. Closed means closed: an agent cannot read or write outside its grants, such as another hub's folder or `~/.ssh`.
 5. Daily use: pause and resume, a restart of the hub, and a landing with its deploy.
 6. Creel: an agent inside tenter posts and replies to `lyt`'s own orch, which runs unconfined in the prime,
