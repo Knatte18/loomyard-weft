@@ -15,7 +15,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T2 | **Measure what a second Plan-Review round on arras catches and costs**<br>• from landed run records: second plan round findings sorted against Code-Review and gates, and its price | [`arras-second-plan-review-worth`](design-arras-second-plan-review-worth.md) | darn · research | Darn-Write | neve | `B [2]` | 6m<br>6m | loom, report |
-| T18 | **Hub view Board and Cost layouts, retiring the board server** | [`hub-view-board-cost`](design-hub-view-board-cost.md)<br>[Sketch](decision-hub-view-board-cost.md) | arras · light | halted · Parent-Align | neve | `B [2]` | 19h<br>19h | board, report, process, config, docs, pattern |
+| T18 | **Hub view Board and Cost layouts, retiring the board server** | [`hub-view-board-cost`](design-hub-view-board-cost.md)<br>[Sketch](decision-hub-view-board-cost.md) | arras · light | Parent-Align | neve | `B [2]` | 19h<br>19h | board, report, process, config, docs, pattern |
 
 ## Layer A (4)
 
