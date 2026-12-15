@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T08:29:15Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T08:29:20Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T2 card-gate-deleted-package
+## card-gate-deleted-package
 
+- 12-15 08:29 landing by ly:DOBBY: card-gate-deleted-package: landed as 3f71fd290a23
 - 12-15 08:29 board-write by operator: removed T2 card-gate-deleted-package
 - 12-15 08:12 run-start by ly:DOBBY: started the run's first pass
 - 12-15 08:12 board-write by ly:orch: changed T2 card-gate-deleted-package: released, status draft → none
