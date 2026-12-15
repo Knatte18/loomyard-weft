@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T07:11:07Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T07:11:13Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## tent-records-git-via-broker
 
+- 12-15 07:11 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-15 07:11 settle by ly:AUTONOMY: started an answerer for question #8229 from ly:tent-records-git-via-broker:darn, because the answerer-start row gives lym the start at the run's level
 - 12-15 07:08 run-start by ly:DOBBY: started the run's first pass
 - 12-14 19:53 board-write by ly:orch: changed T2 tent-records-git-via-broker: profile solid → light
