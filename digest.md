@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T15:46:44Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T15:46:51Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T4 orch-reserve-by-time-left
+
+- 12-15 15:46 board-write by ly:triage: changed T4 orch-reserve-by-time-left: handle E2 → T4, kind note → task, labels, profile none → light, recipe none → darn, status none → draft, because E2 orch-reserve-by-time-left: single-note group in claudeengine pacing, made a draft darn task by the triage create-write rule.
+- 12-15 15:46 board-write by ly:orch: created E2 orch-reserve-by-time-left (note)
 
 ## tenter-pin-v080-tag
 
@@ -16,10 +21,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 15:35 board-write by ly:orch: changed T6 tenter-pin-v080-tag: handle E2 → T6, kind note → task, status none → draft
 - 12-15 15:35 board-write by ly:orch: changed E2 tenter-pin-v080-tag: body, profile none → speed
 - 12-15 15:07 board-write by ly:orch: created E2 tenter-pin-v080-tag (note)
-
-## E2 orch-reserve-by-time-left
-
-- 12-15 15:46 board-write by ly:orch: created E2 orch-reserve-by-time-left (note)
 
 ## area-trial-lyt
 
@@ -697,5 +698,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 16:21 board-write by operator: changed T1 rust-gate-plan-glyphs: depends_on; removed T8 rust-gate-scope-narrowing
 - 12-14 15:54 board-write by operator: changed T10 farm-release-swap: depends_on; changed T2 lym-farm-serve: depends_on; removed T5 release-sign-install
 - 12-14 15:51 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
-- 12-14 15:46 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 
