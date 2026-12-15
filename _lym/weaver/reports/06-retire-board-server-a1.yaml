@@ -1,0 +1,20 @@
+status: NEEDS_PARENT
+head_sha: af739aa1b730914c449e2cbc0d15f8dec9ea71be
+need: "the card gate names the deleted ./internal/boardserve as a tier0 package and fails with directory not found; drop that package from the card's gate package list, or run the plan-level verify, since no source change clears it"
+journal: |
+  Card 6 is committed in two commits: 68943b6b9 holds only the removals and the git mv, because a failed git add left the edits unstaged; af739aa1b holds the rest as the (fix) commit.
+  lym board open now calls viewcli.Open(ctx, "board", "") and boardcli imports viewcli; the board layout segment is boardLayoutSegment in serveopen.go.
+  cli.go is 1514 lines and its ratchet entry says so.
+  The card gate's only failure is "./internal/boardserve: directory not found", the card's own deleted package; tier0 (1762 passed), tier1 (2084 passed), vet and guard tier0 all pass otherwise.
+  The three cmd/lym guard tests the gate skips (daemon wakeups, file length, removed verbs) were run apart and pass.
+  An unknown board subcommand is refused as `unknown command "serve" for "board"`, and the test row asserts that text.
+  The gate's cold fixer edited serveopen.go (comment lines) and serveopen_test.go (the unknown-command fragment) before the commits.
+reads:
+  - path: internal/boardcli/serveopen.go
+    holds: "the old serve and open verbs, the open sequence and the detached spawn, all replaced by one openCommand"
+  - path: internal/viewcli/open.go
+    lines: 52-125
+    holds: "openCommand, Open(ctx, layout, devDir) and openDeps, which lym board open now calls"
+  - path: internal/boardengine/view.go
+    lines: 1-20
+    holds: "the header comment and imports that BoardRevision's removal changed"

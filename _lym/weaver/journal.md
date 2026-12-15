@@ -75,3 +75,18 @@ Reads:
 - `internal/reportengine/cost.go` lines 135-235: ComputeCost, which now fills Runs and Live
 - `internal/reportengine/costruns.go`: the per-run cost rows and their order
 - `internal/reportengine/cost_test.go` lines 383-540: sessionRecordText and TestComputeCostPerRun, over the in-memory world
+
+## Batch 06-retire-board-server, attempt 1
+
+Card 6 is committed in two commits: 68943b6b9 holds only the removals and the git mv, because a failed git add left the edits unstaged; af739aa1b holds the rest as the (fix) commit.
+lym board open now calls viewcli.Open(ctx, "board", "") and boardcli imports viewcli; the board layout segment is boardLayoutSegment in serveopen.go.
+cli.go is 1514 lines and its ratchet entry says so.
+The card gate's only failure is "./internal/boardserve: directory not found", the card's own deleted package; tier0 (1762 passed), tier1 (2084 passed), vet and guard tier0 all pass otherwise.
+The three cmd/lym guard tests the gate skips (daemon wakeups, file length, removed verbs) were run apart and pass.
+An unknown board subcommand is refused as `unknown command "serve" for "board"`, and the test row asserts that text.
+The gate's cold fixer edited serveopen.go (comment lines) and serveopen_test.go (the unknown-command fragment) before the commits.
+
+Reads:
+- `internal/boardcli/serveopen.go`: the old serve and open verbs, the open sequence and the detached spawn, all replaced by one openCommand
+- `internal/viewcli/open.go` lines 52-125: openCommand, Open(ctx, layout, devDir) and openDeps, which lym board open now calls
+- `internal/boardengine/view.go` lines 1-20: the header comment and imports that BoardRevision's removal changed

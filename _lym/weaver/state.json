@@ -285,7 +285,7 @@
         "06-retire-board-server"
       ],
       "profile": "dag",
-      "estimate": 374746,
+      "estimate": 374770,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -301,13 +301,13 @@
         },
         "position": 6,
         "startup": 78600,
-        "read_union": 119380,
+        "read_union": 119404,
         "cards": [
           {
             "card": 6,
             "card_text": 1644,
             "reads": {
-              "file:docs/hub-view.md": 4848,
+              "file:docs/hub-view.md": 4872,
               "file:docs/overview.md": 34512,
               "file:internal/boardcli/doc.go": 1452,
               "file:internal/boardcli/open_test.go": 4128,
@@ -428,7 +428,7 @@
         "12-cost-day-and-live-panels"
       ],
       "profile": "dag",
-      "estimate": 302392,
+      "estimate": 302452,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -444,16 +444,16 @@
         },
         "position": 8,
         "startup": 78600,
-        "read_union": 43312,
+        "read_union": 43372,
         "cards": [
           {
             "card": 12,
             "card_text": 1632,
             "reads": {
-              "file:docs/hub-view.md": 4848,
-              "file:internal/hubview/doc.go": 948,
+              "file:docs/hub-view.md": 4872,
+              "file:internal/hubview/doc.go": 972,
               "file:internal/hubview/static/view.css": 6360,
-              "file:internal/viewcli/doc.go": 168,
+              "file:internal/viewcli/doc.go": 180,
               "file:internal/viewconfig/template.yaml": 192,
               "file:pattern/PATTERN-cli-cobra.md": 1164,
               "package:docs": 2000,
@@ -482,7 +482,7 @@
         "13-cost-run-panels"
       ],
       "profile": "dag",
-      "estimate": 225330,
+      "estimate": 225390,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -498,16 +498,16 @@
         },
         "position": 9,
         "startup": 78600,
-        "read_union": 37596,
+        "read_union": 37656,
         "cards": [
           {
             "card": 13,
             "card_text": 1080,
             "reads": {
-              "file:docs/hub-view.md": 4848,
-              "file:internal/hubview/doc.go": 948,
+              "file:docs/hub-view.md": 4872,
+              "file:internal/hubview/doc.go": 972,
               "file:internal/hubview/static/view.css": 6360,
-              "file:internal/viewcli/doc.go": 168,
+              "file:internal/viewcli/doc.go": 180,
               "file:internal/viewconfig/template.yaml": 192,
               "package:docs": 2000,
               "package:internal/hubview": 2000,
@@ -728,6 +728,21 @@
       "cardShas": [
         "6289f0c1245b6ab5e1470ed405a8467f31a991e8"
       ]
+    },
+    "6": {
+      "slug": "retire-board-server",
+      "cards": [
+        "06-retire-board-server"
+      ],
+      "cardHashes": {
+        "06-retire-board-server": "25f3b721f1e18f92e0807cd768de15bbf0026d797c326dbb765b8716257521a2"
+      },
+      "startSha": "6289f0c1245b6ab5e1470ed405a8467f31a991e8",
+      "kind": "strand",
+      "spawnedAt": "2026-12-15T08:05:04Z",
+      "begunAt": "2026-12-15T08:05:04Z",
+      "terminal": false,
+      "status": "waiting"
     }
   },
   "attempts": [
@@ -780,6 +795,18 @@
       "strandName": "ly:hub-view-board-cost:weaver",
       "outcome": "done",
       "beganAt": "2026-12-15T07:59:03Z"
+    },
+    {
+      "batch": 6,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/hub-view-board-cost/_lym/weaver/reports/06-retire-board-server-a1.yaml",
+      "strandGuid": "37ad4b4534993c46a93ddfa081c9bbc5",
+      "strandName": "ly:hub-view-board-cost:weaver",
+      "inFlight": true,
+      "outcome": "needs_parent",
+      "cause": "the card gate names the deleted ./internal/boardserve as a tier0 package and fails with directory not found; drop that package from the card's gate package list, or run the plan-level verify, since no source change clears it",
+      "beganAt": "2026-12-15T08:05:04Z"
     }
   ],
   "batchEnds": {
@@ -787,7 +814,8 @@
     "2": "d5cf15bf9aadae63b203955c43fc3f389a487eb9",
     "3": "9420f050364146a8b7d6c797cb65a2154b42b245",
     "4": "83ca2f4cdee258e5b57626ad3ed5a53611061237",
-    "5": "6289f0c1245b6ab5e1470ed405a8467f31a991e8"
+    "5": "6289f0c1245b6ab5e1470ed405a8467f31a991e8",
+    "6": "af739aa1b730914c449e2cbc0d15f8dec9ea71be"
   },
-  "lastEnd": "6289f0c1245b6ab5e1470ed405a8467f31a991e8"
+  "lastEnd": "af739aa1b730914c449e2cbc0d15f8dec9ea71be"
 }
