@@ -22,6 +22,12 @@ The start still must not let the session replace the account's login or plant a 
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-15): Narrow to a clear halt; the real fix waits on tenter
+
+Decision: Take (b). This run makes no policy change and keeps tenter at v0.7.0. When tenter ends a tented start because the account login was replaced from outside, lym reads that cause and halts the run with a reason naming it: the login was renewed by another session on the same account, and the way forward is lym loom resume, which starts a fresh session on the renewed login. The pane line and the halt reason say the same. No retry loop and no auto-resume in this run. The tenter feature (a pin that follows an outside replacement, or a header route that reads a refreshing token) is filed with ten:orch by the orch, and lym's adoption of it is a separate entry.
+
+Rationale: The asker showed option 1 fails at tenter v0.7.0 and option 2 is tenter work not yet released; the narrower reading is the lym-only change.
+
 ## Constraints
 
 ## Auto-mode assumptions
