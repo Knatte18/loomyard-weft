@@ -336,31 +336,6 @@
       "record_body_sha256": "0bcd34d3b00ac2a959f6e60537e1ef388e4d92e6175fa73bb11c950b9d90a6af"
     },
     {
-      "id": 2877,
-      "handle": "T11",
-      "slug": "tent-login-replaced-death-retire",
-      "title": "Retire the login-replaced death cause and the ahead-of-expiry restarts of confined sessions",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "shuttle",
-        "claude",
-        "shed"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "Under the login-injecting agent policy no tented session holds its login read-only, so the login-replaced death never fires",
-      "body": "Since tent-login-outside-session, a confined Claude session runs on a config dir with a stand-in login, and tenter reads the real login at each request.\nThe shipped agent policy no longer holds any login file read-only, and lym refuses a policy that declares account_dir without login_file.\nSo tenter never ends a session over a renewed login, and these paths are left with nothing to act on:\n\n- shuttleengine: DeathCauseLoginReplaced, ErrAgentDiedOnLoginReplaced, LoginFileReader and Run.endedOnLoginReplaced (loginreplaced.go), and tenting.EndedOnReplacedPath for the login file.\n- shedadapters: the wraps of ErrAgentDiedOnLoginReplaced in bouncerdied.go and multillm.go.\n- loginrestart.go: restartAheadOfLoginExpiry restarts a session ahead of the expiry of the token it holds; a confined session holds a stand-in a year ahead, so it never acts. The renewal ahead of expiry of the real login is the dobby's RenewDueLogins.\n\nRemove them, or keep restartAfterLoginFailure alone, which still renews a lapsed real login from outside the tent.",
-      "status": "done",
-      "created": "2026-12-15T15:51:57Z",
-      "revised": "2026-12-15T15:52:31Z",
-      "released": "2026-12-15T15:52:26Z",
-      "profile": "light",
-      "filed_by": "tent-login-outside-session"
-    },
-    {
       "id": 2878,
       "handle": "T4",
       "slug": "orch-watcher-stale-thresholds",
@@ -384,33 +359,6 @@
       "created": "2026-12-15T16:23:42Z",
       "revised": "2026-12-15T16:28:46Z",
       "released": "2026-12-15T16:28:48Z",
-      "profile": "light",
-      "outsider_text": true
-    },
-    {
-      "id": 2879,
-      "handle": "T12",
-      "slug": "format-ruff-nested-uv-venv",
-      "title": "Format step finds ruff only in the worktree root's .venv, so uv projects in subfolders are never formatted",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "gate",
-        "lint",
-        "profiles"
-      ],
-      "issues": [
-        463
-      ],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Imported from [issue #463](https://github.com/Knatte18/loomyard/issues/463).\n\n## What was seen\n\nIn a repository whose Python lives in standalone uv projects in subfolders, each with its own `pyproject.toml` and `.venv`, every gate call whose change touches Python posts:\n\n```\nCode-Burler-Fix gate: the format step left files unformatted: python: .venv/bin/ruff is absent, so no python file was formatted\n```\n\nThe repository has no `.venv` at its root by design, so the format step never formats a Python file there.\nThe line reaches the run's parent orch as mail each time, though the run goes on.\n\n## Cause\n\n`ruffTool` in `internal/sourceformat/format.go` looks for ruff only at `.venv/bin/ruff` under the worktree root (`.venv/Scripts/ruff.exe` on Windows).\nNo config key names another place; `gate.format` only turns the whole step on or off.\n\n## Workaround\n\nCheck the changed files by hand with `uvx ruff format --check \u003cfiles\u003e` and `uvx ruff check \u003cfiles\u003e`.\n\n## Expected\n\nFor each changed Python file, the format step uses the `.venv` beside the nearest `pyproject.toml` above it, and the worktree root's when there is none nearer.\nA project's `.venv` may be missing in a fresh worktree, so a fallback such as `uv run ruff` in that project's folder, or ruff on PATH, would cover it.\n",
-      "status": "done",
-      "created": "2026-12-15T16:23:47Z",
-      "revised": "2026-12-15T16:28:53Z",
-      "released": "2026-12-15T16:28:55Z",
       "profile": "light",
       "outsider_text": true
     },
