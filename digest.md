@@ -1,22 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T08:12:58Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T08:14:30Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## card-gate-deleted-package
+## hub-view-board-cost
 
-- 12-15 08:12 run-start by ly:DOBBY: started the run's first pass
-- 12-15 08:12 board-write by ly:orch: changed T2 card-gate-deleted-package: released, status draft → none
-- 12-15 08:12 board-write by ly:triage: changed T2 card-gate-deleted-package: handle B2 → T2, kind note → task, profile none → light, recipe none → darn, status none → draft, because B2 triage: group of one note, a plain fix in webster gate package list: darn light rule.
-- 12-15 08:12 board-write by ly:orch: created B2 card-gate-deleted-package (note)
-
-## T1 tent-login-refresh-kills-start
-
-- 12-15 08:12 board-write by ly:triage: changed T1 tent-login-refresh-kills-start: handle B1 → T1, kind note → task, profile none → light, recipe none → motif, status none → draft, because B1 triage: group of one; its fix has two designs (no mount of the login file, or a pin that follows replacement), so it needs a Discussion first: motif rule.
-- 12-15 08:08 board-write by ly:orch: created B1 tent-login-refresh-kills-start (note)
-
-## T18 hub-view-board-cost
-
+- 12-15 08:14 settle by arbiter: decision add: Card 6 (06-retire-board-server) names the moved test as a Delete and a Create, because The card gate takes a card's packages from its target directories and drops a directory only when every target in it is a Delete (planparser.CardPackages). A Move entry counts as a non-Delete target in its old directory, so internal/boardserve stayed in the gate's package list after the card deleted it, and the earlier decision to drop it could not be carried out by the implementer, which does not set the gate's package list. Naming the move as a Delete of the old path and a Create of the new one makes internal/boardserve delete-only, so the gate drops it and tests internal/hubview, where the file now lives.
 - 12-15 08:12 board-write by operator: replaced the decision record of T18 hub-view-board-cost
 - 12-15 08:12 settle by ly:orch: decision add: Card 6's gate drops the package it deletes, because No source change can clear a test call on a package the card is meant to delete; the remaining packages' tiers, vet and guard passed.
 - 12-15 08:12 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
@@ -37,6 +26,18 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 06:50 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-15 06:49 run-start by ly:DOBBY: started the run's first pass
 - 12-14 19:53 board-write by ly:orch: changed T18 hub-view-board-cost: profile solid → light
+
+## card-gate-deleted-package
+
+- 12-15 08:12 run-start by ly:DOBBY: started the run's first pass
+- 12-15 08:12 board-write by ly:orch: changed T2 card-gate-deleted-package: released, status draft → none
+- 12-15 08:12 board-write by ly:triage: changed T2 card-gate-deleted-package: handle B2 → T2, kind note → task, profile none → light, recipe none → darn, status none → draft, because B2 triage: group of one note, a plain fix in webster gate package list: darn light rule.
+- 12-15 08:12 board-write by ly:orch: created B2 card-gate-deleted-package (note)
+
+## T1 tent-login-refresh-kills-start
+
+- 12-15 08:12 board-write by ly:triage: changed T1 tent-login-refresh-kills-start: handle B1 → T1, kind note → task, profile none → light, recipe none → motif, status none → draft, because B1 triage: group of one; its fix has two designs (no mount of the login file, or a pin that follows replacement), so it needs a Discussion first: motif rule.
+- 12-15 08:08 board-write by ly:orch: created B1 tent-login-refresh-kills-start (note)
 
 ## tent-records-git-via-broker
 
