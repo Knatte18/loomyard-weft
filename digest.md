@@ -3,8 +3,9 @@
 The important events of the 24 hours up to 2026-12-15T08:56:10Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## hub-view-board-cost
+## T18 hub-view-board-cost
 
+- 12-15 08:56 board-write by operator: replaced the decision record of T18 hub-view-board-cost
 - 12-15 08:56 settle by arbiter: decision add: PATTERN-file-length drops its ratchet bookkeeping detail to make room after the parent merge, because The parent's PATTERN-lym-release entry and longer PATTERN-strand-broker put the merged PATTERN.md 167 bytes past the headroom line, which the verify gate lints from the merge base. The dropped clause already stands in the background file's Rule section (a shrinking listed file lowers its entry; a file at the cap leaves the list), so no rule is lost. With the four cuts the task's net growth of PATTERN.md against its parent is below zero, so a later parent at or under the line stays under it after a merge.
 - 12-15 08:14 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-15 08:14 settle by arbiter: driver restep at blocked of Weave: arbiter resume, to Plan-Burler-Review
