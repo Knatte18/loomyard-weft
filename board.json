@@ -151,6 +151,7 @@
       "isolated": false,
       "brief": "seedHaltedRun writes beam config by hand, which PATTERN-test-stand-ins forbids",
       "body": "`seedHaltedRun` in internal/viewcli/hubs_test.go writes the beam module's config with `hubforge.SeedBoltConfig` and the literal text `autonomy: halts`.\nPATTERN-test-stand-ins writes another module's config only through `configengine.Set` over that module's template.\n\nIdea: replace the call with `configengine.Set(fabricengine.ConfigDirs(h.Location), dobbyengine.ConfigSpec(), configengine.LayerDefault, ...)` with `dobbyengine.AutonomyKey` set to the halts level from its named constant, as internal/beamcli/dobbydeps_integration_test.go does.\nCommit the Bolt checkout afterwards if `TestListHubs` then no longer shows the halt.\n\nSeen as finding F15 of hub-view-now's Code-Bouncer round 2, accepted at the hard cap.",
+      "status": "starting · Worktree-Create",
       "created": "2026-12-14T16:31:08Z",
       "revised": "2026-12-14T16:31:57Z",
       "released": "2026-12-14T16:31:58Z",
