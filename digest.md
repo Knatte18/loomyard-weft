@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T17:53:55Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T17:54:36Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## peer-link-core
+
+- 12-15 17:54 settle by arbiter: driver spawn at blocked of Weave: arbiter spawned, to attempt-1
+- 12-15 15:36 run-start by ly:DOBBY: started the run's first pass
 
 ## T12 card-gate-names-deleted-package
 
@@ -279,10 +284,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 14:33 board-write by ly:orch: changed T4 lym-peer-mesh: handle F4 → T4, kind note → task, status none → draft
 - 12-15 14:12 board-write by ly:orch: changed F4 lym-peer-mesh: body
 - 12-15 14:04 board-write by ly:orch: changed F4 lym-peer-mesh: body
-
-## peer-link-core
-
-- 12-15 15:36 run-start by ly:DOBBY: started the run's first pass
 
 ## tent-drop-bolt-git-grants
 

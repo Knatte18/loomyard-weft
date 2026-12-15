@@ -7810,3 +7810,4 @@
 {"time":"2026-12-15T17:53:51.881732983Z","id":"e0b2ecc8effae7ab","machine":"neve","actor":"ly:DOBBY","slug":"insert-card-validate-plan-clash","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-15T17:53:54.088787048Z","id":"acea076538c9607c","machine":"neve","actor":"ly:AUTONOMY","slug":"card-gate-names-deleted-package","kind":"settle","what":"mailed ly:orch the run-post item with its orch instruction","why":"the orch verdict of the item's row","class":"lym-settle"}
 {"time":"2026-12-15T17:53:55.691215383Z","id":"5fdc8acb8c8fa2fe","machine":"neve","actor":"ly:orch","handle":"T12","slug":"card-gate-names-deleted-package","kind":"board-write","what":"removed T12 card-gate-names-deleted-package","why":""}
+{"time":"2026-12-15T17:54:36.838302202Z","id":"4fc96bc2820f611d","machine":"neve","actor":"arbiter","slug":"peer-link-core","kind":"settle","what":"driver spawn at blocked of Weave: arbiter spawned, to attempt-1","why":""}
