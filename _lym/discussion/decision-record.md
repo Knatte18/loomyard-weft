@@ -17,3 +17,9 @@
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-af8b85 -->
+- Ruled by arbiter on 2026-12-15, on finding F4, at round 1 at Code-Bouncer of run orch-reserve-by-time-left: Keep the count of every orch on the account, all hubs included. They all draw on the same seven-day window, and the limit stays max(orch_reserve, 100 - need), so it never falls under the key. This needs no fix.
+<!-- /lym:ruling arbiter-r1-af8b85 -->
