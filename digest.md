@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T16:29:06Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T16:29:09Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## orch-watcher-stale-thresholds
+
+- 12-15 16:29 run-start by ly:DOBBY: started the run's first pass
+- 12-15 16:28 run-start by ly:DOBBY: started the run's first pass
+- 12-15 16:28 board-write by ly:orch: changed T4 orch-watcher-stale-thresholds: released, status draft → none
+- 12-15 16:28 board-write by ly:orch: changed T4 orch-watcher-stale-thresholds: profile none → light, recipe none → darn
+- 12-15 16:28 board-write by ly:orch: changed T4 orch-watcher-stale-thresholds: handle B1 → T4, kind note → task, status none → draft
 
 ## root-beam-no-console-window
 
@@ -16,13 +24,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 16:28 board-write by ly:orch: changed T12 format-ruff-nested-uv-venv: released, status draft → none
 - 12-15 16:28 board-write by ly:orch: changed T12 format-ruff-nested-uv-venv: profile none → light, recipe none → darn
 - 12-15 16:28 board-write by ly:orch: changed T12 format-ruff-nested-uv-venv: handle B2 → T12, kind note → task, status none → draft
-
-## orch-watcher-stale-thresholds
-
-- 12-15 16:28 run-start by ly:DOBBY: started the run's first pass
-- 12-15 16:28 board-write by ly:orch: changed T4 orch-watcher-stale-thresholds: released, status draft → none
-- 12-15 16:28 board-write by ly:orch: changed T4 orch-watcher-stale-thresholds: profile none → light, recipe none → darn
-- 12-15 16:28 board-write by ly:orch: changed T4 orch-watcher-stale-thresholds: handle B1 → T4, kind note → task, status none → draft
 
 ## orch-reserve-by-time-left
 
