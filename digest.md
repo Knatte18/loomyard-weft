@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T17:49:39Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T17:49:57Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T1 fake-farm-end-read-deadline
+
+- 12-15 17:49 board-write by ly:orch: changed T1 fake-farm-end-read-deadline: depends_on
+- 12-15 17:48 board-write by ly:triage: changed T1 fake-farm-end-read-deadline: handle B1 → T1, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage 2026-12-15: single-note group for fake-farm-end-read-deadline, made a draft darn task by the create-write rule.
 
 ## T13 insert-card-validate-plan-clash
 
@@ -14,10 +19,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## T11 lint-pattern-headroom-merge-base
 
 - 12-15 17:48 board-write by ly:triage: changed T11 lint-pattern-headroom-merge-base: handle B2 → T11, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage 2026-12-15: single-note group for lint-pattern-headroom-merge-base, made a draft darn task by the create-write rule.
-
-## T1 fake-farm-end-read-deadline
-
-- 12-15 17:48 board-write by ly:triage: changed T1 fake-farm-end-read-deadline: handle B1 → T1, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage 2026-12-15: single-note group for fake-farm-end-read-deadline, made a draft darn task by the create-write rule.
 
 ## intake-vet-binds-comments
 
