@@ -7426,3 +7426,4 @@
 {"time":"2026-12-15T10:12:58.944289037Z","id":"ee49424c6f5f4841","machine":"neve","actor":"ly:orch","handle":"T1","slug":"farm-pair-per-ma-followup-3ff309","kind":"board-write","what":"changed T1 farm-pair-per-ma-followup-3ff309: depends_on","why":""}
 {"time":"2026-12-15T10:13:01.235913901Z","id":"1578c1690d9e4eed","machine":"neve","actor":"ly:orch","handle":"T1","slug":"farm-pair-per-ma-followup-3ff309","kind":"board-write","what":"changed T1 farm-pair-per-ma-followup-3ff309: released, status draft → none","why":""}
 {"time":"2026-12-15T10:18:44.62910979Z","id":"366f2c9edaccca0b","machine":"neve","actor":"ly:DOBBY","slug":"farm-pair-per-ma-followup-3ff309","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-15T10:19:23.614439872Z","id":"b7190f690b0b9897","machine":"neve","actor":"operator","kind":"board-write","what":"changed T1 farm-pair-per-ma-followup-3ff309: depends_on; removed T12 farm-pair-per-machine","why":""}
