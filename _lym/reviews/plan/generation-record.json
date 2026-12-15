@@ -1,9 +1,8 @@
 {
-  "number": 1,
+  "number": 2,
+  "amendment": true,
+  "base": "8f154b3ad0df5fb800672affc1212042117b2bd5",
   "judge_subject": {
-    "kind": "document",
-    "hash": "a437fdca49aca39346c24a1b313a9aa4c08b97672be2cd135b9965649f887633"
-  },
-  "judge_base": "59c354af36f491642a9e89f472352e3b8938f412",
-  "judge_at": "2026-12-15T07:22:23Z"
+    "kind": ""
+  }
 }
