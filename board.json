@@ -424,6 +424,24 @@
       "body": "## Seen\n\nThe lyt sandbox trial `area-trial-lyt` stopped at its red step 3, by its plan's stop rule.\nIts steps 4 to 7 are recorded as not run in `docs/research/area-trial-lyt.md`.\n\n## Idea\n\nOnce a tented agent's local gate tier runs, run steps 4 to 7 of that trial's plan as a second trial on the lyt sandbox hub,\nunder the same caps and rules as the first, and record each step's result in a report of its own.\n",
       "created": "2026-12-15T17:23:26Z",
       "revised": "2026-12-15T17:23:26Z"
+    },
+    {
+      "id": 2888,
+      "handle": "B1",
+      "slug": "tent-rm-guard-bad-interpreter",
+      "title": "Tented rm guard fails with bad interpreter, and git revert is refused",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "shuttle"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "## Seen\n\nIn the lyt sandbox trial `area-trial-lyt` (report `docs/research/area-trial-lyt.md`),\n`rm` of two files in `glyph-demo-greet`'s tented session failed with `/bin/sh: bad interpreter: Permission denied` from the rm guard wrapper,\nand `git revert --no-commit` was refused in the same session.\nThe source is that run's friction note, `_lym/loom/friction/Darn-Write-2.md` in its weft worktree.\n\n## Idea\n\nInside the tent, the rm guard wrapper runs: the agent policy grants execute on the interpreter its shebang names,\nor the wrapper needs none.\nThe run also finds why `git revert --no-commit` was refused, and grants it when nothing but the tent's policy stops it.\n",
+      "created": "2026-12-15T17:27:25Z",
+      "revised": "2026-12-15T17:27:25Z"
     }
   ],
   "prime_owner": "neve",
