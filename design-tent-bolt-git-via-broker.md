@@ -1,8 +1,6 @@
 # Tent: Bolt board commits and records pulls through the broker
 
-`tent-bolt-git-via-broker` · Task · enhancement, fabric, board · starting · Worktree-Create
-
-Depends on: [`board-render-commits-at-write`](design-board-render-commits-at-write.md)
+`tent-bolt-git-via-broker` · Task · enhancement, fabric, board · running · Darn-Write
 
 ## Seen
 
