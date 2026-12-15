@@ -17,17 +17,21 @@ Those lines no longer appear under `rewritten_refs` or `prose_mentions`, since `
 `runplan.FrozenPlanFiles` derives the frozen files from the run record, with the same reading of a done batch as `DoneCards`.
 `planparser.InsertCard` and `RemoveCard` take those names as an argument, so the plan package still knows nothing of run state.
 
+Closes #467
+
 ## Design decisions
 
 - **The verbs changed, not the validator.**
-  Accepting the renumbering in `validate-plan` would also need the recorded card hashes and overview frame moved,
-  and the implementer's rebaseline checks the same records.
+  `validate-plan` is untouched, and it still treats a done card and the overview frame as frozen.
+  Accepting the renumbering there would mean changing what it protects, where the verbs can simply leave that text alone.
 - **A mid-plan insert is still allowed.**
   Refusing it would rule out placing a follow-up card ahead of cards that have not started.
 - **Frozen references go stale.**
   A bare `card 4` in a frozen line keeps its old number, and the plan spec now says to read a card id there by its slug.
+  A line an earlier call left stale can be missing from `frozen_mentions`, since the list names only lines the call would have changed.
 - **Cards of a batch in flight or failed are still rewritten.**
-  The validator does not protect them, and a later attempt works from their text.
+  Only the cards `DoneCards` reads as done are frozen, so `FrozenPlanFiles` leaves these cards out.
+  For such a batch only the overview is frozen.
 
 ## Tests
 
