@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-15 14:37 UTC; every age below is as of then.
+Rendered 2026-12-15 14:38 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -58,9 +58,3 @@ Owner `neve`
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | E1 | L | `parked` **Run any seat on Codex in place of Claude**<br>• **Parked**: Codex is disabled; not now (operator, 2026-12-11)<br>• general Codex support: close or record each gap where a seat refuses or falls short on Codex | [`codex-engine-parity`](design-codex-engine-parity.md) |  |  | 9d<br>5h | codex, shuttle |
 | E4 |  | **Grant loomyard tented agents its sandbox hubs** | [`loomyard-tenter-grants-lyt`](design-loomyard-tenter-grants-lyt.md) | T3 |  | 1d<br>1d | shuttle |
-
-### Done (1)
-
-| # | Entry | Slug | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- |
-| T2 | **Let lym gate farm pair find the paired farm machine without --ssh**<br>• pair without --ssh refuses although this machine has a paired farm record | [`farm-pair-finds-machine-dest`](design-farm-pair-finds-machine-dest.md) |  | 15m<br>15m | farm |
