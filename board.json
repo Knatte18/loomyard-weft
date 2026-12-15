@@ -407,7 +407,7 @@
       "isolated": false,
       "brief": "",
       "body": "Imported from [issue #463](https://github.com/Knatte18/loomyard/issues/463).\n\n## What was seen\n\nIn a repository whose Python lives in standalone uv projects in subfolders, each with its own `pyproject.toml` and `.venv`, every gate call whose change touches Python posts:\n\n```\nCode-Burler-Fix gate: the format step left files unformatted: python: .venv/bin/ruff is absent, so no python file was formatted\n```\n\nThe repository has no `.venv` at its root by design, so the format step never formats a Python file there.\nThe line reaches the run's parent orch as mail each time, though the run goes on.\n\n## Cause\n\n`ruffTool` in `internal/sourceformat/format.go` looks for ruff only at `.venv/bin/ruff` under the worktree root (`.venv/Scripts/ruff.exe` on Windows).\nNo config key names another place; `gate.format` only turns the whole step on or off.\n\n## Workaround\n\nCheck the changed files by hand with `uvx ruff format --check \u003cfiles\u003e` and `uvx ruff check \u003cfiles\u003e`.\n\n## Expected\n\nFor each changed Python file, the format step uses the `.venv` beside the nearest `pyproject.toml` above it, and the worktree root's when there is none nearer.\nA project's `.venv` may be missing in a fresh worktree, so a fallback such as `uv run ruff` in that project's folder, or ruff on PATH, would cover it.\n",
-      "status": "running · Describe",
+      "status": "running · PR-Review",
       "created": "2026-12-15T16:23:47Z",
       "revised": "2026-12-15T16:28:53Z",
       "released": "2026-12-15T16:28:55Z",
