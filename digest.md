@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T15:26:06Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T15:26:08Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T4 lym-peer-mesh
+## S1 lym-peer-mesh
 
+- 12-15 15:26 board-write by operator: changed S1 lym-peer-mesh: handle T4 → S1, kind task → note, labels, recipe motif → none, status running · Discussion-Bouncer → none
 - 12-15 15:26 board-write by operator: changed T4 lym-peer-mesh: discussed, record_body_sha256
 - 12-15 15:03 settle by ly:orch: decision add: OSL46 user-namespace check is an accepted gap, because Operator, 2026-12-15 (task body, Decided section): OSL46 serving is a later decision and need not be settled now; the Open risks line already records the doubt.
 - 12-15 15:03 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
