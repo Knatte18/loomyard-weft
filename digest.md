@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T15:51:00Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T15:51:58Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T8 peer-ssh-entry-link
@@ -702,5 +702,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 16:24 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 - 12-14 16:21 board-write by operator: changed T1 rust-gate-plan-glyphs: depends_on; removed T8 rust-gate-scope-narrowing
 - 12-14 15:54 board-write by operator: changed T10 farm-release-swap: depends_on; changed T2 lym-farm-serve: depends_on; removed T5 release-sign-install
-- 12-14 15:51 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 
