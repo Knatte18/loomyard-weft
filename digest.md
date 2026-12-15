@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T17:23:33Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T17:23:39Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T1 intake-vet-binds-comments
+
+- 12-15 17:23 board-write by ly:triage: changed T1 intake-vet-binds-comments: handle B1 → T1, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage of B1: a group of one note, a bug in the board and dobby packages, made a draft darn task.
+- 12-15 17:06 board-write by ly:orch: created B1 intake-vet-binds-comments (note)
 
 ## R1 area-trial-lyt-steps-4-7
 
@@ -103,10 +108,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 16:35 board-write by ly:orch: changed T14 orch-refused-defer-silent: released, status draft → none
 - 12-15 16:35 board-write by ly:orch: changed T14 orch-refused-defer-silent: depends_on
 - 12-15 16:35 board-write by ly:triage: changed T14 orch-refused-defer-silent: body, handle B1 → T14, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage of B1 orch-refused-defer-silent: a single-package bug note in orchengine becomes a draft darn task of one note.
-
-## B1 intake-vet-binds-comments
-
-- 12-15 17:06 board-write by ly:orch: created B1 intake-vet-binds-comments (note)
 
 ## tent-login-replaced-death-retire
 
