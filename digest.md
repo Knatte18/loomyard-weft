@@ -1,7 +1,28 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T09:48:07Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T09:48:25Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## tent-login-refresh-kills-start
+
+- 12-15 09:48 landing by ly:DOBBY: tent-login-refresh-kills-start: landed as 2fc0433bbe9d
+- 12-15 09:33 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-15 09:33 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-15 09:33 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-15 09:33 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling F4: tenter's own end line is the pane line; it and the halt reason name the same cause, the login file replaced from outside, so the decision's 'say the same' is met and no lym pane line is built. No fixer work; F1 closed, no open BLOCKING, live gate not red; F3's premise is false since reed relaunches into a fresh pane (internal/reedengine/spawn.go:98-105).
+- 12-15 09:11 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8258 to ly:tent-login-refresh-kills-start:darn, because the orch answered the forward of the question
+- 12-15 09:11 settle by ly:orch: decision add: Narrow to a clear halt; the real fix waits on tenter, because The asker showed option 1 fails at tenter v0.7.0 and option 2 is tenter work not yet released; the narrower reading is the lym-only change.
+- 12-15 09:10 settle by ly:AUTONOMY: handed question #8258 on to ly:orch, because the answerer escalated: The question asks for a design choice the record leaves open: depend on a tenter release (a), or narrow the run to a lym-only change (b). The decision record's Scope, Decisions, Constraints and Acceptance criteria sections are empty, and there is no plan. The only text is the entry's Idea, which offers two options without choosing. Choosing (a) adds a tenter dependency, and choosing (b) changes what the run delivers, so either widens or reshapes the run's scope. The asker's finding that the Idea's first option fails at tenter v0.7.0 is not something the record answers either. The orch decides.
+- 12-15 09:10 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
+- 12-15 09:10 settle by ly:AUTONOMY: started an answerer for question #8258 from ly:tent-login-refresh-kills-start:darn, because the answerer-start row gives lym the start at the run's level
+- 12-15 09:08 board-write by ly:orch: changed T1 tent-login-refresh-kills-start: released
+- 12-15 09:08 run-start by ly:DOBBY: started the run's first pass
+- 12-15 09:08 board-write by ly:orch: changed T1 tent-login-refresh-kills-start: depends_on
+- 12-15 08:23 board-write by ly:orch: changed T1 tent-login-refresh-kills-start: released, status draft → none
+- 12-15 08:23 board-write by ly:orch: changed T1 tent-login-refresh-kills-start: depends_on
+- 12-15 08:22 board-write by ly:orch: changed T1 tent-login-refresh-kills-start: recipe motif → darn
+- 12-15 08:12 board-write by ly:triage: changed T1 tent-login-refresh-kills-start: handle B1 → T1, kind note → task, profile none → light, recipe none → motif, status none → draft, because B1 triage: group of one; its fix has two designs (no mount of the login file, or a pin that follows replacement), so it needs a Discussion first: motif rule.
+- 12-15 08:08 board-write by ly:orch: created B1 tent-login-refresh-kills-start (note)
 
 ## farm-pair-per-machine
 
@@ -31,26 +52,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 07:13 board-write by ly:orch: changed T7 board-render-commits-at-write: depends_on
 - 12-15 07:12 board-write by ly:triage: changed T7 board-render-commits-at-write: handle B5 → T7, kind note → task, profile none → light, recipe none → darn, status none → draft, because B5 alone in its group, no depends_on: group of one, made a draft darn task with profile light.
 - 12-15 07:11 board-write by ly:orch: created B5 board-render-commits-at-write (note)
-
-## tent-login-refresh-kills-start
-
-- 12-15 09:33 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-15 09:33 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-15 09:33 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-15 09:33 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling F4: tenter's own end line is the pane line; it and the halt reason name the same cause, the login file replaced from outside, so the decision's 'say the same' is met and no lym pane line is built. No fixer work; F1 closed, no open BLOCKING, live gate not red; F3's premise is false since reed relaunches into a fresh pane (internal/reedengine/spawn.go:98-105).
-- 12-15 09:11 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8258 to ly:tent-login-refresh-kills-start:darn, because the orch answered the forward of the question
-- 12-15 09:11 settle by ly:orch: decision add: Narrow to a clear halt; the real fix waits on tenter, because The asker showed option 1 fails at tenter v0.7.0 and option 2 is tenter work not yet released; the narrower reading is the lym-only change.
-- 12-15 09:10 settle by ly:AUTONOMY: handed question #8258 on to ly:orch, because the answerer escalated: The question asks for a design choice the record leaves open: depend on a tenter release (a), or narrow the run to a lym-only change (b). The decision record's Scope, Decisions, Constraints and Acceptance criteria sections are empty, and there is no plan. The only text is the entry's Idea, which offers two options without choosing. Choosing (a) adds a tenter dependency, and choosing (b) changes what the run delivers, so either widens or reshapes the run's scope. The asker's finding that the Idea's first option fails at tenter v0.7.0 is not something the record answers either. The orch decides.
-- 12-15 09:10 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-15 09:10 settle by ly:AUTONOMY: started an answerer for question #8258 from ly:tent-login-refresh-kills-start:darn, because the answerer-start row gives lym the start at the run's level
-- 12-15 09:08 board-write by ly:orch: changed T1 tent-login-refresh-kills-start: released
-- 12-15 09:08 run-start by ly:DOBBY: started the run's first pass
-- 12-15 09:08 board-write by ly:orch: changed T1 tent-login-refresh-kills-start: depends_on
-- 12-15 08:23 board-write by ly:orch: changed T1 tent-login-refresh-kills-start: released, status draft → none
-- 12-15 08:23 board-write by ly:orch: changed T1 tent-login-refresh-kills-start: depends_on
-- 12-15 08:22 board-write by ly:orch: changed T1 tent-login-refresh-kills-start: recipe motif → darn
-- 12-15 08:12 board-write by ly:triage: changed T1 tent-login-refresh-kills-start: handle B1 → T1, kind note → task, profile none → light, recipe none → motif, status none → draft, because B1 triage: group of one; its fix has two designs (no mount of the login file, or a pin that follows replacement), so it needs a Discussion first: motif rule.
-- 12-15 08:08 board-write by ly:orch: created B1 tent-login-refresh-kills-start (note)
 
 ## parent-align-worth
 
