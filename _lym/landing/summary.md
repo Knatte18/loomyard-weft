@@ -1,46 +1,39 @@
-# Commit board writes under their lock, and leftovers ahead of a pull
+# Commit board renders under the write lock, not in the pusher
 
-A board write through the board's write section (`SetRunStatus`, `SetStatus`, upserts, merges, renames and the other section writes) saved `board.json` and rendered the board files, then committed nothing.
-The background pusher committed them as `board sync` minutes later, and only when its spawn succeeded and no pause held it.
-Every render rewrites the README's timestamp and age columns, so the Bolt checkout stayed dirty in that window.
-A landing's done mark goes through `Bolt.PullThenCommitWritten`, whose pull refused that dirty checkout,
-so the landing failed until someone committed the renders by hand.
+A board write saved `board.json`, rendered the output files, and only started the board pusher.
+The pusher commits no sooner than its interval since its last attempt (1 to 5 minutes), yields to a hub pause, and drops a failed spawn.
+Every render rewrites the README timestamp and age columns, so the render files stayed dirty in the Bolt checkout until then.
+A landing's done mark goes through `PullThenCommitWritten`, whose pull refuses a dirty Bolt, so it failed with "branch main is dirty against origin".
 
 ## What changes
 
-- **The write section commits its own files.**
-  `boardCriticalSectionRollingBack` now commits, still under the board write lock, every uncommitted file the board claims:
-  the entry store, overview files, the view data and page, design files, decision records and raddle store files.
-  The board's replayer (`FabricReplay.Claims`) decides that set, so the write never sweeps up files other writers of the Bolt checkout own.
-  A failed commit is logged and fails no write, as a failed render already is, since `board.json` holds the write.
-- **A Bolt pull commits leftover board files first.**
-  `BoltPullRule` gains a step under the locks, after the upstream is read and before the sides:
-  it reads the uncommitted files a registered Bolt replayer claims (`FieldBoltLeftover`)
-  and commits them with an `ActionCommit` of `StoreBolt`, run by a new `runCommit` case through `CommitPathsHeld`.
-  A write that ended between its render and its commit then no longer makes `Pull` or `PullThenCommitWritten` refuse the board as dirty.
-  A failed leftover commit ends the pull with that error.
-- `Bolt.UncommittedFiles` lists the checkout's uncommitted files for a writer that commits its own under the lock.
+- `boardCriticalSectionRollingBack` now commits, under the board write lock and before the event record is appended, every file of the board that holds an uncommitted change.
+  The commit is named "board write" and covers only paths a registered Bolt replayer claims (`FabricReplay.Claims`).
+  A failed commit is logged and fails no write, since `board.json` already holds the change; the next board write or sync commits the files.
+  The commit is skipped under `BOARD_SKIP_GIT`.
+- The Bolt pull (`BoltPullRule` in `internal/fabriccore`) gains a step under the locks, before it reads the sides:
+  it commits the uncommitted files a registered replayer claims, through a new `ActionCommit` of `StoreBolt`.
+  This covers a crash between a write's render and its commit.
+  A board dirty with a file no replayer claims, or a diverged one, is still skipped.
+  A failed leftover commit ends the pull with the commit's error.
+- `fabricengine.Bolt` gains `UncommittedFiles`, and the new `FieldBoltLeftover` fact reads the claimed uncommitted files.
+- The doc comments of `boardengine`, `fabriccore` and `fabricengine` describe the new order: lock, load, mutate, save, render, commit.
 
 ## Design decisions
 
-- **The background pusher still commits.**
-  The requirement asked for a pusher that only pushes.
-  Other writers of the Bolt checkout still rely on the pusher to commit their files:
-  the agent-instructions writer starts it after writing its files,
-  and the tender starts it whenever the checkout holds uncommitted changes.
-  `PusherSync` therefore keeps its commit, but no board write depends on it anymore.
-  The requirement itself, that the Bolt checkout never holds uncommitted renders a later write trips on, is met by the two changes above.
-- The leftover set is what registered replayers claim, not the render manifest.
-  Fabric then needs no knowledge of the board's file names, and the event record's files are covered the same way.
+- `Board.PusherSync` keeps committing what it finds dirty, so it is no longer the committer of board writes but stays the committer for Bolt writers outside the board write section: heddle, stencil seed, hub reconcile and tender.
+  Dropping that commit would leave those writers' files uncommitted.
+- The commit takes every claimed dirty file of the board, not only the paths the current write rendered, so a file an earlier write left behind is cleaned up too.
+- The leftover commit in the pull reuses the pull's existing locks instead of taking new ones.
 
-## Tests
+## Check by hand
 
-- `TestBoard_DoneMarkLandsAfterEarlierWritesOnAMovedOrigin` (boardengine, tier 1) writes the board, moves origin from a second clone, then sets a done mark through `SetStatusPushed`.
-  It asserts that origin holds the done status and that no board file is left uncommitted.
-  One row comes after a run status write.
-  The other comes after a `board.json` left uncommitted, as by a write that ended before its commit.
-  Both rows fail on the parent's code with the dirty refusal.
-- `TestBoltAndHubPullFlows` (fabriccore, tier 0) gains rows for the leftover read, its commit, a failed commit and an unreadable leftover, both in the flow and in the verdict.
+- The commit step in the write section has no direct test.
+  `TestBoard_DoneMarkLandsAfterEarlierWritesOnAMovedOrigin` covers it only through a run status write followed by a done mark, and checks the "board write" commit after `SetRunStatus`.
+  No test covers a failed commit in the write section or the `BOARD_SKIP_GIT` skip.
+- `PusherSync` still commits against the board entries it finds dirty.
+  Confirm that remaining commit does not race a board write: both commit under the board write lock, which the diff does not show for the pusher's path.
+- Run a landing against a Bolt whose `origin` moved after a run status write, as happened twice on 2026-12-15, and confirm the done mark reaches origin with no hand commit.
 
 ## Merge danger
 
