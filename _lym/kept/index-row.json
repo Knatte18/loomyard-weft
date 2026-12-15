@@ -1,0 +1,16 @@
+{
+  "slug": "prreview-fixture-own-branch",
+  "handle": "T2",
+  "title": "Give TestReview_RealGitHub a fixture PR no lyt run owns",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "8fe8e7048a4e51742ab4eab540a57c8f3d44dcfc",
+  "landing_time": "2026-12-15T11:44:41Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
