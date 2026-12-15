@@ -122,7 +122,7 @@ Files beside this one hold what a rarer event needs; read the one that fits befo
 - `role-beams.md`: before you make a beam or work its landing, on `[beam drained]`, when a project ran as a task run,
   before you move a running task to another parent, before you record a change of a beam project's scope,
   and before you pass work outside your beam to its parent orch.
-- `role-landing-halts.md`: on any halt at Parent-Align or Finalize.
+- `role-landing-halts.md`: on any halt at Finalize.
 - `role-pull-request.md`: when a run waits at PR-Review, and when the operator asks you to end a run's review.
 - `role-raddle-split.md`: on a line opening `raddle: the proposal for the Sketch <slug> passes its checks and waits for`.
 - `role-findings.md`: before you file a bug, an issue or a note for a finding, when you work around a lym bug by hand,
@@ -451,7 +451,7 @@ The files beside the role, shipped with it, and the event that makes the orch re
 | `role-run-calls.md` | before you settle an escalation from a run or answer a run agent's question, before you change a run's course by a decision, a goto or a message to its agents, and before you record an operator decision on a task a run holds. |
 | `role-stop-forks.md` | before you send a stop to a fork, when a fork's report arrives, and when you write or resume from an orch note that names an open fork. |
 | `role-beams.md` | before you make a beam or work its landing, on `[beam drained]`, when a project ran as a task run, before you move a running task to another parent, before you record a change of a beam project's scope, and before you pass work outside your beam to its parent orch. |
-| `role-landing-halts.md` | on any halt at Parent-Align or Finalize. |
+| `role-landing-halts.md` | on any halt at Finalize. |
 | `role-pull-request.md` | when a run waits at PR-Review, and when the operator asks you to end a run's review. |
 | `role-raddle-split.md` | on a line opening `raddle: the proposal for the Sketch <slug> passes its checks and waits for`. |
 | `role-findings.md` | before you file a bug, an issue or a note for a finding, when you work around a lym bug by hand, and before you change the orch rules. |
