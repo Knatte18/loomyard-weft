@@ -2,6 +2,8 @@
 
 `lint-pattern-hea-followup-cc85c2` · Task · enhancement, pattern, gate · draft
 
+Depends on: [`lint-pattern-headroom-merge-base`](design-lint-pattern-headroom-merge-base.md)
+
 A task filed by `lym beam merge-parent` forks from the beam and merges the beam's parent branch.
 `latestParentMerge` in internal/patternlint/lint.go counts a merge as the parent's only when the lint's base holds the merged commit.
 That task's base is its merge base with the beam, which lacks the commit, so the merge raises no limit and the combined growth of PATTERN.md is a finding.
