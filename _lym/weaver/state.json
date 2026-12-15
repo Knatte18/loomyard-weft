@@ -1,7 +1,7 @@
 {
   "runGuid": "1209443c2be64733df1d3c04ca447f11",
   "planRecordsCommit": "488e2e6c0fe01338a834bdaf79387482de0a0e8d",
-  "planFingerprint": "c6a41fd62eb6d430d2af2cf217256102bed7479bafcd164318f4f093daf61ff2",
+  "planFingerprint": "8bf21921cc67aaf0908a9936905d484e1f1504eff13eedc7ef53ba748e8239b1",
   "planFileHashes": {
     "00-overview.md": "923c64e6ee2d7fae19adf063d974a86c62907d36826be8f63fbf7c22e98c456d",
     "01-peer-record-and-policy.md": "19f8e15f8aa0c477fa0f4209de86a5496320570f46a5b553a631a0fe02eb6113",
@@ -9,10 +9,10 @@
     "03-peer-cli.md": "1b12620698daf38e3d82637f4a8230bac1f525f9b72f1e791212b61667ceb3fe",
     "04-peer-shell-guard.md": "4cfc3ec09c2ae95d3c2b7677455ecc1ef30dc9cc7a63141909380584a0337f32",
     "05-farmwire-peer-fields.md": "ca14bed200a0664927ee08ee7e5d4e6e45acd3f705312859bb4854115d4b704c",
-    "06-farmcore-peer-choice.md": "08964ca97c7bff5804524ec6f5ce35947578f6e41bea9487c3dae1e7f8a8ea98",
-    "07-farm-server-policy.md": "d2037e66dc839e31fe4383b298f23275267283f1a0ec77ce928af5274656716f",
+    "06-farmcore-peer-choice.md": "ceffbec31fb3dceeb66609f05de185a407b079513a4ac6e10a41d3771c32f7f2",
+    "07-farm-server-policy.md": "1b5fbdc1796fa2080389e2642da3b207e10f0ff9c8a2d30b985387eb89d9368b",
     "08-listener-mirrors-refusal.md": "4cf9e65c32b1b3bcac977564b0321b3e45e1aaeaa723e527980f7ba01bbb4f03",
-    "09-sender-peer-routing.md": "a8987ea2bad39b6b45edc94a57e67983a02efcb0c6259393e5d5918fb3f3f7a5",
+    "09-sender-peer-routing.md": "e3bce4070497dab2cb99cdfef882d365263604491b19786105817eade071d97b",
     "10-peer-link-acceptance.md": "4e6ffaa5541399de455937d87f98d2a88b27f5d6b080b1c5f030d9e1b0db65dd"
   },
   "planOverviewFrameHash": "052cd57a1f5ee6af1b4764db617a4f71dbcfb54d501c414a886a05e4b823e253",
@@ -464,6 +464,34 @@
       "cardShas": [
         "389f4e109ffc44e6d033a2c8764da1eecdc83fd6"
       ]
+    },
+    "6": {
+      "slug": "farmcore-peer-choice",
+      "cards": [
+        "06-farmcore-peer-choice"
+      ],
+      "cardHashes": {
+        "06-farmcore-peer-choice": "ceffbec31fb3dceeb66609f05de185a407b079513a4ac6e10a41d3771c32f7f2"
+      },
+      "startSha": "389f4e109ffc44e6d033a2c8764da1eecdc83fd6",
+      "kind": "strand",
+      "spawnedAt": "2026-12-15T16:42:20Z",
+      "begunAt": "2026-12-15T16:42:20Z",
+      "endedAt": "2026-12-15T16:46:16Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "06-farmcore-peer-choice",
+        "status": "done",
+        "head_sha": "3e99dacd598a23ef1807633d0ebadfdb14223920",
+        "deviations": [
+          "internal/farmcore/peers.go",
+          "internal/farmcore/peers_test.go"
+        ]
+      },
+      "cardShas": [
+        "3e99dacd598a23ef1807633d0ebadfdb14223920"
+      ]
     }
   },
   "attempts": [
@@ -496,12 +524,23 @@
       "strandName": "ly:peer-link-core:weaver",
       "outcome": "done",
       "beganAt": "2026-12-15T16:37:42Z"
+    },
+    {
+      "batch": 6,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/peer-link-core/_lym/weaver/reports/06-farmcore-peer-choice-a1.yaml",
+      "strandGuid": "7f6445b07de67415bb8299eaf7e4ffbe",
+      "strandName": "ly:peer-link-core:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-15T16:42:20Z"
     }
   ],
   "batchEnds": {
     "1": "7b28960d3169f8145cca37bc003e69c0736e9669",
     "2": "42f3193db9416dab99e42c2b489865d10058dc1a",
-    "4": "389f4e109ffc44e6d033a2c8764da1eecdc83fd6"
+    "4": "389f4e109ffc44e6d033a2c8764da1eecdc83fd6",
+    "6": "3e99dacd598a23ef1807633d0ebadfdb14223920"
   },
-  "lastEnd": "389f4e109ffc44e6d033a2c8764da1eecdc83fd6"
+  "lastEnd": "3e99dacd598a23ef1807633d0ebadfdb14223920"
 }

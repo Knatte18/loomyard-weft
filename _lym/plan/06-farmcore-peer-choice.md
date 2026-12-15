@@ -1,28 +1,28 @@
 # Card 6 — farmcore-peer-choice
 
 **Create:**
-- `plan:internal/farmcore#Endpoint` -> `type Endpoint struct`
-- `plan:internal/farmcore#ParseDestination` -> `func ParseDestination(destination string) (Endpoint, bool)`
-- `plan:internal/farmcore#PeerEntry` -> `type PeerEntry struct`
-- `plan:internal/farmcore#PeerFacts` -> `type PeerFacts struct`
-- `plan:internal/farmcore#PeerBar` -> `type PeerBar int`
-- `plan:internal/farmcore#PeerChosen` -> `const PeerChosen PeerBar = iota`
-- `plan:internal/farmcore#PeerNoneApproved` -> `const PeerNoneApproved PeerBar = 1`
-- `plan:internal/farmcore#PeerSSHUnmatched` -> `const PeerSSHUnmatched PeerBar = 2`
-- `plan:internal/farmcore#PeerUnlisted` -> `const PeerUnlisted PeerBar = 3`
-- `plan:internal/farmcore#PeerUnreachable` -> `const PeerUnreachable PeerBar = 4`
-- `plan:internal/farmcore#PeerChoice` -> `type PeerChoice struct`
-- `plan:internal/farmcore#ChoosePeer` -> `func ChoosePeer(facts PeerFacts) PeerChoice`
-- `plan:internal/farmcore#AdmitFacts` -> `type AdmitFacts struct`
-- `plan:internal/farmcore#Admission` -> `type Admission int`
-- `plan:internal/farmcore#Admitted` -> `const Admitted Admission = iota`
-- `plan:internal/farmcore#AdmitServingOff` -> `const AdmitServingOff Admission = 1`
-- `plan:internal/farmcore#AdmitPeerUnapproved` -> `const AdmitPeerUnapproved Admission = 2`
-- `plan:internal/farmcore#AdmitOriginUnaccepted` -> `const AdmitOriginUnaccepted Admission = 3`
-- `plan:internal/farmcore#Admit` -> `func Admit(facts AdmitFacts) Admission`
-- `plan:internal/farmcore#BarNoPeer` -> `const BarNoPeer Bar = 2`
-- `plan:internal/farmcore_test#TestChoosePeer` -> `func TestChoosePeer(t *testing.T)`
-- `plan:internal/farmcore_test#TestAdmit` -> `func TestAdmit(t *testing.T)`
+- `internal/farmcore#Endpoint`
+- `internal/farmcore#ParseDestination`
+- `internal/farmcore#PeerEntry`
+- `internal/farmcore#PeerFacts`
+- `internal/farmcore#PeerBar`
+- `internal/farmcore#PeerChosen`
+- `internal/farmcore#PeerNoneApproved`
+- `internal/farmcore#PeerSSHUnmatched`
+- `internal/farmcore#PeerUnlisted`
+- `internal/farmcore#PeerUnreachable`
+- `internal/farmcore#PeerChoice`
+- `internal/farmcore#ChoosePeer`
+- `internal/farmcore#AdmitFacts`
+- `internal/farmcore#Admission`
+- `internal/farmcore#Admitted`
+- `internal/farmcore#AdmitServingOff`
+- `internal/farmcore#AdmitPeerUnapproved`
+- `internal/farmcore#AdmitOriginUnaccepted`
+- `internal/farmcore#Admit`
+- `internal/farmcore#BarNoPeer`
+- `internal/farmcore_test#TestChoosePeer`
+- `internal/farmcore_test#TestAdmit`
 
 **Edit:**
 - `internal/farmcore#RunFacts`

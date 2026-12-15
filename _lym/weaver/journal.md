@@ -38,3 +38,16 @@ Reads:
 - `internal/shellguard/rows.go` lines 781-792: the adopt-take-hold row in rowsAfterRawGo
 - `internal/shellguard/rows_integration_test.go` lines 340-348: the adopt-take-hold rows of TestRows_PatternsDenyAndAllow
 - `internal/farmwire/pairing_test.go` lines 64-230: TestDecodePairing's rows and its FieldNames table
+
+## Batch 06-farmcore-peer-choice, attempt 1
+
+New file internal/farmcore/peers.go holds Endpoint, ParseDestination, PeerEntry, PeerFacts, PeerBar, PeerChoice, ChoosePeer, AdmitFacts, Admission and Admit.
+PeerChoice fields: Name, Destination, Bar, SSHMatches, Unapproved, Skipped.
+Endpoint.Port is a string ("22" by default); PeerFacts fields: Machine, FarmUser, Peers, SSH, Entries.
+RunBar returns BarNoPeer right after the BarFarmOff check; BarNoPeer is value 2 and later bars moved up by one.
+Card 9 must add a farm.BarNoPeer case to the bar switch in internal/gatecli/farmroute.go.
+The card gate's lint comments step wants one sentence per comment line; a fixer split one ChoosePeer doc line.
+
+Reads:
+- `internal/farmcore/placement.go`: Bar iota block, RunFacts and RunBar, where BarNoPeer and RunFacts.Peer were added.
+- `internal/gatecli/farmroute.go` lines 180-217: the switch over every farmcore bar, which card 9 extends with BarNoPeer.

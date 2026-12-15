@@ -60,7 +60,7 @@
 **Uses:**
 - `internal/peerengine#ReadPolicy`
 - `internal/peerengine#Policy.Accepts`
-- `plan:internal/farmcore#Admit`
+- `internal/farmcore#Admit`
 - `internal/lymdirs#FarmPolicyDir`
 - `internal/lymdirs#FarmPolicyFileName`
 

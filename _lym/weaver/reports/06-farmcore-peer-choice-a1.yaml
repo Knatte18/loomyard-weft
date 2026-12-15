@@ -1,0 +1,15 @@
+status: OK
+head_sha: 3e99dacd598a23ef1807633d0ebadfdb14223920
+journal: |
+  New file internal/farmcore/peers.go holds Endpoint, ParseDestination, PeerEntry, PeerFacts, PeerBar, PeerChoice, ChoosePeer, AdmitFacts, Admission and Admit.
+  PeerChoice fields: Name, Destination, Bar, SSHMatches, Unapproved, Skipped.
+  Endpoint.Port is a string ("22" by default); PeerFacts fields: Machine, FarmUser, Peers, SSH, Entries.
+  RunBar returns BarNoPeer right after the BarFarmOff check; BarNoPeer is value 2 and later bars moved up by one.
+  Card 9 must add a farm.BarNoPeer case to the bar switch in internal/gatecli/farmroute.go.
+  The card gate's lint comments step wants one sentence per comment line; a fixer split one ChoosePeer doc line.
+reads:
+  - path: internal/farmcore/placement.go
+    holds: "Bar iota block, RunFacts and RunBar, where BarNoPeer and RunFacts.Peer were added."
+  - path: internal/gatecli/farmroute.go
+    lines: 180-217
+    holds: "the switch over every farmcore bar, which card 9 extends with BarNoPeer."

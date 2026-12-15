@@ -45,7 +45,7 @@
 - `internal/farmcore/doc.go`
 
 **Uses:**
-- `plan:internal/farmcore#ChoosePeer`
+- `internal/farmcore#ChoosePeer`
 - `internal/peerengine#ReadRecord`
 - `internal/peerengine#UserDirs`
 - `internal/peerengine#Dirs.RecordPath`
