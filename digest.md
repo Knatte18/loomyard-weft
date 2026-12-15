@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T08:56:10Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T08:56:20Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T18 hub-view-board-cost
+## hub-view-board-cost
 
+- 12-15 08:56 settle by arbiter: decision add: PATTERN-test-only-code drops its list of test-support packages, because The background file's Rule section names the test-support packages (internal/testkit with its kits, internal/gitkit and internal/hubforge), so the overview loses no rule; the cut frees 43 of the 167 bytes the headroom line needs.
 - 12-15 08:56 board-write by operator: replaced the decision record of T18 hub-view-board-cost
 - 12-15 08:56 settle by arbiter: decision add: PATTERN-file-length drops its ratchet bookkeeping detail to make room after the parent merge, because The parent's PATTERN-lym-release entry and longer PATTERN-strand-broker put the merged PATTERN.md 167 bytes past the headroom line, which the verify gate lints from the merge base. The dropped clause already stands in the background file's Rule section (a shrinking listed file lowers its entry; a file at the cap leaves the list), so no rule is lost. With the four cuts the task's net growth of PATTERN.md against its parent is below zero, so a later parent at or under the line stays under it after a merge.
 - 12-15 08:14 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
