@@ -7807,3 +7807,4 @@
 {"time":"2026-12-15T17:53:43.666412771Z","id":"c60450275e9e016e","machine":"neve","actor":"operator","handle":"T12","slug":"card-gate-names-deleted-package","kind":"board-write","what":"changed T12 card-gate-names-deleted-package: status running · Darn-Write → draft","why":""}
 {"time":"2026-12-15T17:53:47.077466485Z","id":"8615ab874bb4748f","machine":"neve","actor":"ly:orch","slug":"card-gate-names-deleted-package","kind":"settle","what":"cancel --remove","why":""}
 {"time":"2026-12-15T17:53:51.377799974Z","id":"e6af66a7203ad0ba","machine":"neve","actor":"ly:orch","handle":"T13","slug":"insert-card-validate-plan-clash","kind":"board-write","what":"changed T13 insert-card-validate-plan-clash: depends_on","why":""}
+{"time":"2026-12-15T17:53:51.881732983Z","id":"e0b2ecc8effae7ab","machine":"neve","actor":"ly:DOBBY","slug":"insert-card-validate-plan-clash","kind":"run-start","what":"started the run's first pass","why":""}
