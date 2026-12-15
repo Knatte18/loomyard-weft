@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T13:31:07Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T13:31:09Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T1 tent-login-outside-session
 
+- 12-15 13:31 board-write by ly:orch: changed T1 tent-login-outside-session: profile none → solid, recipe none → darn
 - 12-15 13:31 board-write by ly:orch: changed T1 tent-login-outside-session: handle E2 → T1, kind note → task, status none → draft
 - 12-15 13:17 board-write by ly:orch: created E2 tent-login-outside-session (note)
 
