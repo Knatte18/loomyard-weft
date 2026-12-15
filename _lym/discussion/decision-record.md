@@ -38,6 +38,12 @@ Two causes in the code:
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-15): Sketch parts crossing a trust or process boundary keep solid
+
+Decision: Every part raddle files from a Sketch runs light, except an arras part whose change crosses a trust or process boundary, such as tenting, the broker, release or the farm: that part takes solid, and its cost_line names the boundary. Raddle's checks accept light, or solid with a named boundary, on an arras part, and only light on a darn part.
+
+Rationale: Operator, 2026-12-15, after docs/research/arras-second-plan-review-worth.md: all eight high-impact catches of a second plan round came from tent, broker, release and farm runs.
+
 ## Constraints
 
 ## Auto-mode assumptions
