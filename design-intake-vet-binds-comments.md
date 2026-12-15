@@ -2,8 +2,6 @@
 
 `intake-vet-binds-comments` · Note · bug, board, dobby
 
-Depends on: [`intake-outsider-before-board`](design-intake-outsider-before-board.md)
-
 ## Seen
 
 `intake-outsider-before-board` lets the orch import an outsider's issue with `"vetted":true` once the operator has vetted it.
