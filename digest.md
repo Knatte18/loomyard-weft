@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T17:34:34Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T17:46:11Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T1 intake-vet-binds-comments
+
+- 12-15 17:46 board-write by operator: removed T1 intake-vet-binds-comments
+- 12-15 17:24 run-start by ly:DOBBY: started the run's first pass
+- 12-15 17:24 board-write by ly:orch: changed T1 intake-vet-binds-comments: released, status draft → none
+- 12-15 17:23 board-write by ly:triage: changed T1 intake-vet-binds-comments: handle B1 → T1, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage of B1: a group of one note, a bug in the board and dobby packages, made a draft darn task.
+- 12-15 17:06 board-write by ly:orch: created B1 intake-vet-binds-comments (note)
 
 ## orch-refused-defer-silent
 
@@ -100,13 +108,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 11:07 board-write by ly:orch: changed T3 area-trial-lyt: handle R2 → T3, kind note → task, status none → draft
 - 12-15 11:07 board-write by ly:orch: changed R2 area-trial-lyt: body
 - 12-15 10:52 board-write by ly:orch: changed R2 area-trial-lyt: body
-
-## intake-vet-binds-comments
-
-- 12-15 17:24 run-start by ly:DOBBY: started the run's first pass
-- 12-15 17:24 board-write by ly:orch: changed T1 intake-vet-binds-comments: released, status draft → none
-- 12-15 17:23 board-write by ly:triage: changed T1 intake-vet-binds-comments: handle B1 → T1, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage of B1: a group of one note, a bug in the board and dobby packages, made a draft darn task.
-- 12-15 17:06 board-write by ly:orch: created B1 intake-vet-binds-comments (note)
 
 ## R1 area-trial-lyt-steps-4-7
 
@@ -613,13 +614,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## farm-release-swap
 
 - 12-15 07:05 landing by ly:DOBBY: farm-release-swap: landed as 13b212e4515e
-- 12-14 17:40 board-write by operator: replaced the decision record of T10 farm-release-swap
-- 12-14 17:40 settle by ly:orch: decision add: The listener-without-release start is tested in TestStartScript, because The start script is rendered by unexported gatecli code that no farmserve test reaches; the operator wants few broad tests over contorted ones.
-- 12-14 17:40 board-write by operator: replaced the decision record of T10 farm-release-swap
-- 12-14 17:40 settle by ly:orch: decision add: A start with no binary able to run the refuse mode stops with a true way forward, because The script never deletes a release on its own guess; the stop names the step that clears it.
-- 12-14 17:40 board-write by operator: replaced the decision record of T10 farm-release-swap
-- 12-14 17:40 settle by ly:orch: decision add: A probe printing another handshake version refuses nothing, because A hub of another handshake version, a dev hub included, must never swap a healthy farm release off; a version mismatch is no failed release.
-- 12-14 17:40 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 
 ## hub-view-runs
 
