@@ -1,7 +1,47 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T09:10:16Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T09:10:26Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## hub-view-board-cost
+
+- 12-15 09:10 landing by ly:DOBBY: hub-view-board-cost: landed as fe5b84287770
+- 12-15 08:56 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-15 08:56 settle by arbiter: driver restep at blocked of Parent-Align: arbiter resume, to Parent-Align
+- 12-15 08:56 settle by arbiter: driver spawn at blocked of Parent-Align: arbiter spawned, to attempt-2
+- 12-15 08:56 board-write by operator: replaced the decision record of T18 hub-view-board-cost
+- 12-15 08:56 settle by arbiter: decision add: PATTERN-research-preamble drops its list of preamble fields, because The background file's Rule section lists the preamble's fields (date, commit, by, status and outcome, and no other), so the overview loses no rule; the cut frees 40 bytes, bringing the four cuts to 173.
+- 12-15 08:56 board-write by operator: replaced the decision record of T18 hub-view-board-cost
+- 12-15 08:56 settle by arbiter: decision add: PATTERN-test-speed drops its pointer to the markers, because The clause only points at the background file, whose marker rules stand there unchanged and which the entry links anyway; the cut frees 28 bytes.
+- 12-15 08:56 board-write by operator: replaced the decision record of T18 hub-view-board-cost
+- 12-15 08:56 settle by arbiter: decision add: PATTERN-test-only-code drops its list of test-support packages, because The background file's Rule section names the test-support packages (internal/testkit with its kits, internal/gitkit and internal/hubforge), so the overview loses no rule; the cut frees 43 of the 167 bytes the headroom line needs.
+- 12-15 08:56 board-write by operator: replaced the decision record of T18 hub-view-board-cost
+- 12-15 08:56 settle by arbiter: decision add: PATTERN-file-length drops its ratchet bookkeeping detail to make room after the parent merge, because The parent's PATTERN-lym-release entry and longer PATTERN-strand-broker put the merged PATTERN.md 167 bytes past the headroom line, which the verify gate lints from the merge base. The dropped clause already stands in the background file's Rule section (a shrinking listed file lowers its entry; a file at the cap leaves the list), so no rule is lost. With the four cuts the task's net growth of PATTERN.md against its parent is below zero, so a later parent at or under the line stays under it after a merge.
+- 12-15 08:14 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-15 08:14 settle by arbiter: driver restep at blocked of Weave: arbiter resume, to Plan-Burler-Review
+- 12-15 08:14 settle by arbiter: driver spawn at blocked of Weave: arbiter spawned, to attempt-1
+- 12-15 08:14 board-write by operator: replaced the decision record of T18 hub-view-board-cost
+- 12-15 08:14 settle by arbiter: decision add: Card 6 (06-retire-board-server) names the moved test as a Delete and a Create, because The card gate takes a card's packages from its target directories and drops a directory only when every target in it is a Delete (planparser.CardPackages). A Move entry counts as a non-Delete target in its old directory, so internal/boardserve stayed in the gate's package list after the card deleted it, and the earlier decision to drop it could not be carried out by the implementer, which does not set the gate's package list. Naming the move as a Delete of the old path and a Create of the new one makes internal/boardserve delete-only, so the gate drops it and tests internal/hubview, where the file now lives.
+- 12-15 08:12 board-write by operator: replaced the decision record of T18 hub-view-board-cost
+- 12-15 08:12 settle by ly:orch: decision add: Card 6's gate drops the package it deletes, because No source change can clear a test call on a package the card is meant to delete; the remaining packages' tiers, vet and guard passed.
+- 12-15 08:12 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-15 07:20 board-write by operator: replaced the decision record of T18 hub-view-board-cost
+- 12-15 07:20 settle by ly:orch: decision add: internal/hubboard holds a hub's board-config wiring, because boardcli imports viewcli for lym board open, so the wiring both need cannot live in either without an import cycle; a small shared package is the narrowest home.
+- 12-15 07:20 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-15 06:54 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8211 to ly:hub-view-board-cost:plan, because the orch answered the forward of the question
+- 12-15 06:54 board-write by operator: replaced the decision record of T18 hub-view-board-cost
+- 12-15 06:54 settle by ly:orch: decision add: internal/viewcli joins the run's packages, because The Board and Cost layouts cannot reach their data otherwise; the change stays inside the record's delivered layouts.
+- 12-15 06:54 board-write by operator: replaced the decision record of T18 hub-view-board-cost
+- 12-15 06:54 settle by ly:orch: decision add: PATTERN-test-isolation names lymbin alone, because Second half of the 102 bytes the headroom needs.
+- 12-15 06:54 board-write by operator: replaced the decision record of T18 hub-view-board-cost
+- 12-15 06:54 settle by ly:orch: decision add: Shorten two PATTERN entries to make room for PATTERN-hub-view, because PATTERN.md's headroom refuses the record's fixed PATTERN-hub-view line by 99 bytes; these cuts free 102 bytes and lose no rule.
+- 12-15 06:54 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-15 06:54 settle by ly:AUTONOMY: handed question #8211 on to ly:orch, because the answerer escalated: The record does not answer this, and the answer would widen the run's scope. Its `## PATTERN changes` section lists one entry, an `adds` for `PATTERN-hub-view`, and no change to `PATTERN-test-stand-ins` or `PATTERN-test-isolation`. The record has no `Added after Discussion` entry. Recording two `changes` to those entries would add PATTERN edits the record does not declare. Which text to cut to make room is also a design choice the record leaves open. The record states that the adds text is fixed, so the answer cannot be to shorten it. The record's scope lists no `internal/viewcli`, and its `Exports` and `Delivers` lines do not name it. Adding that package to the run is likewise a scope decision for the orch. Cases: the question asks a design choice the record leaves open, and the answer would widen the run's scope.
+- 12-15 06:54 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
+- 12-15 06:53 settle by ly:AUTONOMY: started an answerer for question #8211 from ly:hub-view-board-cost:plan, because the answerer-start row gives lym the start at the run's level
+- 12-15 06:50 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-15 06:49 run-start by ly:DOBBY: started the run's first pass
+- 12-14 19:53 board-write by ly:orch: changed T18 hub-view-board-cost: profile solid → light
 
 ## hub-view-panel-fixes
 
@@ -61,45 +101,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 08:50 run-start by ly:DOBBY: started the run's first pass
 - 12-15 08:50 board-write by ly:orch: changed T2 arras-second-plan-review-worth: released, status draft → none
 - 12-15 08:50 board-write by ly:orch: created T2 arras-second-plan-review-worth (task)
-
-## hub-view-board-cost
-
-- 12-15 08:56 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-15 08:56 settle by arbiter: driver restep at blocked of Parent-Align: arbiter resume, to Parent-Align
-- 12-15 08:56 settle by arbiter: driver spawn at blocked of Parent-Align: arbiter spawned, to attempt-2
-- 12-15 08:56 board-write by operator: replaced the decision record of T18 hub-view-board-cost
-- 12-15 08:56 settle by arbiter: decision add: PATTERN-research-preamble drops its list of preamble fields, because The background file's Rule section lists the preamble's fields (date, commit, by, status and outcome, and no other), so the overview loses no rule; the cut frees 40 bytes, bringing the four cuts to 173.
-- 12-15 08:56 board-write by operator: replaced the decision record of T18 hub-view-board-cost
-- 12-15 08:56 settle by arbiter: decision add: PATTERN-test-speed drops its pointer to the markers, because The clause only points at the background file, whose marker rules stand there unchanged and which the entry links anyway; the cut frees 28 bytes.
-- 12-15 08:56 board-write by operator: replaced the decision record of T18 hub-view-board-cost
-- 12-15 08:56 settle by arbiter: decision add: PATTERN-test-only-code drops its list of test-support packages, because The background file's Rule section names the test-support packages (internal/testkit with its kits, internal/gitkit and internal/hubforge), so the overview loses no rule; the cut frees 43 of the 167 bytes the headroom line needs.
-- 12-15 08:56 board-write by operator: replaced the decision record of T18 hub-view-board-cost
-- 12-15 08:56 settle by arbiter: decision add: PATTERN-file-length drops its ratchet bookkeeping detail to make room after the parent merge, because The parent's PATTERN-lym-release entry and longer PATTERN-strand-broker put the merged PATTERN.md 167 bytes past the headroom line, which the verify gate lints from the merge base. The dropped clause already stands in the background file's Rule section (a shrinking listed file lowers its entry; a file at the cap leaves the list), so no rule is lost. With the four cuts the task's net growth of PATTERN.md against its parent is below zero, so a later parent at or under the line stays under it after a merge.
-- 12-15 08:14 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-15 08:14 settle by arbiter: driver restep at blocked of Weave: arbiter resume, to Plan-Burler-Review
-- 12-15 08:14 settle by arbiter: driver spawn at blocked of Weave: arbiter spawned, to attempt-1
-- 12-15 08:14 board-write by operator: replaced the decision record of T18 hub-view-board-cost
-- 12-15 08:14 settle by arbiter: decision add: Card 6 (06-retire-board-server) names the moved test as a Delete and a Create, because The card gate takes a card's packages from its target directories and drops a directory only when every target in it is a Delete (planparser.CardPackages). A Move entry counts as a non-Delete target in its old directory, so internal/boardserve stayed in the gate's package list after the card deleted it, and the earlier decision to drop it could not be carried out by the implementer, which does not set the gate's package list. Naming the move as a Delete of the old path and a Create of the new one makes internal/boardserve delete-only, so the gate drops it and tests internal/hubview, where the file now lives.
-- 12-15 08:12 board-write by operator: replaced the decision record of T18 hub-view-board-cost
-- 12-15 08:12 settle by ly:orch: decision add: Card 6's gate drops the package it deletes, because No source change can clear a test call on a package the card is meant to delete; the remaining packages' tiers, vet and guard passed.
-- 12-15 08:12 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-15 07:20 board-write by operator: replaced the decision record of T18 hub-view-board-cost
-- 12-15 07:20 settle by ly:orch: decision add: internal/hubboard holds a hub's board-config wiring, because boardcli imports viewcli for lym board open, so the wiring both need cannot live in either without an import cycle; a small shared package is the narrowest home.
-- 12-15 07:20 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-15 06:54 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8211 to ly:hub-view-board-cost:plan, because the orch answered the forward of the question
-- 12-15 06:54 board-write by operator: replaced the decision record of T18 hub-view-board-cost
-- 12-15 06:54 settle by ly:orch: decision add: internal/viewcli joins the run's packages, because The Board and Cost layouts cannot reach their data otherwise; the change stays inside the record's delivered layouts.
-- 12-15 06:54 board-write by operator: replaced the decision record of T18 hub-view-board-cost
-- 12-15 06:54 settle by ly:orch: decision add: PATTERN-test-isolation names lymbin alone, because Second half of the 102 bytes the headroom needs.
-- 12-15 06:54 board-write by operator: replaced the decision record of T18 hub-view-board-cost
-- 12-15 06:54 settle by ly:orch: decision add: Shorten two PATTERN entries to make room for PATTERN-hub-view, because PATTERN.md's headroom refuses the record's fixed PATTERN-hub-view line by 99 bytes; these cuts free 102 bytes and lose no rule.
-- 12-15 06:54 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-15 06:54 settle by ly:AUTONOMY: handed question #8211 on to ly:orch, because the answerer escalated: The record does not answer this, and the answer would widen the run's scope. Its `## PATTERN changes` section lists one entry, an `adds` for `PATTERN-hub-view`, and no change to `PATTERN-test-stand-ins` or `PATTERN-test-isolation`. The record has no `Added after Discussion` entry. Recording two `changes` to those entries would add PATTERN edits the record does not declare. Which text to cut to make room is also a design choice the record leaves open. The record states that the adds text is fixed, so the answer cannot be to shorten it. The record's scope lists no `internal/viewcli`, and its `Exports` and `Delivers` lines do not name it. Adding that package to the run is likewise a scope decision for the orch. Cases: the question asks a design choice the record leaves open, and the answer would widen the run's scope.
-- 12-15 06:54 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-15 06:53 settle by ly:AUTONOMY: started an answerer for question #8211 from ly:hub-view-board-cost:plan, because the answerer-start row gives lym the start at the run's level
-- 12-15 06:50 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-15 06:49 run-start by ly:DOBBY: started the run's first pass
-- 12-14 19:53 board-write by ly:orch: changed T18 hub-view-board-cost: profile solid → light
 
 ## E1 codex-engine-parity
 
