@@ -1,7 +1,20 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T12:03:40Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T12:10:37Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## area-trial-lyt
+
+- 12-15 12:10 settle by ly:AUTONOMY: started an answerer for question #8342 from ly:area-trial-lyt:darn, because the answerer-start row gives lym the start at the run's level
+- 12-15 11:07 board-write by ly:orch: changed T3 area-trial-lyt: released
+- 12-15 11:07 run-start by ly:DOBBY: started the run's first pass
+- 12-15 11:07 board-write by ly:orch: changed T3 area-trial-lyt: released, status draft → none
+- 12-15 11:07 board-write by ly:orch: changed T3 area-trial-lyt: profile none → driver, recipe none → darn, triage_skip
+- 12-15 11:07 board-write by ly:orch: changed T3 area-trial-lyt: handle R2 → T3, kind note → task, status none → draft
+- 12-15 11:07 board-write by ly:orch: changed R2 area-trial-lyt: body
+- 12-15 10:52 board-write by ly:orch: changed R2 area-trial-lyt: body
+- 12-14 13:58 board-write by ly:orch: changed R2 area-trial-lyt: depends_on
+- 12-14 13:58 board-write by ly:orch: changed R2 area-trial-lyt: body
 
 ## tent-drop-bolt-git-grants
 
@@ -60,18 +73,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 11:09 run-start by ly:DOBBY: started the run's first pass
 - 12-15 11:09 board-write by ly:orch: changed T4 shipped-research-and-hub-rules: released, status draft → none
 - 12-15 11:09 board-write by ly:orch: created T4 shipped-research-and-hub-rules (task)
-
-## T3 area-trial-lyt
-
-- 12-15 11:07 board-write by ly:orch: changed T3 area-trial-lyt: released
-- 12-15 11:07 run-start by ly:DOBBY: started the run's first pass
-- 12-15 11:07 board-write by ly:orch: changed T3 area-trial-lyt: released, status draft → none
-- 12-15 11:07 board-write by ly:orch: changed T3 area-trial-lyt: profile none → driver, recipe none → darn, triage_skip
-- 12-15 11:07 board-write by ly:orch: changed T3 area-trial-lyt: handle R2 → T3, kind note → task, status none → draft
-- 12-15 11:07 board-write by ly:orch: changed R2 area-trial-lyt: body
-- 12-15 10:52 board-write by ly:orch: changed R2 area-trial-lyt: body
-- 12-14 13:58 board-write by ly:orch: changed R2 area-trial-lyt: depends_on
-- 12-14 13:58 board-write by ly:orch: changed R2 area-trial-lyt: body
 
 ## tent-bolt-git-via-broker
 
@@ -469,8 +470,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 13:58 board-write by ly:orch: changed T1 rust-gate-plan-glyphs: depends_on, handle E3 → T1, kind note → task, status none → draft
 - 12-14 13:11 board-write by ly:orch: changed E3 rust-gate-plan-glyphs: body
 - 12-14 13:11 board-write by ly:orch: changed E3 rust-gate-plan-glyphs: body, depends_on
-- 12-14 12:04 board-write by ly:orch: changed E3 rust-gate-plan-glyphs: depends_on
-- 12-14 12:03 board-write by ly:orch: created E3 rust-gate-plan-glyphs (note)
 
 ## hub-view-now
 
@@ -506,9 +505,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 16:21 landing by ly:DOBBY: rust-gate-scope-narrowing: landed as 391b9a3e399b
 - 12-14 15:32 run-start by ly:DOBBY: started the run's first pass
 - 12-14 13:48 board-write by ly:orch: changed T8 rust-gate-scope-narrowing: depends_on
-- 12-14 12:03 board-write by ly:orch: changed T8 rust-gate-scope-narrowing: released, status draft → none, because triage made it from note rust-gate-scope-narrowing; glyph half split to note rust-gate-plan-glyphs (triage option 1)
-- 12-14 12:03 board-write by ly:orch: changed T8 rust-gate-scope-narrowing: depends_on
-- 12-14 12:03 board-write by ly:orch: changed T8 rust-gate-scope-narrowing: title
 
 ## release-sign-install
 
@@ -653,8 +649,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 14:38 landing by ly:DOBBY: farm-rust-support: landed as 146b08b51227
 - 12-14 13:48 run-start by ly:DOBBY: started the run's first pass
 - 12-14 13:48 board-write by ly:orch: changed T6 farm-rust-support: depends_on
-- 12-14 12:03 board-write by ly:orch: changed T6 farm-rust-support: released, status draft → none, because triage made it from note farm-rust-support; waits on open gate and farm tasks
-- 12-14 12:03 board-write by ly:orch: changed T6 farm-rust-support: depends_on
 
 ## tent-mail-to-own-orch
 
@@ -722,7 +716,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## machine-setup-report
 
 - 12-14 12:47 landing by ly:DOBBY: machine-setup-report: landed as 16d7b7e7ed49
-- 12-14 12:06 run-start by ly:DOBBY: started the run's first pass
 
 ## fabric-pull-spins-after-rev-list
 
@@ -766,23 +759,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 12:24 settle by arbiter: driver restep at awaiting of Discussion-Bouncer: arbiter resume
 - 12-14 12:24 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-1
 - 12-14 12:24 settle by arbiter: circling accept: Discussion-Bouncer round 2
-
-## fork-audit-git-dir-probe
-
-- 12-14 12:10 landing by ly:DOBBY: fork-audit-git-dir-probe: landed as 7629bfb8451b
-
-## machine-setup-helper
-
-- 12-14 12:07 landing by ly:DOBBY: machine-setup-helper: landed, commit unknown
-- 12-14 12:07 board-write by operator: removed T2 machine-setup-helper
-- 12-14 12:06 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-14 12:06 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-14 12:06 board-write by operator: changed T2 machine-setup-helper: status running · Raddle-File → done
-- 12-14 12:06 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8013 to ly:machine-setup-helper:raddle, because the orch answered the forward of the question
-- 12-14 12:06 settle by ly:AUTONOMY: handed question #8013 on to ly:orch, because the answerer escalated: The question asks to approve the raddle proposal for machine-setup-helper, or to name what to change in it. A raddle split's approval is the orch's alone, so the run's records cannot answer it. The proposal is at /home/knatte/Code/loomyard-LYMHUB/machine-setup-helper/_lym/raddle/proposal.yaml. I did not review the proposal or the run's records.
-- 12-14 12:06 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-14 12:06 settle by ly:AUTONOMY: started an answerer for question #8013 from ly:machine-setup-helper:raddle, because the answerer-start row gives lym the start at the run's level
-- 12-14 12:06 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 
 ## Events with no entry
 
@@ -889,8 +865,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 12:33 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `release-trust-hand-steps`; notes waiting: none; notes gone: none, because U1 is an operator-only step of type user that carries depends_on release-sign-install, so it joins no group and no task was made; I set triage_skip on it because it needs manual operator input on other machines.
 - 12-14 12:32 board-write by operator: changed T13 farm-tier1-cmd-lym-oom: depends_on; changed T16 scoping-whole-tree-tier2: depends_on; changed T12 scoped-gates-miss-breaks: depends_on; changed T6 farm-rust-support: depends_on; changed T8 rust-gate-scope-narrowing: depends_on; created T5 release-sign-install (task); created T10 farm-release-swap (task)
 - 12-14 12:24 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
-- 12-14 12:10 board-write by operator: changed T17 review-misses-later-ruling: depends_on; removed T3 fork-audit-git-dir-probe
-- 12-14 12:06 board-write by operator: created T18 machine-setup-report (task); created T19 machine-setup-install (task)
-- 12-14 12:04 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `rust-gate-plan-glyphs`; notes gone: none, because rust-gate-plan-glyphs carries depends_on qry:rust-glyphs, so the triage rules leave it out of every group and no board write was made; the board listing shows that dependency as "(gone)".
-- 12-14 12:03 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 
