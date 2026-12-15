@@ -27,3 +27,7 @@
 <!-- lym:ruling parent-a6a4ed -->
 - Ruled by parent on 2026-12-15, on finding F4: Accept the machine-wide count: every orch session on the account draws on the same seven-day window, whichever hub it serves, so counting them all is the right reserve, and it only enlarges the reserve within the key's bound.
 <!-- /lym:ruling parent-a6a4ed -->
+
+<!-- lym:ruling arbiter-r2-1a9744 -->
+- Ruled by arbiter on 2026-12-15, on finding F1, at round 2 at Code-Bouncer of run orch-reserve-by-time-left: Keep the count of every orch on the account, all hubs included. They all draw on the same seven-day window, and the limit stays max(orch_reserve, 100 - need), so it never falls under the key. No fix is needed.
+<!-- /lym:ruling arbiter-r2-1a9744 -->
