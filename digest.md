@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T11:17:17Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T11:32:02Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## prreview-fixture-own-branch
+
+- 12-15 11:32 run-start by ly:DOBBY: started the run's first pass
+- 12-15 10:47 board-write by ly:orch: changed T2 prreview-fixture-own-branch: released, status draft → none
+- 12-15 10:47 board-write by ly:orch: changed T2 prreview-fixture-own-branch: depends_on
+- 12-15 10:46 board-write by ly:triage: changed T2 prreview-fixture-own-branch: handle B1 → T2, kind note → task, profile none → light, recipe none → darn, status none → draft, because B1 alone in its group; single-note create write turns it into a draft darn task, profile light.
+- 12-15 10:46 board-write by ly:orch: created B1 prreview-fixture-own-branch (note)
 
 ## shipped-research-and-hub-rules
 
@@ -54,13 +62,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 07:15 board-write by ly:orch: changed T10 tent-bolt-git-via-broker: handle E2 → T10, kind note → task, status none → draft
 - 12-15 07:13 board-write by ly:orch: changed E2 tent-bolt-git-via-broker: depends_on
 - 12-15 07:11 board-write by ly:orch: created E2 tent-bolt-git-via-broker (note)
-
-## T2 prreview-fixture-own-branch
-
-- 12-15 10:47 board-write by ly:orch: changed T2 prreview-fixture-own-branch: released, status draft → none
-- 12-15 10:47 board-write by ly:orch: changed T2 prreview-fixture-own-branch: depends_on
-- 12-15 10:46 board-write by ly:triage: changed T2 prreview-fixture-own-branch: handle B1 → T2, kind note → task, profile none → light, recipe none → darn, status none → draft, because B1 alone in its group; single-note create write turns it into a draft darn task, profile light.
-- 12-15 10:46 board-write by ly:orch: created B1 prreview-fixture-own-branch (note)
 
 ## arras-drop-parent-align
 
@@ -563,8 +564,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## F4 lym-peer-mesh
 
 - 12-14 15:33 board-write by ly:orch: changed F4 lym-peer-mesh: body
-- 12-14 11:30 board-write by ly:orch: changed F4 lym-peer-mesh: body
-- 12-14 11:18 board-write by ly:orch: changed F4 lym-peer-mesh: body
 
 ## scoping-whole-tree-tier2
 
@@ -750,13 +749,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 12:00 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-14 12:00 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-14 12:00 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling F4: the decision record's pre-lock-split fallback reaches the case where the floor cannot bound the walk for the board's ordinary local commits, a chain on origin's history or a squash realign with its twin; the shapes F4 names (no shared history and no twin, two local lines on distinct outside parents on a linear board branch) keep the paged git walk unbounded as the change description states, an accepted gap with no fixer work. Continue, not accept, because the round's judge verdict was CONTINUE and the fixes of F2, F3, F5, F6 in 00ac2553a, 7c8d043cf and 71780dfa1 are not yet re-reviewed; round 2's focus carries the unsettled lock-context question.
-- 12-14 11:30 settle by ly:AUTONOMY: relayed ly:orch's answer to question #7986 to ly:fabric-pull-spins-after-rev-list:darn, because the orch answered the forward of the question
-- 12-14 11:30 settle by ly:orch: decision add: Keep the ended read under the locks, bounded, because Narrower reading: the paged read fixes the cause, and a pre-lock split redesigns the replay rule. The answerer showed the walk is unbounded for a never-held slug, such as a run created locally and not yet pushed, which would bring back the spin under the locks.
-- 12-14 11:30 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-14 11:30 settle by ly:AUTONOMY: handed question #7986 on to ly:orch, because the answerer escalated: darn asks to drop fix bullet 3, "Do not hold the board lock and the push lock across that read." (decision-record.md line 34, the same bullet as in the board entry), or else to keep it and do a pre-lock split. The record has no "Added after Discussion" entry that changes or waives that bullet. Dropping it changes what the run was asked to deliver, and weighing its gain against a redesign of the replay rule is a design choice the record does not settle. So the orch decides. One fact to weigh, read from commit 1c700aefb: the read is not always one page. EndedSetNext (internal/fabriccore/endedrun.go) stops early only once every slug is decided. A slug the ledger never held, at the tip or in history, walks the ledger file's whole first-parent history: one git log per 64 commits and one ledger blob read per commit, all under the two locks. darn says the slugs come from local Bolt commits ahead of upstream. I infer, but did not verify, that a run created locally and not yet pushed would be such a slug. darn's "now-bounded read of one git log page plus a blob per commit" therefore holds only when every slug is decided within the first page.
-- 12-14 11:30 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-14 11:29 settle by ly:AUTONOMY: started an answerer for question #7986 from ly:fabric-pull-spins-after-rev-list:darn, because the answerer-start row gives lym the start at the run's level
-- 12-14 11:25 run-start by ly:DOBBY: started the run's first pass
 
 ## tent-git-grants-drop
 
@@ -767,13 +759,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 12:25 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F4: option (a). The board entry's operator decision (2026-12-13) asks only that D9's own probes and the prime refusal never refuse a not-enforced start, which checkStart already does; the remaining refusal comes from the pre-existing userStateDir guard, whose lift is the board note tenting-na-without-landlock's work (it depends on this task). The fixer only rewords the comment of the TestTentReach row ALaunchThatCanWriteTheCodeStoresRefsWithoutLandlockStarts to say it pins the lift of D9's probes, not a start a real host without Landlock makes. Continue so round 2 reviews the F1-F5 fix commits.
 - 12-14 11:36 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-14 11:36 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-14 11:28 settle by ly:AUTONOMY: relayed ly:orch's answer to question #7980 to ly:tent-git-grants-drop:darn, because the orch answered the forward of the question
-- 12-14 11:28 board-write by operator: replaced the decision record of T7 tent-git-grants-drop
-- 12-14 11:28 settle by ly:orch: decision add: Wait for T2 before the tenter v0.6.0 bump, because Narrower reading: A and C widen this run's scope with T2's hub_dir change, which the record and entry do not name; T2 is already writing code.
-- 12-14 11:27 settle by ly:AUTONOMY: handed question #7980 on to ly:orch, because the answerer escalated: The records do not choose between A, B and C. - A and C widen the run's scope. D8 adds only the `git_shim_dir` placeholder and grant and drops the three git grants; neither the decision record nor entry T7 names `hub_dir` or a `[read]` grant on the hub directory. Entry T2 (`tent-prime-claude-settings-read`) holds that change and its test. - B, and the ordering behind A, need a view across runs: they depend on T2's state and on which run lands first. T2's board status is `starting · Open-IDE`. Neither T7 nor T2 lists the other in `depends_on`. - The record leaves the clash open. Under Open risks it says "The run bumps `go.mod` to v0.6.0", and D8 requires the policy to parse equal to tenter's test data at the version `go.mod` requires. It does not mention that v0.6.0 also carries the `hub_dir` change. T2's entry says it bumps `go.mod` to v0.5.1, which it says holds f13f2ab. Not verified: the writer's claim that every tenter version holding D8's grant change also holds f13f2ab. The writer asked for the call to be recorded with `lym loom decision add`; no decision is recorded by this answerer. The writer recommends A if T2 has written no code yet, else B.
-- 12-14 11:27 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-14 11:27 settle by ly:AUTONOMY: started an answerer for question #7980 from ly:tent-git-grants-drop:darn, because the answerer-start row gives lym the start at the run's level
-- 12-14 11:25 run-start by ly:DOBBY: started the run's first pass
 
 ## farm-two-machine-builds
 
@@ -798,12 +783,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 12:24 settle by arbiter: circling accept: Discussion-Bouncer round 2
 - 12-14 11:42 run-start by ly:DOBBY: started the run's first pass
 - 12-14 11:41 run-start by ly:DOBBY: started the run's first pass
-- 12-14 11:32 board-write by ly:orch: changed T10 farm-two-machine-builds: body
-- 12-14 11:30 board-write by ly:orch: changed T10 farm-two-machine-builds: body, title
-- 12-14 11:19 board-write by ly:orch: changed T10 farm-two-machine-builds: released, status draft → none, because release-draft at full: motif task from note farm-two-machine-builds
-- 12-14 11:19 board-write by ly:orch: changed T10 farm-two-machine-builds: depends_on, because triage line: shares the gate label with lang-rust-row
-- 12-14 11:18 board-write by ly:triage: changed T10 farm-two-machine-builds: handle B1 → T10, kind note → task, profile none → light, recipe none → motif, status none → draft, because triage of B1 farm-two-machine-builds: a note whose work needs a Discussion before code (serve several farm builds or keep one shared build) becomes a motif task of its own
-- 12-14 11:18 board-write by ly:orch: created B1 farm-two-machine-builds (note)
 
 ## fork-audit-git-dir-probe
 
@@ -834,38 +813,18 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 12:00 settle by arbiter: driver restep at awaiting of Discussion-Bouncer: arbiter resume
 - 12-14 12:00 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-1
 - 12-14 12:00 settle by arbiter: circling accept: Discussion-Bouncer round 2, because Hard cap at round 2 with no BLOCKING open and live gate green. Open design-wrong F1 (apt cargo hides rustup; piped installers exit 0 on failed download) and F2 (no-route programs read present) are answered by the round-2 fix now in the decision record: rust row leads with rustup and bin_dir .cargo/bin, rustfmt probe, bash -o pipefail -c, PATH led by earlier bin_dirs, requires fact plus bound for no-route entries, matching acceptance rows. F3 (LOW) fixed by the toolfloor doc.go cite.
-- 12-14 11:25 run-start by ly:DOBBY: started the run's first pass
 
 ## tent-prime-claude-settings-read
 
 - 12-14 11:59 landing by ly:DOBBY: tent-prime-claude-settings-read: landed as 1a67c514df49
-- 12-14 11:26 run-start by ly:DOBBY: started the run's first pass
-- 12-14 11:25 run-start by ly:DOBBY: started the run's first pass
 
 ## burler-git-tag-list-mutating
 
 - 12-14 11:50 landing by ly:DOBBY: burler-git-tag-list-mutating: landed as 68124b365faf
-- 12-14 11:30 run-start by ly:DOBBY: started the run's first pass
-- 12-14 11:30 board-write by ly:orch: changed T6 burler-git-tag-list-mutating: released, status draft → none, because triage agent made it from note burler-git-tag-list-mutating (loomyard#452); no open released task shares the burler label
-- 12-14 11:30 board-write by ly:triage: changed T6 burler-git-tag-list-mutating: handle B1 → T6, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage of B1 burler-git-tag-list-mutating: a group of one bug note in burler becomes a draft darn task with profile light
-- 12-14 11:29 board-write by ly:orch: created B1 burler-git-tag-list-mutating (note)
 
 ## lang-rust-row
 
 - 12-14 11:41 landing by ly:DOBBY: lang-rust-row: landed as 0a0c9b06d0b4
-
-## tent-git-shim-broker
-
-- 12-14 11:26 landing by ly:DOBBY: tent-git-shim-broker: landed as 9f75b6735581
-- 12-14 11:21 settle by lym: driver landing-rerun at blocked of Finalize: a landing halt of a transient kind, the first of its row's visit, that the settlement table gives lym: re-run the landing once
-- 12-14 11:21 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-
-## T11 gate-runs-view
-
-- 12-14 11:19 board-write by ly:orch: changed T11 gate-runs-view: released, status draft → none, because release-draft at full: motif task from note gate-runs-view
-- 12-14 11:19 board-write by ly:orch: changed T11 gate-runs-view: depends_on, because triage line waits, plus farm-two-machine-builds released since, sharing gate and farm
-- 12-14 11:19 board-write by ly:triage: changed T11 gate-runs-view: body, handle E3 → T11, kind note → task, profile none → light, recipe none → motif, status none → draft, because triage agent: note gate-runs-view needs a Discussion on which view holds the section before any code, so a group of one becomes a motif task
-- 12-14 11:18 board-write by ly:orch: created E3 gate-runs-view (note)
 
 ## Events with no entry
 
@@ -987,11 +946,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 11:46 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 - 12-14 11:45 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-14 11:41 board-write by operator: changed T10 farm-two-machine-builds: depends_on; changed T11 gate-runs-view: depends_on; removed T3 lang-rust-row
-- 12-14 11:30 settle by ly:triage: the triage agent settled its line: tasks made: `burler-git-tag-list-mutating` (`burler-git-tag-list-mutating`); notes skipped: none; notes waiting: none; notes gone: none, because B1 is a single burler bug note with a concrete fix, confirmed in gitTagListsOnly on this branch, so it became a draft darn task with profile light; no project, as it had none.
-- 12-14 11:30 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
-- 12-14 11:26 board-write by operator: changed T7 tent-git-grants-drop: depends_on; changed T2 tent-prime-claude-settings-read: depends_on; changed T1 fabric-pull-spins-after-rev-list: depends_on; changed T8 machine-setup-helper: depends_on; removed T6 tent-git-shim-broker; removed U1 kwinplace-retile-trial
-- 12-14 11:19 settle by ly:triage: the triage agent settled its line: tasks made: `gate-runs-view` (`gate-runs-view`); notes skipped: none; notes waiting: none; notes gone: none, because Made gate-runs-view (T11) a draft motif task, profile light, because which view holds the section (the board viewer or the unbuilt hub view of docs/design/gui) needs a Discussion before any code; I added that question to its body.
-- 12-14 11:19 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
-- 12-14 11:18 settle by ly:triage: the triage agent settled its line: tasks made: `farm-two-machine-builds` (`farm-two-machine-builds`); notes skipped: none; notes waiting: none; notes gone: none, because Made farm-two-machine-builds a draft motif task, profile light: the note names two designs (serve callers of several builds, or keep one build every caller accepts), so it needs a Discussion before any code.
-- 12-14 11:18 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 
