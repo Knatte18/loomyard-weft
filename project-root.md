@@ -23,12 +23,17 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T11 | **Tent: drop the Bolt git write grants once every records write goes through the broker** | [`tent-drop-bolt-git-grants`](design-tent-drop-bolt-git-grants.md) | darn · light | T10 |  |  | 3h<br>2h | fabric |
 
-## Enhancements (3)
+## Draft (1)
+
+| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T1 | `draft` **Surface a background pairing's lacking-package notice** | [`farm-pair-per-ma-followup-3ff309`](design-farm-pair-per-ma-followup-3ff309.md) | darn · light |  |  |  | 0m<br>0m | farm |
+
+## Enhancements (2)
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | E1 | L | `parked` **Run any seat on Codex in place of Claude**<br>• **Parked**: Codex is disabled; not now (operator, 2026-12-11)<br>• general Codex support: close or record each gap where a seat refuses or falls short on Codex | [`codex-engine-parity`](design-codex-engine-parity.md) |  |  | 8d<br>1h | codex, shuttle |
-| E2 |  | **Surface a background pairing's lacking-package notice** | [`farm-pair-per-ma-followup-3ff309`](design-farm-pair-per-ma-followup-3ff309.md) |  |  | 0m<br>0m | farm |
 | E4 |  | **Grant loomyard tented agents its sandbox hubs** | [`loomyard-tenter-grants-lyt`](design-loomyard-tenter-grants-lyt.md) | R2 |  | 1d<br>1d | shuttle |
 
 ## Features (2)
