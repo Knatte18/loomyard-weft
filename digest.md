@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T06:54:47Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T06:54:48Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## hub-view-board-cost
+## T18 hub-view-board-cost
 
+- 12-15 06:54 board-write by operator: replaced the decision record of T18 hub-view-board-cost
 - 12-15 06:54 settle by ly:orch: decision add: internal/viewcli joins the run's packages, because The Board and Cost layouts cannot reach their data otherwise; the change stays inside the record's delivered layouts.
 - 12-15 06:54 board-write by operator: replaced the decision record of T18 hub-view-board-cost
 - 12-15 06:54 settle by ly:orch: decision add: PATTERN-test-isolation names lymbin alone, because Second half of the 102 bytes the headroom needs.
