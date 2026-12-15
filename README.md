@@ -49,8 +49,8 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Measure what a second Plan-Review round on arras catches and costs**<br>• from landed run records: second plan round findings sorted against Code-Review and gates, and its price | [`arras-second-plan-review-worth`](design-arras-second-plan-review-worth.md) | darn · research | Darn-Write | neve | `B [2]` | 8m<br>8m | loom, report |
-| T18 | **Hub view Board and Cost layouts, retiring the board server** | [`hub-view-board-cost`](design-hub-view-board-cost.md)<br>[Sketch](decision-hub-view-board-cost.md) | arras · light | Code-Bouncer | neve | `B [2]` | 19h<br>19h | board, report, process, config, docs, pattern |
+| T2 | **Measure what a second Plan-Review round on arras catches and costs**<br>• from landed run records: second plan round findings sorted against Code-Review and gates, and its price | [`arras-second-plan-review-worth`](design-arras-second-plan-review-worth.md) | darn · research | PR-Review | neve | `B [2]` | 8m<br>8m | loom, report |
+| T18 | **Hub view Board and Cost layouts, retiring the board server** | [`hub-view-board-cost`](design-hub-view-board-cost.md)<br>[Sketch](decision-hub-view-board-cost.md) | arras · light | Code-Burler-Review | neve | `B [2]` | 19h<br>19h | board, report, process, config, docs, pattern |
 
 ### Layer A (4)
 
