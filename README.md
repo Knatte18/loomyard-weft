@@ -35,7 +35,7 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T3 | **Trial agents under tenter on the sandbox hub lyt before any real hub**<br>• Step-by-step trial of agents under tenter on lyt, way out first | [`area-trial-lyt`](design-area-trial-lyt.md) | darn · driver | Darn-Write | neve | `B [2]` | 8d<br>4h | shed, creel, slack, farm |
 
-## [P0 Root: entries under no project](project-root.md) (7)
+## [P0 Root: entries under no project](project-root.md) (6)
 
 Owner `neve`
 
@@ -45,12 +45,6 @@ Owner `neve`
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T1 | **Keep the real Claude login outside tented sessions**<br>• Adopt tenter login injection: stand-in credentials in the session, real login read by the route | [`tent-login-outside-session`](design-tent-login-outside-session.md) | darn · solid | Darn-Write | neve | `B [2]` | 2h<br>2h | fabric |
 | T4 | **Let approved lym machines trade work, the gate farm among it**<br>• Every machine lym runs on can serve as a peer farm for machines it has approved, within limits it sets | [`lym-peer-mesh`](design-lym-peer-mesh.md)<br>[Sketch](decision-lym-peer-mesh.md) | raddle | Raddle-Write | neve | `B [2]` | 1d<br>8m | farm, creel |
-
-### Ready (1)
-
-| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T6 | **Move the tenter dependency from a main-commit pseudo-version to the v0.8.0 tag**<br>• tent-drop-bolt-git-grants pins tenter to commit 37bce16 by pseudo-version; once tenter tags v0.8.0, go.mod moves to the tag. | [`tenter-pin-v080-tag`](design-tenter-pin-v080-tag.md) | darn · speed |  | 1 |  | 27m<br>0m | fabric |
 
 ### Layer A (1)
 
