@@ -785,6 +785,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-15 08:12 settle by ly:triage: the triage agent settled its line: tasks made: `tent-login-refresh-kills-start` (`tent-login-refresh-kills-start`), `card-gate-deleted-package` (`card-gate-deleted-package`); notes skipped: none; notes waiting: none; notes gone: none, because Two notes in different packages, so two groups. B1 has two competing designs and became a draft motif task; B2 is a plain fix and became a draft darn task with profile light.
 - 12-15 08:12 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 - 12-15 08:09 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 - 12-15 07:48 board-write by operator: changed T10 tent-bolt-git-via-broker: depends_on; changed T7 board-render-commits-at-write: depends_on; removed T2 tent-records-git-via-broker
