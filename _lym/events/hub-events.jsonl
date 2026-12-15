@@ -7405,3 +7405,4 @@
 {"time":"2026-12-15T09:42:52.426355836Z","id":"0af7d2e6d73326d9","machine":"neve","actor":"ly:DOBBY","slug":"farm-pair-per-machine","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-15T09:43:00.600555446Z","id":"8fa730b4e26bf576","machine":"neve","actor":"operator","kind":"board-write","what":"changed T12 farm-pair-per-machine: depends_on; removed T9 hub-view-panel-fixes","why":""}
 {"time":"2026-12-15T09:43:05.589979576Z","id":"c58a5cdeb6229235","machine":"neve","actor":"ly:DOBBY","slug":"hub-view-panel-fixes","kind":"landing","what":"hub-view-panel-fixes: landed as cbe73df48f59","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
+{"time":"2026-12-15T09:43:16.351051497Z","id":"1674e9308af965a9","machine":"neve","actor":"ly:DOBBY","slug":"farm-pair-per-machine","kind":"run-start","what":"started the run's first pass","why":""}
