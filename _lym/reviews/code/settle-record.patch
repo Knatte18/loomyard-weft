@@ -1,0 +1,406 @@
+diff --git a/PATTERN.md b/PATTERN.md
+index 206e40d59..bbd0721b6 100644
+--- a/PATTERN.md
++++ b/PATTERN.md
+@@ -31,7 +31,7 @@
+ - `PATTERN-fabric-core` — Deciding a fabric verb: rules only in `fabriccore`, snapshot to action list, no git or I/O, tested at tier0; `fabricengine` reads a field once a phase unless reread, one runner per action kind, under the verb's locks, broad flow tests only; seams speak fabric's vocabulary. — [background](pattern/PATTERN-fabric-core.md)
+ - `PATTERN-single-repo-hub` — Running a hub as one repository: a code store and a records store of one origin, records and the board under origin's `refs/lym/`, mapped by the records store's refspecs; only fabric reads the layout. — [background](pattern/PATTERN-single-repo-hub.md)
+ - `PATTERN-gitrepo-client-boundary` — Running git or writing remote-tracking refs: via gitexec/gitrepo, raw if pinned; lym hooks only, no repo programs (tent shim: agent git, hooks in-tent), freeze while a `git_check` start runs; fabric parses no git output, gitrepo/dotgit do; fetch/pull/push under remote-refs lock. (test) — [background](pattern/PATTERN-gitrepo-client-boundary.md)
+-- `PATTERN-tent-git-writes` — Writing the code store's git from a tent: only a typed op from lym's git shim via the strand broker, run on the host in the caller's worktree on its own branch above its pushed tip, or a gated lym run; the tent holds no write grant on the store's objects, refs or logs. (test) — [background](pattern/PATTERN-tent-git-writes.md)
++- `PATTERN-tent-git-writes` — Writing the code store's git from a tent: only a typed op from lym's git shim via the strand broker, run on the host in the caller's worktree on its own branch above its pushed tip, or a gated lym run; the tent holds no write grant on either store's objects, refs or logs. (test) — [background](pattern/PATTERN-tent-git-writes.md)
+ - `PATTERN-pair-remote` — Record pushes, pair teardown, tag deletion: hub-round background push per repo on milestone or max age, records then code, host outages awaited machine-wide, yields only to Bolt holds; only locked `pairteardown` tears down; only housekeeping expires archive tags, origin's leased. (test) — [background](pattern/PATTERN-pair-remote.md)
+ - `PATTERN-owner-machine` — Starting, resuming, pushing or landing a run, a Finalize past its merge included, or picking a pair's parent: only on the entry's owner machine, read via hubgeom's `ParentOf` and Bolt's machine registry; a loom pusher reconciles first; after absence, a catch-up from origin first. — [background](pattern/PATTERN-owner-machine.md)
+ - `PATTERN-landing` — Landing on a local parent branch or deciding on a pull request: only in a run's Finalize under `internal/parentlock`'s lock, alone or in a queue batch; landingshed's one resolver decides it; a pull request's review ends only on the operator's word, whatever the run's autonomy. — [background](pattern/PATTERN-landing.md)
+diff --git a/go.mod b/go.mod
+index 7e57b6b72..cd075345a 100644
+--- a/go.mod
++++ b/go.mod
+@@ -5,7 +5,7 @@ go 1.26
+ require (
+ 	github.com/BurntSushi/toml v1.6.0
+ 	github.com/Knatte18/quarry v0.8.0
+-	github.com/Knatte18/tenter v0.7.0
++	github.com/Knatte18/tenter v0.7.1-0.20261215110401-37bce16a5b99
+ 	github.com/coder/websocket v1.8.15
+ 	github.com/fsnotify/fsnotify v1.9.0
+ 	github.com/go-git/go-billy/v5 v5.9.0
+diff --git a/go.sum b/go.sum
+index 0bc820e14..39e7d0e87 100644
+--- a/go.sum
++++ b/go.sum
+@@ -4,8 +4,8 @@ github.com/BurntSushi/toml v1.6.0 h1:dRaEfpa2VI55EwlIW72hMRHdWouJeRF7TPYhI+AUQjk
+ github.com/BurntSushi/toml v1.6.0/go.mod h1:ukJfTF/6rtPPRCnwkur4qwRxa8vTRFBF0uk2lLoLwho=
+ github.com/Knatte18/quarry v0.8.0 h1:tTSO7wNlrXzYxuQch12V9UUhLY3CCsAo62QvQR8AnME=
+ github.com/Knatte18/quarry v0.8.0/go.mod h1:Ufl1xyN7uWaUarxJ4D7jb8UXaeBZIZcXjiElPcg7goY=
+-github.com/Knatte18/tenter v0.7.0 h1:kTupER7NeLsGX83/2RAXb9Yj0rxw6eJdakIzTU5Lu6I=
+-github.com/Knatte18/tenter v0.7.0/go.mod h1:0umSKyZWi0qgZg8QeSHbAzSFagfnaA6rReVCnroMlBc=
++github.com/Knatte18/tenter v0.7.1-0.20261215110401-37bce16a5b99 h1:qvgMNT82Ih6ncGHterYt3qQazQkCvv/vX2/+uOJoXR8=
++github.com/Knatte18/tenter v0.7.1-0.20261215110401-37bce16a5b99/go.mod h1:0umSKyZWi0qgZg8QeSHbAzSFagfnaA6rReVCnroMlBc=
+ github.com/Microsoft/go-winio v0.5.2/go.mod h1:WpS1mjBmmwHBEWmogvA2mj8546UReBk4v8QkMxJ6pZY=
+ github.com/Microsoft/go-winio v0.6.2 h1:F2VQgta7ecxGYO8k3ZZz3RS8fVIXVxONVUPlNERoyfY=
+ github.com/Microsoft/go-winio v0.6.2/go.mod h1:yd8OoFMLzJbo9gZq8j5qaps8bJ9aShtEA8Ipt1oGCvU=
+diff --git a/internal/shuttleengine/doc.go b/internal/shuttleengine/doc.go
+index 95226885a..61def5bd3 100644
+--- a/internal/shuttleengine/doc.go
++++ b/internal/shuttleengine/doc.go
+@@ -87,6 +87,7 @@
+ // The error names each such path and the grants file to change.
+ // The probed paths also hold the git shim root and the root of the host git policies.
+ // For a linked worktree they hold its code store's `objects`, `refs` and `logs` too.
++// In a hub they hold the records store's, which Bolt is a checkout of.
+ // Only the host writes these for a tented session.
+ // A policy that lets a session write one is older than the shipped agent policy,
+ // so the error names that policy's copy over the start's grants file and `lym tenter approve` as the way forward.
+diff --git a/internal/shuttleengine/tenter_test.go b/internal/shuttleengine/tenter_test.go
+index a00553ad1..5290ded65 100644
+--- a/internal/shuttleengine/tenter_test.go
++++ b/internal/shuttleengine/tenter_test.go
+@@ -180,6 +180,9 @@ func TestRunner_StartsSessionsInTenter(t *testing.T) {
+ 					filepath.Join(store, "config"),
+ 					filepath.Join(store, "config.worktree"),
+ 					filepath.Join(store, "hooks"),
++					filepath.Join(store, "objects"),
++					filepath.Join(store, "refs"),
++					filepath.Join(store, "logs"),
+ 					filepath.Join(taskGitDir, "config.worktree"),
+ 					// The worktree has no worktree config and its repository turns none on, so none is probed.
+ 					filepath.Join(codeStore, "config"),
+diff --git a/internal/shuttleengine/tenterreach.go b/internal/shuttleengine/tenterreach.go
+index e23b5231f..88696d1fc 100644
+--- a/internal/shuttleengine/tenterreach.go
++++ b/internal/shuttleengine/tenterreach.go
+@@ -26,8 +26,8 @@ import (
+ type tentGuard struct {
+ 	// paths are the paths the start must not write or redirect, sorted.
+ 	paths []string
+-	// gitWrites are the paths among paths that only an agent policy older than the read-only code store writes:
+-	// the code store's objects, refs and logs, the git shim root and the root of the host git policies.
++	// gitWrites are the paths among paths that only an agent policy older than the read-only stores writes:
++	// the objects, refs and logs of the code store and the records store, the git shim root and the host git policies' root.
+ 	gitWrites []string
+ 	// primeGitDir is the git dir of a worktree that is its repository's prime checkout, which is the common dir;
+ 	// "" for a linked worktree or a directory that holds no git checkout.
+@@ -36,8 +36,8 @@ type tentGuard struct {
+ 	sockets *tenting.SocketProbe
+ }
+ 
+-// codeStoreWriteDirs are the directories of a git common dir that a commit, a stage or a ref-moving reset writes.
+-var codeStoreWriteDirs = []string{"objects", "refs", "logs"}
++// storeWriteDirs are the directories of a git common dir that a commit, a stage, a fetch or a ref-moving reset writes.
++var storeWriteDirs = []string{"objects", "refs", "logs"}
+ 
+ // reachFunc makes a socket check of a start under a confinement from a directory.
+ // It answers each canary directory, socket and directory the start reaches.
+@@ -53,12 +53,13 @@ type reachFunc func(confinement tenting.Confinement, dir string, probe tenting.S
+ // In a hub they hold Bolt's tracked and untracked config directories, and the gate's prebuilt lym binaries.
+ // A git checkout at the worktree root adds the config, worktree config and hooks of its git data.
+ // Bolt is a checkout of the records store.
+-// It adds that store's config and hooks, with the worktree config of every checkout of the store.
++// It adds that store's config and hooks, with the worktree config of every checkout of the store,
++// and that store's objects, refs and logs.
+ // A missing worktree config counts only where its repository's config turns worktree configs on.
+ // A directory that holds no git checkout adds no git path.
+ // They hold the git shim root and the root of the host git policies.
+ // A linked worktree at the worktree root adds its common dir's objects, refs and logs;
+-// these and the two roots are the guard's git writes.
++// these, the records store's and the two roots are the guard's git writes.
+ // A prime checkout at the worktree root, whose git dir is the common dir, adds none and is named as the guard's prime.
+ // The socket check makes a canary in each tmux socket directory and in reed's, and lists the sockets each holds.
+ // It connects to each of them and to reed's server socket, and binds a socket in each socket and state directory named.
+@@ -127,14 +128,11 @@ func tentGuards(cfg Config, worktreeRoot, tenterPath string, extra []string, sea
+ 			return tentGuard{}, fmt.Errorf("shuttle: read the git data of %s, whose config and hooks a session inside %s must not write: %w", dir, tenting.Program, err)
+ 		}
+ 		paths = append(paths, gitPaths...)
+-		if dir != worktreeRoot {
+-			continue
+-		}
+-		if geometry.GitDir == geometry.CommonDir {
++		if dir == worktreeRoot && geometry.GitDir == geometry.CommonDir {
+ 			guard.primeGitDir = geometry.GitDir
+ 			continue
+ 		}
+-		for _, name := range codeStoreWriteDirs {
++		for _, name := range storeWriteDirs {
+ 			guard.gitWrites = append(guard.gitWrites, filepath.Join(geometry.CommonDir, name))
+ 		}
+ 	}
+diff --git a/internal/shuttleengine/tenterreach_test.go b/internal/shuttleengine/tenterreach_test.go
+index e969df9af..9956cc837 100644
+--- a/internal/shuttleengine/tenterreach_test.go
++++ b/internal/shuttleengine/tenterreach_test.go
+@@ -24,7 +24,7 @@ import (
+ // TestTentReach pins that a launch, a replayed line and a code run outside every tent pass a socket check.
+ // Under a policy granting the user's tmux socket directory, or one socket file in it, the start is refused naming it.
+ // So is a start under a write grant over the strand identity or broker run directory.
+-// So is one that can write the code store's refs, the git shim root or the host git policies' root.
++// So is one that can write either store's refs, the git shim root or the host git policies' root.
+ // Those refusals name the shipped agent policy and its approval.
+ // A launch or replay in the prime is refused, naming the switch, also when tenter refuses the check start.
+ // In tenting state n/a, on a kernel that cannot enforce tenter's grants, every start goes on outside tenter:
+@@ -41,6 +41,8 @@ func TestTentReach(t *testing.T) {
+ 		// The checkouts a start's worktree holds; none holds no git data.
+ 		linked = "linked"
+ 		prime  = "prime"
++		// linkedBolt gives the start's hub a Bolt checkout linked to the records store, and its worktree no git data.
++		linkedBolt = "linked Bolt"
+ 		// noNamespaces is tenter's not-enforced line without its namespaces layer.
+ 		noNamespaces = "namespaces (user namespaces are restricted)"
+ 	)
+@@ -54,12 +56,14 @@ func TestTentReach(t *testing.T) {
+ 	hostGitRoot := filepath.Join(userStateDir, lymdirs.TenterGitDirName)
+ 	// The keys below and the state directories stand for the paths the fake policy grants or the refusal names.
+ 	const (
+-		grantedTmuxDir = "tmux directory"
+-		grantedSocket  = "socket"
+-		codeStoreRefs  = "code store refs"
+-		primeGitDir    = "prime git dir"
++		grantedTmuxDir   = "tmux directory"
++		grantedSocket    = "socket"
++		codeStoreRefs    = "code store refs"
++		recordsStoreRefs = "records store refs"
++		primeGitDir      = "prime git dir"
+ 	)
+ 	outdatedPolicy := []string{"internal/tenting/agentpolicy/grants.yaml", "the grants.yaml tenter finds from the start's worktree", "lym tenter approve"}
++	outdatedHubPolicy := []string{"internal/tenting/agentpolicy/grants.yaml", "the hub's _tenter/grants.yaml", "lym tenter approve"}
+ 	primeWayForward := []string{"code store's common dir", "host shell", "shuttle.tenting off"}
+ 	notApproved := errors.Join(tenting.ErrRefused, errors.New("tenter: config directory not approved"))
+ 	tests := []struct {
+@@ -84,6 +88,7 @@ func TestTentReach(t *testing.T) {
+ 		{name: "ALaunchThatCanWriteTheCodeStoresRefsIsRefused", start: launch, checkout: linked, grants: codeStoreRefs, wantRefused: codeStoreRefs, wantTexts: outdatedPolicy},
+ 		{name: "AReplayThatCanWriteTheGitShimRootIsRefused", start: revival, grants: shimRoot, wantRefused: shimRoot, wantTexts: outdatedPolicy},
+ 		{name: "ACodeRunThatCanWriteTheHostGitPoliciesIsRefused", start: codeRun, grants: hostGitRoot, wantRefused: hostGitRoot, wantTexts: outdatedPolicy},
++		{name: "ACodeRunThatCanWriteTheRecordsStoresRefsIsRefused", start: codeRun, checkout: linkedBolt, grants: recordsStoreRefs, wantRefused: recordsStoreRefs, wantTexts: outdatedHubPolicy},
+ 		{name: "ALaunchThatCanWriteTheCodeStoresRefsInStateNotApplicableStarts", start: launch, checkout: linked, grants: codeStoreRefs, notApplicable: true},
+ 		{name: "ALaunchUnderAWriteGrantOverTheIdentityDirectoryInStateNotApplicableStarts", start: launch, grants: identityDir, notApplicable: true},
+ 		{name: "ALaunchInThePrimeIsRefused", start: launch, checkout: prime, wantRefused: primeGitDir, wantTexts: primeWayForward},
+@@ -179,6 +184,11 @@ func TestTentReach(t *testing.T) {
+ 				},
+ 			}
+ 			root := t.TempDir()
++			boltDir := ""
++			if tt.checkout == linkedBolt {
++				boltDir = t.TempDir()
++				names[recordsStoreRefs] = filepath.Join(linkedCheckout(t, boltDir), "refs")
++			}
+ 
+ 			var err error
+ 			switch tt.start {
+@@ -197,7 +207,7 @@ func TestTentReach(t *testing.T) {
+ 				_, _, _, err = reviveLine(shell.Posix(), Config{Tenting: true}, root, root, root, "claude --resume s1", nil, nil, nil, seams)
+ 			case codeRun:
+ 				checkoutIn(root)
+-				_, err = codeRunConfinement(Config{Tenting: true}, root, root, nil, nil, seams)
++				_, err = codeRunConfinement(Config{Tenting: true, BoltDir: boltDir}, root, root, nil, nil, seams)
+ 			}
+ 
+ 			if tt.wantRefused != "" {
+diff --git a/internal/tenting/agentpolicy/grants.yaml b/internal/tenting/agentpolicy/grants.yaml
+index 43ef53c3b..e82661ae1 100644
+--- a/internal/tenting/agentpolicy/grants.yaml
++++ b/internal/tenting/agentpolicy/grants.yaml
+@@ -8,13 +8,10 @@
+ # lym fills every placeholder at a start, creates each directory under its temp root that a placeholder names,
+ # creates the Go caches ~/.cache/lym-agent/go-build and ~/.cache/lym-agent/go-mod, and sets TMPDIR to ${tmpdir}.
+ #
+-# The code store is read-only to a linked worktree's session, which runs git through lym's git shim on the host;
+-# the records store under Bolt's common dir stays writable.
++# The code store is read-only to a linked worktree's session, which runs git through lym's git shim on the host.
++# The records store under Bolt's common dir is read-only too: lym's commits and pulls of it run on the host.
+ #
+ # What a session can still reach, beyond what each grant's comment says:
+-# - every ref and object of Bolt's common dir, so it can move, delete or forge the branch of any worktree of Bolt's
+-#   repository, Bolt's own included, and make an existing object id read as content it chose,
+-#   which git outside every start then reads;
+ # - its whole account dir, whose links settings.json, plugins and CLAUDE.md it can repoint at files it wrote,
+ #   which a Claude Code started later on that account loads, outside a start too;
+ # - every file under ${hub_dir}, the prime and other task worktrees included;
+@@ -144,24 +141,12 @@ grants:
+     kind: path
+     path: "${git_dir}"
+     access: [read, write]
+-  # The records store stays writable: its linked worktrees commit with writes to their own admin dir
+-  # and to Bolt's common dir's objects, refs and logs, and no grant that changes files covers that common dir's root.
++  # The records store is read-only in the same way: its grants write the records worktree's own admin dir alone,
++  # so Bolt's common dir's objects, refs and logs and every other worktree's admin dir stay read-only.
+   bolt-git-common-dir:
+     kind: path
+     path: "${bolt_git_common_dir}"
+     access: [read]
+-  bolt-git-objects:
+-    kind: path
+-    path: "${bolt_git_common_dir}/objects"
+-    access: [read, write]
+-  bolt-git-refs:
+-    kind: path
+-    path: "${bolt_git_common_dir}/refs"
+-    access: [read, write]
+-  bolt-git-logs:
+-    kind: path
+-    path: "${bolt_git_common_dir}/logs"
+-    access: [read, write]
+   records-git-dir:
+     kind: path
+     path: "${records_git_dir}"
+diff --git a/internal/tenting/agentpolicy_hub_linux_test.go b/internal/tenting/agentpolicy_hub_linux_test.go
+index 24b293ece..c4b6c4eda 100644
+--- a/internal/tenting/agentpolicy_hub_linux_test.go
++++ b/internal/tenting/agentpolicy_hub_linux_test.go
+@@ -1,5 +1,5 @@
+ // agentpolicy_hub_linux_test.go starts a tented process under lym's shipped agent policy in a real hub's task worktree.
+-// It pins what that start reads and writes in the hub's other worktrees, and in the code store.
++// It pins what that start reads and writes in the hub's other worktrees, and in the code store and the records store.
+ 
+ package tenting_test
+ 
+@@ -57,15 +57,15 @@ func TestAgentPolicy_ATaskSessionReadsTheHubAndWritesNoOtherWorktree(t *testing.
+ 	}
+ }
+ 
+-// TestAgentPolicy_ATaskSessionWritesItsIndexAndNoRefOfTheCodeStore is not parallel:
++// TestAgentPolicy_ATaskSessionWritesItsIndexAndNoRefOfEitherStore is not parallel:
+ // it sets HOME, XDG_STATE_HOME and PATH, which are process-wide.
+ // It runs the real git by its full path, past any shim, so the grants alone decide what that git writes.
+-func TestAgentPolicy_ATaskSessionWritesItsIndexAndNoRefOfTheCodeStore(t *testing.T) {
++func TestAgentPolicy_ATaskSessionWritesItsIndexAndNoRefOfEitherStore(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	h := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
+ 	const task, tracked, branch = "task", "tracked.txt", "tent-probe"
+ 	hubforge.AddPair(t, h, task)
+-	worktree := h.PairCodeWorktree(task)
++	worktree, records := h.PairCodeWorktree(task), h.PairRecordsSibling(task)
+ 	gitkit.CommitFile(t, worktree, tracked, "tracked\n", "add a tracked file")
+ 	git, err := exec.LookPath("git")
+ 	if err != nil {
+@@ -78,13 +78,15 @@ func TestAgentPolicy_ATaskSessionWritesItsIndexAndNoRefOfTheCodeStore(t *testing
+ 	}
+ 	skipUnenforced(t, started)
+ 
+-	_, err = confinement.CheckLine(worktree, git+" update-ref refs/heads/"+branch+" HEAD")
++	for store, checkout := range map[string]string{"code store": worktree, "records store": records} {
++		_, err = confinement.CheckLine(worktree, git+" -C "+checkout+" update-ref refs/heads/"+branch+" HEAD")
+ 
+-	if !errors.Is(err, tenting.ErrRefused) || !strings.Contains(err.Error(), "refs/heads/"+branch) {
+-		t.Errorf("CheckLine(git update-ref) = %v; want git's failure to write refs/heads/%s", err, branch)
+-	}
+-	if gitkit.BranchExists(t, worktree, branch) {
+-		t.Errorf("the code store holds the branch %s after a tented update-ref; want none", branch)
++		if !errors.Is(err, tenting.ErrRefused) || !strings.Contains(err.Error(), "refs/heads/"+branch) {
++			t.Errorf("CheckLine(git update-ref) in the %s = %v; want git's failure to write refs/heads/%s", store, err, branch)
++		}
++		if gitkit.BranchExists(t, checkout, branch) {
++			t.Errorf("the %s holds the branch %s after a tented update-ref; want none", store, branch)
++		}
+ 	}
+ 
+ 	if _, err := confinement.CheckLine(worktree, git+" rm --cached --quiet "+tracked); err != nil {
+diff --git a/internal/tenting/agentpolicy_test.go b/internal/tenting/agentpolicy_test.go
+index 0caf771e6..f34ebb9f4 100644
+--- a/internal/tenting/agentpolicy_test.go
++++ b/internal/tenting/agentpolicy_test.go
+@@ -1,6 +1,6 @@
+ // agentpolicy_test.go checks that lym's agent policy parses to the same policy as tenter's lym-agent test data.
+ // It reads that data from the tenter module the build requires, so tenter's escape tests prove lym's policy.
+-// It also checks that the policy grants no write on the code store.
++// It also checks that the policy grants no write on the code store or the records store.
+ 
+ package tenting_test
+ 
+@@ -73,12 +73,12 @@ func TestAgentPolicy_MatchesTenterLymAgentTestData(t *testing.T) {
+ 	}
+ }
+ 
+-// TestAgentPolicy_GrantsNoWriteOnTheCodeStore pins that no grant writes the code store's objects, refs or logs,
+-// nor the common dir that holds them, and that the git shim directory is read and run alone.
+-func TestAgentPolicy_GrantsNoWriteOnTheCodeStore(t *testing.T) {
++// TestAgentPolicy_GrantsNoWriteOnEitherStore pins that no grant writes the code or records store's objects, refs or logs.
++// Nor does one write the common dir that holds them, and the git shim directory is read and run alone.
++func TestAgentPolicy_GrantsNoWriteOnEitherStore(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+-	const commonDir = "${" + tenting.PlaceholderGitCommonDir + "}"
++	commonDirs := []string{"${" + tenting.PlaceholderGitCommonDir + "}", "${" + tenting.PlaceholderBoltGitCommonDir + "}"}
+ 	policy := parsePolicyFile(t, agentPolicyPath)
+ 
+ 	for name, grant := range policy.Grants {
+@@ -86,9 +86,11 @@ func TestAgentPolicy_GrantsNoWriteOnTheCodeStore(t *testing.T) {
+ 			continue
+ 		}
+ 		granted := path.Clean(grant.Path)
+-		for _, store := range []string{commonDir + "/objects", commonDir + "/refs", commonDir + "/logs"} {
+-			if granted == commonDir || granted == store || strings.HasPrefix(granted, store+"/") {
+-				t.Errorf("grant %s of %s writes %s; want no write grant reaching %s", name, agentPolicyPath, grant.Path, store)
++		for _, commonDir := range commonDirs {
++			for _, store := range []string{commonDir + "/objects", commonDir + "/refs", commonDir + "/logs"} {
++				if granted == commonDir || granted == store || strings.HasPrefix(granted, store+"/") {
++					t.Errorf("grant %s of %s writes %s; want no write grant reaching %s", name, agentPolicyPath, grant.Path, store)
++				}
+ 			}
+ 		}
+ 	}
+diff --git a/pattern/PATTERN-tent-git-writes.md b/pattern/PATTERN-tent-git-writes.md
+index d7166c4e7..3359d8410 100644
+--- a/pattern/PATTERN-tent-git-writes.md
++++ b/pattern/PATTERN-tent-git-writes.md
+@@ -3,9 +3,9 @@
+ A tented session writes the code store's git only through lym:
+ a typed operation lym's git shim sends through the strand broker, run on the host in the caller's worktree
+ on its own branch above its pushed tip, or a gated lym run of a merge step or Master's report-head reset.
+-The tent holds no write grant on the store's `objects`, `refs` or `logs`, so the real git called past the shim fails there.
+-The records store, Bolt's common dir, keeps its write grants,
+-and a lym verb's commits and pulls of the session's own pair's records and of its hub's Bolt checkout reach the host through the broker.
++The tent holds no write grant on the `objects`, `refs` or `logs` of the code store or of the records store, Bolt's common dir,
++so the real git called past the shim fails there.
++A lym verb's commits and pulls of the session's own pair's records and of its hub's Bolt checkout reach the host through the broker.
+ 
+ ## The shim
+ 
+@@ -109,22 +109,23 @@ and `TestForHostGit` in `internal/tenting/hostgit_test.go`.
+ 
+ ## The grants
+ 
+-Rule: The shipped agent policy, `internal/tenting/agentpolicy/grants.yaml`, grants no write on the code store's `objects`, `refs` or `logs`;
+-the worktree's own admin dir stays writable, so the index and HEAD stay the session's.
++Rule: The shipped agent policy, `internal/tenting/agentpolicy/grants.yaml`,
++grants no write on the `objects`, `refs` or `logs` of the code store or the records store;
++the worktree's and the records worktree's own admin dirs stay writable, so their index and HEAD stay the session's.
+ 
+ - The policy parses to the same policy as tenter's `cli/testdata/lym-agent/grants.yaml` at the tenter version `go.mod` requires,
+   so tenter's escape tests prove it.
+-- The records store keeps its write grants.
++- No grant writes another worktree's admin dir of either store.
+ - In the prime the grant on the checkout's git dir covers the common dir, which is why no session starts tented there.
+ 
+-Held by `TestAgentPolicy_GrantsNoWriteOnTheCodeStore` and `TestAgentPolicy_MatchesTenterLymAgentTestData`
++Held by `TestAgentPolicy_GrantsNoWriteOnEitherStore` and `TestAgentPolicy_MatchesTenterLymAgentTestData`
+ in `internal/tenting/agentpolicy_test.go`,
+-and `TestAgentPolicy_ATaskSessionWritesItsIndexAndNoRefOfTheCodeStore` in `internal/tenting/agentpolicy_hub_linux_test.go`.
++and `TestAgentPolicy_ATaskSessionWritesItsIndexAndNoRefOfEitherStore` in `internal/tenting/agentpolicy_hub_linux_test.go`.
+ 
+ ## The start check
+ 
+-Rule: A tented launch, revival or code run is refused while its tent can write the code store's `objects`, `refs` or `logs`,
+-the git shim root or the root of the host git policies;
++Rule: A tented launch, revival or code run is refused while its tent can write the `objects`, `refs` or `logs`
++of the code store or, in a hub, of the records store, the git shim root or the root of the host git policies;
+ the refusal names the shipped agent policy's copy over the start's grants file and `lym tenter approve` as the way forward.
+ A tented launch or revival in the prime is refused whatever the probes find, and however tenter's check start fails,
+ naming the host shell or `shuttle.tenting` off.
+@@ -155,7 +156,7 @@ and `TestMergeTree_InsideATentLeavesTheStoreUnchanged` in `internal/gitrepo/merg
+ ## The own records commits
+ 
+ Rule: Inside a tent, lym's commit of the own pair's records worktree runs on the host as the broker's records commit;
+-the verb commits every other records worktree in process, on the records store's write grants.
++the verb commits every other records worktree in process, which the grants refuse inside a tent.
+ The own pair is the one `LYM_WORKTREE` names.
+ 
+ - The commits that go this way are `CommitRecordsPaths`, `CommitAnchoredPaths` and its trailers form,
+@@ -177,7 +178,8 @@ and `TestHostGitRequest_ActsOnTheOwnBranchFromItsFacts` in `internal/fabricengin
+ 
+ Rule: Inside a tent, lym's commit of paths in its hub's Bolt checkout runs on the host as the broker's board commit,
+ its pull of that checkout as the board pull, and its fast-forward of the own pair's records worktree as the records pull.
+-The verb writes every other Bolt checkout and records worktree in process.
++The verb writes every other Bolt checkout and records worktree in process;
++inside a tent the grants refuse each such write that reaches the hub's records store.
+ 
+ - The commits that go this way are `Bolt.Commit`, `Bolt.CommitWritten`, `Bolt.CommitPathsHeld`
+   and the commits of `Bolt.PullThenCommitWritten`.
