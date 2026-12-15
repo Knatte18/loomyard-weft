@@ -651,6 +651,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-15 17:28 settle by ly:triage: the triage agent settled its line: tasks made: `tent-gate-refused-account-grant` (`tent-gate-refused-account-grant`, `tent-rm-guard-bad-interpreter`), `reed-attach-help-boots` (`reed-attach-help-boots`); notes skipped: none; notes waiting: none; notes gone: none, because Bundled the two tent-policy bugs into one draft solid darn task and made the reed bug a draft light darn task of its own; nothing released, no depends_on set.
 - 12-15 17:28 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 - 12-15 17:26 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-15 17:25 board-write by operator: changed P7 closed-area: order; changed E4 loomyard-tenter-grants-lyt: depends_on; changed T2 creel-inject-external-no-stamp: depends_on; changed T5 darn-live-session-read-dead: depends_on; changed F2 area-trial-lyt-decisions: depends_on; changed B2 tent-gate-refused-account-grant: depends_on; changed R1 area-trial-lyt-steps-4-7: depends_on; removed T3 area-trial-lyt
