@@ -630,6 +630,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-15 16:33 settle by ly:triage: the triage agent settled its line: tasks made: `intake-outsider-before-board` (`intake-outsider-before-board`); notes skipped: none; notes waiting: none; notes gone: none, because The one note had no depends_on, park or outsider_text, so it became a draft darn task with profile light.
 - 12-15 16:33 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 - 12-15 16:31 board-write by operator: changed T11 tent-login-replaced-death-retire: depends_on; removed T1 tent-login-outside-session
 - 12-15 16:24 settle by ly:AUTONOMY: mailed ly:orch the intake item with its info instruction, because the info verdict of the item's row
