@@ -7556,3 +7556,4 @@
 {"time":"2026-12-15T14:23:11.866444996Z","id":"e785e68a03c86254","machine":"neve","actor":"ly:DOBBY","slug":"farm-pair-finds-machine-dest","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-15T14:32:45.829266626Z","id":"717068a3cd75269d","machine":"neve","actor":"arbiter","slug":"farm-pair-finds-machine-dest","kind":"settle","what":"circling accept: Code-Bouncer round 1","why":"","class":"lym-settle"}
 {"time":"2026-12-15T14:32:57.705054172Z","id":"1a4aeef26a79cf9e","machine":"neve","actor":"arbiter","slug":"farm-pair-finds-machine-dest","kind":"settle","what":"driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1","why":""}
+{"time":"2026-12-15T14:32:57.827409303Z","id":"e428a40ac6420f25","machine":"neve","actor":"arbiter","slug":"farm-pair-finds-machine-dest","kind":"settle","what":"driver restep at awaiting of Code-Bouncer: arbiter resume","why":"","class":"lym-settle"}
