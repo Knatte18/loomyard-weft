@@ -1,0 +1,1107 @@
+diff --git a/PATTERN.md b/PATTERN.md
+index 3e0f0dfd7..276a54236 100644
+--- a/PATTERN.md
++++ b/PATTERN.md
+@@ -65,7 +65,7 @@
+ 
+ - `PATTERN-child-processes` — Starting or ending a process: logged via `internal/logger`; its starter waits on it, bar a double fork's middle; a run's processes register in and end only via `internal/runproc`, orphans via `EndProcess`; lym named via `selfexec.LymBinary`. — [background](pattern/PATTERN-child-processes.md)
+ - `PATTERN-tent-exits` — Reaching out of a tent: network only via tenter's proxy, routes holding tokens; no lym credential readable bar an older lym's mid-session write; Slack within creel's daily budget, no mail to untented strands but own hub's orch; no GitHub write but the host's `webster-reset` push. (test) — [background](pattern/PATTERN-tent-exits.md)
+-- `PATTERN-strand-broker` — Reaching reed's tmux server or code-store git from a tent: via creel's broker, for the caller its pane's identity record names; no keys or command line, caller text only in typed git and merge fields; a tent reaching a tmux socket or writing its guard directories is refused. (test) — [background](pattern/PATTERN-strand-broker.md)
++- `PATTERN-strand-broker` — Reaching reed's tmux server, code-store git or own records commits from a tent: via creel's broker, for the caller its pane's identity record names; no keys or command line, caller text only in typed git and merge fields; a tent's tmux socket or guard-directory write is refused. (test) — [background](pattern/PATTERN-strand-broker.md)
+ - `PATTERN-daemon-wakeups` — Waiting: an unbounded wait wakes at most once a second and backs off while idle; a wait an agent blocks on takes its cap from the keep-warm resolver. (test) — [background](pattern/PATTERN-daemon-wakeups.md)
+ - `PATTERN-lym-release` — Another machine's lym installs only as a verified, newer release, probed before it runs. — [background](pattern/PATTERN-lym-release.md)
+ 
+diff --git a/cmd/lym/main.go b/cmd/lym/main.go
+index 5e37af34f..8ff0e6e24 100644
+--- a/cmd/lym/main.go
++++ b/cmd/lym/main.go
+@@ -261,6 +261,8 @@ Shortcuts, declared in internal/shortcutcli's embedded file, are listed under th
+ 				fabriccli.InstallRequiredSeams()
+ 				// A tented merge step runs on the host through the strand broker, which fabric's command does not import.
+ 				fabriccli.InstallHostMergeRunner(creelcli.RunHostMerge)
++				// A tented verb's commit of its own pair's records runs on the host through the strand broker the same way.
++				fabricengine.InstallTentRecordsCommitter(creelcli.CommitRecordsOnHost)
+ 				// A pair's teardown drops the unread creel mail about its run, so no orch reads it as live.
+ 				orchcli.InstallRunMailDropper()
+ 				// A shared account link a tented session changed is mailed to an orch even by a runner with no notifier of its own.
+diff --git a/docs/overview.md b/docs/overview.md
+index 3af8f2eb1..bac8405b5 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -436,7 +436,7 @@ github.com/Knatte18/loomyard/
+ ├── internal/creelconfig/         the hub-wide `creel.yaml` config: the shortnames of the hubs whose orch this hub obeys, the daily Slack byte budget of the hub's tented senders, and the shortnames of the hubs of the machine this hub owns as sandboxes
+ ├── internal/creelcli/            the `lym creel` commands (`post`, `inject`, `interrupt`, `forward`, `read`, `inbox`, `log`, `hold`, `release`, `hubs` and the hidden `daemon`, `hook-read` and `hook-wait`), their hub wiring, the delivery adapter over reed and shuttle, the seam the daemon's broker verbs go to, the dial through which a tented verb reaches reed only through the daemon's strand broker, and the Go client with its reply probe
+ ├── internal/creelengine/         the per-hub message daemon: the journal-folded pool of mail and queued injects, sender identity, reminders for a strand without hook delivery, the per-strand mail flags, the tool-boundary and Stop claim, the idle waiter and bell, injects, holds, the removed-holder sweep, the refusal of a tented sender's mail to an untented strand, the tented Slack byte budget and the socket protocol, whose broker verbs `broker-start`, `broker-list`, `broker-end`, `broker-relaunch` and `broker-git` go to a broker seam with the connecting peer, the client's retry of those verbs under a keep-warm cap while no daemon answers, and the resolve of a tented post's parent, over a delivery seam
+-├── internal/strandbroker/        the strand broker's rules as functions from plain facts with no I/O, and a handler shell that gathers the facts and carries out the effects: the placement of a tented caller by its pane and identity record, the scope of the five requests (start, list, end, relaunch, git), the typed start spec with the fields it refuses, the typed git request with the rules on what a stage, commit or reset may reach, and the run directory's request, prompt and result files
++├── internal/strandbroker/        the strand broker's rules as functions from plain facts with no I/O, and a handler shell that gathers the facts and carries out the effects: the placement of a tented caller by its pane and identity record, the scope of the five requests (start, list, end, relaunch, git), the typed start spec with the fields it refuses, the typed git request with the rules on what a stage, commit, reset or records commit may reach, and the run directory's request, prompt and result files
+ ├── internal/slackcli/            the `lym slack` commands (`login`, `setup`, `start`, `stop`, `away`, `back`, `status` and the hidden `relay`, `hook`, `bar` and `toggle`), their pane check and hub wiring
+ ├── internal/slackengine/         the per-hub Slack relay: the Web API client, the Socket Mode connection, the machine's credential and presence files and the hub's setup, forwarding, channel-map and relay-state files, the push-woken inbound read of each orch's channel with its presence commands, the outbound read of mail for SLACK, and the relay's run loop and double-fork start
+ ├── internal/output/              shared JSON output
+diff --git a/internal/creelcli/doc.go b/internal/creelcli/doc.go
+index 61cc07632..589c0e781 100644
+--- a/internal/creelcli/doc.go
++++ b/internal/creelcli/doc.go
+@@ -12,6 +12,7 @@
+ // A tented verb reaches the strand broker through the dial `BrokerDial` returns.
+ // The dial's client claims nothing and starts no daemon.
+ // `GitBroker` returns the same client directly, for its git request.
++// `CommitRecordsOnHost` sends a tented verb's commit of its own pair's records as the broker's records commit.
+ // Under go test the spawn starts nothing and returns `ErrDaemonNotSpawnedUnderTest`.
+ //
+ // `read` prints plain text by default and one JSON envelope line with `--envelope`, for programs.
+diff --git a/internal/creelcli/hostrecords.go b/internal/creelcli/hostrecords.go
+new file mode 100644
+index 000000000..d704c1987
+--- /dev/null
++++ b/internal/creelcli/hostrecords.go
+@@ -0,0 +1,36 @@
++// hostrecords.go has the host commit a tented session's own records, through the strand broker's records commit.
++
++package creelcli
++
++import (
++	"fmt"
++	"strings"
++
++	"github.com/Knatte18/loomyard/internal/fabricengine"
++	"github.com/Knatte18/loomyard/internal/lymcwd"
++	"github.com/Knatte18/loomyard/internal/strandbroker"
++)
++
++// CommitRecordsOnHost has the host make commit in the records worktree of the pair at own.
++// It sends the commit as the strand broker's records commit.
++// It answers the commit the host landed, empty when it landed none.
++// A refusal, an unreachable broker and a commit the host could not make are errors that carry the host's text.
++func CommitRecordsOnHost(own *lymcwd.Location, commit fabricengine.TentRecordsCommit) (string, error) {
++	client, err := GitBroker(own)
++	if err != nil {
++		return "", err
++	}
++	answer, err := client.Git(strandbroker.GitRequest{
++		Op:         string(fabricengine.HostGitRecordsCommit),
++		Pathspecs:  commit.Pathspecs,
++		Message:    commit.Message,
++		AllowEmpty: commit.AllowEmpty,
++	})
++	if err != nil {
++		return "", err
++	}
++	if answer.ExitCode != 0 {
++		return "", fmt.Errorf("creel: the host made no records commit: %s", strings.TrimSpace(answer.Stderr))
++	}
++	return answer.Commit, nil
++}
+diff --git a/internal/creelcli/smoke_broker_gitshim_test.go b/internal/creelcli/smoke_broker_gitshim_test.go
+index b5136728d..de7d29bb4 100644
+--- a/internal/creelcli/smoke_broker_gitshim_test.go
++++ b/internal/creelcli/smoke_broker_gitshim_test.go
+@@ -14,6 +14,9 @@ import (
+ 	"testing"
+ 	"time"
+ 
++	"github.com/Knatte18/loomyard/internal/agentname"
++	"github.com/Knatte18/loomyard/internal/fabricengine"
++	"github.com/Knatte18/loomyard/internal/fabriclayout"
+ 	"github.com/Knatte18/loomyard/internal/gitexec"
+ 	"github.com/Knatte18/loomyard/internal/gitkit"
+ 	"github.com/Knatte18/loomyard/internal/tenting"
+@@ -36,7 +39,7 @@ func TestSmokeTentedGitReachesTheHostThroughTheShim(t *testing.T) {
+ 	tiergate.Require(t, 2)
+ 	hub := newBrokerHub(t)
+ 	hub.approveHostGitPolicy(t)
+-	hub.loadedCapFor(t, brokerWriterRole)
++	hub.loadedCapFor(t, brokerWriterRole, agentname.RoleDriver)
+ 	hub.startBuiltDaemon(t)
+ 	shimDir, err := tenting.EnsureGitShimDir(hub.lym)
+ 	if err != nil {
+@@ -166,6 +169,40 @@ func TestSmokeTentedGitReachesTheHostThroughTheShim(t *testing.T) {
+ 		}
+ 	})
+ 
++	t.Run("ALymVerbsRecordsCommitLandsOnTheRecordsBranch", func(t *testing.T) {
++		records := fabricengine.RecordsWorktree(hub.pair)
++		recordsBranch := fabriclayout.RecordsBranchName(own)
++		recordsTip := func() string { return gitkit.RevParse(t, records, "refs/heads/"+recordsBranch) }
++		codeBefore, recordsBefore, servedBefore := tip(t), recordsTip(), served("records-commit")
++		writeTestFile(t, filepath.Join(records, "_lym", "smoke", "note.md"), "note\n")
++		// A driver's strand name keeps the fabric verbs' sandboxed-role guard from refusing the commit.
++		// It also names a role whose keep-warm cap the hub raised.
++		// The broker places the caller by its pane, not by this variable.
++		shortname, found := fabricengine.ReadShortname(fabriclayout.BoltDir(hub.pair.HubPath))
++		if !found {
++			t.Fatalf("ReadShortname() found no shortname for the hub")
++		}
++		driver, err := agentname.Format(shortname, brokerPairSlug, agentname.RoleDriver)
++		if err != nil {
++			t.Fatalf("Format(%s, %s, driver) = %v", shortname, brokerPairSlug, err)
++		}
++		if code, out := session.run(t, agentname.StrandNameEnv+"="+driver, hub.lym, "fabric", "commit"); code != 0 {
++			t.Fatalf("tented lym fabric commit = %d: %s\ndaemon log:\n%s", code, out, readOrNote(hub.geometry.DaemonLogPath))
++		}
++		if recordsTip() == recordsBefore {
++			t.Errorf("the records branch %s still holds %s; want a new commit", recordsBranch, recordsBefore)
++		}
++		if got := gitkit.Git(t, records, "show", recordsBranch+":_lym/smoke/note.md"); got != "note" {
++			t.Errorf("_lym/smoke/note.md on the records branch = %q; want %q", got, "note")
++		}
++		if got := tip(t); got != codeBefore {
++			t.Errorf("the code branch tip = %s; want %s, unchanged", got, codeBefore)
++		}
++		if got := served("records-commit") - servedBefore; got != 1 {
++			t.Errorf("the daemon served %d records commits; want 1\ndaemon log:\n%s", got, readOrNote(hub.geometry.DaemonLogPath))
++		}
++	})
++
+ 	t.Run("TheShimsFigures", func(t *testing.T) {
+ 		realGit, err := gitexec.RealGit()
+ 		if err != nil {
+diff --git a/internal/fabricengine/broadhostgitrequest_linux_test.go b/internal/fabricengine/broadhostgitrequest_linux_test.go
+index 84b12ba37..c5fb03684 100644
+--- a/internal/fabricengine/broadhostgitrequest_linux_test.go
++++ b/internal/fabricengine/broadhostgitrequest_linux_test.go
+@@ -1,20 +1,25 @@
+ // broadhostgitrequest_linux_test.go pins one git request run on the host under the shipped policy:
+-// what its facts hold, what its run moves on the pair's own branch and what it refuses.
++// what its facts hold, what its run moves on the pair's own branch or records branch and what it refuses,
++// and the tented records commit that reaches the host through the installed committer.
+ 
+ package fabricengine_test
+ 
+ import (
++	"errors"
+ 	"os"
+ 	"path/filepath"
++	"reflect"
+ 	"slices"
+ 	"strings"
+ 	"testing"
+ 
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
++	"github.com/Knatte18/loomyard/internal/fabriclayout"
+ 	"github.com/Knatte18/loomyard/internal/gitexec"
+ 	"github.com/Knatte18/loomyard/internal/gitkit"
+ 	"github.com/Knatte18/loomyard/internal/gitrepo"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
++	"github.com/Knatte18/loomyard/internal/tenting"
+ 	"github.com/Knatte18/loomyard/internal/testkit/hostrunkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/lymbin"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+@@ -338,4 +343,118 @@ func TestHostGitRequest_ActsOnTheOwnBranchFromItsFacts(t *testing.T) {
+ 			t.Errorf("Embedded with the untracked repository ignored = %v; want [%s]", facts.Embedded, gitlink)
+ 		}
+ 	})
++
++	records := fabricengine.RecordsWorktree(l)
++	recordsBranch := fabriclayout.RecordsBranchName(branch)
++	recordsTip := func(t *testing.T, ref string) string {
++		t.Helper()
++		return syncGit(t, records, "rev-parse", ref)
++	}
++	// readRecords reads the facts of the records commit op in the records worktree of at.
++	// It returns them with the run of op on them.
++	readRecords := func(t *testing.T, at *lymcwd.Location, op fabricengine.HostGitOp) (fabricengine.HostGitFacts, func() fabricengine.HostGitResult) {
++		t.Helper()
++		host, err := fabricengine.OpenHostRecordsGit(at)
++		if err != nil {
++			t.Fatalf("OpenHostRecordsGit() = %v; want nil", err)
++		}
++		t.Cleanup(func() {
++			if err := host.Close(); err != nil {
++				t.Errorf("Close() = %v; want nil", err)
++			}
++		})
++		facts, err := fabricengine.ReadHostRecordsFacts(host, at, op)
++		if err != nil {
++			t.Fatalf("ReadHostRecordsFacts(%+v) = %v; want nil", op, err)
++		}
++		return facts, func() fabricengine.HostGitResult { return fabricengine.RunHostGitOperation(host, at, op, facts) }
++	}
++
++	t.Run("ARecordsCommitTakesItsPathsAloneOnTheRecordsBranch", func(t *testing.T) {
++		before := recordsTip(t, recordsBranch)
++		writeUntracked(t, records, "_lym/aside.md", "aside\n")
++		syncGit(t, records, "add", "--", "_lym/aside.md")
++		writeUntracked(t, records, "_lym/taken.md", "taken\n")
++		op := fabricengine.HostGitOp{Kind: fabricengine.HostGitRecordsCommit, Pathspecs: []string{"_lym/taken.md"}, Message: "records commit"}
++
++		facts, run := readRecords(t, l, op)
++		got := run()
++		requireRan(t, got)
++
++		if facts.OwnName != recordsBranch || facts.OwnTip != before || facts.HeadRef != recordsBranch {
++			t.Errorf("facts = %+v; want the own branch %s at %s with HEAD on it", facts, recordsBranch, before)
++		}
++		if got.Commit == "" || got.Commit != recordsTip(t, recordsBranch) {
++			t.Errorf("Commit = %q, records tip = %s; want the commit the branch moved to", got.Commit, recordsTip(t, recordsBranch))
++		}
++		if parents := syncGit(t, records, "log", "-1", "--format=%P", recordsBranch); parents != before {
++			t.Errorf("parents = %q; want %s", parents, before)
++		}
++		if changed := syncGit(t, records, "diff-tree", "--no-commit-id", "--name-only", "-r", got.Commit); changed != "_lym/taken.md" {
++			t.Errorf("the commit changed %q; want _lym/taken.md alone", changed)
++		}
++		if staged := syncGit(t, records, "diff", "--cached", "--name-only"); staged != "_lym/aside.md" {
++			t.Errorf("staged after the commit = %q; want _lym/aside.md alone", staged)
++		}
++
++		_, run = readRecords(t, l, op)
++		if unchanged := run(); unchanged.ExitCode != 0 || unchanged.Commit != "" || recordsTip(t, recordsBranch) != got.Commit {
++			t.Errorf("a records commit of unchanged paths = %+v, tip = %s; want no commit and %s", unchanged, recordsTip(t, recordsBranch), got.Commit)
++		}
++		op.AllowEmpty = true
++		_, run = readRecords(t, l, op)
++		empty := run()
++		requireRan(t, empty)
++		if empty.Commit != recordsTip(t, recordsBranch) || recordsTip(t, empty.Commit+"^{tree}") != recordsTip(t, got.Commit+"^{tree}") {
++			t.Errorf("an allow-empty records commit = %+v; want a new tip with the tree of %s", empty, got.Commit)
++		}
++	})
++
++	t.Run("ATentedCommitOfItsOwnRecordsAloneGoesToTheCommitter", func(t *testing.T) {
++		aside, asideBranch := addBroadPair(t, h, "records-aside")
++		asideRecords := fabricengine.RecordsWorktree(aside)
++		t.Setenv(tenting.InsideEnv, "1")
++		t.Setenv(tenting.WorktreeEnv, worktree)
++		var sent []fabricengine.TentRecordsCommit
++		restore := fabricengine.InstallTentRecordsCommitter(func(own *lymcwd.Location, commit fabricengine.TentRecordsCommit) (string, error) {
++			if own.WorktreePath() != worktree {
++				t.Errorf("the committer's own worktree = %s; want %s", own.WorktreePath(), worktree)
++			}
++			sent = append(sent, commit)
++			op := fabricengine.HostGitOp{
++				Kind: fabricengine.HostGitRecordsCommit, Pathspecs: commit.Pathspecs, Message: commit.Message, AllowEmpty: commit.AllowEmpty,
++			}
++			_, run := readRecords(t, own, op)
++			result := run()
++			if result.ExitCode != 0 {
++				return "", errors.New(result.Stderr)
++			}
++			return result.Commit, nil
++		})
++		t.Cleanup(restore)
++		commit := func(t *testing.T, at *lymcwd.Location, rel string) string {
++			t.Helper()
++			writeUntracked(t, fabricengine.RecordsWorktree(at), rel, rel+"\n")
++			sha, committed, err := fabricengine.CommitAnchoredPaths(fabricengine.NewMutations(""), at, []string{rel}, "commit "+rel, fabricengine.SyncOptions{})
++			if err != nil || !committed {
++				t.Fatalf("CommitAnchoredPaths(%s) = %v, %v; want a commit", rel, committed, err)
++			}
++			return sha
++		}
++
++		routed := commit(t, l, "_lym/routed.md")
++		inProcess := commit(t, aside, "_lym/in-process.md")
++
++		want := []fabricengine.TentRecordsCommit{{Pathspecs: []string{"_lym/routed.md"}, Message: "commit _lym/routed.md"}}
++		if !reflect.DeepEqual(sent, want) {
++			t.Errorf("the committer was sent %+v; want %+v", sent, want)
++		}
++		if routed != recordsTip(t, recordsBranch) {
++			t.Errorf("the own records commit = %s; want the records tip %s", routed, recordsTip(t, recordsBranch))
++		}
++		asideTip := syncGit(t, asideRecords, "rev-parse", fabriclayout.RecordsBranchName(asideBranch))
++		if inProcess != asideTip {
++			t.Errorf("another pair's records commit = %s; want its records tip %s", inProcess, asideTip)
++		}
++	})
+ }
+diff --git a/internal/fabricengine/commitweftpaths.go b/internal/fabricengine/commitweftpaths.go
+index 436654512..74cec5a35 100644
+--- a/internal/fabricengine/commitweftpaths.go
++++ b/internal/fabricengine/commitweftpaths.go
+@@ -14,6 +14,7 @@ import (
+ 
+ // CommitRecordsPaths stages and commits exactly relPaths, scoped under anchorRel, in the weft worktree at weftPath.
+ // It takes the weft write lock itself, since independent callers would otherwise race on the git index lock.
++// Inside a tent, the host makes the commit when weftPath is the records worktree of the session's own pair.
+ // It never pushes.
+ // opts.SkipGit or an empty relPaths commits nothing, takes no lock and records nothing.
+ // A landed commit is appended to rec; a caller with no verb outcome of its own passes a throwaway recorder.
+@@ -45,7 +46,12 @@ func commitRecordsPaths(rec *Mutations, weft *gitrepo.Repo, weftPath, anchorRel
+ // commitRecordsPathsHeld stages and commits relPaths for a caller that already holds the weft write lock of weftPath.
+ // It expects non-empty relPaths and a caller that has already honoured opts.SkipGit; opts is not read here.
+ func commitRecordsPathsHeld(rec *Mutations, weft *gitrepo.Repo, weftPath, anchorRel string, relPaths []string, msg string, opts SyncOptions) (sha string, committed bool, err error) {
+-	sha, committed, err = weft.StageAndCommit(msg, fabriclayout.ScopedPathspec(anchorRel, relPaths))
++	pathspecs := fabriclayout.ScopedPathspec(anchorRel, relPaths)
++	sha, routed, err := commitOwnRecordsOnHost(weftPath, TentRecordsCommit{Pathspecs: pathspecs, Message: msg})
++	committed = sha != ""
++	if !routed {
++		sha, committed, err = weft.StageAndCommit(msg, pathspecs)
++	}
+ 	if err != nil {
+ 		return "", false, err
+ 	}
+diff --git a/internal/fabricengine/doc.go b/internal/fabricengine/doc.go
+index 881adec2e..dfc095c9b 100644
+--- a/internal/fabricengine/doc.go
++++ b/internal/fabricengine/doc.go
+@@ -87,6 +87,13 @@
+ // `ReadHostGitFacts` reads what an admission rule judges one such stage, commit or reset by, running no filter.
+ // `RunHostGitOperation` runs the admitted operation and answers as git would, with an exit status and two streams.
+ //
++// `OpenHostRecordsGit` and `ReadHostRecordsFacts` do the same for the pair's records worktree.
++// Its own branch is the records branch of the own code branch.
++// There the one operation is a records commit, which commits the worktree content of its pathspecs alone.
++// Inside a tent, a process hands each commit of its own pair's records worktree to an installed committer.
++// `InstallTentRecordsCommitter` installs it, and the committer has the host run a records commit.
++// The process commits every other records worktree itself.
++//
+ // `HostMergeIn`, `HostMergeStage`, `HostMergeContinue` and `HostMergeAbort` run the merge flows for such a session.
+ // The code side acts on the own branch as above, and checks the merge record against what the host reads itself.
+ // The records side runs its git as any merge does, with these differences.
+diff --git a/internal/fabricengine/hostgit.go b/internal/fabricengine/hostgit.go
+index be5b1eb40..384324fa9 100644
+--- a/internal/fabricengine/hostgit.go
++++ b/internal/fabricengine/hostgit.go
+@@ -100,7 +100,11 @@ type HostGit struct {
+ // It refuses the prime worktree.
+ // It refuses with nothing changed while the hub's host git policy is missing or not approved.
+ func OpenHostGit(l *lymcwd.Location) (*HostGit, error) {
+-	worktree := l.WorktreePath()
++	return openHostGitAt(l.HubPath, l.WorktreePath())
++}
++
++// openHostGitAt prepares a HostGit for the worktree at worktree, which belongs to the hub at hubPath.
++func openHostGitAt(hubPath, worktree string) (*HostGit, error) {
+ 	geometry, err := dotgit.Read(worktree)
+ 	if err != nil {
+ 		return nil, fmt.Errorf("fabricengine: find the git data of %s: %w", worktree, err)
+@@ -108,11 +112,11 @@ func OpenHostGit(l *lymcwd.Location) (*HostGit, error) {
+ 	if geometry.GitDir == geometry.CommonDir {
+ 		return nil, fmt.Errorf("fabricengine: %s is the repository's prime worktree, where no host git runs", worktree)
+ 	}
+-	configDir, err := tenting.HostGitConfigDir(l.HubPath)
++	configDir, err := tenting.HostGitConfigDir(hubPath)
+ 	if err != nil {
+ 		return nil, err
+ 	}
+-	stageDir, stageLock, err := makeStageDir(l.HubPath)
++	stageDir, stageLock, err := makeStageDir(hubPath)
+ 	if err != nil {
+ 		return nil, err
+ 	}
+diff --git a/internal/fabricengine/hostgitrequest.go b/internal/fabricengine/hostgitrequest.go
+index e636d2835..6608868fa 100644
+--- a/internal/fabricengine/hostgitrequest.go
++++ b/internal/fabricengine/hostgitrequest.go
+@@ -1,5 +1,5 @@
+ // hostgitrequest.go serves one git operation a confined session asks the host to run on its pair's own branch.
+-// It reads the facts an admission rule judges, and runs an admitted stage, commit or reset.
++// It reads the facts an admission rule judges, and runs an admitted stage, commit, reset or records commit.
+ 
+ package fabricengine
+ 
+@@ -35,12 +35,14 @@ const (
+ 	HostGitCommit HostGitOpKind = "commit"
+ 	// HostGitReset resets to a commit.
+ 	HostGitReset HostGitOpKind = "reset"
++	// HostGitRecordsCommit commits the worktree content of its pathspecs alone on the pair's own records branch.
++	HostGitRecordsCommit HostGitOpKind = "records-commit"
+ )
+ 
+ // HostGitOp is one git operation asked of the host; only the fields of its Kind are read.
+ type HostGitOp struct {
+ 	Kind HostGitOpKind
+-	// Pathspecs are a stage's pathspecs, relative to the worktree root.
++	// Pathspecs are a stage's or a records commit's pathspecs, relative to the worktree root.
+ 	Pathspecs []string
+ 	// All stages the whole worktree, as `git add -A` with no pathspec does.
+ 	All bool
+@@ -73,7 +75,7 @@ type HostGitFacts struct {
+ 	MergeInProgress bool
+ 	// Unmerged reports whether the index holds an unresolved conflict; it is read for a soft reset alone.
+ 	Unmerged bool
+-	// Embedded lists, for a stage, the nested repositories and gitlinks its pathspecs reach.
++	// Embedded lists, for a stage or a records commit, the nested repositories and gitlinks its pathspecs reach.
+ 	Embedded []string
+ 	// TargetIsCommit reports whether a reset's target names a commit; the fields below are read only when it does.
+ 	TargetIsCommit bool
+@@ -93,6 +95,8 @@ type HostGitResult struct {
+ 	ExitCode int
+ 	Stdout   string
+ 	Stderr   string
++	// Commit is the commit a records commit landed, empty when it landed none.
++	Commit string
+ }
+ 
+ // inProgressEntries are the entries of an admin dir that mark an unfinished git operation.
+@@ -122,44 +126,62 @@ func ReadUnfinishedOperations(gitDir string) (HostGitFacts, error) {
+ // No read runs a filter of the worktree or of a repository nested in it.
+ // It refuses the prime worktree, which has no own branch.
+ func ReadHostGitFacts(host *HostGit, l *lymcwd.Location, op HostGitOp) (HostGitFacts, error) {
++	own, refusal, err := readOwnBranch(l)
++	if err != nil || refusal != "" {
++		return HostGitFacts{OwnRefusal: refusal}, err
++	}
++	facts, err := host.readWorktreeFacts(HostGitFacts{OwnName: own.Name, OwnTip: own.Tip}, op)
++	if err != nil || op.Kind != HostGitReset {
++		return facts, err
++	}
++	if op.Mode == ResetModeSoft {
++		if facts.Unmerged, err = host.confined.HasUnmergedEntries(); err != nil {
++			return HostGitFacts{}, host.asRefusal(err)
++		}
++	}
++	if err := readTargetFacts(host, l, own, op.Target, &facts); err != nil {
++		return HostGitFacts{}, err
++	}
++	return facts, nil
++}
++
++// readOwnBranch reads the own code branch of the pair at l, or the refusal that says why it cannot be read.
++// It refuses the prime worktree, which has no own branch.
++func readOwnBranch(l *lymcwd.Location) (own OwnBranch, refusal string, err error) {
+ 	prime, err := IsPrimeWorktree(l)
+ 	if err != nil {
+-		return HostGitFacts{}, err
++		return OwnBranch{}, "", err
+ 	}
+ 	if prime {
+-		return HostGitFacts{}, fmt.Errorf("fabricengine: %s is the prime worktree, which has no own branch", l.WorktreeName)
++		return OwnBranch{}, "", fmt.Errorf("fabricengine: %s is the prime worktree, which has no own branch", l.WorktreeName)
+ 	}
+ 	cfg, err := LoadConfig(ConfigDirs(l))
+ 	if err != nil {
+-		return HostGitFacts{}, err
++		return OwnBranch{}, "", err
+ 	}
+-	own, err := NewTopology(cfg).PairOwnBranch(l, l.WorktreeName)
++	own, err = NewTopology(cfg).PairOwnBranch(l, l.WorktreeName)
+ 	if err != nil {
+-		return HostGitFacts{OwnRefusal: err.Error()}, nil
++		return OwnBranch{}, err.Error(), nil
+ 	}
+-	facts := HostGitFacts{OwnName: own.Name, OwnTip: own.Tip}
+-	if err := host.readHead(&facts); err != nil {
++	return own, "", nil
++}
++
++// readWorktreeFacts adds to facts, whose own branch is read already, what is read of the worktree for op:
++// its HEAD, its unfinished operations, and the repositories a stage or a records commit reaches.
++func (h *HostGit) readWorktreeFacts(facts HostGitFacts, op HostGitOp) (HostGitFacts, error) {
++	if err := h.readHead(&facts); err != nil {
+ 		return HostGitFacts{}, err
+ 	}
+-	unfinished, err := ReadUnfinishedOperations(host.gitDir)
++	unfinished, err := ReadUnfinishedOperations(h.gitDir)
+ 	if err != nil {
+ 		return HostGitFacts{}, err
+ 	}
+ 	facts.InProgress, facts.MergeInProgress = unfinished.InProgress, unfinished.MergeInProgress
+-
+-	switch op.Kind {
+-	case HostGitStage:
+-		facts.Embedded, err = host.embeddedUnder(op)
+-	case HostGitReset:
+-		if op.Mode == ResetModeSoft {
+-			if facts.Unmerged, err = host.confined.HasUnmergedEntries(); err != nil {
+-				return HostGitFacts{}, host.asRefusal(err)
+-			}
++	// A records commit with no pathspec stages nothing, and an empty pathspecs would reach the whole worktree.
++	if op.Kind == HostGitStage || (op.Kind == HostGitRecordsCommit && len(op.Pathspecs) > 0) {
++		if facts.Embedded, err = h.embeddedUnder(op); err != nil {
++			return HostGitFacts{}, err
+ 		}
+-		err = readTargetFacts(host, l, own, op.Target, &facts)
+-	}
+-	if err != nil {
+-		return HostGitFacts{}, err
+ 	}
+ 	return facts, nil
+ }
+@@ -190,7 +212,7 @@ func (h *HostGit) readHead(facts *HostGitFacts) error {
+ 	return nil
+ }
+ 
+-// embeddedUnder returns, sorted, the nested repositories and index gitlinks the stage op reaches.
++// embeddedUnder returns, sorted, the nested repositories and index gitlinks the stage or records commit op reaches.
+ func (h *HostGit) embeddedUnder(op HostGitOp) ([]string, error) {
+ 	pathspecs := op.Pathspecs
+ 	if op.All || op.Update {
+@@ -401,7 +423,7 @@ func holdsGitEntry(worktree, dir string) (bool, error) {
+ func RunHostGitOperation(host *HostGit, l *lymcwd.Location, op HostGitOp, facts HostGitFacts) HostGitResult {
+ 	rec := NewMutations(l.HubPath)
+ 	own := OwnBranch{Name: facts.OwnName, Ref: "refs/heads/" + facts.OwnName, Tip: facts.OwnTip}
+-	var stdout string
++	var stdout, commit string
+ 	var err error
+ 	switch op.Kind {
+ 	case HostGitStage:
+@@ -410,16 +432,22 @@ func RunHostGitOperation(host *HostGit, l *lymcwd.Location, op HostGitOp, facts
+ 		stdout, err = runHostCommit(rec, host, own, op)
+ 	case HostGitReset:
+ 		stdout, err = runHostReset(rec, host, l, own, op, facts)
++	case HostGitRecordsCommit:
++		commit, err = runHostRecordsCommit(rec, host, own, op)
+ 	default:
+ 		err = fmt.Errorf("fabricengine: no host git operation %q", op.Kind)
+ 	}
+ 	if errors.Is(err, gitrepo.ErrRefMoved) {
+-		err = fmt.Errorf("fabricengine: %s moved since it was read, so it was not moved; way forward: run the git command again: %w", own.Name, err)
++		retry := "run the git command again"
++		if op.Kind == HostGitRecordsCommit {
++			retry = "run the lym verb again"
++		}
++		err = fmt.Errorf("fabricengine: %s moved since it was read, so it was not moved; way forward: %s: %w", own.Name, retry, err)
+ 	}
+ 	if err != nil {
+ 		return HostGitResult{ExitCode: 1, Stderr: err.Error() + "\n"}
+ 	}
+-	return HostGitResult{Stdout: stdout}
++	return HostGitResult{Stdout: stdout, Commit: commit}
+ }
+ 
+ // runHostStage stages what op names.
+diff --git a/internal/fabricengine/hostrecords.go b/internal/fabricengine/hostrecords.go
+new file mode 100644
+index 000000000..611479642
+--- /dev/null
++++ b/internal/fabricengine/hostrecords.go
+@@ -0,0 +1,98 @@
++// hostrecords.go serves the records commit a confined session asks the host to make on its pair's own records branch:
++// the host git of the records worktree, the facts a records commit is judged by, and its run.
++
++package fabricengine
++
++import (
++	"fmt"
++	"path/filepath"
++
++	"github.com/Knatte18/loomyard/internal/fabriclayout"
++	"github.com/Knatte18/loomyard/internal/lymcwd"
++)
++
++// commitIndexFileName names, in an operation's stage directory, the index a records commit builds its tree in.
++const commitIndexFileName = "commit-index"
++
++// OpenHostRecordsGit prepares a HostGit for the records worktree of the pair at l.
++// It refuses with nothing changed while the hub's host git policy is missing or not approved.
++func OpenHostRecordsGit(l *lymcwd.Location) (*HostGit, error) {
++	return openHostGitAt(l.HubPath, RecordsWorktree(l))
++}
++
++// ReadHostRecordsFacts reads what judging the records commit op takes, with host open on the records worktree of l.
++// The own branch is the records branch of the pair's own code branch, found by the pair's name, never by following HEAD.
++// No read runs a filter of the worktree or of a repository nested in it.
++// It refuses the prime worktree, which has no own branch.
++func ReadHostRecordsFacts(host *HostGit, l *lymcwd.Location, op HostGitOp) (HostGitFacts, error) {
++	code, refusal, err := readOwnBranch(l)
++	if err != nil || refusal != "" {
++		return HostGitFacts{OwnRefusal: refusal}, err
++	}
++	name := fabriclayout.RecordsBranchName(code.Name)
++	tip, found, err := refTip(host.store, "refs/heads/"+name)
++	if err != nil {
++		return HostGitFacts{}, err
++	}
++	if !found {
++		return HostGitFacts{OwnRefusal: fmt.Sprintf("the pair's records branch %s does not exist", name)}, nil
++	}
++	return host.readWorktreeFacts(HostGitFacts{OwnName: name, OwnTip: tip}, op)
++}
++
++// runHostRecordsCommit stages op's pathspecs into the records worktree's index.
++// It then commits on own the worktree content of those pathspecs alone, over own's tip.
++// Any other staged path stays staged and out of the commit.
++// It answers the commit, and empty when the pathspecs change nothing and op admits no empty commit.
++// It takes no records write lock: the confined verb that asks for the commit holds that lock across its request.
++func runHostRecordsCommit(rec *Mutations, host *HostGit, own OwnBranch, op HostGitOp) (string, error) {
++	if err := refuseLinkedRecordsGitFiles(host.worktree); err != nil {
++		return "", err
++	}
++	if err := host.Stage(rec, op.Pathspecs); err != nil {
++		return "", err
++	}
++	tipTree, err := host.store.CommitTree(own.Tip)
++	if err != nil {
++		return "", err
++	}
++	tree, err := host.treeOverTip(tipTree, op.Pathspecs)
++	if err != nil {
++		return "", err
++	}
++	if tree == tipTree && !op.AllowEmpty {
++		return "", nil
++	}
++	sha, err := host.store.WriteCommitTree(tree, []string{own.Tip}, op.Message)
++	if err != nil {
++		return "", err
++	}
++	if err := moveOwnRef(rec, host.store, own, sha, hostRunReason+"records commit"); err != nil {
++		return "", err
++	}
++	return sha, nil
++}
++
++// treeOverTip writes the tree tipTree with the worktree content of pathspecs over it, and returns the tree.
++// It builds the tree in an index of its own in the stage directory, so the worktree's index is not read.
++// A gitlink under pathspecs refuses.
++func (h *HostGit) treeOverTip(tipTree string, pathspecs []string) (string, error) {
++	if len(pathspecs) == 0 {
++		return tipTree, nil
++	}
++	indexPath := filepath.Join(h.stageDir, commitIndexFileName)
++	if err := h.confined.ReadTreeIntoIndex(indexPath, tipTree); err != nil {
++		return "", h.asRefusal(err)
++	}
++	if err := h.confined.StageIntoIndex(indexPath, pathspecs); err != nil {
++		return "", h.asRefusal(err)
++	}
++	if err := h.refuseGitlinks(indexPath, pathspecs); err != nil {
++		return "", err
++	}
++	tree, err := h.confined.WriteIndexTree(indexPath)
++	if err != nil {
++		return "", h.asRefusal(err)
++	}
++	return tree, nil
++}
+diff --git a/internal/fabricengine/recordsgit.go b/internal/fabricengine/recordsgit.go
+index 3890eafbb..ed45b62e0 100644
+--- a/internal/fabricengine/recordsgit.go
++++ b/internal/fabricengine/recordsgit.go
+@@ -132,6 +132,7 @@ func (f *Fabric) commitEmptySnapshot(commitMessage, warpSHA string) (sha string,
+ // The trailers follow in order.
+ // Any other path staged in the weft index stays out of the commit.
+ // It takes the weft write lock and never pushes.
++// Inside a tent, the host makes the commit when l's records worktree is that of the session's own pair.
+ // A trailer with a key outside [A-Za-z][A-Za-z0-9-]*, or an empty value or one holding a line break, is refused first.
+ // git refuses a relPath that matches no tracked or present file.
+ // opts.SkipGit returns ("", false, nil).
+@@ -162,7 +163,11 @@ func CommitEmptyWithTrailers(rec *Mutations, l *lymcwd.Location, relPath, msg st
+ 	}
+ 	defer func() { _ = writeLock.Release() }()
+ 
+-	sha, err = weft.CommitPathAllowEmpty(message, fabriclayout.ScopedPathspec(l.AnchorRel, []string{relPath})[0])
++	scoped := fabriclayout.ScopedPathspec(l.AnchorRel, []string{relPath})
++	sha, routed, err := commitOwnRecordsOnHost(weftPath, TentRecordsCommit{Pathspecs: scoped, Message: message, AllowEmpty: true})
++	if !routed {
++		sha, err = weft.CommitPathAllowEmpty(message, scoped[0])
++	}
+ 	if err != nil {
+ 		return "", false, err
+ 	}
+@@ -173,12 +178,16 @@ func CommitEmptyWithTrailers(rec *Mutations, l *lymcwd.Location, relPath, msg st
+ // commitWeftLocked stages and commits pathspec-scoped changes in the weft worktree under message.
+ // The weft write lock must already be held.
+ // With allowEmpty, an empty commit lands when there is nothing to commit.
++// Inside a tent, the host makes the commit when the weft worktree is the records worktree of the session's own pair.
+ func (f *Fabric) commitWeftLocked(pathspec []string, message string, allowEmpty bool) (sha string, committed bool, err error) {
+ 	nothingStaged := func() (string, bool, error) {
+ 		if !allowEmpty {
+ 			return "", false, nil
+ 		}
+-		sha, err := f.records.CommitEmpty(message)
++		sha, routed, err := commitOwnRecordsOnHost(f.weftPath, TentRecordsCommit{Message: message, AllowEmpty: true})
++		if !routed {
++			sha, err = f.records.CommitEmpty(message)
++		}
+ 		if err != nil {
+ 			return "", false, err
+ 		}
+@@ -193,7 +202,11 @@ func (f *Fabric) commitWeftLocked(pathspec []string, message string, allowEmpty
+ 		return nothingStaged()
+ 	}
+ 
+-	sha, committed, err = f.records.StageAndCommit(message, filteredPathspec)
++	sha, routed, err := commitOwnRecordsOnHost(f.weftPath, TentRecordsCommit{Pathspecs: filteredPathspec, Message: message})
++	committed = sha != ""
++	if !routed {
++		sha, committed, err = f.records.StageAndCommit(message, filteredPathspec)
++	}
+ 	if err != nil {
+ 		if strings.Contains(err.Error(), "did not match any files") {
+ 			return nothingStaged()
+diff --git a/internal/fabricengine/tentrecords.go b/internal/fabricengine/tentrecords.go
+new file mode 100644
+index 000000000..9aa2caf76
+--- /dev/null
++++ b/internal/fabricengine/tentrecords.go
+@@ -0,0 +1,64 @@
++// tentrecords.go sends a tented process's commits of its own pair's records worktree to the host.
++// They go through the committer the lym binary installs.
++
++package fabricengine
++
++import (
++	"errors"
++	"fmt"
++	"os"
++	"path/filepath"
++	"sync/atomic"
++
++	"github.com/Knatte18/loomyard/internal/lymcwd"
++	"github.com/Knatte18/loomyard/internal/tenting"
++)
++
++// TentRecordsCommit is one commit of a tented session's own records worktree, which the host makes.
++type TentRecordsCommit struct {
++	// Pathspecs are the paths whose worktree content the commit takes, relative to the records worktree's root.
++	Pathspecs []string
++	Message   string
++	// AllowEmpty lands the commit when the pathspecs change nothing.
++	AllowEmpty bool
++}
++
++// TentRecordsCommitter has the host make commit in the records worktree of the pair at own.
++// It answers the commit the host landed, empty when it landed none.
++type TentRecordsCommitter func(own *lymcwd.Location, commit TentRecordsCommit) (sha string, err error)
++
++var installedTentRecordsCommitter atomic.Pointer[TentRecordsCommitter]
++
++// InstallTentRecordsCommitter stores c as the process's records committer.
++// It returns a function that reinstates the previous one.
++// A process that commits its own pair's records inside a tent needs one before the commit.
++func InstallTentRecordsCommitter(c TentRecordsCommitter) (restore func()) {
++	previous := installedTentRecordsCommitter.Swap(&c)
++	return func() { installedTentRecordsCommitter.Store(previous) }
++}
++
++// commitOwnRecordsOnHost has the host make commit through the installed committer.
++// It does so when this process runs inside a tent and weftPath is the records worktree of the session's own pair.
++// The tent's worktree variable names that pair.
++// routed is false, with nothing done, for every other process and records worktree, which the caller commits itself.
++func commitOwnRecordsOnHost(weftPath string, commit TentRecordsCommit) (sha string, routed bool, err error) {
++	worktree := os.Getenv(tenting.WorktreeEnv)
++	if !tenting.Inside() || worktree == "" {
++		return "", false, nil
++	}
++	own, err := lymcwd.ResolveWorktree(worktree)
++	if err != nil {
++		// Routed, so the caller returns this error instead of committing in the tent's process.
++		return "", true, fmt.Errorf("fabricengine: resolve the tent's own worktree %s: %w", worktree, err)
++	}
++	if filepath.Clean(RecordsWorktree(own)) != filepath.Clean(weftPath) {
++		return "", false, nil
++	}
++	committer := installedTentRecordsCommitter.Load()
++	if committer == nil {
++		return "", true, errors.New("fabricengine: this process installed no records committer, " +
++			"so its commit of its own records cannot reach the host; way forward: run the verb through the lym binary")
++	}
++	sha, err = (*committer)(own, commit)
++	return sha, true, err
++}
+diff --git a/internal/strandbroker/client_test.go b/internal/strandbroker/client_test.go
+index ad52bf510..db774a5c4 100644
+--- a/internal/strandbroker/client_test.go
++++ b/internal/strandbroker/client_test.go
+@@ -174,7 +174,7 @@ func TestClient_SpeaksTheBrokerVerbs(t *testing.T) {
+ 	})
+ 
+ 	t.Run("GitSendsItsOperationAndAnswersWhatGitAnswered", func(t *testing.T) {
+-		wantAnswer := strandbroker.GitAnswer{ExitCode: 1, Stdout: "out\n", Stderr: "err\n"}
++		wantAnswer := strandbroker.GitAnswer{ExitCode: 1, Stdout: "out\n", Stderr: "err\n", Commit: "landed"}
+ 		broker.answerWith(t, strandbroker.Answer{Git: &wantAnswer})
+ 		sent := strandbroker.GitRequest{Op: "reset", Pathspecs: []string{"a.go"}, Message: "a message", Target: "0123"}
+ 		got, err := client.Git(sent)
+diff --git a/internal/strandbroker/decide_test.go b/internal/strandbroker/decide_test.go
+index 2b6d984fb..cd7039ca4 100644
+--- a/internal/strandbroker/decide_test.go
++++ b/internal/strandbroker/decide_test.go
+@@ -163,6 +163,7 @@ func TestDecide(t *testing.T) {
+ 	stage := &strandbroker.GitRequest{Op: "stage", Pathspecs: []string{"a.txt"}}
+ 	hardReset := &strandbroker.GitRequest{Op: "reset", Mode: "hard", Target: other}
+ 	softReset := &strandbroker.GitRequest{Op: "reset", Mode: "soft", Target: other}
++	recordsCommit := &strandbroker.GitRequest{Op: "records-commit", Pathspecs: []string{"_lym/a.md"}, Message: "records"}
+ 	gitReq := func(git *strandbroker.GitRequest) strandbroker.Request { return strandbroker.Request{Git: git} }
+ 	// onOwn holds HEAD on the own branch of /hub/a, with a reset target that is a commit above the floor in its history.
+ 	onOwn := func(change func(*fabricengine.HostGitFacts)) func(*strandbroker.Facts) {
+@@ -396,6 +397,22 @@ func TestDecide(t *testing.T) {
+ 			wantRule: strandbroker.RuleGitPathspec},
+ 		{name: "StageWithAMessageRefused", verb: strandbroker.VerbGit, caller: taskA,
+ 			req: gitReq(&strandbroker.GitRequest{Op: "stage", Message: "work"}), facts: onOwn(nil), wantRule: strandbroker.RuleGitRequest},
++		{name: "RecordsCommitOnTheOwnRecordsBranchServed", verb: strandbroker.VerbGit, caller: taskA, req: gitReq(recordsCommit),
++			facts: onOwn(nil), want: servedGit(recordsCommit)},
++		{name: "RecordsCommitOffTheOwnRecordsBranchRefused", verb: strandbroker.VerbGit, caller: taskA, req: gitReq(recordsCommit),
++			facts: onOwn(detached), wantRule: strandbroker.RuleGitHead, wantWay: "git switch a"},
++		{name: "RecordsCommitReachingAnEmbeddedRepositoryRefused", verb: strandbroker.VerbGit, caller: taskA, req: gitReq(recordsCommit),
++			facts:    onOwn(func(g *fabricengine.HostGitFacts) { g.Embedded = []string{"_lym/nested"} }),
++			wantRule: strandbroker.RuleGitEmbedded},
++		{name: "RecordsCommitWithNoMessageRefused", verb: strandbroker.VerbGit, caller: taskA,
++			req:   gitReq(&strandbroker.GitRequest{Op: "records-commit", Pathspecs: []string{"_lym/a.md"}}),
++			facts: onOwn(nil), wantRule: strandbroker.RuleGitRequest},
++		{name: "RecordsCommitWithNoPathspecOrAllowEmptyRefused", verb: strandbroker.VerbGit, caller: taskA,
++			req:   gitReq(&strandbroker.GitRequest{Op: "records-commit", Message: "records"}),
++			facts: onOwn(nil), wantRule: strandbroker.RuleGitRequest},
++		{name: "RecordsCommitWithAModeRefused", verb: strandbroker.VerbGit, caller: taskA,
++			req:   gitReq(&strandbroker.GitRequest{Op: "records-commit", Message: "records", AllowEmpty: true, Mode: "hard"}),
++			facts: onOwn(nil), wantRule: strandbroker.RuleGitRequest},
+ 		{name: "ResetBelowTheFloorRefused", verb: strandbroker.VerbGit, caller: taskA, req: gitReq(hardReset),
+ 			facts:    onOwn(func(g *fabricengine.HostGitFacts) { g.TargetHoldsFloor = false }),
+ 			wantRule: strandbroker.RuleGitFloor},
+diff --git a/internal/strandbroker/decidegit.go b/internal/strandbroker/decidegit.go
+index 302b2ff5e..9cb30b506 100644
+--- a/internal/strandbroker/decidegit.go
++++ b/internal/strandbroker/decidegit.go
+@@ -1,5 +1,6 @@
+ // decidegit.go decides the git request: who may ask, and which request shape is taken.
+ // It also decides which stage, commit and reset the facts of the caller's own worktree admit.
++// It decides which records commit the facts of its records worktree admit too.
+ 
+ package strandbroker
+ 
+@@ -68,6 +69,16 @@ func checkGitRequest(req Request) error {
+ 		if !isFullCommitID(git.Target) {
+ 			return malformedGitRequest(fmt.Sprintf("the reset target %q is no full lowercase commit id", git.Target))
+ 		}
++	case string(fabricengine.HostGitRecordsCommit):
++		if git.All || git.Update || git.Mode != "" || git.Target != "" {
++			return malformedGitRequest("a records commit takes pathspecs, a message and allow-empty alone")
++		}
++		if git.Message == "" {
++			return malformedGitRequest("a records commit takes a message")
++		}
++		if len(git.Pathspecs) == 0 && !git.AllowEmpty {
++			return malformedGitRequest("a records commit takes pathspecs, or allow-empty for a commit that changes no file")
++		}
+ 	default:
+ 		return malformedGitRequest(fmt.Sprintf("%q is no git operation", git.Op))
+ 	}
+@@ -83,7 +94,7 @@ func checkGitRequest(req Request) error {
+ 
+ // malformedGitRequest refuses a git request of a shape no operation takes.
+ func malformedGitRequest(detail string) error {
+-	return refuse(RuleGitRequest, detail, "run the command through the git shim, which sends the request lym takes")
++	return refuse(RuleGitRequest, detail, "run the command through the git shim or a lym verb, which send the requests lym takes")
+ }
+ 
+ // isFullCommitID reports whether id is a whole SHA-1 or SHA-256 object id in lowercase hex.
+@@ -95,7 +106,8 @@ func isFullCommitID(id string) bool {
+ 	return err == nil && id == strings.ToLower(id)
+ }
+ 
+-// decideGit answers the git operation in the caller's own worktree, over the facts read of that worktree.
++// decideGit answers the git operation over the facts read of the worktree it acts in.
++// That is the caller's own worktree, or its records worktree for a records commit.
+ func (s callerScope) decideGit(req Request) (Action, error) {
+ 	if err := checkGitRequest(req); err != nil {
+ 		return Action{}, err
+@@ -107,15 +119,15 @@ func (s callerScope) decideGit(req Request) (Action, error) {
+ 	var err error
+ 	switch git.Op {
+ 	case string(fabricengine.HostGitStage):
+-		if len(facts.Embedded) > 0 {
+-			err = refuse(RuleGitEmbedded,
+-				fmt.Sprintf("the stage reaches a nested repository or gitlink: %s", strings.Join(facts.Embedded, ", ")),
+-				"stage the other paths by name")
+-		}
++		err = refuseEmbedded(git.Op, facts)
+ 	case string(fabricengine.HostGitCommit):
+ 		err = admitOwnBranchMove(facts)
+ 	case string(fabricengine.HostGitReset):
+ 		err = admitReset(fabricengine.ResetMode(git.Mode), facts)
++	case string(fabricengine.HostGitRecordsCommit):
++		if err = refuseEmbedded(git.Op, facts); err == nil {
++			err = admitOwnBranchMove(facts)
++		}
+ 	}
+ 	if err != nil {
+ 		return Action{}, err
+@@ -123,6 +135,25 @@ func (s callerScope) decideGit(req Request) (Action, error) {
+ 	return Action{Verb: VerbGit, Worktree: s.own, Starter: s.record.Name, Owner: ownerOf(s.own), Git: git}, nil
+ }
+ 
++// refuseEmbedded refuses the stage or records commit op when it reaches a nested repository or gitlink.
++// A stage's way forward is to stage the other paths by name;
++// a records commit comes from a lym verb whose paths the caller does not choose,
++// so its way forward is removing the repository.
++func refuseEmbedded(op string, facts fabricengine.HostGitFacts) error {
++	if len(facts.Embedded) == 0 {
++		return nil
++	}
++	embedded := strings.Join(facts.Embedded, ", ")
++	if op == string(fabricengine.HostGitRecordsCommit) {
++		return refuse(RuleGitEmbedded,
++			fmt.Sprintf("the records commit reaches a nested repository or gitlink: %s", embedded),
++			"remove that repository or gitlink from the records worktree")
++	}
++	return refuse(RuleGitEmbedded,
++		fmt.Sprintf("the stage reaches a nested repository or gitlink: %s", embedded),
++		"stage the other paths by name")
++}
++
+ // admitOwnBranchMove refuses a move of the own branch while the worktree is mid-operation or HEAD is off that branch.
+ func admitOwnBranchMove(facts fabricengine.HostGitFacts) error {
+ 	// A rebase detaches HEAD, so the unfinished operation is named before the branch HEAD is on.
+diff --git a/internal/strandbroker/doc.go b/internal/strandbroker/doc.go
+index 6c8d0d7b0..91c5f7cfc 100644
+--- a/internal/strandbroker/doc.go
++++ b/internal/strandbroker/doc.go
+@@ -12,7 +12,8 @@
+ //   - list answers the strands and brokered runs in the caller's scope;
+ //   - end removes one strand, or, for an orchestrator, every strand of a run it parents;
+ //   - relaunch starts one strand again, in one of the RelaunchKind values;
+-//   - git runs one typed stage, commit or reset in the caller's own worktree.
++//   - git runs one typed stage, commit or reset in the caller's own worktree,
++//     or one records commit in the records worktree of the caller's own pair.
+ //
+ // No request carries a command line, an argv, an environment or a key.
+ // The only caller text is what a kind states:
+@@ -45,6 +46,8 @@
+ // A git request acts in the caller's own worktree alone, and every one from the prime is refused.
+ // A commit moves the own branch forward, and a reset moves it back only to a commit of its own history.
+ // No reset goes below what origin holds of it or, with no tracking ref, its merge base with its parent branch.
++// A records commit moves the own branch's records branch forward, in the records worktree of the caller's own pair.
++// It takes the worktree content of its pathspecs alone.
+ //
+ // # Handler
+ //
+@@ -53,8 +56,11 @@
+ // It places the caller, polls that the peer still runs, and hands everything to Decide.
+ // It then carries out the Action.
+ // For a git request it first runs the caller and request checks, so a refusal there reads nothing of a worktree.
+-// It then opens the host git of the caller's own worktree and reads the git facts Decide takes.
++// It then opens the host git of the worktree the request acts in and reads the git facts Decide takes.
++// That worktree is the caller's own, or its records worktree for a records commit.
+ // It runs an admitted operation itself and answers git's exit status, stdout and stderr.
++// A records commit also answers the commit it landed.
++// It takes no records write lock for a records commit: the tented verb that asks holds that lock across its request.
+ // Every git request served, refused or run, leaves one Warn line in the daemon's log.
+ // A list answers the strands in scope.
+ // An end stops and removes strands through reed and shuttle.
+diff --git a/internal/strandbroker/handler.go b/internal/strandbroker/handler.go
+index 6302a89dc..58998f771 100644
+--- a/internal/strandbroker/handler.go
++++ b/internal/strandbroker/handler.go
+@@ -130,7 +130,8 @@ func brokerVerbOf(verb string) (string, error) {
+ 	return "", refuse(RuleRequest, fmt.Sprintf("%q is no broker verb", verb), "ask for start, list, end, relaunch or git")
+ }
+ 
+-// gitFacts opens the host git of the caller's own worktree and fills facts.Git with what judging req takes.
++// gitFacts opens the host git of the caller's own worktree, or of its records worktree for a records commit.
++// It fills facts.Git with what judging req takes.
+ // The caller's worktree is one of the facts' worktrees, and req holds a well-formed git body.
+ // The caller of gitFacts closes the returned HostGit; on an error nothing is left open.
+ func (h *Handler) gitFacts(caller Record, facts *Facts, req Request) (*fabricengine.HostGit, *lymcwd.Location, error) {
+@@ -139,11 +140,15 @@ func (h *Handler) gitFacts(caller Record, facts *Facts, req Request) (*fabriceng
+ 	if err != nil {
+ 		return nil, nil, err
+ 	}
+-	host, err := fabricengine.OpenHostGit(location)
++	open, read := fabricengine.OpenHostGit, fabricengine.ReadHostGitFacts
++	if req.Git.Op == string(fabricengine.HostGitRecordsCommit) {
++		open, read = fabricengine.OpenHostRecordsGit, fabricengine.ReadHostRecordsFacts
++	}
++	host, err := open(location)
+ 	if err != nil {
+ 		return nil, nil, err
+ 	}
+-	facts.Git, err = fabricengine.ReadHostGitFacts(host, location, hostGitOpOf(req.Git))
++	facts.Git, err = read(host, location, hostGitOpOf(req.Git))
+ 	if err != nil {
+ 		return nil, nil, errors.Join(err, host.Close())
+ 	}
+@@ -219,7 +224,7 @@ func (h *Handler) carryOut(action Action, host *fabricengine.HostGit, location *
+ // runGit runs the admitted git operation over the facts it was admitted on and answers as git would.
+ func (h *Handler) runGit(action Action, host *fabricengine.HostGit, location *lymcwd.Location, facts Facts) Answer {
+ 	result := fabricengine.RunHostGitOperation(host, location, hostGitOpOf(action.Git), facts.Git)
+-	return Answer{Git: &GitAnswer{ExitCode: result.ExitCode, Stdout: result.Stdout, Stderr: result.Stderr}}
++	return Answer{Git: &GitAnswer{ExitCode: result.ExitCode, Stdout: result.Stdout, Stderr: result.Stderr, Commit: result.Commit}}
+ }
+ 
+ // joinAnswer answers the run a gated start joins, and starts nothing.
+diff --git a/internal/strandbroker/request.go b/internal/strandbroker/request.go
+index f50779c07..f03794b47 100644
+--- a/internal/strandbroker/request.go
++++ b/internal/strandbroker/request.go
+@@ -26,9 +26,9 @@ const (
+ // GitRequest is the git operation a request asks for.
+ // It carries no argv, environment, config, directory or file name; a field its Op does not take stays empty.
+ type GitRequest struct {
+-	// Op is stage, commit or reset.
++	// Op is stage, commit, reset or records-commit.
+ 	Op string `json:"op,omitempty"`
+-	// Pathspecs are a stage's pathspecs, relative to the worktree root.
++	// Pathspecs are a stage's or a records commit's pathspecs, relative to the root of the worktree it acts in.
+ 	Pathspecs []string `json:"pathspecs,omitempty"`
+ 	// All stages the whole worktree, and Update the changes of tracked files alone.
+ 	All    bool `json:"all,omitempty"`
+@@ -46,6 +46,8 @@ type GitAnswer struct {
+ 	ExitCode int    `json:"exitCode,omitempty"`
+ 	Stdout   string `json:"stdout,omitempty"`
+ 	Stderr   string `json:"stderr,omitempty"`
++	// Commit is the commit a records commit landed, empty when it landed none.
++	Commit string `json:"commit,omitempty"`
+ }
+ 
+ // GatedKind names one of the closed set of runs whose lym code the host runner runs whole, gate included.
+diff --git a/pattern/PATTERN-strand-broker.md b/pattern/PATTERN-strand-broker.md
+index 800c9baca..73ea06c06 100644
+--- a/pattern/PATTERN-strand-broker.md
++++ b/pattern/PATTERN-strand-broker.md
+@@ -25,7 +25,8 @@ Rule: The broker answers five requests, `start`, `list`, `end`, `relaunch` and `
+ 
+ - A task strand lists the strands of its own slug and starts strands only in its own worktree; it ends or relaunches only strands it started.
+ - An orchestrator lists, ends and relaunches the strands of its own worktree and of every worktree it parents.
+-- A `git` request acts only in the caller's own worktree, and every one from the prime is refused.
++- A `git` request acts only in the caller's own worktree, or for a records commit in its own pair's records worktree,
++  and every one from the prime is refused.
+ - No request carries a key, a command line, an argv or an environment,
+   or caller text bar what its kind states:
+   `fabric-merge`'s step and `merge-stage`'s paths, and the git request's commit message and pathspecs,
+@@ -41,10 +42,12 @@ Held by `TestDecide` in `internal/strandbroker/decide_test.go`.
+ 
+ Rule: A `git` request carries one typed operation of a closed set;
+ the daemon runs it on the host and answers with git's exit status, standard output and standard error.
++A records commit also answers the commit it landed.
+ 
+ - The operations are a stage, with pathspecs relative to the worktree root and all or update mode;
+   a commit, with the message text and the allow-empty switch;
+-  and a reset, with the mode and the target commit id the shim resolved.
++  a reset, with the mode and the target commit id the shim resolved;
++  and a records commit, with pathspecs relative to the records worktree's root, the message and the allow-empty switch.
+ - The request carries no argv, environment, config, directory or file name.
+ - Its caller text is the commit message and the pathspecs.
+   lym writes the message into a commit object, and hands the pathspecs to `git add` after `--`, run from the worktree root;
+diff --git a/pattern/PATTERN-tent-git-writes.md b/pattern/PATTERN-tent-git-writes.md
+index 5cd70954f..2c9425f19 100644
+--- a/pattern/PATTERN-tent-git-writes.md
++++ b/pattern/PATTERN-tent-git-writes.md
+@@ -4,7 +4,8 @@ A tented session writes the code store's git only through lym:
+ a typed operation lym's git shim sends through the strand broker, run on the host in the caller's worktree
+ on its own branch above its pushed tip, or a gated lym run of a merge step or Master's report-head reset.
+ The tent holds no write grant on the store's `objects`, `refs` or `logs`, so the real git called past the shim fails there.
+-The records store, Bolt's common dir, keeps its write grants.
++The records store, Bolt's common dir, keeps its write grants,
++and a lym verb's commit of the records of the session's own pair reaches the host as the broker's records commit.
+ 
+ ## The shim
+ 
+@@ -66,6 +67,8 @@ Held by `TestRead` in `internal/gitshim/read_test.go` and `TestRun_RunsTheHooksA
+ Rule: The broker acts only in the worktree the caller's pane identity record names,
+ on the pair's own branch read from its slug and the code store's local branches, never from HEAD;
+ it refuses every operation in the prime.
++A records commit acts in the records worktree of the caller's own pair, on the records branch of that own branch;
++the section `The own records commits` holds its rules.
+ 
+ - A commit or a ref-moving reset refuses while HEAD is not a symbolic ref to the own branch,
+   or while a merge, rebase, cherry-pick or revert is in progress.
+@@ -147,6 +150,27 @@ Held by `TestSandboxedRoleGuard` in `internal/fabriccli/roleguard_test.go`,
+ `TestResetForTent_MovesOnlyTheOwnBranch` in `internal/webstercli/hostreset_test.go`
+ and `TestMergeTree_InsideATentLeavesTheStoreUnchanged` in `internal/gitrepo/merge_integration_test.go`.
+ 
++## The own records commits
++
++Rule: Inside a tent, lym's commit of the own pair's records worktree runs on the host as the broker's records commit;
++the verb commits every other records worktree in process, on the records store's write grants.
++The own pair is the one `LYM_WORKTREE` names.
++
++- The commits that go this way are `CommitRecordsPaths`, `CommitAnchoredPaths` and its trailers form,
++  `CommitEmptyWithTrailers` and the records side of `Fabric.Commit`.
++- The lym binary installs `creelcli.CommitRecordsOnHost` through `fabricengine.InstallTentRecordsCommitter`.
++  `fabricengine` imports neither creel nor the broker, so the binary wires the two.
++- The broker admits a records commit as it admits a code commit, on the records branch of the own code branch.
++  HEAD is the records worktree's, and pathspecs that reach an embedded repository or a gitlink are refused.
++- The host stages the pathspecs into the records worktree's index.
++  It then builds the commit's tree in an index of its own over the branch's tip,
++  so another staged path stays staged and out of the commit.
++  It runs that git under the host git policy, and moves the branch by compare-and-swap.
++- The host takes no records write lock: the verb that asks holds that lock across its request.
++
++Held by `TestDecide` in `internal/strandbroker/decide_test.go`
++and `TestHostGitRequest_ActsOnTheOwnBranchFromItsFacts` in `internal/fabricengine/broadhostgitrequest_linux_test.go`.
++
+ ## End to end
+ 
+ `TestSmokeTentedGitReachesTheHostThroughTheShim` in `internal/creelcli/smoke_broker_gitshim_test.go` holds a tented session's git
