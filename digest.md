@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T13:18:22Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T13:31:07Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## E2 tent-login-outside-session
+## T1 tent-login-outside-session
 
+- 12-15 13:31 board-write by ly:orch: changed T1 tent-login-outside-session: handle E2 → T1, kind note → task, status none → draft
 - 12-15 13:17 board-write by ly:orch: created E2 tent-login-outside-session (note)
 
 ## area-trial-lyt
@@ -546,7 +547,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## hub-view-frame
 
 - 12-14 15:44 landing by ly:DOBBY: hub-view-frame: landed as 0cfa0a248ba2
-- 12-14 13:26 run-start by ly:DOBBY: started the run's first pass
 
 ## followup-slug-over-limit
 
@@ -666,28 +666,11 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 14:10 settle by ly:AUTONOMY: handed question #8080 on to ly:orch, because the answerer escalated: The run's records do not answer this. The board entry (dobby-recurring-tasks) and decision-record.md say nothing about failing or load-dependent gate tests, re-running the landing gate unchanged, or creel's socket wait or join cap. The record's Scope, Decisions and Constraints sections are empty, and the run has no plan directory. Option (b) would widen the run's scope past the entry's idea, which is recurring-task support only. Judging (a) means deciding to re-run a failed landing gate and filing a separate creel smoke-test task, which the record leaves open and which needs a view beyond this run (gate load on the machine). Seen here, for the orch: `git diff --stat d9c0253a0~1...ba68af938` lists no creel, shuttle or tent path, which matches the fixer's account of the branch. The fixer's test results and timings were not re-checked. The fixer recommends (a): end with verdict fixed and no commit so the landing re-runs, and file a separate task.
 - 12-14 14:10 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-14 14:09 settle by ly:AUTONOMY: started an answerer for question #8080 from ly:dobby-recurring-tasks:fixer, because the answerer-start row gives lym the start at the run's level
-- 12-14 13:26 run-start by ly:DOBBY: started the run's first pass
 
 ## T19 farm-tier1-cmd-l-followup-4d1253
 
 - 12-14 14:06 board-write by ly:triage: changed T19 farm-tier1-cmd-l-followup-4d1253: body, handle E2 → T19, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: note E2 (farm-tier1-cmd-l-followup-4d1253) as a group of one note becomes a draft darn task, profile light
 - 12-14 14:05 board-write by operator: created E2 farm-tier1-cmd-l-followup-4d1253 (note)
-
-## hub-view
-
-- 12-14 13:27 landing by ly:DOBBY: hub-view: landed, commit unknown
-- 12-14 13:26 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-14 13:26 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-14 13:26 board-write by operator: changed T1 hub-view: status running · Raddle-File → done
-- 12-14 13:26 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8058 to ly:hub-view:raddle, because the orch answered the forward of the question
-- 12-14 13:26 settle by ly:AUTONOMY: handed question #8058 on to ly:orch, because the answerer escalated: The question asks to approve the raddle proposal for hub-view, or to name what to change in it. A raddle split's approval is the orch's alone, so the run's records cannot answer it. The proposal also leaves a choice for the approver: accept the open risk on the D2/D15 bounds in hub-view-actions, or require a decision that keeps run agents out of the actions.
-- 12-14 13:26 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-14 13:26 settle by ly:AUTONOMY: started an answerer for question #8058 from ly:hub-view:raddle, because the answerer-start row gives lym the start at the run's level
-- 12-14 13:25 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-
-## triage-intake-note-quiet
-
-- 12-14 13:27 landing by ly:DOBBY: triage-intake-note-quiet: landed as d9c0253a0f76
 
 ## Events with no entry
 
@@ -780,7 +763,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 13:58 settle by ly:triage: the triage agent settled its line: tasks made: `rust-gate-plan-glyphs` (`rust-gate-plan-glyphs`), `tent-mail-to-own-orch` (`tent-mail-to-own-orch`); notes skipped: none; notes waiting: none; notes gone: none, because B1 is a single creel bug with its design stated, so it became a draft darn task with profile light; E3 is no longer a note, since it is already the task rust-gate-plan-glyphs, so nothing was written for it.
 - 12-14 13:58 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 - 12-14 13:45 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
-- 12-14 13:30 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
-- 12-14 13:27 board-write by operator: changed T9 dobby-recurring-tasks: depends_on; changed T14 dependency-await-board-lock: depends_on; changed T15 followup-slug-over-limit: depends_on; changed T16 scoping-whole-tree-tier2: depends_on; changed T2 hub-view-frame: depends_on; removed T4 triage-intake-note-quiet; removed T1 hub-view
-- 12-14 13:26 board-write by operator: created T2 hub-view-frame (task); created T3 hub-view-now (task); created T7 hub-view-actions (task); created T11 hub-view-runs (task); created T18 hub-view-board-cost (task)
 
