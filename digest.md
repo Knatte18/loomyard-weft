@@ -3,6 +3,25 @@
 The important events of the 24 hours up to 2026-12-15T07:12:31Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
+## tenting-na-without-landlock
+
+- 12-15 07:12 knock-off by ly:DOBBY: knock-off tenting-na-without-landlock Run-Shed/20261215T065032.999751023Z-1: failed at Run-Shed with settle: orch for 21 minutes; nothing settled it since its chase fell due at 2026-12-15T07:02:21Z; way forward: reply here with how to settle it
+- 12-15 07:08 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-15 07:02 settle by ly:AUTONOMY: mailed ly:orch the chase item with its orch instruction, because the orch verdict of the item's row
+- 12-15 06:53 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-15 06:52 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-15 06:51 settle by tackler: driver spawn at failed of Run-Shed: tackler spawned, to attempt-1
+- 12-15 06:51 settle by ly:orch: resume
+- 12-15 06:51 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-15 06:50 settle by ly:orch: circling accept: Code-Bouncer round 1, the arbiter's attempt 1 ended
+- 12-15 06:50 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-15 06:50 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-14 19:38 run-start by ly:DOBBY: started the run's first pass
+- 12-14 17:22 board-write by ly:orch: changed T1 tenting-na-without-landlock: released, status draft → none
+- 12-14 17:22 board-write by ly:orch: changed T1 tenting-na-without-landlock: profile none → solid, recipe none → darn
+- 12-14 17:22 board-write by ly:orch: changed T1 tenting-na-without-landlock: depends_on, handle F2 → T1, kind note → task, status none → draft
+- 12-14 17:21 board-write by ly:orch: changed F2 tenting-na-without-landlock: body
+
 ## B5 board-render-commits-at-write
 
 - 12-15 07:11 board-write by ly:orch: created B5 board-render-commits-at-write (note)
@@ -45,24 +64,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## B1 hub-view-gate-list-too-long
 
 - 12-15 07:09 board-write by ly:orch: created B1 hub-view-gate-list-too-long (note)
-
-## tenting-na-without-landlock
-
-- 12-15 07:08 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-15 07:02 settle by ly:AUTONOMY: mailed ly:orch the chase item with its orch instruction, because the orch verdict of the item's row
-- 12-15 06:53 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-15 06:52 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-15 06:51 settle by tackler: driver spawn at failed of Run-Shed: tackler spawned, to attempt-1
-- 12-15 06:51 settle by ly:orch: resume
-- 12-15 06:51 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-15 06:50 settle by ly:orch: circling accept: Code-Bouncer round 1, the arbiter's attempt 1 ended
-- 12-15 06:50 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-15 06:50 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-14 19:38 run-start by ly:DOBBY: started the run's first pass
-- 12-14 17:22 board-write by ly:orch: changed T1 tenting-na-without-landlock: released, status draft → none
-- 12-14 17:22 board-write by ly:orch: changed T1 tenting-na-without-landlock: profile none → solid, recipe none → darn
-- 12-14 17:22 board-write by ly:orch: changed T1 tenting-na-without-landlock: depends_on, handle F2 → T1, kind note → task, status none → draft
-- 12-14 17:21 board-write by ly:orch: changed F2 tenting-na-without-landlock: body
 
 ## dev-lym-static-farm
 
