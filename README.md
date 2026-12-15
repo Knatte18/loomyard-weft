@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-15 15:36 UTC; every age below is as of then.
+Rendered 2026-12-15 15:37 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -25,37 +25,37 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 ## [P1 Approved lym machines run each other's gate tier runs](project-peer-machines.md) (5)
 
-[`peer-machines`](design-peer-machines.md) · Age 0m · Owner `neve`
+[`peer-machines`](design-peer-machines.md) · Age 1m · Owner `neve`
 
 ### Running (1)
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T6 | **Peers approved on both sides: the peer record, offer tokens, hub peer lists and the server's per-peer policy** | [`peer-link-core`](design-peer-link-core.md)<br>[Sketch](decision-peer-link-core.md) | arras · solid | starting · Worktree-Create | neve |  | 0m<br>0m | farm, gate, cwd, process |
+| T6 | **Peers approved on both sides: the peer record, offer tokens, hub peer lists and the server's per-peer policy** | [`peer-link-core`](design-peer-link-core.md)<br>[Sketch](decision-peer-link-core.md) | arras · solid | starting · Worktree-Create | neve |  | 1m<br>1m | farm, gate, cwd, process |
 
 ### Layer A (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T7 | **Own-user farm server: subordinate ids, a home mask and per-peer directories** | [`peer-own-user-runner`](design-peer-own-user-runner.md)<br>[Sketch](decision-peer-own-user-runner.md) | darn · light | T6 |  |  | 0m<br>0m | farm, cwd |
+| T7 | **Own-user farm server: subordinate ids, a home mask and per-peer directories** | [`peer-own-user-runner`](design-peer-own-user-runner.md)<br>[Sketch](decision-peer-own-user-runner.md) | darn · light | T6 |  |  | 1m<br>1m | farm, cwd |
 
 ### Layer B (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T8 | **Peer logins over SSH: lym farm entry, the peer setup script, the lym peer link relay and one listener connection per peer** | [`peer-ssh-entry-link`](design-peer-ssh-entry-link.md)<br>[Sketch](decision-peer-ssh-entry-link.md) | arras · solid | T7 |  |  | 0m<br>0m | farm, gate, testkit, pattern |
+| T8 | **Peer logins over SSH: lym farm entry, the peer setup script, the lym peer link relay and one listener connection per peer** | [`peer-ssh-entry-link`](design-peer-ssh-entry-link.md)<br>[Sketch](decision-peer-ssh-entry-link.md) | arras · solid | T7 |  |  | 1m<br>1m | farm, gate, testkit, pattern |
 
 ### Layer C (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T9 | **Placement across connected peers, and keep-off by language row** | [`peer-placement-keep-off`](design-peer-placement-keep-off.md)<br>[Sketch](decision-peer-placement-keep-off.md) | darn · light | T8 |  |  | 0m<br>0m | farm, gate, process |
+| T9 | **Placement across connected peers, and keep-off by language row** | [`peer-placement-keep-off`](design-peer-placement-keep-off.md)<br>[Sketch](decision-peer-placement-keep-off.md) | darn · light | T8 |  |  | 1m<br>1m | farm, gate, process |
 
 ### Layer D (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T10 | **The serving machine's peer runs in lym farm watch and the hub view, releases over every peer link, and the docs** | [`peer-watch-release-docs`](design-peer-watch-release-docs.md)<br>[Sketch](decision-peer-watch-release-docs.md) | darn · light | T9 |  |  | 0m<br>0m | farm, cwd, docs, heddle |
+| T10 | **The serving machine's peer runs in lym farm watch and the hub view, releases over every peer link, and the docs** | [`peer-watch-release-docs`](design-peer-watch-release-docs.md)<br>[Sketch](decision-peer-watch-release-docs.md) | darn · light | T9 |  |  | 1m<br>1m | farm, cwd, docs, heddle |
 
 ## [P7 Bring tenter into lym: the agents lym spawns run confined by tenter](project-closed-area.md) (1)
 
@@ -83,13 +83,13 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **An EXTERNAL creel inject reaches an orch with no sender stamp and reads as the operator's typing** | [`creel-inject-external-no-stamp`](design-creel-inject-external-no-stamp.md) | darn · light | T3<br>T10 |  |  | 50m<br>0m | creel, orch |
+| T2 | **An EXTERNAL creel inject reaches an orch with no sender stamp and reads as the operator's typing** | [`creel-inject-external-no-stamp`](design-creel-inject-external-no-stamp.md) | darn · light | T3<br>T10 |  |  | 50m<br>1m | creel, orch |
 
 ### Layer F (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T5 | **A live darn session is read as dead (process-gone), so creel delivers it no mail** | [`darn-live-session-read-dead`](design-darn-live-session-read-dead.md) | darn · light | T3<br>T10<br>T2 |  |  | 50m<br>0m | tender, creel, darn, loom, reed |
+| T5 | **A live darn session is read as dead (process-gone), so creel delivers it no mail** | [`darn-live-session-read-dead`](design-darn-live-session-read-dead.md) | darn · light | T3<br>T10<br>T2 |  |  | 50m<br>1m | tender, creel, darn, loom, reed |
 
 ### Enhancements (2)
 
