@@ -1,0 +1,20 @@
+{
+  "verdict": "resume",
+  "reason": "The stop is a decision escalation at round 2, which is at the hard cap. The task's scope is closed. The one decision finding is F1 (LOW). It carries round 1's F4: the forecast counts the orchs of every hub on the account, not only this hub's. The board entry and the decision record's Decisions do not settle it, and rulings are open at full, so I ruled it.\nRuling: keep the count. Every orch on the account draws on the same seven-day window, so the room this hub's orchs need cannot exist without the room the other orchs take. The review confirms that orchReserveLimit returns max(pacing.orchReserve, 100 - need), so a larger count only raises the reserve, and the limit never falls under the key. That keeps the change within the Goal, where the key stays as a floor. The ruling matches the earlier arbiter and parent rulings on F4.\nThe ruling leaves no fixer work. Round 2 has no open BLOCKING finding, the live gate is not red (live_red false), and every input read. Round 1's F1, F2, F3 and F5 are resolved. So I accepted the round. I made no commit of my own.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling accept orch-reserve-by-time-left --why \"Arbiter ruling on F1 (carries F4, LOW decision): keep the count of every orch on the account, all hubs included; every orch on it draws on the same seven-day window, and orchReserveLimit returns max(orch_reserve, 100 - need), so the limit never falls under the key. The ruling leaves no fixer work; round 2 is at the hard cap with no open BLOCKING finding and no red gate, and prior F1, F2, F3 and F5 are resolved.\""
+  ],
+  "cause": "",
+  "attempt": 2,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/orch-reserve-by-time-left/_lym/shed/orch-reserve-by-time-left/arbiter/attempt-2",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/orch-reserve-by-time-left/_lym/shed/orch-reserve-by-time-left/arbiter/attempt-2/verdict.yaml",
+  "relaunch": "lym shed step orch-reserve-by-time-left --until-stop --arbiter-attempt 2",
+  "rulings": [
+    {
+      "finding": "F1",
+      "call": "Keep the count of every orch on the account, all hubs included. They all draw on the same seven-day window, and the limit stays max(orch_reserve, 100 - need), so it never falls under the key. No fix is needed."
+    }
+  ]
+}
