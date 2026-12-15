@@ -1,20 +1,20 @@
 {
   "runGuid": "7df9569aa66d746231d1683ed0ce28f4",
   "planRecordsCommit": "eaed948a3301e6032304aa8a8df30a609c4c37f4",
-  "planFingerprint": "e81ca97daf6bf61953966d4978b788a0ae996bee92e5cc04e8c8707c39d77dd0",
+  "planFingerprint": "2081bac64029348196d9fa96e03e209838303f91b25828d2e472bef204492ad9",
   "planFileHashes": {
     "00-overview.md": "aa78036067b13e890d921cffaf0014c955d61b0a4fc53b39f910ec59482dc446",
     "01-board-view-fields.md": "1e40f13b6645cf461e1cce3a9713aee03d206a40ca81ab47d6f5cb4511e15343",
     "02-hub-board-config.md": "444262c81b995cc20d3e6bf71434f1accd76ea90493507d625be89b16c30104b",
     "03-board-panel.md": "b40717323885c99557d23d462c9039e1a9004e6c8053865102d522f7e2be3e15",
     "04-board-writes.md": "5c03ab9d84ce37a6389e3a9516c76b1673fcd6fe56238eb6800ac07258f9f037",
-    "05-open-at-a-layout.md": "56a714966238e233b5ecebef5f2bc8df5bd6dc7a1e473b787ffbdc2b55e6cbc5",
+    "05-open-at-a-layout.md": "adc1c04ba84cb84de0fecc7fe41cd7b8cce4234337778ab1877a3474e53a04b0",
     "06-retire-board-server.md": "25f3b721f1e18f92e0807cd768de15bbf0026d797c326dbb765b8716257521a2",
     "07-board-html-file-mode.md": "02bb48fd7d7c2783e44df36257226cb501f03c9603e573352a20b211c906eb88",
     "08-board-open-file-names.md": "66ce13a097deb2834eac5a15ec0c8e2813fa305e5011e6bf7570150fc3c2cb92",
     "09-pattern-hub-view.md": "efb2895651f15245493d46d1a7e40c5f911e9095e85a93a1eaf7d93748711271",
     "10-cost-by-day.md": "68efa4f5ac188cb27570eefd61edd53bb5d7c369c93dcc1859f18caaec8c75bd",
-    "11-cost-per-run.md": "9f656e3250f0effc1ff84806a55b5b5b03f17fbfaacedb4f74de2561488b2244",
+    "11-cost-per-run.md": "9671089d3ba1ad4801ddf3209ecc890f374dd5ac7e95595b7ecd69020c517c31",
     "12-cost-day-and-live-panels.md": "9c050c558fb82e5e10b23608b32236cda7d198732e366bceeac21d7a329e427f",
     "13-cost-run-panels.md": "b33fd44ea0ba6f2b4b30f1f4caaa847a3566dec19c95794b7c4e802a485e1913",
     "14-spec-and-study.md": "900d61d24e1ee9a85885811da0d2317bfc978a93e78b0575a33b9a3205c97cff"
@@ -231,7 +231,7 @@
         "11-cost-per-run"
       ],
       "profile": "dag",
-      "estimate": 187792,
+      "estimate": 188668,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -247,14 +247,14 @@
         },
         "position": 5,
         "startup": 78600,
-        "read_union": 25960,
+        "read_union": 26836,
         "cards": [
           {
             "card": 5,
             "card_text": 552,
             "reads": {
-              "file:docs/hub-view.md": 4092,
-              "file:internal/hubview/doc.go": 828,
+              "file:docs/hub-view.md": 4848,
+              "file:internal/hubview/doc.go": 948,
               "file:internal/viewcli/doc.go": 168,
               "package:docs": 2000,
               "package:internal/hubview": 2000,
@@ -285,7 +285,7 @@
         "06-retire-board-server"
       ],
       "profile": "dag",
-      "estimate": 373990,
+      "estimate": 374746,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -301,13 +301,13 @@
         },
         "position": 6,
         "startup": 78600,
-        "read_union": 118624,
+        "read_union": 119380,
         "cards": [
           {
             "card": 6,
             "card_text": 1644,
             "reads": {
-              "file:docs/hub-view.md": 4092,
+              "file:docs/hub-view.md": 4848,
               "file:docs/overview.md": 34512,
               "file:internal/boardcli/doc.go": 1452,
               "file:internal/boardcli/open_test.go": 4128,
@@ -428,7 +428,7 @@
         "12-cost-day-and-live-panels"
       ],
       "profile": "dag",
-      "estimate": 300604,
+      "estimate": 302392,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -444,15 +444,15 @@
         },
         "position": 8,
         "startup": 78600,
-        "read_union": 41524,
+        "read_union": 43312,
         "cards": [
           {
             "card": 12,
             "card_text": 1632,
             "reads": {
-              "file:docs/hub-view.md": 4092,
-              "file:internal/hubview/doc.go": 828,
-              "file:internal/hubview/static/view.css": 5448,
+              "file:docs/hub-view.md": 4848,
+              "file:internal/hubview/doc.go": 948,
+              "file:internal/hubview/static/view.css": 6360,
               "file:internal/viewcli/doc.go": 168,
               "file:internal/viewconfig/template.yaml": 192,
               "file:pattern/PATTERN-cli-cobra.md": 1164,
@@ -482,7 +482,7 @@
         "13-cost-run-panels"
       ],
       "profile": "dag",
-      "estimate": 223542,
+      "estimate": 225330,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -498,15 +498,15 @@
         },
         "position": 9,
         "startup": 78600,
-        "read_union": 35808,
+        "read_union": 37596,
         "cards": [
           {
             "card": 13,
             "card_text": 1080,
             "reads": {
-              "file:docs/hub-view.md": 4092,
-              "file:internal/hubview/doc.go": 828,
-              "file:internal/hubview/static/view.css": 5448,
+              "file:docs/hub-view.md": 4848,
+              "file:internal/hubview/doc.go": 948,
+              "file:internal/hubview/static/view.css": 6360,
               "file:internal/viewcli/doc.go": 168,
               "file:internal/viewconfig/template.yaml": 192,
               "package:docs": 2000,
@@ -698,6 +698,36 @@
       "cardShas": [
         "83ca2f4cdee258e5b57626ad3ed5a53611061237"
       ]
+    },
+    "5": {
+      "slug": "open-at-a-layout",
+      "cards": [
+        "05-open-at-a-layout",
+        "11-cost-per-run"
+      ],
+      "cardHashes": {
+        "05-open-at-a-layout": "adc1c04ba84cb84de0fecc7fe41cd7b8cce4234337778ab1877a3474e53a04b0",
+        "11-cost-per-run": "9671089d3ba1ad4801ddf3209ecc890f374dd5ac7e95595b7ecd69020c517c31"
+      },
+      "startSha": "83ca2f4cdee258e5b57626ad3ed5a53611061237",
+      "kind": "strand",
+      "spawnedAt": "2026-12-15T07:59:03Z",
+      "begunAt": "2026-12-15T07:59:03Z",
+      "endedAt": "2026-12-15T08:05:02Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "05-open-at-a-layout",
+        "status": "done",
+        "head_sha": "6289f0c1245b6ab5e1470ed405a8467f31a991e8",
+        "deviations": [
+          "internal/hubview/pages.go",
+          "internal/reportengine/costruns.go"
+        ]
+      },
+      "cardShas": [
+        "6289f0c1245b6ab5e1470ed405a8467f31a991e8"
+      ]
     }
   },
   "attempts": [
@@ -740,13 +770,24 @@
       "strandName": "ly:hub-view-board-cost:weaver",
       "outcome": "done",
       "beganAt": "2026-12-15T07:41:18Z"
+    },
+    {
+      "batch": 5,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/hub-view-board-cost/_lym/weaver/reports/05-open-at-a-layout-a1.yaml",
+      "strandGuid": "98c91c8d396c0127ed22f5f6fff4fad9",
+      "strandName": "ly:hub-view-board-cost:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-15T07:59:03Z"
     }
   ],
   "batchEnds": {
     "1": "5beb2b1300a3984f5b91e095e90109813583f6f9",
     "2": "d5cf15bf9aadae63b203955c43fc3f389a487eb9",
     "3": "9420f050364146a8b7d6c797cb65a2154b42b245",
-    "4": "83ca2f4cdee258e5b57626ad3ed5a53611061237"
+    "4": "83ca2f4cdee258e5b57626ad3ed5a53611061237",
+    "5": "6289f0c1245b6ab5e1470ed405a8467f31a991e8"
   },
-  "lastEnd": "83ca2f4cdee258e5b57626ad3ed5a53611061237"
+  "lastEnd": "6289f0c1245b6ab5e1470ed405a8467f31a991e8"
 }

@@ -57,3 +57,21 @@ Reads:
 - `internal/hubview/pages.go` lines 371-418: servePanel, the query and size check that panelRequest and refuseSmallPanel now share
 - `internal/hubview/lifecycle.go`: begin and check, which hold a board write against a closing server
 - `internal/viewcli/actions_linux_integration_test.go` lines 55-137: startBuiltServer and postAction, which the tier1 board test reuses
+
+## Batch 05-open-at-a-layout, attempt 1
+
+Card 5: WriteLauncher takes a layout segment and adds &layout=<segment>; serveAuth sends the page to layoutPageURL when the query names one.
+refuseLayout is now refuseLayout(w, hub, dev *devFiles); layoutsSource(dev) in pages.go names the layouts' source and how to change it, and loadLayouts uses it too.
+viewcli.Open(ctx, layout, devDir) is the body of `lym view open` after its refusals; openDeps has Layout.
+Card 11: internal/reportengine/costruns.go holds RunCost, RunCostRow, runCostOf, runCostRows, newestFirst and liveRunCosts.
+CostReport has Runs (landed, newest first) and Live (live slugs with no archive tag in the window, known cost descending).
+A live slug is left out of Live when any named archive tag of the window carries its slug, landed or not.
+The gate runs a cold fixer for lint-comments findings; it rewrote doc comments in both cards' files.
+
+Reads:
+- `internal/hubview/pages.go` lines 196-240: loadLayouts, refuseLayout and layoutsSource, the layouts' source and the layout refusal
+- `internal/hubview/state.go` lines 139-165: WriteLauncher, which builds the /auth address
+- `internal/viewcli/open.go` lines 52-125: openCommand, Open, openDeps and resolveOpenDeps
+- `internal/reportengine/cost.go` lines 135-235: ComputeCost, which now fills Runs and Live
+- `internal/reportengine/costruns.go`: the per-run cost rows and their order
+- `internal/reportengine/cost_test.go` lines 383-540: sessionRecordText and TestComputeCostPerRun, over the in-memory world

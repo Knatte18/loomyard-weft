@@ -1,11 +1,11 @@
 # Card 11 — cost-per-run
 
 **Create:**
-- `plan:internal/reportengine#RunCost` -> `type RunCost struct`
-- `plan:internal/reportengine#RunCostRow` -> `type RunCostRow struct`
-- `plan:internal/reportengine#runCostOf` -> `func runCostOf(slug, tag string, usage shedrun.RunUsage, figures costRun) RunCost`
-- `plan:internal/reportengine#runCostRows` -> `func runCostRows(sessions []shedrun.SessionUsageRecord) []RunCostRow`
-- `plan:internal/reportengine#TestComputeCostPerRun` -> `func TestComputeCostPerRun(t *testing.T)`
+- `internal/reportengine#RunCost`
+- `internal/reportengine#RunCostRow`
+- `internal/reportengine#runCostOf`
+- `internal/reportengine#runCostRows`
+- `internal/reportengine#TestComputeCostPerRun`
 
 **Edit:**
 - `internal/reportengine#CostReport`

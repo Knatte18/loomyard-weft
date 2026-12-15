@@ -16,7 +16,7 @@
 - `docs/hub-view.md`
 
 **Create:**
-- `plan:internal/viewcli#Open` -> `func Open(ctx context.Context, layout, devDir string) (map[string]any, error)`
+- `internal/viewcli#Open`
 
 **Uses:**
 - `internal/viewcli#resolveOpenDeps`

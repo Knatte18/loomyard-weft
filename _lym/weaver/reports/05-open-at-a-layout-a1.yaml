@@ -1,0 +1,28 @@
+status: OK
+head_sha: 6289f0c1245b6ab5e1470ed405a8467f31a991e8
+journal: |
+  Card 5: WriteLauncher takes a layout segment and adds &layout=<segment>; serveAuth sends the page to layoutPageURL when the query names one.
+  refuseLayout is now refuseLayout(w, hub, dev *devFiles); layoutsSource(dev) in pages.go names the layouts' source and how to change it, and loadLayouts uses it too.
+  viewcli.Open(ctx, layout, devDir) is the body of `lym view open` after its refusals; openDeps has Layout.
+  Card 11: internal/reportengine/costruns.go holds RunCost, RunCostRow, runCostOf, runCostRows, newestFirst and liveRunCosts.
+  CostReport has Runs (landed, newest first) and Live (live slugs with no archive tag in the window, known cost descending).
+  A live slug is left out of Live when any named archive tag of the window carries its slug, landed or not.
+  The gate runs a cold fixer for lint-comments findings; it rewrote doc comments in both cards' files.
+reads:
+  - path: internal/hubview/pages.go
+    lines: 196-240
+    holds: "loadLayouts, refuseLayout and layoutsSource, the layouts' source and the layout refusal"
+  - path: internal/hubview/state.go
+    lines: 139-165
+    holds: "WriteLauncher, which builds the /auth address"
+  - path: internal/viewcli/open.go
+    lines: 52-125
+    holds: "openCommand, Open, openDeps and resolveOpenDeps"
+  - path: internal/reportengine/cost.go
+    lines: 135-235
+    holds: "ComputeCost, which now fills Runs and Live"
+  - path: internal/reportengine/costruns.go
+    holds: "the per-run cost rows and their order"
+  - path: internal/reportengine/cost_test.go
+    lines: 383-540
+    holds: "sessionRecordText and TestComputeCostPerRun, over the in-memory world"
