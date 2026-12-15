@@ -3,6 +3,19 @@
 The important events of the 24 hours up to 2026-12-15T15:46:32Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
+## tenter-pin-v080-tag
+
+- 12-15 15:46 settle by ly:AUTONOMY: mailed ly:orch the chase item with its orch instruction, because the orch verdict of the item's row
+- 12-15 15:37 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-15 15:37 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-15 15:36 settle by tackler: driver spawn at failed of Seed-Child: tackler spawned, to attempt-1
+- 12-15 15:35 board-write by ly:orch: removed T6 tenter-pin-v080-tag
+- 12-15 15:35 run-start by ly:DOBBY: started the run's first pass
+- 12-15 15:35 board-write by ly:orch: changed T6 tenter-pin-v080-tag: released, status draft → none
+- 12-15 15:35 board-write by ly:orch: changed T6 tenter-pin-v080-tag: handle E2 → T6, kind note → task, status none → draft
+- 12-15 15:35 board-write by ly:orch: changed E2 tenter-pin-v080-tag: body, profile none → speed
+- 12-15 15:07 board-write by ly:orch: created E2 tenter-pin-v080-tag (note)
+
 ## E2 orch-reserve-by-time-left
 
 - 12-15 15:46 board-write by ly:orch: created E2 orch-reserve-by-time-left (note)
@@ -52,18 +65,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 11:07 board-write by ly:orch: changed T3 area-trial-lyt: handle R2 → T3, kind note → task, status none → draft
 - 12-15 11:07 board-write by ly:orch: changed R2 area-trial-lyt: body
 - 12-15 10:52 board-write by ly:orch: changed R2 area-trial-lyt: body
-
-## tenter-pin-v080-tag
-
-- 12-15 15:37 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-15 15:37 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-15 15:36 settle by tackler: driver spawn at failed of Seed-Child: tackler spawned, to attempt-1
-- 12-15 15:35 board-write by ly:orch: removed T6 tenter-pin-v080-tag
-- 12-15 15:35 run-start by ly:DOBBY: started the run's first pass
-- 12-15 15:35 board-write by ly:orch: changed T6 tenter-pin-v080-tag: released, status draft → none
-- 12-15 15:35 board-write by ly:orch: changed T6 tenter-pin-v080-tag: handle E2 → T6, kind note → task, status none → draft
-- 12-15 15:35 board-write by ly:orch: changed E2 tenter-pin-v080-tag: body, profile none → speed
-- 12-15 15:07 board-write by ly:orch: created E2 tenter-pin-v080-tag (note)
 
 ## lym-peer-mesh
 
