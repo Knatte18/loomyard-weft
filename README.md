@@ -51,7 +51,7 @@ Owner `neve`
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T2 | **Measure whether arras still needs Parent-Align before Code-Review** | [`parent-align-worth`](design-parent-align-worth.md) | darn · research | Darn-Write | neve | `B [2]` | 2m<br>1m | landing, loom |
 | T4 | **Recipe ladder: motif for new building, arras only after motif and past four darns, every Sketch part light**<br>• Arras with solid costs $53 a run against $7 for darn with light; raddle picks arras too readily and gives it solid by default | [`raddle-arras-only-when-needed`](design-raddle-arras-only-when-needed.md) | darn · light | starting · Seed-Child | neve |  | 13h<br>24m | stencil, loom, board, profiles |
-| T6 | **Seed the halted run's autonomy through configengine in viewcli's test**<br>• seedHaltedRun writes beam config by hand, which PATTERN-test-stand-ins forbids | [`viewcli-halt-seed-config-set`](design-viewcli-halt-seed-config-set.md) | darn · light | starting · Seed-Child | neve |  | 16h<br>16h | config |
+| T6 | **Seed the halted run's autonomy through configengine in viewcli's test**<br>• seedHaltedRun writes beam config by hand, which PATTERN-test-stand-ins forbids | [`viewcli-halt-seed-config-set`](design-viewcli-halt-seed-config-set.md) | darn · light | starting · Open-Window | neve |  | 16h<br>16h | config |
 | T9 | **Hub view: gate list, farm pairing and state, and idle-orch inbox fixes** | [`hub-view-panel-fixes`](design-hub-view-panel-fixes.md) | darn · light | starting · Worktree-Create | neve |  | 2h<br>1h | farm, gate, shuttle |
 
 ### Ready (1)
