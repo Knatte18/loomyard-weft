@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T07:11:33Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T07:11:48Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E2 tent-bolt-git-via-broker
+
+- 12-15 07:11 board-write by ly:orch: created E2 tent-bolt-git-via-broker (note)
 
 ## tent-records-git-via-broker
 
