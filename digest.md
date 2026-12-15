@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T15:52:32Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T15:52:45Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T8 peer-ssh-entry-link
+
+- 12-15 15:52 board-write by ly:orch: changed T8 peer-ssh-entry-link: profile light → solid
+- 12-15 15:51 board-write by ly:orch: changed T8 peer-ssh-entry-link: profile solid → light
 
 ## T11 tent-login-replaced-death-retire
 
@@ -9,10 +14,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 15:52 board-write by ly:orch: changed T11 tent-login-replaced-death-retire: released, status draft → none
 - 12-15 15:52 board-write by ly:orch: changed T11 tent-login-replaced-death-retire: depends_on
 - 12-15 15:52 board-write by ly:triage: changed T11 tent-login-replaced-death-retire: handle E2 → T11, kind note → task, labels, profile none → light, recipe none → darn, status none → draft, because Triage of E2: group of one note, enhancement removing dead paths in shuttle, claude engine and shed adapters, so a draft darn task with profile light.
-
-## T8 peer-ssh-entry-link
-
-- 12-15 15:51 board-write by ly:orch: changed T8 peer-ssh-entry-link: profile solid → light
 
 ## orch-reserve-by-time-left
 
