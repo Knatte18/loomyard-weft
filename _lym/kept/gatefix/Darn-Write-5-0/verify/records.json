@@ -1,0 +1,16 @@
+[
+  {
+    "strandGuid": "ea84e7f71d8c40e83513d9d5eadf3430",
+    "sessionId": "69ed8343-07d2-4c94-b298-29fbb35b7d7e",
+    "engine": "claude",
+    "spawnedAt": "2026-12-15T10:24:32Z",
+    "shuttleRunDir": "/home/knatte/Code/loomyard-LYMHUB/farm-pair-per-ma-followup-3ff309/.lym/shuttle/868e38f497b8ac2539a85f2c456cf3bb",
+    "eventsPath": "/home/knatte/Code/loomyard-LYMHUB/farm-pair-per-ma-followup-3ff309/.lym/shuttle/868e38f497b8ac2539a85f2c456cf3bb/events.jsonl",
+    "eventsOffset": 2284,
+    "reportPath": "/home/knatte/Code/loomyard-LYMHUB/farm-pair-per-ma-followup-3ff309/_lym/kept/gatefix/Darn-Write-5-0/verify/report-1.md",
+    "replyPath": "/home/knatte/Code/loomyard-LYMHUB/farm-pair-per-ma-followup-3ff309/_lym/kept/gatefix/Darn-Write-5-0/verify/reply-1.md",
+    "status": "done",
+    "endedAt": "2026-12-15T10:26:00Z",
+    "verdict": "passed"
+  }
+]
