@@ -14,7 +14,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T12 | **Headroom lint charges a beam's merge task for the growth its merge of the beam's parent brings in** | [`lint-pattern-hea-followup-cc85c2`](design-lint-pattern-hea-followup-cc85c2.md) | darn · light | Code-Bouncer | neve | `A [1]` | 6m<br>6m | pattern, gate |
+| T12 | **Headroom lint charges a beam's merge task for the growth its merge of the beam's parent brings in** | [`lint-pattern-hea-followup-cc85c2`](design-lint-pattern-hea-followup-cc85c2.md) | darn · light | Code-Burler-Review | neve | `A [1]` | 7m<br>6m | pattern, gate |
 
 ## Layer C (1)
 
@@ -57,7 +57,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | E1 | L | `parked` **Run any seat on Codex in place of Claude**<br>• **Parked**: Codex is disabled; not now (operator, 2026-12-11)<br>• general Codex support: close or record each gap where a seat refuses or falls short on Codex | [`codex-engine-parity`](design-codex-engine-parity.md) |  |  | 9d<br>9h | codex, shuttle |
-| E4 |  | **Grant loomyard tented agents its sandbox hubs** | [`loomyard-tenter-grants-lyt`](design-loomyard-tenter-grants-lyt.md) | T3 |  | 2d<br>51m | shuttle |
+| E4 |  | **Grant loomyard tented agents its sandbox hubs** | [`loomyard-tenter-grants-lyt`](design-loomyard-tenter-grants-lyt.md) | T3 |  | 2d<br>52m | shuttle |
 
 ## Features (1)
 
