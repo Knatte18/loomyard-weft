@@ -1,6 +1,6 @@
 # Let approved lym machines trade work, the gate farm among it
 
-`lym-peer-mesh` · Task · sketch, farm, creel · running · Raddle-Write
+`lym-peer-mesh` · Task · sketch, farm, creel · running · Raddle-File
 
 Decision record: [Sketch](decision-lym-peer-mesh.md)
 
