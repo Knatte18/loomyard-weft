@@ -1,13 +1,13 @@
 {
-  "current_producer": "Weave",
-  "state": "blocked",
-  "error": "batch 06-retire-board-server (cards 06-retire-board-server) stopped: Drop ./internal/boardserve from the verify gate's package list: the only failing identity is that package, which card 6 deletes, so no source change clears it.; plan directory /home/knatte/Code/loomyard-LYMHUB/hub-view-board-cost/_lym/plan; state file /home/knatte/Code/loomyard-LYMHUB/hub-view-board-cost/_lym/weaver/state.json; last report /home/knatte/Code/loomyard-LYMHUB/hub-view-board-cost/_lym/weaver/reports/06-retire-board-server-a2.yaml; journal /home/knatte/Code/loomyard-LYMHUB/hub-view-board-cost/_lym/weaver/journal.md; decision record /home/knatte/Code/loomyard-LYMHUB/hub-view-board-cost/_lym/discussion/decision-record.md; way forward: fix what the stop names, then re-step the Weave row",
-  "pending_by": "shed",
+  "current_producer": "Plan-Burler-Review",
+  "state": "paused",
+  "error": "",
   "pause_requested": false,
+  "pause_reason": "re-launched onto Plan-Burler-Review",
   "activity": {
-    "now": "Weave",
-    "last": "Weave → stuck",
-    "wait": "batch 06-retire-board-server (cards 06-retire-board-server) stopped: Drop ./internal/boardserve from the verify gate's package list: the only failing identity is that package, which card 6 deletes, so no source change clears it.; plan directory /home/knatte/Code/loomyard-LYMHUB/hub-view-board-cost/_lym/plan; state file /home/knatte/Code/loomyard-LYMHUB/hub-view-board-cost/_lym/weaver/state.json; last report /home/knatte/Code/loomyard-LYMHUB/hub-view-board-cost/_lym/weaver/reports/06-retire-board-server-a2.yaml; journal /home/knatte/Code/loomyard-LYMHUB/hub-view-board-cost/_lym/weaver/journal.md; decision record /home/knatte/Code/loomyard-LYMHUB/hub-view-board-cost/_lym/discussion/decision-record.md; way forward: fix what the stop names, then re-step the Weave row"
+    "now": "Plan-Burler-Review",
+    "last": "Plan-Burler-Review → goto",
+    "wait": ""
   },
   "history": [
     {
@@ -168,6 +168,12 @@
       "budget_exempt": true,
       "repeats": 1,
       "last_at": "2026-12-15T08:13:40Z"
+    },
+    {
+      "producer": "Plan-Burler-Review",
+      "outcome": "goto",
+      "output": "",
+      "at": "2026-12-15T08:14:45Z"
     }
   ],
   "product": {
