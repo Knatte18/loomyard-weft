@@ -1,6 +1,6 @@
 # An EXTERNAL creel inject reaches an orch with no sender stamp and reads as the operator's typing
 
-`creel-inject-external-no-stamp` · Note · bug, creel, orch
+`creel-inject-external-no-stamp` · Task · bug, creel, orch · draft
 
 Imported from [issue #466](https://github.com/Knatte18/loomyard/issues/466).
 
