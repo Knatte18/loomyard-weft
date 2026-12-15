@@ -1,0 +1,17 @@
+{
+  "slug": "board-render-commits-at-write",
+  "handle": "T7",
+  "title": "Board writes leave renders uncommitted in Bolt until the pusher runs, and a landing then refuses",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "efd4fe71fadb3a2ea3742c8a1c994fe7d89d4700",
+  "landing_time": "2026-12-15T10:02:27Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
