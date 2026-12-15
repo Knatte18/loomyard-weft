@@ -1,6 +1,6 @@
 # Stop outsider issues at intake, before the board
 
-`intake-outsider-before-board` · Task · enhancement, board, dobby · starting · Seed-IDE
+`intake-outsider-before-board` · Task · enhancement, board, dobby · starting · Open-IDE
 
 ## Seen
 
