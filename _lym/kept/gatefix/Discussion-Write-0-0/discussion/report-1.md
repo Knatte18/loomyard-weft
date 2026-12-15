@@ -1,0 +1,1 @@
+pattern-change-over-cap: `PATTERN-gate-farm` changes a rule text of 305 characters, over the 280 cap of a PATTERN.md entry's rule text; way forward: shorten the text or move its detail to the entry's background file
