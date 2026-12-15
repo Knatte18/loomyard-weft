@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-15 07:14 UTC; every age below is as of then.
+Rendered 2026-12-15 07:15 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -24,7 +24,14 @@ An entry waits only on the open entries it names under After, so the entries in 
 | T3 | **Keep the farm server's git off tenter's freeze verb**<br>• Since lym serves the farm, its git runs through lym tenter freeze when a tenter start is registered, and the stray-file check skips silently | [`farm-git-off-tenter-freeze`](design-farm-git-off-tenter-freeze.md) | darn · light | T5 |  |  | 11h<br>11h | farm, gate, git |
 | T4 | **Raddle chooses arras only when darn cannot build the part, and an arras task with a Sketch runs light**<br>• Arras with solid costs $53 a run against $7 for darn with light; raddle picks arras too readily and gives it solid by default | [`raddle-arras-only-when-needed`](design-raddle-arras-only-when-needed.md) | darn · light | T18 |  |  | 11h<br>11h | stencil, loom, board, profiles |
 | T6 | **Seed the halted run's autonomy through configengine in viewcli's test**<br>• seedHaltedRun writes beam config by hand, which PATTERN-test-stand-ins forbids | [`viewcli-halt-seed-config-set`](design-viewcli-halt-seed-config-set.md) | darn · light | T18 |  |  | 14h<br>14h | config |
-| T7 | **Board writes leave renders uncommitted in Bolt until the pusher runs, and a landing then refuses** | [`board-render-commits-at-write`](design-board-render-commits-at-write.md) | darn · light | T18<br>T2 |  |  | 2m<br>1m | board, fabric |
+| T7 | **Board writes leave renders uncommitted in Bolt until the pusher runs, and a landing then refuses** | [`board-render-commits-at-write`](design-board-render-commits-at-write.md) | darn · light | T18<br>T2 |  |  | 3m<br>2m | board, fabric |
+
+## Draft (2)
+
+| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T9 | `draft` **Hub view: gate list, farm pairing and state, and idle-orch inbox fixes** | [`hub-view-panel-fixes`](design-hub-view-panel-fixes.md) | darn · light | T18 |  |  | 5m<br>0m | farm, gate, shuttle |
+| T10 | `draft` **Tent: Bolt board commits and records pulls through the broker** | [`tent-bolt-git-via-broker`](design-tent-bolt-git-via-broker.md) | darn | T2<br>T7 |  |  | 3m<br>2m | fabric, board |
 
 ## Research (1)
 
@@ -32,21 +39,11 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- | --- |
 | R1 | L | `parked` **Probe a Codex session web call before a Codex web hook**<br>• **Parked**: Codex is disabled; not now (operator, 2026-12-11) | [`codex-web-hook-probe`](design-codex-web-hook-probe.md) |  | 8d<br>7d | codex, claude |
 
-## Bugs (4)
+## Enhancements (2)
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| B1 |  | **Hub view: gate panel lists every gate run of every hub for 24 hours** | [`hub-view-gate-list-too-long`](design-hub-view-gate-list-too-long.md) | T18 |  | 5m<br>5m | gate |
-| B2 |  | **Hub view: farm panel says unpaired for a hub whose machine is paired with another hub** | [`hub-view-farm-unpaired-per-hub`](design-hub-view-farm-unpaired-per-hub.md) | T18 |  | 5m<br>5m | farm |
-| B3 |  | **Hub view: an idle prime session counts as an ask in the inbox** | [`hub-view-idle-orch-as-ask`](design-hub-view-idle-orch-as-ask.md) | T18 |  | 5m<br>5m | shuttle |
-| B4 |  | **Hub view: says farm down when only the hub's listener is not running** | [`hub-view-farm-down-listener-idle`](design-hub-view-farm-down-listener-idle.md) | T18 |  | 4m<br>4m | farm |
-
-## Enhancements (3)
-
-| # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| E2 |  | **Tent: Bolt board commits and records pulls through the broker** | [`tent-bolt-git-via-broker`](design-tent-bolt-git-via-broker.md) | T2<br>T7 |  | 3m<br>1m | fabric, board |
-| E3 |  | **Tent: drop the Bolt git write grants once every records write goes through the broker** | [`tent-drop-bolt-git-grants`](design-tent-drop-bolt-git-grants.md) | E2 |  | 3m<br>3m | fabric |
+| E3 |  | **Tent: drop the Bolt git write grants once every records write goes through the broker** | [`tent-drop-bolt-git-grants`](design-tent-drop-bolt-git-grants.md) | T10 |  | 3m<br>3m | fabric |
 | E4 |  | **Grant loomyard tented agents its sandbox hubs** | [`loomyard-tenter-grants-lyt`](design-loomyard-tenter-grants-lyt.md) | R2 |  | 1d<br>1d | shuttle |
 
 ## Features (1)
