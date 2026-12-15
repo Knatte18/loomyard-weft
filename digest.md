@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T09:10:48Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T09:10:53Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## board-render-commits-at-write
+
+- 12-15 09:10 run-start by ly:DOBBY: started the run's first pass
+- 12-15 09:10 run-start by ly:DOBBY: started the run's first pass
+- 12-15 09:09 run-start by ly:DOBBY: started the run's first pass
+- 12-15 07:13 board-write by ly:orch: changed T7 board-render-commits-at-write: released, status draft → none
+- 12-15 07:13 board-write by ly:orch: changed T7 board-render-commits-at-write: depends_on
+- 12-15 07:12 board-write by ly:triage: changed T7 board-render-commits-at-write: handle B5 → T7, kind note → task, profile none → light, recipe none → darn, status none → draft, because B5 alone in its group, no depends_on: group of one, made a draft darn task with profile light.
+- 12-15 07:11 board-write by ly:orch: created B5 board-render-commits-at-write (note)
 
 ## tent-login-refresh-kills-start
 
@@ -25,15 +35,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 09:08 board-write by ly:orch: changed T2 parent-align-worth: profile none → research, recipe none → darn
 - 12-15 09:08 board-write by ly:orch: changed T2 parent-align-worth: handle R1 → T2, kind note → task, status none → draft
 - 12-15 09:08 board-write by ly:orch: created R1 parent-align-worth (note)
-
-## board-render-commits-at-write
-
-- 12-15 09:10 run-start by ly:DOBBY: started the run's first pass
-- 12-15 09:09 run-start by ly:DOBBY: started the run's first pass
-- 12-15 07:13 board-write by ly:orch: changed T7 board-render-commits-at-write: released, status draft → none
-- 12-15 07:13 board-write by ly:orch: changed T7 board-render-commits-at-write: depends_on
-- 12-15 07:12 board-write by ly:triage: changed T7 board-render-commits-at-write: handle B5 → T7, kind note → task, profile none → light, recipe none → darn, status none → draft, because B5 alone in its group, no depends_on: group of one, made a draft darn task with profile light.
-- 12-15 07:11 board-write by ly:orch: created B5 board-render-commits-at-write (note)
 
 ## hub-view-board-cost
 
