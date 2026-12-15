@@ -1,6 +1,6 @@
 # Card gate can name a package its own card deletes; weaver stops after long attempts
 
-`card-gate-names-deleted-package` · Task · bug, loom, webster, gate · draft
+`card-gate-names-deleted-package` · Task · bug, loom, webster, gate
 
 Imported from [issue #468](https://github.com/Knatte18/loomyard/issues/468).
 
