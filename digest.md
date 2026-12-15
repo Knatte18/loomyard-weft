@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-14T20:23:39Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T06:49:12Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## hub-view-board-cost
+
+- 12-15 06:49 run-start by ly:DOBBY: started the run's first pass
+- 12-14 19:53 board-write by ly:orch: changed T18 hub-view-board-cost: profile solid → light
 
 ## F1 harness-cost-bench-decisions
 
@@ -50,10 +55,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 18:26 board-write by ly:orch: changed T2 tent-records-git-via-broker: profile none → solid, recipe none → darn
 - 12-14 18:26 board-write by ly:orch: changed T2 tent-records-git-via-broker: handle F1 → T2, kind note → task, status none → draft
 - 12-14 12:01 board-write by ly:orch: changed F1 tent-records-git-via-broker: depends_on
-
-## T18 hub-view-board-cost
-
-- 12-14 19:53 board-write by ly:orch: changed T18 hub-view-board-cost: profile solid → light
 
 ## U1 release-trust-hand-steps
 
