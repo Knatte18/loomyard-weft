@@ -49,7 +49,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T18 | **Hub view Board and Cost layouts, retiring the board server** | [`hub-view-board-cost`](design-hub-view-board-cost.md)<br>[Sketch](decision-hub-view-board-cost.md) | arras · light | halted · Weave · Weaver | neve | `B [2]` | 18h<br>18h | board, report, process, config, docs, pattern |
+| T18 | **Hub view Board and Cost layouts, retiring the board server** | [`hub-view-board-cost`](design-hub-view-board-cost.md)<br>[Sketch](decision-hub-view-board-cost.md) | arras · light | Weave · Weaver | neve | `B [2]` | 18h<br>18h | board, report, process, config, docs, pattern |
 
 ### Layer A (4)
 
