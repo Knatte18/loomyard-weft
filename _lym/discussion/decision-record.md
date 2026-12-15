@@ -115,14 +115,6 @@ Rationale: The card gate takes a card's packages from its target directories and
 
 ## Open risks
 
-<!-- lym:carry-over Plan-Review -->
-- Plan-Review, round 1: converged; each finding below was fixed or disputed by the round's fixer, and no fresh reviewer has seen the result; the fixer report says which.
-  Review: _lym/reviews/plan/round-1-review.md; fixer report: _lym/reviews/plan/round-1-fixer-report.md.
-  - card2-delete-create-vs-move (class consistency, severity MEDIUM, open in rounds 1)
-  - hubboard-package-unlicensed (class decision, severity MEDIUM, open in rounds 1)
-  - serveopen-header-names-removed-verb (class consistency, severity MEDIUM, open in rounds 1)
-<!-- /lym:carry-over Plan-Review -->
-
 ## Acceptance criteria
 
 - D12: a tier1 test applies each board write kind through the Board panel, including queue move, park and priority, and sees a stale-revision write answer the fresh entry.
