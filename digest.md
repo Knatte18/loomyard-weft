@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T17:53:19Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T17:53:20Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## card-gate-names-deleted-package
 
+- 12-15 17:53 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-15 17:53 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-15 17:53 settle by ly:AUTONOMY: batched the held-turn notice #8475 of ly:card-gate-names-deleted-package:darn, because an answerer works on its question #8474
 - 12-15 17:52 settle by ly:AUTONOMY: started an answerer for question #8474 from ly:card-gate-names-deleted-package:darn, because the answerer-start row gives lym the start at the run's level
