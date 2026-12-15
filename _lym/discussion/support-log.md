@@ -104,6 +104,25 @@ Every lens returned a report.
 - Self-check: the packages stay in the sender's setup script while a peer setup script on the serving machine owns the keys (D5);
   the relay's listing has its own command word; Septim's one-time step names installing its operator's `lym`; strand refusals name a way forward.
 
+### Round 2
+
+- F1: `port-forwarding` let any peer key bind any loopback port with no session. Fixed: `permitlisten` per pinned port of each accepted hub, sshd settings owned by the peer setup script alone, Bounds restated (D1, D5).
+- F2: `gate.farm.ssh` had no D1 entry, and stored pairings no fate. Fixed: the entry whose SSH destination matches, else `gate.farm.peers`; earlier pairings dropped, a missing policy approves none (D3, D4).
+- F3: the forced command replaced the forward, start and package-probe commands. Fixed: `lym farm entry` command words, sent by the sender in place of bash (D5).
+- F4: own-user mode named no install dir or toolchain parent, and the status record no directory. Fixed: under the user state dir, bind-mounted under `/srv`; a status directory per mode (D6, D8).
+- F5: keep-off did not reach a peer's runs. Fixed: the server refuses a kept-off row's leases and reports a cap of 0 (D7).
+- F6: a peer that refuses every lease held a kept-off run forever. Fixed: a refusal cause past `RedialGrace` counts as unable to take it (D4, D7).
+- Self-check: a refusal cause in the queue report in place of a cap of 0, which the wire already uses; the destination match by user, host and port, and its refusals;
+  the keep-off row carried in the pairing; the sshd port's source; ways forward for `port`, a refused forward and an earlier-build sender; the D5 criterion over the direct transport;
+  own-user stores removed for unapproved peers.
+
+### Round 3
+
+- F7: `permitlisten="localhost:<port>"` matched no forward, since the sender requests `127.0.0.1:<port>`. Fixed: the forward names no listen host, the command in `internal/gatecli/farmssh.go` changes to that form, and the Bound cites sshd(8) `permitlisten` and sshd_config(5) `GatewayPorts` (D5).
+- F8: the farm user's entry and server read ports and kept-off rows from the D1 record, which it cannot read. Fixed: the policy file holds per peer its approval, hubs with pinned ports and cap, and per machine the serving switch and kept-off rows; keep-off names its source per mode, and `port` reads the policy file (D4, D5, D7).
+- Self-check: `port` reads the policy file alone, since the entry runs only as the farm user; a verb run before the policy directory exists records in the D1 record and names the peer setup script, which writes the file;
+  an earlier-build sender's refused forward names installing this build's `lym` (D4, D5).
+
 ## Question ledger
 
 - Q1 (auto-pick): the sender dials the runner over SSH as the farm does today. Rationale: operator's Decided, Links.
