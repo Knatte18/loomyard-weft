@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T13:49:36Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T13:53:39Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## area-trial-lyt
 
+- 12-15 13:53 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-15 13:49 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8358 to ly:area-trial-lyt:darn, because the orch answered the forward of the question
 - 12-15 13:49 settle by ly:AUTONOMY: handed question #8358 on to ly:orch, because the answerer escalated: The question asks whether lyt:orch received creel mail #199 and is answering. That is another run's live state and the creel delivery log, which is a view across runs, not something the entry or the decision record of area-trial-lyt states. Answering it would need a check of lyt:orch's session and an action to restart or nudge it, which only the orch can take.
 - 12-15 13:49 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
@@ -601,11 +602,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-14 14:05 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-14 14:05 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-14 14:05 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F1: keep the two compile settings the record decision prescribes, accept that they do not bring the farm's cmd/lym tree under 4096 MB, and file the cause the kill lines name (lym.test itself at about 3 GB plus a Go link process) as a follow-up for raising gate.memory_quit_mb for cmd/lym or bounding that test memory; the fixer's one remaining F1 work is a new commit whose Root-Cause trailer names that cause in place of cf9a7794's processor-count claim.
-- 12-14 13:53 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8069 to ly:farm-tier1-cmd-lym-oom:darn, because the orch answered the forward of the question
-- 12-14 13:52 settle by ly:orch: decision add: No test seam: the farm-only dotnet memory excess, because The excess follows the farm host's processor count and memory; no test on the gate host fails on the merge base, and the changed test is the compile test itself.
-- 12-14 13:52 settle by ly:AUTONOMY: handed question #8069 on to ly:orch, because the answerer escalated: The asker wants a `No test seam` decision recorded with `lym loom decision add`, which is the run's parent's record to make, and neither the board entry nor the decision record grants it: the record's Scope, Decisions, Constraints and Acceptance criteria sections are empty, it has no `Added after Discussion` entry, and the run has no plan. The case is doubt, plus granting what the records do not state. For the orch: commit cf9a7794d in the run's worktree changes only `cmd/lym/csharpfixtures_integration_test.go`, adding `-maxcpucount:1` to the `dotnet build` call and `DOTNET_gcServer=0` to `runDotnet`'s environment. The asker's cause (the farm host's processor count and memory drive the excess, so no test fails on the merge base on the gate host) is its own account; I did not measure or verify it.
-- 12-14 13:52 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-14 13:52 settle by ly:AUTONOMY: started an answerer for question #8069 from ly:farm-tier1-cmd-lym-oom:darn, because the answerer-start row gives lym the start at the run's level
 
 ## creel-smoke-load-timeouts
 
