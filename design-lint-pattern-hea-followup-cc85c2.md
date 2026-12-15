@@ -1,6 +1,6 @@
 # Headroom lint charges a beam's merge task for the growth its merge of the beam's parent brings in
 
-`lint-pattern-hea-followup-cc85c2` · Task · enhancement, pattern, gate
+`lint-pattern-hea-followup-cc85c2` · Task · enhancement, pattern, gate · starting · Worktree-Create
 
 Depends on: [`lint-pattern-headroom-merge-base`](design-lint-pattern-headroom-merge-base.md)
 
