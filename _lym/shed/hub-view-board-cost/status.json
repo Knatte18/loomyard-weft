@@ -1,11 +1,11 @@
 {
-  "current_producer": "Plan-Burler-Fix",
+  "current_producer": "Plan-Bouncer",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Plan-Burler-Fix",
-    "last": "Plan-Burler-Review → bounced to Plan-Burler-Fix",
+    "now": "Plan-Bouncer",
+    "last": "Plan-Burler-Fix → bounced to Plan-Bouncer",
     "wait": ""
   },
   "history": [
@@ -197,6 +197,61 @@
       ],
       "budget_exempt": true,
       "routed_to": "Plan-Burler-Fix"
+    },
+    {
+      "producer": "Plan-Burler-Fix",
+      "outcome": "stuck",
+      "output": "",
+      "at": "2026-12-15T08:18:13Z",
+      "started_at": "2026-12-15T08:16:37Z",
+      "gate_attempts": 3,
+      "gate_spans": [
+        {
+          "gate": "plan",
+          "kind": "gate",
+          "start": "2026-12-15T08:17:30.428354016Z",
+          "end": "2026-12-15T08:17:36.928708153Z"
+        },
+        {
+          "gate": "plan",
+          "kind": "rework",
+          "start": "2026-12-15T08:17:37.360571826Z",
+          "end": "2026-12-15T08:17:44.402811537Z"
+        },
+        {
+          "gate": "plan",
+          "kind": "gate",
+          "start": "2026-12-15T08:17:44.437577025Z",
+          "end": "2026-12-15T08:17:50.920903757Z"
+        },
+        {
+          "gate": "plan",
+          "kind": "rework",
+          "start": "2026-12-15T08:17:51.34049544Z",
+          "end": "2026-12-15T08:17:55.349742412Z"
+        },
+        {
+          "gate": "plan",
+          "kind": "gate",
+          "start": "2026-12-15T08:17:55.388648874Z",
+          "end": "2026-12-15T08:18:01.81672619Z"
+        },
+        {
+          "gate": "plan",
+          "kind": "rework",
+          "start": "2026-12-15T08:18:02.222461559Z",
+          "end": "2026-12-15T08:18:06.252431677Z"
+        },
+        {
+          "gate": "plan",
+          "kind": "gate",
+          "start": "2026-12-15T08:18:06.288550195Z",
+          "end": "2026-12-15T08:18:12.658307181Z"
+        }
+      ],
+      "routed_to": "Plan-Bouncer",
+      "reason": "gate did not pass after 3 attempts; findings: /home/knatte/Code/loomyard-LYMHUB/hub-view-board-cost/.lym/shed/hub-view-board-cost/gate-findings/Plan-Burler-Fix.md",
+      "stuck_cause": "gate-attempts"
     }
   ],
   "product": {
