@@ -1,0 +1,11 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "61831867b1237adb6ae790d4cf4233dfc213a8ea",
+  "added_decisions": [
+    {
+      "title": "Narrow to a clear halt; the real fix waits on tenter",
+      "digest": "ec2d88b480c770bf54534a68751ce5207cd9a1de0cf925bd2139611b69157c29"
+    }
+  ]
+}
