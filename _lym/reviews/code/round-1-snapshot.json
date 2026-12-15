@@ -7,5 +7,6 @@
       "title": "No bug fixed: the test's fixture moves to PR #6",
       "digest": "bab1bc526ecf723ba6a3a1b369fd6b2ff859b9ce408a6cdcdc249a763c5e74da"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
