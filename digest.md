@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T12:11:10Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T12:11:46Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## area-trial-lyt
 
+- 12-15 12:11 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-15 12:11 settle by ly:AUTONOMY: handed question #8342 on to ly:orch, because the answerer escalated: The entry and the record do not say who starts or runs `lyt`'s orch. The Plan line "This run's writer drives the trial on `lyt` step by step from its own pane" limits the writer to `lym config` and `lym board` verbs run through `env -C`. Running `lym beam start root` on the lyt prime, and answering its agents' questions through that orch, is not among them. Granting it would widen the run's scope, and it is a choice the record leaves open. The entry says only that `lyt`'s orch "runs unconfined in the prime" and that "A step only the operator can take ... goes to the parent orch by creel". Whether the operator or the parent orch runs lyt:orch is a view across runs that the records do not hold. The profile question (r4-crash-hub on the default profile, not `speed`) also asks the orch to decide: the Plan names profile `speed` but gives no way to change a profile the writer is refused. Also relevant to the orch: the writer's stray post to lyt:orch as #219, and glyph-demo-greet's message #199 to lyt:orch, which wants a `lym loom decision add` choosing drop, rename Greeting, or keep separate.
 - 12-15 12:11 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-15 12:10 settle by ly:AUTONOMY: started an answerer for question #8342 from ly:area-trial-lyt:darn, because the answerer-start row gives lym the start at the run's level
