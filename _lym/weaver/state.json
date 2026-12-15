@@ -1,0 +1,632 @@
+{
+  "runGuid": "7df9569aa66d746231d1683ed0ce28f4",
+  "planRecordsCommit": "eaed948a3301e6032304aa8a8df30a609c4c37f4",
+  "planFingerprint": "0f781e26363833e4b0c0e5fd68e8913eca5ad4c218627c7b3b0429e2eb0c446c",
+  "planFileHashes": {
+    "00-overview.md": "aa78036067b13e890d921cffaf0014c955d61b0a4fc53b39f910ec59482dc446",
+    "01-board-view-fields.md": "1e40f13b6645cf461e1cce3a9713aee03d206a40ca81ab47d6f5cb4511e15343",
+    "02-hub-board-config.md": "1ab8f49d9d8f6793e238156c68988cdd6329143a4ea9f13973a457a935afeefb",
+    "03-board-panel.md": "9dbfd16182f407dc62ca3e4448b72fd78aa8db287d1fee7972b7136e20f596d7",
+    "04-board-writes.md": "6959614cb3c85d9918b678b3d7c6587a2e217a6267e83f16db80b3643336ba30",
+    "05-open-at-a-layout.md": "56a714966238e233b5ecebef5f2bc8df5bd6dc7a1e473b787ffbdc2b55e6cbc5",
+    "06-retire-board-server.md": "25f3b721f1e18f92e0807cd768de15bbf0026d797c326dbb765b8716257521a2",
+    "07-board-html-file-mode.md": "02bb48fd7d7c2783e44df36257226cb501f03c9603e573352a20b211c906eb88",
+    "08-board-open-file-names.md": "66ce13a097deb2834eac5a15ec0c8e2813fa305e5011e6bf7570150fc3c2cb92",
+    "09-pattern-hub-view.md": "efb2895651f15245493d46d1a7e40c5f911e9095e85a93a1eaf7d93748711271",
+    "10-cost-by-day.md": "68efa4f5ac188cb27570eefd61edd53bb5d7c369c93dcc1859f18caaec8c75bd",
+    "11-cost-per-run.md": "9f656e3250f0effc1ff84806a55b5b5b03f17fbfaacedb4f74de2561488b2244",
+    "12-cost-day-and-live-panels.md": "9c050c558fb82e5e10b23608b32236cda7d198732e366bceeac21d7a329e427f",
+    "13-cost-run-panels.md": "b33fd44ea0ba6f2b4b30f1f4caaa847a3566dec19c95794b7c4e802a485e1913",
+    "14-spec-and-study.md": "900d61d24e1ee9a85885811da0d2317bfc978a93e78b0575a33b9a3205c97cff"
+  },
+  "planOverviewFrameHash": "55ffedfa9bf1015944c16f05ca45e29b216a9a2ee164ce3dc7d19787848bb6a5",
+  "partition": [
+    {
+      "cards": [
+        "01-board-view-fields",
+        "10-cost-by-day"
+      ],
+      "profile": "dag",
+      "estimate": 198318,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 1,
+        "startup": 78600,
+        "read_union": 25116,
+        "cards": [
+          {
+            "card": 1,
+            "card_text": 636,
+            "reads": {
+              "file:internal/boardengine/doc.go": 8172,
+              "package:cmd/lym": 2000,
+              "package:internal/boardengine": 2000,
+              "tests:cmd/lym": 2000,
+              "tests:internal/boardengine": 2000
+            },
+            "messages": 5.4,
+            "written": 37896
+          },
+          {
+            "card": 10,
+            "card_text": 816,
+            "reads": {
+              "file:internal/reportengine/doc.go": 3492,
+              "package:internal/reportengine": 2000,
+              "tests:internal/reportengine": 2000
+            },
+            "messages": 8.100000000000001,
+            "written": 56706.00000000001
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "02-hub-board-config"
+      ],
+      "profile": "dag",
+      "estimate": 162244,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 2,
+        "startup": 78600,
+        "read_union": 53356,
+        "cards": [
+          {
+            "card": 2,
+            "card_text": 480,
+            "reads": {
+              "file:docs/overview.md": 34500,
+              "file:internal/boardcli/doc.go": 1452,
+              "file:internal/boardcli/foreignhub.go": 552,
+              "file:internal/boardcli/layoutseams.go": 372,
+              "package:cmd/lym": 2000,
+              "package:docs": 2000,
+              "package:internal/boardcli": 2000,
+              "package:internal/hubboard": 2000,
+              "tests:cmd/lym": 2000,
+              "tests:docs": 2000,
+              "tests:internal/boardcli": 2000,
+              "tests:internal/hubboard": 2000
+            },
+            "messages": 4.32,
+            "written": 30288.000000000004
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "03-board-panel"
+      ],
+      "profile": "dag",
+      "estimate": 260282,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 3,
+        "startup": 78600,
+        "read_union": 49784,
+        "cards": [
+          {
+            "card": 3,
+            "card_text": 1488,
+            "reads": {
+              "file:docs/hub-view.md": 3744,
+              "file:docs/reference/claude-accounts.md": 4752,
+              "file:internal/hubview/doc.go": 768,
+              "file:internal/hubview/static/view.css": 4908,
+              "file:internal/hubview/static/view.js": 648,
+              "file:internal/viewcli/doc.go": 156,
+              "file:internal/viewconfig/template.yaml": 156,
+              "file:pattern/PATTERN-cli-cobra.md": 1164,
+              "package:docs": 2000,
+              "package:docs/reference": 2000,
+              "package:internal/hubview": 2000,
+              "package:internal/hubview/static": 2000,
+              "package:internal/hubview/templates": 2000,
+              "package:internal/viewcli": 2000,
+              "package:internal/viewconfig": 2000,
+              "package:pattern": 2000,
+              "tests:docs": 2000,
+              "tests:docs/reference": 2000,
+              "tests:internal/hubview": 2000,
+              "tests:internal/hubview/static": 2000,
+              "tests:internal/hubview/templates": 2000,
+              "tests:internal/viewcli": 2000,
+              "tests:internal/viewconfig": 2000,
+              "tests:pattern": 2000
+            },
+            "messages": 18.900000000000002,
+            "written": 131898
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "04-board-writes"
+      ],
+      "profile": "dag",
+      "estimate": 247412,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 4,
+        "startup": 78600,
+        "read_union": 32372,
+        "cards": [
+          {
+            "card": 4,
+            "card_text": 2304,
+            "reads": {
+              "file:docs/hub-view.md": 3744,
+              "file:internal/hubview/doc.go": 768,
+              "file:internal/hubview/static/view.css": 4908,
+              "file:internal/hubview/static/view.js": 648,
+              "package:docs": 2000,
+              "package:internal/hubview": 2000,
+              "package:internal/hubview/static": 2000,
+              "package:internal/hubview/templates": 2000,
+              "package:internal/viewcli": 2000,
+              "tests:docs": 2000,
+              "tests:internal/hubview": 2000,
+              "tests:internal/hubview/static": 2000,
+              "tests:internal/hubview/templates": 2000,
+              "tests:internal/viewcli": 2000
+            },
+            "messages": 19.44,
+            "written": 136440
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "05-open-at-a-layout",
+        "11-cost-per-run"
+      ],
+      "profile": "dag",
+      "estimate": 187252,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 5,
+        "startup": 78600,
+        "read_union": 25420,
+        "cards": [
+          {
+            "card": 5,
+            "card_text": 552,
+            "reads": {
+              "file:docs/hub-view.md": 3744,
+              "file:internal/hubview/doc.go": 768,
+              "file:internal/viewcli/doc.go": 156,
+              "package:docs": 2000,
+              "package:internal/hubview": 2000,
+              "package:internal/viewcli": 2000,
+              "tests:docs": 2000,
+              "tests:internal/hubview": 2000,
+              "tests:internal/viewcli": 2000
+            },
+            "messages": 7.5600000000000005,
+            "written": 52716
+          },
+          {
+            "card": 11,
+            "card_text": 708,
+            "reads": {
+              "file:internal/reportengine/doc.go": 3492,
+              "package:internal/reportengine": 2000,
+              "tests:internal/reportengine": 2000
+            },
+            "messages": 4.32,
+            "written": 30516.000000000004
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "06-retire-board-server"
+      ],
+      "profile": "dag",
+      "estimate": 373582,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 6,
+        "startup": 78600,
+        "read_union": 118216,
+        "cards": [
+          {
+            "card": 6,
+            "card_text": 1644,
+            "reads": {
+              "file:docs/hub-view.md": 3744,
+              "file:docs/overview.md": 34500,
+              "file:internal/boardcli/doc.go": 1452,
+              "file:internal/boardcli/open_test.go": 4128,
+              "file:internal/boardcli/opener_linux.go": 216,
+              "file:internal/boardcli/opener_windows.go": 216,
+              "file:internal/boardcli/serveopts_test.go": 1884,
+              "file:internal/boardengine/doc.go": 8172,
+              "file:internal/boardserve/doc.go": 588,
+              "file:internal/boardserve/owneronly_other.go": 228,
+              "file:internal/boardserve/owneronly_windows.go": 648,
+              "file:internal/boardserve/owneronly_windows_test.go": 660,
+              "file:internal/boardserve/run.go": 3672,
+              "file:internal/boardserve/run_test.go": 8160,
+              "file:internal/boardserve/server.go": 4464,
+              "file:internal/boardserve/server_test.go": 6948,
+              "file:internal/boardserve/state.go": 1716,
+              "file:internal/boardserve/testmain_test.go": 240,
+              "file:internal/boardserve/write.go": 2952,
+              "file:internal/hubview/owneronly_windows.go": 648,
+              "file:internal/lymdirs/doc.go": 516,
+              "file:pattern/PATTERN-daemon-wakeups.md": 2820,
+              "package:cmd/lym": 2000,
+              "package:docs": 2000,
+              "package:internal/boardcli": 2000,
+              "package:internal/boardengine": 2000,
+              "package:internal/boardserve": 2000,
+              "package:internal/lymdirs": 2000,
+              "package:pattern": 2000,
+              "tests:cmd/lym": 2000,
+              "tests:docs": 2000,
+              "tests:internal/boardcli": 2000,
+              "tests:internal/boardengine": 2000,
+              "tests:internal/boardserve": 2000,
+              "tests:internal/lymdirs": 2000,
+              "tests:pattern": 2000
+            },
+            "messages": 25.380000000000003,
+            "written": 176766.00000000003
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "07-board-html-file-mode",
+        "08-board-open-file-names",
+        "09-pattern-hub-view"
+      ],
+      "profile": "dag",
+      "estimate": 175512,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 7,
+        "startup": 78600,
+        "read_union": 58440,
+        "cards": [
+          {
+            "card": 7,
+            "card_text": 420,
+            "reads": {
+              "file:internal/boardengine/board.html": 11640,
+              "file:internal/boardengine/doc.go": 8172,
+              "file:internal/boardengine/view.go": 3924,
+              "file:internal/runproc/doc.go": 900,
+              "package:internal/boardengine": 2000,
+              "package:internal/runproc": 2000,
+              "tests:internal/boardengine": 2000,
+              "tests:internal/runproc": 2000
+            },
+            "messages": 2.16,
+            "written": 15324.000000000002
+          },
+          {
+            "card": 8,
+            "card_text": 180,
+            "reads": {
+              "file:internal/boardcli/doc.go": 1452,
+              "file:internal/boardcli/serve_linux_integration_test.go": 1296,
+              "file:internal/boardcli/serveopen.go": 4284,
+              "file:internal/boardcli/serveopen_test.go": 648,
+              "package:internal/boardcli": 2000,
+              "tests:internal/boardcli": 2000
+            },
+            "messages": 1.62,
+            "written": 11358
+          },
+          {
+            "card": 9,
+            "card_text": 612,
+            "reads": {
+              "file:PATTERN.md": 912,
+              "package:.": 2000,
+              "package:cmd/lym": 2000,
+              "package:pattern": 2000,
+              "tests:.": 2000,
+              "tests:cmd/lym": 2000,
+              "tests:pattern": 2000
+            },
+            "messages": 1.62,
+            "written": 11790
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "12-cost-day-and-live-panels"
+      ],
+      "profile": "dag",
+      "estimate": 299608,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 8,
+        "startup": 78600,
+        "read_union": 40528,
+        "cards": [
+          {
+            "card": 12,
+            "card_text": 1632,
+            "reads": {
+              "file:docs/hub-view.md": 3744,
+              "file:internal/hubview/doc.go": 768,
+              "file:internal/hubview/static/view.css": 4908,
+              "file:internal/viewcli/doc.go": 156,
+              "file:internal/viewconfig/template.yaml": 156,
+              "file:pattern/PATTERN-cli-cobra.md": 1164,
+              "package:docs": 2000,
+              "package:internal/hubview": 2000,
+              "package:internal/hubview/static": 2000,
+              "package:internal/hubview/templates": 2000,
+              "package:internal/viewcli": 2000,
+              "package:internal/viewconfig": 2000,
+              "package:pattern": 2000,
+              "tests:docs": 2000,
+              "tests:internal/hubview": 2000,
+              "tests:internal/hubview/static": 2000,
+              "tests:internal/hubview/templates": 2000,
+              "tests:internal/viewcli": 2000,
+              "tests:internal/viewconfig": 2000,
+              "tests:pattern": 2000
+            },
+            "messages": 25.92,
+            "written": 180480
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "13-cost-run-panels"
+      ],
+      "profile": "dag",
+      "estimate": 222546,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 9,
+        "startup": 78600,
+        "read_union": 34812,
+        "cards": [
+          {
+            "card": 13,
+            "card_text": 1080,
+            "reads": {
+              "file:docs/hub-view.md": 3744,
+              "file:internal/hubview/doc.go": 768,
+              "file:internal/hubview/static/view.css": 4908,
+              "file:internal/viewcli/doc.go": 156,
+              "file:internal/viewconfig/template.yaml": 156,
+              "package:docs": 2000,
+              "package:internal/hubview": 2000,
+              "package:internal/hubview/static": 2000,
+              "package:internal/hubview/templates": 2000,
+              "package:internal/viewcli": 2000,
+              "package:internal/viewconfig": 2000,
+              "tests:docs": 2000,
+              "tests:internal/hubview": 2000,
+              "tests:internal/hubview/static": 2000,
+              "tests:internal/hubview/templates": 2000,
+              "tests:internal/viewcli": 2000,
+              "tests:internal/viewconfig": 2000
+            },
+            "messages": 15.66,
+            "written": 109134
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "14-spec-and-study"
+      ],
+      "profile": "dag",
+      "estimate": 156348,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 10,
+        "startup": 78600,
+        "read_union": 62448,
+        "cards": [
+          {
+            "card": 14,
+            "card_text": 396,
+            "reads": {
+              "file:docs/design/gui/spec.md": 2844,
+              "file:docs/overview.md": 34500,
+              "file:docs/research/README.md": 8052,
+              "file:docs/research/gui-contents-research.md": 4656,
+              "package:docs": 2000,
+              "package:docs/design/gui": 2000,
+              "package:docs/research": 2000,
+              "tests:docs": 2000,
+              "tests:docs/design/gui": 2000,
+              "tests:docs/research": 2000
+            },
+            "messages": 2.16,
+            "written": 15300.000000000002
+          }
+        ]
+      }
+    }
+  ],
+  "batches": {
+    "1": {
+      "slug": "board-view-fields",
+      "cards": [
+        "01-board-view-fields",
+        "10-cost-by-day"
+      ],
+      "cardHashes": {
+        "01-board-view-fields": "1e40f13b6645cf461e1cce3a9713aee03d206a40ca81ab47d6f5cb4511e15343",
+        "10-cost-by-day": "68efa4f5ac188cb27570eefd61edd53bb5d7c369c93dcc1859f18caaec8c75bd"
+      },
+      "startSha": "90a3bca41b12ba45783d83a2ce69451a16804af9",
+      "kind": "strand",
+      "spawnedAt": "2026-12-15T07:22:53Z",
+      "begunAt": "2026-12-15T07:22:53Z",
+      "endedAt": "2026-12-15T07:31:37Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "01-board-view-fields",
+        "status": "done",
+        "head_sha": "5beb2b1300a3984f5b91e095e90109813583f6f9",
+        "deviations": [
+          "internal/boardengine/view.go",
+          "internal/reportengine/cost.go",
+          "internal/reportengine/costdays.go"
+        ],
+        "signature_changes": [
+          {
+            "target": "plan:internal/reportengine#liveRuns",
+            "declared": "func liveRuns(src Sources, live []string) ([]liveRun, []Finding, error)",
+            "built": "func liveRuns(src Sources, live []string) ([]liveRun, []Finding, error)",
+            "reason": "unchanged signature; it returns one liveRun per slug of live, in order, with empty usage for a slug without a branch or run record"
+          }
+        ]
+      },
+      "cardShas": [
+        "5beb2b1300a3984f5b91e095e90109813583f6f9"
+      ]
+    }
+  },
+  "attempts": [
+    {
+      "batch": 1,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/hub-view-board-cost/_lym/weaver/reports/01-board-view-fields-a1.yaml",
+      "strandGuid": "ff096f1df673744dac3d0fddbaa3de45",
+      "strandName": "ly:hub-view-board-cost:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-15T07:22:53Z"
+    }
+  ],
+  "batchEnds": {
+    "1": "5beb2b1300a3984f5b91e095e90109813583f6f9"
+  },
+  "lastEnd": "5beb2b1300a3984f5b91e095e90109813583f6f9"
+}

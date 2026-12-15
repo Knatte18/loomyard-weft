@@ -22,7 +22,7 @@
 - `internal/reportengine#usageFiles`
 - `internal/reportengine#runText`
 - `internal/reportengine#landedText`
-- `plan:internal/reportengine#sessionRecordText`
+- `internal/reportengine#sessionRecordText`
 - `internal/reportengine#world.pairBranch`
 
 **After:**

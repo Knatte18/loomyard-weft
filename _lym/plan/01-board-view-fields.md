@@ -11,7 +11,7 @@
 - `cmd/lym#fileLengthRatchet`
 
 **Create:**
-- `plan:internal/boardengine#atText` -> `func atText(t Task) string`
+- `internal/boardengine#atText`
 
 **Extends:**
 - `internal/boardengine/doc.go`

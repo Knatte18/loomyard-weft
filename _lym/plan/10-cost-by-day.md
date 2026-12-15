@@ -1,17 +1,17 @@
 # Card 10 — cost-by-day
 
 **Create:**
-- `plan:internal/reportengine#CostDay` -> `type CostDay struct`
-- `plan:internal/reportengine#CostDayModel` -> `type CostDayModel struct`
-- `plan:internal/reportengine#UnpricedSession` -> `type UnpricedSession struct`
-- `plan:internal/reportengine#costDays` -> `type costDays struct`
-- `plan:internal/reportengine#newCostDays` -> `func newCostDays(since time.Time) *costDays`
-- `plan:internal/reportengine#costDays.addRun` -> `func (d *costDays) addRun(slug string, sessions []shedrun.SessionUsageRecord) (undated int)`
-- `plan:internal/reportengine#costDays.days` -> `func (d *costDays) days() []CostDay`
-- `plan:internal/reportengine#liveRun` -> `type liveRun struct`
-- `plan:internal/reportengine#liveRuns` -> `func liveRuns(src Sources, live []string) ([]liveRun, []Finding, error)`
-- `plan:internal/reportengine#sessionRecordText` -> `func sessionRecordText(t *testing.T, record shedrun.SessionUsageRecord) string`
-- `plan:internal/reportengine#TestComputeCostByDayAndModel` -> `func TestComputeCostByDayAndModel(t *testing.T)`
+- `internal/reportengine#CostDay`
+- `internal/reportengine#CostDayModel`
+- `internal/reportengine#UnpricedSession`
+- `internal/reportengine#costDays`
+- `internal/reportengine#newCostDays`
+- `internal/reportengine#costDays.addRun`
+- `internal/reportengine#costDays.days`
+- `internal/reportengine#liveRun`
+- `internal/reportengine#liveRuns`
+- `internal/reportengine#sessionRecordText`
+- `internal/reportengine#TestComputeCostByDayAndModel`
 
 **Edit:**
 - `internal/reportengine#CostOptions`
