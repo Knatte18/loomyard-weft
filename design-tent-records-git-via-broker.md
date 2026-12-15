@@ -1,6 +1,6 @@
 # Route a tented session's records and board git writes through the broker
 
-`tent-records-git-via-broker` · Task · feature · running · Code-Bouncer
+`tent-records-git-via-broker` · Task · feature · running · Describe
 
 ## The gap
 
