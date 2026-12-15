@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-15T17:04:26Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-15T17:05:58Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## intake-outsider-before-board
+
+- 12-15 17:05 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter rulings: F3 accept the gap, the operator's vetting covers the issue as the import reads it, as the change description states; F6 accept the gap, entries an older build marked outsider_text keep the mark, since the board entry changes intake of new issues. Neither leaves fixer work; F1, the one BLOCKING finding, is verified fixed and no gate is red.
+- 12-15 16:33 run-start by ly:DOBBY: started the run's first pass
+- 12-15 16:33 board-write by ly:orch: changed T1 intake-outsider-before-board: released, status draft → none
+- 12-15 16:33 board-write by ly:triage: changed T1 intake-outsider-before-board: handle E2 → T1, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage of E2 intake-outsider-before-board: group of one note becomes a draft darn task, profile light.
+- 12-15 16:33 board-write by ly:orch: created E2 intake-outsider-before-board (note)
 
 ## orch-watcher-stale-thresholds
 
@@ -99,13 +107,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 16:35 board-write by ly:orch: changed T14 orch-refused-defer-silent: released, status draft → none
 - 12-15 16:35 board-write by ly:orch: changed T14 orch-refused-defer-silent: depends_on
 - 12-15 16:35 board-write by ly:triage: changed T14 orch-refused-defer-silent: body, handle B1 → T14, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage of B1 orch-refused-defer-silent: a single-package bug note in orchengine becomes a draft darn task of one note.
-
-## intake-outsider-before-board
-
-- 12-15 16:33 run-start by ly:DOBBY: started the run's first pass
-- 12-15 16:33 board-write by ly:orch: changed T1 intake-outsider-before-board: released, status draft → none
-- 12-15 16:33 board-write by ly:triage: changed T1 intake-outsider-before-board: handle E2 → T1, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage of E2 intake-outsider-before-board: group of one note becomes a draft darn task, profile light.
-- 12-15 16:33 board-write by ly:orch: created E2 intake-outsider-before-board (note)
 
 ## tent-login-outside-session
 
