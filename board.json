@@ -233,6 +233,26 @@
       "revised": "2026-12-15T14:48:03Z",
       "released": "2026-12-15T14:48:06Z",
       "profile": "light"
+    },
+    {
+      "id": 2870,
+      "handle": "E2",
+      "slug": "tenter-pin-v080-tag",
+      "title": "Move the tenter dependency from a main-commit pseudo-version to the v0.8.0 tag",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "fabric"
+      ],
+      "issues": [],
+      "depends_on": [
+        "tent-drop-bolt-git-grants"
+      ],
+      "isolated": false,
+      "brief": "tent-drop-bolt-git-grants pins tenter to commit 37bce16 by pseudo-version; once tenter tags v0.8.0, go.mod moves to the tag.",
+      "body": "**Seen:** `tent-drop-bolt-git-grants` could not wait for tenter v0.8.0, so it pins tenter to commit 37bce16 on tenter main by its pseudo-version.\n\n**Idea:** once tenter tags v0.8.0, move go.mod and go.sum to the tag. Trivial change, profile `speed`.",
+      "created": "2026-12-15T15:07:39Z",
+      "revised": "2026-12-15T15:07:39Z"
     }
   ],
   "prime_owner": "neve",
