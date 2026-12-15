@@ -57,3 +57,9 @@ The answer could say that the defer was refused.
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-29c9a9 -->
+- Ruled by arbiter on 2026-12-15, on finding F2, at round 1 at Code-Bouncer of run orch-watcher-stale-thresholds: Accepted gap: this run leaves the dropped \`defer\` reply to a hard cycle as it is, since the released board task T14 \`orch-refused-defer-silent\`, which depends on this task, already carries telling the orch that its defer was refused.
+<!-- /lym:ruling arbiter-r1-29c9a9 -->
