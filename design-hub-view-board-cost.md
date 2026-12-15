@@ -1,6 +1,6 @@
 # Hub view Board and Cost layouts, retiring the board server
 
-`hub-view-board-cost` · Task · feature, board, report, process, config, docs, pattern · starting · Worktree-Create
+`hub-view-board-cost` · Task · feature, board, report, process, config, docs, pattern · starting · Seed-Child
 
 Decision record: [Sketch](decision-hub-view-board-cost.md)
 
