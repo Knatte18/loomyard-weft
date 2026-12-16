@@ -1,6 +1,6 @@
 # Own-user farm server: subordinate ids, a home mask and per-peer directories
 
-`peer-own-user-runner` · Task · feature, farm, cwd · running · Record-Write
+`peer-own-user-runner` · Task · feature, farm, cwd · running · Drift-Baseline
 
 Decision record: [Sketch](decision-peer-own-user-runner.md)
 
