@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T07:06:43Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T07:08:29Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## peer-link-core
@@ -607,8 +607,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## dev-lym-static-farm
 
 - 12-15 07:17 landing by ly:DOBBY: dev-lym-static-farm: landed as e17e613783ee
-- 12-15 07:07 settle by ly:AUTONOMY: relayed the answerer's answer to question #8225 to ly:dev-lym-static-farm:darn, because the answerer answered within the run's records
-- 12-15 07:06 settle by ly:AUTONOMY: started an answerer for question #8225 from ly:dev-lym-static-farm:darn, because the answerer-start row gives lym the start at the run's level
 
 ## tenting-na-without-landlock
 
@@ -715,5 +713,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 07:12 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `hub-view-gate-list-too-long`, `hub-view-farm-unpaired-per-hub`, `hub-view-idle-orch-as-ask`, `hub-view-farm-down-listener-idle`, `tent-bolt-git-via-broker`, `tent-drop-bolt-git-grants`; notes gone: none, because Every listed note carries `depends_on` (B1-B4 on `hub-view-board-cost`, E2 on `tent-records-git-via-broker`, E3 on `tent-bolt-git-via-broker`), so each is left out of every group and reported `waits`; no board write was made.
 - 12-15 07:11 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `hub-view-gate-list-too-long`, `hub-view-farm-unpaired-per-hub`, `hub-view-idle-orch-as-ask`, `hub-view-farm-down-listener-idle`; notes gone: none, because Every listed note carries `depends_on` naming `hub-view-board-cost`, so each is left out of every group and reported `waits`; no write was made.
 - 12-15 07:10 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `hub-view-gate-list-too-long`; notes gone: none, because B1 carries depends_on (hub-view-board-cost), so it joins no group; reported waits and wrote nothing to the board.
-- 12-15 07:06 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 
