@@ -163,32 +163,6 @@
       "record_body_sha256": "0bcd34d3b00ac2a959f6e60537e1ef388e4d92e6175fa73bb11c950b9d90a6af"
     },
     {
-      "id": 2890,
-      "handle": "T1",
-      "slug": "fake-farm-end-read-deadline",
-      "title": "Fake farm end reads have no deadline; a hung row costs the 20 minute test timeout",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "farm",
-        "testkit",
-        "gate"
-      ],
-      "issues": [
-        470
-      ],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Imported from [issue #470](https://github.com/Knatte18/loomyard/issues/470).\n\nA hung test row ran to the test binary's 20 minute timeout, twice, before the card fixer saw any failure.\n\nWhat happened: a weaver wrote a test for the farm listener's release push using a fake farm end.\nOne new row waited on the fake end's `conn.Receive()` for a frame the listener never sent.\nThe agent's note:\n\n\u003e The read has no deadline, so the row hung until the test binary's 20 minute timeout, in tier0 and again in tier1,\n\u003e and the card gate took most of an hour before its fixer saw the failure.\n\u003e A deadline on the fake farm end's reads would fail such a row at once.\n\nWhy it is abnormal: a setup mistake in one row cost most of an hour of gate time because the fake farm end's reads block forever and the gate's only bound is the binary timeout.\nEvery later test that uses the fake end can hit the same wait.\n\nWhat to do: give the fake farm end's `Receive` (and any similar test connection helper) a short default deadline that fails the row with a clear message.\nConsider whether `lym gate test` should kill a test binary earlier than 20 minutes when it prints no output.\n\nProvenance: farm-release-swap/weaver-02-listener-reports-and-pushes-a1.md\n",
-      "status": "done",
-      "created": "2026-12-15T17:47:30Z",
-      "revised": "2026-12-15T17:49:55Z",
-      "released": "2026-12-15T17:50:00Z",
-      "profile": "light"
-    },
-    {
       "id": 2891,
       "handle": "R2",
       "slug": "peer-machines-live-trial",
@@ -211,30 +185,6 @@
       "project": "peer-machines",
       "parked": "runs only when the operator is home with Neve and Septim and says go (operator, 2026-12-16)",
       "triage_skip": "waits for the operator at home with Neve and Septim on one LAN (operator, 2026-12-16)"
-    },
-    {
-      "id": 2897,
-      "handle": "T3",
-      "slug": "restart-cut-run-not-resumed",
-      "title": "Take up a run the hub restart cut",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "dobby",
-        "batten"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "After `lym beam stop --all` and `lym beam start` on a tenting hub, the run the stop cut (daily-greet) stood without a driver for over five minutes while the orch was down. The dobby did not take it up again.\n\nIdea: the dobby resumes a cut run at start without the orch, and a test pins it.\n\nFound in the lyt trial, docs/research/area-trial-lyt-steps-4-7.md.",
-      "status": "done",
-      "created": "2026-12-16T11:59:24Z",
-      "revised": "2026-12-16T12:52:51Z",
-      "released": "2026-12-16T12:52:54Z",
-      "profile": "light",
-      "project": "closed-area"
     },
     {
       "id": 2901,
@@ -274,7 +224,6 @@
       "issues": [],
       "recipe": "darn",
       "depends_on": [
-        "restart-cut-run-not-resumed",
         "cleanup-remote-weft-only"
       ],
       "isolated": false,
@@ -326,8 +275,7 @@
       ],
       "recipe": "darn",
       "depends_on": [
-        "peer-placement-keep-off",
-        "fake-farm-end-read-deadline"
+        "peer-placement-keep-off"
       ],
       "isolated": false,
       "brief": "",
@@ -335,30 +283,6 @@
       "created": "2026-12-16T13:03:37Z",
       "revised": "2026-12-16T13:05:14Z",
       "released": "2026-12-16T13:05:22Z",
-      "profile": "light"
-    },
-    {
-      "id": 2909,
-      "handle": "T17",
-      "slug": "weaver-spent-ladder-stop-reason",
-      "title": "Weave verify halt says a verify fixer takes the failure after the fixer ladder is spent",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "weaver"
-      ],
-      "issues": [
-        475
-      ],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Imported from [issue #475](https://github.com/Knatte18/loomyard/issues/475).\n\n## What happened\n\nA run halted `blocked` at Weave because the plan-level verify still failed after Weaver had spent its verify fixers.\nThe halt reason nevertheless opens by saying a fixer is about to take the failure:\n\n```\nthe plan-level verify stopped: Weaver hands this failure to a verify fixer, which fixes it and commits; Weaver then runs the verify again. Verify gate failed (evaluation 3; the session may be re-prompted 2 time(s)). [...]; way forward: fix what the stop names, then re-step the Weave row\n```\n\nAfter the re-step the row halted again, this time with `(evaluation 2; the session may be re-prompted 2 time(s))` and the same opening sentence.\n\n## Why it is abnormal\n\nThe reason is false at the moment it is shown: no fixer follows and Weaver does not run the verify again.\nThe \"session may be re-prompted\" count is equally wrong for a stopped row.\nA reader, whether a driver, tackler or operator, can take it that the run is still being repaired, and nothing says the fixer ladder is exhausted.\n\nIn `internal/weaverengine`, `runVerify` renders every failure's findings with `verifyFixerWayForward` as the opening line,\nand `finishRun` passes those same findings to `verifyStop` when `rung \u003e= len(deps.Ladder)`.\n\n## What to do\n\nWhen the ladder is exhausted, build the stop cause without the fixer sentence and the re-prompt count.\nState that the verify fixers are spent and how many ran, then keep the failing identities and the log location.\nCover the exhausted-ladder stop, on a first entry and on a re-entry, with a test that asserts the reason does not promise a fixer.\n\nProvenance: peer-link-core/loom-halt.md, peer-link-core/loom-halt-2.md\n",
-      "status": "done",
-      "created": "2026-12-16T14:03:17Z",
-      "revised": "2026-12-16T14:03:46Z",
-      "released": "2026-12-16T14:04:04Z",
       "profile": "light"
     },
     {
