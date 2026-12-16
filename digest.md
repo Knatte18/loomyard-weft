@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T09:46:40Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T09:47:24Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## peer-ssh-entry-link
@@ -538,6 +538,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-16 09:47 board-write by operator: changed T8 peer-ssh-entry-link: depends_on; changed T3 area-trial-lyt-steps-4-7: depends_on; removed T7 peer-own-user-runner; removed U1 lyt-tenter-approve
 - 12-16 09:34 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `lyt-tenter-approve`; notes waiting: none; notes gone: none, because lyt-tenter-approve has type user, an operator step that never runs and is never promoted, so I made no task and set triage_skip on it.
 - 12-16 09:33 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-16 09:33 board-write by operator: changed E4 loomyard-tenter-grants-lyt: depends_on; changed T8 peer-ssh-entry-link: depends_on; changed R1 area-trial-lyt-steps-4-7: depends_on; removed T3 tent-gate-refused-account-grant
