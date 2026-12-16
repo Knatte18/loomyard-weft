@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T11:45:56Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T11:46:25Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E2 sampler-land-key-constant
+
+- 12-16 11:46 board-write by ly:orch: created E2 sampler-land-key-constant (note)
 
 ## review-branch-own-session
 
