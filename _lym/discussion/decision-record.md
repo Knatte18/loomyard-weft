@@ -59,3 +59,14 @@ Rationale: Operator, 2026-12-16: a verb named pr misnames a review of a branch w
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-ca7e5e -->
+- Ruled by arbiter on 2026-12-16, on finding F13, at round 1 at Code-Bouncer of run review-branch-own-session: Keep the manual step and add no IsReview fallback on the old pairs.json, as the record's replacement decision and the no-shim rule require. The fixer corrects the Merge danger entry to state everything the ordinary orphan removal does on origin to a pair lym pr review made, the records-branch push under the author's name included, checked against the code.
+<!-- /lym:ruling arbiter-r1-ca7e5e -->
+
+<!-- lym:ruling arbiter-r1-9b92b1 -->
+- Ruled by arbiter on 2026-12-16, on finding F14, at round 1 at Code-Bouncer of run review-branch-own-session: Accept the gap. The entry's teardown once neither the branch nor the pull request holds applies to an ended review run. A halted review keeps its pair until the operator resumes it, which ends it through the subject-gone check, or cancels it.
+  Follow-up work outside the run, filed as the board note review-branch-ow-followup-9b92b1 (Tear down a halted review's pair once its branch is gone).
+<!-- /lym:ruling arbiter-r1-9b92b1 -->
