@@ -333,6 +333,7 @@
       "isolated": false,
       "brief": "Run lym tenter approve in lyt's Bolt, after revoking its standing approval",
       "body": "## Step\n\nlyt's `_tenter/grants.yaml` now holds lym's shipped agent policy of ec61c79ff (lyt Bolt commit a8380f1).\nApprove it from a host shell, outside every tent, in `/home/knatte/Code/lym-test-LYMHUB/_bolt`:\n\n1. `lym tenter approve --revoke-standing`, since lyt's earlier approval was standing,\n   and a nested start, which a tented gate call makes, refuses a standing approval.\n2. `lym tenter approve`, an ordinary approval of the new policy.\n\nThe second lyt trial waits on this step.\n",
+      "status": "done",
       "created": "2026-12-16T09:33:56Z",
       "revised": "2026-12-16T09:33:56Z",
       "project": "closed-area",
