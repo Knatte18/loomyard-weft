@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## autonomy-full-module
 
+- 12-16 20:26 settle by arbiter: driver restep at awaiting of Discussion-Bouncer: arbiter resume
 - 12-16 20:26 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-3
 - 12-16 20:26 settle by arbiter: circling continue: Discussion-Bouncer round 3, its segment's extra round past the hard cap granted, because Arbiter: round 3 sits at the hard cap with one open BLOCKING finding, F13 (d2-deferred-red-round-goes-to-parent-false). The fixer disputed it with the arbiter template's ordered budget rules, which do hand a deferred, accept-closed round on before the continue rule; the record is right but reads as a claim about RuleBudget. A recorded arbiter decision names the two clarifying edits to D2 and the D2, D3 criterion, so one fixer round closes F13; F14 was verified closed and round 4 re-checks its text.
 - 12-16 20:26 settle by arbiter: decision add: F13: D2's deferred-round clause states the arbiter prompt's order, not RuleBudget, because The round-3 review read RuleBudget alone; the round-3 fixer disputed F13 with the arbiter template's ordered budget rules, and those rules do hand the deferred, accept-closed round on before the continue rule. The record was right but cited RuleBudget next to the claim, inviting the misreading; naming both the rule's source and RuleBudget's own answer settles F13 without changing behaviour.
