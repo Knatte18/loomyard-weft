@@ -2,6 +2,8 @@
 
 `farm-own-boundary` · Task · feature, farm · running · Discussion-Bouncer
 
+Decision record: [Sketch](decision-farm-own-boundary.md)
+
 ## Aim
 
 Two parts designed together, the second built on the first:
