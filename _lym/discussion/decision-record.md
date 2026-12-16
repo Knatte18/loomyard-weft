@@ -17,3 +17,9 @@ The arbiter of run review-branch-own-session left this work outside the run when
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-99f69f -->
+- Ruled by arbiter on 2026-12-16, on finding F5, at round 1 at Code-Bouncer of run review-branch-ow-followup-9b92b1: Keep the diff's form. Gating leftoverKind on a halted review and reading reviewtask.TaskStands in the teardown, at the leftover backoff, meets the Goal's subject-gone behaviour; no run-view fact is built.
+<!-- /lym:ruling arbiter-r1-99f69f -->
