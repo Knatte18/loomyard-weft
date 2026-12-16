@@ -1,14 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T19:27:27Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T19:27:29Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## sandbox-verb-host
+## loomyard-tenter-grants-lyt
 
-- 12-16 19:27 run-start by ly:DOBBY: started the run's first pass
-
-## T11 loomyard-tenter-grants-lyt
-
+- 12-16 19:27 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-16 19:27 board-write by operator: changed T11 loomyard-tenter-grants-lyt: status running · Raddle-File → done
 - 12-16 19:27 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8756 to ly:loomyard-tenter-grants-lyt:raddle, because the orch answered the forward of the question
 - 12-16 19:26 settle by ly:AUTONOMY: handed question #8756 on to ly:orch, because the answerer escalated: The question asks to approve the raddle proposal at /home/knatte/Code/loomyard-LYMHUB/loomyard-tenter-grants-lyt/_lym/raddle/proposal.yaml, or to name what to change in it, and a raddle split's approval is the orch's alone. It also raises a point for the approver to weigh: whether to write the shim-state dependency on sandbox-verb-host's D4 and D5 into tenting-shim-only's body, or to add an edge from tenting-shim-only to sandbox-verb-host. That needs a view across runs and a board change, so it is the orch's too.
@@ -29,6 +26,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 18:35 board-write by ly:orch: changed E4 loomyard-tenter-grants-lyt: body, brief, title
 - 12-16 18:34 board-write by ly:orch: changed E4 loomyard-tenter-grants-lyt: priority
 - 12-16 07:15 board-write by ly:orch: changed E4 loomyard-tenter-grants-lyt: project none → closed-area
+
+## sandbox-verb-host
+
+- 12-16 19:27 run-start by ly:DOBBY: started the run's first pass
 
 ## area-trial-sandboxes-round-3
 
