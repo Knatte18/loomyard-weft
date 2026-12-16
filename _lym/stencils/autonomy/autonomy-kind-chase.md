@@ -1,8 +1,9 @@
-<!-- lym-stencil: sha256=5717ed09ef648f24d78ca4a4ca94babda90c348589e09ee55f7bd2f32fcd6b93 build=4195a476c7a373abc69fd8a2d7f2050a41330356 time=2026-12-11T21:59:23Z -->
+<!-- lym-stencil: sha256=f0117b89c7c151d6536dbb296d53ccb9bc3e15e3d37b521ec1f3ecac939568a8 build=bb0b3edff88ae3dcfb491e34d39fb4a47f7180ba time=2026-12-16T20:29:07Z -->
 
 The chase of an operational stall: a dead driver, a usage limit, an API-error stall, idle agents,
-a gate or verify past its bound, a row past its time, or a stop nothing settles.
+a gate or verify past its bound, a row past its time, a pause lym set on its own, or a stop nothing settles.
 Settle the stall yourself with the verbs your own role text gives you.
+Answer a stall that waits on something with a known end with `lym beam chase-wait <slug> '<stall-key>' --until <time>`.
 A stall is a knock-off when it is a step only the operator can take outside lym,
 a repeating stop, or a run that cannot finish within its decision record.
 An owner halt, a scope change or giving a run up is a knock-off where its row of the table `lym beam autonomy` prints reads `operator` at the level it prints:

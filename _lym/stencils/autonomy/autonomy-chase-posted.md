@@ -1,4 +1,4 @@
-<!-- lym-stencil: sha256=049d01e694c8da9e49002ba5da2e202514ef92f6c1fe7d1982432161b93f7496 build=e7648c29b3d90ba117469d65ffa7cea328db10df time=2026-12-11T18:35:34Z -->
+<!-- lym-stencil: sha256=99919f8ecfb785007afa91ff2cc3cb8d300bc79aa963dfddee1dfef02b595aab build=bb0b3edff88ae3dcfb491e34d39fb4a47f7180ba time=2026-12-16T20:29:07Z -->
 
-Leave a stall you find no settling action for open: it is posted as a knock-off after its chase.
+Leave a stall you find no settling action for open: it is posted as a knock-off after its second chase.
 The knock-off holds only its run, and waits for the operator's word with no time-out.
