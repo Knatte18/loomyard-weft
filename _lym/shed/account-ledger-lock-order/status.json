@@ -1,12 +1,13 @@
 {
   "current_producer": "Run-Shed",
-  "state": "running",
-  "error": "",
+  "state": "failed",
+  "error": "shedverbs: step Run-Shed interrupted (exited: exit status 2; command: /home/knatte/go/bin/lym batten step account-ledger-lock-order; stderr: cs     0x33 | fs     0x0 | gs     0x0); way forward: read loop.trace_copy and loop.stderr_path, apply the interrupted rule under loop.interrupt_policy, then re-run lym shed step account-ledger-lock-order --until-stop",
+  "pending_by": "shed",
   "pause_requested": false,
   "activity": {
     "now": "Run-Shed",
     "last": "Open-IDE → skipped",
-    "wait": ""
+    "wait": "shedverbs: step Run-Shed interrupted (exited: exit status 2; command: /home/knatte/go/bin/lym batten step account-ledger-lock-order; stderr: cs     0x33 | fs     0x0 | gs     0x0); way forward: read loop.trace_copy and loop.stderr_path, apply the interrupted rule under loop.interrupt_policy, then re-run lym shed step account-ledger-lock-order --until-stop"
   },
   "history": [
     {

@@ -1,0 +1,1 @@
+{"stop_key":{"current_producer":"Run-Shed","history_length":5,"state":"failed"},"settler":"go-rule","action":"restep","outcome":"an interrupted step under the reinvoke policy: re-step","at":"2026-12-16T14:04:17.44567856+01:00","stop_id":"20261216T130417.445325971Z-1"}
