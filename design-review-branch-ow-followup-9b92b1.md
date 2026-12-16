@@ -1,6 +1,6 @@
 # Tear down a halted review's pair once its branch is gone
 
-`review-branch-ow-followup-9b92b1` · Task · enhancement, dobby, fabric · draft
+`review-branch-ow-followup-9b92b1` · Task · enhancement, dobby, fabric
 
 Depends on: [`review-branch-own-session`](design-review-branch-own-session.md), [`account-ledger-lock-order`](design-account-ledger-lock-order.md)
 
