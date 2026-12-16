@@ -1,6 +1,6 @@
 # lym sandbox: the closed verb table, its admission and the host runner
 
-`sandbox-verb-host` · Task · feature, creel, shuttle, config, loom · starting · Worktree-Create
+`sandbox-verb-host` · Task · feature, creel, shuttle, config, loom · starting · Seed-Child
 
 Decision record: [Sketch](decision-sandbox-verb-host.md)
 
