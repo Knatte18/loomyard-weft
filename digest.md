@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T19:47:58Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T19:48:17Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## farm-own-boundary
+## T1 farm-own-boundary
 
+- 12-16 19:48 board-write by ly:orch: changed T1 farm-own-boundary: handle S1 → T1, kind note → task, recipe none → raddle, released
 - 12-16 19:47 landing by ly:DOBBY: farm-own-boundary: the motif run landed and left its entry a Sketch, which runs only once promoted; lym board get farm-own-boundary shows it
 - 12-16 19:47 board-write by operator: changed S1 farm-own-boundary: handle T1 → S1, kind task → note, labels, recipe motif → none, status running · Discussion-Bouncer → none
 - 12-16 19:47 board-write by operator: changed T1 farm-own-boundary: discussed, record_body_sha256
