@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T19:21:55Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T19:21:56Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## area-trial-sandboxes-round-3
 
+- 12-16 19:21 settle by ly:AUTONOMY: handed question #8746 on to ly:orch, because the answerer escalated: The run's records cannot grant this: it needs the operator and a view across runs. The decision record, under "Who runs what", says "`lym tenter approve` stays the operator's; a step that needs it stops and asks the parent." So darn (run area-trial-sandboxes-round-3) is right to stop those steps and ask, and the orch has to take the request to the operator: install and approve the host git policies for cs (tenter-git/45dd7944, which darn says cs:orch copied and is not approved) and sbone (tenter-git/d681b0d4, which darn says does not exist), then `lym loom resume` of cs-quantity-iszero and sb-closed-reach, which darn says it cannot run on a paused run. These policy and run states are darn's report and were not verified here. The record also says "stop a hub's steps at its first red step; the other hubs go on"; darn reports step 3 red on cs and sbone, so whether to rerun step 3 after approval is not settled by the record. darn says it is starting steps 5 and 7 on lyt meanwhile.
 - 12-16 19:21 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-16 19:21 settle by ly:AUTONOMY: started an answerer for question #8746 from ly:area-trial-sandboxes-round-3:darn, because the answerer-start row gives lym the start at the run's level
 - 12-16 18:29 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8705 to ly:area-trial-sandboxes-round-3:darn, because the orch answered the forward of the question
