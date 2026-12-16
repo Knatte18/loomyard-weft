@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T16:31:20Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T16:31:59Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## code-rubric-comments-scribe
+
+- 12-16 16:31 landing by ly:DOBBY: code-rubric-comments-scribe: landed as 78ab0bac571f
+- 12-16 13:47 board-write by ly:orch: changed T4 code-rubric-comments-scribe: released, status draft → none
+- 12-16 13:47 board-write by ly:triage: changed T4 code-rubric-comments-scribe: handle B1 → T4, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage of note B1 code-rubric-comments-scribe: a group of one note becomes a draft darn task with profile light
+- 12-16 12:47 board-write by ly:orch: created B1 code-rubric-comments-scribe (note)
 
 ## tented-gate-subdir-no-test
 
@@ -162,12 +169,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 13:53 board-write by ly:triage: changed T16 ls-remote-hang-holds-refs-lock: handle B2 → T16, kind note → task, labels, profile none → light, recipe none → darn, status none → draft, because triage of B2: a group of one note becomes its own draft darn task
 - 12-16 13:01 board-write by ly:orch: changed B2 ls-remote-hang-holds-refs-lock: body, title
 - 12-16 12:53 board-write by ly:orch: created B2 ls-remote-hang-holds-refs-lock (note)
-
-## T4 code-rubric-comments-scribe
-
-- 12-16 13:47 board-write by ly:orch: changed T4 code-rubric-comments-scribe: released, status draft → none
-- 12-16 13:47 board-write by ly:triage: changed T4 code-rubric-comments-scribe: handle B1 → T4, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage of note B1 code-rubric-comments-scribe: a group of one note becomes a draft darn task with profile light
-- 12-16 12:47 board-write by ly:orch: created B1 code-rubric-comments-scribe (note)
 
 ## account-ledger-lock-order
 
@@ -493,16 +494,11 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## tent-login-replaced-death-retire
 
 - 12-15 16:59 landing by ly:DOBBY: tent-login-replaced-death-retire: landed as 0acd9e852fa4
-- 12-15 16:31 run-start by ly:DOBBY: started the run's first pass
 
 ## root-beam-no-console-window
 
 - 12-15 16:49 landing by ly:DOBBY: root-beam-no-console-window: landed as 34241d0b0b37
 - 12-15 16:48 board-write by operator: removed T13 root-beam-no-console-window
-
-## tent-login-outside-session
-
-- 12-15 16:31 landing by ly:DOBBY: tent-login-outside-session: landed as 69ac601cd315
 
 ## Events with no entry
 
