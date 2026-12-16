@@ -508,6 +508,26 @@
       "body": "After a network drop on 2026-12-16 every run step, every pusher, sync, the dobby's Bolt pull and `lym beam start` stood for up to an hour.\n\nCause: `hostwait.Gate.Wait` (internal/hostwait/hostwait.go) sleeps out the machine-wide wait on github.com, which each network failure doubles up to `LongestWait`, 30 minutes. `fabricengine.lsRemoteOnce` reaches it through `gitrepo.Repo.ListRemote` → `gitexec.awaitHost` with a nil limit, while its caller (`battencli.reconcileRun` → `ReconcileOrigin`) holds the common `.git/lym-remote-refs.lock`; every other caller of `HoldRemoteRefs` queues behind that flock with no limit. Once the network was back no call reached the host while all slept, so nothing cleared the wait, and the machine waited out a full 30 minutes of a network that worked.\n\nIdea:\n- Probe the host with one short call before sleeping a standing wait, and clear the wait when the probe succeeds.\n- Never sleep a host wait while holding the remote-refs lock: wait first, then take the lock.\n- Give every wait a limit, so a call returns an error the caller can report instead of hanging.",
       "created": "2026-12-16T12:53:12Z",
       "revised": "2026-12-16T13:01:39Z"
+    },
+    {
+      "id": 2904,
+      "handle": "B3",
+      "slug": "cleanup-remote-weft-only",
+      "title": "fabric cleanup --remote never lists a weft branch that exists on origin alone",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "fabric"
+      ],
+      "issues": [
+        471
+      ],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "Imported from [issue #471](https://github.com/Knatte18/loomyard/issues/471).\n\n## What happened\n\n`lym fabric cleanup --remote` reported no weft leftovers, while the weft origin still held three `\u003cbranch\u003e-weft` branches\nwhose pairs were gone from the hub:\n\n- one of a task that landed weeks earlier, whose task branch was deleted on the warp origin;\n- one of a cancelled run;\n- one of a pair removed after its review was done.\n\nNone of them had a local branch in the hub's weft repository any more.\nThe first two had a local archive tag `archive/\u003cslug\u003e/*` covering the branch's tip; I did not check the third before removing it.\n\nThe dry run printed only the protected primary branch in `entries`, and its `warp_entries` did not mention the weft branches either.\nThey were found by reading `git ls-remote --heads` on the weft origin by hand.\n\n## Cause, read in the code at 8b174ba86\n\n`readCleanup` in `internal/fabricengine/cleanup.go` takes its branches from `listWeftBranches`, the local weft branches.\nA weft branch that exists on origin alone is never enumerated, so `--remote` can only delete a remote copy of a branch that is also local.\n`readRemoteWarp` in `cleanupremotewarp.go` does read the weft origin's branches, as `RecordsBranches`,\nbut uses them only to decide which warp branches are fabric-managed.\n\n## Expected\n\nWith `--remote`, cleanup also lists a weft branch on origin that has no local branch, no live pair and no run another machine owns.\nThe dry run names it, and `--apply --remote` archives its tip and deletes it, leased on the observed tip as the other remote deletes are.\n\n## Workaround\n\n`lym fabric remove \u003cslug\u003e --remote` works on a pair that is already gone and deletes the weft branch on origin.\nIt needs the slug, which is what cleanup does not show.\n\n## Not known\n\nWhy the weft branch of the landed task stayed on origin when its task branch was deleted.\nThe logs from that day are past retention.\n",
+      "created": "2026-12-16T13:03:24Z",
+      "revised": "2026-12-16T13:03:24Z"
     }
   ],
   "prime_owner": "neve",
