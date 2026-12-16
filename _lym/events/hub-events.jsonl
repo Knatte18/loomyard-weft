@@ -8185,3 +8185,4 @@
 {"time":"2026-12-16T15:31:48.912226981Z","id":"814e2e4d157cb0bb","machine":"neve","actor":"ly:orch","kind":"config-change","what":"beam.hub_max_runs changed in the machine layer; its value is not recorded","why":""}
 {"time":"2026-12-16T15:31:53.807870985Z","id":"89d81b7181e2595f","machine":"neve","actor":"ly:DOBBY","slug":"tented-orch-restart-refused","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-16T15:33:00.524423656Z","id":"2a53deff41b92ed8","machine":"neve","actor":"ly:DOBBY","slug":"cleanup-remote-weft-only","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-16T15:37:04.037263352Z","id":"658f97a57d817d57","machine":"neve","actor":"ly:AUTONOMY","kind":"settle","what":"mailed ly:orch the notice item with its info instruction","why":"the info verdict of the item's row","class":"lym-settle"}
