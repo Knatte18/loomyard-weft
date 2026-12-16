@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T20:29:58Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T20:30:10Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## finalize-webster-gate-time
+
+- 12-16 20:30 run-start by ly:DOBBY: started the run's first pass
+- 12-16 20:29 run-start by ly:DOBBY: started the run's first pass
+- 12-16 20:29 board-write by ly:orch: changed T20 finalize-webster-gate-time: released, status draft → none
+- 12-16 20:29 board-write by ly:orch: created T20 finalize-webster-gate-time (task)
 
 ## stall-watch-fixes
 
@@ -11,12 +18,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 19:30 run-start by ly:DOBBY: started the run's first pass
 - 12-16 19:28 board-write by ly:orch: changed T13 stall-watch-fixes: released, status draft → none
 - 12-16 19:28 board-write by ly:orch: created T13 stall-watch-fixes (task); merged B1 batten-halt-chase-wrong-verb into stall-watch-fixes; merged B2 lym-pause-holds-stall-watch into stall-watch-fixes; merged B3 stall-told-once-then-silent into stall-watch-fixes
-
-## finalize-webster-gate-time
-
-- 12-16 20:29 run-start by ly:DOBBY: started the run's first pass
-- 12-16 20:29 board-write by ly:orch: changed T20 finalize-webster-gate-time: released, status draft → none
-- 12-16 20:29 board-write by ly:orch: created T20 finalize-webster-gate-time (task)
 
 ## autonomy-full-module
 
