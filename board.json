@@ -401,27 +401,6 @@
       "revised": "2026-12-16T14:27:37Z",
       "released": "2026-12-16T14:27:41Z",
       "profile": "light"
-    },
-    {
-      "id": 2912,
-      "handle": "T4",
-      "slug": "farm-setup-script-stale-copy",
-      "title": "Keep the farm machine copy of the Windows setup script current",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "farm"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "The hand-copied lymfarm-setup.cmd on a farm machine goes stale after a build change, with nothing saying so",
-      "body": "## Seen\n\nThe Windows farm setup script, `lymfarm-setup.cmd`, is written on the hub's machine\nunder `farm-machines/\u003chost\u003e-\u003cport\u003e/` in the per-user lym state directory.\nThe operator copies it to the farm machine by hand and runs that copy after every reboot.\nNothing tells the operator when the copy on the farm machine is out of date.\n\nOn 2026-12-16 the copy on septim came from before 9ef51765f.\nIts step 5 still wrote its own sshd drop-in and an `authorized_keys` line for the farm user with no forced command.\nA run after the next reboot would have reopened what the peer setup script had just closed.\n`lym gate farm pair` wrote a current script on the hub's machine, but moving it to the Windows host is manual work.\n\n## Idea\n\nLet the farm machine get its current setup script without a hand copy.\nPossible ways:\n\n- A small fixed launcher on Windows that fetches the current script from the distribution before it runs,\n  for example from a path the peer setup script writes.\n- A version stamp in the script that a pairing compares with the hub's,\n  naming the stale copy and the way forward when they differ.\n",
-      "status": "draft",
-      "created": "2026-12-16T16:43:29Z",
-      "revised": "2026-12-16T16:43:47Z",
-      "profile": "light"
     }
   ],
   "prime_owner": "neve",
