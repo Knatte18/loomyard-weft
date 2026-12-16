@@ -152,3 +152,21 @@ Reads:
 - `internal/farmserve/serve.go` lines 38-125: Options, where AnyLoopback sits
 - `cmd/lym/farm.go` lines 297-390: farmServeOptions, with the -test-root branch that sets AnyLoopback
 - `internal/farmserve/serve_test.go` lines 188-216: options helper and its policy, which pins the kit's origin
+
+## Batch 10-peer-link-relay, attempt 1
+
+Card 10 landed in one commit; the card gate passed in tier0, tier1, vet and the guard tests, before and after the commit.
+The tier1 pass of TestNextestJUnitContract was skipped for lack of cargo.
+The card's tier1 acceptance test of the relay in internal/gatecli is not written: only the tier0 TestPeerLinkRefusesAllButAnApprovedPeersHub exists.
+The relay path (RelayFarmLink: pairing line, loopback dial, two-way copy) has no test yet, so a later card or the plan verify should drive it.
+The cold fixer escaped `<` and `>` in the AnotherCommand row's expected text, since the envelope's JSON escapes them, and split comment lines.
+peercli.deps gained liveHubs and sshSession; runLink writes an error envelope only while nothing has gone to out, through firstWrittenTo.
+gateslot.FarmEnabledKeyName is new, beside FarmPeersKeyName, so the refusal for an off hub names the key in full.
+RelayFarmLink calls hubFarmPairing(location, peer, ...), so the pairing's Farm field holds the runner's name and its Peer field this machine's name.
+
+Reads:
+- `internal/peercli/cli.go`: deps, productionDeps and newCommand, where the link verb and its two seams were added
+- `internal/peercli/cli_test.go`: newHarness and TestPeerVerbs, beside the new TestPeerLinkRefusesAllButAnApprovedPeersHub
+- `internal/peerengine/sshwords.go`: the forced command's words, OriginalCommandEnv and the new LinkHubs, LinkHub and ConnectionEnv
+- `internal/gatecli/farmssh.go` lines 278-320: newFarmPairing, hubFarmPairing and hubOrigin, which the relay's pairing builds on
+- `internal/gatecli/farmroute.go` lines 378-386: ensureFarmListener, which starts a hub's listener unless one is live

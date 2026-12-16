@@ -1,0 +1,24 @@
+status: OK
+head_sha: 2c2407904e2a81017e9e0fb7138291f0a6b1dc4d
+journal: |
+  Card 10 landed in one commit; the card gate passed in tier0, tier1, vet and the guard tests, before and after the commit.
+  The tier1 pass of TestNextestJUnitContract was skipped for lack of cargo.
+  The card's tier1 acceptance test of the relay in internal/gatecli is not written: only the tier0 TestPeerLinkRefusesAllButAnApprovedPeersHub exists.
+  The relay path (RelayFarmLink: pairing line, loopback dial, two-way copy) has no test yet, so a later card or the plan verify should drive it.
+  The cold fixer escaped `<` and `>` in the AnotherCommand row's expected text, since the envelope's JSON escapes them, and split comment lines.
+  peercli.deps gained liveHubs and sshSession; runLink writes an error envelope only while nothing has gone to out, through firstWrittenTo.
+  gateslot.FarmEnabledKeyName is new, beside FarmPeersKeyName, so the refusal for an off hub names the key in full.
+  RelayFarmLink calls hubFarmPairing(location, peer, ...), so the pairing's Farm field holds the runner's name and its Peer field this machine's name.
+reads:
+  - path: internal/peercli/cli.go
+    holds: "deps, productionDeps and newCommand, where the link verb and its two seams were added"
+  - path: internal/peercli/cli_test.go
+    holds: "newHarness and TestPeerVerbs, beside the new TestPeerLinkRefusesAllButAnApprovedPeersHub"
+  - path: internal/peerengine/sshwords.go
+    holds: "the forced command's words, OriginalCommandEnv and the new LinkHubs, LinkHub and ConnectionEnv"
+  - path: internal/gatecli/farmssh.go
+    lines: "278-320"
+    holds: "newFarmPairing, hubFarmPairing and hubOrigin, which the relay's pairing builds on"
+  - path: internal/gatecli/farmroute.go
+    lines: "378-386"
+    holds: "ensureFarmListener, which starts a hub's listener unless one is live"

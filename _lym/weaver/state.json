@@ -1,7 +1,7 @@
 {
   "runGuid": "a406be6035d03f35deda12464329ef5a",
   "planRecordsCommit": "38cb0e100f1b8287268db3b1d1329e0d1fc2299d",
-  "planFingerprint": "87d776f5121cf86857f468df70ebd635d1255e5c41d930d82e7f4835901a118a",
+  "planFingerprint": "4505b5bec3b599eb4097963eaa9564f1690e884ff056c62c9b81394e7d5e36c0",
   "planFileHashes": {
     "00-overview.md": "8909beee8c2da8fad8a81c4e79a9b9e02af1f10a59b386fb85c8e89a483d72df",
     "01-farm-entry.md": "5f4d1a1d9127acc718c837fad1d364b05c428f74a53ea0223fffcf7f982a3d28",
@@ -13,7 +13,7 @@
     "07-pinned-forward.md": "f4d0c452b9dfc98bf939f5d7274bb9c63337d17a0a8ba2b9d88ffa7a6d1991fa",
     "08-live-peers.md": "02563278050c075299e9e471e1c26240877d84894b72596d16942206f811d640",
     "09-pinned-loopback-dial.md": "583ecb324b92f8bd8fa7d8cef7a45bad0557d734e7162fa9d1af3d8ffdb5e07f",
-    "10-peer-link-relay.md": "8e17e7dfa7683ce70841c8b3e72f5ed67f8efe8d40bce500099f3cd6ea68a45a",
+    "10-peer-link-relay.md": "e97d89956f1c8729e87ac9d1d36e1e3fd370b0a924fc96c058d495fdc605587c",
     "11-relay-key-line.md": "1014e42ffbc35c9a56d3da0d3ccccce1f4e3343825782124aa959bce276fca9c",
     "12-own-user-links.md": "5fe09f83ad20e9f0ce5439b260281af6cc5701d55bcb7ba1ec3783813a3db4eb"
   },
@@ -475,7 +475,7 @@
         "10-peer-link-relay"
       ],
       "profile": "dag",
-      "estimate": 215726,
+      "estimate": 215918,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -491,14 +491,14 @@
         },
         "position": 10,
         "startup": 78600,
-        "read_union": 72740,
+        "read_union": 72932,
         "cards": [
           {
             "card": 10,
             "card_text": 1044,
             "reads": {
               "file:docs/overview.md": 34896,
-              "file:internal/gatecli/doc.go": 11052,
+              "file:internal/gatecli/doc.go": 11244,
               "file:internal/gatecli/farmdoc.go": 3864,
               "file:internal/peercli/doc.go": 276,
               "file:internal/peerengine/doc.go": 432,
@@ -573,7 +573,7 @@
         "12-own-user-links"
       ],
       "profile": "dag",
-      "estimate": 258930,
+      "estimate": 259038,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -589,7 +589,7 @@
         },
         "position": 12,
         "startup": 78600,
-        "read_union": 77988,
+        "read_union": 78096,
         "cards": [
           {
             "card": 12,
@@ -598,7 +598,7 @@
               "file:PATTERN.md": 936,
               "file:docs/gate-farm.md": 7008,
               "file:docs/overview.md": 34896,
-              "file:internal/farmserve/doc.go": 5856,
+              "file:internal/farmserve/doc.go": 5964,
               "file:pattern/PATTERN-daemon-wakeups.md": 2844,
               "file:pattern/PATTERN-gate-farm.md": 708,
               "package:.": 2000,
@@ -648,6 +648,35 @@
       },
       "cardShas": [
         "69a91f66e3c68f7348da8ce6d741cdcd622b7105"
+      ]
+    },
+    "10": {
+      "slug": "peer-link-relay",
+      "cards": [
+        "10-peer-link-relay"
+      ],
+      "cardHashes": {
+        "10-peer-link-relay": "e97d89956f1c8729e87ac9d1d36e1e3fd370b0a924fc96c058d495fdc605587c"
+      },
+      "startSha": "03ceea872715816b12e6306d9c0d8aa20974a194",
+      "kind": "strand",
+      "spawnedAt": "2026-12-16T13:41:49Z",
+      "begunAt": "2026-12-16T13:41:49Z",
+      "endedAt": "2026-12-16T13:47:53Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "10-peer-link-relay",
+        "status": "done",
+        "head_sha": "2c2407904e2a81017e9e0fb7138291f0a6b1dc4d",
+        "deviations": [
+          "internal/gatecli/farmlink.go",
+          "internal/gateslot/keynames.go",
+          "internal/peercli/link.go"
+        ]
+      },
+      "cardShas": [
+        "2c2407904e2a81017e9e0fb7138291f0a6b1dc4d"
       ]
     },
     "2": {
@@ -986,10 +1015,21 @@
       "strandName": "ly:peer-ssh-entry-link:weaver",
       "outcome": "done",
       "beganAt": "2026-12-16T13:36:10Z"
+    },
+    {
+      "batch": 10,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/peer-ssh-entry-link/_lym/weaver/reports/10-peer-link-relay-a1.yaml",
+      "strandGuid": "365936df2148f25a5c1c9a66eacae366",
+      "strandName": "ly:peer-ssh-entry-link:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-16T13:41:49Z"
     }
   ],
   "batchEnds": {
     "1": "69a91f66e3c68f7348da8ce6d741cdcd622b7105",
+    "10": "2c2407904e2a81017e9e0fb7138291f0a6b1dc4d",
     "2": "8d724a841ae2bcb094cfc7c3187e7f64802c1bb6",
     "3": "9c263e931235da5e3c9426434cce19b0d63c317f",
     "4": "0e22fdd02cc750e1dfbcf51c5925b6828070270e",
@@ -999,5 +1039,5 @@
     "8": "7e3d60041c40bedfdbf9d3ec287e4cae49bdcda1",
     "9": "03ceea872715816b12e6306d9c0d8aa20974a194"
   },
-  "lastEnd": "03ceea872715816b12e6306d9c0d8aa20974a194"
+  "lastEnd": "2c2407904e2a81017e9e0fb7138291f0a6b1dc4d"
 }

@@ -1,14 +1,14 @@
 # Card 10 — peer-link-relay
 
 **Create:**
-- `plan:internal/peerengine#LinkHubs` -> `const LinkHubs = "hubs"`
-- `plan:internal/peerengine#LinkHub` -> `const LinkHub = "hub"`
-- `plan:internal/peerengine#ConnectionEnv` -> `const ConnectionEnv = "SSH_CONNECTION"`
-- `plan:internal/gatecli#RelayFarmLink` -> `func RelayFarmLink(ctx context.Context, location *lymcwd.Location, peer string, in io.Reader, out io.Writer) error`
-- `plan:internal/peercli#linkedHub` -> `type linkedHub struct`
-- `plan:internal/peercli#liveHubs` -> `func liveHubs() ([]linkedHub, error)`
-- `plan:internal/peercli#runLink` -> `func runLink(ctx context.Context, in io.Reader, out io.Writer, d deps, peer string) int`
-- `plan:internal/peercli#TestPeerLinkRefusesAllButAnApprovedPeersHub` -> `func TestPeerLinkRefusesAllButAnApprovedPeersHub(t *testing.T)`
+- `internal/peerengine#LinkHubs`
+- `internal/peerengine#LinkHub`
+- `internal/peerengine#ConnectionEnv`
+- `internal/gatecli#RelayFarmLink`
+- `internal/peercli#linkedHub`
+- `internal/peercli#liveHubs`
+- `internal/peercli#runLink`
+- `internal/peercli#TestPeerLinkRefusesAllButAnApprovedPeersHub`
 
 **Edit:**
 - `internal/peercli#deps`
