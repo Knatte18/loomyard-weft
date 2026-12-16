@@ -29,13 +29,14 @@ An entry waits only on the open entries it names under After, so the entries in 
 | T1 | **Fake farm end reads have no deadline; a hung row costs the 20 minute test timeout** | [`fake-farm-end-read-deadline`](design-fake-farm-end-read-deadline.md) | darn · light | T8 |  |  | 19h<br>19h | farm, testkit, gate |
 | T6 | **Tear down a halted review's pair once its branch is gone** | [`review-branch-ow-followup-9b92b1`](design-review-branch-ow-followup-9b92b1.md) | darn · light | T5 |  |  | 1h<br>1h | dobby, fabric |
 
-## Bugs (3)
+## Bugs (4)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | B1 |  | **Make the code rubric hold comments to scribe** | [`code-rubric-comments-scribe`](design-code-rubric-comments-scribe.md) |  | 16m<br>16m | stencil, burler |
 | B2 |  | **Keep the host wait from stalling every run under the remote-refs lock** | [`ls-remote-hang-holds-refs-lock`](design-ls-remote-hang-holds-refs-lock.md) |  | 10m<br>1m | fabric, batten |
 | B3 |  | **fabric cleanup --remote never lists a weft branch that exists on origin alone** | [`cleanup-remote-weft-only`](design-cleanup-remote-weft-only.md) |  | 0m<br>0m | fabric |
+| B4 |  | **fabric cleanup keeps a squash-merged task branch as not landed once the default branch has moved on** | [`cleanup-squash-merged-landed`](design-cleanup-squash-merged-landed.md) |  | 0m<br>0m | fabric |
 
 ## Enhancements (1)
 
