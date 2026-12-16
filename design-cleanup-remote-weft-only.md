@@ -2,8 +2,6 @@
 
 `cleanup-remote-weft-only` · Task · bug, fabric
 
-Depends on: [`review-branch-ow-followup-9b92b1`](design-review-branch-ow-followup-9b92b1.md)
-
 Two faults in `lym fabric cleanup --remote`, both in `internal/fabricengine`.
 The code readings are at 8b174ba86.
 

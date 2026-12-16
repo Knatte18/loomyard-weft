@@ -2,7 +2,7 @@
 
 `ls-remote-hang-holds-refs-lock` · Task · bug, fabric, batten, git
 
-Depends on: [`review-branch-ow-followup-9b92b1`](design-review-branch-ow-followup-9b92b1.md), [`restart-cut-run-not-resumed`](design-restart-cut-run-not-resumed.md), [`cleanup-remote-weft-only`](design-cleanup-remote-weft-only.md)
+Depends on: [`restart-cut-run-not-resumed`](design-restart-cut-run-not-resumed.md), [`cleanup-remote-weft-only`](design-cleanup-remote-weft-only.md)
 
 After a network drop on 2026-12-16 every run step, every pusher, sync, the dobby's Bolt pull and `lym beam start` stood for up to an hour.
 
