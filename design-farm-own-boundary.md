@@ -1,6 +1,6 @@
 # Give the farm its own module, and join a peer by starting it
 
-`farm-own-boundary` · Task · feature, farm · draft
+`farm-own-boundary` · Task · feature, farm
 
 Depends on: [`peer-placement-keep-off`](design-peer-placement-keep-off.md), [`peer-watch-release-docs`](design-peer-watch-release-docs.md)
 
