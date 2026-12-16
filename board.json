@@ -213,30 +213,6 @@
       "triage_skip": "waits for the operator at home with Neve and Septim on one LAN (operator, 2026-12-16)"
     },
     {
-      "id": 2896,
-      "handle": "T2",
-      "slug": "tented-orch-restart-refused",
-      "title": "Restart a tenting hub's orch",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "orch",
-        "shuttle"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "With `shuttle.tenting` on, `lym beam start` in the prime after `lym beam stop --all` brings the dobby up but refuses the orch: a prime start under tenter is refused because the orch's git dir is the code store's common dir, and lym starts the orch under tenter while the switch is on. A hub with tenting on loses its orch at every restart.\n\nIdea: start the orch unconfined, as the closed-area design runs it, or grant the prime's common git dir so a tented prime start passes; pin it with a test that restarts a tenting hub.\n\nFound in the lyt trial, docs/research/area-trial-lyt-steps-4-7.md.",
-      "status": "done",
-      "created": "2026-12-16T11:59:20Z",
-      "revised": "2026-12-16T12:00:22Z",
-      "released": "2026-12-16T12:00:31Z",
-      "profile": "light",
-      "project": "closed-area"
-    },
-    {
       "id": 2897,
       "handle": "T3",
       "slug": "restart-cut-run-not-resumed",
@@ -272,9 +248,7 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "tented-orch-restart-refused"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "Every shell command of a tented session prints `/home/knatte/.bashrc: Permission denied`.\n\nIdea: grant a read of the shell rc files in the shipped agent policy, or start the tented shell without them.\n\nFound in the lyt trial, docs/research/area-trial-lyt-steps-4-7.md.",
@@ -364,27 +338,6 @@
       "profile": "light"
     },
     {
-      "id": 2907,
-      "handle": "T5",
-      "slug": "creelcli-tests-broad",
-      "title": "Cut creelcli tests to few broad flows within budget",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "creel"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "Restructure internal/creelcli tests into fewer, broader tests, the tented smoke rigs as one flow on one hub, within the 60 s budget",
-      "body": "## Problem\n\n`internal/creelcli` runs far over its 60 s package budget in tier2: 152 s, and 104–110 s in the gate's re-run alone.\nAlmost all of it is the tented smoke rigs, each starting a real broker, tenter approval and daemon on a hub of its own:\n`TestSmokeTentedCallerReachesReedOnlyThroughTheBroker` (about 42 s), `TestSmokeTentedMergeTaskRunsItsStepsOnTheHost` (about 36 s)\nand the git shim rig (about 28 s).\n\n## Change\n\nRestructure the package's tests the way loomcli, gatecli and reedcli were cut:\nfewer, larger and broader tests under PATTERN-test-speed's test economy.\n\n- Run the tented smoke flows as one broad flow over one hub, one tenter approval and one daemon,\n  each check a step of that flow rather than a rig of its own.\n- Fold the other test files' narrow tests into a few broad tests per family.\n- Cut fixed waits, such as keep-warm cap waits, to the test seams the code already has, or give them one.\n- Drop logged measurements that assert nothing.\n\n## Acceptance\n\n`internal/creelcli` runs within the default 60 s package budget in tier2 on its own,\nwith no `package_budget_exempt` entry, and keeps coverage of every path the smoke rigs reach today:\na tented caller reaching reed only through the broker, tented merge steps on the host, and tented git through the shim.\n",
-      "status": "done",
-      "created": "2026-12-16T13:48:28Z",
-      "revised": "2026-12-16T13:48:28Z",
-      "released": "2026-12-15T15:35:59Z",
-      "profile": "solid"
-    },
-    {
       "id": 2909,
       "handle": "T17",
       "slug": "weaver-spent-ladder-stop-reason",
@@ -439,9 +392,7 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "tented-orch-restart-refused"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "Making a self-driven beam from an orch session takes create, adopt and beam start, and no verb says the orch stays down",
       "body": "## What was seen\n\nFrom an orch session on osl46, a project with its own beam and orch took three steps:\n\n1. `lym beam create \u003cbeam\u003e --anchor \u003cdir\u003e` made a root-driven beam, the only kind create makes.\n2. `lym adopt \u003cbeam\u003e` made it self-driven but started only the dobby,\n   since an orch session passes `--no-orch` by default (`beam_steps: {dobby: started}`).\n3. `lym beam start \u003cbeam\u003e` started the orch.\n\nNo verb said the orch was left down; the operator found it by seeing no orch for the project.\n\n## What to build\n\n`lym adopt` and `lym beam create` name the next step, `lym beam start \u003cbeam\u003e`,\nwhenever they leave the beam without its orch.\n\nA one-step self-driven choice on `lym beam create` is outside this task.\n",
