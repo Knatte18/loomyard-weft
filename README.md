@@ -56,7 +56,7 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T2 | **Restart a tenting hub's orch** | [`tented-orch-restart-refused`](design-tented-orch-restart-refused.md) | darn · light | Code-Burler-Fix | neve | `A [1]` | 4h<br>4h | orch, shuttle |
-| T3 | **Take up a run the hub restart cut** | [`restart-cut-run-not-resumed`](design-restart-cut-run-not-resumed.md) | darn · light | Code-Burler-Fix | neve | `B [2]` | 4h<br>3h | dobby, batten |
+| T3 | **Take up a run the hub restart cut** | [`restart-cut-run-not-resumed`](design-restart-cut-run-not-resumed.md) | darn · light | Code-Burler-Fix | neve | `A [1]` | 4h<br>3h | dobby, batten |
 | T12 | **A tented gate call on a tier subdir ran no test** | [`tented-gate-subdir-no-test`](design-tented-gate-subdir-no-test.md) | darn · light | Code-Burler-Fix | neve | `B [2]` | 4h<br>4h | gate |
 
 ### Layer A (1)
@@ -82,15 +82,15 @@ Owner `neve`
 | T4 | **Make the code rubric hold comments to scribe** | [`code-rubric-comments-scribe`](design-code-rubric-comments-scribe.md) | darn · light | Describe | neve | `A [1]` | 3h<br>2h | stencil, burler |
 | T5 | **Cut creelcli tests to few broad flows within budget**<br>• Restructure internal/creelcli tests into fewer, broader tests, the tented smoke rigs as one flow on one hub, within the 60 s budget | [`creelcli-tests-broad`](design-creelcli-tests-broad.md) | darn · solid | Code-Burler-Fix | neve | `A [1]` | 2h<br>2h | creel |
 | T7 | **PATTERN.md must lie at the anchor, not in the repository root** | [`pattern-at-anchor`](design-pattern-at-anchor.md) | darn · solid | landing · Finalize | neve | `A [1]` | 2h<br>2h | webster, burler, loom |
-| T11 | **Keep a config write off the records push lock** | [`config-write-push-lock-wait`](design-config-write-push-lock-wait.md) | darn · light | Code-Bouncer | neve | `A [1]` | 4h<br>4h | config |
-| T14 | **Make fabric cleanup --remote list origin-only weft branches and count squash-merged branches as landed** | [`cleanup-remote-weft-only`](design-cleanup-remote-weft-only.md) | darn · solid | Code-Burler-Review | neve | `A [1]` | 2h<br>2h | fabric |
+| T11 | **Keep a config write off the records push lock** | [`config-write-push-lock-wait`](design-config-write-push-lock-wait.md) | darn · light | Drift-Recheck | neve | `A [1]` | 4h<br>4h | config |
+| T14 | **Make fabric cleanup --remote list origin-only weft branches and count squash-merged branches as landed** | [`cleanup-remote-weft-only`](design-cleanup-remote-weft-only.md) | darn · solid | Code-Burler-Review | neve | `A [1]` | 3h<br>2h | fabric |
 
 ### Ready (2)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T1 | **Fake farm end reads have no deadline; a hung row costs the 20 minute test timeout** | [`fake-farm-end-read-deadline`](design-fake-farm-end-read-deadline.md) | darn · light |  | 1 |  | 22h<br>22h | farm, testkit, gate |
-| T17 | **Weave verify halt says a verify fixer takes the failure after the fixer ladder is spent** | [`weaver-spent-ladder-stop-reason`](design-weaver-spent-ladder-stop-reason.md) | darn · light |  | 2 |  | 1h<br>1h | weaver |
+| T17 | **Weave verify halt says a verify fixer takes the failure after the fixer ladder is spent** | [`weaver-spent-ladder-stop-reason`](design-weaver-spent-ladder-stop-reason.md) | darn · light |  | 2 |  | 2h<br>1h | weaver |
 
 ### Layer A (3)
 
