@@ -1,6 +1,6 @@
 # Step loops of separate runs terminated by SIGTERM at the same instant, sender unrecorded
 
-`step-loops-sigterm-unrecorded` · Task · bug, shed · draft
+`step-loops-sigterm-unrecorded` · Task · bug, shed
 
 Depends on: [`step-loop-idle-stalled-unbounded`](design-step-loop-idle-stalled-unbounded.md)
 
