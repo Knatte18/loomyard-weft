@@ -2,6 +2,8 @@
 
 `skills-only-load-sources` · Note · enhancement, heddle, docs
 
+Depends on: [`entry-type-rule-set`](design-entry-type-rule-set.md)
+
 ## Seen
 
 The operator finds the board-policy skill far too long, and dislikes a skill being the source of anything (2026-12-16).
