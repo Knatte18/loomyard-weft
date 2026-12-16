@@ -1,0 +1,2068 @@
+diff --git a/cmd/lym/filelength_test.go b/cmd/lym/filelength_test.go
+index 541f1e92b..11ec3dccc 100644
+--- a/cmd/lym/filelength_test.go
++++ b/cmd/lym/filelength_test.go
+@@ -34,8 +34,7 @@ var fileLengthRatchet = map[string]int{
+ 	"internal/boardengine/store.go":           1148,
+ 	"internal/creelengine/verbs.go":           1397,
+ 	"internal/driftengine/verify.go":          1319,
+-	"internal/fabriccli/fabric.go":            1030,
+-	"internal/fabricengine/destroy.go":        2837,
++	"internal/fabricengine/destroy.go":        2822,
+ 	"internal/fabricengine/pushclassified.go": 1041,
+ 	"internal/gateslot/runlog.go":             1038,
+ 	"internal/landingshed/finalize.go":        1615,
+diff --git a/internal/battencli/lifecycle_integration_test.go b/internal/battencli/lifecycle_integration_test.go
+index 3f8ba39e6..880a2285f 100644
+--- a/internal/battencli/lifecycle_integration_test.go
++++ b/internal/battencli/lifecycle_integration_test.go
+@@ -705,7 +705,6 @@ func fourRowRunForRecipe(t *testing.T, h *hubforge.Hub, recipe string) {
+ 	// Teardown's own top.Remove call passes remote: true.
+ 	// A batten-driven teardown is the task's final removal, and nothing will ever re-adopt its records branch.
+ 	// The remote copy must therefore not linger.
+-	// "lym fabric cleanup" enumerates local branches only, so it can never reach a remote copy.
+ 	recordsBranch := fabriclayout.RecordsBranchName(slug)
+ 	if err := exec.Command("git", "-C", h.RecordsBare, "rev-parse", "--verify", "refs/heads/"+recordsBranch).Run(); err == nil {
+ 		t.Errorf("records branch %q still present on the remote after teardown; want it deleted alongside the local copy", recordsBranch)
+diff --git a/internal/boardengine/replay.go b/internal/boardengine/replay.go
+index 7479d9ddc..3979836d1 100644
+--- a/internal/boardengine/replay.go
++++ b/internal/boardengine/replay.go
+@@ -296,7 +296,8 @@ func parseReplayBoard(data []byte) (map[string]Task, []Task, error) {
+ 	return bySlug, tasks, nil
+ }
+ 
+-// Runs decodes data, a `board.json`, into each entry's slug, whether it is done and its created stamp, in file order.
++// Runs decodes data, a `board.json`, into one run per entry, in file order.
++// Each holds the entry's slug, whether it is done, whether its status is a run status and its created stamp.
+ // Empty data holds no entry.
+ func (FabricReplay) Runs(data []byte) ([]fabriclayout.LedgerRun, error) {
+ 	_, tasks, err := parseReplayBoard(data)
+@@ -305,7 +306,7 @@ func (FabricReplay) Runs(data []byte) ([]fabriclayout.LedgerRun, error) {
+ 	}
+ 	runs := make([]fabriclayout.LedgerRun, len(tasks))
+ 	for i, task := range tasks {
+-		runs[i] = fabriclayout.LedgerRun{Slug: task.Slug, Ended: isDone(task), Created: task.Created}
++		runs[i] = fabriclayout.LedgerRun{Slug: task.Slug, Ended: isDone(task), Running: IsRunStatus(task.Status), Created: task.Created}
+ 	}
+ 	return runs, nil
+ }
+diff --git a/internal/boardengine/replay_test.go b/internal/boardengine/replay_test.go
+index e185e6755..4fe4690e5 100644
+--- a/internal/boardengine/replay_test.go
++++ b/internal/boardengine/replay_test.go
+@@ -1321,18 +1321,18 @@ func TestFabricReplay(t *testing.T) {
+ 		})
+ 	}
+ 
+-	t.Run("RunsReturnsEachEntrysSlugEndedAndCreatedStamp", func(t *testing.T) {
++	t.Run("RunsReturnsEachEntrysSlugStateAndCreatedStamp", func(t *testing.T) {
+ 		t.Parallel()
+ 		created := time.Date(2026, 10, 12, 9, 30, 0, 0, time.UTC)
+ 		held := replayEntry("a", withStatus("done"))
+ 		held.Created = created
+-		data := boardJSON(t, []Task{held, replayEntry("b")})
++		data := boardJSON(t, []Task{held, replayEntry("b"), replayEntry("c", withStatus("halted · Webster"))})
+ 
+ 		got, err := FabricReplay{}.Runs(data)
+ 		if err != nil {
+ 			t.Fatalf("Runs() error = %v; want nil", err)
+ 		}
+-		want := []fabriclayout.LedgerRun{{Slug: "a", Ended: true, Created: created}, {Slug: "b"}}
++		want := []fabriclayout.LedgerRun{{Slug: "a", Ended: true, Created: created}, {Slug: "b"}, {Slug: "c", Running: true}}
+ 		if !reflect.DeepEqual(got, want) {
+ 			t.Errorf("Runs() = %+v; want %+v", got, want)
+ 		}
+diff --git a/internal/fabriccli/cleanup.go b/internal/fabriccli/cleanup.go
+new file mode 100644
+index 000000000..20aeb876e
+--- /dev/null
++++ b/internal/fabriccli/cleanup.go
+@@ -0,0 +1,158 @@
++// cleanup.go implements the body of `lym fabric cleanup`:
++// the sweep of orphaned weft branches, the sweep of task branches on the warp origin `--remote` adds, and their envelope.
++
++package fabriccli
++
++import (
++	"context"
++	"fmt"
++	"io"
++	"strings"
++
++	"github.com/Knatte18/loomyard/internal/fabricengine"
++	"github.com/Knatte18/loomyard/internal/fabriclayout"
++	"github.com/Knatte18/loomyard/internal/gitrepo"
++	"github.com/Knatte18/loomyard/internal/lymcwd"
++	"github.com/Knatte18/loomyard/internal/output"
++	"github.com/Knatte18/loomyard/internal/pairteardown"
++)
++
++// runCleanupWithFlags executes the cleanup logic with the resolved apply, force, and remote flags.
++func runCleanupWithFlags(ctx context.Context, out io.Writer, apply, force, remote bool) int {
++	// Nothing has been mutated yet at cwd/location resolution: a bare output.Err carries no record.
++	_, l, err := resolveWarpLocation(ctx)
++	if err != nil {
++		return output.Err(out, err.Error())
++	}
++
++	cfg, err := fabricengine.LoadConfig(fabricengine.ConfigDirs(l))
++	if err != nil {
++		return output.Err(out, err.Error())
++	}
++
++	top := fabricengine.NewTopology(cfg)
++	seams := pairteardown.HubSeamOptions(l)
++	top.SetRunOwnerReader(pairteardown.OwnerReader(seams.Machine, func(_, slug string) (string, error) { return seams.ParentOf(slug) }))
++
++	r, err := top.Cleanup(l, apply, force, remote)
++	if err != nil {
++		return errWithRecord(out, r.Mutated(), err)
++	}
++
++	// fields, not CleanupResult, is what marshals: the map names remote_skipped_reason,
++	// so it reaches the envelope whatever the struct's omitempty tag says.
++	fields := map[string]any{
++		"entries":               r.Entries,
++		"remote_skipped_reason": r.RemoteSkippedReason,
++	}
++
++	// The origin task-branch sweep runs after the weft sweep and folds its record into the one envelope record.
++	// The open-PR set is fetched here, since fabricengine imports no GitHub client.
++	rec := r.Mutations
++	var warpFailedBranches []string
++	var warpAttempted int
++	if remote {
++		fields["origin_only_skipped_reason"] = r.OriginOnlySkippedReason
++		warp, warpErr := sweepRemoteTaskBranches(ctx, top, l, apply)
++		rec = fabriclayout.MutationsOf(append(rec.Entries(), warp.Mutations.Entries()...))
++		if warpErr != nil {
++			return errWithRecordFields(out, rec, warpErr, fields)
++		}
++		fields["warp_entries"] = warp.Entries
++		fields["warp_skipped_reason"] = warp.SkippedReason
++		// The listing only reports, so its failure is named in the envelope and never fails a verb whose deletions have run.
++		plainTags, plainErr := fabricengine.PlainArchiveTagsOnOrigin(l)
++		if plainErr != nil {
++			fields["plain_archive_tags_error"] = plainErr.Error()
++		} else {
++			fields["plain_archive_tags"] = plainTags
++		}
++		for _, entry := range warp.Entries {
++			if entry.Error != "" {
++				warpFailedBranches = append(warpFailedBranches, entry.Branch)
++			}
++			if entry.Error != "" || entry.Deleted {
++				warpAttempted++
++			}
++		}
++	}
++
++	// Error is always a genuine failure here, never a designed refusal:
++	// cleanup sets no Error on a protected or unmanaged entry.
++	// A prune Error, by contrast, can explain a designed refusal.
++	var localFailedBranches, remoteFailedBranches []string
++	var attemptedLocal, attempted int
++	for _, entry := range r.Entries {
++		if entry.Error != "" {
++			localFailedBranches = append(localFailedBranches, entry.Branch)
++		}
++		if entry.Error != "" || entry.Deleted {
++			attemptedLocal++
++		}
++		if entry.RemoteError != "" {
++			remoteFailedBranches = append(remoteFailedBranches, entry.Branch)
++		}
++		// A branch only origin holds has no local delete, so its failed remote delete is counted by the failure.
++		if entry.Deleted || entry.RemoteDeleted || entry.RemoteError != "" {
++			attempted++
++		}
++	}
++
++	var synthesised error
++	switch {
++	case len(localFailedBranches) > 0 && len(remoteFailedBranches) > 0:
++		localErr := fmt.Errorf(
++			"branch deletion failed for %d of %d orphan branches (%s); each branch's reason is in entries[].error",
++			len(localFailedBranches), attemptedLocal, strings.Join(localFailedBranches, ", "))
++		remoteErr := fmt.Errorf(
++			"remote branch deletion failed for %d of %d orphan branches (%s); each branch's reason is in entries[].remote_error",
++			len(remoteFailedBranches), attempted, strings.Join(remoteFailedBranches, ", "))
++		synthesised = fmt.Errorf("%v; additionally, %v", localErr, remoteErr)
++	case len(localFailedBranches) > 0:
++		synthesised = fmt.Errorf(
++			"branch deletion failed for %d of %d orphan branches (%s); each branch's reason is in entries[].error",
++			len(localFailedBranches), attemptedLocal, strings.Join(localFailedBranches, ", "))
++	case len(remoteFailedBranches) > 0:
++		synthesised = fmt.Errorf(
++			"remote branch deletion failed for %d of %d orphan branches (%s); each branch's reason is in entries[].remote_error",
++			len(remoteFailedBranches), attempted, strings.Join(remoteFailedBranches, ", "))
++	}
++
++	if len(warpFailedBranches) > 0 {
++		warpErr := fmt.Errorf(
++			"task branch deletion on origin failed for %d of %d task branches (%s); each branch's reason is in warp_entries[].error",
++			len(warpFailedBranches), warpAttempted, strings.Join(warpFailedBranches, ", "))
++		if synthesised != nil {
++			synthesised = fmt.Errorf("%v; additionally, %v", synthesised, warpErr)
++		} else {
++			synthesised = warpErr
++		}
++	}
++
++	if synthesised != nil {
++		return errWithRecordFields(out, rec, synthesised, fields)
++	}
++	return okWithRecord(out, rec, fields)
++}
++
++// sweepRemoteTaskBranches runs the origin task-branch sweep with the open pull request set fetched from GitHub.
++// The sweep also asks GitHub for the merged pull request of a branch that otherwise reads as not landed.
++// When the set cannot be established, it skips the sweep and names the cause in SkippedReason.
++// Such a skip fails toward keeping every task branch, and the returned entries are an empty array, never nil.
++func sweepRemoteTaskBranches(ctx context.Context, top *fabricengine.Topology, l *lymcwd.Location, apply bool) (fabriclayout.RemoteWarpCleanupResult, error) {
++	skipped := func(reason string) fabriclayout.RemoteWarpCleanupResult {
++		return fabriclayout.RemoteWarpCleanupResult{Entries: []fabriclayout.RemoteWarpBranchEntry{}, SkippedReason: reason}
++	}
++
++	remoteURL, err := gitrepo.New(l.WorktreePath()).RemoteURL("origin")
++	if err != nil {
++		return skipped(fmt.Sprintf("task branches on origin were kept: the warp repo has no origin remote: %v", err)), nil
++	}
++	heads, err := listOpenPRHeads(ctx, remoteURL)
++	if err != nil {
++		return skipped(fmt.Sprintf("task branches on origin were kept: the open pull requests could not be listed: %v", err)), nil
++	}
++	return top.CleanupRemoteWarp(l, apply, heads, func(branch, tip string) (int, error) {
++		return findMergedPR(ctx, remoteURL, branch, tip)
++	})
++}
+diff --git a/internal/fabriccli/cleanupremove_integration_test.go b/internal/fabriccli/cleanupremove_integration_test.go
+index be6af1d17..36d847dd4 100644
+--- a/internal/fabriccli/cleanupremove_integration_test.go
++++ b/internal/fabriccli/cleanupremove_integration_test.go
+@@ -2,7 +2,7 @@
+ // It covers the envelope and exit-code contract of `--remote`.
+ // It also covers the origin task-branch sweep, and `remove` through the pairteardown composite.
+ // Exit codes are observable only through the CLI seam, so these checks cannot live in fabricengine-level tests.
+-// The open-PR lookup is substituted through SetOpenPRHeadsForTest, so no network is involved.
++// SetOpenPRHeadsForTest and SetMergedPRForTest substitute the pull request lookups, so no network is involved.
+ // An archive/<slug>/* tag on the weft origin makes a task branch fabric-managed, and the weft orphan sweep keeps it.
+ // Package fabriccli_test, sharing the single TestMain in testmain_test.go.
+ 
+@@ -16,11 +16,13 @@ import (
+ 	"strings"
+ 	"testing"
+ 
++	"github.com/Knatte18/loomyard/internal/boardengine"
+ 	"github.com/Knatte18/loomyard/internal/fabriccli"
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
+ 	"github.com/Knatte18/loomyard/internal/gitkit"
+ 	"github.com/Knatte18/loomyard/internal/hubforge"
++	"github.com/Knatte18/loomyard/internal/testkit/boardkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/envelope"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+@@ -68,31 +70,42 @@ func landedManagedBranch(t *testing.T, h *hubforge.Hub, branch string) {
+ 	gitkit.MustRun(t, weftRoot, "git", "push", "origin", "refs/tags/"+tag)
+ }
+ 
+-// warpEntryOf returns the warp_entries element of env naming branch.
+-func warpEntryOf(t *testing.T, env envelope.Envelope, raw, branch string) map[string]any {
++// branchEntry returns the element of env's array key that names branch, nil when none does.
++func branchEntry(t *testing.T, env envelope.Envelope, raw, key, branch string) map[string]any {
+ 	t.Helper()
+ 
+-	entries, ok := env.Raw["warp_entries"].([]any)
++	entries, ok := env.Raw[key].([]any)
+ 	if !ok {
+-		t.Fatalf("envelope has no \"warp_entries\" array\noutput: %s", raw)
++		t.Fatalf("envelope has no %q array\noutput: %s", key, raw)
+ 	}
+ 	for _, e := range entries {
+ 		if entry, isMap := e.(map[string]any); isMap && entry["branch"] == branch {
+ 			return entry
+ 		}
+ 	}
+-	t.Fatalf("no warp_entries element for %q\noutput: %s", branch, raw)
+ 	return nil
+ }
+ 
++// warpEntryOf returns the warp_entries element of env naming branch.
++func warpEntryOf(t *testing.T, env envelope.Envelope, raw, branch string) map[string]any {
++	t.Helper()
++
++	entry := branchEntry(t, env, raw, "warp_entries", branch)
++	if entry == nil {
++		t.Fatalf("no warp_entries element for %q\noutput: %s", branch, raw)
++	}
++	return entry
++}
++
+ // TestCommand_CleanupRemoveScenario runs the cleanup and prune checks over one hub.
+-// It stays serial (no t.Parallel) because the steps that stub the open-PR lookup swap a package-level variable.
+-// That variable is process-global state.
++// It stays serial (no t.Parallel) because the steps that stub a pull request lookup swap a package-level variable.
++// Such a variable is process-global state.
+ // Steps run serially in this order, each tolerating the branches earlier steps leave behind.
+ // The all-protected step runs first, because it needs a hub with no deletable branch.
+ // The steps that break or remove the weft origin run last, because every later push would fail.
+ func TestCommand_CleanupRemoveScenario(t *testing.T) {
+ 	tiergate.Require(t, 1)
++	boardkit.InstallReplay(t)
+ 	h := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
+ 	weftRoot, err := fabricengine.RecordsRepoRoot(h.Location)
+ 	if err != nil {
+@@ -226,13 +239,25 @@ func TestCommand_CleanupRemoveScenario(t *testing.T) {
+ 			}
+ 		}},
+ 		{"CleanupRemoteReportsOpenPRBranchAndApplyDeletesOnlyTheCandidate", func(t *testing.T) {
+-			// A reachable GitHub reports an open-PR branch as kept, and --apply deletes only the landed candidate.
++			// A reachable GitHub reports an open-PR branch as kept, and --apply deletes only the landed candidates.
++			// Both squash-merged and never-merged hold a commit the default branch lacks;
++			// only the first is the head of a merged pull request.
+ 			landedManagedBranch(t, h, "gone-landed")
+ 			landedManagedBranch(t, h, "has-pr")
++			landedManagedBranch(t, h, "squash-merged")
++			landedManagedBranch(t, h, "never-merged")
++			squashTip := gitkit.CommitOnBare(t, h.CodeBare, "squash-merged", "squash.txt", "squashed\n", "work a squash merge took")
++			gitkit.CommitOnBare(t, h.CodeBare, "never-merged", "never.txt", "never merged\n", "work no merge took")
+ 
+ 			fabriccli.SetOpenPRHeadsForTest(t, func(context.Context, string) (map[string]bool, error) {
+ 				return map[string]bool{"has-pr": true}, nil
+ 			})
++			fabriccli.SetMergedPRForTest(t, func(_ context.Context, _, branch, tip string) (int, error) {
++				if branch == "squash-merged" && tip == squashTip {
++					return 7, nil
++				}
++				return 0, nil
++			})
+ 
+ 			dryCode, dry := runFabric(t, h.PrimeWorktree(), "cleanup", "--remote")
+ 			if dryCode != 0 {
+@@ -242,11 +267,17 @@ func TestCommand_CleanupRemoveScenario(t *testing.T) {
+ 			if e := warpEntryOf(t, dryEnv, dry, "has-pr"); e["candidate"] != false || !strings.Contains(e["reason"].(string), "open pull request") {
+ 				t.Errorf("has-pr entry = %v; want a non-candidate with the open-PR reason", e)
+ 			}
+-			if e := warpEntryOf(t, dryEnv, dry, "gone-landed"); e["candidate"] != true || e["deleted"] != false {
+-				t.Errorf("gone-landed dry-run entry = %v; want a candidate, not deleted", e)
++			if e := warpEntryOf(t, dryEnv, dry, "never-merged"); e["candidate"] != false || !strings.Contains(e["reason"].(string), "not landed") {
++				t.Errorf("never-merged entry = %v; want a non-candidate whose work is not landed", e)
+ 			}
+-			if !gitkit.BranchExists(t, h.CodeBare, "gone-landed") {
+-				t.Fatalf("dry run deleted gone-landed from origin")
++			landed := []string{"gone-landed", "squash-merged"}
++			for _, branch := range landed {
++				if e := warpEntryOf(t, dryEnv, dry, branch); e["candidate"] != true || e["deleted"] != false {
++					t.Errorf("%s dry-run entry = %v; want a candidate, not deleted", branch, e)
++				}
++				if !gitkit.BranchExists(t, h.CodeBare, branch) {
++					t.Fatalf("dry run deleted %s from origin", branch)
++				}
+ 			}
+ 
+ 			appliedCode, applied := runFabric(t, h.PrimeWorktree(), "cleanup", "--apply", "--remote")
+@@ -254,15 +285,123 @@ func TestCommand_CleanupRemoveScenario(t *testing.T) {
+ 				t.Fatalf("Execute(cleanup --apply --remote) = %d; want 0\noutput: %s", appliedCode, applied)
+ 			}
+ 			appliedEnv := envelope.Decode(t, applied)
+-			if e := warpEntryOf(t, appliedEnv, applied, "gone-landed"); e["deleted"] != true {
+-				t.Errorf("gone-landed apply entry = %v; want deleted", e)
+-			}
+-			if gitkit.BranchExists(t, h.CodeBare, "gone-landed") {
+-				t.Errorf("gone-landed still on origin after --apply")
++			for _, branch := range landed {
++				if e := warpEntryOf(t, appliedEnv, applied, branch); e["deleted"] != true {
++					t.Errorf("%s apply entry = %v; want deleted", branch, e)
++				}
++				if gitkit.BranchExists(t, h.CodeBare, branch) {
++					t.Errorf("%s still on origin after --apply", branch)
++				}
+ 			}
+ 			if !gitkit.BranchExists(t, h.CodeBare, "has-pr") {
+ 				t.Errorf("has-pr was deleted from origin although a pull request is open")
+ 			}
++			if !gitkit.BranchExists(t, h.CodeBare, "never-merged") {
++				t.Errorf("never-merged was deleted from origin although its work is landed nowhere")
++			}
++		}},
++		{"CleanupRemoteSweepsAWeftBranchOnlyOriginHolds", func(t *testing.T) {
++			left := fabriclayout.RecordsBranchName("left-on-origin")
++			// unmarked-tag has a set-aside tag on a commit whose origin record lacks the review mark, which keeps nothing.
++			unmarked := fabriclayout.RecordsBranchName("unmarked-tag")
++			swept := []string{left, unmarked}
++			// review-kept has a set-aside tag on a commit whose origin record carries the review mark: its author owns it.
++			reviewKept := fabriclayout.RecordsBranchName("review-kept")
++			adopted := fabriclayout.RecordsBranchName("adopted")
++			// Another machine's run, an entry the local board lacks,
++			// and a name that ends in the slug of a run that stands or another machine owns.
++			// Such a name stays unlisted even when it is an entry of its own.
++			// The names meet that rule under a prefix this machine does not strip.
++			unlisted := []string{
++				fabriclayout.RecordsBranchName("elsewhere"),
++				fabriclayout.RecordsBranchName("unseen"),
++				fabriclayout.RecordsBranchName("bob-adopted"),
++				fabriclayout.RecordsBranchName("bob-elsewhere"),
++				fabriclayout.RecordsBranchName("done-adopted"),
++			}
++			branches := append(append([]string{adopted, reviewKept}, swept...), unlisted...)
++			for _, branch := range branches {
++				gitkit.MustRun(t, weftRoot, "git", "push", "origin", "HEAD:refs/heads/"+branch)
++			}
++			// The set-aside tags sit on local copies of commits that carry an origin record.
++			setAside := func(branch, slug, record string) {
++				sha := gitkit.CommitOnBare(t, h.RecordsBare, branch, fabriclayout.OriginRecordRel(), record, "seed an origin record")
++				gitkit.MustRun(t, weftRoot, "git", "fetch", "origin", "refs/heads/"+branch)
++				gitkit.MustRun(t, weftRoot, "git", "tag", "set-aside/"+slug+"/"+sha[:7], sha)
++			}
++			setAside(reviewKept, "review-kept", `{"parent_branch":"main","review":true}`)
++			setAside(unmarked, "unmarked-tag", `{"parent_branch":"main"}`)
++			tip := gitkit.Git(t, h.RecordsBare, "rev-parse", "refs/heads/"+left)
++
++			// Origin's board holds no board file yet, so the runs cannot be read and every branch is kept.
++			code, output := runFabric(t, h.PrimeWorktree(), "cleanup", "--apply", "--remote")
++			if code != 0 {
++				t.Fatalf("Execute(cleanup --apply --remote) with no board file = %d; want 0\noutput: %s", code, output)
++			}
++			env := envelope.Decode(t, output)
++			if reason, _ := env.Raw["origin_only_skipped_reason"].(string); reason == "" {
++				t.Errorf("origin_only_skipped_reason with no board file is empty; want the cause\noutput: %s", output)
++			}
++			for _, branch := range branches {
++				if entry := branchEntry(t, env, output, "entries", branch); entry != nil || !gitkit.BranchExists(t, h.RecordsBare, branch) {
++					t.Errorf("entry of %s with no board file = %v; want none and the branch kept", branch, entry)
++				}
++			}
++
++			// The local board lags origin's, so the skipped branch proves that origin's run statuses are read.
++			boardkit.WriteBoard(t, fabriclayout.BoltDir(h.Location.HubPath),
++				`{"slug":"elsewhere","title":"Elsewhere","kind":"project","beam":true}`,
++				`{"slug":"adopted","title":"Adopted","kind":"task"}`,
++				`{"slug":"done-adopted","title":"Done adopted","kind":"task"}`,
++			)
++			gitkit.CommitOnBare(t, h.RecordsBare, "main", boardengine.BoardFileRel(), boardkit.BoardFile(
++				`{"slug":"elsewhere","title":"Elsewhere","kind":"project","beam":true,"owner_machine":"another-machine"}`,
++				`{"slug":"adopted","title":"Adopted","kind":"task","status":"running · Webster"}`,
++				`{"slug":"unseen","title":"Unseen","kind":"task"}`,
++				`{"slug":"done-adopted","title":"Done adopted","kind":"task"}`,
++			), "seed the board")
++
++			for _, apply := range []bool{false, true} {
++				args := []string{"cleanup", "--remote"}
++				if apply {
++					args = append(args, "--apply")
++				}
++				code, output := runFabric(t, h.PrimeWorktree(), args...)
++				if code != 0 {
++					t.Fatalf("Execute(%v) = %d; want 0\noutput: %s", args, code, output)
++				}
++				env := envelope.Decode(t, output)
++				if reason := env.Raw["origin_only_skipped_reason"]; reason != "" {
++					t.Errorf("origin_only_skipped_reason of %v = %v; want it empty", args, reason)
++				}
++				for _, branch := range swept {
++					entry := branchEntry(t, env, output, "entries", branch)
++					remoteDeleted, _ := entry["remote_deleted"].(bool)
++					if entry["origin_only"] != true || entry["deleted"] != false || remoteDeleted != apply {
++						t.Errorf("entry of %s under %v = %v; want it origin_only, remote_deleted %t", branch, args, entry, apply)
++					}
++					if held := gitkit.BranchExists(t, h.RecordsBare, branch); held == apply {
++						t.Errorf("origin holds %s after %v = %t; want %t", branch, args, held, !apply)
++					}
++				}
++				standing := branchEntry(t, env, output, "entries", adopted)
++				if standing["origin_only"] != true || standing["skipped"] != true || standing["skipped_reason"] == nil || !gitkit.BranchExists(t, h.RecordsBare, adopted) {
++					t.Errorf("entry of %s under %v = %v; want it skipped with a reason and the branch kept", adopted, args, standing)
++				}
++				authored := branchEntry(t, env, output, "entries", reviewKept)
++				if authored["origin_only"] != true || authored["skipped"] != true || authored["skipped_reason"] == nil || !gitkit.BranchExists(t, h.RecordsBare, reviewKept) {
++					t.Errorf("entry of %s under %v = %v; want it skipped with a reason and the branch kept", reviewKept, args, authored)
++				}
++				for _, branch := range unlisted {
++					if entry := branchEntry(t, env, output, "entries", branch); entry != nil || !gitkit.BranchExists(t, h.RecordsBare, branch) {
++						t.Errorf("entry of %s under %v = %v; want none and the branch kept", branch, args, entry)
++					}
++				}
++			}
++			tag := "refs/tags/" + fabriclayout.ArchiveTagName("left-on-origin", tip)
++			if got := gitkit.Git(t, h.RecordsBare, "rev-parse", tag); got != tip {
++				t.Errorf("origin's %s = %s; want the deleted branch's tip %s", tag, got, tip)
++			}
+ 		}},
+ 		{"CleanupLocalFailureExitsNonZero", func(t *testing.T) {
+ 			// A cleanup run where one entry carries a local Error — the git branch -D itself failed — exits non-zero.
+diff --git a/internal/fabriccli/doc.go b/internal/fabriccli/doc.go
+index 44927fdbc..49f5b3e5d 100644
+--- a/internal/fabriccli/doc.go
++++ b/internal/fabriccli/doc.go
+@@ -101,13 +101,23 @@
+ // The primary weft branch is the weft pairing of the branch the Bolt checkout is on, and stays protected.
+ // When it cannot be determined, cleanup refuses to enumerate orphans rather than sweep on a guess.
+ //
+-// The weft sweep's dry run makes no network call.
++// The weft sweep's dry run makes no network call without `--remote`.
++// With `--remote` the sweep also lists each weft branch that only the weft origin holds, as `origin_only`.
++// It leaves out the branch of a run another machine owns, and one whose need it cannot tell:
++// a slug the local board lacks, or a name that ends in such a run's slug or a standing run's.
++// Any other branch whose run stands at its entry on origin's board is listed as skipped and kept.
++// So is one whose slug has a local set-aside tag on a commit carrying the review mark, since its author owns it.
++// `--apply` archives origin's tip and deletes the branch there, and keeps one that moved since the listing.
++// When origin or its board cannot be read, `origin_only_skipped_reason` names the cause and the exit code is unaffected.
+ // A weft repo with no origin reports `remote_skipped_reason` once and exits 0;
+ // a failed remote deletion exits non-zero with the reason in `entries[].remote_error`.
+ // `--apply` exits non-zero when a local branch deletion fails; a protected entry exits 0.
++// `--apply --remote` pushes a slug's local `archive/<slug>/*` tags before it deletes that slug's weft branch on origin.
++// It pushes the tags origin lacks, including one a takeover kept when it dropped the pair's local commits.
+ //
+ // The warp task-branch sweep `--remote` adds runs after the weft sweep.
+ // A branch is fabric-managed when the weft origin holds its weft branch or an `archive/<slug>/*` tag.
++// A branch whose tip is the head commit of a merged pull request counts as landed, whatever the default branch holds now.
+ // `--apply` deletes only candidates, leased to the tip observed;
+ // a failed deletion exits non-zero with its reason in `warp_entries[].error`.
+ // When GitHub cannot be reached, every task branch is kept and `warp_skipped_reason` names the cause.
+diff --git a/internal/fabriccli/export_test.go b/internal/fabriccli/export_test.go
+index 225679e89..8494bcf22 100644
+--- a/internal/fabriccli/export_test.go
++++ b/internal/fabriccli/export_test.go
+@@ -1,5 +1,5 @@
+ // export_test.go exposes test seams and helpers to this package's external tests.
+-// They cover the add verb's pair-push seam, the open-PR lookup seam and the required-seam adapters.
++// They cover the add verb's pair-push seam, the two pull request lookup seams and the required-seam adapters.
+ // They also cover the hub pull runner, the parent lock take and the hibernate request reader.
+ 
+ package fabriccli
+@@ -40,6 +40,14 @@ func SetOpenPRHeadsForTest(t *testing.T, lookup func(ctx context.Context, remote
+ 	t.Cleanup(func() { listOpenPRHeads = prev })
+ }
+ 
++// SetMergedPRForTest replaces the merged-PR lookup with lookup for the test's lifetime.
++func SetMergedPRForTest(t *testing.T, lookup func(ctx context.Context, remoteURL, branch, tip string) (int, error)) {
++	t.Helper()
++	prev := findMergedPR
++	findMergedPR = lookup
++	t.Cleanup(func() { findMergedPR = prev })
++}
++
+ // SetPairPushForTest makes "lym fabric add" push a new pair through push instead of a detached child.
+ // The override holds for the whole test binary.
+ // It returns the previous seam so a test can restore it.
+diff --git a/internal/fabriccli/fabric.go b/internal/fabriccli/fabric.go
+index 69825a6f0..bb429b017 100644
+--- a/internal/fabriccli/fabric.go
++++ b/internal/fabriccli/fabric.go
+@@ -23,7 +23,6 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
+ 	"github.com/Knatte18/loomyard/internal/gitexec"
+-	"github.com/Knatte18/loomyard/internal/gitrepo"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/output"
+ 	"github.com/Knatte18/loomyard/internal/pairteardown"
+@@ -377,11 +376,16 @@ fabric suffix is reported and never deleted.
+ remote, irreversibly and visibly to every other clone, and sweeps leftover
+ task branches on the warp origin: a fabric-managed branch that is not the
+ default branch, not checked out in the hub, has no open pull request and
+-carries no work the default branch lacks. Without --apply, --remote reports
+-what it would delete. --force answers no cleanup gate. Before it deletes a
+-weft branch on the remote, --apply --remote pushes each local
+-archive/<slug>/* tag of that branch's slug that origin lacks, including a tag
+-a takeover kept when it dropped the pair's local commits.
++carries no work the default branch lacks. A branch whose tip is the head commit
++of a merged pull request counts as landed. Without --apply, --remote reports
++what it would delete. --force answers no cleanup gate.
++
++--remote also lists each weft branch that only the weft remote holds, marked
++"origin_only": true, and --apply archives its tip and deletes it there. A branch
++of another machine's run, or one the local board cannot judge, is not listed;
++any other whose run stands at its board entry, or that a review pair stood over, is listed as skipped.
++"remote_pending": true means a detached process finishes the delete. When the
++remote or its board cannot be read, origin_only_skipped_reason says why.
+ 
+ On a one-repository hub, --remote also lists in plain_archive_tags each
+ archive tag an earlier binary left under origin's plain refs/tags/, with the
+@@ -402,7 +406,7 @@ Example:
+ 	}
+ 	cleanupCmd.Flags().Bool("apply", false, "delete orphaned weft branches (default is dry-run/report)")
+ 	cleanupCmd.Flags().Bool("force", false, "reserved; answers no cleanup gate today")
+-	cleanupCmd.Flags().Bool("remote", false, "irreversibly delete each deleted branch's copy on the weft remote too, visible to every other clone; requires --apply")
++	cleanupCmd.Flags().Bool("remote", false, "also sweep the remotes: list leftover branches there, and with --apply irreversibly delete them and each deleted branch's copy, visible to every other clone")
+ 	cmd.AddCommand(cleanupCmd)
+ 
+ 	var unwireCmd *cobra.Command
+@@ -779,139 +783,6 @@ func runPruneWithFlags(ctx context.Context, out io.Writer, apply, force bool) in
+ 	})
+ }
+ 
+-// runCleanupWithFlags executes the cleanup logic with the resolved apply, force, and remote flags.
+-func runCleanupWithFlags(ctx context.Context, out io.Writer, apply, force, remote bool) int {
+-	// Nothing has been mutated yet at cwd/location resolution: a bare output.Err carries no record.
+-	_, l, err := resolveWarpLocation(ctx)
+-	if err != nil {
+-		return output.Err(out, err.Error())
+-	}
+-
+-	cfg, err := fabricengine.LoadConfig(fabricengine.ConfigDirs(l))
+-	if err != nil {
+-		return output.Err(out, err.Error())
+-	}
+-
+-	top := fabricengine.NewTopology(cfg)
+-
+-	r, err := top.Cleanup(l, apply, force, remote)
+-	if err != nil {
+-		return errWithRecord(out, r.Mutated(), err)
+-	}
+-
+-	// fields, not CleanupResult, is what marshals: the map names remote_skipped_reason,
+-	// so it reaches the envelope whatever the struct's omitempty tag says.
+-	fields := map[string]any{
+-		"entries":               r.Entries,
+-		"remote_skipped_reason": r.RemoteSkippedReason,
+-	}
+-
+-	// The origin task-branch sweep runs after the weft sweep and folds its record into the one envelope record.
+-	// The open-PR set is fetched here, since fabricengine imports no GitHub client.
+-	rec := r.Mutations
+-	var warpFailedBranches []string
+-	var warpAttempted int
+-	if remote {
+-		warp, warpErr := sweepRemoteTaskBranches(ctx, top, l, apply)
+-		rec = fabriclayout.MutationsOf(append(rec.Entries(), warp.Mutations.Entries()...))
+-		if warpErr != nil {
+-			return errWithRecordFields(out, rec, warpErr, fields)
+-		}
+-		fields["warp_entries"] = warp.Entries
+-		fields["warp_skipped_reason"] = warp.SkippedReason
+-		// The listing only reports, so its failure is named in the envelope and never fails a verb whose deletions have run.
+-		plainTags, plainErr := fabricengine.PlainArchiveTagsOnOrigin(l)
+-		if plainErr != nil {
+-			fields["plain_archive_tags_error"] = plainErr.Error()
+-		} else {
+-			fields["plain_archive_tags"] = plainTags
+-		}
+-		for _, entry := range warp.Entries {
+-			if entry.Error != "" {
+-				warpFailedBranches = append(warpFailedBranches, entry.Branch)
+-			}
+-			if entry.Error != "" || entry.Deleted {
+-				warpAttempted++
+-			}
+-		}
+-	}
+-
+-	// Error is always a genuine failure here, never a designed refusal:
+-	// cleanup sets no Error on a protected or unmanaged entry.
+-	// A prune Error, by contrast, can explain a designed refusal.
+-	var localFailedBranches, remoteFailedBranches []string
+-	var attemptedLocal, attempted int
+-	for _, entry := range r.Entries {
+-		if entry.Error != "" {
+-			localFailedBranches = append(localFailedBranches, entry.Branch)
+-		}
+-		if entry.Error != "" || entry.Deleted {
+-			attemptedLocal++
+-		}
+-		if entry.RemoteError != "" {
+-			remoteFailedBranches = append(remoteFailedBranches, entry.Branch)
+-		}
+-		if entry.Deleted {
+-			attempted++
+-		}
+-	}
+-
+-	var synthesised error
+-	switch {
+-	case len(localFailedBranches) > 0 && len(remoteFailedBranches) > 0:
+-		localErr := fmt.Errorf(
+-			"branch deletion failed for %d of %d orphan branches (%s); each branch's reason is in entries[].error",
+-			len(localFailedBranches), attemptedLocal, strings.Join(localFailedBranches, ", "))
+-		remoteErr := fmt.Errorf(
+-			"remote branch deletion failed for %d of %d orphan branches (%s); each branch's reason is in entries[].remote_error",
+-			len(remoteFailedBranches), attempted, strings.Join(remoteFailedBranches, ", "))
+-		synthesised = fmt.Errorf("%v; additionally, %v", localErr, remoteErr)
+-	case len(localFailedBranches) > 0:
+-		synthesised = fmt.Errorf(
+-			"branch deletion failed for %d of %d orphan branches (%s); each branch's reason is in entries[].error",
+-			len(localFailedBranches), attemptedLocal, strings.Join(localFailedBranches, ", "))
+-	case len(remoteFailedBranches) > 0:
+-		synthesised = fmt.Errorf(
+-			"remote branch deletion failed for %d of %d orphan branches (%s); each branch's reason is in entries[].remote_error",
+-			len(remoteFailedBranches), attempted, strings.Join(remoteFailedBranches, ", "))
+-	}
+-
+-	if len(warpFailedBranches) > 0 {
+-		warpErr := fmt.Errorf(
+-			"task branch deletion on origin failed for %d of %d task branches (%s); each branch's reason is in warp_entries[].error",
+-			len(warpFailedBranches), warpAttempted, strings.Join(warpFailedBranches, ", "))
+-		if synthesised != nil {
+-			synthesised = fmt.Errorf("%v; additionally, %v", synthesised, warpErr)
+-		} else {
+-			synthesised = warpErr
+-		}
+-	}
+-
+-	if synthesised != nil {
+-		return errWithRecordFields(out, rec, synthesised, fields)
+-	}
+-	return okWithRecord(out, rec, fields)
+-}
+-
+-// sweepRemoteTaskBranches runs the origin task-branch sweep with the open pull request set fetched from GitHub.
+-// When the set cannot be established, it skips the sweep and names the cause in SkippedReason.
+-// Such a skip fails toward keeping every task branch, and the returned entries are an empty array, never nil.
+-func sweepRemoteTaskBranches(ctx context.Context, top *fabricengine.Topology, l *lymcwd.Location, apply bool) (fabriclayout.RemoteWarpCleanupResult, error) {
+-	skipped := func(reason string) fabriclayout.RemoteWarpCleanupResult {
+-		return fabriclayout.RemoteWarpCleanupResult{Entries: []fabriclayout.RemoteWarpBranchEntry{}, SkippedReason: reason}
+-	}
+-
+-	remoteURL, err := gitrepo.New(l.WorktreePath()).RemoteURL("origin")
+-	if err != nil {
+-		return skipped(fmt.Sprintf("task branches on origin were kept: the warp repo has no origin remote: %v", err)), nil
+-	}
+-	heads, err := listOpenPRHeads(ctx, remoteURL)
+-	if err != nil {
+-		return skipped(fmt.Sprintf("task branches on origin were kept: the open pull requests could not be listed: %v", err)), nil
+-	}
+-	return top.CleanupRemoteWarp(l, apply, heads)
+-}
+-
+ // runRemoveWithFlag executes the remove logic with the resolved force and remote flags.
+ func runRemoveWithFlag(ctx context.Context, out io.Writer, args []string, force, remote bool) int {
+ 	// Nothing has been mutated yet at cwd/location resolution: a bare output.Err carries no record.
+diff --git a/internal/fabriccli/mergedpr.go b/internal/fabriccli/mergedpr.go
+new file mode 100644
+index 000000000..c032b2c52
+--- /dev/null
++++ b/internal/fabriccli/mergedpr.go
+@@ -0,0 +1,57 @@
++// mergedpr.go looks up the merged pull request a task branch's tip was the head of, for `lym fabric cleanup --remote`.
++// The lookup lives here, not in `fabricengine`, because the engine imports no GitHub client.
++
++package fabriccli
++
++import (
++	"context"
++	"fmt"
++	"strings"
++
++	"github.com/Knatte18/loomyard/internal/githubclient"
++	"github.com/google/go-github/v75/github"
++)
++
++// findMergedPR returns the number of the merged pull request from branch whose head commit is tip.
++// It looks on the repository behind remoteURL and returns 0 when there is none.
++// It is a package-level variable so tests can substitute the GitHub call.
++var findMergedPR = fetchMergedPR
++
++// fetchMergedPR asks the GitHub API for the newest closed pull requests from branch, one page of them.
++// A branch with more closed pull requests than a page holds reads as having no older one, which keeps the branch.
++func fetchMergedPR(ctx context.Context, remoteURL, branch, tip string) (int, error) {
++	owner, repo, err := githubclient.ParseOwnerRepo(remoteURL)
++	if err != nil {
++		return 0, err
++	}
++	client, err := githubclient.New()
++	if err != nil {
++		return 0, err
++	}
++
++	listCtx, cancel := context.WithTimeout(ctx, prListTimeout)
++	defer cancel()
++	prs, _, err := client.PullRequests.List(listCtx, owner, repo, &github.PullRequestListOptions{
++		State:       "closed",
++		Head:        owner + ":" + branch,
++		ListOptions: github.ListOptions{PerPage: prListPageSize},
++	})
++	if err != nil {
++		return 0, fmt.Errorf("list closed pull requests of %s/%s from %s: %w", owner, repo, branch, err)
++	}
++	return mergedPRAt(prs, owner, repo, tip), nil
++}
++
++// mergedPRAt returns the number of the first pull request in prs that was merged with tip as its head commit, 0 for none.
++// The head must live in owner/repo, since a fork's branch of the same name is another branch.
++func mergedPRAt(prs []*github.PullRequest, owner, repo, tip string) int {
++	for _, pr := range prs {
++		head := pr.GetHead()
++		// A listed pull request carries no merged flag, only the time of its merge.
++		merged := pr.MergedAt != nil
++		if merged && head.GetSHA() == tip && strings.EqualFold(head.GetRepo().GetFullName(), owner+"/"+repo) {
++			return pr.GetNumber()
++		}
++	}
++	return 0
++}
+diff --git a/internal/fabriccli/mergedpr_test.go b/internal/fabriccli/mergedpr_test.go
+new file mode 100644
+index 000000000..2ac049ccb
+--- /dev/null
++++ b/internal/fabriccli/mergedpr_test.go
+@@ -0,0 +1,44 @@
++// mergedpr_test.go covers which listed pull request proves that a branch's tip was merged.
++
++package fabriccli
++
++import (
++	"testing"
++	"time"
++
++	"github.com/google/go-github/v75/github"
++
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++func TestMergedPRAt(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	pr := func(number int, fullName, sha string, merged bool) *github.PullRequest {
++		listed := testPR(fullName, "task")
++		listed.Number, listed.Head.SHA = github.Ptr(number), github.Ptr(sha)
++		if merged {
++			listed.MergedAt = &github.Timestamp{Time: time.Date(2026, 12, 1, 0, 0, 0, 0, time.UTC)}
++		}
++		return listed
++	}
++	unmerged, fork, earlier := pr(1, "owner/repo", "tip", false), pr(2, "someone/repo", "tip", true), pr(3, "owner/repo", "older", true)
++	tests := []struct {
++		name string
++		prs  []*github.PullRequest
++		want int
++	}{
++		{"TakesTheMergedOneWithThatHead", []*github.PullRequest{unmerged, fork, earlier, pr(4, "Owner/Repo", "tip", true)}, 4},
++		{"ClosedUnmergedForkAndOlderHeadsProveNothing", []*github.PullRequest{unmerged, fork, earlier, {}}, 0},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++
++			if got := mergedPRAt(tt.prs, "owner", "repo", "tip"); got != tt.want {
++				t.Errorf("mergedPRAt() = %d; want %d", got, tt.want)
++			}
++		})
++	}
++}
+diff --git a/internal/fabriccli/openprheads.go b/internal/fabriccli/openprheads.go
+index ef21f0ec6..1175b6a74 100644
+--- a/internal/fabriccli/openprheads.go
++++ b/internal/fabriccli/openprheads.go
+@@ -14,11 +14,11 @@ import (
+ 	"github.com/google/go-github/v75/github"
+ )
+ 
+-// openPRListTimeout bounds the request for one page of the open-PR listing.
+-const openPRListTimeout = 30 * time.Second
++// prListTimeout bounds the request for one page of a pull request listing.
++const prListTimeout = 30 * time.Second
+ 
+-// openPRListPageSize is the page size of the open-PR listing, GitHub's maximum.
+-const openPRListPageSize = 100
++// prListPageSize is the page size of a pull request listing, GitHub's maximum.
++const prListPageSize = 100
+ 
+ // listOpenPRHeads returns the head branch of every open pull request on the repository behind remoteURL.
+ // Only a head that lives in that same repository is returned.
+@@ -43,10 +43,10 @@ func fetchOpenPRHeads(ctx context.Context, remoteURL string) (map[string]bool, e
+ 	var prs []*github.PullRequest
+ 	opts := &github.PullRequestListOptions{
+ 		State:       "open",
+-		ListOptions: github.ListOptions{PerPage: openPRListPageSize},
++		ListOptions: github.ListOptions{PerPage: prListPageSize},
+ 	}
+ 	for {
+-		pageCtx, cancel := context.WithTimeout(ctx, openPRListTimeout)
++		pageCtx, cancel := context.WithTimeout(ctx, prListTimeout)
+ 		page, resp, err := client.PullRequests.List(pageCtx, owner, repo, opts)
+ 		cancel()
+ 		if err != nil {
+diff --git a/internal/fabriccore/action.go b/internal/fabriccore/action.go
+index 0a6054388..985a222e5 100644
+--- a/internal/fabriccore/action.go
++++ b/internal/fabriccore/action.go
+@@ -20,7 +20,7 @@ const (
+ 	// It goes through the engine's gate: Store, Origin, Ref, SHA and Expect.
+ 	ActionRefMove ActionKind = "ref_move"
+ 	// ActionRefDelete deletes the branch Ref of Store, on origin when Origin is set, through the engine's gate:
+-	// Store, Origin, Ref, Expect (the lease on origin), Owner, Parent, Dirt, LandedOn and Tag.
++	// Store, Origin, Ref, Expect (the lease on origin), Owner, Parent, Dirt, LandedOn, MergedHead and Tag.
+ 	// It produces Reached, and on origin Deleted and LeaseLost; a refusal of the gate produces Refusal.
+ 	// With Tracking it deletes only the local tracking ref of the branch Ref in the checkout at Path:
+ 	// Store, Path, Ref and Tracking.
+@@ -188,6 +188,9 @@ type Action struct {
+ 	Parent string
+ 	// LandedOn is the ref a branch delete's check of unlanded work compares the branch against.
+ 	LandedOn string
++	// MergedHead is the head commit of a merged pull request from the branch, empty for none.
++	// The check of unlanded work on origin passes a tip equal to it.
++	MergedHead string
+ 	// Tag is the archive tag that a branch delete's check of work to lose finds covering the branch's tip.
+ 	Tag string
+ 	// Job is the remote job a teardown seam call runs or hands over.
+@@ -271,8 +274,8 @@ const (
+ 	DirtyNone Dirtiness = "none"
+ 	// DirtyCheckedOut refuses a branch that a worktree has checked out.
+ 	DirtyCheckedOut Dirtiness = "checked_out"
+-	// DirtyUnlandedRemoteTip refuses origin's tip, leased by Expect, when two things are true of it:
+-	// it holds work no other ref holds, and merging it into LandedOn would change something.
++	// DirtyUnlandedRemoteTip refuses origin's tip, leased by Expect, when three things are true of it:
++	// it holds work no other ref holds, it is not MergedHead, and merging it into LandedOn would change something.
+ 	DirtyUnlandedRemoteTip Dirtiness = "unlanded_remote_tip"
+ 	// DirtyUnlandedWork refuses a local branch that a worktree has checked out,
+ 	// or that holds commits no other ref holds unless merging it into LandedOn changes nothing.
+diff --git a/internal/fabriccore/cleanup.go b/internal/fabriccore/cleanup.go
+index 5cfbd3ae8..a2322514a 100644
+--- a/internal/fabriccore/cleanup.go
++++ b/internal/fabriccore/cleanup.go
+@@ -5,7 +5,9 @@ package fabriccore
+ 
+ import (
+ 	"fmt"
++	"maps"
+ 	"slices"
++	"strings"
+ 
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
+ )
+@@ -24,7 +26,9 @@ type CleanupFacts struct {
+ 	// Worktree is the code worktree the sweep runs from.
+ 	Worktree         string
+ 	LiveWarpBranches map[string]bool
+-	// Branches are the listed records branches, in listing order.
++	// OriginOnlyError is why the branches that only origin holds could not be read; Branches then holds none of them.
++	OriginOnlyError string
++	// Branches are the listed records branches, in listing order, the local ones first.
+ 	Branches      []CleanupBranchFacts
+ 	PrimaryBranch string
+ 	// BranchPrefix is the configured branch prefix the candidates' slugs were read under.
+@@ -38,6 +42,17 @@ type CleanupBranchFacts struct {
+ 	Name string
+ 	// WorktreePath is the worktree that has the branch checked out, empty for none.
+ 	WorktreePath string
++	// OriginTip is origin's tip of a branch that only origin holds, empty for a local branch.
++	OriginTip string
++	// RunStands reports that a branch only origin holds is left unlisted for a run:
++	// another machine owns it, or whether a run needs the branch cannot be told here.
++	RunStands bool
++	// RunHere reports that a run stands at the entry of a branch only origin holds, and no other machine owns it.
++	RunHere bool
++	// ReviewAuthor reports that only origin holds the branch.
++	// It also says that a local set-aside tag of its slug sits on a commit whose origin record carries the review mark.
++	// The branch is then its author's.
++	ReviewAuthor bool
+ 	Orphan       CleanupOrphanFacts
+ }
+ 
+@@ -48,7 +63,8 @@ type CleanupOrphanFacts struct {
+ 	// LockBusyReason is why a busy lock skips the orphan, and LockError any other failure to take the lock.
+ 	LockBusyReason string
+ 	LockError      string
+-	// LiveReadError is why the live branches could not be read again, and Live that the pair is now live.
++	// LiveReadError is why the live branches could not be read again.
++	// Live is that the pair is now live, or that a run now needs a branch only origin held.
+ 	LiveReadError string
+ 	Live          bool
+ 	// NoOrigin reports a records store with no origin, and OriginError why it has none.
+@@ -56,7 +72,7 @@ type CleanupOrphanFacts struct {
+ 	OriginError string
+ 	// Tip is the local branch's tip, empty when there is no local branch.
+ 	Tip string
+-	// ArchiveError is the failure to read the tip or the branch's origin record.
++	// ArchiveError is the failure to read the tip, the branch's origin record or, for a branch only origin holds, the runs.
+ 	ArchiveError string
+ 	// SetAsideTag is the local tag that keeps the tip of a review pair's records branch, empty for any other branch.
+ 	// Such a branch carries another author's name, so its sweep takes no step on origin.
+@@ -131,26 +147,51 @@ func PrimaryWeftBranch(facts PrimaryWeftFacts) (string, *Refusal) {
+ 	return fabriclayout.RecordsBranchName(facts.BoardBranch), nil
+ }
+ 
++// OriginOnlyBranches returns the records branches of tips, origin's tips by branch, that only origin holds.
++// They are sorted by name, each with its tip and its slug.
++// The primary branch, a live pair's branch and a branch that names no slug are left out.
++func OriginOnlyBranches(facts CleanupFacts, tips map[string]string) []CleanupBranchFacts {
++	var branches []CleanupBranchFacts
++	for _, name := range slices.Sorted(maps.Keys(tips)) {
++		warpBranch, managed := fabriclayout.WeftWarpSlug(name)
++		slug := SlugOfBranch(facts.BranchPrefix, warpBranch)
++		// The empty prefix, which every branch carries, leaves another machine's prefix on the slug, and a slug holds no "/".
++		slug = slug[strings.LastIndex(slug, "/")+1:]
++		local := slices.ContainsFunc(facts.Branches, func(branch CleanupBranchFacts) bool { return branch.Name == name })
++		if !managed || slug == "" || local || name == facts.PrimaryBranch || facts.LiveWarpBranches[warpBranch] {
++			continue
++		}
++		branches = append(branches, CleanupBranchFacts{Name: name, OriginTip: tips[name], Orphan: CleanupOrphanFacts{Slug: slug}})
++	}
++	return branches
++}
++
+ // CleanupEntries returns the entry of each listed records branch, in listing order.
+ // A live pair's branch gets none, and so does an orphan found live under its lock.
+-// Under apply, an entry that is not protected is a candidate, and its facts say what its steps did.
++// Neither does a branch on origin alone that is left unlisted for a run.
++// One whose run stands here is skipped, and so is one that a review pair stood over, since its author owns it.
++// Under apply, an entry neither protected nor skipped is a candidate, and its facts say what its steps did.
+ func CleanupEntries(facts CleanupFacts) []fabriclayout.CleanupBranchEntry {
+ 	var entries []fabriclayout.CleanupBranchEntry
+ 	for _, branch := range facts.Branches {
+-		entry := fabriclayout.CleanupBranchEntry{Branch: branch.Name}
++		entry := fabriclayout.CleanupBranchEntry{Branch: branch.Name, OriginOnly: branch.OriginTip != ""}
+ 		warpBranch, managed := fabriclayout.WeftWarpSlug(branch.Name)
+ 		switch {
+ 		case !managed:
+ 			entry.Protected = true
+-		case facts.LiveWarpBranches[warpBranch]:
++		case facts.LiveWarpBranches[warpBranch] || branch.RunStands:
+ 			continue
+ 		case branch.Name == facts.PrimaryBranch || branch.WorktreePath != "":
+ 			entry.Protected = true
++		case branch.RunHere:
++			entry.Skipped, entry.SkippedReason = true, "kept: a run still stands at the branch's board entry"
++		case branch.ReviewAuthor:
++			entry.Skipped, entry.SkippedReason = true, "kept: a review pair stood here over this name, so the branch on origin is its author's"
+ 		case !facts.Apply:
+ 		case branch.Orphan.Live:
+ 			continue
+ 		default:
+-			describeOrphan(&entry, branch.Orphan)
++			describeOrphan(&entry, branch)
+ 		}
+ 		entries = append(entries, entry)
+ 	}
+@@ -158,7 +199,8 @@ func CleanupEntries(facts CleanupFacts) []fabriclayout.CleanupBranchEntry {
+ }
+ 
+ // describeOrphan fills a candidate's entry from what its steps read and did.
+-func describeOrphan(entry *fabriclayout.CleanupBranchEntry, orphan CleanupOrphanFacts) {
++func describeOrphan(entry *fabriclayout.CleanupBranchEntry, branch CleanupBranchFacts) {
++	orphan := branch.Orphan
+ 	archiveFailed := func(reason string) string {
+ 		return fmt.Sprintf("archive weft branch %q failed: %s", entry.Branch, reason)
+ 	}
+@@ -203,6 +245,8 @@ func describeOrphan(entry *fabriclayout.CleanupBranchEntry, orphan CleanupOrphan
+ 	}
+ 	remote := handover.Produced
+ 	switch {
++	case branch.OriginTip != "" && remote.RemoteHandedOff:
++		entry.RemotePending = true
+ 	case !remote.RemoteRan:
+ 	case remote.RemoteErr != nil:
+ 		entry.Error = archiveFailed(remote.RemoteErr.Error())
+@@ -232,12 +276,21 @@ func CleanupSkippedReasons(facts CleanupFacts) (remote, archive string) {
+ 	return remote, ""
+ }
+ 
++// OriginOnlySkippedReason returns why a sweep listed no branch that only origin holds, empty when it read them.
++func OriginOnlySkippedReason(facts CleanupFacts) string {
++	if facts.OriginOnlyError == "" {
++		return ""
++	}
++	return fmt.Sprintf("weft branches only %q holds were not listed and are kept: %s", facts.OriginRemote, facts.OriginOnlyError)
++}
++
+ // CleanupOrphan is the rule of the current orphan, asked once its teardown lock was tried.
+ // A lock not taken, a failed or live re-read and a failed archive list nothing.
+ // Otherwise it tags the tip and deletes the local branch, and then hands the remote steps over.
+ // A records store with no origin gets no tag and no remote steps.
+ // A review pair's records branch is kept under its set-aside tag and gets no remote steps.
+ // A failed delete still hands them over, with no delete on origin.
++// A branch that only origin holds has no local step, so its remote steps are handed over at once.
+ func CleanupOrphan(snapshot Snapshot) Answer {
+ 	if !slices.Contains(snapshot.Phases, PhaseUnderLock) {
+ 		return Answer{Phase: PhaseUnderLock, Read: []Field{FieldCleanup}}
+@@ -249,6 +302,17 @@ func CleanupOrphan(snapshot Snapshot) Answer {
+ 		return Answer{}
+ 	}
+ 
++	handOver := func() Answer {
++		job := CleanupJob(snapshot)
++		return Answer{Actions: []Action{{Kind: ActionSeamCall, Seam: SeamTeardownChild, Job: &job}}}
++	}
++	if branch.OriginTip != "" {
++		if len(snapshot.Outcomes) > 0 || orphan.NoOrigin {
++			return Answer{}
++		}
++		return handOver()
++	}
++
+ 	if len(snapshot.Outcomes) == 0 {
+ 		var actions []Action
+ 		if !orphan.NoOrigin && orphan.Tip != "" {
+@@ -262,18 +326,18 @@ func CleanupOrphan(snapshot Snapshot) Answer {
+ 		return Answer{Actions: actions}
+ 	}
+ 	if snapshot.Outcomes[len(snapshot.Outcomes)-1].Action.Kind == ActionRefDelete && !orphan.NoOrigin && orphan.SetAsideTag == "" {
+-		job := CleanupJob(snapshot)
+-		return Answer{Actions: []Action{{Kind: ActionSeamCall, Seam: SeamTeardownChild, Job: &job}}}
++		return handOver()
+ 	}
+ 	return Answer{}
+ }
+ 
+ // CleanupJob returns the remote job of the current orphan.
+-// It deletes the records branch on origin only when the local branch was deleted and origin was asked for and exists.
++// It deletes the records branch on origin only when origin was asked for and exists.
++// The local branch must also be deleted, unless only origin held the branch.
+ func CleanupJob(snapshot Snapshot) TeardownJob {
+ 	facts := snapshot.Cleanup
+ 	branch := facts.Branches[facts.Current]
+-	deleted := slices.ContainsFunc(snapshot.Outcomes, func(outcome Outcome) bool {
++	goneHere := branch.OriginTip != "" || slices.ContainsFunc(snapshot.Outcomes, func(outcome Outcome) bool {
+ 		return outcome.Action.Kind == ActionRefDelete && outcome.Class == OutcomeDone
+ 	})
+ 	return TeardownJob{
+@@ -282,6 +346,7 @@ func CleanupJob(snapshot Snapshot) TeardownJob {
+ 		Worktree:           facts.Worktree,
+ 		WeftBranch:         branch.Name,
+ 		WeftTip:            branch.Orphan.Tip,
+-		DeleteWeftOnOrigin: deleted && facts.Remote && facts.RecordsRootError == "" && facts.OriginURLError == "",
++		OriginOnlyTip:      branch.OriginTip,
++		DeleteWeftOnOrigin: goneHere && facts.Remote && facts.RecordsRootError == "" && facts.OriginURLError == "",
+ 	}
+ }
+diff --git a/internal/fabriccore/cleanup_test.go b/internal/fabriccore/cleanup_test.go
+index a1d655404..5e3d8d9c8 100644
+--- a/internal/fabriccore/cleanup_test.go
++++ b/internal/fabriccore/cleanup_test.go
+@@ -144,6 +144,38 @@ func TestCleanupSweep(t *testing.T) {
+ 		}
+ 	})
+ 
++	t.Run("ListsTheBranchesOnlyOriginHoldsThatNoRunNeeds", func(t *testing.T) {
++		t.Parallel()
++
++		facts := sweep(func(f *fabriccore.CleanupFacts, _ *fabriccore.CleanupOrphanFacts) {
++			f.Apply, f.BranchPrefix = false, "team/"
++		})
++		got := fabriccore.OriginOnlyBranches(facts, map[string]string{
++			"main": "board", "main-weft": "primary", "gone-weft": "local", "live-weft": "live",
++			"team/-weft": "no slug", "team/left-weft": "left", "other/stray-weft": "stray",
++		})
++		want := []fabriccore.CleanupBranchFacts{
++			{Name: "other/stray-weft", OriginTip: "stray", Orphan: fabriccore.CleanupOrphanFacts{Slug: "stray"}},
++			{Name: "team/left-weft", OriginTip: "left", Orphan: fabriccore.CleanupOrphanFacts{Slug: "left"}},
++		}
++		if !reflect.DeepEqual(got, want) {
++			t.Fatalf("OriginOnlyBranches() = %+v; want %+v", got, want)
++		}
++		unprefixed := facts
++		unprefixed.BranchPrefix = ""
++		wantUnprefixed := []fabriccore.CleanupBranchFacts{{Name: "team/left-weft", OriginTip: "left", Orphan: fabriccore.CleanupOrphanFacts{Slug: "left"}}}
++		if got := fabriccore.OriginOnlyBranches(unprefixed, map[string]string{"team/left-weft": "left"}); !reflect.DeepEqual(got, wantUnprefixed) {
++			t.Errorf("OriginOnlyBranches(no prefix) = %+v; want %+v", got, wantUnprefixed)
++		}
++
++		got[0].RunStands = true
++		facts.Branches = got
++		wantEntries := []fabriclayout.CleanupBranchEntry{{Branch: "team/left-weft", OriginOnly: true}}
++		if entries := fabriccore.CleanupEntries(facts); !reflect.DeepEqual(entries, wantEntries) {
++			t.Errorf("CleanupEntries() = %+v; want %+v", entries, wantEntries)
++		}
++	})
++
+ 	t.Run("ADryRunReportsNothingOfAnOrphansSteps", func(t *testing.T) {
+ 		t.Parallel()
+ 
+@@ -161,6 +193,14 @@ func TestCleanupSweep(t *testing.T) {
+ 	job := func(deleteOnOrigin bool) *fabriccore.TeardownJob {
+ 		return &fabriccore.TeardownJob{Kind: fabriccore.TeardownKindCleanup, Slug: "gone", Worktree: "/hub/prime", WeftBranch: "gone-weft", WeftTip: tip, DeleteWeftOnOrigin: deleteOnOrigin}
+ 	}
++	// originOnly is an apply sweep of "gone-weft" when only origin holds it, at tip.
++	originOnly := func(live bool) fabriccore.CleanupFacts {
++		facts := sweep(nil)
++		facts.Branches[0] = fabriccore.CleanupBranchFacts{Name: "gone-weft", OriginTip: tip, Orphan: fabriccore.CleanupOrphanFacts{Slug: "gone", Live: live}}
++		return facts
++	}
++	originOnlyJob := job(true)
++	originOnlyJob.WeftTip, originOnlyJob.OriginOnlyTip = "", tip
+ 	const noOrigin = "no such remote"
+ 	tests := []struct {
+ 		name  string
+@@ -214,6 +254,10 @@ func TestCleanupSweep(t *testing.T) {
+ 		}}, want: steps, wantJob: job(true),
+ 			wantEntry: &fabriclayout.CleanupBranchEntry{Branch: "gone-weft", Deleted: true, ArchiveTag: "archive/gone/local", OriginArchiveTag: "archive/gone/origin",
+ 				RemoteError: `gate refused remote deletion of "gone-weft": checked out`, RemoteKeptReason: "kept: it moved"}},
++		{name: "ABranchOnlyOriginHoldsIsHandedOverWithNoLocalStep", facts: originOnly(false), remote: fabriccore.Produced{RemoteHandedOff: true},
++			want: steps[2:], wantJob: originOnlyJob,
++			wantEntry: &fabriclayout.CleanupBranchEntry{Branch: "gone-weft", OriginOnly: true, RemotePending: true}},
++		{name: "ABranchOnlyOriginHeldThatIsNowLocalGetsNoStepAndNoEntry", facts: originOnly(true)},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+diff --git a/internal/fabriccore/remotewarp.go b/internal/fabriccore/remotewarp.go
+index 6903aa5e3..bd3a6f12d 100644
+--- a/internal/fabriccore/remotewarp.go
++++ b/internal/fabriccore/remotewarp.go
+@@ -40,6 +40,10 @@ type RemoteWarpFacts struct {
+ 	PairBranches map[string][]string
+ 	// Unlanded is why each branch's work has not landed, read only of a branch no other condition keeps.
+ 	Unlanded map[string]string
++	// MergedPRs is the number of the merged pull request whose head commit is the branch's tip, absent for none.
++	// It is read only of a branch whose landed check failed, and it lands the branch whatever that check says:
++	// a squash merge leaves the commits in no other ref, and later work on the default branch hides their changes.
++	MergedPRs map[string]int
+ 	// Candidates holds what each candidate's steps read and did.
+ 	Candidates map[string]RemoteWarpCandidate
+ 	// Current is the candidate whose steps are asked for.
+@@ -104,6 +108,8 @@ func remoteWarpKeptReason(facts RemoteWarpFacts, branch string) string {
+ 		return "open pull requests unknown; nothing is deleted"
+ 	case facts.OpenPRHeads[branch]:
+ 		return "head of an open pull request"
++	case facts.MergedPRs[branch] != 0:
++		return ""
+ 	}
+ 	return facts.Unlanded[branch]
+ }
+@@ -145,7 +151,7 @@ func describeRemoteCandidate(entry *fabriclayout.RemoteWarpBranchEntry, facts Re
+ 		entry.Reason = "kept: a hub worktree now has the branch checked out, so its pair is live"
+ 	case push.Class != "" && push.Class != OutcomeDone:
+ 		entry.Error = push.Detail
+-	case candidate.Unlanded != "":
++	case candidate.Unlanded != "" && facts.MergedPRs[entry.Branch] == 0:
+ 		entry.Reason = "kept: with local branches left out, " + candidate.Unlanded
+ 	case remove.Produced.Refusal != "":
+ 		entry.Error = remove.Produced.Refusal
+@@ -161,7 +167,8 @@ func describeRemoteCandidate(entry *fabriclayout.RemoteWarpBranchEntry, facts Re
+ // A sweep without apply, or with the open pull requests unknown, lists nothing either.
+ // Otherwise it pushes the slug's owed archive tags, since one of them may be all that holds the tip's work.
+ // The landed verdict is then read again with local branches left out, since a local branch holds nothing on origin.
+-// A tip that passes is deleted on origin, leased to the tip the sweep enumerated.
++// A tip that passes, or that a merged pull request had as its head, is deleted on origin.
++// The delete is leased to the tip the sweep enumerated.
+ func RemoteWarpDelete(snapshot Snapshot) Answer {
+ 	if !slices.Contains(snapshot.Phases, PhaseUnderLock) {
+ 		return Answer{Phase: PhaseUnderLock, Read: []Field{FieldRemoteWarp}}
+@@ -185,12 +192,16 @@ func RemoteWarpDelete(snapshot Snapshot) Answer {
+ 	if !candidate.LandedRead {
+ 		return Answer{Phase: PhaseUnderLock, Read: []Field{FieldRemoteWarp}}
+ 	}
+-	if candidate.Unlanded != "" {
++	tip, mergedHead := facts.Tips[facts.Current], ""
++	if facts.MergedPRs[facts.Current] != 0 {
++		mergedHead = tip
++	}
++	if candidate.Unlanded != "" && mergedHead == "" {
+ 		return Answer{}
+ 	}
+ 	return Answer{Actions: []Action{{
+-		Kind: ActionRefDelete, Store: StoreCode, Origin: true, Ref: facts.Current, Expect: facts.Tips[facts.Current],
++		Kind: ActionRefDelete, Store: StoreCode, Origin: true, Ref: facts.Current, Expect: tip,
+ 		Owner: OwnedPairCode, Parent: facts.DefaultBranch,
+-		Dirt: DirtyUnlandedRemoteTip, LandedOn: facts.OriginRemote + "/" + facts.DefaultBranch,
++		Dirt: DirtyUnlandedRemoteTip, LandedOn: facts.OriginRemote + "/" + facts.DefaultBranch, MergedHead: mergedHead,
+ 	}}}
+ }
+diff --git a/internal/fabriccore/remotewarp_test.go b/internal/fabriccore/remotewarp_test.go
+index e22382bd5..489c97e8d 100644
+--- a/internal/fabriccore/remotewarp_test.go
++++ b/internal/fabriccore/remotewarp_test.go
+@@ -44,6 +44,9 @@ func walkRemoteWarp(t *testing.T, facts fabriccore.RemoteWarpFacts, fails, detai
+ 		}
+ 		for _, action := range answer.Actions {
+ 			line := strings.TrimSpace(strings.Join([]string{string(action.Kind), action.Ref + action.Seam, action.Expect}, " "))
++			if action.MergedHead != "" {
++				line += " merged " + action.MergedHead
++			}
+ 			trace = append(trace, line)
+ 			outcome := fabriccore.Outcome{Action: action, Class: fabriccore.OutcomeDone}
+ 			if line == fails {
+@@ -87,14 +90,15 @@ func TestRemoteWarpSweep(t *testing.T) {
+ 			Tips:            map[string]string{},
+ 			Slugs:           map[string]string{},
+ 			PairBranches:    map[string][]string{},
+-			RecordsBranches: map[string]string{"live-weft": "", "has-pr-weft": "", "unlanded-weft": "", "gone-weft": ""},
++			RecordsBranches: map[string]string{"live-weft": "", "has-pr-weft": "", "unlanded-weft": "", "squashed-weft": "", "gone-weft": ""},
+ 			ArchiveTagRefs:  []string{"refs/tags/archive/tagged/0123", "refs/tags/archive/foreign/0123"},
+ 			CheckedOut:      map[string]bool{"live": true},
+-			Unlanded:        map[string]string{"unlanded": "1 commit(s) are held nowhere else"},
++			Unlanded:        map[string]string{"unlanded": "1 commit(s) are held nowhere else", "squashed": "1 commit(s) are held nowhere else"},
++			MergedPRs:       map[string]int{"squashed": 7},
+ 		}
+ 		for branch, slug := range map[string]string{
+ 			"main": "main", "x/": "", "unmanaged": "unmanaged", "live": "live", "has-pr": "has-pr", "unlanded": "unlanded",
+-			"gone": "gone", "tagged": "tagged", "other/foreign": "foreign",
++			"squashed": "squashed", "gone": "gone", "tagged": "tagged", "other/foreign": "foreign",
+ 		} {
+ 			facts.Tips[branch], facts.Slugs[branch], facts.PairBranches[branch] = "tip", slug, []string{"team/" + slug, slug}
+ 		}
+@@ -108,6 +112,7 @@ func TestRemoteWarpSweep(t *testing.T) {
+ 			kept("main", "origin's default branch"),
+ 			// A tag proves nothing of a branch the configured prefix does not name.
+ 			kept("other/foreign", unmanaged),
++			kept("squashed", ""),
+ 			kept("tagged", ""),
+ 			kept("unlanded", "1 commit(s) are held nowhere else"),
+ 			kept("unmanaged", unmanaged),
+@@ -163,6 +168,9 @@ func TestRemoteWarpSweep(t *testing.T) {
+ 			fails: push, detail: "origin refuses the tag push", want: []string{push}, wantError: "origin refuses the tag push"},
+ 		{name: "AnUnlandedVerdictKeepsTheBranch", candidate: fabriccore.RemoteWarpCandidate{Unlanded: "1 commit(s)"},
+ 			want: []string{push, "read landed"}, wantReason: "kept: with local branches left out, 1 commit(s)"},
++		{name: "AMergedPullRequestsHeadIsDeletedOverAnUnlandedVerdict", candidate: fabriccore.RemoteWarpCandidate{Unlanded: "1 commit(s)"},
++			change: func(f *fabriccore.RemoteWarpFacts) { f.MergedPRs = map[string]int{"gone": 7} }, produced: fabriccore.Produced{Deleted: true},
++			want: []string{push, "read landed", remove + " merged tip"}, wantDeleted: true},
+ 		{name: "ARefusalReasonIsCopied", fails: remove, detail: "refused",
+ 			produced: fabriccore.Produced{Refusal: `1 commit(s); delete it by hand with: git push origin --delete gone`},
+ 			want:     []string{push, "read landed", remove}, wantError: `1 commit(s); delete it by hand with: git push origin --delete gone`},
+diff --git a/internal/fabriccore/teardownchild.go b/internal/fabriccore/teardownchild.go
+index bd8f747d2..e8bcfcef1 100644
+--- a/internal/fabriccore/teardownchild.go
++++ b/internal/fabriccore/teardownchild.go
+@@ -184,7 +184,7 @@ func teardownRecordsSteps(snapshot Snapshot) Answer {
+ 	if !side.TipRead {
+ 		return Answer{Phase: PhaseOrigin, Read: []Field{FieldTeardownOrigin}}
+ 	}
+-	if side.Tip == "" {
++	if side.Tip == "" || snapshot.Teardown.originOnlyMoved() {
+ 		return Answer{}
+ 	}
+ 	originLacksTip := side.OriginTip == "" || (side.OriginTip != side.Tip && !side.OriginHoldsTip)
+@@ -224,6 +224,11 @@ func teardownRecordsSteps(snapshot Snapshot) Answer {
+ 	})
+ }
+ 
++// originOnlyMoved reports that origin moved a records branch only it holds off the tip the job was made for.
++func (f TeardownFacts) originOnlyMoved() bool {
++	return f.Job.OriginOnlyTip != "" && f.Records.OriginTip != "" && f.Records.OriginTip != f.Job.OriginOnlyTip
++}
++
+ // teardownTaskDelete answers the delete of the task branch on origin, and nothing once none is left.
+ func teardownTaskDelete(snapshot Snapshot) Answer {
+ 	job, side := snapshot.Teardown.Job, snapshot.Teardown.Code
+@@ -360,6 +365,9 @@ func TeardownResult(snapshot Snapshot) TeardownOutcome {
+ 	if !records.HasOrigin {
+ 		return out
+ 	}
++	if facts.originOnlyMoved() {
++		out.WeftRemoteKeptReason = fmt.Sprintf("kept: origin's weft branch %q moved since the sweep listed it, so it is another process's live branch", job.WeftBranch)
++	}
+ 	for _, outcome := range snapshot.Outcomes {
+ 		// A push with no SHA is of an earlier teardown's tag, which is not this job's to report.
+ 		if outcome.Action.Kind != ActionTagPush || outcome.Action.SHA == "" || outcome.Class != OutcomeDone {
+diff --git a/internal/fabriccore/teardownchild_test.go b/internal/fabriccore/teardownchild_test.go
+index afb896ab5..9502afb07 100644
+--- a/internal/fabriccore/teardownchild_test.go
++++ b/internal/fabriccore/teardownchild_test.go
+@@ -105,6 +105,7 @@ func TestTeardownChild(t *testing.T) {
+ 	bothDeletes := with(remove, func(j *fabriccore.TeardownJob) { j.DeleteWeftOnOrigin, j.DeleteTaskOnOrigin = true, true })
+ 	weftDelete := with(remove, func(j *fabriccore.TeardownJob) { j.DeleteWeftOnOrigin = true })
+ 	cleanup := with(weftDelete, func(j *fabriccore.TeardownJob) { j.Kind = fabriccore.TeardownKindCleanup })
++	originOnly := with(cleanup, func(j *fabriccore.TeardownJob) { j.WeftTip, j.OriginOnlyTip = "", localTip })
+ 	discard := fabriccore.TeardownJob{Kind: fabriccore.TeardownKindDiscard, Slug: "pair", WarpBranch: "pair", TaskTip: taskTip}
+ 
+ 	records := func(originSide string) fabriccore.TeardownSide {
+@@ -195,6 +196,10 @@ func TestTeardownChild(t *testing.T) {
+ 			want: trace(readLocal, readOrigin, readAncestry, tagged(localTag, localTip), tagged(originTag, originTip), deleteRecords(originTip))},
+ 		{name: "ACleanupPushesNothingAndAsksTheBehindAncestryAtOnce", hub: hub(cleanup, behind, code),
+ 			want: trace(readLocal, readOrigin, readAncestry, tagged(localTag, localTip), deleteRecords(originTip))},
++		{name: "ABranchOnlyOriginHoldsIsTaggedAndDeletedAtTheListedTip", hub: hub(originOnly, records(localTip), code),
++			want: trace(readLocal, readOrigin, tagged(localTag, localTip), deleteRecords(localTip))},
++		{name: "ABranchOnlyOriginHoldsThatMovedIsNeitherTaggedNorDeleted", hub: hub(originOnly, fabriccore.TeardownSide{HasOrigin: true, Tip: originTip, OriginTip: originTip}, code),
++			want: trace(readLocal, readOrigin)},
+ 		{name: "AFailedTagEndsBeforeAnyDelete", hub: hub(bothDeletes, records(localTip), code), fails: []string{"tag records " + localTag + " " + localTip},
+ 			want: trace(readLocal, readOrigin, "tag records "+localTag+" "+localTip)},
+ 		{name: "AFailedTagPushEndsBeforeAnyDelete", hub: hub(bothDeletes, records(localTip), code), fails: []string{"tag_push records " + localTag + " " + localTip},
+@@ -238,6 +243,8 @@ func TestTeardownResult(t *testing.T) {
+ 	job := fabriccore.TeardownJob{Kind: fabriccore.TeardownKindRemove, Slug: "pair", WeftBranch: "pair-weft", WeftTip: localTip}
+ 	originOnly := job
+ 	originOnly.WeftTip = ""
++	moved := originOnly
++	moved.DeleteWeftOnOrigin, moved.OriginOnlyTip = true, originTip
+ 	records := fabriccore.TeardownSide{HasOrigin: true, Tip: localTip, OriginTip: localTip, TipRead: true}
+ 	snapshot := func(job fabriccore.TeardownJob, recordsSide, codeSide fabriccore.TeardownSide, outcomes ...fabriccore.Outcome) fabriccore.Snapshot {
+ 		return fabriccore.Snapshot{
+@@ -308,6 +315,8 @@ func TestTeardownResult(t *testing.T) {
+ 			fabriccore.TeardownOutcome{LocalTag: localTag, TaskKept: "lookup refused", TaskFailed: true}},
+ 		{"ABranchOnlyOriginHoldsIsNotedAsKept", snapshot(originOnly, records, fabriccore.TeardownSide{}, tagPushed),
+ 			fabriccore.TeardownOutcome{LocalTag: localTag, KeptOnOrigin: `the sibling branch "pair-weft" exists only on "origin" and was kept; pass --remote to delete it`}},
++		{"ABranchOnlyOriginHoldsThatMovedIsReportedAsKept", snapshot(moved, records, fabriccore.TeardownSide{}),
++			fabriccore.TeardownOutcome{WeftRemoteKeptReason: `kept: origin's weft branch "pair-weft" moved since the sweep listed it, so it is another process's live branch`}},
+ 		{"ARecordsStoreWithNoOriginReportsNothingArchived", snapshot(job, fabriccore.TeardownSide{OriginError: "no such remote"}, fabriccore.TeardownSide{}),
+ 			fabriccore.TeardownOutcome{}},
+ 		{"AFailedDiscardCallIsTheArchiveError",
+diff --git a/internal/fabriccore/teardownjob.go b/internal/fabriccore/teardownjob.go
+index 272d2e929..a3f2a0141 100644
+--- a/internal/fabriccore/teardownjob.go
++++ b/internal/fabriccore/teardownjob.go
+@@ -36,6 +36,9 @@ type TeardownJob struct {
+ 	// WeftTip is the local weft tip the command tagged before it deleted the branch.
+ 	// It is empty when no local branch was left, so the child reads origin's.
+ 	WeftTip string `json:"weft_tip,omitempty"`
++	// OriginOnlyTip is the tip a sweep listed for a records branch that only origin holds, empty for any other job.
++	// A branch origin moved off that tip is another process's, so the job neither archives nor deletes it.
++	OriginOnlyTip string `json:"origin_only_tip,omitempty"`
+ 	// RecordsHold is the records commit no push may carry, read before the removal; empty when none is held.
+ 	// Neither the records branch nor an archive tag pushed to origin reaches it.
+ 	RecordsHold string `json:"records_hold,omitempty"`
+diff --git a/internal/fabricengine/cleanup.go b/internal/fabricengine/cleanup.go
+index 26846bad7..00543e44d 100644
+--- a/internal/fabricengine/cleanup.go
++++ b/internal/fabricengine/cleanup.go
+@@ -32,12 +32,21 @@ type CleanupResult struct {
+ 	RemoteSkippedReason string `json:"remote_skipped_reason,omitempty"`
+ 	// ArchiveSkippedReason gives the once-per-verb reason no archive tag was pushed; it never fails the verb.
+ 	ArchiveSkippedReason string `json:"archive_skipped_reason,omitempty"`
++	// OriginOnlySkippedReason gives the once-per-verb reason no branch that only origin holds was listed.
++	// It never fails the verb, since every such branch is kept.
++	OriginOnlySkippedReason string `json:"origin_only_skipped_reason,omitempty"`
+ }
+ 
+ // Cleanup finds weft branches with no warp worktree sibling and reports or deletes them.
+ // Apply gates whether any deletion happens.
+ // force is reserved; no gate in this verb consults it.
+ // remote gates whether an orphan deleted locally is also deleted on the weft repo's origin.
++// It also lists each weft branch that only origin holds.
++// It leaves out the branch of a run another machine owns, and one whose need it cannot tell:
++// a slug the local board lacks, or a name that ends in such a run's slug or a standing run's.
++// Any other branch whose run stands at its entry on origin's board is listed as skipped.
++// So is a branch whose slug has a local set-aside tag on a commit carrying the review mark, since its author owns it.
++// Under apply any other such branch is archived and deleted on origin, and one origin moved since the listing is kept.
+ // A remote deletion failure never makes Cleanup return an error; it is recorded on the entry and the sweep continues.
+ // The remote deletion is leased on the origin tip the archive read,
+ // so a branch origin moved since stays and is reported in the entry's RemoteKeptReason.
+@@ -46,6 +55,7 @@ type CleanupResult struct {
+ // An archive failure fills Error and keeps the branch.
+ // A held lock skips the orphan with Skipped and SkippedReason set.
+ // An orphan a worktree turned live since the enumeration gets no entry.
++// Neither does a branch on origin alone that a run came to need since, or a review pair came to keep.
+ // The sweep pushes no weft branch.
+ // An orphan whose origin tip the local tip does not contain gets a second archive tag at that tip.
+ // That tag is recorded in OriginArchiveTag.
+@@ -106,6 +116,11 @@ func (t *Topology) readCleanup(rec *Mutations, reader *snapshotReader, l *lymcwd
+ 		}
+ 	}
+ 	facts.Branches = branches
++	if remote && facts.RecordsRootError == "" && facts.OriginURLError == "" {
++		if err := t.readOriginOnly(reader, l, &facts); err != nil {
++			facts.OriginOnlyError = err.Error()
++		}
++	}
+ 	return &cleanupRun{topology: t, rec: rec, location: l, facts: facts}, nil
+ }
+ 
+@@ -115,7 +130,7 @@ func (r *cleanupRun) candidates() []int {
+ 	}
+ 	var indexes []int
+ 	for _, entry := range fabriccore.CleanupEntries(r.facts) {
+-		if !entry.Protected {
++		if !entry.Protected && !entry.Skipped {
+ 			indexes = append(indexes, slices.IndexFunc(r.facts.Branches, func(b fabriccore.CleanupBranchFacts) bool { return b.Name == entry.Branch }))
+ 		}
+ 	}
+@@ -125,6 +140,7 @@ func (r *cleanupRun) candidates() []int {
+ func (r *cleanupRun) result() CleanupResult {
+ 	result := CleanupResult{Entries: fabriccore.CleanupEntries(r.facts)}
+ 	result.RemoteSkippedReason, result.ArchiveSkippedReason = fabriccore.CleanupSkippedReasons(r.facts)
++	result.OriginOnlySkippedReason = fabriccore.OriginOnlySkippedReason(r.facts)
+ 	return result
+ }
+ 
+@@ -181,6 +197,25 @@ func (r *cleanupRun) readUnderLock(reader *snapshotReader) {
+ 		orphan.ArchiveError = fmt.Errorf("%w: %w", ErrArchiveFailed, err).Error()
+ 		return
+ 	}
++	if branch.OriginTip != "" {
++		// A local branch made since the listing belongs to a pair being added, so the branch is no longer origin's alone.
++		if orphan.Tip != "" {
++			orphan.Live = true
++			return
++		}
++		// Another machine may have claimed the run since the listing without having moved the branch.
++		// A review pair's records branch may have been swept since the listing, and its author owns the branch on origin.
++		live, err := r.topology.runNeedsNow(reader.repo(root), root, r.location, *branch)
++		if err == nil && !live {
++			live, err = setAsideTagReviewed(r.location, reader.repo(root), root, orphan.Slug)
++		}
++		if err != nil {
++			orphan.ArchiveError = fmt.Errorf("%w: re-read the runs and review pairs of %q: %w", ErrArchiveFailed, branch.Name, err).Error()
++			return
++		}
++		orphan.Live = live
++		return
++	}
+ 	review, err := recordsBranchIsReview(r.location, branch.Name)
+ 	if err != nil {
+ 		orphan.ArchiveError = fmt.Errorf("%w: read the origin record of %q: %w", ErrArchiveFailed, branch.Name, err).Error()
+diff --git a/internal/fabricengine/cleanuporiginonly.go b/internal/fabricengine/cleanuporiginonly.go
+new file mode 100644
+index 000000000..ba1ff0636
+--- /dev/null
++++ b/internal/fabricengine/cleanuporiginonly.go
+@@ -0,0 +1,209 @@
++// cleanuporiginonly.go reads the weft branches that only origin holds for the Cleanup verb.
++// It reads the run ledger too, which says which of them a run still needs.
++
++package fabricengine
++
++import (
++	"encoding/json"
++	"errors"
++	"fmt"
++	"io/fs"
++	"os"
++	"path/filepath"
++	"strings"
++
++	"github.com/Knatte18/loomyard/internal/fabriccore"
++	"github.com/Knatte18/loomyard/internal/fabriclayout"
++	"github.com/Knatte18/loomyard/internal/gitrepo"
++	"github.com/Knatte18/loomyard/internal/lymcwd"
++)
++
++// SetRunOwnerReader sets the reader that says whether another machine owns the run of a weft branch only origin holds.
++// A cleanup asks it before it lists such a branch, and with none set it lists none of them.
++func (t *Topology) SetRunOwnerReader(read OwnerReader) {
++	t.runOwner = read
++}
++
++// readOriginOnly adds the branches only origin holds to the branches of facts, and marks those a run needs.
++// An error adds none.
++func (t *Topology) readOriginOnly(reader *snapshotReader, l *lymcwd.Location, facts *fabriccore.CleanupFacts) error {
++	root, err := RecordsRepoRoot(l)
++	if err != nil {
++		return err
++	}
++	repo := reader.repo(root)
++	tips, err := remoteBranchTips(repo, root)
++	if err != nil {
++		return err
++	}
++	branches := fabriccore.OriginOnlyBranches(*facts, tips)
++	if len(branches) == 0 {
++		return nil
++	}
++
++	runs, err := t.readCleanupRuns(repo, l, tips)
++	if err != nil {
++		return err
++	}
++	for i := range branches {
++		if branches[i].RunStands, branches[i].RunHere, err = t.runNeed(l, runs, branches[i]); err != nil {
++			return err
++		}
++		if !branches[i].RunStands && !branches[i].RunHere {
++			if branches[i].ReviewAuthor, err = setAsideTagReviewed(l, repo, root, branches[i].Orphan.Slug); err != nil {
++				return err
++			}
++		}
++	}
++	facts.Branches = append(facts.Branches, branches...)
++	return nil
++}
++
++// setAsideTagReviewed reports whether a local set-aside tag of slug marks a review pair.
++// That holds when the tag sits on a commit whose origin record carries the review mark.
++// A tag whose commit holds no origin record, or one without the mark, counts for nothing.
++// repo is the records repository at root.
++func setAsideTagReviewed(l *lymcwd.Location, repo *gitrepo.Repo, root, slug string) (bool, error) {
++	tags, err := repo.ForEachRef("refs/tags/" + setAsideTagPrefix + slug + "/")
++	if err != nil {
++		return false, fmt.Errorf("list the set-aside tags of %q: %w", slug, err)
++	}
++	record := fabriclayout.OriginRecordRel()
++	for _, tag := range tags {
++		sha, isCommit := tag.Commit()
++		if !isCommit {
++			continue
++		}
++		anchor, err := recordsAnchorAt(l, repo, root, sha, "the set-aside tag "+tag.Name)
++		if err != nil {
++			return false, err
++		}
++		files, err := recordsFilesAt(repo, sha, anchor, []string{record})
++		if err != nil {
++			return false, err
++		}
++		content, found := files[record]
++		if !found {
++			continue
++		}
++		var origin fabriclayout.Origin
++		if err := json.Unmarshal(content, &origin); err != nil {
++			return false, fmt.Errorf("read the origin record at %s: %w", tag.Name, err)
++		}
++		if origin.Review {
++			return true, nil
++		}
++	}
++	return false, nil
++}
++
++// cleanupRuns is what a sweep reads of the runs to judge the branches only origin holds.
++type cleanupRuns struct {
++	// ledger is the run ledger's file at origin's board tip.
++	ledger []byte
++	// origin and local map each slug the ledger holds to whether a run stands at it.
++	// origin is read at origin's board tip, and local on the local board.
++	origin map[string]bool
++	local  map[string]bool
++}
++
++// readCleanupRuns reads the run ledger at origin's board tip and on the local board.
++// Origin's is read since the local board may lag behind another machine's run.
++// tips are the tips of origin's branches in repo, the records repository.
++// An absent local file is a ledger with no entry, while origin's board must hold the file.
++func (t *Topology) readCleanupRuns(repo *gitrepo.Repo, l *lymcwd.Location, tips map[string]string) (cleanupRuns, error) {
++	var runs cleanupRuns
++	if t.runOwner == nil {
++		return runs, errors.New("no reader of the runs' owners is set")
++	}
++	ledger, _, err := runLedger()
++	if err != nil {
++		return runs, err
++	}
++	boardDir := fabriclayout.BoltDir(l.HubPath)
++	boardBranch, err := readBranch(boardDir)
++	if err != nil {
++		return runs, fmt.Errorf("read the board's branch: %w", err)
++	}
++	tip := tips[boardBranch]
++	if tip == "" {
++		return runs, fmt.Errorf("origin holds no board branch %q to read the runs from", boardBranch)
++	}
++	if err := fetchSHAIfMissing(repo, tip); err != nil {
++		return runs, fmt.Errorf("fetch origin's board tip %s: %w", tip, err)
++	}
++	if runs.ledger, err = blobAt(repo, tip, ledger.File()); err != nil {
++		return runs, fmt.Errorf("read %s at origin's board tip: %w", ledger.File(), err)
++	}
++	if len(runs.ledger) == 0 {
++		return runs, fmt.Errorf("origin's board tip %s holds no %s to read the runs from; way forward: re-run once origin's board holds it", tip, ledger.File())
++	}
++	if runs.origin, err = standingRuns(ledger, runs.ledger); err != nil {
++		return runs, fmt.Errorf("read %s at origin's board tip: %w", ledger.File(), err)
++	}
++	local, err := os.ReadFile(filepath.Join(boardDir, ledger.File()))
++	if err != nil && !errors.Is(err, fs.ErrNotExist) {
++		return runs, fmt.Errorf("read the local board's %s: %w", ledger.File(), err)
++	}
++	if runs.local, err = standingRuns(ledger, local); err != nil {
++		return runs, fmt.Errorf("read the local board's %s: %w", ledger.File(), err)
++	}
++	return runs, nil
++}
++
++// standingRuns maps each slug the ledger's file bytes hold to whether a run stands at it.
++func standingRuns(ledger RunLedger, data []byte) (map[string]bool, error) {
++	runs, err := ledger.Runs(data)
++	if err != nil {
++		return nil, err
++	}
++	standing := make(map[string]bool, len(runs))
++	for _, run := range runs {
++		standing[run.Slug] = run.Running
++	}
++	return standing, nil
++}
++
++// runNeed judges the branch only origin holds against runs.
++// stands reports that another machine owns the run, or that whether a run needs the branch cannot be told here.
++// It cannot when the local board lacks an entry origin's holds, since the entry's parent is then unknown.
++// Nor can it when the name ends in the slug of another entry.
++// That holds when that entry's run stands or another machine owns it, as under a prefix this machine does not strip.
++// here reports that a run stands at the branch's entry and stands is false.
++func (t *Topology) runNeed(l *lymcwd.Location, runs cleanupRuns, branch fabriccore.CleanupBranchFacts) (stands, here bool, err error) {
++	slug := branch.Orphan.Slug
++	_, _, elsewhere, err := t.runOwner(l.HubPath, runs.ledger, slug)
++	if err != nil {
++		return false, false, fmt.Errorf("read the owner of %s: %w", slug, err)
++	}
++	running, held := runs.origin[slug]
++	_, heldLocally := runs.local[slug]
++	stands = elsewhere || held && !heldLocally
++	warpBranch, _ := fabriclayout.WeftWarpSlug(branch.Name)
++	for run, standing := range runs.origin {
++		if run == slug || !strings.HasSuffix(warpBranch, run) {
++			continue
++		}
++		_, _, owned, err := t.runOwner(l.HubPath, runs.ledger, run)
++		if err != nil {
++			return false, false, fmt.Errorf("read the owner of %s: %w", run, err)
++		}
++		stands = stands || standing || owned
++	}
++	return stands, running && !stands, nil
++}
++
++// runNeedsNow reports whether a run needs the branch only origin holds, read from origin as it is now.
++// repo is the records repository at root.
++func (t *Topology) runNeedsNow(repo *gitrepo.Repo, root string, l *lymcwd.Location, branch fabriccore.CleanupBranchFacts) (bool, error) {
++	tips, err := remoteBranchTips(repo, root)
++	if err != nil {
++		return false, err
++	}
++	runs, err := t.readCleanupRuns(repo, l, tips)
++	if err != nil {
++		return false, err
++	}
++	stands, here, err := t.runNeed(l, runs, branch)
++	return stands || here, err
++}
+diff --git a/internal/fabricengine/cleanupremotewarp.go b/internal/fabricengine/cleanupremotewarp.go
+index 647595c28..fd6b63791 100644
+--- a/internal/fabricengine/cleanupremotewarp.go
++++ b/internal/fabricengine/cleanupremotewarp.go
+@@ -1,5 +1,5 @@
+ // cleanupremotewarp.go implements the sweep of leftover task branches on the warp repo's origin.
+-// The caller passes in the set of open pull request heads.
++// The caller passes in the set of open pull request heads and the lookup of a merged pull request.
+ 
+ package fabricengine
+ 
+@@ -16,28 +16,29 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ )
+ 
++// MergedPRLookup returns the number of the merged pull request from branch whose head commit is tip, 0 when none is.
++type MergedPRLookup func(branch, tip string) (int, error)
++
+ // CleanupRemoteWarp classifies the warp origin's branches and, with apply, deletes the leftover task branches.
+ // The core rules decide which branches are fabric-managed and which are kept, each kept entry carrying its reason.
+ // Without apply nothing is deleted.
+ // With apply, each candidate goes through the destructive gate, leased to the tip observed at enumeration.
+ // It is tried only when its slug's teardown lock is taken on one try and no worktree has it checked out under the lock.
++// A branch whose tip is the head commit of a merged pull request counts as landed.
++// mergedPR is asked only about a tip that otherwise fails the landed check.
++// A failed lookup keeps the branch and is named in its reason, and a nil mergedPR finds none.
+ // The landed check counts a local tag as holding the tip's commits.
+ // Before each delete the sweep therefore pushes the slug's archive tags that origin lacks; it pushes no branch.
+ // A refusal, a lost lease or a failed tag push fills that entry's Error and the sweep continues.
+ // A nil openPRHeads means the caller could not establish the open pull request set:
+ // every deletion is then refused and only entries are returned.
+ // There is no force parameter: nothing overrides a kept branch.
+-func (t *Topology) CleanupRemoteWarp(l *lymcwd.Location, apply bool, openPRHeads map[string]bool) (fabriclayout.RemoteWarpCleanupResult, error) {
+-	return t.cleanupRemoteWarp(l, apply, openPRHeads, nil)
+-}
+-
+-// afterEnumerate, when not nil, runs once the tips are observed and before any deletion.
+-func (t *Topology) cleanupRemoteWarp(l *lymcwd.Location, apply bool, openPRHeads map[string]bool, afterEnumerate func()) (res fabriclayout.RemoteWarpCleanupResult, err error) {
++func (t *Topology) CleanupRemoteWarp(l *lymcwd.Location, apply bool, openPRHeads map[string]bool, mergedPR MergedPRLookup) (res fabriclayout.RemoteWarpCleanupResult, err error) {
+ 	rec := NewMutations(l.HubPath)
+ 	defer func() { res.Mutations = rec.Snapshot() }()
+ 	res.Entries = []fabriclayout.RemoteWarpBranchEntry{}
+ 
+-	run, err := t.readRemoteWarp(newSnapshotReader(l.HubPath, nil), rec, l, apply, openPRHeads)
++	run, err := t.readRemoteWarp(newSnapshotReader(l.HubPath, nil), rec, l, apply, openPRHeads, mergedPR)
+ 	if err != nil {
+ 		return res, err
+ 	}
+@@ -45,9 +46,6 @@ func (t *Topology) cleanupRemoteWarp(l *lymcwd.Location, apply bool, openPRHeads
+ 		return res, nil
+ 	}
+ 
+-	if afterEnumerate != nil {
+-		afterEnumerate()
+-	}
+ 	if apply && openPRHeads != nil {
+ 		for _, branch := range run.candidates() {
+ 			if err := t.deleteLeftoverUnderLock(run, branch); err != nil {
+@@ -64,16 +62,17 @@ type remoteWarpRun struct {
+ 	topology *Topology
+ 	rec      *Mutations
+ 	location *lymcwd.Location
++	mergedPR MergedPRLookup
+ 	facts    fabriccore.RemoteWarpFacts
+ }
+ 
+ // readRemoteWarp reads what the sweep keeps or offers each of origin's branches on.
+ // A code store with no origin reads nothing else.
+-func (t *Topology) readRemoteWarp(reader *snapshotReader, rec *Mutations, l *lymcwd.Location, apply bool, openPRHeads map[string]bool) (*remoteWarpRun, error) {
+-	run := &remoteWarpRun{topology: t, rec: rec, location: l, facts: fabriccore.RemoteWarpFacts{
++func (t *Topology) readRemoteWarp(reader *snapshotReader, rec *Mutations, l *lymcwd.Location, apply bool, openPRHeads map[string]bool, mergedPR MergedPRLookup) (*remoteWarpRun, error) {
++	run := &remoteWarpRun{topology: t, rec: rec, location: l, mergedPR: mergedPR, facts: fabriccore.RemoteWarpFacts{
+ 		Apply: apply, OriginRemote: originRemoteName, OpenPRHeads: openPRHeads, OpenPRsKnown: openPRHeads != nil,
+ 		Slugs: map[string]string{}, PairBranches: map[string][]string{},
+-		Unlanded: map[string]string{}, Candidates: map[string]fabriccore.RemoteWarpCandidate{},
++		Unlanded: map[string]string{}, MergedPRs: map[string]int{}, Candidates: map[string]fabriccore.RemoteWarpCandidate{},
+ 	}}
+ 	facts := &run.facts
+ 	repoDir := l.WorktreePath()
+@@ -114,7 +113,7 @@ func (t *Topology) readRemoteWarp(reader *snapshotReader, rec *Mutations, l *lym
+ 		facts.Slugs[branch], facts.PairBranches[branch] = slug, pairBranchNames(t.cfg, slug)
+ 	}
+ 	for _, branch := range run.candidates() {
+-		facts.Unlanded[branch] = unlandedReason(code, repoDir, branch, facts.Tips[branch], run.parent(), false)
++		facts.Unlanded[branch] = run.readUnlanded(code, branch, false)
+ 	}
+ 	return run, nil
+ }
+@@ -167,7 +166,7 @@ func (r *remoteWarpRun) readCandidate(reader *snapshotReader, snapshot *fabricco
+ 		candidate.CheckedOut = checkedOut[branch]
+ 	case len(snapshot.Outcomes) == 1 && snapshot.Outcomes[0].Class == fabriccore.OutcomeDone:
+ 		candidate.LandedRead = true
+-		candidate.Unlanded = unlandedReason(reader.repo(repoDir), repoDir, branch, r.facts.Tips[branch], r.parent(), true)
++		candidate.Unlanded = r.readUnlanded(reader.repo(repoDir), branch, true)
+ 	}
+ 	r.facts.Candidates[branch] = candidate
+ }
+@@ -203,6 +202,25 @@ func (t *Topology) deleteLeftoverUnderLock(run *remoteWarpRun, branch string) er
+ 	return run.sweep(branch)
+ }
+ 
++// readUnlanded returns why the landed check of origin's tip of branch failed, "" when it passed.
++// A tip that failed is looked up among the merged pull requests, and a number found is kept in the facts.
++// A failed lookup is added to the reason.
++func (r *remoteWarpRun) readUnlanded(repo *gitrepo.Repo, branch string, localBranchesDoNotHold bool) string {
++	tip := r.facts.Tips[branch]
++	reason := unlandedReason(repo, r.location.WorktreePath(), branch, tip, r.parent(), localBranchesDoNotHold)
++	if reason == "" || r.mergedPR == nil || r.facts.MergedPRs[branch] != 0 {
++		return reason
++	}
++	number, err := r.mergedPR(branch, tip)
++	if err != nil {
++		return fmt.Sprintf("%s; the merged pull requests from the branch could not be read: %v", reason, err)
++	}
++	if number != 0 {
++		r.facts.MergedPRs[branch] = number
++	}
++	return reason
++}
++
+ // unlandedReason runs the landed check of tip against parent and returns why it failed, "" when the work is landed.
+ // With localBranchesDoNotHold, a commit that only a local branch also holds counts as held nowhere else.
+ func unlandedReason(repo *gitrepo.Repo, repoDir, branch, tip, parent string, localBranchesDoNotHold bool) string {
+@@ -211,7 +229,7 @@ func unlandedReason(repo *gitrepo.Repo, repoDir, branch, tip, parent string, loc
+ 		repoDir:                repoDir,
+ 		remote:                 originRemoteName,
+ 		branch:                 branch,
+-		dirtiness:              dirtyUnlandedRemoteTip(repo, parent),
++		dirtiness:              dirtyUnlandedRemoteTip(repo, parent, ""),
+ 		leaseSHA:               tip,
+ 		localBranchesDoNotHold: localBranchesDoNotHold,
+ 	})
+diff --git a/internal/fabricengine/destroy.go b/internal/fabricengine/destroy.go
+index a87cf23a7..5a8b29636 100644
+--- a/internal/fabricengine/destroy.go
++++ b/internal/fabricengine/destroy.go
+@@ -435,6 +435,8 @@ type branchDirtiness struct {
+ 	kind branchDirtinessKind
+ 	// parentBranch is the branch unlanded work must have landed on; empty when the pair has no origin record.
+ 	parentBranch string
++	// mergedHead is the head commit of a merged pull request from the remote branch, empty for none.
++	mergedHead string
+ 	// archiveTag is the archive/<slug>/* tag the pre-flight proved covers the branch's tip.
+ 	archiveTag string
+ 	// repo is the handle on the repository holding the branch, which the archived-tip and unlanded probes read.
+@@ -464,10 +466,11 @@ func dirtyUnlandedWork(repo *gitrepo.Repo, parentBranch string) branchDirtiness
+ 
+ // dirtyUnlandedRemoteTip declares a probe that refuses a remote branch's leased tip whose work would be lost.
+ // parentBranch is empty when the pair has no origin record.
++// mergedHead is the head commit of a merged pull request from the branch, empty for none.
+ // It applies to remote branches only, and requires a non-empty leaseSHA, the tip under test.
+ // repo is the handle on the repository the tip was fetched into.
+-func dirtyUnlandedRemoteTip(repo *gitrepo.Repo, parentBranch string) branchDirtiness {
+-	return branchDirtiness{kind: branchDirtinessUnlandedRemoteTip, parentBranch: parentBranch, repo: repo}
++func dirtyUnlandedRemoteTip(repo *gitrepo.Repo, parentBranch, mergedHead string) branchDirtiness {
++	return branchDirtiness{kind: branchDirtinessUnlandedRemoteTip, parentBranch: parentBranch, mergedHead: mergedHead, repo: repo}
+ }
+ 
+ // dirtyCheckedOutBranch declares a probe that refuses a branch checked out at any worktree.
+@@ -647,6 +650,7 @@ func checkArchivedTip(req branchRequest) error {
+ }
+ 
+ // checkUnlandedRemoteTip refuses a remote tip whose commits no other ref holds and its parent does not contain.
++// A tip that is the head commit of a merged pull request passes, since its work landed whatever the parent holds now.
+ // The leased tip must already be fetched.
+ // "Another ref" excludes every copy of the same branch, local and remote-tracking.
+ // A tracking ref always holds the tip, so every pushed branch would otherwise look held.
+@@ -667,7 +671,7 @@ func checkUnlandedRemoteTip(req remoteBranchRequest) error {
+ 	if err != nil {
+ 		return refuse(fmt.Sprintf("cannot count commits reachable from no other ref: %v", err))
+ 	}
+-	if count == 0 {
++	if count == 0 || tip == req.dirtiness.mergedHead {
+ 		return nil
+ 	}
+ 
+@@ -719,25 +723,6 @@ func checkUnlandedWork(req branchRequest) error {
+ 	return refuse(fmt.Sprintf("%d commit(s) on this branch are reachable from no other ref and not landed on the parent; if the work is disposable, delete it by hand with: git branch -D %s", count, req.branch))
+ }
+ 
+-// mergeChangesNothing reports whether merging theirs into parent is clean and leaves parent's own tree.
+-// Anything git cannot resolve or compute, and a conflict, reports false.
+-func mergeChangesNothing(repo *gitrepo.Repo, parent, theirs string) bool {
+-	parentSHA, err := repo.VerifyCommit(parent)
+-	if err != nil {
+-		return false
+-	}
+-	theirSHA, err := repo.VerifyCommit(theirs)
+-	if err != nil {
+-		return false
+-	}
+-	mergedTree, clean, err := repo.MergeTree(parentSHA, theirSHA)
+-	if err != nil || !clean {
+-		return false
+-	}
+-	parentTree, err := repo.RefTree(parent)
+-	return err == nil && mergedTree == parentTree
+-}
+-
+ // checkedOutBranchDirtiness refuses a branch that is checked out at any weft worktree, as a named gate refusal.
+ func checkedOutBranchDirtiness(reader *snapshotReader, l *lymcwd.Location, what, branch string) error {
+ 	branches, err := listWeftBranches(reader, l)
+@@ -1343,7 +1328,7 @@ func branchDirtinessOf(repo *gitrepo.Repo, action fabriccore.Action) branchDirti
+ 	case fabriccore.DirtyCheckedOut:
+ 		return dirtyCheckedOutBranch()
+ 	case fabriccore.DirtyUnlandedRemoteTip:
+-		return dirtyUnlandedRemoteTip(repo, action.LandedOn)
++		return dirtyUnlandedRemoteTip(repo, action.LandedOn, action.MergedHead)
+ 	case fabriccore.DirtyUnlandedWork:
+ 		return dirtyUnlandedWork(repo, action.LandedOn)
+ 	case fabriccore.DirtyArchived:
+diff --git a/internal/fabricengine/dirtiness.go b/internal/fabricengine/dirtiness.go
+index b49f67679..aa11b92e0 100644
+--- a/internal/fabricengine/dirtiness.go
++++ b/internal/fabricengine/dirtiness.go
+@@ -1,4 +1,5 @@
+-// dirtiness.go holds the package's status probes: dirtiness checks and tracked dirty-path listings.
++// dirtiness.go holds the package's status probes:
++// dirtiness checks, tracked dirty-path listings and whether a merge would bring a branch anything.
+ // The probes stay package-private rather than moving to internal/gitrepo:
+ // most call sites are topology verbs with no Repo handle, and a gitrepo method would force one per probe.
+ 
+@@ -48,6 +49,25 @@ func statusListing(entries []gitrepo.StatusEntry) string {
+ 	return strings.TrimSpace(strings.Join(lines, "\n"))
+ }
+ 
++// mergeChangesNothing reports whether merging theirs into parent is clean and leaves parent's own tree.
++// Anything git cannot resolve or compute, and a conflict, reports false.
++func mergeChangesNothing(repo *gitrepo.Repo, parent, theirs string) bool {
++	parentSHA, err := repo.VerifyCommit(parent)
++	if err != nil {
++		return false
++	}
++	theirSHA, err := repo.VerifyCommit(theirs)
++	if err != nil {
++		return false
++	}
++	mergedTree, clean, err := repo.MergeTree(parentSHA, theirSHA)
++	if err != nil || !clean {
++		return false
++	}
++	parentTree, err := repo.RefTree(parent)
++	return err == nil && mergedTree == parentTree
++}
++
+ // trackedDirtyPaths returns the tracked uncommitted paths of the checkout at dir, as absolute paths under dir.
+ // A path with a space or a non-ASCII character comes back verbatim.
+ // A rename or copy names its destination alone.
+diff --git a/internal/fabricengine/topology.go b/internal/fabricengine/topology.go
+index 21ef44dac..68253ed36 100644
+--- a/internal/fabricengine/topology.go
++++ b/internal/fabricengine/topology.go
+@@ -10,13 +10,15 @@ import (
+ 
+ // Topology is the high-level facade over hub-scoped worktree-topology operations.
+ // It holds the configuration needed by all topology methods.
+-// The unexported fields other than cfg are test seams, zero in production.
++// The unexported fields other than cfg and those a Set method fills are test seams, zero in production.
+ type Topology struct {
+ 	cfg Config
+ 	// leftover finishes a directory git deregistered but left.
+ 	leftover leftoverSeam
+ 	// inFlight answers which other pairs' sessions are live when a pair is removed; nil answers none.
+ 	inFlight InFlightProbe
++	// runOwner answers whether another machine owns a run; nil makes a cleanup list no branch only origin holds.
++	runOwner OwnerReader
+ 	// gcAutoThreshold is the loose-object estimate above which a removal's foreground gc packs a store.
+ 	gcAutoThreshold int
+ 	// anchor stands in for the failures of an anchor change's weft move.
+diff --git a/internal/fabriclayout/origintypes.go b/internal/fabriclayout/origintypes.go
+index 38e683957..360a8a063 100644
+--- a/internal/fabriclayout/origintypes.go
++++ b/internal/fabriclayout/origintypes.go
+@@ -394,9 +394,11 @@ type HandOverMark struct {
+ 
+ // LedgerRun is one run as the run ledger records it.
+ // Created is the zero time when the run's creation is unknown.
++// Running reports that a run stands at the entry, a halted one included.
+ type LedgerRun struct {
+ 	Slug    string
+ 	Ended   bool
++	Running bool
+ 	Created time.Time
+ }
+ 
+diff --git a/internal/fabriclayout/verbresults.go b/internal/fabriclayout/verbresults.go
+index 4571014a9..266d637a6 100644
+--- a/internal/fabriclayout/verbresults.go
++++ b/internal/fabriclayout/verbresults.go
+@@ -52,6 +52,8 @@ type CheckoutResult struct {
+ type CleanupBranchEntry struct {
+ 	// Branch is the weft branch name.
+ 	Branch string `json:"branch"`
++	// OriginOnly reports that only origin holds the branch, so Deleted stays false and RemoteDeleted tells its fate.
++	OriginOnly bool `json:"origin_only,omitempty"`
+ 	// Deleted reports whether the branch was actually deleted from the weft repo.
+ 	// It is false on a dry run.
+ 	// It is also false for a protected or skipped entry, and when deletion itself failed.
+@@ -67,21 +69,28 @@ type CleanupBranchEntry struct {
+ 	// RemoteDeleted reports whether this branch's copy on the remote was observably removed.
+ 	// It is true only when the remote deletion was attempted and actually removed a ref.
+ 	RemoteDeleted bool `json:"remote_deleted,omitempty"`
++	// RemotePending reports that a detached process took over the archive and delete of an OriginOnly branch.
++	// That process outlives the command, so the entry cannot tell how the delete ended.
++	RemotePending bool `json:"remote_pending,omitempty"`
+ 	// RemoteError is non-empty when the remote deletion was attempted and did not succeed.
+ 	// Its text names the layer that refused: the gate's own refusal, or the remote deletion itself.
+ 	RemoteError string `json:"remote_error,omitempty"`
+ 	// RemoteKeptReason is non-empty when the remote copy was left because it moved after the archive read its tip.
+ 	// Such a branch is another process's live branch, not a failure, so it sets no RemoteError.
++	// For an OriginOnly branch it moved since the sweep listed it, and no archive was made.
+ 	RemoteKeptReason string `json:"remote_kept_reason,omitempty"`
+ 	// ArchiveTag names the archive/<slug>/<tip> tag made on the local tip before the branch was deleted.
+-	// It is empty on a dry run or with no origin; a failed archive sets Error and keeps the branch, local and remote.
++	// For an OriginOnly branch the tip is origin's.
++	// It is empty on a dry run, with no origin or while RemotePending is set, since no tag exists yet then.
++	// A failed archive sets Error and keeps the branch, local and remote.
+ 	ArchiveTag string `json:"archive_tag,omitempty"`
+ 	// OriginArchiveTag names the archive tag at origin's tip, made when that tip is neither the local tip nor its ancestor.
+ 	OriginArchiveTag string `json:"origin_archive_tag,omitempty"`
+-	// Skipped is true when the sweep left the branch whole because its slug's teardown lock was held.
+-	// A skipped entry sets no Error, and a later sweep takes the slug.
++	// Skipped is true when the sweep left the branch whole:
++	// its slug's teardown lock was held, or a run stands at the board entry of an OriginOnly branch.
++	// A skipped entry sets no Error, and a sweep run after that ends takes the branch.
+ 	Skipped bool `json:"skipped,omitempty"`
+-	// SkippedReason names the held teardown lock and the re-run that takes the slug.
++	// SkippedReason names what kept the branch: the held teardown lock and the re-run that takes it, or the standing run.
+ 	SkippedReason string `json:"skipped_reason,omitempty"`
+ }
+ 
+diff --git a/pattern/PATTERN-fabric-boundary.md b/pattern/PATTERN-fabric-boundary.md
+index 626e574b5..818a26ba0 100644
+--- a/pattern/PATTERN-fabric-boundary.md
++++ b/pattern/PATTERN-fabric-boundary.md
+@@ -86,6 +86,17 @@ The entry binds lym's own code only.
+   so the re-run after a child that died deletes no branch on origin whose tip only a local tag holds.
+   A rolled-back `Add` also deletes the warp branch it created, locally only:
+   `Add` pushes nothing, so no origin branch is its to delete.
++- `Cleanup` with its remote flag also takes a weft branch that only origin holds.
++  It leaves out the branch of a run another machine owns.
++  It also leaves out the branch of a slug that origin's run ledger holds and the local one lacks.
++  It also leaves out a branch whose name, its records suffix removed,
++  ends in the slug of a run that stands or that another machine owns.
++  Any other branch whose run stands at its entry in origin's run ledger is listed as skipped and kept.
++  So is a branch whose slug has a local set-aside tag on a commit carrying the review mark, since its author owns it.
++  The runs are read again under the teardown lock.
++  A ledger or an owner it cannot read keeps every such branch.
++  The child tags origin's tip, pushes the tag and then deletes the branch, leased on the tip the sweep listed;
++  a branch origin moved off that tip gets neither the tag nor the delete.
+ - `Add` leaves the new pair's branches committed locally;
+   its callers push them through the detached `SpawnPairPush`, never a synchronous push.
+ - `Remove` first commits the sibling worktree's uncommitted changes under the scoped record pathspec,
+diff --git a/pattern/PATTERN-pair-remote.md b/pattern/PATTERN-pair-remote.md
+index 50489bd97..1ea3bb760 100644
+--- a/pattern/PATTERN-pair-remote.md
++++ b/pattern/PATTERN-pair-remote.md
+@@ -93,6 +93,12 @@ Both its branches carry another author's branch name, so nothing of it goes to o
+ - The origin reconcile judges none of its branches.
+ - Every removal of it is local, whatever the request asks, and no verb archives or deletes a branch on origin for it.
+ - A `lym fabric cleanup` sweep of its records branch keeps the tip under a local set-aside tag.
++- A `lym fabric cleanup --remote` sweep lists a branch only origin holds as skipped, and never archives or deletes it,
++  when a local set-aside tag of its slug sits on a commit whose origin record carries the review mark.
++  A set-aside tag whose commit lacks the mark, as a replay makes, keeps nothing.
++  A tag or record that cannot be read keeps the branch.
++  Two gaps are accepted: a pair made by hand on another machine with no board entry,
++  and a review pair whose slug differs from the slug its branch name gives.
+ - An owner archive, a hand-over's included, pushes no tag of it.
+ 
+ Integration tests in `internal/fabricengine`, `internal/pairteardown` and `internal/battencli` compare origin's refs.
