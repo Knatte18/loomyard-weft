@@ -564,6 +564,24 @@
       "body": "## Idea\n\nA repository's PATTERN rules are written only for lym's agents, yet a committed `PATTERN.md` and `pattern/` show in the repository that it is developed with LLMs,\nand agents run by colleagues on other machines follow them only by chance.\nLet a repository choose between two forms, both read by lym at the anchor:\n\n- `PATTERN.md` and `pattern/`, committed with the repository, as today.\n- `PATTERN.local.md`, rendered by heddle from the hub's own entries and added to git's `info/exclude`,\n  as heddle's other rendered files such as `CLAUDE.local.md` are, so it never travels with the repository.\n\nWhen both are there, lym reads both.\n\n## Open questions for the Discussion\n\n- How the local form holds what `pattern/` holds today: one rendered file, or a local directory beside it.\n- How heddle stores PATTERN entries with the structure webster, the plan checks, patternlint and the bouncer read: entries, ids and checks.\n- The move of an existing repository's committed PATTERN entries into heddle, loomyard's own `pattern/` included, by script.\n- Which form wins where both define the same entry.\n",
       "created": "2026-12-16T14:25:06Z",
       "revised": "2026-12-16T14:25:10Z"
+    },
+    {
+      "id": 2911,
+      "handle": "E2",
+      "slug": "self-driven-beam-orch-down",
+      "title": "Say when adopt leaves a self-driven beam without its orch",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "orch"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "Making a self-driven beam from an orch session takes create, adopt and beam start, and no verb says the orch stays down",
+      "body": "## What was seen\n\nFrom an orch session on osl46, a project with its own beam and orch took three steps:\n\n1. `lym beam create \u003cbeam\u003e --anchor \u003cdir\u003e` made a root-driven beam, the only kind create makes.\n2. `lym adopt \u003cbeam\u003e` made it self-driven but started only the dobby, since an orch session passes `--no-orch` by default (`beam_steps: {dobby: started}`).\n3. `lym beam start \u003cbeam\u003e` started the orch.\n\nNo verb said the orch was left down; the operator found it by seeing no orch for the project.\n\n## Idea\n\nEither a one-step self-driven choice on `lym beam create`, or `adopt` and `create` naming the next step, `lym beam start \u003cbeam\u003e`, whenever they leave the beam without its orch.",
+      "created": "2026-12-16T14:26:59Z",
+      "revised": "2026-12-16T14:26:59Z"
     }
   ],
   "prime_owner": "neve",
