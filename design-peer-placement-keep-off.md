@@ -1,6 +1,6 @@
 # Placement across connected peers, and keep-off by language row
 
-`peer-placement-keep-off` · Task · feature, farm, gate, process · starting · Seed-IDE
+`peer-placement-keep-off` · Task · feature, farm, gate, process · starting · Open-IDE
 
 Decision record: [Sketch](decision-peer-placement-keep-off.md)
 
