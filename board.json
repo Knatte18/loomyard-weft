@@ -460,6 +460,25 @@
       "created": "2026-12-16T19:20:45Z",
       "revised": "2026-12-16T19:20:45Z",
       "filed_by": "stall-watch-holes"
+    },
+    {
+      "id": 2928,
+      "handle": "B3",
+      "slug": "stall-told-once-then-silent",
+      "title": "A standing stall is told once and then never again",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "dobby"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "After one chase and at most one post the dobby is silent however long the run stands",
+      "body": "## Seen\n\nRuns stood on after the watch had spoken once:\n`ts-loomcli-queue-flows` 57 minutes after its chase,\n`gate-target-list-read-cost` 50 and `peer-link-core` 21 minutes after their posts,\nand `tenting-na-without-landlock` 787 minutes after its knock-off.\n\n## Cause\n\nIn `internal/dobbyengine`, a stall gets one chase and at most one post, and an idle or row-overrun stall no post (`chaseStall`).\nA chased stall covers every later one at the same row visit (`coverStall`), and the nudge is one per visit.\nAn open post is repeated only while the operator's presence says Slack (`remindOfWaits`).\n\n## Idea\n\n- A stall that still stands a set time after its chase or post is told again.\n- The orch can answer a chase with \"wait until\", so a wanted wait stays quiet and then comes back.\n\nReport: `docs/research/stall-watch-holes.md`, cause 4.\n",
+      "created": "2026-12-16T19:20:46Z",
+      "revised": "2026-12-16T19:20:46Z",
+      "filed_by": "stall-watch-holes"
     }
   ],
   "prime_owner": "neve",
