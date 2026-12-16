@@ -1,0 +1,565 @@
+diff --git a/docs/overview.md b/docs/overview.md
+index a20231f72..4ddf7c4ac 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -807,7 +807,9 @@ User-facing modules each get one `lym <module>` namespace:
+   `--list-models` prints the model registry's aliases with their engine, model and default effort,
+   and the output names the engine, model and effort the session got.
+   Every session shuttle launches, run or opened, starts in its engine's bypass mode unless the caller passes `prompt`, which an interactive session accepts.
+-  While tenting is on, every such session, the orch's included, starts inside `lym tenter run` on Linux.
++  While tenting is on, every such session but the orch's starts inside `lym tenter run` on Linux.
++  The orch starts outside tenter whatever the switch says, since no session starts under tenter in the prime,
++  and its run record keeps it outside through every resume, restart and revival.
+   Tenting has three states: `on`, `shuttle.tenting` on (it is off by default) and a kernel that enforces tenter; `off`, the switch off;
+   and `n/a`, a kernel without the Landlock ABI tenter needs, older than Linux 7.1, or a host tenter does not run on.
+   lym asks the kernel once per process, and in state `n/a` every session and code run starts untented whatever the switch says,
+@@ -852,8 +854,8 @@ User-facing modules each get one `lym <module>` namespace:
+   With the switch on and no lym binary to run tenter, the session starts without tenter and the launch logs a warning;
+   with it off, every session starts as before.
+   Only the hub's default layer sets it: a worktree's tracked or local file that sets it is refused when loaded or written.
+-  A change of the switch reaches running sessions: a waiting run, and the orch's watcher for the orch's session,
+-  resume a session that runs inside tenter where a launch now would not, or the other way, once it is idle.
++  A change of the switch reaches running sessions:
++  a waiting run resumes a session that runs inside tenter where a launch now would not, or the other way, once it is idle.
+   A restart into tenter that tenter refuses leaves the session running as it is.
+   The same switch starts the operator's own session from `lym claude run` under `lym tenter run`, on the account's confined config directory.
+   `lym claude run` then refuses to start from inside a tent.
+diff --git a/internal/orchcli/doc.go b/internal/orchcli/doc.go
+index f5fdcf169..72d07364d 100644
+--- a/internal/orchcli/doc.go
++++ b/internal/orchcli/doc.go
+@@ -90,6 +90,12 @@
+ // `watch.lock` keeps one watcher, and `stop` and the restart serialize on `start.lock`,
+ // so a restart never binds a watcher to a strand `stop` removes.
+ //
++// # Outside tenter
++//
++// The orch session runs outside tenter whatever `shuttle.tenting` says, in the prime and in a beam alike.
++// A prime's git dir is the code store's common dir, where no session starts under tenter,
++// so a tented orch could not restart there; the orch's run record keeps it outside through every resume and revival.
++//
+ // # Inside a tent
+ //
+ // Inside a tent (`tenting.Inside`) `status` and `stop` take their reed access through the strand broker.
+diff --git a/internal/orchcli/start.go b/internal/orchcli/start.go
+index f2bf2aad4..25981698d 100644
+--- a/internal/orchcli/start.go
++++ b/internal/orchcli/start.go
+@@ -231,14 +231,14 @@ func (c *orchCLI) orchSpec(prompt string, now time.Time, remoteControlName strin
+ 		Interactive:    true,
+ 		PermissionMode: c.cfg.PermissionMode,
+ 		ForkSubagents:  true,
++		OutsideTenter:  true,
+ 		Role:           orchStrandName,
+ 		NameOverride:   orchStrandName,
+ 		Segment:        segmentcolor.Coordinator,
+ 		Display:        render.Display{Anchor: render.AnchorOwnWindow, Focus: true},
+ 
+-		ConfigRole:       agentconfig.RoleOrch,
+-		SkillLoadTimeout: c.cfg.HandoffTimeout(),
+-
++		ConfigRole:             agentconfig.RoleOrch,
++		SkillLoadTimeout:       c.cfg.HandoffTimeout(),
+ 		ContextAfterCompaction: resumeContextCommand(c.location.AnchorPath()),
+ 		TurnHookCommand:        slackengine.HookCommand,
+ 		RemoteControlName:      remoteControlName,
+diff --git a/internal/orchcli/start_test.go b/internal/orchcli/start_test.go
+index 768f19949..c89598d3a 100644
+--- a/internal/orchcli/start_test.go
++++ b/internal/orchcli/start_test.go
+@@ -505,8 +505,8 @@ func TestStart_NoStrandLaunchesAndSpawnsWatcher(t *testing.T) {
+ 	if spec.ModelChoice.Engine != "claude" || spec.PromptEngine != "claude" {
+ 		t.Errorf("engine/PromptEngine = %q/%q; want claude/claude, whatever shuttle's default engine is", spec.ModelChoice.Engine, spec.PromptEngine)
+ 	}
+-	if !spec.Interactive || spec.NameOverride != "orch" || spec.Role != "orch" || !spec.Display.Focus {
+-		t.Errorf("spec = %+v; want interactive, focused, named orch", spec)
++	if !spec.Interactive || spec.NameOverride != "orch" || spec.Role != "orch" || !spec.Display.Focus || !spec.OutsideTenter {
++		t.Errorf("spec = %+v; want interactive, focused, named orch and kept outside tenter", spec)
+ 	}
+ 	if spec.Display.Anchor != render.AnchorOwnWindow {
+ 		t.Errorf("Display.Anchor = %q; want %q, so the orch gets a window of its own", spec.Display.Anchor, render.AnchorOwnWindow)
+diff --git a/internal/orchengine/doc.go b/internal/orchengine/doc.go
+index 865bc27db..2355f2e2e 100644
+--- a/internal/orchengine/doc.go
++++ b/internal/orchengine/doc.go
+@@ -268,6 +268,7 @@
+ //
+ // An idle watcher told a `WatchRestart` also asks Session.TentingChanged, at most once per half minute.
+ // It calls OrchRestart.Resume when the orch's session runs inside tenter where a launch now would not, or the other way.
++// A session whose run record keeps it outside tenter never reads as such, so the switch restarts nothing for it.
+ // It waits until Session.SessionIdle reads the session idle, so a turn in progress ends first.
+ // A move into tenter can fail: tenter refuses it, or its session could write or redirect a guarded path.
+ // Such a move comes back as a failed comparison.
+diff --git a/internal/shuttleengine/crashresume.go b/internal/shuttleengine/crashresume.go
+index 418d91e4f..2c0d9c586 100644
+--- a/internal/shuttleengine/crashresume.go
++++ b/internal/shuttleengine/crashresume.go
+@@ -16,7 +16,7 @@ import (
+ 
+ // checkResume prepares and checks a spec that resumes an existing session, against the runner's pane cwd.
+ // An engine with the TranscriptCarrier capability first brings the session's transcript into its account.
+-// It brings it into the account's confined config directory when a launch now runs inside tenter.
++// It brings it into the account's confined config directory when a launch of spec now runs inside tenter.
+ // Then engine's SessionResumer check runs, under the same confinement.
+ // It returns the check's warning, empty for a spec with no ResumeSessionID.
+ // It also returns whether the transcript was copied.
+@@ -33,7 +33,7 @@ func (r *Runner) checkResume(spec Spec, engine Engine) (string, bool, error) {
+ 		return "", false, fmt.Errorf("shuttle: resume check: the engine does not implement the SessionResumer capability (CheckResume), so it cannot resume a session")
+ 	}
+ 	copied := spec.TranscriptCopied
+-	confined := r.launchConfined()
++	confined := r.specConfined(spec)
+ 	if carrier, ok := engine.(TranscriptCarrier); ok {
+ 		carriedNow, err := carrier.CarryTranscript(spec.ResumeSessionID, r.paneCwd, spec.ResumeRunDir, confined)
+ 		if err != nil {
+diff --git a/internal/shuttleengine/doc.go b/internal/shuttleengine/doc.go
+index 2cc02436e..c35a11518 100644
+--- a/internal/shuttleengine/doc.go
++++ b/internal/shuttleengine/doc.go
+@@ -46,6 +46,8 @@
+ // # Confinement
+ //
+ // While tenting is on, every session a Runner launches, started, relaunched or opened, runs inside tenter.
++// A run whose Spec sets OutsideTenter is the exception, since its record keeps that:
++// its launches, its restarts on a change of the switch and its strand's revivals stay outside tenter.
+ // tenter runs as the lym binary's own `lym tenter` verb, on Linux alone.
+ // The session's launch and resume lines run as `lym tenter run -- sh -c '<line>'` from the pane's working directory.
+ // In a hub every session reads the one policy in `_tenter/` in the hub's Bolt checkout, named by `TENTER_CONFIG_DIR`,
+@@ -160,7 +162,10 @@
+ // The caller's filter edits the line between the two, where no wrap's quoting holds it.
+ // An empty line, or one that only exits the pane's shell, is replayed with no check start and no wrap.
+ // While tenting is on, the whole replayed line runs inside tenter.
+-// That includes the lines that end an opened session's strand; only a trailing exit of the pane's shell stays outside.
++// The exception is a strand whose run record keeps its session outside tenter.
++// Its line is replayed as with the switch off.
++// Inside tenter, the line includes the steps that end an opened session's strand.
++// Only a trailing exit of the pane's shell stays outside.
+ // A shuttle config that does not load, or a check start tenter refuses, replays nothing.
+ // A shared account link that cannot be put back replays nothing while tenting is on.
+ // The rewrite also answers whether the strand's pane must run in a scope of its own, from the policy read at that moment.
+diff --git a/internal/shuttleengine/relaunch.go b/internal/shuttleengine/relaunch.go
+index 6d9554d64..861d54c6b 100644
+--- a/internal/shuttleengine/relaunch.go
++++ b/internal/shuttleengine/relaunch.go
+@@ -64,7 +64,7 @@ func (run *Run) relaunchForReprompt(text string) (result Result, finished bool,
+ 	// The record still holds the ended session's links and tenting, which the resumed launch's record write replaces.
+ 	runner.repairGuardedLinks(run.state)
+ 	runner.createGoCachesAhead()
+-	spec.Confined = runner.launchConfined()
++	spec.Confined = runner.specConfined(spec)
+ 	launch, err := run.engine.Prepare(run.runDir, spec, runner.cfg)
+ 	if err != nil {
+ 		return Result{}, false, fmt.Errorf("prepare the resumed session: %w", err)
+diff --git a/internal/shuttleengine/run.go b/internal/shuttleengine/run.go
+index 12bf9fc28..78f639cdd 100644
+--- a/internal/shuttleengine/run.go
++++ b/internal/shuttleengine/run.go
+@@ -778,21 +778,21 @@ func (r *Runner) launch(spec Spec, gate GateSpec, engine Engine, engineName, res
+ 	// A caller that persists the strand guid only after Start returns has a crash window as wide as the startup probe.
+ 	// That is wider than the window between AddStrand and saveRunState.
+ 	state := RunState{
+-		RunID:        runID,
+-		StrandGUID:   strand.GUID,
+-		StrandName:   strand.Name,
+-		SessionID:    launch.SessionID,
+-		Interactive:  spec.Interactive,
+-		OutputFiles:  spec.OutputFiles,
+-		PromptPath:   filepath.Join(runDir, promptFileName),
+-		SettingsPath: filepath.Join(runDir, settingsFileName),
+-		EventsPath:   filepath.Join(runDir, eventsFileName),
+-		CreatedAt:    time.Now().UTC().Format(time.RFC3339),
+-		Outcome:      runOutcomeRunning,
+-		PID:          os.Getpid(),
+-
++		RunID:                runID,
++		StrandGUID:           strand.GUID,
++		StrandName:           strand.Name,
++		SessionID:            launch.SessionID,
++		Interactive:          spec.Interactive,
++		OutputFiles:          spec.OutputFiles,
++		PromptPath:           filepath.Join(runDir, promptFileName),
++		SettingsPath:         filepath.Join(runDir, settingsFileName),
++		EventsPath:           filepath.Join(runDir, eventsFileName),
++		CreatedAt:            time.Now().UTC().Format(time.RFC3339),
++		Outcome:              runOutcomeRunning,
++		PID:                  os.Getpid(),
+ 		RecordsSessionStarts: launch.RecordsSessionStarts,
+ 		Tented:               launch.Tented,
++		OutsideTenter:        spec.OutsideTenter,
+ 		GuardedPaths:         launch.GuardedPaths,
+ 		GuardedLinks:         launch.GuardedLinks,
+ 		PromptLine:           launch.PromptLine,
+diff --git a/internal/shuttleengine/rundir.go b/internal/shuttleengine/rundir.go
+index cec089c6a..330dce034 100644
+--- a/internal/shuttleengine/rundir.go
++++ b/internal/shuttleengine/rundir.go
+@@ -174,6 +174,9 @@ type RunState struct {
+ 	// GuardedLinks names the shared links of the provider account's directory that the session's latest launch named.
+ 	// A restart into tenter checks them, and the end of a session inside tenter puts back each one it changed.
+ 	GuardedLinks []GuardedLink `json:"guardedLinks,omitempty"`
++	// OutsideTenter records that the spawning Spec keeps every launch of the run outside tenter, copied at spawn.
++	// No change of the switch restarts its session, and a revival of its strand replays its line outside tenter.
++	OutsideTenter bool `json:"outsideTenter,omitempty"`
+ 	// ForkSubagents records whether the spawning Spec authorized forking subagents, copied at spawn.
+ 	ForkSubagents bool `json:"forkSubagents,omitempty"`
+ 	// Engine is the name of the engine the run was started with.
+diff --git a/internal/shuttleengine/spec.go b/internal/shuttleengine/spec.go
+index 1eb8e6d43..881c4bcaf 100644
+--- a/internal/shuttleengine/spec.go
++++ b/internal/shuttleengine/spec.go
+@@ -105,6 +105,11 @@ type Spec struct {
+ 	// An engine whose sessions run on accounts then starts the session on the account's confined config directory.
+ 	// That directory holds a stand-in login in place of the real one.
+ 	Confined bool
++	// OutsideTenter starts every launch of the run outside tenter, whatever the tenting switch says.
++	// It is for a session that runs unconfined by design, such as one in a prime checkout.
++	// A prime's git dir is the code store's common dir, so a session there takes no start under tenter.
++	// The run record keeps it, so neither a change of the switch nor a revival of the strand moves the session inside.
++	OutsideTenter bool
+ 	// Interactive encodes !Autonomous.
+ 	// The Go zero value, false, means autonomous.
+ 	// Autonomous runs add the AskUserQuestion PreToolUse deny.
+diff --git a/internal/shuttleengine/tenter.go b/internal/shuttleengine/tenter.go
+index d788839a4..f8f1d5c21 100644
+--- a/internal/shuttleengine/tenter.go
++++ b/internal/shuttleengine/tenter.go
+@@ -330,8 +330,9 @@ func (s tenterSeams) look() string {
+ // The provider account's files a launch guards are not probed, since only the engine's launch names them.
+ // The shared account links the session's record names are put back first where its ended session ran inside tenter.
+ // While the switch is on, one that still does not name its target refuses the revival.
+-// The line runs without tenter, as a fresh launch's does, in three cases.
+-// They are the switch off, tenting state n/a, and the switch on with no lym binary to run tenter.
++// The line runs without tenter, as a fresh launch's does, in four cases.
++// They are the switch off, tenting state n/a, the switch on with no lym binary to run tenter,
++// and a strand whose run record keeps its session outside tenter.
+ // A config that does not load, or a start tenter refuses, is an error with the way forward, and nothing is replayed.
+ // The rewrite also answers whether the strand's pane must run in a scope of its own.
+ // That holds for a start inside tenter under a policy that now holds a `git_check` section, and for no other start.
+@@ -377,7 +378,11 @@ func revivalWrapUnder(dirs configengine.Dirs, worktreeRoot, paneDir string, filt
+ // A line that starts no session, and a strand with neither record, record nothing.
+ // A record that cannot be written is an error with the way forward when the session starts without tenter.
+ // It is a warning when the session starts inside tenter.
++// A run record that keeps its session outside tenter revives the line as the switch off does.
+ func reviveRecordingTented(sh shell.Shell, cfg Config, worktreeRoot, paneDir, line string, filter func(string) string, reader TentAccountReader, account func() (TentAccount, error), seams tenterSeams, runRoot, strandGUID string) (string, bool, error) {
++	if strandKeptOutsideTenter(runRoot, strandGUID) {
++		cfg.Tenting = false
++	}
+ 	sessionOwner := worktreeRoot
+ 	on := seams.state(cfg.Tenting) == TentingOn
+ 	if on {
+@@ -417,6 +422,18 @@ func reviveRecordingTented(sh shell.Shell, cfg Config, worktreeRoot, paneDir, li
+ 	return revived, scopeRequired, nil
+ }
+ 
++// strandKeptOutsideTenter reports whether the run record of the strand strandGUID keeps its session outside tenter.
++// The record is found among the run records under runRoot.
++// A strand with none, or whose lookup fails, is not kept outside.
++// A failure other than a missing record is logged at Warn.
++func strandKeptOutsideTenter(runRoot, strandGUID string) bool {
++	rs, _, err := findRunByStrand(runRoot, strandGUID)
++	if err != nil && !errors.Is(err, ErrNoRunRecord) {
++		logger.Warn("shuttle: the run record of a strand could not be found, so its revival does not keep it outside tenter", "strand", strandGUID, "error", err)
++	}
++	return err == nil && rs.OutsideTenter
++}
++
+ // recordOpenedRevivalTented sets Tented in the record of the session opened in dir.
+ // A directory with no such record records nothing and is no error.
+ func recordOpenedRevivalTented(dir string, tented bool) error {
+@@ -563,11 +580,12 @@ func (r *Runner) RequireTenter() {
+ }
+ 
+ // prepareLaunch prepares engine's launch of spec in runDir and runs it inside tenter while tenting is on.
++// A spec that keeps the launch outside tenter runs it outside.
+ // The engine is told whether the launch runs inside tenter through spec.Confined.
+ // Where spec asks for it, the launch's lines mark the session's end.
+ func (r *Runner) prepareLaunch(engine Engine, runDir string, spec Spec) (Launch, error) {
+ 	r.createGoCachesAhead()
+-	spec.Confined = r.launchConfined()
++	spec.Confined = r.specConfined(spec)
+ 	launch, err := engine.Prepare(runDir, spec, r.cfg)
+ 	if err != nil {
+ 		return Launch{}, fmt.Errorf("shuttle: prepare run: %w", err)
+@@ -586,6 +604,12 @@ func (r *Runner) launchConfined() bool {
+ 	return r.tentingSwitchOn(false) && r.tenter.look() != ""
+ }
+ 
++// specConfined reports whether a launch of spec now runs inside tenter.
++// It does when launchConfined holds and spec does not keep the launch outside.
++func (r *Runner) specConfined(spec Spec) bool {
++	return !spec.OutsideTenter && r.launchConfined()
++}
++
+ // tentingSwitchOn reports whether tenting is on, with the switch as the config's layers hold it now.
+ // A switch that cannot be read again counts as the value the runner loaded, and logs a warning when logFailure is set.
+ func (r *Runner) tentingSwitchOn(logFailure bool) bool {
+diff --git a/internal/shuttleengine/tenter_test.go b/internal/shuttleengine/tenter_test.go
+index 278a050bd..b3e97abb0 100644
+--- a/internal/shuttleengine/tenter_test.go
++++ b/internal/shuttleengine/tenter_test.go
+@@ -504,6 +504,8 @@ func TestRevivalLine(t *testing.T) {
+ 		// record seeds the strand's run record, whose Tented starts as startTented; without it the strand has none.
+ 		record      bool
+ 		startTented bool
++		// outside seeds a run record that keeps its session outside tenter.
++		outside bool
+ 		// wantTented is the Tented the seeded record ends with.
+ 		wantTented bool
+ 		// wantScopeRequired is whether the strand's pane must run in a scope of its own.
+@@ -565,6 +567,7 @@ func TestRevivalLine(t *testing.T) {
+ 		{name: "SwitchOffRunsTheLineWithoutItsWrap", tenter: tenter, line: wrapped, want: "claude --resume s1"},
+ 		{name: "SwitchOffMarksTheTentedRunUntented", tenter: tenter, line: wrapped, want: "claude --resume s1", record: true, startTented: true},
+ 		{name: "SwitchOffRevivesBesideAnUnreadableRunRecord", tenter: tenter, line: wrapped, want: "claude --resume s1", damagedSibling: true},
++		{name: "SwitchOnRevivesARunKeptOutsideTenterWithoutItsWrap", on: true, tenter: tenter, line: wrapped, want: "claude --resume s1", record: true, startTented: true, outside: true},
+ 		{name: "SwitchOnWithNoTenterRunsTheLineWithoutItsWrap", on: true, line: wrapped, want: "claude --resume s1"},
+ 		{name: "SwitchOnWithNoTenterMarksTheTentedRunUntented", on: true, line: wrapped, want: "claude --resume s1", record: true, startTented: true},
+ 		{name: "ARefusedStartReplaysNothing", on: true, tenter: tenter, checkErr: refusal, line: wrapped, wantErr: "tenter approve"},
+@@ -597,7 +600,7 @@ func TestRevivalLine(t *testing.T) {
+ 				if err := os.MkdirAll(runDir, 0o755); err != nil {
+ 					t.Fatalf("create %s: %v", runDir, err)
+ 				}
+-				if err := saveRunState(runDir, RunState{StrandGUID: "strand-1", Tented: tt.startTented}); err != nil {
++				if err := saveRunState(runDir, RunState{StrandGUID: "strand-1", Tented: tt.startTented, OutsideTenter: tt.outside}); err != nil {
+ 					t.Fatalf("save the run record: %v", err)
+ 				}
+ 			}
+@@ -627,7 +630,7 @@ func TestRevivalLine(t *testing.T) {
+ 			if scopeRequired != tt.wantScopeRequired {
+ 				t.Errorf("reviveRecordingTented(%q) scope required = %v; want %v", tt.line, scopeRequired, tt.wantScopeRequired)
+ 			}
+-			if wantChecked := tt.on && tt.tenter != "" && !tt.startsNothing; wantChecked != (checkedFrom == paneDir) {
++			if wantChecked := tt.on && tt.tenter != "" && !tt.startsNothing && !tt.outside; wantChecked != (checkedFrom == paneDir) {
+ 				t.Errorf("reviveRecordingTented(%q) checked a start from %q; want a check from %q: %v", tt.line, checkedFrom, paneDir, wantChecked)
+ 			}
+ 			if tt.record {
+diff --git a/internal/shuttleengine/tenterreach_test.go b/internal/shuttleengine/tenterreach_test.go
+index 9956cc837..84fd56545 100644
+--- a/internal/shuttleengine/tenterreach_test.go
++++ b/internal/shuttleengine/tenterreach_test.go
+@@ -27,6 +27,8 @@ import (
+ // So is one that can write either store's refs, the git shim root or the host git policies' root.
+ // Those refusals name the shipped agent policy and its approval.
+ // A launch or replay in the prime is refused, naming the switch, also when tenter refuses the check start.
++// A launch or resume whose spec keeps it outside tenter starts in the prime with no check start,
++// and its run is recorded untented.
+ // In tenting state n/a, on a kernel that cannot enforce tenter's grants, every start goes on outside tenter:
+ // no check start or socket check runs, and neither the prime nor a grant refuses it.
+ // The same starts without such a grant go on, and a code run resolved inside a tent makes no socket check.
+@@ -80,6 +82,10 @@ func TestTentReach(t *testing.T) {
+ 		inside   bool
+ 		// notApplicable runs the start on a kernel that cannot enforce tenter's grants.
+ 		notApplicable bool
++		// outside launches a spec that keeps the session outside tenter.
++		outside bool
++		// resume makes the launch resume a recorded session.
++		resume bool
+ 		// wantRefused names the path the refusal names; empty wants the start to go on.
+ 		wantRefused string
+ 		// wantTexts are further parts of the refusal's text.
+@@ -92,6 +98,8 @@ func TestTentReach(t *testing.T) {
+ 		{name: "ALaunchThatCanWriteTheCodeStoresRefsInStateNotApplicableStarts", start: launch, checkout: linked, grants: codeStoreRefs, notApplicable: true},
+ 		{name: "ALaunchUnderAWriteGrantOverTheIdentityDirectoryInStateNotApplicableStarts", start: launch, grants: identityDir, notApplicable: true},
+ 		{name: "ALaunchInThePrimeIsRefused", start: launch, checkout: prime, wantRefused: primeGitDir, wantTexts: primeWayForward},
++		{name: "ALaunchKeptOutsideTenterInThePrimeStartsUntented", start: launch, checkout: prime, outside: true},
++		{name: "AResumeKeptOutsideTenterInThePrimeStartsUntented", start: launch, checkout: prime, outside: true, resume: true},
+ 		{name: "ALaunchInThePrimeThatTenterRefusesNamesThePrime", start: launch, checkout: prime, checkErr: notApproved, wantRefused: primeGitDir, wantTexts: primeWayForward},
+ 		{name: "AReplayInThePrimeWithoutNamespacesIsRefused", start: revival, checkout: prime, notEnforced: noNamespaces, wantRefused: primeGitDir, wantTexts: primeWayForward},
+ 		{name: "AReplayInThePrimeInStateNotApplicableStarts", start: revival, checkout: prime, notApplicable: true},
+@@ -157,8 +165,8 @@ func TestTentReach(t *testing.T) {
+ 				inside: func() bool { return tt.inside },
+ 				kernel: func() bool { return !tt.notApplicable },
+ 				check: func(_ tenting.Confinement, _ string, guarded, _ []string) (tenting.Check, error) {
+-					if tt.notApplicable {
+-						t.Errorf("%s start in tenting state n/a made a check start; want none", tt.start)
++					if tt.notApplicable || tt.outside {
++						t.Errorf("%s start in tenting state n/a or kept outside tenter made a check start; want none", tt.start)
+ 					}
+ 					report := tenting.Check{NotEnforced: tt.notEnforced}
+ 					if granted := written(tt.grants); slices.Contains(guarded, granted) {
+@@ -191,17 +199,24 @@ func TestTentReach(t *testing.T) {
+ 			}
+ 
+ 			var err error
++			var run *Run
+ 			switch tt.start {
+ 			case launch:
+ 				tentingCfg := fastConfig
+ 				tentingCfg.Tenting = true
+ 				reed := &fakeReed{AddStrandResult: reedengine.Strand{GUID: "strand-1"}}
+ 				engine := &fakeEngine{PrepareLaunch: Launch{Cmd: "launch-cmd", ResumeCmd: "resume-cmd", SessionID: "s1"}}
+-				fx := newFixture(t, reed, engine, withConfig(tentingCfg), withTenter(tenter))
++				var runnerEngine Engine = engine
++				spec := Spec{Prompt: "x", Role: "writer", OutputFiles: []string{"out.md"}, OutsideTenter: tt.outside}
++				if tt.resume {
++					runnerEngine = &resumeFakeEngine{fakeEngine: engine}
++					spec.ResumeSessionID = "11111111-2222-3333-4444-555555555555"
++				}
++				fx := newFixture(t, reed, runnerEngine, withConfig(tentingCfg), withTenter(tenter))
+ 				fx.Runner.tenter = seams
+ 				checkoutIn(fx.Worktree)
+ 				readyStart(reed, engine)
+-				_, err = fx.Runner.Start(Spec{Prompt: "x", Role: "writer", OutputFiles: []string{"out.md"}})
++				run, err = fx.Runner.Start(spec)
+ 			case revival:
+ 				checkoutIn(root)
+ 				_, _, _, err = reviveLine(shell.Posix(), Config{Tenting: true}, root, root, root, "claude --resume s1", nil, nil, nil, seams)
+@@ -224,9 +239,12 @@ func TestTentReach(t *testing.T) {
+ 			if err != nil {
+ 				t.Fatalf("%s start error = %v; want it to go on", tt.start, err)
+ 			}
+-			if tt.inside || tt.notApplicable {
++			if tt.outside && (run.state.Tented || !run.state.OutsideTenter) {
++				t.Errorf("%s start's run record Tented = %v, OutsideTenter = %v; want false and true", tt.start, run.state.Tented, run.state.OutsideTenter)
++			}
++			if tt.inside || tt.notApplicable || tt.outside {
+ 				if probed != nil {
+-					t.Errorf("%s start inside a tent or in tenting state n/a made the socket check %+v; want none", tt.start, *probed)
++					t.Errorf("%s start inside a tent, in tenting state n/a or kept outside tenter made the socket check %+v; want none", tt.start, *probed)
+ 				}
+ 				return
+ 			}
+diff --git a/internal/shuttleengine/tentingrestart.go b/internal/shuttleengine/tentingrestart.go
+index 0cabd93d9..0288d2d57 100644
+--- a/internal/shuttleengine/tentingrestart.go
++++ b/internal/shuttleengine/tentingrestart.go
+@@ -49,6 +49,7 @@ func (r *Runner) tentingTenter() (string, error) {
+ // TentingChanged reports whether the session of the strand guid runs inside tenter where a launch now would not.
+ // It also reports a session outside tenter where a launch now would run inside.
+ // It reads the run's record and the tenting switch as the config's layers hold it now.
++// A launch of a run whose record keeps it outside tenter would run outside, whatever the switch says.
+ // A session that would move inside tenter first gets a check start of tenter.
+ // It probes the paths lym guards, with the engine's paths the session's latest launch recorded.
+ // A refusal, or a guarded path the session could write or redirect, is returned as the error.
+@@ -67,7 +68,7 @@ func (r *Runner) TentingChanged(guid string) (bool, error) {
+ 	if err != nil {
+ 		return false, fmt.Errorf("shuttle: read %s: %w", keyName(TentingKey), err)
+ 	}
+-	want := tenterPath != ""
++	want := tenterPath != "" && !state.OutsideTenter
+ 	if want == state.Tented {
+ 		return false, nil
+ 	}
+@@ -106,10 +107,10 @@ func (run *Run) restartOnTentingChange() (Result, bool, error) {
+ 		return Result{}, false, nil
+ 	}
+ 	watch.failures.Recover("shuttle: "+keyName(TentingKey)+" reads again", "strandGUID", run.state.StrandGUID)
+-	want := tenterPath != ""
+ 	run.recordMu.Lock()
+-	tented, sessionID := run.state.Tented, run.state.SessionID
++	tented, sessionID, outside := run.state.Tented, run.state.SessionID, run.state.OutsideTenter
+ 	run.recordMu.Unlock()
++	want := tenterPath != "" && !outside
+ 	if !want || tented {
+ 		// No restart into tenter is wanted now, so a refusal episode under way is over.
+ 		watch.refusals.Recover("shuttle: no restart into tenter is wanted any more", "strandGUID", run.state.StrandGUID)
+diff --git a/internal/shuttleengine/tentingrestart_test.go b/internal/shuttleengine/tentingrestart_test.go
+index 0faa45061..8a3d6f0b7 100644
+--- a/internal/shuttleengine/tentingrestart_test.go
++++ b/internal/shuttleengine/tentingrestart_test.go
+@@ -28,8 +28,10 @@ func TestRunner_TentingChanged(t *testing.T) {
+ 		checkErr error
+ 		// writablePath is a guarded path the run's record names, which the check reports writable once handed it.
+ 		writablePath string
+-		want         bool
+-		wantErr      error
++		// outsideTenter seeds a run record that keeps its session outside tenter.
++		outsideTenter bool
++		want          bool
++		wantErr       error
+ 	}{
+ 		{name: "ASwitchTurnedOnAfterTheLoadIsRead", defaultBefore: "tenting: false\n", defaultNow: "tenting: true\n", tenter: "/opt/bin/lym", want: true},
+ 		{name: "AnUnchangedSwitchOffMatchesASessionOutsideTenter", defaultBefore: "tenting: false\n", defaultNow: "tenting: false\n", tenter: "/opt/bin/lym"},
+@@ -42,6 +44,10 @@ func TestRunner_TentingChanged(t *testing.T) {
+ 			name: "ARecordedPathTheSessionCouldWriteIsAnError", defaultBefore: "tenting: false\n", defaultNow: "tenting: true\n", tenter: "/opt/bin/lym",
+ 			writablePath: "/home/u/.claude/settings.json",
+ 		},
++		{
++			name: "ASessionKeptOutsideTenterStaysOutsideWhenTheSwitchTurnsOn", defaultBefore: "tenting: false\n", defaultNow: "tenting: true\n", tenter: "/opt/bin/lym",
++			outsideTenter: true,
++		},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+@@ -63,6 +69,12 @@ func TestRunner_TentingChanged(t *testing.T) {
+ 				t.Fatalf("rewrite the default layer: %v", err)
+ 			}
+ 
++			if tt.outsideTenter {
++				state := RunState{RunID: "run-1", StrandGUID: "strand-1", EventsPath: fx.EventsPath, OutsideTenter: true}
++				if err := saveRunState(filepath.Join(fx.RunRoot, "run-1"), state); err != nil {
++					t.Fatalf("saveRunState: %v", err)
++				}
++			}
+ 			if tt.writablePath != "" {
+ 				state := RunState{RunID: "run-1", StrandGUID: "strand-1", EventsPath: fx.EventsPath, GuardedPaths: []string{tt.writablePath}}
+ 				if err := saveRunState(filepath.Join(fx.RunRoot, "run-1"), state); err != nil {
+diff --git a/internal/strandbroker/client.go b/internal/strandbroker/client.go
+index ff323e65b..131bbb091 100644
+--- a/internal/strandbroker/client.go
++++ b/internal/strandbroker/client.go
+@@ -205,6 +205,7 @@ func specOf(spec shuttleengine.Spec) Spec {
+ 		TurnHookCommand:        spec.TurnHookCommand,
+ 		RemoteControlName:      spec.RemoteControlName,
+ 		AllowRawTmux:           spec.AllowRawTmux,
++		OutsideTenter:          spec.OutsideTenter,
+ 		AwaitedShellPrefixes:   spec.AwaitedShellPrefixes,
+ 		Requires:               requires,
+ 	}
+diff --git a/internal/strandbroker/client_test.go b/internal/strandbroker/client_test.go
+index 58a56daf1..e3319dcbe 100644
+--- a/internal/strandbroker/client_test.go
++++ b/internal/strandbroker/client_test.go
+@@ -109,7 +109,7 @@ func TestClient_SpeaksTheBrokerVerbs(t *testing.T) {
+ 		broker.answerWith(t, strandbroker.Answer{RunID: "run-1", ShuttleRunDir: "/w/.lym/shuttle"})
+ 		spec := shuttleengine.Spec{
+ 			Prompt: "do the thing", OutputFiles: []string{"/w/out.md"}, NameOverride: "implementer-7", Role: "implementer",
+-			ModelChoice: shuttleengine.ModelChoice{Engine: "claude", Model: "opus"},
++			ModelChoice: shuttleengine.ModelChoice{Engine: "claude", Model: "opus"}, OutsideTenter: true,
+ 		}
+ 		ticket, err := client.Start(spec)
+ 		if err != nil {
+@@ -122,6 +122,7 @@ func TestClient_SpeaksTheBrokerVerbs(t *testing.T) {
+ 		want := strandbroker.Request{
+ 			Spec: &strandbroker.Spec{
+ 				Role: "implementer", Engine: "claude", Model: "opus", OutputFiles: []string{"/w/out.md"}, NameOverride: "implementer-7",
++				OutsideTenter: true,
+ 			},
+ 			Prompt: "do the thing",
+ 		}
+diff --git a/internal/strandbroker/decide_test.go b/internal/strandbroker/decide_test.go
+index 6860a8828..842494f2b 100644
+--- a/internal/strandbroker/decide_test.go
++++ b/internal/strandbroker/decide_test.go
+@@ -234,6 +234,8 @@ func TestDecide(t *testing.T) {
+ 			req: validSpec(func(s *strandbroker.Spec) { s.TurnHookCommand = "rm" }), wantRule: strandbroker.RuleSpecField},
+ 		{name: "AllowRawTmuxRefused", verb: strandbroker.VerbStart, caller: taskA,
+ 			req: validSpec(func(s *strandbroker.Spec) { s.AllowRawTmux = true }), wantRule: strandbroker.RuleSpecField},
++		{name: "OutsideTenterRefused", verb: strandbroker.VerbStart, caller: taskA,
++			req: validSpec(func(s *strandbroker.Spec) { s.OutsideTenter = true }), wantRule: strandbroker.RuleSpecField},
+ 		{name: "AwaitedShellPrefixesRefused", verb: strandbroker.VerbStart, caller: taskA,
+ 			req: validSpec(func(s *strandbroker.Spec) { s.AwaitedShellPrefixes = []string{"go"} }), wantRule: strandbroker.RuleSpecField},
+ 		{name: "RequiresRefused", verb: strandbroker.VerbStart, caller: taskA,
+diff --git a/internal/strandbroker/decidestart.go b/internal/strandbroker/decidestart.go
+index fe0d56389..fdd818265 100644
+--- a/internal/strandbroker/decidestart.go
++++ b/internal/strandbroker/decidestart.go
+@@ -213,6 +213,7 @@ func setRefusedFields(spec *Spec) []string {
+ 		{"TurnHookCommand", spec.TurnHookCommand != ""},
+ 		{"RemoteControlName", spec.RemoteControlName != ""},
+ 		{"AllowRawTmux", spec.AllowRawTmux},
++		{"OutsideTenter", spec.OutsideTenter},
+ 		{"AwaitedShellPrefixes", len(spec.AwaitedShellPrefixes) > 0},
+ 		{"Requires", len(spec.Requires) > 0},
+ 	} {
+diff --git a/internal/strandbroker/request.go b/internal/strandbroker/request.go
+index d59648cf1..5a1806167 100644
+--- a/internal/strandbroker/request.go
++++ b/internal/strandbroker/request.go
+@@ -174,6 +174,7 @@ type Spec struct {
+ 	TurnHookCommand        string            `json:"turnHookCommand,omitempty"`
+ 	RemoteControlName      string            `json:"remoteControlName,omitempty"`
+ 	AllowRawTmux           bool              `json:"allowRawTmux,omitempty"`
++	OutsideTenter          bool              `json:"outsideTenter,omitempty"`
+ 	AwaitedShellPrefixes   []string          `json:"awaitedShellPrefixes,omitempty"`
+ 	Requires               []json.RawMessage `json:"requires,omitempty"`
+ }
