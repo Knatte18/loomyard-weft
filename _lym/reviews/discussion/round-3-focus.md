@@ -1,0 +1,14 @@
+---
+round: 3
+focus:
+  - "In decision-record.md, D3 (hub facts read through an interface that cmd/lym builds on hubregistry and configengine), D12's tier1 criterion with two peer services, and the declared PATTERN-test-stand-ins text under `## PATTERN changes`: does every stand-in the module's tests need fall inside what the declared text allows, and is it held to lym's real reader by a contract test where the text asks for one?"
+  - "D8 and revoked ports: sshd checks permitlisten when a forward is requested, and an `ssh -N -R` connection opens no session channel, so the forced command's `forward` word (internal/farmserve/entry.go) never runs for it. Can a revoked peer still hold a listener on a port a new approval receives, and what bound does the record state? Check any sshd behavior the rule rests on is pinned."
+  - "D8 and D9 together, against Revoke, Approve's hub-drop branch and dropAppliedRevokes in internal/peerengine (record.go, setup.go): D9 stops revokes raising the setup revision and records the applied revision in a new file. What stamps a revoked entry, which applied file is it compared with, and what happens to revokes made before and to entries parked before the root step that installs D8's drop-in?"
+  - "D11's SSH port default, against sshdDropInText in internal/peerengine/setup.go, which writes a single Port line: on each kind of machine the default applies to (WSL distribution, plain Linux farm-user machine), can running the root step take away SSH access the operator had before?"
+  - "D4, D5, D6 and D7, against pattern/PATTERN-test-isolation.md's os/exec ban and its lymbin, tmuxkit and llmkit exemption: which module test-support files start processes (helper roles, sshd, newuidmap, newgidmap), do the scans over lymnet/ pass on that layout, and does any part of it depart from the declared text?"
+  - "D10 and D12 tool facts: the logon task setting the netsh port proxy with no prompt, the systemd restart settings including the excluded exit statuses, and how Tailscale marks tagged nodes and which UserID they share. Is each either recorded with its source or observed run, or is the design made not to depend on it? A fact the writer was told not to gather is no finding."
+  - "D12 key retention: an operator on one machine approves an offer, then stays offline past the 7-day expiry before the other operator approves. Do D12's expiry rule, cap rule, Bound and tier0 criterion agree on what happens to the marked key?"
+  - "The two `Added after Discussion` entries dated 2026-12-16, one keeping creel's machine mail on its Slack relay in this task and one on later root steps on a farm machine: do decision-record.md's Scope, Decisions and `## Open risks` agree with both?"
+---
+
+Each entry names a place and a question. None limits what else the review may raise.

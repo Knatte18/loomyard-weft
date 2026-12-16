@@ -1,0 +1,1 @@
+Review segment of task `farm-own-boundary` needs a decision: review the brief at `/home/knatte/Code/loomyard-LYMHUB/farm-own-boundary/_lym/reviews/discussion/round-2-escalation.md` with a one-shot fork. Way forward: decide with "lym loom circling accept farm-own-boundary" or "lym loom circling continue farm-own-boundary".
