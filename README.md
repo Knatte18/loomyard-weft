@@ -55,7 +55,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| R2 |  | `parked` **Live trial of peer machines: Neve sends a gate run to Septim under WSL2**<br>• **Parked**: runs only when the operator is home with Neve and Septim and says go (operator, 2026-12-16)<br>• Prove the OS pieces the fakes stand in for, on two real machines at home | [`peer-machines-live-trial`](design-peer-machines-live-trial.md) | T10 |  | 51m<br>38m | farm, gate |
+| R2 |  | `parked` **Live trial of peer machines: Neve sends a gate run to Septim under WSL2**<br>• **Parked**: runs only when the operator is home with Neve and Septim and says go (operator, 2026-12-16)<br>• Prove the OS pieces the fakes stand in for, on two real machines at home | [`peer-machines-live-trial`](design-peer-machines-live-trial.md) | T10 |  | 52m<br>39m | farm, gate |
 
 ## [P7 Bring tenter into lym: the agents lym spawns run confined by tenter](project-closed-area.md) (4)
 
@@ -63,17 +63,12 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; next the sessions config dir in Bolt, restarts on a switch change, the network policy and the lyt trial.
 
-### Running (1)
+### Running (2)
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **The resume check finds no holder for a live tented session** | [`tented-session-holder-unseen`](design-tented-session-holder-unseen.md) | darn · light | landing · Finalize | neve | `A [1]` | 40m<br>39m | claude, shuttle |
-
-### Ready (1)
-
-| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | **Tented agent gate call and rm guard refused under the tent policy** | [`tent-gate-refused-account-grant`](design-tent-gate-refused-account-grant.md) | darn · solid |  | 1 |  | 15h<br>2m | gate, shuttle |
+| T2 | **The resume check finds no holder for a live tented session** | [`tented-session-holder-unseen`](design-tented-session-holder-unseen.md) | darn · light | landing · Finalize | neve | `A [1]` | 41m<br>40m | claude, shuttle |
+| T3 | **Tented agent gate call and rm guard refused under the tent policy** | [`tent-gate-refused-account-grant`](design-tent-gate-refused-account-grant.md) | darn · solid | starting · Worktree-Create | neve |  | 15h<br>2m | gate, shuttle |
 
 ### Research (1)
 
