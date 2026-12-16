@@ -501,6 +501,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-16 16:43 settle by ly:triage: the triage agent settled its line: tasks made: `farm-setup-script-stale-copy` (`farm-setup-script-stale-copy`); notes skipped: none; notes waiting: none; notes gone: none, because E2 is the only note on the line and touches the farm package alone, so it became its own draft darn task with profile light and priority normal.
 - 12-16 16:43 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 - 12-16 16:30 board-write by operator: changed T15 format-after-gate-csharp-imports: depends_on; removed T12 tented-gate-subdir-no-test
 - 12-16 16:29 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
