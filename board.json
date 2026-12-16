@@ -204,7 +204,7 @@
       "isolated": false,
       "brief": "",
       "body": "After a network drop on 2026-12-16 every run step, every pusher, sync, the dobby's Bolt pull and `lym beam start` stood for up to an hour.\n\nCause: `hostwait.Gate.Wait` (internal/hostwait/hostwait.go) sleeps out the machine-wide wait on github.com, which each network failure doubles up to `LongestWait`, 30 minutes. `fabricengine.lsRemoteOnce` reaches it through `gitrepo.Repo.ListRemote` → `gitexec.awaitHost` with a nil limit, while its caller (`battencli.reconcileRun` → `ReconcileOrigin`) holds the common `.git/lym-remote-refs.lock`; every other caller of `HoldRemoteRefs` queues behind that flock with no limit. Once the network was back no call reached the host while all slept, so nothing cleared the wait, and the machine waited out a full 30 minutes of a network that worked.\n\nIdea:\n- Probe the host with one short call before sleeping a standing wait, and clear the wait when the probe succeeds.\n- Never sleep a host wait while holding the remote-refs lock: wait first, then take the lock.\n- Give every wait a limit, so a call returns an error the caller can report instead of hanging.",
-      "status": "starting · Open-IDE",
+      "status": "running · Preflight",
       "created": "2026-12-16T12:53:12Z",
       "revised": "2026-12-16T13:54:14Z",
       "released": "2026-12-16T13:54:23Z",
