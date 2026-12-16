@@ -1,6 +1,6 @@
 # Skills only load shipped rule files; no skill is the source of a rule
 
-`skills-only-load-sources` · Note · enhancement, heddle, docs
+`skills-only-load-sources` · Task · enhancement, heddle, docs · draft
 
 Depends on: [`entry-type-rule-set`](design-entry-type-rule-set.md)
 
