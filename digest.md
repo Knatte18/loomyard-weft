@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T09:18:43Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T09:21:21Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## review-branch-own-session
 
+- 12-16 09:21 settle by ly:orch: decision add: The review task replaces lym pr review's pair, because Operator, 2026-12-16: the new task is general enough to replace lym pr review.
 - 12-16 09:18 run-start by ly:DOBBY: started the run's first pass
 - 12-16 09:18 board-write by ly:orch: changed T2 review-branch-own-session: released, status draft → none
 - 12-16 09:18 board-write by ly:orch: changed T2 review-branch-own-session: profile none → solid, recipe none → darn
@@ -528,10 +529,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-15 09:43 landing by ly:DOBBY: hub-view-panel-fixes: landed as cbe73df48f59
 
-## parent-align-worth
-
-- 12-15 09:19 landing by ly:DOBBY: parent-align-worth: landed as 67047537e257
-
 ## Events with no entry
 
 - 12-16 08:59 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
@@ -611,5 +608,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 09:48 board-write by operator: removed T4 raddle-arras-only-when-needed; removed T1 tent-login-refresh-kills-start
 - 12-15 09:45 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-15 09:43 board-write by operator: changed T12 farm-pair-per-machine: depends_on; removed T9 hub-view-panel-fixes
-- 12-15 09:19 board-write by operator: changed F1 parent-align-worth-decisions: depends_on; removed T2 parent-align-worth
 
