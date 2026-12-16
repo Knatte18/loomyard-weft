@@ -1,0 +1,14 @@
+{
+  "session_id": "421ae4c9-a0c5-46fd-a06f-9e94b0b10d9a",
+  "row": "Weave",
+  "role": "gate-fixer",
+  "model": "\u003csynthetic\u003e",
+  "engine": "claude",
+  "input_tokens": 0,
+  "cache_write_tokens": 0,
+  "cache_read_tokens": 0,
+  "output_tokens": 0,
+  "cost_usd": 0,
+  "started": "2026-12-16T12:01:30Z",
+  "ended": "2026-12-16T12:32:02Z"
+}
