@@ -7,8 +7,9 @@ Depends on: [`peer-service-pairing`](design-peer-service-pairing.md)
 ## Seen
 
 Creel mail between machines goes through a Slack relay.
-The network module `farm-own-boundary` builds gives machines direct peer links, and creel is one of its intended consumers.
-That task kept creel machine mail on the Slack relay to bound its scope.
+The `lymnet` network module, planned by the Sketch `farm-own-boundary`, is to hold the direct peer links between machines,
+and creel is one of its intended consumers.
+The Sketch kept creel machine mail on the Slack relay to bound its scope.
 
 ## Idea
 
