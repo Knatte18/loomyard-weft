@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T07:09:28Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T07:11:46Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T11 readme-drop-done-section
+
+- 12-16 07:11 board-write by ly:orch: created T11 readme-drop-done-section (task)
 
 ## T6 peer-link-core
 
@@ -583,10 +587,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-15 07:48 landing by ly:DOBBY: tent-records-git-via-broker: landed as 5169fcf63045
 - 12-15 07:11 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8229 to ly:tent-records-git-via-broker:darn, because the orch answered the forward of the question
-- 12-15 07:11 settle by ly:orch: decision add: Scope: records worktree own-branch commits only, because The narrower reading of the record: the full routing spans about 45 callers and several sessions, more than one darn run; the grants can drop only once every records write goes through the broker.
-- 12-15 07:11 settle by ly:AUTONOMY: handed question #8229 on to ly:orch, because the answerer escalated: The question asks a design choice the record leaves open, and either option changes the run's scope. The board entry's Change section and the decision record's Goal both say to route the tented session's records and board git writes through the broker, then drop the three grants and extend the tent check's write probes, as one task. The record's Scope, Decisions, Constraints and Acceptance criteria sections are empty, and the run has no plan. Neither the entry nor the record states whether to split the work into three tasks or to make it a project (arras). Narrowing this task to the records worktree's own-branch commits, or turning it into a project, widens or reshapes the run's scope, which is the orch's call.
-- 12-15 07:11 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-15 07:11 settle by ly:AUTONOMY: started an answerer for question #8229 from ly:tent-records-git-via-broker:darn, because the answerer-start row gives lym the start at the run's level
 
 ## E1 tented-codex-route
 
@@ -612,22 +612,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## tenting-na-without-landlock
 
 - 12-15 07:12 knock-off by ly:DOBBY: knock-off tenting-na-without-landlock Run-Shed/20261215T065032.999751023Z-1: failed at Run-Shed with settle: orch for 21 minutes; nothing settled it since its chase fell due at 2026-12-15T07:02:21Z; way forward: reply here with how to settle it
-
-## B4 hub-view-farm-down-listener-idle
-
-- 12-15 07:09 board-write by ly:orch: created B4 hub-view-farm-down-listener-idle (note)
-
-## B3 hub-view-idle-orch-as-ask
-
-- 12-15 07:09 board-write by ly:orch: created B3 hub-view-idle-orch-as-ask (note)
-
-## B2 hub-view-farm-unpaired-per-hub
-
-- 12-15 07:09 board-write by ly:orch: created B2 hub-view-farm-unpaired-per-hub (note)
-
-## B1 hub-view-gate-list-too-long
-
-- 12-15 07:09 board-write by ly:orch: created B1 hub-view-gate-list-too-long (note)
 
 ## Events with no entry
 
@@ -711,6 +695,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 07:12 settle by ly:triage: the triage agent settled its line: tasks made: `board-render-commits-at-write` (`board-render-commits-at-write`); notes skipped: none; notes waiting: `hub-view-gate-list-too-long`, `hub-view-farm-unpaired-per-hub`, `hub-view-idle-orch-as-ask`, `hub-view-farm-down-listener-idle`, `tent-bolt-git-via-broker`, `tent-drop-bolt-git-grants`; notes gone: none, because B5 had no depends_on and became its own draft darn task (profile light); the other six notes carry depends_on, so they are left out and wait.
 - 12-15 07:12 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 - 12-15 07:12 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `hub-view-gate-list-too-long`, `hub-view-farm-unpaired-per-hub`, `hub-view-idle-orch-as-ask`, `hub-view-farm-down-listener-idle`, `tent-bolt-git-via-broker`, `tent-drop-bolt-git-grants`; notes gone: none, because Every listed note carries `depends_on` (B1-B4 on `hub-view-board-cost`, E2 on `tent-records-git-via-broker`, E3 on `tent-bolt-git-via-broker`), so each is left out of every group and reported `waits`; no board write was made.
-- 12-15 07:11 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `hub-view-gate-list-too-long`, `hub-view-farm-unpaired-per-hub`, `hub-view-idle-orch-as-ask`, `hub-view-farm-down-listener-idle`; notes gone: none, because Every listed note carries `depends_on` naming `hub-view-board-cost`, so each is left out of every group and reported `waits`; no write was made.
-- 12-15 07:10 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `hub-view-gate-list-too-long`; notes gone: none, because B1 carries depends_on (hub-view-board-cost), so it joins no group; reported waits and wrote nothing to the board.
 
