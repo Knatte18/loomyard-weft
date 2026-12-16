@@ -2,6 +2,8 @@
 
 `stall-told-once-then-silent` · Note · bug, dobby
 
+Depends on: [`stall-watch-holes`](design-stall-watch-holes.md)
+
 ## Seen
 
 Runs stood on after the watch had spoken once:
