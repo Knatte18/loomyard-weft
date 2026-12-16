@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-16 19:35 UTC; every age below is as of then.
+Rendered 2026-12-16 19:36 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -14,9 +14,9 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T12 | **Make full autonomy a module that works through lym verbs**<br>• Run machinery becomes core at every level; full becomes one module that does board work through lym verbs and mails the orch | [`autonomy-full-module`](design-autonomy-full-module.md) | motif | Discussion-Write | neve | `B [2]` | 31m<br>25m | dobby, orch, arbiter, shed |
-| T13 | **Stall watch: chase batten halts by their verb, chase lym-set pauses, tell a standing stall again**<br>• Fix causes 2, 3 and 4 of the stall watch study in internal/dobbyengine | [`stall-watch-fixes`](design-stall-watch-fixes.md) | darn · solid | Darn-Write | neve | `B [2]` | 14m<br>6m | dobby |
-| T14 | **Let a piecer pause, hold and revive the run it was started for**<br>• The tender reach check refuses every piecer hold and revive; let a piecer reach its own run alone | [`piecer-hold-own-run`](design-piecer-hold-own-run.md) | darn · solid | Darn-Write | neve | `B [2]` | 14m<br>6m | tender, dobby |
+| T12 | **Make full autonomy a module that works through lym verbs**<br>• Run machinery becomes core at every level; full becomes one module that does board work through lym verbs and mails the orch | [`autonomy-full-module`](design-autonomy-full-module.md) | motif | Discussion-Write | neve | `B [2]` | 32m<br>27m | dobby, orch, arbiter, shed |
+| T13 | **Stall watch: chase batten halts by their verb, chase lym-set pauses, tell a standing stall again**<br>• Fix causes 2, 3 and 4 of the stall watch study in internal/dobbyengine | [`stall-watch-fixes`](design-stall-watch-fixes.md) | darn · solid | Darn-Write | neve | `B [2]` | 15m<br>8m | dobby |
+| T14 | **Let a piecer pause, hold and revive the run it was started for**<br>• The tender reach check refuses every piecer hold and revive; let a piecer reach its own run alone | [`piecer-hold-own-run`](design-piecer-hold-own-run.md) | darn · solid | Darn-Write | neve | `B [2]` | 15m<br>8m | tender, dobby |
 
 ## Layer A (1)
 
@@ -28,7 +28,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T5 | **Step loop keeps reading running over a weaver session idle-stalled on an API error** | [`step-loop-idle-stalled-unbounded`](design-step-loop-idle-stalled-unbounded.md) | darn · light | T3<br>T2 |  |  | 1h<br>6m | shuttle, shed |
+| T5 | **Step loop keeps reading running over a weaver session idle-stalled on an API error** | [`step-loop-idle-stalled-unbounded`](design-step-loop-idle-stalled-unbounded.md) | darn · light | T3<br>T2 |  |  | 1h<br>8m | shuttle, shed |
 
 ## Layer C (1)
 
