@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T13:44:58Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T13:47:06Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## creel-sender-tented-by-process
@@ -660,5 +660,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 14:46 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-15 14:23 settle by ly:triage: the triage agent settled its line: tasks made: `farm-pair-finds-machine-dest` (`farm-pair-finds-machine-dest`); notes skipped: none; notes waiting: none; notes gone: none, because B1 was the only note, a farm bug in a group of one, so I made it a draft darn task (T2) with profile light.
 - 12-15 14:22 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
-- 12-15 13:46 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 
