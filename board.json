@@ -325,7 +325,6 @@
       "recipe": "motif",
       "depends_on": [
         "peer-watch-relea-followup-e1f1b8",
-        "sandbox-verb-host",
         "sandbox-verb-broker",
         "lymnet-module-base",
         "lymnet-farm-layer",
@@ -343,34 +342,6 @@
       "project": "peer-machines"
     },
     {
-      "id": 2931,
-      "handle": "T4",
-      "slug": "sandbox-verb-host",
-      "title": "lym sandbox: the closed verb table, its admission and the host runner",
-      "kind": "task",
-      "labels": [
-        "feature",
-        "creel",
-        "shuttle",
-        "config",
-        "loom"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Filed from the Sketch `loomyard-tenter-grants-lyt`.\n\nTakes: the Sketch's decision record whole. Code facts the record does not state: internal/sandboxhub today holds Permits (sandboxhub.go:33) and RunMayWrite (:52) and is imported by configcli, boardcli and tendercli; the config spec type is configengine.Spec (layers.go:119) with Categories, MovedKeys and MovedAway, the longest covering entry is the unexported coveringCategory (layers.go:261), and a module's spec is found by configreg.Lookup(name).Spec(); the tenting state is shuttleengine Config.TentingState (tentingstate.go:22), whose states are on, off and n/a with no partial state today, so D5 admits a write only for the on state and any other value, a later shim state of the board task tenting-shim-only included, refuses; sandboxhub may import shuttleengine, configengine and configreg with no cycle today. Hub by shortname: hubregistry.Open then Records.Lookup; task worktrees: fabricengine.List over the sandbox's anchor; records worktree: fabricengine.RecordsWorktreePath; child binary: selfexec.LymBinary; worktree location: lymcwd.NamedWorktree; spawnDetachedDrive at internal/loomcli/drivewiring.go:505 sets no cmd.Env today. A top-level `lym sandbox` is free; `lym harden sandbox` is another verb and stays.\nDelivers: D1: the verb `lym sandbox \u003cshortname\u003e \u003cverb path\u003e [\u003cslug\u003e] [\u003cpayload\u003e] [flags]` in the new package internal/sandboxcli, wired in cmd/lym/main.go, running untented: it judges the request with the table and key rules, takes the caller from its strand name, runs the runner itself, prints the child's stdout and stderr and exits with its status; `lym sandbox --help` renders every row and the refused config rules from the table. D2, the host half: the typed request (shortname, row id, slug, payload, declared flag values, records path, no argv, environment, directory or key), the refusal of a target the caller's hub does not list or that is its own hub, and the argv built as the row's fixed verb path and declared flags, then `--`, then the row's positionals, with the slug only selecting the worktree for loom status, drift status and loom resume. D3: the closed table of reads and writes, the undeclared-flag and file-flag refusals, the config row with none of --print, --resolved, --set and --unset refused, and the slug admitted only as a plain name of a task worktree the sandbox's fabric lists, refused naming `lym sandbox \u003cshortname\u003e board list`. D4: every refused config write, judged before the child runs, with the refusal text and way forward the record states, coveringCategory exported for it. D5: write rows admitted only while the sandbox prime's tenting state is on, bar the one `--set shuttle.tenting` to on with `--layer default` and `--why`. D6: the in-process records reader over os.Root with the link checks and the four roots. D7: the runner with the closed child environment, no stdin or terminal, logged through internal/logger, outputs cut at the 8 MiB cap with a mark, and spawnDetachedDrive dropping LYM_STRAND_NAME when its hub shortname is not the run's hub. It leaves to sandbox-verb-broker the broker request, the daemon's wait on and stop of children and the keep-warm failure text.\nExports: In internal/sandboxhub: the table and its help rendering, the typed request, the judge that admits or refuses a request, the argv and child-environment builders, the runner that returns exit status, stdout and stderr with cut marks, and the records reader; their production caller is internal/sandboxcli in this part, and sandbox-verb-broker's strandbroker handler calls the judge and runner next. configengine's exported covering-category lookup, called by sandboxhub's D4 judge in this part. The package sandboxcli's Command, called by cmd/lym/main.go in this part.\n\nThe part changes these packages:\n\n- internal/sandboxhub (about 1500 changed lines)\n- internal/sandboxcli (about 300 changed lines)\n- internal/configengine (about 20 changed lines)\n- internal/loomcli (about 60 changed lines)\n- cmd/lym (about 5 changed lines)\n",
-      "status": "done",
-      "created": "2026-12-16T19:27:20Z",
-      "revised": "2026-12-16T19:27:20Z",
-      "released": "2026-12-16T19:27:20Z",
-      "profile": "solid",
-      "project": "closed-area",
-      "discussed": true,
-      "record_body_sha256": "d385b32b4f9242ba897710eae81d2e434e368639f61826dac7f17fa9d939f8aa"
-    },
-    {
       "id": 2932,
       "handle": "T10",
       "slug": "sandbox-verb-broker",
@@ -386,9 +357,7 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "sandbox-verb-host"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `loomyard-tenter-grants-lyt`.\n\nTakes: the Sketch's decision record whole, and sandbox-verb-host's judge, runner and typed request in internal/sandboxhub. Code facts the record does not state: the closed request set is the Verb* consts at internal/strandbroker/request.go:11; a new request touches creelengine/broker.go (VerbBroker* and IsBrokerVerb), strandbroker request.go, decide.go (Decide's switch), handler.go (brokerVerbOf, carryOut), handlereffects.go, client.go and doc.go; the caller is placed by Place (place.go:15) from readPeer's SO_PEERCRED and pidfd; the keep-warm cap is resolved in creelcli/brokerdial.go:34 and bounds each exchange in creelengine/brokercall.go; the creel server tracks no child today, so the daemon's wait on and end of live sandbox children at its stop is new; TestDecide at decide_test.go:106 is table-driven; the smoke test is TestSmokeTentedCallerReachesTheHostOnlyThroughTheBroker in creelcli/smoke_broker_test.go, tier 2, one hub today; drift defer's caller check is callerBy and checkParentCaller in internal/driftcli/amend.go:110-152, with tendercli.refuseCaller (cli.go:65) as the model. strandbroker importing sandboxhub must stay cycle free and import no CLI package.\nDelivers: D2, the broker half: the sixth request `sandbox` carrying the typed fields alone, admitted only for a placed task strand whose own hub lists the target, judged by sandboxhub.Permits on the placed name, with a caller in the prime, an orchestrator, a program sender, a peer in no pane and the caller's own hub refused, and the request handled by sandbox-verb-host's judge and runner on the host. D1, the tented half: `lym sandbox` inside a tent sends the request to its own hub's creel daemon and prints what the host answers, exiting with the child's status. D7, the daemon half: the daemon waits on each sandbox child and ends its live children at its stop, and an exchange that passes the keep-warm cap after acceptance fails naming the row's read to check before a retry. D3's drift defer permit: callerBy and checkParentCaller check the reach first and ask sandboxhub.RunMayWrite only for a call the reach refuses, a failed permit read refusing with its cause, the deferral naming such a caller as the run's parent; driftcli/doc.go's Amend and defer section says so; drift amend unchanged. The PATTERN-strand-broker change in PATTERN.md and pattern/PATTERN-strand-broker.md, the grants.yaml header naming the `lym sandbox` route, and docs/overview.md's creel.sandbox_hubs text naming `lym sandbox`.\nExports: strandbroker's sandbox verb, request and answer types and the client method, whose production caller is internal/sandboxcli's tented path in this part; creelengine's broker verb constant, read by creelengine's IsBrokerVerb and strandbroker's handler in this part.\n\nThe part changes these packages:\n\n- internal/strandbroker (about 450 changed lines)\n- internal/creelengine (about 140 changed lines)\n- internal/creelcli (about 420 changed lines)\n- internal/sandboxcli (about 100 changed lines)\n- internal/driftcli (about 100 changed lines)\n- pattern (about 25 changed lines)\n- . (about 2 changed lines)\n- internal/tenting/agentpolicy (about 5 changed lines)\n- docs (about 10 changed lines)\n",
@@ -566,26 +535,6 @@
       "project": "peer-machines",
       "discussed": true,
       "record_body_sha256": "342f69ba7181320dc31e29d4bca0a7025a4c5d5b30839aac5bc3ec4ebbc76af1"
-    },
-    {
-      "id": 2939,
-      "handle": "U1",
-      "slug": "approve-cs-sbone-git-policies",
-      "title": "Approve the host git policies of the cs and sbone hubs",
-      "kind": "note",
-      "labels": [
-        "user",
-        "tender"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Run from a host shell:\n\n```\nTENTER_CONFIG_DIR=/home/knatte/.local/state/lym/tenter-git/45dd7944 lym tenter approve\nTENTER_CONFIG_DIR=/home/knatte/.local/state/lym/tenter-git/d681b0d4 lym tenter approve\n```\n\nThe first is the cs hub, the second the sbone hub.\nThe trial area-trial-sandboxes-round-3 waits on both: its cs and sbone runs stay paused until they pass.\nTell the orch once done.",
-      "status": "done",
-      "created": "2026-12-16T20:12:02Z",
-      "revised": "2026-12-16T20:12:29Z",
-      "triage_skip": "triage agent 2026-12-16: a user note, a step only the operator can take (lym tenter approve from a host shell); it never runs and is never promoted."
     },
     {
       "id": 2940,

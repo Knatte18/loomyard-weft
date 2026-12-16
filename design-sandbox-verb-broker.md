@@ -4,8 +4,6 @@
 
 Decision record: [Sketch](decision-sandbox-verb-broker.md)
 
-Depends on: [`sandbox-verb-host`](design-sandbox-verb-host.md)
-
 Filed from the Sketch `loomyard-tenter-grants-lyt`.
 
 Takes: the Sketch's decision record whole, and sandbox-verb-host's judge, runner and typed request in internal/sandboxhub. Code facts the record does not state: the closed request set is the Verb* consts at internal/strandbroker/request.go:11; a new request touches creelengine/broker.go (VerbBroker* and IsBrokerVerb), strandbroker request.go, decide.go (Decide's switch), handler.go (brokerVerbOf, carryOut), handlereffects.go, client.go and doc.go; the caller is placed by Place (place.go:15) from readPeer's SO_PEERCRED and pidfd; the keep-warm cap is resolved in creelcli/brokerdial.go:34 and bounds each exchange in creelengine/brokercall.go; the creel server tracks no child today, so the daemon's wait on and end of live sandbox children at its stop is new; TestDecide at decide_test.go:106 is table-driven; the smoke test is TestSmokeTentedCallerReachesTheHostOnlyThroughTheBroker in creelcli/smoke_broker_test.go, tier 2, one hub today; drift defer's caller check is callerBy and checkParentCaller in internal/driftcli/amend.go:110-152, with tendercli.refuseCaller (cli.go:65) as the model. strandbroker importing sandboxhub must stay cycle free and import no CLI package.
