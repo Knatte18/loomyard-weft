@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T08:42:21Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T08:48:33Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## tent-gate-refused-account-grant
@@ -495,7 +495,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 09:53 landing by ly:DOBBY: raddle-arras-only-when-needed: landed as 237aa6dae39a
 - 12-15 09:11 settle by ly:orch: decision add: Sketch parts crossing a trust or process boundary keep solid, because Operator, 2026-12-15, after docs/research/arras-second-plan-review-worth.md: all eight high-impact catches of a second plan round came from tent, broker, release and farm runs.
 - 12-15 09:09 run-start by ly:DOBBY: started the run's first pass
-- 12-15 08:45 board-write by ly:orch: changed T4 raddle-arras-only-when-needed: body, title
 
 ## tent-login-refresh-kills-start
 
@@ -580,6 +579,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-16 08:48 board-write by operator: removed T4 reed-attach-help-boots; removed T2 tented-session-holder-unseen
 - 12-16 08:38 board-write by operator: changed T7 peer-own-user-runner: depends_on; changed T3 tent-gate-refused-account-grant: depends_on; removed T6 peer-link-core
 - 12-16 08:21 settle by ly:AUTONOMY: dropped ly:reed-attach-help-boots:darn's reply #8514, because its forward has no entry in the relay record
 - 12-16 08:16 board-write by operator: changed T4 reed-attach-help-boots: depends_on; changed T2 tented-session-holder-unseen: depends_on; removed T5 darn-live-session-read-dead
@@ -657,5 +657,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 09:11 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-15 09:10 board-write by operator: changed T6 viewcli-halt-seed-config-set: depends_on; changed T4 raddle-arras-only-when-needed: depends_on; changed T7 board-render-commits-at-write: depends_on; changed T9 hub-view-panel-fixes: depends_on; removed T18 hub-view-board-cost
 - 12-15 08:59 board-write by operator: changed F1 arras-second-pl-cae873-decisions: depends_on; removed T2 arras-second-plan-review-worth
-- 12-15 08:44 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 
