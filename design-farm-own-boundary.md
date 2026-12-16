@@ -2,8 +2,6 @@
 
 `farm-own-boundary` · Task · feature, farm
 
-Depends on: [`peer-watch-release-docs`](design-peer-watch-release-docs.md)
-
 ## Aim
 
 Two parts designed together, the second built on the first:
