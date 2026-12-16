@@ -164,6 +164,17 @@ Rationale: The tag the earlier decision waited on was pushed before the fixer pi
 
 ## Open risks
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 1: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-1-review.md; fixer report: _lym/reviews/code/round-1-fixer-report.md.
+  - farm-start-log-path-stale (class consistency, severity MEDIUM, open in rounds 1)
+  - pair-ssh-flag-replaced-by-chosen-peer (class design, severity MEDIUM, open in rounds 1)
+  - peer-unreachable-way-forward-broken (class design, severity MEDIUM, open in rounds 1)
+  - queued-grant-ignores-lowered-cap (class design, severity MEDIUM, open in rounds 1)
+  - server-enforcement-of-link-untested (class scope, severity MEDIUM, open in rounds 1)
+  - zero-slot-report-weighed-as-free-farm (class design, severity MEDIUM, open in rounds 1)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
 
 - D1, D3, D4: a tier1 test through `internal/testkit/farmkit` pins that a run reaches a server only when the hub's switch is on and lists the peer, the sender's record approves it and the server's policy accepts that peer for that hub;
