@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T14:04:07Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T14:04:15Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T17 weaver-spent-ladder-stop-reason
@@ -606,6 +606,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-16 14:04 board-write by operator: changed T3 restart-cut-run-not-resumed: depends_on; changed T16 ls-remote-hang-holds-refs-lock: depends_on; changed T14 cleanup-remote-weft-only: depends_on; removed T6 review-branch-ow-followup-9b92b1
 - 12-16 14:03 settle by ly:triage: the triage agent settled its line: tasks made: `weaver-spent-ladder-stop-reason` (`weaver-spent-ladder-stop-reason`); notes skipped: none; notes waiting: none; notes gone: none, because B1 is one bug confined to internal/weaverengine with its fix stated in the body, and the named code is on main, so it became a draft darn task with profile light, without depends_on or release.
 - 12-16 14:03 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 - 12-16 14:03 settle by ly:AUTONOMY: mailed ly:orch the intake item with its info instruction, because the info verdict of the item's row
