@@ -4,8 +4,6 @@
 
 Decision record: [Sketch](decision-peer-ssh-entry-link.md)
 
-Depends on: [`peer-own-user-runner`](design-peer-own-user-runner.md)
-
 Filed from the Sketch `lym-peer-mesh`.
 
 Takes: The decision record's D5 whole, except the step of the peer setup script that makes D8's status directory, which peer-watch-release-docs adds; D1's forced-command line removed by `revoke` on a sender and the forced command refusing a revoked peer; D4's policy directory, made by the peer setup script. It builds on peer-link-core's peer record and policy file and peer-own-user-runner's own-user server.
