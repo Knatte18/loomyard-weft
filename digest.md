@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T15:42:24Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T15:42:27Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## restart-cut-run-not-resumed
 
+- 12-16 15:42 settle by ly:orch: decision add: No bug fixed; pin the resume with a test, because The lyt logs show the 20-minute stall came from the host wait held under the remote-refs lock, which ls-remote-hang-holds-refs-lock fixes; the trial report saw no driver only during a network outage and did not watch whether the run recovered later.
 - 12-16 15:42 settle by ly:AUTONOMY: handed question #8670 on to ly:orch, because the answerer escalated: The records do not answer which of (a), (b) or (c) to take. The decision record holds only the board entry's text as its Goal, with Scope, Decisions and Acceptance criteria empty. The entry says "Idea: the dobby resumes a cut run at start without the orch, and a test pins it.", and nothing in it or the record allows closing the task as 'No bug fixed' or folding it into T16. Cases that hold: it is a choice the record leaves open; (b) and (c) change the run's scope; (c) needs a view across runs, since T16 (ls-remote-hang-holds-refs-lock) is another task and its board entry lists this one in depends_on; and darn's claims rest on lyt's logs, which I did not check. For the orch: docs/research/area-trial-lyt-steps-4-7.md says the run "had no driver for the five minutes it was watched" and "Whether it would have recovered later was not seen" (lines 101-102), and that the machine's network was down for part of the gap between stop and start (line 106). Both fit darn's reading but do not prove it. The test darn offers under (a) matches the entry's "a test pins it" whichever way the closing is ruled.
 - 12-16 15:41 settle by ly:AUTONOMY: started an answerer for question #8670 from ly:restart-cut-run-not-resumed:darn, because the answerer-start row gives lym the start at the run's level
 - 12-16 12:52 board-write by ly:orch: changed T3 restart-cut-run-not-resumed: released, status draft → none
