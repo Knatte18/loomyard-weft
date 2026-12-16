@@ -1,39 +1,38 @@
-# Stop reading a live confined session as dead
+# Read a session of another PID namespace as unproven, not dead
 
-A live Claude session running confined could read as `dead`, cause `process-gone`, while its process ran.
-Messages to it were then held, and a revive skipped it, so a session waiting for an answer could not receive one.
+A confined session registers the PID it has inside its own PID namespace.
+A reader outside looked that PID up in its own namespace, found no process, and read the live session as `dead`
+with cause `process-gone`.
+Its messages were then held, `lym tender revive` skipped it, and `lym loom resume` answered that the run was already
+running, so the run had no way to take an answer.
 
-## Cause
+Claude's session prober now reads the registry entry's `pidDomain`.
+An entry that names another PID namespace proves neither life nor death,
+so the session reads the state its turns give instead of `dead`.
+`internal/proc` gains `PIDNamespace`, which reports false on Windows.
 
-Claude Code registers each session in a file that holds the process's pid.
-A confined session runs in its own PID namespace, so it registers a small namespace-local pid such as 23.
-The liveness check looked that number up in the reader's namespace, found no process and took that as proof of death.
-
-## Change
-
-- The registry entry's `pidDomain` field, which names the PID namespace the pid counts in, is now read.
-- An entry from another PID namespace than the reader's proves neither life nor death, so the process reads unproven.
-  The session then keeps the state its turns give: one that waits at a turn end reads idle or asking, and takes messages.
-- `proc.PIDNamespace` returns the calling process's namespace.
-  It reports false on Windows, where the check is unchanged.
-
-An entry of the reader's own namespace, and an entry with no `pidDomain`, read as before.
+Closes #465
 
 ## Design decisions
 
-- The check does not translate the foreign pid to a pid of the reader's namespace.
-  Unproven is the reading the liveness contract gives every doubt, and it is enough for the session to take messages.
-- A confined session whose process dies without a session-end event no longer reads dead from this check when read from outside.
-  The earlier reading gave the same answer for live and dead sessions, so it carried no information.
-- The check that refuses to resume a session a live process holds reads the same pids and is unchanged.
-  From outside it still finds no holder for a confined session.
-  An unproven holder there would block every resume after a leftover entry, so that check needs a different rule.
+- **Unproven rather than alive.**
+  A PID from another namespace names no process, or an unrelated one, to the reader.
+  The cost is that a confined session whose process has died is no longer read `dead` from outside on the strength
+  of this entry; it keeps the state its turns give.
+- **A missing namespace keeps the old behaviour.**
+  An entry with no `pidDomain`, or a reader that cannot name its own namespace, has the PID looked up as before.
+- **The resume and holder checks are unchanged.**
+  `CheckResume` and `SessionHolder` still look the PID up in the reader's namespace,
+  so from outside the confinement a live confined session can read as held by no process.
+  The `claudeengine` package doc states this bound.
 
-## Tests
+## To check by hand
 
-`TestProcessLiveness_PIDNamespace` covers a gone and a live pid, each in another namespace and in the reader's own.
+- Run a tented session, let it wait for an answer, and confirm that `lym tender status` does not read it `dead`
+  and that a `lym creel` message reaches it.
+  The added test covers `processLiveness` with written registry entries, not a live confined session.
 
 ## Merge danger
 
 **Door:** two-way
-**Blast radius:** shuttle
+**Blast radius:** `claudeengine`
