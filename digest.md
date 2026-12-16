@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T20:18:22Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T20:19:06Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## sandbox-verb-broker
@@ -665,6 +665,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-16 20:19 board-write by operator: changed T1 creel-machine-mail-peer-links: depends_on; changed T10 sandbox-verb-broker: depends_on; removed T4 sandbox-verb-host; removed U1 approve-cs-sbone-git-policies
 - 12-16 20:13 settle by ly:triage: the triage agent settled its line: tasks made: `creel-machine-mail-peer-links` (`creel-machine-mail-peer-links`), `operator-step-wait-unseen` (`operator-step-wait-unseen`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `creel-machine-mail-peer-links`, `operator-step-wait-unseen`, because Made E2 a released motif task, since moving creel mail onto peer links needs a Discussion first, and B1 a released darn task with profile light, each carrying the waits the line named.
 - 12-16 20:12 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `approve-cs-sbone-git-policies`; notes waiting: none; notes gone: none; tasks released: none, because The one listed note is a user note, a step only the operator can take from a host shell, so it never becomes a task; I set triage_skip on it.
 - 12-16 20:02 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
