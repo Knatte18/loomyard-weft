@@ -1,6 +1,6 @@
 # Let a run pause and resume runs on its sandbox hubs
 
-`tender-sandbox-hub-reach` · Task · enhancement, tender · starting · Open-Window
+`tender-sandbox-hub-reach` · Task · enhancement, tender · starting · Seed-IDE
 
 ## Seen
 
