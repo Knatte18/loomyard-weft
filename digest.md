@@ -3,6 +3,15 @@
 The important events of the 24 hours up to 2026-12-16T16:46:55Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
+## tented-orch-restart-refused
+
+- 12-16 16:46 landing by ly:DOBBY: tented-orch-restart-refused: landed as 6c412d41270e
+- 12-16 15:31 run-start by ly:DOBBY: started the run's first pass
+- 12-16 12:00 board-write by ly:orch: changed T2 tented-orch-restart-refused: released, status draft → none
+- 12-16 12:00 board-write by ly:orch: changed T2 tented-orch-restart-refused: depends_on
+- 12-16 11:59 board-write by ly:triage: changed T2 tented-orch-restart-refused: handle B1 → T2, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage of note B1: a group of one note, a bug that darn can build, becomes a draft darn task with profile light
+- 12-16 11:59 board-write by ly:orch: created B1 tented-orch-restart-refused (note)
+
 ## peer-placement-keep-off
 
 - 12-16 16:46 settle by piecer: the piecer settled the run-notice quiet|running|1797435901000000000 with none, because The dobby notice (no agent activity readable for 1h0m58s since 2026-12-16T15:44:47Z at Darn-Write) no longer holds. At 16:46Z the run is still at Darn-Write (step 6 of 12) but its gate attempt 3 (lym gate test --wait --gate darn-write --stop-on-fail) is live, running 6s then 9s on two checks, so activity is readable again; the run has moved on, so no verb was needed.
@@ -113,14 +122,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 13:05 board-write by ly:orch: changed T14 cleanup-remote-weft-only: depends_on
 - 12-16 13:04 board-write by ly:triage: changed T14 cleanup-remote-weft-only: body, handle B3 → T14, issues, kind note → task, profile none → solid, recipe none → darn, status none → draft, title; merged B4 cleanup-squash-merged-landed into cleanup-remote-weft-only, because triage agent: notes cleanup-remote-weft-only (B3) and cleanup-squash-merged-landed (B4) both fix lym fabric cleanup in internal/fabricengine; one group per package makes one bundle
 - 12-16 13:03 intake-import by ly:orch: imported issue #471 as note B3 cleanup-remote-weft-only
-
-## tented-orch-restart-refused
-
-- 12-16 15:31 run-start by ly:DOBBY: started the run's first pass
-- 12-16 12:00 board-write by ly:orch: changed T2 tented-orch-restart-refused: released, status draft → none
-- 12-16 12:00 board-write by ly:orch: changed T2 tented-orch-restart-refused: depends_on
-- 12-16 11:59 board-write by ly:triage: changed T2 tented-orch-restart-refused: handle B1 → T2, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage of note B1: a group of one note, a bug that darn can build, becomes a draft darn task with profile light
-- 12-16 11:59 board-write by ly:orch: created B1 tented-orch-restart-refused (note)
 
 ## T6 self-driven-beam-orch-down
 
