@@ -1,6 +1,6 @@
 # Keep the host wait from stalling every run under the remote-refs lock
 
-`ls-remote-hang-holds-refs-lock` · Note · bug, fabric, batten
+`ls-remote-hang-holds-refs-lock` · Task · bug, fabric, batten, git · draft
 
 After a network drop on 2026-12-16 every run step, every pusher, sync, the dobby's Bolt pull and `lym beam start` stood for up to an hour.
 
