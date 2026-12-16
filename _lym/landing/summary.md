@@ -1,64 +1,62 @@
-# Format after the gate passes, and remove unused C# imports there
+# Format after the gates pass, and remove unused C# imports there too
 
-A run formatted the files its branch changed before each verify gate.
-When that gate failed, the agent that fixed the failure worked on files rewritten since it last read them, and had to read them again.
-The format step now runs once a row's gates have passed and no agent of the row edits again.
-A failed gate leaves the files as the agent wrote them.
-The gate's pass still carries over to the formatted tree, through the same formatted-trees record.
+## What changes
 
-C# gains a step that removes unused `using` directives from the files the branch changed, at the same point and just before the formatting.
-It is off by default.
+The format step ran before each verify gate, so an agent fixing a failed gate worked on files rewritten since it read them.
+It now runs once a code-writing row's gates have passed and none of its agents will edit again.
+A failed gate leaves the files as the agent wrote them,
+and the pass carries over to the formatted tree through the formatted-trees record.
 
-## When the format step runs
+- `loomshed.WithFormatStep`, which wrapped the verify gate, is gone.
+  `WithFormatStepOnDone` wraps a row that ends `Done`, and the new `WithFormatStepOnFix` wraps a fix row,
+  which hands on a finished fix as a budget-exempt `Stuck`.
+- An implementer row now runs its guard pass before the format step.
 
-- `Darn-Write`, the implementer rows, the sampler session and any `MultiLLM` row with a `verify` gate run it once they report Done.
-- A fix row with a `verify` gate runs it once it hands on a finished fix.
-  Such a row never reports Done: it hands on as a budget-exempt Stuck, while a fix whose gates failed is a counted Stuck and is not formatted.
-- On an implementer row the order with the guard pass is swapped: the guard pass and its fixer run first, and the formatting after them.
-- The message to the run's parent now reads "the format step left work undone", since it also covers imports.
+C# hubs also get a step that removes unused `using` directives from the files the branch changed,
+just before the formatting.
+`gate.format` does not switch it: it has its own key, `gate.unused_imports.remove`, which is off by default,
+and `gate.unused_imports.leave_paths` names files it leaves alone.
+The new package `internal/unusedimports` holds it, and a language row picks it with the `import_remover` kind.
 
-## The import step
-
-`internal/unusedimports` holds the step.
-A language row names its import remover with the new `import_remover` kind, and only the `dotnet` row names one.
-
-- It runs `dotnet format style <project> --diagnostics IDE0005 --severity hidden --include <files>`, once per project that holds a changed file.
-- After a removal it runs the hub's `gate.build` once, with no test run.
-  A passing build keeps the removal in a commit of its own, and the gate's pass carries over to it.
-  A failing build puts the files back and sends a note.
-- It also puts back any other tracked file that the tool or the build changed.
-- `gate.unused_imports.remove` turns it on, and `gate.unused_imports.leave_paths` names files it leaves alone.
-  A pattern ending in a slash covers everything below that directory.
-
-The build runs in a gate slot, through the function a red-first check already used to build a worktree.
+Closes #474
 
 ## Design decisions
 
-- **`--severity hidden`, not `info`.**
-  The request named `--severity info`.
-  With the real SDK that command exits 0 and removes nothing, because `IDE0005` is hidden by default.
-  With `hidden` the test's unused directive is removed.
-- **Off by default.**
-  The step loads and restores each project and adds a build, and its time on a large solution has not been measured.
-- **No `gate.build`, no removal.**
-  Without a build step there is nothing to check a removal with, so the step sends a note and changes nothing.
-- **One run per project, not per solution.**
-  The tool needs to be told its project or solution, and a worktree root can hold none or several.
+- **The command is `dotnet format style <project> --diagnostics IDE0005 --severity hidden --include <files>`.**
+  IDE0005 is hidden by default, so `--severity info`, the form the issue proposes,
+  removes nothing and still exits 0 unless the repository's `.editorconfig` raises the diagnostic.
+  The project is named because a worktree root can hold no project or several.
+- **One run of `gate.build`, with no tests, checks a removal.**
+  A passing build commits it, and the gate's pass carries over to that commit, so no test runs without the imports.
+  A failing one puts the files back and sends the run's parent a note.
+  A hub with no `gate.build` removes nothing and sends a note.
+- **The build cannot see other configurations.**
+  An import needed only under another build property or an unset conditional symbol looks unused,
+  so such files belong in `leave_paths`.
+- **Shared code moved.**
+  `gatecli.BuildWorktree` and `lym gate red-first` now run the build through the same function.
+  `sourceformat.Tool` and `sourceformat.CommitRewrite` serve both rewriting steps,
+  and `nearestProject` moved to `dotnetimpact.NearestProject`.
 
-## Bounds
+## To check by hand
 
-- An import that only another build property or an unset conditional symbol needs looks unused, and the build passes without it.
-  `gate.unused_imports.leave_paths` is the only protection for such a file.
-- A process killed between the removal and its commit leaves the removal uncommitted in the worktree.
-- The formatting commit now comes after every gate of `Darn-Write`, its drift gate included.
-  `Drift-Verify` captures afresh at each check, so it still judges the formatted tree.
-
-## Tests
-
-`internal/unusedimports` runs the real `dotnet format` over a small project: a removal that is kept, one that is put back, a hub with no build step and a dirty worktree.
-These tests skip on a machine without `dotnet`.
+- `TestStepRun` (`internal/unusedimports/step_integration_test.go`):
+  confirm that `Step.Build` drives the real `gatecli.BuildWorktree` over a hub's worktree,
+  with no stand-in for the module that fills it in production.
+- `internal/gateslot/keynames.go` and `internal/gatecli/keynames.go`:
+  confirm that `gatecli`'s key constant and the config spec's category map take the `build` key name
+  from `gateslot.BuildKey`.
+  `internal/gateslot/config.go` still spells `"build"` as a literal elsewhere.
+- `internal/sourceformat/format.go` and `internal/unusedimports/remover.go`:
+  confirm that the `dotnet` program name is declared once, as `sourceformat.DotnetProgram`.
+- `internal/unusedimports/remover.go`: confirm that `--severity hidden` and the project argument are what you want,
+  since they differ from the command in the issue.
+- The time `dotnet format style` and the added build take on a large solution has not been measured.
+  Measure it before turning `gate.unused_imports.remove` on there.
+- `Step.Run` in `internal/unusedimports/step.go`: no test covers the case where the build passes
+  and putting the other changed files back fails.
 
 ## Merge danger
 
 **Door:** two-way
-**Blast radius:** loom
+**Blast radius:** gate
