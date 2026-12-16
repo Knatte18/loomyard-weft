@@ -2,6 +2,8 @@
 
 `step-loops-sigterm-unrecorded` · Task · bug, shed · draft
 
+Depends on: [`step-loop-idle-stalled-unbounded`](design-step-loop-idle-stalled-unbounded.md)
+
 Imported from [issue #477](https://github.com/Knatte18/loomyard/issues/477).
 
 ## What happened
