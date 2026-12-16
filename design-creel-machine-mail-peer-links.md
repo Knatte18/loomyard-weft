@@ -2,7 +2,7 @@
 
 `creel-machine-mail-peer-links` · Note · enhancement, creel, farm
 
-Depends on: [`farm-own-boundary`](design-farm-own-boundary.md)
+Depends on: [`peer-service-pairing`](design-peer-service-pairing.md)
 
 ## Seen
 
