@@ -1,0 +1,15 @@
+{
+  "verdict": "resume",
+  "reason": "Cause `budget` at round 3, which is the perch's hard cap. The live gate is green, every input reads, and one BLOCKING entry is open: d2-deferred-red-round-goes-to-parent-false (F13). The round's fixer report defers nothing, so at `full` the accept is closed. The continue is spent at the cap, but the segment's extra round is open.\n\nF13 looks one fixer round short of closing:\n- The round-3 review read only RuleBudget. RuleBudget does leave MayContinue true over a round whose findings are all deferred.\n- The fixer disputed F13 with the arbiter template's ordered budget rules (contracts/stencils/loom/loom-template-arbiter.md). Those rules hand on a round whose every open BLOCKING finding is deferred and whose accept is closed, and they do it before the rule that uses the continue.\n- So D2's claim is right. The record cites RuleBudget right next to it, though, which invites the misreading.\n- The scope is still open (Discussion), so I recorded an arbiter decision. It keeps D2's rule and names the exact replacement for the D2 clause and for the D2, D3 criterion clause, so the record names both the arbiter rule's source and what RuleBudget itself answers.\n\nF14 (operator-only-steps-at-full-have-no-carrier) was verified closed, and the round-4 focus re-checks its text.\nI granted the segment its one extra round and continued. F13 is class `design`, not a decision finding, so no --in-scope applies.\nI made no code fix or commit of my own. The decision verb committed the record entry itself, and the worktree is clean.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom decision add autonomy-full-module --by arbiter --title \"F13: D2's deferred-round clause states the arbiter prompt's order, not RuleBudget\" --decision \"…\" --rationale \"…\"",
+    "lym loom circling continue autonomy-full-module --extra-round --why \"Arbiter: round 3 sits at the hard cap with one open BLOCKING finding, F13 ... one fixer round closes F13; F14 was verified closed and round 4 re-checks its text.\""
+  ],
+  "cause": "",
+  "attempt": 3,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/autonomy-full-module/_lym/shed/autonomy-full-module/arbiter/attempt-3",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/autonomy-full-module/_lym/shed/autonomy-full-module/arbiter/attempt-3/verdict.yaml",
+  "relaunch": "lym shed step autonomy-full-module --until-stop --arbiter-attempt 3"
+}
