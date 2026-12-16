@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T20:14:17Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T20:14:34Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## autonomy-full-module
 
+- 12-16 20:14 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-2
 - 12-16 20:14 settle by arbiter: circling continue: Discussion-Bouncer round 2, because Arbiter: round 2 circling escalation is converging below the hard cap. Findings fell from 31 to 12, the verifier closed all three round-2 BLOCKING findings (F1-F3), and the round-2 fixer reports F4-F12 fixed in the decision record with nothing deferred or disputed; the recurring MEDIUM keys carry narrower residues each round, not a returned design. One more round checks those fixes.
 - 12-16 19:57 settle by ly:orch: resume
 - 12-16 19:57 settle by ly:orch: circling continue: Discussion-Bouncer round 1
