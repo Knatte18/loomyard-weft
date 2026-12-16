@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T17:52:51Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T17:56:38Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## peer-watch-release-docs
+
+- 12-16 17:56 run-start by ly:DOBBY: started the run's first pass
 
 ## ls-remote-hang-holds-refs-lock
 
@@ -390,10 +394,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 07:03 settle by ly:orch: decision add: Take main's tenter pin and require tenter at the commit that grants the peer record, because The operator approved the lym-state-peers read grant (option 1). Tenter added it on its main, but its v0.9.0 tag is not pushed yet, and the run should not wait on it. TestAgentPolicy_MatchesTenterLymAgentTestData failed because the branch predates main's v0.8.0 pin and lacked tenter data holding the new grant.
 - 12-15 18:15 knock-off by ly:DOBBY: knock-off peer-link-core Weave/20261215T175323.058871755Z-2: blocked at Weave with settle: orch for 20 minutes; nothing settled it since its chase fell due at 2026-12-15T18:05:16Z; way forward: reply here with how to settle it
 - 12-15 18:05 settle by ly:AUTONOMY: mailed ly:orch the chase item with its orch instruction, because the orch verdict of the item's row
-- 12-15 17:54 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-15 17:54 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-15 17:54 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-15 17:54 settle by arbiter: driver spawn at blocked of Weave: arbiter spawned, to attempt-1
 
 ## darn-live-session-read-dead
 
@@ -449,21 +449,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-15 18:12 landing by ly:DOBBY: insert-card-validate-plan-clash: landed as 488ab985a6cf
 - 12-15 18:12 board-write by operator: removed T13 insert-card-validate-plan-clash
-- 12-15 17:53 run-start by ly:DOBBY: started the run's first pass
-- 12-15 17:53 board-write by ly:orch: changed T13 insert-card-validate-plan-clash: depends_on
-
-## T12 card-gate-names-deleted-package
-
-- 12-15 17:53 board-write by ly:orch: removed T12 card-gate-names-deleted-package
-- 12-15 17:53 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-15 17:53 settle by ly:orch: cancel --remove
-- 12-15 17:53 board-write by operator: changed T12 card-gate-names-deleted-package: status running · Darn-Write → draft
-- 12-15 17:53 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8474 to ly:card-gate-names-deleted-package:darn, because the orch answered the forward of the question
-- 12-15 17:53 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-15 17:53 settle by ly:AUTONOMY: handed question #8474 on to ly:orch, because the answerer escalated: The decision record has empty Scope, Decisions, Constraints and Acceptance criteria sections and no Added after Discussion entry, so it does not say whether a task already fixed by a landed commit may be closed with no change. The entry's "What to do" paragraph offers three alternatives: the card gate itself skipping the package, rejecting the plan at Plan-Bouncer, and the weaver classifying "directory not found" up front. Picking among them, or closing the task as done, is a design and scope choice the record leaves open. The asker also asks for a decision to be recorded, which the answerer may not do. The run has no plan directory to check against either.
-- 12-15 17:53 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-15 17:53 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-15 17:53 settle by ly:AUTONOMY: batched the held-turn notice #8475 of ly:card-gate-names-deleted-package:darn, because an answerer works on its question #8474
 
 ## Events with no entry
 
