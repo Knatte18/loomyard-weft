@@ -1,39 +1,47 @@
-# Tear down a halted review's pair once its branch and PR are gone
+# Tear down a halted review's pair once its branch is gone
 
-A review task's run that halts at a row kept its pair after origin's reviewed branch and its pull request were gone, until the operator resumed or cancelled the run.
-A landed review's pair already went once neither stood; a halted one never did.
-This change gives the dobby's leftover teardown a kind for a halted review, so its pair goes the same way.
+A review run that halts at any row kept its pair after origin's branch and the pull request were gone.
+The pair stayed until the operator resumed or cancelled the run.
+The dobby now treats a halted review's pair as a leftover and removes it locally once neither the reviewed branch nor its pull request stands.
+A pair whose subject still stands is kept and logged with a `dobbyengine.PairKeptError`.
 
 ## What changes
 
-- `dobbyengine.RunView` gains `Review`, set by `battencli` from the board entry's `origin_branch`.
-- `leftoverKind` returns the new `LeftoverHaltedReview` for a run in the FSM state `halted` that reviews a branch.
-  The usual exclusions hold: no pair on disk, a pass in flight, a held driver lock, a cancel under way, a pause, a Bolt hold or another owner machine.
-  A halted run whose entry ended and whose batten state is not running still takes the `ended` kind, as before.
-- `beamcli`'s `tearDownLeftover` asks `reviewtask.TaskStands` for that kind.
-  While origin holds the reviewed branch or its pull request is open, it keeps the pair with a `PairKeptError` naming why.
-  Otherwise it removes the pair through the pair teardown with `Landed` set, as for a landed run.
-  For a review pair the teardown removes it locally, with a snapshot tag over its uncommitted paths, and marks the board entry done.
-- The kept-pair choice moved into `landedpair.go` (`leftoverPairStays`), which keeps `dobbydeps.go` under its file-length limit.
+- `dobbyengine.RunView` gains `Review`, set in `dobbyRunViews` from the board entry's `OriginBranch`.
+- `leftoverKind` returns the new `LeftoverHaltedReview` for a halted run with `Review` set, whether or not its board entry ended.
+  The usual exclusions still apply: a pass in flight, a held driver lock, a cancel under way, and a covering pause.
+- `tearDownLeftover` asks the new `leftoverPairStays` first.
+  For a halted review it reads `reviewtask.TaskStands` and returns `haltedReviewPairStands` while the branch or pull request stands.
+  The leftover backoff governs the read, as it does for a landed review.
+- Once nothing stands, the teardown runs with `Landed` set, so the board entry is marked done, as for a landed review's pair.
+- The operator can resume a halted review after the view was read.
+  The request therefore carries no ended verdict and sets `RefuseWhenBusy`, so the driver checks run and a busy driver refuses the teardown.
+- `pairteardown.Request` gains `DropRunRecord`.
+  It deletes the run's batten record after the removal whatever its state, where before only a cancelled record went.
+  A halted review's record reads running, and nothing settles it once the pair is gone.
+  `removeCancelledRunRecord` becomes `removeRunRecord(slug, anyState)`.
+- When that deletion fails, the warning names a manual way forward: delete the run's record directory and commit that deletion.
+  `tearDownLeftover` logs the warning.
+- `PATTERN-pair-remote.md` and the `dobbyengine` and `pairteardown` package docs state the new route.
+  The `internal/beamcli/dobbydeps.go` ratchet in `cmd/lym/filelength_test.go` rises with the added lines.
 
 ## Design decisions
 
-- The subject check runs in the teardown, not when the run view is built.
-  The run view is built every tick, and `TaskStands` reads origin and possibly GitHub.
-  Inside the teardown, the check runs only when a leftover pair's wait runs out, so a halted review whose subject stands is checked at the leftover backoff: one probe interval first, then doubling up to an hour.
-  The run view therefore carries that the run is a review, not that its subject is gone.
-  The kind is cheap to judge on every tick, and the backoff paces the origin read.
-- A halted review whose subject stands logs one `teardown <slug> kept: ...` line per episode, as a landed pair kept for an owed landing does.
-- Only the FSM state `halted` counts: a blocked or failed inner run, or one awaiting its parent.
-  A paused run is the operator's hold and stays out.
+- The subject-gone check lives in the teardown, not in the run view.
+  The view carries only the static `Review` fact, and `reviewtask.TaskStands` runs at the teardown, at the leftover backoff.
+  This keeps a network read out of the view and matches how a landed review's pair is judged.
+- A halted review's pair is torn down even when its entry is open.
+  That is why the request refuses a busy driver instead of skipping the driver checks.
+- A resumed run ends through the same subject-gone check, and a cancelled run keeps its existing route.
 
-## Tests
+## To check by hand
 
-- `TestLeftoverKind` gains rows for a halted review, for one whose entry ended while batten still reads running, and for one under a pause or with a pass in flight.
-  It also covers a running review and a halted run that reviews nothing.
-- `TestTearDownLeftovers_RemovesALandedACancelledAndAHaltedReviewPairAndTheirWorkspaceFolders` adds a review pair over a branch on the code origin.
-  The teardown keeps it with the halted-review reason while origin holds the branch.
-  Once the branch is deleted, the teardown removes the pair and its workspace folder and marks its board entry done.
+- The run view carries no subject-gone fact.
+  `leftoverKind` gates on the halted review, and the teardown reads `reviewtask.TaskStands`.
+  Check that this placement is acceptable (`internal/dobbyengine/leftover.go`, `internal/beamcli/landedpair.go`).
+- A halted review's batten record outlives a teardown whose record deletion fails.
+  The pair is already gone then, and only the warning names the manual step (`internal/pairteardown/teardown.go`, `Run`).
+  Check that a warning is enough for this case.
 
 ## Merge danger
 
