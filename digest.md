@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T13:10:44Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T13:11:29Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## account-ledger-lock-order
+
+- 12-16 13:11 landing by ly:DOBBY: account-ledger-lock-order: landed as 534f80fae5c6
+- 12-16 13:08 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-16 13:03 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-16 11:50 run-start by ly:DOBBY: started the run's first pass
+- 12-16 10:18 board-write by ly:orch: changed T5 account-ledger-lock-order: released
+- 12-16 10:18 board-write by ly:orch: changed T5 account-ledger-lock-order: released, status draft → none
 
 ## tenter-check-timeout
 
@@ -21,14 +30,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 11:33 board-write by ly:orch: changed T6 review-branch-ow-followup-9b92b1: depends_on
 - 12-16 11:32 board-write by ly:triage: changed T6 review-branch-ow-followup-9b92b1: handle E2 → T6, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: note E2 review-branch-ow-followup-9b92b1 is alone in its group (dobby, fabric), so it becomes one draft darn task, profile light. It builds on review code from review-branch-own-session (T2), still running and not on origin/main.
 - 12-16 11:29 board-write by operator: created E2 review-branch-ow-followup-9b92b1 (note)
-
-## account-ledger-lock-order
-
-- 12-16 13:08 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-16 13:03 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-16 11:50 run-start by ly:DOBBY: started the run's first pass
-- 12-16 10:18 board-write by ly:orch: changed T5 account-ledger-lock-order: released
-- 12-16 10:18 board-write by ly:orch: changed T5 account-ledger-lock-order: released, status draft → none
 
 ## T15 format-after-gate-csharp-imports
 
