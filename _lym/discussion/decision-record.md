@@ -235,6 +235,13 @@ Bound: the child runs untented on the host with the caller's text only in its ar
 
 ## Open risks
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 1: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-1-review.md; fixer report: _lym/reviews/code/round-1-fixer-report.md.
+  - judge-skips-bolt-shortname-check (class scope, severity MEDIUM, open in rounds 1)
+  - printrecord-fifo-hang (class design, severity MEDIUM, open in rounds 1)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
 
 - A tier 0 test of the admission in `internal/sandboxhub/` drives one table of requests and pins, for D1, D2, D3, D4, D5, D6 and D7:
