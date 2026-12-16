@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T13:05:01Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T13:05:10Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T14 cleanup-remote-weft-only
+
+- 12-16 13:05 board-write by ly:orch: changed T14 cleanup-remote-weft-only: depends_on
+- 12-16 13:04 board-write by ly:triage: changed T14 cleanup-remote-weft-only: body, handle B3 → T14, issues, kind note → task, profile none → solid, recipe none → darn, status none → draft, title; merged B4 cleanup-squash-merged-landed into cleanup-remote-weft-only, because triage agent: notes cleanup-remote-weft-only (B3) and cleanup-squash-merged-landed (B4) both fix lym fabric cleanup in internal/fabricengine; one group per package makes one bundle
+- 12-16 13:03 intake-import by ly:orch: imported issue #471 as note B3 cleanup-remote-weft-only
 
 ## creel-sender-tented-by-process
 
@@ -14,11 +20,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-16 13:04 board-write by ly:triage: changed T15 format-after-gate-csharp-imports: handle E2 → T15, kind note → task, labels, profile none → light, recipe none → darn, status none → draft, because triage agent: note format-after-gate-csharp-imports (E2) is the only note of the format step, so it is a task of its own
 - 12-16 13:03 intake-import by ly:orch: imported issue #474 as note E2 format-after-gate-csharp-imports
-
-## T14 cleanup-remote-weft-only
-
-- 12-16 13:04 board-write by ly:triage: changed T14 cleanup-remote-weft-only: body, handle B3 → T14, issues, kind note → task, profile none → solid, recipe none → darn, status none → draft, title; merged B4 cleanup-squash-merged-landed into cleanup-remote-weft-only, because triage agent: notes cleanup-remote-weft-only (B3) and cleanup-squash-merged-landed (B4) both fix lym fabric cleanup in internal/fabricengine; one group per package makes one bundle
-- 12-16 13:03 intake-import by ly:orch: imported issue #471 as note B3 cleanup-remote-weft-only
 
 ## tenter-check-timeout
 
