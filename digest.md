@@ -533,6 +533,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-16 10:07 settle by ly:triage: the triage agent settled its line: tasks made: `tenter-check-timeout` (`tenter-check-timeout`); notes skipped: none; notes waiting: none; notes gone: none, because Made note B1 tenter-check-timeout, a single-note group, a draft darn task (T4) with profile light in project closed-area; no depends_on set and nothing released.
 - 12-16 10:07 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 - 12-16 10:06 settle by ly:AUTONOMY: mailed ly:orch the intake item with its info instruction, because the info verdict of the item's row
 - 12-16 10:05 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
