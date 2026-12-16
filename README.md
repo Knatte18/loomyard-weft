@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-16 12:01 UTC; every age below is as of then.
+Rendered 2026-12-16 12:30 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -49,7 +49,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| R2 |  | `parked` **Live trial of peer machines: Neve sends a gate run to Septim under WSL2**<br>• **Parked**: runs only when the operator is home with Neve and Septim and says go (operator, 2026-12-16)<br>• Prove the OS pieces the fakes stand in for, on two real machines at home | [`peer-machines-live-trial`](design-peer-machines-live-trial.md) | T10 |  | 4h<br>3h | farm, gate |
+| R2 |  | `parked` **Live trial of peer machines: Neve sends a gate run to Septim under WSL2**<br>• **Parked**: runs only when the operator is home with Neve and Septim and says go (operator, 2026-12-16)<br>• Prove the OS pieces the fakes stand in for, on two real machines at home | [`peer-machines-live-trial`](design-peer-machines-live-trial.md) | T10 |  | 4h<br>4h | farm, gate |
 
 ## [P7 Bring tenter into lym: the agents lym spawns run confined by tenter](project-closed-area.md) (8)
 
@@ -61,34 +61,34 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **Tenter start check is killed at 30 s on a busy machine, and the error blames the lym binary** | [`tenter-check-timeout`](design-tenter-check-timeout.md) | darn · light | Code-Bouncer | neve | `B [2]` | 1h<br>1h | shuttle |
+| T4 | **Tenter start check is killed at 30 s on a busy machine, and the error blames the lym binary** | [`tenter-check-timeout`](design-tenter-check-timeout.md) | darn · light | Code-Bouncer | neve | `A [1]` | 2h<br>2h | shuttle |
 
 ### Layer A (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Restart a tenting hub's orch** | [`tented-orch-restart-refused`](design-tented-orch-restart-refused.md) | darn · light | T4 |  |  | 2m<br>1m | orch, shuttle |
+| T2 | **Restart a tenting hub's orch** | [`tented-orch-restart-refused`](design-tented-orch-restart-refused.md) | darn · light | T4 |  |  | 31m<br>30m | orch, shuttle |
 
 ### Draft (4)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | `draft` **Take up a run the hub restart cut** | [`restart-cut-run-not-resumed`](design-restart-cut-run-not-resumed.md) | darn · light |  |  |  | 2m<br>0m | dobby, batten |
-| T7 | `draft` **Judge a creel sender tented by its process, not its hub** | [`creel-sender-tented-by-process`](design-creel-sender-tented-by-process.md) | darn · light |  |  |  | 2m<br>0m | creel |
-| T12 | `draft` **A tented gate call on a tier subdir ran no test** | [`tented-gate-subdir-no-test`](design-tented-gate-subdir-no-test.md) | darn · light |  |  |  | 2m<br>0m | gate |
-| T13 | `draft` **Stop the bashrc warning in a tent** | [`tent-bashrc-denied`](design-tent-bashrc-denied.md) | darn · light |  |  |  | 2m<br>0m | shuttle |
+| T3 | `draft` **Take up a run the hub restart cut** | [`restart-cut-run-not-resumed`](design-restart-cut-run-not-resumed.md) | darn · light |  |  |  | 31m<br>30m | dobby, batten |
+| T7 | `draft` **Judge a creel sender tented by its process, not its hub** | [`creel-sender-tented-by-process`](design-creel-sender-tented-by-process.md) | darn · light |  |  |  | 31m<br>30m | creel |
+| T12 | `draft` **A tented gate call on a tier subdir ran no test** | [`tented-gate-subdir-no-test`](design-tented-gate-subdir-no-test.md) | darn · light |  |  |  | 31m<br>29m | gate |
+| T13 | `draft` **Stop the bashrc warning in a tent** | [`tent-bashrc-denied`](design-tent-bashrc-denied.md) | darn · light |  |  |  | 31m<br>29m | shuttle |
 
 ### Enhancements (1)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E4 |  | **Grant loomyard tented agents its sandbox hubs** | [`loomyard-tenter-grants-lyt`](design-loomyard-tenter-grants-lyt.md) |  | 2d<br>4h | shuttle |
+| E4 |  | **Grant loomyard tented agents its sandbox hubs** | [`loomyard-tenter-grants-lyt`](design-loomyard-tenter-grants-lyt.md) |  | 2d<br>5h | shuttle |
 
 ### Features (1)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| F1 |  | **Decide on the findings of the second lyt trial** | [`area-trial-lyt-6ae2d1-decisions`](design-area-trial-lyt-6ae2d1-decisions.md) |  | 22m<br>22m |  |
+| F1 |  | **Decide on the findings of the second lyt trial** | [`area-trial-lyt-6ae2d1-decisions`](design-area-trial-lyt-6ae2d1-decisions.md) |  | 51m<br>51m |  |
 
 ## [P0 Root: entries under no project](project-root.md) (5)
 
@@ -98,20 +98,20 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T5 | **Account ledger and hub account locks deadlock across processes**<br>• A loom step and a dobby take the ledger and accounts locks in opposite order | [`account-ledger-lock-order`](design-account-ledger-lock-order.md) | darn · light | Code-Bouncer | neve | `A [1]` | 1h<br>1h | claude, dobby |
+| T5 | **Account ledger and hub account locks deadlock across processes**<br>• A loom step and a dobby take the ledger and accounts locks in opposite order | [`account-ledger-lock-order`](design-account-ledger-lock-order.md) | darn · light | halted · Code-Bouncer | neve | `A [1]` | 2h<br>2h | claude, dobby |
 
 ### Layer A (2)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T1 | **Fake farm end reads have no deadline; a hung row costs the 20 minute test timeout** | [`fake-farm-end-read-deadline`](design-fake-farm-end-read-deadline.md) | darn · light | T8 |  |  | 18h<br>18h | farm, testkit, gate |
-| T6 | **Tear down a halted review's pair once its branch is gone** | [`review-branch-ow-followup-9b92b1`](design-review-branch-ow-followup-9b92b1.md) | darn · light | T5 |  |  | 32m<br>28m | dobby, fabric |
+| T6 | **Tear down a halted review's pair once its branch is gone** | [`review-branch-ow-followup-9b92b1`](design-review-branch-ow-followup-9b92b1.md) | darn · light | T5 |  |  | 1h<br>57m | dobby, fabric |
 
 ### Draft (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T11 | `draft` **Keep a config write off the records push lock** | [`config-write-push-lock-wait`](design-config-write-push-lock-wait.md) | darn · light |  |  |  | 2m<br>0m | config |
+| T11 | `draft` **Keep a config write off the records push lock** | [`config-write-push-lock-wait`](design-config-write-push-lock-wait.md) | darn · light |  |  |  | 31m<br>30m | config |
 
 ### Enhancements (1)
 
