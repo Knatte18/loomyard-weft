@@ -98,3 +98,9 @@ Compare the branch's tip with the merged pull request's head commit, then delete
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-f5e15e -->
+- Ruled by arbiter on 2026-12-16, on finding F4, at round 1 at Code-Bouncer of run cleanup-remote-weft-only: Keep the author's branch. A weft branch only origin holds, whose slug has a local set-aside tag on a commit whose origin record carries the review mark, is listed as skipped with a reason saying a review pair stood here over that name and the branch is its author's, and is never archived or deleted on origin. A set-aside tag whose commit lacks the mark, as a replay makes, keeps nothing, and a tag or record that cannot be read keeps the branch. Cover the kept branch and the unmarked tag with a test, and state the rule in the review-pair section of pattern/PATTERN-pair-remote.md and the cleanup texts. Accept two gaps and name them in that section: a pair made by hand on another machine with no board entry, and a review pair whose slug differs from the slug its branch name gives.
+<!-- /lym:ruling arbiter-r1-f5e15e -->
