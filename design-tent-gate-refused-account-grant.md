@@ -2,7 +2,7 @@
 
 `tent-gate-refused-account-grant` · Task · bug, gate, shuttle
 
-Depends on: [`peer-link-core`](design-peer-link-core.md), [`peer-ssh-entry-link`](design-peer-ssh-entry-link.md), [`peer-placement-keep-off`](design-peer-placement-keep-off.md)
+Depends on: [`peer-ssh-entry-link`](design-peer-ssh-entry-link.md), [`peer-placement-keep-off`](design-peer-placement-keep-off.md)
 
 ## Seen
 
