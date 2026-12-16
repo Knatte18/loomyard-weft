@@ -55,14 +55,14 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | **Third tenter trial on the sandbox hubs lyt, cs and sbone**<br>• Recheck daily use and cost on lyt, and run steps 1 to 5 on cs and sbone, before loomyard turns tenting on | [`area-trial-sandboxes-round-3`](design-area-trial-sandboxes-round-3.md) | darn · driver | Darn-Write | neve | `B [2]` | 39m<br>39m | shuttle |
-| T4 | **Let a run pause and resume runs on its sandbox hubs**<br>• lym tender takes the creel.sandbox_hubs permit, so a driver run pauses, resumes and revives runs on its sandbox hubs itself | [`tender-sandbox-hub-reach`](design-tender-sandbox-hub-reach.md) | darn · light | landing · Finalize | neve | `B [2]` | 20m<br>20m | tender |
+| T3 | **Third tenter trial on the sandbox hubs lyt, cs and sbone**<br>• Recheck daily use and cost on lyt, and run steps 1 to 5 on cs and sbone, before loomyard turns tenting on | [`area-trial-sandboxes-round-3`](design-area-trial-sandboxes-round-3.md) | darn · driver | Darn-Write | neve | `B [2]` | 40m<br>40m | shuttle |
+| T4 | **Let a run pause and resume runs on its sandbox hubs**<br>• lym tender takes the creel.sandbox_hubs permit, so a driver run pauses, resumes and revives runs on its sandbox hubs itself | [`tender-sandbox-hub-reach`](design-tender-sandbox-hub-reach.md) | darn · light | landing · Finalize | neve | `B [2]` | 21m<br>20m | tender |
 
 ## Layer A (2)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T8 | **Make a commit through the git shim fast**<br>• Cut the brokered commit from about 200 ms while keeping it synchronous | [`gitshim-faster-commit`](design-gitshim-faster-commit.md) | darn · solid | T3 |  |  | 39m<br>5m | git |
+| T8 | **Make a commit through the git shim fast**<br>• Cut the brokered commit from about 200 ms while keeping it synchronous | [`gitshim-faster-commit`](design-gitshim-faster-commit.md) | darn · solid | T3 |  |  | 40m<br>6m | git |
 | T11 | **Let a tented agent drive its sandbox hubs through lym verbs**<br>• A tented agent runs lym verbs on the hubs its creel.sandbox_hubs lists through the broker, with no file grant there | [`loomyard-tenter-grants-lyt`](design-loomyard-tenter-grants-lyt.md) | motif | T4 |  |  | 3d<br>0m | shuttle |
 
 ## Layer B (1)
