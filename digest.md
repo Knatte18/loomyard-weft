@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T16:40:01Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T16:43:31Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E2 farm-setup-script-stale-copy
+
+- 12-16 16:43 board-write by ly:orch: created E2 farm-setup-script-stale-copy (note)
 
 ## restart-cut-run-not-resumed
 
@@ -469,7 +473,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 17:22 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-15 17:22 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-15 17:22 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling F5: the board entry's stop rule ends the trial at the first red step; step 3 is red after the verified F2 fix and the six-task cap is used, so steps 4 to 7 stay not run and a second trial is filed as a follow-up. F1 and F2 are closed by the verifier, the live gate is green, and the ruling leaves no fixer work.
-- 12-15 16:40 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8451 to ly:area-trial-lyt:darn, because the orch answered the forward of the question
 
 ## intake-outsider-before-board
 
