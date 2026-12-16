@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T11:57:13Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T11:58:37Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## review-branch-own-session
@@ -500,6 +500,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-16 11:58 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-16 11:55 board-write by operator: changed T6 review-branch-ow-followup-9b92b1: depends_on; changed F1 area-trial-lyt-6ae2d1-decisions: depends_on; changed E2 sampler-land-key-constant: depends_on; removed T2 review-branch-own-session; removed T3 area-trial-lyt-steps-4-7
 - 12-16 11:46 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `sampler-land-key-constant`; notes gone: none, because The one listed note carries depends_on (review-branch-own-session), so it stays out of every group; no task was made and nothing on the board changed.
 - 12-16 11:33 settle by ly:triage: the triage agent settled its line: tasks made: `review-branch-ow-followup-9b92b1` (`review-branch-ow-followup-9b92b1`); notes skipped: none; notes waiting: none; notes gone: none, because The one listed note, alone in its group (dobby, fabric), became a draft darn task with profile light. It builds on `reviewtask.TaskStands` from task `review-branch-own-session`, which is still running and not on origin/main, so the orch should make it depend on that task before any release.
