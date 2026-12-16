@@ -1,6 +1,6 @@
 # Format after the gate passes, and remove unused C# imports in the same place
 
-`format-after-gate-csharp-imports` · Task · enhancement, gate, dotnet · starting · Seed-Child
+`format-after-gate-csharp-imports` · Task · enhancement, gate, dotnet · starting · Open-Window
 
 Imported from [issue #474](https://github.com/Knatte18/loomyard/issues/474).
 
