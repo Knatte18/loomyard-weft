@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T20:02:18Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T20:02:27Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## R2 peer-machines-live-trial
+
+- 12-16 20:02 board-write by ly:orch: changed R2 peer-machines-live-trial: depends_on
+- 12-16 08:03 board-write by ly:orch: changed R2 peer-machines-live-trial: body
+- 12-16 07:50 board-write by ly:orch: changed R2 peer-machines-live-trial: parked
+- 12-16 07:50 board-write by ly:orch: created R2 peer-machines-live-trial (note)
 
 ## farm-own-boundary
 
@@ -616,12 +623,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 07:57 run-start by ly:DOBBY: started the run's first pass
 - 12-16 07:15 board-write by ly:orch: changed T5 darn-live-session-read-dead: project none → closed-area
 - 12-16 07:11 board-write by ly:orch: changed T5 darn-live-session-read-dead: depends_on
-
-## R2 peer-machines-live-trial
-
-- 12-16 08:03 board-write by ly:orch: changed R2 peer-machines-live-trial: body
-- 12-16 07:50 board-write by ly:orch: changed R2 peer-machines-live-trial: parked
-- 12-16 07:50 board-write by ly:orch: created R2 peer-machines-live-trial (note)
 
 ## creel-inject-external-no-stamp
 
