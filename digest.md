@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T19:09:29Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T19:09:32Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## F1 autonomy-full-module
+## T12 autonomy-full-module
 
+- 12-16 19:09 board-write by ly:orch: changed T12 autonomy-full-module: handle F1 → T12, kind note → task, status none → draft
 - 12-16 19:09 board-write by ly:orch: changed F1 autonomy-full-module: body
 - 12-16 19:08 board-write by ly:orch: changed F1 autonomy-full-module: body, depends_on
 - 12-16 19:07 board-write by ly:orch: changed F1 autonomy-full-module: body
