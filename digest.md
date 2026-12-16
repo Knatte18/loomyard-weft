@@ -3,6 +3,13 @@
 The important events of the 24 hours up to 2026-12-16T13:03:05Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
+## account-ledger-lock-order
+
+- 12-16 13:03 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-16 11:50 run-start by ly:DOBBY: started the run's first pass
+- 12-16 10:18 board-write by ly:orch: changed T5 account-ledger-lock-order: released
+- 12-16 10:18 board-write by ly:orch: changed T5 account-ledger-lock-order: released, status draft → none
+
 ## B2 ls-remote-hang-holds-refs-lock
 
 - 12-16 13:01 board-write by ly:orch: changed B2 ls-remote-hang-holds-refs-lock: body, title
@@ -116,12 +123,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 10:07 board-write by ly:orch: changed T4 tenter-check-timeout: released, status draft → none
 - 12-16 10:06 board-write by ly:triage: changed T4 tenter-check-timeout: handle B1 → T4, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage of note B1 tenter-check-timeout: a single-note group becomes its own draft darn task with profile light
 - 12-16 10:06 board-write by ly:orch: changed B1 tenter-check-timeout: project none → closed-area
-
-## account-ledger-lock-order
-
-- 12-16 11:50 run-start by ly:DOBBY: started the run's first pass
-- 12-16 10:18 board-write by ly:orch: changed T5 account-ledger-lock-order: released
-- 12-16 10:18 board-write by ly:orch: changed T5 account-ledger-lock-order: released, status draft → none
 
 ## E2 sampler-land-key-constant
 
