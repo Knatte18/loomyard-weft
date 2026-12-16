@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-16 09:36 UTC; every age below is as of then.
+Rendered 2026-12-16 09:37 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -31,13 +31,13 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T7 | **Own-user farm server: subordinate ids, a home mask and per-peer directories** | [`peer-own-user-runner`](design-peer-own-user-runner.md)<br>[Sketch](decision-peer-own-user-runner.md) | darn · light | Describe | neve | `A [1]` | 18h<br>18h | farm, cwd |
+| T7 | **Own-user farm server: subordinate ids, a home mask and per-peer directories** | [`peer-own-user-runner`](design-peer-own-user-runner.md)<br>[Sketch](decision-peer-own-user-runner.md) | darn · light | PR-Review | neve | `A [1]` | 18h<br>18h | farm, cwd |
 
 ### Layer A (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T8 | **Peer logins over SSH: lym farm entry, the peer setup script, the lym peer link relay and one listener connection per peer** | [`peer-ssh-entry-link`](design-peer-ssh-entry-link.md)<br>[Sketch](decision-peer-ssh-entry-link.md) | arras · solid | T7 |  |  | 18h<br>56m | farm, gate, testkit, pattern |
+| T8 | **Peer logins over SSH: lym farm entry, the peer setup script, the lym peer link relay and one listener connection per peer** | [`peer-ssh-entry-link`](design-peer-ssh-entry-link.md)<br>[Sketch](decision-peer-ssh-entry-link.md) | arras · solid | T7 |  |  | 18h<br>57m | farm, gate, testkit, pattern |
 
 ### Layer B (1)
 
@@ -67,7 +67,7 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | **Second lyt trial: steps 4 to 7 of the tenter area trial** | [`area-trial-lyt-steps-4-7`](design-area-trial-lyt-steps-4-7.md) | darn · driver | Darn-Write | neve |  | 16h<br>1m | shuttle, gate |
+| T3 | **Second lyt trial: steps 4 to 7 of the tenter area trial** | [`area-trial-lyt-steps-4-7`](design-area-trial-lyt-steps-4-7.md) | darn · driver | Darn-Write | neve | `A [1]` | 16h<br>2m | shuttle, gate |
 
 ### Enhancements (1)
 
@@ -83,7 +83,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Review an existing branch as a sampler task in its own pair**<br>• A task names an origin branch; its sampler run reviews it in its own session | [`review-branch-own-session`](design-review-branch-own-session.md) | darn · solid | Darn-Write | neve | `A [1]` | 16h<br>17m | fabric, reed, shuttle |
+| T2 | **Review an existing branch as a sampler task in its own pair**<br>• A task names an origin branch; its sampler run reviews it in its own session | [`review-branch-own-session`](design-review-branch-own-session.md) | darn · solid | Darn-Write | neve | `A [1]` | 16h<br>18m | fabric, reed, shuttle |
 
 ### Layer B (1)
 
