@@ -2,8 +2,6 @@
 
 `tent-bashrc-denied` · Task · bug, shuttle · starting · Worktree-Create
 
-Depends on: [`tented-orch-restart-refused`](design-tented-orch-restart-refused.md)
-
 Every shell command of a tented session prints `/home/knatte/.bashrc: Permission denied`.
 
 Idea: grant a read of the shell rc files in the shipped agent policy, or start the tented shell without them.

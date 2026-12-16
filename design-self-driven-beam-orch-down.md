@@ -2,8 +2,6 @@
 
 `self-driven-beam-orch-down` · Task · enhancement, orch · starting · Worktree-Create
 
-Depends on: [`tented-orch-restart-refused`](design-tented-orch-restart-refused.md)
-
 ## What was seen
 
 From an orch session on osl46, a project with its own beam and orch took three steps:
