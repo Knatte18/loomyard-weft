@@ -218,7 +218,11 @@
       "started_at": "2026-12-16T13:25:18Z",
       "budget_exempt": true,
       "repeats": 1,
-      "last_at": "2026-12-16T13:38:39Z"
+      "last_at": "2026-12-16T13:38:39Z",
+      "class": "landing",
+      "settle": "orch",
+      "halts_at_row": 2,
+      "halt": "Finalize/20261216T133840.369607644Z-2"
     }
   ],
   "product": {
