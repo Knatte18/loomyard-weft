@@ -10,19 +10,14 @@ Autonomy **full** · Triage cadence **immediate** · Triage types **bug,enhancem
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
 
-## Running (3)
+## Running (4)
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T1 | **Fake farm end reads have no deadline; a hung row costs the 20 minute test timeout** | [`fake-farm-end-read-deadline`](design-fake-farm-end-read-deadline.md) | darn · light | Code-Burler-Fix | neve | `A [1]` | 22h<br>22h | farm, testkit, gate |
+| T6 | **Say when adopt leaves a self-driven beam without its orch**<br>• Making a self-driven beam from an orch session takes create, adopt and beam start, and no verb says the orch stays down | [`self-driven-beam-orch-down`](design-self-driven-beam-orch-down.md) | darn · light | starting · Worktree-Create | neve |  | 2h<br>2h | orch |
 | T14 | **Make fabric cleanup --remote list origin-only weft branches and count squash-merged branches as landed** | [`cleanup-remote-weft-only`](design-cleanup-remote-weft-only.md) | darn · solid | Code-Burler-Fix | neve | `A [1]` | 3h<br>3h | fabric |
 | T17 | **Weave verify halt says a verify fixer takes the failure after the fixer ladder is spent** | [`weaver-spent-ladder-stop-reason`](design-weaver-spent-ladder-stop-reason.md) | darn · light | Code-Burler-Fix | neve | `A [1]` | 2h<br>2h | weaver |
-
-## Ready (1)
-
-| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T6 | **Say when adopt leaves a self-driven beam without its orch**<br>• Making a self-driven beam from an orch session takes create, adopt and beam start, and no verb says the orch stays down | [`self-driven-beam-orch-down`](design-self-driven-beam-orch-down.md) | darn · light |  | 2 |  | 2h<br>2h | orch |
 
 ## Layer A (2)
 
@@ -35,7 +30,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | `draft` **Keep the farm machine copy of the Windows setup script current**<br>• The hand-copied lymfarm-setup.cmd on a farm machine goes stale after a build change, with nothing saying so | [`farm-setup-script-stale-copy`](design-farm-setup-script-stale-copy.md) | darn · light |  |  |  | 0m<br>0m | farm |
+| T4 | `draft` **Keep the farm machine copy of the Windows setup script current**<br>• The hand-copied lymfarm-setup.cmd on a farm machine goes stale after a build change, with nothing saying so | [`farm-setup-script-stale-copy`](design-farm-setup-script-stale-copy.md) | darn · light |  |  |  | 1m<br>1m | farm |
 
 ## Enhancements (1)
 
