@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## loomyard-tenter-grants-lyt
 
+- 12-16 19:26 settle by ly:AUTONOMY: handed question #8756 on to ly:orch, because the answerer escalated: The question asks to approve the raddle proposal at /home/knatte/Code/loomyard-LYMHUB/loomyard-tenter-grants-lyt/_lym/raddle/proposal.yaml, or to name what to change in it, and a raddle split's approval is the orch's alone. It also raises a point for the approver to weigh: whether to write the shim-state dependency on sandbox-verb-host's D4 and D5 into tenting-shim-only's body, or to add an edge from tenting-shim-only to sandbox-verb-host. That needs a view across runs and a board change, so it is the orch's too.
 - 12-16 19:26 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-16 19:26 settle by ly:AUTONOMY: started an answerer for question #8756 from ly:loomyard-tenter-grants-lyt:raddle, because the answerer-start row gives lym the start at the run's level
 - 12-16 19:26 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
