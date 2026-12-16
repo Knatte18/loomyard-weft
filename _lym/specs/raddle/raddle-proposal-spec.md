@@ -1,4 +1,4 @@
-<!-- lym-stencil: sha256=2479578048ef86c49d2ef0b55f7d55d3a0629804ad5ba59694d2ff09815a69fe build=237aa6dae39a950b5b1032958561d8ecd95d8bad time=2026-12-15T09:42:41Z -->
+<!-- lym-stencil: sha256=0e0ec3c6fd275518ece2061c4ede9c3e8697cace6e896321160a3c43ed88160a build=df8702a293e329ffd802e5abe88173ef44198cc7 time=2026-12-16T18:27:05Z -->
 
 # Raddle proposal-spec — how a Sketch splits into filed entries
 
@@ -103,7 +103,7 @@ The gate, `raddle-propose` and `raddle-approve` run the checks of the proposal a
 - `pattern-uncarried`, `pattern-shared` — a PATTERN change of the record that no part carries, or that two parts carry.
 - `pattern-unknown` — a PATTERN id a part carries that the record's PATTERN changes do not hold.
 - `pattern-cluster-invalid` — a `pattern_clusters` mapping of an id its part does not carry, a second mapping of one id, or a `text` that is empty, spans lines or runs past the PATTERN rule-text cap.
-- `pattern-cluster-unknown` — a mapping whose `entry` the worktree's `PATTERN.md` does not hold.
+- `pattern-cluster-unknown` — a mapping whose `entry` neither the worktree's `PATTERN.md` nor its `PATTERN.local.md` holds.
 - `pattern-cluster-shared` — a mapping whose `entry` another mapping or another declared change claims.
 - `criteria-miss-decision` — a part whose carried criteria do not name every decision id it builds, so its record would fail the discussion check.
 - `carried-decision-unbuilt` — a carried criterion or risk that names a decision id neither the part nor a part on its `depends_on` path builds.

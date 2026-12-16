@@ -1,4 +1,4 @@
-<!-- lym-stencil: sha256=40380481a08992dbb886a3d45208b79c4bfbc4a9de26be0f4cf56631b3427032 build=a35c0681caa8ac6dd610bb1434646834e2ff80ef time=2026-12-06T18:58:44Z -->
+<!-- lym-stencil: sha256=5acd6a7d90d75bb0265aabff434443070a80e24e399b6a32907b5a975bb02b89 build=df8702a293e329ffd802e5abe88173ef44198cc7 time=2026-12-16T18:27:05Z -->
 
 # Discussion spec — the decision record, the support log and the relevant list
 
@@ -31,6 +31,10 @@ No frontmatter: no `format:` field, no `approved:` field.
 
 The designer lists here every PATTERN entry its design adds, changes or removes.
 The PATTERN edit itself lands in a Webster card, never in the discussion.
+A local entry has no card: one `PATTERN.local.md` holds and `PATTERN.md` lacks, or any entry where only `PATTERN.local.md` exists.
+Finalize writes its declared change into the hub's heddle store once the task's code has landed on its parent branch.
+A changed entry keeps its topic and background there, and an added one starts with neither.
+A revert of the landing commit leaves the store as it is, so the entry is set back with `lym heddle set`.
 Each entry is one bullet, with `<id>` matching `[a-z0-9-]+`:
 
 - `` - `PATTERN-<id>` — adds: <new entry text> ``
