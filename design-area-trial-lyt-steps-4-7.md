@@ -2,8 +2,6 @@
 
 `area-trial-lyt-steps-4-7` · Task · research, shuttle, gate · running · Darn-Write
 
-Depends on: [`lyt-tenter-approve`](design-lyt-tenter-approve.md)
-
 ## Seen
 
 The lyt sandbox trial `area-trial-lyt` stopped at its red step 3, by its plan's stop rule.
