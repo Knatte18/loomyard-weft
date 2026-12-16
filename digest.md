@@ -1,16 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T12:51:06Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T12:52:50Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T13 tent-bashrc-denied
+
+- 12-16 12:52 board-write by ly:orch: changed T13 tent-bashrc-denied: depends_on
+- 12-16 12:01 board-write by ly:triage: changed T13 tent-bashrc-denied: handle B6 → T13, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: note B6, a group of one for its package (shuttle), made a draft darn task
+- 12-16 11:59 board-write by ly:orch: created B6 tent-bashrc-denied (note)
 
 ## B1 code-rubric-comments-scribe
 
 - 12-16 12:47 board-write by ly:orch: created B1 code-rubric-comments-scribe (note)
-
-## T13 tent-bashrc-denied
-
-- 12-16 12:01 board-write by ly:triage: changed T13 tent-bashrc-denied: handle B6 → T13, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: note B6, a group of one for its package (shuttle), made a draft darn task
-- 12-16 11:59 board-write by ly:orch: created B6 tent-bashrc-denied (note)
 
 ## T12 tented-gate-subdir-no-test
 
