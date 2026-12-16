@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T18:41:22Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T18:42:19Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T8 gitshim-faster-commit
+
+- 12-16 18:42 board-write by ly:orch: changed T8 gitshim-faster-commit: body
+- 12-16 18:33 board-write by ly:orch: changed T8 gitshim-faster-commit: released, status draft → none
+- 12-16 18:32 board-write by ly:orch: changed T8 gitshim-faster-commit: profile none → solid, recipe none → darn
+- 12-16 18:32 board-write by ly:orch: changed T8 gitshim-faster-commit: handle E2 → T8, kind note → task, status none → draft
+- 12-16 18:25 board-write by ly:orch: changed E2 gitshim-faster-commit: body
+- 12-16 17:58 board-write by ly:orch: created E2 gitshim-faster-commit (note)
 
 ## tender-sandbox-hub-reach
 
@@ -61,14 +70,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 18:32 board-write by ly:orch: changed T9 tenting-shim-only: handle E3 → T9, kind note → task, status none → draft
 - 12-16 18:31 board-write by ly:orch: changed E3 tenting-shim-only: depends_on
 - 12-16 17:58 board-write by ly:orch: created E3 tenting-shim-only (note)
-
-## T8 gitshim-faster-commit
-
-- 12-16 18:33 board-write by ly:orch: changed T8 gitshim-faster-commit: released, status draft → none
-- 12-16 18:32 board-write by ly:orch: changed T8 gitshim-faster-commit: profile none → solid, recipe none → darn
-- 12-16 18:32 board-write by ly:orch: changed T8 gitshim-faster-commit: handle E2 → T8, kind note → task, status none → draft
-- 12-16 18:25 board-write by ly:orch: changed E2 gitshim-faster-commit: body
-- 12-16 17:58 board-write by ly:orch: created E2 gitshim-faster-commit (note)
 
 ## T7 peer-watch-relea-followup-e1f1b8
 

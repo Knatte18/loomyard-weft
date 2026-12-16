@@ -8359,3 +8359,4 @@
 {"time":"2026-12-16T18:40:50.812041712Z","id":"bd58f26c744b299c","machine":"neve","actor":"ly:DOBBY","slug":"loomyard-tenter-grants-lyt","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-16T18:41:13.606542555Z","id":"60951bea40b97dd2","machine":"neve","actor":"operator","kind":"board-write","what":"changed T11 loomyard-tenter-grants-lyt: depends_on; removed T4 tender-sandbox-hub-reach","why":""}
 {"time":"2026-12-16T18:41:22.944279332Z","id":"026fb5224d876138","machine":"neve","actor":"ly:DOBBY","slug":"tender-sandbox-hub-reach","kind":"landing","what":"tender-sandbox-hub-reach: landed as e1fe472e8ee4","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
+{"time":"2026-12-16T18:42:19.738747539Z","id":"7a7bd4a0d84d7d04","machine":"neve","actor":"ly:orch","handle":"T8","slug":"gitshim-faster-commit","kind":"board-write","what":"changed T8 gitshim-faster-commit: body","why":""}
