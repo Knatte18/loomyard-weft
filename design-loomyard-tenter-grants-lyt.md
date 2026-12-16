@@ -1,6 +1,6 @@
 # Let a tented agent drive its sandbox hubs through lym verbs
 
-`loomyard-tenter-grants-lyt` · Task · sketch, shuttle · running · Raddle-File
+`loomyard-tenter-grants-lyt` · Task · sketch, shuttle · done
 
 Decision record: [Sketch](decision-loomyard-tenter-grants-lyt.md)
 
