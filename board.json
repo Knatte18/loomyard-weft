@@ -479,6 +479,26 @@
       "created": "2026-12-16T19:20:46Z",
       "revised": "2026-12-16T19:20:46Z",
       "filed_by": "stall-watch-holes"
+    },
+    {
+      "id": 2929,
+      "handle": "B4",
+      "slug": "piecer-hold-always-refused",
+      "title": "The hold a piecer is given is always refused",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "dobby",
+        "tender"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "lym tender pause and revive let an agent act only on its own pair, and a piecer has none",
+      "body": "## Seen\n\nThree piecers tried to hold a stalled run and were refused:\ntwo on `heddle-shared-operator-layer` (2026-12-10) and one on `area-trial-lyt` (2026-12-15).\nEach then handed its stop to the orch.\n\n## Cause\n\nThe settlement table's `piecer-hold` row gives a piecer the verb at `full`, and its prompt names `lym tender pause \u003crun\u003e --hold`.\n`refuseOutsideOwnReach` in `internal/tendercli/cli.go` lets an agent pause only its own pair, and a piecer has none.\nThe same check refuses `lym tender revive`, which the piecer's `respawn` verb names.\n\n## Idea\n\nLet a piecer pause and revive the one run it was started for, or take both commands out of its prompt and the table.\n\nReport: `docs/research/stall-watch-holes.md`, cause 5.\n",
+      "created": "2026-12-16T19:20:48Z",
+      "revised": "2026-12-16T19:20:48Z",
+      "filed_by": "stall-watch-holes"
     }
   ],
   "prime_owner": "neve",
