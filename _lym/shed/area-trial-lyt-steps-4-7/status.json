@@ -1,11 +1,11 @@
 {
-  "current_producer": "Code-Burler-Review",
+  "current_producer": "Code-Burler-Fix",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Code-Burler-Review",
-    "last": "Code-Bouncer → bounced to Code-Burler-Review",
+    "now": "Code-Burler-Fix",
+    "last": "Code-Burler-Review → bounced to Code-Burler-Fix",
     "wait": ""
   },
   "history": [
@@ -98,6 +98,30 @@
       "at": "2026-12-16T11:43:59Z",
       "started_at": "2026-12-16T11:41:23Z",
       "routed_to": "Code-Burler-Review"
+    },
+    {
+      "producer": "Code-Burler-Review",
+      "outcome": "stuck",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/area-trial-lyt-steps-4-7/_lym/reviews/code/round-1-review.md",
+      "at": "2026-12-16T11:45:34Z",
+      "started_at": "2026-12-16T11:44:01Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "review",
+          "kind": "gate",
+          "start": "2026-12-16T11:45:33.156912946Z",
+          "end": "2026-12-16T11:45:33.157201124Z"
+        },
+        {
+          "gate": "round",
+          "kind": "gate",
+          "start": "2026-12-16T11:45:33.219263969Z",
+          "end": "2026-12-16T11:45:33.219543702Z"
+        }
+      ],
+      "budget_exempt": true,
+      "routed_to": "Code-Burler-Fix"
     }
   ],
   "product": {
