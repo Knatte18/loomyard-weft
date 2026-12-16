@@ -243,53 +243,6 @@
       "triage_skip": "waits for the operator at home with Neve and Septim on one LAN (operator, 2026-12-16)"
     },
     {
-      "id": 2892,
-      "handle": "T4",
-      "slug": "tenter-check-timeout",
-      "title": "Tenter start check is killed at 30 s on a busy machine, and the error blames the lym binary",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "shuttle"
-      ],
-      "issues": [
-        473
-      ],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Imported from [issue #473](https://github.com/Knatte18/loomyard/issues/473).\n\n## Seen\n\nWith `shuttle.tenting` on, lym `ec61c79ff`, a darn run's writer failed to start three times in a row at Darn-Write:\n\n`shuttle: check the tenter start: tenting: start \u003cgo bin\u003e/lym for a check from \u003cworktree\u003e: signal: killed; way forward: make the lym binary \u003cgo bin\u003e/lym runnable`\n\nThe run's trace logs give the length of each check of the same worktree:\n\n| Start | Length | Result |\n| --- | --- | --- |\n| Darn-Write, 10:42:49 | 30 s | killed |\n| tackler, 10:43:24 | 30 s | killed |\n| Darn-Write, 10:44:26 | 32 s | killed |\n| tackler, 10:44:59 | 27 s | passed |\n| arbiter, 10:46:27 | 17 s | passed |\n| Darn-Write, 10:47:42 | 30 s | killed |\n\nThe limit is `checkTimeout`, 30 s, in `internal/tenting/tenting.go`, whose `runCheck` kills the probe at the deadline.\nThat the deadline is what killed it is inferred from these lengths; no log line says so.\nThe machine was busy with test runs of another hub: a load average of 36 at the second failure, and between 10 and 20 at the last.\n\n## Two faults\n\n1. The limit sits too close to the probe's normal length on a busy machine, so starts fail at random.\n2. The error never says the check timed out, and its way forward, to make the binary runnable, is wrong: the binary runs.\n\n## Expected\n\n- The check has room for a busy machine, or a timed-out check is retried as a transient failure and does not count as a repeated stop.\n- A check ended by its deadline says so, with the limit and the time used.\n\n## Workaround\n\nResume the run when the machine is less busy. One such resume has failed so far.\n",
-      "status": "done",
-      "created": "2026-12-16T10:05:59Z",
-      "revised": "2026-12-16T10:06:25Z",
-      "released": "2026-12-15T15:35:59Z",
-      "profile": "light",
-      "project": "closed-area"
-    },
-    {
-      "id": 2893,
-      "handle": "T5",
-      "slug": "account-ledger-lock-order",
-      "title": "Account ledger and hub account locks deadlock across processes",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "claude",
-        "dobby"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "A loom step and a dobby take the ledger and accounts locks in opposite order",
-      "body": "## Seen\n\nOn 2026-12-16 from 10:11:53Z, two lym processes on one machine deadlocked on two account locks, `lslocks` shows:\n\n- `lym loom step` of a run on the `lyt` hub held `~/.local/state/lym/claude-accounts/ledger.json.lock` (write)\n  and waited for the hub's `_bolt/.lym/claude/accounts.json.lock`.\n- The same hub's dobby, `lym beam dobby`, held `_bolt/.lym/claude/accounts.json.lock` (write)\n  and waited for `ledger.json.lock`.\n\nThe ledger is per user, so every other hub's dobby on the machine queued behind it,\nand account choice stalled on every hub until the orch ended the step process.\n\n## Idea\n\nTake the two locks in one order everywhere: the hub's `accounts.json.lock` and the per-user ledger's,\nor never hold one while taking the other.\nThe run finds each path that takes both and fixes the order, with a test that fails on the inverted order.\n",
-      "status": "done",
-      "created": "2026-12-16T10:17:57Z",
-      "revised": "2026-12-16T10:17:57Z",
-      "released": "2026-12-15T15:35:58Z",
-      "profile": "light"
-    },
-    {
       "id": 2894,
       "handle": "T6",
       "slug": "review-branch-ow-followup-9b92b1",
@@ -302,9 +255,7 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "account-ledger-lock-order"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "A review task whose run halts or stops at any row keeps its pair after origin's branch and the pull request are gone, until the operator resumes or cancels the run. The run accepted this gap. The work: give the dobby's run view a fact that a review's subject is gone, read through reviewtask.TaskStands at the leftover teardown's backoff, and let leftoverKind in internal/dobbyengine/leftover.go return a kind for a halted review with that fact, torn down locally as a landed review is.\n\nThe arbiter of run review-branch-own-session left this work outside the run when it ruled finding F14 of round 1 at Code-Bouncer: Accept the gap. The entry's teardown once neither the branch nor the pull request holds applies to an ended review run. A halted review keeps its pair until the operator resumes it, which ends it through the subject-gone check, or cancels it.\n",
@@ -346,9 +297,7 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "tenter-check-timeout"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "With `shuttle.tenting` on, `lym beam start` in the prime after `lym beam stop --all` brings the dobby up but refuses the orch: a prime start under tenter is refused because the orch's git dir is the code store's common dir, and lym starts the orch under tenter while the switch is on. A hub with tenting on loses its orch at every restart.\n\nIdea: start the orch unconfined, as the closed-area design runs it, or grant the prime's common git dir so a tented prime start passes; pin it with a test that restarts a tenting hub.\n\nFound in the lyt trial, docs/research/area-trial-lyt-steps-4-7.md.",
