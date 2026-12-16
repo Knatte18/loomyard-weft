@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T11:56:52Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T11:57:13Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## review-branch-own-session
@@ -484,7 +484,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 12:03 settle by ly:orch: hold: waiting for the tenter v0.8.0 release, which needs the operator's go-ahead at ten
 - 12-15 12:03 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-15 12:03 settle by ly:AUTONOMY: mailed ly:orch the chase item with its orch instruction, because the orch verdict of the item's row
-- 12-15 11:57 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 
 ## farm-pair-finds-machine-dest
 
