@@ -1,0 +1,301 @@
+diff --git a/docs/overview.md b/docs/overview.md
+index 5bcbe68c1..d2adaffad 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -837,6 +837,7 @@ User-facing modules each get one `lym <module>` namespace:
+   and a tent writes nothing there.
+   That directory goes first on a tented session's PATH, so the `git` the session finds is the shim,
+   and it is off the PATH of every code run lym starts.
++  A tented start also sets `SHLVL`, so no non-interactive bash inside on a socket reads `~/.bashrc`, which the shipped policy does not grant.
+   It also creates the Go build and module caches that `GOCACHE` and `GOMODCACHE` name in the policy's `env.set`.
+   The shipped policy points them at the sessions' own caches under `~/.cache/lym-agent`, apart from the host's,
+   so no session plants a cache entry or an extracted module that a host build links.
+diff --git a/docs/research/README.md b/docs/research/README.md
+index 66d714be2..4f1584c50 100644
+--- a/docs/research/README.md
++++ b/docs/research/README.md
+@@ -383,6 +383,7 @@ and leaves the rest of the report as it was.
+   a gate target typed from the worktree root now reaches a tier whose `dir` is a subdirectory;
+   a hub-wide config write commits and leaves the push to the board's background pusher,
+   so it no longer waits on the records push lock;
++  a tented session's shell commands no longer read `~/.bashrc`, so none prints that it was denied;
+   nothing has yet acted on the other findings.
+ 
+ - [llm-code-run-unconfined](llm-code-run-unconfined.md) — every path by which lym, outside any tent, starts a process that runs code or config an LLM may have written in a worktree or in Bolt, with what closes each and one proposed change per path.
+diff --git a/docs/research/area-trial-lyt-steps-4-7.md b/docs/research/area-trial-lyt-steps-4-7.md
+index 605883fac..3dc9d5b1c 100644
+--- a/docs/research/area-trial-lyt-steps-4-7.md
++++ b/docs/research/area-trial-lyt-steps-4-7.md
+@@ -13,6 +13,7 @@ outcome: >-
+   a gate target typed from the worktree root now reaches a tier whose `dir` is a subdirectory;
+   a hub-wide config write commits and leaves the push to the board's background pusher,
+   so it no longer waits on the records push lock;
++  a tented session's shell commands no longer read `~/.bashrc`, so none prints that it was denied;
+   nothing has yet acted on the other findings.
+ ```
+ 
+diff --git a/internal/claudecli/machine.go b/internal/claudecli/machine.go
+index 29c696754..9e2a030b9 100644
+--- a/internal/claudecli/machine.go
++++ b/internal/claudecli/machine.go
+@@ -379,7 +379,7 @@ func operatorLaunchInTenter(launch shuttleengine.OperatorLaunch, location *lymcw
+ 		return shuttleengine.OperatorLaunch{}, fmt.Errorf("%s is on but the policy the session starts under cannot be resolved, so the session does not start: %w; way forward: fix what it names, or turn %s off", switchName, err, switchName)
+ 	}
+ 	confinement.Session = true
+-	confinement.Env = launch.TentEnv
++	maps.Copy(confinement.Env, launch.TentEnv)
+ 	inside := maps.Clone(launch.Env)
+ 	if inside == nil {
+ 		inside = map[string]string{}
+diff --git a/internal/claudecli/machine_test.go b/internal/claudecli/machine_test.go
+index c8bc1961c..126953653 100644
+--- a/internal/claudecli/machine_test.go
++++ b/internal/claudecli/machine_test.go
+@@ -20,6 +20,7 @@ import (
+ )
+ 
+ // TestOperatorLaunchInTenter pins the records worktree a confined start fills in a hub.
++// It pins that the session gets a shell level beside the variables its launch names for a start inside tenter.
+ // It pins a refusal of a start asked for from inside a tent.
+ // It pins a refusal in place of an unconfined start once the config fails to load.
+ // On a kernel that cannot enforce tenter's grants it pins the unchanged launch with no warning instead.
+@@ -47,10 +48,13 @@ func TestOperatorLaunchInTenter(t *testing.T) {
+ 		t.Fatal(err)
+ 	}
+ 	var startWarnings bytes.Buffer
+-	confined, err := operatorLaunchInTenter(shuttleengine.OperatorLaunch{Binary: "claude"}, h.Location, &startWarnings)
++	launch := shuttleengine.OperatorLaunch{Binary: "claude", TentEnv: map[string]string{"ENGINE_QUIET": "1"}}
++	confined, err := operatorLaunchInTenter(launch, h.Location, &startWarnings)
+ 	if tenting.KernelEnforces() {
+-		if want := "records=" + fabricengine.RecordsWorktree(h.Location); err != nil || !slices.Contains(confined.Args, want) {
+-			t.Errorf("operatorLaunchInTenter() = %+v, %v; want the argument %q", confined, err, want)
++		for _, want := range []string{"records=" + fabricengine.RecordsWorktree(h.Location), "SHLVL=1", "ENGINE_QUIET=1"} {
++			if err != nil || !slices.Contains(confined.Args, want) {
++				t.Errorf("operatorLaunchInTenter() = %+v, %v; want the argument %q", confined, err, want)
++			}
+ 		}
+ 	} else if err != nil || confined.Binary != "claude" || len(confined.Args) != 0 || startWarnings.Len() != 0 {
+ 		t.Errorf("operatorLaunchInTenter() = %+v, %v, stderr %q; want the launch unchanged and no warning", confined, err, startWarnings.String())
+diff --git a/internal/shuttleengine/doc.go b/internal/shuttleengine/doc.go
+index c35a11518..19a414845 100644
+--- a/internal/shuttleengine/doc.go
++++ b/internal/shuttleengine/doc.go
+@@ -196,6 +196,7 @@
+ // A strand or code run shuttle neither ran nor opened runs on the account a fresh launch takes now.
+ // A start that needs the account and names none, or names one the machine does not register, refuses.
+ // The program inside tenter gets the variables the engine gives every start there, and the account's own.
++// It also gets a shell level, so no non-interactive bash it starts on a socket reads the user's ~/.bashrc.
+ //
+ // A session's program also gets the lym binary's git shim directory ahead of its pane's own PATH.
+ // `tenting.GitShimDirEnv` names that directory.
+diff --git a/internal/shuttleengine/tentaccount.go b/internal/shuttleengine/tentaccount.go
+index c13de2ac5..e00b68101 100644
+--- a/internal/shuttleengine/tentaccount.go
++++ b/internal/shuttleengine/tentaccount.go
+@@ -219,7 +219,8 @@ func codeRunPath(seams tenterSeams) tentPath {
+ // tentConfinement returns AgentConfinement's answer under tenterPath for a start from worktreeRoot in cfg's hub.
+ // The start runs on the account resolve names, nil for none; resolve is called only when the policy declares the account.
+ // The account's confined config directory and real login file fill the policy's account placeholders.
+-// The program inside tenter gets the variables reader's engine gives every start, then those of the account resolved;
++// The program inside tenter gets the variables AgentConfinement's answer holds.
++// To them come those reader's engine gives every start, then those of the account resolved;
+ // a nil reader adds none of the engine's.
+ // It also gets the worktree root and, when the worktree's git data resolves, the git common dir it belongs to.
+ // Its PATH and shim variable are those of path.
+@@ -238,7 +239,7 @@ func tentConfinement(tenterPath string, cfg Config, worktreeRoot, sessionOwner s
+ 	if err != nil {
+ 		return tenting.Confinement{}, err
+ 	}
+-	env := map[string]string{}
++	env := confinement.Env
+ 	if reader != nil {
+ 		maps.Copy(env, reader.TentEnv())
+ 	}
+@@ -252,6 +253,5 @@ func tentConfinement(tenterPath string, cfg Config, worktreeRoot, sessionOwner s
+ 	if geometry, err := dotgit.Read(worktreeRoot); err == nil {
+ 		env[tenting.CodeStoreEnv] = filepath.Clean(geometry.CommonDir)
+ 	}
+-	confinement.Env = env
+ 	return confinement, nil
+ }
+diff --git a/internal/shuttleengine/tenter_test.go b/internal/shuttleengine/tenter_test.go
+index b3e97abb0..700174c9b 100644
+--- a/internal/shuttleengine/tenter_test.go
++++ b/internal/shuttleengine/tenter_test.go
+@@ -459,7 +459,7 @@ func TestCodeRunConfinement(t *testing.T) {
+ 			if got.Values["records"] != records {
+ 				t.Errorf("codeRunConfinement() records = %q; want %q", got.Values["records"], records)
+ 			}
+-			if want := map[string]string{tenting.WorktreeEnv: worktree, "PATH": "/usr/bin:/bin", tenting.GitShimDirEnv: ""}; !reflect.DeepEqual(got.Env, want) {
++			if want := map[string]string{tenting.WorktreeEnv: worktree, "PATH": "/usr/bin:/bin", "SHLVL": "1", tenting.GitShimDirEnv: ""}; !reflect.DeepEqual(got.Env, want) {
+ 				t.Errorf("codeRunConfinement() env = %v; want %v", got.Env, want)
+ 			}
+ 		})
+@@ -913,19 +913,21 @@ func TestTentAccount(t *testing.T) {
+ 	}
+ }
+ 
+-// tentVars returns the words a tented session gets for its worktree, shim directory and PATH, each followed by a space.
++// tentVars returns the words a tented session gets for its worktree, shim directory, shell level and PATH.
++// Each word is followed by a space.
+ // A worktree with git data names its code store in codeStore, and the words name it too; "" is a worktree with none.
+ func tentVars(worktree, codeStore string) string {
+-	words := "'LYM_GIT_SHIM_DIR=/shim/x' 'LYM_WORKTREE=" + worktree + "' 'PATH=/shim/x':\"$PATH\" "
++	words := "'LYM_GIT_SHIM_DIR=/shim/x' 'LYM_WORKTREE=" + worktree + "' 'SHLVL=1' 'PATH=/shim/x':\"$PATH\" "
+ 	if codeStore != "" {
+ 		words = "'LYM_CODE_STORE=" + codeStore + "' " + words
+ 	}
+ 	return words
+ }
+ 
+-// codeRunVars returns the words a tented code run gets for its worktree, code store and PATH, each followed by a space.
++// codeRunVars returns the words a tented code run gets for its worktree, code store, PATH and shell level.
++// Each word is followed by a space.
+ func codeRunVars(worktree, codeStore string) string {
+-	return "'LYM_CODE_STORE=" + codeStore + "' 'LYM_WORKTREE=" + worktree + "' 'PATH=/usr/bin:/bin' "
++	return "'LYM_CODE_STORE=" + codeStore + "' 'LYM_WORKTREE=" + worktree + "' 'PATH=/usr/bin:/bin' 'SHLVL=1' "
+ }
+ 
+ // startTentSession starts a session through a Runner under cfg, in a linked worktree.
+diff --git a/internal/tenting/agentpolicy_hub_linux_test.go b/internal/tenting/agentpolicy_hub_linux_test.go
+index 42db1b6fd..82a5725cc 100644
+--- a/internal/tenting/agentpolicy_hub_linux_test.go
++++ b/internal/tenting/agentpolicy_hub_linux_test.go
+@@ -1,11 +1,14 @@
+ // agentpolicy_hub_linux_test.go starts a tented process under lym's shipped agent policy in a real hub's task worktree.
+ // It pins what that start reads and writes in the hub's other worktrees, and in the code store and the records store.
+ // It also pins that code the process starts in a nested start writes the worktree and not the session's account.
+-// The last pin is that the process runs the rm wrapper Claude Code writes into the account's config directory.
++// It pins that the process runs the rm wrapper Claude Code writes into the account's config directory.
++// The last pin is that a bash the process starts on a socket reads no startup file of the user's.
+ 
+ package tenting_test
+ 
+ import (
++	"bytes"
++	"context"
+ 	"errors"
+ 	"os"
+ 	"os/exec"
+@@ -13,11 +16,15 @@ import (
+ 	"slices"
+ 	"strings"
+ 	"testing"
++	"time"
++
++	"golang.org/x/sys/unix"
+ 
+ 	"github.com/Knatte18/loomyard/internal/configengine"
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
+ 	"github.com/Knatte18/loomyard/internal/gitkit"
+ 	"github.com/Knatte18/loomyard/internal/hubforge"
++	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/lymdirs"
+ 	"github.com/Knatte18/loomyard/internal/shell"
+ 	"github.com/Knatte18/loomyard/internal/tenting"
+@@ -179,6 +186,50 @@ func TestAgentPolicy_ATaskSessionRunsTheRmWrapperClaudeCodeWrites(t *testing.T)
+ 	}
+ }
+ 
++// TestAgentPolicy_ABashOnASocketReadsNoStartupFileOfTheUser is not parallel:
++// it sets HOME, XDG_STATE_HOME and PATH, which are process-wide.
++// Claude Code starts the shell of each command with a socket as its stdin.
++// A bash so started reads ~/.bashrc when it takes itself for the outermost shell, and no grant reaches that file.
++func TestAgentPolicy_ABashOnASocketReadsNoStartupFileOfTheUser(t *testing.T) {
++	tiergate.Require(t, 1)
++	h := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
++	const task = "task"
++	hubforge.AddPair(t, h, task)
++	worktree := h.PairCodeWorktree(task)
++	session := confineTaskStart(t, h, task)
++	writeTestFile(t, filepath.Join(os.Getenv("HOME"), ".bashrc"), "echo the startup file ran\n")
++	started, err := session.CheckLine(worktree, "true")
++	if err != nil {
++		t.Fatalf("CheckLine(true) = %v", err)
++	}
++	skipUnenforced(t, started)
++	pair, err := unix.Socketpair(unix.AF_UNIX, unix.SOCK_STREAM|unix.SOCK_CLOEXEC, 0)
++	if err != nil {
++		t.Fatalf("Socketpair: %v", err)
++	}
++	stdin, peer := os.NewFile(uintptr(pair[0]), "stdin"), os.NewFile(uintptr(pair[1]), "peer")
++	t.Cleanup(func() {
++		_ = stdin.Close()
++		_ = peer.Close()
++	})
++	ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
++	defer cancel()
++	program, args := session.Argv("bash", []string{"-c", "echo ran"}, nil)
++	shellStart := exec.CommandContext(ctx, program, args...)
++	shellStart.Dir = worktree
++	shellStart.Env = append(os.Environ(), tenting.ConfigDirEnv+"="+session.ConfigDir)
++	var stdout, stderr bytes.Buffer
++	shellStart.Stdin, shellStart.Stdout, shellStart.Stderr = stdin, &stdout, &stderr
++	logger.Info("tenting test: spawning a tented bash on a socket")
++
++	err = shellStart.Run()
++
++	logger.Info("tenting test: the tented bash on a socket exited", "err", err)
++	if err != nil || stdout.String() != "ran\n" || strings.Contains(stderr.String(), ".bashrc") {
++		t.Errorf("bash -c 'echo ran' on a socket = %v, stdout %q, stderr %q; want stdout %q and no word of .bashrc", err, stdout.String(), stderr.String(), "ran\n")
++	}
++}
++
+ // skipUnenforced skips the test where check says tenter enforces no confinement of file access.
+ func skipUnenforced(t *testing.T, check tenting.Check) {
+ 	t.Helper()
+diff --git a/internal/tenting/shelllevel.go b/internal/tenting/shelllevel.go
+new file mode 100644
+index 000000000..06fb43f15
+--- /dev/null
++++ b/internal/tenting/shelllevel.go
+@@ -0,0 +1,19 @@
++// shelllevel.go tells the shells of a program inside tenter that they run below another shell.
++
++package tenting
++
++const (
++	// shellLevelEnv is the variable in which a shell finds how many shells it runs below, unset for the outermost one.
++	shellLevelEnv = "SHLVL"
++	// belowAShell is the shellLevelEnv value of a program that one shell started.
++	belowAShell = "1"
++)
++
++// innerShellEnv returns the variables that keep a non-interactive bash inside tenter from reading the user's ~/.bashrc.
++// A non-interactive bash reads that file when its stdin is a socket and it takes itself for the outermost shell.
++// An agent's program may start each command's shell on a socket.
++// tenter drops the shell level unless the policy keeps it, so every such shell would read the file.
++// The shipped policy grants no read of it, so each command would print an error.
++func innerShellEnv() map[string]string {
++	return map[string]string{shellLevelEnv: belowAShell}
++}
+diff --git a/internal/tenting/tenting.go b/internal/tenting/tenting.go
+index 732ace5e6..27b768b55 100644
+--- a/internal/tenting/tenting.go
++++ b/internal/tenting/tenting.go
+@@ -14,6 +14,8 @@
+ // The check also probes, from inside tenter, which of the paths it is given the started program can write or read.
+ // A socket check probes which unix sockets the started program can connect to and which directories it can bind in.
+ // It marks an agent session's start, so a lym verb the session runs can tell it runs inside the tent.
++// It gives an agent's program a shell level, so no non-interactive bash it starts on a socket reads ~/.bashrc.
++// No grant reaches that file.
+ // It fingerprints a config directory's content, so a change to the policy can be told from the last one seen.
+ // It reads the path of the events file the policy's proxy appends to.
+ // It decides nothing about when to confine: each caller reads its own switch and hands a Confinement on.
+@@ -420,6 +422,7 @@ func PolicyFingerprint(configDir string) (string, error) {
+ // Each path a placeholder names differs between machines, so it is passed as the value of its placeholder.
+ // It is passed only for a placeholder the config directory declares: it fills what the policy names and grants nothing.
+ // The Confinement's GitCheck tells whether the policy holds a `git_check` section.
++// Its Env is never nil and holds the shell level of the program, to which a caller adds its own variables.
+ // The values are the worktree, the records worktree and the Bolt checkout, and the git directory of each.
+ // They also hold the hub directory, the Bolt checkout's parent, which holds the prime and every task worktree.
+ // They also hold the git common directories of the worktree and of Bolt, and the directory of the binary at tenterPath.
+@@ -468,7 +471,7 @@ func processTempRoot() (string, error) {
+ // forAgent answers ForAgent's Confinement.
+ // It reads lym's per-user temp root through tempRoot, and the user's home directory through home.
+ func forAgent(tenterPath, boltDir, worktreeRoot, recordsRoot, sessionOwner string, account func() (Account, error), tempRoot, home func() (string, error)) (Confinement, error) {
+-	confinement := Confinement{Tenter: tenterPath}
++	confinement := Confinement{Tenter: tenterPath, Env: innerShellEnv()}
+ 	if boltDir == "" {
+ 		return confinement, nil
+ 	}
