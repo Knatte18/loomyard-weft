@@ -1,6 +1,6 @@
 # Say when adopt leaves a self-driven beam without its orch
 
-`self-driven-beam-orch-down` · Task · enhancement, orch · running · Drift-Await
+`self-driven-beam-orch-down` · Task · enhancement, orch · running · Drift-Expect
 
 ## What was seen
 
