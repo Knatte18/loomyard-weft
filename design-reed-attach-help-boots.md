@@ -1,6 +1,6 @@
 # lym reed attach --help boots the session instead of printing help
 
-`reed-attach-help-boots` · Task · bug, reed · starting · Open-IDE
+`reed-attach-help-boots` · Task · bug, reed · running · Preflight
 
 Depends on: [`darn-live-session-read-dead`](design-darn-live-session-read-dead.md)
 
