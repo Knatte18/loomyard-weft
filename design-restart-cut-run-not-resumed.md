@@ -1,6 +1,6 @@
 # Take up a run the hub restart cut
 
-`restart-cut-run-not-resumed` · Task · bug, dobby, batten · draft
+`restart-cut-run-not-resumed` · Task · bug, dobby, batten
 
 Depends on: [`review-branch-ow-followup-9b92b1`](design-review-branch-ow-followup-9b92b1.md)
 
