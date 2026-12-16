@@ -1,6 +1,6 @@
 # PATTERN.local.md rendered by heddle beside PATTERN.md
 
-`pattern-local-heddle` · Task · feature, pattern, heddle · running · Drift-Await
+`pattern-local-heddle` · Task · feature, pattern, heddle · running · Drift-Expect
 
 ## Idea
 
