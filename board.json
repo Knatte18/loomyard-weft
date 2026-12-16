@@ -107,34 +107,6 @@
       "record_body_sha256": "24bfea2dc403145e6f570a8bb2767880a2d4d21119afad1c8ba20f5888598586"
     },
     {
-      "id": 2873,
-      "handle": "T8",
-      "slug": "peer-ssh-entry-link",
-      "title": "Peer logins over SSH: lym farm entry, the peer setup script, the lym peer link relay and one listener connection per peer",
-      "kind": "task",
-      "labels": [
-        "feature",
-        "farm",
-        "gate",
-        "testkit",
-        "pattern"
-      ],
-      "issues": [],
-      "recipe": "arras",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Filed from the Sketch `lym-peer-mesh`.\n\nTakes: The decision record's D5 whole, except the step of the peer setup script that makes D8's status directory, which peer-watch-release-docs adds; D1's forced-command line removed by `revoke` on a sender and the forced command refusing a revoked peer; D4's policy directory, made by the peer setup script. It builds on peer-link-core's peer record and policy file and peer-own-user-runner's own-user server.\nDelivers: `lym farm entry \u003cpeer\u003e` serving `forward`, `port \u003corigin\u003e`, `start` and `packages \u003cname\u003e…` from `SSH_ORIGINAL_COMMAND` and refusing any other command with D5's way forward; the serving machine's peer setup script rendered from the D1 record, owning the farm user's `authorized_keys` with `restrict`, the forced command and `permitlisten` lines, the sshd drop-in with `AllowTcpForwarding remote`, the policy directory and the farm install's `lym`; the sender's start, forward and package-probe paths sending command words, the forward argument as `-R \u003cport\u003e:\u003clistener host\u003e:\u003clistener port\u003e`, the `port` ask before each forward, and the sender's farm setup script without sshd or `authorized_keys` steps. The own-user runner's outbound SSH sessions, one per hub the `hubs` command lists, with doubling backoff and a refresh at least once a minute; `lym peer link \u003cpeer\u003e` relaying stdio to the hub's listener after the pairing preamble, with D5's refusals; `approve` writing the relay's line only for an own-user offer and `revoke` removing it. The listener holding one connection per live peer, judging each peer's forward. The `PATTERN-gate-farm` change.\nExports: `lym farm entry`, called by sshd through the forced command the peer setup script writes here; `lym peer link`, called by sshd through the forced command `approve` writes here; the peer setup script renderer, called by `lym peer approve` and `revoke` here; the command-word senders, called by `internal/gatecli` start, forward and probe paths here; the own-user outbound link, called by the own-user server peer-own-user-runner starts.\n\nThe part changes these packages:\n\n- internal/farmserve (about 1200 changed lines)\n- cmd/lym (about 80 changed lines)\n- internal/peerengine (about 550 changed lines)\n- internal/peercli (about 450 changed lines)\n- internal/gatecli (about 450 changed lines)\n- internal/farmlisten (about 900 changed lines)\n- internal/testkit/farmkit (about 150 changed lines)\n- internal/farmwire (about 50 changed lines)\n- pattern (about 30 changed lines)\n",
-      "status": "done",
-      "created": "2026-12-15T15:36:00Z",
-      "revised": "2026-12-16T08:39:49Z",
-      "released": "2026-12-15T15:36:00Z",
-      "profile": "solid",
-      "project": "peer-machines",
-      "discussed": true,
-      "record_body_sha256": "e4502464be061dc085b34c2278e677c47d443cf5cfc339c7923718b86a8d468b"
-    },
-    {
       "id": 2874,
       "handle": "T9",
       "slug": "peer-placement-keep-off",
@@ -148,9 +120,7 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "peer-ssh-entry-link"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `lym-peer-mesh`.\n\nTakes: The decision record's D7 whole, on peer-ssh-entry-link's listener holding one connection per peer and peer-link-core's refusal cause with the time it was first reported.\nDelivers: `auto`, `farm-first` and `farm` over this machine and every connected peer the hub names, ties broken by `gate.farm.peers` order, the next connected peer tried before this machine; `lym peer keep-off \u003crow\u003e|all` and `--remove` writing the D1 record and the policy file, refused like `approve` and denied by the shell guard; the pairing naming the hub's `gate.scoper` row; the server refusing leases and a row-less pairing for a kept-off row, with a Provision down cause and a refusal cause; no local fallback for a kept-off row, a refusal past `RedialGrace` counting as unable to take the run, and the failure cause with its way forward; `RunBar` tiers, `beam.gate_host: local` and a switched-off hub running here; `lym peer list` naming each hub and beam keep-off does not move.\nExports: placement facts over a list of peers in `internal/farmcore`, read by `internal/gateslot`'s chooser here; `lym peer keep-off`, called by the operator from a shell; the pairing's row field, written by `internal/gatecli` and read by `internal/farmserve` here.\n\nThe part changes these packages:\n\n- internal/farmcore (about 650 changed lines)\n- internal/gateslot (about 450 changed lines)\n- internal/gatecli (about 350 changed lines)\n- internal/peerengine (about 120 changed lines)\n- internal/peercli (about 120 changed lines)\n- internal/farmserve (about 200 changed lines)\n- internal/farmwire (about 30 changed lines)\n- internal/shellguard (about 30 changed lines)\n",
@@ -208,9 +178,7 @@
         470
       ],
       "recipe": "darn",
-      "depends_on": [
-        "peer-ssh-entry-link"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "Imported from [issue #470](https://github.com/Knatte18/loomyard/issues/470).\n\nA hung test row ran to the test binary's 20 minute timeout, twice, before the card fixer saw any failure.\n\nWhat happened: a weaver wrote a test for the farm listener's release push using a fake farm end.\nOne new row waited on the fake end's `conn.Receive()` for a frame the listener never sent.\nThe agent's note:\n\n\u003e The read has no deadline, so the row hung until the test binary's 20 minute timeout, in tier0 and again in tier1,\n\u003e and the card gate took most of an hour before its fixer saw the failure.\n\u003e A deadline on the fake farm end's reads would fail such a row at once.\n\nWhy it is abnormal: a setup mistake in one row cost most of an hour of gate time because the fake farm end's reads block forever and the gate's only bound is the binary timeout.\nEvery later test that uses the fake end can hit the same wait.\n\nWhat to do: give the fake farm end's `Receive` (and any similar test connection helper) a short default deadline that fails the row with a clear message.\nConsider whether `lym gate test` should kill a test binary earlier than 20 minutes when it prints no output.\n\nProvenance: farm-release-swap/weaver-02-listener-reports-and-pushes-a1.md\n",
@@ -469,7 +437,6 @@
       ],
       "recipe": "darn",
       "depends_on": [
-        "peer-ssh-entry-link",
         "peer-placement-keep-off",
         "fake-farm-end-read-deadline",
         "tented-gate-subdir-no-test"
