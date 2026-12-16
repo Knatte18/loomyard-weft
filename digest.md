@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T09:33:59Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T09:34:11Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T3 area-trial-lyt-steps-4-7
+
+- 12-16 09:34 board-write by ly:orch: changed T3 area-trial-lyt-steps-4-7: depends_on, handle R1 → T3, kind note → task, status none → draft
+- 12-16 07:15 board-write by ly:orch: changed R1 area-trial-lyt-steps-4-7: project none → closed-area
+- 12-15 17:23 board-write by ly:orch: created R1 area-trial-lyt-steps-4-7 (note)
 
 ## U1 lyt-tenter-approve
 
@@ -138,11 +144,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-16 07:15 board-write by ly:orch: changed E4 loomyard-tenter-grants-lyt: project none → closed-area
 - 12-15 17:27 board-write by ly:orch: changed E4 loomyard-tenter-grants-lyt: depends_on
-
-## R1 area-trial-lyt-steps-4-7
-
-- 12-16 07:15 board-write by ly:orch: changed R1 area-trial-lyt-steps-4-7: project none → closed-area
-- 12-15 17:23 board-write by ly:orch: created R1 area-trial-lyt-steps-4-7 (note)
 
 ## lint-pattern-hea-followup-cc85c2
 
@@ -515,8 +516,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## board-render-commits-at-write
 
 - 12-15 10:03 landing by ly:DOBBY: board-render-commits-at-write: landed as efd4fe71fadb
-- 12-15 09:34 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-15 09:34 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 
 ## raddle-arras-only-when-needed
 
