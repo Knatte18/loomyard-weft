@@ -8135,3 +8135,4 @@
 {"time":"2026-12-16T13:57:33.572257094Z","id":"0b9a1afbc01e2b5b","machine":"neve","actor":"ly:DOBBY","slug":"creelcli-tests-broad","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-16T13:58:01.346285505Z","id":"73b61235a6d37310","machine":"neve","actor":"operator","handle":"T7","slug":"creel-sender-tented-by-process","kind":"board-write","what":"removed T7 creel-sender-tented-by-process","why":""}
 {"time":"2026-12-16T13:58:21.096287297Z","id":"8ae49f4c63a92c0c","machine":"neve","actor":"ly:DOBBY","slug":"creel-sender-tented-by-process","kind":"landing","what":"creel-sender-tented-by-process: landed as 102fecdc8030","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
+{"time":"2026-12-16T14:01:25.494340185Z","id":"9c66409dd2bee4cf","machine":"neve","actor":"ly:orch","handle":"E2","slug":"pattern-at-anchor","kind":"intake-import","what":"imported issue #476 as note E2 pattern-at-anchor","why":""}

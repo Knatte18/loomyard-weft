@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T13:58:21Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T14:01:25Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E2 pattern-at-anchor
+
+- 12-16 14:01 intake-import by ly:orch: imported issue #476 as note E2 pattern-at-anchor
 
 ## creel-sender-tented-by-process
 
