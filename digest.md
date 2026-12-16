@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T20:25:28Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T20:26:14Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## lymnet-module-base
+
+- 12-16 20:26 settle by ly:AUTONOMY: started an answerer for question #8807 from ly:lymnet-module-base:plan, because the answerer-start row gives lym the start at the run's level
+- 12-16 19:59 run-start by ly:DOBBY: started the run's first pass
 
 ## entry-type-rule-set
 
@@ -143,10 +148,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 17:43 board-write by ly:orch: changed F3 farm-own-boundary: body, brief, project none → peer-machines, title; merged F1 farm-peer-start-and-go into farm-own-boundary
 - 12-16 17:41 board-write by ly:orch: changed F3 farm-own-boundary: body
 - 12-16 16:52 board-write by ly:orch: created F3 farm-own-boundary (note)
-
-## lymnet-module-base
-
-- 12-16 19:59 run-start by ly:DOBBY: started the run's first pass
 
 ## area-trial-sandboxes-round-3
 
