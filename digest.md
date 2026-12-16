@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T19:21:10Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T19:21:17Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## loomyard-tenter-grants-lyt
@@ -559,6 +559,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-16 19:21 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `creel-machine-mail-peer-links`, `batten-halt-chase-wrong-verb`, `lym-pause-holds-stall-watch`, `stall-told-once-then-silent`, `piecer-hold-always-refused`; notes gone: none, because Every listed note carries `depends_on` (E2 on `farm-own-boundary`, B1 to B4 on `stall-watch-holes`), so by the triage rule none joins a group, and no board write was made.
 - 12-16 19:21 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `creel-machine-mail-peer-links`, `batten-halt-chase-wrong-verb`; notes gone: none, because Both notes carry depends_on, so neither joins a group; no task was made. B1 gained depends_on stall-watch-holes after my first read, and the board refused its create write for that reason.
 - 12-16 19:20 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-16 19:17 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `creel-machine-mail-peer-links`; notes gone: none, because The only listed note, creel-machine-mail-peer-links, carries depends_on farm-own-boundary, so it joins no group and waits; no board write was made.
