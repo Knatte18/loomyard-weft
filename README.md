@@ -101,7 +101,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **lym reed attach --help boots the session instead of printing help** | [`reed-attach-help-boots`](design-reed-attach-help-boots.md) | darn · light | Drift-Recheck | neve | `A [1]` | 15h<br>15h | reed |
+| T4 | **lym reed attach --help boots the session instead of printing help** | [`reed-attach-help-boots`](design-reed-attach-help-boots.md) | darn · light | Describe | neve | `A [1]` | 15h<br>15h | reed |
 
 ### Layer C (1)
 

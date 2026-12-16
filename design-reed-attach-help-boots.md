@@ -1,6 +1,6 @@
 # lym reed attach --help boots the session instead of printing help
 
-`reed-attach-help-boots` · Task · bug, reed · running · Drift-Recheck
+`reed-attach-help-boots` · Task · bug, reed · running · Describe
 
 ## Seen
 
