@@ -8574,3 +8574,4 @@
 {"time":"2026-12-16T20:33:17.343146633Z","id":"885608ad1da893fc","machine":"neve","actor":"ly:orch","handle":"T18","slug":"one-instruction-per-job","kind":"board-write","what":"created T18 one-instruction-per-job (task)","why":""}
 {"time":"2026-12-16T20:33:20.970514067Z","id":"214bcdc23f2d7415","machine":"neve","actor":"ly:orch","handle":"T18","slug":"one-instruction-per-job","kind":"board-write","what":"changed T18 one-instruction-per-job: depends_on","why":""}
 {"time":"2026-12-16T20:33:25.908358464Z","id":"c312ac4f6ba4389b","machine":"neve","actor":"ly:orch","handle":"T18","slug":"one-instruction-per-job","kind":"board-write","what":"changed T18 one-instruction-per-job: released, status draft → none","why":""}
+{"time":"2026-12-16T20:33:32.842860455Z","id":"4bf101c84e494dfc","machine":"neve","actor":"ly:orch","handle":"T19","slug":"skills-only-load-sources","kind":"board-write","what":"changed T19 skills-only-load-sources: depends_on","why":""}
