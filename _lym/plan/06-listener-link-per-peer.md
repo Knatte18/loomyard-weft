@@ -1,11 +1,11 @@
 # Card 6 — listener-link-per-peer
 
 **Create:**
-- `plan:internal/farmlisten#Link` -> `type Link struct`
-- `plan:internal/farmlisten#State.For` -> `func (s State) For(peer string) State`
-- `plan:internal/farmlisten#State.HeldFarms` -> `func (s State) HeldFarms() []Farm`
-- `plan:internal/farmlisten#peerLink` -> `type peerLink struct`
-- `plan:internal/farmlisten#hub.linkOf` -> `func (h *hub) linkOf(peer string) *peerLink`
+- `internal/farmlisten#Link`
+- `internal/farmlisten#State.For`
+- `internal/farmlisten#State.HeldFarms`
+- `internal/farmlisten#peerLink`
+- `internal/farmlisten#hub.linkOf`
 
 **Edit:**
 - `internal/farmwire#ProtocolVersion`

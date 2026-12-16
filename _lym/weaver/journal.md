@@ -74,3 +74,16 @@ Reads:
 - `internal/gatecli/pair.go` lines 130-345: runFarmPair and its setup and start lines
 - `internal/gatecli/pair_integration_linux_test.go`: isolatedSSH, answeringSSH, sshHome, sshPairing and TestFarmPair
 - `docs/gate-farm.md` lines 280-315: the SSH transport section, with the forward's form and ways forward
+
+## Batch 06-listener-link-per-peer, attempt 2
+
+Card 6 landed in one commit. Attempt 1 had left the whole change uncommitted in the worktree; this attempt checked it against the card, ran the card gate green (tier0, tier1, vet, guard tests) and committed it unchanged.
+Options.Peers replaces Options.Peer; hub.links holds one peerLink per peer, and hub.record holds the listener's own fields, which stateRecord merges with the first link's fields and Others.
+State.For(peer) swaps the first peer's fields for the named peer's; HeldFarms lists every connected farm. LeaseRequest.Peer is cleared before the request goes to the farm. ProtocolVersion is 16.
+runFarmListen passes the one chosen peer; a later card passes every live one. farmStatusOf adds `others` for further peers.
+The tier1 pass of TestNextestJUnitContract was skipped here for lack of cargo.
+
+Reads:
+- `internal/farmlisten/accept.go`: hub, peerLink, linkOf, hold, drop, stateRecord: the per-peer links and the record merge
+- `internal/farmlisten/state.go`: State, Link, For and HeldFarms
+- `internal/gatecli/farm.go` lines 660-760: farmStatusOf and forwardStatus

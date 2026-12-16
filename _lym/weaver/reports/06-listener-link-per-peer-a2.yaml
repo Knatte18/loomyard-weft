@@ -1,0 +1,16 @@
+status: OK
+head_sha: 328f0a477218f9133790ab028de540d436d9bb32
+journal: |
+  Card 6 landed in one commit. Attempt 1 had left the whole change uncommitted in the worktree; this attempt checked it against the card, ran the card gate green (tier0, tier1, vet, guard tests) and committed it unchanged.
+  Options.Peers replaces Options.Peer; hub.links holds one peerLink per peer, and hub.record holds the listener's own fields, which stateRecord merges with the first link's fields and Others.
+  State.For(peer) swaps the first peer's fields for the named peer's; HeldFarms lists every connected farm. LeaseRequest.Peer is cleared before the request goes to the farm. ProtocolVersion is 16.
+  runFarmListen passes the one chosen peer; a later card passes every live one. farmStatusOf adds `others` for further peers.
+  The tier1 pass of TestNextestJUnitContract was skipped here for lack of cargo.
+reads:
+  - path: internal/farmlisten/accept.go
+    holds: "hub, peerLink, linkOf, hold, drop, stateRecord: the per-peer links and the record merge"
+  - path: internal/farmlisten/state.go
+    holds: "State, Link, For and HeldFarms"
+  - path: internal/gatecli/farm.go
+    lines: 660-760
+    holds: "farmStatusOf and forwardStatus"
