@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T20:25:10Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T20:25:22Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## entry-type-rule-set
+## T4 entry-type-rule-set
 
+- 12-16 20:25 board-write by ly:orch: changed T4 entry-type-rule-set: body
 - 12-16 20:25 settle by ly:orch: cancel --remove
 - 12-16 20:25 board-write by operator: changed T4 entry-type-rule-set: status running · Darn-Write → draft
 - 12-16 20:24 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
