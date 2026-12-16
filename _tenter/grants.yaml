@@ -317,6 +317,31 @@ grants:
     kind: path
     path: /dev/pts
     access: [read, write, ioctl]
+  # Sandbox hubs: the whole lyt hub, its code, config, board and _bolt/_tenter/ included,
+  # since a changed lyt policy still waits for the operator's `lym tenter approve`.
+  # The read_only entries for its git common dirs keep their config and hooks out of reach:
+  # lyt's dobby runs git there unconfined, so a planted hook would run on the host.
+  sandbox-lyt:
+    kind: path
+    path: /home/knatte/Code/lym-test-LYMHUB
+    access: [read, write]
+  # Sandbox hubs: the Bolt checkouts of cs and sbone, their board and config, and their records stores for the commits.
+  sandbox-cs-bolt:
+    kind: path
+    path: /home/knatte/Code/lym-csharp-LYMHUB/_bolt
+    access: [read, write]
+  sandbox-cs-bolt-git:
+    kind: path
+    path: /home/knatte/Code/lym-csharp-LYMHUB/lym-csharp-weft/.git
+    access: [read, write]
+  sandbox-sbone-bolt:
+    kind: path
+    path: /home/knatte/Code/lym-sandbox-onerepo-LYMHUB/_bolt
+    access: [read, write]
+  sandbox-sbone-bolt-git:
+    kind: path
+    path: /home/knatte/Code/lym-sandbox-onerepo-LYMHUB/lym-sandbox-onerepo-weft/.git
+    access: [read, write]
 
 read_only:
   # The hub's config, scratch config, prebuilt lym binaries, farm listener state and Bolt's .git file.
