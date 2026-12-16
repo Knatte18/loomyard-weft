@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T16:14:31Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T16:23:22Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## weaver-spent-ladder-stop-reason
@@ -520,12 +520,9 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 16:28 board-write by ly:orch: changed T12 format-ruff-nested-uv-venv: profile none → light, recipe none → darn
 - 12-15 16:28 board-write by ly:orch: changed T12 format-ruff-nested-uv-venv: handle B2 → T12, kind note → task, status none → draft
 
-## orch-reserve-by-time-left
-
-- 12-15 16:15 landing by ly:DOBBY: orch-reserve-by-time-left: landed as 96e4f40fa487
-
 ## Events with no entry
 
+- 12-16 16:23 board-write by operator: removed T11 config-write-push-lock-wait; removed T4 code-rubric-comments-scribe
 - 12-16 16:08 board-write by operator: changed F2 pattern-local-heddle: depends_on; removed T7 pattern-at-anchor
 - 12-16 15:49 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-16 15:43 board-write by operator: changed T9 peer-placement-keep-off: depends_on; changed T1 fake-farm-end-read-deadline: depends_on; changed T15 format-after-gate-csharp-imports: depends_on; removed T8 peer-ssh-entry-link
@@ -610,5 +607,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 16:33 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 - 12-15 16:31 board-write by operator: changed T11 tent-login-replaced-death-retire: depends_on; removed T1 tent-login-outside-session
 - 12-15 16:24 settle by ly:AUTONOMY: mailed ly:orch the intake item with its info instruction, because the info verdict of the item's row
-- 12-15 16:15 board-write by operator: changed T11 tent-login-replaced-death-retire: depends_on; removed T4 orch-reserve-by-time-left
 
