@@ -1,0 +1,19 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "65f1ad77477dba2278fd78bd4f2552b5fb311dd3",
+  "added_decisions": [
+    {
+      "title": "The review task replaces lym pr review's pair",
+      "digest": "918b0884e7b3658be6d3d335a48caf453398c61547eb8d398e65106d694541ef"
+    },
+    {
+      "title": "The verb is lym review, and lym pr goes",
+      "digest": "f140bd128c4a90ce139c4a9086442e0e9bffe82b8ea5d59c1a387bb90ff670e9"
+    }
+  ],
+  "ruling_digests": [
+    "b14cf93178bcad457f2c9bf78d274c3b1013990127bac68b3f6d915724540838",
+    "926b388bbcfc4f402e3b837fae68d4b738397acfa29be542e8cc1c2409367d58"
+  ]
+}
