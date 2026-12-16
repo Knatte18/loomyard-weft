@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T09:21:21Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T09:23:47Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## review-branch-own-session
 
+- 12-16 09:23 settle by ly:orch: decision add: The verb is lym review, and lym pr goes, because Operator, 2026-12-16: a verb named pr misnames a review of a branch with no pull request.
 - 12-16 09:21 settle by ly:orch: decision add: The review task replaces lym pr review's pair, because Operator, 2026-12-16: the new task is general enough to replace lym pr review.
 - 12-16 09:18 run-start by ly:DOBBY: started the run's first pass
 - 12-16 09:18 board-write by ly:orch: changed T2 review-branch-own-session: released, status draft → none
