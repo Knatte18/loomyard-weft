@@ -1,6 +1,6 @@
 # Account ledger and hub account locks deadlock across processes
 
-`account-ledger-lock-order` · Task · bug, claude, dobby · running · Drift-Await
+`account-ledger-lock-order` · Task · bug, claude, dobby · running · Drift-Expect
 
 ## Seen
 
