@@ -4,8 +4,6 @@
 
 Decision record: [Sketch](decision-peer-watch-release-docs.md)
 
-Depends on: [`peer-placement-keep-off`](design-peer-placement-keep-off.md)
-
 Filed from the Sketch `lym-peer-mesh`.
 
 Takes: The decision record's D8, D9 and D10 whole, D5's step of the peer setup script that makes D8's status directory, and the work of every earlier part of this project, which `docs/gate-farm.md` describes.
