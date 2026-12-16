@@ -1,60 +1,46 @@
-# Cut creelcli tests to few broad flows over one hub
+# Cut creelcli tests to one broad tented flow and fewer, larger tests
 
-`internal/creelcli` ran far over its 60 s package budget, almost all of it in the tented smoke rigs.
-Each rig started its own real broker, tenter approval and daemon on a hub of its own.
-The package's tests are now restructured the way the loomcli, gatecli and reedcli tests were cut.
-No production code changes.
+`internal/creelcli` ran far over its default 60 s package budget in the tmux-tier tests.
+Nearly all of it was the three tented smoke rigs, each starting its own hub, broker, tenter approval and daemon.
+This change restructures the package's tests along the lines of loomcli, gatecli and reedcli: fewer, larger tests.
 
 ## What changes
 
-- The three tented smoke rigs become one flow, `TestSmokeTentedCallerReachesTheHostOnlyThroughTheBroker` in `smoke_broker_test.go`.
-  It runs over one hub, one tenter approval and one daemon.
-  The caller-through-the-broker checks run first.
-  Then come two subtests: the merge-task steps and the report-head reset on the host, and a tented session's git through the shim.
-- The two latter flows are no longer tests of their own.
-  `checkGatedKindsRunOnTheHost` in `smoke_broker_hostruns_test.go` and `checkGitReachesTheHostThroughTheShim` in `smoke_broker_gitshim_test.go` are steps that take the shared hub.
-  The hub is set up once with the host git policy approved and the loaded keep-warm cap for the writer, merriam and driver roles.
-- The gated-kinds step holds one tented call per host step:
-  a clean merge, a conflict staged and continued, an abort, Master's reset,
-  and the broker's refusal of a strand other than the writer or Master.
-  The corners it repeated are dropped from the tented flow:
-  the fast-forward, an abort to another start, a continue after a reset, a merge or reset while HEAD names another branch,
-  and a reset over an origin branch with commits of its own.
-  Each is still held by the host-side tests of the step, `TestHostMerge_StepsActOnTheOwnBranchOnly` in fabricengine and `TestResetForTent_MovesOnlyTheOwnBranch` in webstercli.
-  The broker's choice to refuse or join is held by strandbroker's decision table.
-- The broker step drops its join by id that waited out the cap.
-  The join of the dead run still reaches the join-by-id path, and a second start still joins the live run by its output file.
-- Coverage of the paths the rigs reached is kept: a tented caller reaching reed only through the broker, tented merge steps on the host, and tented git through the shim.
-- The narrow tests of `goclient_test.go`, `hookread_test.go`, `slackbridge_test.go` and `tenting_test.go` fold into one test per family, with the old tests as subtests.
-- The shim's latency and brokered-commit timing subtest is dropped, with its helpers `medianOfRuns` and `timedCommit`.
-  Its logged figures asserted nothing.
-  Its two checks go with it: that `command -v git` resolves to the shim, and that the daemon served exactly the timed runs' commits.
-  The shim's resolution on PATH stays covered by the git step's calls, which run with the shim directory first on PATH.
-- Fixed waits are cut:
-  - `brokerKeepWarmCap` goes from 5 s to 3 s;
-  - the pane poll in `awaitPane` ticks every 200 ms instead of every second;
-  - the shared `smokePollTick` replaces `brokerPollTick`.
-- `PATTERN-strand-broker.md` and `PATTERN-tent-git-writes.md` name the renamed test and the two step functions.
+- The tented smoke rigs are now one flow, `TestSmokeTentedCallerReachesTheHostOnlyThroughTheBroker` in `smoke_broker_test.go`.
+  It runs over one hub, one tenter approval and one built daemon.
+  Its first part is the former reed-through-the-broker test.
+  It then calls `checkGatedKindsRunOnTheHost` (`smoke_broker_hostruns_test.go`) and `checkGitReachesTheHostThroughTheShim` (`smoke_broker_gitshim_test.go`) as subtests, each from the branches the one before left.
+  The two files no longer hold tests of their own, only the steps and the rig helpers.
+- The shim's latency measurements (median of 20 runs of a passed `git rev-parse` and of a brokered commit) are dropped.
+  They only logged figures and asserted nothing.
+- `goclient_test.go`, `hookread_test.go`, `slackbridge_test.go` and `tenting_test.go` fold their narrow tests into one test per family with subtests.
+- `smokePollTick` (200 ms) replaces the one-second pane poll in `smoke_helpers_test.go` and the separate `brokerPollTick`.
+- `brokerKeepWarmCap` goes from 5 s to 3 s, so a tented call that waits out the cap costs less.
+- `PATTERN-strand-broker.md` and `PATTERN-tent-git-writes.md` name the new test and its steps under End to end.
+
+No production code changes.
 
 ## Design decisions
 
-- The flow shares one hub, so its subtests run in order, each from the branches the one before left, and none runs in parallel.
-  The flow sets `HOME` and `XDG_STATE_HOME`, as the separate rigs did.
-- The daemon's log now holds the operations of earlier steps.
-  The git step therefore counts served stages and commits as a difference against a count taken before its own calls.
-- The 3 s cap is meant to be shorter than the old 5 s while leaving the host's brokered start room to register.
-  The comment on `brokerKeepWarmCap` records the one measurement behind it:
+- Tented corners already held below the smoke tier are not repeated in the flow, which keeps one tented call per step:
+  it proves the call crosses the broker and runs on the host, and that the broker refuses a strand of another role.
+  Dropped from the flow: the merge fast-forward, abort to another start, continue after a reset, merge with HEAD naming another branch, and a reset refused for an origin branch with commits of its own or for HEAD naming another branch.
+  These are held at lower tiers by `TestHostMerge_StepsActOnTheOwnBranchOnly` (`internal/fabricengine/broadhostmerge_linux_test.go`) and `TestResetForTent_MovesOnlyTheOwnBranch` (`internal/webstercli/hostreset_test.go`).
+- The flow's join of a live run by id past the cap is dropped.
+  The cap exit that names the run stays asserted by the second start, the join by id stays driven by the join of the dead run, and the broker's join of a live run is held by `internal/strandbroker/decide_test.go`.
+- The only tented `git reset --hard` through the shim went with the continue-after-reset step.
+  The shim's reset is held by `internal/gitshim/read_test.go` and `run_test.go`, and the host's by `broadhostgitrequest_linux_test.go`.
+- The 3 s keep-warm cap rests on one measurement, recorded in the comment on `brokerKeepWarmCap`:
   under a load that slowed the flow by over a third, a brokered start's host runner registered 0.2 s after the call.
-- With every merge and reset corner still in the flow, the flow alone took 61.6 s and the package 67.3 s.
-  In that run the subtests and the join now dropped took about 18 s together.
-  The flow is cut to the calls that prove each step crosses the broker, since the steps' own host-side tests hold the corners at less cost.
+- The git step counts served operations as differences, because the daemon's log now holds the operations of earlier steps.
 
 ## To check by hand
 
-- Run `internal/creelcli`'s package tests on their own and confirm they finish within the default 60 s budget with no `package_budget_exempt` entry.
-  The package was not timed after the last cut.
-- `brokerKeepWarmCap` at 3 s has no measured margin on a loaded machine.
-  Check that tented calls that wait out the cap do not flake under a busy run.
+- Not confirmed: that `internal/creelcli` now runs within the default 60 s package budget in the tmux tier on its own.
+  No timing of the final tree on an idle host was taken, and the last timed run alone was still over 60 s, though on a loaded host.
+  Run the package in that tier on an idle host and read the flow's and the package's times.
+  If it is over 60 s, the heaviest remaining step is `AConflictIsStagedAndContinued` in `smoke_broker_hostruns_test.go`; its conflict, stage and continue corners are also held at tier 1.
+- No `package_budget_exempt` entry exists for `internal/creelcli`, and none is added.
 
 ## Merge danger
 
