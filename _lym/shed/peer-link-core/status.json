@@ -59,6 +59,17 @@
       "routed_to": "Run-Shed",
       "reason": "child running → blocked at Weave",
       "machine": "neve"
+    },
+    {
+      "producer": "Run-Shed",
+      "outcome": "stuck",
+      "output": "child blocked → running at Weave",
+      "at": "2026-12-16T07:07:03Z",
+      "started_at": "2026-12-16T07:07:03Z",
+      "budget_exempt": true,
+      "routed_to": "Run-Shed",
+      "reason": "child blocked → running at Weave",
+      "machine": "neve"
     }
   ]
 }
