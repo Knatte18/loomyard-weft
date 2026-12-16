@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T08:20:07Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T08:20:32Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## reed-attach-help-boots
 
+- 12-16 08:20 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8507 to ly:reed-attach-help-boots:darn, because the orch answered the forward of the question
 - 12-16 08:20 settle by ly:orch: decision add: No bug fixed for --help; attach refuses positional words instead, because The writer showed the reported bug does not reproduce, but 'reed attach help' and 'reed attach -- --help' do get past help and attach, which is the same harm the entry names. A small real fix beats closing with no change, and the trial report should not keep a false finding.
 - 12-16 08:19 settle by ly:AUTONOMY: handed question #8507 on to ly:orch, because the answerer escalated: The records do not answer what the run should do when the reported bug does not reproduce. The decision record holds only the board entry's text under Goal. Its Scope, Decisions and Acceptance criteria are empty, it has no "Added after Discussion" entry, and the run has no plan. The entry's one ask is its Idea line: "`--help` on `lym reed attach` prints the verb's help and starts nothing, as on every other verb." It states nothing about ending with no fix. Cases that hold: - Design choice left open: correct the trial report and add a test row, close with no change, or make attach refuse positional words. - Scope: refusing positional words goes beyond the entry, which names `--help` only. Editing docs/research/area-trial-lyt.md is also not something the entry asks for. The asker recommends the first option, recorded with `lym loom decision add` under a title opening "No bug fixed". I did not check the asker's evidence (the help runs, the unchanged files, the trial transcript, the killed tmux client).
 - 12-16 08:19 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
