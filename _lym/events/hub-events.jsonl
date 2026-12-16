@@ -8439,3 +8439,4 @@
 {"time":"2026-12-16T19:28:39.605816474Z","id":"89b9b4bfda823821","machine":"neve","actor":"ly:orch","handle":"T12","slug":"autonomy-full-module","kind":"board-write","what":"merged F1 stall-watch-holes-decisions into autonomy-full-module","why":""}
 {"time":"2026-12-16T19:28:41.967864767Z","id":"6bfe81b2afae50a3","machine":"neve","actor":"ly:orch","handle":"T13","slug":"stall-watch-fixes","kind":"board-write","what":"changed T13 stall-watch-fixes: released, status draft → none","why":""}
 {"time":"2026-12-16T19:28:44.318883791Z","id":"bbce7d0442b43512","machine":"neve","actor":"ly:orch","handle":"T14","slug":"piecer-hold-own-run","kind":"board-write","what":"changed T14 piecer-hold-own-run: released, status draft → none","why":""}
+{"time":"2026-12-16T19:29:40.306838051Z","id":"150b123bb6ce7ddc","machine":"neve","actor":"operator","handle":"T11","slug":"loomyard-tenter-grants-lyt","kind":"board-write","what":"removed T11 loomyard-tenter-grants-lyt","why":""}
