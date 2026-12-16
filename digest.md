@@ -598,6 +598,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-16 14:01 settle by ly:triage: the triage agent settled its line: tasks made: `pattern-at-anchor` (`pattern-at-anchor`); notes skipped: none; notes waiting: none; notes gone: none, because pattern-at-anchor (listed as E2) was already a draft task (T7) when read, so it is no longer a note; I left it out and made no board write.
 - 12-16 14:01 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 - 12-16 13:54 settle by ly:triage: the triage agent settled its line: tasks made: `ls-remote-hang-holds-refs-lock` (`ls-remote-hang-holds-refs-lock`); notes skipped: none; notes waiting: none; notes gone: none, because B2 is one bug in the host wait held under the remote-refs lock, which a darn run can build, so it became its own draft darn task (T16, profile light) with the git label added.
 - 12-16 13:54 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
