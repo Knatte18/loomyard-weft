@@ -61,13 +61,13 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T7 | **Farm-user server follows the operator's verified release** | [`peer-watch-relea-followup-e1f1b8`](design-peer-watch-relea-followup-e1f1b8.md) | darn · solid | T17 |  |  | 2h<br>9m | farm, deploy |
+| T7 | **Farm-user server follows the operator's verified release** | [`peer-watch-relea-followup-e1f1b8`](design-peer-watch-relea-followup-e1f1b8.md) | darn · solid | T17 |  |  | 2h<br>10m | farm, deploy |
 
 ### Layer F (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Move creel machine mail from the Slack relay onto peer links** | [`creel-machine-mail-peer-links`](design-creel-machine-mail-peer-links.md) | darn · solid | T7<br>T10<br>T11<br>T14<br>T15<br>T16<br>T17 |  |  | 1h<br>9m | creel, farm |
+| T1 | **Move creel machine mail from the Slack relay onto peer links** | [`creel-machine-mail-peer-links`](design-creel-machine-mail-peer-links.md) | darn · solid | T7<br>T10<br>T11<br>T14<br>T15<br>T16<br>T17 |  |  | 1h<br>10m | creel, farm |
 
 ### Research (1)
 
@@ -104,19 +104,14 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 
 Owner `neve`
 
-### Running (3)
+### Running (4)
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **One lym-wide rule set for what each entry type becomes, read by every agent that makes tasks** | [`entry-type-rule-set`](design-entry-type-rule-set.md) | darn · solid | Darn-Write | neve | `B [2]` | 9m<br>5m | board, dobby, orch, stencil, heddle |
+| T4 | **One lym-wide rule set for what each entry type becomes, read by every agent that makes tasks** | [`entry-type-rule-set`](design-entry-type-rule-set.md) | darn · solid | Darn-Write | neve | `B [2]` | 9m<br>6m | board, dobby, orch, stencil, heddle |
 | T12 | **Make full autonomy a module that works through lym verbs**<br>• Run machinery becomes core at every level; full becomes one module that does board work through lym verbs and mails the orch | [`autonomy-full-module`](design-autonomy-full-module.md) | motif | Discussion-Burler-Review | neve | `B [2]` | 1h<br>1h | dobby, orch, arbiter, shed |
+| T13 | **Held-back push notice during a landing in progress advises resume or rebase** | [`held-back-push-during-landing`](design-held-back-push-during-landing.md) | darn · light | starting · Worktree-Create | neve |  | 0m<br>0m | landing, fabric |
 | T20 | **Where finalize and webster gate time goes, and how to cut it** | [`finalize-webster-gate-time`](design-finalize-webster-gate-time.md) | darn · research | Darn-Write | neve | `B [2]` | 1m<br>1m | gate, webster |
-
-### Ready (1)
-
-| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T13 | **Held-back push notice during a landing in progress advises resume or rebase** | [`held-back-push-during-landing`](design-held-back-push-during-landing.md) | darn · light |  | 1 |  | 0m<br>0m | landing, fabric |
 
 ### Layer A (1)
 
@@ -140,7 +135,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T19 | **Skills only load shipped rule files; no skill is the source of a rule** | [`skills-only-load-sources`](design-skills-only-load-sources.md) | darn · solid | T4<br>T10<br>T11<br>T16<br>T17 |  |  | 6m<br>0m | heddle, docs |
+| T19 | **Skills only load shipped rule files; no skill is the source of a rule** | [`skills-only-load-sources`](design-skills-only-load-sources.md) | darn · solid | T4<br>T10<br>T11<br>T16<br>T17 |  |  | 7m<br>0m | heddle, docs |
 
 ### Enhancements (1)
 
