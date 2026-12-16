@@ -77,7 +77,7 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T9 | **Run agents on the git shim without the rest of tenting**<br>• A shim state of shuttle.tenting that puts the git shim on PATH with no tenter confinement | [`tenting-shim-only`](design-tenting-shim-only.md) | darn · solid | T3<br>T8 |  |  | 1h<br>55m | shuttle, git |
 
-## [P0 Root: entries under no project](project-root.md) (10)
+## [P0 Root: entries under no project](project-root.md) (8)
 
 Owner `neve`
 
@@ -105,13 +105,16 @@ Owner `neve`
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T6 | **Step loops of separate runs terminated by SIGTERM at the same instant, sender unrecorded** | [`step-loops-sigterm-unrecorded`](design-step-loops-sigterm-unrecorded.md) | darn · light | T5 |  |  | 58m<br>56m | shed |
 
-### Bugs (4)
+### Draft (1)
+
+| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T13 | `draft` **Stall watch: chase batten halts by their verb, chase lym-set pauses, tell a standing stall again**<br>• Fix causes 2, 3 and 4 of the stall watch study in internal/dobbyengine | [`stall-watch-fixes`](design-stall-watch-fixes.md) | darn · solid |  |  |  | 7m<br>0m | dobby |
+
+### Bugs (1)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| B1 |  | **The chase of a halted batten run names no batten verb**<br>• The orch resumed the child, read the chase as settled, and the batten stop stood 808 minutes | [`batten-halt-chase-wrong-verb`](design-batten-halt-chase-wrong-verb.md) |  | 7m<br>7m | dobby, batten |
-| B2 |  | **A pause lym sets itself holds the stall watch off without end**<br>• The push check paused a run, and it stood 66 and 166 minutes with no nudge, chase or notice | [`lym-pause-holds-stall-watch`](design-lym-pause-holds-stall-watch.md) |  | 7m<br>7m | dobby, tender |
-| B3 |  | **A standing stall is told once and then never again**<br>• After one chase and at most one post the dobby is silent however long the run stands | [`stall-told-once-then-silent`](design-stall-told-once-then-silent.md) |  | 7m<br>7m | dobby |
 | B4 |  | **The hold a piecer is given is always refused**<br>• lym tender pause and revive let an agent act only on its own pair, and a piecer has none | [`piecer-hold-always-refused`](design-piecer-hold-always-refused.md) |  | 7m<br>7m | dobby, tender |
 
 ### Enhancements (1)
