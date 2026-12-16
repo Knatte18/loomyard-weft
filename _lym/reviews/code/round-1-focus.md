@@ -1,0 +1,18 @@
+---
+round: 1
+focus:
+  - "internal/farmserve identity.go, identity_linux.go, peerroot.go, ramroot.go: does each peer get its own subordinate id in every case? Settle concurrent first grants to two peers, a peer directory that exists but is not yet chowned after a crash or failed creation, the RAM root being empty or not after a restart while stores persist, and the use of only the first uid and gid range."
+  - "Every server-side read, write, chown, listing and removal of a path a run can write (handOver, runDir empty and remove, tree and build stores, pushes, dependency fills, trim, prune, sweep), in internal/farmserve: which run through runIdentity.act, which run with the server's capabilities, and can a link, mount or entry planted by a run, including a still-live or earlier run of the lease, lead the server outside what that run could reach?"
+  - "namespace_linux.go, launch*.go, runner.go, runsession.go against D6: what can a runner under a subordinate id still reach of the operator's (home under each of its names, environment, inherited descriptors, session keyring, supplementary groups, /srv mounts, the start log)? Settle whether skipping a mask or a read-only remount on EACCES holds in both farm-user and own-user modes."
+  - "The own-user start probe (ProbeMachine, EnterOwnUser, MountOwnUser, farmownuser.go): is it the real runner-namespace start with subordinate ids, home mask and RAM root, do all failure paths refuse with D6's named checks, and can any path serve a peer's run unmasked?"
+  - "ownrelease.go, release.go, update.go, connection.go, cmd/lym/farmownuser.go against D6: install under lymdirs.ReleaseInstallLockName, restart only once runs drain, Hello that takes releases, refused Update frame with D6's down cause, the release key trust and repin handling, and the refused-release record. Check the refusals name a way forward that works."
+  - "internal/machinecli/farmserver.go and start.go: trace `lym machine start` over each server outcome (already serving, ready, slow past farmServerBound, early exit, server restarted after a release, serving off or mode changed while a server runs, start log shared and growing). Is each reported truthfully, and is D6's 'started by lym machine start while serving is on' met?"
+  - "prune.go and serve.go: which entries can pruneRevokedPeers remove in farm-user and own-user modes, including entries that are not peer directories, pre-change layouts under the install directory and RAM root, and a policy that is missing, unreadable or empty? Does it remove every place D6 keeps for a revoked peer?"
+  - "Farm-user mode after the per-peer layout: check every consumer of the old RAM root paths (caches, prebuilt store, SharedCaches links, trim's in-use detection, the Tree path now given as the view path, gatecli and docs) for a call site left on the old layout."
+  - "ownuser_integration_linux_test.go and the changed tests: does a tier1 test pin each row of D6's acceptance criterion, under which host conditions do they skip, and do the edited older tests still check what their names and comments say?"
+  - "pattern/PATTERN-gate-farm.md, PATTERN-lym-files.md, docs/gate-farm.md, docs/overview.md, internal/farmserve/doc.go and the comments of changed code: does each claim (which test holds which clause, what a run or the server can reach) match the code and tests?"
+---
+
+Seeded from the decision record (D6 and its acceptance criteria) and the diff of b461454afad35f3b614a3d6ee1f46e57766c201a..HEAD.
+The run has no plan, so the per-card mechanical check has no subject.
+OSL46's unchecked user-namespace settings are ruled an accepted gap in the record and are left out of the focus.
