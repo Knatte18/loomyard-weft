@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-16 17:01 UTC; every age below is as of then.
+Rendered 2026-12-16 17:04 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -63,22 +63,21 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 | --- | --- | --- | --- | --- | --- | --- |
 | E4 |  | **Grant loomyard tented agents its sandbox hubs** | [`loomyard-tenter-grants-lyt`](design-loomyard-tenter-grants-lyt.md) |  | 3d<br>9h | shuttle |
 
-## [P0 Root: entries under no project](project-root.md) (8)
+## [P0 Root: entries under no project](project-root.md) (7)
 
 Owner `neve`
 
-### Running (2)
+### Running (1)
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T6 | **Say when adopt leaves a self-driven beam without its orch**<br>• Making a self-driven beam from an orch session takes create, adopt and beam start, and no verb says the orch stays down | [`self-driven-beam-orch-down`](design-self-driven-beam-orch-down.md) | darn · light | landing · Finalize | neve | `B [2]` | 2h<br>2h | orch |
-| T14 | **Make fabric cleanup --remote list origin-only weft branches and count squash-merged branches as landed** | [`cleanup-remote-weft-only`](design-cleanup-remote-weft-only.md) | darn · solid | Code-Burler-Fix | neve | `B [2]` | 3h<br>3h | fabric |
+| T14 | **Make fabric cleanup --remote list origin-only weft branches and count squash-merged branches as landed** | [`cleanup-remote-weft-only`](design-cleanup-remote-weft-only.md) | darn · solid | Code-Burler-Fix | neve | `B [2]` | 4h<br>3h | fabric |
 
 ### Layer A (2)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T15 | **Format after the gate passes, and remove unused C# imports in the same place** | [`format-after-gate-csharp-imports`](design-format-after-gate-csharp-imports.md) | darn · light | T9 |  |  | 3h<br>3h | gate, dotnet |
+| T15 | **Format after the gate passes, and remove unused C# imports in the same place** | [`format-after-gate-csharp-imports`](design-format-after-gate-csharp-imports.md) | darn · light | T9 |  |  | 4h<br>3h | gate, dotnet |
 | T16 | **Keep the host wait from stalling every run under the remote-refs lock** | [`ls-remote-hang-holds-refs-lock`](design-ls-remote-hang-holds-refs-lock.md) | darn · solid | T14 |  |  | 4h<br>3h | fabric, batten, git |
 
 ### Enhancements (1)
@@ -91,6 +90,6 @@ Owner `neve`
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| F1 |  | **Join a farm peer by starting it, like a torrent client**<br>• Replace the many hand steps of setting up a farm peer with one start that joins and stays joined | [`farm-peer-start-and-go`](design-farm-peer-start-and-go.md) | F3 |  | 13m<br>8m | farm |
-| F2 |  | **PATTERN.local.md rendered by heddle beside PATTERN.md**<br>• Read PATTERN.md and a heddle-rendered, git-excluded PATTERN.local.md at the anchor, so a repository chooses committed or local rules | [`pattern-local-heddle`](design-pattern-local-heddle.md) |  |  | 2h<br>15m | pattern, heddle |
-| F3 |  | **Give the farm code its own boundary and test suite**<br>• Gather farm, peer and transport code behind a narrow job interface, testable without the rest of lym | [`farm-own-boundary`](design-farm-own-boundary.md) |  |  | 8m<br>8m | farm |
+| F1 |  | **Join a farm peer by starting it, like a torrent client**<br>• Replace the many hand steps of setting up a farm peer with one start that joins and stays joined | [`farm-peer-start-and-go`](design-farm-peer-start-and-go.md) | F3 |  | 16m<br>11m | farm |
+| F2 |  | **PATTERN.local.md rendered by heddle beside PATTERN.md**<br>• Read PATTERN.md and a heddle-rendered, git-excluded PATTERN.local.md at the anchor, so a repository chooses committed or local rules | [`pattern-local-heddle`](design-pattern-local-heddle.md) |  |  | 2h<br>18m | pattern, heddle |
+| F3 |  | **Give the farm code its own boundary and test suite**<br>• Gather farm, peer and transport code behind a narrow job interface, testable without the rest of lym | [`farm-own-boundary`](design-farm-own-boundary.md) |  |  | 11m<br>11m | farm |
