@@ -1,0 +1,20 @@
+{
+  "verdict": "resume",
+  "reason": "The stop has one decision finding, F4: the import step runs `--severity hidden` and names a project, where the board entry names `--severity info` and no project.\nI ruled that the code stands.\nThe entry's goal is a step that removes unused C# imports, and its \"Not tested\" section says the named command was never run.\nIDE0005 is hidden by default, so under `info` the command removes nothing; docs/dotnet-hub.md and the change description both say so.\nI did not run the `info` command myself: that it exits 0 and removes nothing is the writer's report.\nThe fixer reports that TestStepRun passed with the real dotnet, and that test asserts the unused import is gone under `hidden`.\nThe project argument is needed because a worktree root can hold no project or several, and the files stay limited by `--include`.\nThe ruling leaves no fixer work.\nThe ledger holds F1, F2 and F3, the BLOCKING findings, as resolved, and I read each fix in the code.\nF5, F6 and F7 are LOW and their fixes are in place too.\nThe escalation brief reads `live_red: false` and names no refusal, so the round was accepted below the hard cap.\nI changed no code and made no commit.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling accept format-after-gate-csharp-imports --why \"F4 ruled: --severity hidden and the project argument stand. The entry's goal is a step that removes unused C# imports, it marks its own command as never run, and info removes nothing at IDE0005's default severity. No fixer work is left, every BLOCKING entry is closed and the round's gate is not red.\""
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/format-after-gate-csharp-imports/_lym/shed/format-after-gate-csharp-imports/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/format-after-gate-csharp-imports/_lym/shed/format-after-gate-csharp-imports/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step format-after-gate-csharp-imports --until-stop --arbiter-attempt 1",
+  "rulings": [
+    {
+      "finding": "F4",
+      "call": "Keep `--severity hidden` and the project argument as they are: `info` removes nothing at IDE0005's default severity, and a worktree root can hold no project or several, so both serve the entry's goal of removing unused imports in the changed files."
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+verdict: resume
+reason: |-
+  The stop has one decision finding, F4: the import step runs `--severity hidden` and names a project, where the board entry names `--severity info` and no project.
+  I ruled that the code stands.
+  The entry's goal is a step that removes unused C# imports, and its "Not tested" section says the named command was never run.
+  IDE0005 is hidden by default, so under `info` the command removes nothing; docs/dotnet-hub.md and the change description both say so.
+  I did not run the `info` command myself: that it exits 0 and removes nothing is the writer's report.
+  The fixer reports that TestStepRun passed with the real dotnet, and that test asserts the unused import is gone under `hidden`.
+  The project argument is needed because a worktree root can hold no project or several, and the files stay limited by `--include`.
+  The ruling leaves no fixer work.
+  The ledger holds F1, F2 and F3, the BLOCKING findings, as resolved, and I read each fix in the code.
+  F5, F6 and F7 are LOW and their fixes are in place too.
+  The escalation brief reads `live_red: false` and names no refusal, so the round was accepted below the hard cap.
+  I changed no code and made no commit.
+verbs:
+  - |-
+    lym loom circling accept format-after-gate-csharp-imports --why "F4 ruled: --severity hidden and the project argument stand. The entry's goal is a step that removes unused C# imports, it marks its own command as never run, and info removes nothing at IDE0005's default severity. No fixer work is left, every BLOCKING entry is closed and the round's gate is not red."
+rulings:
+  - finding: F4
+    call: |-
+      Keep `--severity hidden` and the project argument as they are: `info` removes nothing at IDE0005's default severity, and a worktree root can hold no project or several, so both serve the entry's goal of removing unused imports in the changed files.
