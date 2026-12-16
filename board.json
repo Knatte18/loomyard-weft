@@ -344,9 +344,9 @@
       "isolated": false,
       "brief": "",
       "body": "Imported from [issue #478](https://github.com/Knatte18/loomyard/issues/478).\n\n## What happened\n\nA run's weaver session read `idle-stalled` with cause `api-error` while its step loop still read `running`, and the loop's reading stood:\n\n```\ntime=2026-12-16T13:34:09.429+01:00 level=WARN msg=\"shuttle: session state disagrees\" loop=running state=idle-stalled cause=api-error stands=loop\n```\n\nThe same halt lists `stopped shuttle runs: ly:peer-ssh-entry-link:weaver`.\nThe loop was still alive at 13:58:54+01:00, about 24 minutes later, when a SIGTERM ended it.\n\n## Why it is abnormal\n\nA session stalled on an API error does no work, yet the only sign in the note is one warning, after which the loop's `running` reading is kept.\nThe note does not show whether the weaver recovered in between.\n\n## What to do\n\nCheck how long `stands=loop` can hold over an `idle-stalled`/`api-error` session.\nBound it: nudge or restart the session, or halt as `transient-stop`, when the session stays stalled.\n\nProvenance: peer-ssh-entry-link/loom-halt.md\n",
-      "status": "draft",
       "created": "2026-12-16T18:30:21Z",
       "revised": "2026-12-16T18:31:30Z",
+      "released": "2026-12-16T18:31:40Z",
       "profile": "light"
     },
     {

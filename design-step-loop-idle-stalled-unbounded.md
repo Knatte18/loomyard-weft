@@ -1,6 +1,6 @@
 # Step loop keeps reading running over a weaver session idle-stalled on an API error
 
-`step-loop-idle-stalled-unbounded` · Task · bug, shuttle, shed · draft
+`step-loop-idle-stalled-unbounded` · Task · bug, shuttle, shed
 
 Depends on: [`area-trial-sandboxes-round-3`](design-area-trial-sandboxes-round-3.md), [`tenter-check-slow-loose-objects`](design-tenter-check-slow-loose-objects.md)
 
