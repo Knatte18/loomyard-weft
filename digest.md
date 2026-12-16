@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T19:28:41Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T19:28:44Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T14 piecer-hold-own-run
+
+- 12-16 19:28 board-write by ly:orch: changed T14 piecer-hold-own-run: released, status draft → none
+- 12-16 19:28 board-write by ly:orch: created T14 piecer-hold-own-run (task); merged B4 piecer-hold-always-refused into piecer-hold-own-run
 
 ## T13 stall-watch-fixes
 
@@ -18,10 +23,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 19:08 board-write by ly:orch: changed F1 autonomy-full-module: body, depends_on
 - 12-16 19:07 board-write by ly:orch: changed F1 autonomy-full-module: body
 - 12-16 19:04 board-write by ly:orch: created F1 autonomy-full-module (note)
-
-## T14 piecer-hold-own-run
-
-- 12-16 19:28 board-write by ly:orch: created T14 piecer-hold-own-run (task); merged B4 piecer-hold-always-refused into piecer-hold-own-run
 
 ## T5 step-loop-idle-stalled-unbounded
 
