@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T20:30:30Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T20:30:36Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T19 skills-only-load-sources
+
+- 12-16 20:30 board-write by ly:orch: changed T19 skills-only-load-sources: profile light → solid, recipe motif → darn
+- 12-16 20:24 board-write by ly:triage: changed T19 skills-only-load-sources: released, status draft → none, because Release of the motif task made from note skills-only-load-sources: no feature label and no operator hold in its body.
+- 12-16 20:24 board-write by ly:triage: changed T19 skills-only-load-sources: depends_on, because Note skills-only-load-sources: the entry its depends_on names and the waits its triage line names.
+- 12-16 20:24 board-write by ly:triage: changed T19 skills-only-load-sources: handle E2 → T19, kind note → task, profile none → light, recipe none → motif, status none → draft, because Note skills-only-load-sources needs a Discussion before any code (how rules split into shipped files and what is cut), so it becomes a motif task of its own.
+- 12-16 20:24 board-write by ly:orch: changed E2 skills-only-load-sources: depends_on
+- 12-16 20:24 board-write by ly:orch: created E2 skills-only-load-sources (note)
 
 ## finalize-webster-gate-time
 
@@ -72,14 +81,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 20:23 run-start by ly:DOBBY: started the run's first pass
 - 12-16 20:23 board-write by ly:orch: changed T4 entry-type-rule-set: released, status draft → none
 - 12-16 20:23 board-write by ly:orch: renamed triage-motif-only-new-design to entry-type-rule-set
-
-## T19 skills-only-load-sources
-
-- 12-16 20:24 board-write by ly:triage: changed T19 skills-only-load-sources: released, status draft → none, because Release of the motif task made from note skills-only-load-sources: no feature label and no operator hold in its body.
-- 12-16 20:24 board-write by ly:triage: changed T19 skills-only-load-sources: depends_on, because Note skills-only-load-sources: the entry its depends_on names and the waits its triage line names.
-- 12-16 20:24 board-write by ly:triage: changed T19 skills-only-load-sources: handle E2 → T19, kind note → task, profile none → light, recipe none → motif, status none → draft, because Note skills-only-load-sources needs a Discussion before any code (how rules split into shipped files and what is cut), so it becomes a motif task of its own.
-- 12-16 20:24 board-write by ly:orch: changed E2 skills-only-load-sources: depends_on
-- 12-16 20:24 board-write by ly:orch: created E2 skills-only-load-sources (note)
 
 ## T4 triage-motif-only-new-design
 
