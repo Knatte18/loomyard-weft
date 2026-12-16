@@ -6,7 +6,7 @@
      Each recipe sets the perch's answer key through the rows' artifact_paths and fasit, never through this rubric.
      It is a marker VALUE, never a template: it carries no top-level stencil markers,
      and internal/stencil's StripLeadingComment removes this comment before either consumer sees it.
-lym-stencil: sha256=ad0309735749d0a53cbb8f320e77a27acf9f426948dc1ce7bf26c22c92061295 build=78ab0bac571f8a5d04080b91775c629d2f7f15ca time=2026-12-16T16:14:22Z -->
+lym-stencil: sha256=28c3eb13c45c0cb28d4865da3cce48ae6cc37bcec298e2adf428e78a27f4178f build=df8702a293e329ffd802e5abe88173ef44198cc7 time=2026-12-16T18:27:05Z -->
 
 # Code-Review rubric
 
@@ -129,6 +129,7 @@ Do not flag any of the following as a finding:
   and so is one whose command took another path, such as a read of a cached or saved record in place of the work it times.
 - **Declared PATTERN changes landed.**
   Check that the branch's `PATTERN.md` and `pattern/` diff carries each entry the constraints section's declared changes list, its add, change or remove with the declared text, and raise a BLOCKING finding for each declared entry the diff does not land.
+  A local entry, as the declared changes section defines it, is never in the diff: check instead that the code fits its declared text, and raise a BLOCKING finding when the diff edits `PATTERN.md` for it.
   Read the declarations rendered into your directive, never the plan's or the record's section, so a bullet appended after the gate is checked too.
   Raise nothing when every declared entry lands, or when your directive declares none.
 - **The change description.**

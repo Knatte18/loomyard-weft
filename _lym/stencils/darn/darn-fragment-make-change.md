@@ -5,7 +5,7 @@
      internal/darnengine's DarnTable reads it for the writer's engine,
      fills the {{.subagent_model}} marker its Claude engine block declares from loom.subagent_model,
      then fills the result whole into darn-template-write's make_change marker.
-lym-stencil: sha256=2d34473e99b648c3ac703cb09852c829b9d6823481613078a12c1e15c6393020 build=a69241cab9148fc33026e40fe00e428db0b16fb1 time=2026-12-09T09:46:37Z -->
+lym-stencil: sha256=804e1d4cf26322c15abec9bf7a57026b42c35230ec1e31e168b924e1826747bf build=df8702a293e329ffd802e5abe88173ef44198cc7 time=2026-12-16T18:27:05Z -->
 
 1. Edit the repository to make the change.
    Follow the existing patterns, and the PATTERN entries in this prompt.
@@ -58,8 +58,10 @@ lym-stencil: sha256=2d34473e99b648c3ac703cb09852c829b9d6823481613078a12c1e15c639
 4. Update, in the same commits as the code, the docs the change makes stale: the package doc of each package whose behavior changes, `doc.go` for a Go package;
    the repository's overview doc when a module table or execution stack it shows changes;
    and, when the repository has a `PATTERN.md`, its entry for a cross-cutting invariant the change adds or changes.
+   An entry of `PATTERN.local.md` takes no commit: ask your parent to record its change in the decision record, and with no parent give the entry's new text in the change description, for the operator to write with `lym heddle set` once the task has landed.
    A figure a doc or comment quotes as measured on a case the change alters is measured again from the current code, or dropped.
 5. Apply each bullet of the record's `## PATTERN changes` section to `PATTERN.md` in your own commits.
+   Leave out a bullet whose entry `PATTERN.local.md` holds and `PATTERN.md` lacks, and every bullet where only `PATTERN.local.md` exists: the landing writes those.
 6. Commit on the task branch after each coherent step, as soon as its gate passes, in small commits that each leave the tree green.
    Before each commit, check the comments you changed with `lym loom lint-comments --base <the merge base of HEAD with the parent tip>`,
    which lints the working tree from the commit the verify gate lints comments from.
