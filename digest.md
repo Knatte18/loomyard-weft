@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T18:38:26Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T18:38:36Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## farm-own-boundary
@@ -511,6 +511,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-16 18:38 board-write by operator: changed R2 peer-machines-live-trial: depends_on; changed T1 farm-own-boundary: depends_on; changed T7 peer-watch-relea-followup-e1f1b8: depends_on; removed T10 peer-watch-release-docs; removed T15 format-after-gate-csharp-imports
 - 12-16 18:31 settle by ly:triage: the triage agent settled its line: tasks made: `peer-watch-relea-followup-e1f1b8` (`peer-watch-relea-followup-e1f1b8`); notes skipped: none; notes waiting: `gitshim-faster-commit`, `tenting-shim-only`; notes gone: none, because E2 and E3 carry depends_on, so they stay notes and wait. E5 needs a design Discussion before any code, so it became a draft motif task of its own, with the deploy label added.
 - 12-16 18:31 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 - 12-16 18:31 settle by ly:triage: the triage agent settled its line: tasks made: `tenter-check-slow-loose-objects` (`tenter-check-slow-loose-objects`), `step-loop-idle-stalled-unbounded` (`step-loop-idle-stalled-unbounded`), `step-loops-sigterm-unrecorded` (`step-loops-sigterm-unrecorded`); notes skipped: none; notes waiting: `gitshim-faster-commit`, `tenting-shim-only`; notes gone: none, because B1, B2 and B3 touch different code (internal/tenting, internal/shuttleengine, internal/shedverbs), so each became its own draft darn task, profile light; E2 and E3 carry depends_on area-trial-sandboxes-round-3, so they wait.
