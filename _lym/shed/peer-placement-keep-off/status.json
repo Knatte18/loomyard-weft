@@ -1,12 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
-  "pending_by": "shed",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -44,6 +43,47 @@
       "output": "",
       "at": "2026-12-16T15:45:01Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/peer-placement-keep-off/_lym/landing/summary.md",
+      "at": "2026-12-16T16:48:22Z",
+      "started_at": "2026-12-16T16:35:35Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-16T16:35:35.881810743Z",
+          "end": "2026-12-16T16:35:35.903446028Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-16T16:35:35.935320789Z",
+          "end": "2026-12-16T16:48:21.289135997Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-16T16:48:21.318794911Z",
+          "end": "2026-12-16T16:48:21.323569039Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-16T16:48:21.358566317Z",
+          "end": "2026-12-16T16:48:21.570684474Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-16T16:48:21.591807034Z",
+          "end": "2026-12-16T16:48:21.592266193Z"
+        }
+      ],
+      "by": "shed"
     }
   ],
   "product": {
