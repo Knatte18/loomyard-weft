@@ -18,7 +18,7 @@ As read on `neve`.
 | Intake | every `60` min, triage wait `1` h; automatic, since the root's autonomy is full |
 | Default recipe | `darn` |
 | Default profiles | arras `solid`, darn `light`, motif `solid`, raddle `light`, tapestry `solid` |
-| Re-login | `A [1]` 14d left, until Dec 30 19:48 UTC; `B [2]` 11d 13h left, until Dec 28 09:40 UTC |
+| Re-login | `A [1]` 13d 23h left, until Dec 30 19:48 UTC; `B [2]` 11d 13h left, until Dec 28 09:40 UTC |
 
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
@@ -27,11 +27,11 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 [`peer-machines`](design-peer-machines.md) · Age 1d · Owner `neve`
 
-### Ready (1)
+### Running (1)
 
-| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Give the farm its own module, and join a peer by starting it**<br>• Pull the farm and peer code into its own Go module with a light test suite, then make joining a peer one start and one approval | [`farm-own-boundary`](design-farm-own-boundary.md)<br>[Sketch](decision-farm-own-boundary.md) | raddle |  | 1 |  | 3h<br>0m | farm |
+| T1 | **Give the farm its own module, and join a peer by starting it**<br>• Pull the farm and peer code into its own Go module with a light test suite, then make joining a peer one start and one approval | [`farm-own-boundary`](design-farm-own-boundary.md)<br>[Sketch](decision-farm-own-boundary.md) | raddle | starting · Worktree-Create | neve |  | 3h<br>0m | farm |
 
 ### Layer A (1)
 
@@ -49,7 +49,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| E2 |  | **Move creel machine mail from the Slack relay onto peer links** | [`creel-machine-mail-peer-links`](design-creel-machine-mail-peer-links.md) | T1 |  | 30m<br>30m | creel, farm |
+| E2 |  | **Move creel machine mail from the Slack relay onto peer links** | [`creel-machine-mail-peer-links`](design-creel-machine-mail-peer-links.md) | T1 |  | 31m<br>31m | creel, farm |
 
 ## [P7 Bring tenter into lym: the agents lym spawns run confined by tenter](project-closed-area.md) (5)
 
@@ -62,14 +62,14 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T3 | **Third tenter trial on the sandbox hubs lyt, cs and sbone**<br>• Recheck daily use and cost on lyt, and run steps 1 to 5 on cs and sbone, before loomyard turns tenting on | [`area-trial-sandboxes-round-3`](design-area-trial-sandboxes-round-3.md) | darn · driver | Darn-Write | neve | `B [2]` | 1h<br>1h | shuttle |
-| T4 | **lym sandbox: the closed verb table, its admission and the host runner** | [`sandbox-verb-host`](design-sandbox-verb-host.md)<br>[Sketch](decision-sandbox-verb-host.md) | darn · solid | Darn-Write | neve | `B [2]` | 20m<br>20m | creel, shuttle, config, loom |
+| T4 | **lym sandbox: the closed verb table, its admission and the host runner** | [`sandbox-verb-host`](design-sandbox-verb-host.md)<br>[Sketch](decision-sandbox-verb-host.md) | darn · solid | Darn-Write | neve | `B [2]` | 21m<br>21m | creel, shuttle, config, loom |
 
 ### Layer A (2)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T8 | **Make a commit through the git shim fast**<br>• Cut the brokered commit from about 200 ms while keeping it synchronous | [`gitshim-faster-commit`](design-gitshim-faster-commit.md) | darn · solid | T3 |  |  | 1h<br>1h | git |
-| T10 | **lym sandbox from a tent: the sandbox broker request, placement and docs** | [`sandbox-verb-broker`](design-sandbox-verb-broker.md)<br>[Sketch](decision-sandbox-verb-broker.md) | darn · solid | T4 |  |  | 20m<br>20m | creel, drift, shuttle, pattern, docs |
+| T10 | **lym sandbox from a tent: the sandbox broker request, placement and docs** | [`sandbox-verb-broker`](design-sandbox-verb-broker.md)<br>[Sketch](decision-sandbox-verb-broker.md) | darn · solid | T4 |  |  | 21m<br>21m | creel, drift, shuttle, pattern, docs |
 
 ### Layer B (1)
 
@@ -85,9 +85,9 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T12 | **Make full autonomy a module that works through lym verbs**<br>• Run machinery becomes core at every level; full becomes one module that does board work through lym verbs and mails the orch | [`autonomy-full-module`](design-autonomy-full-module.md) | motif | Discussion-Burler-Fix | neve | `B [2]` | 43m<br>38m | dobby, orch, arbiter, shed |
-| T13 | **Stall watch: chase batten halts by their verb, chase lym-set pauses, tell a standing stall again**<br>• Fix causes 2, 3 and 4 of the stall watch study in internal/dobbyengine | [`stall-watch-fixes`](design-stall-watch-fixes.md) | darn · solid | Darn-Write | neve | `B [2]` | 27m<br>19m | dobby |
-| T14 | **Let a piecer pause, hold and revive the run it was started for**<br>• The tender reach check refuses every piecer hold and revive; let a piecer reach its own run alone | [`piecer-hold-own-run`](design-piecer-hold-own-run.md) | darn · solid | Code-Burler-Fix | neve | `A [1]` | 27m<br>19m | tender, dobby |
+| T12 | **Make full autonomy a module that works through lym verbs**<br>• Run machinery becomes core at every level; full becomes one module that does board work through lym verbs and mails the orch | [`autonomy-full-module`](design-autonomy-full-module.md) | motif | Discussion-Burler-Fix | neve | `B [2]` | 44m<br>39m | dobby, orch, arbiter, shed |
+| T13 | **Stall watch: chase batten halts by their verb, chase lym-set pauses, tell a standing stall again**<br>• Fix causes 2, 3 and 4 of the stall watch study in internal/dobbyengine | [`stall-watch-fixes`](design-stall-watch-fixes.md) | darn · solid | Darn-Write | neve | `B [2]` | 27m<br>20m | dobby |
+| T14 | **Let a piecer pause, hold and revive the run it was started for**<br>• The tender reach check refuses every piecer hold and revive; let a piecer reach its own run alone | [`piecer-hold-own-run`](design-piecer-hold-own-run.md) | darn · solid | Code-Burler-Fix | neve | `A [1]` | 27m<br>20m | tender, dobby |
 
 ### Layer A (1)
 
@@ -99,7 +99,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T5 | **Step loop keeps reading running over a weaver session idle-stalled on an API error** | [`step-loop-idle-stalled-unbounded`](design-step-loop-idle-stalled-unbounded.md) | darn · light | T3<br>T2 |  |  | 1h<br>19m | shuttle, shed |
+| T5 | **Step loop keeps reading running over a weaver session idle-stalled on an API error** | [`step-loop-idle-stalled-unbounded`](design-step-loop-idle-stalled-unbounded.md) | darn · light | T3<br>T2 |  |  | 1h<br>20m | shuttle, shed |
 
 ### Layer C (1)
 
