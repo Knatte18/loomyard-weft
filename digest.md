@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T07:34:42Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T07:34:47Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T11 readme-drop-done-section
+## readme-drop-done-section
 
+- 12-16 07:34 landing by ly:DOBBY: readme-drop-done-section: landed as c5e685f77a35
 - 12-16 07:34 board-write by operator: removed T11 readme-drop-done-section
 - 12-16 07:11 run-start by ly:DOBBY: started the run's first pass
 - 12-16 07:11 board-write by ly:orch: changed T11 readme-drop-done-section: released, status draft → none
