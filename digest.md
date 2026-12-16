@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T14:01:35Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T14:01:38Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T7 pattern-at-anchor
 
+- 12-16 14:01 board-write by ly:orch: changed T7 pattern-at-anchor: profile none → solid
 - 12-16 14:01 board-write by ly:orch: changed T7 pattern-at-anchor: handle E2 → T7, kind note → task, status none → draft
 - 12-16 14:01 intake-import by ly:orch: imported issue #476 as note E2 pattern-at-anchor
 
