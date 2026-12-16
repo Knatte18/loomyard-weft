@@ -448,6 +448,31 @@ read_only:
   creel:
     path: "${creel_dir}"
     missing: refuse
+  # Sandbox hubs: the config and hooks of every git common dir the sandbox grants write, which their dobbies run unconfined.
+  sandbox-lyt-code-git-config:
+    path: /home/knatte/Code/lym-test-LYMHUB/lym-test/.git/config
+    missing: forbid
+  sandbox-lyt-code-git-hooks:
+    path: /home/knatte/Code/lym-test-LYMHUB/lym-test/.git/hooks
+    missing: forbid
+  sandbox-lyt-bolt-git-config:
+    path: /home/knatte/Code/lym-test-LYMHUB/lym-test-weft/.git/config
+    missing: forbid
+  sandbox-lyt-bolt-git-hooks:
+    path: /home/knatte/Code/lym-test-LYMHUB/lym-test-weft/.git/hooks
+    missing: forbid
+  sandbox-cs-bolt-git-config:
+    path: /home/knatte/Code/lym-csharp-LYMHUB/lym-csharp-weft/.git/config
+    missing: forbid
+  sandbox-cs-bolt-git-hooks:
+    path: /home/knatte/Code/lym-csharp-LYMHUB/lym-csharp-weft/.git/hooks
+    missing: forbid
+  sandbox-sbone-bolt-git-config:
+    path: /home/knatte/Code/lym-sandbox-onerepo-LYMHUB/lym-sandbox-onerepo-weft/.git/config
+    missing: forbid
+  sandbox-sbone-bolt-git-hooks:
+    path: /home/knatte/Code/lym-sandbox-onerepo-LYMHUB/lym-sandbox-onerepo-weft/.git/hooks
+    missing: forbid
 
 env:
   # Each XDG_*_HOME name is exact, so XDG_RUNTIME_DIR and DBUS_SESSION_BUS_ADDRESS are dropped, as are TMUX*,
