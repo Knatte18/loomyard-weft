@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T11:29:01Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T11:32:39Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## review-branch-own-session
@@ -495,7 +495,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 11:33 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-15 11:33 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-15 11:33 settle by ly:AUTONOMY: started an answerer for question #8322 from ly:prreview-fixture-own-branch:darn, because the answerer-start row gives lym the start at the run's level
-- 12-15 11:32 run-start by ly:DOBBY: started the run's first pass
 
 ## arras-drop-parent-align
 
@@ -571,5 +570,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 13:18 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `tent-login-outside-session`; notes gone: none, because E2 carries depends_on (tent-drop-bolt-git-grants), so it joins no group and stays a note.
 - 12-15 11:45 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-15 11:35 settle by ly:AUTONOMY: dropped ly:prreview-fixture-own-branch:darn's reply #8329, because its forward has no entry in the relay record
-- 12-15 11:32 board-write by operator: changed T2 prreview-fixture-own-branch: depends_on; removed T1 arras-drop-parent-align
 
