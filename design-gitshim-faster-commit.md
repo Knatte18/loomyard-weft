@@ -1,6 +1,6 @@
 # Make a commit through the git shim fast
 
-`gitshim-faster-commit` · Task · enhancement, git · draft
+`gitshim-faster-commit` · Task · enhancement, git
 
 Depends on: [`area-trial-sandboxes-round-3`](design-area-trial-sandboxes-round-3.md)
 
