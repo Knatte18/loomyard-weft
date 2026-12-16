@@ -8267,3 +8267,4 @@
 {"time":"2026-12-16T17:44:19.504078981Z","id":"57f27e26e48e7ee7","machine":"neve","actor":"ly:orch","handle":"T1","slug":"farm-own-boundary","kind":"board-write","what":"changed T1 farm-own-boundary: released, status draft → none","why":""}
 {"time":"2026-12-16T17:44:21.713866705Z","id":"cc72f55d8b43e604","machine":"neve","actor":"ly:orch","handle":"T2","slug":"pattern-local-heddle","kind":"board-write","what":"changed T2 pattern-local-heddle: released, status draft → none","why":""}
 {"time":"2026-12-16T17:44:22.061103623Z","id":"c53f4ee6b622a8cf","machine":"neve","actor":"ly:DOBBY","slug":"pattern-local-heddle","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-16T17:52:44.183001834Z","id":"7f88b36dc916460c","machine":"neve","actor":"operator","handle":"T16","slug":"ls-remote-hang-holds-refs-lock","kind":"board-write","what":"removed T16 ls-remote-hang-holds-refs-lock","why":""}
