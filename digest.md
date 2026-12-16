@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T15:37:04Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T15:41:58Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## restart-cut-run-not-resumed
+
+- 12-16 15:41 settle by ly:AUTONOMY: started an answerer for question #8670 from ly:restart-cut-run-not-resumed:darn, because the answerer-start row gives lym the start at the run's level
+- 12-16 12:52 board-write by ly:orch: changed T3 restart-cut-run-not-resumed: released, status draft → none
+- 12-16 12:52 board-write by ly:orch: changed T3 restart-cut-run-not-resumed: depends_on
+- 12-16 12:00 board-write by ly:triage: changed T3 restart-cut-run-not-resumed: handle B2 → T3, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: note B2, a group of one for its package (dobby), made a draft darn task
+- 12-16 11:59 board-write by ly:orch: created B2 restart-cut-run-not-resumed (note)
 
 ## cleanup-remote-weft-only
 
@@ -177,13 +185,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 12:52 board-write by ly:orch: changed T11 config-write-push-lock-wait: released, status draft → none
 - 12-16 12:00 board-write by ly:triage: changed T11 config-write-push-lock-wait: handle B4 → T11, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: note B4, a group of one for its package (config), made a draft darn task
 - 12-16 11:59 board-write by ly:orch: created B4 config-write-push-lock-wait (note)
-
-## T3 restart-cut-run-not-resumed
-
-- 12-16 12:52 board-write by ly:orch: changed T3 restart-cut-run-not-resumed: released, status draft → none
-- 12-16 12:52 board-write by ly:orch: changed T3 restart-cut-run-not-resumed: depends_on
-- 12-16 12:00 board-write by ly:triage: changed T3 restart-cut-run-not-resumed: handle B2 → T3, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: note B2, a group of one for its package (dobby), made a draft darn task
-- 12-16 11:59 board-write by ly:orch: created B2 restart-cut-run-not-resumed (note)
 
 ## review-branch-own-session
 
@@ -460,7 +461,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 16:08 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-15 16:08 settle by ly:AUTONOMY: batched the held-turn notice #8439 of ly:area-trial-lyt:darn, because an answerer works on its question #8438
 - 12-15 16:08 settle by ly:AUTONOMY: started an answerer for question #8438 from ly:area-trial-lyt:darn, because the answerer-start row gives lym the start at the run's level
-- 12-15 15:37 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 
 ## intake-outsider-before-board
 
@@ -538,8 +538,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 15:47 settle by ly:orch: cancel --remove
 - 12-15 15:46 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-15 15:46 settle by ly:AUTONOMY: mailed ly:orch the chase item with its orch instruction, because the orch verdict of the item's row
-- 12-15 15:37 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-15 15:37 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 
 ## Events with no entry
 
