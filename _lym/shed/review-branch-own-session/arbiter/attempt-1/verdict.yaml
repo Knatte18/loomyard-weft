@@ -1,0 +1,24 @@
+verdict: resume
+reason: |-
+  Decision escalation at round 1, below the hard cap. The verifier closed all five BLOCKING ledger entries (F1 to F5), the brief reads live_red false and unreadable false, and no refusal is named.
+  The two decision findings are ruled under the open rulings, within the board entry's goal.
+  F13: the decision record's entry "The review task replaces lym pr review's pair" says the old pair and its review-pair record go, and the repository forbids compatibility shims. That rules out an IsReview fallback on .lym/review-pair/pairs.json. The manual step in the change description stays. The description's Merge danger entry must also name everything the ordinary orphan removal does on origin to such a pair, including the push of the records branch under the author's name. This is fixer work, so F13 is ruled in scope on the continue.
+  F14: the board entry's sentence that the dobby tears the pair down once neither the branch nor the pull request holds applies to a review run that has ended. A halted run waits on the operator. Resuming it ends the review through the Sampler-Session row's subject-gone check, and the dobby then removes the pair locally. The gap the change description already names is accepted, leaves no fixer work, and is filed as a follow-up.
+  The continue also matches the Bouncer's own CONTINUE verdict, whose round-2 focus checks the MEDIUM design fixes.
+verbs:
+  - |-
+    lym loom circling continue review-branch-own-session --in-scope F13 --why "<rulings on F13 and F14, as in reason>"
+rulings:
+  - finding: F13
+    call: |-
+      Keep the manual step and add no IsReview fallback on the old pairs.json, as the record's replacement decision and the no-shim rule require. The fixer corrects the Merge danger entry to state everything the ordinary orphan removal does on origin to a pair lym pr review made, the records-branch push under the author's name included, checked against the code.
+  - finding: F14
+    call: |-
+      Accept the gap. The entry's teardown once neither the branch nor the pull request holds applies to an ended review run. A halted review keeps its pair until the operator resumes it, which ends it through the subject-gone check, or cancels it.
+    follow_up:
+      title: Tear down a halted review's pair once its branch is gone
+      body: |-
+        A review task whose run halts or stops at any row keeps its pair after origin's branch and the pull request are gone, until the operator resumes or cancels the run. The run accepted this gap. The work: give the dobby's run view a fact that a review's subject is gone, read through reviewtask.TaskStands at the leftover teardown's backoff, and let leftoverKind in internal/dobbyengine/leftover.go return a kind for a halted review with that fact, torn down locally as a landed review is.
+      labels:
+        - dobby
+        - fabric
