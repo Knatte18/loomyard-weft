@@ -5,8 +5,8 @@
 Run from a host shell:
 
 ```
-cd /home/knatte/.local/state/lym/tenter-git/45dd7944 && lym tenter approve
-cd /home/knatte/.local/state/lym/tenter-git/d681b0d4 && lym tenter approve
+TENTER_CONFIG_DIR=/home/knatte/.local/state/lym/tenter-git/45dd7944 lym tenter approve
+TENTER_CONFIG_DIR=/home/knatte/.local/state/lym/tenter-git/d681b0d4 lym tenter approve
 ```
 
 The first is the cs hub, the second the sbone hub.
