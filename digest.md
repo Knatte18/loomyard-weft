@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T20:24:21Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T20:24:24Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## E2 skills-only-load-sources
 
+- 12-16 20:24 board-write by ly:orch: changed E2 skills-only-load-sources: depends_on
 - 12-16 20:24 board-write by ly:orch: created E2 skills-only-load-sources (note)
 
 ## entry-type-rule-set
