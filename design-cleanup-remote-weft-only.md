@@ -1,10 +1,15 @@
-# fabric cleanup --remote never lists a weft branch that exists on origin alone
+# Make fabric cleanup --remote list origin-only weft branches and count squash-merged branches as landed
 
-`cleanup-remote-weft-only` · Note · bug, fabric
+`cleanup-remote-weft-only` · Task · bug, fabric · draft
+
+Two faults in `lym fabric cleanup --remote`, both in `internal/fabricengine`.
+The code readings are at 8b174ba86.
+
+## A weft branch that exists on origin alone is never listed
 
 Imported from [issue #471](https://github.com/Knatte18/loomyard/issues/471).
 
-## What happened
+### What happened
 
 `lym fabric cleanup --remote` reported no weft leftovers, while the weft origin still held three `<branch>-weft` branches
 whose pairs were gone from the hub:
@@ -14,29 +19,70 @@ whose pairs were gone from the hub:
 - one of a pair removed after its review was done.
 
 None of them had a local branch in the hub's weft repository any more.
-The first two had a local archive tag `archive/<slug>/*` covering the branch's tip; I did not check the third before removing it.
+The first two had a local archive tag `archive/<slug>/*` covering the branch's tip; the third was not checked before its removal.
 
 The dry run printed only the protected primary branch in `entries`, and its `warp_entries` did not mention the weft branches either.
 They were found by reading `git ls-remote --heads` on the weft origin by hand.
 
-## Cause, read in the code at 8b174ba86
+### Cause
 
 `readCleanup` in `internal/fabricengine/cleanup.go` takes its branches from `listWeftBranches`, the local weft branches.
 A weft branch that exists on origin alone is never enumerated, so `--remote` can only delete a remote copy of a branch that is also local.
 `readRemoteWarp` in `cleanupremotewarp.go` does read the weft origin's branches, as `RecordsBranches`,
 but uses them only to decide which warp branches are fabric-managed.
 
-## Expected
+### Expected
 
 With `--remote`, cleanup also lists a weft branch on origin that has no local branch, no live pair and no run another machine owns.
 The dry run names it, and `--apply --remote` archives its tip and deletes it, leased on the observed tip as the other remote deletes are.
 
-## Workaround
+### Workaround
 
 `lym fabric remove <slug> --remote` works on a pair that is already gone and deletes the weft branch on origin.
 It needs the slug, which is what cleanup does not show.
 
-## Not known
+### Not known
 
 Why the weft branch of the landed task stayed on origin when its task branch was deleted.
 The logs from that day are past retention.
+
+## A squash-merged task branch is kept as not landed once the default branch has moved on
+
+Imported from [issue #472](https://github.com/Knatte18/loomyard/issues/472).
+
+### What happened
+
+`lym fabric cleanup --remote` keeps two task branches on the warp origin with this reason:
+
+```
+<n> commit(s) on the remote branch are reachable from no other ref and not landed on the parent; if the work is disposable, delete it by hand with: git push origin --delete refs/heads/<branch>
+```
+
+Both branches had a merged pull request whose head commit is the branch's tip.
+Both pull requests went into a parent branch other than the default branch, and that parent no longer exists on origin.
+The default branch has moved on by 35 commits since.
+
+### Cause
+
+`checkUnlandedRemoteTip` in `internal/fabricengine/destroy.go` passes a tip in two cases:
+another ref holds its commits, or `mergeChangesNothing` finds that merging it into the parent leaves the parent's tree as it is.
+The sweep in `cleanupremotewarp.go` passes origin's default branch as that parent, whatever parent the task had.
+
+A squash merge leaves the task's commits in no other ref, so only the second case can pass.
+That case stops holding as soon as later work on the default branch edits the same lines:
+the merge then conflicts or changes the tree, and the branch is kept for good.
+The merge was not run to see which of the two it was for these branches.
+
+### Expected
+
+A branch whose tip is the head commit of a merged pull request counts as landed.
+The sweep already reads the open pull requests, so the merged ones could come from the same place.
+The archive tag push and the lease on the observed tip can stay as they are.
+
+If that is not wanted, the reason should say that the check compares with the default branch as it stands now,
+and name the merged pull request when there is one.
+As worded, it says that landed work is not landed.
+
+### Workaround
+
+Compare the branch's tip with the merged pull request's head commit, then delete the branch by hand with the command the reason gives.
