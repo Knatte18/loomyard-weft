@@ -2,7 +2,7 @@
 
 `tenting-shim-only` · Note · enhancement, shuttle, git
 
-Depends on: [`area-trial-sandboxes-round-3`](design-area-trial-sandboxes-round-3.md)
+Depends on: [`area-trial-sandboxes-round-3`](design-area-trial-sandboxes-round-3.md), [`gitshim-faster-commit`](design-gitshim-faster-commit.md)
 
 ## Seen
 
