@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T19:29:40Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T19:30:18Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T11 loomyard-tenter-grants-lyt
+## loomyard-tenter-grants-lyt
 
+- 12-16 19:30 landing by ly:DOBBY: loomyard-tenter-grants-lyt: landed, commit unknown
 - 12-16 19:29 board-write by operator: removed T11 loomyard-tenter-grants-lyt
 - 12-16 19:27 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-16 19:27 board-write by operator: changed T11 loomyard-tenter-grants-lyt: status running · Raddle-File → done
