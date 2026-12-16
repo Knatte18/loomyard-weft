@@ -439,7 +439,7 @@
       "isolated": false,
       "brief": "The Bolt README and project files list no done entries; git history holds them",
       "body": "The board README in the Bolt checkout ends each section list with a `Done` table (`doneHeading` in internal/boardengine/render.go).\nThe operator finds the done rows hard to tell apart from the open ones, and does not need them:\na landed entry is found again in git history, and prune removes it from the board anyway.\n\nChange:\n- The README and each project's file render no `Done` section and no done entry.\n- A done project gets no row anywhere; an open project under a done one stays under the root, as now.\n- `lym board list`, `get`, `find` and `prune` keep showing done entries as they do; only the rendered files change.\n- Update the docs and tests that describe or pin the `Done` section.\n",
-      "status": "running · Darn-Write",
+      "status": "running · Drift-Verify",
       "created": "2026-12-16T07:11:45Z",
       "revised": "2026-12-16T07:11:45Z",
       "released": "2026-12-16T07:11:47Z",
