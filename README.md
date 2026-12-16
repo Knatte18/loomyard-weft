@@ -141,7 +141,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T18 | `draft` **Find every instruction lym states more than once, and plan one shared text for each** | [`one-instruction-per-job`](design-one-instruction-per-job.md) | darn · research |  |  |  | 0m<br>0m | stencil, orch, heddle, pattern |
+| T18 | `draft` **Find every instruction lym states more than once, and plan one shared text for each** | [`one-instruction-per-job`](design-one-instruction-per-job.md) | darn · research | T4 |  |  | 0m<br>0m | stencil, orch, heddle, pattern |
 
 ### Enhancements (1)
 
