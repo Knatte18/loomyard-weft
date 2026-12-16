@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-16 13:53 UTC; every age below is as of then.
+Rendered 2026-12-16 13:54 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -97,7 +97,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T6 | **Tear down a halted review's pair once its branch is gone** | [`review-branch-ow-followup-9b92b1`](design-review-branch-ow-followup-9b92b1.md) | darn · light | halted · Code-Bouncer | neve | `B [2]` | 2h<br>2h | dobby, fabric |
+| T6 | **Tear down a halted review's pair once its branch is gone** | [`review-branch-ow-followup-9b92b1`](design-review-branch-ow-followup-9b92b1.md) | darn · light | Code-Bouncer | neve | `B [2]` | 2h<br>2h | dobby, fabric |
 
 ### Ready (3)
 
@@ -118,7 +118,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T15 | **Format after the gate passes, and remove unused C# imports in the same place** | [`format-after-gate-csharp-imports`](design-format-after-gate-csharp-imports.md) | darn · light | T8<br>T9<br>T1<br>T12 |  |  | 49m<br>48m | gate, dotnet |
+| T15 | **Format after the gate passes, and remove unused C# imports in the same place** | [`format-after-gate-csharp-imports`](design-format-after-gate-csharp-imports.md) | darn · light | T8<br>T9<br>T1<br>T12 |  |  | 50m<br>48m | gate, dotnet |
 
 ### Draft (1)
 
