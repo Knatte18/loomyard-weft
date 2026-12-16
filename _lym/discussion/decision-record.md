@@ -55,3 +55,9 @@ It loads the project or solution, so it is slower than the whitespace step; its 
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-cc40e5 -->
+- Ruled by arbiter on 2026-12-16, on finding F4, at round 1 at Code-Bouncer of run format-after-gate-csharp-imports: Keep \`--severity hidden\` and the project argument as they are: \`info\` removes nothing at IDE0005's default severity, and a worktree root can hold no project or several, so both serve the entry's goal of removing unused imports in the changed files.
+<!-- /lym:ruling arbiter-r1-cc40e5 -->
