@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T20:14:35Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T20:15:40Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## autonomy-full-module
 
+- 12-16 20:15 settle by ly:orch: decision add: Operator-only steps at full reach the operator, never only the orch, because Operator, 2026-12-16: at full the operator is not assumed to be present. Case: area-trial-sandboxes-round-3 waited over two hours for two tenter approvals that surfaced only as a chat line to the orch, while the stall watch, piecer and chase each handed it back to the orch. The board note operator-step-wait-unseen holds the case.
 - 12-16 20:14 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-16 20:14 settle by arbiter: driver restep at awaiting of Discussion-Bouncer: arbiter resume
 - 12-16 20:14 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-2
