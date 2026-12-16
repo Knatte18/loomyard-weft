@@ -1,6 +1,6 @@
 # Approve lyt's new tenter policy
 
-`lyt-tenter-approve` · Note · user, shuttle
+`lyt-tenter-approve` · Note · user, shuttle · done
 
 ## Step
 
