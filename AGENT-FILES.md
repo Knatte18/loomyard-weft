@@ -1,6 +1,6 @@
 # Agent files
 
-What a worktree's `CLAUDE.local.md` and `AGENTS.override.md` receive.
+What a worktree's `CLAUDE.local.md`, `AGENTS.override.md` and `PATTERN.local.md` receive.
 lym rewrites this file whole at every heddle write; change an entry with `lym heddle set`, never this file.
 `HEDDLE.md` lists every entry shown here by order and source, beside the other files heddle renders here.
 
