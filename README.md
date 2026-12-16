@@ -95,7 +95,7 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 | --- | --- | --- | --- | --- | --- | --- |
 | F1 |  | **Decide on the findings of the second lyt trial** | [`area-trial-lyt-6ae2d1-decisions`](design-area-trial-lyt-6ae2d1-decisions.md) |  | 1h<br>1h |  |
 
-## [P0 Root: entries under no project](project-root.md) (6)
+## [P0 Root: entries under no project](project-root.md) (7)
 
 Owner `neve`
 
@@ -118,11 +118,12 @@ Owner `neve`
 | T1 | **Fake farm end reads have no deadline; a hung row costs the 20 minute test timeout** | [`fake-farm-end-read-deadline`](design-fake-farm-end-read-deadline.md) | darn · light | T8 |  |  | 19h<br>19h | farm, testkit, gate |
 | T6 | **Tear down a halted review's pair once its branch is gone** | [`review-branch-ow-followup-9b92b1`](design-review-branch-ow-followup-9b92b1.md) | darn · light | T5 |  |  | 1h<br>1h | dobby, fabric |
 
-### Bugs (1)
+### Bugs (2)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | B1 |  | **Make the code rubric hold comments to scribe** | [`code-rubric-comments-scribe`](design-code-rubric-comments-scribe.md) |  | 6m<br>6m | stencil, burler |
+| B2 |  | **Bound the ls-remote a run step makes under the remote-refs lock** | [`ls-remote-hang-holds-refs-lock`](design-ls-remote-hang-holds-refs-lock.md) |  | 0m<br>0m | fabric, batten |
 
 ### Enhancements (1)
 
