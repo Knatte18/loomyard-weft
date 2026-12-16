@@ -8197,3 +8197,4 @@
 {"time":"2026-12-16T15:45:39.130088042Z","id":"cc44ebfd37954e60","machine":"neve","actor":"ly:orch","handle":"F1","slug":"area-trial-lyt-6ae2d1-decisions","kind":"board-write","what":"removed F1 area-trial-lyt-6ae2d1-decisions","why":""}
 {"time":"2026-12-16T15:45:45.484920864Z","id":"b226209efac822e3","machine":"neve","actor":"ly:board-tidy","handle":"R2","slug":"peer-machines-live-trial","kind":"board-write","what":"changed R2 peer-machines-live-trial: body","why":""}
 {"time":"2026-12-16T15:49:10.708597646Z","id":"ead7527357a7a563","machine":"neve","actor":"ly:AUTONOMY","kind":"settle","what":"mailed ly:orch the notice item with its info instruction","why":"the info verdict of the item's row","class":"lym-settle"}
+{"time":"2026-12-16T16:07:31.146550458Z","id":"eb3c209137d9095f","machine":"neve","actor":"ly:DOBBY","slug":"fake-farm-end-read-deadline","kind":"run-start","what":"started the run's first pass","why":""}
