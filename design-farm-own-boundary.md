@@ -1,6 +1,6 @@
 # Give the farm its own module, and join a peer by starting it
 
-`farm-own-boundary` · Task · sketch, farm · starting · Open-Window
+`farm-own-boundary` · Task · sketch, farm · starting · Seed-IDE
 
 Decision record: [Sketch](decision-farm-own-boundary.md)
 
