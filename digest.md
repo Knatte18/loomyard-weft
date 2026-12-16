@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T14:29:21Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T14:29:22Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## creelcli-tests-broad
 
+- 12-16 14:29 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-16 14:29 settle by ly:orch: goto Darn-Write, because landing budget finding twice: creelcli 102.7s and 67.3s re-run, over its 60s budget; TestSmokeTentedCallerReachesTheHostOnlyThroughTheBroker alone takes 61.6s. The task's acceptance is the package within 60s with no exemption: find where that one flow waits (keep-warm caps, daemon and tenter approval start-up, polls) and cut those waits through test seams, keeping every path it covers
 - 12-16 14:29 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-16 14:29 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
