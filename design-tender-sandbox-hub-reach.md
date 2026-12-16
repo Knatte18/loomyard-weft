@@ -1,6 +1,6 @@
 # Let a run pause and resume runs on its sandbox hubs
 
-`tender-sandbox-hub-reach` · Task · enhancement, tender · starting · Worktree-Create
+`tender-sandbox-hub-reach` · Task · enhancement, tender · starting · Seed-Child
 
 ## Seen
 
