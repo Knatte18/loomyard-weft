@@ -2,6 +2,8 @@
 
 `pattern-local-heddle` · Note · feature, pattern, heddle
 
+Depends on: [`pattern-at-anchor`](design-pattern-at-anchor.md)
+
 ## Idea
 
 A repository's PATTERN rules are written only for lym's agents, yet a committed `PATTERN.md` and `pattern/` show in the repository that it is developed with LLMs,
