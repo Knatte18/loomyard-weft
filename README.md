@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-16 18:38 UTC; every age below is as of then.
+Rendered 2026-12-16 18:39 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -31,13 +31,13 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Give the farm its own module, and join a peer by starting it**<br>• Pull the farm and peer code into its own Go module with a light test suite, then make joining a peer one start and one approval | [`farm-own-boundary`](design-farm-own-boundary.md) | motif | starting · Seed-Child | neve |  | 1h<br>54m | farm |
+| T1 | **Give the farm its own module, and join a peer by starting it**<br>• Pull the farm and peer code into its own Go module with a light test suite, then make joining a peer one start and one approval | [`farm-own-boundary`](design-farm-own-boundary.md) | motif | starting · Open-Window | neve |  | 1h<br>54m | farm |
 
 ### Layer A (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T7 | **Farm-user server follows the operator's verified release** | [`peer-watch-relea-followup-e1f1b8`](design-peer-watch-relea-followup-e1f1b8.md) | motif · light | T1 |  |  | 7m<br>7m | farm, deploy |
+| T7 | **Farm-user server follows the operator's verified release** | [`peer-watch-relea-followup-e1f1b8`](design-peer-watch-relea-followup-e1f1b8.md) | motif · light | T1 |  |  | 8m<br>7m | farm, deploy |
 
 ### Research (1)
 
