@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T18:38:13Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T18:38:26Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## farm-own-boundary
+
+- 12-16 18:38 run-start by ly:DOBBY: started the run's first pass
+- 12-16 17:44 board-write by ly:orch: changed T1 farm-own-boundary: released, status draft → none
+- 12-16 17:44 board-write by ly:orch: changed T1 farm-own-boundary: depends_on, recipe none → motif
+- 12-16 17:44 board-write by ly:orch: changed T1 farm-own-boundary: handle F3 → T1, kind note → task, status none → draft
+- 12-16 17:43 board-write by ly:orch: changed F3 farm-own-boundary: body, brief, project none → peer-machines, title; merged F1 farm-peer-start-and-go into farm-own-boundary
+- 12-16 17:41 board-write by ly:orch: changed F3 farm-own-boundary: body
+- 12-16 16:52 board-write by ly:orch: created F3 farm-own-boundary (note)
 
 ## T11 loomyard-tenter-grants-lyt
 
@@ -135,15 +145,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 13:53 board-write by ly:triage: changed T16 ls-remote-hang-holds-refs-lock: handle B2 → T16, kind note → task, labels, profile none → light, recipe none → darn, status none → draft, because triage of B2: a group of one note becomes its own draft darn task
 - 12-16 13:01 board-write by ly:orch: changed B2 ls-remote-hang-holds-refs-lock: body, title
 - 12-16 12:53 board-write by ly:orch: created B2 ls-remote-hang-holds-refs-lock (note)
-
-## T1 farm-own-boundary
-
-- 12-16 17:44 board-write by ly:orch: changed T1 farm-own-boundary: released, status draft → none
-- 12-16 17:44 board-write by ly:orch: changed T1 farm-own-boundary: depends_on, recipe none → motif
-- 12-16 17:44 board-write by ly:orch: changed T1 farm-own-boundary: handle F3 → T1, kind note → task, status none → draft
-- 12-16 17:43 board-write by ly:orch: changed F3 farm-own-boundary: body, brief, project none → peer-machines, title; merged F1 farm-peer-start-and-go into farm-own-boundary
-- 12-16 17:41 board-write by ly:orch: changed F3 farm-own-boundary: body
-- 12-16 16:52 board-write by ly:orch: created F3 farm-own-boundary (note)
 
 ## F1 farm-peer-start-and-go
 
