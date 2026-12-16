@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T16:29:12Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T16:30:47Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## config-write-push-lock-wait
@@ -494,7 +494,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 16:59 landing by ly:DOBBY: tent-login-replaced-death-retire: landed as 0acd9e852fa4
 - 12-15 16:31 run-start by ly:DOBBY: started the run's first pass
 - 12-15 16:31 run-start by ly:DOBBY: started the run's first pass
-- 12-15 16:30 run-start by ly:DOBBY: started the run's first pass
 
 ## root-beam-no-console-window
 
@@ -507,6 +506,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-16 16:30 board-write by operator: changed T15 format-after-gate-csharp-imports: depends_on; removed T12 tented-gate-subdir-no-test
 - 12-16 16:29 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-16 16:23 board-write by operator: removed T11 config-write-push-lock-wait; removed T4 code-rubric-comments-scribe
 - 12-16 16:08 board-write by operator: changed F2 pattern-local-heddle: depends_on; removed T7 pattern-at-anchor
