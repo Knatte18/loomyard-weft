@@ -1,0 +1,17 @@
+{
+  "slug": "triage-full-releases",
+  "handle": "T4",
+  "title": "Triage at full releases its tasks and takes notes that wait",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "dffdb7a51a6007832cf4cba8bb696f4894004577",
+  "landing_time": "2026-12-16T19:22:43Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
