@@ -484,6 +484,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-16 18:31 settle by ly:triage: the triage agent settled its line: tasks made: `tenter-check-slow-loose-objects` (`tenter-check-slow-loose-objects`), `step-loop-idle-stalled-unbounded` (`step-loop-idle-stalled-unbounded`), `step-loops-sigterm-unrecorded` (`step-loops-sigterm-unrecorded`); notes skipped: none; notes waiting: `gitshim-faster-commit`, `tenting-shim-only`; notes gone: none, because B1, B2 and B3 touch different code (internal/tenting, internal/shuttleengine, internal/shedverbs), so each became its own draft darn task, profile light; E2 and E3 carry depends_on area-trial-sandboxes-round-3, so they wait.
 - 12-16 18:31 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 - 12-16 18:30 settle by ly:AUTONOMY: mailed ly:orch the intake item with its info instruction, because the info verdict of the item's row
 - 12-16 18:29 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
