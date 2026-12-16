@@ -23,6 +23,15 @@ Make the brokered commit fast while keeping it synchronous:
 the agent's next `git status`, `git log`, commit and gate all read the commit, and a refusal must reach the agent at once.
 Writes stay on the git CLI, for the reasons `internal/gitrepo/doc.go` gives.
 
+The aim is a plain commit that costs about one git process and one local socket round trip.
+Before it answers, the broker needs only the caller's own branch, read once per session from its worktree and kept,
+and a branch move forward from the tip it read, which the compare-and-swap of the ref settles in the same step.
+Each other check runs only for the operation that needs it, or after the answer when it guards nothing:
+the unfinished-operation check is a stat of a few files,
+the floor and reflog checks belong to an operation that can move the branch backwards,
+the walk for nested repositories belongs to `add` and keeps its answer until the worktree changes,
+and logging runs after the agent has its answer.
+
 Measure first where the time goes, step by step, the hooks apart from the broker.
 Then cut what the measurement shows costs most.
 Candidates to start from:
