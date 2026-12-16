@@ -44,7 +44,7 @@ in the root's file for the root and in a beam's own file for that beam.
 | `other-hub` | set up another hub, write its board, or ask its orch by mail to start work | operator | operator | orch, reports | text: contracts/orchrole/orch-role.md |
 | `orch-choice` | pick among the options the orch would put to the operator, such as the design of a fix for a finding of its own or the task to file for it, where an option another row covers keeps that row's cell, and take a step no other row covers; never a step that needs the operator's terminal or hands, such as `lym tenter approve`, the release of a task that runs in the operator's own pane, or a choice that widens what an agent may reach, such as a grant or a weaker start guard | operator | operator | orch, reports | text: contracts/orchrole/orch-role.md |
 | `chase` | chase the orch over an unsettled stall | none | lym | lym | code |
-| `knock-off` | post a stall still standing after its chase to Slack as a knock-off | none | none | lym | code |
+| `knock-off` | post a stall still standing after its second chase to Slack as a knock-off | none | none | lym | code |
 | `intake` | list the hub's open issues and start the intake agent on a timer | none | none | lym | code |
 | `intake-by-orch` | the orch starts the intake agent over the hub's open issues | operator | operator | orch, reports | text: contracts/orchrole/role-intake.md |
 | `vet-issue` | vet an issue an account other than the hub's own wrote to, which lets intake import it | operator | operator | operator | text: contracts/orchrole/role-intake.md |
