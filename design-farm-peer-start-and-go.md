@@ -2,6 +2,8 @@
 
 `farm-peer-start-and-go` · Note · feature, farm
 
+Depends on: [`farm-own-boundary`](design-farm-own-boundary.md)
+
 ## Seen
 
 Setting septim up as a farm peer for neve on 2026-12-16 took many hand steps over two machines:
