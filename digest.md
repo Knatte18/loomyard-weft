@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T14:23:23Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T14:25:08Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## F2 pattern-local-heddle
+
+- 12-16 14:25 board-write by ly:orch: created F2 pattern-local-heddle (note)
 
 ## creelcli-tests-broad
 
