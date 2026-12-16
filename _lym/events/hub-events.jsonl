@@ -8519,3 +8519,4 @@
 {"time":"2026-12-16T20:21:45.914024671Z","id":"5d811acb52491315","machine":"neve","actor":"ly:DOBBY","slug":"triage-motif-only-new-design","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-16T20:22:41.371055519Z","id":"9a5d411d6d909fa5","machine":"neve","actor":"ly:AUTONOMY","slug":"triage-motif-only-new-design","kind":"settle","what":"mailed ly:orch the run-watch item with its info instruction","why":"the info verdict of the item's row","class":"lym-settle"}
 {"time":"2026-12-16T20:23:05.879629441Z","id":"fce3ccce8ca066e8","machine":"neve","actor":"operator","handle":"T4","slug":"triage-motif-only-new-design","kind":"board-write","what":"changed T4 triage-motif-only-new-design: status running · Darn-Write → draft","why":""}
+{"time":"2026-12-16T20:23:08.836620825Z","id":"50cf9e51ed837988","machine":"neve","actor":"ly:orch","slug":"triage-motif-only-new-design","kind":"settle","what":"cancel --remove","why":""}

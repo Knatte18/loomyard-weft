@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T20:23:05Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T20:23:08Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T4 triage-motif-only-new-design
+## triage-motif-only-new-design
 
+- 12-16 20:23 settle by ly:orch: cancel --remove
 - 12-16 20:23 board-write by operator: changed T4 triage-motif-only-new-design: status running · Darn-Write → draft
 - 12-16 20:22 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-16 20:21 run-start by ly:DOBBY: started the run's first pass
