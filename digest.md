@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T12:01:04Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T12:30:56Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T13 tent-bashrc-denied
@@ -380,11 +380,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 13:49 settle by ly:AUTONOMY: batched the held-turn notice #8359 of ly:area-trial-lyt:darn, because an answerer works on its question #8358
 - 12-15 13:48 settle by ly:AUTONOMY: started an answerer for question #8358 from ly:area-trial-lyt:darn, because the answerer-start row gives lym the start at the run's level
 - 12-15 12:53 settle by ly:AUTONOMY: mailed ly:orch the chase item with its orch instruction, because the orch verdict of the item's row
-- 12-15 12:11 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8342 to ly:area-trial-lyt:darn, because the orch answered the forward of the question
-- 12-15 12:11 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-15 12:11 settle by ly:AUTONOMY: handed question #8342 on to ly:orch, because the answerer escalated: The entry and the record do not say who starts or runs `lyt`'s orch. The Plan line "This run's writer drives the trial on `lyt` step by step from its own pane" limits the writer to `lym config` and `lym board` verbs run through `env -C`. Running `lym beam start root` on the lyt prime, and answering its agents' questions through that orch, is not among them. Granting it would widen the run's scope, and it is a choice the record leaves open. The entry says only that `lyt`'s orch "runs unconfined in the prime" and that "A step only the operator can take ... goes to the parent orch by creel". Whether the operator or the parent orch runs lyt:orch is a view across runs that the records do not hold. The profile question (r4-crash-hub on the default profile, not `speed`) also asks the orch to decide: the Plan names profile `speed` but gives no way to change a profile the writer is refused. Also relevant to the orch: the writer's stray post to lyt:orch as #219, and glyph-demo-greet's message #199 to lyt:orch, which wants a `lym loom decision add` choosing drop, rename Greeting, or keep separate.
-- 12-15 12:11 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-15 12:10 settle by ly:AUTONOMY: started an answerer for question #8342 from ly:area-trial-lyt:darn, because the answerer-start row gives lym the start at the run's level
 
 ## intake-outsider-before-board
 
@@ -513,9 +508,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 15:25 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-15 15:25 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling on F1: keep the tenter pseudo-version pin; it is the version the orch mailed the run (creel #8404: pin tenter to 37bce16, a later task moves it to v0.8.0), so the record's bump-to-the-mailed-version decision is met; tent-login-outside-session already carries the v0.8.0 bump. No fixer work, no BLOCKING finding, gate green.
 - 12-15 15:07 settle by ly:orch: hold lift
-- 12-15 12:03 settle by ly:orch: hold: waiting for the tenter v0.8.0 release, which needs the operator's go-ahead at ten
-- 12-15 12:03 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-15 12:03 settle by ly:AUTONOMY: mailed ly:orch the chase item with its orch instruction, because the orch verdict of the item's row
 
 ## farm-pair-finds-machine-dest
 
