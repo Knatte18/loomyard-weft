@@ -8555,3 +8555,4 @@
 {"time":"2026-12-16T20:29:50.145280622Z","id":"d3d048a39dff478e","machine":"neve","actor":"ly:orch","handle":"T20","slug":"finalize-webster-gate-time","kind":"board-write","what":"created T20 finalize-webster-gate-time (task)","why":""}
 {"time":"2026-12-16T20:29:52.696152333Z","id":"b34a04fd98565dd1","machine":"neve","actor":"ly:orch","handle":"T20","slug":"finalize-webster-gate-time","kind":"board-write","what":"changed T20 finalize-webster-gate-time: released, status draft → none","why":""}
 {"time":"2026-12-16T20:29:53.925851715Z","id":"3994776f79b41e31","machine":"neve","actor":"operator","handle":"T13","slug":"stall-watch-fixes","kind":"board-write","what":"removed T13 stall-watch-fixes","why":""}
+{"time":"2026-12-16T20:29:57.000986821Z","id":"8914dcc14d43aeba","machine":"neve","actor":"ly:DOBBY","slug":"finalize-webster-gate-time","kind":"run-start","what":"started the run's first pass","why":""}
