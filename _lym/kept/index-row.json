@@ -1,0 +1,16 @@
+{
+  "slug": "config-write-push-lock-wait",
+  "handle": "T11",
+  "title": "Keep a config write off the records push lock",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "217bffa4e9a95a8fc04f7938d37608cb028fc36e",
+  "landing_time": "2026-12-16T16:14:22Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
