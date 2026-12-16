@@ -1,6 +1,6 @@
 # P7 Bring tenter into lym: the agents lym spawns run confined by tenter
 
-Rendered 2026-12-16 09:33 UTC; every age below is as of then.
+Rendered 2026-12-16 09:34 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 [`closed-area`](design-closed-area.md) · Age 2w · Owner `neve`
@@ -51,17 +51,17 @@ The study `docs/research/llm-code-run-unconfined.md` maps every such path.
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
 
+## Draft (1)
+
+| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T3 | `draft` **Second lyt trial: steps 4 to 7 of the tenter area trial** | [`area-trial-lyt-steps-4-7`](design-area-trial-lyt-steps-4-7.md) | darn | U1 |  |  | 16h<br>0m | shuttle, gate |
+
 ## Operator steps (1)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | U1 |  | **Approve lyt's new tenter policy**<br>• Run lym tenter approve in lyt's Bolt, after revoking its standing approval | [`lyt-tenter-approve`](design-lyt-tenter-approve.md) |  | 0m<br>0m | shuttle |
-
-## Research (1)
-
-| # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- |
-| R1 |  | **Second lyt trial: steps 4 to 7 of the tenter area trial** | [`area-trial-lyt-steps-4-7`](design-area-trial-lyt-steps-4-7.md) |  | 16h<br>2h | shuttle, gate |
 
 ## Enhancements (1)
 

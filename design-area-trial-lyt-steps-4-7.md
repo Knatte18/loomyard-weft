@@ -1,6 +1,8 @@
 # Second lyt trial: steps 4 to 7 of the tenter area trial
 
-`area-trial-lyt-steps-4-7` · Note · research, shuttle, gate
+`area-trial-lyt-steps-4-7` · Task · research, shuttle, gate · draft
+
+Depends on: [`lyt-tenter-approve`](design-lyt-tenter-approve.md)
 
 ## Seen
 
