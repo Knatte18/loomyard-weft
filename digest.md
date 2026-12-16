@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T13:49:18Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T13:53:19Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T5 creelcli-tests-broad
@@ -441,7 +441,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 14:10 settle by ly:AUTONOMY: batched the held-turn notice #8369 of ly:area-trial-lyt:darn, because an answerer works on its question #8368
 - 12-15 14:09 settle by ly:AUTONOMY: started an answerer for question #8368 from ly:area-trial-lyt:darn, because the answerer-start row gives lym the start at the run's level
 - 12-15 13:53 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-15 13:49 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8358 to ly:area-trial-lyt:darn, because the orch answered the forward of the question
 
 ## intake-outsider-before-board
 
