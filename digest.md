@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## farm-own-boundary
 
+- 12-16 19:37 settle by arbiter: driver restep at awaiting of Discussion-Bouncer: arbiter resume
 - 12-16 19:37 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-2
 - 12-16 19:37 settle by arbiter: circling continue: Discussion-Bouncer round 2, because Circling on F23, F24 and F25, the three round 1 findings that returned. Each was right and the round 2 fixer has now answered each in the decision record: D8 parks a revoked port by boot and by the drop-in's revision, D10 and D12 cite their tool facts or state the bound, and D12 keeps an expired offer's key. The four BLOCKING findings are verified closed. The fixes are converging but are new design text no reviewer has read, and round 2 is below the hard cap.
 - 12-16 19:17 settle by ly:orch: resume
