@@ -82,35 +82,6 @@
       "parked": "Codex is disabled; not now (operator, 2026-12-11)"
     },
     {
-      "id": 2869,
-      "handle": "T5",
-      "slug": "darn-live-session-read-dead",
-      "title": "A live darn session is read as dead (process-gone), so creel delivers it no mail",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "tender",
-        "creel",
-        "darn",
-        "loom",
-        "reed"
-      ],
-      "issues": [
-        465
-      ],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Imported from [issue #465](https://github.com/Knatte18/loomyard/issues/465).\n\n**Seen:** A tented darn session waited idle at Darn-Write for an answer from its orch. `lym tender status` read it as state `dead`, cause `process-gone`, while `ps` showed its `claude` process and its `lym claude statusline` ran every minute. `lym reed list` read the strand as live. Two creel messages to it stayed posted and unread, `lym creel inject --wait` gave no outcome within 60 s, `lym tender revive` skipped it as dead, and `lym loom resume` answered that the run is already running. The run therefore had no way to take the answer.\n\n**Workaround:** let the session reach its writer time limit, then resume the run. Not yet confirmed to work.\n\n**Expected:** a session whose process lives reads as idle and gets its mail, or a session read as dead makes `lym loom resume` start a fresh one.",
-      "status": "done",
-      "created": "2026-12-15T14:46:25Z",
-      "revised": "2026-12-16T07:15:33Z",
-      "released": "2026-12-15T14:48:06Z",
-      "profile": "light",
-      "project": "closed-area"
-    },
-    {
       "id": 2870,
       "handle": "P1",
       "slug": "peer-machines",
@@ -359,9 +330,7 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "darn-live-session-read-dead"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\n`lym reed attach --help` boots the hub's reed session and execs `tmux attach` instead of printing help\n(lyt sandbox trial `area-trial-lyt`, report `docs/research/area-trial-lyt.md`).\n\n## Idea\n\n`--help` on `lym reed attach` prints the verb's help and starts nothing, as on every other verb.\n",
@@ -435,9 +404,7 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "darn-live-session-read-dead"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "`SessionHolder` and `CheckResume` in `internal/shuttleengine/claudeengine/resume.go` look up a registry entry's pid in the host's PID namespace. A tented session registers its pid inside its own namespace, so from the host the lookup finds no holder and a resume is not refused while the session lives.\n\nReading every such entry as held would block each resume after a leftover entry. A fix could find the host process whose `/proc/\u003cpid\u003e/ns/pid` matches the entry's `pidDomain` and whose last `NSpid` is the entry's pid.\n\nFound from the code while fixing `darn-live-session-read-dead`; no double resume has been seen.",

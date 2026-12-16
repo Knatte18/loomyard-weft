@@ -2,8 +2,6 @@
 
 `reed-attach-help-boots` · Task · bug, reed · running · Drift-Baseline
 
-Depends on: [`darn-live-session-read-dead`](design-darn-live-session-read-dead.md)
-
 ## Seen
 
 `lym reed attach --help` boots the hub's reed session and execs `tmux attach` instead of printing help
