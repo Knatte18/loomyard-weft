@@ -1,6 +1,6 @@
 # Format after the gate passes, and remove unused C# imports in the same place
 
-`format-after-gate-csharp-imports` · Task · enhancement, gate, dotnet · draft
+`format-after-gate-csharp-imports` · Task · enhancement, gate, dotnet
 
 Depends on: [`peer-ssh-entry-link`](design-peer-ssh-entry-link.md), [`peer-placement-keep-off`](design-peer-placement-keep-off.md), [`fake-farm-end-read-deadline`](design-fake-farm-end-read-deadline.md), [`tented-gate-subdir-no-test`](design-tented-gate-subdir-no-test.md)
 
