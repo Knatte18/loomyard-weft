@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T13:08:07Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T13:08:32Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## review-branch-ow-followup-9b92b1
+
+- 12-16 13:08 run-start by ly:DOBBY: started the run's first pass
+- 12-16 11:33 board-write by ly:orch: changed T6 review-branch-ow-followup-9b92b1: released, status draft → none
+- 12-16 11:33 board-write by ly:orch: changed T6 review-branch-ow-followup-9b92b1: depends_on
+- 12-16 11:32 board-write by ly:triage: changed T6 review-branch-ow-followup-9b92b1: handle E2 → T6, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: note E2 review-branch-ow-followup-9b92b1 is alone in its group (dobby, fabric), so it becomes one draft darn task, profile light. It builds on review code from review-branch-own-session (T2), still running and not on origin/main.
+- 12-16 11:29 board-write by operator: created E2 review-branch-ow-followup-9b92b1 (note)
 
 ## account-ledger-lock-order
 
@@ -161,13 +169,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## E2 sampler-land-key-constant
 
 - 12-16 11:46 board-write by ly:orch: created E2 sampler-land-key-constant (note)
-
-## T6 review-branch-ow-followup-9b92b1
-
-- 12-16 11:33 board-write by ly:orch: changed T6 review-branch-ow-followup-9b92b1: released, status draft → none
-- 12-16 11:33 board-write by ly:orch: changed T6 review-branch-ow-followup-9b92b1: depends_on
-- 12-16 11:32 board-write by ly:triage: changed T6 review-branch-ow-followup-9b92b1: handle E2 → T6, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: note E2 review-branch-ow-followup-9b92b1 is alone in its group (dobby, fabric), so it becomes one draft darn task, profile light. It builds on review code from review-branch-own-session (T2), still running and not on origin/main.
-- 12-16 11:29 board-write by operator: created E2 review-branch-ow-followup-9b92b1 (note)
 
 ## peer-own-user-runner
 
