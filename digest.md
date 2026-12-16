@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T16:46:55Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T16:47:24Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## tented-orch-restart-refused
@@ -504,6 +504,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-16 16:47 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-16 16:45 board-write by operator: changed T13 tent-bashrc-denied: depends_on; changed T6 self-driven-beam-orch-down: depends_on; removed T2 tented-orch-restart-refused; removed T5 creelcli-tests-broad
 - 12-16 16:43 settle by ly:triage: the triage agent settled its line: tasks made: `farm-setup-script-stale-copy` (`farm-setup-script-stale-copy`); notes skipped: none; notes waiting: none; notes gone: none, because E2 is the only note on the line and touches the farm package alone, so it became its own draft darn task with profile light and priority normal.
 - 12-16 16:43 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
