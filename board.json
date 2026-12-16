@@ -493,7 +493,7 @@
       "isolated": false,
       "brief": "Restructure internal/creelcli tests into fewer, broader tests, the tented smoke rigs as one flow on one hub, within the 60 s budget",
       "body": "## Problem\n\n`internal/creelcli` runs far over its 60 s package budget in tier2: 152 s, and 104–110 s in the gate's re-run alone.\nAlmost all of it is the tented smoke rigs, each starting a real broker, tenter approval and daemon on a hub of its own:\n`TestSmokeTentedCallerReachesReedOnlyThroughTheBroker` (about 42 s), `TestSmokeTentedMergeTaskRunsItsStepsOnTheHost` (about 36 s)\nand the git shim rig (about 28 s).\n\n## Change\n\nRestructure the package's tests the way loomcli, gatecli and reedcli were cut:\nfewer, larger and broader tests under PATTERN-test-speed's test economy.\n\n- Run the tented smoke flows as one broad flow over one hub, one tenter approval and one daemon,\n  each check a step of that flow rather than a rig of its own.\n- Fold the other test files' narrow tests into a few broad tests per family.\n- Cut fixed waits, such as keep-warm cap waits, to the test seams the code already has, or give them one.\n- Drop logged measurements that assert nothing.\n\n## Acceptance\n\n`internal/creelcli` runs within the default 60 s package budget in tier2 on its own,\nwith no `package_budget_exempt` entry, and keeps coverage of every path the smoke rigs reach today:\na tented caller reaching reed only through the broker, tented merge steps on the host, and tented git through the shim.\n",
-      "status": "running · Drift-Verify",
+      "status": "running · Code-Bouncer",
       "created": "2026-12-16T13:48:28Z",
       "revised": "2026-12-16T13:48:28Z",
       "released": "2026-12-15T15:35:59Z",
