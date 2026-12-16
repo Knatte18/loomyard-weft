@@ -1,0 +1,17 @@
+{
+  "slug": "peer-own-user-runner",
+  "handle": "T7",
+  "title": "Own-user farm server: subordinate ids, a home mask and per-peer directories",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "f893022d35f57b39169bfec0b68b4e1101d31fef",
+  "landing_time": "2026-12-16T09:46:07Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
