@@ -8149,3 +8149,4 @@
 {"time":"2026-12-16T14:02:59.229679948Z","id":"bc38ecaca4f592e2","machine":"neve","actor":"ly:DOBBY","kind":"intake-start","what":"started the intake agent ly:intake over #475","why":""}
 {"time":"2026-12-16T14:03:18.190692372Z","id":"e7865b2f8d9afa31","machine":"neve","actor":"ly:intake","handle":"B1","slug":"weaver-spent-ladder-stop-reason","kind":"intake-import","what":"imported issue #475 as note B1 weaver-spent-ladder-stop-reason","why":""}
 {"time":"2026-12-16T14:03:30.966106951Z","id":"0ff7ec5276675b63","machine":"neve","actor":"ly:AUTONOMY","kind":"settle","what":"mailed ly:orch the intake item with its info instruction","why":"the info verdict of the item's row","class":"lym-settle"}
+{"time":"2026-12-16T14:03:31.85553657Z","id":"e310285061b22f3c","machine":"neve","actor":"ly:DOBBY","kind":"intake-conclusion","what":"the intake agent ly:intake worked #475: notes filed: `weaver-spent-ladder-stop-reason`; folded into: none; issues closed: none","why":""}
