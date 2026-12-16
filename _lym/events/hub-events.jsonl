@@ -7881,3 +7881,4 @@
 {"time":"2026-12-16T08:03:11.70940951Z","id":"ef84de50b56b3fdb","machine":"neve","actor":"ly:orch","handle":"R2","slug":"peer-machines-live-trial","kind":"board-write","what":"changed R2 peer-machines-live-trial: body","why":""}
 {"time":"2026-12-16T08:10:40.918964406Z","id":"105572fd54a93843","machine":"neve","actor":"ly:orch","kind":"config-change","what":"beam.max_runs 9 → 3 in the default layer","why":"farm is off; operator asked for 3 runs (2026-12-16)"}
 {"time":"2026-12-16T08:10:43.299701739Z","id":"5a2dffb2b1bfc56e","machine":"neve","actor":"ly:orch","kind":"config-change","what":"beam.hub_max_runs changed in the machine layer; its value is not recorded","why":"farm is off; operator asked for 3 runs (2026-12-16)"}
+{"time":"2026-12-16T08:15:11.84966289Z","id":"dccb93a08d8108fb","machine":"neve","actor":"ly:DOBBY","slug":"reed-attach-help-boots","kind":"run-start","what":"started the run's first pass","why":""}

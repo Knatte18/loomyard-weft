@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T08:10:43Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T08:15:11Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## reed-attach-help-boots
+
+- 12-16 08:15 run-start by ly:DOBBY: started the run's first pass
+- 12-15 17:28 board-write by ly:orch: changed T4 reed-attach-help-boots: released, status draft → none
+- 12-15 17:28 board-write by ly:orch: changed T4 reed-attach-help-boots: depends_on
+- 12-15 17:27 board-write by ly:triage: changed T4 reed-attach-help-boots: handle B3 → T4, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage group of one note B3, single reed bug (group-of-one rule).
+- 12-15 17:27 board-write by ly:orch: created B3 reed-attach-help-boots (note)
 
 ## R2 peer-machines-live-trial
 
@@ -147,13 +155,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 16:35 board-write by ly:orch: changed T14 orch-refused-defer-silent: released, status draft → none
 - 12-15 16:35 board-write by ly:orch: changed T14 orch-refused-defer-silent: depends_on
 - 12-15 16:35 board-write by ly:triage: changed T14 orch-refused-defer-silent: body, handle B1 → T14, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage of B1 orch-refused-defer-silent: a single-package bug note in orchengine becomes a draft darn task of one note.
-
-## T4 reed-attach-help-boots
-
-- 12-15 17:28 board-write by ly:orch: changed T4 reed-attach-help-boots: released, status draft → none
-- 12-15 17:28 board-write by ly:orch: changed T4 reed-attach-help-boots: depends_on
-- 12-15 17:27 board-write by ly:triage: changed T4 reed-attach-help-boots: handle B3 → T4, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage group of one note B3, single reed bug (group-of-one rule).
-- 12-15 17:27 board-write by ly:orch: created B3 reed-attach-help-boots (note)
 
 ## F2 area-trial-lyt-decisions
 
@@ -496,7 +497,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 08:23 board-write by ly:orch: changed T1 tent-login-refresh-kills-start: released, status draft → none
 - 12-15 08:23 board-write by ly:orch: changed T1 tent-login-refresh-kills-start: depends_on
 - 12-15 08:22 board-write by ly:orch: changed T1 tent-login-refresh-kills-start: recipe motif → darn
-- 12-15 08:12 board-write by ly:triage: changed T1 tent-login-refresh-kills-start: handle B1 → T1, kind note → task, profile none → light, recipe none → motif, status none → draft, because B1 triage: group of one; its fix has two designs (no mount of the login file, or a pin that follows replacement), so it needs a Discussion first: motif rule.
 
 ## hub-view-panel-fixes
 
@@ -555,14 +555,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 08:56 settle by arbiter: decision add: PATTERN-test-only-code drops its list of test-support packages, because The background file's Rule section names the test-support packages (internal/testkit with its kits, internal/gitkit and internal/hubforge), so the overview loses no rule; the cut frees 43 of the 167 bytes the headroom line needs.
 - 12-15 08:56 board-write by operator: replaced the decision record of T18 hub-view-board-cost
 - 12-15 08:56 settle by arbiter: decision add: PATTERN-file-length drops its ratchet bookkeeping detail to make room after the parent merge, because The parent's PATTERN-lym-release entry and longer PATTERN-strand-broker put the merged PATTERN.md 167 bytes past the headroom line, which the verify gate lints from the merge base. The dropped clause already stands in the background file's Rule section (a shrinking listed file lowers its entry; a file at the cap leaves the list), so no rule is lost. With the four cuts the task's net growth of PATTERN.md against its parent is below zero, so a later parent at or under the line stays under it after a merge.
-- 12-15 08:14 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-15 08:14 settle by arbiter: driver restep at blocked of Weave: arbiter resume, to Plan-Burler-Review
-- 12-15 08:14 settle by arbiter: driver spawn at blocked of Weave: arbiter spawned, to attempt-1
-- 12-15 08:14 board-write by operator: replaced the decision record of T18 hub-view-board-cost
-- 12-15 08:14 settle by arbiter: decision add: Card 6 (06-retire-board-server) names the moved test as a Delete and a Create, because The card gate takes a card's packages from its target directories and drops a directory only when every target in it is a Delete (planparser.CardPackages). A Move entry counts as a non-Delete target in its old directory, so internal/boardserve stayed in the gate's package list after the card deleted it, and the earlier decision to drop it could not be carried out by the implementer, which does not set the gate's package list. Naming the move as a Delete of the old path and a Create of the new one makes internal/boardserve delete-only, so the gate drops it and tests internal/hubview, where the file now lives.
-- 12-15 08:12 board-write by operator: replaced the decision record of T18 hub-view-board-cost
-- 12-15 08:12 settle by ly:orch: decision add: Card 6's gate drops the package it deletes, because No source change can clear a test call on a package the card is meant to delete; the remaining packages' tiers, vet and guard passed.
-- 12-15 08:12 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 
 ## arras-second-plan-review-worth
 
@@ -579,10 +571,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-15 08:29 landing by ly:DOBBY: card-gate-deleted-package: landed as 3f71fd290a23
 - 12-15 08:29 board-write by operator: removed T2 card-gate-deleted-package
-- 12-15 08:12 run-start by ly:DOBBY: started the run's first pass
-- 12-15 08:12 board-write by ly:orch: changed T2 card-gate-deleted-package: released, status draft → none
-- 12-15 08:12 board-write by ly:triage: changed T2 card-gate-deleted-package: handle B2 → T2, kind note → task, profile none → light, recipe none → darn, status none → draft, because B2 triage: group of one note, a plain fix in webster gate package list: darn light rule.
-- 12-15 08:12 board-write by ly:orch: created B2 card-gate-deleted-package (note)
 
 ## closed-area
 
@@ -666,6 +654,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 08:59 board-write by operator: changed F1 arras-second-pl-cae873-decisions: depends_on; removed T2 arras-second-plan-review-worth
 - 12-15 08:44 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-15 08:30 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
-- 12-15 08:12 settle by ly:triage: the triage agent settled its line: tasks made: `tent-login-refresh-kills-start` (`tent-login-refresh-kills-start`), `card-gate-deleted-package` (`card-gate-deleted-package`); notes skipped: none; notes waiting: none; notes gone: none, because Two notes in different packages, so two groups. B1 has two competing designs and became a draft motif task; B2 is a plain fix and became a draft darn task with profile light.
-- 12-15 08:12 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 
