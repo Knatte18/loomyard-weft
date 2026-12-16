@@ -1,0 +1,18 @@
+{
+  "slug": "peer-placement-keep-off",
+  "handle": "T9",
+  "title": "Placement across connected peers, and keep-off by language row",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "f1b57e31a04aa424d971129ac3b15504d4c8bb86",
+  "landing_time": "2026-12-16T17:56:21Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
