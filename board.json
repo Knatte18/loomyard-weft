@@ -578,7 +578,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\nOn 2026-12-16 the triage agent at full turned enhancement note `creel-machine-mail-peer-links` into a motif task, and another enhancement became one earlier the same day.\nThe operator has stated before that motif is for new design only.\n\n## Rule\n\nA motif is for new design whose scope needs real planning, or a design that needs a Discussion with the operator.\nA `bug` or `enhancement` note is darn, profile `solid` where it needs more review, unless its body records an operator decision that it needs a Discussion.\nA note that seems to need a Discussion beyond that is not made a motif by triage: it is reported `waits` with the reason, for the orch.\n\n## Where\n\n- `contracts/stencils/beam/beam-template-triage-agent.md`, step 2 and the escalate list.\n- `contracts/stencils/autonomy/autonomy-kind-triage.md`, the motif sentence.\n- `contracts/orchrole/role-triage.md`, the recipe bullet.\n\nState the rule once in shipped text every triage reader loads, and point the others at it.",
-      "status": "starting · Seed-Child",
+      "status": "starting · Open-Window",
       "created": "2026-12-16T20:21:41Z",
       "revised": "2026-12-16T20:21:41Z",
       "released": "2026-12-16T20:21:44Z",
