@@ -2,8 +2,6 @@
 
 `loomyard-tenter-grants-lyt` · Note · enhancement, shuttle
 
-Depends on: [`tent-gate-refused-account-grant`](design-tent-gate-refused-account-grant.md)
-
 ## Seen
 
 loomyard owns its sandbox hubs `lyt` (`/home/knatte/Code/lym-test-LYMHUB`), `cs` (`/home/knatte/Code/lym-csharp-LYMHUB`) and `sbone` (`/home/knatte/Code/lym-sandbox-onerepo-LYMHUB`),

@@ -2,8 +2,6 @@
 
 `area-trial-lyt-steps-4-7` · Note · research, shuttle, gate
 
-Depends on: [`tent-gate-refused-account-grant`](design-tent-gate-refused-account-grant.md)
-
 ## Seen
 
 The lyt sandbox trial `area-trial-lyt` stopped at its red step 3, by its plan's stop rule.

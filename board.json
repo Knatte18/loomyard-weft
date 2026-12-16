@@ -49,9 +49,7 @@
         "shuttle"
       ],
       "issues": [],
-      "depends_on": [
-        "tent-gate-refused-account-grant"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\nloomyard owns its sandbox hubs `lyt` (`/home/knatte/Code/lym-test-LYMHUB`), `cs` (`/home/knatte/Code/lym-csharp-LYMHUB`) and `sbone` (`/home/knatte/Code/lym-sandbox-onerepo-LYMHUB`),\nlisted in loomyard's `creel.sandbox_hubs`.\nIts agents should change `lyt`'s code, config and `_tenter/` policy without the operator (operator, 2026-12-13).\nOnce loomyard turns `shuttle.tenting` on, its agents reach only what loomyard's `_tenter/` policy grants,\nso the config and board writes `creel.sandbox_hubs` permits fail inside the tent until the policy grants their paths.\n\n## Idea\n\nloomyard's `_tenter/grants.yaml` grants read and write on the whole `lyt` hub directory, `_bolt/_tenter/` included,\nsince a changed `lyt` policy still waits for the operator's `lym tenter approve`.\nIt grants read and write on the Bolt checkouts of `cs` and `sbone`,\nand read on the per-user machine record of hubs that `internal/sandboxhub` reads to judge the permit.\nThe git common dirs of every granted repository keep their `config` and `hooks` read-only, as the agent's own worktree does:\nthe sandbox's dobby runs git there unconfined, so a planted hook would run on the host.\nThe operator approves the changed policy with `lym tenter approve`.\n",
@@ -150,8 +148,7 @@
       "issues": [],
       "recipe": "arras",
       "depends_on": [
-        "peer-own-user-runner",
-        "tent-gate-refused-account-grant"
+        "peer-own-user-runner"
       ],
       "isolated": false,
       "brief": "",
@@ -246,30 +243,6 @@
       "profile": "solid"
     },
     {
-      "id": 2886,
-      "handle": "T3",
-      "slug": "tent-gate-refused-account-grant",
-      "title": "Tented agent gate call and rm guard refused under the tent policy",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "gate",
-        "shuttle"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## Seen\n\nBoth findings come from the lyt sandbox trial `area-trial-lyt` (report `docs/research/area-trial-lyt.md`).\n\n- A tented agent ran `lym gate test --gate darn-write ./services/api` once, and the gate refused before any test started.\n  The refusal said the start is nested in another tenter start,\n  and that the `account` grant covers a token file of the trusted route `anthropic`, `.credentials.json`, with write,\n  so lym runs no code of the worktree under it.\n  No local gate tier has yet been seen running tests under the tent policy.\n- `rm` of two files in `glyph-demo-greet`'s tented session failed with `/bin/sh: bad interpreter: Permission denied` from the rm guard wrapper,\n  and `git revert --no-commit` was refused in the same session.\n  The source is that run's friction note, `_lym/loom/friction/Darn-Write-2.md` in its weft worktree.\n\n## Idea\n\n- A gate tier a tented agent starts runs the worktree's code under a policy without the agent's `account` write grant,\n  so tenter's guard against worktree code beside a writable token file holds and the tier still runs.\n  The run finds whether the fix lies in how lym nests the gate's tenter start or in the grants the agent fixture gives.\n- Inside the tent, the rm guard wrapper runs: the agent policy grants execute on the interpreter its shebang names,\n  or the wrapper needs none.\n  The run also finds why `git revert --no-commit` was refused, and grants it when nothing but the tent's policy stops it.\n",
-      "status": "done",
-      "created": "2026-12-15T17:23:24Z",
-      "revised": "2026-12-16T08:39:44Z",
-      "released": "2026-12-15T15:35:59Z",
-      "profile": "solid",
-      "project": "closed-area"
-    },
-    {
       "id": 2887,
       "handle": "R1",
       "slug": "area-trial-lyt-steps-4-7",
@@ -281,9 +254,7 @@
         "gate"
       ],
       "issues": [],
-      "depends_on": [
-        "tent-gate-refused-account-grant"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\nThe lyt sandbox trial `area-trial-lyt` stopped at its red step 3, by its plan's stop rule.\nIts steps 4 to 7 are recorded as not run in `docs/research/area-trial-lyt.md`.\n\n## Idea\n\nOnce a tented agent's local gate tier runs, run steps 4 to 7 of that trial's plan as a second trial on the lyt sandbox hub,\nunder the same caps and rules as the first, and record each step's result in a report of its own.\n",
