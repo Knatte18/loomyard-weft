@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-12-16T15:33:52Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/tented-orch-restart-refused/_lym/landing/summary.md",
+      "at": "2026-12-16T15:46:32Z",
+      "started_at": "2026-12-16T15:34:00Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-16T15:41:11.984525677Z",
+          "end": "2026-12-16T15:41:12.093079601Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-16T15:41:12.379496392Z",
+          "end": "2026-12-16T15:45:31.120028873Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-16T15:45:31.202589878Z",
+          "end": "2026-12-16T15:46:30.713888692Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-16T15:46:30.877998731Z",
+          "end": "2026-12-16T15:46:31.241056491Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-16T15:46:31.373744744Z",
+          "end": "2026-12-16T15:46:31.375210394Z"
+        }
+      ]
     }
   ],
   "product": {
