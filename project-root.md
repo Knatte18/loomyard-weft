@@ -14,7 +14,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Fake farm end reads have no deadline; a hung row costs the 20 minute test timeout** | [`fake-farm-end-read-deadline`](design-fake-farm-end-read-deadline.md) | darn · light | Drift-Expect | neve |  | 22h<br>22h | farm, testkit, gate |
+| T1 | **Fake farm end reads have no deadline; a hung row costs the 20 minute test timeout** | [`fake-farm-end-read-deadline`](design-fake-farm-end-read-deadline.md) | darn · light | Darn-Write | neve |  | 22h<br>22h | farm, testkit, gate |
 | T4 | **Make the code rubric hold comments to scribe** | [`code-rubric-comments-scribe`](design-code-rubric-comments-scribe.md) | darn · light | landing · Finalize | neve | `A [1]` | 3h<br>2h | stencil, burler |
 | T5 | **Cut creelcli tests to few broad flows within budget**<br>• Restructure internal/creelcli tests into fewer, broader tests, the tented smoke rigs as one flow on one hub, within the 60 s budget | [`creelcli-tests-broad`](design-creelcli-tests-broad.md) | darn · solid | Code-Burler-Fix | neve | `A [1]` | 2h<br>2h | creel |
 | T11 | **Keep a config write off the records push lock** | [`config-write-push-lock-wait`](design-config-write-push-lock-wait.md) | darn · light | landing · Finalize | neve | `A [1]` | 4h<br>4h | config |
