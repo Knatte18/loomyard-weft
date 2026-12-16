@@ -1,7 +1,22 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T16:45:10Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T16:45:41Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## creelcli-tests-broad
+
+- 12-16 16:45 landing by ly:DOBBY: creelcli-tests-broad: landed as 8660db4794f3
+- 12-16 14:29 settle by ly:orch: resume
+- 12-16 14:29 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-16 14:29 settle by ly:orch: goto Darn-Write, because landing budget finding twice: creelcli 102.7s and 67.3s re-run, over its 60s budget; TestSmokeTentedCallerReachesTheHostOnlyThroughTheBroker alone takes 61.6s. The task's acceptance is the package within 60s with no exemption: find where that one flow waits (keep-warm caps, daemon and tenter approval start-up, polls) and cut those waits through test seams, keeping every path it covers
+- 12-16 14:29 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-16 14:29 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-16 14:23 settle by lym: driver landing-rerun at blocked of Finalize: a landing halt of a transient kind, the first of its row's visit, that the settlement table gives lym: re-run the landing once
+- 12-16 14:23 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-16 13:57 run-start by ly:DOBBY: started the run's first pass
+- 12-16 13:48 board-write by ly:orch: changed T5 creelcli-tests-broad: released
+- 12-16 13:48 board-write by ly:orch: changed T5 creelcli-tests-broad: released, status draft → none
+- 12-16 13:48 board-write by ly:orch: created T5 creelcli-tests-broad (task)
 
 ## T4 farm-setup-script-stale-copy
 
@@ -104,20 +119,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 12:00 board-write by ly:orch: changed T2 tented-orch-restart-refused: depends_on
 - 12-16 11:59 board-write by ly:triage: changed T2 tented-orch-restart-refused: handle B1 → T2, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage of note B1: a group of one note, a bug that darn can build, becomes a draft darn task with profile light
 - 12-16 11:59 board-write by ly:orch: created B1 tented-orch-restart-refused (note)
-
-## creelcli-tests-broad
-
-- 12-16 14:29 settle by ly:orch: resume
-- 12-16 14:29 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-16 14:29 settle by ly:orch: goto Darn-Write, because landing budget finding twice: creelcli 102.7s and 67.3s re-run, over its 60s budget; TestSmokeTentedCallerReachesTheHostOnlyThroughTheBroker alone takes 61.6s. The task's acceptance is the package within 60s with no exemption: find where that one flow waits (keep-warm caps, daemon and tenter approval start-up, polls) and cut those waits through test seams, keeping every path it covers
-- 12-16 14:29 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-16 14:29 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-16 14:23 settle by lym: driver landing-rerun at blocked of Finalize: a landing halt of a transient kind, the first of its row's visit, that the settlement table gives lym: re-run the landing once
-- 12-16 14:23 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-16 13:57 run-start by ly:DOBBY: started the run's first pass
-- 12-16 13:48 board-write by ly:orch: changed T5 creelcli-tests-broad: released
-- 12-16 13:48 board-write by ly:orch: changed T5 creelcli-tests-broad: released, status draft → none
-- 12-16 13:48 board-write by ly:orch: created T5 creelcli-tests-broad (task)
 
 ## T6 self-driven-beam-orch-down
 
