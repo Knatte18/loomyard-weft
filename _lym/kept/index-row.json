@@ -1,0 +1,17 @@
+{
+  "slug": "peer-link-core",
+  "handle": "T6",
+  "title": "Peers approved on both sides: the peer record, offer tokens, hub peer lists and the server's per-peer policy",
+  "recipe": "arras",
+  "parent_branch": "main",
+  "landing_commit": "b461454afad35f3b614a3d6ee1f46e57766c201a",
+  "landing_time": "2026-12-16T08:37:10Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
