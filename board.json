@@ -58,7 +58,9 @@
       "created": "2026-12-13T14:57:47Z",
       "revised": "2026-12-16T18:38:09Z",
       "released": "2026-12-16T18:38:12Z",
-      "project": "closed-area"
+      "project": "closed-area",
+      "discussed": true,
+      "record_body_sha256": "5ceb04d73dac7ec0cd35fd27ab970ca461c63a5520194ffc6ea64943a7082ee0"
     },
     {
       "id": 2866,

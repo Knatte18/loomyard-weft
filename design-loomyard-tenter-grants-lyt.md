@@ -2,6 +2,8 @@
 
 `loomyard-tenter-grants-lyt` · Task · enhancement, shuttle · running · Discussion-Bouncer
 
+Decision record: [Sketch](decision-loomyard-tenter-grants-lyt.md)
+
 ## Seen
 
 A hub names the hubs of the machine it owns as sandboxes in its `creel.sandbox_hubs`,
