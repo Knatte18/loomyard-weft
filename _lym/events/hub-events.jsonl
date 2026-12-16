@@ -8120,3 +8120,4 @@
 {"time":"2026-12-16T13:48:29.331958435Z","id":"879786c42f386d45","machine":"neve","actor":"ly:orch","handle":"T5","slug":"creelcli-tests-broad","kind":"board-write","what":"created T5 creelcli-tests-broad (task)","why":""}
 {"time":"2026-12-16T13:48:38.966407296Z","id":"d61da174d07943ba","machine":"neve","actor":"ly:orch","handle":"T5","slug":"creelcli-tests-broad","kind":"board-write","what":"changed T5 creelcli-tests-broad: released, status draft → none","why":""}
 {"time":"2026-12-16T13:48:42.252901225Z","id":"2c65a60e276e1767","machine":"neve","actor":"ly:orch","handle":"T5","slug":"creelcli-tests-broad","kind":"board-write","what":"changed T5 creelcli-tests-broad: released","why":""}
+{"time":"2026-12-16T13:49:18.207541443Z","id":"a551a297bffe1c23","machine":"neve","actor":"ly:AUTONOMY","kind":"settle","what":"dropped ly:orch's reply #8649","why":"its forward has no entry in the relay record","class":"lym-settle"}

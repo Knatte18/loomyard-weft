@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T13:48:42Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T13:49:18Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T5 creelcli-tests-broad
@@ -442,10 +442,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 14:09 settle by ly:AUTONOMY: started an answerer for question #8368 from ly:area-trial-lyt:darn, because the answerer-start row gives lym the start at the run's level
 - 12-15 13:53 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-15 13:49 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8358 to ly:area-trial-lyt:darn, because the orch answered the forward of the question
-- 12-15 13:49 settle by ly:AUTONOMY: handed question #8358 on to ly:orch, because the answerer escalated: The question asks whether lyt:orch received creel mail #199 and is answering. That is another run's live state and the creel delivery log, which is a view across runs, not something the entry or the decision record of area-trial-lyt states. Answering it would need a check of lyt:orch's session and an action to restart or nudge it, which only the orch can take.
-- 12-15 13:49 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-15 13:49 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-15 13:49 settle by ly:AUTONOMY: batched the held-turn notice #8359 of ly:area-trial-lyt:darn, because an answerer works on its question #8358
 
 ## intake-outsider-before-board
 
@@ -586,6 +582,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-16 13:49 settle by ly:AUTONOMY: dropped ly:orch's reply #8649, because its forward has no entry in the relay record
 - 12-16 13:47 settle by ly:triage: the triage agent settled its line: tasks made: `code-rubric-comments-scribe` (`code-rubric-comments-scribe`); notes skipped: none; notes waiting: none; notes gone: none, because B1 is a single bug note that a darn run can build, so it became a draft darn task with profile light; the rubric sentences it quotes are still in the stencil.
 - 12-16 13:47 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 - 12-16 13:10 board-write by operator: changed T6 review-branch-ow-followup-9b92b1: depends_on; changed T2 tented-orch-restart-refused: depends_on; removed T4 tenter-check-timeout; removed T5 account-ledger-lock-order
