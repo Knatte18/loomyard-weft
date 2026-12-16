@@ -44,3 +44,7 @@ The rows, the triage role's text and the dobby's triage line change together.
 <!-- lym:ruling arbiter-r1-d6f32b -->
 - Ruled by arbiter on 2026-12-16, on finding F4, at round 1 at Code-Bouncer of run triage-full-releases: In scope, and the finding's "leave the code in place" does not stand: delete from triageAgentReleaseWrite in internal/dobbyengine/triageagent.go the sentence that keeps a task in a project other than a done project, a beam or the bundled-fixes project a draft, so the agent releases such a task like any other; keep the feature and operator-hold exceptions, and leave the orch's own project rule in role-triage.md and autonomy-kind-triage.md as it stands.
 <!-- /lym:ruling arbiter-r1-d6f32b -->
+
+<!-- lym:ruling parent-d93137 -->
+- Ruled by parent on 2026-12-16, on finding F4: Drop the project exception: the triage agent releases a task in any project whose chain resolves beam.autonomy to full; at another level it stays a draft. The operator wants no drafts at full.
+<!-- /lym:ruling parent-d93137 -->
