@@ -73,7 +73,7 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | `draft` **Take up a run the hub restart cut** | [`restart-cut-run-not-resumed`](design-restart-cut-run-not-resumed.md) | darn · light |  |  |  | 53m<br>52m | dobby, batten |
+| T3 | `draft` **Take up a run the hub restart cut** | [`restart-cut-run-not-resumed`](design-restart-cut-run-not-resumed.md) | darn · light | T6 |  |  | 53m<br>0m | dobby, batten |
 | T7 | `draft` **Judge a creel sender tented by its process, not its hub** | [`creel-sender-tented-by-process`](design-creel-sender-tented-by-process.md) | darn · light |  |  |  | 53m<br>52m | creel |
 | T12 | `draft` **A tented gate call on a tier subdir ran no test** | [`tented-gate-subdir-no-test`](design-tented-gate-subdir-no-test.md) | darn · light |  |  |  | 53m<br>51m | gate |
 | T13 | `draft` **Stop the bashrc warning in a tent** | [`tent-bashrc-denied`](design-tent-bashrc-denied.md) | darn · light | T2 |  |  | 53m<br>0m | shuttle |
@@ -111,7 +111,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T11 | `draft` **Keep a config write off the records push lock** | [`config-write-push-lock-wait`](design-config-write-push-lock-wait.md) | darn · light |  |  |  | 53m<br>51m | config |
+| T11 | `draft` **Keep a config write off the records push lock** | [`config-write-push-lock-wait`](design-config-write-push-lock-wait.md) | darn · light |  |  |  | 53m<br>52m | config |
 
 ### Bugs (1)
 
