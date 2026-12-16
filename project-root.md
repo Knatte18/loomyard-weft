@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-16 14:01 UTC; every age below is as of then.
+Rendered 2026-12-16 14:02 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -30,7 +30,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T1 | **Fake farm end reads have no deadline; a hung row costs the 20 minute test timeout** | [`fake-farm-end-read-deadline`](design-fake-farm-end-read-deadline.md) | darn · light | T8 |  |  | 20h<br>20h | farm, testkit, gate |
-| T14 | **Make fabric cleanup --remote list origin-only weft branches and count squash-merged branches as landed** | [`cleanup-remote-weft-only`](design-cleanup-remote-weft-only.md) | darn · solid | T6 |  |  | 58m<br>56m | fabric |
+| T14 | **Make fabric cleanup --remote list origin-only weft branches and count squash-merged branches as landed** | [`cleanup-remote-weft-only`](design-cleanup-remote-weft-only.md) | darn · solid | T6 |  |  | 58m<br>57m | fabric |
 
 ## Layer B (2)
 
