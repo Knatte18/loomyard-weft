@@ -1,6 +1,6 @@
 # Make full autonomy a module that works through lym verbs
 
-`autonomy-full-module` · Note · feature, dobby, orch, arbiter, shed
+`autonomy-full-module` · Task · feature, dobby, orch, arbiter, shed · draft
 
 Depends on: [`triage-full-releases`](design-triage-full-releases.md), [`stall-watch-holes`](design-stall-watch-holes.md)
 
