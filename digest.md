@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T19:59:41Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T19:59:43Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## farm-own-boundary
+## T1 farm-own-boundary
 
+- 12-16 19:59 board-write by operator: changed T1 farm-own-boundary: status running · Raddle-File → done
 - 12-16 19:59 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8788 to ly:farm-own-boundary:raddle, because the orch answered the forward of the question
 - 12-16 19:58 settle by ly:AUTONOMY: handed question #8788 on to ly:orch, because the answerer escalated: The question asks for approval of the raddle proposal for farm-own-boundary, or for what to change in it. A raddle split's approval is the orch's alone. The proposal is at /home/knatte/Code/loomyard-LYMHUB/farm-own-boundary/_lym/raddle/proposal.yaml. The raddle also raises, under "For you", that peer-watch-relea-followup-e1f1b8 should depend on peer-service-pairing instead of the Sketch, and that its body's internal/farmserve paths need updating once lymnet-farm-layer lands. Both are board changes for the orch.
 - 12-16 19:58 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
