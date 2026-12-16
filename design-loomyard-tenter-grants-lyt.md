@@ -2,6 +2,8 @@
 
 `loomyard-tenter-grants-lyt` · Task · enhancement, shuttle · draft
 
+Depends on: [`tender-sandbox-hub-reach`](design-tender-sandbox-hub-reach.md)
+
 ## Seen
 
 A hub names the hubs of the machine it owns as sandboxes in its `creel.sandbox_hubs`,

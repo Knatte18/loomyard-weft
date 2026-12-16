@@ -50,13 +50,15 @@
       ],
       "issues": [],
       "recipe": "motif",
-      "depends_on": [],
+      "depends_on": [
+        "tender-sandbox-hub-reach"
+      ],
       "isolated": false,
       "brief": "A tented agent runs lym verbs on the hubs its creel.sandbox_hubs lists through the broker, with no file grant there",
       "body": "## Seen\n\nA hub names the hubs of the machine it owns as sandboxes in its `creel.sandbox_hubs`,\nand `internal/sandboxhub` lets that hub's run sessions write their hub-wide config and create tasks on their boards.\nloomyard owns `lyt`, `cs` and `sbone` this way, and other hubs of the operator's will own sandboxes too.\nOnce the owning hub turns `shuttle.tenting` on, its agents reach only what the tent grants,\nso they cannot drive runs on their sandboxes.\nGranting them the sandbox's files would open the tent:\nthe sandbox's orch, dobby, gate, IDE and direnv run outside any tent,\nand would run what an agent wrote there, such as a command-valued config key, a Claude hook, a build file or a launcher.\n\n## Idea\n\nA tented agent drives its hub's sandbox hubs as an operator would, through `lym` verbs alone, for every hub with sandboxes.\nIt gets no filesystem grant on a sandbox.\nThe broker runs each verb the agent names against a sandbox hub on the host,\nafter checking that the agent's hub lists the target in `creel.sandbox_hubs`, as `internal/sandboxhub` judges today.\nThe verbs cover what driving a sandbox needs, such as board writes, config writes, starting and resuming runs,\n`lym tender pause`, `resume` and `revive`, `lym drift defer`, and the reads of status and records.\nA config write that sets a key whose value lym runs as a command or a program path is refused,\nas is a write of the sandbox's `creel.yaml`, as `internal/sandboxhub` refuses today.\nCode in a sandbox changes only through tasks on its own board, run by the sandbox's own agents under its own tent.\nA sandbox's `_tenter/` policy changes only through the operator's `lym tenter approve`.\nThe verbs the broker admits, and the keys it refuses, are settled in Discussion.\n",
       "status": "draft",
       "created": "2026-12-13T14:57:47Z",
-      "revised": "2026-12-16T18:38:04Z",
+      "revised": "2026-12-16T18:38:09Z",
       "project": "closed-area"
     },
     {
