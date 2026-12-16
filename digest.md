@@ -558,6 +558,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-16 13:05 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-16 13:05 settle by ly:triage: the triage agent settled its line: tasks made: `cleanup-remote-weft-only` (`cleanup-remote-weft-only`, `cleanup-squash-merged-landed`), `format-after-gate-csharp-imports` (`format-after-gate-csharp-imports`); notes skipped: none; notes waiting: none; notes gone: none, because Bundled B3 and B4, both faults of `lym fabric cleanup` in `internal/fabricengine`, into one draft darn task with profile solid, and made E2 a draft darn task of its own with profile light and the added module label dotnet.
 - 12-16 13:05 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 - 12-16 13:03 settle by ly:triage: the triage agent settled its line: tasks made: `restart-cut-run-not-resumed` (`restart-cut-run-not-resumed`), `creel-sender-tented-by-process` (`creel-sender-tented-by-process`), `config-write-push-lock-wait` (`config-write-push-lock-wait`), `tented-gate-subdir-no-test` (`tented-gate-subdir-no-test`), `tent-bashrc-denied` (`tent-bashrc-denied`); notes skipped: none; notes waiting: none; notes gone: none, because Each note touches a different package (dobby, creel, config, gate, shuttle), so each became a draft darn task of its own, profile light, with no depends_on and nothing released.
