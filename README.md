@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-16 11:25 UTC; every age below is as of then.
+Rendered 2026-12-16 11:26 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -83,7 +83,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Review an existing branch as a sampler task in its own pair**<br>• A task names an origin branch; its sampler run reviews it in its own session | [`review-branch-own-session`](design-review-branch-own-session.md) | darn · solid | Code-Burler-Fix | neve | `A [1]` | 18h<br>2h | fabric, reed, shuttle |
+| T2 | **Review an existing branch as a sampler task in its own pair**<br>• A task names an origin branch; its sampler run reviews it in its own session | [`review-branch-own-session`](design-review-branch-own-session.md) | darn · solid | Code-Bouncer | neve | `A [1]` | 18h<br>2h | fabric, reed, shuttle |
 
 ### Ready (1)
 
