@@ -1,4 +1,4 @@
-<!-- lym-stencil: sha256=fcd434a6d0ec99a6a79185c13dfeeff98dc3913ab43ee93c6bdbdc568dcbb70d build=94f30a9503d227347c76a74aed31c3c1ae76a3ff time=2026-12-15T18:16:27Z -->
+<!-- lym-stencil: sha256=604cc45e91b4750c422d06fb724b9c11360de70ab4e171f4489da04258c736dd build=df8702a293e329ffd802e5abe88173ef44198cc7 time=2026-12-16T18:27:05Z -->
 
 # Loom plan-checks spec — the plan gate's validation checks
 
@@ -255,6 +255,7 @@ The overview is read at the task branch's merge base with its parent, or at `HEA
   Way forward: `pattern-headroom`'s, with the shortening on the growing card or before it.
 - `pattern-line-unprescribed` — tapestry runs only:
   an `adds` or `changes` entry no card fences a line for, whose overview bullet still equals the base's.
+  An entry `PATTERN.local.md` holds and `PATTERN.md` lacks is never flagged, since no commit carries its line.
   Way forward: prescribe the entry's whole overview line in a fenced block.
   Put the block on a pending card that edits `PATTERN.md`, or on a card inserted with `lym loom insert-card`.
 
