@@ -1,6 +1,6 @@
 # Give the farm its own module, and join a peer by starting it
 
-`farm-own-boundary` · Note · feature, farm
+`farm-own-boundary` · Task · feature, farm · draft
 
 ## Aim
 
