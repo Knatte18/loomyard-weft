@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T17:33:43Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T17:35:58Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## F1 farm-peer-start-and-go
+
+- 12-16 17:35 board-write by ly:orch: changed F1 farm-peer-start-and-go: body
+- 12-16 16:52 board-write by ly:orch: changed F1 farm-peer-start-and-go: body
+- 12-16 16:52 board-write by ly:orch: changed F1 farm-peer-start-and-go: depends_on
+- 12-16 16:47 board-write by ly:orch: created F1 farm-peer-start-and-go (note)
 
 ## ls-remote-hang-holds-refs-lock
 
@@ -78,12 +85,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 16:14 run-start by ly:DOBBY: started the run's first pass
 - 12-16 14:04 board-write by ly:orch: changed T17 weaver-spent-ladder-stop-reason: released, status draft → none
 - 12-16 14:03 board-write by ly:triage: changed T17 weaver-spent-ladder-stop-reason: handle B1 → T17, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: note B1 alone in the weaverengine group; a group of one becomes a draft darn task with profile light
-
-## F1 farm-peer-start-and-go
-
-- 12-16 16:52 board-write by ly:orch: changed F1 farm-peer-start-and-go: body
-- 12-16 16:52 board-write by ly:orch: changed F1 farm-peer-start-and-go: depends_on
-- 12-16 16:47 board-write by ly:orch: created F1 farm-peer-start-and-go (note)
 
 ## F3 farm-own-boundary
 
@@ -466,11 +467,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-15 17:46 landing by ly:DOBBY: intake-vet-binds-comments: landed as 16a933a1f863
 - 12-15 17:46 board-write by operator: removed T1 intake-vet-binds-comments
-
-## orch-refused-defer-silent
-
-- 12-15 17:34 landing by ly:DOBBY: orch-refused-defer-silent: landed as cad19876175c
-- 12-15 17:34 board-write by operator: removed T14 orch-refused-defer-silent
 
 ## Events with no entry
 
