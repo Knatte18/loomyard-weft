@@ -95,7 +95,7 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 | --- | --- | --- | --- | --- | --- | --- |
 | F1 |  | **Decide on the findings of the second lyt trial** | [`area-trial-lyt-6ae2d1-decisions`](design-area-trial-lyt-6ae2d1-decisions.md) |  | 1h<br>1h |  |
 
-## [P0 Root: entries under no project](project-root.md) (9)
+## [P0 Root: entries under no project](project-root.md) (10)
 
 Owner `neve`
 
@@ -127,8 +127,9 @@ Owner `neve`
 | B3 |  | **fabric cleanup --remote never lists a weft branch that exists on origin alone** | [`cleanup-remote-weft-only`](design-cleanup-remote-weft-only.md) |  | 0m<br>0m | fabric |
 | B4 |  | **fabric cleanup keeps a squash-merged task branch as not landed once the default branch has moved on** | [`cleanup-squash-merged-landed`](design-cleanup-squash-merged-landed.md) |  | 0m<br>0m | fabric |
 
-### Enhancements (1)
+### Enhancements (2)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | E1 | L | `parked` **Run any seat on Codex in place of Claude**<br>• **Parked**: Codex is disabled; not now (operator, 2026-12-11)<br>• general Codex support: close or record each gap where a seat refuses or falls short on Codex | [`codex-engine-parity`](design-codex-engine-parity.md) |  | 10d<br>1d | codex, shuttle |
+| E2 |  | **Format after the gate passes, and remove unused C# imports in the same place** | [`format-after-gate-csharp-imports`](design-format-after-gate-csharp-imports.md) |  | 0m<br>0m | gate |

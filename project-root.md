@@ -38,8 +38,9 @@ An entry waits only on the open entries it names under After, so the entries in 
 | B3 |  | **fabric cleanup --remote never lists a weft branch that exists on origin alone** | [`cleanup-remote-weft-only`](design-cleanup-remote-weft-only.md) |  | 0m<br>0m | fabric |
 | B4 |  | **fabric cleanup keeps a squash-merged task branch as not landed once the default branch has moved on** | [`cleanup-squash-merged-landed`](design-cleanup-squash-merged-landed.md) |  | 0m<br>0m | fabric |
 
-## Enhancements (1)
+## Enhancements (2)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | E1 | L | `parked` **Run any seat on Codex in place of Claude**<br>• **Parked**: Codex is disabled; not now (operator, 2026-12-11)<br>• general Codex support: close or record each gap where a seat refuses or falls short on Codex | [`codex-engine-parity`](design-codex-engine-parity.md) |  | 10d<br>1d | codex, shuttle |
+| E2 |  | **Format after the gate passes, and remove unused C# imports in the same place** | [`format-after-gate-csharp-imports`](design-format-after-gate-csharp-imports.md) |  | 0m<br>0m | gate |
