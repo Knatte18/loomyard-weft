@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T07:11:50Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T07:11:51Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T2 creel-inject-external-no-stamp
+## creel-inject-external-no-stamp
 
+- 12-16 07:11 run-start by ly:DOBBY: started the run's first pass
 - 12-16 07:11 board-write by ly:orch: changed T2 creel-inject-external-no-stamp: depends_on
 - 12-15 14:48 board-write by ly:orch: changed T2 creel-inject-external-no-stamp: released, status draft → none
 - 12-15 14:48 board-write by ly:orch: changed T2 creel-inject-external-no-stamp: depends_on

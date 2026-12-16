@@ -7850,3 +7850,4 @@
 {"time":"2026-12-16T07:11:48.412896108Z","id":"28141a8498a858fe","machine":"neve","actor":"ly:orch","handle":"T11","slug":"readme-drop-done-section","kind":"board-write","what":"changed T11 readme-drop-done-section: released, status draft → none","why":""}
 {"time":"2026-12-16T07:11:48.910919914Z","id":"97905cde57a030b9","machine":"neve","actor":"ly:DOBBY","slug":"readme-drop-done-section","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-16T07:11:50.788068892Z","id":"3566ff171297b8ea","machine":"neve","actor":"ly:orch","handle":"T2","slug":"creel-inject-external-no-stamp","kind":"board-write","what":"changed T2 creel-inject-external-no-stamp: depends_on","why":""}
+{"time":"2026-12-16T07:11:51.881844673Z","id":"a74a14cd7cf3573f","machine":"neve","actor":"ly:DOBBY","slug":"creel-inject-external-no-stamp","kind":"run-start","what":"started the run's first pass","why":""}
