@@ -1,6 +1,6 @@
 # Keep the host wait from stalling every run under the remote-refs lock
 
-`ls-remote-hang-holds-refs-lock` · Task · bug, fabric, batten, git · draft
+`ls-remote-hang-holds-refs-lock` · Task · bug, fabric, batten, git
 
 Depends on: [`review-branch-ow-followup-9b92b1`](design-review-branch-ow-followup-9b92b1.md), [`restart-cut-run-not-resumed`](design-restart-cut-run-not-resumed.md), [`cleanup-remote-weft-only`](design-cleanup-remote-weft-only.md)
 
