@@ -334,7 +334,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\n`lym reed attach --help` boots the hub's reed session and execs `tmux attach` instead of printing help\n(lyt sandbox trial `area-trial-lyt`, report `docs/research/area-trial-lyt.md`).\n\n## Idea\n\n`--help` on `lym reed attach` prints the verb's help and starts nothing, as on every other verb.\n",
-      "status": "running · Code-Burler-Fix",
+      "status": "running · Code-Bouncer",
       "created": "2026-12-15T17:27:31Z",
       "revised": "2026-12-15T17:28:14Z",
       "released": "2026-12-15T17:28:19Z",
