@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T08:15:11Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T08:15:12Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## tented-session-holder-unseen
+
+- 12-16 08:15 run-start by ly:DOBBY: started the run's first pass
+- 12-16 08:02 board-write by ly:orch: changed T2 tented-session-holder-unseen: released, status draft → none
+- 12-16 08:02 board-write by ly:orch: changed T2 tented-session-holder-unseen: depends_on
+- 12-16 08:02 board-write by ly:orch: changed T2 tented-session-holder-unseen: project none → closed-area
+- 12-16 08:01 board-write by ly:triage: changed T2 tented-session-holder-unseen: handle B1 → T2, kind note → task, labels, profile none → light, recipe none → darn, status none → draft, because triage: B1 tented-session-holder-unseen is a single bug note in internal/shuttleengine/claudeengine, so it becomes its own draft darn task
 
 ## reed-attach-help-boots
 
@@ -16,13 +24,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 08:03 board-write by ly:orch: changed R2 peer-machines-live-trial: body
 - 12-16 07:50 board-write by ly:orch: changed R2 peer-machines-live-trial: parked
 - 12-16 07:50 board-write by ly:orch: created R2 peer-machines-live-trial (note)
-
-## T2 tented-session-holder-unseen
-
-- 12-16 08:02 board-write by ly:orch: changed T2 tented-session-holder-unseen: released, status draft → none
-- 12-16 08:02 board-write by ly:orch: changed T2 tented-session-holder-unseen: depends_on
-- 12-16 08:02 board-write by ly:orch: changed T2 tented-session-holder-unseen: project none → closed-area
-- 12-16 08:01 board-write by ly:triage: changed T2 tented-session-holder-unseen: handle B1 → T2, kind note → task, labels, profile none → light, recipe none → darn, status none → draft, because triage: B1 tented-session-holder-unseen is a single bug note in internal/shuttleengine/claudeengine, so it becomes its own draft darn task
 
 ## creel-inject-external-no-stamp
 
