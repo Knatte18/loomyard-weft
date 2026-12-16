@@ -1,7 +1,18 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T18:25:29Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T18:28:06Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T2 pattern-local-heddle
+
+- 12-16 18:28 board-write by operator: removed T2 pattern-local-heddle
+- 12-16 17:44 run-start by ly:DOBBY: started the run's first pass
+- 12-16 17:44 board-write by ly:orch: changed T2 pattern-local-heddle: released, status draft → none
+- 12-16 17:44 board-write by ly:orch: changed T2 pattern-local-heddle: profile none → solid, recipe none → darn
+- 12-16 17:44 board-write by ly:orch: changed T2 pattern-local-heddle: handle F2 → T2, kind note → task, status none → draft
+- 12-16 14:27 board-write by ly:orch: changed F2 pattern-local-heddle: body
+- 12-16 14:25 board-write by ly:orch: changed F2 pattern-local-heddle: depends_on
+- 12-16 14:25 board-write by ly:orch: created F2 pattern-local-heddle (note)
 
 ## E2 gitshim-faster-commit
 
@@ -68,16 +79,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 13:53 board-write by ly:triage: changed T16 ls-remote-hang-holds-refs-lock: handle B2 → T16, kind note → task, labels, profile none → light, recipe none → darn, status none → draft, because triage of B2: a group of one note becomes its own draft darn task
 - 12-16 13:01 board-write by ly:orch: changed B2 ls-remote-hang-holds-refs-lock: body, title
 - 12-16 12:53 board-write by ly:orch: created B2 ls-remote-hang-holds-refs-lock (note)
-
-## pattern-local-heddle
-
-- 12-16 17:44 run-start by ly:DOBBY: started the run's first pass
-- 12-16 17:44 board-write by ly:orch: changed T2 pattern-local-heddle: released, status draft → none
-- 12-16 17:44 board-write by ly:orch: changed T2 pattern-local-heddle: profile none → solid, recipe none → darn
-- 12-16 17:44 board-write by ly:orch: changed T2 pattern-local-heddle: handle F2 → T2, kind note → task, status none → draft
-- 12-16 14:27 board-write by ly:orch: changed F2 pattern-local-heddle: body
-- 12-16 14:25 board-write by ly:orch: changed F2 pattern-local-heddle: depends_on
-- 12-16 14:25 board-write by ly:orch: created F2 pattern-local-heddle (note)
 
 ## T1 farm-own-boundary
 
@@ -455,11 +456,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-16 07:15 board-write by ly:orch: changed E4 loomyard-tenter-grants-lyt: project none → closed-area
 
-## lint-pattern-hea-followup-cc85c2
-
-- 12-15 18:26 landing by ly:DOBBY: lint-pattern-hea-followup-cc85c2: landed as 8f763a4cd0de
-- 12-15 18:26 board-write by operator: removed T12 lint-pattern-hea-followup-cc85c2
-
 ## Events with no entry
 
 - 12-16 18:18 settle by ly:triage: the triage agent settled its line: tasks made: `tender-sandbox-hub-reach` (`tender-sandbox-hub-reach`); notes skipped: none; notes waiting: `gitshim-faster-commit`, `tenting-shim-only`; notes gone: none, because Made E5 a draft darn task of its own (now T4, profile light, project closed-area); E2 and E3 wait because each carries depends_on area-trial-sandboxes-round-3. The upsert warned that T4's body names steps refused to a run, but the body only describes the existing permit and asks for no such step.
@@ -536,5 +532,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 07:59 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-16 07:57 board-write by operator: changed T5 darn-live-session-read-dead: depends_on; removed T2 creel-inject-external-no-stamp
 - 12-16 07:06 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
-- 12-15 18:27 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 
