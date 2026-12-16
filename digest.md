@@ -1,15 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T08:52:34Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T08:53:06Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## B1 tent-account-dir-shared
-
-- 12-16 08:52 board-write by ly:orch: removed B1 tent-account-dir-shared
-- 12-16 08:51 board-write by ly:orch: created B1 tent-account-dir-shared (note)
 
 ## tent-gate-refused-account-grant
 
+- 12-16 08:53 settle by ly:AUTONOMY: batched the held-turn notice #8533 of ly:tent-gate-refused-account-grant:darn, because its last question was answered at 2026-12-16T08:51:28Z and it has posted nothing since
 - 12-16 08:51 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8520 to ly:tent-gate-refused-account-grant:darn, because the orch answered the forward of the question
 - 12-16 08:50 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-16 08:50 settle by ly:AUTONOMY: handed question #8520 on to ly:orch, because the answerer escalated: The run's records do not choose between A and B, and the run has no plan. The decision record's "## Scope" and "## Decisions" sections are empty. These cases of the answerer's brief hold: - Design choice left open: the entry's "## Idea" says "the agent policy grants execute on the interpreter its shebang names, or the wrapper needs none." By darn's own unreproduced reading, the refused file is the wrapper under the account directory, not the interpreter. Neither the entry nor the record says what to do then, or whether a new exec grant on an account subdirectory is acceptable. - View across runs: A needs a change and a release in the tenter repository, which darn may not edit, then an operator approval of each hub's _tenter/grants.yaml. - Scope change: B cuts the rm finding, which the entry's "## Seen" and "## Idea" name as part of this task, and records a loom decision and a board note.
@@ -23,6 +19,11 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 17:28 board-write by ly:orch: changed T3 tent-gate-refused-account-grant: depends_on
 - 12-15 17:27 board-write by ly:triage: changed T3 tent-gate-refused-account-grant: body, handle B2 → T3, kind note → task, profile none → solid, recipe none → darn, status none → draft, title; merged B1 tent-rm-guard-bad-interpreter into tent-gate-refused-account-grant, because Triage bundle of B2 and B1: both tent-policy failures in a tented agent session, same package group (bundle rule).
 - 12-15 17:23 board-write by ly:orch: created B2 tent-gate-refused-account-grant (note)
+
+## B1 tent-account-dir-shared
+
+- 12-16 08:52 board-write by ly:orch: removed B1 tent-account-dir-shared
+- 12-16 08:51 board-write by ly:orch: created B1 tent-account-dir-shared (note)
 
 ## tenting-na-without-landlock
 
