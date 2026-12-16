@@ -1,7 +1,23 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T08:38:31Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T08:38:44Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## peer-link-core
+
+- 12-16 08:38 landing by ly:DOBBY: peer-link-core: landed as b461454afad3
+- 12-16 07:09 board-write by operator: replaced the decision record of T6 peer-link-core
+- 12-16 07:09 settle by ly:orch: decision add: Require tenter v0.9.0 in place of commit 2377db0, because The tag the earlier decision waited on was pushed before the fixer pinned anything, so the run takes the release directly.
+- 12-16 07:06 settle by ly:orch: resume
+- 12-16 07:03 board-write by operator: replaced the decision record of T6 peer-link-core
+- 12-16 07:03 settle by ly:orch: decision add: Take main's tenter pin and require tenter at the commit that grants the peer record, because The operator approved the lym-state-peers read grant (option 1). Tenter added it on its main, but its v0.9.0 tag is not pushed yet, and the run should not wait on it. TestAgentPolicy_MatchesTenterLymAgentTestData failed because the branch predates main's v0.8.0 pin and lacked tenter data holding the new grant.
+- 12-15 18:15 knock-off by ly:DOBBY: knock-off peer-link-core Weave/20261215T175323.058871755Z-2: blocked at Weave with settle: orch for 20 minutes; nothing settled it since its chase fell due at 2026-12-15T18:05:16Z; way forward: reply here with how to settle it
+- 12-15 18:05 settle by ly:AUTONOMY: mailed ly:orch the chase item with its orch instruction, because the orch verdict of the item's row
+- 12-15 17:54 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-15 17:54 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-15 17:54 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-15 17:54 settle by arbiter: driver spawn at blocked of Weave: arbiter spawned, to attempt-1
+- 12-15 15:36 run-start by ly:DOBBY: started the run's first pass
 
 ## peer-own-user-runner
 
@@ -82,21 +98,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 17:28 board-write by ly:orch: changed T3 tent-gate-refused-account-grant: depends_on
 - 12-15 17:27 board-write by ly:triage: changed T3 tent-gate-refused-account-grant: body, handle B2 → T3, kind note → task, profile none → solid, recipe none → darn, status none → draft, title; merged B1 tent-rm-guard-bad-interpreter into tent-gate-refused-account-grant, because Triage bundle of B2 and B1: both tent-policy failures in a tented agent session, same package group (bundle rule).
 - 12-15 17:23 board-write by ly:orch: created B2 tent-gate-refused-account-grant (note)
-
-## T6 peer-link-core
-
-- 12-16 07:09 board-write by operator: replaced the decision record of T6 peer-link-core
-- 12-16 07:09 settle by ly:orch: decision add: Require tenter v0.9.0 in place of commit 2377db0, because The tag the earlier decision waited on was pushed before the fixer pinned anything, so the run takes the release directly.
-- 12-16 07:06 settle by ly:orch: resume
-- 12-16 07:03 board-write by operator: replaced the decision record of T6 peer-link-core
-- 12-16 07:03 settle by ly:orch: decision add: Take main's tenter pin and require tenter at the commit that grants the peer record, because The operator approved the lym-state-peers read grant (option 1). Tenter added it on its main, but its v0.9.0 tag is not pushed yet, and the run should not wait on it. TestAgentPolicy_MatchesTenterLymAgentTestData failed because the branch predates main's v0.8.0 pin and lacked tenter data holding the new grant.
-- 12-15 18:15 knock-off by ly:DOBBY: knock-off peer-link-core Weave/20261215T175323.058871755Z-2: blocked at Weave with settle: orch for 20 minutes; nothing settled it since its chase fell due at 2026-12-15T18:05:16Z; way forward: reply here with how to settle it
-- 12-15 18:05 settle by ly:AUTONOMY: mailed ly:orch the chase item with its orch instruction, because the orch verdict of the item's row
-- 12-15 17:54 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-15 17:54 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-15 17:54 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-15 17:54 settle by arbiter: driver spawn at blocked of Weave: arbiter spawned, to attempt-1
-- 12-15 15:36 run-start by ly:DOBBY: started the run's first pass
 
 ## lint-pattern-hea-followup-cc85c2
 
