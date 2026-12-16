@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T09:33:16Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T09:33:59Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## U1 lyt-tenter-approve
+
+- 12-16 09:33 board-write by ly:orch: created U1 lyt-tenter-approve (note)
 
 ## tent-gate-refused-account-grant
 
@@ -513,7 +517,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 10:03 landing by ly:DOBBY: board-render-commits-at-write: landed as efd4fe71fadb
 - 12-15 09:34 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-15 09:34 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-15 09:33 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling F1: keep the pusher's commitDirty. Board writes now commit their own renders under the write lock and the Bolt pull commits leftovers, which meets the entry's goal; heddle, stencil seed and hub reconcile write Bolt files outside the board write section and start the pusher to commit them, so dropping commitDirty would leave exactly the uncommitted files the operator's line forbids. F2-F4 fixed in round 1; no BLOCKING finding, live gate not red.
 
 ## raddle-arras-only-when-needed
 
@@ -522,10 +525,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## tent-login-refresh-kills-start
 
 - 12-15 09:48 landing by ly:DOBBY: tent-login-refresh-kills-start: landed as 2fc0433bbe9d
-- 12-15 09:33 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-15 09:33 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-15 09:33 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-15 09:33 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling F4: tenter's own end line is the pane line; it and the halt reason name the same cause, the login file replaced from outside, so the decision's 'say the same' is met and no lym pane line is built. No fixer work; F1 closed, no open BLOCKING, live gate not red; F3's premise is false since reed relaunches into a fresh pane (internal/reedengine/spawn.go:98-105).
 
 ## hub-view-panel-fixes
 
