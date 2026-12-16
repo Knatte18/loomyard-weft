@@ -1,6 +1,6 @@
 # lym sandbox: the closed verb table, its admission and the host runner
 
-`sandbox-verb-host` · Task · feature, creel, shuttle, config, loom · running · Drift-Verify
+`sandbox-verb-host` · Task · feature, creel, shuttle, config, loom · running · Code-Bouncer
 
 Decision record: [Sketch](decision-sandbox-verb-host.md)
 
