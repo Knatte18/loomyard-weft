@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-16 16:23 UTC; every age below is as of then.
+Rendered 2026-12-16 16:30 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -43,21 +43,20 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| R2 |  | `parked` **Live trial of peer machines: Neve sends a gate run to Septim under WSL2**<br>• **Parked**: runs only when the operator is home with Neve and Septim and says go (operator, 2026-12-16)<br>• Prove the OS pieces the fakes stand in for, on two real machines at home | [`peer-machines-live-trial`](design-peer-machines-live-trial.md) | T10 |  | 8h<br>37m | farm, gate |
+| R2 |  | `parked` **Live trial of peer machines: Neve sends a gate run to Septim under WSL2**<br>• **Parked**: runs only when the operator is home with Neve and Septim and says go (operator, 2026-12-16)<br>• Prove the OS pieces the fakes stand in for, on two real machines at home | [`peer-machines-live-trial`](design-peer-machines-live-trial.md) | T10 |  | 8h<br>44m | farm, gate |
 
-## [P7 Bring tenter into lym: the agents lym spawns run confined by tenter](project-closed-area.md) (5)
+## [P7 Bring tenter into lym: the agents lym spawns run confined by tenter](project-closed-area.md) (4)
 
 [`closed-area`](design-closed-area.md) · Age 2w · Owner `neve`
 
 tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; next the sessions config dir in Bolt, restarts on a switch change, the network policy and the lyt trial.
 
-### Running (3)
+### Running (2)
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T2 | **Restart a tenting hub's orch** | [`tented-orch-restart-refused`](design-tented-orch-restart-refused.md) | darn · light | Code-Burler-Fix | neve | `A [1]` | 4h<br>4h | orch, shuttle |
 | T3 | **Take up a run the hub restart cut** | [`restart-cut-run-not-resumed`](design-restart-cut-run-not-resumed.md) | darn · light | Code-Burler-Fix | neve | `A [1]` | 4h<br>3h | dobby, batten |
-| T12 | **A tented gate call on a tier subdir ran no test** | [`tented-gate-subdir-no-test`](design-tented-gate-subdir-no-test.md) | darn · light | landing · Finalize | neve | `B [2]` | 4h<br>4h | gate |
 
 ### Layer A (1)
 
@@ -88,8 +87,8 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T6 | **Say when adopt leaves a self-driven beam without its orch**<br>• Making a self-driven beam from an orch session takes create, adopt and beam start, and no verb says the orch stays down | [`self-driven-beam-orch-down`](design-self-driven-beam-orch-down.md) | darn · light | T2 |  |  | 1h<br>1h | orch |
-| T15 | **Format after the gate passes, and remove unused C# imports in the same place** | [`format-after-gate-csharp-imports`](design-format-after-gate-csharp-imports.md) | darn · light | T9<br>T1<br>T12 |  |  | 3h<br>3h | gate, dotnet |
+| T6 | **Say when adopt leaves a self-driven beam without its orch**<br>• Making a self-driven beam from an orch session takes create, adopt and beam start, and no verb says the orch stays down | [`self-driven-beam-orch-down`](design-self-driven-beam-orch-down.md) | darn · light | T2 |  |  | 2h<br>2h | orch |
+| T15 | **Format after the gate passes, and remove unused C# imports in the same place** | [`format-after-gate-csharp-imports`](design-format-after-gate-csharp-imports.md) | darn · light | T9<br>T1 |  |  | 3h<br>3h | gate, dotnet |
 | T16 | **Keep the host wait from stalling every run under the remote-refs lock** | [`ls-remote-hang-holds-refs-lock`](design-ls-remote-hang-holds-refs-lock.md) | darn · solid | T3<br>T14 |  |  | 3h<br>2h | fabric, batten, git |
 
 ### Enhancements (1)
@@ -102,4 +101,4 @@ Owner `neve`
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| F2 |  | **PATTERN.local.md rendered by heddle beside PATTERN.md**<br>• Read PATTERN.md and a heddle-rendered, git-excluded PATTERN.local.md at the anchor, so a repository chooses committed or local rules | [`pattern-local-heddle`](design-pattern-local-heddle.md) |  | 1h<br>1h | pattern, heddle |
+| F2 |  | **PATTERN.local.md rendered by heddle beside PATTERN.md**<br>• Read PATTERN.md and a heddle-rendered, git-excluded PATTERN.local.md at the anchor, so a repository chooses committed or local rules | [`pattern-local-heddle`](design-pattern-local-heddle.md) |  | 2h<br>2h | pattern, heddle |
