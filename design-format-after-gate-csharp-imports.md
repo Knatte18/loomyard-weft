@@ -2,6 +2,8 @@
 
 `format-after-gate-csharp-imports` · Task · enhancement, gate, dotnet · draft
 
+Depends on: [`peer-ssh-entry-link`](design-peer-ssh-entry-link.md), [`peer-placement-keep-off`](design-peer-placement-keep-off.md), [`fake-farm-end-read-deadline`](design-fake-farm-end-read-deadline.md), [`tented-gate-subdir-no-test`](design-tented-gate-subdir-no-test.md)
+
 Imported from [issue #474](https://github.com/Knatte18/loomyard/issues/474).
 
 ## What was seen
