@@ -1,3 +1,8 @@
+# loomyard's tenter policy: lym's shipped agent policy, internal/tenting/agentpolicy/grants.yaml,
+# with grants on loomyard's sandbox hubs, lyt, cs and sbone, which creel.sandbox_hubs lets its agents write.
+# Those grants sit after the pts grant and after the creel read_only entry, each marked "Sandbox hubs".
+# When lym's shipped policy changes, take the change in and keep those blocks.
+#
 # lym's tenter policy for a task session of a hub: Claude Code working in one task worktree of a hub,
 # beside the task's records worktree, the hub's own Bolt worktree and the hub's run directories.
 # The operator copies it into _tenter/ in the hub's Bolt checkout and approves it with `lym tenter approve`;
