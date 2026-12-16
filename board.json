@@ -212,25 +212,6 @@
       "triage_skip": "waits for the operator at home with Neve and Septim on one LAN (operator, 2026-12-16)"
     },
     {
-      "id": 2895,
-      "handle": "F1",
-      "slug": "area-trial-lyt-6ae2d1-decisions",
-      "title": "Decide on the findings of the second lyt trial",
-      "kind": "note",
-      "labels": [
-        "feature"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "The report of the second `lyt` trial is `docs/research/area-trial-lyt-steps-4-7.md`.\nSteps 4 and 6 are green, step 5 is red and step 7 was not run.\n\nEvery finding of the report is either fixed on main or filed as a task.\n\nFixed:\n\n- The tenter start check's 30 s limit and its misleading error (8d642e8b5).\n- The lock order of the account ledger and account file (534f80fae).\n- Creel counting every strand of a tenting hub as tented, the unconfined orch included,\n  and the cross-hub refusal naming a way forward that cannot work in the prime (102fecdc8).\n\nFiled as tasks:\n\n- The orch of a tenting hub is refused a restart: `tented-orch-restart-refused`.\n- A run cut by the restart was not taken up again while the orch was down: `restart-cut-run-not-resumed`.\n- A config write blocked on the records push lock: `config-write-push-lock-wait`.\n- A tented agent's gate call on `./services/api` ran no test: `tented-gate-subdir-no-test`.\n- Every shell command of a tented session prints `~/.bashrc: Permission denied`: `tent-bashrc-denied`.\n",
-      "created": "2026-12-16T11:39:17Z",
-      "revised": "2026-12-16T15:45:32Z",
-      "project": "closed-area",
-      "filed_by": "area-trial-lyt-steps-4-7"
-    },
-    {
       "id": 2896,
       "handle": "T2",
       "slug": "tented-orch-restart-refused",
