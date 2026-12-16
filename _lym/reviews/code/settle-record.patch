@@ -1,0 +1,2330 @@
+diff --git a/cmd/lym/daemonwakeups_test.go b/cmd/lym/daemonwakeups_test.go
+index c8989803d..553b8700e 100644
+--- a/cmd/lym/daemonwakeups_test.go
++++ b/cmd/lym/daemonwakeups_test.go
+@@ -81,6 +81,7 @@ var unboundedWaitFiles = []string{
+ 	"internal/farmlisten/forward.go",
+ 	"internal/farmserve/handoff.go",
+ 	"internal/farmserve/link.go",
++	"internal/farmserve/installedrelease.go",
+ 	"internal/viewcli/open.go",
+ 	"internal/fabriccli/anchor.go",
+ }
+diff --git a/cmd/lym/farm.go b/cmd/lym/farm.go
+index a7841084f..80587c87c 100644
+--- a/cmd/lym/farm.go
++++ b/cmd/lym/farm.go
+@@ -34,11 +34,15 @@ const (
+ 	farmRunMode      = farmserve.RunnerMode
+ 	farmCommandsMode = farmserve.CommandsMode
+ 	farmEntryMode    = peerengine.FarmEntryMode
++	farmWatchMode    = farmwire.WatchMode
+ )
+ 
+ // farmTestRAMRootName is the RAM root's directory under the directory the test root flag names.
+ const farmTestRAMRootName = "ram"
+ 
++// farmTestStatusName is the status directory under the directory the test root flag names.
++const farmTestStatusName = "status"
++
+ // farmTestToolchainsName is the toolchain parent under the directory the test root flag names.
+ const farmTestToolchainsName = "toolchains"
+ 
+@@ -145,6 +149,10 @@ func farmModeArgs(args []string) ([]string, bool) {
+ // It takes the serve mode's `-test-` flags after the peer, and nothing of the asked command ever becomes a flag.
+ // It exits 1 with one line on stderr when the peer or the command is refused.
+ //
++// `lym farm watch` shows in a terminal what this machine's farm server runs for its peers, one row per run.
++// It reads the server's status record, in either serving mode, and runs until SIGINT or SIGTERM, when it exits 0.
++// It redraws at most once a second, and less often while nothing runs.
++//
+ // Every mode exits 2 on a command line it does not know.
+ //
+ // The serve and probe modes take `-slots <n>`, the run slots the server offers, which a start passes.
+@@ -155,6 +163,7 @@ func farmModeArgs(args []string) ([]string, bool) {
+ // The serve mode's `-test-` flags exist for tests alone.
+ // Tests run the server inside a user and mount namespace of their own.
+ // `-test-root <dir>` selects that mode, puts the RAM root at `<dir>/ram` and the toolchain parent at `<dir>/toolchains`.
++// It puts the status directory at `<dir>/status` too.
+ // The mode's runners bind each `-test-read-only` path onto itself, and keep a hard core file size limit below 1.
+ // Beside it `-test-toolchains <dir>` puts the toolchain parent at `<dir>`, which test servers of one test binary share.
+ // `-test-caches <dir>` keeps every language's caches in `<dir>` in the same way, and the RAM root links to each.
+@@ -193,6 +202,8 @@ func runFarm(args []string) {
+ 		farmRefuseReleaseCommand(args)
+ 	case len(args) > 1 && args[0] == farmEntryMode:
+ 		farmEntryCommand(args)
++	case len(args) == 1 && args[0] == farmWatchMode:
++		farmWatchCommand()
+ 	default:
+ 		farmExitUnknown(args)
+ 	}
+@@ -230,8 +241,9 @@ func farmFail(code int, err ...any) {
+ // farmExitUnknown ends the process on a farm command line it does not know.
+ func farmExitUnknown(args []string) {
+ 	fmt.Fprintf(os.Stderr, "lym farm: unknown mode %q; way forward: run `lym farm %s`, `lym farm %s`, "+
+-		"`lym farm %s <run directory>`, `lym farm %s <run directory> <toolchain parent>`, `lym farm %s [%s] <cause>` or `lym farm %s <peer>`\n",
+-		args, farmServeMode, farmProbeMode, farmRunMode, farmCommandsMode, farmwire.RefuseReleaseMode, farmwire.RefusePreviousFlag, farmEntryMode)
++		"`lym farm %s <run directory>`, `lym farm %s <run directory> <toolchain parent>`, `lym farm %s [%s] <cause>`, `lym farm %s <peer>` or `lym farm %s`\n",
++		args, farmServeMode, farmProbeMode, farmRunMode, farmCommandsMode, farmwire.RefuseReleaseMode, farmwire.RefusePreviousFlag,
++		farmEntryMode, farmWatchMode)
+ 	os.Exit(farmExitUsage)
+ }
+ 
+@@ -344,6 +356,7 @@ func farmServeOptions(args []string) (farmserve.Options, string) {
+ 		farmExitUnknown(args)
+ 	}
+ 	opts := farmserve.Options{
++		StatusDir:        lymdirs.FarmStatusDir,
+ 		RAMRoot:          lymdirs.FarmRAMRootDir,
+ 		RAMRootSize:      lymdirs.FarmRAMRootSize,
+ 		Slots:            farmserve.DefaultSlots(runtime.NumCPU()),
+@@ -370,6 +383,7 @@ func farmServeOptions(args []string) (farmserve.Options, string) {
+ 	}
+ 	if *testRoot != "" {
+ 		opts.RAMRoot, opts.StandIns, opts.Steps = filepath.Join(*testRoot, farmTestRAMRootName), true, testSteps
++		opts.StatusDir = filepath.Join(*testRoot, farmTestStatusName)
+ 		opts.AnyLoopback = true
+ 		opts.ToolchainParent = filepath.Join(*testRoot, farmTestToolchainsName)
+ 		if *testToolchains != "" {
+diff --git a/cmd/lym/farmownuser.go b/cmd/lym/farmownuser.go
+index b9375634f..059305cdc 100644
+--- a/cmd/lym/farmownuser.go
++++ b/cmd/lym/farmownuser.go
+@@ -131,6 +131,7 @@ func farmOwnUserOptions(opts farmserve.Options) (farmserve.Options, error) {
+ 	}
+ 	own := farmserve.OwnUser{Release: machine, Homes: homes, IDs: ids, Senders: farmOwnUserSenders(dirs, account.HomeDir)}
+ 	opts = opts.AsOwnUser(own, dirs.RecordPath())
++	opts.StatusDir = filepath.Join(dirs.State, lymdirs.OwnFarmStatusDirName)
+ 	opts.BuildID, err = farmserve.BuildID(opts.RunnerBinary)
+ 	return opts, err
+ }
+diff --git a/cmd/lym/farmwatch.go b/cmd/lym/farmwatch.go
+new file mode 100644
+index 000000000..21ff7688a
+--- /dev/null
++++ b/cmd/lym/farmwatch.go
+@@ -0,0 +1,45 @@
++// farmwatch.go runs `lym farm watch`, the terminal view of what this machine's farm server runs for its peers.
++
++package main
++
++import (
++	"context"
++	"fmt"
++	"os"
++	"os/signal"
++	"strings"
++	"syscall"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/farmserve"
++	"github.com/Knatte18/loomyard/internal/peerengine"
++	"github.com/Knatte18/loomyard/internal/statuspane"
++)
++
++// showCursor brings back the cursor the pane hides.
++const showCursor = "\x1b[?25h"
++
++// farmWatchCommand draws the farm server's status record until a signal ends it.
++func farmWatchCommand() {
++	dirs, err := peerengine.UserDirs()
++	if err != nil {
++		farmFail(farmExitFailure, err)
++	}
++	statusDirs := farmserve.StatusDirs(dirs.State)
++	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
++	defer stop()
++	pane := statuspane.Pane{Out: os.Stdout, Size: statuspane.TerminalSize(os.Stdout), Resized: statuspane.NotifyResize(ctx)}
++	pane.Run(ctx, func() statuspane.Frame {
++		runs, serving, err := farmserve.ReadPeerRuns(statusDirs...)
++		var lines []string
++		if err != nil {
++			lines = strings.Split(err.Error(), "\n")
++		}
++		// A record that does not read says nothing of whether a server runs.
++		if serving || err == nil {
++			lines = append(lines, farmserve.PeerRunLines(runs, serving, time.Now())...)
++		}
++		return statuspane.Frame{Lines: lines}
++	})
++	fmt.Println(showCursor)
++}
+diff --git a/docs/design/gui/spec.md b/docs/design/gui/spec.md
+index 04e038cd7..59baaec2e 100644
+--- a/docs/design/gui/spec.md
++++ b/docs/design/gui/spec.md
+@@ -130,7 +130,7 @@ Each switch posts its change and redraws from the setting it wrote, as the tenti
+ - The queue lists the tier runs waiting for a slot, in order, with tier, wait and where each may run.
+ 
+ At its smallest size the panel keeps the farm switch, one line per machine with its slots and throttle switch,
+-and the queue's runs; parallelism per tier, slot holders and the placement picker drop out.
++one line per peer and the queue's runs; parallelism per tier, slot holders and the placement picker drop out.
+ 
+ ## Runs
+ 
+diff --git a/docs/gate-farm.md b/docs/gate-farm.md
+index bffec3b54..121443ca3 100644
+--- a/docs/gate-farm.md
++++ b/docs/gate-farm.md
+@@ -77,7 +77,9 @@ It asks for administrator rights, and then:
+   removing the proxy and firewall rule an earlier port left;
+ - turns hibernation off, which also turns fast startup off;
+ - unregisters every scheduled task an earlier setup registered, the task `lymfarm SSH` and any task whose action runs a `lymfarm-setup.cmd`,
+-  and names each it removed.
++  and names each it removed;
++- on a machine that only serves, one whose distribution holds no hub, keeps a window titled `lymfarm watch` open,
++  see Watching what a machine runs for its peers below.
+ 
+ It ends with `Ready` when every step succeeded, and otherwise with `Setup failed`, below the messages of the failed step.
+ It writes no SSH key and no sshd setting:
+@@ -134,6 +136,29 @@ A peer whose destination is of another user is skipped for the next candidate.
+ 
+ The operator approves each peer on both machines, from a shell outside any lym session:
+ `lym peer offer` and `lym peer approve`, after which the peer setup script runs once on the farm machine.
++`lym peer offer <peer>` prints a token that the operator carries to the peer.
++The token names the offering machine, its public key for that peer, the SSH destination it takes logins at, if any,
++the release key it trusts and how it serves: as a farm user, as the operator's own user or not at all.
++It holds no secret and grants nothing until `lym peer approve <machine> --offer <token>` takes it on the peer.
++An approval refuses the token of another machine than it names, and one whose release key this machine does not trust.
++
++Each machine has a key of its own for each peer, made when it first offers to or approves that peer.
++The private half lies in `lym-credentials` under the per-user lym state directory, which no tent reads.
++A hub also has its farm token, which proves the hub's listener and the farm's server to each other.
++
++An approval limits what the peer may run here:
++`--hubs` lists the origin repositories of the hubs whose runs this machine takes, none without it,
++and `--slots` caps the run slots the peer's runs hold at once, 1 without it.
++For each such hub it pins one port on this machine's loopback, which no other peer gets.
++`lym peer serve off` stops new runs of every peer, and `lym peer revoke <machine>` ends one peer's approval;
++a run that was granted before either still finishes.
++
++On a farm-user machine a peer's SSH login runs one forced command, `lym farm entry <peer>`, whatever it asks for.
++It serves four words: `forward`, `port <origin>`, `start` and `packages <name>…`.
++The key line allows remote forwards to the peer's own pinned ports alone, with no shell, terminal or agent forwarding.
++A machine that serves as its own user takes no login: it logs in to the sender,
++see Serving peers as your own user below.
++
+ The farm's server takes a run only from a peer its policy approves for the run's hub origin, and the pairing names both.
+ The server reads the policy at every lease and on a recheck, so a revoked peer gets no new lease.
+ The hub's listener holds the farm server of every live peer, the chosen peer first, and drains once the live peers change.
+@@ -152,7 +177,8 @@ A machine with the farm user keeps a peer setup script beside the peer record, a
+ `lym peer offer --ssh`, `approve`, `revoke`, `keep-off` and `serve on|off` rewrite it, and the first three name its path.
+ The operator runs it as root inside the distribution that serves: `sudo sh <path>`.
+ It refuses when `runuser` or the farm user is missing.
+-It writes the policy directory and the policy file, installs this machine's `lym` as the farm server,
++It writes the policy directory and the policy file, makes the status directory `/var/lib/lymfarm-status`,
++installs this machine's `lym` as the farm server,
+ writes the farm user's `authorized_keys` whole, one forced-command line for each approved peer,
+ and writes the sshd drop-in with the port of the offers' `--ssh` destination, then restarts sshd.
+ The drop-in turns root login off, binds a remote forward on the loopback alone,
+@@ -178,6 +204,48 @@ The server keeps each peer's pairings, runs and caches in directories of that pe
+ A run sees its own directory and its peer's caches, and no other run or peer.
+ Once a peer is revoked, the server's next start removes its directories.
+ 
++## Watching what a machine runs for its peers
++
++`lym farm watch`, run on the serving machine, shows what its farm server runs for peers, one row per run:
++the sending machine, its hub, the tier, the run slot, the start, and the time run against the time the sender expects.
++It redraws at most once a second and ends with Ctrl-C.
++
++The hub view shows the same runs on every hub's page, as one group of its `gate-runs` panel,
++and its `farm` panel lists this machine's peers, see [hub-view.md](hub-view.md).
++
++On a machine that only serves, the farm setup script keeps a window titled `lymfarm watch` open beside `lymfarm SSH`.
++The script takes a machine for such a one when no user of its distribution has a hub
++in the default lym state directory, `~/.local/state/lym`.
++The window waits until the peer setup script has installed `lym`.
++Closing it stops nothing, and the next run of the farm setup script opens it again.
++
++The server keeps these runs in a status record, `peer-runs.json`, which it rewrites at every change.
++On a farm-user machine the record lies in `/var/lib/lymfarm-status`, which the peer setup script makes.
++A farm whose peer setup script ran before that directory was one of its steps shows nothing until the script runs again.
++On a machine that serves as its own user it lies in `farm-own-user-status` under the per-user lym state directory.
++No peer's run sees the record.
++A server that was killed leaves its record behind, and every view drops the runs of a server that no longer lives.
++
++## Releases over the peer links
++
++Every peer link carries signed `lym` releases both ways, so one deploy reaches every linked machine,
++directly or through a peer that holds the release.
++When a link connects, the side with the newer release sends it:
++the sender's listener pushes the release its machine holds, and the farm's server offers the one it runs.
++The receiver installs only a release signed by the key it trusts and newer than its own.
++The release's `lym` must first pass a probe there.
++A machine passes on a release it installed:
++its listeners restart as the new `lym` once their runs have ended, and connect again.
++A farm server that serves as the operator's own user restarts the same way.
++A farm user's server takes a new `lym` only from a caller's push or the next run of the peer setup script.
++
++A peer whose `lym` is another build than the sender's takes none of its runs until a release has made the two alike.
++The sender's gate runs then go to another peer or stay on its own machine, and `lym gate status` names both builds.
++
++On a farm-user machine the link reaches the farm user's server, never the operator's own `lym`.
++That `lym` takes releases over the links of the operator's own hubs there.
++With no such hub, the operator installs it by hand.
++
+ ## Serving peers as your own user
+ 
+ A machine with no farm user can serve its peers as the operator's own user, with no root step of its own.
+@@ -240,6 +308,8 @@ The operator's user cannot remove them by hand: revoke the peer and start the se
+ The server runs the installed `lym` and trusts the release key this machine trusts.
+ A newer signed release a peer brings is installed as any release is on this machine,
+ and the server restarts on the new `lym` once its runs have ended.
++It restarts so too after a release this machine installed by another way, such as a deploy here,
++and then offers that release to each sender it serves.
+ 
+ ## Moving a root-paired farm to the farm user
+ 
+diff --git a/docs/hub-view.md b/docs/hub-view.md
+index 58fb1d08d..87a3399d4 100644
+--- a/docs/hub-view.md
++++ b/docs/hub-view.md
+@@ -184,9 +184,9 @@ A panel refreshes itself every 5 seconds, and its filter is part of the page's U
+ | Panel | Smallest tile | Shows |
+ |---|---|---|
+ | `hubs` | 4×2 | every hub of the machine with its path, its run counts by state, one line per run in flight with halted runs in red, and the count of inbox items the operator settles, linked to the hub's `Now` layout; why a hub cannot be read; filters to the unreadable ones. A tile of two rows keeps one line per hub with its counts, drops the run lines and shows the path only on hover |
+-| `gate-runs` | 4×2 | the tier runs of the page's hub, waiting or running here or on the farm, and the ten latest that ended in the last two hours, failed and blocked ones first, with their progress; filters by state. A tile of two rows shows only the runs in flight |
++| `gate-runs` | 4×2 | the tier runs of the page's hub, waiting or running here or on the farm, and the ten latest that ended in the last two hours, failed and blocked ones first, with their progress; on every hub's page, one group of the runs this machine runs for its peers; filters by state. A tile of two rows shows only the runs in flight |
+ | `inbox` | 4×2 | the attention inbox of the page's hub, grouped by kind, oldest first; filters by kind. A tile smaller than 8×4 shows one line per item, which opens its kind in the full inbox |
+-| `farm` | 4×2 | the farm of the page's hub: up, idle or down, its switches, its queue, and every farm machine of this machine, with its throttle, slots and holders when paired with the hub and the pair command when not. A tile of two rows shows the state, the farm switch and one line per machine |
++| `farm` | 4×2 | the farm of the page's hub: up, idle or down, its switches, its queue, and every farm machine of this machine, with its throttle, slots and holders when paired with the hub and the pair command when not; below them this machine's peers. A tile of two rows shows the state, the farm switch, one line per machine and one line per peer |
+ | `runs` | 6×2 | the runs of the page's hub: state, name, title, recipe, beam, row strip, current row, time at that row and owner machine; filters by state, in flight by default, by recipe and by beam, and sorts by a column, time at row by default. A tile narrower than the grid or of two rows drops title, beam and machine and folds the state filter into a picker |
+ | `run-rows` | 6×3 | the selected run's actions, its row strip, and one line per row it reached on a time axis from its start to now; the rows it has not reached. A tile smaller than 8×4 drops the time axis, folds all but the last four rows and folds the actions into a menu |
+ | `run-halts` | 4×2 | the selected run's halts, newest first, with class, settler and how each ended |
+@@ -221,6 +221,11 @@ a local run's is the median of the past wall times of its tier and gate key that
+ A run past its expected time shows a full amber bar with its overrun, and one with no expected time its elapsed time alone.
+ A waiting run shows how long it has waited.
+ 
++The runs this machine runs for its peers belong to no hub here.
++Every hub's page therefore shows them, as one group below its own.
++Each is labelled with the sending machine and its hub, and its expected time is the one its sender named.
++They are read from the farm server's status record, the one `lym farm watch` shows, and only while that server lives.
++
+ ### Farm
+ 
+ The panel reads the farm's state from the hub's farm listener record.
+@@ -235,7 +240,9 @@ A machine not paired with the hub shows the `lym gate farm pair` command that pa
+ and one whose record does not read shows why.
+ A run of another hub's worktree, holding or waiting, shows without its name.
+ For a hub no farm machine is paired with, the panel shows its machines alone, with no state or switch.
+-For a machine with no farm machine, it says how to pair one and shows nothing else.
++For a machine with no farm machine, it says how to pair one and shows no state or switch.
++Below these, every hub's panel lists the peers of this machine's peer record:
++how each serves the runs sent to it, how many of its hubs may run here and on how many slots.
+ 
+ Each switch runs one `lym` verb in the hub's prime, under the [action](#actions) rules:
+ 
+diff --git a/docs/overview.md b/docs/overview.md
+index 8ffdec1d5..7d1b5cdde 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -299,7 +299,7 @@ Records paths are computed on demand from geometry and do not require a registry
+ github.com/Knatte18/loomyard/
+ ├── cmd/lym/
+ │   ├── main.go                   entrypoint: routes the <module> argument to a module
+-│   └── farm.go                   the gate farm server's modes, run ahead of the root: `lym farm serve` on the farm machine and `lym farm run` for one attempt of a tier there
++│   └── farm.go                   the gate farm server's modes, run ahead of the root: `lym farm serve` on the farm machine, `lym farm run` for one attempt of a tier there and `lym farm watch`, the terminal view of what that machine runs for its peers
+ ├── internal/adoptcli/            the adopt CLI command (`lym adopt`, the takeover of beam projects or root, and the runs under them, from another machine)
+ ├── internal/agentconfig/         the hub-wide `agents.yaml` config: the skills each role lym starts loads, and the effort of its Claude sessions and their subagents by role and model, a leaf
+ ├── internal/agentname/           the sole former, parser and validator of agent names (`<shortname>:<slug>:<role>`), a stdlib-only leaf
+@@ -321,7 +321,7 @@ github.com/Knatte18/loomyard/
+ ├── internal/gatecli/             the gate CLI command (`lym gate test`, the tier runner: the hub's test tiers over a scope, slotted, bounded, counted and logged; `lym gate status`, the holders of the hub's gate slots, the worktree's waits and the farm; `lym gate farm`, the hub's gate farm; `lym gate report`, the machine's run records totalled per slug, gate key and host, beside each slug's gate fixer episodes; `lym gate red-first`, the tests the worktree's diff adds or changes, run once on the merge base's code)
+ ├── internal/gaterun/             the machinery of one tier attempt that `lym gate test` and the farm server share: the tied child shell, the CPU watchdog, the memory guard, the process cap, the memory cap lines, the prebuilt `lym` and the stray-file check
+ ├── internal/farmwire/            the protocol between the farm server and its caller: the handshake, the authenticated frames, the frozen messages, the lease, run and queue messages and the stored pairing
+-├── internal/farmserve/           the farm side: the serve mode's lock and handoff socket, stored pairings, connection to each paired caller, slot queue, runs and in-memory root, the runner mode that runs one attempt, and own-user mode, which serves peers as the operator's user with each peer's runs under a subordinate id and holds an outbound SSH session to each hub of each sender its record approves
++├── internal/farmserve/           the farm side: the serve mode's lock and handoff socket, stored pairings, connection to each paired caller, slot queue, runs and in-memory root, the runner mode that runs one attempt, the status record of the runs for peers with its reader, and own-user mode, which serves peers as the operator's user with each peer's runs under a subordinate id and holds an outbound SSH session to each hub of each sender its record approves
+ ├── internal/farmlisten/          the caller's farm listener: the farm it holds for each peer, an own-user runner's relayed session included, the bootstrap request it answers, the unix socket it relays gate calls' runs over, its state record and its lock
+ ├── internal/farmcore/            the hub side's gate farm decisions as functions from plain facts, with no I/O, tested as table rows at tier0: a tier run's placement bar, the listener's and farm server's starts, the listen verb's refusals, the listener's drain and what a farm attempt's end makes of its run
+ ├── internal/lymrelease/          a signed release: its manifest and signature, the release key and pin, the plugin tar, mirror and tree hash, the serial, the release directory's reader and writer, the verified-release check and the install
+@@ -1348,6 +1348,7 @@ User-facing modules each get one `lym <module>` namespace:
+   A production deploy (`go run ./tools/deploy`) on a machine that holds a release key also writes a signed release,
+   and runs `replace-listener` in each hub whose farm is on.
+   A linked machine that trusts that key has its listener install the release its farm offers.
++  Each peer link carries releases both ways, so a deploy reaches a machine through any peer that holds its release.
+   The listener provisions the farm it holds for the hub's language, Go, .NET or Python as `gate.scoper` names it:
+   it sends its own toolchain distribution when the farm lacks its version, a Go distribution, a .NET SDK or a uv-managed CPython,
+   and names the OS packages of `gate.farm.packages`, which the setup script installs,
+diff --git a/internal/farmlisten/accept.go b/internal/farmlisten/accept.go
+index 48292e7d7..42bd2744e 100644
+--- a/internal/farmlisten/accept.go
++++ b/internal/farmlisten/accept.go
+@@ -38,6 +38,8 @@ type hub struct {
+ 	idle chan struct{}
+ 	// offering is set while an offered release is decided on, fetched or installed; mu guards it.
+ 	offering bool
++	// waitingOffers are the offers made meanwhile, at most one per farm, in arrival order; mu guards it.
++	waitingOffers []releaseOffer
+ 	// fetch is the release fetch under way, nil while none is; mu guards it.
+ 	fetch *releaseFetch
+ 	// installing is closed once the release install under way ends, and is nil while none is; mu guards it.
+diff --git a/internal/farmlisten/doc.go b/internal/farmlisten/doc.go
+index 0d4305a2e..e3d85a9b3 100644
+--- a/internal/farmlisten/doc.go
++++ b/internal/farmlisten/doc.go
+@@ -121,7 +121,8 @@
+ // So does a last chunk that has not arrived within the fetch bound.
+ // The farm's offer at its next connection fetches again.
+ // lymrelease.Install then installs the parts, under a context that the listener's end does not cancel.
+-// An offer made while another is being taken is dropped.
++// An offer made while another is being taken waits for it, so a peer that stalls never costs another peer's offer.
++// One farm has at most its latest offer waiting, and a farm that is lost has none.
+ //
+ // A farm's release down cause keeps the farm from taking runs, ahead of the cause the farm itself gave.
+ // A dev build that trusts another machine's releases sets it.
+diff --git a/internal/farmlisten/release.go b/internal/farmlisten/release.go
+index f359e253f..f75809971 100644
+--- a/internal/farmlisten/release.go
++++ b/internal/farmlisten/release.go
+@@ -10,6 +10,7 @@ import (
+ 	"fmt"
+ 	"os"
+ 	"path/filepath"
++	"slices"
+ 	"sync"
+ 	"time"
+ 
+@@ -65,24 +66,36 @@ func helloReleaseSerials(hello farmwire.Hello) []uint64 {
+ 	return serials
+ }
+ 
++// releaseOffer is a release one held farm offers.
++type releaseOffer struct {
++	held    *heldFarm
++	offered farmwire.ReleaseOffer
++}
++
+ // offer takes the release offer that body encodes from held.
+-// It installs the release when this machine should, fetching its parts from held first.
+-// An offer made while another is being taken is dropped.
++// While another offer is being taken this one waits, and whoever takes that one takes it next.
+ func (h *hub) offer(held *heldFarm, body []byte) {
+-	var offered farmwire.ReleaseOffer
+-	if err := json.Unmarshal(body, &offered); err != nil {
++	next := releaseOffer{held: held}
++	if err := json.Unmarshal(body, &next.offered); err != nil {
+ 		logger.Warn("farmlisten: a release offer does not decode", "machine", held.farm.Machine, "err", err)
+ 		return
+ 	}
+-	if !h.claimOffer() {
+-		logger.Debug("farmlisten: a release offer is dropped while another is taken", "machine", held.farm.Machine)
++	if !h.claimOffer(next) {
++		logger.Debug("farmlisten: a release offer waits while another is taken", "machine", held.farm.Machine)
+ 		return
+ 	}
++	for claimed := true; claimed; next, claimed = h.nextOffer() {
++		h.takeOffer(next.held, next.offered)
++	}
++}
++
++// takeOffer installs the release held offers when this machine should, fetching its parts from held first.
++// Its caller holds the claim on the offers.
++func (h *hub) takeOffer(held *heldFarm, offered farmwire.ReleaseOffer) {
+ 	var fetch *releaseFetch
+-	// The claim is given up before the spool is removed, so an offer made once the spool is gone is taken.
+ 	defer func() {
+ 		h.mu.Lock()
+-		h.offering, h.fetch = false, nil
++		h.fetch = nil
+ 		h.mu.Unlock()
+ 		if fetch != nil {
+ 			fetch.discard()
+@@ -126,16 +139,37 @@ func (h *hub) offer(held *heldFarm, body []byte) {
+ }
+ 
+ // claimOffer reports whether no other offer is being taken, and if so claims that for the caller.
+-func (h *hub) claimOffer() bool {
++// Otherwise offer waits, in place of an earlier one of the same farm.
++func (h *hub) claimOffer(offer releaseOffer) bool {
+ 	h.mu.Lock()
+ 	defer h.mu.Unlock()
+ 	if h.offering {
++		h.waitingOffers = slices.DeleteFunc(h.waitingOffers, func(earlier releaseOffer) bool { return earlier.held == offer.held })
++		h.waitingOffers = append(h.waitingOffers, offer)
+ 		return false
+ 	}
+ 	h.offering = true
+ 	return true
+ }
+ 
++// nextOffer returns the waiting offer that came first, of a farm still held, for the caller that holds the claim.
++// It gives the claim up and reports false when none waits.
++func (h *hub) nextOffer() (releaseOffer, bool) {
++	h.mu.Lock()
++	defer h.mu.Unlock()
++	for len(h.waitingOffers) > 0 {
++		next := h.waitingOffers[0]
++		h.waitingOffers = h.waitingOffers[1:]
++		select {
++		case <-next.held.lost:
++		default:
++			return next, true
++		}
++	}
++	h.offering = false
++	return releaseOffer{}, false
++}
++
+ // setReleaseDown makes cause why held's farm takes no run of this hub on a release's account.
+ // An empty cause clears it, down to the cause of a farm that pins another key.
+ func (h *hub) setReleaseDown(held *heldFarm, cause string) {
+diff --git a/internal/farmlisten/release_test.go b/internal/farmlisten/release_test.go
+index 805bf10c6..9ac422cca 100644
+--- a/internal/farmlisten/release_test.go
++++ b/internal/farmlisten/release_test.go
+@@ -138,7 +138,7 @@ func send(t *testing.T, conn *farmwire.Conn, frame farmwire.Frame) {
+ }
+ 
+ // offerUntilFetched sends offer over conn until the listener asks for a release, and returns that release's serial.
+-// An offer made while another is being taken is dropped, so one send may draw no fetch.
++// An offer whose fetch is abandoned is not taken again, so one send may draw no fetch.
+ func offerUntilFetched(t *testing.T, conn *farmwire.Conn, offer farmwire.Frame, fetches <-chan uint64) uint64 {
+ 	t.Helper()
+ 	deadline := time.After(time.Minute)
+@@ -221,6 +221,43 @@ func TestAReleaseOfferShortOfTheProbeInstallsNothing(t *testing.T) {
+ 		}
+ 	})
+ 
++	t.Run("AnOfferOfAnotherPeerOutlastsAStalledPeersFetch", func(t *testing.T) {
++		t.Parallel()
++		receiving := newReceiver(t)
++		listener := listenForReleases(t, receiving.machine, func(opts *farmlisten.Options) { opts.Peers = []string{"one", "two"} })
++		stalled, _ := releaseOf(t, 7, "c0ffee", []byte("new lym"))
++		newer, _ := releaseOf(t, 8, "c0ffee", []byte("newer lym"))
++
++		first, fetches := listener.connect(t, farmwire.Hello{PeerName: "one"})
++		send(t, first, offerOf(t, receiving.signer, stalled))
++		outcomeOf(t, fetches)
++		second := greetAs(t, listener.address, farmwire.Hello{
++			PeerName: "two", Protocol: farmwire.ProtocolVersion, Slots: 1, Machine: "octavia",
++		})
++		send(t, second, offerOf(t, receiving.signer, newer))
++		send(t, second, frameOf(farmwire.FrameProvisionState, 0, farmwire.ProvisionState{Ready: true}))
++		// The listener reads a farm's frames in order, so it holds the second offer once it recorded the frame after it.
++		waitState(t, listener.paths, func(s farmlisten.State) bool {
++			return len(s.Others) == 1 && len(s.Others[0].Farms) == 1 && s.Others[0].Farms[0].Provisioned
++		})
++		listener.disconnect(t, first)
++
++		for {
++			frame, err := farmkit.Receive(t, second)
++			if err != nil {
++				t.Fatalf("the second peer's connection ended with %v; want a fetch of its release", err)
++			}
++			if frame.Type != farmwire.FrameReleaseFetch {
++				continue
++			}
++			var fetch farmwire.ReleaseFetch
++			if err := json.Unmarshal(frame.Body, &fetch); err != nil || fetch.Serial != 8 {
++				t.Errorf("the listener asked the second peer for release %d, %v; want 8", fetch.Serial, err)
++			}
++			return
++		}
++	})
++
+ 	t.Run("AStalledFetchIsAbandonedAndTheNextConnectionsOfferFetchesAgain", func(t *testing.T) {
+ 		t.Parallel()
+ 		receiving := newReceiver(t)
+diff --git a/internal/farmserve/connection.go b/internal/farmserve/connection.go
+index b0d619284..0ff46f893 100644
+--- a/internal/farmserve/connection.go
++++ b/internal/farmserve/connection.go
+@@ -116,7 +116,7 @@ func (d *dialer) serveRuns(ctx context.Context, conn *farmwire.Conn) error {
+ 	defer cancel()
+ 	c := &connection{
+ 		dialer: d, conn: conn, mux: farmwire.NewMux(conn), ctx: ctx, serverCtx: serverCtx,
+-		caller:      fmt.Sprintf("%s#%d", d.key, d.connections),
++		caller:      connectionCaller(d.key, d.connections),
+ 		reported:    make(chan struct{}),
+ 		provisioned: make(chan struct{}),
+ 		runs:        map[uint32]*callerRun{},
+diff --git a/internal/farmserve/doc.go b/internal/farmserve/doc.go
+index b0ac6de9f..92f9c7732 100644
+--- a/internal/farmserve/doc.go
++++ b/internal/farmserve/doc.go
+@@ -176,6 +176,9 @@
+ // It trusts the release key its machine trusts, so a caller neither pins nor repins one.
+ // A release a caller pushes is installed through lymrelease.Install, under the lock every install on the machine takes.
+ // The server then ends, once no run holds slots, and the process that started it restarts as the installed lym.
++// Its machine may also install a release by another way, such as a deploy there or a listener of its own hubs.
++// The server then holds new grants and restarts so as well.
++// It offers that release to each caller that holds an older one.
+ // Bound: the mode confines the runs, not the server.
+ // A file outside the operator's home that every user may read stays readable to a run.
+ //
+@@ -294,6 +297,17 @@
+ // It also holds the refusal the policy gives the peer, empty while it is admitted.
+ // A recheck of the policy sends a state only when that refusal or those slots changed.
+ //
++// # Status record
++//
++// The server writes a record of the runs that hold its slots at every change of them.
++// Each run carries the sending machine, its hub, the tier and the slot numbers.
++// It also carries the start and the sender's expected duration.
++// The record lies in a directory of its own, outside the install directory and the RAM root, and every runner masks it.
++// The peer setup script makes that directory on a farm-user machine, where the operator's user reads the record.
++// An own-user server makes it itself under the per-user lym state directory, closed to every other user.
++// The record names the server's process, so a reader drops the runs a killed server left in it.
++// The `lym farm watch` mode shows the record in a terminal.
++//
+ // # Languages
+ //
+ // The farm runs each row of the language table built into its own binary that owns a farm block.
+diff --git a/internal/farmserve/installedrelease.go b/internal/farmserve/installedrelease.go
+new file mode 100644
+index 000000000..0aad47645
+--- /dev/null
++++ b/internal/farmserve/installedrelease.go
+@@ -0,0 +1,120 @@
++// installedrelease.go has an own-user server follow a release its machine installs by another way than the server.
++// The server then restarts as that release's lym, and so offers it over its links.
++
++package farmserve
++
++import (
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/fswatch"
++	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/lymrelease"
++)
++
++const (
++	// installedRecheckFirst is the first wait between two reads of the machine's release.
++	installedRecheckFirst = 5 * time.Second
++	// installedRecheckMax is the longest wait the reads back off to.
++	installedRecheckMax = time.Minute
++	// installedRecheckFloor separates a change of the release directory from the read after it.
++	installedRecheckFloor = time.Second
++)
++
++// followInstalled takes the release the server's machine installed once it is another than the server runs.
++// It reads the machine's release at a change of the release directory and on a timer.
++// It returns once it took one or the server ends.
++func (u *updater) followInstalled() {
++	dir := u.releases.dirs().ReleaseDir()
++	var watcher *fswatch.Watcher
++	var events <-chan fswatch.Event
++	defer func() {
++		if watcher != nil {
++			_ = watcher.Close()
++		}
++	}()
++	wait := installedRecheckFirst
++	for {
++		// The directory may not exist before the machine's first release, so each pass tries to watch it.
++		if watcher == nil {
++			opened, err := fswatch.Watch(dir)
++			if err != nil {
++				logger.Debug("farmserve: the release directory is not watched", "dir", dir, "err", err)
++			} else {
++				watcher, events = opened, opened.Events()
++			}
++		}
++		if build, found := u.installedBuild(); found && u.takeInstalled(build) {
++			return
++		}
++		select {
++		case <-u.ctx.Done():
++			return
++		case <-u.opts.After(wait):
++			wait = min(2*wait, installedRecheckMax)
++		case _, open := <-events:
++			if !open {
++				events = nil
++				continue
++			}
++			wait = installedRecheckFirst
++			select {
++			case <-u.ctx.Done():
++				return
++			case <-u.opts.After(installedRecheckFloor):
++			}
++		}
++	}
++}
++
++// installedBuild returns the build of the verified release the machine's installed lym is of.
++// It reports false while the server runs that build already, and while the machine holds no such release.
++func (u *updater) installedBuild() (string, bool) {
++	machine := u.opts.OwnUser.Release
++	none := func(err error) (string, bool) {
++		if err != nil {
++			logger.Debug("farmserve: the machine's release is not read", "err", err)
++		}
++		return "", false
++	}
++	trusted, linked, err := u.releases.trusted()
++	if err != nil || !linked {
++		return none(err)
++	}
++	signed, found, err := lymrelease.ReadRelease(machine.Dirs.ReleaseDir())
++	if err != nil || !found {
++		return none(err)
++	}
++	manifest, err := lymrelease.Verify(signed, trusted.PublicKey, lymrelease.ThisPlatform())
++	if err != nil || manifest.LymSHA256 == u.opts.BuildID {
++		return none(err)
++	}
++	installed, err := lymrelease.FileSHA256(machine.Lym)
++	if err != nil || installed != manifest.LymSHA256 {
++		return none(err)
++	}
++	return installed, true
++}
++
++// takeInstalled restarts the server as the machine's installed lym, of build, once its runs have ended.
++// New grants wait meanwhile, as for a release a caller pushes.
++// It reports false, and takes nothing, while another update is taken or the server drains.
++func (u *updater) takeInstalled(build string) bool {
++	u.mu.Lock()
++	defer u.mu.Unlock()
++	if u.pending != nil || u.sched.draining() {
++		return false
++	}
++	p := &incomingUpdate{build: build, installed: true, arrived: true, whole: make(chan struct{}), over: make(chan struct{})}
++	close(p.whole)
++	u.pending = p
++	idle := u.sched.holdForUpdate("update: the farm restarts as lym build " + shortBuild(build) +
++		", which its machine installed, once its active runs end; new runs wait for it")
++	logger.Info("farmserve: taking the release the machine installed", "build", build)
++	u.goroutines.Go(func() { u.await(p, idle) })
++	return true
++}
++
++// useInstalled is the step that puts an update in place for a lym the machine installed already.
++func (u *updater) useInstalled(*incomingUpdate) (binary, refusal string, retryAt time.Time) {
++	return u.opts.OwnUser.Release.Lym, "", time.Time{}
++}
+diff --git a/internal/farmserve/installedrelease_integration_linux_test.go b/internal/farmserve/installedrelease_integration_linux_test.go
+new file mode 100644
+index 000000000..a60ceb2a9
+--- /dev/null
++++ b/internal/farmserve/installedrelease_integration_linux_test.go
+@@ -0,0 +1,93 @@
++// installedrelease_integration_linux_test.go carries a release from an own-user server's machine to a machine it serves.
++// The server runs in the test's process over temporary directories, and the receiver is a real listener.
++
++package farmserve
++
++import (
++	"bytes"
++	"context"
++	"errors"
++	"os"
++	"testing"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/farmlisten"
++	"github.com/Knatte18/loomyard/internal/farmwire"
++	"github.com/Knatte18/loomyard/internal/peerengine"
++	"github.com/Knatte18/loomyard/internal/testkit/farmkit"
++	"github.com/Knatte18/loomyard/internal/testkit/lymbin"
++	"github.com/Knatte18/loomyard/internal/testkit/releasekit"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// TestAReleaseOfTheServersMachineInstallsOnTheMachineItServes deploys on the serving machine while its server runs.
++// The release then travels from the server to the sender, the way that no push of the sender's covers.
++func TestAReleaseOfTheServersMachineInstallsOnTheMachineItServes(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++	bin := lymbin.Build(t)
++	signer := releasekit.Signer(1)
++	earlier, _ := buildOf(t, bin, "earlier")
++	deployed, deployedBuild := buildOf(t, bin, "deployed")
++	older, _ := buildOf(t, bin, "older")
++
++	serving := releasekit.Machine(t, earlier)
++	releasekit.OwnKey(t, serving, signer)
++	mustDo(t, os.MkdirAll(serving.Dirs.ReleaseDir(), 0o700))
++	receiver := releasekit.Machine(t, older)
++	releasekit.Pin(t, receiver, signer)
++	listener, _ := farmkit.StartOnFreePort(t, farmkit.ShortPaths(t), holding(receiver))
++
++	installDir := farmkit.ShortDir(t)
++	pairing, err := farmwire.DecodePairing(bytes.NewReader(farmkit.Pairing(t, farmkit.Token, installDir, listener.Addr)))
++	mustDo(t, err)
++	mustDo(t, storePairing(installDir, pairing))
++	policy := farmkit.PolicyFile(t, peerengine.Policy{Peers: []peerengine.PolicyPeer{{
++		Name: farmkit.Peer, Hubs: []peerengine.AcceptedHub{{Origin: farmkit.Origin}}, Slots: 1,
++	}}})
++	// serve starts the server as the machine's installed lym, as `lym machine start` and a restart do.
++	serve := func() <-chan error {
++		ctx, cancel := context.WithCancel(context.Background())
++		ended := make(chan error, 1)
++		finished := make(chan struct{})
++		opts := Options{
++			InstallDir: installDir, ToolchainParent: t.TempDir(), StatusDir: t.TempDir(), PolicyFile: policy,
++			ToolLines: func() (string, string) { return "", "" }, AnyLoopback: true, StandIns: true,
++			BuildID: buildIDOf(t, serving.Lym), RunnerBinary: serving.Lym, Machine: "osl46", Slots: 1,
++			Timing: farmwire.DefaultTiming(), Backoff: DefaultBackoff(), OwnUser: &OwnUser{Release: serving},
++		}
++		go func() {
++			defer close(finished)
++			ended <- Run(ctx, opts)
++		}()
++		t.Cleanup(func() {
++			cancel()
++			<-finished
++		})
++		return ended
++	}
++
++	first := serve()
++	farmkit.WaitState(t, listener.Paths, func(s farmlisten.State) bool { return len(s.Farms) == 1 })
++	ref, pluginTar := releasekit.Plugin(t, "the plugin of the release")
++	release := releasekit.Release(t, signer, 10, releasekit.ProbedCommit(t, bin), deployed, ref, pluginTar)
++	mustDo(t, os.Rename(deployed, serving.Lym))
++	releasekit.Hold(t, serving, release, pluginTar)
++
++	select {
++	case err := <-first:
++		if !errors.Is(err, ErrRestart) {
++			t.Fatalf("Run() = %v once its machine installed a release; want ErrRestart", err)
++		}
++	case <-time.After(time.Minute):
++		t.Fatal("the server never took the release its machine installed")
++	}
++	serve()
++
++	waitUntil(t, "the install of the release on the machine served", func() bool {
++		return buildIDOf(t, receiver.Lym) == deployedBuild
++	})
++	if got := storedSerial(t, receiver.Dirs.ReleaseDir()); got != 10 {
++		t.Errorf("the receiver's release serial = %d; want 10", got)
++	}
++}
+diff --git a/internal/farmserve/ownuser_integration_linux_test.go b/internal/farmserve/ownuser_integration_linux_test.go
+index 0077bcd39..59a9a5fcf 100644
+--- a/internal/farmserve/ownuser_integration_linux_test.go
++++ b/internal/farmserve/ownuser_integration_linux_test.go
+@@ -119,6 +119,14 @@ func TestOwnUserServerConfinesAPeersRun(t *testing.T) {
+ 	server := m.start(t)
+ 	farmkit.WaitState(t, listener.Paths, func(s farmlisten.State) bool { return len(s.Farms) == 1 })
+ 
++	statusDir := filepath.Join(m.stateDir(), lymdirs.OwnFarmStatusDirName)
++	if _, serving, err := ReadPeerRuns(statusDir); err != nil || !serving {
++		t.Errorf("ReadPeerRuns() = serving %v, %v; want the record of the live server", serving, err)
++	}
++	if info, err := os.Stat(statusDir); err != nil || info.Mode().Perm() != 0o700 {
++		t.Errorf("the status directory = %v, %v; want mode 0700", info, err)
++	}
++
+ 	// run runs script in a run of its own lease and returns the `key=value` lines it printed.
+ 	run := func(script ...string) map[string]string {
+ 		t.Helper()
+@@ -147,6 +155,7 @@ func TestOwnUserServerConfinesAPeersRun(t *testing.T) {
+ 	got := run(
+ 		`echo "ids=$(id -u):$(id -g):$(id -G)"`,
+ 		readable("home-file", homeFile), readable("outside-file", outsideFile), readable("system-file", "/etc/passwd"),
++		readable("status-record", filepath.Join(statusDir, lymdirs.FarmStatusRecordName)),
+ 		// An emptied home lists as empty, where a home that its mode alone closes refuses to be listed.
+ 		`if names=$(ls -A '`+account.HomeDir+`'); then echo "account-home=[$names]"; fi`,
+ 		`echo "install=$(ls -A '`+lymdirs.OwnFarmInstallMount+`')"`,
+@@ -161,8 +170,8 @@ func TestOwnUserServerConfinesAPeersRun(t *testing.T) {
+ 	seen := append(sharedDirNames(), got["run"])
+ 	slices.Sort(seen)
+ 	want := map[string]string{
+-		"ids":       fmt.Sprintf("%d:%d:%d", identity.uid, identity.gid, identity.gid),
+-		"home-file": "refused", "outside-file": "refused", "system-file": "read", "account-home": "[]", "install": "",
++		"ids":           fmt.Sprintf("%d:%d:%d", identity.uid, identity.gid, identity.gid),
++		"status-record": "refused", "home-file": "refused", "outside-file": "refused", "system-file": "read", "account-home": "[]", "install": "",
+ 		"ramroot": strings.Join(seen, " ") + " ", "secrets": "0", "capeff": "0000000000000000",
+ 		"tree": "writable", "toolchain": "ran", "cache": "writable",
+ 	}
+diff --git a/internal/farmserve/peerruns.go b/internal/farmserve/peerruns.go
+new file mode 100644
+index 000000000..cddc21529
+--- /dev/null
++++ b/internal/farmserve/peerruns.go
+@@ -0,0 +1,240 @@
++// peerruns.go holds the status record of the runs a server runs for its peers.
++// The server writes the record at every change, and a reader on the same machine renders it as text lines.
++
++package farmserve
++
++import (
++	"bytes"
++	"encoding/json"
++	"errors"
++	"fmt"
++	"io/fs"
++	"os"
++	"path/filepath"
++	"reflect"
++	"slices"
++	"strconv"
++	"strings"
++	"text/tabwriter"
++	"time"
++	"unicode"
++
++	"github.com/Knatte18/loomyard/internal/durfmt"
++	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/lymdirs"
++	"github.com/Knatte18/loomyard/internal/proc"
++)
++
++// peerRunsMode lets the operator's user read the record a farm user's server writes.
++const peerRunsMode = 0o644
++
++// ownStatusDirMode closes the status directory a server makes itself to every other user.
++const ownStatusDirMode = 0o700
++
++// PeerRuns is the status record: what one server runs for its peers now.
++type PeerRuns struct {
++	// PID and ProcessStart name the server's process, by which a reader tells a live server's record from a dead one's.
++	PID          int    `json:"pid"`
++	ProcessStart string `json:"process_start"`
++	// Runs are the runs that hold slots, in the order they were granted.
++	Runs []PeerRun `json:"runs"`
++}
++
++// PeerRun is one tier run a server runs for a peer.
++type PeerRun struct {
++	// Peer is the sending machine, and Hub that machine's hub.
++	Peer string `json:"peer"`
++	Hub  string `json:"hub"`
++	Tier string `json:"tier"`
++	// Slots are the numbers of the server's run slots the run holds, from 1.
++	Slots   []int     `json:"slots"`
++	Started time.Time `json:"started"`
++	// ExpectedSeconds is how long the sender expects the run to take; 0 when it named no figure.
++	ExpectedSeconds int `json:"expected_seconds,omitempty"`
++}
++
++// Expected returns how long the sender expects the run to take, 0 when it named no figure.
++func (r PeerRun) Expected() time.Duration { return time.Duration(r.ExpectedSeconds) * time.Second }
++
++// StatusDirs returns the directories a server of this machine keeps its status record in, one per serving mode.
++// stateDir is the per-user lym state directory of the operator.
++func StatusDirs(stateDir string) []string {
++	return []string{lymdirs.FarmStatusDir, filepath.Join(stateDir, lymdirs.OwnFarmStatusDirName)}
++}
++
++// WritePeerRuns writes runs as the status record of this process in dir, which must exist.
++// It replaces the record through a rename, so a reader never sees a part of one.
++func WritePeerRuns(dir string, runs []PeerRun) error {
++	pid := os.Getpid()
++	start, _ := proc.StartTime(pid)
++	data, err := json.MarshalIndent(PeerRuns{PID: pid, ProcessStart: start, Runs: runs}, "", "  ")
++	if err != nil {
++		return fmt.Errorf("farmserve: encode the status record: %w", err)
++	}
++	file, err := os.CreateTemp(dir, ".tmp-")
++	if err != nil {
++		return fmt.Errorf("farmserve: write the status record: %w", err)
++	}
++	// Removing fails harmlessly once the rename has moved the file.
++	defer os.Remove(file.Name())
++	_, err = file.Write(data)
++	if err = errors.Join(err, file.Chmod(peerRunsMode), file.Close()); err != nil {
++		return fmt.Errorf("farmserve: write the status record: %w", err)
++	}
++	if err := os.Rename(file.Name(), filepath.Join(dir, lymdirs.FarmStatusRecordName)); err != nil {
++		return fmt.Errorf("farmserve: write the status record: %w", err)
++	}
++	return nil
++}
++
++// ReadPeerRuns returns the runs the status records in dirs hold, and whether a live server wrote one of them.
++// A directory with no record, and a record whose server is gone, add nothing.
++// A record that cannot be read is an error, beside the runs of the others.
++func ReadPeerRuns(dirs ...string) (runs []PeerRun, serving bool, err error) {
++	for _, dir := range dirs {
++		path := filepath.Join(dir, lymdirs.FarmStatusRecordName)
++		data, readErr := os.ReadFile(path)
++		if errors.Is(readErr, fs.ErrNotExist) {
++			continue
++		}
++		var record PeerRuns
++		if readErr == nil {
++			readErr = json.Unmarshal(data, &record)
++		}
++		if readErr != nil {
++			err = errors.Join(err, fmt.Errorf("read the status record %s: %w", path, readErr))
++			continue
++		}
++		// A server of another user answers no signal of this one, so its start time tells whether it lives.
++		if start, alive := proc.StartTime(record.PID); !alive || start != record.ProcessStart {
++			continue
++		}
++		serving = true
++		runs = append(runs, record.Runs...)
++	}
++	return runs, serving, err
++}
++
++// PeerRunLines renders runs at now as the lines of a terminal view, one line per run under a head line.
++// serving says whether a farm server is up, which a view with no run names.
++func PeerRunLines(runs []PeerRun, serving bool, now time.Time) []string {
++	switch {
++	case !serving:
++		return []string{"No farm server runs on this machine."}
++	case len(runs) == 0:
++		return []string{"The farm server runs nothing for a peer now."}
++	}
++	var text bytes.Buffer
++	table := tabwriter.NewWriter(&text, 0, 0, 2, ' ', 0)
++	fmt.Fprintln(table, "FROM\tHUB\tTIER\tSLOT\tSTARTED\tPROGRESS")
++	for _, run := range runs {
++		slots := make([]string, len(run.Slots))
++		for i, slot := range run.Slots {
++			slots[i] = strconv.Itoa(slot)
++		}
++		fmt.Fprintf(table, "%s\t%s\t%s\t%s\t%s\t%s\n", printable(run.Peer), printable(run.Hub), printable(run.Tier),
++			strings.Join(slots, ","), run.Started.Local().Format("15:04:05"), runProgress(now.Sub(run.Started), run.Expected()))
++	}
++	// A write into a buffer cannot fail.
++	_ = table.Flush()
++	return strings.Split(strings.TrimSuffix(text.String(), "\n"), "\n")
++}
++
++// runProgress words how far a run elapsed into it has come against its expected time.
++// A run with no expected time shows its elapsed time alone.
++func runProgress(elapsed, expected time.Duration) string {
++	elapsed = max(elapsed, 0)
++	text := durfmt.FormatSeconds(elapsed)
++	if expected <= 0 {
++		return text
++	}
++	text += " of " + durfmt.FormatSeconds(expected)
++	if elapsed > expected {
++		return text + ", " + durfmt.FormatSeconds(elapsed-expected) + " over"
++	}
++	return fmt.Sprintf("%s, %d%%", text, int(100*elapsed/expected))
++}
++
++// printable returns text without the characters a terminal acts on, since a peer names its hub and tier itself.
++func printable(text string) string {
++	return strings.Map(func(r rune) rune {
++		if unicode.IsPrint(r) {
++			return r
++		}
++		return -1
++	}, text)
++}
++
++// readyStatusDir makes the status directory of a server that has no setup script to make it, closed to other users.
++func readyStatusDir(opts Options) {
++	if opts.StatusDir == "" || (opts.OwnUser == nil && !opts.StandIns) {
++		return
++	}
++	// The mode is set apart from the making, since the directory may stand already.
++	if err := errors.Join(os.MkdirAll(opts.StatusDir, ownStatusDirMode), os.Chmod(opts.StatusDir, ownStatusDirMode)); err != nil {
++		logger.Warn("farmserve: the status directory is not made", "dir", opts.StatusDir, "err", err)
++	}
++}
++
++// keepPeerRuns writes the status record at once and at each signal of changed that changed the runs.
++// Once the server ends it writes a record with no run.
++// A failed write is warned about once per episode and tried again at the next change.
++func (s *server) keepPeerRuns(changed <-chan struct{}) {
++	var written []PeerRun
++	current, warned := false, false
++	write := func(runs []PeerRun) {
++		if current && reflect.DeepEqual(runs, written) {
++			return
++		}
++		err := WritePeerRuns(s.opts.StatusDir, runs)
++		current = err == nil
++		if err == nil {
++			written, warned = runs, false
++			return
++		}
++		if !warned {
++			warned = true
++			forward := "run this machine's peer setup script again, which makes the directory"
++			if s.opts.OwnUser != nil {
++				forward = "make the directory writable for this user, then run `lym machine start` once this server has ended"
++			}
++			logger.Warn("farmserve: the runs for peers are not shown on this machine; way forward: "+forward,
++				"dir", s.opts.StatusDir, "err", err)
++		}
++	}
++	for {
++		write(s.sched.peerRuns())
++		select {
++		case <-changed:
++		case <-s.ctx.Done():
++			write([]PeerRun{})
++			return
++		}
++	}
++}
++
++// peerRuns returns the runs that hold slots, in the order they were granted.
++func (s *scheduler) peerRuns() []PeerRun {
++	s.mu.Lock()
++	defer s.mu.Unlock()
++	runs := make([]PeerRun, 0, len(s.holders))
++	for _, held := range s.holders {
++		peer, hub := callerNames(held.key.caller)
++		runs = append(runs, PeerRun{
++			Peer: peer, Hub: hub, Tier: held.request.Tier, Slots: slices.Clone(held.numbers),
++			Started: held.since.UTC(), ExpectedSeconds: held.request.ExpectedSeconds,
++		})
++	}
++	return runs
++}
++
++// freeNumbersLocked returns the count lowest slot numbers no granted run holds; the caller holds mu.
++func (s *scheduler) freeNumbersLocked(count int) []int {
++	var free []int
++	for number := 1; number <= s.slots && len(free) < count; number++ {
++		if !slices.ContainsFunc(s.holders, func(held lease) bool { return slices.Contains(held.numbers, number) }) {
++			free = append(free, number)
++		}
++	}
++	return free
++}
+diff --git a/internal/farmserve/peerruns_test.go b/internal/farmserve/peerruns_test.go
+new file mode 100644
+index 000000000..0cb83ced3
+--- /dev/null
++++ b/internal/farmserve/peerruns_test.go
+@@ -0,0 +1,115 @@
++// peerruns_test.go covers the status record of the runs for peers, from the scheduler's grants to the terminal's lines.
++
++package farmserve
++
++import (
++	"context"
++	"encoding/json"
++	"os"
++	"path/filepath"
++	"reflect"
++	"slices"
++	"strings"
++	"testing"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/farmwire"
++	"github.com/Knatte18/loomyard/internal/lymdirs"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++func TestTheStatusRecordFollowsTheRunsAndRendersAsWatchRows(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	started := time.Date(2026, 12, 16, 10, 0, 0, 0, time.Local)
++	sched := newScheduler(3, &fakeRoot{free: 8000}, func() time.Time { return started })
++	ctx, end := context.WithCancel(context.Background())
++	dir := t.TempDir()
++	s := &server{opts: Options{StatusDir: dir}, sched: sched, ctx: ctx}
++	changed, unwatch := sched.watch()
++	defer unwatch()
++	kept := make(chan struct{})
++	go func() {
++		defer close(kept)
++		s.keepPeerRuns(changed)
++	}()
++	t.Cleanup(func() {
++		end()
++		<-kept
++	})
++	// recorded waits until the record holds want runs, and returns them.
++	recorded := func(want int) []PeerRun {
++		t.Helper()
++		for deadline := time.Now().Add(time.Minute); ; time.Sleep(time.Millisecond) {
++			runs, serving, err := ReadPeerRuns(filepath.Join(dir, "no record"), dir)
++			if err != nil {
++				t.Fatal(err)
++			}
++			if serving && len(runs) == want {
++				return runs
++			}
++			if time.Now().After(deadline) {
++				t.Fatalf("ReadPeerRuns() = %+v, serving %v; want %d runs of a live server", runs, serving, want)
++			}
++		}
++	}
++	lines := func(runs []PeerRun) []string { return PeerRunLines(runs, true, started.Add(time.Minute)) }
++
++	if got := lines(recorded(0)); !slices.Equal(got, []string{"The farm server runs nothing for a peer now."}) {
++		t.Errorf("PeerRunLines() of no run = %q; want the idle line", got)
++	}
++
++	neve, osl := connectionCaller("neve/LYM", 1), connectionCaller("osl46/AB", 2)
++	ignore := func(farmwire.LeaseAnswer) {}
++	sched.request(neve, peerShare{}, farmwire.LeaseRequest{RunID: 1, Slots: 1, Tier: "tier1", ExpectedSeconds: 240}, ignore)
++	// A control character of a peer's own label never reaches the terminal.
++	sched.request(osl, peerShare{}, farmwire.LeaseRequest{RunID: 2, Slots: 2, Tier: "tier2\x07", ExpectedSeconds: 30}, ignore)
++
++	want := []string{
++		"FROM   HUB  TIER   SLOT  STARTED   PROGRESS",
++		"neve   LYM  tier1  1     10:00:00  1m00s of 4m00s, 25%",
++		"osl46  AB   tier2  2,3   10:00:00  1m00s of 30s, 30s over",
++	}
++	if got := lines(recorded(2)); !slices.Equal(got, want) {
++		t.Errorf("PeerRunLines() =\n%s\nwant\n%s", strings.Join(got, "\n"), strings.Join(want, "\n"))
++	}
++
++	sched.release(neve, 1)
++	recorded(1)
++	sched.request(neve, peerShare{}, farmwire.LeaseRequest{RunID: 3, Slots: 1, Tier: "tier0"}, ignore)
++	again := PeerRun{Peer: "neve", Hub: "LYM", Tier: "tier0", Slots: []int{1}, Started: started.UTC()}
++	if got := recorded(2)[1]; !reflect.DeepEqual(got, again) {
++		t.Errorf("the run granted the freed slot = %+v; want %+v", got, again)
++	}
++
++	end()
++	<-kept
++	recorded(0)
++}
++
++func TestReadPeerRunsDropsARecordWhoseServerIsGone(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	dir, broken := t.TempDir(), t.TempDir()
++	mustDo(t, WritePeerRuns(dir, []PeerRun{{Peer: "neve", Hub: "LYM", Tier: "tier1", Slots: []int{1}}}))
++	path := filepath.Join(dir, lymdirs.FarmStatusRecordName)
++	data, err := os.ReadFile(path)
++	mustDo(t, err)
++	var record PeerRuns
++	mustDo(t, json.Unmarshal(data, &record))
++	// Another process that took the pid of a killed server has another start time.
++	record.ProcessStart += "0"
++	data, err = json.Marshal(record)
++	mustDo(t, err)
++	mustDo(t, os.WriteFile(path, data, 0o644))
++	mustDo(t, os.WriteFile(filepath.Join(broken, lymdirs.FarmStatusRecordName), []byte("{"), 0o644))
++
++	runs, serving, err := ReadPeerRuns(dir, broken)
++
++	if len(runs) != 0 || serving || err == nil || !strings.Contains(err.Error(), broken) {
++		t.Errorf("ReadPeerRuns() = %+v, %v, %v; want no run, no server and the cause of the broken record", runs, serving, err)
++	}
++	if got := PeerRunLines(runs, serving, time.Now()); !slices.Equal(got, []string{"No farm server runs on this machine."}) {
++		t.Errorf("PeerRunLines() with no server = %q; want the line that says so", got)
++	}
++}
+diff --git a/internal/farmserve/peers.go b/internal/farmserve/peers.go
+index 354b597bb..72efb4f9c 100644
+--- a/internal/farmserve/peers.go
++++ b/internal/farmserve/peers.go
+@@ -28,6 +28,20 @@ func pairingKey(pairing farmwire.Pairing) string {
+ 	return pairing.Peer + "/" + pairing.Hub
+ }
+ 
++// connectionCaller names the connection numbered count of the pairing with key to the scheduler.
++func connectionCaller(key string, count int) string {
++	return fmt.Sprintf("%s#%d", key, count)
++}
++
++// callerNames returns the peer and the hub that caller, the scheduler's name of a connection, names.
++func callerNames(caller string) (peer, hub string) {
++	if at := strings.LastIndexByte(caller, '#'); at >= 0 {
++		caller = caller[:at]
++	}
++	peer, hub, _ = strings.Cut(caller, "/")
++	return peer, hub
++}
++
+ // admit reads the policy and decides whether this connection's pairing may take a lease now.
+ // It returns the peer's share when the pairing is admitted, and otherwise a refusal naming the cause and its way forward.
+ // It also returns the verdict, so a caller can tell a refusal for a kept-off row from any other.
+diff --git a/internal/farmserve/ramroot_integration_linux_test.go b/internal/farmserve/ramroot_integration_linux_test.go
+index ed99d1bda..9060906b4 100644
+--- a/internal/farmserve/ramroot_integration_linux_test.go
++++ b/internal/farmserve/ramroot_integration_linux_test.go
+@@ -19,6 +19,7 @@ import (
+ 	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/farmlisten"
++	"github.com/Knatte18/loomyard/internal/farmserve"
+ 	"github.com/Knatte18/loomyard/internal/farmwire"
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
+ 	"github.com/Knatte18/loomyard/internal/lymdirs"
+@@ -190,6 +191,27 @@ func TestServerLogsToItsRAMRoot(t *testing.T) {
+ 		}
+ 	})
+ 
++	statusDir := filepath.Join(farm.TestRoot, "status")
++	t.Run("TheStatusRecordShowsTheRunHereAndIsMaskedFromIt", func(t *testing.T) {
++		for deadline := time.Now().Add(time.Minute); ; time.Sleep(10 * time.Millisecond) {
++			runs, serving, err := farmserve.ReadPeerRuns(statusDir)
++			if err == nil && serving && len(runs) == 1 && runs[0].Peer == farmkit.Peer && runs[0].Tier == "tier1" {
++				break
++			}
++			if time.Now().After(deadline) {
++				t.Fatalf("ReadPeerRuns() = %+v, %v, %v; want the tier1 run of %s", runs, serving, err, farmkit.Peer)
++			}
++		}
++		request.Commands = []farmwire.TierCommand{{Line: `echo "status=[$(ls -A '` + statusDir + `')]"`, Dir: lease.Answer().Tree}}
++		var output bytes.Buffer
++		if _, ok, err := lease.Run(ctx, request, func(io.Writer) error { return nil }, &output); err != nil || !ok {
++			t.Fatalf("Run() = %v, %v; want a result", ok, err)
++		}
++		if !strings.Contains(output.String(), "status=[]") {
++			t.Errorf("a run's listing of the status directory = %q; want it empty", output.String())
++		}
++	})
++
+ 	// The tmpfs of the RAM root is mounted in the server's mount namespace alone, which its root link reaches.
+ 	pid := strconv.Itoa(farm.Server.Process.Pid)
+ 	logFile, err := os.ReadFile(filepath.Join("/proc", pid, "root", farm.TestRoot, "ram", lymdirs.FarmLogName))
+@@ -199,6 +221,9 @@ func TestServerLogsToItsRAMRoot(t *testing.T) {
+ 	// The server leads its session, so its group takes the runner and every other process it started.
+ 	_ = syscall.Kill(-farm.Server.Process.Pid, syscall.SIGKILL)
+ 	_ = farm.Server.Wait()
++	if runs, serving, err := farmserve.ReadPeerRuns(statusDir); len(runs) != 0 || serving || err != nil {
++		t.Errorf("ReadPeerRuns() after a kill = %+v, %v, %v; want no run of the killed server", runs, serving, err)
++	}
+ 	// The first line is the server's own, the second the runner's, which the server gave the log as its standard error.
+ 	for _, line := range []string{"farmserve: connected", "spawning tier command"} {
+ 		if !strings.Contains(string(logFile), line) {
+diff --git a/internal/farmserve/scheduler.go b/internal/farmserve/scheduler.go
+index f57ad68d6..834ee9a1a 100644
+--- a/internal/farmserve/scheduler.go
++++ b/internal/farmserve/scheduler.go
+@@ -29,6 +29,8 @@ type lease struct {
+ 	request farmwire.LeaseRequest
+ 	// slots is the request's slot count within the farm's and its peer's cap.
+ 	slots int
++	// numbers are the numbers of the slots a granted run holds, from 1; nil while the request waits.
++	numbers []int
+ 	// share is the peer the request is for; the zero share has no cap.
+ 	share peerShare
+ 	// since is when a queued request arrived, or when a granted run was granted.
+@@ -274,7 +276,7 @@ func (s *scheduler) grantHeads(measured measurement) (trim, again bool) {
+ 		if answer.Refusal == "" {
+ 			answer.Granted, answer.Slots = true, head.slots
+ 			free -= head.slots
+-			head.since = s.now()
++			head.since, head.numbers = s.now(), s.freeNumbersLocked(head.slots)
+ 			s.holders = append(s.holders, head)
+ 		}
+ 		answers = append(answers, func() { head.answer(answer) })
+diff --git a/internal/farmserve/serve.go b/internal/farmserve/serve.go
+index 75739dfa9..3c7fe9d90 100644
+--- a/internal/farmserve/serve.go
++++ b/internal/farmserve/serve.go
+@@ -39,6 +39,9 @@ var ErrRunning = errors.New("farmserve: a farm server is already running")
+ type Options struct {
+ 	// InstallDir holds the server's lock, pid file and stored pairings.
+ 	InstallDir string
++	// StatusDir is the directory of the status record of the runs for peers, which every runner masks.
++	// An own-user server and one in the test-only mode make it; empty keeps no record.
++	StatusDir string
+ 	// RAMRoot is the directory the server mounts its in-memory root at; empty mounts nothing.
+ 	RAMRoot string
+ 	// RAMRootSize is the size of that mount, in the form the tmpfs mount option takes.
+@@ -160,7 +163,9 @@ func BuildID(path string) (string, error) {
+ // Only then does it remove the staging directories an earlier server left in any language's toolchain directory.
+ // A RAM root it can neither find mounted nor mount is warned about, and it serves without one.
+ // A RAM root it keeps then gets the server's log lines, and its runners' standard error, in a log of its own.
+-// Every runner masks the install directory and sees of the RAM root its own run and its peer's caches alone.
++// It keeps the status record of the runs for peers while it serves.
++// Every runner masks the install directory and the status directory.
++// It sees of the RAM root its own run and its peer's caches alone.
+ // The directories of each peer the policy no longer approves are removed before any pairing is served.
+ // When another server holds the lock, Run reads the pairing and hands it to that server.
+ // It returns nil once that server joined it.
+@@ -205,6 +210,10 @@ func Run(ctx context.Context, opts Options) error {
+ 	if opts.InstallDir != "" {
+ 		opts.Steps.Masks = append(slices.Clone(opts.Steps.Masks), opts.InstallDir)
+ 	}
++	// The record names every peer's hubs and runs, which no other peer's run is to read or write.
++	if opts.StatusDir != "" {
++		opts.Steps.Masks = append(slices.Clone(opts.Steps.Masks), opts.StatusDir)
++	}
+ 
+ 	restart, err := serveHeld(ctx, opts)
+ 	if err != nil || restart == "" {
+@@ -376,8 +385,19 @@ func serveStored(ctx context.Context, opts Options, root *ramRoot, stored []farm
+ 		s.startLocked(pairing)
+ 	}
+ 	s.mu.Unlock()
+-	if opts.OwnUser != nil && opts.OwnUser.Senders != nil {
+-		s.loops.Go(s.followSenders)
++	if opts.OwnUser != nil {
++		s.loops.Go(s.updates.followInstalled)
++		if opts.OwnUser.Senders != nil {
++			s.loops.Go(s.followSenders)
++		}
++	}
++	if opts.StatusDir != "" {
++		readyStatusDir(opts)
++		changed, unwatch := s.sched.watch()
++		s.loops.Go(func() {
++			defer unwatch()
++			s.keepPeerRuns(changed)
++		})
+ 	}
+ 	if listener, err := listenHandoff(opts.InstallDir); err != nil {
+ 		logger.Warn("farmserve: a later start cannot hand this server its pairing; "+
+diff --git a/internal/farmserve/update.go b/internal/farmserve/update.go
+index ccbdab1ed..4d748f044 100644
+--- a/internal/farmserve/update.go
++++ b/internal/farmserve/update.go
+@@ -207,6 +207,8 @@ type incomingUpdate struct {
+ 	file  *os.File
+ 	// release is the pushed release whose lym the binary is.
+ 	release *incomingRelease
++	// installed says the server's machine installed the binary itself, so no caller sends it and conn and file are nil.
++	installed bool
+ 	// claimed is set by whichever comes first: the swap, or a repin that gives the update up.
+ 	claimed bool
+ 	// digest and size are those of what arrived so far.
+@@ -234,6 +236,10 @@ func (u *updater) begin(c *connection, build string) (*incomingUpdate, string) {
+ 	}
+ 	if u.pending != nil {
+ 		u.blocked = append(u.blocked, c)
++		if u.pending.installed {
++			return nil, fmt.Sprintf("the farm restarts as lym build %s, which its machine installed; "+
++				"way forward: this caller asks again at its next connection, once the farm has restarted", shortBuild(u.pending.build))
++		}
+ 		return nil, takenFromAnother(u.pending.build)
+ 	}
+ 	file, err := os.CreateTemp(u.opts.InstallDir, lymdirs.FarmUpdatePrefix+"*")
+@@ -364,7 +370,10 @@ func (u *updater) await(p *incomingUpdate, idle <-chan struct{}) {
+ 		return
+ 	}
+ 	place := u.swap
+-	if u.opts.OwnUser != nil {
++	switch {
++	case p.installed:
++		place = u.useInstalled
++	case u.opts.OwnUser != nil:
+ 		place = u.installOwn
+ 	}
+ 	binary, refusal, retryAt := place(p)
+diff --git a/internal/farmwire/pairing.go b/internal/farmwire/pairing.go
+index 7251d6078..35f79d087 100644
+--- a/internal/farmwire/pairing.go
++++ b/internal/farmwire/pairing.go
+@@ -23,6 +23,8 @@ const (
+ 	ServeMode = "serve"
+ 	// ProbeMode checks the binary and the machine, and prints the binary's handshake version once both pass.
+ 	ProbeMode = "--probe"
++	// WatchMode shows in a terminal what the machine's server runs for its peers.
++	WatchMode = "watch"
+ 	// ProbeMachineExit is the probe mode's exit code when the machine fails a start probe.
+ 	ProbeMachineExit = 4
+ 	// ProbeBinaryExit is the probe mode's exit code when the binary fails its own self-check.
+diff --git a/internal/gatecli/farm_test.go b/internal/gatecli/farm_test.go
+index 02df5859b..6b13c9e8f 100644
+--- a/internal/gatecli/farm_test.go
++++ b/internal/gatecli/farm_test.go
+@@ -781,6 +781,7 @@ func TestRenderFarmSetupScript(t *testing.T) {
+ 	}
+ 	for _, placeholder := range []string{
+ 		"{port}", "{title}", "{script}", "{user}", "{install}", "{toolchains}", "{ramroot}", "{ramsize}", "{packages}",
++		"{watchtitle}", "{watch}", "{hubs}", "{hubkey}",
+ 	} {
+ 		if strings.Contains(script, placeholder) {
+ 			t.Errorf("setup script keeps the placeholder %s", placeholder)
+@@ -795,6 +796,12 @@ func TestRenderFarmSetupScript(t *testing.T) {
+ 		"$name=[regex]::Escape('lymfarm-setup.cmd')",
+ 		"$task.TaskName -eq 'lymfarm SSH'",
+ 		"Unregister-ScheduledTask -TaskName $task.TaskName -TaskPath $task.TaskPath -Confirm:$false",
++		"grep -qs hub_path /home/*/.local/state/lym/hubs/hubs.json",
++		"if not defined hubs powershell",
++		"/c title lymfarm watch & ",
++		"wsl.exe -u lymfarm -e /var/lib/lymfarm/lym farm watch;",
++		"$wait=5; do {",
++		"Start-Sleep $wait; $wait=$wait*2; if ($wait -gt 60) { $wait=60 }",
+ 	} {
+ 		if !strings.Contains(script, want) {
+ 			t.Errorf("setup script lacks %q; want it to hold that step", want)
+diff --git a/internal/gatecli/farmdoc.go b/internal/gatecli/farmdoc.go
+index da73fec16..9fe316af0 100644
+--- a/internal/gatecli/farmdoc.go
++++ b/internal/gatecli/farmdoc.go
+@@ -57,6 +57,7 @@
+ // It creates the farm user, its install directory and toolchain parent, and its RAM root as a tmpfs `/etc/fstab` mounts.
+ // It stops a farm server still running as root and hands that server's install directory to the farm user.
+ // It keeps WSL running under NAT networking while its keeper window is open.
++// On a machine whose distribution holds no hub it also keeps a window open that runs `lym farm watch`.
+ // It points the port at WSL's current address.
+ // It starts nothing at boot or logon, and unregisters every scheduled task an earlier setup registered.
+ // It removes the proxy and firewall rule an earlier port left, and ends saying Ready only when no step failed.
+diff --git a/internal/gatecli/farmssh.go b/internal/gatecli/farmssh.go
+index 59eab5952..467972b5c 100644
+--- a/internal/gatecli/farmssh.go
++++ b/internal/gatecli/farmssh.go
+@@ -31,6 +31,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/farmwire"
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
+ 	"github.com/Knatte18/loomyard/internal/hubgeom"
++	"github.com/Knatte18/loomyard/internal/hubregistry"
+ 	"github.com/Knatte18/loomyard/internal/langtable"
+ 	"github.com/Knatte18/loomyard/internal/lock"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+@@ -187,12 +188,22 @@ func farmSetupPackages(cfg gateslot.Config) ([]string, error) {
+ // and the logon task an earlier setup registered, which the script now removes.
+ const farmSetupTitle = "lymfarm SSH"
+ 
++// farmWatchTitle names the setup script's window that shows what the farm machine runs for its peers.
++const farmWatchTitle = "lymfarm watch"
++
++// farmHubRecords is the shell pattern of the machine records of hubs in the farm machine's distribution.
++// They lie under each user's default state directory, so a user who moved that directory goes unseen.
++const farmHubRecords = "/home/*/" + standalonestate.HomeStateSubdir + "/" + standalonestate.LymDirName + "/" +
++	lymdirs.HubsDirName + "/" + hubregistry.RecordFileName
++
+ // farmSetupScript is the Windows batch script for the farm machine's WSL distribution.
+ // It readies that distribution for the farm's server, which runs as the unprivileged farm user.
+ // {port} stands for the SSH port and {title} for farmSetupTitle.
+ // {script} stands for the script's own file name.
+ // {user}, {install} and {toolchains} stand for the farm user, its install directory and its toolchain parent.
+ // {ramroot} and {ramsize} stand for its RAM root and that root's size, and {packages} for the OS packages it installs.
++// {watchtitle} stands for farmWatchTitle, {watch} for the command that window runs and {hubs} for farmHubRecords.
++// {hubkey} stands for the key of a hub's path in those records.
+ // It runs elevated, asking for it when it lacks it.
+ // The farm runs only while the script's keeper window is open, and nothing the script writes starts it at boot or logon:
+ // after a reboot the farm stays down until the operator runs the script again.
+@@ -204,6 +215,10 @@ const farmSetupTitle = "lymfarm SSH"
+ // It stops a farm server that ran as root.
+ // It writes no SSH key and no sshd setting, so it opens no login by itself.
+ // It keeps the distribution running in a minimized window.
++// On a machine whose distribution holds no hub, it keeps a second window that shows the runs of the machine's peers.
++// Programs in the distribution cannot start a Windows window, so that window is this script's to open.
++// It tries its command until the peer setup script has installed lym.
++// The wait between tries starts at 5 seconds and doubles to 60 seconds.
+ // It points the port at WSL's current address, and removes the proxy and firewall rule an earlier port left.
+ // It also turns hibernation off, so Windows never writes the VM's memory to disk.
+ // A step that fails leaves the later steps running, and the script then ends saying the setup failed instead of Ready.
+@@ -257,6 +272,14 @@ rem    the task "{title}" and any task whose action runs a {script}.
+ powershell -NoProfile -ExecutionPolicy Bypass -Command "$ErrorActionPreference='Stop'; $name=[regex]::Escape('{script}'); $old=@(Get-ScheduledTask | Where-Object { $task=$_; $task.TaskName -eq '{title}' -or @($task.Actions | Where-Object { ([string]$_.Execute + ' ' + [string]$_.Arguments) -match $name }).Count -gt 0 }); foreach ($task in $old) { Unregister-ScheduledTask -TaskName $task.TaskName -TaskPath $task.TaskPath -Confirm:$false; Write-Host ('Removed the scheduled task ' + $task.TaskPath + $task.TaskName) }; if (-not $old) { Write-Host 'No scheduled task of an earlier farm setup to remove' }"
+ if %errorlevel% neq 0 set failed=1
+ 
++rem 9. On a machine that only serves, one whose distribution holds no hub, keep the window "{watchtitle}" open.
++rem    It shows which machine and hub runs which tests here, once the peer setup script has installed lym.
++set hubs=
++wsl -u root -e sh -c "grep -qs {hubkey} {hubs}"
++if %errorlevel% equ 0 set hubs=1
++if not defined hubs powershell -NoProfile -ExecutionPolicy Bypass -Command "$ErrorActionPreference='Stop'; $visible=Get-CimInstance Win32_Process -Filter 'Name=''cmd.exe''' | Where-Object { $_.CommandLine -match '{watchtitle}' }; if (-not $visible) { Start-Process cmd.exe -ArgumentList '/c title {watchtitle} & echo Waits for the peer setup script to install lym. & powershell -NoProfile -Command $wait=5; do { wsl.exe -u {user} -e {watch}; $code=$LASTEXITCODE; if ($code -ne 0) { Start-Sleep $wait; $wait=$wait*2; if ($wait -gt 60) { $wait=60 } } } while ($code -ne 0)'; Write-Host 'Started the window {watchtitle}' } else { Write-Host 'The window {watchtitle} is already open' }"
++if %errorlevel% neq 0 set failed=1
++
+ if defined failed (echo Setup failed; see the messages above.) else (echo Ready: port {port} points at WSL while the window {title} is open; this machine's peer setup script, run inside the distribution, opens the login.)
+ pause
+ `
+@@ -268,6 +291,8 @@ func renderFarmSetupScript(port string, packages []string) string {
+ 		"{port}", port, "{title}", farmSetupTitle, "{script}", lymdirs.FarmSetupScriptName, "{user}", lymdirs.FarmUserName,
+ 		"{install}", lymdirs.FarmInstallDir, "{toolchains}", lymdirs.FarmToolchainParent,
+ 		"{ramroot}", lymdirs.FarmRAMRootDir, "{ramsize}", lymdirs.FarmRAMRootSize, "{packages}", strings.Join(packages, " "),
++		"{watchtitle}", farmWatchTitle, "{hubs}", farmHubRecords, "{hubkey}", hubregistry.HubPathKey,
++		"{watch}", strings.Join([]string{lymdirs.FarmInstallDir + "/" + lymdirs.FarmServerName, farmwire.FarmCommand, farmwire.WatchMode}, " "),
+ 	).Replace(farmSetupScript)
+ 	return strings.ReplaceAll(filled, "\n", "\r\n")
+ }
+diff --git a/internal/heddleengine/glossary-core.md b/internal/heddleengine/glossary-core.md
+index e3d4c8dbb..78bb97917 100644
+--- a/internal/heddleengine/glossary-core.md
++++ b/internal/heddleengine/glossary-core.md
+@@ -19,6 +19,7 @@ Add a settled term it lacks to `internal/heddleengine/glossary.md` in lym's repo
+ - **Sketch**: a decision record kept on the board as a note, for an entry discussed before it runs.
+ - **change description**: the title and body a run lands under. Never: summary, log.
+ - **landing**: the merge of a run's task branch into its parent branch. Never: deploy, release.
++- **peer**: a machine linked with this one by approval on both sides. Never: node, cluster member, mesh member.
+ - **release**: the signed lym build a deploy sends to linked machines.
+ - **autonomy module**: lym's module that settles what autonomy covers and mails the orch as `<shortname>:AUTONOMY`.
+ - **autonomy**: how far lym and the orch settle halts and run-level calls without the operator, `off`, `halts` or `full`.
+diff --git a/internal/hubregistry/hubregistry.go b/internal/hubregistry/hubregistry.go
+index 7367d7fe4..784e98a83 100644
+--- a/internal/hubregistry/hubregistry.go
++++ b/internal/hubregistry/hubregistry.go
+@@ -24,6 +24,10 @@ import (
+ // An older binary keeps it directly in the per-user state directory under the same name.
+ const RecordFileName = "hubs.json"
+ 
++// HubPathKey is the JSON key of an entry's hub path in the machine record.
++// A reader that scans the record's text for a hub names this key.
++const HubPathKey = "hub_path"
++
+ // lockFileName is the name of the machine record's lock file, beside the record, since the record belongs to no hub.
+ const lockFileName = "hubs.lock"
+ 
+diff --git a/internal/hubregistry/hubregistry_test.go b/internal/hubregistry/hubregistry_test.go
+index a8c4c062e..a884c273a 100644
+--- a/internal/hubregistry/hubregistry_test.go
++++ b/internal/hubregistry/hubregistry_test.go
+@@ -11,6 +11,7 @@ import (
+ 	"fmt"
+ 	"os"
+ 	"path/filepath"
++	"reflect"
+ 	"slices"
+ 	"strings"
+ 	"sync"
+@@ -23,6 +24,20 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
++func TestHubPathKey_MatchesTheEntrysJSONTag(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	field, found := reflect.TypeOf(hubregistry.Entry{}).FieldByName("HubPath")
++	if !found {
++		t.Fatal("Entry has no HubPath field")
++	}
++	tag, _, _ := strings.Cut(field.Tag.Get("json"), ",")
++	if tag != hubregistry.HubPathKey {
++		t.Errorf("Entry.HubPath's JSON key = %q; want HubPathKey %q", tag, hubregistry.HubPathKey)
++	}
++}
++
+ // newHub creates a hub directory under root holding a Bolt shortname record of shortname, and returns its path.
+ func newHub(t *testing.T, root, name, shortname string) string {
+ 	t.Helper()
+diff --git a/internal/hubview/doc.go b/internal/hubview/doc.go
+index fbe84aac8..b6b032d1a 100644
+--- a/internal/hubview/doc.go
++++ b/internal/hubview/doc.go
+@@ -12,8 +12,12 @@
+ // InboxItems builds a hub's attention inbox from its runs, and OperatorCount counts the items the operator settles.
+ // The gate-runs panel reads the page hub's slot pool, farm listener record and tier-run records by the hub's path.
+ // It lists the runs in flight and the latest that ended, failed and blocked ones first.
++// On every hub's page it adds one group of the runs this machine's farm server runs for its peers.
++// Those belong to no hub here, so each is labelled with the sending machine and hub.
++// A Hub carries a reader of them, which the CLI layer builds.
+ // The farm panel shows the page hub's farm: up, idle while no listener runs, or down, and its queue.
+ // It lists every farm machine of this machine, with the pair command for the hub on one not paired with it.
++// Beside them it lists this machine's peers, with how each serves and what it may run here.
+ // A Hub carries a reader of its farm settings and machines, which the CLI layer builds.
+ // The panel's switches throttle a machine, turn the farm on or off and pick where tier runs go.
+ //
+diff --git a/internal/hubview/farm.go b/internal/hubview/farm.go
+index 926b45d23..6d79c54a7 100644
+--- a/internal/hubview/farm.go
++++ b/internal/hubview/farm.go
+@@ -1,5 +1,6 @@
+ // farm.go implements the panel of the page hub's farm.
+ // The panel shows the farm's state, this machine's farm machines with whether each is paired with the hub, and its queue.
++// It also lists this machine's peers.
+ // Its switches throttle a machine, turn the farm on or off and pick where tier runs go.
+ 
+ package hubview
+@@ -40,7 +41,7 @@ var farmFiles embed.FS
+ var farmTemplate = template.Must(template.ParseFS(farmFiles, "templates/farm.html", "templates/inbox.html"))
+ 
+ // FarmFacts is what a hub's farm panel shows of the hub's settings and of this machine's farm machines.
+-// The zero FarmFacts is that of a machine no farm machine is paired with.
++// The zero FarmFacts is that of a machine with no peer that no farm machine is paired with.
+ type FarmFacts struct {
+ 	// Enabled reports that the hub sends tier runs to a farm.
+ 	Enabled bool
+@@ -52,6 +53,21 @@ type FarmFacts struct {
+ 	OverridesCause string
+ 	// Machines holds every farm machine paired with this machine, by name.
+ 	Machines []FarmMachineRow
++	// Peers holds every peer this machine approved, in the order of the peer record.
++	Peers []FarmPeerRow
++	// PeersCause is why the peer record does not read, and empty when it reads.
++	PeersCause string
++}
++
++// FarmPeerRow is one peer of this machine, as every hub's farm panel lists it.
++type FarmPeerRow struct {
++	// Name is the peer's machine name.
++	Name string
++	// Serves says how the peer serves the runs sent to it.
++	Serves string
++	// Hubs is how many of the peer's hubs this machine takes runs of, and Slots how many slots those take at most.
++	Hubs  int
++	Slots int
+ }
+ 
+ // FarmMachineRow is one farm machine paired with this machine, as a hub's farm panel lists it.
+@@ -119,6 +135,8 @@ type farmPage struct {
+ 	ElsewhereSlots   int
+ 	ElsewhereHolders []string
+ 	Queue            []string
++	Peers            []FarmPeerRow
++	PeersCause       string
+ 	ActionURL        string
+ }
+ 
+@@ -128,8 +146,9 @@ func (farmPanel) Smallest() Size {
+ }
+ 
+ // Render implements Panel.
+-// A tile of two rows shows the farm's state, the farm switch and one line per machine.
++// A tile of two rows shows the farm's state, the farm switch, one line per machine and one line per peer.
+ // A hub no farm machine is paired with shows its machines alone, each with the pair command for the hub.
++// Below them every hub shows this machine's peers.
+ func (farmPanel) Render(w io.Writer, request PanelRequest) error {
+ 	page := farmPage{
+ 		Compact:   request.Size.Height <= 2,
+@@ -143,10 +162,12 @@ func (farmPanel) Render(w io.Writer, request PanelRequest) error {
+ 	var facts FarmFacts
+ 	if request.Hub.ReadFarm != nil {
+ 		if facts, err = request.Hub.ReadFarm(); err != nil {
++			page.Peers, page.PeersCause = facts.Peers, facts.PeersCause
+ 			page.Cause = "the farm of this hub cannot be read: " + strings.ReplaceAll(err.Error(), "\n", " ")
+ 			return markup.Execute(w, page)
+ 		}
+ 	}
++	page.Peers, page.PeersCause = facts.Peers, facts.PeersCause
+ 	if len(facts.Machines) == 0 {
+ 		page.Unpaired = true
+ 		return markup.Execute(w, page)
+diff --git a/internal/hubview/farm_test.go b/internal/hubview/farm_test.go
+index 462282e67..bd770c135 100644
+--- a/internal/hubview/farm_test.go
++++ b/internal/hubview/farm_test.go
+@@ -3,6 +3,7 @@
+ package hubview
+ 
+ import (
++	"errors"
+ 	"strings"
+ 	"testing"
+ 	"time"
+@@ -23,6 +24,7 @@ func TestFarmPanel(t *testing.T) {
+ 	tests := []struct {
+ 		name    string
+ 		facts   FarmFacts
++		readErr error
+ 		want    []string
+ 		notWant []string
+ 	}{
+@@ -30,6 +32,7 @@ func TestFarmPanel(t *testing.T) {
+ 			// The hub's path holds no farm listener, as one holds before the hub's first gate call.
+ 			"PairedHubWithNoListenerIsIdle",
+ 			FarmFacts{Enabled: true, Machines: []FarmMachineRow{neve, unread, septim}},
++			nil,
+ 			[]string{
+ 				"farm <b>idle</b>", "the hub's next <code>lym gate test</code> starts it",
+ 				"<b>septim-2222</b> not throttled", pairNeve,
+@@ -40,14 +43,35 @@ func TestFarmPanel(t *testing.T) {
+ 		{
+ 			"HubPairedWithNoMachineListsThemWithThePairCommand",
+ 			FarmFacts{Enabled: true, Machines: []FarmMachineRow{neve}},
++			nil,
+ 			[]string{pairNeve},
+ 			[]string{"farm switch", "No farm machine"},
+ 		},
++		{
++			"AMachineWithPeersAndNoFarmMachineListsThePeers",
++			FarmFacts{PeersCause: "bad json", Peers: []FarmPeerRow{
++				{Name: "osl46", Serves: "serves as its own user", Hubs: 2, Slots: 1}, {Name: "octavia", Serves: "serves no peer"},
++			}},
++			nil,
++			[]string{
++				"No farm machine", "peers cannot be read: bad json",
++				"<b>osl46</b> peer · serves as its own user · may run 2 hubs here on 1 slot</li>",
++				"<b>octavia</b> peer · serves no peer · runs nothing here</li>",
++			},
++			[]string{"farm switch"},
++		},
++		{
++			"AFarmThatDoesNotReadStillListsThePeers",
++			FarmFacts{Peers: []FarmPeerRow{{Name: "osl46", Serves: "serves no peer"}}},
++			errors.New("read the gate config: bad yaml"),
++			[]string{"the farm of this hub cannot be read: read the gate config: bad yaml", "<b>osl46</b> peer · serves no peer"},
++			[]string{"farm switch"},
++		},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+-			hub := Hub{Shortname: "aa", Path: t.TempDir(), ReadFarm: func() (FarmFacts, error) { return tt.facts, nil }}
++			hub := Hub{Shortname: "aa", Path: t.TempDir(), ReadFarm: func() (FarmFacts, error) { return tt.facts, tt.readErr }}
+ 			var page strings.Builder
+ 			request := PanelRequest{Hub: hub, Hubs: []Hub{hub}, Layout: "now", Size: Size{Width: 4, Height: 3}, Now: time.Now()}
+ 			if err := (farmPanel{}).Render(&page, request); err != nil {
+diff --git a/internal/hubview/gateruns.go b/internal/hubview/gateruns.go
+index 1b6bebf93..785c198c9 100644
+--- a/internal/hubview/gateruns.go
++++ b/internal/hubview/gateruns.go
+@@ -17,6 +17,7 @@ import (
+ 
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
+ 	"github.com/Knatte18/loomyard/internal/farmlisten"
++	"github.com/Knatte18/loomyard/internal/farmserve"
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
+ 	"github.com/Knatte18/loomyard/internal/machinename"
+ )
+@@ -100,7 +101,7 @@ type progress struct {
+ 	Over bool
+ }
+ 
+-// gateRunsPanel lists the tier runs of the page's hub.
++// gateRunsPanel lists the tier runs of the page's hub, and as one group those this machine runs for its peers.
+ type gateRunsPanel struct{}
+ 
+ // Smallest implements Panel.
+@@ -132,21 +133,52 @@ func (gateRunsPanel) Render(w io.Writer, request PanelRequest) error {
+ 		}
+ 		rows = append(rows, row)
+ 	}
++	var peerRows []gateRow
++	if request.Hub.ReadPeerRuns != nil {
++		runs, err := request.Hub.ReadPeerRuns()
++		if err != nil {
++			causes = append(causes, "the runs for peers cannot be read: "+strings.ReplaceAll(err.Error(), "\n", " "))
++		}
++		for _, row := range peerGateRows(runs, localHost, request.Now) {
++			if compact || gateRowMatches(row, status) {
++				peerRows = append(peerRows, row)
++			}
++		}
++	}
+ 	markup, err := request.template("gateruns.html", gateRunsTemplate)
+ 	if err != nil {
+ 		return err
+ 	}
+ 	return markup.Execute(w, struct {
+-		Compact bool
+-		Filters []hubsFilterLink
+-		Rows    []gateRow
+-		Causes  []string
++		Compact  bool
++		Filters  []hubsFilterLink
++		Rows     []gateRow
++		PeerRows []gateRow
++		Causes   []string
+ 	}{
+-		Compact: compact,
+-		Filters: gateFilters(request),
+-		Rows:    rows,
+-		Causes:  causes,
++		Compact:  compact,
++		Filters:  gateFilters(request),
++		Rows:     rows,
++		PeerRows: peerRows,
++		Causes:   causes,
++	})
++}
++
++// peerGateRows returns the rows at now of runs, which this machine, localHost, runs for its peers.
++// A row is named by the sending machine and hub, and the rows of one machine and hub stand together, by their start.
++func peerGateRows(runs []farmserve.PeerRun, localHost string, now time.Time) []gateRow {
++	rows := make([]gateRow, 0, len(runs))
++	for _, run := range runs {
++		rows = append(rows, gateRow{
++			Name: run.Peer + " · " + run.Hub, Tier: run.Tier, Host: localHost,
++			State: gateRunning, InFlight: true, Start: run.Started.Local(),
++			Progress: runProgress(now.Sub(run.Started), run.Expected()),
++		})
++	}
++	slices.SortStableFunc(rows, func(a, b gateRow) int {
++		return cmp.Or(strings.Compare(a.Name, b.Name), a.Start.Compare(b.Start))
+ 	})
++	return rows
+ }
+ 
+ // gateFilters returns the panel's filter links, one per status.
+diff --git a/internal/hubview/gateruns_test.go b/internal/hubview/gateruns_test.go
+index 20a109771..5bfeb5c78 100644
+--- a/internal/hubview/gateruns_test.go
++++ b/internal/hubview/gateruns_test.go
+@@ -1,10 +1,11 @@
+ // gateruns_test.go covers the gate-runs panel's rows over a hub's real slot pool and tier-run records.
+-// It also covers the page hub the panel keeps to and the progress a row shows.
++// It also covers the page hub the panel keeps to, the progress a row shows and the group of the runs for peers.
+ 
+ package hubview
+ 
+ import (
+ 	"context"
++	"net/url"
+ 	"os"
+ 	"path/filepath"
+ 	"slices"
+@@ -15,6 +16,7 @@ import (
+ 	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
++	"github.com/Knatte18/loomyard/internal/farmserve"
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+@@ -44,6 +46,55 @@ func TestRunProgress(t *testing.T) {
+ 	}
+ }
+ 
++func TestGateRunsPanel_GroupsTheRunsForPeersByMachineAndHub(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	now := time.Now()
++	statusDir := t.TempDir()
++	run := func(peer, hub, tier string, ago time.Duration) farmserve.PeerRun {
++		return farmserve.PeerRun{Peer: peer, Hub: hub, Tier: tier, Slots: []int{1}, Started: now.Add(-ago), ExpectedSeconds: 240}
++	}
++	if err := farmserve.WritePeerRuns(statusDir, []farmserve.PeerRun{
++		run("osl46", "AB", "tier1", 5*time.Minute), run("neve", "LYM", "tier2", time.Minute), run("osl46", "AB", "tier0", 2*time.Minute),
++	}); err != nil {
++		t.Fatal(err)
++	}
++	hub := Hub{Shortname: "aa", Path: t.TempDir(), ReadPeerRuns: func() ([]farmserve.PeerRun, error) {
++		runs, _, err := farmserve.ReadPeerRuns(statusDir)
++		return runs, err
++	}}
++	render := func(height int, query url.Values) string {
++		t.Helper()
++		var page strings.Builder
++		request := PanelRequest{Hub: hub, Hubs: []Hub{hub}, Layout: "now", Size: Size{Width: 12, Height: height}, Query: query, Now: now}
++		if err := (gateRunsPanel{}).Render(&page, request); err != nil {
++			t.Fatalf("Render() error = %v", err)
++		}
++		return page.String()
++	}
++
++	// Each text follows the one before it: the group's head, then the rows of each machine and hub by their start.
++	want := []string{
++		"Runs for peers on this machine",
++		"<td>neve · LYM</td><td>tier2</td>", "1m0s / 4m0s",
++		"<td>osl46 · AB</td><td>tier1</td>", "5m0s / 4m0s, 1m0s over",
++		"<td>osl46 · AB</td><td>tier0</td>", "2m0s / 4m0s",
++	}
++	for _, height := range []int{2, 4} {
++		rest := render(height, nil)
++		for _, text := range want {
++			_, after, found := strings.Cut(rest, text)
++			if !found {
++				t.Fatalf("the rest of Render() at height %d = %s; want %q next", height, rest, text)
++			}
++			rest = after
++		}
++	}
++	if page := render(4, url.Values{gateStatusParam: {gateEnded}}); strings.Contains(page, "osl46") {
++		t.Errorf("Render() of the ended runs = %s; want no run for a peer", page)
++	}
++}
++
+ func TestGateRows_ShowTheHubsRunsInFlightAndItsLatestEnded(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+diff --git a/internal/hubview/hub.go b/internal/hubview/hub.go
+index 7d686d78c..dfd0c0db4 100644
+--- a/internal/hubview/hub.go
++++ b/internal/hubview/hub.go
+@@ -9,6 +9,7 @@ import (
+ 
+ 	"github.com/Knatte18/loomyard/internal/boardengine"
+ 	"github.com/Knatte18/loomyard/internal/configengine"
++	"github.com/Knatte18/loomyard/internal/farmserve"
+ 	"github.com/Knatte18/loomyard/internal/stopclass"
+ )
+ 
+@@ -42,6 +43,9 @@ type Hub struct {
+ 	// ReadFarm reads the hub's farm settings and paired farm machines.
+ 	// It is nil for a hub no farm is read of, which shows as one with no paired machine.
+ 	ReadFarm func() (FarmFacts, error)
++	// ReadPeerRuns reads what this machine's farm server runs for its peers, which is the same for every hub.
++	// It is nil for a hub whose page shows no such run.
++	ReadPeerRuns func() ([]farmserve.PeerRun, error)
+ 	// ReadRecords reads the tracked records of the hub's run of a slug.
+ 	// They are the records the run wrote and those its recipe has yet to write.
+ 	// It refuses a run whose task worktree does not stand on this machine.
+diff --git a/internal/hubview/static/view.css b/internal/hubview/static/view.css
+index f45ac70ef..d2510ece2 100644
+--- a/internal/hubview/static/view.css
++++ b/internal/hubview/static/view.css
+@@ -227,6 +227,10 @@ article p,
+   white-space: nowrap;
+ }
+ 
++.gate-runs .group th {
++  padding-top: 8px;
++}
++
+ .state-passed {
+   color: #3fb950;
+ }
+diff --git a/internal/hubview/templates/farm.html b/internal/hubview/templates/farm.html
+index b682805c8..1c9dbd139 100644
+--- a/internal/hubview/templates/farm.html
++++ b/internal/hubview/templates/farm.html
+@@ -67,3 +67,16 @@
+ {{- end}}
+ </div>
+ {{- end}}
++{{- with .PeersCause}}
++<p class="cause">this machine's peers cannot be read: {{.}}</p>
++{{- end}}
++{{- if .Peers}}
++<ul class="farm-machines">
++{{- range .Peers}}
++<li><b>{{.Name}}</b> peer
++{{- if not $.Compact}} · {{.Serves}}
++{{- if .Hubs}} · may run {{.Hubs}} hub{{if ne .Hubs 1}}s{{end}} here on {{.Slots}} slot{{if ne .Slots 1}}s{{end}}{{else}} · runs nothing here{{end}}
++{{- end}}</li>
++{{- end}}
++</ul>
++{{- end}}
+diff --git a/internal/hubview/templates/gateruns.html b/internal/hubview/templates/gateruns.html
+index d06ceb41d..178feae26 100644
+--- a/internal/hubview/templates/gateruns.html
++++ b/internal/hubview/templates/gateruns.html
+@@ -8,17 +8,22 @@
+ {{- range .Causes}}
+ <p class="cause">{{.}}</p>
+ {{- end}}
+-{{- if not .Rows}}
++{{- if and (not .Rows) (not .PeerRows)}}
+ <p class="quiet">No tier run to show.</p>
+ {{- else}}
+ <table class="gate-runs">
+ {{- if not .Compact}}
+ <tr><th>Run</th><th>Tier</th><th>Host</th><th>State</th><th>Start</th><th>Progress</th></tr>
+ {{- end}}
+-{{- range .Rows}}
++{{- range .Rows}}{{template "gate-row" .}}{{end}}
++{{- if .PeerRows}}
++<tr class="group"><th colspan="6">Runs for peers on this machine</th></tr>
++{{- range .PeerRows}}{{template "gate-row" .}}{{end}}
++{{- end}}
++</table>
++{{- end}}
++{{- define "gate-row"}}
+ <tr class="state-{{.State}}"><td>{{.Name}}</td><td>{{.Tier}}</td><td>{{.Host}}</td><td>{{.State}}</td><td>{{.Start.Format "01-02 15:04"}}</td><td>
+ {{- if .Progress.Bar}}<svg class="bar{{if .Progress.Over}} over{{end}}" viewBox="0 0 100 6" preserveAspectRatio="none"><rect class="track" width="100" height="6"></rect><rect class="fill" width="{{.Progress.Fill}}" height="6"></rect></svg> {{end}}
+ {{- .Progress.Text}}</td></tr>
+ {{- end}}
+-</table>
+-{{- end}}
+diff --git a/internal/lymdirs/dirs.go b/internal/lymdirs/dirs.go
+index e6b7eaa2d..89b308935 100644
+--- a/internal/lymdirs/dirs.go
++++ b/internal/lymdirs/dirs.go
+@@ -547,6 +547,18 @@ const FarmInstallDir = "/var/lib/lymfarm"
+ // It lies on the farm machine, inside its Linux file system, and the farm machine's setup creates it for the farm user.
+ const FarmToolchainParent = "/var/lib/lymfarm-toolchains"
+ 
++// FarmStatusDir is the absolute directory on a farm-user machine that holds the status record of the runs for peers.
++// The peer setup script makes it, owned by the farm user and readable by every user, and each run's runner masks it.
++const FarmStatusDir = "/var/lib/lymfarm-status"
++
++// OwnFarmStatusDirName is the directory of that record in own-user mode, under the per-user lym state directory.
++// The server makes it at its start, closed to every other user.
++const OwnFarmStatusDirName = "farm-own-user-status"
++
++// FarmStatusRecordName is the status record in either directory.
++// It names each run the farm server runs for a peer, and the server rewrites it at every change.
++const FarmStatusRecordName = "peer-runs.json"
++
+ // OwnFarmInstallDirName is the directory under the per-user lym state directory of a farm server in own-user mode.
+ // It holds that server's lock, pid file, log and stored pairings, and each peer's caches.
+ // A peer's caches belong to that peer's subordinate id, so only the server removes them.
+diff --git a/internal/lymdirs/doc.go b/internal/lymdirs/doc.go
+index 8e988ad1e..64aba10c4 100644
+--- a/internal/lymdirs/doc.go
++++ b/internal/lymdirs/doc.go
+@@ -30,6 +30,7 @@
+ // The memory directory holds one directory per peer, with that peer's runs and, outside own-user mode, its caches.
+ // OwnFarmInstallDirName and OwnFarmToolchainDirName sit under the per-user lym state directory too.
+ // They hold the install directory and the toolchains of a farm server in own-user mode.
++// FarmStatusDir, and OwnFarmStatusDirName under the per-user lym state directory, hold the record of the runs for peers.
+ // PeersDirName sits under the per-user lym state directory and holds the machine-wide peer record, PeerRecordName.
+ // PeerSetupScriptName names the peer setup script, which sits in that directory beside the record.
+ // PeerSetupAppliedName names the file in the policy directory that holds the revision of the script that ran last.
+diff --git a/internal/peerengine/doc.go b/internal/peerengine/doc.go
+index a74e0b1ae..e7d931346 100644
+--- a/internal/peerengine/doc.go
++++ b/internal/peerengine/doc.go
+@@ -23,6 +23,7 @@
+ // The same step rewrites the peer setup script beside the record.
+ // The script comes from the policy, the peers' keys and the destination the offers name.
+ // The operator runs that script as root.
++// It also makes the directory the farm user's server keeps its status record in.
+ // Its last step writes the revision it carries into the policy directory.
+ // A revoked peer's key lines still let it listen on its ports, which are freed only for a revision the script reached.
+ //
+diff --git a/internal/peerengine/setup.go b/internal/peerengine/setup.go
+index 9d2bbfa9b..3e3ecc85b 100644
+--- a/internal/peerengine/setup.go
++++ b/internal/peerengine/setup.go
+@@ -276,6 +276,8 @@ func renderSetupScript(dirs Dirs, record Record, port string) (string, error) {
+ 
+ 	b.add("[ -d " + lymdirs.FarmInstallDir + " ] || install -d -o " + lymdirs.FarmUserName + " -g " + lymdirs.FarmUserName +
+ 		" -m 0700 " + lymdirs.FarmInstallDir)
++	// Ahead of the server's install, so a server that starts next finds the directory its status record goes to.
++	b.add("install -d -m 0755 -o " + lymdirs.FarmUserName + " -g " + lymdirs.FarmUserName + " " + lymdirs.FarmStatusDir)
+ 	b.add("runuser -u " + lymdirs.FarmUserName + " -- sh -c " + quote(installServerScript()) + " < " + quote(dirs.Lym))
+ 
+ 	b.add("home=$(getent passwd " + lymdirs.FarmUserName + " | cut -d: -f6)")
+diff --git a/internal/peerengine/setup_integration_test.go b/internal/peerengine/setup_integration_test.go
+index c0fc64a27..7cd3b6b64 100644
+--- a/internal/peerengine/setup_integration_test.go
++++ b/internal/peerengine/setup_integration_test.go
+@@ -100,6 +100,7 @@ func TestPeerSetupScriptHoldsEachPeerToItsForcedCommandAndPorts(t *testing.T) {
+ 			"ClientAliveInterval 15\nClientAliveCountMax 3\n",
+ 		"'" + wantPolicy + "'",
+ 		fmt.Sprintf("install -d -m 0755 -o %d -g %d /var/lib/lymfarm-policy\n", os.Getuid(), os.Getgid()),
++		"install -d -m 0755 -o lymfarm -g lymfarm /var/lib/lymfarm-status\n",
+ 		"mv -f \"$file\" /var/lib/lymfarm-policy/setup-applied\n",
+ 		"< '/opt/operator/lym'\n",
+ 	}
+diff --git a/internal/standalonestate/standalonestate.go b/internal/standalonestate/standalonestate.go
+index 0ebfdff31..771c57609 100644
+--- a/internal/standalonestate/standalonestate.go
++++ b/internal/standalonestate/standalonestate.go
+@@ -21,6 +21,12 @@ import (
+ // so a program that moves XDG_STATE_HOME for itself moves no lym state of the lym calls it runs.
+ const StateHomeEnv = "LYM_STATE_HOME"
+ 
++// HomeStateSubdir is the state base under a user's home directory on every platform but Windows, slash-separated.
++const HomeStateSubdir = ".local/state"
++
++// LymDirName is the name of the `lym` directory under the state base, which every standalone state directory sits in.
++const LymDirName = "lym"
++
+ // xdgStateHomeEnv names the XDG Base Directory variable of the state base.
+ const xdgStateHomeEnv = "XDG_STATE_HOME"
+ 
+@@ -180,13 +186,13 @@ func stateRootFor(goos, localAppData, xdgStateHome, home string) (string, error)
+ 		if !filepath.IsAbs(localAppData) {
+ 			return "", fmt.Errorf("%w: %q", errRelativeLocalAppData, localAppData)
+ 		}
+-		return filepath.Join(localAppData, "lym"), nil
++		return filepath.Join(localAppData, LymDirName), nil
+ 	}
+ 	base, err := stateHomeFor(xdgStateHome, home)
+ 	if err != nil {
+ 		return "", err
+ 	}
+-	return filepath.Join(base, "lym"), nil
++	return filepath.Join(base, LymDirName), nil
+ }
+ 
+ // stateHomeFor returns the state base of every platform but Windows:
+@@ -204,7 +210,7 @@ func stateHomeFor(xdgStateHome, home string) (string, error) {
+ 	if !filepath.IsAbs(home) {
+ 		return "", fmt.Errorf("%w: %q", errRelativeHome, home)
+ 	}
+-	return filepath.Join(home, ".local", "state"), nil
++	return filepath.Join(home, HomeStateSubdir), nil
+ }
+ 
+ // UserConfigDir returns the per-user `lym` config directory.
+diff --git a/internal/viewcli/farm.go b/internal/viewcli/farm.go
+index ccf6e9ff4..f84118690 100644
+--- a/internal/viewcli/farm.go
++++ b/internal/viewcli/farm.go
+@@ -1,10 +1,12 @@
+-// farm.go reads what a hub's farm panel shows: the prime's farm settings and this machine's farm machines.
++// farm.go reads what a hub's farm panel shows: the prime's farm settings and this machine's farm machines and peers.
++// It also reads what this machine runs for its peers.
+ 
+ package viewcli
+ 
+ import (
+ 	"fmt"
+ 	"net"
++	"path/filepath"
+ 	"slices"
+ 	"strings"
+ 	"time"
+@@ -13,11 +15,14 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/dobbyengine"
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
++	"github.com/Knatte18/loomyard/internal/farmserve"
+ 	"github.com/Knatte18/loomyard/internal/gatecli"
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
+ 	"github.com/Knatte18/loomyard/internal/hubgeom"
+ 	"github.com/Knatte18/loomyard/internal/hubview"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
++	"github.com/Knatte18/loomyard/internal/lymdirs"
++	"github.com/Knatte18/loomyard/internal/peerengine"
+ )
+ 
+ // farmOf returns the reader of the farm facts of the hub whose prime is prime.
+@@ -26,26 +31,66 @@ func farmOf(prime *lymcwd.Location, stateDir string) func() (hubview.FarmFacts,
+ 	return func() (hubview.FarmFacts, error) { return readFarm(prime, stateDir) }
+ }
+ 
+-// readFarm reads the farm settings of the hub whose prime is prime and every farm machine under stateDir.
+-// A machine with no farm machine reads as the zero FarmFacts, with nothing else read.
++// peerRunsOf returns the reader of what this machine's farm server runs for its peers, in either serving mode.
++func peerRunsOf(stateDir string) func() ([]farmserve.PeerRun, error) {
++	return func() ([]farmserve.PeerRun, error) {
++		runs, _, err := farmserve.ReadPeerRuns(farmserve.StatusDirs(stateDir)...)
++		return runs, err
++	}
++}
++
++// servesText words how a peer serves the runs sent to it.
++var servesText = map[peerengine.Mode]string{
++	peerengine.ModeFarmUser: "serves as its farm user",
++	peerengine.ModeOwnUser:  "serves as its own user",
++	peerengine.ModeNone:     "serves no peer",
++}
++
++// readPeers returns a row for each peer of the machine's record under stateDir.
++func readPeers(stateDir string) ([]hubview.FarmPeerRow, error) {
++	record, err := peerengine.ReadRecord(peerengine.Dirs{
++		State: stateDir, PolicyFile: filepath.Join(lymdirs.FarmPolicyDir, lymdirs.FarmPolicyFileName),
++	})
++	if err != nil {
++		return nil, err
++	}
++	var rows []hubview.FarmPeerRow
++	for _, peer := range record.Peers {
++		rows = append(rows, hubview.FarmPeerRow{
++			Name: peer.Name, Serves: servesText[peer.Mode], Hubs: len(peer.Hubs), Slots: max(peer.Slots, 1),
++		})
++	}
++	return rows, nil
++}
++
++// readFarm reads the farm settings of the hub whose prime is prime and every farm machine and peer under stateDir.
++// On a machine with no farm machine it reads the peers alone.
+ // A machine whose record or throttle record does not read carries its cause.
+-// Overrides that do not read carry their cause too, so the hub's switches still show.
++// Overrides and peers that do not read carry their cause too, so the hub's switches still show.
+ func readFarm(prime *lymcwd.Location, stateDir string) (hubview.FarmFacts, error) {
++	var facts hubview.FarmFacts
++	var err error
++	if facts.Peers, err = readPeers(stateDir); err != nil {
++		facts.PeersCause = oneLine(err)
++	}
+ 	machines, err := gatecli.FarmMachines(stateDir, prime.HubPath)
+-	if err != nil || len(machines) == 0 {
+-		return hubview.FarmFacts{}, err
++	if err != nil {
++		return facts, err
++	}
++	if len(machines) == 0 {
++		return facts, nil
+ 	}
+ 	config, err := gateslot.LoadConfig(fabricengine.ConfigDirs(prime))
+ 	if err != nil {
+-		return hubview.FarmFacts{}, fmt.Errorf("read the gate config: %w", err)
++		return facts, fmt.Errorf("read the gate config: %w", err)
+ 	}
+-	facts := hubview.FarmFacts{Enabled: config.Farm.Enabled}
++	facts.Enabled = config.Farm.Enabled
+ 	chain, err := hubgeom.TaskSettingChain(prime, prime.WorktreeName)
+ 	if err != nil {
+-		return hubview.FarmFacts{}, err
++		return facts, err
+ 	}
+ 	if facts.GateHost, err = dobbyengine.LookupGateHost(chain); err != nil {
+-		return hubview.FarmFacts{}, err
++		return facts, err
+ 	}
+ 	if facts.Overrides, err = readGateHostOverrides(prime); err != nil {
+ 		facts.OverridesCause = strings.ReplaceAll(err.Error(), "\n", " ")
+diff --git a/internal/viewcli/hubs.go b/internal/viewcli/hubs.go
+index 41718b5c2..46bb093d7 100644
+--- a/internal/viewcli/hubs.go
++++ b/internal/viewcli/hubs.go
+@@ -43,7 +43,7 @@ func listHubs(stateDir string, handed []string, costs *costCache) []hubview.Hub
+ 			Shortname: shortname, Path: path, Handed: true, ConfigDirs: fabricengine.ConfigDirs(prime), ReadRuns: runsOf(prime),
+ 			Prime: prime.AnchorPath(), WorktreeOf: worktreesOf(prime), ReadRecords: recordsOf(prime),
+ 			ReadHeader: headerOf(prime), SetAutonomy: autonomySetter(prime), ReadFarm: farmOf(prime, stateDir),
+-			OpenBoard: boardOf(prime), ReadCosts: costs.of(prime),
++			ReadPeerRuns: peerRunsOf(stateDir), OpenBoard: boardOf(prime), ReadCosts: costs.of(prime),
+ 		})
+ 		listed[path] = true
+ 	}
+@@ -55,7 +55,7 @@ func listHubs(stateDir string, handed []string, costs *costCache) []hubview.Hub
+ 
+ // readHub returns the hub at path under shortname, with the config directories and readers of its prime,
+ // or the cause it has none.
+-// stateDir is the per-user lym state directory, which holds the farm machine records.
++// stateDir is the per-user lym state directory, which holds the records of the farm machines, the peers and their runs.
+ // The hub reads its costs through costs, and none when costs is nil.
+ func readHub(path, shortname, stateDir string, costs *costCache) hubview.Hub {
+ 	hub := hubview.Hub{Shortname: shortname, Path: path}
+@@ -68,7 +68,7 @@ func readHub(path, shortname, stateDir string, costs *costCache) hubview.Hub {
+ 	hub.Prime, hub.WorktreeOf, hub.ReadRecords = prime.AnchorPath(), worktreesOf(prime), recordsOf(prime)
+ 	hub.ReadHeader, hub.SetAutonomy = headerOf(prime), autonomySetter(prime)
+ 	hub.ReadFarm, hub.OpenBoard = farmOf(prime, stateDir), boardOf(prime)
+-	hub.ReadCosts = costs.of(prime)
++	hub.ReadCosts, hub.ReadPeerRuns = costs.of(prime), peerRunsOf(stateDir)
+ 	return hub
+ }
+ 
+diff --git a/pattern/PATTERN-cli-cobra.md b/pattern/PATTERN-cli-cobra.md
+index a16d39540..b616f9f7b 100644
+--- a/pattern/PATTERN-cli-cobra.md
++++ b/pattern/PATTERN-cli-cobra.md
+@@ -81,7 +81,7 @@ Deviations:
+ - `machinecli` calls the functions of `machinename`, `machinesetup`, `beamcli`, `boardengine`, `fabricengine`, `hubregistry`, `hubgeom`, `pairteardown`, `lymrelease` and `tenting`, with no engine package of its own.
+ - `peercli` uses `internal/peerengine` and calls the functions of `farmcore`, `gateslot`, `fabricengine`, `machinename`, `tenting`, `agentname`, `lymcwd`, `lymdirs`, `selfexec`, `gatecli`, `hubregistry` and `hubgeom`.
+ - `reviewcli` uses `internal/reviewtask`, with no engine package of its own.
+-- `viewcli` uses `internal/hubview` and calls the functions of `hubgeom`, `hubregistry`, `fabricengine`, `fabriclayout`, `boardengine`, `standalonestate`, `selfexec`, `proc`, `logger`, `shuttleengines`, `gatecli`, `gateslot`, `dobbyengine`, `orchcli`, `reedengine`, `shuttleengine`, `loomrecipe`, `shedrun`, `pairteardown`, `runfsm`, `burlerengine`, `landingshed`, `reportcli`, `reportengine` and `hubboard`, with no `viewengine`.
++- `viewcli` uses `internal/hubview` and calls the functions of `hubgeom`, `hubregistry`, `fabricengine`, `fabriclayout`, `boardengine`, `standalonestate`, `selfexec`, `proc`, `logger`, `shuttleengines`, `gatecli`, `gateslot`, `dobbyengine`, `orchcli`, `reedengine`, `shuttleengine`, `loomrecipe`, `shedrun`, `pairteardown`, `runfsm`, `burlerengine`, `landingshed`, `reportcli`, `reportengine`, `hubboard`, `farmserve` and `peerengine`, with no `viewengine`.
+ - `hardencli` calls the functions of `hardenshed`, `loomcli`, `fabriccli`, `fabricengine`, `configengine`, `shedrun`, `buildvcs` and `selfexec`, with no engine package of its own.
+ 
+ ## Sole wiring
+diff --git a/pattern/PATTERN-daemon-wakeups.md b/pattern/PATTERN-daemon-wakeups.md
+index 9813c6406..5a80dc661 100644
+--- a/pattern/PATTERN-daemon-wakeups.md
++++ b/pattern/PATTERN-daemon-wakeups.md
+@@ -181,6 +181,13 @@ An unbounded wait is a loop that lives as long as a run or a session and has no
+   each loop asks its sender for the hubs once a minute, at least a second apart,
+   waits by the doubling backoff, from one second to 30 seconds, after a failed ask,
+   and spawns one ssh per ask,
++- the own-user farm server's read of the release its machine installed in `internal/farmserve/installedrelease.go`:
++  it waits from five seconds, doubling to a minute while no other release is installed;
++  an `internal/fswatch` event on the release directory also wakes it, never within a second of that event,
++  and it spawns nothing,
++- the `lymfarm watch` window's retry in the farm setup script of `internal/gatecli/farmssh.go`:
++  it runs `lym farm watch` again after each failure, from 5 seconds doubling to 60 seconds,
++  and spawns one `wsl.exe` per try,
+ - the wait for a replaced farm listener's drain in `internal/gatecli/pair.go`:
+   it wakes only while that listener drains,
+   from one second doubling to eight seconds while the listener's lock stays held;
+diff --git a/pattern/PATTERN-gate-farm.md b/pattern/PATTERN-gate-farm.md
+index 89b10108b..374baf94e 100644
+--- a/pattern/PATTERN-gate-farm.md
++++ b/pattern/PATTERN-gate-farm.md
+@@ -20,6 +20,9 @@ Each clause below names what holds it.
+ - No other run or peer: the server keeps each peer's pairings, runs and caches in directories of that peer's,
+   and a runner binds its own run's directory and its peer's caches alone into an empty view of the RAM root.
+   `TestRunnerNamespacesAndMounts` in `internal/farmserve` holds the view.
++- No view of the other peers' work: the status record names every peer's runs, so every runner masks its directory.
++  `TestServerLogsToItsRAMRoot` in `internal/farmserve` holds it under a farm user,
++  and `TestOwnUserServerConfinesAPeersRun` there in own-user mode.
+ - The operator's own user: own-user mode runs no peer's command as that user.
+   Each peer's runs get a subordinate id of their own and an empty tmpfs over the operator's home.
+   Of the server's environment they get its `PATH` alone.
+diff --git a/pattern/PATTERN-lym-files.md b/pattern/PATTERN-lym-files.md
+index 9fb3f591c..8be06e8c7 100644
+--- a/pattern/PATTERN-lym-files.md
++++ b/pattern/PATTERN-lym-files.md
+@@ -138,11 +138,17 @@ and its start is refused when a write grant covers the directory that holds that
+   It also holds the stored pairings with their tokens, and each peer's caches, which belong to that peer's subordinate id.
+   Its toolchain parent is `lymdirs.OwnFarmToolchainDirName`.
+   The server mounts both, in its own mount namespace, at the `/srv` paths `lymdirs` names beside them.
++- The own-user farm server's status directory `lymdirs.OwnFarmStatusDirName` holds the record of its runs for peers.
++  On a machine with the farm user that record lies in `lymdirs.FarmStatusDir`, outside every user's state directory,
++  since the farm user writes it and the operator's user reads it.
++  The server is its one writer and replaces it whole through a rename,
++  since a reader of another user may make no lock file there.
+ - The host git policy's directory `lymdirs.TenterGitDirName` holds one config directory per hub.
+   A confined session writes neither a config directory nor its parent,
+   so it cannot put another approved policy in its place.
+ - What lives there is still a cache a fresh machine starts without, and an absent file reads as empty.
+   Each record there is Go-written JSON read and rewritten through `internal/state`, so an unknown key survives a rewrite.
++  The farm server's status record above is the one exception.
+ - Each record's lock sits beside it, since the directory belongs to no checkout and holds no tracked file.
+ - A cached status line is no record: it is a plain-text file, the due Unix second then the line.
+   It is replaced atomically and takes no lock, since the launch's status line shell command reads it.
+diff --git a/pattern/PATTERN-lym-release.md b/pattern/PATTERN-lym-release.md
+index 76a7be7eb..a9f5ed4f4 100644
+--- a/pattern/PATTERN-lym-release.md
++++ b/pattern/PATTERN-lym-release.md
+@@ -20,6 +20,11 @@ Each clause below names what holds it.
+ - A farm holding a release swaps only to such a release:
+   `TestACallerOfAnotherBuildIsGrantedNoRun`
+   and `TestAFarmSwapsOnlyToAVerifiedNewerReleaseAndCarriesItOn` in `internal/farmserve` hold it.
++- Both ways over every peer link: a caller pushes the release it holds, and a farm offers the one it runs.
++  A caller takes the offers of several peers one after another, so a stalled peer costs no other peer's offer;
++  `TestAReleaseOfferShortOfTheProbeInstallsNothing` in `internal/farmlisten` holds that.
++  An own-user server restarts as a release its machine installed by another way, and then offers it;
++  `TestAReleaseOfTheServersMachineInstallsOnTheMachineItServes` in `internal/farmserve` holds that.
+ 
+ ## Outside the rule
+ 
+diff --git a/pattern/PATTERN-sole-parsers.md b/pattern/PATTERN-sole-parsers.md
+index f7a9e36cc..33483417c 100644
+--- a/pattern/PATTERN-sole-parsers.md
++++ b/pattern/PATTERN-sole-parsers.md
+@@ -22,6 +22,7 @@ Each on-disk format has one parser; consumers read only its model.
+ - The farm listener's state record: `internal/farmlisten`, through `ReadState`.
+ - A farm wheel root's held marker: `internal/farmserve`, through `heldWheelsItem`, with `internal/farmlisten`'s `holdWheels` its one writer.
+ - A worktree's `package-lock.json`, read for a farm run: `internal/farmlisten`, through `readLockedTarballs`.
++- The farm server's status record, `peer-runs.json` (`lymdirs.FarmStatusRecordName`): `internal/farmserve`, through `ReadPeerRuns`.
+ - A hub's farm lacking-package notice: `internal/gatecli`, through `farmLackingWarning`, with `recordFarmLacking` its one writer.
+ - A run's landing wait record: `internal/landingwait`, through `Parse`, with `Append` its one writer.
+ - A run's index row: `internal/shedrun`, through `ParseIndexRow`, with `WriteIndexRow` its one writer; the landing record through `ReadLandingRecord` and `WriteLandingRecord`.
