@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T19:47:24Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T19:47:58Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## S1 farm-own-boundary
@@ -610,6 +610,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-16 19:47 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-16 19:27 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-16 19:27 board-write by operator: created T4 sandbox-verb-host (task); created T10 sandbox-verb-broker (task)
 - 12-16 19:25 board-write by operator: changed T12 autonomy-full-module: depends_on; changed B1 batten-halt-chase-wrong-verb: depends_on; changed B2 lym-pause-holds-stall-watch: depends_on; changed B3 stall-told-once-then-silent: depends_on; changed B4 piecer-hold-always-refused: depends_on; changed F1 stall-watch-holes-decisions: depends_on; removed T4 triage-full-releases; removed T10 stall-watch-holes
