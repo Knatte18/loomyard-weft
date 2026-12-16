@@ -1,0 +1,17 @@
+{
+  "slug": "pattern-at-anchor",
+  "handle": "T7",
+  "title": "PATTERN.md must lie at the anchor, not in the repository root",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "f64ffd1a7c9620137a4176eafbc0b5c7cb7d38f9",
+  "landing_time": "2026-12-16T16:07:07Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
