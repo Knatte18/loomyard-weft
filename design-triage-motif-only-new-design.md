@@ -1,6 +1,6 @@
 # Triage makes a motif task only for new design, never from a bug or enhancement note
 
-`triage-motif-only-new-design` · Task · bug, dobby, orch, stencil · starting · Open-Window
+`triage-motif-only-new-design` · Task · bug, dobby, orch, stencil · starting · Seed-IDE
 
 ## Seen
 
