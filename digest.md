@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T08:20:32Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T08:21:14Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## reed-attach-help-boots
@@ -587,6 +587,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-16 08:21 settle by ly:AUTONOMY: dropped ly:reed-attach-help-boots:darn's reply #8514, because its forward has no entry in the relay record
 - 12-16 08:16 board-write by operator: changed T4 reed-attach-help-boots: depends_on; changed T2 tented-session-holder-unseen: depends_on; removed T5 darn-live-session-read-dead
 - 12-16 08:01 settle by ly:triage: the triage agent settled its line: tasks made: `tented-session-holder-unseen` (`tented-session-holder-unseen`); notes skipped: none; notes waiting: none; notes gone: none, because B1 is a single bug note about the Claude engine's session-holder lookup, so it became its own draft darn task with profile light; nothing was released and no depends_on was set.
 - 12-16 08:01 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
