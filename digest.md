@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T20:12:30Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T20:12:53Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T1 creel-machine-mail-peer-links
+
+- 12-16 20:12 board-write by ly:triage: changed T1 creel-machine-mail-peer-links: handle E2 → T1, kind note → task, profile none → light, recipe none → motif, status none → draft, because dobby triage: note creel-machine-mail-peer-links needs a Discussion on the transport and the relay retirement before any code, so it is a motif task of its own
+- 12-16 19:17 board-write by ly:orch: created E2 creel-machine-mail-peer-links (note)
 
 ## U1 approve-cs-sbone-git-policies
 
@@ -184,10 +189,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 19:08 run-start by ly:DOBBY: started the run's first pass
 - 12-16 19:08 board-write by ly:orch: changed T10 stall-watch-holes: released, status draft → none
 - 12-16 19:08 board-write by ly:orch: created T10 stall-watch-holes (task)
-
-## E2 creel-machine-mail-peer-links
-
-- 12-16 19:17 board-write by ly:orch: created E2 creel-machine-mail-peer-links (note)
 
 ## T8 gitshim-faster-commit
 
