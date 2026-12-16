@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T15:42:42Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T15:43:52Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## peer-placement-keep-off
@@ -548,6 +548,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-16 15:43 board-write by operator: changed T9 peer-placement-keep-off: depends_on; changed T1 fake-farm-end-read-deadline: depends_on; changed T15 format-after-gate-csharp-imports: depends_on; removed T8 peer-ssh-entry-link
 - 12-16 15:37 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-16 15:31 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-16 15:31 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
