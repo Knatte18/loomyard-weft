@@ -1,6 +1,6 @@
 # The serving machine's peer runs in lym farm watch and the hub view, releases over every peer link, and the docs
 
-`peer-watch-release-docs` · Task · feature, farm, cwd, docs, heddle · starting · Open-IDE
+`peer-watch-release-docs` · Task · feature, farm, cwd, docs, heddle · running · Preflight
 
 Decision record: [Sketch](decision-peer-watch-release-docs.md)
 
