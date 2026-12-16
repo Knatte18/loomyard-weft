@@ -1,6 +1,6 @@
 # Make full autonomy a module that works through lym verbs
 
-`autonomy-full-module` · Task · feature, dobby, orch, arbiter, shed · starting · Worktree-Create
+`autonomy-full-module` · Task · feature, dobby, orch, arbiter, shed · starting · Seed-Child
 
 ## Seen
 
