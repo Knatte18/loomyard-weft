@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T11:33:24Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T11:39:19Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T6 review-branch-ow-followup-9b92b1
@@ -473,7 +473,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 12:03 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-15 12:03 settle by ly:AUTONOMY: mailed ly:orch the chase item with its orch instruction, because the orch verdict of the item's row
 - 12-15 11:57 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-15 11:38 settle by ly:AUTONOMY: batched the held-turn notice #8332 of ly:tent-drop-bolt-git-grants:darn, because its last question was answered at 2026-12-15T10:57:04Z and it has posted nothing since
 
 ## farm-pair-finds-machine-dest
 
@@ -492,12 +491,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-15 11:45 landing by ly:DOBBY: prreview-fixture-own-branch: landed as 8fe8e7048a4e
 - 12-15 11:45 board-write by operator: removed T2 prreview-fixture-own-branch
-- 12-15 11:34 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8322 to ly:prreview-fixture-own-branch:darn, because the orch answered the forward of the question
-- 12-15 11:34 settle by ly:orch: decision add: No bug fixed: the test's fixture moves to PR #6, because PR #2's branch belonged to a lyt run, so cancelling that run broke an unrelated ly gate; a branch no run slug can take does not.
-- 12-15 11:33 settle by ly:AUTONOMY: handed question #8322 on to ly:orch, because the answerer escalated: The records do not answer either point, and the answer would widen the run's scope. The entry's Idea says to point the test at a PR whose branch no lym run owns (such as `fixture/prreview`) and to say in the test how to restore it. It does not say who creates the branch and the PR on Knatte18/lym-test, or that the writer may do so with gh. That is an outward-facing GitHub write. The decision record's Scope, Decisions and Constraints sections are empty, so nothing grants it. The run has no plan. The question also asks for a `lym loom decision add` titled 'No bug fixed'. An answerer records no decisions, and the records do not state that decision. The orch decides who creates the fixture branch and PR, and whether to record the 'No bug fixed' decision.
-- 12-15 11:33 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-15 11:33 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-15 11:33 settle by ly:AUTONOMY: started an answerer for question #8322 from ly:prreview-fixture-own-branch:darn, because the answerer-start row gives lym the start at the run's level
 
 ## Events with no entry
 
@@ -571,5 +564,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 13:46 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-15 13:18 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `tent-login-outside-session`; notes gone: none, because E2 carries depends_on (tent-drop-bolt-git-grants), so it joins no group and stays a note.
 - 12-15 11:45 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
-- 12-15 11:35 settle by ly:AUTONOMY: dropped ly:prreview-fixture-own-branch:darn's reply #8329, because its forward has no entry in the relay record
 
