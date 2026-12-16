@@ -14,6 +14,10 @@ Let a repository choose between two forms, both read by lym at the anchor:
 
 When both are there, lym reads both.
 
+The committed form's read at the anchor is built (f64ffd1a7):
+lym reads it at the anchor, and at the worktree root when the anchor holds no `PATTERN.md`.
+`internal/pattern` owns that lookup order.
+
 ## Open questions for the Discussion
 
 - How the local form holds what `pattern/` holds today: one rendered file, or a local directory beside it.
