@@ -1,0 +1,18 @@
+{
+  "slug": "stall-watch-fixes",
+  "handle": "T13",
+  "title": "Stall watch: chase batten halts by their verb, chase lym-set pauses, tell a standing stall again",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "bb0b3edff88ae3dcfb491e34d39fb4a47f7180ba",
+  "landing_time": "2026-12-16T20:29:07Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
