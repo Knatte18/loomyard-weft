@@ -1,0 +1,14 @@
+verdict: resume
+reason: |-
+  The round-2 escalation's cause is `circling`, and round 2 is below the perch's hard cap. The fix is converging, so I continued:
+
+  - Findings fell from 31 in round 1 (7 BLOCKING) to 12 in round 2 (3 BLOCKING).
+  - The round-2 verification closes all three BLOCKING findings (F1 `arbiter-budget-rules-overlap`, F2 `triage-record-cannot-carry-conclusion`, F3 `triage-start-refuses-whole-line-over-one-note`), and the ledger marks them resolved. No BLOCKING finding is open.
+  - The keys that recur are the MEDIUM ones F4 to F9 and the LOW ones F10 to F12. In each, the reviewer's round-2 answer says the round-1 fix landed and names only a narrower residue, so no design-wrong finding came back unchanged.
+  - The round-2 fixer report lists F1 to F12 as fixed. F6 and F10 were fixed differently, with stated reasons. Nothing was deferred or disputed. The decision record holds the edits: "The record has an end" in D8, the `noOverride` rows in D4, the `orchPromotesResearch` exception, and "None is open." under Open risks.
+
+  The open findings ask for no design call that the board entry and the record leave unsettled, and the round has no decision-class finding, so I recorded no decision.
+  An accept would end the segment before any review checks the round-2 fixes to the MEDIUM findings. The task's scope is still open (Discussion), and a continue costs one review round below the cap.
+verbs:
+  - |-
+    lym loom circling continue autonomy-full-module --why "Arbiter: round 2 circling escalation is converging below the hard cap. Findings fell from 31 to 12, the verifier closed all three round-2 BLOCKING findings (F1-F3), and the round-2 fixer reports F4-F12 fixed in the decision record with nothing deferred or disputed; the recurring MEDIUM keys carry narrower residues each round, not a returned design. One more round checks those fixes."
