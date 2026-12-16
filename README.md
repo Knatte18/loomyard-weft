@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-16 08:17 UTC; every age below is as of then.
+Rendered 2026-12-16 08:23 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -61,7 +61,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| R2 |  | `parked` **Live trial of peer machines: Neve sends a gate run to Septim under WSL2**<br>• **Parked**: runs only when the operator is home with Neve and Septim and says go (operator, 2026-12-16)<br>• Prove the OS pieces the fakes stand in for, on two real machines at home | [`peer-machines-live-trial`](design-peer-machines-live-trial.md) | T10 |  | 27m<br>14m | farm, gate |
+| R2 |  | `parked` **Live trial of peer machines: Neve sends a gate run to Septim under WSL2**<br>• **Parked**: runs only when the operator is home with Neve and Septim and says go (operator, 2026-12-16)<br>• Prove the OS pieces the fakes stand in for, on two real machines at home | [`peer-machines-live-trial`](design-peer-machines-live-trial.md) | T10 |  | 33m<br>20m | farm, gate |
 
 ## [P7 Bring tenter into lym: the agents lym spawns run confined by tenter](project-closed-area.md) (4)
 
@@ -73,19 +73,19 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **The resume check finds no holder for a live tented session** | [`tented-session-holder-unseen`](design-tented-session-holder-unseen.md) | darn · light | Darn-Write | neve |  | 15m<br>15m | claude, shuttle |
+| T2 | **The resume check finds no holder for a live tented session** | [`tented-session-holder-unseen`](design-tented-session-holder-unseen.md) | darn · light | Darn-Write | neve | `A [1]` | 22m<br>21m | claude, shuttle |
 
 ### Layer D (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | **Tented agent gate call and rm guard refused under the tent policy** | [`tent-gate-refused-account-grant`](design-tent-gate-refused-account-grant.md) | darn · solid | T6<br>T8<br>T9 |  |  | 14h<br>1h | gate, shuttle |
+| T3 | **Tented agent gate call and rm guard refused under the tent policy** | [`tent-gate-refused-account-grant`](design-tent-gate-refused-account-grant.md) | darn · solid | T6<br>T8<br>T9 |  |  | 15h<br>1h | gate, shuttle |
 
 ### Research (1)
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| R1 |  | **Second lyt trial: steps 4 to 7 of the tenter area trial** | [`area-trial-lyt-steps-4-7`](design-area-trial-lyt-steps-4-7.md) | T3 |  | 14h<br>1h | shuttle, gate |
+| R1 |  | **Second lyt trial: steps 4 to 7 of the tenter area trial** | [`area-trial-lyt-steps-4-7`](design-area-trial-lyt-steps-4-7.md) | T3 |  | 15h<br>1h | shuttle, gate |
 
 ### Enhancements (1)
 
@@ -101,7 +101,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **lym reed attach --help boots the session instead of printing help** | [`reed-attach-help-boots`](design-reed-attach-help-boots.md) | darn · light | Darn-Write | neve | `A [1]` | 14h<br>14h | reed |
+| T4 | **lym reed attach --help boots the session instead of printing help** | [`reed-attach-help-boots`](design-reed-attach-help-boots.md) | darn · light | Drift-Verify | neve | `A [1]` | 14h<br>14h | reed |
 
 ### Layer C (1)
 
