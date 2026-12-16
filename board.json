@@ -110,34 +110,6 @@
       "record_body_sha256": "24bfea2dc403145e6f570a8bb2767880a2d4d21119afad1c8ba20f5888598586"
     },
     {
-      "id": 2875,
-      "handle": "T10",
-      "slug": "peer-watch-release-docs",
-      "title": "The serving machine's peer runs in lym farm watch and the hub view, releases over every peer link, and the docs",
-      "kind": "task",
-      "labels": [
-        "feature",
-        "farm",
-        "cwd",
-        "docs",
-        "heddle"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Filed from the Sketch `lym-peer-mesh`.\n\nTakes: The decision record's D8, D9 and D10 whole, D5's step of the peer setup script that makes D8's status directory, and the work of every earlier part of this project, which `docs/gate-farm.md` describes.\nDelivers: The server's status record of peer runs in a `lymdirs` directory per mode, masked from every runner; `lym farm watch` rendering it at most once a second; the peer setup script making the status directory and, on a farm-only machine, keeping a `lym farm watch` window beside the `lymfarm SSH` window; the hub view's `gate-runs` panel grouping peer runs by sending machine and hub and its farm panel listing the D1 record's peers. Release frames over every peer link in both directions, a peer of another build taking no runs. `docs/gate-farm.md` on peers as D10 lists, and the **peer** and new **farm** lines in `internal/heddleengine/glossary.md` and a **peer** line in `glossary-core.md`.\nExports: the status record writer, called by `internal/farmserve` at every peer-run change here; its reader, called by `lym farm watch` and `internal/hubview` here; the `lymdirs` status directory names, read by the writer and the peer setup script here.\n\nThe part changes these packages:\n\n- internal/farmserve (about 600 changed lines)\n- cmd/lym (about 60 changed lines)\n- internal/hubview (about 350 changed lines)\n- internal/peerengine (about 70 changed lines)\n- internal/lymdirs (about 30 changed lines)\n- internal/farmlisten (about 450 changed lines)\n- docs (about 350 changed lines)\n- internal/heddleengine (about 15 changed lines)\n",
-      "status": "done",
-      "created": "2026-12-15T15:36:00Z",
-      "revised": "2026-12-15T15:36:00Z",
-      "released": "2026-12-15T15:36:00Z",
-      "profile": "light",
-      "project": "peer-machines",
-      "discussed": true,
-      "record_body_sha256": "0bcd34d3b00ac2a959f6e60537e1ef388e4d92e6175fa73bb11c950b9d90a6af"
-    },
-    {
       "id": 2891,
       "handle": "R2",
       "slug": "peer-machines-live-trial",
@@ -149,9 +121,7 @@
         "gate"
       ],
       "issues": [],
-      "depends_on": [
-        "peer-watch-release-docs"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "Prove the OS pieces the fakes stand in for, on two real machines at home",
       "body": "A driver trial of the peer-machines project on real machines, run once every other entry of the project has landed.\nThe fake-based tests prove the code paths; this trial proves the OS pieces they stand in for:\nsubordinate ids through `newuidmap` and `newgidmap`, the tmpfs and home mask of the own-user runner,\nthe sshd drop-in, the forced commands and `permitlisten` lines in `authorized_keys`, and one machine's gate tier run served by the other.\n\nThe operator runs it from home, where every machine is on one LAN.\n\n## Machines\n\n- **Neve** (Kubuntu laptop): the sending hub. Runs lym with Claude, has SSH in and out, Tailscale and the Slack bridge.\n- **Septim** (Windows 11 desktop, lym under WSL2): the serving machine; it already runs the server farm.\n  Today's lym is untested under WSL2, so the trial's first step checks that `lym version`, `lym machine start`\n  and an own-user start probe work there before any peer step.\n- **OSL46** (Ubuntu work laptop): reachable over SSH on the LAN, no Tailscale; runs lym with Claude and the Slack bridge.\n  A second sender once Neve and Septim pass; its Cortex XDR holds each new binary about 10 s and scans every file opened,\n  so record its timings apart.\n\n## Steps\n\n1. On Septim under WSL2: install the release, run the own-user start probe, and record each of its named checks.\n   The operator sets up subuid and subgid and the sshd drop-in by hand where the peer setup script asks for it.\n2. Approve the peers on both sides (`lym peer approve`), and record the offer and the peer record each side holds.\n3. From Neve, run one tier 1 `lym gate test --host farm` on a named package with Septim as its farm peer,\n   and record where it ran, its time and its result.\n   Without `--host farm` the call weighs Neve too and may run there.\n4. Revoke the peer on Septim and check that Neve's next `--host farm` gate call is refused with its way forward.\n\n## Cap\n\nOne pair of machines, one package, one gate call per step, no repeats.\nThe operator runs the steps on Septim from a host shell; the run's writer runs the Neve steps from its pane\nand commits a report of what ran and what it recorded.\n",
@@ -160,31 +130,6 @@
       "project": "peer-machines",
       "parked": "runs only when the operator is home with Neve and Septim and says go (operator, 2026-12-16)",
       "triage_skip": "waits for the operator at home with Neve and Septim on one LAN (operator, 2026-12-16)"
-    },
-    {
-      "id": 2906,
-      "handle": "T15",
-      "slug": "format-after-gate-csharp-imports",
-      "title": "Format after the gate passes, and remove unused C# imports in the same place",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "gate",
-        "dotnet"
-      ],
-      "issues": [
-        474
-      ],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Imported from [issue #474](https://github.com/Knatte18/loomyard/issues/474).\n\n## What was seen\n\nThe format step runs at two points: before each verify gate, and once a build row is done\n(`WithFormatStep` and `WithFormatStepOnDone` in `internal/loomshed/formatgate.go`).\n\nWhen it runs before a gate and the gate then fails, the agent that fixes the failure works on files lym has rewritten since it read them.\nIt must read those files again, which costs turns.\n\nOn a C# hub the step also leaves unused imports in place.\n`dotnet-whitespace` runs `dotnet format whitespace` in folder mode, which loads no project and cannot tell which imports are used.\nMaking `IDE0005` a build warning or error is no good substitute:\neach unused import would then fail a gate and cost an agent turns, for something a tool removes by itself.\n\n## Expected behaviour\n\n1. **The step runs after the gate.**\n   Formatting runs once the gate has passed and no agent will edit the files again in that row, not before the gate.\n   A failed gate leaves the files as the agent wrote them.\n2. **The pass is kept.**\n   The gate's pass carries over to the formatted tree, through the formatted-trees record that exists today.\n3. **C# gains a step that removes unused imports in the files the branch changed.**\n   The command is `dotnet format style --diagnostics IDE0005 --severity info --include \u003cfiles\u003e`, which ships with the .NET SDK.\n   It runs at the same point as formatting.\n   It is a step of its own with its own switch, since `sourceformat` is documented as formatters alone, never a lint fix.\n\n## Safety of the import step\n\nWhitespace cannot break a build, but removing an import can:\ncode that compiles only under a build property or a conditional symbol may need an import the default build does not.\n\n- Build once after the removal, with no test run.\n- When the build passes, commit the removal and carry the gate's pass over.\n- When it fails, put the files back and add a note. No agent is needed.\n- Let the hub name paths the step leaves alone, since the default build does not cover code outside its own configuration.\n\n## Not tested\n\nThe `dotnet format style` command has not been run as part of this report.\nIt loads the project or solution, so it is slower than the whitespace step; its time on a large solution should be measured first.\n",
-      "status": "done",
-      "created": "2026-12-16T13:03:37Z",
-      "revised": "2026-12-16T13:05:14Z",
-      "released": "2026-12-16T13:05:22Z",
-      "profile": "light"
     },
     {
       "id": 2913,
@@ -198,9 +143,7 @@
       ],
       "issues": [],
       "recipe": "motif",
-      "depends_on": [
-        "peer-watch-release-docs"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "Pull the farm and peer code into its own Go module with a light test suite, then make joining a peer one start and one approval",
       "body": "## Aim\n\nTwo parts designed together, the second built on the first:\n\n1. Give the farm's code, peers, keys, SSH entry, transport, listener, server and sandbox, a module of its own,\n   testable without the rest of lym.\n2. Make joining a farm peer like an old BitTorrent client:\n   you start it on a machine, and it is in the swarm and working, with no further steps.\n\n## Seen\n\nThe farm's code is spread over several packages that reach into the rest of lym.\nTesting it means building and running the whole tool,\nwhile its contract with the rest of lym is narrow: a job goes in, as code, a command and a toolchain, and a result comes out.\n\nSetting septim up as a farm peer for neve on 2026-12-16 took many hand steps over two machines:\n\n- Building `lym` on the farm machine from a clone, then pinning the hub machine's release key by hand.\n- Moving offer tokens between the machines by copy and paste, one each way.\n- `lym peer approve` refuses inside a lym session, so the operator needed a separate terminal outside the hub.\n- Running the peer setup script as root, and the Windows setup script as administrator.\n- A stale hand-copied `lymfarm-setup.cmd` on the farm machine, from before the peer change, that still wrote the old SSH setup.\n- A leftover `gate.farm.slots` machine override on the hub's machine that capped the farm below the approved slots.\n- Starting the farm by hand after the farm machine restarted.\n\n## Part 1: the farm's own module\n\nGather the farm, peer and transport code into one package tree that imports nothing else of lym\nbut a small job interface the gate side implements.\nMake the tree a Go module of its own, with its own `go.mod`, in this repository,\nso it cannot import lym's `internal/` packages and the compiler holds the boundary.\nGive it its own fast test suite, built on `internal/testkit/farmkit` and a real sshd in a container,\nthat runs with no hub, run, board or tmux.\n\nKeep it in this repository for now.\nSplit it into a repository of its own only once the boundary has held and something besides lym needs it:\nthe farm server is the `lym` binary itself, with its signed releases, self-update and toolchains,\nso a split earlier would mean versioning two repositories in step.\n\nThis part adds no behaviour.\n\n## Part 2: start and go\n\nA farm machine needs one start step, and from then on:\n\n- it finds the hub machines it may serve and offers itself, with one approval by the operator;\n- it keeps its own setup current after a `lym` change, with no script copied between machines;\n- it comes back by itself after a reboot;\n- it serves the slots the operator approved, with no second count elsewhere to keep in step.\n\nThe root and administrator steps stay the operator's, but at most once per machine.\nA new peer then needs no root step: root sets sshd's `AuthorizedKeysCommand` once,\nand sshd asks lym's peer policy for the keys at each login,\nin place of a peer setup script that rewrites `authorized_keys` after every approval.\n\n### Joining through the orchs\n\nThe operator asks the orch for a machine to join, such as OSL46.\nThe orchs on both machines do the groundwork over creel: they check what the machine lacks, make the offers,\npass each other what the pairing needs, and start the farm.\nThe one step they never take is the approval itself, which `lym peer approve` refuses under a lym strand:\na forged or injected message must never be enough to bring a machine in.\nThe operator gets one pairing code, shown on both machines, and confirms it with one yes in a plain terminal on each.\n\n### Trust stays explicit\n\nJoining is automatic, trusting is never.\nA farm runs other machines' code, and a hub's code must reach only machines the operator chose for it.\nDiscovery leaves a machine waiting for approval; only the operator's approval makes it a peer, per hub.\nThe approval shows which hubs and so which code it opens, so an easy yes cannot hide what it covers.\nThe peer model stays as it is: a key per peer, a forced command, runs in their own namespaces,\nand approval on both sides per hub.\n\nA link sends no code by itself.\nA hub's code goes to a peer only when that hub turns the farm on and names the peer,\nand the peer is approved for that hub's origin.\nLinking a machine whose hubs leave the farm off moves none of their code.\n\n### Network\n\nMachines on one tailnet find and reach each other with no further step.\nA machine that cannot join one, such as a managed work laptop, needs one of:\n\n- the outbound SSH transport, `gate.farm.transport: ssh`, to a farm it can reach, such as through a forwarded router port;\n- a rendezvous server both sides dial, which is more to run and more to attack;\n- one fixed farm for that machine, with no swarm.\n\nWhich way a machine takes is the operator's choice, never lym's.\n",
@@ -397,7 +340,6 @@
       "issues": [],
       "recipe": "motif",
       "depends_on": [
-        "peer-watch-release-docs",
         "farm-own-boundary"
       ],
       "isolated": false,
