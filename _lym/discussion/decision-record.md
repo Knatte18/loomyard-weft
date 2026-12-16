@@ -127,6 +127,12 @@ Rationale: The narrower reading: the task is already too large, and a second off
 - D5 reads the operator's link ruling as covering the sender role, and makes an own-user runner that takes no inbound connection dial its senders over its own outbound SSH session.
   The ruling names the reverse forward of `gate.farm.transport: ssh`, which fits a sender; for the parent: does OSL46 serving over its own outbound session to each sender meet the ruling?
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 1: converged; each finding below was fixed or disputed by the round's fixer, and no fresh reviewer has seen the result; the fixer report says which.
+  Review: _lym/reviews/code/round-1-review.md; fixer report: _lym/reviews/code/round-1-fixer-report.md.
+  - lacking-packages-test-removed-no-trailer (class consistency, severity MEDIUM, open in rounds 1)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
 
 - D5: a tier1 farmkit test pins that an own-user runner reaching the sender over the `lym peer link` relay takes and finishes a run, that the relay refuses a hub that does not name that peer,
