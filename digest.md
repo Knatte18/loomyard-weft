@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T13:54:05Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T13:54:16Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T16 ls-remote-hang-holds-refs-lock
+
+- 12-16 13:54 board-write by ly:orch: changed T16 ls-remote-hang-holds-refs-lock: depends_on
+- 12-16 13:53 board-write by ly:triage: changed T16 ls-remote-hang-holds-refs-lock: handle B2 → T16, kind note → task, labels, profile none → light, recipe none → darn, status none → draft, because triage of B2: a group of one note becomes its own draft darn task
+- 12-16 13:01 board-write by ly:orch: changed B2 ls-remote-hang-holds-refs-lock: body, title
+- 12-16 12:53 board-write by ly:orch: created B2 ls-remote-hang-holds-refs-lock (note)
 
 ## review-branch-ow-followup-9b92b1
 
@@ -18,12 +25,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 11:33 board-write by ly:orch: changed T6 review-branch-ow-followup-9b92b1: depends_on
 - 12-16 11:32 board-write by ly:triage: changed T6 review-branch-ow-followup-9b92b1: handle E2 → T6, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: note E2 review-branch-ow-followup-9b92b1 is alone in its group (dobby, fabric), so it becomes one draft darn task, profile light. It builds on review code from review-branch-own-session (T2), still running and not on origin/main.
 - 12-16 11:29 board-write by operator: created E2 review-branch-ow-followup-9b92b1 (note)
-
-## T16 ls-remote-hang-holds-refs-lock
-
-- 12-16 13:53 board-write by ly:triage: changed T16 ls-remote-hang-holds-refs-lock: handle B2 → T16, kind note → task, labels, profile none → light, recipe none → darn, status none → draft, because triage of B2: a group of one note becomes its own draft darn task
-- 12-16 13:01 board-write by ly:orch: changed B2 ls-remote-hang-holds-refs-lock: body, title
-- 12-16 12:53 board-write by ly:orch: created B2 ls-remote-hang-holds-refs-lock (note)
 
 ## T5 creelcli-tests-broad
 
