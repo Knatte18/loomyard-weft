@@ -19,5 +19,6 @@
       "title": "Require tenter v0.9.0 in place of commit 2377db0",
       "digest": "6fbed6144ed39ee433a7933789bca96144811e5f61a5a07637482e10186df97b"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
