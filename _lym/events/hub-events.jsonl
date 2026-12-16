@@ -8363,3 +8363,4 @@
 {"time":"2026-12-16T18:48:37.716311586Z","id":"d893b58ea92aaef4","machine":"neve","actor":"ly:orch","handle":"T4","slug":"triage-full-releases","kind":"board-write","what":"created T4 triage-full-releases (task)","why":""}
 {"time":"2026-12-16T18:48:40.1350358Z","id":"1f73c4fbffa600f1","machine":"neve","actor":"ly:orch","handle":"T4","slug":"triage-full-releases","kind":"board-write","what":"changed T4 triage-full-releases: released, status draft → none","why":""}
 {"time":"2026-12-16T18:48:40.472686616Z","id":"550ff9aca7b4940c","machine":"neve","actor":"ly:DOBBY","slug":"triage-full-releases","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-16T19:04:21.682324568Z","id":"4fc97c2dbdc117ea","machine":"neve","actor":"ly:orch","handle":"F1","slug":"autonomy-full-module","kind":"board-write","what":"created F1 autonomy-full-module (note)","why":""}
