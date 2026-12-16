@@ -1,33 +1,38 @@
 # Let a run pause, resume and revive runs on its sandbox hubs
 
-`lym tender pause`, `resume` and `revive` now take the same sandbox permit that hub-wide config writes and task creation already have through `internal/sandboxhub`.
-A run session may act on any pair, or the whole hub, of a hub its own hub lists in `creel.sandbox_hubs`.
-On its own hub nothing changes: an agent still reaches only its own pair, and a beam's orch its beam and the pairs under it.
+A run session of one hub may now run `lym tender pause`, `resume` and `revive` on any pair, or the whole hub, of a hub its own hub lists in `creel.sandbox_hubs`.
+This is the permit that hub-wide config writes and task creation already have through `internal/sandboxhub`.
+Before, `refuseCaller` limited an agent to its own pair, so a driver run that drives trials on sandbox hubs had to ask its orch to run each pause and resume for it.
+In its own hub a caller's reach is unchanged: an agent acts on its own pair, and a beam's orch on its beam and the pairs under it.
 
-Before this, a run driving trials on its sandbox hubs could not pause or resume the runs there,
-since the caller rule in `internal/tendercli/cli.go` let an agent act only on its own pair,
-so each pause and resume went through a session outside the run.
+## Changes
 
-## What changed
-
-- `refuseCaller` first applies the own-hub reach, now `refuseOutsideOwnReach`.
-  Only a call that reach refuses asks the sandbox check, so a call on the caller's own pair never reads the machine record of hubs.
-- `refuseCallerIn` fills the sandbox check with `sandboxhub.RunMayWrite` over the hub being acted on,
-  so the decision is the one config writes and task creation use: the strand's hub must list this hub, the machine record must hold this hub at this path, and a session never reaches its own hub this way.
-- A check that cannot be settled, such as an unreadable machine record or config, refuses the call and names the cause, with the way forward of fixing it or asking the parent session.
-- `TestPauseAndResume_ApplyTheCallerRules` gains a section that records an owning hub and the test hub in the machine record.
-  A run of the owning hub is refused a hub-wide resume while the owner's `creel.sandbox_hubs` is empty.
-  Once the list names the test hub, the same run resumes the whole hub, and pauses, resumes and revives another pair.
-- The package docs of `tendercli`, `sandboxhub` and `creelconfig`, the `creel.sandbox_hubs` template comment and `docs/overview.md` state the wider permit.
+- `internal/tendercli/cli.go`: `refuseCaller` takes a sandbox check as well as the beam-chain read.
+  The old reach rules move unchanged into `refuseOutsideOwnReach`.
+  `refuseCaller` asks the sandbox check only for a call that rule refuses, and then passes it when `sandboxhub.RunMayWrite` reports the hub a sandbox of the caller's hub.
+  The check stays a guard against a mistaken call, as `sandboxhub` states for the writes it permits.
+- `internal/tenderengine`: `Deps` gains `Shortname`, the hub's own shortname, and `isOrchStrand` now matches only an orch of that hub.
+  Without this, a foreign orch with the new reach would count as this hub's orch, and a pause it ran would skip interrupting this hub's own orch.
+  A foreign orch's pause now takes the delegated path, as an external caller's does.
+  `HubDeps` reads the shortname from the hub's record and passes the empty string for a hub with none, which matches no strand.
+- Docs: `docs/overview.md`, `internal/sandboxhub`, `internal/creelconfig` (package doc and the `sandbox_hubs` comment in `template.yaml`) and `internal/tendercli` now list pause, resume and revive among the permitted actions.
 
 ## Design decisions
 
-- The check stays a guard against a mistaken call, as `sandboxhub` states for the writes it already permits:
-  it reads the strand name and nothing else about the session.
-- `creel.sandbox_hubs` ships no config reinterpretation.
-  The key still means the hubs this hub owns as sandboxes; what a listing grants widens, and a hub that listed a sandbox did so to let its runs drive it.
-- The new test section drives the real `sandboxhub` decision over a real machine record and a creel config written through `configengine.Set`, rather than a stand-in answer, so it fails if the permit's rules change under tender.
-- `lym tender reap` is unchanged: ending orphaned processes stays with the hub's own orch and an external caller.
+- The sandbox check runs lazily, so a call inside the caller's own reach never reads the machine's hub records.
+- A failure to settle the sandbox question refuses the call, naming the cause and the way forward.
+  When the beam-chain read failed as well, the refusal names that failure instead, since the reach itself is then unsettled.
+- `creel.yaml` stays refused on a sandbox hub, as before; this change adds no write to it.
+- Reap is not extended: it keeps its own caller check.
+
+## Tests
+
+`TestPauseAndResume_ApplyTheCallerRules` gains a hub that owns the test hub as a sandbox.
+A run of a hub that lists no sandbox is refused a hub-wide resume.
+After the listing is written to `creel.sandbox_hubs`, the run's hub-wide `resume`, and its `pause`, `resume` and `revive` of a pair, succeed.
+`TestPause` pins that a foreign hub's orch counts as delegated.
+
+Not run by hand: a real pause and resume across two hubs on a machine with live sessions.
 
 ## Merge danger
 
