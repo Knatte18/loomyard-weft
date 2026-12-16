@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-12-16T16:46:35Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/self-driven-beam-orch-down/_lym/landing/summary.md",
+      "at": "2026-12-16T16:51:52Z",
+      "started_at": "2026-12-16T16:46:38Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-16T16:50:59.846374678Z",
+          "end": "2026-12-16T16:50:59.860980763Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-16T16:50:59.928480402Z",
+          "end": "2026-12-16T16:51:51.656180104Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-16T16:51:51.712966759Z",
+          "end": "2026-12-16T16:51:51.715300834Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-16T16:51:51.763220668Z",
+          "end": "2026-12-16T16:51:51.893960592Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-16T16:51:51.948025146Z",
+          "end": "2026-12-16T16:51:51.948183432Z"
+        }
+      ]
     }
   ],
   "product": {
