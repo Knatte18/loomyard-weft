@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T14:25:12Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T14:27:02Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E2 self-driven-beam-orch-down
+
+- 12-16 14:27 board-write by ly:orch: created E2 self-driven-beam-orch-down (note)
 
 ## F2 pattern-local-heddle
 
