@@ -4,7 +4,7 @@
 
 Decision record: [Sketch](decision-peer-ssh-entry-link.md)
 
-Depends on: [`peer-own-user-runner`](design-peer-own-user-runner.md), [`tent-gate-refused-account-grant`](design-tent-gate-refused-account-grant.md)
+Depends on: [`peer-own-user-runner`](design-peer-own-user-runner.md)
 
 Filed from the Sketch `lym-peer-mesh`.
 
