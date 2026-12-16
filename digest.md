@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## area-trial-sandboxes-round-3
 
+- 12-16 19:23 settle by ly:AUTONOMY: handed question #8750 on to ly:orch, because the answerer escalated: The run's records cannot carry this out: it asks someone to pause and resume another hub's run (lyt3-daily-farewell on lyt) and report both times, which needs that run's state and an actor outside this run. The request fits the entry: step 5, daily use, is to run on lyt (board body, "Hubs and steps"; decision-record.md lines 13-14), and the earlier trial's step 5 held a pause and resume. docs/research/area-trial-lyt-steps-4-7.md line 41 says lym refuses an agent a pause or resume of another pair, so the loomyard hub's orch ran each of those in lyt. Time-sensitive: the asker wants the pause now, while the run is at Darn-Write, the resume about 2 minutes later, both times, and a reply after the resume.
 - 12-16 19:23 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-16 19:22 settle by ly:AUTONOMY: started an answerer for question #8750 from ly:area-trial-sandboxes-round-3:darn, because the answerer-start row gives lym the start at the run's level
 - 12-16 19:22 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8746 to ly:area-trial-sandboxes-round-3:darn, because the orch answered the forward of the question
