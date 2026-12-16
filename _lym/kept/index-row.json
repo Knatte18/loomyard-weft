@@ -1,0 +1,16 @@
+{
+  "slug": "darn-live-session-read-dead",
+  "handle": "T5",
+  "title": "A live darn session is read as dead (process-gone), so creel delivers it no mail",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "29fe13af810ec46e8ad84aac38ce1e446d40c88d",
+  "landing_time": "2026-12-16T08:14:53Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
