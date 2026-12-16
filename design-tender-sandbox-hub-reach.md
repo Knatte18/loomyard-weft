@@ -1,6 +1,6 @@
 # Let a run pause and resume runs on its sandbox hubs
 
-`tender-sandbox-hub-reach` · Task · enhancement, tender · running · Drift-Recheck
+`tender-sandbox-hub-reach` · Task · enhancement, tender · running · Describe
 
 ## Seen
 
