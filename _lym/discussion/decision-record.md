@@ -92,3 +92,10 @@ Rationale: Operator, 2026-12-15 (task body, Decided section): OSL46 serving is a
 - D10: Review: `docs/gate-farm.md` describes approval on both sides, the offer, `gate.farm.peers`, the serving limits, the forced-command logins and the peer setup script,
   the runner-dials link, own-user mode and its subordinate ids, keep-off and `lym farm watch`.
 - D10: Review: `internal/heddleengine/glossary.md` holds the **peer** line and the new **farm** line, and `internal/heddleengine/glossary-core.md` a **peer** line.
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-e1f1b8 -->
+- Ruled by arbiter on 2026-12-16, on finding F3, at round 1 at Code-Bouncer of run peer-watch-release-docs: Accept the gap. A farm user's server takes a new lym only from a caller's push or the next run of the peer setup script, as docs/gate-farm.md states. A farm-user server that follows the operator's verified release is left to a later task.
+  Follow-up work outside the run, filed as the board note peer-watch-relea-followup-e1f1b8 (Farm-user server follows the operator's verified release).
+<!-- /lym:ruling arbiter-r1-e1f1b8 -->
