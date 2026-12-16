@@ -398,6 +398,28 @@
       "revised": "2026-12-16T19:08:11Z",
       "released": "2026-12-16T19:08:14Z",
       "profile": "research"
+    },
+    {
+      "id": 2925,
+      "handle": "E2",
+      "slug": "creel-machine-mail-peer-links",
+      "title": "Move creel machine mail from the Slack relay onto peer links",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "creel",
+        "farm"
+      ],
+      "issues": [],
+      "depends_on": [
+        "farm-own-boundary"
+      ],
+      "isolated": false,
+      "brief": "",
+      "body": "## Seen\n\nCreel mail between machines goes through a Slack relay.\nThe network module `farm-own-boundary` builds gives machines direct peer links, and creel is one of its intended consumers.\nThat task kept creel machine mail on the Slack relay to bound its scope.\n\n## Idea\n\nMove creel machine mail onto the network module peer links, and retire the Slack relay for it.",
+      "created": "2026-12-16T19:17:26Z",
+      "revised": "2026-12-16T19:17:26Z",
+      "project": "peer-machines"
     }
   ],
   "prime_owner": "neve",
