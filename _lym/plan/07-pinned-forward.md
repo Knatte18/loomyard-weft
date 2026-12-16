@@ -1,11 +1,11 @@
 # Card 7 — pinned-forward
 
 **Create:**
-- `plan:internal/lymdirs#PeerForwardsDirName` -> `const PeerForwardsDirName = "forwards"`
-- `plan:internal/peerengine#ClaimForward` -> `func ClaimForward(dirs Dirs, peer string, port int, hub string) (release func(), err error)`
-- `plan:internal/peerengine_test#TestAForwardClaimedByOneHubNamesItToAnother` -> `func TestAForwardClaimedByOneHubNamesItToAnother(t *testing.T)`
-- `plan:internal/gatecli#askFarmPort` -> `func askFarmPort(ctx context.Context, peer, destination, origin string) (int, error)`
-- `plan:internal/gatecli#peerForward` -> `func peerForward(location *lymcwd.Location, peer, destination, listen string) farmlisten.Forward`
+- `internal/lymdirs#PeerForwardsDirName`
+- `internal/peerengine#ClaimForward`
+- `internal/peerengine_test#TestAForwardClaimedByOneHubNamesItToAnother`
+- `internal/gatecli#askFarmPort`
+- `internal/gatecli#peerForward`
 
 **Edit:**
 - `internal/farmlisten#Forward`

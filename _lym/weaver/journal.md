@@ -87,3 +87,27 @@ Reads:
 - `internal/farmlisten/accept.go`: hub, peerLink, linkOf, hold, drop, stateRecord: the per-peer links and the record merge
 - `internal/farmlisten/state.go`: State, Link, For and HeldFarms
 - `internal/gatecli/farm.go` lines 660-760: farmStatusOf and forwardStatus
+
+## Batch 07-pinned-forward, attempt 1
+
+Card 7 landed in one commit; the card gate passed in tier0, tier1, vet and the guard tests, before and after the commit.
+The tier1 pass of TestNextestJUnitContract was skipped for lack of cargo.
+Options.Forwards replaces Options.Forward; a Forward holds Peer, Destination, Port, Claim and Command(ctx, port).
+ForwardState.Port is the recorded loopback port, 0 while none is known.
+keepForward returns nothing: a failed ask or claim is a round that held no forward, and its error text is the cause.
+After the capped count it marks peerLink.gaveUp and goes on at the ceiling wait; hub.drainingWithForward drains only while no farm is held,
+every link keeps a given-up forward and none redials or awaits its first dial.
+hub.greet answers with 127.0.0.1:<port> when the link's recorded port is above 0, else Options.Candidates.
+peerengine.ClaimForward keeps <state>/peers/forwards/<peer key name>-<port>.claim as the lock and .json as the holder record.
+gatecli: peerForward builds the Forward; askFarmPort sends `port <origin>`; hubOrigin strips credentials and is shared with hubFarmPairing;
+farmForwardCommand builds on peerengine.SSHCommand; awaitFarmForward returns the port of the peer's link and no longer calls State.ForwardDestination.
+State.ForwardDestination stays, still called by decideListenerReplace and startFarmListenerUnderStartLock for the destination compare.
+farmCandidates lists direct addresses only; startFarmOverSSH sets the pairing's one candidate to 127.0.0.1:<port> after the forward holds.
+runFarmListen passes one forward for the chosen peer; a later card passes every live peer's.
+TestFarmPair's new step switches gate.farm.transport to ssh over a ForcedCommand entry with a policy that approves this machine's name for the hub's origin.
+
+Reads:
+- `internal/farmlisten/forward.go`: Forward, ForwardState, keepForward, forwardRound, runForward, setForward, giveUpForward, forwardsGivenUp, drainingWithForward and forwardCause
+- `internal/farmlisten/accept.go` lines 20-95: hub, newHub, peerLink with its gaveUp mark and linkOf; greet answers the candidates
+- `internal/gatecli/farmssh.go` lines 280-440: hubOrigin, peerForward, askFarmPort, farmForwardCommand, awaitFarmForward
+- `internal/gatecli/pair_integration_linux_test.go` lines 333-400: TestFarmPair's start step and its closing SSH-transport step over sshkit.ForcedCommand

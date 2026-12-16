@@ -1,0 +1,30 @@
+status: OK
+head_sha: 2f22c5dd0726228bbe879028b3e8e16bc90a88ba
+journal: |
+  Card 7 landed in one commit; the card gate passed in tier0, tier1, vet and the guard tests, before and after the commit.
+  The tier1 pass of TestNextestJUnitContract was skipped for lack of cargo.
+  Options.Forwards replaces Options.Forward; a Forward holds Peer, Destination, Port, Claim and Command(ctx, port).
+  ForwardState.Port is the recorded loopback port, 0 while none is known.
+  keepForward returns nothing: a failed ask or claim is a round that held no forward, and its error text is the cause.
+  After the capped count it marks peerLink.gaveUp and goes on at the ceiling wait; hub.drainingWithForward drains only while no farm is held,
+  every link keeps a given-up forward and none redials or awaits its first dial.
+  hub.greet answers with 127.0.0.1:<port> when the link's recorded port is above 0, else Options.Candidates.
+  peerengine.ClaimForward keeps <state>/peers/forwards/<peer key name>-<port>.claim as the lock and .json as the holder record.
+  gatecli: peerForward builds the Forward; askFarmPort sends `port <origin>`; hubOrigin strips credentials and is shared with hubFarmPairing;
+  farmForwardCommand builds on peerengine.SSHCommand; awaitFarmForward returns the port of the peer's link and no longer calls State.ForwardDestination.
+  State.ForwardDestination stays, still called by decideListenerReplace and startFarmListenerUnderStartLock for the destination compare.
+  farmCandidates lists direct addresses only; startFarmOverSSH sets the pairing's one candidate to 127.0.0.1:<port> after the forward holds.
+  runFarmListen passes one forward for the chosen peer; a later card passes every live peer's.
+  TestFarmPair's new step switches gate.farm.transport to ssh over a ForcedCommand entry with a policy that approves this machine's name for the hub's origin.
+reads:
+  - path: internal/farmlisten/forward.go
+    holds: "Forward, ForwardState, keepForward, forwardRound, runForward, setForward, giveUpForward, forwardsGivenUp, drainingWithForward and forwardCause"
+  - path: internal/farmlisten/accept.go
+    lines: "20-95"
+    holds: "hub, newHub, peerLink with its gaveUp mark and linkOf; greet answers the candidates"
+  - path: internal/gatecli/farmssh.go
+    lines: "280-440"
+    holds: "hubOrigin, peerForward, askFarmPort, farmForwardCommand, awaitFarmForward"
+  - path: internal/gatecli/pair_integration_linux_test.go
+    lines: "333-400"
+    holds: "TestFarmPair's start step and its closing SSH-transport step over sshkit.ForcedCommand"
