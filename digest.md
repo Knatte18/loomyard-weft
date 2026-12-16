@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T19:27:15Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T19:27:22Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## loomyard-tenter-grants-lyt
@@ -574,6 +574,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-16 19:27 board-write by operator: created T4 sandbox-verb-host (task); created T10 sandbox-verb-broker (task)
 - 12-16 19:25 board-write by operator: changed T12 autonomy-full-module: depends_on; changed B1 batten-halt-chase-wrong-verb: depends_on; changed B2 lym-pause-holds-stall-watch: depends_on; changed B3 stall-told-once-then-silent: depends_on; changed B4 piecer-hold-always-refused: depends_on; changed F1 stall-watch-holes-decisions: depends_on; removed T4 triage-full-releases; removed T10 stall-watch-holes
 - 12-16 19:21 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `creel-machine-mail-peer-links`, `batten-halt-chase-wrong-verb`, `lym-pause-holds-stall-watch`, `stall-told-once-then-silent`, `piecer-hold-always-refused`; notes gone: none, because Every listed note carries `depends_on` (E2 on `farm-own-boundary`, B1 to B4 on `stall-watch-holes`), so by the triage rule none joins a group, and no board write was made.
 - 12-16 19:21 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `creel-machine-mail-peer-links`, `batten-halt-chase-wrong-verb`; notes gone: none, because Both notes carry depends_on, so neither joins a group; no task was made. B1 gained depends_on stall-watch-holes after my first read, and the board refused its create write for that reason.
