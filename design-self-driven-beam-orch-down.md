@@ -1,6 +1,6 @@
 # Say when adopt leaves a self-driven beam without its orch
 
-`self-driven-beam-orch-down` · Task · enhancement, orch
+`self-driven-beam-orch-down` · Task · enhancement, orch · starting · Worktree-Create
 
 Depends on: [`tented-orch-restart-refused`](design-tented-orch-restart-refused.md)
 
