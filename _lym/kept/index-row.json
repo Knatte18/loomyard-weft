@@ -1,0 +1,16 @@
+{
+  "slug": "tent-gate-refused-account-grant",
+  "handle": "T3",
+  "title": "Tented agent gate call and rm guard refused under the tent policy",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "ec61c79ff40f5bf9692052e6323e69dc9e0e80c8",
+  "landing_time": "2026-12-16T09:32:15Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
