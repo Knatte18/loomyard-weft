@@ -1,0 +1,12 @@
+verdict: resume
+reason: |-
+  Decision escalation at round 2, at the perch's hard cap, so the round can only be accepted. The extra round is closed. The brief reads live_red false, unreadable false and refusal none. The verifier closed both BLOCKING ledger entries, F24 (commit 43c5a4a13) and F25 (commit 9bd7a2fd5), and the bouncer logged open=[] for BLOCKING entries. The accept is therefore not held.
+  F26 (MEDIUM, carries F13) is already answered in place. The second Merge danger bullet of the change description now says the dobby removes an old review pair as an ordinary orphan pair. That removal pushes owner archive tags of its code and records tips, and pushes its records branch to origin under the author's records-branch name, as the round-1 ruling asked.
+  F27 (LOW decision, carries F14) is ruled under the open rulings, within the board entry's goal. The gap is accepted as the round-1 ruling on F14 accepted it. The work is already filed as board note review-branch-ow-followup-9b92b1, so the ruling leaves no fixer work and files no second note. The task's scope is closed, so no decision entry is recorded.
+verbs:
+  - |-
+    lym loom circling accept review-branch-own-session --why "Arbiter, round 2 at the hard cap, cause decision: the verifier closed BLOCKING F24 and F25, the live gate is not red and every input reads. F26 is fixed in place: the Merge danger entry now names the records-branch push. Ruling on F27: accept the gap, as the round-1 ruling on F14 did; the work stays with the filed board note review-branch-ow-followup-9b92b1, so no fixer work is left."
+rulings:
+  - finding: F27
+    call: |-
+      Accept the gap, as the round-1 ruling on F14 did. The board entry's teardown once neither the branch nor the pull request holds applies to an ended review run. A halted review keeps its pair until the operator resumes it, which ends it through the subject-gone check, or cancels it. The work is already filed as board note review-branch-ow-followup-9b92b1.
