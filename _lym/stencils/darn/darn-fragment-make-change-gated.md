@@ -8,7 +8,7 @@
      fills the {{.measure_call}} marker with the measuring call the hub's gate config can run,
      or blank on a hub that declares no test tier, where item 3 says no run exists,
      then fills the result whole into darn-template-write's make_change marker.
-lym-stencil: sha256=4d0a4c2bb8de769be94d10aa9189858e977748cd34633236bc6f61679adbd976 build=a69241cab9148fc33026e40fe00e428db0b16fb1 time=2026-12-09T09:46:37Z -->
+lym-stencil: sha256=04636746e8237b61018b035b072f9a91b2b6a3b4730fafcdcb607a82353a5aa2 build=df8702a293e329ffd802e5abe88173ef44198cc7 time=2026-12-16T18:27:05Z -->
 
 1. When the task starts from a reported test failure, run that test once on your base yourself,
    before you diagnose it or make any edit:
@@ -94,7 +94,9 @@ lym-stencil: sha256=4d0a4c2bb8de769be94d10aa9189858e977748cd34633236bc6f61679adb
 4. Update, in the same commits as the code, the docs the change makes stale: the package doc of each package whose behavior changes, `doc.go` for a Go package;
    the repository's overview doc when a module table or execution stack it shows changes;
    and, when the repository has a `PATTERN.md`, its entry for a cross-cutting invariant the change adds or changes.
+   An entry of `PATTERN.local.md` takes no commit: ask your parent to record its change in the decision record, and with no parent give the entry's new text in the change description, for the operator to write with `lym heddle set` once the task has landed.
 5. Apply each bullet of the record's `## PATTERN changes` section to `PATTERN.md` in your own commits.
+   Leave out a bullet whose entry `PATTERN.local.md` holds and `PATTERN.md` lacks, and every bullet where only `PATTERN.local.md` exists: the landing writes those.
 6. Commit on the task branch after each coherent step, as soon as its edits are made, in small commits.
    Before each commit, check the comments you changed with `lym loom lint-comments --base <the merge base of HEAD with the parent tip>`,
    which lints the working tree from the commit the verify gate lints comments from.

@@ -1,8 +1,9 @@
 <!-- This is the loom-block-plan-format plan-format block: what a card is and the on-disk layout.
-     loom-template-plan, loom-template-part-writer and loom-template-parts-chair pull it in with the bare {{template "loom-block-plan-format"}}, with no pipeline.
+     The loom stencils that write plans pull it in with the bare {{template "loom-block-plan-format"}}, with no pipeline.
      The fill hands it the including seat's value map, so it declares one required marker: {{.specs_dir}}.
-     It names no step of the stencil around it; each including stencil states its own rule for the lines this block leaves out.
-lym-stencil: sha256=f418829e3d128eb5544c180ae241ebd3faf0a92297d989714573cae982b97c42 build=7999007f5d7f20b4b81bff698790313feaa68d25 time=2026-11-01T19:18:14Z -->
+     It names no step of the stencil around it;
+     each including stencil states its own rule for the lines this block leaves out.
+lym-stencil: sha256=683f9c1894285cc86a6133318d0be7c81d327660187d16354eef298cbb3449f4 build=df8702a293e329ffd802e5abe88173ef44198cc7 time=2026-12-16T18:27:05Z -->
 
 ### What a card is
 
@@ -28,6 +29,7 @@ The plan gate also refuses a card for `test-tier-unstated`, `seam-test-unlisted`
 
 A card that prescribes an addition to a `PATTERN.md` entry line leaves the line's rule text under the cap, `pattern-entry-line-cap` in the same spec: the gate fails a fenced verbatim entry line whose rule text is over it.
 A declared `adds` or `changes` entry is prescribed verbatim as its whole overview line in a fenced block on a card that edits `PATTERN.md`.
+No card carries the change of a local entry, one `PATTERN.local.md` holds and `PATTERN.md` lacks or any entry where only `PATTERN.local.md` exists: the landing writes it.
 A card fences only the new line, never the old one or an example, since the gate reads every fenced line that opens like an entry.
 The plan gate measures the overview those lines project against the headroom line, so a line that grows `PATTERN.md` past it is refused.
 It also measures each card's own step in plan order, `pattern-card-headroom` in the same spec, so a later card that shortens the overview never covers an earlier card's growth: the shortening goes on the growing card or before it.

@@ -6,7 +6,7 @@
      Each recipe sets the perch's answer key through the rows' artifact_paths and fasit, never through this rubric.
      It is a marker VALUE, never a template: it carries no top-level stencil markers,
      and internal/stencil's StripLeadingComment removes this comment before either consumer sees it.
-lym-stencil: sha256=4c7c32cb4f8c1920db9c5c5e0d025db13a5fe6b272bf33e5701144913c6b49f8 build=4b49c98d3805ddbcb8954eb339aafe006e820f6a time=2026-12-15T11:31:45Z -->
+lym-stencil: sha256=28c3eb13c45c0cb28d4865da3cce48ae6cc37bcec298e2adf428e78a27f4178f build=df8702a293e329ffd802e5abe88173ef44198cc7 time=2026-12-16T18:27:05Z -->
 
 # Code-Review rubric
 
@@ -80,10 +80,10 @@ Do not flag any of the following as a finding:
   The diff follows the target repository's constraints document if it has one, and the docs it names for the kind of change the diff makes land in the same diff.
   A rule written in that document outranks a convention inferred from the surrounding code.
 - **Comment-convention compliance.**
-  Any new or changed doc comment follows the target repository's own conventions — its own constraints document if it has one, and the conventions the surrounding code already follows.
+  Any new or changed comment follows scribe, which `scribe:code-quality` and the comment skill of the diff's language define;
+  the style of the surrounding code is never a reason to depart from it.
   A line width is never inferred from the surrounding code.
   A comment's line breaks and wrapping are never a finding; the gate's comment lint alone checks them.
-  This rubric checks compliance with the target repository's own standard, not loomyard's.
 - **Per-card mechanical check, with a plan.**
   Confirm every one of the card's own groups' type-specific mechanical checks actually ran and passed, each against that group's own targets, not just the first label's, per the per-type table in `{{.specs_dir}}/loom/loom-plan-spec.md` — not merely that the diff compiles and its tests pass.
   For a `Rename` group, check the outcome the diff shows: no reference to the old name is left and the symbol's doc-comment opening is updated; never check that a tool ran.
@@ -129,6 +129,7 @@ Do not flag any of the following as a finding:
   and so is one whose command took another path, such as a read of a cached or saved record in place of the work it times.
 - **Declared PATTERN changes landed.**
   Check that the branch's `PATTERN.md` and `pattern/` diff carries each entry the constraints section's declared changes list, its add, change or remove with the declared text, and raise a BLOCKING finding for each declared entry the diff does not land.
+  A local entry, as the declared changes section defines it, is never in the diff: check instead that the code fits its declared text, and raise a BLOCKING finding when the diff edits `PATTERN.md` for it.
   Read the declarations rendered into your directive, never the plan's or the record's section, so a bullet appended after the gate is checked too.
   Raise nothing when every declared entry lands, or when your directive declares none.
 - **The change description.**

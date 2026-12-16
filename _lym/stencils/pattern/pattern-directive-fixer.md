@@ -7,13 +7,13 @@
      The rendered text is injected as a producer template's optional pattern_directive marker value,
      so it is never itself passed through stencil.Fill again.
      This file declares one marker, the optional pattern_changes, and no other.
-lym-stencil: sha256=58a2d82444111bb4e1ba02846e396c00299ea8de4cbc224a0162e1bed54e3e26 build=7606aaea27eab677c68026086de24dc7512ad543 time=2026-12-10T07:49:16Z -->
+lym-stencil: sha256=a7b5a165cfb7007dded218ffe3198c630d35b5afd3968c0e44a05541d4dc3ce4 build=df8702a293e329ffd802e5abe88173ef44198cc7 time=2026-12-16T18:27:05Z -->
 
 ## Constraints — check a fix that goes beyond a failure against these
 
-- The repository's rules are the entries of `PATTERN.md` at its root, each with a background file under pattern/.
+- The repository's rules are the entries of `PATTERN.md` in your working directory, or at the repository's root when your working directory holds none, each with a background file under pattern/ beside it, and those `PATTERN.local.md` in your working directory adds, each with its background under its own heading there. Either file may be absent.
 {{.pattern_changes}}
 
-- Before a fix that changes more than the lines a failure names, read the entries of `PATTERN.md` and the background files under pattern/ that touch what it changes.
+- Before a fix that changes more than the lines a failure names, read the entries of both files and the backgrounds that touch what it changes.
 - These constraints are BINDING: a fix that violates one is wrong even if the gate passes after it.
 - If a constraint conflicts with anything else in this prompt, the constraint wins — say so in your reply instead of silently picking one.

@@ -8,14 +8,15 @@
      {{.date}} the start's date, which opens a skip reason, {{.report_path}} the one file the agent writes,
      {{.parent_directive}} the hand-back variant of the shared parent directive rendered by internal/parentdirective,
      and {{.edit_directive}} the edit directive of the engine the prompt launches on, rendered by internal/editdirective.
-lym-stencil: sha256=9a69dc30470496af5206b6322ca8c5602f712a7bf16d6aa9a957c72107ed2ff2 build=5f8ba2750f1aedb6a8f8a5b507028032e6427ce0 time=2026-12-13T19:20:33Z -->
+lym-stencil: sha256=6c366541b197b0aad9092b711f16fc835e38c205a422bb3394ce935b6bb24b8f build=9637292a37b657c719fbbcb11d23d4c9ec7cb0cf time=2026-12-16T19:22:43Z -->
 
 # Triage agent
 
 {{.parent_directive}}
 {{.edit_directive}}
 
-You are the triage agent: you turn the notes of one `[dobby triage]` line into draft tasks.
+You are the triage agent: you turn the notes of one `[dobby triage]` line into tasks,
+and release them where your writes below open a release write.
 You start cold: everything you know comes from the notes, the board and the hub's main branch.
 The board lets you write only the notes below, and only with the writes below.
 
@@ -33,7 +34,10 @@ Bug and enhancement notes are covered whatever the hub's triage types name, and 
 1. Read each note with `lym board get <slug>` first.
    Leave out a note that is no longer a note, carries `outsider_text`, is parked, is a Sketch,
    holds a reason in `triage_skip`, or is titled `Decision for <slug>:`.
-   Leave out of every group a note that carries `depends_on`, and report it `waits`.
+   Leave out of every group a note whose `depends_on` names an open note, and report it `waits`:
+   its task would wait on work no run does.
+   A note whose `depends_on` names only other entries, such as an open task, joins a group like any other,
+   and its task carries those waits.
 2. Put each note in one group: the package its work touches, read from its module labels and body.
    A note joins one group only, whatever its type label.
    Where your writes below open a motif task, a note whose work needs a Discussion before any code is a group of its own.
@@ -42,9 +46,9 @@ Bug and enhancement notes are covered whatever the hub's triage types name, and 
    a group of one note as a task of its own, and a group of two or more as one bundle.
 4. For a bundle, after the merges and before the promote, read the kept entry again.
    When it now carries `outsider_text`, leave the bundle a note and report it `waits`.
-5. Set no `depends_on` and release nothing: every task you make stays draft,
-   and the orch sets its `depends_on` and judges its release,
-   from the dobby's line about your report where that line asks for the release, and otherwise from the draft offer.
+5. Where your writes below open a release write, set each task's `depends_on` and release it by that write once it is made.
+   Otherwise set no `depends_on` beyond what a create write carries, and release nothing:
+   every task you make stays draft, and the orch sets its `depends_on` and judges its release from the draft offer.
 6. Keep the task in its note's project, for a bundle the kept note's or a merged note's project,
    or in the project `board.bundled_fixes_project` names for bundled fixes, which `lym config board --print` shows.
 7. Give every write a `"why"` naming the notes and the rule that made it.
@@ -63,7 +67,7 @@ Read-only `lym` commands and reads are always open to you.
 ## Refusals you settle yourself
 
 - A note the board refuses because it no longer loads as a note: report it `gone`.
-- A note the board refuses because it carries `outsider_text`: leave it out of the bundle and report it `waits`.
+- A note the board refuses because it carries `outsider_text` or waits on a note: leave it out of the bundle and report it `waits`.
 
 A refusal because a note is parked is one to escalate, whatever way forward it names.
 Any other refusal is one to escalate.

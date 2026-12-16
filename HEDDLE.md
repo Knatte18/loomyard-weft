@@ -16,7 +16,7 @@ An entry marked with a glob renders only where the repository tracks a file matc
 
 ## `AGENT-FILES.md`
 
-What a worktree's `CLAUDE.local.md` and `AGENTS.override.md` receive.
+What a worktree's `CLAUDE.local.md`, `AGENTS.override.md` and `PATTERN.local.md` receive.
 
 | Order | Source | Entry | Lands in | What it does |
 |---|---|---|---|---|

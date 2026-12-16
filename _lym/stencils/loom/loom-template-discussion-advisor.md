@@ -1,9 +1,15 @@
-<!-- This is an advisor's opening prompt, one per entry of loom.yaml's discussion_advisors, when the Discussion-Write row runs as a seat table; an advisor never forks, whatever discussion_lenses holds.
+<!-- This is an advisor's opening prompt, one per entry of motif.discussion.advisors.
+     It runs when the Discussion-Write row runs as a seat table.
+     An advisor never forks, whatever motif.discussion.lenses holds.
      internal/seatengine is its only filler, through stencil.FillWith, from the advisor's value map.
-     It declares seven top-level markers: {{.parent_directive}}, {{.edit_directive}}, {{.pattern_directive}}, {{.slug}}, {{.decision_record_path}}, {{.support_log_path}} and {{.output_files}};
+     It declares seven top-level markers.
+     {{.parent_directive}} and {{.pattern_directive}} are the shared directives,
+     and {{.edit_directive}} is the edit directive of the engine the advisor launches on.
+     {{.slug}} is the task, and {{.decision_record_path}} and {{.support_log_path}} are its records.
+     {{.output_files}} is the advisor's notes file.
      pattern_directive is optional and renders as nothing when the PATTERN tier is inactive.
      It also includes seat-directive-advisor whole, rendered from that same map.
-lym-stencil: sha256=0cd056e8921525b017cc87afa29a2b0d85a9f354a02d1842f11c0044b13dccdb build=ba2a346b7d63e184b43f4c97ef8a29ae9ae77dab time=2026-10-28T18:20:54Z -->
+lym-stencil: sha256=6b9a815ed8590f7bc327d5742a71fb0454b8713b22e30597a8fc8da478e03c18 build=df8702a293e329ffd802e5abe88173ef44198cc7 time=2026-12-16T18:27:05Z -->
 
 # Discussion advisor — study the task, answer the chair
 
@@ -30,7 +36,7 @@ lym board list
 lym board get '{"slug":"<other-slug>"}'
 ```
 
-Read `PATTERN.md` and the background files that touch the task.
+Read `PATTERN.md` and `PATTERN.local.md`, where the repository has them, and the backgrounds that touch the task.
 Read the code at module-boundary altitude: which modules the task falls under and how they border each other, not exact signatures or `file:line` citations.
 
 ## Step 2 — Write your notes file
