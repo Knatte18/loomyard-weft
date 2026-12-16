@@ -225,7 +225,7 @@
       "id": 2883,
       "handle": "F1",
       "slug": "review-branch-own-session",
-      "title": "Review any remote branch, PR or not, in its own pair and session",
+      "title": "Review an existing branch as a sampler task in its own pair",
       "kind": "note",
       "labels": [
         "feature",
@@ -236,10 +236,10 @@
       "issues": [],
       "depends_on": [],
       "isolated": false,
-      "brief": "",
-      "body": "## Seen\n\n`lym pr review \u003cnumber\u003e` makes the review pair `pr-\u003cnumber\u003e` over a pull request's head branch, as `internal/prreview` documents.\nOn 2026-12-15 its review agent opened as a window beside the prime's orch, not in a session of its own.\nThe operator wants the review in its own worktree and its own session, as any task's pair has.\n\nA colleague also asked the operator to look at a branch that had no pull request.\nlym had no way to do that: `lym pr review` takes only a pull request number.\n\n## Idea\n\nAttach any branch origin holds, with or without a pull request, to a review pair of its own in this hub,\nand open a review agent there in the pair's own reed session, never a window of the prime's session.\n\n- `lym pr review` takes a pull request number or a remote branch name.\n  A branch with no pull request gets the same pair as a pull request's head branch:\n  its code branch tracks origin's branch, nothing is pushed to the author's branch, and removal is local.\n- The pair is named after the pull request or the branch, so one review pair per reviewed branch.\n- The review agent runs in the pair's own session, reached with `lym reed attach` from the pair, like a task's.\n- No beam: a review pair is a plain pair with a recorded review entry, not a parent of runs.\n- The dobby keeps a branch's pair while origin holds the branch, as it keeps a pull request's pair while the pull request is open.\n",
+      "brief": "A task names an origin branch; its sampler run reviews it in its own session",
+      "body": "## Seen\n\n`lym pr review \u003cnumber\u003e` makes the review pair `pr-\u003cnumber\u003e` over a pull request's head branch, as `internal/prreview` documents.\nOn 2026-12-15 its review agent opened as a window beside the prime's orch, not in a session of its own.\nThe operator wants the review in its own worktree and its own session, as any task's pair has.\n\nA colleague also asked the operator to look at a branch that had no pull request.\nlym had no way to do that: `lym pr review` takes only a pull request number.\n\n## Design (operator, 2026-12-16)\n\nA review is a task on the board that runs the `sampler` recipe over a branch origin already holds.\n\n- A task carries a field naming an existing branch on origin, with or without a pull request.\n  When its run starts, the pair is made over that branch the way `lym pr review` makes it today,\n  through `fabricengine.AddOptions.OriginBranch`:\n  the code branch tracks origin's branch at its tip, no branch is forked, and the add pushes nothing.\n  The records branch is the hub's own.\n  Nothing is ever pushed to the author's code branch, and removal is local, as `lym pr remove` does.\n- The task's slug is free of the branch's name.\n  A branch name may carry a prefix, such as `hanf/\u003cname\u003e`, and a slash, which a slug cannot hold;\n  the slug defaults to the branch name's last segment.\n- The review agent is the sampler's agent, in the pair's own reed session, reached with `lym reed attach` from the pair.\n  It never opens as a window of the prime's session.\n- `lym pr review` takes a pull request number or a branch name, and files and starts such a task.\n  A pull request's task body carries the pull request's title and description.\n- Sampler's Code-Review perch stays off by default.\n  A profile for review tasks may turn it on.\n  The perch reviews the diff from the merge-base with the default branch to the branch's tip,\n  against the task body: what the operator was asked to review, and the pull request's description when there is one.\n- The dobby keeps the pair while origin holds the branch, or while the pull request is open,\n  and tears it down locally once neither holds.\n- No beam: the review task is a plain pair, not a parent of runs.\n",
       "created": "2026-12-15T16:46:03Z",
-      "revised": "2026-12-15T16:46:03Z"
+      "revised": "2026-12-16T09:18:34Z"
     },
     {
       "id": 2886,
