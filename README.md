@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-16 09:33 UTC; every age below is as of then.
+Rendered 2026-12-16 09:34 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -63,17 +63,17 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; next the sessions config dir in Bolt, restarts on a switch change, the network policy and the lyt trial.
 
+### Draft (1)
+
+| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T3 | `draft` **Second lyt trial: steps 4 to 7 of the tenter area trial** | [`area-trial-lyt-steps-4-7`](design-area-trial-lyt-steps-4-7.md) | darn | U1 |  |  | 16h<br>0m | shuttle, gate |
+
 ### Operator steps (1)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | U1 |  | **Approve lyt's new tenter policy**<br>• Run lym tenter approve in lyt's Bolt, after revoking its standing approval | [`lyt-tenter-approve`](design-lyt-tenter-approve.md) |  | 0m<br>0m | shuttle |
-
-### Research (1)
-
-| # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- |
-| R1 |  | **Second lyt trial: steps 4 to 7 of the tenter area trial** | [`area-trial-lyt-steps-4-7`](design-area-trial-lyt-steps-4-7.md) |  | 16h<br>2h | shuttle, gate |
 
 ### Enhancements (1)
 

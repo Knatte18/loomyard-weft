@@ -244,22 +244,25 @@
     },
     {
       "id": 2887,
-      "handle": "R1",
+      "handle": "T3",
       "slug": "area-trial-lyt-steps-4-7",
       "title": "Second lyt trial: steps 4 to 7 of the tenter area trial",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "research",
         "shuttle",
         "gate"
       ],
       "issues": [],
-      "depends_on": [],
+      "depends_on": [
+        "lyt-tenter-approve"
+      ],
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\nThe lyt sandbox trial `area-trial-lyt` stopped at its red step 3, by its plan's stop rule.\nIts steps 4 to 7 are recorded as not run in `docs/research/area-trial-lyt.md`.\n\n## Idea\n\nOnce a tented agent's local gate tier runs, run steps 4 to 7 of that trial's plan as a second trial on the lyt sandbox hub,\nunder the same caps and rules as the first, and record each step's result in a report of its own.\n",
+      "status": "draft",
       "created": "2026-12-15T17:23:26Z",
-      "revised": "2026-12-16T07:15:25Z",
+      "revised": "2026-12-16T09:34:06Z",
       "project": "closed-area"
     },
     {
