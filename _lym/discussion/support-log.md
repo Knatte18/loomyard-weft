@@ -115,6 +115,19 @@ Every lens returned a report; each is saved beside this log.
 The review's design and consistency findings are fixed in the decision record; its two parent questions, F14 and F15, stay with the parent.
 `reviews/discussion/round-1-fixer-report.md` holds each finding's disposition.
 
+### Round 2
+
+Every finding is fixed in the decision record; `reviews/discussion/round-2-fixer-report.md` holds each disposition.
+The tagged-node facts come from Tailscale's source at v1.106.4 (`ipn/ipnstate/ipnstate.go`, `tailcfg/tailcfg.go`), read on GitHub;
+the restart settings from systemd.service(5) of systemd 259 on this machine.
+The added entries for F14 and F15 are now applied to Scope and Open risks.
+
+### Round 3
+
+Both findings are fixed in the decision record; `reviews/discussion/round-3-fixer-report.md` holds each disposition.
+D3 adds named language fact sets as a third stand-in and keeps the release tests that probe in lym;
+D8 treats a replaced key as a revoke, read against `Approve` and `pinHubs` in `internal/peerengine/record.go`.
+
 ## Question ledger
 
 - Q1 (resolved, parent): what part 1's module holds. The parent's decision makes it lym's network module, with the farm as one consumer.
@@ -128,4 +141,4 @@ The review's design and consistency findings are fixed in the decision record; i
 - Q9 (resolved, auto-pick): which slot count wins. The approval's cap alone; the pool is the sum of caps; `gate.farm.slots` leaves.
 - Q10 (resolved, auto-pick): restart after a reboot. A Windows logon task and a systemd user unit with lingering.
 - Q11 (resolved, auto-pick): rendezvous server. Not built; D17 states it, and the rejected alternatives give why.
-- Q12 (open, parent): whether creel's machine mail moves onto peer links in this task. The record keeps it on Slack and lists it under Open risks.
+- Q12 (resolved, arbiter): whether creel's machine mail moves onto peer links in this task. It does not; the added entry for F14 keeps it on its Slack relay as a later consumer.
