@@ -283,7 +283,7 @@
       "isolated": false,
       "brief": "A loom step and a dobby take the ledger and accounts locks in opposite order",
       "body": "## Seen\n\nOn 2026-12-16 from 10:11:53Z, two lym processes on one machine deadlocked on two account locks, `lslocks` shows:\n\n- `lym loom step` of a run on the `lyt` hub held `~/.local/state/lym/claude-accounts/ledger.json.lock` (write)\n  and waited for the hub's `_bolt/.lym/claude/accounts.json.lock`.\n- The same hub's dobby, `lym beam dobby`, held `_bolt/.lym/claude/accounts.json.lock` (write)\n  and waited for `ledger.json.lock`.\n\nThe ledger is per user, so every other hub's dobby on the machine queued behind it,\nand account choice stalled on every hub until the orch ended the step process.\n\n## Idea\n\nTake the two locks in one order everywhere: the hub's `accounts.json.lock` and the per-user ledger's,\nor never hold one while taking the other.\nThe run finds each path that takes both and fixes the order, with a test that fails on the inverted order.\n",
-      "status": "landing · Finalize",
+      "status": "done",
       "created": "2026-12-16T10:17:57Z",
       "revised": "2026-12-16T10:17:57Z",
       "released": "2026-12-15T15:35:58Z",
