@@ -337,26 +337,6 @@
       "project": "peer-machines",
       "parked": "runs only when the operator is home with Neve and Septim and says go (operator, 2026-12-16)",
       "triage_skip": "waits for the operator at home with Neve and Septim on one LAN (operator, 2026-12-16)"
-    },
-    {
-      "id": 2892,
-      "handle": "B1",
-      "slug": "tent-account-dir-shared",
-      "title": "A tented session can plant files an unconfined Claude session runs",
-      "kind": "note",
-      "labels": [
-        "bug",
-        "claude",
-        "shuttle"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "The tent policy grants write on the shared Claude config directory",
-      "body": "## Seen\n\nA tented agent's policy grants read and write on `${account_dir}`, the Claude config directory of its account.\nThat directory is shared with Claude Code sessions that run outside the tent.\nA tented session can therefore write `settings.json`, a hook or an `rm-guard` wrapper there,\nand an unconfined Claude Code session then runs it outside the tent.\nThe tenter hub's orch raised it on 2026-12-16, while weighing the `claude-rm-guard` exec grant.\n\n## Idea\n\nGive tented sessions a config directory of their own, apart from the one unconfined sessions use,\nso nothing a tented session writes there is run outside the tent.\nThe run finds which files a tented session must share with the account's directory, such as the login,\nand how they reach the tented directory without a write path back.\n",
-      "created": "2026-12-16T08:51:36Z",
-      "revised": "2026-12-16T08:51:36Z",
-      "project": "closed-area"
     }
   ],
   "prime_owner": "neve",
