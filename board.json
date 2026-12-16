@@ -413,12 +413,14 @@
         "farm"
       ],
       "issues": [],
-      "depends_on": [],
+      "depends_on": [
+        "farm-own-boundary"
+      ],
       "isolated": false,
       "brief": "Replace the many hand steps of setting up a farm peer with one start that joins and stays joined",
       "body": "## Seen\n\nSetting septim up as a farm peer for neve on 2026-12-16 took many hand steps over two machines:\n\n- Building `lym` on the farm machine from a clone, then pinning the hub machine's release key by hand.\n- Moving offer tokens between the machines by copy and paste, one each way.\n- `lym peer approve` refuses inside a lym session, so the operator needed a separate terminal outside the hub.\n- Running the peer setup script as root, and the Windows setup script as administrator.\n- A stale hand-copied `lymfarm-setup.cmd` on the farm machine, from before the peer change, that still wrote the old SSH setup.\n- A leftover `gate.farm.slots` machine override on the hub's machine that capped the farm below the approved slots.\n- Starting the farm by hand after the farm machine restarted.\n\n## Idea\n\nOperator's picture: like an old BitTorrent client.\nYou start it on a machine, and it is in the swarm and working, with no further steps.\n\nA farm machine would then need one start step, and from then on:\n\n- it finds the hub machines it may serve and offers itself, with one approval by the operator on the hub's side;\n- it keeps its own setup current after a `lym` change, with no script copied between machines;\n- it comes back by itself after a reboot;\n- it serves the slots the operator approved, with no second count elsewhere to keep in step.\n\nThe root and administrator steps stay the operator's, but at most once per machine.\n",
       "created": "2026-12-16T16:47:54Z",
-      "revised": "2026-12-16T16:47:54Z"
+      "revised": "2026-12-16T16:52:24Z"
     },
     {
       "id": 2913,
