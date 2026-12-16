@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## creel-sender-tented-by-process
 
+- 12-16 13:31 settle by lym: driver landing-rerun at blocked of Finalize: a landing halt of a transient kind, the first of its row's visit, that the settlement table gives lym: re-run the landing once
 - 12-16 13:31 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-16 13:04 run-start by ly:DOBBY: started the run's first pass
 - 12-16 12:52 board-write by ly:orch: changed T7 creel-sender-tented-by-process: released, status draft → none
