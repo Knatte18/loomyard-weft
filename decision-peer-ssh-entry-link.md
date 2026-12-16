@@ -95,6 +95,12 @@ Decision: PATTERN-test-isolation stays as it is. Card 4 drops its edit of the ba
 
 Rationale: The narrower reading: no PATTERN change in a task already too large, and one broad test of the server is enough.
 
+### Added after Discussion (parent, 2026-12-16): F9: an own-user runner serves no sender that also has a farm user
+
+Decision: Added to D5: an own-user runner serves no sender whose offer logs in as the farm user. The plan's shared decision and card 12 stay; no second destination on the offer.
+
+Rationale: The narrower reading: the task is already too large, and a second offer destination is new scope; file it as a note if a machine needs both.
+
 ## Constraints
 
 - Placement facts stay in `internal/farmcore/`, which runs no git and no I/O and is tested as table rows.
