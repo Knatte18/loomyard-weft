@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T13:53:19Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T13:53:33Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T16 ls-remote-hang-holds-refs-lock
+
+- 12-16 13:53 board-write by ly:triage: changed T16 ls-remote-hang-holds-refs-lock: handle B2 → T16, kind note → task, labels, profile none → light, recipe none → darn, status none → draft, because triage of B2: a group of one note becomes its own draft darn task
+- 12-16 13:01 board-write by ly:orch: changed B2 ls-remote-hang-holds-refs-lock: body, title
+- 12-16 12:53 board-write by ly:orch: created B2 ls-remote-hang-holds-refs-lock (note)
 
 ## T5 creelcli-tests-broad
 
@@ -96,11 +102,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 08:39 board-write by ly:orch: changed T8 peer-ssh-entry-link: depends_on
 - 12-15 15:52 board-write by ly:orch: changed T8 peer-ssh-entry-link: profile light → solid
 - 12-15 15:51 board-write by ly:orch: changed T8 peer-ssh-entry-link: profile solid → light
-
-## B2 ls-remote-hang-holds-refs-lock
-
-- 12-16 13:01 board-write by ly:orch: changed B2 ls-remote-hang-holds-refs-lock: body, title
-- 12-16 12:53 board-write by ly:orch: created B2 ls-remote-hang-holds-refs-lock (note)
 
 ## T13 tent-bashrc-denied
 
