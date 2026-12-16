@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T18:11:45Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T18:17:51Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E5 tender-sandbox-hub-reach
+
+- 12-16 18:17 board-write by ly:orch: created E5 tender-sandbox-hub-reach (note)
 
 ## area-trial-sandboxes-round-3
 
@@ -413,7 +417,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 07:06 settle by ly:orch: resume
 - 12-16 07:03 board-write by operator: replaced the decision record of T6 peer-link-core
 - 12-16 07:03 settle by ly:orch: decision add: Take main's tenter pin and require tenter at the commit that grants the peer record, because The operator approved the lym-state-peers read grant (option 1). Tenter added it on its main, but its v0.9.0 tag is not pushed yet, and the run should not wait on it. TestAgentPolicy_MatchesTenterLymAgentTestData failed because the branch predates main's v0.8.0 pin and lacked tenter data holding the new grant.
-- 12-15 18:15 knock-off by ly:DOBBY: knock-off peer-link-core Weave/20261215T175323.058871755Z-2: blocked at Weave with settle: orch for 20 minutes; nothing settled it since its chase fell due at 2026-12-15T18:05:16Z; way forward: reply here with how to settle it
 
 ## darn-live-session-read-dead
 
@@ -452,23 +455,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-15 18:26 landing by ly:DOBBY: lint-pattern-hea-followup-cc85c2: landed as 8f763a4cd0de
 - 12-15 18:26 board-write by operator: removed T12 lint-pattern-hea-followup-cc85c2
-- 12-15 18:16 run-start by ly:DOBBY: started the run's first pass
-- 12-15 18:13 board-write by ly:orch: changed T12 lint-pattern-hea-followup-cc85c2: released, status draft → none
-- 12-15 18:13 board-write by ly:orch: changed T12 lint-pattern-hea-followup-cc85c2: depends_on
-- 12-15 18:12 board-write by ly:triage: changed T12 lint-pattern-hea-followup-cc85c2: handle E2 → T12, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage of E2 lint-pattern-hea-followup-cc85c2: group of one note, made a draft darn task with profile light.
-- 12-15 18:12 board-write by operator: created E2 lint-pattern-hea-followup-cc85c2 (note)
-
-## lint-pattern-headroom-merge-base
-
-- 12-15 18:17 landing by ly:DOBBY: lint-pattern-headroom-merge-base: landed as 94f30a9503d2
-- 12-15 18:12 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-15 18:12 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-15 18:12 settle by arbiter: circling accept: Code-Bouncer round 1, because Ruling on F1: accept the gap. The record asks for a task's merge of its own parent, which the diff handles; a beam's merge task merges its parent's parent, and its body already tells it to fix what the merge broke. No fixer work, no open BLOCKING finding, green gate. The widening goes to a follow-up.
-
-## insert-card-validate-plan-clash
-
-- 12-15 18:12 landing by ly:DOBBY: insert-card-validate-plan-clash: landed as 488ab985a6cf
-- 12-15 18:12 board-write by operator: removed T13 insert-card-validate-plan-clash
 
 ## Events with no entry
 
@@ -545,7 +531,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 07:57 board-write by operator: changed T5 darn-live-session-read-dead: depends_on; removed T2 creel-inject-external-no-stamp
 - 12-16 07:06 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-15 18:27 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
-- 12-15 18:17 board-write by operator: changed T12 lint-pattern-hea-followup-cc85c2: depends_on; removed T11 lint-pattern-headroom-merge-base
-- 12-15 18:13 settle by ly:triage: the triage agent settled its line: tasks made: `lint-pattern-hea-followup-cc85c2` (`lint-pattern-hea-followup-cc85c2`); notes skipped: none; notes waiting: none; notes gone: none, because E2 was a group of one note, so it became a draft darn task with profile light and its title kept; the project is unchanged.
-- 12-15 18:13 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 
