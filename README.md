@@ -75,17 +75,17 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T5 | **A live darn session is read as dead (process-gone), so creel delivers it no mail** | [`darn-live-session-read-dead`](design-darn-live-session-read-dead.md) | darn · light | Darn-Write | neve | `A [1]` | 17h<br>46m | tender, creel, darn, loom, reed |
 
+### Layer A (1)
+
+| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T2 | **The resume check finds no holder for a live tented session** | [`tented-session-holder-unseen`](design-tented-session-holder-unseen.md) | darn · light | T5 |  |  | 0m<br>0m | claude, shuttle |
+
 ### Layer D (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | **Tented agent gate call and rm guard refused under the tent policy** | [`tent-gate-refused-account-grant`](design-tent-gate-refused-account-grant.md) | darn · solid | T6<br>T8<br>T9 |  |  | 14h<br>46m | gate, shuttle |
-
-### Draft (1)
-
-| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | `draft` **The resume check finds no holder for a live tented session** | [`tented-session-holder-unseen`](design-tented-session-holder-unseen.md) | darn · light | T5 |  |  | 0m<br>0m | claude, shuttle |
+| T3 | **Tented agent gate call and rm guard refused under the tent policy** | [`tent-gate-refused-account-grant`](design-tent-gate-refused-account-grant.md) | darn · solid | T6<br>T8<br>T9 |  |  | 14h<br>47m | gate, shuttle |
 
 ### Research (1)
 

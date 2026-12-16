@@ -1,6 +1,6 @@
 # The resume check finds no holder for a live tented session
 
-`tented-session-holder-unseen` · Task · bug, claude, shuttle · draft
+`tented-session-holder-unseen` · Task · bug, claude, shuttle
 
 Depends on: [`darn-live-session-read-dead`](design-darn-live-session-read-dead.md)
 
