@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T16:31:59Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T16:35:31Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## peer-placement-keep-off
+
+- 12-16 16:35 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-16 15:42 run-start by ly:DOBBY: started the run's first pass
 
 ## code-rubric-comments-scribe
 
@@ -63,10 +68,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 11:19 settle by ly:orch: decision add: F2: PATTERN-test-isolation stays, because The narrower reading: no PATTERN change in a task already too large, and one broad test of the server is enough.
 - 12-16 09:46 run-start by ly:DOBBY: started the run's first pass
 - 12-16 08:39 board-write by ly:orch: changed T8 peer-ssh-entry-link: depends_on
-
-## peer-placement-keep-off
-
-- 12-16 15:42 run-start by ly:DOBBY: started the run's first pass
 
 ## restart-cut-run-not-resumed
 
@@ -448,7 +449,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 17:07 run-start by ly:DOBBY: started the run's first pass
 - 12-15 16:35 board-write by ly:orch: changed T14 orch-refused-defer-silent: released, status draft → none
 - 12-15 16:35 board-write by ly:orch: changed T14 orch-refused-defer-silent: depends_on
-- 12-15 16:35 board-write by ly:triage: changed T14 orch-refused-defer-silent: body, handle B1 → T14, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage of B1 orch-refused-defer-silent: a single-package bug note in orchengine becomes a draft darn task of one note.
 
 ## F2 area-trial-lyt-decisions
 
@@ -479,10 +479,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 17:06 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-15 17:06 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-15 17:05 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter rulings: F3 accept the gap, the operator's vetting covers the issue as the import reads it, as the change description states; F6 accept the gap, entries an older build marked outsider_text keep the mark, since the board entry changes intake of new issues. Neither leaves fixer work; F1, the one BLOCKING finding, is verified fixed and no gate is red.
-- 12-15 16:33 run-start by ly:DOBBY: started the run's first pass
-- 12-15 16:33 board-write by ly:orch: changed T1 intake-outsider-before-board: released, status draft → none
-- 12-15 16:33 board-write by ly:triage: changed T1 intake-outsider-before-board: handle E2 → T1, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage of E2 intake-outsider-before-board: group of one note becomes a draft darn task, profile light.
-- 12-15 16:33 board-write by ly:orch: created E2 intake-outsider-before-board (note)
 
 ## orch-watcher-stale-thresholds
 
@@ -585,6 +581,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 16:46 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-15 16:35 settle by ly:triage: the triage agent settled its line: tasks made: `orch-refused-defer-silent` (`orch-refused-defer-silent`); notes skipped: none; notes waiting: none; notes gone: none, because B1 is a single-package bug in orchengine, so it became one draft darn task (profile light) in its own group, with no depends_on and no release.
 - 12-15 16:35 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
-- 12-15 16:33 settle by ly:triage: the triage agent settled its line: tasks made: `intake-outsider-before-board` (`intake-outsider-before-board`); notes skipped: none; notes waiting: none; notes gone: none, because The one note had no depends_on, park or outsider_text, so it became a draft darn task with profile light.
-- 12-15 16:33 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 
