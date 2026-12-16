@@ -1,9 +1,9 @@
 # Card 11 — relay-key-line
 
 **Create:**
-- `plan:internal/peerengine#SyncLinkLine` -> `func SyncLinkLine(dirs Dirs, peer string) error`
-- `plan:internal/peerengine#linkLine` -> `func linkLine(lym, path string, peer Peer) (string, error)`
-- `plan:internal/peercli#ownUserOfferNote` -> `func ownUserOfferNote(before peerengine.Record, machine string) string`
+- `internal/peerengine#SyncLinkLine`
+- `internal/peerengine#linkLine`
+- `internal/peercli#ownUserOfferNote`
 
 **Edit:**
 - `internal/peerengine#Dirs`

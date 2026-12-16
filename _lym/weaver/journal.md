@@ -170,3 +170,19 @@ Reads:
 - `internal/peerengine/sshwords.go`: the forced command's words, OriginalCommandEnv and the new LinkHubs, LinkHub and ConnectionEnv
 - `internal/gatecli/farmssh.go` lines 278-320: newFarmPairing, hubFarmPairing and hubOrigin, which the relay's pairing builds on
 - `internal/gatecli/farmroute.go` lines 378-386: ensureFarmListener, which starts a hub's listener unless one is live
+
+## Batch 11-relay-key-line, attempt 1
+
+Card 11 landed in one commit; the card gate passed in tier0, tier1, vet and the guard tests, before and after the commit.
+peerengine.SyncLinkLine(dirs, peer) is a no-op while Dirs.AuthorizedKeys or Dirs.Lym is empty, so every kit and engine test without them writes no file.
+peerengine.HasLinkLine(dirs, peer) is new and unplanned: runRevoke asks it to find a line of a peer the record no longer holds.
+The lock is <record path>.authorized-keys.lock (linkLineLockSuffix); PATTERN-lym-files.md names it under the peers directory.
+linkLine refuses a lym path or PATH holding a backslash or line break, since an option's double quotes escape only a quote.
+The cold fixer made the new TestPeerVerbs subtest decode the envelope, which escapes `<token>`, and split comment lines.
+ownUserOfferNote runs in runServe only for `serve on --own-user`, and runServe asks the machine name only when the note applies.
+
+Reads:
+- `internal/peerengine/record.go`: Approve, Revoke and SetServing: the locked record changes the verbs call SyncLinkLine after
+- `internal/peerengine/setup.go` lines 123-161: authorizedKey and the farm user's key line text, with peerKeyCommentPrefix
+- `internal/peercli/verbs.go` lines 162-240: runApprove, runRevoke and runServe
+- `internal/peercli/cli_test.go` lines 30-70: newHarness: the harness's Dirs, now with AuthorizedKeys and Path

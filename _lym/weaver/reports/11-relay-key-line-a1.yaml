@@ -1,0 +1,22 @@
+status: OK
+head_sha: 4c562a480147872cefc8a18927454eddc6cb4dc8
+journal: |
+  Card 11 landed in one commit; the card gate passed in tier0, tier1, vet and the guard tests, before and after the commit.
+  peerengine.SyncLinkLine(dirs, peer) is a no-op while Dirs.AuthorizedKeys or Dirs.Lym is empty, so every kit and engine test without them writes no file.
+  peerengine.HasLinkLine(dirs, peer) is new and unplanned: runRevoke asks it to find a line of a peer the record no longer holds.
+  The lock is <record path>.authorized-keys.lock (linkLineLockSuffix); PATTERN-lym-files.md names it under the peers directory.
+  linkLine refuses a lym path or PATH holding a backslash or line break, since an option's double quotes escape only a quote.
+  The cold fixer made the new TestPeerVerbs subtest decode the envelope, which escapes `<token>`, and split comment lines.
+  ownUserOfferNote runs in runServe only for `serve on --own-user`, and runServe asks the machine name only when the note applies.
+reads:
+  - path: internal/peerengine/record.go
+    holds: "Approve, Revoke and SetServing: the locked record changes the verbs call SyncLinkLine after"
+  - path: internal/peerengine/setup.go
+    lines: 123-161
+    holds: "authorizedKey and the farm user's key line text, with peerKeyCommentPrefix"
+  - path: internal/peercli/verbs.go
+    lines: 162-240
+    holds: "runApprove, runRevoke and runServe"
+  - path: internal/peercli/cli_test.go
+    lines: 30-70
+    holds: "newHarness: the harness's Dirs, now with AuthorizedKeys and Path"

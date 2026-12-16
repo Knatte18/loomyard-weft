@@ -1,7 +1,7 @@
 {
   "runGuid": "a406be6035d03f35deda12464329ef5a",
   "planRecordsCommit": "38cb0e100f1b8287268db3b1d1329e0d1fc2299d",
-  "planFingerprint": "4505b5bec3b599eb4097963eaa9564f1690e884ff056c62c9b81394e7d5e36c0",
+  "planFingerprint": "630f438e8dbd956747b672fb48d2b8107541ab0130f43bdaf5a3c2d8aa85ccd6",
   "planFileHashes": {
     "00-overview.md": "8909beee8c2da8fad8a81c4e79a9b9e02af1f10a59b386fb85c8e89a483d72df",
     "01-farm-entry.md": "5f4d1a1d9127acc718c837fad1d364b05c428f74a53ea0223fffcf7f982a3d28",
@@ -14,7 +14,7 @@
     "08-live-peers.md": "02563278050c075299e9e471e1c26240877d84894b72596d16942206f811d640",
     "09-pinned-loopback-dial.md": "583ecb324b92f8bd8fa7d8cef7a45bad0557d734e7162fa9d1af3d8ffdb5e07f",
     "10-peer-link-relay.md": "e97d89956f1c8729e87ac9d1d36e1e3fd370b0a924fc96c058d495fdc605587c",
-    "11-relay-key-line.md": "1014e42ffbc35c9a56d3da0d3ccccce1f4e3343825782124aa959bce276fca9c",
+    "11-relay-key-line.md": "b5347d45cd9ca3457cc6cddd68b0878554af242b1aec5c934534b8c0539dda6b",
     "12-own-user-links.md": "5fe09f83ad20e9f0ce5439b260281af6cc5701d55bcb7ba1ec3783813a3db4eb"
   },
   "planOverviewFrameHash": "fc5a1266a68df33852d9999bb2f59dc0dcf6afe3c813e7b0b95a46b8445bb892",
@@ -525,7 +525,7 @@
         "11-relay-key-line"
       ],
       "profile": "dag",
-      "estimate": 170588,
+      "estimate": 170756,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -541,15 +541,15 @@
         },
         "position": 11,
         "startup": 78600,
-        "read_union": 31448,
+        "read_union": 31616,
         "cards": [
           {
             "card": 11,
             "card_text": 924,
             "reads": {
               "file:docs/gate-farm.md": 7008,
-              "file:internal/peercli/doc.go": 276,
-              "file:internal/peerengine/doc.go": 432,
+              "file:internal/peercli/doc.go": 408,
+              "file:internal/peerengine/doc.go": 468,
               "file:pattern/PATTERN-lym-files.md": 2808,
               "package:cmd/lym": 2000,
               "package:docs": 2000,
@@ -677,6 +677,36 @@
       },
       "cardShas": [
         "2c2407904e2a81017e9e0fb7138291f0a6b1dc4d"
+      ]
+    },
+    "11": {
+      "slug": "relay-key-line",
+      "cards": [
+        "11-relay-key-line"
+      ],
+      "cardHashes": {
+        "11-relay-key-line": "b5347d45cd9ca3457cc6cddd68b0878554af242b1aec5c934534b8c0539dda6b"
+      },
+      "startSha": "2c2407904e2a81017e9e0fb7138291f0a6b1dc4d",
+      "kind": "strand",
+      "spawnedAt": "2026-12-16T13:47:54Z",
+      "begunAt": "2026-12-16T13:47:54Z",
+      "endedAt": "2026-12-16T13:54:49Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "11-relay-key-line",
+        "status": "done",
+        "head_sha": "4c562a480147872cefc8a18927454eddc6cb4dc8",
+        "deviations": [
+          "internal/peercli/cli_test.go",
+          "internal/peercli/verbs.go",
+          "internal/peerengine/dirs.go",
+          "internal/peerengine/linkline.go"
+        ]
+      },
+      "cardShas": [
+        "4c562a480147872cefc8a18927454eddc6cb4dc8"
       ]
     },
     "2": {
@@ -1025,11 +1055,22 @@
       "strandName": "ly:peer-ssh-entry-link:weaver",
       "outcome": "done",
       "beganAt": "2026-12-16T13:41:49Z"
+    },
+    {
+      "batch": 11,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/peer-ssh-entry-link/_lym/weaver/reports/11-relay-key-line-a1.yaml",
+      "strandGuid": "98cc4e4b5ed12cb74fd6a2e69812a231",
+      "strandName": "ly:peer-ssh-entry-link:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-16T13:47:54Z"
     }
   ],
   "batchEnds": {
     "1": "69a91f66e3c68f7348da8ce6d741cdcd622b7105",
     "10": "2c2407904e2a81017e9e0fb7138291f0a6b1dc4d",
+    "11": "4c562a480147872cefc8a18927454eddc6cb4dc8",
     "2": "8d724a841ae2bcb094cfc7c3187e7f64802c1bb6",
     "3": "9c263e931235da5e3c9426434cce19b0d63c317f",
     "4": "0e22fdd02cc750e1dfbcf51c5925b6828070270e",
@@ -1039,5 +1080,5 @@
     "8": "7e3d60041c40bedfdbf9d3ec287e4cae49bdcda1",
     "9": "03ceea872715816b12e6306d9c0d8aa20974a194"
   },
-  "lastEnd": "2c2407904e2a81017e9e0fb7138291f0a6b1dc4d"
+  "lastEnd": "4c562a480147872cefc8a18927454eddc6cb4dc8"
 }
