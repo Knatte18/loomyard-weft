@@ -288,28 +288,6 @@
       "project": "closed-area"
     },
     {
-      "id": 2889,
-      "handle": "T4",
-      "slug": "reed-attach-help-boots",
-      "title": "lym reed attach --help boots the session instead of printing help",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "reed"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## Seen\n\n`lym reed attach --help` boots the hub's reed session and execs `tmux attach` instead of printing help\n(lyt sandbox trial `area-trial-lyt`, report `docs/research/area-trial-lyt.md`).\n\n## Idea\n\n`--help` on `lym reed attach` prints the verb's help and starts nothing, as on every other verb.\n",
-      "status": "done",
-      "created": "2026-12-15T17:27:31Z",
-      "revised": "2026-12-15T17:28:14Z",
-      "released": "2026-12-15T17:28:19Z",
-      "profile": "light"
-    },
-    {
       "id": 2890,
       "handle": "T1",
       "slug": "fake-farm-end-read-deadline",
@@ -359,31 +337,6 @@
       "project": "peer-machines",
       "parked": "runs only when the operator is home with Neve and Septim and says go (operator, 2026-12-16)",
       "triage_skip": "waits for the operator at home with Neve and Septim on one LAN (operator, 2026-12-16)"
-    },
-    {
-      "id": 2892,
-      "handle": "T2",
-      "slug": "tented-session-holder-unseen",
-      "title": "The resume check finds no holder for a live tented session",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "claude",
-        "shuttle"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "`SessionHolder` and `CheckResume` in `internal/shuttleengine/claudeengine/resume.go` look up a registry entry's pid in the host's PID namespace. A tented session registers its pid inside its own namespace, so from the host the lookup finds no holder and a resume is not refused while the session lives.\n\nReading every such entry as held would block each resume after a leftover entry. A fix could find the host process whose `/proc/\u003cpid\u003e/ns/pid` matches the entry's `pidDomain` and whose last `NSpid` is the entry's pid.\n\nFound from the code while fixing `darn-live-session-read-dead`; no double resume has been seen.",
-      "status": "done",
-      "created": "2026-12-16T08:01:30Z",
-      "revised": "2026-12-16T08:02:15Z",
-      "released": "2026-12-16T08:02:19Z",
-      "profile": "light",
-      "project": "closed-area",
-      "filed_by": "darn-live-session-read-dead"
     }
   ],
   "prime_owner": "neve",
