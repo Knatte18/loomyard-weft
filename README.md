@@ -116,7 +116,7 @@ Owner `neve`
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T2 | **Tenter start check outlasts drift's 30s capture start window on a git store with many loose objects** | [`tenter-check-slow-loose-objects`](design-tenter-check-slow-loose-objects.md) | darn · light | T3 |  |  | 1h<br>1h | drift, shuttle |
-| T18 | **A run waiting on a step only the operator can take shows nowhere the operator looks** | [`operator-step-wait-unseen`](design-operator-step-wait-unseen.md) | darn · light | T12 |  |  | 11m<br>7m | dobby, orch |
+| T18 | **A run waiting on a step only the operator can take shows nowhere the operator looks** | [`operator-step-wait-unseen`](design-operator-step-wait-unseen.md) | darn · light | T12 |  |  | 11m<br>8m | dobby, orch |
 
 ### Layer B (1)
 
@@ -134,7 +134,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | `draft` **One lym-wide rule set for what each entry type becomes, read by every agent that makes tasks** | [`triage-motif-only-new-design`](design-triage-motif-only-new-design.md) | darn · solid |  |  |  | 1m<br>0m | board, dobby, orch, stencil, heddle |
+| T4 | `draft` **One lym-wide rule set for what each entry type becomes, read by every agent that makes tasks** | [`entry-type-rule-set`](design-entry-type-rule-set.md) | darn · solid |  |  |  | 2m<br>0m | board, dobby, orch, stencil, heddle |
 
 ### Enhancements (1)
 

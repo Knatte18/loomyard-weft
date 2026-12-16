@@ -563,7 +563,7 @@
     {
       "id": 2941,
       "handle": "T4",
-      "slug": "triage-motif-only-new-design",
+      "slug": "entry-type-rule-set",
       "title": "One lym-wide rule set for what each entry type becomes, read by every agent that makes tasks",
       "kind": "task",
       "labels": [
