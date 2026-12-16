@@ -187,29 +187,6 @@
       "triage_skip": "waits for the operator at home with Neve and Septim on one LAN (operator, 2026-12-16)"
     },
     {
-      "id": 2901,
-      "handle": "T13",
-      "slug": "tent-bashrc-denied",
-      "title": "Stop the bashrc warning in a tent",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "shuttle"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Every shell command of a tented session prints `/home/knatte/.bashrc: Permission denied`.\n\nIdea: grant a read of the shell rc files in the shipped agent policy, or start the tented shell without them.\n\nFound in the lyt trial, docs/research/area-trial-lyt-steps-4-7.md.",
-      "status": "done",
-      "created": "2026-12-16T11:59:34Z",
-      "revised": "2026-12-16T12:52:48Z",
-      "released": "2026-12-16T12:53:03Z",
-      "profile": "light",
-      "project": "closed-area"
-    },
-    {
       "id": 2903,
       "handle": "T16",
       "slug": "ls-remote-hang-holds-refs-lock",
