@@ -1,11 +1,11 @@
 {
-  "current_producer": "Describe",
+  "current_producer": "PR-Review",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Describe",
-    "last": "Drift-Recheck → skipped",
+    "now": "PR-Review",
+    "last": "Describe → done",
     "wait": ""
   },
   "history": [
@@ -184,6 +184,40 @@
       "output": "",
       "at": "2026-12-16T20:12:17Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Describe",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/sandbox-verb-host/_lym/landing/summary.md",
+      "at": "2026-12-16T20:13:57Z",
+      "started_at": "2026-12-16T20:12:22Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-16T20:13:30.044185111Z",
+          "end": "2026-12-16T20:13:30.062118144Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-16T20:13:30.13097683Z",
+          "end": "2026-12-16T20:13:30.131054365Z"
+        },
+        {
+          "gate": "Describe-Review",
+          "kind": "gate",
+          "start": "2026-12-16T20:13:30.191105518Z",
+          "end": "2026-12-16T20:13:30.191220292Z"
+        },
+        {
+          "gate": "Describe-Review",
+          "kind": "held",
+          "start": "2026-12-16T20:13:30.228919607Z",
+          "end": "2026-12-16T20:13:56.386661904Z"
+        }
+      ]
     }
   ],
   "product": {
