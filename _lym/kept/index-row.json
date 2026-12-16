@@ -1,0 +1,16 @@
+{
+  "slug": "format-after-gate-csharp-imports",
+  "handle": "T15",
+  "title": "Format after the gate passes, and remove unused C# imports in the same place",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "797e69f589852d1592c35245cc36b86521b96752",
+  "landing_time": "2026-12-16T18:34:04Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
