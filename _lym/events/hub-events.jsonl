@@ -8078,3 +8078,4 @@
 {"time":"2026-12-16T13:04:46.931713968Z","id":"7476f16c0e887ef2","machine":"neve","actor":"go-rule","slug":"peer-ssh-entry-link","kind":"settle","what":"driver opened at failed of Run-Shed: a stop an earlier driver left unrecorded","why":""}
 {"time":"2026-12-16T13:04:48.669799333Z","id":"5be77bbfac041321","machine":"neve","actor":"go-rule","slug":"peer-ssh-entry-link","kind":"settle","what":"driver restep at failed of Run-Shed: an interrupted step under the reinvoke policy: re-step","why":""}
 {"time":"2026-12-16T13:04:52.864430496Z","id":"8ce518a1a2a3e4bc","machine":"neve","actor":"ly:DOBBY","slug":"creel-sender-tented-by-process","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-16T13:05:01.157070867Z","id":"1885f6ba26657ebf","machine":"neve","actor":"ly:AUTONOMY","kind":"settle","what":"mailed ly:orch the triage item with its orch instruction","why":"the orch verdict of the item's row","class":"lym-settle"}
