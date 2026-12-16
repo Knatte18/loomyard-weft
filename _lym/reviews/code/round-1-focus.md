@@ -1,0 +1,14 @@
+---
+round: 1
+focus:
+  - "internal/dobbyengine/knockoff.go (chaseStall, chaseAgain, postDue, postStall): walk a stall tick by tick through first chase, second chase, post and later chases, across autonomy levels, a change of level mid-stall, a piecer or nudge hand-off, a failed or orch-less send, and a state record that predates `Chases`. Does each line go when the Goal's cause 4 says, and no more often?"
+  - "Chase waits (internal/dobbyengine/chasewait.go, internal/beamcli/chasewait.go, the loop in knockOffRun): does a wait keep its stall quiet on every send path, including the post and its orch retry and any stall that covers or is covered by the waited one, and what goes on the first tick after it ends? Does the wait survive the dobby's own state writes, and does the verb find the right dobby for every run and stall key a chase line can name, run from where the orch runs it?"
+  - "Pause stall lifecycle (internal/dobbyengine/pausestall.go, knockOffRun, holdKnockOffs/liftStall, coverStall, openPosts): what happens to the pause stall while the pause stands, after it is lifted, turned into a hold, or followed by a second lym pause, and can it hold off or be held by another stall? Does the time from the pause to the first chase match the bound the Goal names?"
+  - "Which pauses carry `LymReason`: search every caller of tenderengine.Pause and every other writer of a pause entry for a pause lym sets on its own that carries none. Then check CoverageOf and the machine-wide and slug scopes for how a chosen pause combines with a lym one."
+  - "internal/dobbyengine/runnotice.go: the Goal asks that the child be read for a run whose batten status is not running. Compare that with the states now admitted, and check what each notice, revive, nudge and halt record downstream of the read does for a halted batten run, including next to the stall chase of the same run."
+  - "Batten-run stops (chaseline.go: chaseLine, stallPostLine, knockOffHaltLine, decisionTail): for every stall kind and every line sent about a batten run's own stop, including piecer and run-notice hand-ons, does it name the batten run and a verb that acts on it?"
+  - "internal/dobbyengine/doc.go and the commit that brought it under the file length cap: the diff removes the desktop-launcher section. Is that description kept anywhere, and does the removal belong to this change?"
+  - "Text that states the old behaviour (one chase, at most one post, idle and overrun never posted, when a post follows its chase, pause holds everything): search contracts/, docs/, package docs, verb help and code comments outside the changed hunks for claims the diff makes untrue, and check role-chases.md and the new verb's help against what the code does."
+---
+
+Round 1 seed. The decision record states only a Goal (causes 2, 3 and 4 of the stall-watch study) and there is no plan, so the Goal's bullets are the measure.
