@@ -1,0 +1,9 @@
+internal/fabriccli/cleanupremove_integration_test.go
+internal/fabriccli/doc.go
+internal/fabriccli/fabric.go
+internal/fabriccore/cleanup.go
+internal/fabriccore/cleanup_test.go
+internal/fabricengine/cleanup.go
+internal/fabricengine/cleanuporiginonly.go
+internal/fabriclayout/verbresults.go
+pattern/PATTERN-fabric-boundary.md
