@@ -8537,3 +8537,4 @@
 {"time":"2026-12-16T20:25:10.201224796Z","id":"b23c80dd7fad3f83","machine":"neve","actor":"ly:orch","slug":"entry-type-rule-set","kind":"settle","what":"cancel --remove","why":""}
 {"time":"2026-12-16T20:25:22.128328384Z","id":"de72826dae2b90ee","machine":"neve","actor":"ly:orch","handle":"T4","slug":"entry-type-rule-set","kind":"board-write","what":"changed T4 entry-type-rule-set: body","why":""}
 {"time":"2026-12-16T20:25:23.923416725Z","id":"1dde4d51edb12897","machine":"neve","actor":"ly:AUTONOMY","slug":"entry-type-rule-set","kind":"settle","what":"mailed ly:orch the run-post item with its orch instruction","why":"the orch verdict of the item's row","class":"lym-settle"}
+{"time":"2026-12-16T20:25:27.402115663Z","id":"cf79766a8e50d493","machine":"neve","actor":"ly:orch","handle":"T4","slug":"entry-type-rule-set","kind":"board-write","what":"changed T4 entry-type-rule-set: released, status draft → none","why":""}
