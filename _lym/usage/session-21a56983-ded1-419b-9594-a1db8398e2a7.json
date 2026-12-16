@@ -1,0 +1,14 @@
+{
+  "session_id": "21a56983-ded1-419b-9594-a1db8398e2a7",
+  "row": "Discussion-Bouncer",
+  "role": "arbiter",
+  "model": "claude-opus-5-5",
+  "engine": "claude",
+  "input_tokens": 14,
+  "cache_write_tokens": 86764,
+  "cache_read_tokens": 339030,
+  "output_tokens": 7124,
+  "cost_usd": 0.644162,
+  "started": "2026-12-16T19:56:13Z",
+  "ended": "2026-12-16T19:57:20Z"
+}

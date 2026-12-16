@@ -1,0 +1,47 @@
+verdict: hand-on
+reason: |-
+  The stop has one open decision finding, F25: does the autonomy module itself promote and release, or does D8 stand?
+  Neither the board entry nor the decision record settles it.
+
+  - The entry's `Decided by the operator` section says the module "works only through `lym` verbs, such as reading the board, intake, starting the triage agent, promote and release."
+    D8 departs from that list: its bound reads "the module promotes nothing, files no task and releases nothing itself."
+    The sentence can also be read as limiting the channel to verbs, with examples, and the entry does not say which reading holds.
+  - The record does not close it either. Open risks and Q11 in the support log both leave it open for the parent.
+  - Holding to the entry's wording needs a design the entry does not give: what decides that a draft may go.
+    Today's draft offer (`contracts/stencils/autonomy/autonomy-kind-draft-offer.md`) has the orch read each entry's body for an operator hold before a release.
+
+  The task's scope is still open, so I may not rule F25 myself, and recording either answer would be choosing a design the entry leaves open.
+  I recorded no decision and ran no circling verb.
+  F25 is the round's only decision finding, so there was no other call to record.
+
+  An accept is not available at level `full`: the ledger still holds the seven BLOCKING findings F1 to F7 open.
+  The fixer reports all seven as fixed, F1 in a different way than proposed, but no review has checked those fixes yet.
+  Either answer to F25 therefore goes with a continue. Round 1 is below the hard cap.
+verbs:
+  - |-
+    lym board get '{"slug":"autonomy-full-module"}'
+question: |-
+  F25: the entry's operator section lists promote and release among the verbs the autonomy module works through, while D8 has the module do neither. Which holds?
+
+  1. Accept D8 (recommended).
+     The triage agent the module starts promotes notes and releases the tasks it makes, where `release-draft` allows it.
+     The module offers every other draft to the orch, which releases or leaves it.
+     Why: a draft can be held by prose in its body, such as an operator decision to wait for a report or a trial, and the orch checks for that today by reading the entry.
+     A Go test cannot read that prose, so it could start work the operator is holding.
+     The module still carries the path through verbs, by starting the triage agent and offering the drafts.
+     Record it as a decision that D8 stands and that the promote and release line under Open risks goes. D12's `task` line then stays as the record has it.
+     Then run `lym loom circling continue autonomy-full-module`.
+
+  2. Keep the entry's wording, with the judgement left to agents.
+     The triage agent returns a list of notes to promote and tasks to release, and the module runs those verbs itself.
+     Drafts no triage agent made still go to the orch.
+     This follows the operator's list literally with no mechanical hold test, but it reworks D8's triage and release bullets and its bound, D4's release sentences and D12's `task` line.
+
+  3. Keep the entry's wording, with the module releasing any draft that passes a mechanical test.
+     The answer must then name the test, including how an operator hold written in prose is seen.
+     It changes D4's `release-draft` cell at `full`, D8's release bullet and its bound, and D12's `task` line.
+
+  For 2 or 3, record the choice as a decision, then run `lym loom circling continue autonomy-full-module --in-scope F25` so the next round's fixer takes it.
+
+  Option 1 narrows the literal wording of an operator decision, and I found no recorded operator decision that allows it, so it may need the operator's word.
+  Do not accept the round: F1 to F7 are BLOCKING and still open in the ledger, and the accept verb refuses that at `full`.
