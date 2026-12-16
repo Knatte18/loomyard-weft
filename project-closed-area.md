@@ -51,6 +51,12 @@ The study `docs/research/llm-code-run-unconfined.md` maps every such path.
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
 
+## Operator steps (1)
+
+| # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- |
+| U1 |  | **Approve lyt's new tenter policy**<br>• Run lym tenter approve in lyt's Bolt, after revoking its standing approval | [`lyt-tenter-approve`](design-lyt-tenter-approve.md) |  | 0m<br>0m | shuttle |
+
 ## Research (1)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
