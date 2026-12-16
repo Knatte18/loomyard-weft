@@ -89,6 +89,12 @@ Decision: F14: accept the gap that OSL46 may serve no peer in own-user mode; kee
 
 Rationale: Operator, 2026-12-15 (task body, Decided section): OSL46 serving is a later decision and need not be settled now; the Open risks line already records the doubt.
 
+### Added after Discussion (parent, 2026-12-16): F2: PATTERN-test-isolation stays
+
+Decision: PATTERN-test-isolation stays as it is. Card 4 drops its edit of the background's rule and the part of TestFarmPair's step that starts a farm server; the step checks only what lym gate farm start sends through the stand-in, and the started server stays with card 1's test under lymbin.StartFarm.
+
+Rationale: The narrower reading: no PATTERN change in a task already too large, and one broad test of the server is enough.
+
 ## Constraints
 
 - Placement facts stay in `internal/farmcore/`, which runs no git and no I/O and is tested as table rows.
