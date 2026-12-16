@@ -83,3 +83,8 @@ Rationale: Operator, 2026-12-16: a verb named pr misnames a review of a branch w
 <!-- lym:ruling arbiter-r2-72af5d -->
 - Ruled by arbiter on 2026-12-16, on finding F27, at round 2 at Code-Bouncer of run review-branch-own-session: Accept the gap, as the round-1 ruling on F14 did. The board entry's teardown once neither the branch nor the pull request holds applies to an ended review run. A halted review keeps its pair until the operator resumes it, which ends it through the subject-gone check, or cancels it. The work is already filed as board note review-branch-ow-followup-9b92b1.
 <!-- /lym:ruling arbiter-r2-72af5d -->
+
+<!-- lym:ruling parent-6891be -->
+- Ruled by parent on 2026-12-16, on finding F27: Accept the gap: a halted review keeps its pair until resumed or cancelled; teardown of a halted review whose branch is gone is task review-branch-ow-followup-9b92b1
+  Follow-up work outside the run, filed as the board note review-branch-ow-followup-9b92b1.
+<!-- /lym:ruling parent-6891be -->
