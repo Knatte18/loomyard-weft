@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T12:52:59Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T12:53:02Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T12 tented-gate-subdir-no-test
+
+- 12-16 12:53 board-write by ly:orch: changed T12 tented-gate-subdir-no-test: released, status draft → none
+- 12-16 12:01 board-write by ly:triage: changed T12 tented-gate-subdir-no-test: body, handle B5 → T12, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: note B5, a group of one for its package (gate), made a draft darn task
+- 12-16 11:59 board-write by ly:orch: created B5 tented-gate-subdir-no-test (note)
 
 ## T11 config-write-push-lock-wait
 
@@ -31,11 +37,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## B1 code-rubric-comments-scribe
 
 - 12-16 12:47 board-write by ly:orch: created B1 code-rubric-comments-scribe (note)
-
-## T12 tented-gate-subdir-no-test
-
-- 12-16 12:01 board-write by ly:triage: changed T12 tented-gate-subdir-no-test: body, handle B5 → T12, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: note B5, a group of one for its package (gate), made a draft darn task
-- 12-16 11:59 board-write by ly:orch: created B5 tented-gate-subdir-no-test (note)
 
 ## T2 tented-orch-restart-refused
 
