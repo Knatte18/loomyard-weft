@@ -111,3 +111,29 @@ Reads:
 - `internal/farmlisten/accept.go` lines 20-95: hub, newHub, peerLink with its gaveUp mark and linkOf; greet answers the candidates
 - `internal/gatecli/farmssh.go` lines 280-440: hubOrigin, peerForward, askFarmPort, farmForwardCommand, awaitFarmForward
 - `internal/gatecli/pair_integration_linux_test.go` lines 333-400: TestFarmPair's start step and its closing SSH-transport step over sshkit.ForcedCommand
+
+## Batch 08-live-peers, attempt 1
+
+Card 8 landed in one commit; the card gate passed in tier0, tier1 (TestFarmPair included), vet and the guard tests, before and after the commit.
+The tier1 pass of TestNextestJUnitContract was skipped for lack of cargo.
+Its cold fixer fixed one TestFarmPair assertion and split comment lines.
+farmcore: PeerEntry.OwnUser, PeerChoice.Live (PeerEntry values, an own-user entry has no Destination) and PeerChoice.OwnUser, PeerLink{Peer, Destination}.
+DrainFacts holds Links and BoundLinks; DrainPeerMoved is checked before DrainForwardMoved, and a hub with no live peer drains nothing.
+gatecli: configuredLinks, recordedLinks and servesLinks sit in farm.go beside listenerDrainCause, which takes boundLinks and links.
+runFarmListen passes every live name as Peers, and one Forward per link with a destination; the SSH-transport refusal needs no live peer.
+runFarmPair with an own-user chosen peer and no --ssh goes through pairDialingPeer, which prints the outcome, and pairWithDialingPeer(...) returns the listen address and whether it changed.
+startPairedListener and listenHostOf in pair.go are shared by both pair paths.
+A chosen own-user peer leaves gate.farm.ssh empty; runFarmStart refuses it ahead of the empty-destination refusal.
+The acceptance step for the own-user path of pair is the closing step of TestFarmPair.
+State.ForwardDestination and farmForwardDestination are gone.
+
+Reads:
+- `internal/farmcore/peers.go`: PeerEntry, PeerChoice, ChoosePeer: the live candidates and the own-user rule
+- `internal/farmcore/listener.go` lines 141-290: ListenFacts, DrainFacts and ListenerDrain over PeerLink lists
+- `internal/gatecli/farm.go` lines 113-195: replaceFarmListener and decideListenerReplace
+- `internal/gatecli/farm.go` lines 375-460: runFarmListen's draining closure, Peers and Forwards
+- `internal/gatecli/farm.go` lines 540-640: listenerDrainCause, linkNames, configuredLinks, recordedLinks and servesLinks
+- `internal/gatecli/pair.go` lines 134-370: runFarmPair and its own-user branch
+- `internal/gatecli/pair.go` lines 390-520: listenHostOf, startPairedListener, pairWithDialingPeer and pairDialingPeer
+- `internal/gatecli/farmpeer.go`: resolvePeer, choosePeerFarm, otherPeerLine, peerCause and reapprovalSteps
+- `internal/gatecli/pair_integration_linux_test.go` lines 296-430: TestFarmPair's start, SSH-transport and own-user pair steps

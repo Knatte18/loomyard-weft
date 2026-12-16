@@ -1,11 +1,11 @@
 # Card 8 — live-peers
 
 **Create:**
-- `plan:internal/farmcore#PeerLink` -> `type PeerLink struct`
-- `plan:internal/gatecli#configuredLinks` -> `func configuredLinks(cfg gateslot.Config, peer farmcore.PeerChoice) []farmcore.PeerLink`
-- `plan:internal/gatecli#recordedLinks` -> `func recordedLinks(record farmlisten.State) []farmcore.PeerLink`
-- `plan:internal/gatecli#servesLinks` -> `func servesLinks(record farmlisten.State, cfg gateslot.Config, peer farmcore.PeerChoice) bool`
-- `plan:internal/gatecli#pairWithDialingPeer` -> `func pairWithDialingPeer(location *lymcwd.Location, cfg gateslot.Config, peer farmcore.PeerChoice, listenHost string, seams pairSeams) (string, bool, error)`
+- `internal/farmcore#PeerLink`
+- `internal/gatecli#configuredLinks`
+- `internal/gatecli#recordedLinks`
+- `internal/gatecli#servesLinks`
+- `internal/gatecli#pairWithDialingPeer`
 
 **Edit:**
 - `internal/farmcore#PeerEntry`
