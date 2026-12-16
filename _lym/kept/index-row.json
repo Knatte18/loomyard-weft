@@ -1,0 +1,16 @@
+{
+  "slug": "self-driven-beam-orch-down",
+  "handle": "T6",
+  "title": "Say when adopt leaves a self-driven beam without its orch",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "6450d24ffb2f860e0074bfe3d90c8d92d7b1a721",
+  "landing_time": "2026-12-16T17:03:53Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
