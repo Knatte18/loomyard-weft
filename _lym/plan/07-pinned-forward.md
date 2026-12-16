@@ -45,7 +45,7 @@
 - `internal/farmwire#RedialBackoffCeiling`
 - `internal/lock#TryAcquireWriteLock`
 - `internal/farmlisten_test#connectFarm`
-- `plan:internal/testkit/sshkit#ForcedCommand`
+- `internal/testkit/sshkit#ForcedCommand`
 
 **After:**
 - `3-package-probe-word`

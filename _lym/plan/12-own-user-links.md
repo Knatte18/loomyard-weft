@@ -47,7 +47,7 @@
 - `internal/gatecli#setGateKey`
 - `internal/gatecli#farmRig.awaitState`
 - `internal/hubregistry#Records.Record`
-- `plan:internal/testkit/sshkit#ForcedCommand`
+- `internal/testkit/sshkit#ForcedCommand`
 
 **After:**
 - `4-start-word`

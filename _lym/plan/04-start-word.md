@@ -1,8 +1,8 @@
 # Card 4 — start-word
 
 **Create:**
-- `plan:internal/gatecli#hubFarmPairing` -> `func hubFarmPairing(location *lymcwd.Location, peer, digest string, candidates []string) (farmwire.Pairing, error)`
-- `plan:internal/testkit/sshkit#ForcedCommand` -> `func ForcedCommand(tb testing.TB, installed string, command ...string) (pathEntry string)`
+- `internal/gatecli#hubFarmPairing`
+- `internal/testkit/sshkit#ForcedCommand`
 
 **Edit:**
 - `internal/gatecli#newFarmPairing` -> `func newFarmPairing(hubName, peer, origin string, token []byte, digest string, candidates []string) farmwire.Pairing`

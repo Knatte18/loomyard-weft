@@ -40,3 +40,23 @@ Reads:
 - `internal/gatecli/farmmachine.go` lines 225-260: probeFarmPackages
 - `internal/gatecli/pair.go` lines 300-340: runFarmPair's probe and the setup line switch
 - `internal/farmserve/entry.go` lines 27-82: RunEntry: the command words and the packages answer, one lacking name per line
+
+## Batch 04-start-word, attempt 1
+
+Card 4 landed in one commit; the card gate passed in tier0, tier1 and the guard tests, before and after the commit.
+Its cold fixer only shortened the `farmStartCmd` Long text and rewrapped comments.
+startFarmOverSSH logs in with peerengine.SSHCommand and peerKeyPath(peer.Name), sends the word `start`, and puts a farmwire.Handoff on stdin.
+Its outcome line holds what the entry printed, and a failed login goes through entryFailure.
+hubFarmPairing(location, peer, digest, candidates) reads the short name, origin, machine name and token; newFarmPairing is now a pure builder.
+runFarmStart refuses inside a tent first, through RefuseHubDaemonInTent("farm start", farmStartFromHost), so the live-listener tent refusal and the repin one are gone.
+farmlisten.LymWaysForward is one exported constant naming the two ways a farm's lym changes; newRelay, State.DownReason, buildCause and listenerLeaser.Farm use it.
+sshkit.ForcedCommand(tb, installed, command...) lives in forced_linux.go and builds on Isolated for the -G calls.
+TestFarmPair ends with a step that points gate.farm.listen at 127.0.0.1, sets gate.farm.slots to 3, runs `lym gate farm start` through ForcedCommand and decodes the recorded handoff.
+TestStartScript and its helpers left pair_integration_linux_test.go; the commit carries a Loosened-Check line for it.
+PATTERN-test-isolation.md stays as it is, so it still says "or its start script"; the card keeps it unchanged.
+
+Reads:
+- `internal/gatecli/farmssh.go`: startFarmOverSSH, hubFarmPairing and newFarmPairing, runFarmStart's tent refusal, farmStartCmd's Long text, entryFailure
+- `internal/farmlisten/update.go` lines 234-250: LymWaysForward and buildCause
+- `internal/testkit/sshkit/forced_linux.go`: ForcedCommand, the ssh stand-in for sshd with a forced command
+- `internal/gatecli/pair_integration_linux_test.go` lines 175-300: TestFarmPair and its closing start step
