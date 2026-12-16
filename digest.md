@@ -605,6 +605,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-16 14:03 settle by ly:triage: the triage agent settled its line: tasks made: `weaver-spent-ladder-stop-reason` (`weaver-spent-ladder-stop-reason`); notes skipped: none; notes waiting: none; notes gone: none, because B1 is one bug confined to internal/weaverengine with its fix stated in the body, and the named code is on main, so it became a draft darn task with profile light, without depends_on or release.
 - 12-16 14:03 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 - 12-16 14:03 settle by ly:AUTONOMY: mailed ly:orch the intake item with its info instruction, because the info verdict of the item's row
 - 12-16 14:02 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
