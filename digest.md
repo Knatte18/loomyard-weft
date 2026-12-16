@@ -1,7 +1,20 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T19:17:43Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T19:19:35Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T11 loomyard-tenter-grants-lyt
+
+- 12-16 19:19 board-write by operator: changed T11 loomyard-tenter-grants-lyt: discussed, record_body_sha256
+- 12-16 18:40 run-start by ly:DOBBY: started the run's first pass
+- 12-16 18:38 board-write by ly:orch: changed T11 loomyard-tenter-grants-lyt: released, status draft → none
+- 12-16 18:38 board-write by ly:orch: changed T11 loomyard-tenter-grants-lyt: depends_on
+- 12-16 18:38 board-write by ly:orch: changed T11 loomyard-tenter-grants-lyt: recipe none → motif, triage_skip
+- 12-16 18:38 board-write by ly:orch: changed T11 loomyard-tenter-grants-lyt: handle E4 → T11, kind note → task, status none → draft
+- 12-16 18:37 board-write by ly:orch: changed E4 loomyard-tenter-grants-lyt: body, brief, priority, title
+- 12-16 18:35 board-write by ly:orch: changed E4 loomyard-tenter-grants-lyt: body, brief, title
+- 12-16 18:34 board-write by ly:orch: changed E4 loomyard-tenter-grants-lyt: priority
+- 12-16 07:15 board-write by ly:orch: changed E4 loomyard-tenter-grants-lyt: project none → closed-area
 
 ## farm-own-boundary
 
@@ -67,18 +80,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 18:18 board-write by ly:orch: changed T4 tender-sandbox-hub-reach: released, status draft → none
 - 12-16 18:18 board-write by ly:triage: changed T4 tender-sandbox-hub-reach: handle E5 → T4, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: note E5 alone in its group (tender package), one task per group, profile light
 - 12-16 18:17 board-write by ly:orch: created E5 tender-sandbox-hub-reach (note)
-
-## loomyard-tenter-grants-lyt
-
-- 12-16 18:40 run-start by ly:DOBBY: started the run's first pass
-- 12-16 18:38 board-write by ly:orch: changed T11 loomyard-tenter-grants-lyt: released, status draft → none
-- 12-16 18:38 board-write by ly:orch: changed T11 loomyard-tenter-grants-lyt: depends_on
-- 12-16 18:38 board-write by ly:orch: changed T11 loomyard-tenter-grants-lyt: recipe none → motif, triage_skip
-- 12-16 18:38 board-write by ly:orch: changed T11 loomyard-tenter-grants-lyt: handle E4 → T11, kind note → task, status none → draft
-- 12-16 18:37 board-write by ly:orch: changed E4 loomyard-tenter-grants-lyt: body, brief, priority, title
-- 12-16 18:35 board-write by ly:orch: changed E4 loomyard-tenter-grants-lyt: body, brief, title
-- 12-16 18:34 board-write by ly:orch: changed E4 loomyard-tenter-grants-lyt: priority
-- 12-16 07:15 board-write by ly:orch: changed E4 loomyard-tenter-grants-lyt: project none → closed-area
 
 ## peer-watch-release-docs
 
