@@ -1,6 +1,6 @@
 # P7 Bring tenter into lym: the agents lym spawns run confined by tenter
 
-Rendered 2026-12-16 18:25 UTC; every age below is as of then.
+Rendered 2026-12-16 18:27 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 [`closed-area`](design-closed-area.md) · Age 2w · Owner `neve`
@@ -55,13 +55,13 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | **Third tenter trial on the sandbox hubs lyt, cs and sbone**<br>• Recheck daily use and cost on lyt, and run steps 1 to 5 on cs and sbone, before loomyard turns tenting on | [`area-trial-sandboxes-round-3`](design-area-trial-sandboxes-round-3.md) | darn · driver | Darn-Write | neve | `B [2]` | 26m<br>26m | shuttle |
-| T4 | **Let a run pause and resume runs on its sandbox hubs**<br>• lym tender takes the creel.sandbox_hubs permit, so a driver run pauses, resumes and revives runs on its sandbox hubs itself | [`tender-sandbox-hub-reach`](design-tender-sandbox-hub-reach.md) | darn · light | Darn-Write | neve | `B [2]` | 7m<br>7m | tender |
+| T3 | **Third tenter trial on the sandbox hubs lyt, cs and sbone**<br>• Recheck daily use and cost on lyt, and run steps 1 to 5 on cs and sbone, before loomyard turns tenting on | [`area-trial-sandboxes-round-3`](design-area-trial-sandboxes-round-3.md) | darn · driver | Darn-Write | neve | `B [2]` | 28m<br>28m | shuttle |
+| T4 | **Let a run pause and resume runs on its sandbox hubs**<br>• lym tender takes the creel.sandbox_hubs permit, so a driver run pauses, resumes and revives runs on its sandbox hubs itself | [`tender-sandbox-hub-reach`](design-tender-sandbox-hub-reach.md) | darn · light | Drift-Verify | neve | `B [2]` | 9m<br>9m | tender |
 
 ## Enhancements (3)
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| E2 |  | **Make a commit through the git shim fast**<br>• Cut the brokered commit from about 200 ms while keeping it synchronous | [`gitshim-faster-commit`](design-gitshim-faster-commit.md) | T3 |  | 26m<br>0m | git |
-| E3 |  | **Run agents on the git shim without the rest of tenting**<br>• A shim state of shuttle.tenting that puts the git shim on PATH with no tenter confinement | [`tenting-shim-only`](design-tenting-shim-only.md) | T3 |  | 26m<br>26m | shuttle, git |
+| E2 |  | **Make a commit through the git shim fast**<br>• Cut the brokered commit from about 200 ms while keeping it synchronous | [`gitshim-faster-commit`](design-gitshim-faster-commit.md) | T3 |  | 28m<br>1m | git |
+| E3 |  | **Run agents on the git shim without the rest of tenting**<br>• A shim state of shuttle.tenting that puts the git shim on PATH with no tenter confinement | [`tenting-shim-only`](design-tenting-shim-only.md) | T3 |  | 28m<br>28m | shuttle, git |
 | E4 |  | **Grant loomyard tented agents its sandbox hubs** | [`loomyard-tenter-grants-lyt`](design-loomyard-tenter-grants-lyt.md) |  |  | 3d<br>11h | shuttle |
