@@ -1,7 +1,20 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T15:43:52Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T15:44:19Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## peer-ssh-entry-link
+
+- 12-16 15:44 landing by ly:DOBBY: peer-ssh-entry-link: landed as 9ef51765f0a3
+- 12-16 13:03 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-16 11:19 board-write by operator: replaced the decision record of T8 peer-ssh-entry-link
+- 12-16 11:19 settle by ly:orch: decision add: F9: an own-user runner serves no sender that also has a farm user, because The narrower reading: the task is already too large, and a second offer destination is new scope; file it as a note if a machine needs both.
+- 12-16 11:19 board-write by operator: replaced the decision record of T8 peer-ssh-entry-link
+- 12-16 11:19 settle by ly:orch: decision add: F2: PATTERN-test-isolation stays, because The narrower reading: no PATTERN change in a task already too large, and one broad test of the server is enough.
+- 12-16 09:46 run-start by ly:DOBBY: started the run's first pass
+- 12-16 08:39 board-write by ly:orch: changed T8 peer-ssh-entry-link: depends_on
+- 12-15 15:52 board-write by ly:orch: changed T8 peer-ssh-entry-link: profile light → solid
+- 12-15 15:51 board-write by ly:orch: changed T8 peer-ssh-entry-link: profile solid → light
 
 ## peer-placement-keep-off
 
@@ -161,18 +174,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## B4 cleanup-squash-merged-landed
 
 - 12-16 13:03 intake-import by ly:orch: imported issue #472 as note B4 cleanup-squash-merged-landed
-
-## peer-ssh-entry-link
-
-- 12-16 13:03 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-16 11:19 board-write by operator: replaced the decision record of T8 peer-ssh-entry-link
-- 12-16 11:19 settle by ly:orch: decision add: F9: an own-user runner serves no sender that also has a farm user, because The narrower reading: the task is already too large, and a second offer destination is new scope; file it as a note if a machine needs both.
-- 12-16 11:19 board-write by operator: replaced the decision record of T8 peer-ssh-entry-link
-- 12-16 11:19 settle by ly:orch: decision add: F2: PATTERN-test-isolation stays, because The narrower reading: no PATTERN change in a task already too large, and one broad test of the server is enough.
-- 12-16 09:46 run-start by ly:DOBBY: started the run's first pass
-- 12-16 08:39 board-write by ly:orch: changed T8 peer-ssh-entry-link: depends_on
-- 12-15 15:52 board-write by ly:orch: changed T8 peer-ssh-entry-link: profile light → solid
-- 12-15 15:51 board-write by ly:orch: changed T8 peer-ssh-entry-link: profile solid → light
 
 ## T13 tent-bashrc-denied
 
