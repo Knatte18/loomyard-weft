@@ -56,7 +56,7 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T3 | **Third tenter trial on the sandbox hubs lyt, cs and sbone**<br>• Recheck daily use and cost on lyt, and run steps 1 to 5 on cs and sbone, before loomyard turns tenting on | [`area-trial-sandboxes-round-3`](design-area-trial-sandboxes-round-3.md) | darn · driver | Darn-Write | neve | `B [2]` | 1h<br>1h | shuttle |
-| T11 | **Let a tented agent drive its sandbox hubs through lym verbs**<br>• A tented agent runs lym verbs on the hubs its creel.sandbox_hubs lists through the broker, with no file grant there | [`loomyard-tenter-grants-lyt`](design-loomyard-tenter-grants-lyt.md) | motif | Discussion-Burler-Review | neve | `A [1]` | 3d<br>30m | shuttle |
+| T11 | **Let a tented agent drive its sandbox hubs through lym verbs**<br>• A tented agent runs lym verbs on the hubs its creel.sandbox_hubs lists through the broker, with no file grant there | [`loomyard-tenter-grants-lyt`](design-loomyard-tenter-grants-lyt.md) | motif | Discussion-Burler-Review | neve | `A [1]` | 3d<br>31m | shuttle |
 
 ### Layer A (1)
 
@@ -79,7 +79,7 @@ Owner `neve`
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T4 | **Triage at full releases its tasks and takes notes that wait**<br>• At beam.autonomy full the triage agent turns waiting notes into tasks with depends_on and releases each task itself, bar feature | [`triage-full-releases`](design-triage-full-releases.md) | darn · solid | Code-Burler-Fix | neve | `A [1]` | 20m<br>20m | dobby, orch |
-| T10 | **Find the stalls the dobby stall watch missed**<br>• Read two weeks of run records and hub events for runs that stood stalled with no nudge, chase or piecer, and name each cause | [`stall-watch-holes`](design-stall-watch-holes.md) | darn · research | starting · Open-IDE | neve |  | 0m<br>0m | dobby |
+| T10 | **Find the stalls the dobby stall watch missed**<br>• Read two weeks of run records and hub events for runs that stood stalled with no nudge, chase or piecer, and name each cause | [`stall-watch-holes`](design-stall-watch-holes.md) | darn · research | Preflight | neve |  | 1m<br>1m | dobby |
 
 ### Layer A (1)
 
