@@ -423,20 +423,25 @@
     },
     {
       "id": 2892,
-      "handle": "B1",
+      "handle": "T2",
       "slug": "tented-session-holder-unseen",
       "title": "The resume check finds no holder for a live tented session",
-      "kind": "note",
+      "kind": "task",
       "labels": [
-        "bug"
+        "bug",
+        "claude",
+        "shuttle"
       ],
       "issues": [],
+      "recipe": "darn",
       "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "`SessionHolder` and `CheckResume` in `internal/shuttleengine/claudeengine/resume.go` look up a registry entry's pid in the host's PID namespace. A tented session registers its pid inside its own namespace, so from the host the lookup finds no holder and a resume is not refused while the session lives.\n\nReading every such entry as held would block each resume after a leftover entry. A fix could find the host process whose `/proc/\u003cpid\u003e/ns/pid` matches the entry's `pidDomain` and whose last `NSpid` is the entry's pid.\n\nFound from the code while fixing `darn-live-session-read-dead`; no double resume has been seen.",
+      "status": "draft",
       "created": "2026-12-16T08:01:30Z",
-      "revised": "2026-12-16T08:01:30Z",
+      "revised": "2026-12-16T08:01:48Z",
+      "profile": "light",
       "filed_by": "darn-live-session-read-dead"
     }
   ],
