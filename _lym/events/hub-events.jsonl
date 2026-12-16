@@ -8485,3 +8485,4 @@
 {"time":"2026-12-16T19:59:43.161521331Z","id":"7d32b2941ce79dca","machine":"neve","actor":"ly:DOBBY","slug":"lymnet-module-base","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-16T19:59:44.341095133Z","id":"18a3c361dfbcaad0","machine":"neve","actor":"ly:AUTONOMY","slug":"farm-own-boundary","kind":"settle","what":"mailed ly:orch the run-post item with its orch instruction","why":"the orch verdict of the item's row","class":"lym-settle"}
 {"time":"2026-12-16T20:00:20.870165157Z","id":"6e542449419c5bb4","machine":"neve","actor":"operator","handle":"T1","slug":"farm-own-boundary","kind":"board-write","what":"removed T1 farm-own-boundary","why":""}
+{"time":"2026-12-16T20:00:26.467232032Z","id":"c18985d79be67d2b","machine":"neve","actor":"ly:DOBBY","slug":"farm-own-boundary","kind":"landing","what":"farm-own-boundary: landed, commit unknown","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
