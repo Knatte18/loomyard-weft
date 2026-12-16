@@ -1,0 +1,16 @@
+{
+  "slug": "tented-gate-subdir-no-test",
+  "handle": "T12",
+  "title": "A tented gate call on a tier subdir ran no test",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "0f6e709bdfe0cc20f80a5717e64249e3817ba4ac",
+  "landing_time": "2026-12-16T16:29:57Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
