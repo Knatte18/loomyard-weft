@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T07:08:29Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T07:09:26Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## peer-link-core
 
+- 12-16 07:09 settle by ly:orch: decision add: Require tenter v0.9.0 in place of commit 2377db0, because The tag the earlier decision waited on was pushed before the fixer pinned anything, so the run takes the release directly.
 - 12-16 07:06 settle by ly:orch: resume
 - 12-16 07:03 board-write by operator: replaced the decision record of T6 peer-link-core
 - 12-16 07:03 settle by ly:orch: decision add: Take main's tenter pin and require tenter at the commit that grants the peer record, because The operator approved the lym-state-peers read grant (option 1). Tenter added it on its main, but its v0.9.0 tag is not pushed yet, and the run should not wait on it. TestAgentPolicy_MatchesTenterLymAgentTestData failed because the branch predates main's v0.8.0 pin and lacked tenter data holding the new grant.
@@ -585,7 +586,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 07:11 settle by ly:AUTONOMY: handed question #8229 on to ly:orch, because the answerer escalated: The question asks a design choice the record leaves open, and either option changes the run's scope. The board entry's Change section and the decision record's Goal both say to route the tented session's records and board git writes through the broker, then drop the three grants and extend the tent check's write probes, as one task. The record's Scope, Decisions, Constraints and Acceptance criteria sections are empty, and the run has no plan. Neither the entry nor the record states whether to split the work into three tasks or to make it a project (arras). Narrowing this task to the records worktree's own-branch commits, or turning it into a project, widens or reshapes the run's scope, which is the orch's call.
 - 12-15 07:11 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-15 07:11 settle by ly:AUTONOMY: started an answerer for question #8229 from ly:tent-records-git-via-broker:darn, because the answerer-start row gives lym the start at the run's level
-- 12-15 07:08 run-start by ly:DOBBY: started the run's first pass
 
 ## E1 tented-codex-route
 
@@ -611,7 +611,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## tenting-na-without-landlock
 
 - 12-15 07:12 knock-off by ly:DOBBY: knock-off tenting-na-without-landlock Run-Shed/20261215T065032.999751023Z-1: failed at Run-Shed with settle: orch for 21 minutes; nothing settled it since its chase fell due at 2026-12-15T07:02:21Z; way forward: reply here with how to settle it
-- 12-15 07:08 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 
 ## B4 hub-view-farm-down-listener-idle
 
