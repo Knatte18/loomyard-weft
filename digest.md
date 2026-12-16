@@ -599,6 +599,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-16 14:27 settle by ly:triage: the triage agent settled its line: tasks made: `self-driven-beam-orch-down` (`self-driven-beam-orch-down`); notes skipped: none; notes waiting: none; notes gone: none, because E2 is the only note on the line, so it became a light darn draft task of its own (now T6), scoped to naming `lym beam start` when the orch is left down and leaving the one-step create choice out.
 - 12-16 14:27 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 - 12-16 14:04 board-write by operator: changed T3 restart-cut-run-not-resumed: depends_on; changed T16 ls-remote-hang-holds-refs-lock: depends_on; changed T14 cleanup-remote-weft-only: depends_on; removed T6 review-branch-ow-followup-9b92b1
 - 12-16 14:03 settle by ly:triage: the triage agent settled its line: tasks made: `weaver-spent-ladder-stop-reason` (`weaver-spent-ladder-stop-reason`); notes skipped: none; notes waiting: none; notes gone: none, because B1 is one bug confined to internal/weaverengine with its fix stated in the body, and the named code is on main, so it became a draft darn task with profile light, without depends_on or release.
