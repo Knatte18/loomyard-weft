@@ -1,6 +1,6 @@
 # Stop the bashrc warning in a tent
 
-`tent-bashrc-denied` · Task · bug, shuttle
+`tent-bashrc-denied` · Task · bug, shuttle · starting · Worktree-Create
 
 Depends on: [`tented-orch-restart-refused`](design-tented-orch-restart-refused.md)
 

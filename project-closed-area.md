@@ -51,17 +51,12 @@ The study `docs/research/llm-code-run-unconfined.md` maps every such path.
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
 
-## Running (1)
+## Running (2)
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T3 | **Take up a run the hub restart cut** | [`restart-cut-run-not-resumed`](design-restart-cut-run-not-resumed.md) | darn · light | Code-Burler-Fix | neve | `A [1]` | 4h<br>3h | dobby, batten |
-
-## Ready (1)
-
-| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T13 | **Stop the bashrc warning in a tent** | [`tent-bashrc-denied`](design-tent-bashrc-denied.md) | darn · light |  | 1 |  | 4h<br>3h | shuttle |
+| T13 | **Stop the bashrc warning in a tent** | [`tent-bashrc-denied`](design-tent-bashrc-denied.md) | darn · light | starting · Worktree-Create | neve |  | 4h<br>3h | shuttle |
 
 ## Enhancements (1)
 
