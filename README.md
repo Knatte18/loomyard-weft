@@ -62,14 +62,14 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T3 | **Third tenter trial on the sandbox hubs lyt, cs and sbone**<br>• Recheck daily use and cost on lyt, and run steps 1 to 5 on cs and sbone, before loomyard turns tenting on | [`area-trial-sandboxes-round-3`](design-area-trial-sandboxes-round-3.md) | darn · driver | Darn-Write | neve | `B [2]` | 1h<br>1h | shuttle |
-| T4 | **lym sandbox: the closed verb table, its admission and the host runner** | [`sandbox-verb-host`](design-sandbox-verb-host.md)<br>[Sketch](decision-sandbox-verb-host.md) | darn · solid | Preflight | neve |  | 0m<br>0m | creel, shuttle, config, loom |
+| T4 | **lym sandbox: the closed verb table, its admission and the host runner** | [`sandbox-verb-host`](design-sandbox-verb-host.md)<br>[Sketch](decision-sandbox-verb-host.md) | darn · solid | Record-Write | neve |  | 1m<br>1m | creel, shuttle, config, loom |
 
 ### Layer A (2)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T8 | **Make a commit through the git shim fast**<br>• Cut the brokered commit from about 200 ms while keeping it synchronous | [`gitshim-faster-commit`](design-gitshim-faster-commit.md) | darn · solid | T3 |  |  | 1h<br>46m | git |
-| T10 | **lym sandbox from a tent: the sandbox broker request, placement and docs** | [`sandbox-verb-broker`](design-sandbox-verb-broker.md)<br>[Sketch](decision-sandbox-verb-broker.md) | darn · solid | T4 |  |  | 0m<br>0m | creel, drift, shuttle, pattern, docs |
+| T10 | **lym sandbox from a tent: the sandbox broker request, placement and docs** | [`sandbox-verb-broker`](design-sandbox-verb-broker.md)<br>[Sketch](decision-sandbox-verb-broker.md) | darn · solid | T4 |  |  | 1m<br>1m | creel, drift, shuttle, pattern, docs |
 
 ### Layer B (1)
 
@@ -85,7 +85,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T12 | **Make full autonomy a module that works through lym verbs**<br>• Run machinery becomes core at every level; full becomes one module that does board work through lym verbs and mails the orch | [`autonomy-full-module`](design-autonomy-full-module.md) | motif | Discussion-Write | neve | `B [2]` | 23m<br>18m | dobby, orch, arbiter, shed |
+| T12 | **Make full autonomy a module that works through lym verbs**<br>• Run machinery becomes core at every level; full becomes one module that does board work through lym verbs and mails the orch | [`autonomy-full-module`](design-autonomy-full-module.md) | motif | Discussion-Write | neve | `B [2]` | 24m<br>18m | dobby, orch, arbiter, shed |
 
 ### Layer A (1)
 
