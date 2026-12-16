@@ -1,0 +1,828 @@
+diff --git a/cmd/lym/main.go b/cmd/lym/main.go
+index c4ab24f08..354071276 100644
+--- a/cmd/lym/main.go
++++ b/cmd/lym/main.go
+@@ -180,7 +180,7 @@ func installPauseGate(cmd *cobra.Command) {
+ // installHostWaitLimit bounds how long this process waits out the machine's wait on a host by its role's keep-warm cap.
+ // The calling agent blocks on the verb, so a wait past the cap is refused and the work stays owed.
+ // A process with no strand installs none, and neither does an internal command or a detached child.
+-// A daemon and a detached pusher are such commands, and they wait the host out in full.
++// A daemon and a detached pusher are such commands, and they wait at most the longest host wait in all.
+ // The cap is resolved once, and only when a wait stands.
+ // A worktree that does not resolve leaves the config layers out, so the cap is the resolver's fallback.
+ func installHostWaitLimit(cmd *cobra.Command) {
+diff --git a/cmd/lym/testonlycode_linux_test.go b/cmd/lym/testonlycode_linux_test.go
+index f7450fe93..3919590ff 100644
+--- a/cmd/lym/testonlycode_linux_test.go
++++ b/cmd/lym/testonlycode_linux_test.go
+@@ -64,6 +64,8 @@ var testOnlyCodeAllowed = []scankit.Entry{
+ 	{Key: "internal/proc.MemoryCapCoversTree", Why: "reads the package's memory scope probe for the scope-only tests of internal/proc, internal/gatecli and internal/reedengine"},
+ 	{Key: "internal/proc.memoryCapCoversTreePlatform", Why: "the per-platform half of internal/proc.MemoryCapCoversTree, for the same tests"},
+ 	{Key: "internal/gitrepo.SetRemoteRefsWaitHook", Why: "installs gitrepo's own remote-refs lock wait hook for internal/fabricengine's lock interleaving tests"},
++	{Key: "internal/gitexec.SetHostGate", Why: "swaps gitexec's own host gate for internal/gitrepo's HoldRemoteRefs test"},
++	{Key: "internal/gitexec.SetHostProbe", Why: "swaps gitexec's own host probe for internal/gitrepo's HoldRemoteRefs test"},
+ }
+ 
+ // testOnlyCodeMinFunctions is the vacuous-scan floor for the functions of production files the guard examines.
+diff --git a/internal/gitexec/doc.go b/internal/gitexec/doc.go
+index 9cf393600..b3cf4b016 100644
+--- a/internal/gitexec/doc.go
++++ b/internal/gitexec/doc.go
+@@ -46,7 +46,12 @@
+ // Every wait of one call counts against the one limit.
+ // SetHostWaitLimit bounds that wait for a process an agent blocks on:
+ // a call whose wait would end past the bound runs no git and returns a *GitError that IsTransportFailure reads as owed.
+-// A process that installs no limit waits the host out in full.
++// A process that installs no limit waits at most the longest host wait in all.
++// While a HoldHostWaitsUnslept hold stands, as it does under the remote-refs lock, the bound is zero.
++// Before each sleep and before a refusal the call probes the host with one short ls-remote.
++// A host that answers ends the wait for the whole machine,
++// so a call sleeps at most one probe interval after the network returns.
++// AwaitRemoteHost waits out a remote's host wait with no other call, for a caller about to take a lock.
+ // A failure to reach the host, as IsTransportFailure reads it, starts or lengthens that wait for the whole machine.
+ // A success clears the wait, and a refusal from a host that answered leaves it as it stands.
+ // The host is the one the command's repository argument names; a remote name is read as its configured URL.
+diff --git a/internal/gitexec/export_test.go b/internal/gitexec/export_test.go
+index fe5ec179a..74e8543b0 100644
+--- a/internal/gitexec/export_test.go
++++ b/internal/gitexec/export_test.go
+@@ -31,7 +31,15 @@ func WithNoDiffProgramsForTest(args []string) []string {
+ 
+ // RemoteHostForTest returns the host the remote command args reaches when run in cwd.
+ func RemoteHostForTest(args []string, cwd string) string {
+-	return remoteHost(args, cwd)
++	return hostwait.HostOf(remoteRepository(args, cwd))
++}
++
++// SetHostProbeForTest makes every probe of a host with a standing wait answer probe until the test ends.
++// It changes process-global state, so the calling test must not be parallel.
++func SetHostProbeForTest(t *testing.T, probe func(repository, cwd string) bool) {
++	t.Helper()
++
++	t.Cleanup(SetHostProbe(probe))
+ }
+ 
+ // NoteHostOutcomeForTest records on gate the outcome of the remote command args: its exit code and its stderr.
+@@ -44,9 +52,7 @@ func NoteHostOutcomeForTest(gate hostwait.Gate, host string, started time.Time,
+ func SetHostGateForTest(t *testing.T, gate hostwait.Gate) {
+ 	t.Helper()
+ 
+-	previous := machineHostGate
+-	machineHostGate = func() (hostwait.Gate, error) { return gate, nil }
+-	t.Cleanup(func() { machineHostGate = previous })
++	t.Cleanup(SetHostGate(gate))
+ }
+ 
+ // defaultStallTimer keeps the production stall timer reachable while a test replaces it.
+diff --git a/internal/gitexec/gitexec.go b/internal/gitexec/gitexec.go
+index ff26facbf..02c8afd2e 100644
+--- a/internal/gitexec/gitexec.go
++++ b/internal/gitexec/gitexec.go
+@@ -260,7 +260,7 @@ func runCore(args []string, cwd, stdin string, extraEnv []string) (stdout, stder
+ // A remote subcommand killed for a stall runs once more, since it received nothing from the remote and so changed nothing there.
+ // A git the host could not start for EAGAIN is started again as runSpawning says, before any of this judges the result.
+ // A remote subcommand to a network host first waits out the machine's wait on that host.
+-// The wait ends at the limit SetHostWaitLimit installed.
++// The wait ends at the call's limit, or once a probe of the host answers.
+ // A wait that would outlast the limit runs no git and returns a *GitError with exit code -1.
+ // Its Timeout is the wait still to run.
+ // The command's outcome starts, lengthens or clears the wait; a refusal to wait changes it not.
+@@ -283,7 +283,8 @@ func runCoreWithin(args []string, cwd, stdin string, extraEnv []string, deadline
+ 		return stdout, stderr, exitCode, err
+ 	}
+ 
+-	host := remoteHost(args, cwd)
++	repository := remoteRepository(args, cwd)
++	host := hostwait.HostOf(repository)
+ 	var (
+ 		gate    hostwait.Gate
+ 		started time.Time
+@@ -295,7 +296,7 @@ func runCoreWithin(args []string, cwd, stdin string, extraEnv []string, deadline
+ 	// so no call sleeps in a host wait under the in-flight mark.
+ 	for waited := time.Duration(0); ; {
+ 		var outlasts *hostwait.OutlastsLimitError
+-		gate, started, gated, waited, outlasts = awaitHost(host, waited)
++		gate, started, gated, waited, outlasts = awaitHost(host, repository, cwd, waited)
+ 		if outlasts != nil {
+ 			return "", "", -1, hostWaitRefusal(args, cwd, outlasts)
+ 		}
+diff --git a/internal/gitexec/hostgate.go b/internal/gitexec/hostgate.go
+index 1e9e05613..43bb91e15 100644
+--- a/internal/gitexec/hostgate.go
++++ b/internal/gitexec/hostgate.go
+@@ -13,15 +13,26 @@ import (
+ 
+ 	"github.com/Knatte18/loomyard/internal/hostwait"
+ 	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/pauserecord"
+ 	"github.com/Knatte18/loomyard/internal/proc"
+ )
+ 
+ // machineHostGate is the process's gate over the machine-wide host waits, built once.
+ var machineHostGate = sync.OnceValues(hostwait.Machine)
+ 
+-// hostWaitLimit answers the longest this process waits out a wait on a host; nil leaves the wait unbounded.
++// hostWaitLimit answers the longest this process waits out a wait on a host;
++// nil leaves the default, hostwait.LongestWait.
+ var hostWaitLimit atomic.Pointer[func() time.Duration]
+ 
++// unsleptHolds counts the holds that make this process's remote calls refuse a standing host wait instead of sleeping it.
++var unsleptHolds atomic.Int32
++
++// hostProbe reports whether the host of repository answers a short call from cwd; a test replaces it.
++var hostProbe = probeHostWithLsRemote
++
++// probeDeadline bounds the one ls-remote that probes whether a host with a standing wait answers again.
++const probeDeadline = 20 * time.Second
++
+ // SetHostWaitLimit installs the function that answers the longest this process waits out the machine's wait on a host.
+ // A process an agent blocks on installs one, so a wait it would sit out past that bound is refused instead.
+ // A remote call whose host wait would end past the bound runs no git.
+@@ -30,8 +41,8 @@ var hostWaitLimit atomic.Pointer[func() time.Duration]
+ // The refusal leaves the host's wait as it stands.
+ // limit runs only when a wait stands on the call's host, and again for each later read of that wait by the same call.
+ // A limit that costs much to answer should remember its answer.
+-// A process that installs none, such as a detached pusher or a daemon, waits the host out in full.
+-// A nil limit removes the bound.
++// A process that installs none, such as a detached pusher or a daemon, waits at most hostwait.LongestWait in all.
++// A nil limit restores that default.
+ func SetHostWaitLimit(limit func() time.Duration) {
+ 	if limit == nil {
+ 		hostWaitLimit.Store(nil)
+@@ -40,6 +51,44 @@ func SetHostWaitLimit(limit func() time.Duration) {
+ 	hostWaitLimit.Store(&limit)
+ }
+ 
++// HoldHostWaitsUnslept makes every remote call of this process refuse a standing host wait instead of sleeping it.
++// The hold lasts until release.
++// A holder of a lock other processes queue on takes it, so no call sleeps a host wait while they wait on the lock.
++// A call still probes the host first, and runs when the host answers.
++// The refusal is the one SetHostWaitLimit's bound returns.
++// The hold covers the whole process: a call another goroutine makes meanwhile refuses a standing wait too.
++func HoldHostWaitsUnslept() (release func()) {
++	unsleptHolds.Add(1)
++	return func() { unsleptHolds.Add(-1) }
++}
++
++// AwaitRemoteHost waits out the machine's wait on the host that remote reaches from cwd, as a remote call to it would.
++// A caller about to take a lock that its remote calls run under waits here first,
++// so it sleeps no host wait under the lock.
++// It runs no git but the probe of the host, and a wait past the call's limit is left standing unslept.
++func AwaitRemoteHost(remote, cwd string) {
++	repository := remoteRepository([]string{"fetch", remote}, cwd)
++	_, _, _, _, _ = awaitHost(hostwait.HostOf(repository), repository, cwd, 0)
++}
++
++// SetHostGate is a test seam that makes every remote call of the process use gate for its host waits.
++// It returns the function that restores the previous gate.
++// It changes process-global state, so a test that calls it must not run in parallel.
++func SetHostGate(gate hostwait.Gate) (restore func()) {
++	previous := machineHostGate
++	machineHostGate = func() (hostwait.Gate, error) { return gate, nil }
++	return func() { machineHostGate = previous }
++}
++
++// SetHostProbe is a test seam that makes every probe of a host with a standing wait answer probe.
++// It returns the function that restores the previous probe.
++// It changes process-global state, so a test that calls it must not run in parallel.
++func SetHostProbe(probe func(repository, cwd string) bool) (restore func()) {
++	previous := hostProbe
++	hostProbe = probe
++	return func() { hostProbe = previous }
++}
++
+ // defaultRemote is the remote a fetch, pull or push that names no repository reaches.
+ const defaultRemote = "origin"
+ 
+@@ -51,11 +100,11 @@ var valueOptions = map[string]bool{
+ 	"--separate-git-dir": true,
+ }
+ 
+-// remoteHost returns the network host the remote command args reaches when run in cwd, empty when it reaches none.
++// remoteRepository returns the URL or path of the repository the remote command args reaches when run in cwd.
+ // The repository is the first argument after the subcommand and its options;
+ // a command that names none reaches origin.
+-// A remote name is read as the URL configured for it, the push URL for a push, and a name with no URL reaches no host.
+-func remoteHost(args []string, cwd string) string {
++// A remote name is read as the URL configured for it, the push URL for a push, and a name with no URL returns empty.
++func remoteRepository(args []string, cwd string) string {
+ 	repository := repositoryArg(args)
+ 	if repository == "" {
+ 		repository = defaultRemote
+@@ -63,7 +112,7 @@ func remoteHost(args []string, cwd string) string {
+ 	if !strings.ContainsAny(repository, `/\:`) {
+ 		repository = configuredURL(repository, cwd, subcommand(args) == "push")
+ 	}
+-	return hostwait.HostOf(repository)
++	return repository
+ }
+ 
+ // repositoryArg returns the repository argument of the remote command args, empty when it names none.
+@@ -115,7 +164,9 @@ func configuredURL(name, cwd string, push bool) string {
+ 	return strings.TrimSpace(string(out))
+ }
+ 
+-// awaitHost waits out the machine's wait on host, as far as the installed limit allows.
++// awaitHost waits out the machine's wait on host, as far as the call's limit allows.
++// The limit is the installed one, hostwait.LongestWait when none is installed, and zero under HoldHostWaitsUnslept.
++// Before each sleep and before a refusal it probes repository from cwd; a host that answers ends the wait.
+ // spent is the time earlier calls of awaitHost for the same remote call already waited, and it counts against the limit.
+ // It returns the gate to note the call's outcome with.
+ // It also returns the time of its last read of the wait, which counts as the call's start:
+@@ -124,7 +175,7 @@ func configuredURL(name, cwd string, push bool) string {
+ // It reports gated false for an empty host or a gate that cannot be built, and the call then goes ahead unrecorded.
+ // A wait that cannot be read is logged, and the call goes ahead.
+ // A wait that ends past the limit is returned as outlasts and the call must not run.
+-func awaitHost(host string, spent time.Duration) (gate hostwait.Gate, started time.Time, gated bool, total time.Duration, outlasts *hostwait.OutlastsLimitError) {
++func awaitHost(host, repository, cwd string, spent time.Duration) (gate hostwait.Gate, started time.Time, gated bool, total time.Duration, outlasts *hostwait.OutlastsLimitError) {
+ 	if host == "" {
+ 		return hostwait.Gate{}, time.Time{}, false, spent, nil
+ 	}
+@@ -133,11 +184,14 @@ func awaitHost(host string, spent time.Duration) (gate hostwait.Gate, started ti
+ 		logger.Warn("gitexec: the machine's host waits cannot be located, so no call waits on them", "error", err)
+ 		return hostwait.Gate{}, time.Time{}, false, spent, nil
+ 	}
+-	var limit func() time.Duration
+-	if installed := hostWaitLimit.Load(); installed != nil {
++	limit := func() time.Duration { return max(0, hostwait.LongestWait-spent) }
++	if unsleptHolds.Load() > 0 {
++		limit = func() time.Duration { return 0 }
++	} else if installed := hostWaitLimit.Load(); installed != nil {
+ 		limit = func() time.Duration { return max(0, (*installed)()-spent) }
+ 	}
+-	waited, started, err := gate.Wait(host, limit)
++	probe := func() bool { return hostProbe(repository, cwd) }
++	waited, started, err := gate.Wait(host, limit, probe)
+ 	total = spent + waited
+ 	switch {
+ 	case errors.As(err, &outlasts):
+@@ -148,6 +202,21 @@ func awaitHost(host string, spent time.Duration) (gate hostwait.Gate, started ti
+ 	return gate, started, true, total, nil
+ }
+ 
++// probeHostWithLsRemote reports whether the host of repository answers an ls-remote of its HEAD from cwd.
++// The ls-remote runs under probeDeadline.
++// A refusal from the host counts as an answer, since the network to it works.
++// The probe passes the process's network gate, so a pause holds it as it holds any remote call.
++func probeHostWithLsRemote(repository, cwd string) bool {
++	args := []string{"ls-remote", repository, "HEAD"}
++	_, done := pauserecord.Network(subcommand(args))
++	defer done()
++	_, stderr, exitCode, stalled, err := runSpawning(nil, args, cwd, "", nil, true, probeDeadline)
++	if err != nil || stalled {
++		return false
++	}
++	return exitCode == 0 || !IsTransportFailure(&GitError{Args: args, Dir: cwd, ExitCode: exitCode, Stderr: stderr})
++}
++
+ // hostWaitRefusal returns the error of a remote command that ran no git, since the wait on its host outlasts the limit.
+ // Its Timeout is the wait still to run, so IsTransportFailure reads it as owed.
+ func hostWaitRefusal(args []string, cwd string, outlasts *hostwait.OutlastsLimitError) *GitError {
+diff --git a/internal/gitexec/hostgate_integration_test.go b/internal/gitexec/hostgate_integration_test.go
+index 87f98e668..f107e8210 100644
+--- a/internal/gitexec/hostgate_integration_test.go
++++ b/internal/gitexec/hostgate_integration_test.go
+@@ -47,48 +47,71 @@ func TestRemoteHost(t *testing.T) {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+ 			if got := gitexec.RemoteHostForTest(tt.args, repo); got != tt.want {
+-				t.Errorf("remoteHost(%v) = %q; want %q", tt.args, got, tt.want)
++				t.Errorf("RemoteHostForTest(%v) = %q; want %q", tt.args, got, tt.want)
+ 			}
+ 		})
+ 	}
+ }
+ 
+-// TestRunGit_ACallWhoseHostWaitOutlastsTheLimitRunsNoGit sets process-global state, so it is not parallel.
++// TestRunGit_ACallWhoseHostWaitOutlastsTheLimitRunsNoGit sets process-global state.
++// Neither it nor its rows are parallel.
+ //
+ //testtiming:keep drives the real remote exec core to its refusal before any git runs, which no unit of the gate reaches
+ func TestRunGit_ACallWhoseHostWaitOutlastsTheLimitRunsNoGit(t *testing.T) {
+ 	tiergate.Require(t, 1)
+-	now := hostEpoch
+-	gate := hostwait.Gate{
+-		Dir: t.TempDir(),
+-		Now: func() time.Time { return now },
+-		Sleep: func(d time.Duration) {
+-			t.Error("the call slept out a wait past its limit")
+-			now = now.Add(d)
+-		},
+-	}
+-	if err := gate.NoteNetworkFailure(testHost, hostEpoch); err != nil {
+-		t.Fatalf("NoteNetworkFailure() = %v; want nil", err)
++	tests := []struct {
++		name string
++		// bound installs the call's limit and returns its removal.
++		bound func() (remove func())
++	}{
++		{name: "AnInstalledLimitBelowTheWait", bound: func() func() {
++			gitexec.SetHostWaitLimit(func() time.Duration { return time.Minute })
++			return func() { gitexec.SetHostWaitLimit(nil) }
++		}},
++		{name: "AHoldUnderALockOthersQueueOn", bound: gitexec.HoldHostWaitsUnslept},
+ 	}
+-	gitexec.SetHostGateForTest(t, gate)
+-	gitexec.SetHostWaitLimit(func() time.Duration { return time.Minute })
+-	t.Cleanup(func() { gitexec.SetHostWaitLimit(nil) })
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			now := hostEpoch
++			gate := hostwait.Gate{
++				Dir: t.TempDir(),
++				Now: func() time.Time { return now },
++				Sleep: func(d time.Duration) {
++					t.Error("the call slept out a wait past its limit")
++					now = now.Add(d)
++				},
++			}
++			if err := gate.NoteNetworkFailure(testHost, hostEpoch); err != nil {
++				t.Fatalf("NoteNetworkFailure() = %v; want nil", err)
++			}
++			gitexec.SetHostGateForTest(t, gate)
++			probes := 0
++			gitexec.SetHostProbeForTest(t, func(string, string) bool {
++				probes++
++				return false
++			})
++			t.Cleanup(tt.bound())
+ 
+-	_, _, exitCode, err := gitexec.RunGit([]string{"ls-remote", "https://github.com/o/r.git"}, t.TempDir())
++			_, _, exitCode, err := gitexec.RunGit([]string{"ls-remote", "https://github.com/o/r.git"}, t.TempDir())
+ 
+-	var gitErr *gitexec.GitError
+-	if !errors.As(err, &gitErr) || gitErr.Timeout != 2*time.Minute || exitCode != -1 {
+-		t.Fatalf("RunGit() = exit %d, %v; want exit -1 and a *GitError whose Timeout is the wait still to run, 2m", exitCode, err)
+-	}
+-	if !gitexec.IsTransportFailure(err) {
+-		t.Errorf("IsTransportFailure(%v) = false; want true, so a caller keeps the work owed", err)
+-	}
+-	checker := hostwait.Gate{
+-		Dir:   gate.Dir,
+-		Now:   func() time.Time { return now },
+-		Sleep: func(d time.Duration) { now = now.Add(d) },
+-	}
+-	if waited, _, err := checker.Wait(testHost, nil); err != nil || waited != 2*time.Minute {
+-		t.Errorf("Wait() after the refusal = %v, %v; want 2m, nil, since a refusal to wait lengthens nothing", waited, err)
++			var gitErr *gitexec.GitError
++			if !errors.As(err, &gitErr) || gitErr.Timeout != 2*time.Minute || exitCode != -1 {
++				t.Fatalf("RunGit() = exit %d, %v; want exit -1 and a *GitError whose Timeout is the wait still to run, 2m", exitCode, err)
++			}
++			if !gitexec.IsTransportFailure(err) {
++				t.Errorf("IsTransportFailure(%v) = false; want true, so a caller keeps the work owed", err)
++			}
++			if probes != 1 {
++				t.Errorf("RunGit() probed the host %d times; want 1, before the refusal", probes)
++			}
++			checker := hostwait.Gate{
++				Dir:   gate.Dir,
++				Now:   func() time.Time { return now },
++				Sleep: func(d time.Duration) { now = now.Add(d) },
++			}
++			if waited, _, err := checker.Wait(testHost, nil, nil); err != nil || waited != 2*time.Minute {
++				t.Errorf("Wait() after the refusal = %v, %v; want 2m, nil, since a refusal to wait lengthens nothing", waited, err)
++			}
++		})
+ 	}
+ }
+diff --git a/internal/gitexec/hostgate_test.go b/internal/gitexec/hostgate_test.go
+index d94e141bb..d6d4c0b06 100644
+--- a/internal/gitexec/hostgate_test.go
++++ b/internal/gitexec/hostgate_test.go
+@@ -58,7 +58,7 @@ func TestNoteHostOutcome(t *testing.T) {
+ 				gitexec.NoteHostOutcomeForTest(gate, testHost, hostEpoch, push, o.stderr, o.exit)
+ 			}
+ 
+-			if waited, _, err := gate.Wait(testHost, nil); err != nil || waited != tt.want {
++			if waited, _, err := gate.Wait(testHost, nil, nil); err != nil || waited != tt.want {
+ 				t.Errorf("Wait() = %v, %v; want %v, nil", waited, err, tt.want)
+ 			}
+ 		})
+diff --git a/internal/gitrepo/doc.go b/internal/gitrepo/doc.go
+index 281785e9b..2ea5b41f7 100644
+--- a/internal/gitrepo/doc.go
++++ b/internal/gitrepo/doc.go
+@@ -69,6 +69,8 @@
+ //     The one exception is UpdateRemoteBranchLeasedUnderHeldLocks, which transfers under the lock its caller holds.
+ //     A caller that reads origin and then judges the tracking refs holds the lock across both.
+ //     It passes the process's pause gate before taking the lock, so a pause never holds a lock others wait on.
++//     It waits out the machine's host wait on origin before either, and a remote call made while it is held
++//     refuses a standing host wait instead of sleeping it, so no host wait is slept while others queue on the lock.
+ //   - A push goes out in the repository's push round.
+ //     That covers a plain push, as Push, PushBranch, PushCommit and PushRebaseFree make,
+ //     a tag push, a remote-branch delete, and a leased update or delete, whose lease its request carries.
+diff --git a/internal/gitrepo/remoterefslock.go b/internal/gitrepo/remoterefslock.go
+index 25077e780..9b0901415 100644
+--- a/internal/gitrepo/remoterefslock.go
++++ b/internal/gitrepo/remoterefslock.go
+@@ -10,6 +10,7 @@ import (
+ 	"path/filepath"
+ 	"sync/atomic"
+ 
++	"github.com/Knatte18/loomyard/internal/gitexec"
+ 	"github.com/Knatte18/loomyard/internal/lock"
+ 	"github.com/Knatte18/loomyard/internal/pauserecord"
+ )
+@@ -40,8 +41,11 @@ func SetRemoteRefsWaitHook(hook func(lockPath string)) {
+ 
+ // HoldRemoteRefs takes the remote-refs lock of the repository this checkout belongs to.
+ // It blocks while another holder has the lock, and returns the function that releases it.
+-// It passes the process's pause gate before it takes the lock and stays admitted until the release,
++// It first waits out the machine's host wait on origin, then passes the process's pause gate before it takes the lock.
++// It stays admitted until the release,
+ // so a pause never holds a git call made under the lock while other processes wait on it.
++// Until the release, a remote call of the process refuses a standing host wait instead of sleeping it,
++// so no host wait is slept while others queue on the lock.
+ // A holder that reads origin and then judges the tracking refs sees no fetch and no push's tracking-ref write in between.
+ // The lock is not reentrant, since each pull or push through this package takes it itself.
+ // So a holder runs neither, and fetches only through FetchUnderHeldRemoteRefs.
+@@ -52,6 +56,7 @@ func (r *Repo) HoldRemoteRefs() (release func() error, err error) {
+ 		return nil, fmt.Errorf("gitrepo: hold the remote-refs lock of %s: %w", r.path, err)
+ 	}
+ 	lockPath := filepath.Join(commonDir, RemoteRefsLockFileName)
++	gitexec.AwaitRemoteHost(fetchRemote, r.path)
+ 	leaveGate := pauserecord.Admit(remoteRefsGateOp)
+ 	if hook := remoteRefsWaitHook.Load(); hook != nil {
+ 		(*hook)(lockPath)
+@@ -61,7 +66,9 @@ func (r *Repo) HoldRemoteRefs() (release func() error, err error) {
+ 		leaveGate()
+ 		return nil, fmt.Errorf("gitrepo: hold the remote-refs lock of %s: %w", r.path, err)
+ 	}
++	leaveUnslept := gitexec.HoldHostWaitsUnslept()
+ 	return func() error {
++		leaveUnslept()
+ 		err := held.Release()
+ 		leaveGate()
+ 		return err
+@@ -71,8 +78,17 @@ func (r *Repo) HoldRemoteRefs() (release func() error, err error) {
+ // TryHoldRemoteRefs takes the remote-refs lock of the repository this checkout belongs to, without waiting for it.
+ // It reports held false, with nothing taken, while another holder has the lock.
+ // It passes the process's pause gate before it takes the lock and stays admitted until the release.
++// Until the release, a remote call of the process refuses a standing host wait instead of sleeping it.
+ func (r *Repo) TryHoldRemoteRefs() (release func() error, held bool, err error) {
+-	return r.tryHoldCommonDirLock(RemoteRefsLockFileName, remoteRefsGateOp)
++	releaseLock, held, err := r.tryHoldCommonDirLock(RemoteRefsLockFileName, remoteRefsGateOp)
++	if !held {
++		return nil, held, err
++	}
++	leaveUnslept := gitexec.HoldHostWaitsUnslept()
++	return func() error {
++		leaveUnslept()
++		return releaseLock()
++	}, true, nil
+ }
+ 
+ // tryHoldCommonDirLock takes the lock file name of the common git dir without waiting.
+diff --git a/internal/gitrepo/remoterefslock_integration_test.go b/internal/gitrepo/remoterefslock_integration_test.go
+index a4973e493..ed937ebe4 100644
+--- a/internal/gitrepo/remoterefslock_integration_test.go
++++ b/internal/gitrepo/remoterefslock_integration_test.go
+@@ -1,11 +1,13 @@
+ // remoterefslock_integration_test.go covers the remote-refs lock against real git repositories.
+-// It checks that the pause gate is passed before the lock is taken and that fetch and pull methods wait on the lock.
++// It checks that the host wait and the pause gate are passed before the lock is taken and neither is slept under it,
++// and that fetch and pull methods wait on the lock.
+ // Pushes transfer outside the lock and write their tracking ref only under it; concurrent fetches and pushes succeed.
+ 
+ package gitrepo_test
+ 
+ import (
+ 	"context"
++	"errors"
+ 	"fmt"
+ 	"path/filepath"
+ 	"strings"
+@@ -13,8 +15,10 @@ import (
+ 	"testing"
+ 	"time"
+ 
++	"github.com/Knatte18/loomyard/internal/gitexec"
+ 	"github.com/Knatte18/loomyard/internal/gitkit"
+ 	"github.com/Knatte18/loomyard/internal/gitrepo"
++	"github.com/Knatte18/loomyard/internal/hostwait"
+ 	"github.com/Knatte18/loomyard/internal/lock"
+ 	"github.com/Knatte18/loomyard/internal/pauserecord"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+@@ -76,12 +80,38 @@ func TestHoldRemoteRefs_OneLockServesEveryWorktreeOfARepository(t *testing.T) {
+ 	_ = probe.Release()
+ }
+ 
+-// TestHoldRemoteRefs_PassesThePauseGateBeforeTheLockAndStaysAdmittedUntilTheRelease is not parallel.
+-// The reason is that it installs the process-wide network gate.
+-func TestHoldRemoteRefs_PassesThePauseGateBeforeTheLockAndStaysAdmittedUntilTheRelease(t *testing.T) {
++// TestHoldRemoteRefs_PassesTheHostWaitAndPauseGateBeforeTheLockAndSleepsNeitherUnderIt is not parallel.
++// The reason is that it installs the process-wide network gate, host gate and host probe.
++func TestHoldRemoteRefs_PassesTheHostWaitAndPauseGateBeforeTheLockAndSleepsNeitherUnderIt(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	clone, _ := publishedClone(t)
++	// The hermetic git environment refuses the https transport, so no call reaches the network.
++	gitkit.Git(t, clone, "remote", "set-url", "origin", "https://github.com/o/r.git")
+ 	lockPath := remoteRefsLockPath(t, clone)
++
++	start := time.Date(2026, 1, 1, 12, 0, 0, 0, time.UTC)
++	now := start
++	hostSleeps := 0
++	hostGate := hostwait.Gate{
++		Dir: t.TempDir(),
++		Now: func() time.Time { return now },
++		Sleep: func(d time.Duration) {
++			hostSleeps++
++			probe, acquired, err := lock.TryAcquireWriteLock(lockPath)
++			if err != nil || !acquired {
++				t.Errorf("TryAcquireWriteLock during a host wait = %v, %v; want the lock free while the wait is slept", acquired, err)
++			} else {
++				_ = probe.Release()
++			}
++			now = now.Add(d)
++		},
++	}
++	t.Cleanup(gitexec.SetHostGate(hostGate))
++	t.Cleanup(gitexec.SetHostProbe(func(string, string) bool { return false }))
++	if err := hostGate.NoteNetworkFailure("github.com", now); err != nil {
++		t.Fatalf("NoteNetworkFailure() error = %v", err)
++	}
++
+ 	recordPath := filepath.Join(t.TempDir(), pauserecord.RecordFileName)
+ 	pausedAt := time.Date(2026, 1, 1, 12, 0, 0, 0, time.UTC)
+ 	setLive := func(live ...pauserecord.Entry) {
+@@ -111,10 +141,14 @@ func TestHoldRemoteRefs_PassesThePauseGateBeforeTheLockAndStaysAdmittedUntilTheR
+ 		},
+ 	}))
+ 
+-	release, err := gitrepo.New(clone).HoldRemoteRefs()
++	repo := gitrepo.New(clone)
++	release, err := repo.HoldRemoteRefs()
+ 	if err != nil {
+ 		t.Fatalf("HoldRemoteRefs() error = %v", err)
+ 	}
++	if waited := now.Sub(start); waited != 2*time.Minute {
++		t.Fatalf("host wait slept before the lock = %v; want 2m", waited)
++	}
+ 	if waits != 1 {
+ 		t.Fatalf("gate waits before the lock = %d; want 1", waits)
+ 	}
+@@ -125,6 +159,19 @@ func TestHoldRemoteRefs_PassesThePauseGateBeforeTheLockAndStaysAdmittedUntilTheR
+ 		t.Errorf("gate waits for a call under the lock = %d; want the holder's calls to pass at once", waits-1)
+ 	}
+ 
++	if err := hostGate.NoteNetworkFailure("github.com", now); err != nil {
++		t.Fatalf("NoteNetworkFailure() under the lock error = %v", err)
++	}
++	sleepsBeforeFetch := hostSleeps
++	_, err = repo.FetchUnderHeldRemoteRefs("origin")
++	var gitErr *gitexec.GitError
++	if !errors.As(err, &gitErr) || !gitErr.HostWait {
++		t.Errorf("FetchUnderHeldRemoteRefs() under a standing host wait error = %v; want a *GitError with HostWait set", err)
++	}
++	if hostSleeps != sleepsBeforeFetch {
++		t.Errorf("host sleeps of a call under the lock = %d; want 0", hostSleeps-sleepsBeforeFetch)
++	}
++
+ 	if err := release(); err != nil {
+ 		t.Fatalf("release() error = %v", err)
+ 	}
+diff --git a/internal/hostwait/doc.go b/internal/hostwait/doc.go
+index 22e9755f5..5c4bede50 100644
+--- a/internal/hostwait/doc.go
++++ b/internal/hostwait/doc.go
+@@ -6,6 +6,8 @@
+ // a call that succeeds clears it.
+ // A refusal from a host that answered leaves the wait as it stands.
+ // A caller that must not block for long passes Wait a limit, and a wait that would outlast it is refused unslept.
++// A caller that passes a probe has the host probed before each sleep and before a refusal;
++// a host that answers clears the wait, so a network that came back ends the wait within one probe interval.
+ // The records sit under the per-user lym state directory, one per host with its lock beside it,
+ // so every lym process of the machine shares them.
+ // A local path and a loopback host cross no network and never wait.
+diff --git a/internal/hostwait/hostwait.go b/internal/hostwait/hostwait.go
+index b44a46541..a46e7a9ad 100644
+--- a/internal/hostwait/hostwait.go
++++ b/internal/hostwait/hostwait.go
+@@ -23,6 +23,8 @@ const (
+ 	FirstWait = 2 * time.Minute
+ 	// LongestWait is the longest the wait on a host grows while its network failures go on.
+ 	LongestWait = 30 * time.Minute
++	// ProbeInterval is the longest a call with a probe sleeps in a standing wait before it probes the host again.
++	ProbeInterval = time.Minute
+ 
+ 	recordSuffix = ".json"
+ 	lockSuffix   = ".lock"
+@@ -80,8 +82,12 @@ func (e *OutlastsLimitError) Error() string {
+ // A non-nil limit answers the longest the caller waits in all, asked once and only when a wait stands.
+ // A wait that would take the total past it is not slept: Wait returns an *OutlastsLimitError with the wait still to run.
+ // A nil limit waits however long the wait runs.
++// A non-nil probe reports whether the host answers a short call, and runs before each sleep and before a refusal.
++// The time of a probe the host does not answer counts as waited, and so against the limit.
++// An answer proves the network back: Wait clears the wait for every caller of the machine and returns.
++// With a probe, Wait sleeps at most ProbeInterval at a time, so a wait ends soon after the host answers again.
+ // An empty host never waits.
+-func (g Gate) Wait(host string, limit func() time.Duration) (waited time.Duration, readAt time.Time, err error) {
++func (g Gate) Wait(host string, limit func() time.Duration, probe func() bool) (waited time.Duration, readAt time.Time, err error) {
+ 	if host == "" {
+ 		return 0, g.Now(), nil
+ 	}
+@@ -99,6 +105,19 @@ func (g Gate) Wait(host string, limit func() time.Duration) (waited time.Duratio
+ 		if remaining <= 0 {
+ 			return waited, readAt, nil
+ 		}
++		if probe != nil {
++			probeStarted := g.Now()
++			if probe() {
++				logger.Info("hostwait: the host answered a probe, so the machine's wait on it ends", "host", host)
++				return waited, readAt, g.NoteSuccess(host)
++			}
++			probeTook := g.Now().Sub(probeStarted)
++			waited += probeTook
++			remaining -= probeTook
++			if remaining <= 0 {
++				continue
++			}
++		}
+ 		if limit != nil {
+ 			if !limitKnown {
+ 				longest, limitKnown = limit(), true
+@@ -107,9 +126,13 @@ func (g Gate) Wait(host string, limit func() time.Duration) (waited time.Duratio
+ 				return waited, readAt, &OutlastsLimitError{Host: host, Remaining: remaining}
+ 			}
+ 		}
+-		logger.Info("hostwait: waiting out the machine's wait on a host after a network failure", "host", host, "until", record.Until)
+-		g.Sleep(remaining)
+-		waited += remaining
++		nap := remaining
++		if probe != nil {
++			nap = min(remaining, ProbeInterval)
++		}
++		logger.Info("hostwait: waiting out the machine's wait on a host after a network failure", "host", host, "until", record.Until, "nap", nap)
++		g.Sleep(nap)
++		waited += nap
+ 	}
+ }
+ 
+diff --git a/internal/hostwait/hostwait_test.go b/internal/hostwait/hostwait_test.go
+index ca8c98e69..ee05bbf3a 100644
+--- a/internal/hostwait/hostwait_test.go
++++ b/internal/hostwait/hostwait_test.go
+@@ -35,7 +35,7 @@ func (c *fakeClock) gate(dir string) hostwait.Gate {
+ // failOnce waits out the wait on host, then notes a call to it that started then failing a second later.
+ func failOnce(t *testing.T, g hostwait.Gate, c *fakeClock) {
+ 	t.Helper()
+-	if _, _, err := g.Wait(host, nil); err != nil {
++	if _, _, err := g.Wait(host, nil, nil); err != nil {
+ 		t.Fatalf("Wait() = %v; want nil", err)
+ 	}
+ 	started := c.now
+@@ -65,13 +65,13 @@ func TestGate_ANetworkFailureHoldsAnotherHubsCallToTheHostUntilTheWaitEnds(t *te
+ 
+ 	failOnce(t, firstHub, clock)
+ 
+-	if waited, _, err := secondHub.Wait("gitlab.com", nil); err != nil || waited != 0 {
++	if waited, _, err := secondHub.Wait("gitlab.com", nil, nil); err != nil || waited != 0 {
+ 		t.Errorf("Wait(gitlab.com) = %v, %v; want 0, nil, since the failure was against another host", waited, err)
+ 	}
+-	if waited, _, err := secondHub.Wait(host, nil); err != nil || waited != 2*time.Minute {
++	if waited, _, err := secondHub.Wait(host, nil, nil); err != nil || waited != 2*time.Minute {
+ 		t.Errorf("Wait(%s) = %v, %v; want %v, nil", host, waited, err, 2*time.Minute)
+ 	}
+-	if waited, _, err := secondHub.Wait(host, nil); err != nil || waited != 0 {
++	if waited, _, err := secondHub.Wait(host, nil, nil); err != nil || waited != 0 {
+ 		t.Errorf("Wait(%s) once the wait ended = %v, %v; want 0, nil", host, waited, err)
+ 	}
+ }
+@@ -106,7 +106,7 @@ func TestGate_TheWaitGrowsOnFurtherFailuresAndASuccessClearsIt(t *testing.T) {
+ 			if err := g.NoteSuccess(host); err != nil {
+ 				t.Fatalf("NoteSuccess() = %v; want nil", err)
+ 			}
+-			if waited, _, err := g.Wait(host, nil); err != nil || waited != 0 {
++			if waited, _, err := g.Wait(host, nil, nil); err != nil || waited != 0 {
+ 				t.Errorf("Wait() after the success = %v, %v; want 0, nil", waited, err)
+ 			}
+ 			failOnce(t, g, c)
+@@ -133,7 +133,7 @@ func TestGate_TheWaitGrowsOnFurtherFailuresAndASuccessClearsIt(t *testing.T) {
+ 
+ 			tt.act(t, g, clock)
+ 
+-			if waited, _, err := g.Wait(host, nil); err != nil || waited != tt.want {
++			if waited, _, err := g.Wait(host, nil, nil); err != nil || waited != tt.want {
+ 				t.Errorf("Wait() = %v, %v; want %v, nil", waited, err, tt.want)
+ 			}
+ 		})
+@@ -159,7 +159,7 @@ func TestGate_AWaitThatOutlastsTheLimitIsRefusedWithoutSleeping(t *testing.T) {
+ 			failOnce(t, g, clock)
+ 			before := clock.now
+ 
+-			waited, readAt, err := g.Wait(host, func() time.Duration { return tt.limit })
++			waited, readAt, err := g.Wait(host, func() time.Duration { return tt.limit }, nil)
+ 
+ 			var outlasts *hostwait.OutlastsLimitError
+ 			if refused := errors.As(err, &outlasts); refused != tt.wantRefused {
+@@ -178,6 +178,64 @@ func TestGate_AWaitThatOutlastsTheLimitIsRefusedWithoutSleeping(t *testing.T) {
+ 	}
+ }
+ 
++func TestGate_AProbeTheHostAnswersEndsTheWaitForTheWholeMachine(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	tests := []struct {
++		name string
++		// limit, when non-nil, is the longest the call waits in all.
++		limit   func() time.Duration
++		answers []bool
++		// probeTakes is how long each probe runs on the clock.
++		probeTakes time.Duration
++		// wantNextWait is the wait a further failure starts: the first wait once the probe cleared the record.
++		wantWaited, wantNextWait time.Duration
++	}{
++		{name: "AnAnswerEndsTheWaitUnslept", answers: []bool{true}, wantWaited: 0, wantNextWait: 2 * time.Minute},
++		{name: "TheCallSleepsOneIntervalBetweenProbes", answers: []bool{false, false, true}, wantWaited: 2 * time.Minute, wantNextWait: 2 * time.Minute},
++		{name: "ProbesNobodyAnswersSleepTheWaitOut", answers: []bool{false, false, false, false}, wantWaited: 4 * time.Minute, wantNextWait: 8 * time.Minute},
++		{
++			name:  "AnAnswerLetsACallWhoseLimitRefusesTheWaitGoAhead",
++			limit: func() time.Duration { return 0 }, answers: []bool{true}, wantWaited: 0, wantNextWait: 2 * time.Minute,
++		},
++		{
++			name:  "TheTimeOfAnUnansweredProbeCountsAsWaited",
++			limit: func() time.Duration { return 4 * time.Minute }, answers: []bool{false, true}, probeTakes: 20 * time.Second,
++			wantWaited: 80 * time.Second, wantNextWait: 2 * time.Minute,
++		},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			clock := &fakeClock{now: epoch}
++			dir := t.TempDir()
++			g, otherHub := clock.gate(dir), clock.gate(dir)
++			failOnce(t, g, clock)
++			failOnce(t, g, clock)
++			probes := 0
++			probe := func() bool {
++				probes++
++				clock.now = clock.now.Add(tt.probeTakes)
++				if probes > len(tt.answers) {
++					t.Errorf("probe %d; want at most %d probes", probes, len(tt.answers))
++					return false
++				}
++				return tt.answers[probes-1]
++			}
++
++			waited, _, err := g.Wait(host, tt.limit, probe)
++
++			if err != nil || waited != tt.wantWaited || probes != len(tt.answers) {
++				t.Errorf("Wait() = %v, %v after %d probes; want %v, nil after %d", waited, err, probes, tt.wantWaited, len(tt.answers))
++			}
++			failOnce(t, otherHub, clock)
++			if next, _, err := otherHub.Wait(host, nil, nil); err != nil || next != tt.wantNextWait {
++				t.Errorf("another hub's Wait() after a further failure = %v, %v; want %v, nil", next, err, tt.wantNextWait)
++			}
++		})
++	}
++}
++
+ func TestHostOf(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+diff --git a/pattern/PATTERN-daemon-wakeups.md b/pattern/PATTERN-daemon-wakeups.md
+index e573e7bec..9813c6406 100644
+--- a/pattern/PATTERN-daemon-wakeups.md
++++ b/pattern/PATTERN-daemon-wakeups.md
+@@ -128,10 +128,12 @@ An unbounded wait is a loop that lives as long as a run or a session and has no
+   and between attempts it waits from `fabric.push_interval_s`, doubling to `fabric.push_ceiling_s` while the push stays owed;
+   an `internal/fswatch` event on a push-now mark or on the hub's milestone wakes it, never within a second of the wait's start,
+ - the machine's host wait in `internal/hostwait/hostwait.go`, run inside every remote git call of `internal/gitexec`:
+-  it sleeps until the wait standing on the call's host ends and reads the record again after each sleep;
++  it probes the host with one short ls-remote, sleeps at most a minute, and reads the record again after each sleep;
++  a host that answers the probe ends the wait for the whole machine;
+   a process an agent blocks on ends it at the keep-warm cap of the caller's role,
+   and refuses the call at once when the standing wait would outlast that cap, so the work stays owed;
+-  a detached pusher, the dobby and any other daemon install no cap and wait the host out in full,
++  a detached pusher, the dobby and any other daemon install no cap and wait at most the longest host wait in all;
++  a call made under the remote-refs lock never sleeps a host wait: the lock's taker waits first, then takes the lock,
+ - the wait for a remote git under tenter's freeze verb to start, in `internal/gitexec/freeze.go`:
+   it looks at git's trace file once a second until git has written to it or the call ends,
+   and it spawns nothing,
+diff --git a/pattern/PATTERN-gitrepo-client-boundary.md b/pattern/PATTERN-gitrepo-client-boundary.md
+index 20a552e27..8759c927d 100644
+--- a/pattern/PATTERN-gitrepo-client-boundary.md
++++ b/pattern/PATTERN-gitrepo-client-boundary.md
+@@ -113,6 +113,10 @@ It waits while another process holds the lock.
+   and its network calls all pass the gate at once until it releases the lock.
+   A paused process therefore never holds the lock,
+   and no other process, an exempt cancel included, waits on a pause through it.
++- A taker that waits for the lock first waits out the machine's host wait on origin,
++  then passes the pause gate and takes the lock.
++  While any taker holds the lock, a remote call of the process probes the host once
++  and, if the host does not answer, is refused as owed instead of sleeping a standing host wait.
+ - A push sends to the remote's push URL, which writes no remote-tracking ref,
+   so its transfer, retries included, runs outside the lock.
+   Once the transfer succeeded, the push takes the lock.
+diff --git a/pattern/PATTERN-pair-remote.md b/pattern/PATTERN-pair-remote.md
+index 1ea3bb760..91f1d5bb3 100644
+--- a/pattern/PATTERN-pair-remote.md
++++ b/pattern/PATTERN-pair-remote.md
+@@ -43,6 +43,7 @@ Go pushes a run's records side, and in a task pair the code branch goes after it
+   makes every git network call on the machine to that host wait, in every hub.
+   `internal/gitexec` waits it out and records it through `internal/hostwait`, under the per-user state directory.
+   The wait starts at two minutes, doubles on each further network failure up to thirty, and a success clears it.
++  A waiting call probes the host before each sleep of at most a minute, and a host that answers clears the wait.
+   A loopback host and a local path cross no network and never wait.
+ - Pushes are gathered per hub and per repository, so a busy hub opens few connections to origin.
+   Every plain push joins its repository's push round in `internal/gitrepo`:
