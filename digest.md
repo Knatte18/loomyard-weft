@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T13:37:40Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T13:37:55Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## review-branch-ow-followup-9b92b1
 
+- 12-16 13:37 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-16 13:37 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling F5: keep the diff's form (option a). leftoverKind gates on a halted review, and the TaskStands read in the teardown at the leftover backoff keeps the pair while the subject stands, which meets the Goal's behaviour; F5 leaves no fixer work. Continue because the judge's CONTINUE stands on F1 (design, MEDIUM): the round-1 fixer only logs the Warning and leaves a halted review's batten record standing, unlike a landed review, and the round-1 fixes to F1-F4 are not yet reviewed.
 - 12-16 13:08 run-start by ly:DOBBY: started the run's first pass
 - 12-16 11:33 board-write by ly:orch: changed T6 review-branch-ow-followup-9b92b1: released, status draft → none
