@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-16 19:19 UTC; every age below is as of then.
+Rendered 2026-12-16 19:20 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -37,19 +37,19 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T7 | **Farm-user server follows the operator's verified release** | [`peer-watch-relea-followup-e1f1b8`](design-peer-watch-relea-followup-e1f1b8.md) | motif · light | T1 |  |  | 48m<br>47m | farm, deploy |
+| T7 | **Farm-user server follows the operator's verified release** | [`peer-watch-relea-followup-e1f1b8`](design-peer-watch-relea-followup-e1f1b8.md) | motif · light | T1 |  |  | 49m<br>48m | farm, deploy |
 
 ### Research (1)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| R2 |  | `parked` **Live trial of peer machines: Neve sends a gate run to Septim under WSL2**<br>• **Parked**: runs only when the operator is home with Neve and Septim and says go (operator, 2026-12-16)<br>• Prove the OS pieces the fakes stand in for, on two real machines at home | [`peer-machines-live-trial`](design-peer-machines-live-trial.md) |  | 11h<br>50m | farm, gate |
+| R2 |  | `parked` **Live trial of peer machines: Neve sends a gate run to Septim under WSL2**<br>• **Parked**: runs only when the operator is home with Neve and Septim and says go (operator, 2026-12-16)<br>• Prove the OS pieces the fakes stand in for, on two real machines at home | [`peer-machines-live-trial`](design-peer-machines-live-trial.md) |  | 11h<br>51m | farm, gate |
 
 ### Enhancements (1)
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| E2 |  | **Move creel machine mail from the Slack relay onto peer links** | [`creel-machine-mail-peer-links`](design-creel-machine-mail-peer-links.md) | T1 |  | 2m<br>2m | creel, farm |
+| E2 |  | **Move creel machine mail from the Slack relay onto peer links** | [`creel-machine-mail-peer-links`](design-creel-machine-mail-peer-links.md) | T1 |  | 3m<br>3m | creel, farm |
 
 ## [P7 Bring tenter into lym: the agents lym spawns run confined by tenter](project-closed-area.md) (4)
 
@@ -67,19 +67,19 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T8 | **Make a commit through the git shim fast**<br>• Cut the brokered commit from about 200 ms while keeping it synchronous | [`gitshim-faster-commit`](design-gitshim-faster-commit.md) | darn · solid | T3 |  |  | 1h<br>37m | git |
+| T8 | **Make a commit through the git shim fast**<br>• Cut the brokered commit from about 200 ms while keeping it synchronous | [`gitshim-faster-commit`](design-gitshim-faster-commit.md) | darn · solid | T3 |  |  | 1h<br>38m | git |
 
 ### Layer B (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T9 | **Run agents on the git shim without the rest of tenting**<br>• A shim state of shuttle.tenting that puts the git shim on PATH with no tenter confinement | [`tenting-shim-only`](design-tenting-shim-only.md) | darn · solid | T3<br>T8 |  |  | 1h<br>46m | shuttle, git |
+| T9 | **Run agents on the git shim without the rest of tenting**<br>• A shim state of shuttle.tenting that puts the git shim on PATH with no tenter confinement | [`tenting-shim-only`](design-tenting-shim-only.md) | darn · solid | T3<br>T8 |  |  | 1h<br>47m | shuttle, git |
 
 ### Sketches (1)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| S1 |  | **Let a tented agent drive its sandbox hubs through lym verbs**<br>• A tented agent runs lym verbs on the hubs its creel.sandbox_hubs lists through the broker, with no file grant there | [`loomyard-tenter-grants-lyt`](design-loomyard-tenter-grants-lyt.md)<br>[Sketch](decision-loomyard-tenter-grants-lyt.md) |  | 3d<br>0m | shuttle |
+| S1 |  | **Let a tented agent drive its sandbox hubs through lym verbs**<br>• A tented agent runs lym verbs on the hubs its creel.sandbox_hubs lists through the broker, with no file grant there | [`loomyard-tenter-grants-lyt`](design-loomyard-tenter-grants-lyt.md)<br>[Sketch](decision-loomyard-tenter-grants-lyt.md) |  | 3d<br>1m | shuttle |
 
 ## [P0 Root: entries under no project](project-root.md) (7)
 
@@ -89,27 +89,27 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **Triage at full releases its tasks and takes notes that wait**<br>• At beam.autonomy full the triage agent turns waiting notes into tasks with depends_on and releases each task itself, bar feature | [`triage-full-releases`](design-triage-full-releases.md) | darn · solid | Describe | neve | `B [2]` | 31m<br>31m | dobby, orch |
-| T10 | **Find the stalls the dobby stall watch missed**<br>• Read two weeks of run records and hub events for runs that stood stalled with no nudge, chase or piecer, and name each cause | [`stall-watch-holes`](design-stall-watch-holes.md) | darn · research | Darn-Write | neve | `A [1]` | 11m<br>11m | dobby |
+| T4 | **Triage at full releases its tasks and takes notes that wait**<br>• At beam.autonomy full the triage agent turns waiting notes into tasks with depends_on and releases each task itself, bar feature | [`triage-full-releases`](design-triage-full-releases.md) | darn · solid | Describe | neve | `B [2]` | 32m<br>32m | dobby, orch |
+| T10 | **Find the stalls the dobby stall watch missed**<br>• Read two weeks of run records and hub events for runs that stood stalled with no nudge, chase or piecer, and name each cause | [`stall-watch-holes`](design-stall-watch-holes.md) | darn · research | Darn-Write | neve | `A [1]` | 12m<br>12m | dobby |
 
 ### Layer A (2)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Tenter start check outlasts drift's 30s capture start window on a git store with many loose objects** | [`tenter-check-slow-loose-objects`](design-tenter-check-slow-loose-objects.md) | darn · light | T3 |  |  | 49m<br>48m | drift, shuttle |
-| T12 | **Make full autonomy a module that works through lym verbs**<br>• Run machinery becomes core at every level; full becomes one module that does board work through lym verbs and mails the orch | [`autonomy-full-module`](design-autonomy-full-module.md) | motif | T4<br>T10 |  |  | 15m<br>10m | dobby, orch, arbiter, shed |
+| T2 | **Tenter start check outlasts drift's 30s capture start window on a git store with many loose objects** | [`tenter-check-slow-loose-objects`](design-tenter-check-slow-loose-objects.md) | darn · light | T3 |  |  | 50m<br>49m | drift, shuttle |
+| T12 | **Make full autonomy a module that works through lym verbs**<br>• Run machinery becomes core at every level; full becomes one module that does board work through lym verbs and mails the orch | [`autonomy-full-module`](design-autonomy-full-module.md) | motif | T4<br>T10 |  |  | 16m<br>11m | dobby, orch, arbiter, shed |
 
 ### Layer B (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T5 | **Step loop keeps reading running over a weaver session idle-stalled on an API error** | [`step-loop-idle-stalled-unbounded`](design-step-loop-idle-stalled-unbounded.md) | darn · light | T3<br>T2 |  |  | 49m<br>48m | shuttle, shed |
+| T5 | **Step loop keeps reading running over a weaver session idle-stalled on an API error** | [`step-loop-idle-stalled-unbounded`](design-step-loop-idle-stalled-unbounded.md) | darn · light | T3<br>T2 |  |  | 50m<br>49m | shuttle, shed |
 
 ### Layer C (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T6 | **Step loops of separate runs terminated by SIGTERM at the same instant, sender unrecorded** | [`step-loops-sigterm-unrecorded`](design-step-loops-sigterm-unrecorded.md) | darn · light | T5 |  |  | 49m<br>48m | shed |
+| T6 | **Step loops of separate runs terminated by SIGTERM at the same instant, sender unrecorded** | [`step-loops-sigterm-unrecorded`](design-step-loops-sigterm-unrecorded.md) | darn · light | T5 |  |  | 50m<br>49m | shed |
 
 ### Enhancements (1)
 
