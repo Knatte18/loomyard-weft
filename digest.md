@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T19:28:29Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T19:28:31Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T13 stall-watch-fixes
+
+- 12-16 19:28 board-write by ly:orch: created T13 stall-watch-fixes (task); merged B1 batten-halt-chase-wrong-verb into stall-watch-fixes; merged B2 lym-pause-holds-stall-watch into stall-watch-fixes; merged B3 stall-told-once-then-silent into stall-watch-fixes
 
 ## T5 step-loop-idle-stalled-unbounded
 
