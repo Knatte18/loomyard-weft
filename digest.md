@@ -1,7 +1,18 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T19:28:33Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T19:28:39Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T12 autonomy-full-module
+
+- 12-16 19:28 board-write by ly:orch: merged F1 stall-watch-holes-decisions into autonomy-full-module
+- 12-16 19:25 run-start by ly:DOBBY: started the run's first pass
+- 12-16 19:09 board-write by ly:orch: changed T12 autonomy-full-module: released, status draft → none
+- 12-16 19:09 board-write by ly:orch: changed T12 autonomy-full-module: handle F1 → T12, kind note → task, status none → draft
+- 12-16 19:09 board-write by ly:orch: changed F1 autonomy-full-module: body
+- 12-16 19:08 board-write by ly:orch: changed F1 autonomy-full-module: body, depends_on
+- 12-16 19:07 board-write by ly:orch: changed F1 autonomy-full-module: body
+- 12-16 19:04 board-write by ly:orch: created F1 autonomy-full-module (note)
 
 ## T14 piecer-hold-own-run
 
@@ -81,16 +92,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 19:08 run-start by ly:DOBBY: started the run's first pass
 - 12-16 19:08 board-write by ly:orch: changed T10 stall-watch-holes: released, status draft → none
 - 12-16 19:08 board-write by ly:orch: created T10 stall-watch-holes (task)
-
-## autonomy-full-module
-
-- 12-16 19:25 run-start by ly:DOBBY: started the run's first pass
-- 12-16 19:09 board-write by ly:orch: changed T12 autonomy-full-module: released, status draft → none
-- 12-16 19:09 board-write by ly:orch: changed T12 autonomy-full-module: handle F1 → T12, kind note → task, status none → draft
-- 12-16 19:09 board-write by ly:orch: changed F1 autonomy-full-module: body
-- 12-16 19:08 board-write by ly:orch: changed F1 autonomy-full-module: body, depends_on
-- 12-16 19:07 board-write by ly:orch: changed F1 autonomy-full-module: body
-- 12-16 19:04 board-write by ly:orch: created F1 autonomy-full-module (note)
 
 ## farm-own-boundary
 
