@@ -16,6 +16,9 @@ but a small job interface the gate side implements.
 Give that tree its own fast test suite, built on `internal/testkit/farmkit` and a real sshd in a container,
 that runs with no hub, run, board or tmux.
 
+Make the tree a Go module of its own, with its own `go.mod`, in this repository,
+so it cannot import lym's `internal/` packages and the compiler holds the boundary.
+
 Keep it in this repository for now.
 Split it into a repository of its own only once the boundary has held and something besides lym needs it:
 the farm server is the `lym` binary itself, with its signed releases, self-update and toolchains,
