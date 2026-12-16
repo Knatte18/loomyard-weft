@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T17:14:24Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T17:15:09Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## ls-remote-hang-holds-refs-lock
@@ -500,6 +500,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-16 17:15 board-write by operator: changed T16 ls-remote-hang-holds-refs-lock: depends_on; removed T14 cleanup-remote-weft-only
 - 12-16 17:05 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-16 16:58 board-write by operator: changed T16 ls-remote-hang-holds-refs-lock: depends_on; changed T15 format-after-gate-csharp-imports: depends_on; removed T1 fake-farm-end-read-deadline; removed T3 restart-cut-run-not-resumed; removed T17 weaver-spent-ladder-stop-reason
 - 12-16 16:47 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
