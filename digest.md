@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T15:45:45Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T15:49:10Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## F1 area-trial-lyt-6ae2d1-decisions
@@ -539,20 +539,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 16:07 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-15 16:07 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-15 16:07 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F4: keep the count of every orch on the account, since every orch on it draws on the same seven-day window and the limit never falls under claude.pacing.orch_reserve. The ruling leaves no fixer work; the round continues because the judge's verdict is CONTINUE on F1 and the fixer's round-1 fixes of F1, F2, F3 and F5 await round 2's review.
-- 12-15 15:47 run-start by ly:DOBBY: started the run's first pass
-- 12-15 15:47 board-write by ly:orch: changed T4 orch-reserve-by-time-left: released, status draft → none
-- 12-15 15:46 board-write by ly:triage: changed T4 orch-reserve-by-time-left: handle E2 → T4, kind note → task, labels, profile none → light, recipe none → darn, status none → draft, because E2 orch-reserve-by-time-left: single-note group in claudeengine pacing, made a draft darn task by the triage create-write rule.
-- 12-15 15:46 board-write by ly:orch: created E2 orch-reserve-by-time-left (note)
-
-## tenter-pin-v080-tag
-
-- 12-15 15:47 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-15 15:47 settle by ly:orch: cancel --remove
-- 12-15 15:46 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-15 15:46 settle by ly:AUTONOMY: mailed ly:orch the chase item with its orch instruction, because the orch verdict of the item's row
 
 ## Events with no entry
 
+- 12-16 15:49 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-16 15:43 board-write by operator: changed T9 peer-placement-keep-off: depends_on; changed T1 fake-farm-end-read-deadline: depends_on; changed T15 format-after-gate-csharp-imports: depends_on; removed T8 peer-ssh-entry-link
 - 12-16 15:37 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-16 15:31 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
@@ -638,7 +628,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 16:15 board-write by operator: changed T11 tent-login-replaced-death-retire: depends_on; removed T4 orch-reserve-by-time-left
 - 12-15 15:52 settle by ly:triage: the triage agent settled its line: tasks made: `tent-login-replaced-death-retire` (`tent-login-replaced-death-retire`); notes skipped: none; notes waiting: none; notes gone: none, because E2 was a lone enhancement note with no dependencies, so it became one draft darn task with profile light.
 - 12-15 15:52 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
-- 12-15 15:47 settle by ly:triage: the triage agent settled its line: tasks made: `orch-reserve-by-time-left` (`orch-reserve-by-time-left`); notes skipped: none; notes waiting: none; notes gone: none, because E2 was a single enhancement note touching the claudeengine pacing code, so it became a draft darn task (profile light) of its own.
-- 12-15 15:47 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
-- 12-15 15:46 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 
