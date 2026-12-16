@@ -1,7 +1,18 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T19:14:59Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T19:16:52Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## farm-own-boundary
+
+- 12-16 19:16 settle by arbiter: decision add: creel's machine mail stays on its Slack relay in this task (F14), because The board entry asks for the module and for joining a farm peer, and nowhere asks for creel's mail to change transport; it has the orchs use creel as it is. The record's Scope already lists the move under Out. The parent's decision in creel mail #8728 lists what the module holds, and machine mail is not in that list: it is named as a consumer beside the farm, which D2's named channels allow. Moving it here would widen the task's scope.
+- 12-16 18:38 run-start by ly:DOBBY: started the run's first pass
+- 12-16 17:44 board-write by ly:orch: changed T1 farm-own-boundary: released, status draft → none
+- 12-16 17:44 board-write by ly:orch: changed T1 farm-own-boundary: depends_on, recipe none → motif
+- 12-16 17:44 board-write by ly:orch: changed T1 farm-own-boundary: handle F3 → T1, kind note → task, status none → draft
+- 12-16 17:43 board-write by ly:orch: changed F3 farm-own-boundary: body, brief, project none → peer-machines, title; merged F1 farm-peer-start-and-go into farm-own-boundary
+- 12-16 17:41 board-write by ly:orch: changed F3 farm-own-boundary: body
+- 12-16 16:52 board-write by ly:orch: created F3 farm-own-boundary (note)
 
 ## triage-full-releases
 
@@ -77,16 +88,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 13:05 board-write by ly:orch: changed T15 format-after-gate-csharp-imports: depends_on
 - 12-16 13:04 board-write by ly:triage: changed T15 format-after-gate-csharp-imports: handle E2 → T15, kind note → task, labels, profile none → light, recipe none → darn, status none → draft, because triage agent: note format-after-gate-csharp-imports (E2) is the only note of the format step, so it is a task of its own
 - 12-16 13:03 intake-import by ly:orch: imported issue #474 as note E2 format-after-gate-csharp-imports
-
-## farm-own-boundary
-
-- 12-16 18:38 run-start by ly:DOBBY: started the run's first pass
-- 12-16 17:44 board-write by ly:orch: changed T1 farm-own-boundary: released, status draft → none
-- 12-16 17:44 board-write by ly:orch: changed T1 farm-own-boundary: depends_on, recipe none → motif
-- 12-16 17:44 board-write by ly:orch: changed T1 farm-own-boundary: handle F3 → T1, kind note → task, status none → draft
-- 12-16 17:43 board-write by ly:orch: changed F3 farm-own-boundary: body, brief, project none → peer-machines, title; merged F1 farm-peer-start-and-go into farm-own-boundary
-- 12-16 17:41 board-write by ly:orch: changed F3 farm-own-boundary: body
-- 12-16 16:52 board-write by ly:orch: created F3 farm-own-boundary (note)
 
 ## T9 tenting-shim-only
 
