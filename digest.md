@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T08:50:16Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T08:50:49Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## tenting-na-without-landlock
@@ -585,6 +585,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-16 08:50 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-16 08:48 board-write by operator: removed T4 reed-attach-help-boots; removed T2 tented-session-holder-unseen
 - 12-16 08:38 board-write by operator: changed T7 peer-own-user-runner: depends_on; changed T3 tent-gate-refused-account-grant: depends_on; removed T6 peer-link-core
 - 12-16 08:21 settle by ly:AUTONOMY: dropped ly:reed-attach-help-boots:darn's reply #8514, because its forward has no entry in the relay record
