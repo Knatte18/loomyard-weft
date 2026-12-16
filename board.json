@@ -312,6 +312,25 @@
       "project": "peer-machines",
       "parked": "runs only when the operator is home with Neve and Septim and says go (operator, 2026-12-16)",
       "triage_skip": "waits for the operator at home with Neve and Septim on one LAN (operator, 2026-12-16)"
+    },
+    {
+      "id": 2892,
+      "handle": "U1",
+      "slug": "lyt-tenter-approve",
+      "title": "Approve lyt's new tenter policy",
+      "kind": "note",
+      "labels": [
+        "user",
+        "shuttle"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "Run lym tenter approve in lyt's Bolt, after revoking its standing approval",
+      "body": "## Step\n\nlyt's `_tenter/grants.yaml` now holds lym's shipped agent policy of ec61c79ff (lyt Bolt commit a8380f1).\nApprove it from a host shell, outside every tent, in `/home/knatte/Code/lym-test-LYMHUB/_bolt`:\n\n1. `lym tenter approve --revoke-standing`, since lyt's earlier approval was standing,\n   and a nested start, which a tented gate call makes, refuses a standing approval.\n2. `lym tenter approve`, an ordinary approval of the new policy.\n\nThe second lyt trial waits on this step.\n",
+      "created": "2026-12-16T09:33:56Z",
+      "revised": "2026-12-16T09:33:56Z",
+      "project": "closed-area"
     }
   ],
   "prime_owner": "neve",
