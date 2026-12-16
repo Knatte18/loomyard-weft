@@ -1,0 +1,11 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "35e3e3051c2d0aabaec007860ec05f08d3ed3373",
+  "added_decisions": [
+    {
+      "title": "No bug fixed for --help; attach refuses positional words instead",
+      "digest": "3e5a7d352f8062517f066c667a8a6213ce175f206dde851519df61108e4a715e"
+    }
+  ]
+}
