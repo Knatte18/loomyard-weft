@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T16:46:22Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T16:46:55Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## peer-placement-keep-off
+
+- 12-16 16:46 settle by piecer: the piecer settled the run-notice quiet|running|1797435901000000000 with none, because The dobby notice (no agent activity readable for 1h0m58s since 2026-12-16T15:44:47Z at Darn-Write) no longer holds. At 16:46Z the run is still at Darn-Write (step 6 of 12) but its gate attempt 3 (lym gate test --wait --gate darn-write --stop-on-fail) is live, running 6s then 9s on two checks, so activity is readable again; the run has moved on, so no verb was needed.
+- 12-16 16:35 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-16 15:42 run-start by ly:DOBBY: started the run's first pass
 
 ## T4 farm-setup-script-stale-copy
 
@@ -38,11 +44,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 12:52 board-write by ly:orch: changed T3 restart-cut-run-not-resumed: depends_on
 - 12-16 12:00 board-write by ly:triage: changed T3 restart-cut-run-not-resumed: handle B2 → T3, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: note B2, a group of one for its package (dobby), made a draft darn task
 - 12-16 11:59 board-write by ly:orch: created B2 restart-cut-run-not-resumed (note)
-
-## peer-placement-keep-off
-
-- 12-16 16:35 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-16 15:42 run-start by ly:DOBBY: started the run's first pass
 
 ## code-rubric-comments-scribe
 
@@ -585,5 +586,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 17:07 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `intake-vet-binds-comments`; notes gone: none, because B1 carries depends_on on intake-outsider-before-board, so it joins no group; I made no task and changed nothing on the board.
 - 12-15 16:59 board-write by operator: removed T11 tent-login-replaced-death-retire; removed T12 format-ruff-nested-uv-venv
 - 12-15 16:50 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
-- 12-15 16:46 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 
