@@ -1,6 +1,6 @@
 # Tented agent gate call and rm guard refused under the tent policy
 
-`tent-gate-refused-account-grant` · Task · bug, gate, shuttle · running · Record-Write
+`tent-gate-refused-account-grant` · Task · bug, gate, shuttle · running · Drift-Baseline
 
 ## Seen
 
