@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T08:49:35Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T08:50:14Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## tenting-na-without-landlock
 
+- 12-16 08:50 settle by ly:orch: cancel --remove
 - 12-16 08:49 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 
 ## tented-session-holder-unseen
@@ -579,9 +580,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## arras-second-plan-review-worth
 
 - 12-15 08:59 landing by ly:DOBBY: arras-second-plan-review-worth: landed as e8d1866eb581
-- 12-15 08:50 run-start by ly:DOBBY: started the run's first pass
-- 12-15 08:50 board-write by ly:orch: changed T2 arras-second-plan-review-worth: released, status draft → none
-- 12-15 08:50 board-write by ly:orch: created T2 arras-second-plan-review-worth (task)
 
 ## Events with no entry
 
