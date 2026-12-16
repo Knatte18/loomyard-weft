@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T13:05:23Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T13:08:07Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## account-ledger-lock-order
+
+- 12-16 13:08 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-16 13:03 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-16 11:50 run-start by ly:DOBBY: started the run's first pass
+- 12-16 10:18 board-write by ly:orch: changed T5 account-ledger-lock-order: released
+- 12-16 10:18 board-write by ly:orch: changed T5 account-ledger-lock-order: released, status draft → none
 
 ## T15 format-after-gate-csharp-imports
 
@@ -49,13 +57,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 08:39 board-write by ly:orch: changed T8 peer-ssh-entry-link: depends_on
 - 12-15 15:52 board-write by ly:orch: changed T8 peer-ssh-entry-link: profile light → solid
 - 12-15 15:51 board-write by ly:orch: changed T8 peer-ssh-entry-link: profile solid → light
-
-## account-ledger-lock-order
-
-- 12-16 13:03 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-16 11:50 run-start by ly:DOBBY: started the run's first pass
-- 12-16 10:18 board-write by ly:orch: changed T5 account-ledger-lock-order: released
-- 12-16 10:18 board-write by ly:orch: changed T5 account-ledger-lock-order: released, status draft → none
 
 ## B2 ls-remote-hang-holds-refs-lock
 
