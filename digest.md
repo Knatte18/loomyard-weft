@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T15:45:34Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T15:45:39Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## F1 area-trial-lyt-6ae2d1-decisions
+
+- 12-16 15:45 board-write by ly:orch: removed F1 area-trial-lyt-6ae2d1-decisions
 
 ## peer-ssh-entry-link
 
