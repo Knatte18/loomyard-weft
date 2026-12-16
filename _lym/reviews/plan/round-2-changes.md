@@ -1,0 +1,12 @@
+_lym/plan/00-overview.md
+_lym/plan/01-farm-entry.md
+_lym/plan/02-peer-setup-script.md
+_lym/plan/03-package-probe-word.md
+_lym/plan/04-start-word.md
+_lym/plan/05-farm-setup-without-sshd.md
+_lym/plan/06-listener-link-per-peer.md
+_lym/plan/07-pinned-forward.md
+_lym/plan/08-live-peers.md
+_lym/plan/10-peer-link-relay.md
+_lym/plan/11-relay-key-line.md
+_lym/plan/12-own-user-links.md

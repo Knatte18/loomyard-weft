@@ -1,0 +1,25 @@
+{
+  "fix_scope": "overlay",
+  "target_paths": [
+    "_lym/plan"
+  ],
+  "target_id": "08b4daca0c5fe789f20f8733195d76afe13914453b55cbef5600af59592ac307",
+  "added_decisions": [
+    {
+      "title": "OSL46's user-namespace settings stay unchecked; the start probe decides",
+      "digest": "d9c4311578c0c907eed1e9263d5ca00510f0944c948e31355669cfca8888eec2"
+    },
+    {
+      "title": "OSL46 user-namespace check is an accepted gap",
+      "digest": "d8f299925ee157320d349175a8686a47579df69b1c2be7eeb4a9ca3536e88c28"
+    },
+    {
+      "title": "F2: PATTERN-test-isolation stays",
+      "digest": "77169d4da9b9692e215e310120c4869a2dfc32d54277e81d42cf3b902a27cc48"
+    },
+    {
+      "title": "F9: an own-user runner serves no sender that also has a farm user",
+      "digest": "5452bf912ddece1e1324e6cfbe831bb09fd96758af4c8a06da23db8b8262ce54"
+    }
+  ]
+}
