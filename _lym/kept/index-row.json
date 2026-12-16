@@ -1,0 +1,16 @@
+{
+  "slug": "pattern-local-heddle",
+  "handle": "T2",
+  "title": "PATTERN.local.md rendered by heddle beside PATTERN.md",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "df8702a293e329ffd802e5abe88173ef44198cc7",
+  "landing_time": "2026-12-16T18:27:05Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
