@@ -1,0 +1,19 @@
+attempt: 1
+cap: 2
+command: lym gate test --wait --gate webster
+exit_code: 1
+failures:
+    - id: github.com/Knatte18/loomyard/internal/tenting.TestAgentPolicy_MatchesTenterLymAgentTestData
+      kind: test
+      package: github.com/Knatte18/loomyard/internal/tenting
+      tail: |-
+        internal/tenting/agentpolicy_test.go:66: section grants of agentpolicy/grants.yaml = {
+        "account": {
+        "Kind": "path",
+        "Path": "${account_dir}",
+        "Access": [
+        "read",
+        "write"
+        ],
+log_path: /home/knatte/Code/loomyard-LYMHUB/peer-link-core/.lym/verify/verify-21.log
+fixer: verify fixer
