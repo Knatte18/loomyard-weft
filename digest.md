@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T20:23:48Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T20:23:49Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T4 entry-type-rule-set
+## entry-type-rule-set
 
+- 12-16 20:23 run-start by ly:DOBBY: started the run's first pass
 - 12-16 20:23 board-write by ly:orch: changed T4 entry-type-rule-set: released, status draft → none
 - 12-16 20:23 board-write by ly:orch: renamed triage-motif-only-new-design to entry-type-rule-set
 
