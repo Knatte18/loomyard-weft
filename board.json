@@ -302,7 +302,7 @@
       "isolated": false,
       "brief": "",
       "body": "After `lym beam stop --all` and `lym beam start` on a tenting hub, the run the stop cut (daily-greet) stood without a driver for over five minutes while the orch was down. The dobby did not take it up again.\n\nIdea: the dobby resumes a cut run at start without the orch, and a test pins it.\n\nFound in the lyt trial, docs/research/area-trial-lyt-steps-4-7.md.",
-      "status": "running · Drift-Await",
+      "status": "running · Drift-Expect",
       "created": "2026-12-16T11:59:24Z",
       "revised": "2026-12-16T12:52:51Z",
       "released": "2026-12-16T12:52:54Z",
