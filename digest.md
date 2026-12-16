@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T11:32:39Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T11:32:58Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T6 review-branch-ow-followup-9b92b1
+
+- 12-16 11:32 board-write by ly:triage: changed T6 review-branch-ow-followup-9b92b1: handle E2 → T6, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: note E2 review-branch-ow-followup-9b92b1 is alone in its group (dobby, fabric), so it becomes one draft darn task, profile light. It builds on review code from review-branch-own-session (T2), still running and not on origin/main.
+- 12-16 11:29 board-write by operator: created E2 review-branch-ow-followup-9b92b1 (note)
 
 ## review-branch-own-session
 
@@ -16,10 +21,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 09:18 board-write by ly:orch: changed T2 review-branch-own-session: handle F1 → T2, kind note → task, status none → draft
 - 12-16 09:18 board-write by ly:orch: changed F1 review-branch-own-session: body, brief, title
 - 12-15 16:46 board-write by ly:orch: created F1 review-branch-own-session (note)
-
-## E2 review-branch-ow-followup-9b92b1
-
-- 12-16 11:29 board-write by operator: created E2 review-branch-ow-followup-9b92b1 (note)
 
 ## T8 peer-ssh-entry-link
 
@@ -495,10 +496,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 11:33 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-15 11:33 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-15 11:33 settle by ly:AUTONOMY: started an answerer for question #8322 from ly:prreview-fixture-own-branch:darn, because the answerer-start row gives lym the start at the run's level
-
-## arras-drop-parent-align
-
-- 12-15 11:32 landing by ly:DOBBY: arras-drop-parent-align: landed as 4b49c98d3805
 
 ## Events with no entry
 
