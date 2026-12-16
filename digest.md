@@ -3,19 +3,9 @@
 The important events of the 24 hours up to 2026-12-16T09:33:16Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## review-branch-own-session
-
-- 12-16 09:23 settle by ly:orch: decision add: The verb is lym review, and lym pr goes, because Operator, 2026-12-16: a verb named pr misnames a review of a branch with no pull request.
-- 12-16 09:21 settle by ly:orch: decision add: The review task replaces lym pr review's pair, because Operator, 2026-12-16: the new task is general enough to replace lym pr review.
-- 12-16 09:18 run-start by ly:DOBBY: started the run's first pass
-- 12-16 09:18 board-write by ly:orch: changed T2 review-branch-own-session: released, status draft → none
-- 12-16 09:18 board-write by ly:orch: changed T2 review-branch-own-session: profile none → solid, recipe none → darn
-- 12-16 09:18 board-write by ly:orch: changed T2 review-branch-own-session: handle F1 → T2, kind note → task, status none → draft
-- 12-16 09:18 board-write by ly:orch: changed F1 review-branch-own-session: body, brief, title
-- 12-15 16:46 board-write by ly:orch: created F1 review-branch-own-session (note)
-
 ## tent-gate-refused-account-grant
 
+- 12-16 09:33 landing by ly:DOBBY: tent-gate-refused-account-grant: landed as ec61c79ff40f
 - 12-16 08:57 settle by ly:AUTONOMY: batched the held-turn notice #8536 of ly:tent-gate-refused-account-grant:darn, because its last question was answered at 2026-12-16T08:51:28Z and it has posted nothing since
 - 12-16 08:53 settle by ly:AUTONOMY: batched the held-turn notice #8533 of ly:tent-gate-refused-account-grant:darn, because its last question was answered at 2026-12-16T08:51:28Z and it has posted nothing since
 - 12-16 08:51 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8520 to ly:tent-gate-refused-account-grant:darn, because the orch answered the forward of the question
@@ -31,6 +21,17 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 17:28 board-write by ly:orch: changed T3 tent-gate-refused-account-grant: depends_on
 - 12-15 17:27 board-write by ly:triage: changed T3 tent-gate-refused-account-grant: body, handle B2 → T3, kind note → task, profile none → solid, recipe none → darn, status none → draft, title; merged B1 tent-rm-guard-bad-interpreter into tent-gate-refused-account-grant, because Triage bundle of B2 and B1: both tent-policy failures in a tented agent session, same package group (bundle rule).
 - 12-15 17:23 board-write by ly:orch: created B2 tent-gate-refused-account-grant (note)
+
+## review-branch-own-session
+
+- 12-16 09:23 settle by ly:orch: decision add: The verb is lym review, and lym pr goes, because Operator, 2026-12-16: a verb named pr misnames a review of a branch with no pull request.
+- 12-16 09:21 settle by ly:orch: decision add: The review task replaces lym pr review's pair, because Operator, 2026-12-16: the new task is general enough to replace lym pr review.
+- 12-16 09:18 run-start by ly:DOBBY: started the run's first pass
+- 12-16 09:18 board-write by ly:orch: changed T2 review-branch-own-session: released, status draft → none
+- 12-16 09:18 board-write by ly:orch: changed T2 review-branch-own-session: profile none → solid, recipe none → darn
+- 12-16 09:18 board-write by ly:orch: changed T2 review-branch-own-session: handle F1 → T2, kind note → task, status none → draft
+- 12-16 09:18 board-write by ly:orch: changed F1 review-branch-own-session: body, brief, title
+- 12-15 16:46 board-write by ly:orch: created F1 review-branch-own-session (note)
 
 ## B1 tent-account-dir-shared
 
