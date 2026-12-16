@@ -1,7 +1,18 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T07:57:34Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T07:58:02Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## creel-inject-external-no-stamp
+
+- 12-16 07:58 landing by ly:DOBBY: creel-inject-external-no-stamp: landed as cef0d227abca
+- 12-16 07:50 settle by lym: driver landing-rerun at blocked of Finalize: a landing halt of a transient kind, the first of its row's visit, that the settlement table gives lym: re-run the landing once
+- 12-16 07:50 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-16 07:11 run-start by ly:DOBBY: started the run's first pass
+- 12-16 07:11 board-write by ly:orch: changed T2 creel-inject-external-no-stamp: depends_on
+- 12-15 14:48 board-write by ly:orch: changed T2 creel-inject-external-no-stamp: released, status draft → none
+- 12-15 14:48 board-write by ly:orch: changed T2 creel-inject-external-no-stamp: depends_on
+- 12-15 14:47 board-write by ly:triage: changed T2 creel-inject-external-no-stamp: handle B1 → T2, kind note → task, profile none → light, recipe none → darn, status none → draft, because B1 alone in its group (creel); group-of-one rule makes it a draft darn task.
 
 ## darn-live-session-read-dead
 
@@ -11,16 +22,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 14:48 board-write by ly:orch: changed T5 darn-live-session-read-dead: released, status draft → none
 - 12-15 14:48 board-write by ly:orch: changed T5 darn-live-session-read-dead: depends_on
 - 12-15 14:47 board-write by ly:triage: changed T5 darn-live-session-read-dead: handle B2 → T5, kind note → task, profile none → light, recipe none → darn, status none → draft, because B2 alone in its group (tender liveness read); group-of-one rule makes it a draft darn task.
-
-## creel-inject-external-no-stamp
-
-- 12-16 07:50 settle by lym: driver landing-rerun at blocked of Finalize: a landing halt of a transient kind, the first of its row's visit, that the settlement table gives lym: re-run the landing once
-- 12-16 07:50 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-16 07:11 run-start by ly:DOBBY: started the run's first pass
-- 12-16 07:11 board-write by ly:orch: changed T2 creel-inject-external-no-stamp: depends_on
-- 12-15 14:48 board-write by ly:orch: changed T2 creel-inject-external-no-stamp: released, status draft → none
-- 12-15 14:48 board-write by ly:orch: changed T2 creel-inject-external-no-stamp: depends_on
-- 12-15 14:47 board-write by ly:triage: changed T2 creel-inject-external-no-stamp: handle B1 → T2, kind note → task, profile none → light, recipe none → darn, status none → draft, because B1 alone in its group (creel); group-of-one rule makes it a draft darn task.
 
 ## R2 peer-machines-live-trial
 
