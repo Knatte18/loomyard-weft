@@ -1,0 +1,16 @@
+{
+  "slug": "creel-inject-external-no-stamp",
+  "handle": "T2",
+  "title": "An EXTERNAL creel inject reaches an orch with no sender stamp and reads as the operator's typing",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "cef0d227abca6092e22d64d1cdb561664e41def0",
+  "landing_time": "2026-12-16T07:56:47Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
