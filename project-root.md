@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-16 20:22 UTC; every age below is as of then.
+Rendered 2026-12-16 20:23 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -10,11 +10,10 @@ Autonomy **full** · Triage cadence **immediate** · Triage types **bug,enhancem
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
 
-## Running (3)
+## Running (2)
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **Triage makes a motif task only for new design, never from a bug or enhancement note** | [`triage-motif-only-new-design`](design-triage-motif-only-new-design.md) | darn · light | Darn-Write | neve |  | 0m<br>0m | dobby, orch, stencil |
 | T12 | **Make full autonomy a module that works through lym verbs**<br>• Run machinery becomes core at every level; full becomes one module that does board work through lym verbs and mails the orch | [`autonomy-full-module`](design-autonomy-full-module.md) | motif | Discussion-Burler-Fix | neve | `B [2]` | 1h<br>1h | dobby, orch, arbiter, shed |
 | T13 | **Stall watch: chase batten halts by their verb, chase lym-set pauses, tell a standing stall again**<br>• Fix causes 2, 3 and 4 of the stall watch study in internal/dobbyengine | [`stall-watch-fixes`](design-stall-watch-fixes.md) | darn · solid | landing · Finalize | neve | `B [2]` | 1h<br>54m | dobby |
 
@@ -23,7 +22,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T2 | **Tenter start check outlasts drift's 30s capture start window on a git store with many loose objects** | [`tenter-check-slow-loose-objects`](design-tenter-check-slow-loose-objects.md) | darn · light | T3 |  |  | 1h<br>1h | drift, shuttle |
-| T18 | **A run waiting on a step only the operator can take shows nowhere the operator looks** | [`operator-step-wait-unseen`](design-operator-step-wait-unseen.md) | darn · light | T12 |  |  | 10m<br>6m | dobby, orch |
+| T18 | **A run waiting on a step only the operator can take shows nowhere the operator looks** | [`operator-step-wait-unseen`](design-operator-step-wait-unseen.md) | darn · light | T12 |  |  | 10m<br>7m | dobby, orch |
 
 ## Layer B (1)
 
@@ -36,6 +35,12 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T6 | **Step loops of separate runs terminated by SIGTERM at the same instant, sender unrecorded** | [`step-loops-sigterm-unrecorded`](design-step-loops-sigterm-unrecorded.md) | darn · light | T5 |  |  | 1h<br>1h | shed |
+
+## Draft (1)
+
+| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T4 | `draft` **Triage makes a motif task only for new design, never from a bug or enhancement note** | [`triage-motif-only-new-design`](design-triage-motif-only-new-design.md) | darn · light |  |  |  | 1m<br>1m | dobby, orch, stencil |
 
 ## Enhancements (1)
 
