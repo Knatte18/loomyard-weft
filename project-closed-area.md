@@ -70,7 +70,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | B2 |  | **Take up a run the hub restart cut** | [`restart-cut-run-not-resumed`](design-restart-cut-run-not-resumed.md) |  | 1m<br>1m | dobby, batten |
 | B3 |  | **Judge a creel sender tented by its process, not its hub** | [`creel-sender-tented-by-process`](design-creel-sender-tented-by-process.md) |  | 1m<br>1m | creel |
 | B5 |  | **A tented gate call on a tier subdir ran no test** | [`tented-gate-subdir-no-test`](design-tented-gate-subdir-no-test.md) |  | 1m<br>1m | gate |
-| B6 |  | **Stop the bashrc warning in a tent** | [`tent-bashrc-denied`](design-tent-bashrc-denied.md) |  | 0m<br>0m | shuttle |
+| B6 |  | **Stop the bashrc warning in a tent** | [`tent-bashrc-denied`](design-tent-bashrc-denied.md) |  | 1m<br>1m | shuttle |
 
 ## Enhancements (1)
 
