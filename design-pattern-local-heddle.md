@@ -1,6 +1,6 @@
 # PATTERN.local.md rendered by heddle beside PATTERN.md
 
-`pattern-local-heddle` · Task · feature, pattern, heddle · running · Drift-Verify
+`pattern-local-heddle` · Task · feature, pattern, heddle · running · Code-Bouncer
 
 ## Idea
 
