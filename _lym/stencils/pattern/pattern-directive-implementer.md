@@ -1,13 +1,13 @@
 <!-- This is the RoleImplementer directive: the variant internal/pattern.Directive renders for any
-     agent that edits code. internal/loomengine/plan.go and internal/websterengine/render.go are its
-     consuming call sites, each passing pattern.RoleImplementer.
-     internal/pattern.Directive reads this file through stencilstore.Read, strips this banner with
-     stencil.StripLeadingComment and fills the file's required pattern_overview marker with
-     the content of PATTERN.md at the repository's worktree root, and its optional pattern_changes marker with the task's declared PATTERN changes.
-     The result is injected as a producer template's optional pattern_directive marker value, so it
-     is never itself passed through stencil.Fill again.
+     agent that edits code.
+     internal/pattern.Directive reads this file through stencilstore.Read and strips this banner with stencil.StripLeadingComment.
+     It fills the required pattern_overview marker with the content of PATTERN.md at the worktree's anchor,
+     or at its root when the anchor holds none.
+     It fills the optional pattern_changes marker with the task's declared PATTERN changes.
+     The rendered text is injected as a producer template's optional pattern_directive marker value,
+     so it is never itself passed through stencil.Fill again.
      This file declares two markers, the required pattern_overview and the optional pattern_changes, and no other.
-lym-stencil: sha256=fa70bb725e1aa7d7dcf99f475689c9ca3804a4fd8b1dc4d77a01af7316fca23a build=ef912d4155479098331ad98253e9a38250450e09 time=2026-10-27T07:47:27Z -->
+lym-stencil: sha256=c5a0a5aaf5f2722b8aa9eb2dcdcb37ef1f5ffc8622a957a97075ab97fdd792d1 build=f64ffd1a7c9620137a4176eafbc0b5c7cb7d38f9 time=2026-12-16T16:07:07Z -->
 
 ## Constraints — do this before you write any code
 
@@ -16,6 +16,6 @@ lym-stencil: sha256=fa70bb725e1aa7d7dcf99f475689c9ca3804a4fd8b1dc4d77a01af7316fc
 {{.pattern_overview}}
 {{.pattern_changes}}
 
-- Read every background file under pattern/ that the entries above link to and that touches what you are about to change.
+- Read every background file under pattern/ that the entries above link to and that touches what you are about to change. pattern/ lies beside `PATTERN.md`: in your working directory, or at the repository's root when your working directory holds no `PATTERN.md`.
 - These constraints are BINDING: a change that violates one is wrong even if the verify command passes.
 - If a constraint conflicts with anything else in this prompt, the constraint wins — state the conflict and the entry where your output records its reasons instead of silently picking one: a `Pattern-Departure:` trailer for a commit you make (see `loom-plan-spec.md`'s `## Pattern-Departure trailer`) and `## Shared Decisions` for a plan.

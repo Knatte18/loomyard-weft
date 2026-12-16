@@ -7,11 +7,11 @@
      The rendered text is injected as a producer template's optional pattern_directive marker value,
      so it is never itself passed through stencil.Fill again.
      This file declares one marker, the optional pattern_changes, and no other.
-lym-stencil: sha256=82eee3191b64a20081b5e4744a0d7f90e8fe940dfd60167cf660b2fcd2881646 build=7606aaea27eab677c68026086de24dc7512ad543 time=2026-12-10T07:49:16Z -->
+lym-stencil: sha256=99c04c26c690faf4a091f9dc5231000298efbe0ce452dcd6d16f51d1777f1602 build=f64ffd1a7c9620137a4176eafbc0b5c7cb7d38f9 time=2026-12-16T16:07:07Z -->
 
 ## Constraints — weigh every finding against these
 
-- The repository's rules are the entries of `PATTERN.md` at its root, each with a background file under pattern/.
+- The repository's rules are the entries of `PATTERN.md` in your working directory, or at the repository's root when your working directory holds none, each with a background file under pattern/ beside it.
 {{.pattern_changes}}
 
 - A finding that cites a violation of one of these entries, an entry the declared changes list judged by its declared text, is gating: you never downgrade it below BLOCKING on your own say-so, and you never relabel its class to a non-gating one.
