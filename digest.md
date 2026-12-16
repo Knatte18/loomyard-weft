@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T18:31:00Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T18:31:01Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E5 peer-watch-relea-followup-e1f1b8
+
+- 12-16 18:31 board-write by operator: created E5 peer-watch-relea-followup-e1f1b8 (note)
 
 ## peer-watch-release-docs
 
