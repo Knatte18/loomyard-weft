@@ -28,10 +28,8 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- | --- |
 | E1 | L | `parked` **Run any seat on Codex in place of Claude**<br>• **Parked**: Codex is disabled; not now (operator, 2026-12-11)<br>• general Codex support: close or record each gap where a seat refuses or falls short on Codex | [`codex-engine-parity`](design-codex-engine-parity.md) |  | 10d<br>1d | codex, shuttle |
 
-## Features (3)
+## Features (1)
 
-| # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| F1 |  | **Join a farm peer by starting it, like a torrent client**<br>• Replace the many hand steps of setting up a farm peer with one start that joins and stays joined | [`farm-peer-start-and-go`](design-farm-peer-start-and-go.md) | F3 |  | 55m<br>7m | farm |
-| F2 |  | **PATTERN.local.md rendered by heddle beside PATTERN.md**<br>• Read PATTERN.md and a heddle-rendered, git-excluded PATTERN.local.md at the anchor, so a repository chooses committed or local rules | [`pattern-local-heddle`](design-pattern-local-heddle.md) |  |  | 3h<br>57m | pattern, heddle |
-| F3 |  | **Give the farm code its own boundary and test suite**<br>• Gather farm, peer and transport code behind a narrow job interface, testable without the rest of lym | [`farm-own-boundary`](design-farm-own-boundary.md) |  |  | 51m<br>1m | farm |
+| # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- |
+| F2 |  | **PATTERN.local.md rendered by heddle beside PATTERN.md**<br>• Read PATTERN.md and a heddle-rendered, git-excluded PATTERN.local.md at the anchor, so a repository chooses committed or local rules | [`pattern-local-heddle`](design-pattern-local-heddle.md) |  | 3h<br>57m | pattern, heddle |
