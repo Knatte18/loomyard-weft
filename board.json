@@ -232,7 +232,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\nThe lyt sandbox trial `area-trial-lyt` stopped at its red step 3, by its plan's stop rule.\nIts steps 4 to 7 are recorded as not run in `docs/research/area-trial-lyt.md`.\n\n## Idea\n\nOnce a tented agent's local gate tier runs, run steps 4 to 7 of that trial's plan as a second trial on the lyt sandbox hub,\nunder the same caps and rules as the first, and record each step's result in a report of its own.\n",
-      "status": "running · Drift-Recheck",
+      "status": "running · Describe",
       "created": "2026-12-15T17:23:26Z",
       "revised": "2026-12-16T09:34:14Z",
       "released": "2026-12-15T15:35:59Z",
