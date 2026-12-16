@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T08:57:21Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T08:59:50Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## tent-gate-refused-account-grant
@@ -579,12 +579,9 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-15 09:10 landing by ly:DOBBY: hub-view-board-cost: landed as fe5b84287770
 
-## arras-second-plan-review-worth
-
-- 12-15 08:59 landing by ly:DOBBY: arras-second-plan-review-worth: landed as e8d1866eb581
-
 ## Events with no entry
 
+- 12-16 08:59 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-16 08:52 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 - 12-16 08:50 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-16 08:48 board-write by operator: removed T4 reed-attach-help-boots; removed T2 tented-session-holder-unseen
@@ -664,5 +661,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 09:19 board-write by operator: changed F1 parent-align-worth-decisions: depends_on; removed T2 parent-align-worth
 - 12-15 09:11 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-15 09:10 board-write by operator: changed T6 viewcli-halt-seed-config-set: depends_on; changed T4 raddle-arras-only-when-needed: depends_on; changed T7 board-render-commits-at-write: depends_on; changed T9 hub-view-panel-fixes: depends_on; removed T18 hub-view-board-cost
-- 12-15 08:59 board-write by operator: changed F1 arras-second-pl-cae873-decisions: depends_on; removed T2 arras-second-plan-review-worth
 
