@@ -2,8 +2,6 @@
 
 `piecer-hold-always-refused` · Note · bug, dobby, tender
 
-Depends on: [`stall-watch-holes`](design-stall-watch-holes.md)
-
 ## Seen
 
 Three piecers tried to hold a stalled run and were refused:
