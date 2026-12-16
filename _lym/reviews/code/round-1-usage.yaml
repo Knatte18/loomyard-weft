@@ -1,58 +1,13 @@
 round: 1
-fan: review-code
-fix_fan: fix-code
-fans_recorded: true
-lenses:
-    - code-correctness
-    - code-affected-set
-    - code-scope
-fix_lenses:
-    - fix-code-correctness
-    - fix-code-consistency
-    - fix-proposal
-fix_forks: 3
-review:
-    engine: claude
-    model: opus
-    effort: medium
-    start: 2026-12-16T14:05:33Z
-    end: 2026-12-16T15:10:59.632036761+01:00
-    wall_seconds: 326.632036761
-    tokens_known: true
-    fresh_tokens: 208626
-    cache_read_tokens: 4112225
-    forks: 3
-    fork_fresh_tokens: 26222
-    fork_cache_read_tokens: 948113
-    fork_fresh_share: 0.1256890320477793
-fix:
-    engine: claude
-    model: sonnet
-    effort: medium
-    start: 2026-12-16T14:11:05Z
-    end: 2026-12-16T15:16:58.600755448+01:00
-    wall_seconds: 353.600755448
-    tokens_known: true
-    fresh_tokens: 89255
-    cache_read_tokens: 1512604
+fan: ""
+fix_fan: ""
 seed:
     - engine: claude
       model: sonnet
       effort: medium
-      start: 2026-12-16T14:05:12Z
-      end: 2026-12-16T15:05:26.534566224+01:00
-      wall_seconds: 14.534566224
+      start: 2026-12-16T15:32:45Z
+      end: 2026-12-16T16:33:03.124490207+01:00
+      wall_seconds: 18.124490207
       tokens_known: true
-      fresh_tokens: 13501
-      cache_read_tokens: 54842
-judge:
-    - engine: claude
-      model: sonnet
-      effort: medium
-      start: 2026-12-16T14:17:02Z
-      end: 2026-12-16T15:17:18.557220707+01:00
-      wall_seconds: 16.557220707
-      tokens_known: true
-      fresh_tokens: 16564
-      cache_read_tokens: 65837
-attempt: "1"
+      fresh_tokens: 11614
+      cache_read_tokens: 59054

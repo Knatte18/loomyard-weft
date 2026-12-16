@@ -1,12 +1,11 @@
 ---
 round: 1
 focus:
-  - "internal/creelcli/smoke_broker_gitshim_test.go (115 lines changed, mostly deleted) and smoke_broker_test.go, smoke_broker_hostruns_test.go: the goal asks for one broad flow over one hub, one tenter approval and one daemon. Settle whether the tented-caller-through-broker, tented merge steps on the host, and tented git through the shim are all still exercised as steps of a shared flow, or whether any path the old rigs reached lost its assertions."
-  - "Tests still check what they say: in the folded tests (goclient_test.go, hookread_test.go, slackbridge_test.go, tenting_test.go), settle whether each merged test keeps every assertion of the narrow tests it replaced, and whether test names and comments still describe what is checked."
-  - "Fixed waits and keep-warm cap waits: settle whether the diff replaced them with an existing or new test seam, or only shortened them, and whether any replacement can make a test pass without the waited-for behaviour happening."
-  - "Dropped logged measurements: settle whether only log lines that assert nothing were removed, and whether any removed line carried a real check."
-  - "pattern/PATTERN-strand-broker.md and pattern/PATTERN-tent-git-writes.md: settle whether the edits match the test restructuring, and whether they declare a change the code did not land or leave a stale reference to a removed test or rig name."
-  - "Acceptance: settle whether the diff leaves any package_budget_exempt entry for internal/creelcli, and whether the shared hub and daemon setup is held to one place (smoke_helpers_test.go) without leaking state between steps."
+  - "internal/creelcli/smoke_broker_test.go, smoke_broker_hostruns_test.go, smoke_broker_gitshim_test.go, smoke_helpers_test.go: since the settled patch, do the three tented flows (caller reaches reed only through the broker, merge steps on the host, git through the shim) still each run and assert their path, now as steps of one flow over one hub, one tenter approval and one daemon?"
+  - "internal/creelcli keep-warm cap handling (open carry-over short-keepwarm-cap-unmeasured-margin): is the shortened cap or test seam still backed by a measured margin, and does any fixed wait remain in the changed tests?"
+  - "internal/creelcli/goclient_test.go, hookread_test.go, slackbridge_test.go, tenting_test.go: after folding narrow tests into broad ones, does each folded test still check what its name says, with no assertion dropped or loosened?"
+  - "Changes outside internal/creelcli in the amendment diff (beamcli, dobbyengine, pairteardown, battencli, pattern/*.md, cmd/lym/filelength_test.go): are they this task's own work or parent changes brought by a merge, and if they are the task's own, do they fit the decision record's scope?"
+  - "Commit messages and any departures from the decision record's Change and Acceptance sections, including that no package_budget_exempt entry exists for internal/creelcli."
 ---
 
-Seed focus for round 1, drawn from the diff stat and the Goal section of the decision record. The record has no Rulings section.
+Seed focus for an amendment round: review only what changed since the settle record, with the creelcli smoke restructure as the core and the open carry-over finding as a named check.

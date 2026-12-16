@@ -1,0 +1,578 @@
+diff --git a/internal/creelcli/goclient_test.go b/internal/creelcli/goclient_test.go
+index 5fd902d64..0abd120a0 100644
+--- a/internal/creelcli/goclient_test.go
++++ b/internal/creelcli/goclient_test.go
+@@ -1,4 +1,4 @@
+-// goclient_test.go pins the program claim a Go creel client signs with.
++// goclient_test.go pins the claims a Go creel client signs with and its run drop on a hub with no journal.
+ 
+ package creelcli
+ 
+@@ -10,23 +10,21 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+-func TestGoClient_DropRunOnAHubWithNoJournalAnswersNothingAndConnectsToNoDaemon(t *testing.T) {
++func TestGoClient(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+ 
+-	// The client has no connection behind it, so any call it made would panic.
+-	client := &GoClient{journalDir: filepath.Join(t.TempDir(), "journal")}
+-	dropped, err := client.DropRun("pay")
+-	if dropped != nil || err != nil {
+-		t.Errorf("DropRun on a hub with no journal directory = %v, %v; want no messages and no error", dropped, err)
+-	}
+-}
+-
+-func TestClaimsNonOrchStrand(t *testing.T) {
+-	tiergate.Require(t, 0)
+-	t.Parallel()
++	t.Run("DropRunOnAHubWithNoJournalAnswersNothingAndConnectsToNoDaemon", func(t *testing.T) {
++		t.Parallel()
++		// The client has no connection behind it, so any call it made would panic.
++		client := &GoClient{journalDir: filepath.Join(t.TempDir(), "journal")}
++		dropped, err := client.DropRun("pay")
++		if dropped != nil || err != nil {
++			t.Errorf("DropRun on a hub with no journal directory = %v, %v; want no messages and no error", dropped, err)
++		}
++	})
+ 
+-	tests := []struct {
++	nonOrchTests := []struct {
+ 		name string
+ 		in   string
+ 		want bool
+@@ -37,21 +35,16 @@ func TestClaimsNonOrchStrand(t *testing.T) {
+ 		{"ProgramNameIsNoStrand", "ly:BATTEN", false},
+ 		{"EmptyNameIsNoStrand", "", false},
+ 	}
+-	for _, tt := range tests {
+-		t.Run(tt.name, func(t *testing.T) {
++	for _, tt := range nonOrchTests {
++		t.Run("ClaimsNonOrchStrand_"+tt.name, func(t *testing.T) {
+ 			t.Parallel()
+ 			if got := claimsNonOrchStrand(tt.in); got != tt.want {
+ 				t.Errorf("claimsNonOrchStrand(%q) = %v; want %v", tt.in, got, tt.want)
+ 			}
+ 		})
+ 	}
+-}
+-
+-func TestProgramClaim(t *testing.T) {
+-	tiergate.Require(t, 0)
+-	t.Parallel()
+ 
+-	tests := []struct {
++	programTests := []struct {
+ 		name          string
+ 		slug, program string
+ 		want          string
+@@ -61,8 +54,8 @@ func TestProgramClaim(t *testing.T) {
+ 		{"SlugClaimsTheScopedProgram", "pay", "DOBBY", "ly:pay:DOBBY", ""},
+ 		{"BadProgramNameIsWrapped", "", "batten", "", `the program name "batten" is not usable`},
+ 	}
+-	for _, tt := range tests {
+-		t.Run(tt.name, func(t *testing.T) {
++	for _, tt := range programTests {
++		t.Run("ProgramClaim_"+tt.name, func(t *testing.T) {
+ 			t.Parallel()
+ 			claim, err := programClaim(tt.slug, tt.program)("ly")
+ 			if tt.wantErr != "" {
+diff --git a/internal/creelcli/hookread_test.go b/internal/creelcli/hookread_test.go
+index 7463d103d..a259ca96b 100644
+--- a/internal/creelcli/hookread_test.go
++++ b/internal/creelcli/hookread_test.go
+@@ -13,11 +13,20 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+-// TestHookWaitExit pins the exit code of hook-wait for the decisions the CLI rows reach only in part:
++// TestHookVerbDecisions pins the exit decisions of hook-wait and hook-read and hook-wait's wake.
++// They are the decisions the CLI rows reach only in part.
++func TestHookVerbDecisions(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	t.Run("HookWaitExit", testHookWaitExit)
++	t.Run("WakeSession", testWakeSession)
++	t.Run("HookReadExit", testHookReadExit)
++}
++
++// testHookWaitExit pins the exit code of hook-wait:
+ // a refused or lost confirmation after the lines were written still wakes the session,
+ // and an acknowledgement that was never sent does not.
+-func TestHookWaitExit(t *testing.T) {
+-	tiergate.Require(t, 0)
++func testHookWaitExit(t *testing.T) {
+ 	t.Parallel()
+ 	failure := errors.New("creel: the daemon refused the confirmation")
+ 	unsent := &sendError{creelengine.ErrAckUnsent}
+@@ -71,12 +80,11 @@ func (r *queueingRenderer) WakeIdle(payload []byte, text string) error {
+ 	return r.err
+ }
+ 
+-// TestWakeSession pins hook-wait's wake of a rung session.
++// testWakeSession pins hook-wait's wake of a rung session.
+ // An engine woken by a hook's exit gets its wake text on stderr and its wake code.
+ // An engine that wakes the session itself is handed the hook payload and the mail and ends the hook with 0.
+ // Its failure is returned so the mail stays unread.
+-func TestWakeSession(t *testing.T) {
+-	tiergate.Require(t, 0)
++func testWakeSession(t *testing.T) {
+ 	t.Parallel()
+ 	payload, mail := []byte(`{"session_id":"thread-1"}`), "[creel] #1\n[creel] #2"
+ 	failure := errors.New("codex queue failed")
+@@ -115,11 +123,10 @@ func (e *sendError) Error() string { return "write failed: " + e.err.Error() }
+ 
+ func (e *sendError) Unwrap() error { return e.err }
+ 
+-// TestHookReadExit pins the exit code and whether the error is printed for the decisions no CLI row reaches:
++// testHookReadExit pins the exit code and whether the error is printed for the decisions no CLI row reaches:
+ // an acknowledgement failing after the block was written, a daemon failure before the write;
+ // and a failed tool-boundary claim.
+-func TestHookReadExit(t *testing.T) {
+-	tiergate.Require(t, 0)
++func testHookReadExit(t *testing.T) {
+ 	t.Parallel()
+ 	failure := errors.New("creel: the daemon failed")
+ 	tests := []struct {
+diff --git a/internal/creelcli/slackbridge_test.go b/internal/creelcli/slackbridge_test.go
+index ddbbb0aac..aa1a9cc4d 100644
+--- a/internal/creelcli/slackbridge_test.go
++++ b/internal/creelcli/slackbridge_test.go
+@@ -75,20 +75,18 @@ func TestSlackBridge_RelayPostReady(t *testing.T) {
+ 			}
+ 		})
+ 	}
+-}
+ 
+-func TestSlackBridge_RelayPostReadyRefusesWithAWayForwardWhenAReadFails(t *testing.T) {
+-	tiergate.Require(t, 0)
+-	t.Parallel()
+-
+-	failure := errors.New("no geometry")
+-	bridge := &slackBridge{geometry: func() (slackengine.Geometry, error) { return slackengine.Geometry{}, failure }}
++	t.Run("AFailedReadIsRefusedWithAWayForward", func(t *testing.T) {
++		t.Parallel()
++		failure := errors.New("no geometry")
++		bridge := &slackBridge{geometry: func() (slackengine.Geometry, error) { return slackengine.Geometry{}, failure }}
+ 
+-	live, err := bridge.RelayPostReady("ly:orch")
++		live, err := bridge.RelayPostReady("ly:orch")
+ 
+-	if live || !errors.Is(err, failure) || !strings.Contains(err.Error(), "way forward: run lym slack status") {
+-		t.Errorf("RelayPostReady() = %v, %v; want not live and an error wrapping the geometry's with a way forward", live, err)
+-	}
++		if live || !errors.Is(err, failure) || !strings.Contains(err.Error(), "way forward: run lym slack status") {
++			t.Errorf("RelayPostReady() = %v, %v; want not live and an error wrapping the geometry's with a way forward", live, err)
++		}
++	})
+ }
+ 
+ func TestSlackBridge(t *testing.T) {
+diff --git a/internal/creelcli/smoke_broker_gitshim_test.go b/internal/creelcli/smoke_broker_gitshim_test.go
+index de7d29bb4..0fadad020 100644
+--- a/internal/creelcli/smoke_broker_gitshim_test.go
++++ b/internal/creelcli/smoke_broker_gitshim_test.go
+@@ -1,46 +1,27 @@
+-// smoke_broker_gitshim_test.go proves that a tented session's git reaches the host through the shim and the broker.
+-// It runs on the built binary, creel's daemon and a real tenter.
+-// It also measures what the shim costs a passed call and a brokered commit.
++// smoke_broker_gitshim_test.go holds the tented flow's steps of a session's git.
++// That git reaches the host through the shim and the broker, on the built binary, creel's daemon and a real tenter.
+ 
+ package creelcli
+ 
+ import (
+ 	"os"
+-	"os/exec"
+ 	"path/filepath"
+-	"slices"
+-	"strconv"
+ 	"strings"
+ 	"testing"
+-	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/agentname"
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
+-	"github.com/Knatte18/loomyard/internal/gitexec"
+ 	"github.com/Knatte18/loomyard/internal/gitkit"
+ 	"github.com/Knatte18/loomyard/internal/tenting"
+-	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+-// shimFigureRuns is the number of runs each latency median is taken over.
+-const shimFigureRuns = 20
+-
+-// timedCommitScript commits one more line of a file in the repository at $1.
+-// It prints the nanoseconds the commit alone took.
+-const timedCommitScript = `echo line >> "$1/figure.txt" && git -C "$1" add figure.txt &&
+-start=$(date +%s%N) && git -C "$1" commit -q -m figure && end=$(date +%s%N) && echo $((end - start))`
+-
+-// TestSmokeTentedGitReachesTheHostThroughTheShim holds a tented session's git end to end.
++// checkGitReachesTheHostThroughTheShim holds a tented session's git end to end on a broker hub.
++// The hub's daemon runs, its host git policy is approved, and its writer and driver roles have the loaded keep-warm cap.
+ // Each tented call runs with the shim directory first on PATH, and refs are read on the host after it.
+-// It sets HOME and XDG_STATE_HOME, so neither it nor its subtests run in parallel.
+-// The subtests run in order on one hub, each from the branch the one before left.
+-func TestSmokeTentedGitReachesTheHostThroughTheShim(t *testing.T) {
+-	tiergate.Require(t, 2)
+-	hub := newBrokerHub(t)
+-	hub.approveHostGitPolicy(t)
+-	hub.loadedCapFor(t, brokerWriterRole, agentname.RoleDriver)
+-	hub.startBuiltDaemon(t)
++// The daemon's log may hold operations of earlier steps, so each count of served operations is a difference.
++// The subtests run in order, each from the branch the one before left.
++func checkGitReachesTheHostThroughTheShim(t *testing.T, hub *brokerHub) {
+ 	shimDir, err := tenting.EnsureGitShimDir(hub.lym)
+ 	if err != nil {
+ 		t.Fatalf("EnsureGitShimDir() = %v", err)
+@@ -94,14 +75,14 @@ func TestSmokeTentedGitReachesTheHostThroughTheShim(t *testing.T) {
+ 	}
+ 
+ 	t.Run("AStageAndACommitLandOnTheOwnBranch", func(t *testing.T) {
+-		before := tip(t)
++		before, stagesBefore, commitsBefore := tip(t), served("stage"), served("commit")
+ 		writeTestFile(t, filepath.Join(worktree, "new.txt"), "new\n")
+ 		requireGit(t, worktree, "add", "new.txt")
+ 		requireGit(t, worktree, "commit", "-m", "add the new file")
+ 		if parent := gitkit.RevParse(t, worktree, tip(t)+"^"); parent != before || subject(t, worktree) != "add the new file" {
+ 			t.Errorf("the branch tip has parent %s and subject %q; want %s and %q", parent, subject(t, worktree), before, "add the new file")
+ 		}
+-		if served("stage") != 1 || served("commit") != 1 {
++		if served("stage")-stagesBefore != 1 || served("commit")-commitsBefore != 1 {
+ 			t.Errorf("the daemon's log = %s; want one served stage and one served commit", readOrNote(hub.geometry.DaemonLogPath))
+ 		}
+ 	})
+@@ -202,82 +183,4 @@ func TestSmokeTentedGitReachesTheHostThroughTheShim(t *testing.T) {
+ 			t.Errorf("the daemon served %d records commits; want 1\ndaemon log:\n%s", got, readOrNote(hub.geometry.DaemonLogPath))
+ 		}
+ 	})
+-
+-	t.Run("TheShimsFigures", func(t *testing.T) {
+-		realGit, err := gitexec.RealGit()
+-		if err != nil {
+-			t.Fatalf("RealGit() = %v", err)
+-		}
+-		untented := append(os.Environ(), shimPath, tenting.InsideEnv+"=",
+-			tenting.CodeStoreEnv+"="+commonDir, tenting.WorktreeEnv+"="+worktree)
+-		find := exec.Command("sh", "-c", "command -v git")
+-		find.Env = untented
+-		found, err := find.Output()
+-		shim := filepath.Join(shimDir, "git")
+-		if err != nil || strings.TrimSpace(string(found)) != shim {
+-			t.Fatalf("command -v git = %q, %v; want %q", found, err, shim)
+-		}
+-		revParse := func(program string) time.Duration {
+-			return medianOfRuns(t, func() time.Duration {
+-				cmd := exec.Command(program, "rev-parse", "HEAD")
+-				cmd.Dir, cmd.Env = worktree, untented
+-				start := time.Now()
+-				if out, err := cmd.CombinedOutput(); err != nil {
+-					t.Fatalf("%s rev-parse HEAD = %v: %s", program, err, out)
+-				}
+-				return time.Since(start)
+-			})
+-		}
+-		t.Logf("passed git rev-parse HEAD, median of %d: shim %v, real git %v", shimFigureRuns, revParse(shim), revParse(realGit))
+-
+-		commitsBefore := served("commit")
+-		brokered := medianOfRuns(t, func() time.Duration {
+-			code, out := session.run(t, "sh", "-c", timedCommitScript, "sh", worktree)
+-			return timedCommit(t, code, out)
+-		})
+-		if got := served("commit") - commitsBefore; got != shimFigureRuns {
+-			t.Errorf("the daemon logged %d served commits for the timed runs; want %d", got, shimFigureRuns)
+-		}
+-		clone := filepath.Join(t.TempDir(), "clone")
+-		gitkit.Git(t, worktree, "clone", "-q", worktree, clone)
+-		gitkit.Git(t, clone, "config", "user.name", "Test")
+-		gitkit.Git(t, clone, "config", "user.email", "test@test.com")
+-		direct := medianOfRuns(t, func() time.Duration {
+-			out, err := exec.Command("sh", "-c", timedCommitScript, "sh", clone).CombinedOutput()
+-			if err != nil {
+-				t.Fatalf("the real git's timed commit = %v: %s", err, out)
+-			}
+-			return timedCommit(t, 0, string(out))
+-		})
+-		host, err := os.Hostname()
+-		if err != nil {
+-			t.Fatalf("Hostname() = %v", err)
+-		}
+-		t.Logf("git commit -m of one changed file, median of %d on %s: brokered %v, real git %v", shimFigureRuns, host, brokered, direct)
+-	})
+-}
+-
+-// medianOfRuns answers the median duration of shimFigureRuns calls of run.
+-func medianOfRuns(t *testing.T, run func() time.Duration) time.Duration {
+-	t.Helper()
+-	durations := make([]time.Duration, shimFigureRuns)
+-	for i := range durations {
+-		durations[i] = run()
+-	}
+-	slices.Sort(durations)
+-	return (durations[(shimFigureRuns-1)/2] + durations[shimFigureRuns/2]) / 2
+-}
+-
+-// timedCommit reads the duration timedCommitScript printed last.
+-func timedCommit(t *testing.T, code int, out string) time.Duration {
+-	t.Helper()
+-	fields := strings.Fields(out)
+-	if code != 0 || len(fields) == 0 {
+-		t.Fatalf("the timed commit = %d: %s", code, out)
+-	}
+-	nanoseconds, err := strconv.ParseInt(fields[len(fields)-1], 10, 64)
+-	if err != nil {
+-		t.Fatalf("the timed commit printed %q, no duration", out)
+-	}
+-	return time.Duration(nanoseconds)
+ }
+diff --git a/internal/creelcli/smoke_broker_hostruns_test.go b/internal/creelcli/smoke_broker_hostruns_test.go
+index 857573f23..f1c4d8184 100644
+--- a/internal/creelcli/smoke_broker_hostruns_test.go
++++ b/internal/creelcli/smoke_broker_hostruns_test.go
+@@ -1,4 +1,5 @@
+-// smoke_broker_hostruns_test.go proves the broker's gated kinds on the built binary, creel's daemon and a real tenter.
++// smoke_broker_hostruns_test.go holds the tented flow's steps of the broker's gated kinds.
++// They run on the built binary, creel's daemon and a real tenter.
+ // A tented merge task's steps and Master's report-head reset reach the host through them.
+ // Each tented call carries the code store and worktree of its pair, without which the verb would run in process.
+ 
+@@ -29,7 +30,6 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/tenting"
+ 	"github.com/Knatte18/loomyard/internal/testkit/hostrunkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/lymbin"
+-	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ 	"github.com/Knatte18/loomyard/internal/websterengine"
+ )
+ 
+@@ -204,19 +204,13 @@ func (h *brokerHub) addPair(t *testing.T, slug, parent string) {
+ 	}
+ }
+ 
+-// TestSmokeTentedMergeTaskRunsItsStepsOnTheHost holds the two gated kinds end to end.
++// checkGatedKindsRunOnTheHost holds the two gated kinds end to end on a broker hub.
++// The hub's daemon runs, its host git policy is approved, and its writer and Master roles have the loaded keep-warm cap.
+ // The writer of a merge task merges its beam's parent branch, stages, continues and aborts from inside a tent.
+ // Master resets to a batch's report head.
+ // Refs are read on the host after each call.
+-// It sets HOME and XDG_STATE_HOME, so neither it nor its subtests run in parallel.
+-// The subtests run in order on one hub, each from the branches the one before left.
+-func TestSmokeTentedMergeTaskRunsItsStepsOnTheHost(t *testing.T) {
+-	tiergate.Require(t, 2)
+-	hub := newBrokerHub(t)
+-	hub.approveHostGitPolicy(t)
+-	hub.loadedCapFor(t, brokerWriterRole, websterengine.MerriamStrandRole)
+-	hub.startBuiltDaemon(t)
+-
++// The subtests run in order, each from the branches the one before left.
++func checkGatedKindsRunOnTheHost(t *testing.T, hub *brokerHub) {
+ 	const beam, task, conflicted = "beam", "beam-merge-in", "conflict.txt"
+ 	hub.addPair(t, beam, "")
+ 	hub.addPair(t, task, beam)
+diff --git a/internal/creelcli/smoke_broker_test.go b/internal/creelcli/smoke_broker_test.go
+index d2425fb27..d19dfe281 100644
+--- a/internal/creelcli/smoke_broker_test.go
++++ b/internal/creelcli/smoke_broker_test.go
+@@ -1,4 +1,5 @@
+-// smoke_broker_test.go proves on a real reed server that a tented caller reaches reed only through creel's strand broker.
++// smoke_broker_test.go proves on real servers that a tented caller reaches the host only through creel's strand broker.
++// It holds the one tented flow, over one hub, one tenter approval and one daemon, and the rig that flow runs on.
+ // A shell strand of a task pair stands in for the caller.
+ // Every tented command is typed into its pane as one line that sets the tent mark and an empty tmux directory,
+ // so the command sees no tmux server.
+@@ -19,6 +20,7 @@ import (
+ 	"testing"
+ 	"time"
+ 
++	"github.com/Knatte18/loomyard/internal/agentname"
+ 	"github.com/Knatte18/loomyard/internal/configengine"
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
+@@ -42,6 +44,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/testkit/lymbin"
+ 	"github.com/Knatte18/loomyard/internal/testkit/permkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++	"github.com/Knatte18/loomyard/internal/websterengine"
+ 	"github.com/Knatte18/loomyard/internal/yamlengine"
+ )
+ 
+@@ -50,16 +53,16 @@ const (
+ 	brokerHelperEnv = "LYM_TEST_BROKER_HELPER"
+ 	// brokerKeepWarmCap is the keep-warm cap a broker hub starts with, the default of every tented call.
+ 	// It is short so a test whose tented call waits out the cap stays fast.
++	// Run beside the reed engine's own tmux tests, the flow took 76 s instead of 56 s.
++	// The host's runner for a brokered start was registered 0.2 s after the call was typed, well inside the 3 s.
+ 	// The built binary is stamped with it as its keep-warm floor, since an unstamped build refuses a cap this short.
+-	brokerKeepWarmCap = 5 * time.Second
++	brokerKeepWarmCap = 3 * time.Second
+ 	// brokerLoadedCap is the keep-warm cap of a role whose tented calls must end on the host's answer, never at a cap.
+ 	// The cap also bounds each broker answer and a gated run's join,
+ 	// and a brokered commit that takes a fifth of a second on an idle machine passes 5 s under a loaded test run.
+ 	brokerLoadedCap = 30 * time.Second
+ 	// brokerCallWindow bounds a tented call that waits out a keep-warm cap more than once over, and the tent's own start.
+ 	brokerCallWindow = 3*brokerLoadedCap + 30*time.Second
+-	// brokerPollTick is the interval at which the test polls a file or a pane that has no event to wait on.
+-	brokerPollTick = 200 * time.Millisecond
+ 	// brokerPairSlug is the task pair every tented caller lives in.
+ 	brokerPairSlug = "tented"
+ 	// brokerShellCommand is the command of every shell strand the test adds.
+@@ -604,7 +607,7 @@ func awaitCondition(window time.Duration, check func() bool) (time.Duration, boo
+ 		if time.Since(start) > window {
+ 			return time.Since(start), false
+ 		}
+-		time.Sleep(brokerPollTick)
++		time.Sleep(smokePollTick)
+ 	}
+ }
+ 
+@@ -635,15 +638,21 @@ func (h *brokerHub) brokerRunnerPIDs(t *testing.T) []int {
+ 	return pids
+ }
+ 
+-// TestSmokeTentedCallerReachesReedOnlyThroughTheBroker holds the tented split end to end.
+-// A shell strand of a task pair runs tented lym verbs and an in-pane broker client against creel's built daemon:
++// TestSmokeTentedCallerReachesTheHostOnlyThroughTheBroker holds the tented split end to end.
++// It is one flow over one hub, one tenter approval and creel's one built daemon.
++// A shell strand of a task pair runs tented lym verbs and an in-pane broker client against the daemon:
+ // a run is started, joined by its id and by its output files, found ended when its runner dies,
+ // and a gated kind's failure is read from the recorded result.
+ // The caller's strand relaunches a child it started, and another strand's pane and records stay out of its reach.
+ // A tented post --parent reads no reed, and reed's list, status and remove answer through the broker.
+-func TestSmokeTentedCallerReachesReedOnlyThroughTheBroker(t *testing.T) {
++// The flow goes on to a merge task's steps and Master's report-head reset on the host.
++// It ends with a tented session's git through the shim, each subtest from the branches the one before left.
++// It sets HOME and XDG_STATE_HOME, so neither it nor its subtests run in parallel.
++func TestSmokeTentedCallerReachesTheHostOnlyThroughTheBroker(t *testing.T) {
+ 	tiergate.Require(t, 2)
+ 	hub := newBrokerHub(t)
++	hub.approveHostGitPolicy(t)
++	hub.loadedCapFor(t, brokerWriterRole, websterengine.MerriamStrandRole, agentname.RoleDriver)
+ 	caller := hub.paneOf(t, hub.pairReed, hub.callerGUID)
+ 	// The broker refuses an output file outside the target worktree.
+ 	outputDir := filepath.Join(hub.pair.WorktreePath(), "broker-out")
+@@ -909,6 +918,13 @@ func TestSmokeTentedCallerReachesReedOnlyThroughTheBroker(t *testing.T) {
+ 	if code, out = hub.tented(t, caller, hub.lym, "reed", "attach"); code == 0 || !strings.Contains(out, "host shell") {
+ 		t.Errorf("tented reed attach = %d, %s; want a refusal naming the host shell", code, out)
+ 	}
++
++	t.Run("AMergeTaskAndMastersResetRunTheirStepsOnTheHost", func(t *testing.T) {
++		checkGatedKindsRunOnTheHost(t, hub)
++	})
++	t.Run("GitReachesTheHostThroughTheShim", func(t *testing.T) {
++		checkGitReachesTheHostThroughTheShim(t, hub)
++	})
+ }
+ 
+ // runBrokerHelper sends one broker request from the process's cwd and prints the answer as JSON.
+diff --git a/internal/creelcli/smoke_helpers_test.go b/internal/creelcli/smoke_helpers_test.go
+index fcbbb9c98..5905325e0 100644
+--- a/internal/creelcli/smoke_helpers_test.go
++++ b/internal/creelcli/smoke_helpers_test.go
+@@ -29,8 +29,12 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/testkit/tmuxkit"
+ )
+ 
+-// smokePaneWindow is how long a smoke test waits for a pane to show a line before it reads it as absent.
+-const smokePaneWindow = 60 * time.Second
++const (
++	// smokePaneWindow is how long a smoke test waits for a pane to show a line before it reads it as absent.
++	smokePaneWindow = 60 * time.Second
++	// smokePollTick is the interval at which a smoke test polls a file or a pane that has no event to wait on.
++	smokePollTick = 200 * time.Millisecond
++)
+ 
+ // smokeHub is a hub whose reed session is up, with the creel geometry of that hub.
+ type smokeHub struct {
+@@ -149,7 +153,7 @@ func (s *smokeHub) lastPane(t *testing.T, guid string) string {
+ 	return capture
+ }
+ 
+-// awaitPane polls the strand's pane once a second until it shows want or smokePaneWindow passes.
++// awaitPane polls the strand's pane every smokePollTick until it shows want or smokePaneWindow passes.
+ // It returns the last capture.
+ // The pane has no event to wait on, so it polls on a tick under a real-time deadline.
+ func (s *smokeHub) awaitPane(t *testing.T, guid, want string) (string, bool) {
+@@ -166,6 +170,6 @@ func (s *smokeHub) awaitPane(t *testing.T, guid, want string) (string, bool) {
+ 		if time.Now().After(deadline) {
+ 			return capture, false
+ 		}
+-		time.Sleep(time.Second)
++		time.Sleep(smokePollTick)
+ 	}
+ }
+diff --git a/internal/creelcli/tenting_test.go b/internal/creelcli/tenting_test.go
+index 1b5098320..21831aace 100644
+--- a/internal/creelcli/tenting_test.go
++++ b/internal/creelcli/tenting_test.go
+@@ -18,26 +18,26 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+-func TestPlacedPanes_PairsARecordWithTheLivePaneOfItsIDAndPID(t *testing.T) {
++func TestHubTenting(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+-	bindings := []reedengine.PaneBinding{{PaneID: "%1", PanePID: 100}, {PaneID: "%2", PanePID: 200}}
+-	records := []reedengine.StrandIdentity{
+-		{Name: "repo:alpha:driver", Binding: &reedengine.PaneBinding{PaneID: "%1", PanePID: 100}},
+-		{Name: "repo:orch", Binding: &reedengine.PaneBinding{PaneID: "%2", PanePID: 999}},
+-		{Name: "repo:beta:driver", Binding: &reedengine.PaneBinding{PaneID: "%3", PanePID: 200}},
+-		{Name: "repo:held:driver"},
+-	}
+-	got := placedPanes(bindings, records)
+-	want := []creelengine.PlacedPane{{PID: 100, Strand: "repo:alpha:driver"}}
+-	if !reflect.DeepEqual(got, want) {
+-		t.Errorf("placedPanes() = %+v; want %+v", got, want)
+-	}
+-}
+ 
+-func TestHubTenting_ReadsTheOrchsLaunchRecord(t *testing.T) {
+-	tiergate.Require(t, 0)
+-	t.Parallel()
++	t.Run("PlacedPanesPairsARecordWithTheLivePaneOfItsIDAndPID", func(t *testing.T) {
++		t.Parallel()
++		bindings := []reedengine.PaneBinding{{PaneID: "%1", PanePID: 100}, {PaneID: "%2", PanePID: 200}}
++		records := []reedengine.StrandIdentity{
++			{Name: "repo:alpha:driver", Binding: &reedengine.PaneBinding{PaneID: "%1", PanePID: 100}},
++			{Name: "repo:orch", Binding: &reedengine.PaneBinding{PaneID: "%2", PanePID: 999}},
++			{Name: "repo:beta:driver", Binding: &reedengine.PaneBinding{PaneID: "%3", PanePID: 200}},
++			{Name: "repo:held:driver"},
++		}
++		got := placedPanes(bindings, records)
++		want := []creelengine.PlacedPane{{PID: 100, Strand: "repo:alpha:driver"}}
++		if !reflect.DeepEqual(got, want) {
++			t.Errorf("placedPanes() = %+v; want %+v", got, want)
++		}
++	})
++
+ 	tests := []struct {
+ 		name string
+ 		orch string
+diff --git a/pattern/PATTERN-strand-broker.md b/pattern/PATTERN-strand-broker.md
+index 6197ccd22..3bdff4c07 100644
+--- a/pattern/PATTERN-strand-broker.md
++++ b/pattern/PATTERN-strand-broker.md
+@@ -109,5 +109,5 @@ Held by `TestTentReach` in `internal/shuttleengine/tenterreach_test.go` and `Tes
+ 
+ ## End to end
+ 
+-The tmux-tier `TestSmokeTentedCallerReachesReedOnlyThroughTheBroker` in `internal/creelcli/smoke_broker_test.go` holds the whole split on a real reed server:
++The tmux-tier `TestSmokeTentedCallerReachesTheHostOnlyThroughTheBroker` in `internal/creelcli/smoke_broker_test.go` holds the whole split on a real reed server:
+ a tented caller's start, join, list, end and relaunch go through the broker, another strand's pane and records stay out of its reach, and a tented `post --parent` reads no reed.
+diff --git a/pattern/PATTERN-tent-git-writes.md b/pattern/PATTERN-tent-git-writes.md
+index 5bbfca946..f544661b8 100644
+--- a/pattern/PATTERN-tent-git-writes.md
++++ b/pattern/PATTERN-tent-git-writes.md
+@@ -218,6 +218,7 @@ Held by `TestHostGitRequest_ActsOnTheOwnBranchFromItsFacts` in `internal/fabrice
+ 
+ ## End to end
+ 
+-`TestSmokeTentedGitReachesTheHostThroughTheShim` in `internal/creelcli/smoke_broker_gitshim_test.go` holds a tented session's git
+-on a real reed server and creel daemon,
+-and `TestSmokeTentedMergeTaskRunsItsStepsOnTheHost` in `internal/creelcli/smoke_broker_hostruns_test.go` holds the two gated kinds.
++`TestSmokeTentedCallerReachesTheHostOnlyThroughTheBroker` in `internal/creelcli/smoke_broker_test.go` runs one tented flow
++on a real reed server and creel daemon.
++Its steps `checkGatedKindsRunOnTheHost`, in `internal/creelcli/smoke_broker_hostruns_test.go`, hold the two gated kinds,
++and its steps `checkGitReachesTheHostThroughTheShim`, in `internal/creelcli/smoke_broker_gitshim_test.go`, hold a tented session's git.
