@@ -1,0 +1,20 @@
+{
+  "verdict": "resume",
+  "reason": "Round 1 escalated on one decision finding, F1 (BLOCKING): the new test in internal/dobbyengine/loop_test.go holds stand-ins PATTERN-test-stand-ins forbids.\nThe decision record asks for this one test across the dobby start and the Run-Shed row, so the test stays.\nNeither the board entry nor the record says how far it may stand in for other modules, so I ruled on that.\nTwo of the stand-ins are avoidable, which leaves the fixer work:\nthe hand-written spawn-confirmation marker, since an absent marker also reads as unconfirmed (spawnConfirmed in internal/battenshed/innerrun_spawnconfirm.go)\nand battenshed's own TestInnerRun_SpawnsUntilASpawnIsConfirmed already pins the earlier-pid marker;\nand the hand-built child status, since loomshed.Seed is the exported production writer of a running child status and state.ReadJSON is the production reader.\nBy `go list -deps`, internal/loomshed does not import internal/dobbyengine, so the test's import makes no cycle. I did not build or run the changed test.\nSpawn, DriverStrand and SpawnPass stand in for a driver session, a strand directory and a process a tier0 test cannot run, and are accepted for this test alone.\nF2, F3 and F4 are fixed in commit 091b666a2; F3's line goes away with the marker.\nRound 1 is below the hard cap of 2 that the light profile's template sets for a darn run, and the continue was accepted.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling continue restart-cut-run-not-resumed --in-scope F1 --why \"Arbiter ruling on F1: keep the cross-module test the record asks for; its Spawn, DriverStrand and SpawnPass stand-ins are accepted for this one test; the fixer removes the two avoidable ones, the hand-written spawn marker and the hand-built child status, which loomshed.Seed and state.ReadJSON replace.\""
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/restart-cut-run-not-resumed/_lym/shed/restart-cut-run-not-resumed/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/restart-cut-run-not-resumed/_lym/shed/restart-cut-run-not-resumed/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step restart-cut-run-not-resumed --until-stop --arbiter-attempt 1",
+  "rulings": [
+    {
+      "finding": "F1",
+      "call": "Keep TestRun_FreshStartRespawnsTheChildOfACutRun in internal/dobbyengine/loop_test.go and accept its Spawn, DriverStrand and SpawnPass stand-ins for this one test, as a departure from PATTERN-test-stand-ins; the fixer removes the other two: delete the hand-written spawn-confirmation marker with its pid value, its comment and the strconv import if unused, and replace the \"{}\" status file and the hand-built ReadStatus closure with a status file written by loomshed.Seed and read through state.ReadJSON[shedengine.Status]; reword the test's doc comment to say no spawn is confirmed by this process, and keep every assertion."
+    }
+  ]
+}
