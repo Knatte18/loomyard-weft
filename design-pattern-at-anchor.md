@@ -20,6 +20,12 @@ Everything else lym keeps in a worktree lies at the anchor: `CLAUDE.local.md`, `
 - A repository that has them in the root keeps working until they are moved: read the anchor first, then the root.
 - lym never creates a file of its own outside the anchor.
 
+## Sweep
+
+The operator's rule is that everything lym keeps or reads in a worktree lies at the anchor, never in the repository root.
+Beside `PATTERN.md` and `pattern/`, find every other path lym reads or writes at the worktree root instead of the anchor,
+and move it to the anchor the same way: anchor first, the root as a fallback until the repository has moved.
+
 ## Workaround
 
 None: with the file moved to the anchor today, lym acts as if the repository had no PATTERN entries.
