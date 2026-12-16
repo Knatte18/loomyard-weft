@@ -331,24 +331,6 @@
       "revised": "2026-12-16T11:39:20Z",
       "project": "closed-area",
       "filed_by": "area-trial-lyt-steps-4-7"
-    },
-    {
-      "id": 2896,
-      "handle": "E2",
-      "slug": "sampler-land-key-constant",
-      "title": "Name the sampler land key once",
-      "kind": "note",
-      "labels": [
-        "enhancement",
-        "loom"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "The `sampler.land` key is the literal \"land\" in `samplerSettingLookup` (internal/loomcli/samplerwiring.go) and in samplerengine's `ConfigSpec` Categories map, against PATTERN-code-conventions' one named constant. A rename that misses the loomcli copy would let a review's Finalize land the author's branch.\n\nIdea: declare `LandKey = \"land\"` with a doc comment beside `configModule` in internal/samplerengine/config.go, use it as the Categories key, and compare `key == samplerengine.LandKey` in `samplerSettingLookup`. The struct tag stays a literal.",
-      "created": "2026-12-16T11:46:22Z",
-      "revised": "2026-12-16T11:46:22Z"
     }
   ],
   "prime_owner": "neve",
