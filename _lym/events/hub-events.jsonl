@@ -8184,3 +8184,4 @@
 {"time":"2026-12-16T15:31:46.061480334Z","id":"dc3a0be91b2188c3","machine":"neve","actor":"ly:orch","kind":"config-change","what":"beam.max_runs 3 → 9 in the default layer","why":""}
 {"time":"2026-12-16T15:31:48.912226981Z","id":"814e2e4d157cb0bb","machine":"neve","actor":"ly:orch","kind":"config-change","what":"beam.hub_max_runs changed in the machine layer; its value is not recorded","why":""}
 {"time":"2026-12-16T15:31:53.807870985Z","id":"89d81b7181e2595f","machine":"neve","actor":"ly:DOBBY","slug":"tented-orch-restart-refused","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-16T15:33:00.524423656Z","id":"2a53deff41b92ed8","machine":"neve","actor":"ly:DOBBY","slug":"cleanup-remote-weft-only","kind":"run-start","what":"started the run's first pass","why":""}
