@@ -1,0 +1,17 @@
+{
+  "slug": "review-branch-ow-followup-9b92b1",
+  "handle": "T6",
+  "title": "Tear down a halted review's pair once its branch is gone",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "fc9930212de25c1f98d82873b1e99c8bfd3fdd07",
+  "landing_time": "2026-12-16T14:03:25Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
