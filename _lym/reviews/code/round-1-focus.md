@@ -1,0 +1,14 @@
+---
+round: 1
+focus:
+  - "internal/shuttleengine/open.go (the Open path, `spec.Confined = r.launchConfined()`): the diff moved prepareLaunch, checkResume and relaunchForReprompt to specConfined but not this call site. Settle whether any caller of Open can pass a Spec with OutsideTenter, and whether launchWithTenter at open.go:218 then disagrees with the other paths."
+  - "internal/shuttleengine/tenter.go reviveRecordingTented and strandKeptOutsideTenter: findRunByStrand errors are swallowed as 'not kept outside'. Settle whether a lookup failure or a missing run record can wrongly put an orch back under tenter on revival, and whether the lookup is correct when a strand has several run records."
+  - "internal/shuttleengine/tentingrestart.go (TentingChanged and restartOnTentingChange): settle whether the `want` computation is the same in both and whether a record with OutsideTenter set can ever trigger a restart into tenter."
+  - "internal/orchcli/start.go orchSpec: settle that every orch launch path (prime start, beam start, resume, revival, reprompt) goes through a Spec carrying OutsideTenter, or through a run record that keeps it. Check the run.go state copy at spawn, and whether a resumed Spec rebuilds from the record."
+  - "Scope against the answer key: the goal says to start the orch unconfined, or to grant the prime's common git dir, and to pin it with a test that restarts a tenting hub. Settle whether a test restarts a tenting hub and shows the orch coming up, or whether the tests only cover the TentingChanged helper and the specConfined unit. Also check the decision record's empty Scope, Decisions and Acceptance sections against what the diff does."
+  - "Comment-convention compliance and doc claims: the new comments in spec.go, rundir.go, tenter.go and orchcli/doc.go and the docs/overview.md and shuttleengine/doc.go edits. Settle whether each claim (prime and beam alike, every resume and revival) matches the code, and that no comment states more than the code does."
+  - "Unrelated edits: the run.go RunState literal and the start.go field block were reformatted (blank lines removed, alignment changed). Settle whether this is gofmt-forced or unrelated churn within the diff."
+  - "Tests still check what they say: tenter_test.go, tenterreach_test.go and start_test.go changed. Settle that the edits do not loosen an assertion (for example, an orch spec now expected outside tenter) and that the new case in tentingrestart_test.go would fail without the fix."
+---
+
+Seed focus for round 1. The diff adds Spec.OutsideTenter, a RunState.OutsideTenter record, and a specConfined helper, and sets the flag for the orch. The first entry (open.go) is the one concrete gap I found by grep. I read the rest of the diff and found no verdict-level issues, so the other entries only point at where to look.
