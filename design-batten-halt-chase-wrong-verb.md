@@ -2,6 +2,8 @@
 
 `batten-halt-chase-wrong-verb` · Note · bug, dobby, batten
 
+Depends on: [`stall-watch-holes`](design-stall-watch-holes.md)
+
 ## Seen
 
 `tenting-na-without-landlock` stood 808 awake minutes from 2026-12-15 06:50 UTC, with its work landed at 07:08.
