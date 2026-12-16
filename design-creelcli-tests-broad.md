@@ -1,6 +1,6 @@
 # Cut creelcli tests to few broad flows within budget
 
-`creelcli-tests-broad` · Task · enhancement, creel · starting · Open-IDE
+`creelcli-tests-broad` · Task · enhancement, creel · running · Preflight
 
 ## Problem
 
