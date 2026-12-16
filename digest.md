@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T19:48:28Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T19:48:39Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## area-trial-sandboxes-round-3
 
+- 12-16 19:48 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8775 to ly:area-trial-sandboxes-round-3:darn, because the orch answered the forward of the question
 - 12-16 19:48 settle by ly:AUTONOMY: handed question #8775 on to ly:orch, because the answerer escalated: The run's records do not say whether the operator has approved the cs (45dd7944) and sbone (d681b0d4) git policies, nor whether to keep waiting or report cs and sbone steps 3 to 5 as red at the commit. The entry says only "`lym tenter approve` stays the operator's; a step that needs it stops and asks the parent." (decision record, "Who runs what"), and it gives no fallback for an approval that has not come. Cases that hold: it needs a view across runs and accounts (the operator's approval state and resuming runs), and it asks for a choice the record leaves open (wait, or end those steps as red without the approval). Note for the orch: the asker reports lyt steps 5 and 7 done, and the cs and sbone writers holding uncommitted work.
 - 12-16 19:48 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-16 19:48 settle by ly:AUTONOMY: started an answerer for question #8775 from ly:area-trial-sandboxes-round-3:darn, because the answerer-start row gives lym the start at the run's level
