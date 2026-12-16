@@ -29,3 +29,23 @@ A farm machine would then need one start step, and from then on:
 - it serves the slots the operator approved, with no second count elsewhere to keep in step.
 
 The root and administrator steps stay the operator's, but at most once per machine.
+
+## Trust stays explicit
+
+Joining is automatic, trusting is never.
+A farm runs other machines' code, and a hub's code must reach only machines the operator chose for it.
+Discovery leaves a machine waiting for approval; only the operator's approval makes it a peer, per hub.
+The approval shows which hubs and so which code it opens, so an easy yes cannot hide what it covers.
+The peer model stays as it is: a key per peer, a forced command, runs in their own namespaces,
+and approval on both sides per hub.
+
+## Network
+
+Machines on one tailnet find and reach each other with no further step.
+A machine that cannot join one, such as a managed work laptop, needs one of:
+
+- the outbound SSH transport, `gate.farm.transport: ssh`, to a farm it can reach, such as through a forwarded router port;
+- a rendezvous server both sides dial, which is more to run and more to attack;
+- one fixed farm for that machine, with no swarm.
+
+Which way a machine takes is the operator's choice, never lym's.
