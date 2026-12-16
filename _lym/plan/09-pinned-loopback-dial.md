@@ -1,7 +1,7 @@
 # Card 9 — pinned-loopback-dial
 
 **Create:**
-- `plan:internal/farmserve#dialer.barsLoopback` -> `func (d *dialer) barsLoopback(host, port string) bool`
+- `internal/farmserve#dialer.barsLoopback`
 
 **Edit:**
 - `internal/farmserve#Options`

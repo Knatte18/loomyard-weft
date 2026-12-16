@@ -1,0 +1,22 @@
+status: OK
+head_sha: 03ceea872715816b12e6306d9c0d8aa20974a194
+journal: |
+  Card 9 landed in one commit; the card gate passed in tier0, tier1, vet and the guard tests, twice.
+  The cold fixer shortened the `Long` text of `farm listen`, `farm pair` and `farm start` (TestCLIForm_EveryCommand's cap) and moved the cut detail into doc.go's "Farm pairing" section of internal/gatecli.
+  It renamed isLoopbackHost to isLoopbackName, since the retired-phrase scan matched its doc comment, and split comment lines.
+  Options.AnyLoopback is set by farmServeOptions beside -test-root; dialer.barsLoopback(host, port) reads the policy through dialer.pinnedPort.
+  pass checks the candidate's host before the dial and the connection's RemoteAddr after it, and closes a barred connection before any byte.
+  The new TestRun subtest is ALoopbackCandidateIsDialledOnlyAtThePinnedPort.
+reads:
+  - path: "internal/farmserve/dial.go"
+    lines: "169-200"
+    holds: "dialer.pass, the candidate loop that now asks barsLoopback"
+  - path: "internal/farmserve/serve.go"
+    lines: "38-125"
+    holds: "Options, where AnyLoopback sits"
+  - path: "cmd/lym/farm.go"
+    lines: "297-390"
+    holds: "farmServeOptions, with the -test-root branch that sets AnyLoopback"
+  - path: "internal/farmserve/serve_test.go"
+    lines: "188-216"
+    holds: "options helper and its policy, which pins the kit's origin"
