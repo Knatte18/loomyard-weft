@@ -135,6 +135,12 @@ Decision: The verify fixer merges origin/main into the task branch, which brings
 
 Rationale: The operator approved the lym-state-peers read grant (option 1). Tenter added it on its main, but its v0.9.0 tag is not pushed yet, and the run should not wait on it. TestAgentPolicy_MatchesTenterLymAgentTestData failed because the branch predates main's v0.8.0 pin and lacked tenter data holding the new grant.
 
+### Added after Discussion (operator, 2026-12-16): Require tenter v0.9.0 in place of commit 2377db0
+
+Decision: Tenter v0.9.0 is now tagged and pushed, and it holds 2377db0's lym-state-peers grant. After merging origin/main, the verify fixer requires github.com/Knatte18/tenter v0.9.0 (go get github.com/Knatte18/tenter@v0.9.0) instead of the 2377db0 pseudo-version, then runs go mod tidy and commits. No later task moves the pin.
+
+Rationale: The tag the earlier decision waited on was pushed before the fixer pinned anything, so the run takes the release directly.
+
 ## Constraints
 
 - Placement facts stay in `internal/farmcore/`, which runs no git and no I/O and is tested as table rows.
