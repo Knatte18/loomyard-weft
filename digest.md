@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T18:31:41Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T18:31:43Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T6 step-loops-sigterm-unrecorded
+
+- 12-16 18:31 board-write by ly:orch: changed T6 step-loops-sigterm-unrecorded: released, status draft → none
+- 12-16 18:31 board-write by ly:orch: changed T6 step-loops-sigterm-unrecorded: depends_on
+- 12-16 18:31 board-write by ly:triage: changed T6 step-loops-sigterm-unrecorded: handle B3 → T6, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage: note step-loops-sigterm-unrecorded alone, its work is in internal/shedverbs and the lym paths that stop a loop; one note per package makes a draft darn task, profile light
 
 ## T5 step-loop-idle-stalled-unbounded
 
@@ -14,11 +20,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 18:31 board-write by ly:orch: changed T2 tenter-check-slow-loose-objects: released, status draft → none
 - 12-16 18:31 board-write by ly:orch: changed T2 tenter-check-slow-loose-objects: depends_on
 - 12-16 18:30 board-write by ly:triage: changed T2 tenter-check-slow-loose-objects: handle B1 → T2, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage: note tenter-check-slow-loose-objects alone, its work is in internal/tenting; one note per package makes a draft darn task, profile light
-
-## T6 step-loops-sigterm-unrecorded
-
-- 12-16 18:31 board-write by ly:orch: changed T6 step-loops-sigterm-unrecorded: depends_on
-- 12-16 18:31 board-write by ly:triage: changed T6 step-loops-sigterm-unrecorded: handle B3 → T6, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage: note step-loops-sigterm-unrecorded alone, its work is in internal/shedverbs and the lym paths that stop a loop; one note per package makes a draft darn task, profile light
 
 ## T7 peer-watch-relea-followup-e1f1b8
 
