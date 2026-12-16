@@ -7956,3 +7956,4 @@
 {"time":"2026-12-16T10:05:33.432388652Z","id":"d066eaa2cceb9eef","machine":"neve","actor":"ly:AUTONOMY","kind":"settle","what":"mailed ly:orch the report item with its info instruction","why":"the info verdict of the item's row","class":"lym-settle"}
 {"time":"2026-12-16T10:05:33.659894407Z","id":"4da11141e9208ab4","machine":"neve","actor":"ly:DOBBY","kind":"report-flush","what":"reported 3 batched events to the orch: dbd339318d83d906, d07c6e49a68d4709, af91dc3433baa505","why":""}
 {"time":"2026-12-16T10:05:48.487358795Z","id":"452fc281e40c422f","machine":"neve","actor":"ly:DOBBY","kind":"intake-start","what":"started the intake agent ly:intake over #473","why":""}
+{"time":"2026-12-16T10:06:00.77494767Z","id":"249b548870e8bdad","machine":"neve","actor":"ly:intake","handle":"B1","slug":"tenter-check-timeout","kind":"intake-import","what":"imported issue #473 as note B1 tenter-check-timeout","why":""}
