@@ -1,6 +1,6 @@
 # Review an existing branch as a sampler task in its own pair
 
-`review-branch-own-session` · Note · feature, fabric, reed, shuttle
+`review-branch-own-session` · Task · feature, fabric, reed, shuttle · draft
 
 ## Seen
 
