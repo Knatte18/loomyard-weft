@@ -129,6 +129,12 @@ Decision: F14: accept the gap that OSL46 may serve no peer in own-user mode; kee
 
 Rationale: Operator, 2026-12-15 (task body, Decided section): OSL46 serving is a later decision and need not be settled now; the Open risks line already records the doubt.
 
+### Added after Discussion (operator, 2026-12-16): Take main's tenter pin and require tenter at the commit that grants the peer record
+
+Decision: The verify fixer merges origin/main into the task branch, which brings tenter v0.8.0 and its account grant into go.mod and internal/tenting/agentpolicy/grants.yaml. It then requires github.com/Knatte18/tenter at commit 2377db0 on tenter's main (go get github.com/Knatte18/tenter@2377db0), whose cli/testdata/lym-agent/grants.yaml holds the lym-state-peers read grant word for word as this run's policy, runs go mod tidy, and commits. Moving the pin to the v0.9.0 tag once tenter pushes it is left to a later task, not this run.
+
+Rationale: The operator approved the lym-state-peers read grant (option 1). Tenter added it on its main, but its v0.9.0 tag is not pushed yet, and the run should not wait on it. TestAgentPolicy_MatchesTenterLymAgentTestData failed because the branch predates main's v0.8.0 pin and lacked tenter data holding the new grant.
+
 ## Constraints
 
 - Placement facts stay in `internal/farmcore/`, which runs no git and no I/O and is tested as table rows.
