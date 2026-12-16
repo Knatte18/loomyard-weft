@@ -1,7 +1,20 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T18:38:36Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T18:38:39Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## format-after-gate-csharp-imports
+
+- 12-16 18:38 landing by ly:DOBBY: format-after-gate-csharp-imports: landed as 797e69f58985
+- 12-16 18:32 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-16 18:32 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-16 18:32 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-16 18:32 settle by arbiter: circling accept: Code-Bouncer round 1, because F4 ruled: --severity hidden and the project argument stand. The entry's goal is a step that removes unused C# imports, it marks its own command as never run, and info removes nothing at IDE0005's default severity. No fixer work is left, every BLOCKING entry is closed and the round's gate is not red.
+- 12-16 17:56 run-start by ly:DOBBY: started the run's first pass
+- 12-16 13:05 board-write by ly:orch: changed T15 format-after-gate-csharp-imports: released, status draft → none
+- 12-16 13:05 board-write by ly:orch: changed T15 format-after-gate-csharp-imports: depends_on
+- 12-16 13:04 board-write by ly:triage: changed T15 format-after-gate-csharp-imports: handle E2 → T15, kind note → task, labels, profile none → light, recipe none → darn, status none → draft, because triage agent: note format-after-gate-csharp-imports (E2) is the only note of the format step, so it is a task of its own
+- 12-16 13:03 intake-import by ly:orch: imported issue #474 as note E2 format-after-gate-csharp-imports
 
 ## farm-own-boundary
 
@@ -39,18 +52,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 18:32 board-write by ly:orch: changed T8 gitshim-faster-commit: handle E2 → T8, kind note → task, status none → draft
 - 12-16 18:25 board-write by ly:orch: changed E2 gitshim-faster-commit: body
 - 12-16 17:58 board-write by ly:orch: created E2 gitshim-faster-commit (note)
-
-## format-after-gate-csharp-imports
-
-- 12-16 18:32 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-16 18:32 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-16 18:32 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-16 18:32 settle by arbiter: circling accept: Code-Bouncer round 1, because F4 ruled: --severity hidden and the project argument stand. The entry's goal is a step that removes unused C# imports, it marks its own command as never run, and info removes nothing at IDE0005's default severity. No fixer work is left, every BLOCKING entry is closed and the round's gate is not red.
-- 12-16 17:56 run-start by ly:DOBBY: started the run's first pass
-- 12-16 13:05 board-write by ly:orch: changed T15 format-after-gate-csharp-imports: released, status draft → none
-- 12-16 13:05 board-write by ly:orch: changed T15 format-after-gate-csharp-imports: depends_on
-- 12-16 13:04 board-write by ly:triage: changed T15 format-after-gate-csharp-imports: handle E2 → T15, kind note → task, labels, profile none → light, recipe none → darn, status none → draft, because triage agent: note format-after-gate-csharp-imports (E2) is the only note of the format step, so it is a task of its own
-- 12-16 13:03 intake-import by ly:orch: imported issue #474 as note E2 format-after-gate-csharp-imports
 
 ## T7 peer-watch-relea-followup-e1f1b8
 
