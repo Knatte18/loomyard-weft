@@ -1,6 +1,6 @@
 # Held-back push notice during a landing in progress advises resume or rebase
 
-`held-back-push-during-landing` · Task · bug, landing, fabric · starting · Open-Window
+`held-back-push-during-landing` · Task · bug, landing, fabric · starting · Seed-IDE
 
 Imported from [issue #480](https://github.com/Knatte18/loomyard/issues/480).
 
