@@ -1,0 +1,20 @@
+{
+  "verdict": "resume",
+  "reason": "The one decision finding, F4, is answered by the board entry's goal: at full the triage agent releases each task itself,\n\"unless the task carries the `feature` label\", with \"no hand-off that can stand\".\nThe release write's project exception is a second exception the entry does not give.\nIt leaves such a task to the draft offer, which planOffers (internal/autonomyengine/release.go) makes only once every draft member\nof the project qualifies, and which the orch must then act on, so the draft can stand as the entry describes.\nThe exception is the orch's older rule, mirrored into the agent's prompt by the writer; no decision of this task asks for it.\nThe board's release write (judgeTriageRelease) holds no project check, so dropping the prompt's sentence is enough for the release.\nThe round has no BLOCKING finding and no red gate, and stands below the hard cap, so one more round makes the edit.\nThe other eight findings were fixed in round 1.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling continue triage-full-releases --in-scope F4 --why 'F4 ruled in scope: the board entry has the triage agent release each task it makes at full unless the task carries the feature label, so the project exception in triageAgentReleaseWrite (internal/dobbyengine/triageagent.go) goes; the operator-hold exception stays, and so do the orch-side project rules in role-triage.md and autonomy-kind-triage.md.'"
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/triage-full-releases/_lym/shed/triage-full-releases/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/triage-full-releases/_lym/shed/triage-full-releases/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step triage-full-releases --until-stop --arbiter-attempt 1",
+  "rulings": [
+    {
+      "finding": "F4",
+      "call": "In scope, and the finding's \"leave the code in place\" does not stand: delete from triageAgentReleaseWrite in internal/dobbyengine/triageagent.go the sentence that keeps a task in a project other than a done project, a beam or the bundled-fixes project a draft, so the agent releases such a task like any other; keep the feature and operator-hold exceptions, and leave the orch's own project rule in role-triage.md and autonomy-kind-triage.md as it stands."
+    }
+  ]
+}
