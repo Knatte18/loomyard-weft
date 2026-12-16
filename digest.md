@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T11:46:39Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T11:50:05Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## account-ledger-lock-order
+
+- 12-16 11:50 run-start by ly:DOBBY: started the run's first pass
+- 12-16 10:18 board-write by ly:orch: changed T5 account-ledger-lock-order: released
+- 12-16 10:18 board-write by ly:orch: changed T5 account-ledger-lock-order: released, status draft → none
 
 ## E2 sampler-land-key-constant
 
@@ -80,11 +86,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 09:34 board-write by ly:orch: changed T3 area-trial-lyt-steps-4-7: depends_on, handle R1 → T3, kind note → task, status none → draft
 - 12-16 07:15 board-write by ly:orch: changed R1 area-trial-lyt-steps-4-7: project none → closed-area
 - 12-15 17:23 board-write by ly:orch: created R1 area-trial-lyt-steps-4-7 (note)
-
-## T5 account-ledger-lock-order
-
-- 12-16 10:18 board-write by ly:orch: changed T5 account-ledger-lock-order: released
-- 12-16 10:18 board-write by ly:orch: changed T5 account-ledger-lock-order: released, status draft → none
 
 ## T4 tenter-check-timeout
 
