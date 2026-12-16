@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T07:15:27Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T07:15:30Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E4 loomyard-tenter-grants-lyt
+
+- 12-16 07:15 board-write by ly:orch: changed E4 loomyard-tenter-grants-lyt: project none → closed-area
+- 12-15 17:27 board-write by ly:orch: changed E4 loomyard-tenter-grants-lyt: depends_on
 
 ## R1 area-trial-lyt-steps-4-7
 
@@ -129,10 +134,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 17:28 board-write by ly:orch: changed T4 reed-attach-help-boots: depends_on
 - 12-15 17:27 board-write by ly:triage: changed T4 reed-attach-help-boots: handle B3 → T4, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage group of one note B3, single reed bug (group-of-one rule).
 - 12-15 17:27 board-write by ly:orch: created B3 reed-attach-help-boots (note)
-
-## E4 loomyard-tenter-grants-lyt
-
-- 12-15 17:27 board-write by ly:orch: changed E4 loomyard-tenter-grants-lyt: depends_on
 
 ## F2 area-trial-lyt-decisions
 
