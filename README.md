@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-16 11:59 UTC; every age below is as of then.
+Rendered 2026-12-16 12:00 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -67,7 +67,7 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | `draft` **Restart a tenting hub's orch** | [`tented-orch-restart-refused`](design-tented-orch-restart-refused.md) | darn · light |  |  |  | 0m<br>0m | orch, shuttle |
+| T2 | `draft` **Restart a tenting hub's orch** | [`tented-orch-restart-refused`](design-tented-orch-restart-refused.md) | darn · light | T4 |  |  | 1m<br>0m | orch, shuttle |
 
 ### Bugs (4)
 
@@ -88,7 +88,7 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| F1 |  | **Decide on the findings of the second lyt trial** | [`area-trial-lyt-6ae2d1-decisions`](design-area-trial-lyt-6ae2d1-decisions.md) |  | 20m<br>20m |  |
+| F1 |  | **Decide on the findings of the second lyt trial** | [`area-trial-lyt-6ae2d1-decisions`](design-area-trial-lyt-6ae2d1-decisions.md) |  | 21m<br>21m |  |
 
 ## [P0 Root: entries under no project](project-root.md) (5)
 
@@ -105,7 +105,7 @@ Owner `neve`
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T1 | **Fake farm end reads have no deadline; a hung row costs the 20 minute test timeout** | [`fake-farm-end-read-deadline`](design-fake-farm-end-read-deadline.md) | darn · light | T8 |  |  | 18h<br>18h | farm, testkit, gate |
-| T6 | **Tear down a halted review's pair once its branch is gone** | [`review-branch-ow-followup-9b92b1`](design-review-branch-ow-followup-9b92b1.md) | darn · light | T5 |  |  | 30m<br>26m | dobby, fabric |
+| T6 | **Tear down a halted review's pair once its branch is gone** | [`review-branch-ow-followup-9b92b1`](design-review-branch-ow-followup-9b92b1.md) | darn · light | T5 |  |  | 31m<br>27m | dobby, fabric |
 
 ### Bugs (1)
 
