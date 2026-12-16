@@ -1,0 +1,609 @@
+diff --git a/docs/overview.md b/docs/overview.md
+index 0d037e190..f9a06d0c6 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -2878,6 +2878,7 @@ through `reedengine.NewOver`.
+ through the go-github client its replay hands `pullrequest.NewWithClient`.
+ `internal/testkit/kdekit` answers `kwinplace`'s placement checks from a recorded KDE Plasma session.
+ `internal/testkit/farmkit` starts a real farm listener in a test's process and connects a built farm server to it.
++It also reads a frame for a test that plays one end of a connection, and fails the test when none arrives in time.
+ `internal/testkit/ptykit` opens a pseudo-terminal, on Linux only, for a test whose subject must see a terminal.
+ 
+ ## Sandbox Hub
+diff --git a/internal/farmlisten/provision_test.go b/internal/farmlisten/provision_test.go
+index b56808acf..2cd64897f 100644
+--- a/internal/farmlisten/provision_test.go
++++ b/internal/farmlisten/provision_test.go
+@@ -16,6 +16,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/farmlisten"
+ 	"github.com/Knatte18/loomyard/internal/farmwire"
+ 	"github.com/Knatte18/loomyard/internal/langtable"
++	"github.com/Knatte18/loomyard/internal/testkit/farmkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+@@ -294,7 +295,7 @@ func TestAFailedToolchainSendClosesTheConnectionWithNoEndFrame(t *testing.T) {
+ 	conn, _ := connectFarm(t, opts.Addr, "septim", 1)
+ 
+ 	for {
+-		frame, err := conn.Receive()
++		frame, err := farmkit.Receive(t, conn)
+ 		if err != nil {
+ 			return
+ 		}
+diff --git a/internal/farmlisten/run_test.go b/internal/farmlisten/run_test.go
+index 819a83e05..bf8eb15bd 100644
+--- a/internal/farmlisten/run_test.go
++++ b/internal/farmlisten/run_test.go
+@@ -52,7 +52,7 @@ func connectFarmHolding(t *testing.T, address, machine string, slots int, toolch
+ 	if err := conn.Send(farmwire.Frame{Type: farmwire.FrameHello, Body: hello}); err != nil {
+ 		t.Fatal(err)
+ 	}
+-	frame, err := conn.Receive()
++	frame, err := farmkit.Receive(t, conn)
+ 	if err != nil {
+ 		t.Fatal(err)
+ 	}
+@@ -221,6 +221,9 @@ func TestRun(t *testing.T) {
+ 			t.Fatal(err)
+ 		}
+ 		t.Cleanup(func() { raw.Close() })
++		if err := raw.SetDeadline(time.Now().Add(time.Minute)); err != nil {
++			t.Fatal(err)
++		}
+ 		// A challenge and then a proof of nothing, each answered by the listener's own.
+ 		for range 2 {
+ 			if _, err := raw.Write(make([]byte, farmwire.ChallengeBytes)); err != nil {
+@@ -261,7 +264,7 @@ func TestRun(t *testing.T) {
+ 			t.Fatal(err)
+ 		}
+ 
+-		if frame, err := conn.Receive(); !errors.Is(err, io.EOF) {
++		if frame, err := farmkit.Receive(t, conn); !errors.Is(err, io.EOF) {
+ 			t.Errorf("Receive() = %+v, %v; want end of stream", frame, err)
+ 		}
+ 		if record, _, err := farmlisten.ReadState(paths); err != nil || len(record.Farms) != 0 {
+@@ -308,6 +311,9 @@ func TestRun(t *testing.T) {
+ 				t.Fatal(err)
+ 			}
+ 			t.Cleanup(func() { raw.Close() })
++			if err := raw.SetDeadline(time.Now().Add(time.Minute)); err != nil {
++				t.Fatal(err)
++			}
+ 
+ 			if _, err := io.WriteString(raw, tt.request); err != nil {
+ 				t.Fatal(err)
+diff --git a/internal/farmlisten/update_test.go b/internal/farmlisten/update_test.go
+index 9d0dceef3..33cb4fb54 100644
+--- a/internal/farmlisten/update_test.go
++++ b/internal/farmlisten/update_test.go
+@@ -44,7 +44,7 @@ func greetAs(t *testing.T, address string, hello farmwire.Hello) *farmwire.Conn
+ 	if err := conn.Send(frameOf(farmwire.FrameHello, 0, hello)); err != nil {
+ 		t.Fatal(err)
+ 	}
+-	if frame, err := conn.Receive(); err != nil || frame.Type != farmwire.FrameCandidates {
++	if frame, err := farmkit.Receive(t, conn); err != nil || frame.Type != farmwire.FrameCandidates {
+ 		t.Fatalf("first frame = %+v, %v; want the candidates", frame, err)
+ 	}
+ 	return conn
+@@ -53,7 +53,7 @@ func greetAs(t *testing.T, address string, hello farmwire.Hello) *farmwire.Conn
+ // receiveMessage reads the next frame of conn, which must be of frameType, and returns the message it holds.
+ func receiveMessage[M any](t *testing.T, conn *farmwire.Conn, frameType farmwire.FrameType) M {
+ 	t.Helper()
+-	frame, err := conn.Receive()
++	frame, err := farmkit.Receive(t, conn)
+ 	if err != nil || frame.Type != frameType {
+ 		t.Fatalf("frame = type %d, %v; want type %d", frame.Type, err, frameType)
+ 	}
+@@ -91,7 +91,7 @@ func receivePush(t *testing.T, conn *farmwire.Conn, afterPlugin func()) (farmwir
+ 	held := receiveMessage[farmwire.ReleaseHeld](t, conn, farmwire.FrameReleaseHeld)
+ 	var plugin, lym []byte
+ 	for {
+-		frame, err := conn.Receive()
++		frame, err := farmkit.Receive(t, conn)
+ 		if err != nil {
+ 			return held, plugin, lym
+ 		}
+@@ -244,7 +244,7 @@ func TestAListenerReportsItsReleaseAndPushesOnlyAVerifiedNewerOne(t *testing.T)
+ 
+ 			waitState(t, opts.Paths, buildDownNaming("build "+otherBuild[:12], "build "+build[:12], tt.lacking))
+ 			stop()
+-			if frame, err := conn.Receive(); err == nil {
++			if frame, err := farmkit.Receive(t, conn); err == nil {
+ 				t.Errorf("frame after the candidates = type %d; want none", frame.Type)
+ 			}
+ 		})
+@@ -324,7 +324,7 @@ func TestAListenerReportsItsReleaseAndPushesOnlyAVerifiedNewerOne(t *testing.T)
+ 			}
+ 		}
+ 		stop()
+-		if frame, err := conn.Receive(); err == nil {
++		if frame, err := farmkit.Receive(t, conn); err == nil {
+ 			t.Errorf("frame after the fetch = type %d; want no push", frame.Type)
+ 		}
+ 	})
+@@ -418,7 +418,7 @@ func TestAListenerReportsItsReleaseAndPushesOnlyAVerifiedNewerOne(t *testing.T)
+ 		if want := (farmwire.ReleaseHeld{Machine: name}); held != want {
+ 			t.Errorf("report = %+v; want %+v", held, want)
+ 		}
+-		if frame, err := conn.Receive(); err != nil || frame.Type != farmwire.FrameProvision {
++		if frame, err := farmkit.Receive(t, conn); err != nil || frame.Type != farmwire.FrameProvision {
+ 			t.Errorf("frame after the report = %+v, %v; want the Provision", frame, err)
+ 		}
+ 	})
+diff --git a/internal/farmserve/connection_test.go b/internal/farmserve/connection_test.go
+index 6e6e95cca..02824d149 100644
+--- a/internal/farmserve/connection_test.go
++++ b/internal/farmserve/connection_test.go
+@@ -205,16 +205,20 @@ func TestALeaseThatWaitedIsAnsweredByThePolicyAsItThenReads(t *testing.T) {
+ 			close(c.provisioned)
+ 			lease, err := json.Marshal(farmwire.LeaseRequest{RunID: 7, Slots: 4, Tier: "tier1"})
+ 			mustDo(t, err)
+-			c.requestLease(lease)
+-			// An answer that never comes fails the test at this bound instead of hanging it.
++			// An answer nobody reads fails the test at this bound instead of hanging it.
+ 			stop := time.AfterFunc(10*time.Second, func() { callerEnd.Close() })
+ 			defer stop.Stop()
++			c.requestLease(lease)
+ 
+ 			farmkit.WritePolicy(t, policyFile, tt.policy)
+ 			c.dialer.sched.release("other#1", 1)
+ 
+ 			frame := receiveEach(t, callerEnd, farmwire.FrameLeaseAnswer)[farmwire.FrameLeaseAnswer]
+ 			c.dialer.running.Wait()
++			// The close frees a blocked send, so the wait returns and only the timer tells that it blocked.
++			if !stop.Stop() {
++				t.Error("a send stayed blocked until the bound closed the caller's end; want every frame sent to be read")
++			}
+ 			var answer farmwire.LeaseAnswer
+ 			mustDo(t, json.Unmarshal(frame.Body, &answer))
+ 			if answer.Granted != (tt.wantRefusal == "") || answer.Slots != tt.wantSlots || !strings.Contains(answer.Refusal, tt.wantRefusal) {
+@@ -240,7 +244,7 @@ func TestALeaseThatWaitedUnderACapSinceLoweredStaysQueuedUntilItFits(t *testing.
+ 	c.dialer.sched = newScheduler(2, &fakeRoot{free: 1 << 20}, time.Now)
+ 	c.dialer.sched.request("other#1", peerShare{}, farmwire.LeaseRequest{RunID: 1, Slots: 1}, func(farmwire.LeaseAnswer) {})
+ 	close(c.provisioned)
+-	// An answer that never comes, or one nobody reads, fails the test at this bound instead of hanging it.
++	// An answer nobody reads fails the test at this bound instead of hanging it.
+ 	stop := time.AfterFunc(10*time.Second, func() { callerEnd.Close() })
+ 	defer stop.Stop()
+ 	request := func(runID uint32) {
+@@ -262,6 +266,10 @@ func TestALeaseThatWaitedUnderACapSinceLoweredStaysQueuedUntilItFits(t *testing.
+ 	c.dialer.sched.release(c.caller, 5)
+ 	frame := receiveEach(t, callerEnd, farmwire.FrameLeaseAnswer)[farmwire.FrameLeaseAnswer]
+ 	c.dialer.running.Wait()
++	// The close frees a blocked send, so the wait returns and only the timer tells that it blocked.
++	if !stop.Stop() {
++		t.Error("a send stayed blocked until the bound closed the caller's end; want every frame sent to be read")
++	}
+ 	var answer farmwire.LeaseAnswer
+ 	mustDo(t, json.Unmarshal(frame.Body, &answer))
+ 	if answer.RunID != 7 || !answer.Granted {
+@@ -312,7 +320,7 @@ func receiveEach(t *testing.T, conn *farmwire.Conn, types ...farmwire.FrameType)
+ 	t.Helper()
+ 	got := map[farmwire.FrameType]farmwire.Frame{}
+ 	for len(got) < len(types) {
+-		frame, err := conn.Receive()
++		frame, err := farmkit.Receive(t, conn)
+ 		if err != nil {
+ 			t.Fatalf("Receive() error = %v; want a frame of each of %v, got %v", err, types, got)
+ 		}
+@@ -365,7 +373,7 @@ func TestStartRunOfALeaseTheFarmNoLongerHoldsEndsWithNoResult(t *testing.T) {
+ 	t.Parallel()
+ 	farmEnd, callerEnd := callerPair(t)
+ 	c := connectionOn(farmEnd, &machine{})
+-	// A start that gets no answer fails the test at this bound instead of hanging it.
++	// An answer nobody reads fails the test at this bound instead of hanging it.
+ 	stop := time.AfterFunc(10*time.Second, func() { callerEnd.Close() })
+ 	defer stop.Stop()
+ 
+diff --git a/internal/farmserve/release_test.go b/internal/farmserve/release_test.go
+index 53319b36e..bbff999a7 100644
+--- a/internal/farmserve/release_test.go
++++ b/internal/farmserve/release_test.go
+@@ -20,6 +20,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/farmwire"
+ 	"github.com/Knatte18/loomyard/internal/lymdirs"
+ 	"github.com/Knatte18/loomyard/internal/lymrelease"
++	"github.com/Knatte18/loomyard/internal/testkit/farmkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/releasekit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+@@ -140,7 +141,7 @@ func TestFarmReleaseRecords(t *testing.T) {
+ 		if retryAfter.Load() <= 0 {
+ 			t.Fatal("the refused caller's connection is never closed; want a close after the retry span")
+ 		}
+-		if _, err := callerEnd.Receive(); err == nil {
++		if _, err := farmkit.Receive(t, callerEnd); err == nil {
+ 			t.Error("Receive() after the retry span = nil error; want the connection closed")
+ 		}
+ 		if state.Ready || !strings.Contains(state.Down, encodedKey(signer)) || !strings.Contains(state.Down, encodedKey(other)) {
+diff --git a/internal/farmserve/serve_test.go b/internal/farmserve/serve_test.go
+index 5c0ed3f86..481bba78a 100644
+--- a/internal/farmserve/serve_test.go
++++ b/internal/farmserve/serve_test.go
+@@ -63,6 +63,9 @@ type answer func(callerEnd net.Conn)
+ 
+ // pipeDial returns a dial function that answers the dials of each address with that address's answers in order.
+ // It refuses every dial past them.
++// An answer's reads and writes fail a minute after its dial,
++// so a farm that never sends a frame, or stops reading, loses the connection.
++// Without that bound the farm's heartbeats would keep the read waiting and hang the run.
+ func pipeDial(answers map[string][]answer) func(context.Context, string, string) (net.Conn, error) {
+ 	var mu sync.Mutex
+ 	return func(_ context.Context, _, address string) (net.Conn, error) {
+@@ -75,11 +78,29 @@ func pipeDial(answers map[string][]answer) func(context.Context, string, string)
+ 		}
+ 		answers[address] = queue[1:]
+ 		farmEnd, callerEnd := net.Pipe()
++		if err := callerEnd.SetDeadline(time.Now().Add(time.Minute)); err != nil {
++			return nil, err
++		}
+ 		go queue[0](callerEnd)
+ 		return farmEnd, nil
+ 	}
+ }
+ 
++// awaitHello returns the Hello a caller hands to hellos.
++// It fails the test when the run whose end done yields ends first, or when no Hello comes within a minute.
++func awaitHello(t *testing.T, hellos <-chan farmwire.Hello, done <-chan error) farmwire.Hello {
++	t.Helper()
++	select {
++	case hello := <-hellos:
++		return hello
++	case err := <-done:
++		t.Fatalf("Run() ended with %v before the caller read a Hello", err)
++	case <-time.After(time.Minute):
++		t.Fatal("the caller read no Hello within a minute")
++	}
++	return farmwire.Hello{}
++}
++
+ // closes ends the connection before the handshake completes.
+ func closes(callerEnd net.Conn) { callerEnd.Close() }
+ 
+@@ -354,7 +375,7 @@ func TestRun(t *testing.T) {
+ 			Releases: true,
+ 		}
+ 		for hub, hellos := range map[string]chan farmwire.Hello{"one": hellosOne, "two": hellosTwo} {
+-			if got := <-hellos; !reflect.DeepEqual(got, want) {
++			if got := awaitHello(t, hellos, done); !reflect.DeepEqual(got, want) {
+ 				t.Errorf("hub %s read Hello %+v; want %+v", hub, got, want)
+ 			}
+ 		}
+@@ -439,11 +460,7 @@ func TestRun(t *testing.T) {
+ 		done := make(chan error, 1)
+ 		go func() { done <- farmserve.Run(ctx, opts) }()
+ 
+-		select {
+-		case <-greeted:
+-		case err := <-done:
+-			t.Fatalf("Run() ended with %v before the pairing of the peer read a Hello", err)
+-		}
++		awaitHello(t, greeted, done)
+ 		cancel()
+ 
+ 		if err := <-done; err != nil {
+@@ -475,11 +492,7 @@ func TestRun(t *testing.T) {
+ 		done := make(chan error, 1)
+ 		go func() { done <- farmserve.Run(ctx, opts) }()
+ 
+-		select {
+-		case <-greeted:
+-		case err := <-done:
+-			t.Fatalf("Run() ended with %v before the good pairing's caller read a Hello", err)
+-		}
++		awaitHello(t, greeted, done)
+ 		liveLock := filepath.Join(dir, lymdirs.FarmToolchainLiveLockName)
+ 		if sole, ok, err := lock.TryAcquireWriteLock(liveLock); err != nil || ok {
+ 			t.Errorf("TryAcquireWriteLock() while serving = ok %v, %v; want the serving Run to hold the live lock shared", ok, err)
+@@ -591,7 +604,7 @@ func TestRun(t *testing.T) {
+ 			t.Fatalf("Run() error = %v", err)
+ 		}
+ 
+-		got := <-second
++		got := awaitHello(t, second, nil)
+ 		if want := []string{"go1.99.0"}; !slices.Equal(got.GoVersions, want) {
+ 			t.Errorf("second Hello GoVersions = %q; want %q", got.GoVersions, want)
+ 		}
+@@ -709,11 +722,7 @@ func TestRun(t *testing.T) {
+ 		done := make(chan error, 1)
+ 		go func() { done <- farmserve.Run(ctx, opts) }()
+ 
+-		select {
+-		case <-greeted:
+-		case err := <-done:
+-			t.Fatalf("Run() ended with %v before the second candidate read a Hello", err)
+-		}
++		awaitHello(t, greeted, done)
+ 		cancel()
+ 
+ 		if err := <-done; err != nil {
+@@ -767,11 +776,7 @@ func TestRun(t *testing.T) {
+ 		done := make(chan error, 1)
+ 		go func() { done <- farmserve.Run(ctx, opts) }()
+ 
+-		select {
+-		case <-greeted:
+-		case err := <-done:
+-			t.Fatalf("Run() ended with %v before the pinned candidate read a Hello", err)
+-		}
++		awaitHello(t, greeted, done)
+ 		cancel()
+ 
+ 		if err := <-done; err != nil {
+diff --git a/internal/farmwire/conn_test.go b/internal/farmwire/conn_test.go
+index 2d2965d25..2e3face83 100644
+--- a/internal/farmwire/conn_test.go
++++ b/internal/farmwire/conn_test.go
+@@ -8,6 +8,7 @@ import (
+ 	"encoding/hex"
+ 	"encoding/json"
+ 	"errors"
++	"fmt"
+ 	"io"
+ 	"math"
+ 	"net"
+@@ -103,10 +104,16 @@ type received struct {
+ 	err   error
+ }
+ 
++// receive reads conn's next frame in the background.
++// The read fails after a minute, since the peer's heartbeats would keep one for a frame never sent waiting forever.
+ func receive(conn *farmwire.Conn) <-chan received {
+ 	done := make(chan received, 1)
+ 	go func() {
++		expiry := time.AfterFunc(time.Minute, func() { conn.Close() })
+ 		frame, err := conn.Receive()
++		if !expiry.Stop() {
++			err = fmt.Errorf("no frame within a minute: %w", err)
++		}
+ 		done <- received{frame, err}
+ 	}()
+ 	return done
+@@ -418,6 +425,16 @@ func TestMux(t *testing.T) {
+ 	mux.Register(2, into("two"))
+ 	served := make(chan error, 1)
+ 	go func() { served <- mux.Serve(into("control")) }()
++	next := func() string {
++		t.Helper()
++		select {
++		case delivery := <-delivered:
++			return delivery
++		case <-time.After(time.Minute):
++			t.Fatal("the mux delivered no frame within a minute")
++		}
++		return ""
++	}
+ 
+ 	var got []string
+ 	for _, frame := range []farmwire.Frame{
+@@ -430,13 +447,13 @@ func TestMux(t *testing.T) {
+ 		if err := c.farm.Send(frame); err != nil {
+ 			t.Fatal(err)
+ 		}
+-		got = append(got, <-delivered)
++		got = append(got, next())
+ 	}
+ 	mux.Unregister(1)
+ 	if err := c.farm.Send(farmwire.Frame{Type: farmwire.FrameRunData, RunID: 1, Body: []byte("e")}); err != nil {
+ 		t.Fatal(err)
+ 	}
+-	got = append(got, <-delivered)
++	got = append(got, next())
+ 	c.farm.Close()
+ 
+ 	if want := []string{"one:a", "two:b", "two:f", "control:c", "control:d", "control:e"}; !slices.Equal(got, want) {
+diff --git a/internal/gatecli/farm_integration_linux_test.go b/internal/gatecli/farm_integration_linux_test.go
+index 6f9de7e86..6979f2ce7 100644
+--- a/internal/gatecli/farm_integration_linux_test.go
++++ b/internal/gatecli/farm_integration_linux_test.go
+@@ -355,7 +355,7 @@ func TestFarmListenAuthenticatesTheFarm(t *testing.T) {
+ 	if err := conn.Send(farmwire.Frame{Type: farmwire.FrameHello, Body: hello}); err != nil {
+ 		t.Fatalf("Send() error = %v", err)
+ 	}
+-	if frame, err := conn.Receive(); err == nil || errors.Is(err, os.ErrDeadlineExceeded) {
++	if frame, err := farmkit.Receive(t, conn); err == nil {
+ 		t.Errorf("Receive() after a flipped byte = %+v, %v; want a closed connection", frame, err)
+ 	}
+ 
+diff --git a/internal/testkit/farmkit/export_test.go b/internal/testkit/farmkit/export_test.go
+new file mode 100644
+index 000000000..a29bee938
+--- /dev/null
++++ b/internal/testkit/farmkit/export_test.go
+@@ -0,0 +1,6 @@
++// export_test.go exposes the bounded read to the external tests with a deadline they choose.
++
++package farmkit
++
++// ReceiveWithin reads a frame under a deadline the test chooses.
++var ReceiveWithin = receiveWithin
+diff --git a/internal/testkit/farmkit/farmkit.go b/internal/testkit/farmkit/farmkit.go
+index c06e18bb3..0a5f01734 100644
+--- a/internal/testkit/farmkit/farmkit.go
++++ b/internal/testkit/farmkit/farmkit.go
+@@ -2,6 +2,7 @@
+ // The listener is the real one.
+ // The server is the built binary the test hands it, started by the function the test hands it.
+ // The kit also hands tests the recordings of the files the server's start probes read.
++// A test that plays one end of a connection reads its frames through Receive, which bounds each read.
+ package farmkit
+ 
+ import (
+diff --git a/internal/testkit/farmkit/receive.go b/internal/testkit/farmkit/receive.go
+new file mode 100644
+index 000000000..2d8fe1be8
+--- /dev/null
++++ b/internal/testkit/farmkit/receive.go
+@@ -0,0 +1,36 @@
++// receive.go reads a frame in a test under a deadline.
++
++package farmkit
++
++import (
++	"errors"
++	"os"
++	"testing"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/farmwire"
++)
++
++// receiveDeadline bounds one read of a test's connection end.
++// Only a failing test reaches it, so it leaves room for a loaded machine.
++const receiveDeadline = time.Minute
++
++// Receive returns what conn.Receive returns, and fails the test when no frame arrives within a minute.
++// A live peer's heartbeats keep a connection open, so a bare read of a frame the peer never sends blocks forever.
++// An error that is no timeout, such as a closed connection, is returned for the test to judge.
++// It ends the test on a timeout, so only the test's own goroutine may call it.
++func Receive(t testing.TB, conn *farmwire.Conn) (farmwire.Frame, error) {
++	t.Helper()
++	return receiveWithin(t, conn, receiveDeadline)
++}
++
++// receiveWithin is Receive with bound as the deadline.
++func receiveWithin(t testing.TB, conn *farmwire.Conn, bound time.Duration) (farmwire.Frame, error) {
++	t.Helper()
++	expiry := time.AfterFunc(bound, func() { conn.Close() })
++	frame, err := conn.Receive()
++	if !expiry.Stop() || errors.Is(err, os.ErrDeadlineExceeded) {
++		t.Fatalf("Receive() got no frame within %v; the peer never sent the frame the test waits for", bound)
++	}
++	return frame, err
++}
+diff --git a/internal/testkit/farmkit/receive_test.go b/internal/testkit/farmkit/receive_test.go
+new file mode 100644
+index 000000000..4d2ccbab2
+--- /dev/null
++++ b/internal/testkit/farmkit/receive_test.go
+@@ -0,0 +1,108 @@
++// receive_test.go covers when a bounded read fails its test and when it returns, over an in-memory connection.
++
++package farmkit_test
++
++import (
++	"context"
++	"crypto/rand"
++	"fmt"
++	"net"
++	"runtime"
++	"strings"
++	"testing"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/farmwire"
++	"github.com/Knatte18/loomyard/internal/testkit/farmkit"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// recordingTB stands in for a *testing.T to observe whether a read fails it.
++// Fatalf ends the calling goroutine, as the real one does.
++type recordingTB struct {
++	testing.TB
++	failure string
++}
++
++func (r *recordingTB) Helper() {}
++
++func (r *recordingTB) Fatalf(format string, args ...any) {
++	r.failure = fmt.Sprintf(format, args...)
++	runtime.Goexit()
++}
++
++// connectedEnds returns the two ends of a connection whose farm end sends a heartbeat every millisecond.
++func connectedEnds(t *testing.T) (farm, caller *farmwire.Conn) {
++	t.Helper()
++	farmRaw, callerRaw := net.Pipe()
++	beating := farmwire.DefaultTiming()
++	beating.Heartbeat = time.Millisecond
++	farmEnd := make(chan *farmwire.Conn, 1)
++	go func() {
++		conn, err := farmwire.Handshake(context.Background(), farmRaw, farmwire.RoleFarm, farmkit.Token, rand.Reader, beating)
++		if err != nil {
++			t.Errorf("Handshake() of the farm error = %v", err)
++		}
++		farmEnd <- conn
++	}()
++	caller, err := farmwire.Handshake(
++		context.Background(), callerRaw, farmwire.RoleCaller, farmkit.Token, rand.Reader, farmwire.DefaultTiming())
++	farm = <-farmEnd
++	if err != nil || farm == nil {
++		t.Fatalf("Handshake() of the caller error = %v, farm end %v; want both ends connected", err, farm)
++	}
++	t.Cleanup(func() {
++		farm.Close()
++		caller.Close()
++	})
++	return farm, caller
++}
++
++func TestReceive(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	tests := []struct {
++		name string
++		// act is what the peer does while the test reads.
++		act   func(peer *farmwire.Conn)
++		bound time.Duration
++		// wantFailure is what the test's failure names; empty means the read returns.
++		wantFailure string
++		wantType    farmwire.FrameType
++		wantErr     bool
++	}{
++		{"APeerThatOnlySendsHeartbeatsFailsTheTest", func(*farmwire.Conn) {}, 50 * time.Millisecond, "no frame within 50ms", 0, false},
++		{"AFrameIsReturned", func(peer *farmwire.Conn) { _ = peer.Send(farmwire.Frame{Type: farmwire.FrameHello}) },
++			time.Minute, "", farmwire.FrameHello, false},
++		{"AClosedConnectionIsReturnedAsAnError", func(peer *farmwire.Conn) { peer.Close() }, time.Minute, "", 0, true},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			farm, caller := connectedEnds(t)
++			recorder := &recordingTB{TB: t}
++			var frame farmwire.Frame
++			var err error
++			finished := make(chan struct{})
++			go func() {
++				defer close(finished)
++				frame, err = farmkit.ReceiveWithin(recorder, caller, tt.bound)
++			}()
++
++			tt.act(farm)
++			// Past every row's bound, so a read that ends at its own bound is judged below.
++			select {
++			case <-finished:
++			case <-time.After(2 * time.Minute):
++				t.Fatal("the read outlasted its bound")
++			}
++
++			if (recorder.failure != "") != (tt.wantFailure != "") || !strings.Contains(recorder.failure, tt.wantFailure) {
++				t.Errorf("Receive() failed the test with %q; want %q", recorder.failure, tt.wantFailure)
++			}
++			if frame.Type != tt.wantType || (err != nil) != tt.wantErr {
++				t.Errorf("Receive() = type %d, %v; want type %d and an error %v", frame.Type, err, tt.wantType, tt.wantErr)
++			}
++		})
++	}
++}
+diff --git a/internal/testkit/farmkit/testmain_test.go b/internal/testkit/farmkit/testmain_test.go
+new file mode 100644
+index 000000000..dad05a7dc
+--- /dev/null
++++ b/internal/testkit/farmkit/testmain_test.go
+@@ -0,0 +1,15 @@
++// testmain_test.go runs the package's tests under tmuxkit.Main.
++// Their temp files then live in the process run directory and go with it.
++
++package farmkit_test
++
++import (
++	"os"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/testkit/tmuxkit"
++)
++
++func TestMain(m *testing.M) {
++	os.Exit(tmuxkit.Main(m))
++}
