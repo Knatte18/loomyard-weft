@@ -1,0 +1,604 @@
+diff --git a/docs/overview.md b/docs/overview.md
+index 5bcbe68c1..5ab672875 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -1070,11 +1070,13 @@ User-facing modules each get one `lym <module>` namespace:
+   so a break this machine brings to the landed code shows at adopt time.
+   A green check clears the hold, and a failing one files a fix task and keeps the hold, with its try counts, as an adopt-fix hold, so the call exits non-zero.
+   The beam steps then start each dobby and its orch, on green and on red, and `--no-orch` leaves the orch down; a call from an orch session passes it by default.
++  The end envelope then names `lym beam start <subject>` for each subject whose orch is down.
+   `--take-hold` moves another machine's hold over the same subjects here and is denied to agents.
+   It calls each owning module's function in-process and has no engine package of its own.
+   ✅ Implemented. See the `internal/adoptcli` package documentation.
+ - **beam** — the making, landing, starting and stopping of a beam, a long-lived pair that groups board work, and dobby, the daemon every self-driven beam and the prime run (`internal/beamcli` + `internal/dobbyengine`; `lym beam create <slug>`, which makes a root-driven beam, whose tasks and landing the dobby and orch of the nearest self-driven worktree above it drive, the prime's at the top, while `lym adopt <slug>` makes it self-driven with its own, `lym beam ready <slug>`, which flags the beam ready to merge so the dobby that drives it writes the land request once nothing works under it, under `beam.pull_request: review` only after the operator approves or merges the beam's pull request, which the verb opens or updates, and is final: no verb takes the flag back, `lym beam land <slug>`, which writes the land request the beam's pawl run consumes at Beam-Await, so the beam merges into its parent at once and any wait for the operator's review ends, and refuses a beam not flagged ready, `lym beam merge-parent <slug>`, which files a darn task in the beam, its Code-Review perch on only when the merge conflicts, whose run merges the beam's parent branch into the beam, `lym beam start [slug] [--all]`, `lym beam stop [slug] [--all]`, whose `--all` takes the whole hub down on this machine from a detached process, `lym beam status`, from the prime and from any beam, `lym beam autonomy`, which prints the worktree's `beam.autonomy` level beside the settlement table's action rows, from the prime and from any beam, and the hidden `lym beam dobby` and `lym beam autonomy-set`, which a click on an autonomy button on reed's status bar runs).
+   Create runs from the beam's parent worktree, claims the root when none is recorded, records this machine as a board project's owner with the beam flag and the pawl recipe, and starts the beam's pawl run as a detached first pass, whose Worktree-Create makes the pair, forked from the parent beam of a nested beam, whose Record-Write writes the project record from the project entry's body under `_lym/project/<slug>/`, and whose Beam-Up marks it.
++  Its envelope names how the beam gets an orch of its own: for a root-driven beam `lym adopt <slug>` and then `lym beam start <slug>`, and for a self-driven beam that is up with its orch down `lym beam start <slug>` alone.
+   Before it starts that run, create removes a done batten run under the same slug whose pair is gone and whose child ran motif, reporting `motif_run_cleared`;
+   any other done run is refused, naming `lym batten cleanup --apply`, until the parent's dobby removes it.
+   The dobby does so once its landing is counted, its notice decided, no `[run watch]` line of it is owed and its `beam.run_watch` has been read.
+diff --git a/internal/adoptcli/adopt.go b/internal/adoptcli/adopt.go
+index d5ca83d09..dd0daeca0 100644
+--- a/internal/adoptcli/adopt.go
++++ b/internal/adoptcli/adopt.go
+@@ -58,9 +58,9 @@ func stopWith(wayForward, format string, args ...any) error {
+ 
+ // slugOutcome is what adopt did to one entry:
+ // an adopted beam project, or a run moved with a project.
+-// WayForward is the way forward a held beam names.
++// WayForward names the next step of an adopted beam whose orch is left down.
++// For a beam whose pawl run holds the landing hold, it also names the way to follow the landing and to resume it.
+ // Check is the state of the subject's adopt check.
+-// An adopted beam whose pawl run holds the landing hold gets the way to follow the landing and to resume it.
+ type slugOutcome struct {
+ 	Slug          string            `json:"slug"`
+ 	WayForward    string            `json:"way_forward,omitempty"`
+@@ -97,17 +97,19 @@ func beamStepsOf(report orchcli.BeamUpReport) *beamStepsOutcome {
+ // FixTask is the fix task the check filed or found standing.
+ // PrimeCheck and each slug's Check hold the subject's check state, and CheckLines the lines the check posted.
+ // Its warnings name a deploy state that did not read and a workspace file that was not regenerated.
++// PrimeBeamWayForward names the next step when the prime's orch is left down.
+ type outcome struct {
+-	Hold             *boardengine.Hold
+-	Deploy           *deployOutcome
+-	PrimeRecorded    bool
+-	Slugs            []slugOutcome
+-	Warnings         []string
+-	PrimeBeamSteps   *beamStepsOutcome
+-	PrimeBeamWarning string
+-	FixTask          string
+-	PrimeCheck       string
+-	CheckLines       []string
++	Hold                *boardengine.Hold
++	Deploy              *deployOutcome
++	PrimeRecorded       bool
++	Slugs               []slugOutcome
++	Warnings            []string
++	PrimeBeamSteps      *beamStepsOutcome
++	PrimeBeamWarning    string
++	PrimeBeamWayForward string
++	FixTask             string
++	PrimeCheck          string
++	CheckLines          []string
+ }
+ 
+ // adoptDeps holds the seam of every step, which the hub fills and the tests fake.
+@@ -134,6 +136,7 @@ type outcome struct {
+ // BeamUp runs the beam steps of the named worktree, its dobby and its orch, with no hub preparation;
+ // nil runs none.
+ // With noOrch set it starts the dobby and leaves the orch down.
++// OrchLive reports whether the orch of the named worktree is live.
+ // LandingHeld reports whether the pawl run of the beam slug holds the beam's landing hold.
+ // The hold keeps the beam's steps from running; nil reads as no hold.
+ // ResolveAccount resolves afresh the Claude account of a worktree the adopt added a pair for or takes a task over in.
+@@ -160,6 +163,7 @@ type adoptDeps struct {
+ 	Workspace      func() error
+ 	HoldCheck      func(first string, noOrch bool) (holdCheckResult, error)
+ 	BeamUp         func(worktree string, noOrch bool) (orchcli.BeamUpReport, error)
++	OrchLive       func(worktree string) (bool, error)
+ 	LandingHeld    func(slug string) (bool, error)
+ 	PrimeName      string
+ 	HubPath        string
+@@ -373,9 +377,9 @@ func ownerWriteError(err error, rerun string) error {
+ }
+ 
+ // runBeamSteps runs the beam steps of the prime when root was adopted, then of each adopted beam.
+-// noOrch leaves the orch of each worktree down.
++// noOrch starts no orch, and the outcome of each worktree whose orch is then down names `lym beam start`.
+ // A beam whose pawl run holds the landing hold gets none.
+-// Its outcome names the way to follow the landing and to resume it by hand.
++// Its outcome names the way to follow the landing, to resume it by hand and to start the orch.
+ // When another machine owns its parent, the outcome also names the adopt of the parent.
+ // A failed step is reported as its worktree's warning, naming `lym beam start`,
+ // and the other worktrees go on.
+@@ -388,6 +392,8 @@ func runBeamSteps(deps adoptDeps, here string, owners boardengine.Owners, adopte
+ 		result.PrimeBeamSteps = beamStepsOf(report)
+ 		if err != nil {
+ 			result.PrimeBeamWarning = fmt.Sprintf("the beam steps of the prime failed (%v); way forward: fix the cause it names, then run `lym beam start root`", err)
++		} else if noOrch {
++			result.PrimeBeamWayForward = downOrchWayForward(deps, deps.PrimeName, boardengine.RootSubject)
+ 		}
+ 	}
+ 	for _, slug := range adopted {
+@@ -407,16 +413,34 @@ func runBeamSteps(deps adoptDeps, here string, owners boardengine.Owners, adopte
+ 		out.BeamSteps = beamStepsOf(report)
+ 		if err != nil {
+ 			addWarning(out, fmt.Sprintf("the beam steps failed (%v); way forward: fix the cause it names, then run `lym beam start %s`", err, slug))
++		} else if noOrch {
++			out.WayForward = downOrchWayForward(deps, slug, slug)
+ 		}
+ 	}
+ }
+ 
++// downOrchWayForward names the command that starts the orch of worktree, which was brought up without one.
++// subject is what that command calls the worktree.
++// It is empty when the orch is live already.
++// A liveness that does not read names the command too, since it leaves a live orch running.
++func downOrchWayForward(deps adoptDeps, worktree, subject string) string {
++	live, err := deps.OrchLive(worktree)
++	switch {
++	case err != nil:
++		return fmt.Sprintf("whether its orch is live could not be read (%v): run `lym beam start %s`, which starts the orch when it is down", err, subject)
++	case !live:
++		return fmt.Sprintf("its orch is down: run `lym beam start %s` to start it", subject)
++	}
++	return ""
++}
++
+ // heldBeamWayForward words the outcome of an adopted beam whose pawl run holds the landing hold.
+ // The beam steps are left to that run, which `lym batten status` follows.
+ // The landing resumes by hand with `lym loom resume` in the beam's pair.
++// `lym beam start` starts the orch alone while the landing holds the beam.
+ // A parent another machine owns is taken over by its adopt.
+ func heldBeamWayForward(deps adoptDeps, here string, owners boardengine.Owners, slug string) string {
+-	text := fmt.Sprintf("its landing holds the beam, so its dobby and orch are not started: run `lym batten status %s` to follow the landing; resume it with `lym loom resume` in its pair", slug)
++	text := fmt.Sprintf("its landing holds the beam, so its dobby and orch are not started: run `lym batten status %s` to follow the landing; resume it with `lym loom resume` in its pair; run `lym beam start %s` to start its orch alone", slug, slug)
+ 	owner, subject, err := foreignParent(deps, here, owners, slug)
+ 	switch {
+ 	case err != nil:
+diff --git a/internal/adoptcli/adopt_test.go b/internal/adoptcli/adopt_test.go
+index 42134a9b2..a04d418b3 100644
+--- a/internal/adoptcli/adopt_test.go
++++ b/internal/adoptcli/adopt_test.go
+@@ -65,6 +65,10 @@ type world struct {
+ 	beamUps   []string
+ 	noOrch    []bool
+ 	beamUpErr map[string]error
++	// orchLive names the worktrees whose orch runs already, and orchLiveErr those whose orch reads fail.
++	// An orch the beam steps start is live too.
++	orchLive    map[string]bool
++	orchLiveErr map[string]error
+ 	// held names the beams whose pawl run holds the landing hold, and heldErr the beams whose hold reads fail.
+ 	held    map[string]bool
+ 	heldErr map[string]error
+@@ -92,18 +96,20 @@ func newWorld() *world {
+ 			"done1": {IsTask: true, Done: true},
+ 			"note1": {},
+ 		}},
+-		pairs:      map[string]bool{"alpha": true, "beta": true},
+-		parents:    map[string]string{},
+-		addErr:     map[string]error{},
+-		local:      map[string]shedengine.Status{"alpha": running, "beta": running},
+-		origin:     map[string]shedengine.Status{"alpha": running, "beta": running},
+-		moving:     map[string]string{},
+-		takeErr:    map[string]error{},
+-		takenFor:   map[string]string{},
+-		beamUpErr:  map[string]error{},
+-		held:       map[string]bool{},
+-		heldErr:    map[string]error{},
+-		resolveErr: map[string]error{},
++		pairs:       map[string]bool{"alpha": true, "beta": true},
++		parents:     map[string]string{},
++		addErr:      map[string]error{},
++		local:       map[string]shedengine.Status{"alpha": running, "beta": running},
++		origin:      map[string]shedengine.Status{"alpha": running, "beta": running},
++		moving:      map[string]string{},
++		takeErr:     map[string]error{},
++		takenFor:    map[string]string{},
++		beamUpErr:   map[string]error{},
++		orchLive:    map[string]bool{},
++		orchLiveErr: map[string]error{},
++		held:        map[string]bool{},
++		heldErr:     map[string]error{},
++		resolveErr:  map[string]error{},
+ 	}
+ }
+ 
+@@ -202,8 +208,12 @@ func (w *world) deps() adoptDeps {
+ 			w.order = append(w.order, "beamup:"+worktree)
+ 			w.beamUps = append(w.beamUps, worktree)
+ 			w.noOrch = append(w.noOrch, noOrch)
++			if !noOrch && w.beamUpErr[worktree] == nil {
++				w.orchLive[worktree] = true
++			}
+ 			return orchcli.BeamUpReport{Worktree: worktree, Dobby: "started", Action: "relaunched"}, w.beamUpErr[worktree]
+ 		},
++		OrchLive:    func(worktree string) (bool, error) { return w.orchLive[worktree], w.orchLiveErr[worktree] },
+ 		LandingHeld: func(slug string) (bool, error) { return w.held[slug], w.heldErr[slug] },
+ 		PrimeName:   "prime",
+ 		Now:         func() time.Time { return testNow },
+@@ -650,6 +660,9 @@ func TestAdopt(t *testing.T) {
+ 			if got.Hold != nil || len(w.owners.Holds) != 0 || got.PrimeCheck != checkGreen || slugOf(t, got, "alpha").Check != checkGreen {
+ 				t.Errorf("hold = %+v, prime check = %q, alpha = %+v; want the hold cleared and every subject's check green", got.Hold, got.PrimeCheck, slugOf(t, got, "alpha"))
+ 			}
++			if alpha := slugOf(t, got, "alpha"); got.PrimeBeamWayForward != "" || alpha.WayForward != "" {
++				t.Errorf("prime way forward = %q, alpha way forward = %q; want none once each orch is up", got.PrimeBeamWayForward, alpha.WayForward)
++			}
+ 		}},
+ 		{name: "AFailingCheckBringsEachSubjectUpThenExitsNonZeroNamingTheFixTask", req: request{Slugs: []string{"alpha", "beta"}}, wantErr: "fix task fix1 stands", setup: func(w *world) { w.check = failedCheck }, check: func(t *testing.T, w *world, got outcome, _ error) {
+ 			if !slices.Equal(w.beamUps, []string{"alpha", "beta"}) || got.FixTask != "fix1" || got.Hold == nil || slugOf(t, got, "alpha").Check != checkFailed {
+@@ -675,10 +688,29 @@ func TestAdopt(t *testing.T) {
+ 				t.Errorf("deploy = %+v, prime recorded = %v; want the deploy named and the prime recorded", got.Deploy, got.PrimeRecorded)
+ 			}
+ 		}},
+-		{name: "NoOrchLeavesTheOrchDown", req: request{Slugs: []string{"alpha", "beta"}, Root: true, NoOrch: true}, check: func(t *testing.T, w *world, _ outcome, _ error) {
++		{name: "NoOrchLeavesTheOrchDownAndNamesBeamStart", req: request{Slugs: []string{"alpha", "beta"}, Root: true, NoOrch: true}, setup: func(w *world) {
++			w.orchLiveErr["beta"] = errors.New("reed state unreadable")
++		}, check: func(t *testing.T, w *world, got outcome, _ error) {
+ 			if want := []bool{true, true, true}; !slices.Equal(w.noOrch, want) || !w.checkNoOrch {
+ 				t.Errorf("noOrch arguments = %v, check noOrch = %v; want true for the prime, both beams and the check", w.noOrch, w.checkNoOrch)
+ 			}
++			alpha, beta := slugOf(t, got, "alpha"), slugOf(t, got, "beta")
++			if want := "its orch is down: run `lym beam start root` to start it"; got.PrimeBeamWayForward != want {
++				t.Errorf("prime way forward = %q; want %q", got.PrimeBeamWayForward, want)
++			}
++			if want := "its orch is down: run `lym beam start alpha` to start it"; alpha.WayForward != want {
++				t.Errorf("alpha way forward = %q; want %q", alpha.WayForward, want)
++			}
++			if !strings.Contains(beta.WayForward, "reed state unreadable") || !strings.Contains(beta.WayForward, "`lym beam start beta`") {
++				t.Errorf("beta way forward = %q; want the unread cause and `lym beam start beta`", beta.WayForward)
++			}
++		}},
++		{name: "NoOrchOverALiveOrchNamesNoNextStep", req: request{Slugs: []string{"alpha"}, Root: true, NoOrch: true}, setup: func(w *world) {
++			w.orchLive["prime"], w.orchLive["alpha"] = true, true
++		}, check: func(t *testing.T, _ *world, got outcome, _ error) {
++			if alpha := slugOf(t, got, "alpha"); got.PrimeBeamWayForward != "" || alpha.WayForward != "" {
++				t.Errorf("prime way forward = %q, alpha way forward = %q; want none while each orch is live", got.PrimeBeamWayForward, alpha.WayForward)
++			}
+ 		}},
+ 		{name: "HeldBeamHasItsOwnerWrittenNoBeamStepsAndNamesTheBattenStatus", req: request{Slugs: []string{"alpha", "beta"}}, setup: func(w *world) { w.held["alpha"] = true }, check: func(t *testing.T, w *world, got outcome, _ error) {
+ 			alpha := slugOf(t, got, "alpha")
+@@ -688,6 +720,9 @@ func TestAdopt(t *testing.T) {
+ 			if !strings.Contains(alpha.WayForward, "`lym loom resume` in its pair") || strings.Contains(alpha.WayForward, "lym tender resume") {
+ 				t.Errorf("alpha way forward = %q; want `lym loom resume` in its pair alone, since no pause stands", alpha.WayForward)
+ 			}
++			if !strings.Contains(alpha.WayForward, "run `lym beam start alpha` to start its orch alone") {
++				t.Errorf("alpha way forward = %q; want `lym beam start alpha` named for its orch", alpha.WayForward)
++			}
+ 			if !slices.Equal(w.beamUps, []string{"beta"}) {
+ 				t.Errorf("beam steps run for %v; want beta alone", w.beamUps)
+ 			}
+diff --git a/internal/adoptcli/cli.go b/internal/adoptcli/cli.go
+index 71ff96839..5785a956b 100644
+--- a/internal/adoptcli/cli.go
++++ b/internal/adoptcli/cli.go
+@@ -32,11 +32,11 @@ It runs every step in this process and prints each as it ends: one pushed Bolt c
+ the hold, the owners and this machine's registry entry; each beam's pair is added from origin and
+ each run another machine left is taken over from origin with a pushed takeover entry; the catch-up
+ over the hub, the deploy when root is a subject and the workspace follow; the hub's adopt gate then
+-runs in each subject's worktree with its output on this terminal. Each subject is brought up after
+-the check, and --no-orch leaves each orch down; an orch session passes it by default. A green
+-check clears the hold. A failing one files a fix task and keeps the hold, with its try counts,
+-under it, and the call exits non-zero. Nothing is detached and no record is written: a re-run of
+-the same subjects goes on from the tracked state. While another machine holds the hub, a plain
++runs in each subject's worktree. Each subject is brought up after the check, and --no-orch leaves
++each orch down; an orch session passes it by default. The envelope then names
++"lym beam start <subject>" for each orch that is down. A green check clears the hold. A failing
++one files a fix task and keeps the hold, with its try counts, under it, and the call exits
++non-zero. A re-run goes on from the tracked state. While another machine holds the hub, a plain
+ adopt refuses, naming it and its time. --take-hold moves that hold here and is the operator's alone.
+ 
+ --here adopts the subject of the worktree it runs in, root in the prime and the beam in a
+@@ -110,7 +110,8 @@ func resolveCall(ctx context.Context) (location, prime *lymcwd.Location, err err
+ // The always-present fields are slugs and prime_recorded.
+ // Every other field appears only when result holds its value.
+ // Those are the hold while one stands, the fix task and the check state of root.
+-// The rest are the check's lines, the deploy, the warnings, the prime's beam steps and warning, and the archives call.
++// The rest are the check's lines, the deploy, the warnings and the archives call,
++// and the prime's beam steps, their warning and their way forward.
+ func adoptFields(result outcome) map[string]any {
+ 	slugs := result.Slugs
+ 	if slugs == nil {
+@@ -144,6 +145,9 @@ func adoptFields(result outcome) map[string]any {
+ 	if result.PrimeBeamWarning != "" {
+ 		fields["prime_beam_warning"] = result.PrimeBeamWarning
+ 	}
++	if result.PrimeBeamWayForward != "" {
++		fields["prime_beam_way_forward"] = result.PrimeBeamWayForward
++	}
+ 	if command := archivesCommand(result); command != "" {
+ 		fields["archives"] = command
+ 	}
+diff --git a/internal/adoptcli/cli_test.go b/internal/adoptcli/cli_test.go
+index 023970f38..4430a8468 100644
+--- a/internal/adoptcli/cli_test.go
++++ b/internal/adoptcli/cli_test.go
+@@ -52,9 +52,14 @@ func TestAdoptFields(t *testing.T) {
+ 			result: outcome{PrimeBeamSteps: &beamStepsOutcome{Dobby: "started"}, PrimeBeamWarning: "the beam steps of the prime failed"},
+ 			want:   map[string]any{"prime_beam_steps": &beamStepsOutcome{Dobby: "started"}, "prime_beam_warning": "the beam steps of the prime failed"},
+ 		},
++		{
++			name:   "ThePrimesBeamWayForwardIsAField",
++			result: outcome{PrimeBeamWayForward: "its orch is down"},
++			want:   map[string]any{"prime_beam_way_forward": "its orch is down"},
++		},
+ 		{name: "NothingSetCarriesOnlyTheAlwaysPresentFields"},
+ 	}
+-	optional := []string{"hold", "fix_task", "prime_check", "check_lines", "deploy", "warnings", "prime_beam_steps", "prime_beam_warning", "archives"}
++	optional := []string{"hold", "fix_task", "prime_check", "check_lines", "deploy", "warnings", "prime_beam_steps", "prime_beam_warning", "prime_beam_way_forward", "archives"}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+diff --git a/internal/adoptcli/deps.go b/internal/adoptcli/deps.go
+index 424fd6c9c..29efb8bfa 100644
+--- a/internal/adoptcli/deps.go
++++ b/internal/adoptcli/deps.go
+@@ -1,6 +1,7 @@
+ // deps.go fills adoptDeps over a real hub.
+ // It covers the Bolt pull, the adopt write, the pair add and the takeover of a run.
+-// It also covers the catch-up, the deploy, the workspace, the adopt check, the beam steps and the landing-hold read.
++// It also covers the catch-up, the deploy, the workspace, the adopt check and the beam steps.
++// The last seams read whether an orch is live and whether a landing holds a beam.
+ 
+ package adoptcli
+ 
+@@ -142,6 +143,13 @@ func hubDepsAs(prime *lymcwd.Location, machine func() (string, error)) (adoptDep
+ 			}
+ 			return orchcli.BeamUp(location, orchcli.BeamUpOptions{Here: here, SkipOrch: noOrch})
+ 		},
++		OrchLive: func(worktree string) (bool, error) {
++			location, err := lymcwd.ResolveWorktree(fabricengine.WorktreePath(prime, worktree))
++			if err != nil {
++				return false, err
++			}
++			return orchcli.OrchLive(location)
++		},
+ 		LandingHeld: func(slug string) (bool, error) {
+ 			// ReadOwners carries no run status, so the entry is read whole and judged by RunHolds.
+ 			tasks, err := boardengine.ReadTasks(boardDir)
+diff --git a/internal/adoptcli/doc.go b/internal/adoptcli/doc.go
+index 90c3a2c69..58cab673a 100644
+--- a/internal/adoptcli/doc.go
++++ b/internal/adoptcli/doc.go
+@@ -62,12 +62,14 @@
+ // `hold` is the hold while one stands, and `fix_task` the task the check filed or found standing.
+ // `prime_check` is the check state of root, and `check_lines` the lines the check posted.
+ // `deploy` reports a deploy the call ran, and `warnings` a deploy state that did not read and a workspace failure.
+-// `prime_beam_steps` and `prime_beam_warning` report the prime's beam steps.
++// `prime_beam_steps` and `prime_beam_warning` report the prime's beam steps,
++// and `prime_beam_way_forward` names `lym beam start root` when they left the prime's orch down.
+ // `archives` names `lym adopt --archives` over the subjects whose owner write stood.
+ // Per slug it carries a pair added and an owner recorded.
+ // It carries the run as taken over, none or owned elsewhere by `owned_by`.
+ // It also carries the subject's `check` state, the `beam_steps` run and the error.
+-// A beam held by its landing carries the way to follow the landing and resume it.
++// A beam whose orch the steps left down carries `lym beam start <beam>` as its `way_forward`.
++// A beam held by its landing carries there the way to follow the landing, resume it and start the orch.
+ //
+ // # The bounds
+ //
+diff --git a/internal/beamcli/cli.go b/internal/beamcli/cli.go
+index e67ee0d50..beec34e38 100644
+--- a/internal/beamcli/cli.go
++++ b/internal/beamcli/cli.go
+@@ -713,9 +713,8 @@ func createCmd() *cobra.Command {
+ 		Use:         "create <slug>",
+ 		Short:       "make a project entry a beam: record its owner and start its pawl run",
+ 		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceOperator},
+-		Long: `Turns the board's project entry <slug> into a beam. The entry's title, brief and
+-labels are board writing, so the verb makes no entry: make the project first with
+-"lym board upsert".
++		Long: `Turns the board's project entry <slug> into a beam. Make the
++project first with "lym board upsert".
+ 
+ It runs from the beam's parent worktree, the prime or the parent beam of a nested
+ beam, and refuses elsewhere naming that worktree's path and the same command there.
+@@ -726,12 +725,11 @@ finishes a stopped create:
+   2. record this machine as the project's owner with the beam flag and the pawl recipe
+   3. start the beam's pawl run as a detached first pass, which its parent's dobby
+      drives on: its Worktree-Create makes the pair, and its Beam-Up marks it and
+-     starts the beam's dobby and orch
++     starts a self-driven beam's dobby and orch
+ 
+ Before step 3 it removes a done batten run under the same slug whose pair is gone and
+-whose child ran motif, and the envelope reports it as "motif_run_cleared". Any other done
+-run is refused, naming "lym batten cleanup --apply", until the parent's dobby removes it
+-once its landing and run watch are settled.
++whose child ran motif, reported as "motif_run_cleared". Any other done run is refused,
++naming "lym batten cleanup --apply", until the parent's dobby removes it.
+ 
+ A pawl run in flight is reported live and starts nothing. A first pass a covering
+ pause refused leaves no run, and the same "lym beam create <slug> [--anchor <dir>]"
+@@ -741,10 +739,11 @@ project, so only this verb or a hand pass starts or resumes its run.
+ 
+ With --anchor <dir> the new pair takes <dir> of the code checkout as its anchor
+ instead of its parent's; the directory must be tracked in the commit the beam forks
+-from. It is recorded in the run's seed, and a pair that already exists sits at its
+-own anchor, which "lym fabric anchor" moves.
++from. A pair that already exists keeps its own, which "lym fabric anchor" moves.
+ 
+-The envelope names "lym batten status <slug>" as the way to follow the run.
++The envelope names "lym batten status <slug>", which follows the run. A new beam is
++root-driven with no orch of its own, so it also names "lym adopt <slug>" and then
++"lym beam start <slug>", or the start alone for a self-driven beam whose orch is down.
+ 
+ Example:
+   lym beam create payments
+diff --git a/internal/beamcli/create.go b/internal/beamcli/create.go
+index 8e0b06545..252da415c 100644
+--- a/internal/beamcli/create.go
++++ b/internal/beamcli/create.go
+@@ -25,6 +25,7 @@ import (
+ // it reports whether it did.
+ // StartRun starts the slug's batten run as a detached first pass recording anchor, and returns that start's envelope.
+ // ResolveAccount resolves afresh the Claude account the slug's orch runs under, refusing one that resolves to none.
++// OrchDown reports whether the slug's pair was brought up as a beam and its orch is not live.
+ type createDeps struct {
+ 	Acting         string
+ 	PrimeName      string
+@@ -40,6 +41,7 @@ type createDeps struct {
+ 	ClearMotifRun  func(slug string) (cleared bool, err error)
+ 	StartRun       func(slug, anchor string) (map[string]any, error)
+ 	ResolveAccount func(slug string) error
++	OrchDown       func(slug string) (bool, error)
+ 	WorktreePath   func(slug string) string
+ }
+ 
+@@ -240,6 +242,26 @@ func createSteps(deps createDeps, owners boardengine.Owners, here, slug, anchor
+ 		}
+ 		result.RunStarted = true
+ 	}
+-	result.WayForward = fmt.Sprintf("run `lym batten status %s` to follow the run", slug)
++	result.WayForward = fmt.Sprintf("run `lym batten status %s` to follow the run", slug) + orchNextStep(deps, slug, *result)
+ 	return nil
+ }
++
++// orchNextStep returns the clause that names how the beam slug gets its orch, empty when nothing is left to do.
++// A root-driven beam runs no orch until an adopt makes it self-driven, and `lym beam start` refuses it before that.
++// The bring-up of a self-driven beam starts its orch, so only a live run past that point can leave the orch down.
++func orchNextStep(deps createDeps, slug string, result createResult) string {
++	if result.RootDriven {
++		return fmt.Sprintf("; the beam is root-driven and runs no orch of its own: to give it one, run `lym adopt %s` once the run has brought the beam up, then `lym beam start %s`", slug, slug)
++	}
++	if !result.RunLive || !deps.PairPresent(slug) {
++		return ""
++	}
++	down, err := deps.OrchDown(slug)
++	switch {
++	case err != nil:
++		return fmt.Sprintf("; whether its orch is live could not be read (%v): run `lym beam start %s`, which starts the orch when it is down", err, slug)
++	case down:
++		return fmt.Sprintf("; its orch is down: run `lym beam start %s` to start it", slug)
++	}
++	return ""
++}
+diff --git a/internal/beamcli/create_test.go b/internal/beamcli/create_test.go
+index 5fc1364c2..06b7d035f 100644
+--- a/internal/beamcli/create_test.go
++++ b/internal/beamcli/create_test.go
+@@ -41,7 +41,10 @@ type createWorld struct {
+ 	startErr error
+ 	// startAnchors is the anchor of each StartRun call.
+ 	startAnchors []string
+-	calls        []string
++	// orchDown names each beam that is up with its orch down, and orchErr is what the orch read fails with.
++	orchDown map[string]bool
++	orchErr  error
++	calls    []string
+ }
+ 
+ // newCreateWorld returns a hub owned by here with a grouping project, a beam project owned by there, a task, a note and a done project, acted on from the prime.
+@@ -61,6 +64,7 @@ func newCreateWorld() *createWorld {
+ 		onOrigin:  map[string]bool{},
+ 		runs:      map[string]shedengine.State{},
+ 		motifRuns: map[string]bool{},
++		orchDown:  map[string]bool{},
+ 		acting:    primeName,
+ 		envelope:  map[string]any{"ok": true, "pid": float64(4242)},
+ 	}
+@@ -131,6 +135,7 @@ func (w *createWorld) deps() createDeps {
+ 			w.calls = append(w.calls, "account")
+ 			return nil
+ 		},
++		OrchDown:     func(slug string) (bool, error) { return w.orchDown[slug], w.orchErr },
+ 		WorktreePath: func(slug string) string { return "/hub/" + slug },
+ 	}
+ }
+@@ -221,6 +226,10 @@ func TestCreate(t *testing.T) {
+ 				if !got.RootClaimed || !got.OwnerRecorded || !got.RootDriven || !got.RunStarted || got.RunLive || got.FirstPass["pid"] != float64(4242) {
+ 					t.Errorf("create envelope = %+v; want the root claimed, the beam recorded root-driven and the run started with its first pass", got)
+ 				}
++				adopt, start := strings.Index(got.WayForward, "`lym adopt group`"), strings.Index(got.WayForward, "`lym beam start group`")
++				if adopt < 0 || start < adopt {
++					t.Errorf("create way forward = %q; want `lym adopt group` and then `lym beam start group`, which refuses a root-driven beam", got.WayForward)
++				}
+ 			},
+ 			wantEntry: &boardengine.OwnerEntry{IsProject: true, Beam: true, RootDriven: true},
+ 		},
+@@ -299,10 +308,41 @@ func TestCreate(t *testing.T) {
+ 			setup: func(w *createWorld) {
+ 				w.owners.Entries["group"] = boardengine.OwnerEntry{IsProject: true, Beam: true, Owner: here, BeamColor: "#7d2d6b"}
+ 				w.runs["group"] = shedengine.StateRunning
++				w.pairs["group"] = true
++			},
++			check: func(t *testing.T, got createResult) {
++				if want := "run `lym batten status group` to follow the run"; !got.RunLive || got.RunStarted || got.WayForward != want {
++					t.Errorf("create envelope = %+v; want the run live, none started and the way forward %q alone", got, want)
++				}
++			},
++		},
++		{
++			name: "SelfDrivenBeamThatIsUpWithItsOrchDownNamesBeamStart",
++			slug: "group",
++			setup: func(w *createWorld) {
++				w.owners.Entries["group"] = boardengine.OwnerEntry{IsProject: true, Beam: true, Owner: here, BeamColor: "#7d2d6b"}
++				w.runs["group"] = shedengine.StateRunning
++				w.pairs["group"] = true
++				w.orchDown["group"] = true
++			},
++			check: func(t *testing.T, got createResult) {
++				if want := "run `lym batten status group` to follow the run; its orch is down: run `lym beam start group` to start it"; got.WayForward != want {
++					t.Errorf("create way forward = %q; want %q", got.WayForward, want)
++				}
++			},
++		},
++		{
++			name: "SelfDrivenBeamWhoseOrchDoesNotReadNamesTheCauseAndBeamStart",
++			slug: "group",
++			setup: func(w *createWorld) {
++				w.owners.Entries["group"] = boardengine.OwnerEntry{IsProject: true, Beam: true, Owner: here, BeamColor: "#7d2d6b"}
++				w.runs["group"] = shedengine.StateRunning
++				w.pairs["group"] = true
++				w.orchErr = errors.New("reed state unreadable")
+ 			},
+ 			check: func(t *testing.T, got createResult) {
+-				if !got.RunLive || got.RunStarted || !strings.Contains(got.WayForward, "lym batten status group") {
+-					t.Errorf("create envelope = %+v; want the run live, none started and `lym batten status group` named", got)
++				if !strings.Contains(got.WayForward, "reed state unreadable") || !strings.Contains(got.WayForward, "`lym beam start group`") {
++					t.Errorf("create way forward = %q; want the unread cause and `lym beam start group`", got.WayForward)
+ 				}
+ 			},
+ 		},
+diff --git a/internal/beamcli/deps.go b/internal/beamcli/deps.go
+index 60a583867..8a05365f7 100644
+--- a/internal/beamcli/deps.go
++++ b/internal/beamcli/deps.go
+@@ -89,6 +89,7 @@ func hubCreateDeps(prime *lymcwd.Location) (createDeps, error) {
+ 			return battencli.StartFirstPass(prime, slug, battencli.FirstPassOptions{Anchor: anchor})
+ 		},
+ 		ResolveAccount: func(slug string) error { return resolveBeamAccount(prime, slug) },
++		OrchDown:       func(slug string) (bool, error) { return beamOrchDown(prime, slug) },
+ 		WorktreePath:   func(slug string) string { return fabricengine.WorktreePath(prime, slug) },
+ 	}, nil
+ }
+diff --git a/internal/beamcli/doc.go b/internal/beamcli/doc.go
+index 8685a1d41..d154e5eeb 100644
+--- a/internal/beamcli/doc.go
++++ b/internal/beamcli/doc.go
+@@ -61,7 +61,9 @@
+ // A project that is a beam already keeps its mark, so a beam made before the mark existed stays self-driven.
+ // `lym adopt <slug>` records an owner for a root-driven beam and makes it self-driven.
+ // `lym beam start` and `lym beam status` leave a root-driven beam out, and `lym beam start <slug>` refuses one.
++// So the envelope of a root-driven beam names the adopt and then `lym beam start <slug>` as the way to its own orch.
+ // A run in flight is reported live and starts nothing.
++// For a self-driven beam that is up with its orch down, the envelope then names `lym beam start <slug>`.
+ // Before it starts the run, it resolves the beam's Claude account afresh, dropping any row the slug's worktree left:
+ // a setting that resolves to no account this machine can run on refuses the create before the orch's first launch.
+ // A done run whose pair is gone is cleared by `battencli.ClearMotifRun` when its child ran the motif recipe;
+diff --git a/internal/beamcli/orchview.go b/internal/beamcli/orchview.go
+index fe80301ab..1a44e1947 100644
+--- a/internal/beamcli/orchview.go
++++ b/internal/beamcli/orchview.go
+@@ -1,5 +1,6 @@
+-// orchview.go reads one worktree's orch for `lym beam status`:
+-// whether its strand and its watcher are live, and the session its state records.
++// orchview.go reads one worktree's orch.
++// `lym beam status` shows whether its strand and its watcher are live, and the session its state records.
++// `lym beam create` reads whether the orch of a beam brought up before is down.
+ 
+ package beamcli
+ 
+@@ -42,3 +43,24 @@ func readOrchView(prime *lymcwd.Location, worktree string) (orchView, error) {
+ 	}
+ 	return orchView{Live: live, WatcherLive: watcherLive, SessionID: recorded.SessionID}, nil
+ }
++
++// beamOrchDown reports whether the pair slug carries the beam mark and its orch is not live.
++// A pair without the mark is not brought up as a beam yet, so it has no orch to be down.
++func beamOrchDown(prime *lymcwd.Location, slug string) (bool, error) {
++	origin, found, err := fabricengine.ReadOriginFor(prime, slug)
++	if err != nil {
++		return false, fmt.Errorf("read the origin record: %w", err)
++	}
++	if !found || !origin.Beam {
++		return false, nil
++	}
++	pair, err := lymcwd.ResolveWorktree(fabricengine.WorktreePath(prime, slug))
++	if err != nil {
++		return false, fmt.Errorf("resolve the worktree: %w", err)
++	}
++	live, err := orchcli.OrchLive(pair)
++	if err != nil {
++		return false, fmt.Errorf("read whether the orch strand is live: %w", err)
++	}
++	return !live, nil
++}
