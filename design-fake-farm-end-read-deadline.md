@@ -1,6 +1,6 @@
 # Fake farm end reads have no deadline; a hung row costs the 20 minute test timeout
 
-`fake-farm-end-read-deadline` · Task · bug, farm, testkit, gate · starting · Open-IDE
+`fake-farm-end-read-deadline` · Task · bug, farm, testkit, gate · running · Preflight
 
 Imported from [issue #470](https://github.com/Knatte18/loomyard/issues/470).
 
