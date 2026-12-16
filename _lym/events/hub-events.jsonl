@@ -8429,3 +8429,4 @@
 {"time":"2026-12-16T19:27:22.007478671Z","id":"e47f574d732e4df7","machine":"neve","actor":"operator","kind":"board-write","what":"created T4 sandbox-verb-host (task); created T10 sandbox-verb-broker (task)","why":""}
 {"time":"2026-12-16T19:27:24.881933194Z","id":"025ddae848d554a4","machine":"neve","actor":"operator","handle":"T11","slug":"loomyard-tenter-grants-lyt","kind":"board-write","what":"changed T11 loomyard-tenter-grants-lyt: status running · Raddle-File → done","why":""}
 {"time":"2026-12-16T19:27:27.722037571Z","id":"0ff089fe2fb67fba","machine":"neve","actor":"ly:DOBBY","slug":"sandbox-verb-host","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-16T19:27:29.543254311Z","id":"02a318972e01815c","machine":"neve","actor":"ly:AUTONOMY","slug":"loomyard-tenter-grants-lyt","kind":"settle","what":"mailed ly:orch the run-post item with its orch instruction","why":"the orch verdict of the item's row","class":"lym-settle"}
