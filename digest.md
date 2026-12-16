@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T20:33:25Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T20:33:32Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T19 skills-only-load-sources
+
+- 12-16 20:33 board-write by ly:orch: changed T19 skills-only-load-sources: depends_on
+- 12-16 20:30 board-write by ly:orch: changed T19 skills-only-load-sources: profile light → solid, recipe motif → darn
+- 12-16 20:24 board-write by ly:triage: changed T19 skills-only-load-sources: released, status draft → none, because Release of the motif task made from note skills-only-load-sources: no feature label and no operator hold in its body.
+- 12-16 20:24 board-write by ly:triage: changed T19 skills-only-load-sources: depends_on, because Note skills-only-load-sources: the entry its depends_on names and the waits its triage line names.
+- 12-16 20:24 board-write by ly:triage: changed T19 skills-only-load-sources: handle E2 → T19, kind note → task, profile none → light, recipe none → motif, status none → draft, because Note skills-only-load-sources needs a Discussion before any code (how rules split into shipped files and what is cut), so it becomes a motif task of its own.
+- 12-16 20:24 board-write by ly:orch: changed E2 skills-only-load-sources: depends_on
+- 12-16 20:24 board-write by ly:orch: created E2 skills-only-load-sources (note)
 
 ## T18 one-instruction-per-job
 
@@ -22,15 +32,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 20:13 board-write by ly:triage: changed T18 operator-step-wait-unseen: depends_on, because dobby triage: the waits the line names for note operator-step-wait-unseen
 - 12-16 20:12 board-write by ly:triage: changed T18 operator-step-wait-unseen: handle B1 → T18, kind note → task, profile none → light, recipe none → darn, status none → draft, because dobby triage: note operator-step-wait-unseen is a single dobby bug note, so it is a darn task with profile light
 - 12-16 20:12 board-write by ly:orch: created B1 operator-step-wait-unseen (note)
-
-## T19 skills-only-load-sources
-
-- 12-16 20:30 board-write by ly:orch: changed T19 skills-only-load-sources: profile light → solid, recipe motif → darn
-- 12-16 20:24 board-write by ly:triage: changed T19 skills-only-load-sources: released, status draft → none, because Release of the motif task made from note skills-only-load-sources: no feature label and no operator hold in its body.
-- 12-16 20:24 board-write by ly:triage: changed T19 skills-only-load-sources: depends_on, because Note skills-only-load-sources: the entry its depends_on names and the waits its triage line names.
-- 12-16 20:24 board-write by ly:triage: changed T19 skills-only-load-sources: handle E2 → T19, kind note → task, profile none → light, recipe none → motif, status none → draft, because Note skills-only-load-sources needs a Discussion before any code (how rules split into shipped files and what is cut), so it becomes a motif task of its own.
-- 12-16 20:24 board-write by ly:orch: changed E2 skills-only-load-sources: depends_on
-- 12-16 20:24 board-write by ly:orch: created E2 skills-only-load-sources (note)
 
 ## finalize-webster-gate-time
 
