@@ -1,0 +1,102 @@
+diff --git a/cmd/lym/exitcode_test.go b/cmd/lym/exitcode_test.go
+index 78aa0aef3..95e17e8de 100644
+--- a/cmd/lym/exitcode_test.go
++++ b/cmd/lym/exitcode_test.go
+@@ -83,7 +83,9 @@ func TestExitCode_HelpPaths(t *testing.T) {
+ }
+ 
+ // TestExitCode_UnknownModule asserts that unknown modules, including "update", exit 1.
++// So does a positional word on reed attach, which would otherwise hand the terminal to tmux.
+ // The JSON error field carries "unknown command".
++// Each row runs outside any repository, so an attach that accepts the word still reaches no session.
+ // run() rewrites package-global flag state in newRoot, so neither the test nor its rows run in parallel.
+ //
+ //testtiming:keep the unknown-command error text in the JSON envelope, which stays on stdout alone; coverage of its blocks by other tests does not show an assertion of this
+@@ -96,10 +98,12 @@ func TestExitCode_UnknownModule(t *testing.T) {
+ 		{"bare unknown module", []string{"bogus"}},
+ 		{"unknown module with a verb", []string{"bogus", "list"}},
+ 		{"update was folded into config reconcile", []string{"update"}},
++		{"reed attach takes no positional word", []string{"reed", "attach", "--", "--help"}},
+ 	}
+ 
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
++			t.Chdir(t.TempDir())
+ 			var out bytes.Buffer
+ 			code := run(tt.args, &out, &out)
+ 			if code != 1 {
+diff --git a/docs/research/README.md b/docs/research/README.md
+index b5f8a51ea..ccb65c44c 100644
+--- a/docs/research/README.md
++++ b/docs/research/README.md
+@@ -368,7 +368,8 @@ and leaves the rest of the report as it was.
+ - [area-outside-needs-survey.md](area-outside-needs-survey.md) — every denial and every need outside the area that a hub's life meets inside a closed area, from two walks under `strace` on Neve, with a choice for each and the design questions, built by its walk test, `internal/areacli/survey_linux_test.go` at the study's commit, and [its table builder](platform/area-outside-needs-survey/tables/main.go).
+   Outcome: declined; the closed area it walked was removed from lym, with the grant-list entries and the cgroup walk that acted on questions 1, 2, 3, 5, 6 and 8, for confining each session through the tenter module (`remove-closed-area`); `lym claude login` still hands Claude the terminal as its standard output (`area-claude-login-print`).
+ - [area-trial-lyt.md](area-trial-lyt.md) — agents started under tenter on the sandbox hub `lyt`, step by step from way out to hosts reached, each step's run and result.
+-  Outcome: open; nothing has yet acted on the study; steps 1 and 2 are green, step 3 is red, step 8, a host list, is green, steps 4 to 7 are not run.
++  Outcome: open; the `lym reed attach --help` finding is corrected, and `lym reed attach` now refuses any positional word;
++  nothing has yet acted on the other findings; steps 1 and 2 are green, step 3 is red, step 8, a host list, is green, steps 4 to 7 are not run.
+ 
+ - [llm-code-run-unconfined](llm-code-run-unconfined.md) — every path by which lym, outside any tent, starts a process that runs code or config an LLM may have written in a worktree or in Bolt, with what closes each and one proposed change per path.
+   Outcome: open; proposed changes 2 and 8 are made: `GOTOOLCHAIN=local` and `-mod=readonly` on the gate's prebuild, source key and package expansion and on `impactset`'s `go list` calls, and `GOTOOLCHAIN=local` on the farm's hub-side Go calls;
+diff --git a/docs/research/area-trial-lyt.md b/docs/research/area-trial-lyt.md
+index c671981bf..050ce8d6f 100644
+--- a/docs/research/area-trial-lyt.md
++++ b/docs/research/area-trial-lyt.md
+@@ -6,7 +6,8 @@ commit: 8fe8e7048
+ by: area-trial-lyt, darn writer on claude-sonnet-5-5
+ status: open
+ outcome: >-
+-  open; nothing has yet acted on the study.
++  open; the `lym reed attach --help` finding is corrected, and `lym reed attach` now refuses any positional word;
++  nothing has yet acted on the other findings.
+ ```
+ 
+ The setup that starts each agent of a task worktree under `lym tenter` while `shuttle.tenting` is on, tried on the sandbox hub `lyt`
+@@ -171,4 +172,5 @@ The list was mailed to `ten:orch` on 2026-12-15 at 17:11 UTC (mail 8462 in the l
+   the source is `/home/knatte/Code/lym-test-LYMHUB/glyph-demo-greet-weft/_lym/loom/friction/Darn-Write-2.md`.
+ - Steps 4 to 7 are not run: they need a second trial with its own `lyt` tasks and an agent that is not idle.
+ - A session may not set a task's profile or run settings, so a trial run by a writer needs the hub's orch to set them.
+-- `lym reed attach --help` boots the hub's reed session and execs `tmux attach` instead of printing help.
++- Corrected: `lym reed attach --help` prints the verb's help and starts nothing, as the trial's own output of the call shows.
++  The `tmux attach` first blamed on it was most likely the operator's own client.
+diff --git a/internal/reedcli/attach.go b/internal/reedcli/attach.go
+index c828dfe09..8513617a3 100644
+--- a/internal/reedcli/attach.go
++++ b/internal/reedcli/attach.go
+@@ -46,6 +46,8 @@ before, with no chained layout.
+ 
+ Example:
+   lym reed attach`,
++		// A stray word, such as a misplaced `help`, must not boot a session and hand the terminal over.
++		Args: cobra.NoArgs,
+ 		RunE: func(cmd *cobra.Command, args []string) error {
+ 			if clihelp.ShouldAbort(cmd.Context()) {
+ 				return nil
+diff --git a/internal/reedcli/doc.go b/internal/reedcli/doc.go
+index be8a2c45e..f456782de 100644
+--- a/internal/reedcli/doc.go
++++ b/internal/reedcli/doc.go
+@@ -32,7 +32,8 @@
+ // `attach` and `up` boot a session.
+ // So the pre-run refuses them in fabric's own checkouts through `fabricengine.RequireDrivableWorktree`.
+ // Every other verb still runs there.
+-// `attach` execs tmux over the lym process on Unix, so a shortcut that runs it runs it as its last argv.
++// `attach` takes no positional word and refuses one before it boots or attaches anything.
++// It execs tmux over the lym process on Unix, so a shortcut that runs it runs it as its last argv.
+ //
+ // Inside a tent (`tenting.Inside`) no verb reaches reed's tmux server.
+ // `list`, `status` and `remove` take their reed access from `shuttleengines.Access` through the strand broker.
+diff --git a/tools/sandbox/SANDBOX-WEBSTER-SUITE.md b/tools/sandbox/SANDBOX-WEBSTER-SUITE.md
+index b2dc947a4..b54ce8bab 100644
+--- a/tools/sandbox/SANDBOX-WEBSTER-SUITE.md
++++ b/tools/sandbox/SANDBOX-WEBSTER-SUITE.md
+@@ -148,7 +148,7 @@ The run must drive itself end-to-end through in-session Agent-tool forks, not ne
+ 
+ **Watch:** `lym webster run` blocks until the run reaches a terminal outcome;
+ the printed JSON envelope reports `"outcome":"done"` with `batches_done: 2`.
+-Confirm **Master grounds itself instead of refusing**: attach early (`lym reed attach <guid>`).
++Confirm **Master grounds itself instead of refusing**: attach early (`lym reed attach`, from the run's worktree).
+ The freshly spawned Master's first actions must be the two read-only orientation checks the master template opens with
+ (`lym webster status` and `ls _lym/plan/`).
+ It then proceeds into the loop, and must NOT end its turn asking whether the harness or prompt is real.
