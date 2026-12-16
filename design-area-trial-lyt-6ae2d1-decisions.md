@@ -2,8 +2,6 @@
 
 `area-trial-lyt-6ae2d1-decisions` · Note · feature
 
-Depends on: [`area-trial-lyt-steps-4-7`](design-area-trial-lyt-steps-4-7.md)
-
 The report of the second `lyt` trial is `docs/research/area-trial-lyt-steps-4-7.md`.
 Steps 4 and 6 are green, step 5 is red and step 7 was not run.
 

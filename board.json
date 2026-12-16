@@ -192,54 +192,6 @@
       "record_body_sha256": "0bcd34d3b00ac2a959f6e60537e1ef388e4d92e6175fa73bb11c950b9d90a6af"
     },
     {
-      "id": 2883,
-      "handle": "T2",
-      "slug": "review-branch-own-session",
-      "title": "Review an existing branch as a sampler task in its own pair",
-      "kind": "task",
-      "labels": [
-        "feature",
-        "fabric",
-        "reed",
-        "shuttle"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "A task names an origin branch; its sampler run reviews it in its own session",
-      "body": "## Seen\n\n`lym pr review \u003cnumber\u003e` makes the review pair `pr-\u003cnumber\u003e` over a pull request's head branch, as `internal/prreview` documents.\nOn 2026-12-15 its review agent opened as a window beside the prime's orch, not in a session of its own.\nThe operator wants the review in its own worktree and its own session, as any task's pair has.\n\nA colleague also asked the operator to look at a branch that had no pull request.\nlym had no way to do that: `lym pr review` takes only a pull request number.\n\n## Design (operator, 2026-12-16)\n\nA review is a task on the board that runs the `sampler` recipe over a branch origin already holds.\n\n- A task carries a field naming an existing branch on origin, with or without a pull request.\n  When its run starts, the pair is made over that branch the way `lym pr review` makes it today,\n  through `fabricengine.AddOptions.OriginBranch`:\n  the code branch tracks origin's branch at its tip, no branch is forked, and the add pushes nothing.\n  The records branch is the hub's own.\n  Nothing is ever pushed to the author's code branch, and removal is local, as `lym pr remove` does.\n- The task's slug is free of the branch's name.\n  A branch name may carry a prefix, such as `hanf/\u003cname\u003e`, and a slash, which a slug cannot hold;\n  the slug defaults to the branch name's last segment.\n- The review agent is the sampler's agent, in the pair's own reed session, reached with `lym reed attach` from the pair.\n  It never opens as a window of the prime's session.\n- `lym pr review` takes a pull request number or a branch name, and files and starts such a task.\n  A pull request's task body carries the pull request's title and description.\n- Sampler's Code-Review perch stays off by default.\n  A profile for review tasks may turn it on.\n  The perch reviews the diff from the merge-base with the default branch to the branch's tip,\n  against the task body: what the operator was asked to review, and the pull request's description when there is one.\n- The dobby keeps the pair while origin holds the branch, or while the pull request is open,\n  and tears it down locally once neither holds.\n- No beam: the review task is a plain pair, not a parent of runs.\n",
-      "status": "done",
-      "created": "2026-12-15T16:46:03Z",
-      "revised": "2026-12-16T09:18:39Z",
-      "released": "2026-12-16T09:18:41Z",
-      "profile": "solid"
-    },
-    {
-      "id": 2887,
-      "handle": "T3",
-      "slug": "area-trial-lyt-steps-4-7",
-      "title": "Second lyt trial: steps 4 to 7 of the tenter area trial",
-      "kind": "task",
-      "labels": [
-        "research",
-        "shuttle",
-        "gate"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## Seen\n\nThe lyt sandbox trial `area-trial-lyt` stopped at its red step 3, by its plan's stop rule.\nIts steps 4 to 7 are recorded as not run in `docs/research/area-trial-lyt.md`.\n\n## Idea\n\nOnce a tented agent's local gate tier runs, run steps 4 to 7 of that trial's plan as a second trial on the lyt sandbox hub,\nunder the same caps and rules as the first, and record each step's result in a report of its own.\n",
-      "status": "done",
-      "created": "2026-12-15T17:23:26Z",
-      "revised": "2026-12-16T09:34:14Z",
-      "released": "2026-12-15T15:35:59Z",
-      "profile": "driver",
-      "project": "closed-area"
-    },
-    {
       "id": 2890,
       "handle": "T1",
       "slug": "fake-farm-end-read-deadline",
@@ -351,7 +303,6 @@
       "issues": [],
       "recipe": "darn",
       "depends_on": [
-        "review-branch-own-session",
         "account-ledger-lock-order"
       ],
       "isolated": false,
@@ -372,9 +323,7 @@
         "feature"
       ],
       "issues": [],
-      "depends_on": [
-        "area-trial-lyt-steps-4-7"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "The report of the second `lyt` trial is `docs/research/area-trial-lyt-steps-4-7.md`.\nSteps 4 and 6 are green, step 5 is red and step 7 was not run.\n\nFindings that ask for a decision:\n\n- With tenting on, a hub cannot restart its orch: the prime start under tenter is refused.\n- A run cut by the restart was not taken up again while the orch was down.\n- Creel counts every strand of a tenting hub as tented, the unconfined orch included, so its cross-hub mail is dropped.\n- The cross-hub refusal's way forward (relaunch the receiving orch under tenter) cannot work in the prime.\n- A config write blocked about ten minutes on the records push lock while the board pusher waited out a network failure.\n- A tented agent's gate call on `./services/api` ran no test on a tier with `dir: services/api`; cause not established.\n- Every shell command of a tented session prints `~/.bashrc: Permission denied`.\n\nAlready filed: `tenter-check-timeout` and `account-ledger-lock-order`.\n",
@@ -394,9 +343,7 @@
         "loom"
       ],
       "issues": [],
-      "depends_on": [
-        "review-branch-own-session"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "The `sampler.land` key is the literal \"land\" in `samplerSettingLookup` (internal/loomcli/samplerwiring.go) and in samplerengine's `ConfigSpec` Categories map, against PATTERN-code-conventions' one named constant. A rename that misses the loomcli copy would let a review's Finalize land the author's branch.\n\nIdea: declare `LandKey = \"land\"` with a doc comment beside `configModule` in internal/samplerengine/config.go, use it as the Categories key, and compare `key == samplerengine.LandKey` in `samplerSettingLookup`. The struct tag stays a literal.",
