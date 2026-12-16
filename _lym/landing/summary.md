@@ -1,59 +1,76 @@
-# Sweep origin-only and squash-merged branches in fabric cleanup
+# Cleanup --remote: list origin-only weft branches, merged PRs are landed
 
-`lym fabric cleanup --remote` left two kinds of leftovers on origin.
-
-- A weft branch with no local copy was never listed, because the sweep took its branches from the local weft repository alone (issue #471).
-- A squash-merged task branch was kept as not landed once later work on the default branch edited the same lines (issue #472).
+`lym fabric cleanup --remote` had two faults, both in the sweep of `internal/fabricengine`.
 
 ## Weft branches that only origin holds
 
-With `--remote` the sweep also reads the weft origin's branches.
-It lists each fabric-named one that has no local branch, no live pair and no run that still needs it.
-The entry carries `origin_only: true`.
+`readCleanup` took its branches from the local weft branches, so a `<branch>-weft` branch that exists on the weft origin alone was never listed.
+`--remote` could only delete the remote copy of a branch that was also local.
 
-With `--apply` the branch goes through the same detached teardown child as any other orphan.
-The child tags origin's tip, pushes the tag and deletes the branch, leased on the tip the sweep listed.
-A branch that moved since the listing gets neither the tag nor the delete, and its `remote_kept_reason` says so.
-`remote_pending: true` says the child finishes the delete after the command ends.
+With `--remote`, cleanup now also lists such a branch in `entries`, marked `origin_only`.
+The dry run names it.
+`--apply --remote` pushes an archive tag at origin's tip and then deletes the branch, leased on the tip the sweep listed.
+A branch origin moved since the listing keeps its branch, and gets neither the tag nor the delete.
+A slug's local `archive/<slug>/*` tags that origin lacks are pushed before its weft branch is deleted.
 
-A run needs its branch when another machine owns it, or when its board entry still has a run status.
-Both are read from the board at origin's tip, since the local board may lag behind another machine.
-When origin, its board or an owner cannot be read, no such branch is listed.
-`origin_only_skipped_reason` then names the cause, and the exit code is unaffected.
+A branch is left out of the listing when a run another machine owns needs it, or when the local board cannot judge it:
+a slug the local board lacks, or a name that ends in the slug of a run that stands or that another machine owns.
+A branch whose run stands at its entry on origin's board is listed as skipped, with a reason, and kept.
+The runs are read again under the teardown lock, so a run that claimed the slug since the listing keeps the branch.
+When origin or its board cannot be read, `origin_only_skipped_reason` names the cause, every such branch is kept and the exit code is unaffected.
+
+New files and seams:
+
+- `internal/fabricengine/cleanuporiginonly.go` reads the branches and the run ledger.
+- `internal/fabriccore/cleanup.go` holds the rules that pick and classify them.
+- `Topology.SetRunOwnerReader` lets the CLI hand in the owner check; with none set, no origin-only branch is listed.
+- `fabriclayout.LedgerRun` gains `Running`, which `boardengine.FabricReplay.Runs` fills from the entry's status.
 
 ## Squash-merged task branches
 
-A task branch that fails the landed check is now looked up among the closed pull requests from that branch.
-When a merged one has the branch's tip as its head commit, the branch counts as landed, whatever its parent branch was.
+`checkUnlandedRemoteTip` passed a tip only when another ref held its commits or merging it into the default branch left that branch's tree unchanged.
+A squash merge leaves the commits in no other ref, so once the default branch moved on, the branch was kept as not landed for good.
+
+A task branch whose tip is the head commit of a merged pull request now counts as landed, whatever the default branch holds.
+`internal/fabriccli/mergedpr.go` asks GitHub for the closed pull requests from the branch, and only for a tip that failed the other checks.
+`CleanupRemoteWarp` takes the lookup as a `MergedPRLookup` parameter, since `fabricengine` imports no GitHub client.
+A failed lookup keeps the branch and is named in its reason.
 The archive tag push and the lease on the observed tip are unchanged.
-A failed lookup keeps the branch and is added to its reason.
+
+The merged-pull-request match is one more way to pass the landed check, ahead of the existing ones:
+when it fails, the check still merges the tip into the parent as before.
+`mergeChangesNothing` moved unchanged from `destroy.go` to `dirtiness.go`.
+`runCleanupWithFlags` moved from `fabric.go` into the new `internal/fabriccli/cleanup.go`, so the file-length ratchet for `fabric.go` is gone.
 
 ## Design decisions
 
-- A branch whose board entry still has a run status is kept, which the issue did not ask for.
-  On a re-cloned hub, or right after a run is adopted, such a branch is the only copy of the run's records branch.
-  Deleting it would make the next pair of that slug start from an empty history.
-- Branches kept for a run are left out of the listing instead of being shown as protected.
-- The pull request lookup runs per branch, and only for a branch that would otherwise be kept.
-  It avoids listing every closed pull request of the repository.
-- The proof is tied to the commit: a branch that got new commits after its pull request merged is still kept.
-- `Topology.CleanupRemoteWarp` takes the lookup as a function, since `fabricengine` imports no GitHub client.
-- With no owner reader set on `Topology`, the sweep lists no origin-only branch, so a missing wiring deletes nothing.
+- A weft branch of a review pair is its author's.
+  A branch only origin holds, whose slug has a local set-aside tag on a commit whose origin record carries the review mark, is listed as skipped and never archived or deleted.
+  A set-aside tag whose commit lacks the mark, as a replay makes, keeps nothing, and a tag or record that cannot be read keeps the branch.
+  The rule is stated in `pattern/PATTERN-pair-remote.md` and `pattern/PATTERN-fabric-boundary.md`.
+- Two gaps in that rule are accepted and named in `pattern/PATTERN-pair-remote.md`:
+  a pair made by hand on another machine with no board entry,
+  and a review pair whose slug differs from the slug its branch name gives.
+- `--remote` no longer requires `--apply` in its flag text; without `--apply` it reports what it would delete.
 
-## Moved code
+Closes #471
+Closes #472
 
-The body of the cleanup verb moved from `internal/fabriccli/fabric.go` to `internal/fabriccli/cleanup.go`.
-`mergeChangesNothing` moved from `destroy.go` to `dirtiness.go` in `internal/fabricengine`.
-Both moves keep files within the file-length limits, and `fabric.go` leaves the list of files over the cap.
+## To check by hand
 
-## Tests
-
-The command-level cleanup scenario covers both sweeps as a dry run and with `--apply`, against real repositories.
-It includes a branch owned by another machine, one with a run status and one with no merged pull request, all of which stay.
-Table rows in `internal/fabriccore` cover the listing, the moved tip and the merged head.
-The GitHub answer is a substitute in these tests, and the choice among listed pull requests has a table test of its own.
+- A weft branch of a review pair that only origin holds can still be swept in the two accepted gaps above.
+  Check that these gaps are acceptable (`internal/fabricengine/cleanuporiginonly.go`, `setAsideTagReviewed`).
+- `fetchMergedPR` in `internal/fabriccli/mergedpr.go` reads one page of closed pull requests from a branch.
+  A branch with more closed pull requests than a page holds reads as having no older one, and is kept.
+- The GitHub lookup of merged pull requests was exercised only through the `SetMergedPRForTest` seam and a unit test of the matching;
+  no run against a real GitHub repository was made.
+- The cause of issue #471's landed-task case, why that weft branch stayed on origin when its task branch was deleted, is not addressed.
 
 ## Merge danger
 
 **Door:** one-way
+
+The change reaches `internal/fabricengine`, `internal/fabriccore`, `internal/fabriccli`, `internal/fabriclayout`,
+`internal/boardengine/replay.go` and the two pattern documents.
+The `--remote` JSON output gains `origin_only` on entries and `origin_only_skipped_reason`.
 **Blast radius:** fabric
