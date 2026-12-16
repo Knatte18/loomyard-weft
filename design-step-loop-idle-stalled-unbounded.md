@@ -2,6 +2,8 @@
 
 `step-loop-idle-stalled-unbounded` · Task · bug, shuttle, shed · draft
 
+Depends on: [`area-trial-sandboxes-round-3`](design-area-trial-sandboxes-round-3.md), [`tenter-check-slow-loose-objects`](design-tenter-check-slow-loose-objects.md)
+
 Imported from [issue #478](https://github.com/Knatte18/loomyard/issues/478).
 
 ## What happened
