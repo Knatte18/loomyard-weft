@@ -1,0 +1,16 @@
+{
+  "slug": "fake-farm-end-read-deadline",
+  "handle": "T1",
+  "title": "Fake farm end reads have no deadline; a hung row costs the 20 minute test timeout",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "0ec9ac12ca2ba0d33288d962a2ce30117128cb2e",
+  "landing_time": "2026-12-16T16:54:04Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
