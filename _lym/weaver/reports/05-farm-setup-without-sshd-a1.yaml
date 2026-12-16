@@ -1,0 +1,19 @@
+status: OK
+head_sha: 05ba9e6c0bf03db4f18deb1ae7b87e1cb5c2502d
+journal: |
+  Card 5 landed in one commit; the card gate passed in tier0, tier1 and the guard tests, before and after the commit.
+  Its cold fixer only split the renderFarmSetupScript comment.
+  The farm setup script writes no sshd setting and no authorized_keys line; the peer setup script (peerengine) owns both, root-key removal included.
+  farmMachine holds SSH and Packages only; renderFarmSetupScript(port, packages) and writeFarmMachineSetup(..., destination, packages) take no key.
+  docs/gate-farm.md now says a refused SSH forward is answered by running the peer setup script.
+reads:
+  - path: internal/gatecli/farmssh.go
+    holds: "resolveSSHTarget, farmSetupScript and renderFarmSetupScript, farmForwardCommand, sshRefusal and entryFailure"
+  - path: internal/gatecli/pair.go
+    lines: 130-345
+    holds: "runFarmPair and its setup and start lines"
+  - path: internal/gatecli/pair_integration_linux_test.go
+    holds: "isolatedSSH, answeringSSH, sshHome, sshPairing and TestFarmPair"
+  - path: docs/gate-farm.md
+    lines: 280-315
+    holds: "the SSH transport section, with the forward's form and ways forward"

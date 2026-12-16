@@ -60,3 +60,17 @@ Reads:
 - `internal/farmlisten/update.go` lines 234-250: LymWaysForward and buildCause
 - `internal/testkit/sshkit/forced_linux.go`: ForcedCommand, the ssh stand-in for sshd with a forced command
 - `internal/gatecli/pair_integration_linux_test.go` lines 175-300: TestFarmPair and its closing start step
+
+## Batch 05-farm-setup-without-sshd, attempt 1
+
+Card 5 landed in one commit; the card gate passed in tier0, tier1 and the guard tests, before and after the commit.
+Its cold fixer only split the renderFarmSetupScript comment.
+The farm setup script writes no sshd setting and no authorized_keys line; the peer setup script (peerengine) owns both, root-key removal included.
+farmMachine holds SSH and Packages only; renderFarmSetupScript(port, packages) and writeFarmMachineSetup(..., destination, packages) take no key.
+docs/gate-farm.md now says a refused SSH forward is answered by running the peer setup script.
+
+Reads:
+- `internal/gatecli/farmssh.go`: resolveSSHTarget, farmSetupScript and renderFarmSetupScript, farmForwardCommand, sshRefusal and entryFailure
+- `internal/gatecli/pair.go` lines 130-345: runFarmPair and its setup and start lines
+- `internal/gatecli/pair_integration_linux_test.go`: isolatedSSH, answeringSSH, sshHome, sshPairing and TestFarmPair
+- `docs/gate-farm.md` lines 280-315: the SSH transport section, with the forward's form and ways forward
