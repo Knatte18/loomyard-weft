@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T19:52:44Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T19:52:48Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T14 piecer-hold-own-run
+## piecer-hold-own-run
 
+- 12-16 19:52 landing by ly:DOBBY: piecer-hold-own-run: landed as 8c88345d9211
 - 12-16 19:52 board-write by operator: removed T14 piecer-hold-own-run
 - 12-16 19:30 run-start by ly:DOBBY: started the run's first pass
 - 12-16 19:30 run-start by ly:DOBBY: started the run's first pass
