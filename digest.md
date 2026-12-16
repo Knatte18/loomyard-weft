@@ -3,6 +3,18 @@
 The important events of the 24 hours up to 2026-12-16T13:03:10Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
+## peer-ssh-entry-link
+
+- 12-16 13:03 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-16 11:19 board-write by operator: replaced the decision record of T8 peer-ssh-entry-link
+- 12-16 11:19 settle by ly:orch: decision add: F9: an own-user runner serves no sender that also has a farm user, because The narrower reading: the task is already too large, and a second offer destination is new scope; file it as a note if a machine needs both.
+- 12-16 11:19 board-write by operator: replaced the decision record of T8 peer-ssh-entry-link
+- 12-16 11:19 settle by ly:orch: decision add: F2: PATTERN-test-isolation stays, because The narrower reading: no PATTERN change in a task already too large, and one broad test of the server is enough.
+- 12-16 09:46 run-start by ly:DOBBY: started the run's first pass
+- 12-16 08:39 board-write by ly:orch: changed T8 peer-ssh-entry-link: depends_on
+- 12-15 15:52 board-write by ly:orch: changed T8 peer-ssh-entry-link: profile light → solid
+- 12-15 15:51 board-write by ly:orch: changed T8 peer-ssh-entry-link: profile solid → light
+
 ## account-ledger-lock-order
 
 - 12-16 13:03 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
@@ -134,17 +146,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 11:33 board-write by ly:orch: changed T6 review-branch-ow-followup-9b92b1: depends_on
 - 12-16 11:32 board-write by ly:triage: changed T6 review-branch-ow-followup-9b92b1: handle E2 → T6, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: note E2 review-branch-ow-followup-9b92b1 is alone in its group (dobby, fabric), so it becomes one draft darn task, profile light. It builds on review code from review-branch-own-session (T2), still running and not on origin/main.
 - 12-16 11:29 board-write by operator: created E2 review-branch-ow-followup-9b92b1 (note)
-
-## T8 peer-ssh-entry-link
-
-- 12-16 11:19 board-write by operator: replaced the decision record of T8 peer-ssh-entry-link
-- 12-16 11:19 settle by ly:orch: decision add: F9: an own-user runner serves no sender that also has a farm user, because The narrower reading: the task is already too large, and a second offer destination is new scope; file it as a note if a machine needs both.
-- 12-16 11:19 board-write by operator: replaced the decision record of T8 peer-ssh-entry-link
-- 12-16 11:19 settle by ly:orch: decision add: F2: PATTERN-test-isolation stays, because The narrower reading: no PATTERN change in a task already too large, and one broad test of the server is enough.
-- 12-16 09:46 run-start by ly:DOBBY: started the run's first pass
-- 12-16 08:39 board-write by ly:orch: changed T8 peer-ssh-entry-link: depends_on
-- 12-15 15:52 board-write by ly:orch: changed T8 peer-ssh-entry-link: profile light → solid
-- 12-15 15:51 board-write by ly:orch: changed T8 peer-ssh-entry-link: profile solid → light
 
 ## peer-own-user-runner
 
