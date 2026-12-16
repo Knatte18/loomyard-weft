@@ -2,8 +2,6 @@
 
 `tent-gate-refused-account-grant` · Task · bug, gate, shuttle
 
-Depends on: [`peer-ssh-entry-link`](design-peer-ssh-entry-link.md), [`peer-placement-keep-off`](design-peer-placement-keep-off.md)
-
 ## Seen
 
 Both findings come from the lyt sandbox trial `area-trial-lyt` (report `docs/research/area-trial-lyt.md`).
