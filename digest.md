@@ -1,7 +1,20 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T17:15:09Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T17:15:19Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## cleanup-remote-weft-only
+
+- 12-16 17:15 landing by ly:DOBBY: cleanup-remote-weft-only: landed as 1b50db25050b
+- 12-16 16:50 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-16 16:50 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-16 16:50 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-16 16:50 settle by arbiter: circling continue: Code-Bouncer round 1, because F4 ruled: keep the branch. An origin-only branch whose slug has a local set-aside tag on a commit whose origin record carries the review mark is listed as skipped with a reason and never archived or deleted on origin, as PATTERN-pair-remote requires. A set-aside tag without that mark keeps nothing. A pair made by hand on another machine, and a review pair whose slug differs from the branch's, are accepted gaps the pattern text names.
+- 12-16 15:33 run-start by ly:DOBBY: started the run's first pass
+- 12-16 13:05 board-write by ly:orch: changed T14 cleanup-remote-weft-only: released, status draft → none
+- 12-16 13:05 board-write by ly:orch: changed T14 cleanup-remote-weft-only: depends_on
+- 12-16 13:04 board-write by ly:triage: changed T14 cleanup-remote-weft-only: body, handle B3 → T14, issues, kind note → task, profile none → solid, recipe none → darn, status none → draft, title; merged B4 cleanup-squash-merged-landed into cleanup-remote-weft-only, because triage agent: notes cleanup-remote-weft-only (B3) and cleanup-squash-merged-landed (B4) both fix lym fabric cleanup in internal/fabricengine; one group per package makes one bundle
+- 12-16 13:03 intake-import by ly:orch: imported issue #471 as note B3 cleanup-remote-weft-only
 
 ## ls-remote-hang-holds-refs-lock
 
@@ -71,18 +84,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## F3 farm-own-boundary
 
 - 12-16 16:52 board-write by ly:orch: created F3 farm-own-boundary (note)
-
-## cleanup-remote-weft-only
-
-- 12-16 16:50 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-16 16:50 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-16 16:50 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-16 16:50 settle by arbiter: circling continue: Code-Bouncer round 1, because F4 ruled: keep the branch. An origin-only branch whose slug has a local set-aside tag on a commit whose origin record carries the review mark is listed as skipped with a reason and never archived or deleted on origin, as PATTERN-pair-remote requires. A set-aside tag without that mark keeps nothing. A pair made by hand on another machine, and a review pair whose slug differs from the branch's, are accepted gaps the pattern text names.
-- 12-16 15:33 run-start by ly:DOBBY: started the run's first pass
-- 12-16 13:05 board-write by ly:orch: changed T14 cleanup-remote-weft-only: released, status draft → none
-- 12-16 13:05 board-write by ly:orch: changed T14 cleanup-remote-weft-only: depends_on
-- 12-16 13:04 board-write by ly:triage: changed T14 cleanup-remote-weft-only: body, handle B3 → T14, issues, kind note → task, profile none → solid, recipe none → darn, status none → draft, title; merged B4 cleanup-squash-merged-landed into cleanup-remote-weft-only, because triage agent: notes cleanup-remote-weft-only (B3) and cleanup-squash-merged-landed (B4) both fix lym fabric cleanup in internal/fabricengine; one group per package makes one bundle
-- 12-16 13:03 intake-import by ly:orch: imported issue #471 as note B3 cleanup-remote-weft-only
 
 ## tented-orch-restart-refused
 
