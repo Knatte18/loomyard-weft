@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-16 07:11 UTC; every age below is as of then.
+Rendered 2026-12-16 07:12 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -67,12 +67,17 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 
 Owner `neve`
 
-### Ready (2)
+### Running (1)
+
+| # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T11 | **Drop the Done section from the rendered board README**<br>• The Bolt README and project files list no done entries; git history holds them | [`readme-drop-done-section`](design-readme-drop-done-section.md) | darn · light | starting · Worktree-Create | neve |  | 0m<br>0m | board |
+
+### Ready (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T2 | **An EXTERNAL creel inject reaches an orch with no sender stamp and reads as the operator's typing** | [`creel-inject-external-no-stamp`](design-creel-inject-external-no-stamp.md) | darn · light |  | 1 |  | 16h<br>0m | creel, orch |
-| T11 | **Drop the Done section from the rendered board README**<br>• The Bolt README and project files list no done entries; git history holds them | [`readme-drop-done-section`](design-readme-drop-done-section.md) | darn · light |  | 2 |  | 0m<br>0m | board |
 
 ### Layer A (1)
 
