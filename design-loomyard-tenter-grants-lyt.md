@@ -1,21 +1,23 @@
-# Grant loomyard tented agents its sandbox hubs
+# Grant a tented hub's agents its sandbox hubs from creel.sandbox_hubs
 
 `loomyard-tenter-grants-lyt` · Note · enhancement, shuttle
 
 ## Seen
 
-loomyard owns its sandbox hubs `lyt` (`/home/knatte/Code/lym-test-LYMHUB`), `cs` (`/home/knatte/Code/lym-csharp-LYMHUB`) and `sbone` (`/home/knatte/Code/lym-sandbox-onerepo-LYMHUB`),
-listed in loomyard's `creel.sandbox_hubs`.
-Its agents should change `lyt`'s code, config and `_tenter/` policy without the operator (operator, 2026-12-13).
-Once loomyard turns `shuttle.tenting` on, its agents reach only what loomyard's `_tenter/` policy grants,
-so the config and board writes `creel.sandbox_hubs` permits fail inside the tent until the policy grants their paths.
+A hub names the hubs of the machine it owns as sandboxes in its `creel.sandbox_hubs`,
+and `internal/sandboxhub` lets that hub's run sessions write their hub-wide config and create tasks on their boards.
+loomyard owns `lyt`, `cs` and `sbone` this way, and other hubs of the operator's will own sandboxes too.
+Once the owning hub turns `shuttle.tenting` on, its agents reach only what the tent grants,
+so the writes the permit allows fail inside the tent, and the agents cannot drive runs on their sandboxes.
 
 ## Idea
 
-loomyard's `_tenter/grants.yaml` grants read and write on the whole `lyt` hub directory, `_bolt/_tenter/` included,
-since a changed `lyt` policy still waits for the operator's `lym tenter approve`.
-It grants read and write on the Bolt checkouts of `cs` and `sbone`,
+lym grants a tented agent its hub's sandbox hubs itself, for every hub, from `creel.sandbox_hubs`:
+no hub hand-writes these paths into its own `_tenter/` policy.
+The tent grants read and write on each listed sandbox hub's directory,
 and read on the per-user machine record of hubs that `internal/sandboxhub` reads to judge the permit.
+A sandbox's own `_tenter/` stays writable, since a changed sandbox policy still waits for the operator's `lym tenter approve`.
 The git common dirs of every granted repository keep their `config` and `hooks` read-only, as the agent's own worktree does:
 the sandbox's dobby runs git there unconfined, so a planted hook would run on the host.
-The operator approves the changed policy with `lym tenter approve`.
+The hub's own repository and every hub not listed stay as the tent grants them now.
+The grants follow the list: a hub taken off `creel.sandbox_hubs` is no longer granted at the next start.
