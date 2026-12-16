@@ -1,0 +1,212 @@
+diff --git a/internal/shuttleengine/claudeengine/accountreserve.go b/internal/shuttleengine/claudeengine/accountreserve.go
+index 619622c28..862b6617a 100644
+--- a/internal/shuttleengine/claudeengine/accountreserve.go
++++ b/internal/shuttleengine/claudeengine/accountreserve.go
+@@ -50,11 +50,16 @@ func (c *Claude) ReserveAccount(kind, model string) (shuttleengine.AccountReserv
+ 	}
+ 	session := activeLaunch{Kind: kind, Model: model}
+ 	c.refreshStaleReadings(candidates)
++	file, err := readAccountFile(hub)
++	if err != nil {
++		return shuttleengine.AccountReservation{}, fmt.Errorf("claudeengine: read the Claude account file: %w", err)
++	}
++	orchs := c.orchReserveAccounts(file)
+ 
+ 	var outcome shuttleengine.AccountReservation
+ 	err = updateCacheRecord(ledgerPath(dir), func(ledger sessionLedger) (sessionLedger, error) {
+ 		// The worktree's earlier untaken reservation is replaced, so it does not count in its successor's forecast.
+-		judged, reserved, err := c.admitAndReserve(ledger.withoutPending(hub, name), candidates, letterOf, session, 0,
++		judged, reserved, err := c.admitAndReserve(ledger.withoutPending(hub, name), candidates, letterOf, orchs, session, 0,
+ 			func() error { return c.noLoginRefusal(accounts, letters) })
+ 		outcome = reserved
+ 		if err != nil || !reserved.Admitted {
+@@ -71,13 +76,16 @@ func (c *Claude) ReserveAccount(kind, model string) (shuttleengine.AccountReserv
+ // admitAndReserve orders candidates for session over ledger, and the first that holds a login decides.
+ // A non-zero expected is how long the session is expected to run,
+ // and an account admits it only when its windows also have room for the session to that time's end.
+-// An account kept for the hub's orchs, past their reserve, admits it only when no other logged-in account does.
++// orchs holds the numbers of the accounts kept for the hub's orchs.
++// One of them, past the orch reserve, admits the session only when no other logged-in account does.
+ // When it admits, the session is reserved on it for the told worktree and the pick is recorded;
+ // the returned ledger holds both, with the records past their age pruned.
+ // The outcome names that account with its forecast, and the reason when it refuses; the ledger is then returned as it is.
+ // With no candidate holding a login it returns the refusal noLogin gives.
+ // ledger holds its own reservation map, which is never nil.
+-func (c *Claude) admitAndReserve(ledger sessionLedger, candidates []numberedAccount, letterOf map[int]string, session activeLaunch, expected time.Duration, noLogin func() error) (sessionLedger, shuttleengine.AccountReservation, error) {
++// It never reads the account file, since its callers hold the ledger's lock,
++// and a writer of the account file takes the ledger's lock while it holds the account file's.
++func (c *Claude) admitAndReserve(ledger sessionLedger, candidates []numberedAccount, letterOf map[int]string, orchs map[int]bool, session activeLaunch, expected time.Duration, noLogin func() error) (sessionLedger, shuttleengine.AccountReservation, error) {
+ 	forecasts, pacing, err := c.judgeAccountsOver(candidates, ledger)
+ 	if err != nil {
+ 		return ledger, shuttleengine.AccountReservation{}, err
+@@ -87,12 +95,8 @@ func (c *Claude) admitAndReserve(ledger sessionLedger, candidates []numberedAcco
+ 	if expected > 0 {
+ 		order = fitOrder(order, forecasts, session, expected, pacing)
+ 	}
+-	file, err := readAccountFile(c.worktree.AccountDir)
+-	if err != nil {
+-		return ledger, shuttleengine.AccountReservation{}, fmt.Errorf("read the Claude account file: %w", err)
+-	}
+ 	holdsLogin := func(account numberedAccount) bool { return loggedIn(runtime.GOOS, account) }
+-	order = holdOrchReserve(order, c.orchReserveAccounts(file), 0, pacing, holdsLogin)
++	order = holdOrchReserve(order, orchs, 0, pacing, holdsLogin)
+ 	// An account that admits ranks before every one that refuses, so the first with a login is the one to reserve on.
+ 	first := slices.IndexFunc(order, func(candidate pickCandidate) bool { return holdsLogin(candidate.account) })
+ 	if first < 0 {
+diff --git a/internal/shuttleengine/claudeengine/accountreserve_test.go b/internal/shuttleengine/claudeengine/accountreserve_test.go
+index 1cf09fad6..796184b65 100644
+--- a/internal/shuttleengine/claudeengine/accountreserve_test.go
++++ b/internal/shuttleengine/claudeengine/accountreserve_test.go
+@@ -8,13 +8,68 @@ import (
+ 	"path/filepath"
+ 	"strings"
+ 	"sync"
++	"sync/atomic"
+ 	"testing"
+ 	"time"
+ 
++	"github.com/Knatte18/loomyard/internal/lock"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
++// accountFileHoldWait bounds how long a holder of the account file's lock waits for the session ledger's.
++const accountFileHoldWait = 5 * time.Second
++
++// accountFileHolder stands for another process that writes the told worktree's row:
++// it holds the account file's lock and then waits for the session ledger's.
++type accountFileHolder struct {
++	// started reports that the holder took the account file's lock.
++	started atomic.Bool
++	// tookLedger receives whether the holder took the ledger's lock within accountFileHoldWait.
++	tookLedger chan bool
++}
++
++// holdAccountFileWhileLedgerHeld wraps engine's clock.
++// Its first reading under a hold of the session ledger's lock starts an accountFileHolder before it returns.
++// The holder lets both locks go once it took the ledger's lock or its wait ran out.
++func holdAccountFileWhileLedgerHeld(t *testing.T, engine *Claude) *accountFileHolder {
++	t.Helper()
++	ledgerLock := lockPathOf(ledgerPath(machineDirOf(t, engine)))
++	accountLock := lockPathOf(accountFilePath(engine.worktree.AccountDir))
++	clock := engine.now
++	holder := &accountFileHolder{tookLedger: make(chan bool, 1)}
++	var once sync.Once
++	engine.now = func() time.Time {
++		probe, free, err := lock.TryAcquireReadLock(ledgerLock)
++		if err != nil {
++			t.Errorf("probe the session ledger's lock: %v", err)
++			return clock()
++		}
++		if free {
++			_ = probe.Release()
++			return clock()
++		}
++		once.Do(func() {
++			held, err := lock.AcquireWriteLock(accountLock)
++			if err != nil {
++				t.Errorf("take the account file's lock: %v", err)
++				return
++			}
++			holder.started.Store(true)
++			go func() {
++				defer func() { _ = held.Release() }()
++				ledger, took, err := lock.AcquireWriteLockWithin(ledgerLock, accountFileHoldWait)
++				if took {
++					_ = ledger.Release()
++				}
++				holder.tookLedger <- took && err == nil
++			}()
++		})
++		return clock()
++	}
++	return holder
++}
++
+ // reservingEngine returns an engine told the auto task worktree name, with the logged-in accounts 1 and 2.
+ // Its clock reads forecastNow and its registry and ledger are its own.
+ func reservingEngine(t *testing.T, machineDocument, name string) *Claude {
+@@ -192,6 +247,44 @@ func TestClaude_ReserveAccount(t *testing.T) {
+ 		}
+ 	})
+ 
++	t.Run("AnAdmissionUnderTheLedgersLockLeavesTheAccountFileToItsWriter", func(t *testing.T) {
++		t.Parallel()
++
++		tests := []struct {
++			name    string
++			reserve func(engine *Claude) error
++		}{
++			{name: "ReserveAccount", reserve: func(engine *Claude) error {
++				_, err := engine.ReserveAccount("build", "opus")
++				return err
++			}},
++			{name: "ReserveLaunchRoom", reserve: func(engine *Claude) error {
++				_, err := engine.ReserveLaunchRoom(shuttleengine.Spec{RowName: "Build", ModelChoice: shuttleengine.ModelChoice{Model: "opus"}}, 0)
++				return err
++			}},
++		}
++		for _, tt := range tests {
++			t.Run(tt.name, func(t *testing.T) {
++				t.Parallel()
++
++				engine := reservingEngine(t, "", "t")
++				seedUsage(t, engine, map[string]usageRecord{"1": fiveHourUse(50), "2": fiveHourUse(50)})
++				holder := holdAccountFileWhileLedgerHeld(t, engine)
++
++				if err := tt.reserve(engine); err != nil {
++					t.Fatalf("%s() error: %v", tt.name, err)
++				}
++				if !holder.started.Load() {
++					t.Fatalf("%s() read no clock under the session ledger's lock; want the admission judged there", tt.name)
++				}
++				if !<-holder.tookLedger {
++					t.Errorf("%s() held the session ledger's lock until a holder of the account file's lock gave up after %v; want the ledger's lock let go without the account file's",
++						tt.name, accountFileHoldWait)
++				}
++			})
++		}
++	})
++
+ 	t.Run("AnEngineToldNoWorktreeIsRefused", func(t *testing.T) {
+ 		t.Parallel()
+ 
+diff --git a/internal/shuttleengine/claudeengine/doc.go b/internal/shuttleengine/claudeengine/doc.go
+index bebf849aa..65d44bca9 100644
+--- a/internal/shuttleengine/claudeengine/doc.go
++++ b/internal/shuttleengine/claudeengine/doc.go
+@@ -106,6 +106,9 @@
+ // Both are caches a fresh machine starts without:
+ // a missing, empty or undecodable file reads as the zero record.
+ // Each is rewritten under its own lock with the keys it does not declare kept.
++// A writer of the account file reads the session ledger while it holds the account file's lock,
++// so no holder of the ledger's lock takes the account file's:
++// the two locks are taken in that one order on every hub of the machine, and no two of them wait on each other.
+ // The account file holds one row per worktree under its `rows` key.
+ // A row holds the account setting, `auto` or a letter.
+ // It also holds the pick record, the letter and account number the worktree runs under.
+diff --git a/internal/shuttleengine/claudeengine/launchroom.go b/internal/shuttleengine/claudeengine/launchroom.go
+index d8db392c0..a6ca2981b 100644
+--- a/internal/shuttleengine/claudeengine/launchroom.go
++++ b/internal/shuttleengine/claudeengine/launchroom.go
+@@ -90,6 +90,11 @@ func (c *Claude) ReserveLaunchRoom(spec shuttleengine.Spec, expected time.Durati
+ 	}
+ 	c.refreshStaleReadings(candidates)
+ 	session := activeLaunch{Kind: sessionKind(spec.RowName, spec.Role, spec.ConfigRole), Model: modelKey(spec.Model)}
++	file, err := readAccountFile(hub)
++	if err != nil {
++		return shuttleengine.LaunchRoom{}, fmt.Errorf("claudeengine: read the Claude account file: %w", err)
++	}
++	orchs := c.orchReserveAccounts(file)
+ 
+ 	room := admitted
+ 	err = updateCacheRecord(ledgerPath(dir), func(ledger sessionLedger) (sessionLedger, error) {
+@@ -98,7 +103,7 @@ func (c *Claude) ReserveLaunchRoom(spec shuttleengine.Spec, expected time.Durati
+ 			ledger.LaunchWaits = withoutLaunchWait(ledger.LaunchWaits, hub, name)
+ 			return ledger, nil
+ 		}
+-		judged, reserved, err := c.admitAndReserve(ledger.withoutPending(hub, name), candidates, letterOf, session, expected,
++		judged, reserved, err := c.admitAndReserve(ledger.withoutPending(hub, name), candidates, letterOf, orchs, session, expected,
+ 			func() error { return c.noLoginRefusal(accounts, letters) })
+ 		if err != nil {
+ 			return ledger, err
