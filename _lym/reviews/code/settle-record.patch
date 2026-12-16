@@ -1,0 +1,2266 @@
+diff --git a/contracts/stencils/pattern/pattern-directive-designer.md b/contracts/stencils/pattern/pattern-directive-designer.md
+index 1e3437e0f..9ed62a5c5 100644
+--- a/contracts/stencils/pattern/pattern-directive-designer.md
++++ b/contracts/stencils/pattern/pattern-directive-designer.md
+@@ -1,7 +1,8 @@
+ <!-- This is the RoleDesigner directive: the variant internal/pattern.Directive renders for the agent
+      that designs a task before any plan exists.
+      internal/pattern.Directive reads this file through stencilstore.Read and strips this banner with stencil.StripLeadingComment.
+-     It fills the required pattern_overview marker with the content of PATTERN.md at the repository's worktree root.
++     It fills the required pattern_overview marker with the content of PATTERN.md at the worktree's anchor,
++     or at its root when the anchor holds none.
+      It fills the optional pattern_changes marker with the task's declared PATTERN changes.
+      The rendered text is injected as a producer template's optional pattern_directive marker value,
+      so it is never itself passed through stencil.Fill again.
+@@ -14,7 +15,7 @@
+ {{.pattern_overview}}
+ {{.pattern_changes}}
+ 
+-- Read every background file under pattern/ that the entries above link to and that touches a decision you are making.
++- Read every background file under pattern/ that the entries above link to and that touches a decision you are making. pattern/ lies beside `PATTERN.md`: in your working directory, or at the repository's root when your working directory holds no `PATTERN.md`.
+ - Every decision must comply with these entries, or name the entry it changes and say why.
+ - List in the decision record's `## PATTERN changes` every entry your design adds, changes or removes, in the shape `loom-discussion-spec.md` defines, and make no PATTERN edit yourself: the edit lands in a Webster card.
+ - An entry cannot be waived silently: a design that departs from one without saying so is wrong, however well it fits the rest of the task.
+diff --git a/contracts/stencils/pattern/pattern-directive-fixer.md b/contracts/stencils/pattern/pattern-directive-fixer.md
+index 6c8768799..a18f318ba 100644
+--- a/contracts/stencils/pattern/pattern-directive-fixer.md
++++ b/contracts/stencils/pattern/pattern-directive-fixer.md
+@@ -10,7 +10,7 @@
+ 
+ ## Constraints — check a fix that goes beyond a failure against these
+ 
+-- The repository's rules are the entries of `PATTERN.md` at its root, each with a background file under pattern/.
++- The repository's rules are the entries of `PATTERN.md` in your working directory, or at the repository's root when your working directory holds none, each with a background file under pattern/ beside it.
+ {{.pattern_changes}}
+ 
+ - Before a fix that changes more than the lines a failure names, read the entries of `PATTERN.md` and the background files under pattern/ that touch what it changes.
+diff --git a/contracts/stencils/pattern/pattern-directive-implementer.md b/contracts/stencils/pattern/pattern-directive-implementer.md
+index 97b65d97a..7e54c0c77 100644
+--- a/contracts/stencils/pattern/pattern-directive-implementer.md
++++ b/contracts/stencils/pattern/pattern-directive-implementer.md
+@@ -1,7 +1,8 @@
+ <!-- This is the RoleImplementer directive: the variant internal/pattern.Directive renders for any
+      agent that edits code.
+      internal/pattern.Directive reads this file through stencilstore.Read and strips this banner with stencil.StripLeadingComment.
+-     It fills the required pattern_overview marker with the content of PATTERN.md at the repository's worktree root.
++     It fills the required pattern_overview marker with the content of PATTERN.md at the worktree's anchor,
++     or at its root when the anchor holds none.
+      It fills the optional pattern_changes marker with the task's declared PATTERN changes.
+      The rendered text is injected as a producer template's optional pattern_directive marker value,
+      so it is never itself passed through stencil.Fill again.
+@@ -14,6 +15,6 @@
+ {{.pattern_overview}}
+ {{.pattern_changes}}
+ 
+-- Read every background file under pattern/ that the entries above link to and that touches what you are about to change.
++- Read every background file under pattern/ that the entries above link to and that touches what you are about to change. pattern/ lies beside `PATTERN.md`: in your working directory, or at the repository's root when your working directory holds no `PATTERN.md`.
+ - These constraints are BINDING: a change that violates one is wrong even if the verify command passes.
+ - If a constraint conflicts with anything else in this prompt, the constraint wins — state the conflict and the entry where your output records its reasons instead of silently picking one: a `Pattern-Departure:` trailer for a commit you make (see `loom-plan-spec.md`'s `## Pattern-Departure trailer`) and `## Shared Decisions` for a plan.
+diff --git a/contracts/stencils/pattern/pattern-directive-judge.md b/contracts/stencils/pattern/pattern-directive-judge.md
+index 5b52e8266..d8cd06a15 100644
+--- a/contracts/stencils/pattern/pattern-directive-judge.md
++++ b/contracts/stencils/pattern/pattern-directive-judge.md
+@@ -10,7 +10,7 @@
+ 
+ ## Constraints — weigh every finding against these
+ 
+-- The repository's rules are the entries of `PATTERN.md` at its root, each with a background file under pattern/.
++- The repository's rules are the entries of `PATTERN.md` in your working directory, or at the repository's root when your working directory holds none, each with a background file under pattern/ beside it.
+ {{.pattern_changes}}
+ 
+ - A finding that cites a violation of one of these entries, an entry the declared changes list judged by its declared text, is gating: you never downgrade it below BLOCKING on your own say-so, and you never relabel its class to a non-gating one.
+diff --git a/contracts/stencils/pattern/pattern-directive-orchestrator.md b/contracts/stencils/pattern/pattern-directive-orchestrator.md
+index 6a6802873..fa2daeb4c 100644
+--- a/contracts/stencils/pattern/pattern-directive-orchestrator.md
++++ b/contracts/stencils/pattern/pattern-directive-orchestrator.md
+@@ -1,7 +1,8 @@
+ <!-- This is the RoleOrchestrator directive: the variant internal/pattern.Directive renders for
+      webster's Master session, which only forks and never edits code itself.
+      internal/pattern.Directive reads this file through stencilstore.Read and strips this banner with stencil.StripLeadingComment.
+-     It fills the required pattern_overview marker with the content of PATTERN.md at the repository's worktree root.
++     It fills the required pattern_overview marker with the content of PATTERN.md at the worktree's anchor,
++     or at its root when the anchor holds none.
+      It fills the optional pattern_changes marker with the task's declared PATTERN changes.
+      The rendered text is injected as a producer template's optional pattern_directive marker value,
+      so it is never itself passed through stencil.Fill again.
+@@ -14,7 +15,7 @@
+ {{.pattern_overview}}
+ {{.pattern_changes}}
+ 
+-- Read every background file under pattern/ that the entries above link to and that touches what the forks you are about to spawn will do.
++- Read every background file under pattern/ that the entries above link to and that touches what the forks you are about to spawn will do. pattern/ lies beside `PATTERN.md`: in your working directory, or at the repository's root when your working directory holds no `PATTERN.md`.
+ - Every fork inherits its context, so reading this once here is what puts the constraints in front of all of them; it must not be skipped on the grounds of not editing code.
+ - The constraints are BINDING on the forks it spawns: a batch report trading a constraint for a passing verify is a failed batch, not a success.
+ - A fork that departs from its card because an entry forbids the card's way records it as a `Pattern-Departure:` trailer in its commit, as `loom-plan-spec.md` defines, and the digest's `departures` carries it.
+diff --git a/contracts/stencils/pattern/pattern-directive-review-fix.md b/contracts/stencils/pattern/pattern-directive-review-fix.md
+index b3e3162b0..a2a80c511 100644
+--- a/contracts/stencils/pattern/pattern-directive-review-fix.md
++++ b/contracts/stencils/pattern/pattern-directive-review-fix.md
+@@ -3,7 +3,8 @@
+      internal/burlerengine/review.go passes pattern.RoleReviewFix to select it.
+      internal/pattern.Directive reads this file through stencilstore.Read.
+      It strips this banner with stencil.StripLeadingComment.
+-     It fills the required pattern_overview marker with the content of PATTERN.md at the repository's worktree root.
++     It fills the required pattern_overview marker with the content of PATTERN.md at the worktree's anchor,
++     or at its root when the anchor holds none.
+      It fills the optional pattern_changes marker with the task's declared PATTERN changes.
+      The result is injected as a producer template's optional pattern_directive marker value;
+      it is never passed through stencil.Fill again.
+@@ -16,6 +17,6 @@
+ {{.pattern_overview}}
+ {{.pattern_changes}}
+ 
+-- Read every background file under pattern/ that the entries above link to and that touches what you are about to judge.
++- Read every background file under pattern/ that the entries above link to and that touches what you are about to judge. pattern/ lies beside `PATTERN.md`: in your working directory, or at the repository's root when your working directory holds no `PATTERN.md`.
+ - Every violation of a listed constraint, an entry the declared changes list judged by its declared text, is a BLOCKING finding: record it no matter how small it looks, and never wave it through because the code works or the tests pass.
+ - If a constraint conflicts with anything else in this prompt, the constraint wins — say so in your report instead of silently picking one.
+diff --git a/docs/overview.md b/docs/overview.md
+index a20231f72..efc0ddbbb 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -444,7 +444,7 @@ github.com/Knatte18/loomyard/
+ ├── internal/output/              shared JSON output
+ ├── internal/modelspec/           model-spec parser + models.yaml registry leaf
+ ├── internal/runprofile/          the hub's named run profiles in profiles.yaml: template, layered-load spec, loader and lookup
+-├── internal/pattern/             PATTERN directive leaf (root PATTERN.md inlined per role) + format checker
++├── internal/pattern/             PATTERN directive leaf (anchor PATTERN.md inlined per role) + format checker
+ ├── internal/friction/            the Tier 2 friction-note directive leaf, consumed by webster, burler, and loom
+ ├── internal/shell/               provider-invariant pane-shell mechanics leaf (pwsh + posix)
+ ├── internal/shellguard/          the one neutral table of the guards lym installs against shell commands, rendered by each engine
+@@ -2409,7 +2409,8 @@ Proc is the base of the stack; shed is the generic engine `loom` configures rath
+ See the [Execution stack](#execution-stack-orchestration-layers) section below for how proc / reed / shuttle fit together.
+ 
+ The user-facing modules sit on a thin layer of shared infrastructure, defined in [shared-libs/README.md](shared-libs/README.md).
+-`internal/pattern` is the leaf that inlines the root `PATTERN.md` overview into the prompts of the agents that design, plan, edit or judge.
++`internal/pattern` is the leaf that inlines the `PATTERN.md` overview into the prompts of the agents that design, plan, edit or judge.
++It reads the overview at the worktree's anchor, and at the worktree root for a repository that has not moved it there yet.
+ The roles are listed in its own doc, and it also ships a format checker for `PATTERN.md`.
+ `internal/friction` is the leaf that returns the role-appropriate friction-note directive.
+ The directive is injected into the agent prompts when Tier 2 is enabled.
+diff --git a/internal/burlerengine/geometry.go b/internal/burlerengine/geometry.go
+index bab137f47..6bca591cd 100644
+--- a/internal/burlerengine/geometry.go
++++ b/internal/burlerengine/geometry.go
+@@ -11,7 +11,7 @@ type Geometry struct {
+ 	WorktreeRoot string
+ 	// AnchorPath is the base the per-round .lym/burler instruction directory joins onto.
+ 	AnchorPath string
+-	// RepoRoot is the repository root, the directory holding PATTERN.md and go.mod.
++	// RepoRoot is the repository root, where go.mod lies and PATTERN.md is read when the anchor holds none.
+ 	// It is set apart from the anchor path.
+ 	// The anchor path is not the repository root when a hub is anchored to a subpath.
+ 	// An empty RepoRoot yields no PATTERN directive.
+diff --git a/internal/burlerengine/review.go b/internal/burlerengine/review.go
+index 69da49e23..3847415d4 100644
+--- a/internal/burlerengine/review.go
++++ b/internal/burlerengine/review.go
+@@ -117,7 +117,7 @@ func (e *Engine) Review(p Profile, opts RunOpts) (ReviewResult, error) {
+ 	if err != nil {
+ 		return ReviewResult{}, fmt.Errorf("burler: %w re-step the review row with %q", err, "lym loom start")
+ 	}
+-	directive, err := pattern.Directive(e.geom.RepoRoot, e.stencilsDir, pattern.RoleReviewFix, declared)
++	directive, err := pattern.Directive(e.geom.WorktreeRoot, e.geom.RepoRoot, e.stencilsDir, pattern.RoleReviewFix, declared)
+ 	if err != nil {
+ 		return ReviewResult{}, fmt.Errorf("burler: %w", err)
+ 	}
+diff --git a/internal/darnengine/spec.go b/internal/darnengine/spec.go
+index 79d239f01..e4d266fd5 100644
+--- a/internal/darnengine/spec.go
++++ b/internal/darnengine/spec.go
+@@ -76,8 +76,10 @@ type DarnInputs struct {
+ 	StencilsDir string
+ 	// SpecsDir is the deployed-specs directory the stencil points the writer at for the change description's format.
+ 	SpecsDir string
+-	// WorktreeRoot is the task worktree the PATTERN overview is read from.
++	// WorktreeRoot is the task worktree, where the PATTERN overview is read when the anchor holds none.
+ 	WorktreeRoot string
++	// AnchorPath is the task worktree's anchor, where the PATTERN overview is read first.
++	AnchorPath string
+ 	// FrictionDir is the directory the writer's friction note goes in; empty turns the friction directive off.
+ 	FrictionDir string
+ 	// Slug is the board entry's slug the writer reads its task from.
+@@ -167,7 +169,7 @@ func DarnTable(in DarnInputs, cfg Config, reg modelspec.Registry) (seatengine.Ta
+ 		return seatengine.Table{}, fmt.Errorf("darn: DarnTable: writer model-spec: %w", err)
+ 	}
+ 
+-	patternDirective, err := pattern.Directive(in.WorktreeRoot, in.StencilsDir, pattern.RoleImplementer, nil)
++	patternDirective, err := pattern.Directive(in.AnchorPath, in.WorktreeRoot, in.StencilsDir, pattern.RoleImplementer, nil)
+ 	if err != nil {
+ 		return seatengine.Table{}, fmt.Errorf("darn: DarnTable: %w", err)
+ 	}
+diff --git a/internal/fabriccli/doc.go b/internal/fabriccli/doc.go
+index 44927fdbc..f61db1d81 100644
+--- a/internal/fabriccli/doc.go
++++ b/internal/fabriccli/doc.go
+@@ -174,7 +174,7 @@
+ // # Sandboxed-role guard
+ //
+ // A task session's strand, any role but the driver and the orch, runs only the reader verbs on the real hub.
+-// It runs every verb in a hub under its own worktree's sandbox root, `.lym/harden-sandbox`.
++// It runs every verb in a hub under its own worktree's sandbox root, `.lym/harden-sandbox` at the worktree's anchor.
+ // A hardener round builds its throwaway hubs there.
+ // The guard judges the directory the verb acts in: the cwd or a clone's `--into` destination.
+ // The same verb aimed at any other hub is refused.
+diff --git a/internal/fabriccli/roleguard.go b/internal/fabriccli/roleguard.go
+index 2494f2fd6..aeee34f6b 100644
+--- a/internal/fabriccli/roleguard.go
++++ b/internal/fabriccli/roleguard.go
+@@ -32,7 +32,7 @@ import (
+ 	"github.com/spf13/cobra"
+ )
+ 
+-// sandboxRootRel is a worktree's sandbox root, relative to the worktree: the directory a hardener run makes its hubs in.
++// sandboxRootRel is a worktree's sandbox root, relative to its anchor: the directory a hardener run makes its hubs in.
+ var sandboxRootRel = filepath.Join(lymdirs.DotLymDirName, lymdirs.HardenSandboxDirName)
+ 
+ // verbTargetDir returns the directory this invocation of cmd acts in.
+@@ -88,7 +88,7 @@ func worktreeOwningRecordsDir(dir string) string {
+ }
+ 
+ // inOwnSandboxRoot reports whether dir lies at or under the sandbox root of the worktree that the strand name identifies.
+-// The sandbox root is `.lym/harden-sandbox`.
++// The sandbox root is `.lym/harden-sandbox` at the worktree's anchor.
+ // That worktree is named by the name's slug and sits in the hub whose recorded shortname is the name's shortname.
+ // dir is judged where it lands, with the symlinks of its deepest existing ancestor resolved.
+ // A link therefore counts where it points.
+@@ -102,14 +102,8 @@ func inOwnSandboxRoot(dir string, name agentname.Name) bool {
+ 		return false
+ 	}
+ 	for {
+-		container := filepath.Dir(filepath.Dir(current))
+-		if filepath.Join(container, sandboxRootRel) == current {
+-			worktree := worktreeOwningRecordsDir(container)
+-			if !isOwnWorktree(worktree, name) {
+-				return false
+-			}
+-			root, ok := resolveThroughExistingAncestor(filepath.Join(worktree, sandboxRootRel))
+-			return ok && root == current
++		if filepath.Base(current) == lymdirs.HardenSandboxDirName && filepath.Base(filepath.Dir(current)) == lymdirs.DotLymDirName {
++			return isOwnSandboxRoot(current, name)
+ 		}
+ 		parent := filepath.Dir(current)
+ 		if parent == current {
+@@ -119,6 +113,26 @@ func inOwnSandboxRoot(dir string, name agentname.Name) bool {
+ 	}
+ }
+ 
++// isOwnSandboxRoot reports whether root is the sandbox root of the worktree that the strand name identifies.
++// root is a `.lym/harden-sandbox` directory with its symlinks resolved.
++// The worktree root nearest above root, or the worktree whose records sibling holds root, is the worktree judged.
++// The sandbox root at that worktree's anchor must resolve to root.
++func isOwnSandboxRoot(root string, name agentname.Name) bool {
++	for dir := filepath.Dir(filepath.Dir(root)); ; dir = filepath.Dir(dir) {
++		worktree := worktreeOwningRecordsDir(dir)
++		if location, err := lymcwd.ResolveWorktree(worktree); err == nil && location.WorktreePath() == worktree {
++			if !isOwnWorktree(worktree, name) {
++				return false
++			}
++			own, ok := resolveThroughExistingAncestor(filepath.Join(location.AnchorPath(), sandboxRootRel))
++			return ok && own == root
++		}
++		if filepath.Dir(dir) == dir {
++			return false
++		}
++	}
++}
++
+ // strandHubWorktree returns the location of worktree and reports whether it passes three checks.
+ // worktree is a worktree root, its name passes named, and its hub records the strand name's shortname.
+ func strandHubWorktree(worktree string, name agentname.Name, named func(worktreeName string) bool) (*lymcwd.Location, bool) {
+@@ -293,8 +307,8 @@ func benchPairWayForward(taskSlug string) string {
+ 
+ // taskSessionRefusal is the refusal of `lym fabric <verb>` from the task session strandName, naming its ways forward.
+ func taskSessionRefusal(verb, strandName string) string {
+-	return fmt.Sprintf("lym fabric %s is refused from the task session %s outside a hub under its worktree's %s; "+
+-		"build a scratch hub as a hubforge test fixture instead, or run it in a hub made with `lym harden sandbox new` under <worktree>/%s, "+
++	return fmt.Sprintf("lym fabric %s is refused from the task session %s outside a hub under its worktree anchor's %s; "+
++		"build a scratch hub as a hubforge test fixture instead, or run it in a hub made with `lym harden sandbox new` under <anchor>/%s, "+
+ 		"and when the work itself needs this verb, stop and report status: FAILED so the run ends stuck and the orch runs it",
+ 		verb, strandName, sandboxRootRel, sandboxRootRel)
+ }
+diff --git a/internal/fabriccli/roleguard_test.go b/internal/fabriccli/roleguard_test.go
+index 8b88160a5..434e27f74 100644
+--- a/internal/fabriccli/roleguard_test.go
++++ b/internal/fabriccli/roleguard_test.go
+@@ -434,6 +434,29 @@ func TestSandboxedRoleGuard(t *testing.T) {
+ 			t.Fatal(err)
+ 		}
+ 
++		// A worktree anchored at its subdirectory sub keeps its `.lym` link, and so its sandbox root, at the anchor.
++		anchoredHubs := t.TempDir()
++		recordShortname(t, anchoredHubs, "ly")
++		anchored := fakeWorktree(t, anchoredHubs, "slug")
++		anchoredLym := filepath.Join(anchored+weftname.Suffix, "sub", lymdirs.DotLymDirName)
++		if err := os.MkdirAll(filepath.Join(anchoredLym, lymdirs.HardenSandboxDirName, "hub-1"), 0o755); err != nil {
++			t.Fatal(err)
++		}
++		if err := os.WriteFile(filepath.Join(anchored+weftname.Suffix, lymcwd.AnchorFileName), []byte("sub\n"), 0o644); err != nil {
++			t.Fatal(err)
++		}
++		if err := os.MkdirAll(filepath.Join(anchored, "sub"), 0o755); err != nil {
++			t.Fatal(err)
++		}
++		if err := fslink.CreateDirLink(filepath.Join(anchored, "sub", lymdirs.DotLymDirName), anchoredLym); err != nil {
++			t.Fatal(err)
++		}
++		anchoredSandboxHub := filepath.Join(anchored, "sub", lymdirs.DotLymDirName, lymdirs.HardenSandboxDirName, "hub-1")
++		rootOfAnchoredHub := filepath.Join(anchored, lymdirs.DotLymDirName, lymdirs.HardenSandboxDirName, "hub-1")
++		if err := os.MkdirAll(rootOfAnchoredHub, 0o755); err != nil {
++			t.Fatal(err)
++		}
++
+ 		// Each form fails at its own worktree resolution once the guard lets it through, so none spawns;
+ 		// clone's three URLs stop it at its usage check.
+ 		mutatingForms := [][]string{
+@@ -454,6 +477,8 @@ func TestSandboxedRoleGuard(t *testing.T) {
+ 			{"OwnWorktreeOutsideItsSandboxRoot", own, true},
+ 			{"SandboxRootBelowASubdirectoryOfOwnWorktree", nestedHub, true},
+ 			{"LinkInsideOwnSandboxRootPointingOut", escape, true},
++			{"OwnSandboxHubAtASubfolderAnchor", anchoredSandboxHub, false},
++			{"SandboxRootAtTheRootOfASubfolderAnchoredWorktree", rootOfAnchoredHub, true},
+ 		}
+ 		for _, tt := range tests {
+ 			for _, args := range mutatingForms {
+diff --git a/internal/gatecli/cardfixer.go b/internal/gatecli/cardfixer.go
+index ca036365b..b18f64b05 100644
+--- a/internal/gatecli/cardfixer.go
++++ b/internal/gatecli/cardfixer.go
+@@ -52,6 +52,8 @@ type cardFixerKit struct {
+ 	timeout time.Duration
+ 	// worktreeRoot is the worktree the fixer works in, whose tree identity the re-run starts on.
+ 	worktreeRoot string
++	// anchorPath is the worktree's anchor, where the fixer's PATTERN directive reads PATTERN.md first.
++	anchorPath string
+ 	// stencilsDir is the directory the fixer prompt's stencils are read from.
+ 	stencilsDir string
+ 	// model is the model the fixer runs on, and skills are the language skills it loads.
+@@ -224,6 +226,7 @@ func newCardFixer(request detachRequest) (cardFixerKit, bool, error) {
+ 		fixer:          fixer,
+ 		timeout:        cfg.FixerTimeout(),
+ 		worktreeRoot:   location.WorktreePath(),
++		anchorPath:     location.AnchorPath(),
+ 		stencilsDir:    fabriclayout.StencilsDir(location.HubPath),
+ 		model:          model,
+ 		skills:         language.Skills,
+diff --git a/internal/gatecli/detachfixer.go b/internal/gatecli/detachfixer.go
+index 0c80f9e03..874c7deb4 100644
+--- a/internal/gatecli/detachfixer.go
++++ b/internal/gatecli/detachfixer.go
+@@ -288,6 +288,7 @@ func cardFixerSpec(kit cardFixerKit, request detachRequest, reportPath, replyPat
+ 		},
+ 		ReportPath: reportPath,
+ 		ReplyPath:  replyPath,
++		AnchorPath: kit.anchorPath,
+ 		RepoRoot:   kit.worktreeRoot,
+ 		Engine:     kit.engine,
+ 		Timeout:    kit.timeout,
+diff --git a/internal/gatecli/failurereport.go b/internal/gatecli/failurereport.go
+index 7c3d2bc2b..c5282332e 100644
+--- a/internal/gatecli/failurereport.go
++++ b/internal/gatecli/failurereport.go
+@@ -153,11 +153,12 @@ func buildFailedRun(code int, timedOut bool, logPath string, output []byte) fail
+ 
+ // runLints runs the lint steps in names over the worktree at root, in order.
+ // The comments and pattern steps lint the working tree from branchBase, or from HEAD when it is empty.
++// The pattern step reads PATTERN.md at anchor, and at root when the anchor holds none.
+ // The tiers step always lints from HEAD.
+ // The comments step reads the source files whose extension is in commentExtensions, and none when that list is empty.
+ // It returns the steps that found something or could not run, as failed runs.
+ // The way forward of a step that lints from branchBase names the `lym loom` call that checks a fix from there.
+-func runLints(root string, names []string, branchBase string, commentExtensions []string) []failedRun {
++func runLints(root, anchor string, names []string, branchBase string, commentExtensions []string) []failedRun {
+ 	var failed []failedRun
+ 	for _, name := range names {
+ 		var findings []string
+@@ -170,7 +171,7 @@ func runLints(root string, names []string, branchBase string, commentExtensions
+ 				findings = append(findings, finding.String())
+ 			}
+ 		case gateslot.LintPattern:
+-			finding, found, lintErr := patternlint.Lint(root, branchBase)
++			finding, found, lintErr := patternlint.Lint(root, anchor, branchBase)
+ 			err = lintErr
+ 			if found {
+ 				findings = []string{"PATTERN.md: " + finding.Message}
+@@ -194,6 +195,7 @@ func runLints(root string, names []string, branchBase string, commentExtensions
+ }
+ 
+ // runKeyLints runs the lint steps in names, those of the --gate key of request, over its root.
++// The anchor the pattern step reads first is location's anchor below that root, or the root itself with no location.
+ // commentExtensions are the extensions of the source files the comments step reads.
+ // It returns the steps that found something or could not run, as failed runs.
+ // For a key that lists no comments step it prints a line to stderr that says so and names the command that checks them.
+@@ -221,7 +223,11 @@ func runKeyLints(request testRequest, names []string, location *lymcwd.Location,
+ 	} else if len(commentExtensions) == 0 {
+ 		printLine(request.stderr, fmt.Sprintf("gate test: --gate %q lists the comments lint, but the hub's language row takes no Go gate extras, so it read no file", request.gate))
+ 	}
+-	return runLints(request.root, names, base, commentExtensions)
++	anchor := request.root
++	if location != nil {
++		anchor = filepath.Join(request.root, location.AnchorRel)
++	}
++	return runLints(request.root, anchor, names, base, commentExtensions)
+ }
+ 
+ // branchLintBase returns the commit the branch's changes are linted from, so a lint reads everything the branch changed.
+diff --git a/internal/gatecli/failurereport_integration_test.go b/internal/gatecli/failurereport_integration_test.go
+index b64e7663f..8481689d3 100644
+--- a/internal/gatecli/failurereport_integration_test.go
++++ b/internal/gatecli/failurereport_integration_test.go
+@@ -36,7 +36,7 @@ func TestFailureReport_ReadsARealRepository(t *testing.T) {
+ 	pair := h.PairCodeWorktree(hubforge.TemplatePairSlug)
+ 
+ 	t.Run("PatternHeadroomLintNamesAnOverviewGrownPastTheHeadroom", func(t *testing.T) {
+-		from, err := patternlint.BaseAt(prime, "HEAD")
++		from, err := patternlint.BaseAt(prime, prime, "HEAD")
+ 		if err != nil {
+ 			t.Fatal(err)
+ 		}
+@@ -46,7 +46,7 @@ func TestFailureReport_ReadsARealRepository(t *testing.T) {
+ 			t.Fatal(err)
+ 		}
+ 
+-		got := runLints(prime, []string{gateslot.LintPattern}, "", nil)
++		got := runLints(prime, prime, []string{gateslot.LintPattern}, "", nil)
+ 		message := fmt.Sprintf("PATTERN.md: overview grew to %d bytes from %d, past the %d-byte headroom line; cut %d bytes", len(head), len(base), pattern.HeadroomBytes, len(head)-max(len(base), pattern.HeadroomBytes))
+ 		want := []failedRun{{
+ 			label: "lint pattern", outcome: "1 finding", wayForward: patternlint.WayForward,
+@@ -99,7 +99,7 @@ func TestFailureReport_ReadsARealRepository(t *testing.T) {
+ 			t.Fatal(err)
+ 		}
+ 
+-		got := runLints(pair, []string{gateslot.LintTiers}, "", nil)
++		got := runLints(pair, pair, []string{gateslot.LintTiers}, "", nil)
+ 		want := []failedRun{{
+ 			label: "lint tiers", outcome: "1 finding", wayForward: tierlint.WayForward,
+ 			failures: []runFailure{{lines: []string{"bare_test.go: TestBare does not open with tiergate.Require(t, N) naming its tier"}}},
+diff --git a/internal/gatefixer/prompt.go b/internal/gatefixer/prompt.go
+index 8a83cfd96..d292f06c2 100644
+--- a/internal/gatefixer/prompt.go
++++ b/internal/gatefixer/prompt.go
+@@ -37,7 +37,9 @@ type PromptInputs struct {
+ 	// ReportPath is the report the fixer reads, and ReplyPath the reply file it writes; both are required.
+ 	ReportPath string
+ 	ReplyPath  string
+-	// RepoRoot and PatternChanges render the PATTERN directive.
++	// AnchorPath, RepoRoot and PatternChanges render the PATTERN directive.
++	// PATTERN.md is read at the anchor, and at the repository root when the anchor holds none.
++	AnchorPath     string
+ 	RepoRoot       string
+ 	PatternChanges []string
+ 	// ParentName renders the hand-back parent directive; an empty one renders its no-parent variant.
+@@ -76,7 +78,7 @@ func RenderPrompt(in PromptInputs) ([]byte, error) {
+ 	}
+ 	template := []byte(stencil.StripLeadingComment(string(frame)) + "\n\n" + stencil.StripLeadingComment(string(body)))
+ 
+-	patternDirective, err := pattern.Directive(in.RepoRoot, in.StencilsDir, pattern.RoleFixer, in.PatternChanges)
++	patternDirective, err := pattern.Directive(in.AnchorPath, in.RepoRoot, in.StencilsDir, pattern.RoleFixer, in.PatternChanges)
+ 	if err != nil {
+ 		return nil, fmt.Errorf("gatefixer: the %s prompt's PATTERN directive: %w", in.BodyStencil, err)
+ 	}
+diff --git a/internal/hardencli/cli.go b/internal/hardencli/cli.go
+index eecc4ab9a..1295d37a2 100644
+--- a/internal/hardencli/cli.go
++++ b/internal/hardencli/cli.go
+@@ -134,7 +134,7 @@ func resolveTarget(cmd *cobra.Command, clear bool) (sandboxTarget, bool) {
+ 	if err != nil {
+ 		return refuse(err)
+ 	}
+-	target := sandboxTarget{location: location, root: hardenshed.SandboxRoot(location.WorktreePath())}
++	target := sandboxTarget{location: location, root: hardenshed.SandboxRoot(location.AnchorPath())}
+ 	seed, found, err := shedrun.ReadSeed(location, shedrun.SelfRunID)
+ 	if err != nil {
+ 		return refuse(err)
+diff --git a/internal/hardencli/cli_integration_test.go b/internal/hardencli/cli_integration_test.go
+index 6875bd10b..35725f7da 100644
+--- a/internal/hardencli/cli_integration_test.go
++++ b/internal/hardencli/cli_integration_test.go
+@@ -131,7 +131,7 @@ func TestSandboxVerbs(t *testing.T) {
+ 	}
+ 
+ 	hardener := pairOf(t, "hardened", shedrun.RecipeHardener)
+-	root := hardenshed.SandboxRoot(hardener.WorktreePath())
++	root := hardenshed.SandboxRoot(hardener.AnchorPath())
+ 	beside := filepath.Join(filepath.Dir(root), "beside-the-root")
+ 	if err := os.MkdirAll(beside, 0o755); err != nil {
+ 		t.Fatal(err)
+@@ -277,7 +277,7 @@ func TestSandboxVerbs(t *testing.T) {
+ 
+ 	t.Run("a worktree holding a root but no hardener seed may clear it and may not make or list", func(t *testing.T) {
+ 		location := pairOf(t, "rooted", "")
+-		if err := os.MkdirAll(hardenshed.SandboxRoot(location.WorktreePath()), 0o755); err != nil {
++		if err := os.MkdirAll(hardenshed.SandboxRoot(location.AnchorPath()), 0o755); err != nil {
+ 			t.Fatal(err)
+ 		}
+ 		if code, answer := run(t, location, "clear"); code != 0 {
+diff --git a/internal/hardenshed/doc.go b/internal/hardenshed/doc.go
+index f35dce936..c5237a4f7 100644
+--- a/internal/hardenshed/doc.go
++++ b/internal/hardenshed/doc.go
+@@ -69,7 +69,7 @@
+ // # Sandbox hubs
+ //
+ // NewSandbox makes a throwaway hub for a `lym-hub` campaign, writing only under the run's sandbox root.
+-// SandboxRoot derives that root from the worktree root, so every process of a run names the same directory.
++// SandboxRoot derives that root from the worktree's anchor, so every process of a run names the same directory.
+ // The package names a hub's bares by role, never by side name:
+ // the code bare, and the records bare a two-repository hub has beside it.
+ // A one-repository hub's code bare is its one origin.
+diff --git a/internal/hardenshed/sandbox.go b/internal/hardenshed/sandbox.go
+index e3a19cfbd..12290ffdb 100644
+--- a/internal/hardenshed/sandbox.go
++++ b/internal/hardenshed/sandbox.go
+@@ -19,10 +19,10 @@ const hubListFileName = "hubs.json"
+ const hubListLockSuffix = ".lock"
+ 
+ // SandboxRoot returns the directory a run's sandbox hubs are made under.
+-// It lies below the told worktree's never-tracked directory.
++// It lies below the never-tracked directory at the told worktree anchor, where the worktree keeps all its state.
+ // Every process of a run derives the same root, and the root goes with the worktree.
+-func SandboxRoot(worktreeRoot string) string {
+-	return filepath.Join(worktreeRoot, lymdirs.DotLymDirName, lymdirs.HardenSandboxDirName)
++func SandboxRoot(anchorPath string) string {
++	return filepath.Join(anchorPath, lymdirs.DotLymDirName, lymdirs.HardenSandboxDirName)
+ }
+ 
+ // SandboxDeps is what NewSandbox needs told.
+diff --git a/internal/hubgeom/hubgeom.go b/internal/hubgeom/hubgeom.go
+index ce88aeba5..67adfe8be 100644
+--- a/internal/hubgeom/hubgeom.go
++++ b/internal/hubgeom/hubgeom.go
+@@ -205,8 +205,7 @@ func expandHome(settings map[string]string) map[string]string {
+ // Converging or reverting the two would silently change behaviour in a subpath-anchored hub.
+ // There the anchor path and the worktree path diverge.
+ // A standalone repository fills WorktreeRoot with the reviewed target directory, not the anchor path.
+-// RepoRoot is l.WorktreePath(), the directory holding PATTERN.md.
+-// The anchor path does not hold it in a subpath-anchored hub.
++// RepoRoot is l.WorktreePath(), where PATTERN.md is read when the anchor holds none.
+ // ParentName is the resolved parent's name; an unresolvable parent logs a warning and leaves it empty.
+ // Shortname is the hub's recorded shortname, and Slug is the worktree name unless the worktree is the prime,
+ // so the names formed from them match the names reed gives the strands.
+diff --git a/internal/landingshed/deps.go b/internal/landingshed/deps.go
+index 299a83b6e..33ba7f69a 100644
+--- a/internal/landingshed/deps.go
++++ b/internal/landingshed/deps.go
+@@ -63,6 +63,8 @@ func newResolver(deps Deps, caller, rowName string) (resolver, error) {
+ type Deps struct {
+ 	// WorktreeRoot is the absolute root of the task worktree the producers run from.
+ 	WorktreeRoot string
++	// AnchorPath is the absolute anchor of the task worktree, where PATTERN.md lies before the worktree root.
++	AnchorPath string
+ 	// TaskBranch is the name of the task's own branch.
+ 	// It is the pull request's head branch, and the branch merged into the parent pair.
+ 	TaskBranch string
+diff --git a/internal/landingshed/finalize.go b/internal/landingshed/finalize.go
+index 24d49951f..57bccb00e 100644
+--- a/internal/landingshed/finalize.go
++++ b/internal/landingshed/finalize.go
+@@ -37,6 +37,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/langtable"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/mergeresolve"
++	"github.com/Knatte18/loomyard/internal/pattern"
+ 	"github.com/Knatte18/loomyard/internal/shedengine"
+ 	"github.com/Knatte18/loomyard/internal/shedtransient"
+ 	"github.com/Knatte18/loomyard/internal/summaryparser"
+@@ -1566,29 +1567,28 @@ func (fz *Finalize) removeLeftovers(ctx context.Context) *ending {
+ // An up-to-date merge, a parent already holding the task's work, and an unchanged parent tip all report no overlap.
+ // A missing path read or merge-base read also reports no overlap.
+ func (fz *Finalize) judgeParentMerge(before mergeBefore, upToDate bool, tip string) (string, Overlap, error) {
+-	newTip := tip
+-	if newTip == "" {
++	if tip == "" {
+ 		tips, err := fz.deps.ReadParentTips(false)
+ 		if err != nil {
+ 			return "", Overlap{}, fmt.Errorf("landingshed: %s: read the tips of parent branch %q: %w", finalizeName, fz.deps.ParentBranch, err)
+ 		}
+-		newTip = tips.Local
++		tip = tips.Local
+ 	}
+ 	parentFrom := before.earlier.MergedTip
+ 	if parentFrom == "" {
+ 		parentFrom = before.taskBase
+ 	}
+-	if upToDate || fz.deps.ChangedPaths == nil || before.taskBase == "" || parentFrom == "" || parentFrom == newTip {
+-		return newTip, Overlap{}, nil
++	if upToDate || fz.deps.ChangedPaths == nil || before.taskBase == "" || parentFrom == "" || parentFrom == tip {
++		return tip, Overlap{}, nil
+ 	}
+ 	held, err := fz.parentHoldsWork()
+ 	if err != nil {
+ 		return "", Overlap{}, fmt.Errorf("landingshed: %s: read whether the parent branch already holds the task's work: %w", finalizeName, err)
+ 	}
+ 	if held {
+-		return newTip, Overlap{}, nil
++		return tip, Overlap{}, nil
+ 	}
+-	parentPaths, err := fz.deps.ChangedPaths(parentFrom, newTip)
++	parentPaths, err := fz.deps.ChangedPaths(parentFrom, tip)
+ 	if err != nil {
+ 		return "", Overlap{}, fmt.Errorf("landingshed: %s: list the paths the parent changed: %w", finalizeName, err)
+ 	}
+@@ -1596,7 +1596,7 @@ func (fz *Finalize) judgeParentMerge(before mergeBefore, upToDate bool, tip stri
+ 	if err != nil {
+ 		return "", Overlap{}, fmt.Errorf("landingshed: %s: list the paths the task changed: %w", finalizeName, err)
+ 	}
+-	return newTip, computeOverlap(langtable.Shipped(), parentPaths, taskPaths), nil
++	return tip, computeOverlap(langtable.Shipped(), pattern.TreeDirs(fz.deps.AnchorPath, fz.deps.WorktreeRoot), parentPaths, taskPaths), nil
+ }
+ 
+ // commitParentRecords commits the parent pair's run records, and is a no-op when no commit function is wired.
+diff --git a/internal/landingshed/mergerecord.go b/internal/landingshed/mergerecord.go
+index 8bb94330e..d7727379c 100644
+--- a/internal/landingshed/mergerecord.go
++++ b/internal/landingshed/mergerecord.go
+@@ -13,11 +13,11 @@ import (
+ 	"path"
+ 	"path/filepath"
+ 	"slices"
+-	"strings"
+ 
+ 	"gopkg.in/yaml.v3"
+ 
+ 	"github.com/Knatte18/loomyard/internal/langtable"
++	"github.com/Knatte18/loomyard/internal/pattern"
+ )
+ 
+ const mergeRecordFile = "merge-record.yaml"
+@@ -28,7 +28,7 @@ type Overlap struct {
+ 	Files []string `yaml:"files,omitempty"`
+ 	// Packages are the directories in which both sides changed a Go file, sorted.
+ 	Packages []string `yaml:"packages,omitempty"`
+-	// Pattern are the parent-side paths that are PATTERN.md or under pattern/, sorted.
++	// Pattern are the parent-side paths that are PATTERN.md or under pattern/, at the anchor or the worktree root, sorted.
+ 	Pattern []string `yaml:"pattern,omitempty"`
+ }
+ 
+@@ -120,7 +120,8 @@ func writeBytesAtomic(path, kind string, data []byte) error {
+ 
+ // computeOverlap returns where the parent's changed paths and the task's changed paths meet.
+ // A package is a directory where both sides change a source file of a row of languages whose scope kind is Go packages.
+-func computeOverlap(languages langtable.Table, parentPaths, taskPaths []string) Overlap {
++// A pattern path is the overview or a background file in one of patternDirs, which are relative to the worktree root.
++func computeOverlap(languages langtable.Table, patternDirs, parentPaths, taskPaths []string) Overlap {
+ 	packageExtensions := languages.SourceExtensionsOf(langtable.ScopeGoPackages)
+ 	isPackageFile := func(p string) bool { return slices.Contains(packageExtensions, path.Ext(p)) }
+ 	var overlap Overlap
+@@ -139,7 +140,7 @@ func computeOverlap(languages langtable.Table, parentPaths, taskPaths []string)
+ 		if isPackageFile(p) && taskPackageDirs[path.Dir(p)] {
+ 			overlap.Packages = append(overlap.Packages, path.Dir(p))
+ 		}
+-		if p == "PATTERN.md" || strings.HasPrefix(p, "pattern/") {
++		if pattern.InTree(p, patternDirs) {
+ 			overlap.Pattern = append(overlap.Pattern, p)
+ 		}
+ 	}
+diff --git a/internal/landingshed/mergerecord_test.go b/internal/landingshed/mergerecord_test.go
+index 2df0764ed..0804dd8fa 100644
+--- a/internal/landingshed/mergerecord_test.go
++++ b/internal/landingshed/mergerecord_test.go
+@@ -104,6 +104,12 @@ func TestComputeOverlap(t *testing.T) {
+ 			task:   nil,
+ 			want:   Overlap{Pattern: []string{"pattern/PATTERN-x.md"}},
+ 		},
++		{
++			name:   "a parent change to PATTERN at the anchor is a pattern overlap, and one beside the anchor is not",
++			parent: []string{"sub/PATTERN.md", "sub/pattern/PATTERN-x.md", "other/PATTERN.md", "other/pattern/PATTERN-x.md"},
++			task:   nil,
++			want:   Overlap{Pattern: []string{"sub/PATTERN.md", "sub/pattern/PATTERN-x.md"}},
++		},
+ 		{
+ 			name:   "disjoint sides overlap nowhere",
+ 			parent: []string{"a/one.go"},
+@@ -111,10 +117,12 @@ func TestComputeOverlap(t *testing.T) {
+ 			want:   Overlap{},
+ 		},
+ 	}
++	// The anchor is the worktree root's subdirectory sub.
++	patternDirs := []string{"sub", "."}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+-			if got := computeOverlap(langtable.Shipped(), tt.parent, tt.task); !reflect.DeepEqual(got, tt.want) {
++			if got := computeOverlap(langtable.Shipped(), patternDirs, tt.parent, tt.task); !reflect.DeepEqual(got, tt.want) {
+ 				t.Errorf("computeOverlap(%v, %v) = %+v; want %+v", tt.parent, tt.task, got, tt.want)
+ 			}
+ 		})
+diff --git a/internal/landingshed/seam_enforcement_test.go b/internal/landingshed/seam_enforcement_test.go
+index 782e14789..11b2e383a 100644
+--- a/internal/landingshed/seam_enforcement_test.go
++++ b/internal/landingshed/seam_enforcement_test.go
+@@ -35,6 +35,7 @@ var landingshedAllowedImports = []string{
+ 	"github.com/Knatte18/loomyard/internal/mergeresolve",
+ 	"github.com/Knatte18/loomyard/internal/modelspec",
+ 	"github.com/Knatte18/loomyard/internal/parentlock",
++	"github.com/Knatte18/loomyard/internal/pattern",
+ 	"github.com/Knatte18/loomyard/internal/pullrequest",
+ 	"github.com/Knatte18/loomyard/internal/configengine",
+ 	"github.com/Knatte18/loomyard/internal/agentconfig",
+diff --git a/internal/loomcli/darnwiring.go b/internal/loomcli/darnwiring.go
+index 70849cf07..6191e1de1 100644
+--- a/internal/loomcli/darnwiring.go
++++ b/internal/loomcli/darnwiring.go
+@@ -374,6 +374,7 @@ func (c *loomCLI) wireDarn(location *lymcwd.Location, stencilsDir, specsDir, fri
+ 			StencilsDir:        stencilsDir,
+ 			SpecsDir:           specsDir,
+ 			WorktreeRoot:       location.WorktreePath(),
++			AnchorPath:         location.AnchorPath(),
+ 			FrictionDir:        frictionDir,
+ 			Slug:               seedSlug(location.WorktreeName),
+ 			DescriptionPath:    summaryparser.Path(loomengine.LandingDir(location)),
+diff --git a/internal/loomcli/gatefixer.go b/internal/loomcli/gatefixer.go
+index 3b84d65e4..7f0646ecf 100644
+--- a/internal/loomcli/gatefixer.go
++++ b/internal/loomcli/gatefixer.go
+@@ -326,6 +326,7 @@ func fixerSpec(in gateFixerInputs, req shedrecipe.GateFixerRequest, choice shutt
+ 			BodyValues:     values,
+ 			ReportPath:     reportPath,
+ 			ReplyPath:      replyPath,
++			AnchorPath:     in.anchorRoot,
+ 			RepoRoot:       in.repoRoot,
+ 			PatternChanges: patternChanges,
+ 			ParentName:     in.parentName,
+diff --git a/internal/loomcli/hardenwiring.go b/internal/loomcli/hardenwiring.go
+index 31f96e285..0b5dc3691 100644
+--- a/internal/loomcli/hardenwiring.go
++++ b/internal/loomcli/hardenwiring.go
+@@ -217,7 +217,7 @@ func HardenReapDeps(location *lymcwd.Location, row string, point hardenshed.Reap
+ 		return hardenshed.ReapDeps{}, fmt.Errorf("find the tmux binary %q the reed config names: %w", reedCfg.Tmux, err)
+ 	}
+ 	deps := hardenshed.ReapDeps{
+-		Root:  hardenshed.SandboxRoot(location.WorktreePath()),
++		Root:  hardenshed.SandboxRoot(location.AnchorPath()),
+ 		Row:   row,
+ 		Point: point,
+ 		Owners: func(hubPath string) (map[string][]runproc.Record, error) {
+diff --git a/internal/loomcli/landingdeps.go b/internal/loomcli/landingdeps.go
+index 3da423784..7292163c5 100644
+--- a/internal/loomcli/landingdeps.go
++++ b/internal/loomcli/landingdeps.go
+@@ -120,6 +120,7 @@ func landingDeps(
+ 		ParentName:          parentName,
+ 		LanguageSkills:      languageSkills,
+ 		WorktreeRoot:        l.WorktreePath(),
++		AnchorPath:          l.AnchorPath(),
+ 		TaskBranch:          taskBranch,
+ 		ParentBranch:        parentBranch,
+ 		DescriptionPath:     summaryparser.Path(loomengine.LandingDir(l)),
+@@ -138,8 +139,7 @@ func landingDeps(
+ 		},
+ 		// CommitStatus commits loom's own phase-machine status file, which Shed rewrites on every producer transition.
+ 		// The Shed.CommitStatus seam already keeps that file current on the ordinary path.
+-		// Both landing producers call this before they merge.
+-		// That protects the file only when a product wires Shed.CommitStatus as nil.
++		// Both landing producers call this before they merge, which protects the file only when a product wires that seam as nil.
+ 		//
+ 		// The commit discards the (sha, committed) pair and returns the error alone.
+ 		// A second call over an already-committed, clean path is therefore a no-op, not a failure.
+diff --git a/internal/loomcli/lintfamily_integration_test.go b/internal/loomcli/lintfamily_integration_test.go
+index 91cc3733b..ba53f6936 100644
+--- a/internal/loomcli/lintfamily_integration_test.go
++++ b/internal/loomcli/lintfamily_integration_test.go
+@@ -358,7 +358,7 @@ func lintStepHeadroomParity(t *testing.T) {
+ 				VerifyMergeBase: func() (string, error) { return firstCommit, nil },
+ 			}}
+ 
+-			pc := loomshed.PlanContext{PatternBase: loomshed.PatternBaseReader(c.env.WorktreeRoot, c.env.VerifyMergeBase)}
++			pc := loomshed.PlanContext{PatternBase: loomshed.PatternBaseReader(c.env.WorktreeRoot, c.env.AnchorPath, c.env.VerifyMergeBase), AnchorPath: c.env.AnchorPath}
+ 			result, err := loomshed.NewPlanGate(c.env.AnchorPath, c.env.WorktreeRoot, c.env.RunScratchDir, planglyph.NewSlottedIndex(fabricengine.NewReferenceRule(), nil, "", nil), pc)()
+ 			pv := producerVerdict(result, err)
+ 			var out bytes.Buffer
+diff --git a/internal/loomcli/lintpattern.go b/internal/loomcli/lintpattern.go
+index 73218c803..9291c3739 100644
+--- a/internal/loomcli/lintpattern.go
++++ b/internal/loomcli/lintpattern.go
+@@ -37,7 +37,7 @@ Example:
+ 			}
+ 			out := cmd.OutOrStdout()
+ 
+-			finding, found, err := patternlint.Lint(c.env.WorktreeRoot, base)
++			finding, found, err := patternlint.Lint(c.env.WorktreeRoot, c.env.AnchorPath, base)
+ 			if err != nil {
+ 				clihelp.SetExit(cmd.Context(), output.Err(out, "loom: lint pattern in "+c.env.WorktreeRoot+": "+err.Error()))
+ 				return nil
+diff --git a/internal/loomcli/raddlecontext.go b/internal/loomcli/raddlecontext.go
+index 3eb68aebd..76715c7ae 100644
+--- a/internal/loomcli/raddlecontext.go
++++ b/internal/loomcli/raddlecontext.go
+@@ -6,9 +6,7 @@
+ package loomcli
+ 
+ import (
+-	"errors"
+ 	"fmt"
+-	"io/fs"
+ 	"os"
+ 	"path/filepath"
+ 	"slices"
+@@ -37,7 +35,8 @@ import (
+ // Profiles names the profiles that hold a block for each recipe a part may name.
+ // SketchProfile is the light profile every part takes.
+ // BoundaryProfile is the solid one an arras part crossing a trust or process boundary takes instead.
+-// LivePattern answers from the worktree's PATTERN.md, and a worktree with none holds no live entry.
++// LivePattern answers from the PATTERN.md at the worktree's anchor, or at its root when the anchor holds none.
++// A worktree with neither holds no live entry.
+ // ValidateSlug applies the board's length and root rules and the pair slug rule with the hub's junction names.
+ // The pair rule is the one that `lym board` writes and pair creation refuse a slug by.
+ // The filing flag goes to the context unchanged.
+@@ -65,8 +64,8 @@ func raddleBoardContext(location *lymcwd.Location, filing bool) (raddleparser.Bo
+ 	if err != nil {
+ 		return raddleparser.BoardContext{}, err
+ 	}
+-	overview, err := os.ReadFile(pattern.File(location.WorktreePath()))
+-	if err != nil && !errors.Is(err, fs.ErrNotExist) {
++	overview, err := pattern.ReadOverview(location.AnchorPath(), location.WorktreePath())
++	if err != nil {
+ 		return raddleparser.BoardContext{}, fmt.Errorf("read PATTERN.md: %w", err)
+ 	}
+ 
+diff --git a/internal/loomcli/validate.go b/internal/loomcli/validate.go
+index b4fad6613..e196d5a58 100644
+--- a/internal/loomcli/validate.go
++++ b/internal/loomcli/validate.go
+@@ -355,7 +355,8 @@ func (c *loomCLI) planContext() (loomshed.PlanContext, error) {
+ 		TierTags:           tierTags,
+ 		SeamTests:          loomshed.SeamTestReader(c.env.WorktreeRoot),
+ 		DecisionRecordPath: c.env.PatternRecordPath,
+-		PatternBase:        loomshed.PatternBaseReader(c.env.WorktreeRoot, c.env.VerifyMergeBase),
++		PatternBase:        loomshed.PatternBaseReader(c.env.WorktreeRoot, c.env.AnchorPath, c.env.VerifyMergeBase),
++		AnchorPath:         c.env.AnchorPath,
+ 		Progress:           c.progress.report,
+ 	}, nil
+ }
+diff --git a/internal/loomcli/wiring.go b/internal/loomcli/wiring.go
+index a6607762e..7737582be 100644
+--- a/internal/loomcli/wiring.go
++++ b/internal/loomcli/wiring.go
+@@ -1352,8 +1352,7 @@ func (c *loomCLI) wire(location *lymcwd.Location, cwd string) error {
+ 	c.languageSkills = languageSkills
+ 	c.language = language
+ 
+-	// A recipe whose verify_source is tree_scope has the tree-scope verify seams filled.
+-	// A recipe with a Darn-Write row has its Darn-Write seams filled.
++	// A tree_scope verify_source fills the tree-scope verify seams, and a Darn-Write row fills the Darn-Write seams.
+ 	// Any other recipe leaves both sets nil.
+ 	verifySourceKey, err := loomrecipe.VerifySource(c.recipe)
+ 	if err != nil {
+@@ -1392,6 +1391,7 @@ func (c *loomCLI) wire(location *lymcwd.Location, cwd string) error {
+ 				ParentName:         c.parentName,
+ 				Slug:               seedSlug(location.WorktreeName),
+ 				WorktreeRoot:       location.WorktreePath(),
++				AnchorPath:         location.AnchorPath(),
+ 				DecisionRecordPath: record.path,
+ 				LanguageSkills:     languageSkills,
+ 				Engines:            engines,
+diff --git a/internal/loomengine/discussiontable.go b/internal/loomengine/discussiontable.go
+index 21584533d..981e865cd 100644
+--- a/internal/loomengine/discussiontable.go
++++ b/internal/loomengine/discussiontable.go
+@@ -101,7 +101,7 @@ func DiscussionTable(layout *lymcwd.Location, dirs configengine.Dirs, stencilsDi
+ 	if err != nil {
+ 		return seatengine.Table{}, fmt.Errorf("loom: DiscussionTable: %w re-step the row with %q", err, "lym loom start")
+ 	}
+-	patternDirective, err := pattern.Directive(layout.WorktreePath(), stencilsDir, pattern.RoleDesigner, declaredChanges)
++	patternDirective, err := pattern.Directive(layout.AnchorPath(), layout.WorktreePath(), stencilsDir, pattern.RoleDesigner, declaredChanges)
+ 	if err != nil {
+ 		return seatengine.Table{}, fmt.Errorf("loom: DiscussionTable: pattern directive: %w", err)
+ 	}
+diff --git a/internal/loomengine/parts.go b/internal/loomengine/parts.go
+index cdb275ec2..07d55dda2 100644
+--- a/internal/loomengine/parts.go
++++ b/internal/loomengine/parts.go
+@@ -66,7 +66,7 @@ func PartsTable(layout *lymcwd.Location, stencilsDir, specsDir string, cfg Confi
+ 	if err != nil {
+ 		return seatengine.Table{}, fmt.Errorf("loom: PartsTable: %w re-step the row with %q", err, "lym loom start")
+ 	}
+-	patternDirective, err := pattern.Directive(layout.WorktreePath(), stencilsDir, pattern.RoleImplementer, declaredChanges)
++	patternDirective, err := pattern.Directive(layout.AnchorPath(), layout.WorktreePath(), stencilsDir, pattern.RoleImplementer, declaredChanges)
+ 	if err != nil {
+ 		return seatengine.Table{}, fmt.Errorf("loom: PartsTable: %w", err)
+ 	}
+diff --git a/internal/loomengine/partsplan.go b/internal/loomengine/partsplan.go
+index d0527018b..ae5bae161 100644
+--- a/internal/loomengine/partsplan.go
++++ b/internal/loomengine/partsplan.go
+@@ -81,7 +81,7 @@ func PartsPlanTable(layout *lymcwd.Location, stencilsDir, specsDir string, cfg C
+ 	if err != nil {
+ 		return seatengine.Table{}, fmt.Errorf("loom: PartsPlanTable: %w re-step the row with %q", err, "lym loom start")
+ 	}
+-	patternDirective, err := pattern.Directive(layout.WorktreePath(), stencilsDir, pattern.RoleImplementer, declaredChanges)
++	patternDirective, err := pattern.Directive(layout.AnchorPath(), layout.WorktreePath(), stencilsDir, pattern.RoleImplementer, declaredChanges)
+ 	if err != nil {
+ 		return seatengine.Table{}, fmt.Errorf("loom: PartsPlanTable: %w", err)
+ 	}
+diff --git a/internal/loomengine/plan.go b/internal/loomengine/plan.go
+index 9c8acfc0d..8e9f436c0 100644
+--- a/internal/loomengine/plan.go
++++ b/internal/loomengine/plan.go
+@@ -104,7 +104,7 @@ func PlanTable(layout *lymcwd.Location, dirs configengine.Dirs, stencilsDir, spe
+ 	if err != nil {
+ 		return seatengine.Table{}, fmt.Errorf("loom: PlanTable: %w re-step the row with %q", err, "lym loom start")
+ 	}
+-	patternDirective, err := pattern.Directive(layout.WorktreePath(), stencilsDir, pattern.RoleImplementer, declaredChanges)
++	patternDirective, err := pattern.Directive(layout.AnchorPath(), layout.WorktreePath(), stencilsDir, pattern.RoleImplementer, declaredChanges)
+ 	if err != nil {
+ 		return seatengine.Table{}, fmt.Errorf("loom: PlanTable: %w", err)
+ 	}
+diff --git a/internal/loomengine/plan_test.go b/internal/loomengine/plan_test.go
+index 6ea15ba15..cfa771f7d 100644
+--- a/internal/loomengine/plan_test.go
++++ b/internal/loomengine/plan_test.go
+@@ -163,7 +163,7 @@ func TestPlanTable(t *testing.T) {
+ 		})
+ 	}
+ 
+-	t.Run("PATTERN.md is read from the worktree root", func(t *testing.T) {
++	t.Run("PATTERN.md is read from the anchor, then from the worktree root", func(t *testing.T) {
+ 		t.Parallel()
+ 		tests := []struct {
+ 			name      string
+@@ -174,7 +174,7 @@ func TestPlanTable(t *testing.T) {
+ 		}{
+ 			{"PATTERN.md at the worktree root", "", "worktree", true},
+ 			{"PATTERN.md at the worktree root of an anchored location", "backend", "worktree", true},
+-			{"PATTERN.md under the anchor path alone is not read", "backend", "anchor", false},
++			{"PATTERN.md under the anchor path alone is read", "backend", "anchor", true},
+ 			{"no PATTERN.md renders cleanly", "", "", false},
+ 		}
+ 		for _, tt := range tests {
+@@ -210,7 +210,7 @@ func TestPlanTable(t *testing.T) {
+ 					return
+ 				}
+ 				if directiveIdx != -1 {
+-					t.Errorf("lead prompt contains a ## Constraints heading with no PATTERN.md at the worktree root: %q", prompt)
++					t.Errorf("lead prompt contains a ## Constraints heading with no PATTERN.md at the anchor or the worktree root: %q", prompt)
+ 				}
+ 				// Two adjacent empty optional markers (pattern_directive, friction_directive) leave one more blank line.
+ 				if strings.Contains(prompt, "\n\n\n\n\n") {
+diff --git a/internal/loomshed/patternbase_integration_test.go b/internal/loomshed/patternbase_integration_test.go
+index 6d0f7c9cb..71d59fa9b 100644
+--- a/internal/loomshed/patternbase_integration_test.go
++++ b/internal/loomshed/patternbase_integration_test.go
+@@ -4,6 +4,7 @@ package loomshed
+ 
+ import (
+ 	"errors"
++	"path/filepath"
+ 	"strings"
+ 	"testing"
+ 
+@@ -22,26 +23,32 @@ func TestPatternBaseReader(t *testing.T) {
+ 	const firstOverview = "- `PATTERN-a` — a.\n"
+ 	const grownOverview = firstOverview + "- `PATTERN-b` — b.\n"
+ 	first := gitkit.CommitFile(t, worktree, "PATTERN.md", firstOverview, "overview")
+-	gitkit.CommitFile(t, worktree, "PATTERN.md", grownOverview, "grown overview")
++	grown := gitkit.CommitFile(t, worktree, "PATTERN.md", grownOverview, "grown overview")
++	const anchoredOverview = grownOverview + "- `PATTERN-c` — c.\n"
++	gitkit.CommitFile(t, worktree, "sub/PATTERN.md", anchoredOverview, "overview at the anchor")
++	anchor := filepath.Join(worktree, "sub")
+ 
+ 	mergeBaseFault := errors.New("no merge base")
+ 	tests := []struct {
+ 		name      string
++		anchor    string
+ 		mergeBase func() (string, error)
+ 		want      string
+ 		// wantErr is a fragment the returned error holds; empty means no error.
+ 		wantErr string
+ 	}{
+-		{"nil merge base reads HEAD", nil, grownOverview, ""},
+-		{"merge base naming the first commit reads its bytes", func() (string, error) { return first, nil }, firstOverview, ""},
+-		{"revision without the overview reads nil", func() (string, error) { return withoutPattern, nil }, "", ""},
+-		{"merge base error is returned", func() (string, error) { return "", mergeBaseFault }, "", mergeBaseFault.Error()},
+-		{"empty merge base is refused", func() (string, error) { return "", nil }, "", "no revision"},
++		{"nil merge base reads HEAD", worktree, nil, grownOverview, ""},
++		{"merge base naming the first commit reads its bytes", worktree, func() (string, error) { return first, nil }, firstOverview, ""},
++		{"revision without the overview reads nil", worktree, func() (string, error) { return withoutPattern, nil }, "", ""},
++		{"merge base error is returned", worktree, func() (string, error) { return "", mergeBaseFault }, "", mergeBaseFault.Error()},
++		{"empty merge base is refused", worktree, func() (string, error) { return "", nil }, "", "no revision"},
++		{"overview at the anchor is read before the root's", anchor, nil, anchoredOverview, ""},
++		{"revision with no overview at the anchor reads the root's", anchor, func() (string, error) { return grown, nil }, grownOverview, ""},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+-			got, err := PatternBaseReader(worktree, tt.mergeBase)()
++			got, err := PatternBaseReader(worktree, tt.anchor, tt.mergeBase)()
+ 			if tt.wantErr != "" {
+ 				if err == nil || !strings.Contains(err.Error(), tt.wantErr) {
+ 					t.Errorf("PatternBaseReader()() error = %v; want one holding %q", err, tt.wantErr)
+diff --git a/internal/loomshed/patternplan.go b/internal/loomshed/patternplan.go
+index e714506d3..aa9bdaa4c 100644
+--- a/internal/loomshed/patternplan.go
++++ b/internal/loomshed/patternplan.go
+@@ -5,10 +5,7 @@
+ package loomshed
+ 
+ import (
+-	"errors"
+ 	"fmt"
+-	"io/fs"
+-	"os"
+ 	"slices"
+ 
+ 	"github.com/Knatte18/loomyard/internal/pattern"
+@@ -39,17 +36,15 @@ const patternLineUnprescribedCheck = "pattern-line-unprescribed"
+ // Then one pattern-card-headroom per card in cards whose own step grows the projected overview past the line.
+ // Last, only with pc.DecisionRecordPath set, one pattern-line-unprescribed per added or changed entry.
+ // No card may fence a line for the entry, and its bullet must be the same at the base and in the worktree overview.
+-// It reads nothing and returns nil when pc.PatternBase is nil or worktreeRoot holds no PATTERN.md;
++// The worktree overview is read at pc.AnchorPath, and at worktreeRoot when the anchor holds none.
++// It reads nothing more and returns nil when pc.PatternBase is nil or neither holds a PATTERN.md;
+ // a read error of either overview is returned.
+ func patternPlanFindings(plan *planparser.Plan, cards []planparser.Card, worktreeRoot string, pc PlanContext) ([]planindex.Finding, error) {
+ 	if pc.PatternBase == nil {
+ 		return nil, nil
+ 	}
+-	overview, err := os.ReadFile(pattern.File(worktreeRoot))
+-	if err != nil {
+-		if errors.Is(err, fs.ErrNotExist) {
+-			return nil, nil
+-		}
++	overview, err := pattern.ReadOverview(pc.AnchorPath, worktreeRoot)
++	if err != nil || overview == nil {
+ 		return nil, err
+ 	}
+ 	base, err := pc.PatternBase()
+@@ -165,9 +160,10 @@ func cardHeadroomFindings(base patternlint.Base, overview []byte, cards []planpa
+ // PatternBaseReader returns the PlanContext.PatternBase reader for worktreeRoot's repository.
+ // On each call it reads the base at the revision mergeBase answers, or at HEAD when mergeBase is nil;
+ // a nil mergeBase is the standalone run with no parent recorded.
++// The overview is read at anchorPath, and at worktreeRoot when the anchor holds none.
+ // A mergeBase error is returned wrapped, and an empty answer is the error of reading no revision.
+ // Nothing is read until the reader is called.
+-func PatternBaseReader(worktreeRoot string, mergeBase func() (string, error)) func() (patternlint.Base, error) {
++func PatternBaseReader(worktreeRoot, anchorPath string, mergeBase func() (string, error)) func() (patternlint.Base, error) {
+ 	return func() (patternlint.Base, error) {
+ 		revision := "HEAD"
+ 		if mergeBase != nil {
+@@ -177,7 +173,7 @@ func PatternBaseReader(worktreeRoot string, mergeBase func() (string, error)) fu
+ 				return patternlint.Base{}, fmt.Errorf("loomshed: read the merge base for the PATTERN.md base: %w", err)
+ 			}
+ 		}
+-		return patternlint.BaseAt(worktreeRoot, revision)
++		return patternlint.BaseAt(worktreeRoot, anchorPath, revision)
+ 	}
+ }
+ 
+diff --git a/internal/loomshed/plancontext.go b/internal/loomshed/plancontext.go
+index e0da34880..1e39633b6 100644
+--- a/internal/loomshed/plancontext.go
++++ b/internal/loomshed/plancontext.go
+@@ -61,6 +61,9 @@ type PlanContext struct {
+ 	// Its commit is the merge base with the parent, or HEAD when no parent is recorded.
+ 	// Nil skips the PATTERN checks.
+ 	PatternBase func() (patternlint.Base, error)
++	// AnchorPath is the worktree's anchor, where the PATTERN checks read PATTERN.md before the worktree root.
++	// Empty reads the worktree root alone.
++	AnchorPath string
+ 	// SkipAheadSnapshots sets aside the exemption for what the dependencies' snapshot plans create,
+ 	// so the plan is checked against the tree alone while the plan-ahead record still stands unmerged.
+ 	SkipAheadSnapshots bool
+@@ -79,7 +82,8 @@ const (
+ )
+ 
+ // planContextFindings returns the findings of the context checks over cards and plan, in the order they are appended.
+-// The PATTERN findings of patternPlanFindings follow the mismatch findings; they read worktreeRoot's PATTERN.md.
++// The PATTERN findings of patternPlanFindings follow the mismatch findings.
++// They read PATTERN.md at pc.AnchorPath, and at worktreeRoot when the anchor holds none.
+ // The record comparison and the retired-section check are over plan, not cards.
+ // An absent record adds nothing.
+ // A read error is returned, and so is a record whose section is malformed, since the plan writer cannot fix the record.
+diff --git a/internal/loomshed/verifygate.go b/internal/loomshed/verifygate.go
+index 245d7b411..864c92bdd 100644
+--- a/internal/loomshed/verifygate.go
++++ b/internal/loomshed/verifygate.go
+@@ -47,6 +47,7 @@ const failedAloneNote = "The tests that failed the last verify run were run alon
+ // Before either lint, a worktree with uncommitted or untracked paths fails the arrival with those paths.
+ // The lints read only commits, so a fix left uncommitted would otherwise go unseen behind a finding it already fixed.
+ // It keeps its record, marker and log in verifyDir.
++// Its headroom lint reads PATTERN.md at anchorPath, and at worktreeRoot when the anchor holds none.
+ // siteLabel names the call site in the running marker, and the closure's own count of its calls is the attempt.
+ // command is the told verify-command source: the site's own `lym gate test --wait --gate <key>` call.
+ // It is read at each arrival and runs as it is, since the gate derives its own diff base.
+@@ -107,7 +108,7 @@ const failedAloneNote = "The tests that failed the last verify run were run alon
+ // A command, merge base, tree scope or comment extension read error is a returned error.
+ // So is a failure to read git, a lint run error or a cancelled verify.
+ // None is a defect the writer can fix.
+-func NewVerifyGate(worktreeRoot, verifyDir, siteLabel string, command, mergeBase func() (string, error), treeScope func() (string, bool, error), hold *verifytree.PauseHold, commentExtensions func() ([]string, error), budget VerifyBudget) shuttleengine.Gate {
++func NewVerifyGate(worktreeRoot, anchorPath, verifyDir, siteLabel string, command, mergeBase func() (string, error), treeScope func() (string, bool, error), hold *verifytree.PauseHold, commentExtensions func() ([]string, error), budget VerifyBudget) shuttleengine.Gate {
+ 	attempt := 0
+ 	darnForm := treeScope != nil
+ 	paths := verifytree.NewPaths(worktreeRoot, verifyDir)
+@@ -155,7 +156,7 @@ func NewVerifyGate(worktreeRoot, verifyDir, siteLabel string, command, mergeBase
+ 			lintBase = headroomBase
+ 		}
+ 		if mergeBase != nil {
+-			finding, found, err := patternlint.Lint(worktreeRoot, headroomBase)
++			finding, found, err := patternlint.Lint(worktreeRoot, anchorPath, headroomBase)
+ 			if err != nil {
+ 				return shuttleengine.GateResult{}, fmt.Errorf("loomshed: verify gate: lint the overview headroom: %w", err)
+ 			}
+diff --git a/internal/loomshed/verifygate_budget_integration_test.go b/internal/loomshed/verifygate_budget_integration_test.go
+index a79958dca..5de12abe4 100644
+--- a/internal/loomshed/verifygate_budget_integration_test.go
++++ b/internal/loomshed/verifygate_budget_integration_test.go
+@@ -40,7 +40,7 @@ func TestVerifyGate_NoticesTheParentOnceItsBudgetIsSpent(t *testing.T) {
+ 			return func() { cancelled++ }
+ 		},
+ 	}
+-	gate := NewVerifyGate(worktree, verifyDir, "Darn-Write gate", func() (string, error) { return "exit 1", nil }, nil, nil, nil, goComments, budget)
++	gate := NewVerifyGate(worktree, worktree, verifyDir, "Darn-Write gate", func() (string, error) { return "exit 1", nil }, nil, nil, nil, goComments, budget)
+ 	requireFailure := func(t *testing.T) {
+ 		t.Helper()
+ 		if got, err := gate(); err != nil || got.Passed {
+diff --git a/internal/loomshed/verifygate_crash_integration_test.go b/internal/loomshed/verifygate_crash_integration_test.go
+index 849db8f18..953b5c293 100644
+--- a/internal/loomshed/verifygate_crash_integration_test.go
++++ b/internal/loomshed/verifygate_crash_integration_test.go
+@@ -41,7 +41,7 @@ func TestVerifyGate_TerminalOnlyForARunnerCrash(t *testing.T) {
+ 			}
+ 			command := "cat '" + logSource + "'; exit " + tt.exit
+ 
+-			got, err := NewVerifyGate(worktree, verifyDir, "Webster-Burler gate", func() (string, error) { return command, nil }, nil, nil, nil, goComments, VerifyBudget{})()
++			got, err := NewVerifyGate(worktree, worktree, verifyDir, "Webster-Burler gate", func() (string, error) { return command, nil }, nil, nil, nil, goComments, VerifyBudget{})()
+ 
+ 			if err != nil {
+ 				t.Fatalf("gate() error = %v; want nil", err)
+diff --git a/internal/loomshed/verifygate_integration_test.go b/internal/loomshed/verifygate_integration_test.go
+index 102ec2f20..960c6028c 100644
+--- a/internal/loomshed/verifygate_integration_test.go
++++ b/internal/loomshed/verifygate_integration_test.go
+@@ -54,7 +54,7 @@ func TestVerifyGate_Scenario(t *testing.T) {
+ 	}
+ 	runGate := func(t *testing.T) (passed bool, findings string) {
+ 		t.Helper()
+-		got, err := NewVerifyGate(worktree, verifyDir, "Webster-Burler gate", func() (string, error) { return told, nil }, nil, nil, nil, goComments, VerifyBudget{})()
++		got, err := NewVerifyGate(worktree, worktree, verifyDir, "Webster-Burler gate", func() (string, error) { return told, nil }, nil, nil, nil, goComments, VerifyBudget{})()
+ 		if err != nil {
+ 			t.Fatalf("gate() error = %v; want nil", err)
+ 		}
+@@ -184,7 +184,7 @@ func (f roundGateFixture) commitFiles(t *testing.T, files map[string]string) str
+ // runGate runs the round form of the gate once, told the fixture's command and the given merge base reader, which may be nil.
+ func (f roundGateFixture) runGate(t *testing.T, mergeBase func() (string, error)) (passed bool, findings string) {
+ 	t.Helper()
+-	got, err := NewVerifyGate(f.worktree, f.verifyDir, "Code-Burler-Fix gate", func() (string, error) { return f.command, nil }, mergeBase, nil, nil, goComments, VerifyBudget{})()
++	got, err := NewVerifyGate(f.worktree, f.worktree, f.verifyDir, "Code-Burler-Fix gate", func() (string, error) { return f.command, nil }, mergeBase, nil, nil, goComments, VerifyBudget{})()
+ 	if err != nil {
+ 		t.Fatalf("gate() error = %v; want nil", err)
+ 	}
+@@ -193,7 +193,7 @@ func (f roundGateFixture) runGate(t *testing.T, mergeBase func() (string, error)
+ 
+ // diffGate runs the darn form of the gate once, told the given command source, merge base reader and tree scope reader.
+ func (f roundGateFixture) diffGate(command, mergeBase func() (string, error), treeScope func() (string, bool, error)) (shuttleengine.GateResult, error) {
+-	return NewVerifyGate(f.worktree, f.verifyDir, "Darn-Write gate", command, mergeBase, treeScope, nil, goComments, VerifyBudget{})()
++	return NewVerifyGate(f.worktree, f.worktree, f.verifyDir, "Darn-Write gate", command, mergeBase, treeScope, nil, goComments, VerifyBudget{})()
+ }
+ 
+ // TestVerifyGate_RoundScenario drives NewVerifyGate over a repo holding a small Go module and its gate.yaml, through the told command, the lint and the refusals.
+@@ -378,7 +378,7 @@ func TestVerifyGate_RoundScenario(t *testing.T) {
+ 			{"TreeScopeError", toldCommand, baseOf(firstPass.Commit), func() (string, bool, error) { return "", false, errors.New("tree scope unreadable") }, "tree scope unreadable"},
+ 		}
+ 		for _, tt := range tests {
+-			got, err := NewVerifyGate(f.worktree, f.verifyDir, "Darn-Write gate", tt.command, tt.mergeBase, tt.treeScope, nil, goComments, VerifyBudget{})()
++			got, err := NewVerifyGate(f.worktree, f.worktree, f.verifyDir, "Darn-Write gate", tt.command, tt.mergeBase, tt.treeScope, nil, goComments, VerifyBudget{})()
+ 			if err == nil || !strings.Contains(err.Error(), tt.want) {
+ 				t.Errorf("%s: gate() error = %v; want it to contain %q", tt.name, err, tt.want)
+ 			}
+diff --git a/internal/loomshed/verifygate_rerun_integration_test.go b/internal/loomshed/verifygate_rerun_integration_test.go
+index 968e47845..e57e02564 100644
+--- a/internal/loomshed/verifygate_rerun_integration_test.go
++++ b/internal/loomshed/verifygate_rerun_integration_test.go
+@@ -64,7 +64,7 @@ func TestVerifyGate_DarnFormRunsTheFailedTestsAloneFirst(t *testing.T) {
+ 		return "echo full >> '" + fullRuns + "'; cat '" + fullReport + "'; exit " + fullExit, true, nil
+ 	}
+ 	told := func() (string, error) { return "lym gate test --wait --gate darn-write --stop-on-fail", nil }
+-	gate := NewVerifyGate(worktree, verifyDir, "Darn-Write gate", told, func() (string, error) { return base, nil }, scoped, nil, goComments, VerifyBudget{})
++	gate := NewVerifyGate(worktree, worktree, verifyDir, "Darn-Write gate", told, func() (string, error) { return base, nil }, scoped, nil, goComments, VerifyBudget{})
+ 	wantAlone := "gate test --wait --stop-on-fail --tier 1 example.com/m/a -- -run ^(TestA)$"
+ 
+ 	if !t.Run("a failed full run names its failed tests and runs nothing alone", func(t *testing.T) {
+diff --git a/internal/operatoragent/spec.go b/internal/operatoragent/spec.go
+index 058ffb6e1..03f64997b 100644
+--- a/internal/operatoragent/spec.go
++++ b/internal/operatoragent/spec.go
+@@ -52,6 +52,8 @@ type Inputs struct {
+ 	HubPath      string
+ 	// WorktreeRoot is the worktree the agent works in.
+ 	WorktreeRoot string
++	// AnchorPath is the worktree's anchor, where the PATTERN overview is read first.
++	AnchorPath string
+ 	// Slug is the board entry the worktree serves, empty in the prime.
+ 	Slug string
+ 	// ParentName names the session that spawned the worktree's run, empty for a worktree with none.
+@@ -85,7 +87,8 @@ func SessionSpec(in Inputs, choice shuttleengine.ModelChoice, engine string) (sh
+ }
+ 
+ // RenderPrompt renders the agent's opening prompt for engine.
+-// The implementer PATTERN directive is rendered from WorktreeRoot, since the agent may change and commit code.
++// The implementer PATTERN directive is rendered since the agent may change and commit code.
++// Its overview is read at AnchorPath, and at WorktreeRoot when the anchor holds none.
+ // It refuses an empty required input by name, and returns an error when a stencil or directive cannot be rendered.
+ func RenderPrompt(in Inputs, engine string) (string, error) {
+ 	required := []struct{ field, value string }{
+@@ -112,7 +115,7 @@ func RenderPrompt(in Inputs, engine string) (string, error) {
+ 	if err != nil {
+ 		return "", err
+ 	}
+-	patternDirective, err := pattern.Directive(in.WorktreeRoot, in.StencilsDir, pattern.RoleImplementer, nil)
++	patternDirective, err := pattern.Directive(in.AnchorPath, in.WorktreeRoot, in.StencilsDir, pattern.RoleImplementer, nil)
+ 	if err != nil {
+ 		return "", err
+ 	}
+diff --git a/internal/pairteardown/sandboxclear.go b/internal/pairteardown/sandboxclear.go
+new file mode 100644
+index 000000000..69680ae1d
+--- /dev/null
++++ b/internal/pairteardown/sandboxclear.go
+@@ -0,0 +1,48 @@
++// sandboxclear.go clears the sandbox root a removed pair's task worktree holds.
++
++package pairteardown
++
++import (
++	"bytes"
++	"fmt"
++	"os/exec"
++	"path/filepath"
++	"strings"
++
++	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/lymcwd"
++	"github.com/Knatte18/loomyard/internal/lymdirs"
++)
++
++// clearWorktreeSandbox runs `lym harden sandbox clear` at the slug's task worktree anchor when it holds a sandbox root,
++// and it waits for the verb to end.
++// A worktree with no root, or none at all, answers false and starts nothing.
++func (t *Teardown) clearWorktreeSandbox(slug string) (bool, error) {
++	pair, err := lymcwd.NamedWorktree(t.prime.HubPath, slug)
++	if err != nil {
++		return false, err
++	}
++	anchor := pair.AnchorPath()
++	if !fileExists(filepath.Join(anchor, lymdirs.DotLymDirName, lymdirs.HardenSandboxDirName)) {
++		return false, nil
++	}
++	exe, err := t.lymBinary()
++	if err != nil {
++		return false, err
++	}
++	args := []string{"harden", "sandbox", "clear"}
++	cmd := exec.Command(exe, args...)
++	cmd.Dir = anchor
++	var output bytes.Buffer
++	cmd.Stdout = &output
++	cmd.Stderr = &output
++	if err := cmd.Start(); err != nil {
++		logger.Warn("pairteardown: spawn sandbox clear failed", "slug", slug, "exe", exe, "args", args, "error", err)
++		return false, err
++	}
++	logger.Info("pairteardown: spawned sandbox clear", "slug", slug, "exe", exe, "args", args, "dir", anchor, "pid", cmd.Process.Pid)
++	if err := cmd.Wait(); err != nil {
++		return false, fmt.Errorf("%w: %s", err, strings.TrimSpace(output.String()))
++	}
++	return true, nil
++}
+diff --git a/internal/pairteardown/sandboxclear_integration_test.go b/internal/pairteardown/sandboxclear_integration_test.go
+index a8e5b7dbd..d88de2b88 100644
+--- a/internal/pairteardown/sandboxclear_integration_test.go
++++ b/internal/pairteardown/sandboxclear_integration_test.go
+@@ -24,14 +24,18 @@ func TestClearWorktreeSandbox(t *testing.T) {
+ 
+ 	tests := []struct {
+ 		name string
+-		// binary is the stand-in for lym: it runs with `harden sandbox clear` as its arguments, in the task worktree.
+-		binary      string
+-		withRoot    bool
++		// binary is the stand-in for lym: it runs with `harden sandbox clear` as its arguments, at the worktree's anchor.
++		binary   string
++		withRoot bool
++		// anchorRel is the worktree's recorded anchor; empty records none, so the anchor is the worktree root.
++		anchorRel   string
+ 		wantCleared bool
+ 		wantErr     []string
+ 	}{
+ 		{name: "WorktreeWithNoRootStartsNothing", binary: "false"},
+ 		{name: "RootClearedWhenTheVerbExitsZero", binary: "true", withRoot: true, wantCleared: true},
++		// The shell reads its script `harden` from its working directory, which only the anchor holds.
++		{name: "RootAtASubfolderAnchorIsCleared", binary: "sh", withRoot: true, anchorRel: "sub", wantCleared: true},
+ 		{name: "FailingVerbReportsItsExitAndItsOutput", binary: "ls", withRoot: true, wantErr: []string{"exit status", "harden"}},
+ 	}
+ 	for _, tt := range tests {
+@@ -43,8 +47,22 @@ func TestClearWorktreeSandbox(t *testing.T) {
+ 			if err := os.MkdirAll(worktree, 0o755); err != nil {
+ 				t.Fatal(err)
+ 			}
++			if tt.anchorRel != "" {
++				records := fabricengine.RecordsWorktreePath(prime, slug)
++				if err := os.MkdirAll(records, 0o755); err != nil {
++					t.Fatal(err)
++				}
++				if err := os.WriteFile(filepath.Join(records, lymcwd.AnchorFileName), []byte(tt.anchorRel+"\n"), 0o644); err != nil {
++					t.Fatal(err)
++				}
++			}
+ 			if tt.withRoot {
+-				if err := os.MkdirAll(filepath.Join(worktree, lymdirs.DotLymDirName, lymdirs.HardenSandboxDirName), 0o755); err != nil {
++				if err := os.MkdirAll(filepath.Join(worktree, tt.anchorRel, lymdirs.DotLymDirName, lymdirs.HardenSandboxDirName), 0o755); err != nil {
++					t.Fatal(err)
++				}
++			}
++			if tt.binary == "sh" {
++				if err := os.WriteFile(filepath.Join(worktree, tt.anchorRel, "harden"), []byte("exit 0\n"), 0o644); err != nil {
+ 					t.Fatal(err)
+ 				}
+ 			}
+diff --git a/internal/pairteardown/teardown.go b/internal/pairteardown/teardown.go
+index 9cb42a38c..e7a7cd940 100644
+--- a/internal/pairteardown/teardown.go
++++ b/internal/pairteardown/teardown.go
+@@ -1,12 +1,10 @@
+ package pairteardown
+ 
+ import (
+-	"bytes"
+ 	"context"
+ 	"errors"
+ 	"fmt"
+ 	"os"
+-	"os/exec"
+ 	"path/filepath"
+ 	"runtime"
+ 	"strings"
+@@ -20,7 +18,6 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/loomengine"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+-	"github.com/Knatte18/loomyard/internal/lymdirs"
+ 	"github.com/Knatte18/loomyard/internal/proc"
+ 	"github.com/Knatte18/loomyard/internal/reedengine"
+ 	"github.com/Knatte18/loomyard/internal/runproc"
+@@ -498,10 +495,13 @@ func (t *Teardown) RemovePair(req Request) (fabriclayout.RemoveResult, error) {
+ 
+ 	t.archive(req.Slug)
+ 	if _, err := t.clearSandbox(req.Slug); err != nil {
+-		worktree := fabricengine.WorktreePath(t.prime, req.Slug)
++		dir := fabricengine.WorktreePath(t.prime, req.Slug)
++		if pair, anchorErr := lymcwd.NamedWorktree(t.prime.HubPath, req.Slug); anchorErr == nil {
++			dir = pair.AnchorPath()
++		}
+ 		return snap.applyTo(fabriclayout.RemoveResult{}), fmt.Errorf(
+ 			"clear the sandbox root of pair %q: %w; way forward: run `lym harden sandbox clear` in %s, then run the removal again: `lym fabric remove %s`, or `lym loom resume` for a batten run's Worktree-Teardown",
+-			req.Slug, err, worktree, req.Slug)
++			req.Slug, err, dir, req.Slug)
+ 	}
+ 	res, err := t.remove(removal)
+ 	res = snap.applyTo(res)
+@@ -533,35 +533,6 @@ func (t *Teardown) dropAccountRow(slug string) {
+ 	}
+ }
+ 
+-// clearWorktreeSandbox runs `lym harden sandbox clear` in the slug's task worktree when it holds a sandbox root,
+-// and it waits for the verb to end.
+-// A worktree with no root, or none at all, answers false and starts nothing.
+-func (t *Teardown) clearWorktreeSandbox(slug string) (bool, error) {
+-	worktree := fabricengine.WorktreePath(t.prime, slug)
+-	if !fileExists(filepath.Join(worktree, lymdirs.DotLymDirName, lymdirs.HardenSandboxDirName)) {
+-		return false, nil
+-	}
+-	exe, err := t.lymBinary()
+-	if err != nil {
+-		return false, err
+-	}
+-	args := []string{"harden", "sandbox", "clear"}
+-	cmd := exec.Command(exe, args...)
+-	cmd.Dir = worktree
+-	var output bytes.Buffer
+-	cmd.Stdout = &output
+-	cmd.Stderr = &output
+-	if err := cmd.Start(); err != nil {
+-		logger.Warn("pairteardown: spawn sandbox clear failed", "slug", slug, "exe", exe, "args", args, "error", err)
+-		return false, err
+-	}
+-	logger.Info("pairteardown: spawned sandbox clear", "slug", slug, "exe", exe, "args", args, "dir", worktree, "pid", cmd.Process.Pid)
+-	if err := cmd.Wait(); err != nil {
+-		return false, fmt.Errorf("%w: %s", err, strings.TrimSpace(output.String()))
+-	}
+-	return true, nil
+-}
+-
+ // clearStray deletes a directory at the task worktree's path that is no worktree, after a removal left the pair gone.
+ // Any other removal error is returned as it is, since the pair may still stand.
+ // When the removal kept the stray path, the call reports success instead of the kept-path error.
+diff --git a/internal/pattern/doc.go b/internal/pattern/doc.go
+index 731edec4c..439fc6b69 100644
+--- a/internal/pattern/doc.go
++++ b/internal/pattern/doc.go
+@@ -8,10 +8,12 @@
+ //
+ // # The active check
+ //
+-// PATTERN lives at the repository's worktree root: `PATTERN.md` is the overview,
+-// and background files sit under `pattern/` beside it.
+-// Directive and File take that root, never the anchor path.
+-// PATTERN is active when the file at File(worktreeRoot) holds anything but whitespace.
++// PATTERN lives at a worktree's anchor, beside everything else lym keeps in the worktree:
++// `PATTERN.md` is the overview, and background files sit under `pattern/` beside it.
++// A repository that kept PATTERN in its worktree root is read there until it moves PATTERN to the anchor:
++// the overview at the anchor is read first, then the one at the root.
++// Every read of PATTERN, from the working tree or from a commit, takes both paths and keeps that order.
++// PATTERN is active when the overview read holds anything but whitespace.
+ // An absent file, a directory in its place and a whitespace-only file are all inactive.
+ // Any other content, however malformed, is active and inlined verbatim:
+ // format violations are the format checker's job, not this package's.
+@@ -41,11 +43,12 @@
+ // Inlining the overview guarantees every agent that acts on the code sees the rules.
+ // It also keeps the prompt prefix cache-stable.
+ // The background files stay a fixed relative `pattern/` pointer in the stencil's own body.
++// Sessions run at the anchor, so the pointer resolves beside an overview there.
+ // An interpolated absolute path would vary per worktree and defeat equality checks across worktrees.
+ //
+ // # The PATTERN format
+ //
+-// Another repository starts a PATTERN by writing `PATTERN.md` at its root; there is no init verb.
++// Another repository starts a PATTERN by writing `PATTERN.md` at its anchor; there is no init verb.
+ // The overview is a thin list of entry lines, grouped under `##` topic headings.
+ // An entry line is one line:
+ //
+diff --git a/internal/pattern/pattern.go b/internal/pattern/pattern.go
+index 130b09ca2..06f75a0cc 100644
+--- a/internal/pattern/pattern.go
++++ b/internal/pattern/pattern.go
+@@ -6,6 +6,7 @@ package pattern
+ import (
+ 	"fmt"
+ 	"os"
++	"path"
+ 	"path/filepath"
+ 	"strings"
+ 
+@@ -13,13 +14,16 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/stencilstore"
+ )
+ 
+-// patternFileName is the filename of the PATTERN overview at the worktree root.
++// patternFileName is the filename of the PATTERN overview.
+ const patternFileName = "PATTERN.md"
+ 
+-// patternDirName is the directory of background files beside the overview, relative to the worktree root.
++// patternDirName is the directory of background files beside the overview.
+ // The directive stencils spell the directory as the fixed literal "pattern/" rather than using this constant.
+ const patternDirName = "pattern"
+ 
++// worktreeRootDir is the slash-separated spelling of the worktree root among the directories PATTERN is looked for in.
++const worktreeRootDir = "."
++
+ // overviewMarker is the marker a directive stencil that inlines the PATTERN overview carries, filled with that overview.
+ // The judge's and the fixer's stencils carry none and point at PATTERN.md instead.
+ const overviewMarker = "pattern_overview"
+@@ -34,9 +38,46 @@ const changesFragmentStencil = "pattern-fragment-changes"
+ // changesListMarker is the fragment's marker, filled with the declared bullet lines.
+ const changesListMarker = "pattern_change_list"
+ 
+-// File returns the path to the PATTERN.md overview within a repository's worktree root.
+-func File(worktreeRoot string) string {
+-	return filepath.Join(worktreeRoot, patternFileName)
++// File returns the path of the PATTERN overview in dir.
++func File(dir string) string {
++	return filepath.Join(dir, patternFileName)
++}
++
++// TreeDirs returns the directories PATTERN is looked for in, in order, each slash-separated and relative to worktreeRoot.
++// The anchor at anchorPath comes first.
++// The worktree root follows, since a repository that kept PATTERN in its root is read there until it moves PATTERN.
++// An anchor at the worktree root, or one outside it, gives the root alone.
++func TreeDirs(anchorPath, worktreeRoot string) []string {
++	rel, err := filepath.Rel(worktreeRoot, anchorPath)
++	if err != nil || rel == "." || !filepath.IsLocal(rel) {
++		return []string{worktreeRootDir}
++	}
++	return []string{filepath.ToSlash(rel), worktreeRootDir}
++}
++
++// InTree reports whether repoPath is the PATTERN overview or a background file in one of dirs.
++// repoPath and dirs are slash-separated and relative to the worktree root.
++func InTree(repoPath string, dirs []string) bool {
++	for _, dir := range dirs {
++		if repoPath == path.Join(dir, patternFileName) || strings.HasPrefix(repoPath, path.Join(dir, patternDirName)+"/") {
++			return true
++		}
++	}
++	return false
++}
++
++// ReadOverview returns the PATTERN overview of the worktree at worktreeRoot whose anchor is anchorPath.
++// It reads the overview at the anchor and, when the anchor holds none, at the worktree root.
++// It returns nil when neither holds one; an absent path and a directory in the overview's place hold none.
++// A stat error other than not-existing, or a read error of an existing overview, is returned.
++func ReadOverview(anchorPath, worktreeRoot string) ([]byte, error) {
++	for _, dir := range TreeDirs(anchorPath, worktreeRoot) {
++		data, present, err := readOverviewIn(filepath.Join(worktreeRoot, filepath.FromSlash(dir)))
++		if err != nil || present {
++			return data, err
++		}
++	}
++	return nil, nil
+ }
+ 
+ // Role identifies which agent-facing directive variant to render.
+@@ -85,15 +126,16 @@ var (
+ // It is read from stencilsDir and stripped of its leading banner.
+ // It carries the PATTERN overview inlined at its marker;
+ // the text of RoleJudge and RoleFixer carries no overview and points at PATTERN.md.
++// The overview is read at anchorPath and, when the anchor holds none, at worktreeRoot.
+ // declared is the task's declared PATTERN changes as rendered bullet lines;
+ // a non-empty declared adds the declared-changes fragment after the overview, and nil or empty adds nothing.
+ // It returns ("", nil) with no read attempted for an empty worktreeRoot, and for an inactive PATTERN:
+-// an absent File(worktreeRoot), a directory in its place, or whitespace-only content.
++// no overview at either path, a directory in its place, or whitespace-only content.
+ // An unknown or zero role also returns ("", nil), and the stencil is never read.
+ // It returns ("", err) when stat fails with an error other than not-existing, or when reading the overview fails.
+ // It also returns ("", err) when PATTERN is active, the role is known, and a stencil read or fill fails.
+ // Any other content is inlined verbatim, however malformed; format violations are the checker's job.
+-func Directive(worktreeRoot, stencilsDir string, role Role, declared []string) (string, error) {
++func Directive(anchorPath, worktreeRoot, stencilsDir string, role Role, declared []string) (string, error) {
+ 	if worktreeRoot == "" {
+ 		return "", nil
+ 	}
+@@ -117,11 +159,11 @@ func Directive(worktreeRoot, stencilsDir string, role Role, declared []string) (
+ 		return "", nil
+ 	}
+ 
+-	overview, err := readOverview(worktreeRoot)
++	overview, err := ReadOverview(anchorPath, worktreeRoot)
+ 	if err != nil {
+ 		return "", err
+ 	}
+-	if strings.TrimSpace(overview) == "" {
++	if strings.TrimSpace(string(overview)) == "" {
+ 		return "", nil
+ 	}
+ 
+@@ -135,7 +177,7 @@ func Directive(worktreeRoot, stencilsDir string, role Role, declared []string) (
+ 	if err != nil {
+ 		return "", err
+ 	}
+-	return fillDirective(name, string(content), overview, changes)
++	return fillDirective(name, string(content), string(overview), changes)
+ }
+ 
+ // FillDirective renders a directive from stencil text and overview text already in hand.
+@@ -179,24 +221,25 @@ func renderChanges(stencilsDir string, declared []string) (string, error) {
+ 	return string(filled), nil
+ }
+ 
+-// readOverview returns the content of File(worktreeRoot), or "" when that path is absent or a directory.
++// readOverviewIn returns the content of the overview in dir and reports whether dir holds one.
++// An absent path or a directory in the overview's place holds none.
+ // A stat error other than not-existing, or a read error on an existing file, is returned.
+-func readOverview(worktreeRoot string) (string, error) {
+-	path := File(worktreeRoot)
+-	info, err := statFile(path)
++func readOverviewIn(dir string) ([]byte, bool, error) {
++	overviewPath := File(dir)
++	info, err := statFile(overviewPath)
+ 	if err != nil {
+ 		if os.IsNotExist(err) {
+-			return "", nil
++			return nil, false, nil
+ 		}
+-		return "", fmt.Errorf("pattern: stat %s: %w", path, err)
++		return nil, false, fmt.Errorf("pattern: stat %s: %w", overviewPath, err)
+ 	}
+ 	// A directory named PATTERN.md is not an overview, so it is treated as absent.
+ 	if info.IsDir() {
+-		return "", nil
++		return nil, false, nil
+ 	}
+-	data, err := readFile(path)
++	data, err := readFile(overviewPath)
+ 	if err != nil {
+-		return "", fmt.Errorf("pattern: read %s: %w", path, err)
++		return nil, false, fmt.Errorf("pattern: read %s: %w", overviewPath, err)
+ 	}
+-	return string(data), nil
++	return data, true, nil
+ }
+diff --git a/internal/pattern/pattern_test.go b/internal/pattern/pattern_test.go
+index 4dd3d7b5a..f392fcd95 100644
+--- a/internal/pattern/pattern_test.go
++++ b/internal/pattern/pattern_test.go
+@@ -73,7 +73,7 @@ func TestDirective_PerRole(t *testing.T) {
+ 	texts := make(map[string]string, len(tests))
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+-			got, err := Directive(root, stencilsDir, tt.role, nil)
++			got, err := Directive(root, root, stencilsDir, tt.role, nil)
+ 			if err != nil {
+ 				t.Fatalf("Directive(active, %v) = _, %v; want nil error", tt.role, err)
+ 			}
+@@ -101,7 +101,7 @@ func TestDirective_PerRole(t *testing.T) {
+ 				t.Errorf("Directive(%v) = %q; want %q (the embedded default, banner stripped, overview filled and changes empty)", tt.role, got, want)
+ 			}
+ 
+-			withChanges, err := Directive(root, stencilsDir, tt.role, []string{declaredBullet})
++			withChanges, err := Directive(root, root, stencilsDir, tt.role, []string{declaredBullet})
+ 			if err != nil {
+ 				t.Fatalf("Directive(active, %v, declared) = _, %v; want nil error", tt.role, err)
+ 			}
+@@ -115,7 +115,7 @@ func TestDirective_PerRole(t *testing.T) {
+ 				t.Errorf("Directive(%v, declared) = %q; want the overview or its pointer, then the fragment heading, then the declared bullet", tt.role, withChanges)
+ 			}
+ 
+-			got, err = Directive(root, emptyStencilsDir, tt.role, nil)
++			got, err = Directive(root, root, emptyStencilsDir, tt.role, nil)
+ 			if err == nil {
+ 				t.Fatalf("Directive(active, %v, empty stencilsDir) = %q, nil; want a non-nil error", tt.role, got)
+ 			}
+@@ -137,7 +137,7 @@ func TestDirective_PerRole(t *testing.T) {
+ 	declared := []string{declaredBullet}
+ 	missingFragmentDir := newTestStencilsDir(t)
+ 	stencilkit.Remove(t, missingFragmentDir, changesFragmentStencil)
+-	if got, err := Directive(root, missingFragmentDir, RoleImplementer, declared); err == nil || !strings.Contains(err.Error(), changesFragmentStencil) {
++	if got, err := Directive(root, root, missingFragmentDir, RoleImplementer, declared); err == nil || !strings.Contains(err.Error(), changesFragmentStencil) {
+ 		t.Errorf("Directive(declared, no fragment stencil) = %q, %v; want an error naming %q", got, err, changesFragmentStencil)
+ 	}
+ 
+@@ -146,7 +146,7 @@ func TestDirective_PerRole(t *testing.T) {
+ 	if err := os.WriteFile(stencilstore.Path(extraMarkerDir, changesFragmentStencil), []byte(extraMarker), 0o644); err != nil {
+ 		t.Fatalf("WriteFile(fragment) = %v", err)
+ 	}
+-	if got, err := Directive(root, extraMarkerDir, RoleImplementer, declared); err == nil || !strings.Contains(err.Error(), "fill changes fragment stencil") {
++	if got, err := Directive(root, root, extraMarkerDir, RoleImplementer, declared); err == nil || !strings.Contains(err.Error(), "fill changes fragment stencil") {
+ 		t.Errorf("Directive(declared, fragment with an extra required marker) = %q, %v; want an error naming the fragment's fill", got, err)
+ 	}
+ }
+@@ -155,7 +155,12 @@ func TestDirective_PerRole(t *testing.T) {
+ const declaredBullet = "- `PATTERN-cwd-resolution` — changes: resolve the cwd in `internal/lymcwd` only."
+ 
+ // TestDirective_RendersNothing pins every case that renders no directive and reads no stencil, asserted by pointing stencilsDir at a path that does not exist:
+-// a stray directory without PATTERN.md, nothing at all, an empty or whitespace-only file (neither carries an overview to inline), PATTERN.md as a directory (not a readable index), a subdirectory of a root that holds the overview (Directive reads <root>/PATTERN.md and nothing else, so callers pass the worktree root, never an anchor path), an empty root, and an unknown or zero Role even when PATTERN is active.
++// a stray directory without PATTERN.md, nothing at all, and an empty or whitespace-only file.
++// Neither of those files carries an overview to inline.
++// It also pins PATTERN.md as a directory, which is not a readable index.
++// It pins a subdirectory of a directory that holds the overview: Directive reads nothing above the paths it is told.
++// Last come an empty root, and an unknown or zero Role even when PATTERN is active.
++// Each case passes the one directory its setup returns as both the anchor and the worktree root.
+ // An eager-read refactor that would break the engines' inactive-PATTERN fixtures fails here first, locally.
+ func TestDirective_RendersNothing(t *testing.T) {
+ 	tiergate.Require(t, 0)
+@@ -268,7 +273,7 @@ func TestDirective_RendersNothing(t *testing.T) {
+ 			t.Parallel()
+ 			root := tt.setup(t, t.TempDir())
+ 
+-			got, err := Directive(root, missingStencilsDir, tt.role, tt.declared)
++			got, err := Directive(root, root, missingStencilsDir, tt.role, tt.declared)
+ 			if err != nil {
+ 				t.Fatalf("Directive(%s, %v) = _, %v; want nil error", tt.name, tt.role, err)
+ 			}
+@@ -315,7 +320,7 @@ func TestDirective_FilesystemFailuresAreErrors(t *testing.T) {
+ 			writePatternFile(t, root, "content")
+ 			tt.swap(t)
+ 
+-			got, err := Directive(root, newTestStencilsDir(t), RoleImplementer, nil)
++			got, err := Directive(root, root, newTestStencilsDir(t), RoleImplementer, nil)
+ 			if err == nil {
+ 				t.Fatalf("Directive(%s) = %q, nil; want a non-nil error", tt.name, got)
+ 			}
+@@ -323,6 +328,49 @@ func TestDirective_FilesystemFailuresAreErrors(t *testing.T) {
+ 	}
+ }
+ 
++// TestReadOverview pins where the overview is read: at the anchor first, then at the worktree root.
++func TestReadOverview(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	tests := []struct {
++		name string
++		// anchorRel is the anchor's path below the worktree root, "." for the root itself.
++		anchorRel string
++		// overviews maps a directory below the worktree root, "." for the root itself, to the overview written there.
++		overviews map[string]string
++		// want is the overview read; empty means none is read.
++		want string
++	}{
++		{"AnchorOverviewWinsOverTheRootOverview", "sub", map[string]string{"sub": "anchor", ".": "root"}, "anchor"},
++		{"RootOverviewIsReadWhenTheAnchorHoldsNone", "sub", map[string]string{".": "root"}, "root"},
++		{"AnchorOverviewIsReadWhenTheRootHoldsNone", "sub", map[string]string{"sub": "anchor"}, "anchor"},
++		{"AnchorAtTheRootReadsTheRootOverview", ".", map[string]string{".": "root"}, "root"},
++		{"OverviewBetweenTheRootAndTheAnchorIsNotRead", "sub/dir", map[string]string{"sub": "between"}, ""},
++		{"NeitherHoldsAnOverview", "sub", nil, ""},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			root := t.TempDir()
++			anchor := filepath.Join(root, filepath.FromSlash(tt.anchorRel))
++			if err := os.MkdirAll(anchor, 0o755); err != nil {
++				t.Fatalf("MkdirAll(%q) = %v", anchor, err)
++			}
++			for dir, overview := range tt.overviews {
++				writePatternFile(t, filepath.Join(root, filepath.FromSlash(dir)), overview)
++			}
++
++			got, err := ReadOverview(anchor, root)
++			if err != nil {
++				t.Fatalf("ReadOverview(%q, %q) = _, %v; want nil error", anchor, root, err)
++			}
++			if string(got) != tt.want || (tt.want == "" && got != nil) {
++				t.Errorf("ReadOverview(%q, %q) = %q; want %q", anchor, root, got, tt.want)
++			}
++		})
++	}
++}
++
+ // TestDirective_EmptyRoot pins the empty-root guard: several Deps structs are assembled field-by-field by CLI callers that could leave the root unset, and an unguarded resolution here would take down all five agent paths for a slip unrelated to PATTERN.
+ // The return-value assertion alone would be insufficient: an inactive PATTERN returns the same ("", nil) pair, so only the absence of the stat distinguishes the guard from a cwd-dependent lookalike.
+ // The stat seam is process-global, so this test stays serial.
+@@ -336,7 +384,7 @@ func TestDirective_EmptyRoot(t *testing.T) {
+ 	}
+ 	t.Cleanup(func() { statFile = original })
+ 
+-	got, err := Directive("", newTestStencilsDir(t), RoleImplementer, []string{declaredBullet})
++	got, err := Directive("", "", newTestStencilsDir(t), RoleImplementer, []string{declaredBullet})
+ 	if err != nil {
+ 		t.Fatalf("Directive(\"\", RoleImplementer) = _, %v; want nil error", err)
+ 	}
+diff --git a/internal/patternlint/doc.go b/internal/patternlint/doc.go
+index c6fbba890..21c144a45 100644
+--- a/internal/patternlint/doc.go
++++ b/internal/patternlint/doc.go
+@@ -1,7 +1,9 @@
+ // Package patternlint finds growth of the PATTERN overview past its headroom line.
+ //
+-// Lint is told the worktree and the base and resolves no cwd.
++// Lint is told the worktree, its anchor and the base and resolves no cwd.
+ // It compares the working tree's overview with the base commit's, or with HEAD's when the base is empty.
++// Each side reads the overview at the anchor, and at the worktree root when the anchor holds none,
++// so a branch that moves the overview from the root to the anchor is measured across the move.
+ // An overview absent at a side counts as zero bytes there.
+ // CRLF line endings are read as LF, so a checkout under `core.autocrlf` never counts as growth.
+ //
+diff --git a/internal/patternlint/lint.go b/internal/patternlint/lint.go
+index ef5b37ea6..aae21418a 100644
+--- a/internal/patternlint/lint.go
++++ b/internal/patternlint/lint.go
+@@ -5,11 +5,8 @@ package patternlint
+ 
+ import (
+ 	"bytes"
+-	"errors"
+ 	"fmt"
+-	"io/fs"
+-	"os"
+-	"path/filepath"
++	"path"
+ 	"strings"
+ 
+ 	"github.com/Knatte18/loomyard/internal/gitexec"
+@@ -17,7 +14,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/pattern"
+ )
+ 
+-// overviewPath is the overview's path at the worktree root.
++// overviewPath is the overview's file name in the directory that holds it.
+ const overviewPath = "PATTERN.md"
+ 
+ // WayForward is the remedy a headroom finding carries, telling the author how to bring the overview back under the line.
+@@ -34,17 +31,18 @@ type Base struct {
+ }
+ 
+ // Lint reports growth of the overview past the headroom line in worktree's working tree.
++// anchorPath is the worktree's anchor, where the overview is read first; the worktree root is read when it holds none.
+ // It measures from the commit base, or from HEAD when base is empty.
+ // The bool result is false when there is no finding; a git or read error is returned as an error, never as a finding.
+-func Lint(worktree, base string) (pattern.Finding, bool, error) {
++func Lint(worktree, anchorPath, base string) (pattern.Finding, bool, error) {
+ 	if base == "" {
+ 		base = "HEAD"
+ 	}
+-	from, err := BaseAt(worktree, base)
++	from, err := BaseAt(worktree, anchorPath, base)
+ 	if err != nil {
+ 		return pattern.Finding{}, false, err
+ 	}
+-	head, err := readOverview(worktree, "")
++	head, err := readOverview(worktree, anchorPath, "")
+ 	if err != nil {
+ 		return pattern.Finding{}, false, err
+ 	}
+@@ -53,16 +51,17 @@ func Lint(worktree, base string) (pattern.Finding, bool, error) {
+ }
+ 
+ // BaseAt returns what the growth of worktree's branch since revision is measured from.
++// anchorPath is the worktree's anchor, where the overview is read first; the worktree root is read when it holds none.
+ // An empty revision is an error, since the working tree is no base to read.
+-func BaseAt(worktree, revision string) (Base, error) {
++func BaseAt(worktree, anchorPath, revision string) (Base, error) {
+ 	if revision == "" {
+ 		return Base{}, fmt.Errorf("patternlint: no revision to read %s at; the working tree is not a base", overviewPath)
+ 	}
+-	overview, err := readOverview(worktree, revision)
++	overview, err := readOverview(worktree, anchorPath, revision)
+ 	if err != nil {
+ 		return Base{}, err
+ 	}
+-	merged, err := mergedBytes(worktree, revision, "HEAD")
++	merged, err := mergedBytes(worktree, anchorPath, revision, "HEAD")
+ 	if err != nil {
+ 		return Base{}, err
+ 	}
+@@ -79,7 +78,7 @@ type parentMerge struct {
+ // The bytes the branch was over its limit before that merge are taken off, but only those the merge still holds,
+ // so a merge never clears growth the branch had to cut anyway, and never asks for bytes the merge already cut.
+ // It returns 0 when no such merge exists.
+-func mergedBytes(worktree, base, tip string) (int, error) {
++func mergedBytes(worktree, anchorPath, base, tip string) (int, error) {
+ 	merge, found, err := latestParentMerge(worktree, base, tip)
+ 	if err != nil || !found {
+ 		return 0, err
+@@ -88,23 +87,23 @@ func mergedBytes(worktree, base, tip string) (int, error) {
+ 	if err != nil {
+ 		return 0, fmt.Errorf("patternlint: read the fork point of the merge %s: %w", merge.commit, err)
+ 	}
+-	atFork, err := readOverview(worktree, fork)
++	atFork, err := readOverview(worktree, anchorPath, fork)
+ 	if err != nil {
+ 		return 0, err
+ 	}
+-	earlierMerged, err := mergedBytes(worktree, fork, merge.branchTip)
++	earlierMerged, err := mergedBytes(worktree, anchorPath, fork, merge.branchTip)
+ 	if err != nil {
+ 		return 0, err
+ 	}
+-	before, err := readOverview(worktree, merge.branchTip)
++	before, err := readOverview(worktree, anchorPath, merge.branchTip)
+ 	if err != nil {
+ 		return 0, err
+ 	}
+-	after, err := readOverview(worktree, merge.commit)
++	after, err := readOverview(worktree, anchorPath, merge.commit)
+ 	if err != nil {
+ 		return 0, err
+ 	}
+-	atParent, err := readOverview(worktree, merge.parentTip)
++	atParent, err := readOverview(worktree, anchorPath, merge.parentTip)
+ 	if err != nil {
+ 		return 0, err
+ 	}
+@@ -141,31 +140,30 @@ func latestParentMerge(worktree, base, tip string) (parentMerge, bool, error) {
+ }
+ 
+ // readOverview returns the overview's bytes at revision, or from the working tree when revision is empty.
+-// An overview absent there answers nil, and every CRLF in the result is turned into LF.
+-func readOverview(worktree, revision string) ([]byte, error) {
+-	var data []byte
++// Each side reads the overview at the anchor, and at the worktree root when the anchor holds none.
++// An overview absent from both answers nil, and every CRLF in the result is turned into LF.
++func readOverview(worktree, anchorPath, revision string) ([]byte, error) {
+ 	if revision == "" {
+-		var err error
+-		data, err = os.ReadFile(filepath.Join(worktree, overviewPath))
+-		if errors.Is(err, fs.ErrNotExist) {
+-			return nil, nil
+-		}
++		data, err := pattern.ReadOverview(anchorPath, worktree)
+ 		if err != nil {
+-			return nil, fmt.Errorf("patternlint: read %s: %w", overviewPath, err)
++			return nil, fmt.Errorf("patternlint: %w", err)
+ 		}
+-	} else {
+-		listing, err := gitexec.Run([]string{"ls-tree", revision, "--", overviewPath}, worktree)
++		return bytes.ReplaceAll(data, []byte("\r\n"), []byte("\n")), nil
++	}
++	for _, dir := range pattern.TreeDirs(anchorPath, worktree) {
++		treePath := path.Join(dir, overviewPath)
++		listing, err := gitexec.Run([]string{"ls-tree", revision, "--", treePath}, worktree)
+ 		if err != nil {
+-			return nil, fmt.Errorf("patternlint: list %s at %s: %w", overviewPath, revision, err)
++			return nil, fmt.Errorf("patternlint: list %s at %s: %w", treePath, revision, err)
+ 		}
+ 		if listing == "" {
+-			return nil, nil
++			continue
+ 		}
+-		shown, err := gitexec.Run([]string{"show", revision + ":" + overviewPath}, worktree)
++		shown, err := gitexec.Run([]string{"show", revision + ":" + treePath}, worktree)
+ 		if err != nil {
+-			return nil, fmt.Errorf("patternlint: read %s at %s: %w", overviewPath, revision, err)
++			return nil, fmt.Errorf("patternlint: read %s at %s: %w", treePath, revision, err)
+ 		}
+-		data = []byte(shown)
++		return bytes.ReplaceAll([]byte(shown), []byte("\r\n"), []byte("\n")), nil
+ 	}
+-	return bytes.ReplaceAll(data, []byte("\r\n"), []byte("\n")), nil
++	return nil, nil
+ }
+diff --git a/internal/samplerengine/doc.go b/internal/samplerengine/doc.go
+index 6cf41116c..bc8cf9339 100644
+--- a/internal/samplerengine/doc.go
++++ b/internal/samplerengine/doc.go
+@@ -25,7 +25,7 @@
+ // The agent reads the decision record as the task's brief and starts its first step at once.
+ // It works through the brief with the operator in the task worktree.
+ // The agent writes and commits code, so the spec also renders the implementer PATTERN directive.
+-// The spec renders it from the task worktree's PATTERN overview.
++// The spec renders it from the PATTERN overview at the task worktree's anchor, or at its root when the anchor holds none.
+ // It also carries the hub's language skills the caller passes, which the agent loads before it edits code.
+ //
+ // The package is told every path it reads and imports no resolver.
+diff --git a/internal/samplerengine/spec.go b/internal/samplerengine/spec.go
+index b50b7baf7..d7131560e 100644
+--- a/internal/samplerengine/spec.go
++++ b/internal/samplerengine/spec.go
+@@ -37,6 +37,8 @@ type SessionInputs struct {
+ 	Slug string
+ 	// WorktreeRoot is the task worktree the agent works in.
+ 	WorktreeRoot string
++	// AnchorPath is the task worktree's anchor, where the PATTERN overview is read first.
++	AnchorPath string
+ 	// DecisionRecordPath is the decision record the agent reads as the task's brief.
+ 	DecisionRecordPath string
+ 	// LanguageSkills are the hub's language skills the agent loads after the sampler role's agents.yaml skills.
+@@ -101,7 +103,8 @@ func SessionSpec(in SessionInputs, cfg Config, reg modelspec.Registry) (shuttlee
+ // RenderSessionPrompt renders the sampler agent's opening prompt for engine.
+ // It needs only the stencils and the worktree on disk, so it runs with no shuttle or session; in.Engines is unused.
+ // The prompt carries paths only, never file content, bar the PATTERN overview.
+-// The implementer directive renders that overview from WorktreeRoot, since the agent writes and commits code.
++// The implementer directive renders that overview since the agent writes and commits code.
++// The overview is read at AnchorPath, and at WorktreeRoot when the anchor holds none.
+ // It returns an error when a stencil or directive cannot be rendered.
+ func RenderSessionPrompt(in SessionInputs, engine string) (string, error) {
+ 	template, err := stencilstore.ReadForEngine(in.StencilsDir, engine, stencilName)
+@@ -116,7 +119,7 @@ func RenderSessionPrompt(in SessionInputs, engine string) (string, error) {
+ 	if err != nil {
+ 		return "", err
+ 	}
+-	patternDirective, err := pattern.Directive(in.WorktreeRoot, in.StencilsDir, pattern.RoleImplementer, nil)
++	patternDirective, err := pattern.Directive(in.AnchorPath, in.WorktreeRoot, in.StencilsDir, pattern.RoleImplementer, nil)
+ 	if err != nil {
+ 		return "", err
+ 	}
+diff --git a/internal/samplerengine/spec_test.go b/internal/samplerengine/spec_test.go
+index 8c76b4b9c..20f027396 100644
+--- a/internal/samplerengine/spec_test.go
++++ b/internal/samplerengine/spec_test.go
+@@ -4,6 +4,7 @@ package samplerengine
+ 
+ import (
+ 	"os"
++	"path/filepath"
+ 	"slices"
+ 	"strings"
+ 	"testing"
+@@ -89,15 +90,19 @@ func TestSessionSpec(t *testing.T) {
+ 		t.Parallel()
+ 		in := valid
+ 		in.WorktreeRoot = t.TempDir()
++		in.AnchorPath = filepath.Join(in.WorktreeRoot, "sub")
++		if err := os.MkdirAll(in.AnchorPath, 0o755); err != nil {
++			t.Fatal(err)
++		}
+ 		const overview = "# PATTERN\n\n- `PATTERN-example` — an entry the sampler agent must follow.\n"
+-		if err := os.WriteFile(pattern.File(in.WorktreeRoot), []byte(overview), 0o644); err != nil {
++		if err := os.WriteFile(pattern.File(in.AnchorPath), []byte(overview), 0o644); err != nil {
+ 			t.Fatal(err)
+ 		}
+ 		spec, err := SessionSpec(in, cfg, registry)
+ 		if err != nil {
+ 			t.Fatalf("SessionSpec() = _, %v; want nil error", err)
+ 		}
+-		directive, err := pattern.Directive(in.WorktreeRoot, stencilsDir, pattern.RoleImplementer, nil)
++		directive, err := pattern.Directive(in.AnchorPath, in.WorktreeRoot, stencilsDir, pattern.RoleImplementer, nil)
+ 		if err != nil {
+ 			t.Fatalf("pattern.Directive() = _, %v; want nil error", err)
+ 		}
+diff --git a/internal/shedadapters/bouncer.go b/internal/shedadapters/bouncer.go
+index 3042d50c0..9b8840f43 100644
+--- a/internal/shedadapters/bouncer.go
++++ b/internal/shedadapters/bouncer.go
+@@ -94,8 +94,8 @@ type BouncerConfig struct {
+ 	// StencilsDir is the absolute stencils directory this Bouncer reads its prompt templates from.
+ 	// The rubric is read from there too.
+ 	StencilsDir string
+-	// WorktreeRoot is the absolute repository worktree root holding PATTERN.md, read for the judge's PATTERN directive.
+-	// Empty means no directive.
++	// WorktreeRoot is the absolute repository worktree root.
++	// The judge's PATTERN directive reads PATTERN.md there when the anchor holds none; empty means no directive.
+ 	WorktreeRoot string
+ 	// PatternRecordPath is the decision record whose declared PATTERN changes the judge's PATTERN directive renders.
+ 	// Empty renders none.
+@@ -2190,7 +2190,7 @@ func (b *Bouncer) RenderJudgePrompt(engine string, round int) (string, error) {
+ 	if err != nil {
+ 		return "", &promptRenderError{fmt.Sprintf("shedadapters: bouncer declared PATTERN changes unreadable: %v run `lym loom start` to re-step the row", err), err}
+ 	}
+-	patternDirective, err := pattern.Directive(b.cfg.WorktreeRoot, b.cfg.StencilsDir, pattern.RoleJudge, declaredChanges)
++	patternDirective, err := pattern.Directive(b.cfg.AnchorPath, b.cfg.WorktreeRoot, b.cfg.StencilsDir, pattern.RoleJudge, declaredChanges)
+ 	if err != nil {
+ 		return "", &promptRenderError{"shedadapters: bouncer pattern directive unreadable", err}
+ 	}
+diff --git a/internal/shedrecipe/entries_gate.go b/internal/shedrecipe/entries_gate.go
+index 51b921962..2faf4e180 100644
+--- a/internal/shedrecipe/entries_gate.go
++++ b/internal/shedrecipe/entries_gate.go
+@@ -175,6 +175,7 @@ func resolveGateEntry(entry, row, gateKey string, index int, elem Config, env En
+ // It sets the seam-test reader over the worktree, and the decision record on a tapestry run.
+ // A darn run has no PatternRecordPath, so its plan is not compared with a record.
+ // The PATTERN.md base is read at the merge base the verify gate's headroom lint is told.
++// PATTERN.md is read at env.AnchorPath, and at the worktree root when the anchor holds none.
+ func planContextOf(env Env) loomshed.PlanContext {
+ 	return loomshed.PlanContext{
+ 		RenameTools:        env.RenameTools,
+@@ -182,7 +183,8 @@ func planContextOf(env Env) loomshed.PlanContext {
+ 		TierTags:           env.TierTags,
+ 		SeamTests:          loomshed.SeamTestReader(env.WorktreeRoot),
+ 		DecisionRecordPath: env.PatternRecordPath,
+-		PatternBase:        loomshed.PatternBaseReader(env.WorktreeRoot, env.VerifyMergeBase),
++		PatternBase:        loomshed.PatternBaseReader(env.WorktreeRoot, env.AnchorPath, env.VerifyMergeBase),
++		AnchorPath:         env.AnchorPath,
+ 	}
+ }
+ 
+@@ -303,7 +305,7 @@ func resolvePlainGateClosure(entry, row, gateKey string, index int, name string,
+ 		if env.VerifyTreeScope != nil {
+ 			treeScope = func() (string, bool, error) { return env.VerifyTreeScope(gateKey) }
+ 		}
+-		gate := loomshed.NewVerifyGate(env.WorktreeRoot, env.VerifyDir, row+" gate", command, env.VerifyMergeBase, treeScope, env.VerifyHold, env.CommentLintExtensions, env.VerifyBudget)
++		gate := loomshed.NewVerifyGate(env.WorktreeRoot, env.AnchorPath, env.VerifyDir, row+" gate", command, env.VerifyMergeBase, treeScope, env.VerifyHold, env.CommentLintExtensions, env.VerifyBudget)
+ 		if env.FormatStep == nil || env.VerifyMergeBase == nil {
+ 			return gate, nil
+ 		}
+diff --git a/internal/shedrecipe/entries_gatefixer.go b/internal/shedrecipe/entries_gatefixer.go
+index c6e8e666d..6c76562dc 100644
+--- a/internal/shedrecipe/entries_gatefixer.go
++++ b/internal/shedrecipe/entries_gatefixer.go
+@@ -187,5 +187,5 @@ func resolveGuardsGate(row, key string, env Env) (shuttleengine.Gate, error) {
+ 		return nil, nil
+ 	}
+ 	command := func() (string, error) { return env.GuardCommand(key) }
+-	return loomshed.NewVerifyGate(env.WorktreeRoot, env.VerifyDir, row+" guards gate", command, nil, nil, env.VerifyHold, nil, loomshed.VerifyBudget{}), nil
++	return loomshed.NewVerifyGate(env.WorktreeRoot, env.AnchorPath, env.VerifyDir, row+" guards gate", command, nil, nil, env.VerifyHold, nil, loomshed.VerifyBudget{}), nil
+ }
+diff --git a/internal/shuttlecli/agent.go b/internal/shuttlecli/agent.go
+index 12275e3a7..ae17d4c40 100644
+--- a/internal/shuttlecli/agent.go
++++ b/internal/shuttlecli/agent.go
+@@ -82,6 +82,7 @@ Example:
+ 				HubShortname:   geometry.NameShortname,
+ 				HubPath:        geometry.HubPath,
+ 				WorktreeRoot:   geometry.WorktreeRoot,
++				AnchorPath:     geometry.PaneCwd,
+ 				Slug:           geometry.NameSlug,
+ 				ParentName:     geometry.ParentName,
+ 				LanguageSkills: language.Skills,
+diff --git a/internal/shuttleparity/seats.go b/internal/shuttleparity/seats.go
+index c9a4261f0..b33dc635b 100644
+--- a/internal/shuttleparity/seats.go
++++ b/internal/shuttleparity/seats.go
+@@ -208,6 +208,7 @@ func buildDarn(env SeatEnv) ([]seatengine.Table, error) {
+ 		StencilsDir:             env.StencilsDir,
+ 		SpecsDir:                env.SpecsDir,
+ 		WorktreeRoot:            env.Location.WorktreePath(),
++		AnchorPath:              env.Location.AnchorPath(),
+ 		Slug:                    env.Slug,
+ 		DescriptionPath:         standInPath(env, "description.md"),
+ 		DecisionRecordPath:      standInPath(env, "decision-record.md"),
+diff --git a/internal/weaverengine/render.go b/internal/weaverengine/render.go
+index 0abddf202..b167c80da 100644
+--- a/internal/weaverengine/render.go
++++ b/internal/weaverengine/render.go
+@@ -63,7 +63,9 @@ type BatchPromptInputs struct {
+ 	PlanDirDisplay string
+ 	// Gate is the hub's gate config the card gates and the batch gate render from.
+ 	Gate gateslot.Config
+-	// RepoRoot is the worktree root holding PATTERN.md, which the PATTERN directive reads.
++	// AnchorPath is the anchor the PATTERN directive reads PATTERN.md at first.
++	AnchorPath string
++	// RepoRoot is the worktree root, where the PATTERN directive reads PATTERN.md when the anchor holds none.
+ 	RepoRoot string
+ 	// DecisionRecordPath is the decision record, whose cited decisions the prompt carries and whose path it names.
+ 	DecisionRecordPath string
+@@ -120,7 +122,7 @@ func RenderBatchPrompt(in BatchPromptInputs) ([]byte, error) {
+ 	if err != nil {
+ 		return nil, fmt.Errorf("weaver: read the declared PATTERN changes for batch %s: %w", in.Label, err)
+ 	}
+-	patternDirective, err := pattern.Directive(in.RepoRoot, in.StencilsDir, pattern.RoleImplementer, patternChanges)
++	patternDirective, err := pattern.Directive(in.AnchorPath, in.RepoRoot, in.StencilsDir, pattern.RoleImplementer, patternChanges)
+ 	if err != nil {
+ 		return nil, fmt.Errorf("weaver: batch prompt PATTERN directive: %w", err)
+ 	}
+diff --git a/internal/weaverengine/run.go b/internal/weaverengine/run.go
+index 7cada4726..efff59f99 100644
+--- a/internal/weaverengine/run.go
++++ b/internal/weaverengine/run.go
+@@ -487,6 +487,7 @@ func runBatch(deps RunDeps, st *State, plan *planparser.Plan, batch batcher.Batc
+ 			Cards:              batch.Cards,
+ 			PlanDirDisplay:     planDirDisplay(geom),
+ 			Gate:               gate,
++			AnchorPath:         geom.PaneCwd,
+ 			RepoRoot:           geom.WorktreeRoot,
+ 			DecisionRecordPath: geom.DecisionRecordPath,
+ 			JournalPath:        JournalPath(geom.RunDir),
+diff --git a/internal/weaverengine/verify.go b/internal/weaverengine/verify.go
+index 8b4490a09..411f10070 100644
+--- a/internal/weaverengine/verify.go
++++ b/internal/weaverengine/verify.go
+@@ -362,6 +362,7 @@ func fixerSpec(deps RunDeps, st *State, fixer *FixerState, findings string) (gat
+ 		},
+ 		ReportPath:     reportPath,
+ 		ReplyPath:      replyPath,
++		AnchorPath:     deps.Geom.PaneCwd,
+ 		RepoRoot:       deps.Geom.WorktreeRoot,
+ 		PatternChanges: patternChanges,
+ 		ParentName:     deps.Geom.ParentName,
+diff --git a/internal/webstercli/verify_parity_integration_test.go b/internal/webstercli/verify_parity_integration_test.go
+index 7f2b83f14..d4cb98234 100644
+--- a/internal/webstercli/verify_parity_integration_test.go
++++ b/internal/webstercli/verify_parity_integration_test.go
+@@ -99,7 +99,7 @@ func TestGateParity_VerifyGate(t *testing.T) {
+ 			if got, err := finalCall(); err != nil || got != "lym gate test --wait --gate webster" {
+ 				t.Fatalf("webster verify call = (%q, %v); want (%q, nil)", got, err, "lym gate test --wait --gate webster")
+ 			}
+-			burler := gateVerdict(loomshed.NewVerifyGate(geom.WorktreeRoot, geom.VerifyDir, "Webster-Burler gate", finalCall, nil, nil, nil, nil, loomshed.VerifyBudget{})())
++			burler := gateVerdict(loomshed.NewVerifyGate(geom.WorktreeRoot, geom.PaneCwd, geom.VerifyDir, "Webster-Burler gate", finalCall, nil, nil, nil, nil, loomshed.VerifyBudget{})())
+ 
+ 			websterFx := prepare()
+ 			wgeom := websterFx.CLI.geom
+diff --git a/internal/websterengine/geometry.go b/internal/websterengine/geometry.go
+index 8258bd4e4..92ff3b78e 100644
+--- a/internal/websterengine/geometry.go
++++ b/internal/websterengine/geometry.go
+@@ -24,7 +24,8 @@ var errNoIndex = errors.New("webster: the geometry carries no code index; the CL
+ type Geometry struct {
+ 	// AnchorRoot is the base every _lym/.lym join and every module config read hangs off.
+ 	AnchorRoot string
+-	// WorktreeRoot is the git worktree's root, the directory holding `.git`, PATTERN.md and go.mod.
++	// WorktreeRoot is the git worktree's root, the directory holding `.git` and go.mod.
++	// PATTERN.md is read there when PaneCwd holds none.
+ 	// Every git call opens the repository here, and the plan's card paths resolve against it.
+ 	// In a hub whose anchor sits in a subdirectory it is above PaneCwd and AnchorRoot, never equal to them.
+ 	// An empty WorktreeRoot yields no PATTERN directive.
+diff --git a/internal/websterengine/merriambase.go b/internal/websterengine/merriambase.go
+index e821038fd..ce365a84e 100644
+--- a/internal/websterengine/merriambase.go
++++ b/internal/websterengine/merriambase.go
+@@ -74,7 +74,7 @@ func MerriamBase(geom Geometry, instructionFiles []string) (batcher.StartBase, e
+ 	if err != nil {
+ 		patternChanges = nil
+ 	}
+-	directive, err := pattern.Directive(geom.WorktreeRoot, geom.StencilsDir, pattern.RoleOrchestrator, patternChanges)
++	directive, err := pattern.Directive(geom.PaneCwd, geom.WorktreeRoot, geom.StencilsDir, pattern.RoleOrchestrator, patternChanges)
+ 	if err != nil {
+ 		return batcher.StartBase{}, merriamBaseError("PATTERN.md", err)
+ 	}
+diff --git a/internal/websterengine/merriambase_test.go b/internal/websterengine/merriambase_test.go
+index 9b8bbf56a..a16ada255 100644
+--- a/internal/websterengine/merriambase_test.go
++++ b/internal/websterengine/merriambase_test.go
+@@ -196,11 +196,11 @@ func TestMerriamBase(t *testing.T) {
+ 		if err != nil || len(bullets) != 1 {
+ 			t.Fatalf("DeclaredPatternChanges() = %v, %v; want one bullet, nil", bullets, err)
+ 		}
+-		with, err := pattern.Directive(repoRoot, stencilsDir, pattern.RoleOrchestrator, bullets)
++		with, err := pattern.Directive(repoRoot, repoRoot, stencilsDir, pattern.RoleOrchestrator, bullets)
+ 		if err != nil {
+ 			t.Fatalf("pattern.Directive() with the bullet error = %v; want nil", err)
+ 		}
+-		without, err := pattern.Directive(repoRoot, stencilsDir, pattern.RoleOrchestrator, nil)
++		without, err := pattern.Directive(repoRoot, repoRoot, stencilsDir, pattern.RoleOrchestrator, nil)
+ 		if err != nil {
+ 			t.Fatalf("pattern.Directive() with no bullet error = %v; want nil", err)
+ 		}
+diff --git a/internal/websterengine/render.go b/internal/websterengine/render.go
+index 3966e80be..0d548bad1 100644
+--- a/internal/websterengine/render.go
++++ b/internal/websterengine/render.go
+@@ -186,8 +186,8 @@ func RenderForkPrompt(batch batcher.Batch, cardGates, batchGate, prevDigest, rep
+ // The recovery strand inherits nothing;
+ // its prompt orients from plan/00-overview.md and from any PATTERN entries before the shared implementer-job body runs.
+ // {{.worktree_root}} is filled from the caller-supplied promptWorktreeRoot, the pane's own cwd;
+-// the card pointers are spelled relative to it.
+-// repoRoot is the repository's worktree root holding PATTERN.md, and it feeds pattern.Directive alone.
++// the card pointers are spelled relative to it, and PATTERN.md is read there first.
++// repoRoot is the repository's worktree root, where PATTERN.md is read when the pane's cwd holds none.
+ // pattern_directive is injected if PATTERN is active.
+ // notePath is the caller-composed friction note path (friction.NotePath), or "" when Tier 2 is off;
+ // friction_directive is injected via friction.RoleImplementer when Tier 2 is on;
+@@ -230,7 +230,7 @@ func RenderRecoveryPrompt(batch batcher.Batch, cardGates, batchGate, prevDigest,
+ 		answersBlock = "none"
+ 	}
+ 
+-	directive, err := pattern.Directive(repoRoot, stencilsDir, pattern.RoleImplementer, patternChanges)
++	directive, err := pattern.Directive(promptWorktreeRoot, repoRoot, stencilsDir, pattern.RoleImplementer, patternChanges)
+ 	if err != nil {
+ 		return nil, fmt.Errorf("webster: recovery prompt directive: %w", err)
+ 	}
+@@ -438,8 +438,8 @@ func masterPlanDirDisplay(paneCwd, planDir string) string {
+ // It reads the template from the caller-supplied stencilsDir.
+ // batches is the execution order, the batchifier's own order; nothing in this function reorders it.
+ // It fills no {{.worktree_root}} key.
+-// repoRoot, the repository's worktree root holding PATTERN.md, feeds pattern.Directive alone;
+-// worktreeRoot, the pane's own cwd, feeds only the plan directory's display spelling.
++// repoRoot is the repository's worktree root, where PATTERN.md is read when the pane's cwd holds none;
++// worktreeRoot, the pane's own cwd, where PATTERN.md is read first, also feeds the plan directory's display spelling.
+ // planDir is the told plan directory (Geometry.PlanDir).
+ // It is rendered so a standalone Master can find what the prompt tells it to read;
+ // its plan lives in the derived state directory, not at the pane's own `_lym/plan`.
+@@ -458,7 +458,7 @@ func masterPlanDirDisplay(paneCwd, planDir string) string {
+ // a friction.Directive error is logged as a warning rather than returned.
+ // engine names the engine Master launches on; the prompt is worded for it and the edit directive is that engine's copy.
+ func RenderMasterPrompt(batches []batcher.Batch, st *State, outcomePath, summaryPath, verifyFixPromptPath, planDir string, selfFixCap int, worktreeRoot, repoRoot, stencilsDir, engine string, patternChanges, parentDecisions []string, notePath, parentName string) ([]byte, error) {
+-	directive, err := pattern.Directive(repoRoot, stencilsDir, pattern.RoleOrchestrator, patternChanges)
++	directive, err := pattern.Directive(worktreeRoot, repoRoot, stencilsDir, pattern.RoleOrchestrator, patternChanges)
+ 	if err != nil {
+ 		return nil, fmt.Errorf("webster: master prompt directive: %w", err)
+ 	}
+diff --git a/internal/websterengine/template_test.go b/internal/websterengine/template_test.go
+index d6d6c7925..060345684 100644
+--- a/internal/websterengine/template_test.go
++++ b/internal/websterengine/template_test.go
+@@ -961,11 +961,17 @@ func TestRenderPrompts(t *testing.T) {
+ 			text, err := renderMaster(seamBatches, filepath.Join(repoRoot, "backend"), repoRoot, stencilsDir, "", "", nil)
+ 			return promptCheck{text: text, err: err, contains: []string{"some constraints"}}
+ 		}},
+-		{"master does not read PATTERN.md from the anchor root", func(t *testing.T) promptCheck {
++		{"master reads PATTERN.md at the anchor before the told repo root", func(t *testing.T) promptCheck {
+ 			repoRoot, stencilsDir := patternActiveLayout(t)
+ 			anchorRoot := filepath.Join(repoRoot, "backend")
+-			text, err := renderMaster(seamBatches, anchorRoot, anchorRoot, stencilsDir, "", "", nil)
+-			return promptCheck{text: text, err: err, notContains: []string{"some constraints"}}
++			if err := os.MkdirAll(anchorRoot, 0o755); err != nil {
++				t.Fatalf("MkdirAll(%q) = %v", anchorRoot, err)
++			}
++			if err := os.WriteFile(filepath.Join(anchorRoot, "PATTERN.md"), []byte("# PATTERN\n\nanchor constraints\n"), 0o644); err != nil {
++				t.Fatalf("WriteFile(PATTERN.md) = %v", err)
++			}
++			text, err := renderMaster(seamBatches, anchorRoot, repoRoot, stencilsDir, "", "", nil)
++			return promptCheck{text: text, err: err, contains: []string{"anchor constraints"}, notContains: []string{"some constraints"}}
+ 		}},
+ 		{"master refuses a missing pattern-directive stencil", func(t *testing.T) promptCheck {
+ 			root, stencilsDir := patternActiveMissingPatternStencilsLayout(t)
+diff --git a/internal/websterengine/verifyfixer.go b/internal/websterengine/verifyfixer.go
+index f0ac5fc60..4c82c0f5c 100644
+--- a/internal/websterengine/verifyfixer.go
++++ b/internal/websterengine/verifyfixer.go
+@@ -212,6 +212,7 @@ func FixVerifySpawnOrAttach(deps FixVerifyDeps, st *State, clk Clock) (*VerifyFi
+ 		BodyValues:     bodyValues,
+ 		ReportPath:     reportPath,
+ 		ReplyPath:      replyPath,
++		AnchorPath:     deps.Geom.PaneCwd,
+ 		RepoRoot:       deps.Geom.WorktreeRoot,
+ 		PatternChanges: patternChanges,
+ 		ParentName:     deps.Geom.ParentName,
+diff --git a/pattern/PATTERN-lym-files.md b/pattern/PATTERN-lym-files.md
+index 853bb9985..d83b00342 100644
+--- a/pattern/PATTERN-lym-files.md
++++ b/pattern/PATTERN-lym-files.md
+@@ -39,6 +39,9 @@ The Rule names the exceptions, each in a bullet below.
+   is read as such on any other machine.
+ - The two are siblings under `AnchorPath()`.
+   In a hub the sibling is `BoltDir(hub)`; standalone it is `standalonestate.Derive`.
++- Nothing lym keeps or reads in a worktree lies outside its anchor, and lym creates no file of its own there.
++  The repository's `PATTERN.md` and `pattern/` are read at the anchor.
++  A repository that still keeps them in its worktree root is read there until it moves them.
+ - No engine derives its own `.lym` path; each module exposes a scratch accessor beside its durable one.
+ - A module's local config override sits in the mirrored directory, as `.lym/config/<module>.local.yaml`.
+   It never sits at the mirrored file path `.lym/config/<module>.yaml`, which is the editor staging copy's.
