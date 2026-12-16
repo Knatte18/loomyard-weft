@@ -1,6 +1,6 @@
 # Approve the host git policies of the cs and sbone hubs
 
-`approve-cs-sbone-git-policies` · Note · user, tender
+`approve-cs-sbone-git-policies` · Note · user, tender · done
 
 Run from a host shell:
 
