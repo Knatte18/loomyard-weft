@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T13:03:31Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T13:03:39Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E2 format-after-gate-csharp-imports
+
+- 12-16 13:03 intake-import by ly:orch: imported issue #474 as note E2 format-after-gate-csharp-imports
 
 ## B4 cleanup-squash-merged-landed
 
