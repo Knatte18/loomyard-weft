@@ -130,17 +130,17 @@ Owner `neve`
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T6 | **Step loops of separate runs terminated by SIGTERM at the same instant, sender unrecorded** | [`step-loops-sigterm-unrecorded`](design-step-loops-sigterm-unrecorded.md) | darn · light | T5 |  |  | 1h<br>1h | shed |
 
+### Draft (1)
+
+| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T18 | `draft` **A run waiting on a step only the operator can take shows nowhere the operator looks** | [`operator-step-wait-unseen`](design-operator-step-wait-unseen.md) | darn · light |  |  |  | 0m<br>0m | dobby, orch |
+
 ### Operator steps (1)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | U1 |  | **Approve the host git policies of the cs and sbone hubs** | [`approve-cs-sbone-git-policies`](design-approve-cs-sbone-git-policies.md) |  | 0m<br>0m | tender |
-
-### Bugs (1)
-
-| # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- |
-| B1 |  | **A run waiting on a step only the operator can take shows nowhere the operator looks** | [`operator-step-wait-unseen`](design-operator-step-wait-unseen.md) |  | 0m<br>0m | dobby, orch |
 
 ### Enhancements (1)
 

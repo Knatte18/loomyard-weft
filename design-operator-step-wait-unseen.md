@@ -1,6 +1,6 @@
 # A run waiting on a step only the operator can take shows nowhere the operator looks
 
-`operator-step-wait-unseen` · Note · bug, dobby, orch
+`operator-step-wait-unseen` · Task · bug, dobby, orch · draft
 
 ## Seen
 
