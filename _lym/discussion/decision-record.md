@@ -111,6 +111,12 @@ Decision: Accept D9 as written: the entry's at most once means never for a new p
 
 Rationale: Installing an OS package needs root, and PATTERN-gate-farm keeps root out of lym's hands on the farm; a farm lacking a package still serves and names it.
 
+### Added after Discussion (parent, 2026-12-16): Shorter PATTERN-file-length text
+
+Decision: Cut the opening words only; the rule is unchanged.
+
+Rationale: The plan gate puts PATTERN.md 28 bytes past its headroom line; this cut and its pair bring it under.
+
 ## Constraints
 
 - PATTERN-gate-farm's sandbox, never-root and both-sides-approve clauses keep holding; D8's keys command, which sshd runs as the farm user and never as root, and D9's root steps state how.
@@ -143,5 +149,5 @@ Rationale: Installing an OS package needs root, and PATTERN-gate-farm keeps root
 
 ## PATTERN changes
 
-- `PATTERN-file-length` — changes: Writing a production Go file under `internal/`, `cmd/` or `lymnet/`: at most 1000 lines; a file the ratchet lists may only shrink. (test)
+- `PATTERN-file-length` — changes: Production Go file under `internal/`, `cmd/` or `lymnet/`: at most 1000 lines; a file the ratchet lists may only shrink. (test) — added after Discussion (parent, 2026-12-16)
 - `PATTERN-test-speed` — changes: Writing or running a test: via `lym gate test` by key; one `tiergate.Require` tier (`lymnet`: its tier check), lowest that fits; few broad tests, none redundant, a case's own only if it broke before or is critical; a package within the gate's time budget. (test)
