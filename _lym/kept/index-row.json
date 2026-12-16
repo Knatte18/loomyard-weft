@@ -1,0 +1,16 @@
+{
+  "slug": "creelcli-tests-broad",
+  "handle": "T5",
+  "title": "Cut creelcli tests to few broad flows within budget",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "8660db4794f31d4a2b5693fba7f023ad24dc55b1",
+  "landing_time": "2026-12-16T16:33:08Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
