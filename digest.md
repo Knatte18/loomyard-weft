@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T18:18:27Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T18:18:28Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T4 tender-sandbox-hub-reach
+## tender-sandbox-hub-reach
 
+- 12-16 18:18 run-start by ly:DOBBY: started the run's first pass
 - 12-16 18:18 board-write by ly:orch: changed T4 tender-sandbox-hub-reach: released, status draft → none
 - 12-16 18:18 board-write by ly:triage: changed T4 tender-sandbox-hub-reach: handle E5 → T4, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: note E5 alone in its group (tender package), one task per group, profile light
 - 12-16 18:17 board-write by ly:orch: created E5 tender-sandbox-hub-reach (note)
