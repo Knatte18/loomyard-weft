@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T07:34:47Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T07:50:27Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## R2 peer-machines-live-trial
+
+- 12-16 07:50 board-write by ly:orch: created R2 peer-machines-live-trial (note)
 
 ## readme-drop-done-section
 
@@ -572,19 +576,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-15 08:22 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 
-## tent-records-git-via-broker
-
-- 12-15 07:48 landing by ly:DOBBY: tent-records-git-via-broker: landed as 5169fcf63045
-
-## E1 tented-codex-route
-
-- 12-15 07:47 board-write by ly:orch: removed E1 tented-codex-route
-
-## farm-git-off-tenter-freeze
-
-- 12-15 07:43 landing by ly:DOBBY: farm-git-off-tenter-freeze: landed as 5dfac824088a
-- 12-15 07:43 board-write by operator: removed T3 farm-git-off-tenter-freeze
-
 ## Events with no entry
 
 - 12-16 07:06 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
@@ -661,6 +652,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 08:12 settle by ly:triage: the triage agent settled its line: tasks made: `tent-login-refresh-kills-start` (`tent-login-refresh-kills-start`), `card-gate-deleted-package` (`card-gate-deleted-package`); notes skipped: none; notes waiting: none; notes gone: none, because Two notes in different packages, so two groups. B1 has two competing designs and became a draft motif task; B2 is a plain fix and became a draft darn task with profile light.
 - 12-15 08:12 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 - 12-15 08:09 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
-- 12-15 07:48 board-write by operator: changed T10 tent-bolt-git-via-broker: depends_on; changed T7 board-render-commits-at-write: depends_on; removed T2 tent-records-git-via-broker
-- 12-15 07:44 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 
