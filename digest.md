@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T16:30:47Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T16:31:20Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## tented-gate-subdir-no-test
+
+- 12-16 16:31 landing by ly:DOBBY: tented-gate-subdir-no-test: landed as 0f6e709bdfe0
+- 12-16 12:53 board-write by ly:orch: changed T12 tented-gate-subdir-no-test: released, status draft → none
+- 12-16 12:01 board-write by ly:triage: changed T12 tented-gate-subdir-no-test: body, handle B5 → T12, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: note B5, a group of one for its package (gate), made a draft darn task
+- 12-16 11:59 board-write by ly:orch: created B5 tented-gate-subdir-no-test (note)
 
 ## config-write-push-lock-wait
 
@@ -199,12 +206,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 12:52 board-write by ly:orch: changed T13 tent-bashrc-denied: depends_on
 - 12-16 12:01 board-write by ly:triage: changed T13 tent-bashrc-denied: handle B6 → T13, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: note B6, a group of one for its package (shuttle), made a draft darn task
 - 12-16 11:59 board-write by ly:orch: created B6 tent-bashrc-denied (note)
-
-## T12 tented-gate-subdir-no-test
-
-- 12-16 12:53 board-write by ly:orch: changed T12 tented-gate-subdir-no-test: released, status draft → none
-- 12-16 12:01 board-write by ly:triage: changed T12 tented-gate-subdir-no-test: body, handle B5 → T12, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: note B5, a group of one for its package (gate), made a draft darn task
-- 12-16 11:59 board-write by ly:orch: created B5 tented-gate-subdir-no-test (note)
 
 ## review-branch-own-session
 
@@ -493,7 +494,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-15 16:59 landing by ly:DOBBY: tent-login-replaced-death-retire: landed as 0acd9e852fa4
 - 12-15 16:31 run-start by ly:DOBBY: started the run's first pass
-- 12-15 16:31 run-start by ly:DOBBY: started the run's first pass
 
 ## root-beam-no-console-window
 
@@ -591,5 +591,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 16:35 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 - 12-15 16:33 settle by ly:triage: the triage agent settled its line: tasks made: `intake-outsider-before-board` (`intake-outsider-before-board`); notes skipped: none; notes waiting: none; notes gone: none, because The one note had no depends_on, park or outsider_text, so it became a draft darn task with profile light.
 - 12-15 16:33 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
-- 12-15 16:31 board-write by operator: changed T11 tent-login-replaced-death-retire: depends_on; removed T1 tent-login-outside-session
 
