@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T19:27:24Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T19:27:27Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## sandbox-verb-host
+
+- 12-16 19:27 run-start by ly:DOBBY: started the run's first pass
 
 ## T11 loomyard-tenter-grants-lyt
 
