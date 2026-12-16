@@ -1,0 +1,13 @@
+---
+round: 1
+focus:
+  - "internal/tenting/tenting.go forAgent and internal/tenting/shelllevel.go: the early return when boltDir is empty keeps Env set, but does every other ForAgent/Confinement construction path (code-run confinement, any other Confinement literal) also carry SHLVL=1? Search for each place a Confinement is built and settle whether one reaches tenter without the shell level."
+  - "internal/shuttleengine/tentaccount.go tentConfinement and internal/claudecli/machine.go operatorLaunchInTenter: Env changed from replace to merge into confinement.Env. Settle whether a caller-supplied variable (reader's TentEnv, launch.TentEnv, account env) can now be overridden by or collide with SHLVL, and whether the merge order is right. Also whether maps.Copy into confinement.Env is safe if Env were ever nil."
+  - "SHLVL=1 approach against the goal: the goal offers granting a read of the rc files or starting the shell without them. Settle whether setting SHLVL stops the denial for every shell route a tented session uses (interactive shells, bash -c, shells not started on a socket), or only the socket-stdin case, and whether the diff says so truthfully in its comments and docs."
+  - "internal/tenting/agentpolicy_hub_linux_test.go new test: does it fail without the fix (would bash read ~/.bashrc under the test's HOME and produce the .bashrc stderr word)? Check that it writes HOME's .bashrc inside the test's own temp HOME, is correctly non-parallel, honors the tier/skip conventions, and that its header comment list still agrees with the file's other pins."
+  - "internal/claudecli/machine_test.go and internal/shuttleengine/tenter_test.go: the updated expectations (SHLVL=1 in args, env map and tentVars/codeRunVars word order) — do they still check what their comments say, and is the loop in TestOperatorLaunchInTenter reporting the failing want correctly?"
+  - "Docs and comments: docs/overview.md, internal/shuttleengine/doc.go, tenting.go doc, the research README and area-trial outcome line. Settle whether each claim (no bash reads ~/.bashrc, none prints it was denied) matches what the code does, whether the research outcome edit sits in the right form for those files, and comment-convention compliance of new comments."
+  - "Decision record is empty apart from Goal: judge scope against the Goal only, and settle whether the diff stays within it (no unrelated changes) and whether commit messages state any departure from the 'grant a read' idea."
+---
+
+Seed focus for round 1, derived from reading the committed diff and the decision record. The record has only a Goal, so scope is judged against it.
