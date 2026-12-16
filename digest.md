@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T09:01:12Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T09:18:35Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## F1 review-branch-own-session
+
+- 12-16 09:18 board-write by ly:orch: changed F1 review-branch-own-session: body, brief, title
+- 12-15 16:46 board-write by ly:orch: created F1 review-branch-own-session (note)
 
 ## tent-gate-refused-account-grant
 
@@ -314,10 +319,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 16:29 board-write by ly:orch: changed T13 root-beam-no-console-window: profile none → light, recipe none → darn
 - 12-15 16:28 board-write by ly:orch: changed T13 root-beam-no-console-window: handle B3 → T13, kind note → task, status none → draft
 
-## F1 review-branch-own-session
-
-- 12-15 16:46 board-write by ly:orch: created F1 review-branch-own-session (note)
-
 ## tent-login-outside-session
 
 - 12-15 16:31 landing by ly:DOBBY: tent-login-outside-session: landed as 69ac601cd315
@@ -506,15 +507,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 09:34 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-15 09:34 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-15 09:33 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling F1: keep the pusher's commitDirty. Board writes now commit their own renders under the write lock and the Bolt pull commits leftovers, which meets the entry's goal; heddle, stencil seed and hub reconcile write Bolt files outside the board write section and start the pusher to commit them, so dropping commitDirty would leave exactly the uncommitted files the operator's line forbids. F2-F4 fixed in round 1; no BLOCKING finding, live gate not red.
-- 12-15 09:10 run-start by ly:DOBBY: started the run's first pass
-- 12-15 09:10 run-start by ly:DOBBY: started the run's first pass
-- 12-15 09:09 run-start by ly:DOBBY: started the run's first pass
 
 ## raddle-arras-only-when-needed
 
 - 12-15 09:53 landing by ly:DOBBY: raddle-arras-only-when-needed: landed as 237aa6dae39a
-- 12-15 09:11 settle by ly:orch: decision add: Sketch parts crossing a trust or process boundary keep solid, because Operator, 2026-12-15, after docs/research/arras-second-plan-review-worth.md: all eight high-impact catches of a second plan round came from tent, broker, release and farm runs.
-- 12-15 09:09 run-start by ly:DOBBY: started the run's first pass
 
 ## tent-login-refresh-kills-start
 
@@ -523,61 +519,14 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 09:33 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-15 09:33 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-15 09:33 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling F4: tenter's own end line is the pane line; it and the halt reason name the same cause, the login file replaced from outside, so the decision's 'say the same' is met and no lym pane line is built. No fixer work; F1 closed, no open BLOCKING, live gate not red; F3's premise is false since reed relaunches into a fresh pane (internal/reedengine/spawn.go:98-105).
-- 12-15 09:11 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8258 to ly:tent-login-refresh-kills-start:darn, because the orch answered the forward of the question
-- 12-15 09:11 settle by ly:orch: decision add: Narrow to a clear halt; the real fix waits on tenter, because The asker showed option 1 fails at tenter v0.7.0 and option 2 is tenter work not yet released; the narrower reading is the lym-only change.
-- 12-15 09:10 settle by ly:AUTONOMY: handed question #8258 on to ly:orch, because the answerer escalated: The question asks for a design choice the record leaves open: depend on a tenter release (a), or narrow the run to a lym-only change (b). The decision record's Scope, Decisions, Constraints and Acceptance criteria sections are empty, and there is no plan. The only text is the entry's Idea, which offers two options without choosing. Choosing (a) adds a tenter dependency, and choosing (b) changes what the run delivers, so either widens or reshapes the run's scope. The asker's finding that the Idea's first option fails at tenter v0.7.0 is not something the record answers either. The orch decides.
-- 12-15 09:10 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-15 09:10 settle by ly:AUTONOMY: started an answerer for question #8258 from ly:tent-login-refresh-kills-start:darn, because the answerer-start row gives lym the start at the run's level
-- 12-15 09:08 board-write by ly:orch: changed T1 tent-login-refresh-kills-start: released
-- 12-15 09:08 run-start by ly:DOBBY: started the run's first pass
-- 12-15 09:08 board-write by ly:orch: changed T1 tent-login-refresh-kills-start: depends_on
 
 ## hub-view-panel-fixes
 
 - 12-15 09:43 landing by ly:DOBBY: hub-view-panel-fixes: landed as cbe73df48f59
-- 12-15 09:09 run-start by ly:DOBBY: started the run's first pass
 
 ## parent-align-worth
 
 - 12-15 09:19 landing by ly:DOBBY: parent-align-worth: landed as 67047537e257
-- 12-15 09:10 settle by ly:orch: decision add: Parent-Align was meant for tapestry's long runs, because Operator, 2026-12-15: Parent-Align was mostly meant for tapestry, which runs far longer.
-- 12-15 09:08 run-start by ly:DOBBY: started the run's first pass
-- 12-15 09:08 board-write by ly:orch: changed T2 parent-align-worth: released, status draft → none
-- 12-15 09:08 board-write by ly:orch: changed T2 parent-align-worth: profile none → research, recipe none → darn
-- 12-15 09:08 board-write by ly:orch: changed T2 parent-align-worth: handle R1 → T2, kind note → task, status none → draft
-- 12-15 09:08 board-write by ly:orch: created R1 parent-align-worth (note)
-
-## viewcli-halt-seed-config-set
-
-- 12-15 09:15 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-15 09:15 board-write by ly:orch: removed T6 viewcli-halt-seed-config-set
-- 12-15 09:15 settle by ly:orch: cancel --remove
-- 12-15 09:15 board-write by operator: changed T6 viewcli-halt-seed-config-set: status halted · Darn-Write → draft
-- 12-15 09:15 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-15 09:15 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-15 09:15 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-15 09:15 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-15 09:15 settle by arbiter: driver spawn at blocked of Darn-Write: arbiter spawned, to attempt-1
-- 12-15 09:14 settle by tackler: driver spawn at blocked of Darn-Write: tackler spawned, to attempt-1
-- 12-15 09:14 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8273 to ly:viewcli-halt-seed-config-set:darn, because the orch answered the forward of the question
-- 12-15 09:13 settle by ly:orch: decision add: No bug fixed: the change already landed on main, because 28dabdb57 and 87eb95633 already made the change; nothing fails on the merge base.
-- 12-15 09:13 settle by ly:AUTONOMY: handed question #8273 on to ly:orch, because the answerer escalated: The record states the no-change close ("Added after Discussion (parent, 2026-12-15): Overtaken: close with no change"), but it says nothing about the red-first gate, a 'No bug fixed' or 'No test seam' decision title, or recording one. The question asks for a new decision to be recorded, which the answerer never does, and for an exemption from the gate that the entry and the record do not grant. This is a design choice the record leaves open, and in doubt the orch decides.
-- 12-15 09:13 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-15 09:13 settle by ly:AUTONOMY: started an answerer for question #8273 from ly:viewcli-halt-seed-config-set:darn, because the answerer-start row gives lym the start at the run's level
-- 12-15 09:13 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8264 to ly:viewcli-halt-seed-config-set:darn, because the orch answered the forward of the question
-- 12-15 09:12 settle by ly:orch: decision add: Overtaken: close with no change, because The asker and the answerer both confirmed no SeedBoltConfig call or literal remains in internal/viewcli.
-- 12-15 09:11 settle by ly:AUTONOMY: handed question #8264 on to ly:orch, because the answerer escalated: The entry body and the decision record's Goal (identical text) state only the change to make: replace the `hubforge.SeedBoltConfig` call with `configengine.Set` over `dobbyengine.ConfigSpec()`. A read-only grep of the run's worktree confirms the asker's finding: `internal/viewcli/hubs_test.go:241` sets `dobbyengine.AutonomyKey` to `beamsetting.AutonomyHalts`, and no `SeedBoltConfig` call or `autonomy: halts` literal remains in `internal/viewcli`. The records say nothing on closing an overtaken task with no change, or on a bug-labelled task with no red test. The record's Scope, Decisions, Constraints and Acceptance criteria sections are empty, and the run has no plan. That disposition is a call the records leave open, and I am in doubt, so the orch decides.
-- 12-15 09:11 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-15 09:11 settle by ly:AUTONOMY: started an answerer for question #8264 from ly:viewcli-halt-seed-config-set:darn, because the answerer-start row gives lym the start at the run's level
-- 12-15 09:09 run-start by ly:DOBBY: started the run's first pass
-
-## F1 arras-second-pl-cae873-decisions
-
-- 12-15 09:11 board-write by ly:orch: removed F1 arras-second-pl-cae873-decisions
-
-## hub-view-board-cost
-
-- 12-15 09:10 landing by ly:DOBBY: hub-view-board-cost: landed as fe5b84287770
 
 ## Events with no entry
 
@@ -659,6 +608,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 09:45 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-15 09:43 board-write by operator: changed T12 farm-pair-per-machine: depends_on; removed T9 hub-view-panel-fixes
 - 12-15 09:19 board-write by operator: changed F1 parent-align-worth-decisions: depends_on; removed T2 parent-align-worth
-- 12-15 09:11 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
-- 12-15 09:10 board-write by operator: changed T6 viewcli-halt-seed-config-set: depends_on; changed T4 raddle-arras-only-when-needed: depends_on; changed T7 board-render-commits-at-write: depends_on; changed T9 hub-view-panel-fixes: depends_on; removed T18 hub-view-board-cost
 
