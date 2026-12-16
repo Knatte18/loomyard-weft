@@ -464,6 +464,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-16 18:29 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-16 18:29 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-16 18:18 settle by ly:triage: the triage agent settled its line: tasks made: `tender-sandbox-hub-reach` (`tender-sandbox-hub-reach`); notes skipped: none; notes waiting: `gitshim-faster-commit`, `tenting-shim-only`; notes gone: none, because Made E5 a draft darn task of its own (now T4, profile light, project closed-area); E2 and E3 wait because each carries depends_on area-trial-sandboxes-round-3. The upsert warned that T4's body names steps refused to a run, but the body only describes the existing permit and asks for no such step.
 - 12-16 18:18 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
