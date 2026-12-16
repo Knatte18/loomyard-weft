@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T16:58:24Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T16:58:48Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## fake-farm-end-read-deadline
+
+- 12-16 16:58 landing by ly:DOBBY: fake-farm-end-read-deadline: landed as 0ec9ac12ca2b
+- 12-16 16:07 run-start by ly:DOBBY: started the run's first pass
+- 12-15 17:50 board-write by ly:orch: changed T1 fake-farm-end-read-deadline: released, status draft → none
+- 12-15 17:49 board-write by ly:orch: changed T1 fake-farm-end-read-deadline: depends_on
+- 12-15 17:48 board-write by ly:triage: changed T1 fake-farm-end-read-deadline: handle B1 → T1, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage 2026-12-15: single-note group for fake-farm-end-read-deadline, made a draft darn task by the create-write rule.
 
 ## weaver-spent-ladder-stop-reason
 
@@ -115,13 +123,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 14:01 board-write by ly:orch: changed T7 pattern-at-anchor: profile none → solid
 - 12-16 14:01 board-write by ly:orch: changed T7 pattern-at-anchor: handle E2 → T7, kind note → task, status none → draft
 - 12-16 14:01 intake-import by ly:orch: imported issue #476 as note E2 pattern-at-anchor
-
-## fake-farm-end-read-deadline
-
-- 12-16 16:07 run-start by ly:DOBBY: started the run's first pass
-- 12-15 17:50 board-write by ly:orch: changed T1 fake-farm-end-read-deadline: released, status draft → none
-- 12-15 17:49 board-write by ly:orch: changed T1 fake-farm-end-read-deadline: depends_on
-- 12-15 17:48 board-write by ly:triage: changed T1 fake-farm-end-read-deadline: handle B1 → T1, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage 2026-12-15: single-note group for fake-farm-end-read-deadline, made a draft darn task by the create-write rule.
 
 ## F1 area-trial-lyt-6ae2d1-decisions
 
