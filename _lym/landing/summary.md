@@ -1,113 +1,97 @@
-# lym sandbox: closed verb table, admission and host runner
+# Add `lym sandbox`: a closed verb table with host admission and runner
 
-A run session of a hub can now drive a hub its own hub lists in `creel.sandbox_hubs` through one verb:
+A run session can now drive a sandbox hub that its own hub lists in `creel.sandbox_hubs` through one verb:
 `lym sandbox <shortname> <verb path> [<slug>] [<payload>] [flags]`.
-The verb runs only rows of a closed table, judges each request before anything runs, and runs the admitted row as a lym child on the host.
-It prints the child's standard output and standard error and exits with the child's status.
+The verb runs untented on the host.
+It judges the request against a closed table of rows, runs the admitted row as a lym child in the sandbox, prints the child's stdout and stderr, and exits with its status.
+`lym sandbox --help` renders every row and every refused config rule from the same table.
+This change adds the host half only.
+The broker request that carries a tented caller's request to the daemon, and the daemon's wait on and stop of children, are not in it.
 
 ## What changes
 
-**`internal/sandboxhub`** grows from the sandbox permit into the whole host half:
-
-- **The table** (`table.go`): every admitted verb path, where it runs, whether it writes, the slug and payload it takes and the flags it admits.
-  Reads: `board get|list|find|labels|profiles`, `config <module>` with `--print` or `--resolved` and `--layer`, `tender status`, `beam status`,
-  `loom status` and `drift status` in the slug's task worktree, and `records`.
-  Writes: `board upsert|upsert-batch|promote|set-status|set-deps|remove`, `config <module>` with `--set`, `--unset`, `--layer` and `--why`,
-  `tender pause|resume|revive`, `drift defer`, and `loom resume` in the slug's task worktree.
-  `HelpText` renders every row and the refused config writes from the table.
-- **The judge** (`judge.go`): `Judge(caller, Request, Facts)` is pure over the host facts.
-  `Admit` reads those facts and calls it.
-  It refuses:
-  - a caller whose hub does not list the target, a target that is the caller's own hub, and a caller that is no run session;
-  - an unknown row, an undeclared flag, a flag whose name ends in `-file`, and a repeated single flag;
-  - a slug that is not a plain name, or not a task worktree the sandbox's fabric lists, naming `lym sandbox <shortname> board list`;
-  - a config read with none of `--print` and `--resolved`, so no editor opens.
-
-  It builds the child argv as the row's verb path and the flags as `--name=value`, then `--`, then the positionals.
-  The slug is a positional only for `tender pause|resume|revive` and `drift defer`.
-  For `loom status`, `drift status` and `loom resume` it only selects the worktree.
-- **The tenting gate**: a write row is admitted only while the tenting of the sandbox's prime is `on`.
-  Off, `n/a` and unreadable states refuse.
-  The one exception is a request whose only flags are `--set tenting=true` on the `shuttle` module, `--layer default` and `--why`, and the refusal names it as the way forward.
-- **The config write rules** (`configrules.go`), judged on the host from the module's spec:
-  - no write of the `creel` or `env` module;
-  - no write of `codex.home` or `codex.operator_home`, read from the engine registry's `LaunchPreparedKeys`;
-  - no `--set` value holding `${env:`, in the raw text or in any scalar the value decodes to as YAML, which catches a `\x24` escape in a quoted list entry;
-  - a key is admitted only when its longest covering category entry is none and no entry of another category lies under it;
-  - a key no entry covers is refused, and the way forward is its new name when `MovedKeys` or `MovedAway` holds it;
-  - a confinement key is admitted only when set to `true`, never unset;
-  - a write goes to the default layer alone.
-- **The records reader** (`records.go`): the `records` row lists or prints files under `_lym/`, `.lym/logs/`, `.lym/loom/` and `.lym/shed/`.
-  These sit at the task's anchor in its records worktree, and the reader goes through an `os.Root` opened at that worktree.
-  A path naming no root is refused by the judge before anything is read.
-  A symbolic link at an anchor step, at `_lym` or `.lym`, or at one of the three `.lym` roots is refused, naming that step.
-- **The runner** (`runner.go`): `Run` starts `selfexec.LymBinary` in the prime's or the slug's anchor.
-  The child gets a new session (no terminal), a null standard input and a closed environment.
-  `ChildEnv` keeps the shipped agent policy's `env.keep` names without `LYM_*`, plus `SSH_AUTH_SOCK`, `XDG_RUNTIME_DIR`, `DBUS_SESSION_BUS_ADDRESS`, `TMUX_TMPDIR`, `DISPLAY` and `WAYLAND_DISPLAY`.
-  It sets the strand name to the caller.
-  Each output is cut at `OutputCap` (8 MiB) with a trailing mark, and the start and exit are logged.
-
-**`internal/sandboxcli`** is the new `lym sandbox` command, mounted in `cmd/lym/main.go`.
-It takes its words unparsed and reads them into a typed request: shortname, the longest matching verb path, flags, then the slug and payload.
-It takes the caller from the environment's strand name and runs the judge and runner in process.
-`--help` prints the command's help followed by the table's `HelpText`.
-Inside a tent it refuses, since no tented session reaches a sandbox hub's files.
-
-**`internal/configengine`** exports `CoveringCategory`, the longest-covering-entry lookup the config rules read.
-
-**`internal/shuttleengines`** gains `ConfigModule.LaunchPreparedKeys`: the keys naming where an engine's untented launch preparation writes files and makes links.
-`internal/shuttleengine/codexengine` fills it with `home` and `operator_home` through `LaunchPreparedKeys()`, now named constants.
-So `sandboxhub` reads the codex homes through the registry and imports no concrete engine, as the provider-seam import rule requires.
-
-**`internal/loomcli`**: `spawnDetachedDrive` clears `LYM_STRAND_NAME` from the detached driver's environment when the name's hub is not the hub of the run's worktree.
-So a `loom resume` that a sandbox's owning hub issues starts a driver that acts as no session of that hub.
-A resume from the run's own hub, or in a hub with no shortname record, keeps the spawner's environment as before.
-
-Docs: the sandboxhub and sandboxcli package docs, loomcli's Go driver section, the module tree in `docs/overview.md`,
-and the package-naming deviations in `pattern/PATTERN-cli-cobra.md` (`sandboxcli` uses `internal/sandboxhub`, with no engine package).
+- `internal/sandboxhub` gains the table (`table.go`), the typed `Request`, the judge (`judge.go`), the config write rules (`configrules.go`),
+  the runner (`runner.go`) and the in-process records reader (`records.go`).
+  The existing `Permits` and `RunMayWrite` are unchanged.
+- `internal/sandboxcli` is the new `lym sandbox` command, wired in `cmd/lym/main.go`.
+- `configengine.coveringCategory` is exported as `CoveringCategory`, for the config write judge.
+- `drift defer` admits a caller that `sandboxhub.RunMayWrite` permits for the run's hub, as `tendercli` does for its verbs.
+  It checks the run's own parent chain first and asks the sandbox permit only for a caller that check refuses.
+  An unreadable permit refuses the caller and names its cause.
+  The deferral record names such a caller as the run's parent.
+  `drift amend`'s check is unchanged.
+- `spawnDetachedDrive` in `internal/loomcli/drivewiring.go` starts the detached driver without `LYM_STRAND_NAME`
+  when that name's hub shortname is not the hub of the run's worktree.
+  A resume by a session of the run's own hub, or with no strand name, keeps the spawner's environment.
+- `lymdirs` declares `LogsDirName`, `LoomDirName` and `ShedDirName`, which the records reader and the existing path builders share.
+  `shedrun` and `loomengine` take their segment from them, so the `shed` and `loom` segments are no longer declared in one package alone.
+  The doc comments and `PATTERN-shed-driver.md` now call `shedrun` the sole builder of the run paths under `shed`, not the sole declarer of the segment.
+- `codexengine` exports `LaunchPreparedKeys`, the `home` and `operator_home` keys, which `shuttleengines` carries so the judge can refuse them.
 
 ## Design decisions
 
-- **The judge is pure over a facts snapshot.**
-  The caller hub's sandbox list, the target's recorded path, the task worktrees and the tenting state are read once by `Admit`, each beside its read error, and handed to `Judge`.
-  This lets one tier-0 table pin the whole admission, the `n/a` tenting state included, without a hub on disk.
-  The config specs are read from the real registry, so the key rules are pinned against the real modules.
-- **The confinement rule admits only the most confining value.**
-  A confinement key is admitted only when set to `true`, rather than compared with its current value.
-  Every write except the tenting-on request needs tenting on, so the current value of `shuttle.tenting` is already the most confining one there.
-  The tenting-on request sets that value too.
-  The only other confinement key is in the `creel` module, which is refused whole.
-- **Board reads admit their non-file flags.**
-  These are `--label`, `--project`, `--sort` and `--text` on `board list`, `--label` and `--text` on `board find`, and `--body` and `--record` on `board get`.
-  None names a file or reads standard input.
-  `board promote` admits `--recipe` alone, as decided; `--account` is refused.
-- **A config write's `--layer` may be left out.**
-  When given, it must be `default`.
-  In the prime, a write with no layer goes to the board dir's file, the default layer.
-- **The records path is the request's payload** for the `records` row, rather than a separate field.
-- **Out of this change:** the tented half comes with the broker change.
-  That covers the `sandbox` broker request, the daemon's wait on and end of its children, the keep-warm failure text, and `drift defer`'s sandbox caller permit in `internal/driftcli`.
-  Until then `lym sandbox` refuses inside a tent.
-- A session with no strand name, such as the operator's own shell, is refused as no run session, and the refusal names running the verb itself in the sandbox's prime.
+- **Rows.**
+  Reads: `board get`, `board list`, `board find`, `board labels`, `board profiles`, `config <module>` with `--print` or `--resolved`,
+  `tender status`, `beam status`, `loom status <slug>`, `drift status <slug>`, and `records <slug> [<path>]`.
+  Writes: `board upsert`, `board upsert-batch`, `board promote`, `board set-status`, `board set-deps`, `board remove`, `config <module>` with `--set` or `--unset`,
+  `tender pause`, `tender resume`, `tender revive`, `drift defer <slug>` and `loom resume <slug>`.
+  No row writes a sandbox's code, git, `_tenter/` or `creel` config, starts or stops its dobby or orch, or orders its release queue.
+- **Argv.**
+  The child's argv is the row's verb path and declared flags as `--flag=value`, then `--`, then the payload and, for a row whose verb takes it, the slug.
+  For `loom status`, `drift status` and `loom resume` the slug only selects the worktree.
+  A payload that opens with `-` therefore never parses as a flag.
+- **Flags and slugs.**
+  A flag the row does not declare, any flag ending in `-file`, a repeat of a single-value flag and a non-boolean switch value are refused.
+  A config request with none of `--print`, `--resolved`, `--set` and `--unset` is refused, so no editor opens.
+  A slug is admitted only as a plain name, with no separator and no `..`, that the sandbox fabric lists as a task worktree.
+  The refusal names `lym sandbox <shortname> board list` as the way forward.
+- **Caller.**
+  The judge admits a caller only when it is a run session whose hub lists the target, through `Permits`, and the target is not the caller's own hub.
+- **Tenting gate.**
+  A write row is admitted only while the tenting state of the sandbox's prime, read from the host at each request, is on.
+  Off, n/a, unreadable or any other value refuses.
+  The one write admitted otherwise is a request with exactly one `--set shuttle.tenting=true`, `--layer default` and a non-empty `--why`.
+- **Config write rules**, judged before the child runs:
+  - no write of the `creel` module or the `env` module;
+  - no write of `codex.home` or `codex.operator_home`, nor of a key above or under them;
+  - no `--set` whose value holds `${env:`, in its raw text or in any scalar the value decodes to as YAML,
+    which catches a quoted list entry that spells `$` as an escape;
+  - a Confinement key only set to a value that decodes to boolean true, and never unset;
+  - any other key only when its longest covering `Categories` entry is none and no entry of another category lies under it,
+    so an `--unset` of a parent path of a Guard key is refused;
+  - a key no entry covers is refused, naming the new path when `MovedKeys` or `MovedAway` holds it,
+    else `lym sandbox <shortname> config <module> --resolved`.
+  Only `--layer default` is admitted.
+  The refusal names the rule and the operator or the sandbox's orch, writing from its prime, as the way forward.
+- **Records reader.**
+  It runs in process through `os.Root` at the task's records worktree and reads four roots: `_lym/`, `.lym/logs/`, `.lym/loom/` and `.lym/shed/`.
+  It refuses when the anchor or any `_lym`, `.lym` or root step is a symbolic link or not a directory.
+  It prints regular files only, and a path that leaves its root fails.
+  Other `.lym` entries, such as `reed.json` and `shuttle/`, are never reachable.
+- **Runner.**
+  The child runs as `selfexec.LymBinary` in the prime or the slug's task worktree, in a new session with no terminal and a null stdin.
+  Its environment is built from the runner's own and holds only the variables the shipped agent policy keeps (its `LYM_*` left out),
+  `SSH_AUTH_SOCK`, `XDG_RUNTIME_DIR`, `DBUS_SESSION_BUS_ADDRESS`, `TMUX_TMPDIR`, `DISPLAY`, `WAYLAND_DISPLAY`, and the strand name set to the placed caller.
+  A daemon token such as `GITHUB_TOKEN`, and the caller hub's `env` exports, never reach the child.
+  The runner logs the start and the end through `internal/logger`.
+  Each of stdout and stderr is kept up to `OutputCap`, 8 MiB, and ends with a cut mark when it passed it; the child runs on to its end.
+- **Local use.**
+  Run outside a tent, `lym sandbox` takes the caller from the strand name in its environment.
+  That is no boundary there, as with the existing guards.
 
-## Tests
+## To check by hand
 
-- `internal/sandboxhub/judge_test.go`, tier 0: one table drives `Judge` through every acceptance case.
-  - Admitted: a read on an untented sandbox; a write on a tented one; a payload opening with `-` placed after `--`; `loom resume`'s argv with no slug; a `CategoryNone` key; the tenting-on request on an untented sandbox.
-  - Refused flags, rows and slugs: an unknown row, an undeclared flag, a file flag, a slug with no worktree, a slug with a path step, a config row naming no mode, and a records path under `.lym/` outside its three roots.
-  - Refused config keys: executable, a path under an executable key, sourced-file, guard, `desktop.window_command`, cross-pair, an unset of `loom.code` above its guard keys, which names the first of them, `loom.code.auto_accept`, an uncovered key, `codex.home`, an `env` write, a `creel` write, and both spellings of the env marker.
-  - Refused by the tenting gate and the permit: tenting off or unset, tenting on with a second set, other writes on an untented, `n/a` or unreadable sandbox, an unlisted target, and the caller's own hub.
-
-  Every refusal is checked to name a way forward.
-  The same file pins `ChildEnv`, keeping `PATH`, `LC_*` and the caller's strand name and dropping `GITHUB_TOKEN` and `LYM_*`.
-  It also pins that the kept agent-policy names equal `env.keep` in `internal/tenting/agentpolicy/grants.yaml` without `LYM_*`, parsed with tenter's own parser.
-- `internal/sandboxcli/cli_test.go`, tier 0: how command lines read into requests, the lines refused, and that `--help` lists every row and the refused config writes.
-- `internal/loomcli/drivewiring_test.go`, tier 0: `driveEnviron` keeps the spawner's environment for a session of the run's hub, for no strand name and for a hub with no shortname record.
-  It drops the strand name of a session of another hub.
-- No test runs the child runner or the records reader end to end.
-  Both need a built `lym` and a hub on disk, and the reader's link checks are held by review.
+- `Judge` takes the target's path as a fact and does not itself check that the hub's Bolt record reads the target's shortname.
+  `Admit` does, in `readFacts` (`internal/sandboxhub/judge.go`).
+  A caller that builds its own `Facts` for `Judge` must make the same check.
+- `printRecord` in `internal/sandboxhub/records.go` stats a path before it opens it, so a FIFO is refused without a wait.
+  A file swapped for a FIFO between the stat and the open can still block until a writer opens it.
+  The reader has no timeout, and the runner has no deadline unless its caller's context sets one.
+- Run `lym sandbox --help` and read that it lists every row and every refused config rule.
+- Run `lym sandbox <shortname> board list` against a tented sandbox, and a write row against an untented one to see the refusal and its way forward.
+- Run a `loom resume` from a session of another hub and check that the detached driver's environment holds no `LYM_STRAND_NAME`.
 
 ## Merge danger
 
 **Door:** two-way
-**Blast radius:** sandboxhub
+**Blast radius:** sandbox
