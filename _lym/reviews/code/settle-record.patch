@@ -1,0 +1,2743 @@
+diff --git a/contracts/orchrole/role-chases.md b/contracts/orchrole/role-chases.md
+index dcb90334b..d4297c188 100644
+--- a/contracts/orchrole/role-chases.md
++++ b/contracts/orchrole/role-chases.md
+@@ -15,6 +15,17 @@ Settle it as its way forward says:
+ - Idle agents: ask the idle agent for its state through creel, and hold the run with `lym tender pause --hold` when it does not move.
+ - A gate slot or a verify past its bound: read the processes the gate holds, end the one that hangs, and hold the run when it does not move.
+ - A row past its usual time: read the run's agents, nudge the one holding the row through creel, and hold the run when it does not move.
++- A pause lym set on its own, such as the pre-push check's: mend what its reason names, then lift it with `lym tender resume <slug>`,
++  or hold the run with `lym tender pause <slug> --hold <reason>` to keep it paused.
++
++A stall that still stands is chased again each interval, the line ending with the chase's count and when the first went;
++under full autonomy one that stands past its second chase is posted to the operator as a knock-off.
++When a stall waits on something with a known end, answer its chase with `lym beam chase-wait <slug> '<stall-key>' --until <time>`,
++the stall key being the word after the slug in the chase line,
++in single quotes since a gate stall's key holds a `|`, which the shell reads as a pipe:
++the stall stays quiet until then, and is chased again if it still stands.
++Under full autonomy a stall already chased twice is also posted as a knock-off on the first tick after its wait ends
++that is an interval past its last chase, so set a new wait before then when it needs longer.
+ 
+ A chase the autonomy module forwards reaches you as its instruction says.
+ When it ends with a cold agent's reason, weigh the reason before you settle it.
+diff --git a/contracts/stencils/autonomy/autonomy-chase-posted.md b/contracts/stencils/autonomy/autonomy-chase-posted.md
+index 52b08f87e..a4b82dc67 100644
+--- a/contracts/stencils/autonomy/autonomy-chase-posted.md
++++ b/contracts/stencils/autonomy/autonomy-chase-posted.md
+@@ -1,2 +1,2 @@
+-Leave a stall you find no settling action for open: it is posted as a knock-off after its chase.
++Leave a stall you find no settling action for open: it is posted as a knock-off after its second chase.
+ The knock-off holds only its run, and waits for the operator's word with no time-out.
+diff --git a/contracts/stencils/autonomy/autonomy-chase-relayed.md b/contracts/stencils/autonomy/autonomy-chase-relayed.md
+index 33ceddc6b..6e9f91e47 100644
+--- a/contracts/stencils/autonomy/autonomy-chase-relayed.md
++++ b/contracts/stencils/autonomy/autonomy-chase-relayed.md
+@@ -1,2 +1,3 @@
+ Relay a stall you find no settling action for yourself as a knock-off.
++A stall you already relayed is not relayed again when its chase repeats.
+ The knock-off holds only its run, and waits for the operator's word with no time-out.
+diff --git a/contracts/stencils/autonomy/autonomy-kind-chase.md b/contracts/stencils/autonomy/autonomy-kind-chase.md
+index d1e5c1bf2..b9003a836 100644
+--- a/contracts/stencils/autonomy/autonomy-kind-chase.md
++++ b/contracts/stencils/autonomy/autonomy-kind-chase.md
+@@ -1,6 +1,7 @@
+ The chase of an operational stall: a dead driver, a usage limit, an API-error stall, idle agents,
+-a gate or verify past its bound, a row past its time, or a stop nothing settles.
++a gate or verify past its bound, a row past its time, a pause lym set on its own, or a stop nothing settles.
+ Settle the stall yourself with the verbs your own role text gives you.
++Answer a stall that waits on something with a known end with `lym beam chase-wait <slug> '<stall-key>' --until <time>`.
+ A stall is a knock-off when it is a step only the operator can take outside lym,
+ a repeating stop, or a run that cannot finish within its decision record.
+ An owner halt, a scope change or giving a run up is a knock-off where its row of the table `lym beam autonomy` prints reads `operator` at the level it prints:
+diff --git a/docs/overview.md b/docs/overview.md
+index afc847346..9ef3fc558 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -1076,7 +1076,7 @@ User-facing modules each get one `lym <module>` namespace:
+   `--take-hold` moves another machine's hold over the same subjects here and is denied to agents.
+   It calls each owning module's function in-process and has no engine package of its own.
+   ✅ Implemented. See the `internal/adoptcli` package documentation.
+-- **beam** — the making, landing, starting and stopping of a beam, a long-lived pair that groups board work, and dobby, the daemon every self-driven beam and the prime run (`internal/beamcli` + `internal/dobbyengine`; `lym beam create <slug>`, which makes a root-driven beam, whose tasks and landing the dobby and orch of the nearest self-driven worktree above it drive, the prime's at the top, while `lym adopt <slug>` makes it self-driven with its own, `lym beam ready <slug>`, which flags the beam ready to merge so the dobby that drives it writes the land request once nothing works under it, under `beam.pull_request: review` only after the operator approves or merges the beam's pull request, which the verb opens or updates, and is final: no verb takes the flag back, `lym beam land <slug>`, which writes the land request the beam's pawl run consumes at Beam-Await, so the beam merges into its parent at once and any wait for the operator's review ends, and refuses a beam not flagged ready, `lym beam merge-parent <slug>`, which files a darn task in the beam, its Code-Review perch on only when the merge conflicts, whose run merges the beam's parent branch into the beam, `lym beam start [slug] [--all]`, `lym beam stop [slug] [--all]`, whose `--all` takes the whole hub down on this machine from a detached process, `lym beam status`, from the prime and from any beam, `lym beam autonomy`, which prints the worktree's `beam.autonomy` level beside the settlement table's action rows, from the prime and from any beam, and the hidden `lym beam dobby` and `lym beam autonomy-set`, which a click on an autonomy button on reed's status bar runs).
++- **beam** — the making, landing, starting and stopping of a beam, a long-lived pair that groups board work, and dobby, the daemon every self-driven beam and the prime run (`internal/beamcli` + `internal/dobbyengine`; `lym beam create <slug>`, which makes a root-driven beam, whose tasks and landing the dobby and orch of the nearest self-driven worktree above it drive, the prime's at the top, while `lym adopt <slug>` makes it self-driven with its own, `lym beam ready <slug>`, which flags the beam ready to merge so the dobby that drives it writes the land request once nothing works under it, under `beam.pull_request: review` only after the operator approves or merges the beam's pull request, which the verb opens or updates, and is final: no verb takes the flag back, `lym beam land <slug>`, which writes the land request the beam's pawl run consumes at Beam-Await, so the beam merges into its parent at once and any wait for the operator's review ends, and refuses a beam not flagged ready, `lym beam merge-parent <slug>`, which files a darn task in the beam, its Code-Review perch on only when the merge conflicts, whose run merges the beam's parent branch into the beam, `lym beam start [slug] [--all]`, `lym beam stop [slug] [--all]`, whose `--all` takes the whole hub down on this machine from a detached process, `lym beam status`, from the prime and from any beam, `lym beam autonomy`, which prints the worktree's `beam.autonomy` level beside the settlement table's action rows, from the prime and from any beam, `lym beam chase-wait <slug> <stall-key> --until <time>`, by which the orch answers a `[dobby chase]` with a wait that keeps that stall quiet until the time, and the hidden `lym beam dobby` and `lym beam autonomy-set`, which a click on an autonomy button on reed's status bar runs).
+   Create runs from the beam's parent worktree, claims the root when none is recorded, records this machine as a board project's owner with the beam flag and the pawl recipe, and starts the beam's pawl run as a detached first pass, whose Worktree-Create makes the pair, forked from the parent beam of a nested beam, whose Record-Write writes the project record from the project entry's body under `_lym/project/<slug>/`, and whose Beam-Up marks it.
+   Its envelope names how the beam gets an orch of its own: for a root-driven beam `lym adopt <slug>` and then `lym beam start <slug>`, and for a self-driven beam that is up with its orch down `lym beam start <slug>` alone.
+   Before it starts that run, create removes a done batten run under the same slug whose pair is gone and whose child ran motif, reporting `motif_run_cleared`;
+@@ -2532,7 +2532,7 @@ a halt handed to the orch and an agent's open question are chased to the orch as
+ It writes a verdict file: `settled` with the last verb it ran and its why, or `escalate` with a question for the orch.
+ A settled stop records a `lym-settle` event whose actor is `piecer`, batched as `beam.orch_wake_batched` decides.
+ An escalate, an unreadable verdict and a piecer past its deadline send the stop's own line on to the orch, ending with the piecer's reason;
+-a chased stall's knock-off post then counts from that hand-on, and none goes while the piecer works.
++a chased stall's next chase then counts from that hand-on, and no chase or knock-off post goes while the piecer works.
+ Before a piecer starts, and again before its stop goes on, the dobby drops a stop whose run's child has moved on from where it stood.
+ 
+ For a run at `full`, the chase of an idle or row-overrun stall first goes to the dobby's own nudge, as the settlement table's nudge row allows.
+@@ -2698,7 +2698,7 @@ and each of its rules that leaves a step to the operator names the table row by
+ | `other-hub` | set up another hub, write its board, or ask its orch by mail to start work | operator | operator | orch, reports | text: contracts/orchrole/orch-role.md |
+ | `orch-choice` | pick among the options the orch would put to the operator, such as the design of a fix for a finding of its own or the task to file for it, where an option another row covers keeps that row's cell, and take a step no other row covers; never a step that needs the operator's terminal or hands, such as `lym tenter approve`, the release of a task that runs in the operator's own pane, or a choice that widens what an agent may reach, such as a grant or a weaker start guard | operator | operator | orch, reports | text: contracts/orchrole/orch-role.md |
+ | `chase` | chase the orch over an unsettled stall | none | lym | lym | code |
+-| `knock-off` | post a stall still standing after its chase to Slack as a knock-off | none | none | lym | code |
++| `knock-off` | post a stall still standing after its second chase to Slack as a knock-off | none | none | lym | code |
+ | `intake` | list the hub's open issues and start the intake agent on a timer | none | none | lym | code |
+ | `intake-by-orch` | the orch starts the intake agent over the hub's open issues | operator | operator | orch, reports | text: contracts/orchrole/role-intake.md |
+ | `vet-issue` | vet an issue an account other than the hub's own wrote to, which lets intake import it | operator | operator | operator | text: contracts/orchrole/role-intake.md |
+diff --git a/docs/research/README.md b/docs/research/README.md
+index f854df0f3..64cf86093 100644
+--- a/docs/research/README.md
++++ b/docs/research/README.md
+@@ -48,7 +48,8 @@ and leaves the rest of the report as it was.
+ - [stop-classes-remeasure](stop-classes-remeasure.md) — halts per landed run after the stop fixes, by class, against the 2026-11-27 count.
+   Outcome: open; nothing has yet acted on the rise in review escalations or on the refused arbiter verbs.
+ - [stall-watch-holes](stall-watch-holes.md) — two weeks of runs that stood still with no one acting on them, and the five causes in the dobby's stall watch.
+-  Outcome: open; nothing has yet acted on the study.
++  Outcome: causes 2, 3 and 4 are fixed by `stall-watch-fixes` in the stall watch, with `lym beam chase-wait` for the orch;
++  cause 1 waits on `step-loop-idle-stalled-unbounded`, and cause 5 on `piecer-hold-own-run`.
+ 
+ ## board — the rendered board and the policy for keeping it
+ 
+diff --git a/docs/research/stall-watch-holes.md b/docs/research/stall-watch-holes.md
+index 756cd1817..ad0e4bdb9 100644
+--- a/docs/research/stall-watch-holes.md
++++ b/docs/research/stall-watch-holes.md
+@@ -4,9 +4,12 @@
+ date: 2026-12-16
+ commit: e1fe472e8
+ by: stall-watch-holes, darn writer on claude-opus-5-5
+-status: open
++status: acted-on
+ outcome: >-
+-  open; nothing has yet acted on the study.
++  Causes 2, 3 and 4 are fixed by `stall-watch-fixes`: a pause lym sets itself carries its reason and is chased once it stands,
++  a halted batten run is chased by its batten verbs, and a standing stall is chased again each interval,
++  posted under full autonomy after its second chase, and quieted only by a wait the orch sets with `lym beam chase-wait`.
++  Cause 1 waits on `step-loop-idle-stalled-unbounded`, and cause 5 on `piecer-hold-own-run`.
+ ```
+ 
+ The dobby should catch a run that stands still:
+diff --git a/internal/beamcli/chasewait.go b/internal/beamcli/chasewait.go
+new file mode 100644
+index 000000000..3900148db
+--- /dev/null
++++ b/internal/beamcli/chasewait.go
+@@ -0,0 +1,130 @@
++// chasewait.go builds `lym beam chase-wait`, by which the orch answers a chase with a wait until a stated time.
++
++package beamcli
++
++import (
++	"context"
++	"errors"
++	"fmt"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/clihelp"
++	"github.com/Knatte18/loomyard/internal/dobbyengine"
++	"github.com/Knatte18/loomyard/internal/hubgeom"
++	"github.com/Knatte18/loomyard/internal/lymcwd"
++	"github.com/spf13/cobra"
++)
++
++// chaseWaitResult is what `lym beam chase-wait` prints: the wait it recorded and the worktree whose dobby keeps it.
++type chaseWaitResult struct {
++	Slug     string `json:"slug"`
++	Key      string `json:"key"`
++	Until    string `json:"until"`
++	Worktree string `json:"worktree"`
++}
++
++// chaseWaitCmd returns the `beam chase-wait` verb.
++func chaseWaitCmd() *cobra.Command {
++	var until string
++	cmd := &cobra.Command{
++		Use:         "chase-wait <slug> <stall-key> --until <time>",
++		Short:       "keep a chased stall of a run quiet until a stated time",
++		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceRole},
++		Long: `Answers a "[dobby chase]" line with a wait: the stall <stall-key> of the run
++<slug>, the key the chase line names after the slug, is neither chased again nor
++posted as a knock-off until the --until time. A stall that still stands then is
++chased again on the dobby's next probe tick. Under full autonomy a stall already
++chased twice is also posted as a knock-off on the first tick after its wait ends
++that is an interval past its last chase, so set a new wait before then when it
++needs longer. --until takes an RFC 3339 time or a duration from now, such as 90m.
++A new wait on the same stall replaces the old one.
++
++Quote the stall key: a gate stall's holds a "|", which the shell reads as a pipe.
++
++It runs from anywhere in the hub, on the machine whose dobby chased the run. It
++refuses, naming its way forward, an --until that does not parse or is not after
++now, and a stall no dobby here has chased.
++
++Example:
++  lym beam chase-wait payments 'idle-Darn-Write-1765900000' --until 90m`,
++		Args: cobra.ExactArgs(2),
++		RunE: func(cmd *cobra.Command, args []string) error {
++			return runVerb(cmd, func(_ context.Context, _ string, prime *lymcwd.Location) (any, error) {
++				return recordChaseWait(prime, args[0], args[1], until, time.Now())
++			})
++		},
++	}
++	cmd.Flags().StringVar(&until, "until", "", "when the wait ends: an RFC 3339 time, or a duration from now such as 90m")
++	_ = cmd.MarkFlagRequired("until")
++	return cmd
++}
++
++// recordChaseWait records the orch's wait on the chased stall key of the run slug until the time untilText names, at now.
++// The wait goes into the state record of the first dobby that keeps a chased stall of that key.
++// The dobby of the nearest self-driven worktree above a run drives it.
++// So the dobbies are tried from the run's parent up through its ancestors to the prime's.
++func recordChaseWait(prime *lymcwd.Location, slug, key, untilText string, now time.Time) (chaseWaitResult, error) {
++	until, err := parseChaseWaitUntil(untilText, now)
++	if err != nil {
++		return chaseWaitResult{}, err
++	}
++	worktrees, err := dobbyWorktreesAbove(prime, slug)
++	if err != nil {
++		return chaseWaitResult{}, fmt.Errorf("lym beam chase-wait: read the worktrees above %s: %w", slug, err)
++	}
++	// A worktree whose dobby cannot be read is passed over, and named should no other dobby take the wait.
++	var unread []error
++	for _, worktree := range worktrees {
++		geom, err := hubgeom.DobbyGeometry(prime, worktree)
++		if err != nil {
++			unread = append(unread, fmt.Errorf("lym beam chase-wait: read the dobby of %s: %w", worktree, err))
++			continue
++		}
++		err = dobbyengine.RecordChaseWait(geom.StatePath, slug, key, until, now)
++		if errors.Is(err, dobbyengine.ErrNoChasedStall) {
++			continue
++		}
++		if err != nil {
++			return chaseWaitResult{}, fmt.Errorf("lym beam chase-wait: record the wait in the state record of %s's dobby: %w", worktree, err)
++		}
++		return chaseWaitResult{Slug: slug, Key: key, Until: until.UTC().Format(time.RFC3339), Worktree: worktree}, nil
++	}
++	refusal := fmt.Errorf("lym beam chase-wait: no dobby on this machine has chased a stall %s of %s; "+
++		"way forward: name the slug and the stall key a `[dobby chase]` line names, on the machine that owns the run", key, slug)
++	return chaseWaitResult{}, errors.Join(append([]error{refusal}, unread...)...)
++}
++
++// parseChaseWaitUntil reads untilText as an RFC 3339 time, or as a duration from now.
++// A text that is neither, or a time not after now, is refused naming the way forward.
++func parseChaseWaitUntil(untilText string, now time.Time) (time.Time, error) {
++	until, err := time.Parse(time.RFC3339, untilText)
++	if err != nil {
++		wait, durationErr := time.ParseDuration(untilText)
++		if durationErr != nil {
++			return time.Time{}, fmt.Errorf("lym beam chase-wait: --until %q is neither an RFC 3339 time nor a duration; "+
++				"way forward: pass a time such as 2026-12-16T21:00:00Z or a duration such as 90m", untilText)
++		}
++		until = now.Add(wait)
++	}
++	if !until.After(now) {
++		return time.Time{}, fmt.Errorf("lym beam chase-wait: --until %s is not after now; way forward: pass a later time", until.UTC().Format(time.RFC3339))
++	}
++	return until, nil
++}
++
++// dobbyWorktreesAbove lists the worktrees whose dobby may drive the run slug, nearest first:
++// its parent, each ancestor above that, and the prime.
++func dobbyWorktreesAbove(prime *lymcwd.Location, slug string) ([]string, error) {
++	var worktrees []string
++	seen := map[string]bool{slug: true}
++	parent, err := hubgeom.ParentOf(prime, slug)
++	for err == nil && parent != "" && !seen[parent] {
++		seen[parent] = true
++		worktrees = append(worktrees, parent)
++		parent, err = hubgeom.ParentOf(prime, parent)
++	}
++	if err != nil {
++		return nil, err
++	}
++	return append(worktrees, prime.WorktreeName), nil
++}
+diff --git a/internal/beamcli/cli.go b/internal/beamcli/cli.go
+index beec34e38..febd1965c 100644
+--- a/internal/beamcli/cli.go
++++ b/internal/beamcli/cli.go
+@@ -43,11 +43,12 @@ beam's own branch and land back into it, and it is one unit of two parts, its do
+ and its orch, that run on the machine owning it. The dobby drives the runs of the
+ beam's tasks, and the orch is the session that works the beam with the operator.
+ "lym beam start" brings both up and "lym beam stop" takes both down. Create and
+-status run from the hub's prime worktree and from any beam, ready, land and
+-merge-parent from anywhere in the hub, and all act on the prime's location.`,
++status run from the hub's prime worktree and from any beam, ready, land,
++merge-parent and chase-wait from anywhere in the hub, and all act on the prime's
++location.`,
+ 		RunE: clihelp.GroupRunE,
+ 	}
+-	beam.AddCommand(createCmd(), describeCmd(), prCmd(), readyCmd(), landCmd(), mergeParentCmd(), startCmd(), stopCmd(), statusCmd(), autonomyCmd(), dobbyCmd(), autonomySetCmd())
++	beam.AddCommand(createCmd(), describeCmd(), prCmd(), readyCmd(), landCmd(), mergeParentCmd(), startCmd(), stopCmd(), statusCmd(), autonomyCmd(), chaseWaitCmd(), dobbyCmd(), autonomySetCmd())
+ 	return beam
+ }
+ 
+diff --git a/internal/beamcli/doc.go b/internal/beamcli/doc.go
+index d154e5eeb..126d6fd4a 100644
+--- a/internal/beamcli/doc.go
++++ b/internal/beamcli/doc.go
+@@ -12,6 +12,9 @@
+ //     which say what each level lets the orch decide, so the orch reads its powers from the table at the level in force.
+ //     An overridden cell names its place, a refused override and an unread place are listed with their ways forward,
+ //     and the last column names what enforces each row;
++//   - `lym beam chase-wait <slug> <stall-key> --until <time>` answers a `[dobby chase]` with a wait:
++//     it records the wait in the state record of the nearest dobby above the run that chased that stall,
++//     which keeps the stall quiet until the time;
+ //   - the hidden `lym beam dobby` is the dobby process itself;
+ //   - the hidden `lym beam autonomy-set <button>`, which a click on one of reed's autonomy buttons runs,
+ //     sets the orch's `beam.autonomy` level to the clicked button's.
+diff --git a/internal/dobbyengine/chaseline.go b/internal/dobbyengine/chaseline.go
+new file mode 100644
+index 000000000..61ab28e3b
+--- /dev/null
++++ b/internal/dobbyengine/chaseline.go
+@@ -0,0 +1,188 @@
++// chaseline.go renders the lines the stall chase sends the orch and the knock-off posts it leaves for the operator.
++// Each line names what stands, since when or for how long, and the way forward that fits the stop:
++// a child's stop is settled in its task worktree, and a batten run's own stop from the prime.
++
++package dobbyengine
++
++import (
++	"fmt"
++	"strings"
++	"time"
++)
++
++// The ways forward the chase lines name, by the kind of stall.
++const (
++	// stopWayForward is that of an arbiter or unsettled-halt stall at a child's stop.
++	stopWayForward = "settle the stop as its hand-back notice says, by `lym loom resume`, a `goto` or a circling verb; " +
++		"for an escalation the drive handed back, rule on it as its relay notice or its escalation record says, " +
++		"with a circling verb, `lym loom resume` or a `goto`"
++	// battenStopWayForward is that of any stall at a batten run's own stop.
++	battenStopWayForward = "settle it from the prime with `lym batten run` or `lym batten goto`, as its hand-back notice says"
++	// haltWayForward is that of a halt handed to the orch at a child's stop.
++	haltWayForward    = "settle the halt"
++	idleWayForward    = "ask the idle agent for its state through creel, and hold the run with `lym tender pause --hold` when it does not move"
++	gateWayForward    = "read the processes the gate holds, end the one that hangs, and hold the run with `lym tender pause --hold` when it does not move"
++	overrunWayForward = "read the run's agents, nudge the one holding the row through creel, and hold the run with `lym tender pause --hold` when it does not move"
++)
++
++// rechaseMarker sits in the tail of a chase line sent again, between the chase's count and the first chase's time.
++const rechaseMarker = ": it still stands since its first chase at "
++
++// rechaseTailFormat closes a chase line sent again, filled with the chase's count and the first chase's time.
++const rechaseTailFormat = "; chase %d" + rechaseMarker + "%s"
++
++// pauseWayForwardFormat is the way forward of a lym pause stall, filled with the run's slug twice.
++const pauseWayForwardFormat = "mend what the pause's reason names, then lift the pause with `lym tender resume %s`; " +
++	"to keep the run paused, hold it with `lym tender pause %s --hold <reason>`"
++
++// battenPauseTail closes the way forward of a lym pause stall at a batten run's own stop.
++// Lifting the pause leaves that stop standing.
++const battenPauseTail = "; the batten run then goes on with `lym batten run` or `lym batten goto` from the prime"
++
++// postWayForward closes a knock-off post of a child's stop or of a question.
++const postWayForward = "reply here with how to settle it"
++
++// battenPostWayForward closes a knock-off post of a batten run's own stop.
++const battenPostWayForward = "reply here with how to settle the batten run, which the orch settles from the prime with `lym batten run` or `lym batten goto`"
++
++// stopWhat names what stands at stop, at row: the child's state there, or the batten run itself at its own stop.
++// A batten run's own stop is named so, since a line about it is otherwise read as one about the child.
++func stopWhat(stop knockOffStop, row string) string {
++	if stop.battenRun {
++		return fmt.Sprintf("the batten run %s at its own row %s", stop.reading.State, row)
++	}
++	return fmt.Sprintf("%s at %s", stop.reading.State, row)
++}
++
++// chaseLine renders the chase line of stall at stop:
++// what stands unsettled, since when or for how long, and the way forward.
++// A halt or unsettled-halt stall whose run's decision record took a parent decision after the halt says so.
++// It then names the verb that resumes the stop: `lym loom resume` for a child's, `lym batten run` for a batten run's own.
++func (d *daemon) chaseLine(now time.Time, slug string, stop knockOffStop, stall StallState) string {
++	minutes := int(now.Sub(stall.Since).Minutes())
++	since := stall.Since.UTC().Format(time.RFC3339)
++	stopWay, haltWay := stopWayForward, haltWayForward
++	if stop.battenRun {
++		stopWay, haltWay = battenStopWayForward, battenStopWayForward
++	}
++	var line string
++	switch stall.Kind {
++	case stallKindDriver:
++		return fmt.Sprintf("%s %s %s: the driver at %s is dead past its respawn cap for %d minutes; way forward: %s",
++			chasePrefix, slug, stall.Key, stall.Row, minutes, loomStartRemedy)
++	case stallKindQuestion:
++		return fmt.Sprintf(questionChaseOpeningFormat, slug, stall.Key, stall.QuestionID) +
++			fmt.Sprintf(" from %s is unanswered for %d minutes; way forward: answer it with `lym creel post --reply %d \"<text>\"` when you hold it, else read it with `lym creel log --id %d`",
++				stall.Asker, minutes, stall.QuestionID, stall.QuestionID)
++	case stallKindArbiter:
++		return fmt.Sprintf("%s %s %s: %s with its arbiter missing since %s, no driver holding the run and no arbiter strand live; way forward: %s",
++			chasePrefix, slug, stall.Key, stopWhat(stop, stall.Row), since, stopWay)
++	case stallKindIdle:
++		return fmt.Sprintf("%s %s %s: running at %s with every agent idle since %s, its driver alive and no wait recorded; way forward: %s",
++			chasePrefix, slug, stall.Key, stall.Row, stall.detail, idleWayForward)
++	case stallKindGate:
++		return fmt.Sprintf("%s %s %s: %s; way forward: %s", chasePrefix, slug, stall.Key, stall.detail, gateWayForward)
++	case stallKindVerify:
++		return fmt.Sprintf("%s %s %s: running at %s, %s; way forward: %s", chasePrefix, slug, stall.Key, stall.Row, stall.detail, gateWayForward)
++	case stallKindOverrun:
++		return fmt.Sprintf("%s %s %s: running at %s %s; way forward: %s", chasePrefix, slug, stall.Key, stall.Row, stall.detail, overrunWayForward)
++	case stallKindPause:
++		wayForward := fmt.Sprintf(pauseWayForwardFormat, slug, slug)
++		if stop.battenRun {
++			wayForward += battenPauseTail
++		}
++		return fmt.Sprintf("%s %s %s: %s, %s, and no one has lifted or held the pause; way forward: %s",
++			chasePrefix, slug, stall.Key, stopWhat(stop, stall.Row), stall.detail, wayForward)
++	case stallKindUnsettled:
++		line = fmt.Sprintf("%s %s %s: %s since %s with no settle stamp, no driver holding the run and no arbiter strand live; way forward: %s",
++			chasePrefix, slug, stall.Key, stopWhat(stop, stall.Row), since, stopWay)
++	default:
++		line = fmt.Sprintf("%s %s %s: %s for %d minutes with settle: orch, and nothing settled it; way forward: %s",
++			chasePrefix, slug, stall.Key, stopWhat(stop, stall.Row), minutes, haltWay)
++	}
++	if d.decisionAfter(slug, stall.Since) {
++		line += decisionTail(slug, stop)
++	}
++	return line
++}
++
++// decisionTail closes the chase line of a halt at stop whose run took a parent decision after the halt.
++// It names the verb that resumes that stop: `lym loom resume` in the task worktree resumes only the child,
++// so a batten run's own stop names `lym batten run` from the prime.
++func decisionTail(slug string, stop knockOffStop) string {
++	if stop.battenRun {
++		return fmt.Sprintf(`; a parent decision was recorded after the halt and the batten run was not resumed: run "lym batten run %s" from the prime`, slug)
++	}
++	return `; a parent decision was recorded after the halt and the run was not resumed: run "lym loom resume" in the task worktree`
++}
++
++// decisionAfter reports whether the run slug's decision record took a parent decision after since.
++// A nil seam or a failed read reads none, logged once per episode.
++func (d *daemon) decisionAfter(slug string, since time.Time) bool {
++	if d.deps.KnockOff.DecisionAfter == nil {
++		return false
++	}
++	after, err := d.deps.KnockOff.DecisionAfter(slug, since)
++	if err != nil {
++		d.knockOffFailures.Fail(slug+"|decision", "dobbyengine: the run's decision record is unreadable; the chase names no decision", "slug", slug, "error", err)
++		return false
++	}
++	d.knockOffFailures.Recover(slug+"|decision", "dobbyengine: the run's decision record reads again", "slug", slug)
++	return after
++}
++
++// postWay returns the way forward that closes a knock-off post of a stall of kind at stop.
++// A question is settled by its answer, whatever stop it was asked at.
++func postWay(stop knockOffStop, kind string) string {
++	if stop.battenRun && kind != stallKindQuestion {
++		return battenPostWayForward
++	}
++	return postWayForward
++}
++
++// knockOffHaltLine renders the knock-off post of a halt at stop whose verdict is operator:
++// the halt, what lym tried and the one action it asks for.
++func knockOffHaltLine(slug string, stop knockOffStop) string {
++	child := stop.reading
++	var b strings.Builder
++	fmt.Fprintf(&b, "%s %s %s: %s, class %s, halt %d at this row; lym settled what its bounds allow and handed the halt back",
++		knockOffPrefix, slug, child.Halt.Key, stopWhat(stop, child.CurrentProducer), child.Halt.Class, child.Halt.HaltsAtRow)
++	if child.Error != "" {
++		fmt.Fprintf(&b, "; waiting: %s", oneLineCut(pairRelative(child.Error, child.PairDir), runNoticeErrorMax))
++	}
++	b.WriteString("; way forward: " + postWay(stop, stallKindHalt))
++	return b.String()
++}
++
++// stallPostLine renders the knock-off post, made at now, of a stall at stop left unsettled after its chase.
++func stallPostLine(now time.Time, slug string, stop knockOffStop, stall StallState) string {
++	what := stopWhat(stop, stall.Row) + " with settle: orch"
++	switch stall.Kind {
++	case stallKindDriver:
++		what = fmt.Sprintf("the driver at %s is dead past its respawn cap", stall.Row)
++	case stallKindQuestion:
++		what = fmt.Sprintf("the question #%d from %s is unanswered", stall.QuestionID, stall.Asker)
++	case stallKindArbiter:
++		what = stopWhat(stop, stall.Row) + " with its arbiter missing"
++	case stallKindUnsettled:
++		what = stopWhat(stop, stall.Row) + " with no settle stamp"
++	case stallKindGate:
++		what = fmt.Sprintf("a gate slot held at %s past its bound", stall.Row)
++	case stallKindVerify:
++		what = fmt.Sprintf("the verify at %s running past %s", stall.Row, keyName(gateHoldMinKey))
++	case stallKindPause:
++		what = stopWhat(stop, stall.Row) + ", " + stall.detail
++	case stallKindIdle:
++		what = fmt.Sprintf("running at %s with every agent idle since %s", stall.Row, stall.detail)
++	case stallKindOverrun:
++		what = fmt.Sprintf("running at %s %s", stall.Row, stall.detail)
++	}
++	minutes := int(now.Sub(stall.Since).Minutes())
++	lasted := fmt.Sprintf(" for %d minutes", minutes)
++	// The detail of these kinds names a start of its own, which the stall's length does not count from.
++	if stall.Kind == stallKindIdle || stall.Kind == stallKindPause {
++		lasted = fmt.Sprintf(", stalled for %d minutes", minutes)
++	}
++	return fmt.Sprintf("%s %s %s: %s%s; nothing settled it since its chase fell due at %s; way forward: %s",
++		knockOffPrefix, slug, stall.Key, what, lasted, stall.ChasedAt.UTC().Format(time.RFC3339), postWay(stop, stall.Kind))
++}
+diff --git a/internal/dobbyengine/chasewait.go b/internal/dobbyengine/chasewait.go
+new file mode 100644
+index 000000000..6da240b2d
+--- /dev/null
++++ b/internal/dobbyengine/chasewait.go
+@@ -0,0 +1,47 @@
++// chasewait.go keeps the waits the orch sets on chases, each keeping one stall of a run quiet until a stated time.
++// The orch's verb writes them into the run's entry of the dobby's state record, and the stall chase reads them.
++
++package dobbyengine
++
++import (
++	"errors"
++	"fmt"
++	"slices"
++	"time"
++)
++
++// ChaseWait is the orch's answer to a chase: a wait that keeps one stall of the run quiet until a stated time.
++type ChaseWait struct {
++	// Key is the key of the stall the wait keeps quiet, as its chase line names it.
++	Key string `json:"key"`
++	// Until is when the wait ends; a stall that still stands then is chased again on the next probe tick.
++	Until time.Time `json:"until"`
++}
++
++// ErrNoChasedStall matches a wait refused because the state record keeps no chased stall of the run by that key.
++var ErrNoChasedStall = errors.New("no chased stall of the run by that key")
++
++// RecordChaseWait records in the state record at path an orch's wait on the chased stall key of the run slug.
++// The wait lasts until until.
++// It replaces a wait already recorded on that stall, and drops each wait of the run that ended by now.
++// It writes nothing and returns an error matching ErrNoChasedStall when the record keeps no chased stall key of slug.
++// The waits are a field of their own in the run's entry,
++// so the dobby's writes of its knock-off memory leave them standing.
++func RecordChaseWait(path, slug, key string, until, now time.Time) error {
++	return UpdateState(path, func(s *State) error {
++		run, found := s.Runs[slug]
++		chased := func(stall StallState) bool { return stall.Key == key && !stall.ChasedAt.IsZero() }
++		if !found || !slices.ContainsFunc(run.KnockOff.Stalls, chased) {
++			return fmt.Errorf("%w: %s %s", ErrNoChasedStall, slug, key)
++		}
++		run.ChaseWaits = slices.DeleteFunc(run.ChaseWaits, func(wait ChaseWait) bool { return wait.Key == key || !wait.Until.After(now) })
++		run.ChaseWaits = append(run.ChaseWaits, ChaseWait{Key: key, Until: until})
++		s.Runs[slug] = run
++		return nil
++	})
++}
++
++// chaseWaitStands reports whether a wait of waits keeps the stall key quiet at now.
++func chaseWaitStands(waits []ChaseWait, key string, now time.Time) bool {
++	return slices.ContainsFunc(waits, func(wait ChaseWait) bool { return wait.Key == key && wait.Until.After(now) })
++}
+diff --git a/internal/dobbyengine/config.go b/internal/dobbyengine/config.go
+index ac2509833..cc10e43cd 100644
+--- a/internal/dobbyengine/config.go
++++ b/internal/dobbyengine/config.go
+@@ -147,7 +147,8 @@ type Config struct {
+ 	// It is also the minutes of awake time a running verify of a run's tree runs before its stall opens.
+ 	GateHoldMin int `yaml:"gate_hold_min"`
+ 	// HaltChaseMin is the minutes a stall under autonomy stands before the orch is chased about it.
+-	// Under full autonomy it is also the minutes the chase stands before the stall is posted to Slack as a knock-off.
++	// It is also the minutes between that chase and each later one.
++	// Under full autonomy it is also the minutes the second chase stands before the stall is posted to Slack as a knock-off.
+ 	HaltChaseMin int `yaml:"halt_chase_min"`
+ 	// IntakeIntervalMin is the minutes between two listings of the hub's open issues by the prime's dobby under full.
+ 	IntakeIntervalMin int `yaml:"intake_interval_min"`
+diff --git a/internal/dobbyengine/doc.go b/internal/dobbyengine/doc.go
+index 14021d4fc..baef0d1f1 100644
+--- a/internal/dobbyengine/doc.go
++++ b/internal/dobbyengine/doc.go
+@@ -244,7 +244,8 @@
+ //
+ // The run notices:
+ //
+-//   - On each probe tick dobby reads the child of every running, non-cancelling run through Deps.RunNotices.
++//   - On each probe tick dobby reads the child of every non-cancelling run through Deps.RunNotices
++//     whose batten state is running, paused, or a halt at one of its own batten rows, which can leave the child running on.
+ //     It sends the notice the child's condition calls for: a dead driver, a provider usage limit,
+ //     an API error stall, or every agent idle for the quiet window.
+ //     A nil RunNotices.ReadChild sends none.
+@@ -284,7 +285,7 @@
+ //     batched as the batched report below decides, or else posted as a `[dobby piecer]` line.
+ //   - An escalate, a verdict that does not read and a piecer past its deadline, moved out by its waits at a usage limit,
+ //     send the stop's own line on to the orch with the piecer's reason, and its run-notice or chase event as a wake.
+-//     A chased stall's knock-off post counts from that hand-on.
++//     A chased stall's next chase counts from that hand-on.
+ //     A line that fails is tried on later ticks and dropped after three.
+ //
+ // The dobby's nudge:
+@@ -338,15 +339,24 @@
+ //     a running child whose driver is dead past its respawn cap,
+ //     or a question an agent of the run asked in creel, read through KnockOff.Questions,
+ //     that is neither answered nor settled.
+-//     A stall that stood `beam.halt_chase_min` minutes gets one `[dobby chase]` line through KnockOff.Orch,
++//     A stall that stood `beam.halt_chase_min` minutes gets a `[dobby chase]` line through KnockOff.Orch,
+ //     which the hub wiring hands to the autonomy module;
+ //     a question stall's chase line goes through the same seam, and QuestionChaseID reads its question id;
+-//     a halt whose decision record was written after it names `lym loom resume`.
+-//     Under full autonomy a stall still standing `beam.halt_chase_min` minutes after its chase is posted as a knock-off.
+-//     The line of a post made while the orch's slack button is off or unreadable also goes to the orch,
+-//     tried until it lands.
++//     a halt whose decision record was written after it names `lym loom resume`,
++//     or `lym batten run <slug>` from the prime for a batten run's own stop, since a loom resume resumes only the child.
++//   - A stall that still stands `beam.halt_chase_min` after its last chase is chased to the orch again,
++//     and again after each further interval; each line sent again ends with its count and the first chase's time.
++//     The first chase may go to a piecer or wait on the dobby's nudge, and none goes while a piecer works on the stall.
++//   - Under full autonomy a stall still standing `beam.halt_chase_min` past its second chase is posted as a knock-off,
++//     whatever its kind, idle and row-overrun stalls included.
++//     The line of a post made while the orch's slack button is off or unreadable also goes to the orch, tried until it lands.
+ //     Under full autonomy a chase that finds no orch strand counts as sent, so the post still follows,
+ //     but it writes no chase event.
++//   - The orch answers a chase with `lym beam chase-wait <slug> <stall-key> --until <time>`,
++//     which RecordChaseWait keeps in the run's entry of the state record:
++//     the stall is neither chased nor posted until that time, and is chased again once it passes if it still stands.
++//   - Every chase and knock-off post of a batten run's own stop names the batten run as what stands,
++//     and, but for a question's, its way forward names `lym batten run` or `lym batten goto`, whoever settles the halt.
+ //   - An arbiter stall is a halted stop whose newest arbiter attempt at its stop key, read through KnockOff.Arbiters,
+ //     has no envelope and recorded no strand or is past its deadline,
+ //     while no driver holds the stop's driver lock
+@@ -354,8 +364,7 @@
+ //     It is chased once it has stood the driver-dead notice's start grace of awake time, with no `beam.halt_chase_min` wait.
+ //   - An unsettled-halt stall is a halted stop with no settle stamp, no driver holding its lock and no live arbiter strand.
+ //     It is chased once it has stood `beam.halt_chase_min` of awake time; no declared wait holds a halt off.
+-//   - Under full autonomy either is posted as a knock-off once its chase has stood `beam.halt_chase_min` of awake time.
+-//     The chase line of either names the stop, since when it stands and its way forward:
++//     The chase line of an arbiter or unsettled-halt stall names the stop, since when it stands and its way forward:
+ //     `lym loom resume`, a `goto` or a circling verb, or at a batten row `lym batten run` or `lym batten goto`.
+ //   - A running run stands in a declared wait while it is parked, or while its child runs at a row of WaitReminders.Rows
+ //     or KnockOff.AwaitRows, or at a row whose task worktree's records KnockOff.DeclaredWait reads as a wait:
+@@ -375,36 +384,36 @@
+ //     A run the quiet notice's read finds at work opens none:
+ //     a live registered gate process, cold fixer or verify, or an agent mid-turn.
+ //     The row's time still counts, so the stall opens on the first probe tick after the work ends.
+-//     A chased row-overrun stall is kept while the run is at work, so it is not chased again.
++//     A run at work keeps its chased row-overrun stall, neither chased nor posted, so it is not reopened unchased.
+ //     A failed read of the child, its pause, its driver or its agent runs, and a driver that reads dead,
+ //     keep the recorded row-overrun stall and open none.
+ //     A failed read of the session states reads no agent as mid-turn instead.
+ //     The bound is three times the median per-run time of the phase holding the row,
+ //     over the landed runs of the run's recipe in the last 30 days, and never under 60 minutes.
+ //     A phase with fewer than 5 such runs, a recipe with no phases and a row no phase holds take 180 minutes.
+-//     The medians come through KnockOff.TimingMedians and KnockOff.RowPhase.
+-//     State.TimingMedians keeps them with their time.
++//     The medians come through KnockOff.TimingMedians and KnockOff.RowPhase; State.TimingMedians keeps them with their time.
+ //     They are computed again once 6 hours old, and only while a row has stood 60 minutes;
+ //     a failed computation keeps the earlier ones.
+ //   - A failed read of a declared wait, of the quiet notice's inputs, of the gate holders or a hold's task worktree,
+ //     or of the verify marker keeps the recorded stalls of the kinds it decides.
+ //     No stall of those kinds is chased on that tick.
+-//   - Under full autonomy a gate or verify stall is posted as a knock-off.
+-//     The post follows its chase by `beam.halt_chase_min` of awake time.
+-//     An idle or row-overrun stall is never posted.
++//   - An arbiter stall, an unsettled-halt stall and a running child's stalls count their chases and their post in awake time.
+ //   - Each stall takes a place when it opens: the stop the run stands at, by row, history length and repeats,
+ //     or the row a running child stands at, by row and history length.
+ //     A chased stall that stands and no pause holds covers each stall at its place not yet chased:
+ //     the covered stall is recorded as covered, and is neither chased nor posted.
+-//     A chased idle or row-overrun stall covers only another idle or row-overrun stall.
++//     A chased idle or row-overrun stall covers only another idle or row-overrun stall; one under a wait covers no question.
+ //     Once nothing covers a stall its chase interval counts anew from that tick,
+ //     and under full autonomy its post follows its chase as any other's does.
+-//   - A pause covering the run, the orch's hold among them, holds each stall: it is neither chased nor posted.
+-//     One not yet chased, or first read after the lift and begun before it, counts its interval from the lift.
+-//     One already chased stays held, so a stall gets one chase and at most one knock-off post,
+-//     and it covers nothing once the pause lifts.
+-//   - State.Runs keeps each run's open posts, its stalls and when a pause last covered and left it,
+-//     so a restarted dobby sends no post or chase twice.
++//   - A pause lym set on its own judgment, whose covering entries all carry a lym reason and no hold reason,
++//     is a stall of its own: it opens once the pause has stood the quiet window of awake time,
++//     and is chased `beam.halt_chase_min` of awake time later, naming the reason, `lym tender resume` and `pause --hold`.
++//     The orch's hold, the operator's pause or any pause someone chose opens none.
++//   - A pause covering the run, the orch's hold among them, holds each other stall: it is neither chased nor posted.
++//     One not yet chased, or first read after the lift and begun before it, counts its interval from the lift,
++//     and one already chased is chased again an interval after the lift if it still stands.
++//   - State.Runs keeps each run's open posts, its stalls with their chases, when a pause last covered and left it,
++//     and the waits the orch set on its chases, so a restarted dobby sends no post or chase twice.
+ //     A post ends when the run leaves its halt, or its stall ends or is held.
+ //     A halt stall ends at any transition, a driver stall at a revive and a question stall at its answer or settle.
+ //     An arbiter or unsettled-halt stall also ends while a driver holds the lock or an arbiter strand reads live.
+diff --git a/internal/dobbyengine/events_test.go b/internal/dobbyengine/events_test.go
+index 408fd3b6d..23ec5f170 100644
+--- a/internal/dobbyengine/events_test.go
++++ b/internal/dobbyengine/events_test.go
+@@ -59,10 +59,11 @@ func TestRecordEvents_DobbyActs(t *testing.T) {
+ 			drive: func(t *testing.T, record EventRecorder) {
+ 				h, f, s := newKnockOffHarness(t)
+ 				h.d.deps.RecordEvents = record
+-				s.level, s.orchFails = AutonomyFull, []error{ErrNoOrchStrand}
++				s.level, s.orchFails = AutonomyFull, []error{ErrNoOrchStrand, ErrNoOrchStrand, ErrNoOrchStrand}
+ 				haltAt(h, f, "Code-Review/k1", "orch")
+ 				h.probeAfter(11 * time.Minute)
+ 				h.probeAfter(11 * time.Minute)
++				h.probeAfter(11 * time.Minute)
+ 			},
+ 			want:     []string{hubevents.KindHalt + " task", hubevents.KindKnockOff + " task"},
+ 			wantHalt: "read halt Code-Review/k1 at Code-Review: class unnamed, settle orch",
+diff --git a/internal/dobbyengine/keynames.go b/internal/dobbyengine/keynames.go
+index f1cd976a6..50c8d5297 100644
+--- a/internal/dobbyengine/keynames.go
++++ b/internal/dobbyengine/keynames.go
+@@ -16,8 +16,8 @@ const (
+ 	gateHoldMinKey    = "gate_hold_min"
+ )
+ 
+-// haltChaseMinKey is the beam.yaml key of the minutes a stall stands before its chase,
+-// and the chase before the stall's knock-off post.
++// haltChaseMinKey is the beam.yaml key of the minutes a stall stands before its chase.
++// The same minutes part one chase from the next, and the second chase from the knock-off post.
+ const haltChaseMinKey = "halt_chase_min"
+ 
+ // keyName returns the full name of the beam.yaml key at path.
+diff --git a/internal/dobbyengine/knockoff.go b/internal/dobbyengine/knockoff.go
+index c3445f5e3..b51ecc9b6 100644
+--- a/internal/dobbyengine/knockoff.go
++++ b/internal/dobbyengine/knockoff.go
+@@ -3,12 +3,14 @@
+ // It chases the orch about a stall it leaves unsettled past beam.halt_chase_min.
+ // It also chases an arbiter attempt left without a driver once the driver start grace has passed,
+ // and a gate hold or a verify past its budget on the tick it passes it.
+-// Under full autonomy it also posts such a stall as a knock-off;
+-// an idle or row-overrun stall is chased and never posted.
++// It chases a stall that still stands again each beam.halt_chase_min, unless the orch set a wait on it.
++// Under full autonomy it also posts a stall that stands past its second chase as a knock-off.
+ // A chased stall covers the later stalls at its stop or row while it stands;
+-// a chased idle or row-overrun stall covers only those two kinds.
++// a chased idle or row-overrun stall covers only those two kinds, and one under a chase wait covers no question.
+ // Under full autonomy the dobby first nudges the agent holding the row of an idle or row-overrun stall itself.
+ // A batten run halted at one of its own rows gets its posts and chases as a running run's child does.
++// A pause holds every stall of its run.
++// A pause lym set on its own judgment is chased as a stall of its own once it stands.
+ // It also warns the orch once per episode in which nothing lym posts can reach the operator on Slack.
+ // The warning applies only when autonomy is halts or full.
+ 
+@@ -62,19 +64,6 @@ func QuestionChaseID(line string) (int64, bool) {
+ // knockOffPrefix opens every knock-off post; the Slack relay mentions the operator on a post that opens with it.
+ const knockOffPrefix = slackengine.OperatorPostPrefix + slackengine.KnockOffPhrase
+ 
+-// The ways forward the chase lines name, by the kind of stall.
+-const (
+-	// stopWayForward is that of an arbiter or unsettled-halt stall at a child's stop.
+-	stopWayForward = "settle the stop as its hand-back notice says, by `lym loom resume`, a `goto` or a circling verb; " +
+-		"for an escalation the drive handed back, rule on it as its relay notice or its escalation record says, " +
+-		"with a circling verb, `lym loom resume` or a `goto`"
+-	// battenStopWayForward is that of an arbiter or unsettled-halt stall at a batten run's own stop.
+-	battenStopWayForward = "settle it from the prime with `lym batten run` or `lym batten goto`, as its hand-back notice says"
+-	idleWayForward       = "ask the idle agent for its state through creel, and hold the run with `lym tender pause --hold` when it does not move"
+-	gateWayForward       = "read the processes the gate holds, end the one that hangs, and hold the run with `lym tender pause --hold` when it does not move"
+-	overrunWayForward    = "read the run's agents, nudge the one holding the row through creel, and hold the run with `lym tender pause --hold` when it does not move"
+-)
+-
+ // The kinds of stall the dobby chases.
+ const (
+ 	// stallKindHalt is a halt handed back to the orch, `settle: orch`, that still stands.
+@@ -96,6 +85,9 @@ const (
+ 	stallKindVerify = "verify"
+ 	// stallKindOverrun is a running child that stands at one row past the row's bound, in no declared wait and not at work.
+ 	stallKindOverrun = "overrun"
++	// stallKindPause is a run that a pause lym set on its own judgment has covered past the quiet window.
++	// No one chose the pause, so nothing else settles it.
++	stallKindPause = "pause"
+ )
+ 
+ // ErrNoOrchStrand is what the Orch seam returns when no orch strand is recorded to receive a line.
+@@ -232,9 +224,11 @@ type StallState struct {
+ 	// A gate stall's is `gate-<holder pid>|<start unix nanoseconds>`.
+ 	// A verify stall's is `verify-<pid>-<start unix seconds>`.
+ 	// A row-overrun stall's is `overrun-<row>-<history length>`.
++	// A lym pause stall's is `pause-<unix seconds of the pause>`.
+ 	Key string `json:"key"`
+ 	// Kind is the stall's kind.
+ 	// It is a halt, a driver, a question, an arbiter, an unsettled halt, an idle child, a gate, a verify or an overrun.
++	// It is also a pause lym set on its own.
+ 	Kind string `json:"kind"`
+ 	// Row is the row the stop stood at when the stall opened.
+ 	Row string `json:"row"`
+@@ -247,7 +241,7 @@ type StallState struct {
+ 	// An arbiter, unsettled-halt, idle or row-overrun stall begins at its first reading.
+ 	// A gate or verify stall begins at the start of its hold or verify.
+ 	Since time.Time `json:"since"`
+-	// detail is what the chase line of an idle, gate, verify or row-overrun stall names.
++	// detail is what the chase line of an idle, gate, verify, row-overrun or lym pause stall names.
+ 	// It is read anew on each tick and never kept.
+ 	detail string
+ 	// StatusModified is the child status's write time when a driver stall opened.
+@@ -258,15 +252,20 @@ type StallState struct {
+ 	Asker      string `json:"asker,omitempty"`
+ 	// ChasedAt is when the chase was sent, or, under full autonomy, found no orch strand to go to; zero before that.
+ 	ChasedAt time.Time `json:"chased_at,omitzero"`
++	// Chases counts the chase lines the stall was sent, its first among them, zero before the first.
++	// A record that predates it holds zero for a chased stall, which reads as one chase.
++	Chases int `json:"chases,omitempty"`
++	// LastChasedAt is when the latest chase after the stall's first was sent, zero before a second.
++	LastChasedAt time.Time `json:"last_chased_at,omitzero"`
+ 	// PostedAt is when the stall was posted as a knock-off, zero before it was.
+ 	PostedAt time.Time `json:"posted_at,omitzero"`
+ 	// OrchSentAt is when the post's line reached the orch, or when a post made with the slack button on needed none.
+ 	// It is zero while the line is still owed.
+ 	OrchSentAt time.Time `json:"orch_sent_at,omitzero"`
+-	// HeldAt is when a pause first covered the stall.
++	// HeldAt is when a pause first covered the stall, zero while none holds it.
+ 	// A stall that holds it is neither chased nor posted.
+ 	HeldAt time.Time `json:"held_at,omitzero"`
+-	// LiftedAt is when the pause or the cover over a stall not yet chased ended, from which its chase interval counts anew.
++	// LiftedAt is when a pause or a cover over the stall last ended, from which its chase interval counts anew.
+ 	LiftedAt time.Time `json:"lifted_at,omitzero"`
+ 	// CoveredAt is when a chased stall at the same place first covered this one, zero while none covers it.
+ 	// A covered stall is neither chased nor posted.
+@@ -329,7 +328,7 @@ func (d *daemon) knockOffs(ctx context.Context, now time.Time) {
+ 			next = KnockOffState{}
+ 			if lymActs(stopclass.ActionChase, level) {
+ 				autonomous = append(autonomous, run.Slug)
+-				next = d.knockOffRun(ctx, now, run, level, recorded, tick)
++				next = d.knockOffRun(ctx, now, run, level, recorded, current.Runs[run.Slug].ChaseWaits, tick)
+ 			}
+ 		}
+ 		if !sameKnockOffs(recorded, next) {
+@@ -343,13 +342,14 @@ func (d *daemon) knockOffs(ctx context.Context, now time.Time) {
+ // A halt whose verdict is operator is posted at once.
+ // A stall is chased once it has stood beam.halt_chase_min, an arbiter stall once it has stood driverStartGrace,
+ // and a gate or verify stall on the tick it opens.
+-// Under full autonomy a stall that is not slowness alone is posted as a knock-off.
+-// The post comes once the chase has stood beam.halt_chase_min.
++// A stall still standing beam.halt_chase_min after its last chase is chased again.
++// The lift of a pause over it starts that interval anew.
++// Under full autonomy a stall is posted as a knock-off once it stands beam.halt_chase_min past its second chase.
+ // Every stall but a halt, driver or question stall counts awake time, net of the machine sleeps the state record holds.
+-// A stall that a chased stall at its place covers is neither chased nor posted.
++// A stall that a chased stall at its place covers is neither chased nor posted, and nor is one a wait of waits names.
+ // A post stays in the memory until its end event: the run leaving the halt, or the stall ending or being held.
+ // A stop, a pause record or a liveness that does not read keeps the recorded memory.
+-func (d *daemon) knockOffRun(ctx context.Context, now time.Time, run RunView, level AutonomyLevel, recorded KnockOffState, tick stallTick) KnockOffState {
++func (d *daemon) knockOffRun(ctx context.Context, now time.Time, run RunView, level AutonomyLevel, recorded KnockOffState, waits []ChaseWait, tick stallTick) KnockOffState {
+ 	slug := run.Slug
+ 	chaseAfter := time.Duration(tick.config.HaltChaseMin) * time.Minute
+ 	stop, ok := d.readKnockOffStop(slug, run)
+@@ -375,6 +375,10 @@ func (d *daemon) knockOffRun(ctx context.Context, now time.Time, run RunView, le
+ 	var unreadKinds []string
+ 	if pause.Covered {
+ 		next = holdKnockOffs(recorded, now)
++		// A pause lym set on its own is a stall of its own, which that pause does not hold.
++		if stall, open := d.readPauseStall(now, child, pause, recorded.Stalls, tick.sleeps); open {
++			next.Stalls = append(slices.DeleteFunc(next.Stalls, func(held StallState) bool { return held.Key == stall.Key }), stall)
++		}
+ 	} else {
+ 		next.LiftedAt = recorded.LiftedAt
+ 		if !recorded.HeldAt.IsZero() {
+@@ -398,11 +402,11 @@ func (d *daemon) knockOffRun(ctx context.Context, now time.Time, run RunView, le
+ 
+ 	next.Posts = openPosts(recorded.Posts, next.Stalls, haltKey)
+ 	if haltKey != "" && child.Halt.Settle == string(stopclass.VerdictOperator) && !postedKey(next.Posts, haltKey) {
+-		if err := d.deps.KnockOff.Slack(ctx, knockOffHaltLine(slug, child)); err != nil {
++		if err := d.deps.KnockOff.Slack(ctx, knockOffHaltLine(slug, stop)); err != nil {
+ 			logger.Warn("dobbyengine: a knock-off was not posted to Slack; the next probe tick tries again", "slug", slug, "halt", haltKey, "error", err)
+ 		} else {
+ 			next.Posts = append(next.Posts, KnockOffPost{Key: haltKey, At: now})
+-			d.recordEvent(hubevents.KindKnockOff, slug, eventText(knockOffHaltLine(slug, child)))
++			d.recordEvent(hubevents.KindKnockOff, slug, eventText(knockOffHaltLine(slug, stop)))
+ 		}
+ 	}
+ 	for i := range next.Stalls {
+@@ -410,7 +414,7 @@ func (d *daemon) knockOffRun(ctx context.Context, now time.Time, run RunView, le
+ 		if (unasked && stall.Kind == stallKindQuestion) || slices.Contains(unreadKinds, stall.Kind) {
+ 			continue
+ 		}
+-		if coverStall(next.Stalls, i, now) {
++		if coverStall(next.Stalls, i, waits, now) || chaseWaitStands(waits, stall.Key, now) {
+ 			continue
+ 		}
+ 		d.chaseStall(ctx, now, slug, level, stop, stall, &next.Nudge, &next.Posts, chaseAfter, tick.sleeps, pause.Intervals)
+@@ -421,15 +425,17 @@ func (d *daemon) knockOffRun(ctx context.Context, now time.Time, run RunView, le
+ // coverStall reports whether a chased stall covers stalls[i] at now, and records on it when the cover began or ended.
+ // A stall not yet chased nor held is covered while another stall at its place stands chased and not held.
+ // A chased stall that is slowness alone covers only a stall that is slowness alone.
++// One that a wait of waits keeps quiet covers no question, which its wait does not answer.
+ // Once the cover ends, the stall's chase interval counts anew from now.
+-func coverStall(stalls []StallState, i int, now time.Time) bool {
++func coverStall(stalls []StallState, i int, waits []ChaseWait, now time.Time) bool {
+ 	stall := &stalls[i]
+ 	if !stall.ChasedAt.IsZero() || !stall.HeldAt.IsZero() {
+ 		return false
+ 	}
+ 	covered := slices.ContainsFunc(stalls, func(by StallState) bool {
+ 		return by.Place != "" && by.Place == stall.Place && !by.ChasedAt.IsZero() && by.HeldAt.IsZero() &&
+-			(!slowKind(by.Kind) || slowKind(stall.Kind))
++			(!slowKind(by.Kind) || slowKind(stall.Kind)) &&
++			(stall.Kind != stallKindQuestion || !chaseWaitStands(waits, by.Key, now))
+ 	})
+ 	switch {
+ 	case covered && stall.CoveredAt.IsZero():
+@@ -463,10 +469,9 @@ func holdKnockOffs(memory KnockOffState, now time.Time) KnockOffState {
+ }
+ 
+ // liftStall returns a recorded stall as it goes on with no pause covering it.
+-// One not yet chased is no longer held, and its chase interval counts from now.
+-// One already chased stays held, so a stall gets one chase and at most one knock-off post.
++// A held one is held no more, and its chase interval counts from now.
+ func liftStall(stall StallState, now time.Time) StallState {
+-	if !stall.HeldAt.IsZero() && stall.ChasedAt.IsZero() {
++	if !stall.HeldAt.IsZero() {
+ 		stall.HeldAt, stall.LiftedAt = time.Time{}, now
+ 	}
+ 	return stall
+@@ -609,11 +614,11 @@ func (d *daemon) readQuestionStalls(ctx context.Context, now time.Time, slug str
+ // A piecer takes the chase of an operational stall in place of the line, where the settlement table gives it one.
+ // Where the table lets it, the dobby first nudges the agent holding an idle or row-overrun stall's row, and waits.
+ // The stall's line then ends with what came of the nudge.
+-// No knock-off post goes while the piecer works on it.
++// A stall still standing chaseAfter after its last chase is chased to the orch again, its line naming the count.
++// Neither a further chase nor a knock-off post goes while the piecer works on it.
+ // Under full autonomy a chase that finds no orch strand counts as sent, so the post still follows.
+ // Such a chase records no chase event, since its line reached no one.
+-// Under full autonomy it posts the stall as a knock-off once the chase has stood chaseAfter more.
+-// An idle or row-overrun stall, being slowness alone, is never posted.
++// Under full autonomy it posts the stall as a knock-off once it stands chaseAfter past its second chase.
+ // A halt, driver or question stall counts wall time, and any other awake time net of sleeps.
+ // It appends that post to posts.
+ // The line of a post made while the orch's slack button is off or unreadable goes to the orch too.
+@@ -621,7 +626,6 @@ func (d *daemon) readQuestionStalls(ctx context.Context, now time.Time, slug str
+ // A send that fails is tried again on the next probe tick.
+ // A held stall is left alone.
+ func (d *daemon) chaseStall(ctx context.Context, now time.Time, slug string, level AutonomyLevel, stop knockOffStop, stall *StallState, nudge *NudgeState, posts *[]KnockOffPost, chaseAfter time.Duration, sleeps, paused []pauserecord.Interval) {
+-	seams := d.deps.KnockOff
+ 	child := stop.reading
+ 	if !stall.HeldAt.IsZero() {
+ 		return
+@@ -643,149 +647,108 @@ func (d *daemon) chaseStall(ctx context.Context, now time.Time, slug string, lev
+ 			}
+ 			line += outcome
+ 			if d.offerPiecer(ctx, now, piecerStop{slug: slug, key: stall.Key, class: hubevents.ClassChase, line: line, child: child}) {
+-				stall.ChasedAt = now
++				stall.ChasedAt, stall.Chases = now, 1
+ 				return
+ 			}
+ 		}
+ 		err := d.sendOrch(ctx, slug, line)
+ 		if err == nil || (lymActs(stopclass.ActionKnockOff, level) && errors.Is(err, ErrNoOrchStrand)) {
+-			stall.ChasedAt = now
++			stall.ChasedAt, stall.Chases = now, 1
+ 		}
+ 		if err == nil {
+ 			_ = d.recordRunEvent(hubevents.KindChase, slug, eventText(line), hubevents.ClassChase, hubevents.DeliveryWake)
+ 		}
+ 		return
+ 	}
+-	if stall.PostedAt.IsZero() {
+-		if !lymActs(stopclass.ActionKnockOff, level) || slowKind(stall.Kind) || stood(stall.ChasedAt) < chaseAfter || d.piecerInFlight(slug, stall.Key) {
+-			return
+-		}
+-		postLine := stallPostLine(now, slug, child, *stall)
+-		if err := seams.Slack(ctx, postLine); err != nil {
+-			logger.Warn("dobbyengine: a stalled knock-off was not posted to Slack; the next probe tick tries again", "slug", slug, "stall", stall.Key, "error", err)
+-			return
+-		}
+-		stall.PostedAt = now
+-		d.recordEvent(hubevents.KindKnockOff, slug, eventText(postLine))
+-		*posts = append(*posts, KnockOffPost{Key: stall.Key, At: now})
+-		if reach, err := seams.Reach(); err == nil && reach.ButtonOn {
+-			stall.OrchSentAt = now
+-		}
+-	}
+-	if !stall.OrchSentAt.IsZero() {
++	if d.piecerInFlight(slug, stall.Key) {
+ 		return
+ 	}
++	sinceLast := stood(lastChase(*stall))
++	if stall.PostedAt.IsZero() && lymActs(stopclass.ActionKnockOff, level) && postDue(*stall, sinceLast, chaseAfter) {
++		d.postStall(ctx, now, slug, stop, stall, posts)
++	}
+ 	// The line is rendered as of the post, so a retry sends the very line Slack got.
+-	if d.sendOrch(ctx, slug, stallPostLine(stall.PostedAt, slug, child, *stall)) == nil {
++	if !stall.PostedAt.IsZero() && stall.OrchSentAt.IsZero() && d.sendOrch(ctx, slug, stallPostLine(stall.PostedAt, slug, stop, *stall)) == nil {
+ 		stall.OrchSentAt = now
+ 	}
++	if sinceLast >= chaseAfter {
++		d.chaseAgain(ctx, now, slug, level, stop, stall)
++	}
+ }
+ 
+-// sendOrch sends line about the run slug to the orch, and returns the send's error.
+-// A failure is logged once per episode.
+-func (d *daemon) sendOrch(ctx context.Context, slug, line string) error {
+-	err := d.deps.KnockOff.Orch(ctx, slug, line)
+-	if err != nil {
+-		d.knockOffFailures.Fail(slug+"|orch", "dobbyengine: a line about a stall did not reach the orch", "slug", slug, "error", err)
+-		return err
++// chaseCount returns how many chase lines stall was sent, a chased stall whose record predates the count reading one.
++func chaseCount(stall StallState) int {
++	if stall.ChasedAt.IsZero() {
++		return 0
+ 	}
+-	d.knockOffFailures.Recover(slug+"|orch", "dobbyengine: a line reaches the orch again", "slug", slug)
+-	return nil
++	return max(stall.Chases, 1)
+ }
+ 
+-// chaseLine renders the chase line of stall at stop:
+-// what stands unsettled, since when or for how long, and the way forward.
+-// A halt or unsettled-halt stall whose run's decision record took a parent decision after the halt says so.
+-// It then names `lym loom resume`.
+-func (d *daemon) chaseLine(now time.Time, slug string, stop knockOffStop, stall StallState) string {
+-	child := stop.reading
+-	minutes := int(now.Sub(stall.Since).Minutes())
+-	since := stall.Since.UTC().Format(time.RFC3339)
+-	stopWay := stopWayForward
+-	if stop.battenRun {
+-		stopWay = battenStopWayForward
+-	}
+-	var line string
+-	switch stall.Kind {
+-	case stallKindDriver:
+-		return fmt.Sprintf("%s %s %s: the driver at %s is dead past its respawn cap for %d minutes; way forward: %s",
+-			chasePrefix, slug, stall.Key, stall.Row, minutes, loomStartRemedy)
+-	case stallKindQuestion:
+-		return fmt.Sprintf(questionChaseOpeningFormat, slug, stall.Key, stall.QuestionID) +
+-			fmt.Sprintf(" from %s is unanswered for %d minutes; way forward: answer it with `lym creel post --reply %d \"<text>\"` when you hold it, else read it with `lym creel log --id %d`",
+-				stall.Asker, minutes, stall.QuestionID, stall.QuestionID)
+-	case stallKindArbiter:
+-		return fmt.Sprintf("%s %s %s: %s at %s with its arbiter missing since %s, no driver holding the run and no arbiter strand live; way forward: %s",
+-			chasePrefix, slug, stall.Key, child.State, stall.Row, since, stopWay)
+-	case stallKindIdle:
+-		return fmt.Sprintf("%s %s %s: running at %s with every agent idle since %s, its driver alive and no wait recorded; way forward: %s",
+-			chasePrefix, slug, stall.Key, stall.Row, stall.detail, idleWayForward)
+-	case stallKindGate:
+-		return fmt.Sprintf("%s %s %s: %s; way forward: %s", chasePrefix, slug, stall.Key, stall.detail, gateWayForward)
+-	case stallKindVerify:
+-		return fmt.Sprintf("%s %s %s: running at %s, %s; way forward: %s", chasePrefix, slug, stall.Key, stall.Row, stall.detail, gateWayForward)
+-	case stallKindOverrun:
+-		return fmt.Sprintf("%s %s %s: running at %s %s; way forward: %s", chasePrefix, slug, stall.Key, stall.Row, stall.detail, overrunWayForward)
+-	case stallKindUnsettled:
+-		line = fmt.Sprintf("%s %s %s: %s at %s since %s with no settle stamp, no driver holding the run and no arbiter strand live; way forward: %s",
+-			chasePrefix, slug, stall.Key, child.State, stall.Row, since, stopWay)
+-	default:
+-		line = fmt.Sprintf("%s %s %s: %s at %s for %d minutes with settle: orch, and nothing settled it; way forward: settle the halt",
+-			chasePrefix, slug, stall.Key, child.State, stall.Row, minutes)
+-	}
+-	if d.decisionAfter(slug, stall.Since) {
+-		line += `; a parent decision was recorded after the halt and the run was not resumed: run "lym loom resume" in the task worktree`
+-	}
+-	return line
+-}
+-
+-// decisionAfter reports whether the run slug's decision record took a parent decision after since.
+-// A nil seam or a failed read reads none, logged once per episode.
+-func (d *daemon) decisionAfter(slug string, since time.Time) bool {
+-	if d.deps.KnockOff.DecisionAfter == nil {
+-		return false
++// lastChase returns the time the next chase of a chased stall counts its interval from:
++// its latest chase, or the later end of a pause that held it.
++func lastChase(stall StallState) time.Time {
++	last := stall.ChasedAt
++	for _, at := range []time.Time{stall.LastChasedAt, stall.LiftedAt} {
++		if at.After(last) {
++			last = at
++		}
+ 	}
+-	after, err := d.deps.KnockOff.DecisionAfter(slug, since)
+-	if err != nil {
+-		d.knockOffFailures.Fail(slug+"|decision", "dobbyengine: the run's decision record is unreadable; the chase names no decision", "slug", slug, "error", err)
+-		return false
++	return last
++}
++
++// postDue reports whether stall falls due for its knock-off post.
++// sinceLast is how long it has stood since its latest chase or a later lift.
++// It falls due once it stands chaseAfter past its second chase; a third chase means that has passed,
++// so a post that failed is tried again on the next probe tick.
++func postDue(stall StallState, sinceLast, chaseAfter time.Duration) bool {
++	count := chaseCount(stall)
++	return count >= 3 || (count == 2 && sinceLast >= chaseAfter)
++}
++
++// postStall posts stall at stop to the hub's Slack program as a knock-off made at now, and appends the post to posts.
++// A post made while the orch's slack button reads on owes the orch no line, since the relay passes it on.
++// A post that fails is logged, and the next probe tick tries again.
++func (d *daemon) postStall(ctx context.Context, now time.Time, slug string, stop knockOffStop, stall *StallState, posts *[]KnockOffPost) {
++	seams := d.deps.KnockOff
++	postLine := stallPostLine(now, slug, stop, *stall)
++	if err := seams.Slack(ctx, postLine); err != nil {
++		logger.Warn("dobbyengine: a stalled knock-off was not posted to Slack; the next probe tick tries again", "slug", slug, "stall", stall.Key, "error", err)
++		return
++	}
++	stall.PostedAt = now
++	d.recordEvent(hubevents.KindKnockOff, slug, eventText(postLine))
++	*posts = append(*posts, KnockOffPost{Key: stall.Key, At: now})
++	if reach, err := seams.Reach(); err == nil && reach.ButtonOn {
++		stall.OrchSentAt = now
+ 	}
+-	d.knockOffFailures.Recover(slug+"|decision", "dobbyengine: the run's decision record reads again", "slug", slug)
+-	return after
+ }
+ 
+-// knockOffHaltLine renders the knock-off post of a halt whose verdict is operator:
+-// the halt, what lym tried and the one action it asks for.
+-func knockOffHaltLine(slug string, child ChildReading) string {
+-	var b strings.Builder
+-	fmt.Fprintf(&b, "%s %s %s: %s at %s, class %s, halt %d at this row; lym settled what its bounds allow and handed the halt back",
+-		knockOffPrefix, slug, child.Halt.Key, child.State, child.CurrentProducer, child.Halt.Class, child.Halt.HaltsAtRow)
+-	if child.Error != "" {
+-		fmt.Fprintf(&b, "; waiting: %s", oneLineCut(pairRelative(child.Error, child.PairDir), runNoticeErrorMax))
++// chaseAgain sends the orch the chase line of stall at stop once more, as the stall still stands after its last chase.
++// The line ends with the chase's count and when the first chase went.
++// Under full autonomy a send that finds no orch strand counts as sent, as the first chase's does, and records no event.
++// A send that fails otherwise is tried again on the next probe tick.
++func (d *daemon) chaseAgain(ctx context.Context, now time.Time, slug string, level AutonomyLevel, stop knockOffStop, stall *StallState) {
++	count := chaseCount(*stall) + 1
++	line := d.chaseLine(now, slug, stop, *stall) + fmt.Sprintf(rechaseTailFormat, count, stall.ChasedAt.UTC().Format(time.RFC3339))
++	err := d.sendOrch(ctx, slug, line)
++	if err == nil || (lymActs(stopclass.ActionKnockOff, level) && errors.Is(err, ErrNoOrchStrand)) {
++		stall.Chases, stall.LastChasedAt = count, now
++	}
++	if err == nil {
++		_ = d.recordRunEvent(hubevents.KindChase, slug, eventText(line), hubevents.ClassChase, hubevents.DeliveryWake)
+ 	}
+-	b.WriteString("; way forward: reply here with how to settle it")
+-	return b.String()
+ }
+ 
+-// stallPostLine renders the knock-off post, made at now, of a stall left unsettled after its chase.
+-func stallPostLine(now time.Time, slug string, child ChildReading, stall StallState) string {
+-	what := fmt.Sprintf("%s at %s with settle: orch", child.State, stall.Row)
+-	switch stall.Kind {
+-	case stallKindDriver:
+-		what = fmt.Sprintf("the driver at %s is dead past its respawn cap", stall.Row)
+-	case stallKindQuestion:
+-		what = fmt.Sprintf("the question #%d from %s is unanswered", stall.QuestionID, stall.Asker)
+-	case stallKindArbiter:
+-		what = fmt.Sprintf("%s at %s with its arbiter missing", child.State, stall.Row)
+-	case stallKindUnsettled:
+-		what = fmt.Sprintf("%s at %s with no settle stamp", child.State, stall.Row)
+-	case stallKindGate:
+-		what = fmt.Sprintf("a gate slot held at %s past its bound", stall.Row)
+-	case stallKindVerify:
+-		what = fmt.Sprintf("the verify at %s running past %s", stall.Row, keyName(gateHoldMinKey))
++// sendOrch sends line about the run slug to the orch, and returns the send's error.
++// A failure is logged once per episode.
++func (d *daemon) sendOrch(ctx context.Context, slug, line string) error {
++	err := d.deps.KnockOff.Orch(ctx, slug, line)
++	if err != nil {
++		d.knockOffFailures.Fail(slug+"|orch", "dobbyengine: a line about a stall did not reach the orch", "slug", slug, "error", err)
++		return err
+ 	}
+-	return fmt.Sprintf("%s %s %s: %s for %d minutes; nothing settled it since its chase fell due at %s; way forward: reply here with how to settle it",
+-		knockOffPrefix, slug, stall.Key, what, int(now.Sub(stall.Since).Minutes()), stall.ChasedAt.UTC().Format(time.RFC3339))
++	d.knockOffFailures.Recover(slug+"|orch", "dobbyengine: a line reaches the orch again", "slug", slug)
++	return nil
+ }
+ 
+ // warnSlackReach posts the orch one warning per episode when what lym posts cannot reach the operator.
+@@ -884,6 +847,7 @@ func sameKnockOffs(a, b KnockOffState) bool {
+ func sameStall(x, y StallState) bool {
+ 	return x.Key == y.Key && x.Kind == y.Kind && x.Row == y.Row && x.Place == y.Place && x.QuestionID == y.QuestionID && x.Asker == y.Asker &&
+ 		x.Since.Equal(y.Since) && x.StatusModified.Equal(y.StatusModified) && x.ChasedAt.Equal(y.ChasedAt) &&
++		x.Chases == y.Chases && x.LastChasedAt.Equal(y.LastChasedAt) &&
+ 		x.PostedAt.Equal(y.PostedAt) && x.OrchSentAt.Equal(y.OrchSentAt) && x.HeldAt.Equal(y.HeldAt) && x.LiftedAt.Equal(y.LiftedAt) &&
+ 		x.CoveredAt.Equal(y.CoveredAt)
+ }
+diff --git a/internal/dobbyengine/knockoff_test.go b/internal/dobbyengine/knockoff_test.go
+index 0ace3504a..4288656e7 100644
+--- a/internal/dobbyengine/knockoff_test.go
++++ b/internal/dobbyengine/knockoff_test.go
+@@ -298,14 +298,30 @@ func TestKnockOffs_StallChase(t *testing.T) {
+ 		questionChase = "[dobby chase] task question-7: the question #7 from ly:task:driver is unanswered for 11 minutes; " +
+ 			"way forward: answer it with `lym creel post --reply 7 \"<text>\"` when you hold it, else read it with `lym creel log --id 7`"
+ 	)
+-	haltPost := func(t0 time.Time) string {
+-		return stallPost(t0, "Code-Review/k1", "blocked at Code-Review with settle: orch", 22)
++	haltPost := func(t0 time.Time, minutes int) string {
++		return stallPost(t0, "Code-Review/k1", "blocked at Code-Review with settle: orch", minutes)
+ 	}
++	// again is line sent again as chase n, the stall standing minutes since it began, after its first chase at first.
++	again := func(line string, minutes, n int, first time.Time) string {
++		return strings.Replace(line, "for 11 minutes", fmt.Sprintf("for %d minutes", minutes), 1) +
++			fmt.Sprintf(rechaseTailFormat, n, first.UTC().Format(time.RFC3339))
++	}
++	// chased is when a stall that began at t0 was first chased by an act that opens with an eleven-minute probe.
++	chased := func(t0 time.Time) time.Time { return t0.Add(11*time.Minute + 10*time.Second) }
+ 	// asked makes the child a running one with a live driver and one open question sent now.
+ 	asked := func(h *passHarness, f *noticeFake, s *knockOffFake) {
+ 		f.child = ChildReading{State: childStateRunning, CurrentProducer: "Code-Fix", Modified: h.clock.now(), PairDir: "/wt/task"}
+ 		s.questions = []QuestionReading{{ID: 7, From: "ly:task:driver", Asked: h.clock.now()}}
+ 	}
++	const pushCheckReason = "the pre-push check stopped the run: origin rewound task"
++	// lymPaused makes a pause that lym alone set cover the run since now.
++	lymPaused := func(h *passHarness, f *noticeFake, _ *knockOffFake) {
++		f.pause = pauserecord.Coverage{Covered: true, Entry: pauserecord.Entry{Scope: "task", PausedAt: h.clock.now()}, LymReason: pushCheckReason}
++	}
++	pauseChase := func(t0 time.Time) string {
++		return fmt.Sprintf("[dobby chase] task pause-%d: blocked at Code-Review, paused by lym since %s: %s, and no one has lifted or held the pause; way forward: %s",
++			t0.Unix(), t0.UTC().Format(time.RFC3339), pushCheckReason, fmt.Sprintf(pauseWayForwardFormat, "task", "task"))
++	}
+ 
+ 	tests := []struct {
+ 		name string
+@@ -316,13 +332,15 @@ func TestKnockOffs_StallChase(t *testing.T) {
+ 		wantSlack func(t0 time.Time) []string
+ 	}{
+ 		{
+-			name: "AHaltWithSettleOrchIsChasedOnceAfterTheIntervalAndNeverPostedUnderHalts",
++			name: "AHaltWithSettleOrchIsChasedEachIntervalItStandsAndNeverPostedUnderHalts",
+ 			act: func(h *passHarness, _ *noticeFake, _ *knockOffFake) {
+ 				h.probeAfter(9 * time.Minute)
+ 				h.probeAfter(2 * time.Minute)
+ 				h.probeAfter(time.Hour)
+ 			},
+-			wantOrch: func(time.Time) []string { return []string{haltChase} },
++			wantOrch: func(t0 time.Time) []string {
++				return []string{haltChase, again(haltChase, 71, 2, t0.Add(11*time.Minute+20*time.Second))}
++			},
+ 		},
+ 		{
+ 			name:  "AParentDecisionAfterTheHaltNamesLymLoomResume",
+@@ -333,16 +351,17 @@ func TestKnockOffs_StallChase(t *testing.T) {
+ 			},
+ 		},
+ 		{
+-			name:  "UnderFullTheStallIsPostedOneIntervalAfterTheChase",
++			name:  "UnderFullTheStallIsChasedAgainAndPostedOneIntervalAfterItsSecondChase",
+ 			setup: func(_ *passHarness, _ *noticeFake, s *knockOffFake) { s.level = AutonomyFull },
+ 			act: func(h *passHarness, _ *noticeFake, _ *knockOffFake) {
+ 				h.probeAfter(11 * time.Minute)
+-				h.probeAfter(5 * time.Minute)
+-				h.probeAfter(6 * time.Minute)
+-				h.probeAfter(time.Hour)
++				h.probeAfter(11 * time.Minute)
++				h.probeAfter(11 * time.Minute)
+ 			},
+-			wantOrch:  func(time.Time) []string { return []string{haltChase} },
+-			wantSlack: func(t0 time.Time) []string { return []string{haltPost(t0)} },
++			wantOrch: func(t0 time.Time) []string {
++				return []string{haltChase, again(haltChase, 22, 2, chased(t0)), again(haltChase, 33, 3, chased(t0))}
++			},
++			wantSlack: func(t0 time.Time) []string { return []string{haltPost(t0, 33)} },
+ 		},
+ 		{
+ 			name:  "WithTheSlackButtonOffThePostsLineAlsoGoesToTheOrch",
+@@ -350,9 +369,12 @@ func TestKnockOffs_StallChase(t *testing.T) {
+ 			act: func(h *passHarness, _ *noticeFake, _ *knockOffFake) {
+ 				h.probeAfter(11 * time.Minute)
+ 				h.probeAfter(11 * time.Minute)
++				h.probeAfter(11 * time.Minute)
+ 			},
+-			wantOrch:  func(t0 time.Time) []string { return []string{haltChase, haltPost(t0)} },
+-			wantSlack: func(t0 time.Time) []string { return []string{haltPost(t0)} },
++			wantOrch: func(t0 time.Time) []string {
++				return []string{haltChase, again(haltChase, 22, 2, chased(t0)), haltPost(t0, 33), again(haltChase, 33, 3, chased(t0))}
++			},
++			wantSlack: func(t0 time.Time) []string { return []string{haltPost(t0, 33)} },
+ 		},
+ 		{
+ 			name: "AnUnreadableReachSendsThePostsLineToTheOrch",
+@@ -362,14 +384,18 @@ func TestKnockOffs_StallChase(t *testing.T) {
+ 			act: func(h *passHarness, _ *noticeFake, _ *knockOffFake) {
+ 				h.probeAfter(11 * time.Minute)
+ 				h.probeAfter(11 * time.Minute)
++				h.probeAfter(11 * time.Minute)
+ 			},
+-			wantOrch:  func(t0 time.Time) []string { return []string{haltChase, haltPost(t0)} },
+-			wantSlack: func(t0 time.Time) []string { return []string{haltPost(t0)} },
++			wantOrch: func(t0 time.Time) []string {
++				return []string{haltChase, again(haltChase, 22, 2, chased(t0)), haltPost(t0, 33), again(haltChase, 33, 3, chased(t0))}
++			},
++			wantSlack: func(t0 time.Time) []string { return []string{haltPost(t0, 33)} },
+ 		},
+ 		{
+ 			name:  "AFailedLineToTheOrchWithTheButtonOffIsTriedAgain",
+ 			setup: func(_ *passHarness, _ *noticeFake, s *knockOffFake) { s.level, s.reach.ButtonOn = AutonomyFull, false },
+ 			act: func(h *passHarness, _ *noticeFake, s *knockOffFake) {
++				h.probeAfter(11 * time.Minute)
+ 				h.probeAfter(11 * time.Minute)
+ 				s.orchFails = []error{errors.New("creel down")}
+ 				h.probeAfter(11 * time.Minute)
+@@ -378,8 +404,10 @@ func TestKnockOffs_StallChase(t *testing.T) {
+ 				h.probeAfter(time.Minute)
+ 				h.probeAfter(time.Minute)
+ 			},
+-			wantOrch:  func(t0 time.Time) []string { return []string{haltChase, haltPost(t0)} },
+-			wantSlack: func(t0 time.Time) []string { return []string{haltPost(t0)} },
++			wantOrch: func(t0 time.Time) []string {
++				return []string{haltChase, again(haltChase, 22, 2, chased(t0)), again(haltChase, 33, 3, chased(t0)), haltPost(t0, 33)}
++			},
++			wantSlack: func(t0 time.Time) []string { return []string{haltPost(t0, 33)} },
+ 		},
+ 		{
+ 			name:  "AFailedChaseIsTriedOnTheNextProbeTick",
+@@ -394,13 +422,14 @@ func TestKnockOffs_StallChase(t *testing.T) {
+ 		{
+ 			name: "WithNoOrchStrandTheStallIsStillPostedUnderFull",
+ 			setup: func(_ *passHarness, _ *noticeFake, s *knockOffFake) {
+-				s.level, s.orchFails = AutonomyFull, []error{ErrNoOrchStrand}
++				s.level, s.orchFails = AutonomyFull, []error{ErrNoOrchStrand, ErrNoOrchStrand, ErrNoOrchStrand}
+ 			},
+ 			act: func(h *passHarness, _ *noticeFake, _ *knockOffFake) {
+ 				h.probeAfter(11 * time.Minute)
+ 				h.probeAfter(11 * time.Minute)
++				h.probeAfter(11 * time.Minute)
+ 			},
+-			wantSlack: func(t0 time.Time) []string { return []string{haltPost(t0)} },
++			wantSlack: func(t0 time.Time) []string { return []string{haltPost(t0, 33)} },
+ 		},
+ 		{
+ 			name:  "WithNoOrchStrandUnderHaltsTheChaseWaitsForOne",
+@@ -416,14 +445,17 @@ func TestKnockOffs_StallChase(t *testing.T) {
+ 			name:  "AFailedStallPostIsTriedOnTheNextProbeTick",
+ 			setup: func(_ *passHarness, _ *noticeFake, s *knockOffFake) { s.level = AutonomyFull },
+ 			act: func(h *passHarness, _ *noticeFake, s *knockOffFake) {
++				h.probeAfter(11 * time.Minute)
+ 				h.probeAfter(11 * time.Minute)
+ 				s.slackFails = []error{errors.New("slack down")}
+-				h.probeAfter(11*time.Minute - 10*time.Second)
++				h.probeAfter(11 * time.Minute)
+ 				h.probeAfter(0)
+ 				h.probeAfter(time.Minute)
+ 			},
+-			wantOrch:  func(time.Time) []string { return []string{haltChase} },
+-			wantSlack: func(t0 time.Time) []string { return []string{haltPost(t0)} },
++			wantOrch: func(t0 time.Time) []string {
++				return []string{haltChase, again(haltChase, 22, 2, chased(t0)), again(haltChase, 33, 3, chased(t0))}
++			},
++			wantSlack: func(t0 time.Time) []string { return []string{haltPost(t0, 33)} },
+ 		},
+ 		{
+ 			name: "ATransitionEndsTheChase",
+@@ -450,7 +482,25 @@ func TestKnockOffs_StallChase(t *testing.T) {
+ 			act:   func(h *passHarness, _ *noticeFake, _ *knockOffFake) { h.probeAfter(time.Hour) },
+ 		},
+ 		{
+-			name:  "AHoldAfterTheChaseGetsNoKnockOffEvenOnceLifted",
++			name:  "APauseLymSetIsChasedAnIntervalAfterItStandsPastTheQuietWindow",
++			setup: lymPaused,
++			act: func(h *passHarness, _ *noticeFake, _ *knockOffFake) {
++				h.probeAfter(45 * time.Minute)
++				h.probeAfter(9 * time.Minute)
++				h.probeAfter(time.Minute)
++			},
++			wantOrch: func(t0 time.Time) []string { return []string{pauseChase(t0)} },
++		},
++		{
++			name:  "APauseLymSetIsNotChasedInsideTheQuietWindowAndTheInterval",
++			setup: lymPaused,
++			act: func(h *passHarness, _ *noticeFake, _ *knockOffFake) {
++				h.probeAfter(44 * time.Minute)
++				h.probeAfter(10 * time.Minute)
++			},
++		},
++		{
++			name:  "AHoldAfterTheChaseIsQuietAndTheChaseRepeatsAnIntervalAfterTheLift",
+ 			setup: func(_ *passHarness, _ *noticeFake, s *knockOffFake) { s.level = AutonomyFull },
+ 			act: func(h *passHarness, f *noticeFake, _ *knockOffFake) {
+ 				h.probeAfter(11 * time.Minute)
+@@ -458,9 +508,24 @@ func TestKnockOffs_StallChase(t *testing.T) {
+ 				h.probeAfter(time.Hour)
+ 				f.pause.Covered = false
+ 				h.probeAfter(time.Minute)
++				h.probeAfter(9 * time.Minute)
++				h.probeAfter(time.Minute)
++			},
++			wantOrch: func(t0 time.Time) []string { return []string{haltChase, again(haltChase, 82, 2, chased(t0))} },
++		},
++		{
++			name:  "AnotherPauseOverALymOneHoldsItsStallAndTheIntervalCountsFromTheLift",
++			setup: lymPaused,
++			act: func(h *passHarness, f *noticeFake, _ *knockOffFake) {
++				h.probeAfter(45 * time.Minute)
++				f.pause.LymReason = ""
+ 				h.probeAfter(time.Hour)
++				f.pause.LymReason = pushCheckReason
++				h.probeAfter(time.Minute)
++				h.probeAfter(9 * time.Minute)
++				h.probeAfter(time.Minute)
+ 			},
+-			wantOrch: func(time.Time) []string { return []string{haltChase} },
++			wantOrch: func(t0 time.Time) []string { return []string{pauseChase(t0)} },
+ 		},
+ 		{
+ 			name: "AHoldBeforeTheChaseCountsTheIntervalFromTheLift",
+@@ -521,14 +586,14 @@ func TestKnockOffs_StallChase(t *testing.T) {
+ 			wantOrch: func(time.Time) []string { return []string{haltChase} },
+ 		},
+ 		{
+-			name: "ADeadDriverPastItsCapIsChasedOnce",
++			name: "ADeadDriverPastItsCapIsChased",
+ 			setup: func(h *passHarness, f *noticeFake, _ *knockOffFake) {
+ 				deadDriver(h, f)
+ 			},
+ 			act: func(h *passHarness, _ *noticeFake, _ *knockOffFake) {
+ 				h.probeAfter(0)
+ 				h.probeAfter(11 * time.Minute)
+-				h.probeAfter(time.Hour)
++				h.probeAfter(5 * time.Minute)
+ 			},
+ 			wantOrch: func(t0 time.Time) []string {
+ 				return []string{driverChase(driverKey(t0))}
+@@ -564,7 +629,7 @@ func TestKnockOffs_StallChase(t *testing.T) {
+ 			},
+ 		},
+ 		{
+-			name: "AnOpenQuestionIsChasedOnceAndPostedUnderFull",
++			name: "AnOpenQuestionIsChasedWhileItStandsAndPostedUnderFull",
+ 			setup: func(h *passHarness, f *noticeFake, s *knockOffFake) {
+ 				asked(h, f, s)
+ 				s.level = AutonomyFull
+@@ -578,11 +643,13 @@ func TestKnockOffs_StallChase(t *testing.T) {
+ 				h.probeAfter(time.Minute)
+ 				h.probeAfter(time.Hour)
+ 			},
+-			wantOrch: func(time.Time) []string { return []string{questionChase} },
++			wantOrch: func(t0 time.Time) []string {
++				return []string{questionChase, again(questionChase, 23, 2, chased(t0)), again(questionChase, 83, 3, chased(t0))}
++			},
+ 			wantSlack: func(t0 time.Time) []string {
+-				return []string{fmt.Sprintf("[operator] knock-off task question-7: the question #7 from ly:task:driver is unanswered for 23 minutes; "+
++				return []string{fmt.Sprintf("[operator] knock-off task question-7: the question #7 from ly:task:driver is unanswered for 83 minutes; "+
+ 					"nothing settled it since its chase fell due at %s; way forward: reply here with how to settle it",
+-					t0.Add(11*time.Minute+10*time.Second).UTC().Format(time.RFC3339))}
++					chased(t0).UTC().Format(time.RFC3339))}
+ 			},
+ 		},
+ 		{
+@@ -630,6 +697,10 @@ func TestKnockOffs_ArbiterStall(t *testing.T) {
+ 		return fmt.Sprintf("[dobby chase] task %s: blocked at %s with its arbiter missing since %s, no driver holding the run and no arbiter strand live; "+
+ 			"way forward: %s", key, row, newLoopClock().now().Add(seen).Format(time.RFC3339), wayForward)
+ 	}
++	// battenChase is chase's line for a stall at the batten run's own stop, which names the batten run as what stands.
++	battenChase := func(key, row string, seen time.Duration) string {
++		return strings.Replace(chase(key, row, seen, battenStopWayForward), "blocked at "+row, "the batten run blocked at its own row "+row, 1)
++	}
+ 	// unspawned is attempt number at the child's Code-Review stop, with no strand recorded and its deadline an hour out.
+ 	unspawned := func(t0 time.Time, number int) ArbiterAttemptReading {
+ 		return ArbiterAttemptReading{Number: number, Row: "Code-Review", HistoryLen: 4, State: "blocked", Deadline: t0.Add(time.Hour)}
+@@ -656,7 +727,7 @@ func TestKnockOffs_ArbiterStall(t *testing.T) {
+ 			act: func(h *passHarness) {
+ 				h.probeAfter(0)
+ 				h.probeAfter(50 * time.Second)
+-				h.probeAfter(time.Hour)
++				h.probeAfter(5 * time.Minute)
+ 			},
+ 			want: []string{chase("arbiter-Code-Review-1", "Code-Review", 10*time.Second, stopWayForward)},
+ 		},
+@@ -736,7 +807,7 @@ func TestKnockOffs_ArbiterStall(t *testing.T) {
+ 				h.probeAfter(0)
+ 				h.probeAfter(50 * time.Second)
+ 			},
+-			want: []string{chase("arbiter-Land-1", "Land", 10*time.Second, battenStopWayForward)},
++			want: []string{battenChase("arbiter-Land-1", "Land", 10*time.Second)},
+ 		},
+ 		{
+ 			name: "ABattenRunsHeldDriverLockHoldsIt",
+@@ -748,16 +819,23 @@ func TestKnockOffs_ArbiterStall(t *testing.T) {
+ 			act: briefly,
+ 		},
+ 		{
+-			name:  "UnderFullTheArbiterStallIsPostedOneIntervalAfterItsChase",
++			name:  "UnderFullTheArbiterStallIsPostedOneIntervalAfterItsSecondChase",
+ 			setup: func(_ *passHarness, s *knockOffFake, _ time.Time) { s.level = AutonomyFull },
+ 			act: func(h *passHarness) {
+ 				h.probeAfter(0)
+ 				h.probeAfter(50 * time.Second)
+ 				h.probeAfter(10 * time.Minute)
++				h.probeAfter(10 * time.Minute)
++			},
++			want: []string{
++				chase("arbiter-Code-Review-1", "Code-Review", 10*time.Second, stopWayForward),
++				chase("arbiter-Code-Review-1", "Code-Review", 10*time.Second, stopWayForward) +
++					fmt.Sprintf(rechaseTailFormat, 2, newLoopClock().now().Add(70*time.Second).Format(time.RFC3339)),
++				chase("arbiter-Code-Review-1", "Code-Review", 10*time.Second, stopWayForward) +
++					fmt.Sprintf(rechaseTailFormat, 3, newLoopClock().now().Add(70*time.Second).Format(time.RFC3339)),
+ 			},
+-			want: []string{chase("arbiter-Code-Review-1", "Code-Review", 10*time.Second, stopWayForward)},
+ 			wantSlack: func(t0 time.Time) []string {
+-				return []string{fmt.Sprintf("[operator] knock-off task arbiter-Code-Review-1: blocked at Code-Review with its arbiter missing for 11 minutes; "+
++				return []string{fmt.Sprintf("[operator] knock-off task arbiter-Code-Review-1: blocked at Code-Review with its arbiter missing for 21 minutes; "+
+ 					"nothing settled it since its chase fell due at %s; way forward: reply here with how to settle it",
+ 					t0.Add(70*time.Second).UTC().Format(time.RFC3339))}
+ 			},
+@@ -804,13 +882,22 @@ func TestKnockOffs_UnsettledHalt(t *testing.T) {
+ 	t.Parallel()
+ 	// unsettled is the chase line of the unsettled-halt stall key in state at row.
+ 	// The stall is first read ten seconds after the clock's start.
++	unsettledWhat := func(key, what, wayForward string) string {
++		return fmt.Sprintf("[dobby chase] task %s: %s since %s with no settle stamp, no driver holding the run and no arbiter strand live; "+
++			"way forward: %s", key, what, newLoopClock().now().Add(10*time.Second).Format(time.RFC3339), wayForward)
++	}
+ 	unsettled := func(key, state, row, wayForward string) string {
+-		return fmt.Sprintf("[dobby chase] task %s: %s at %s since %s with no settle stamp, no driver holding the run and no arbiter strand live; "+
+-			"way forward: %s", key, state, row, newLoopClock().now().Add(10*time.Second).Format(time.RFC3339), wayForward)
++		return unsettledWhat(key, state+" at "+row, wayForward)
+ 	}
+ 	orchHalt := func(key, row string) string {
+ 		return fmt.Sprintf("[dobby chase] task %s: blocked at %s for 10 minutes with settle: orch, and nothing settled it; way forward: settle the halt", key, row)
+ 	}
++	// battenOrchHalt is the chase line of a halt handed to the orch at the batten run's own row.
++	// It names the batten run and its verbs.
++	battenOrchHalt := func(key, row string) string {
++		return fmt.Sprintf("[dobby chase] task %s: the batten run blocked at its own row %s for 10 minutes with settle: orch, and nothing settled it; way forward: %s",
++			key, row, battenStopWayForward)
++	}
+ 	operatorPost := func(key, row string) string {
+ 		return fmt.Sprintf("[operator] knock-off task %s: blocked at %s, class unnamed, halt 1 at this row; "+
+ 			"lym settled what its bounds allow and handed the halt back; way forward: reply here with how to settle it", key, row)
+@@ -891,16 +978,23 @@ func TestKnockOffs_UnsettledHalt(t *testing.T) {
+ 			wantSlack: func(time.Time) []string { return []string{operatorPost("Code-Review/k1", "Code-Review")} },
+ 		},
+ 		{
+-			name:  "UnderFullItIsPostedOneIntervalAfterItsChase",
++			name:  "UnderFullItIsPostedOneIntervalAfterItsSecondChase",
+ 			setup: func(_ *passHarness, _ *noticeFake, s *knockOffFake) { s.level = AutonomyFull },
+ 			act: func(h *passHarness) {
+ 				pastTheInterval(h)
+ 				h.probeAfter(9 * time.Minute)
+ 				h.probeAfter(time.Minute)
++				h.probeAfter(10 * time.Minute)
++			},
++			wantOrch: []string{
++				unsettled("unsettled-Code-Review-4-0", "blocked", "Code-Review", stopWayForward),
++				unsettled("unsettled-Code-Review-4-0", "blocked", "Code-Review", stopWayForward) +
++					fmt.Sprintf(rechaseTailFormat, 2, newLoopClock().now().Add(10*time.Minute+30*time.Second).Format(time.RFC3339)),
++				unsettled("unsettled-Code-Review-4-0", "blocked", "Code-Review", stopWayForward) +
++					fmt.Sprintf(rechaseTailFormat, 3, newLoopClock().now().Add(10*time.Minute+30*time.Second).Format(time.RFC3339)),
+ 			},
+-			wantOrch: []string{unsettled("unsettled-Code-Review-4-0", "blocked", "Code-Review", stopWayForward)},
+ 			wantSlack: func(t0 time.Time) []string {
+-				return []string{fmt.Sprintf("[operator] knock-off task unsettled-Code-Review-4-0: blocked at Code-Review with no settle stamp for 20 minutes; "+
++				return []string{fmt.Sprintf("[operator] knock-off task unsettled-Code-Review-4-0: blocked at Code-Review with no settle stamp for 30 minutes; "+
+ 					"nothing settled it since its chase fell due at %s; way forward: reply here with how to settle it",
+ 					t0.Add(10*time.Minute+30*time.Second).UTC().Format(time.RFC3339))}
+ 			},
+@@ -908,23 +1002,36 @@ func TestKnockOffs_UnsettledHalt(t *testing.T) {
+ 		{
+ 			name:     "ABattenRunBlockedAtLandWithNoStampIsChased",
+ 			setup:    func(h *passHarness, _ *noticeFake, _ *knockOffFake) { haltedBattenRun(h, "blocked", "Land") },
+-			wantOrch: []string{unsettled("unsettled-Land-7-0", "blocked", "Land", battenStopWayForward)},
++			wantOrch: []string{unsettledWhat("unsettled-Land-7-0", "the batten run blocked at its own row Land", battenStopWayForward)},
+ 		},
+ 		{
+-			name: "ABattenRunStampedOrchIsChased",
++			name: "ABattenRunStampedOrchIsChasedByItsBattenVerbs",
+ 			setup: func(h *passHarness, _ *noticeFake, s *knockOffFake) {
+ 				haltedBattenRun(h, "blocked", "Land")
+ 				s.battenHalt = stamped("orch", "Land/k1")
+ 			},
+-			wantOrch: []string{orchHalt("Land/k1", "Land")},
++			wantOrch: []string{battenOrchHalt("Land/k1", "Land")},
+ 		},
+ 		{
+-			name: "ABattenRunStampedOperatorIsPostedAsAKnockOff",
++			name: "ABattenRunsHaltWithAParentDecisionAfterItNamesLymBattenRun",
++			setup: func(h *passHarness, _ *noticeFake, s *knockOffFake) {
++				haltedBattenRun(h, "failed", "Run-Shed")
++				s.battenHalt = stamped("orch", "Run-Shed/k1")
++				s.decision = true
++			},
++			wantOrch: []string{strings.Replace(battenOrchHalt("Run-Shed/k1", "Run-Shed"), "blocked", "failed", 1) +
++				`; a parent decision was recorded after the halt and the batten run was not resumed: run "lym batten run task" from the prime`},
++		},
++		{
++			name: "ABattenRunStampedOperatorIsPostedAsAKnockOffNamingTheBattenRun",
+ 			setup: func(h *passHarness, _ *noticeFake, s *knockOffFake) {
+ 				haltedBattenRun(h, "blocked", "Land")
+ 				s.battenHalt = stamped("operator", "Land/k1")
+ 			},
+-			wantSlack: func(time.Time) []string { return []string{operatorPost("Land/k1", "Land")} },
++			wantSlack: func(time.Time) []string {
++				return []string{"[operator] knock-off task Land/k1: the batten run blocked at its own row Land, class unnamed, halt 1 at this row; " +
++					"lym settled what its bounds allow and handed the halt back; way forward: " + battenPostWayForward}
++			},
+ 		},
+ 		{
+ 			name: "ABattenRunAwaitingAtABattenRowWithNoStampIsChased",
+@@ -933,7 +1040,7 @@ func TestKnockOffs_UnsettledHalt(t *testing.T) {
+ 				// The child's driver lock is the task pair's, not the batten run's own.
+ 				s.childLocked = true
+ 			},
+-			wantOrch: []string{unsettled("unsettled-Worktree-Create-7-0", "awaiting", "Worktree-Create", battenStopWayForward)},
++			wantOrch: []string{unsettledWhat("unsettled-Worktree-Create-7-0", "the batten run awaiting at its own row Worktree-Create", battenStopWayForward)},
+ 		},
+ 		{
+ 			name: "ABattenRunWithItsDriverLockHeldIsNot",
+@@ -1030,7 +1137,7 @@ func TestKnockOffs_ARecordedArbiterStallKeepsItsMemoryThroughAFailedRead(t *test
+ 	h.probeAfter(0)
+ 	h.probeAfter(50 * time.Second)
+ 	s.arbitersErr = errors.New("unread")
+-	h.probeAfter(11 * time.Minute)
++	h.probeAfter(5 * time.Minute)
+ 	s.arbitersErr = nil
+ 	h.probeAfter(time.Minute)
+ 
+@@ -1075,9 +1182,12 @@ func TestKnockOffs_ChasePrecedence(t *testing.T) {
+ 		act func(t *testing.T, h *passHarness, f *noticeFake, s *knockOffFake, st *stallFake)
+ 		// wantChases and wantPosts are the slug and key each chase and knock-off post names, given the clock's start.
+ 		wantChases, wantPosts func(t0 time.Time) []string
++		// wantLines counts every chase line the orch got, the chases sent again included.
++		wantLines int
+ 	}{
+ 		{
+-			name: "AnArbiterChaseCoversTheOrchHaltAtItsStopAcrossARestart",
++			name:      "AnArbiterChaseCoversTheOrchHaltAtItsStopAcrossARestart",
++			wantLines: 3,
+ 			act: func(t *testing.T, h *passHarness, f *noticeFake, s *knockOffFake, _ *stallFake) {
+ 				stalledArbiter(h, f, s)
+ 				f.child.Halt = HaltReading{Class: "unnamed", Settle: "orch", HaltsAtRow: 3, Key: "Code-Review/k1"}
+@@ -1091,31 +1201,35 @@ func TestKnockOffs_ChasePrecedence(t *testing.T) {
+ 			wantChases: func(time.Time) []string { return []string{"task arbiter-Code-Review-1"} },
+ 		},
+ 		{
+-			name: "AnIdleChaseCoversNoLaterQuestion", full: true, quiet: true,
++			name: "AnIdleChaseCoversNoLaterQuestion", full: true, quiet: true, wantLines: 7,
+ 			act: func(t *testing.T, h *passHarness, _ *noticeFake, s *knockOffFake, _ *stallFake) {
+ 				chasedIdle(t, h, s)
+ 				asks(h, s)
+ 				h.probeAfter(11 * time.Minute)
+ 				h.probeAfter(11 * time.Minute)
++				h.probeAfter(11 * time.Minute)
+ 			},
+ 			wantChases: func(t0 time.Time) []string { return []string{idleKey("Plan-Write", t0), "task question-7"} },
+-			wantPosts:  func(time.Time) []string { return []string{"task question-7"} },
++			wantPosts:  func(t0 time.Time) []string { return []string{idleKey("Plan-Write", t0), "task question-7"} },
+ 		},
+ 		{
+-			name: "AnIdleChaseCoversNoLaterVerifyStall", full: true, quiet: true,
++			name: "AnIdleChaseCoversNoLaterVerifyStall", full: true, quiet: true, wantLines: 6,
+ 			act: func(t *testing.T, h *passHarness, _ *noticeFake, s *knockOffFake, st *stallFake) {
+ 				chasedIdle(t, h, s)
+ 				verifying(h, st)
+ 				h.probeAfter(time.Minute)
+ 				h.probeAfter(11 * time.Minute)
++				h.probeAfter(11 * time.Minute)
+ 			},
+ 			wantChases: func(t0 time.Time) []string {
+ 				return []string{idleKey("Plan-Write", t0), verifyKey(t0.Add(57*time.Minute + 20*time.Second))}
+ 			},
+-			wantPosts: func(t0 time.Time) []string { return []string{verifyKey(t0.Add(57*time.Minute + 20*time.Second))} },
++			wantPosts: func(t0 time.Time) []string {
++				return []string{idleKey("Plan-Write", t0), verifyKey(t0.Add(57*time.Minute + 20*time.Second))}
++			},
+ 		},
+ 		{
+-			name: "AnIdleStallAfterAnEndedArbiterStallIsChasedAndNeverPosted", full: true, quiet: true,
++			name: "AnIdleStallAfterAnEndedArbiterStallIsChased", full: true, quiet: true, wantLines: 3,
+ 			act: func(t *testing.T, h *passHarness, f *noticeFake, s *knockOffFake, _ *stallFake) {
+ 				stalledArbiter(h, f, s)
+ 				h.probeAfter(0)
+@@ -1131,7 +1245,7 @@ func TestKnockOffs_ChasePrecedence(t *testing.T) {
+ 			},
+ 		},
+ 		{
+-			name: "AnAnsweredQuestionCoversNoLaterIdleStall", quiet: true,
++			name: "AnAnsweredQuestionCoversNoLaterIdleStall", quiet: true, wantLines: 2,
+ 			act: func(t *testing.T, h *passHarness, _ *noticeFake, s *knockOffFake, _ *stallFake) {
+ 				asks(h, s)
+ 				h.probeAfter(11 * time.Minute)
+@@ -1143,7 +1257,8 @@ func TestKnockOffs_ChasePrecedence(t *testing.T) {
+ 			wantChases: func(t0 time.Time) []string { return []string{"task question-7", idleKey("Plan-Write", t0)} },
+ 		},
+ 		{
+-			name: "AnUnsettledHaltCoveredByAnArbiterStallIsChasedOnAwakeTimeOnceItEnds",
++			name:      "AnUnsettledHaltCoveredByAnArbiterStallIsChasedOnAwakeTimeOnceItEnds",
++			wantLines: 3,
+ 			act: func(t *testing.T, h *passHarness, f *noticeFake, s *knockOffFake, _ *stallFake) {
+ 				stalledArbiter(h, f, s)
+ 				h.probeAfter(0)
+@@ -1163,7 +1278,7 @@ func TestKnockOffs_ChasePrecedence(t *testing.T) {
+ 			},
+ 		},
+ 		{
+-			name: "AQuestionCoveredByAVerifyChaseIsChasedOnceTheVerifyEnds", full: true,
++			name: "AQuestionCoveredByAVerifyChaseIsChasedOnceTheVerifyEnds", full: true, wantLines: 5,
+ 			act: func(t *testing.T, h *passHarness, _ *noticeFake, s *knockOffFake, st *stallFake) {
+ 				verifying(h, st)
+ 				h.probeAfter(0)
+@@ -1177,12 +1292,14 @@ func TestKnockOffs_ChasePrecedence(t *testing.T) {
+ 				requireChases(t, s, 1)
+ 				h.probeAfter(time.Minute)
+ 				h.probeAfter(11 * time.Minute)
++				h.probeAfter(11 * time.Minute)
+ 			},
+ 			wantChases: func(t0 time.Time) []string { return []string{verifyKey(t0), "task question-7"} },
+-			wantPosts:  func(t0 time.Time) []string { return []string{verifyKey(t0), "task question-7"} },
++			// The verify ended before its second chase had stood an interval, so it was never posted.
++			wantPosts: func(time.Time) []string { return []string{"task question-7"} },
+ 		},
+ 		{
+-			name: "AQuestionCoveredByAVerifyChaseIsChasedFromTheLiftOfAPauseThatHeldBoth", full: true,
++			name: "AQuestionCoveredByAVerifyChaseStaysCoveredOnceAPauseThatHeldBothLifts", full: true, wantLines: 4,
+ 			act: func(t *testing.T, h *passHarness, f *noticeFake, s *knockOffFake, st *stallFake) {
+ 				verifying(h, st)
+ 				h.probeAfter(0)
+@@ -1193,12 +1310,13 @@ func TestKnockOffs_ChasePrecedence(t *testing.T) {
+ 				f.pause.Covered = false
+ 				h.probeAfter(0)
+ 				h.probeAfter(9 * time.Minute)
+-				requireChases(t, s, 1)
++				requireLines(t, s, 1)
+ 				h.probeAfter(time.Minute)
+ 				h.probeAfter(11 * time.Minute)
++				h.probeAfter(11 * time.Minute)
+ 			},
+-			wantChases: func(t0 time.Time) []string { return []string{verifyKey(t0), "task question-7"} },
+-			wantPosts:  func(time.Time) []string { return []string{"task question-7"} },
++			wantChases: func(t0 time.Time) []string { return []string{verifyKey(t0)} },
++			wantPosts:  func(t0 time.Time) []string { return []string{verifyKey(t0)} },
+ 		},
+ 	}
+ 	for _, tt := range tests {
+@@ -1213,9 +1331,10 @@ func TestKnockOffs_ChasePrecedence(t *testing.T) {
+ 				h.d.deps.RunNotices.Quiet = 0
+ 			}
+ 			tt.act(t, h, f, s, st)
+-			if diff := cmp.Diff(tt.wantChases(t0), chaseKeys(s.orch)); diff != "" {
++			if diff := cmp.Diff(tt.wantChases(t0), firstChaseKeys(s.orch)); diff != "" {
+ 				t.Errorf("chased stalls mismatch (-want +got):\n%s", diff)
+ 			}
++			requireLines(t, s, tt.wantLines)
+ 			var wantPosts []string
+ 			if tt.wantPosts != nil {
+ 				wantPosts = tt.wantPosts(t0)
+@@ -1227,6 +1346,64 @@ func TestKnockOffs_ChasePrecedence(t *testing.T) {
+ 	}
+ }
+ 
++func TestKnockOffs_ChaseWait(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	const haltChase = "[dobby chase] task Code-Review/k1: blocked at Code-Review for 11 minutes with settle: orch, and nothing settled it; way forward: settle the halt"
++
++	t.Run("AWaitKeepsTheChasedStallQuietUntilItsTime", func(t *testing.T) {
++		t.Parallel()
++		h, f, s := newKnockOffHarness(t)
++		t0 := h.clock.now()
++		haltAt(h, f, "Code-Review/k1", "orch")
++		h.probeAfter(11 * time.Minute)
++		if err := RecordChaseWait(h.d.geom.StatePath, "task", "Code-Review/k1", t0.Add(40*time.Minute), h.clock.now()); err != nil {
++			t.Fatalf("RecordChaseWait() = %v; want nil", err)
++		}
++		h.probeAfter(11 * time.Minute)
++		h.probeAfter(11 * time.Minute)
++		if len(s.orch) != 1 {
++			t.Fatalf("orch lines while the wait stands = %q; want the first chase alone", s.orch)
++		}
++		h.probeAfter(11 * time.Minute)
++		want := []string{haltChase, strings.Replace(haltChase, "for 11 minutes", "for 44 minutes", 1) +
++			fmt.Sprintf(rechaseTailFormat, 2, t0.Add(11*time.Minute+10*time.Second).UTC().Format(time.RFC3339))}
++		if diff := cmp.Diff(want, s.orch); diff != "" {
++			t.Errorf("orch lines mismatch (-want +got):\n%s", diff)
++		}
++	})
++
++	t.Run("AWaitOnAChasedVerifyLeavesAQuestionAtItsRowItsChase", func(t *testing.T) {
++		t.Parallel()
++		h, _, s, st := newStallHarness(t)
++		h.d.deps.RunNotices.Quiet = 0
++		t0 := h.clock.now()
++		st.verify, st.verifyRunning = VerifyReading{Started: t0, PID: 300}, true
++		h.probeAfter(0)
++		verifyKey := fmt.Sprintf("verify-300-%d", t0.Unix())
++		if err := RecordChaseWait(h.d.geom.StatePath, "task", verifyKey, t0.Add(3*time.Hour), h.clock.now()); err != nil {
++			t.Fatalf("RecordChaseWait() = %v; want nil", err)
++		}
++		s.questions = []QuestionReading{{ID: 7, From: "ly:task:driver", Asked: h.clock.now()}}
++		h.probeAfter(time.Minute)
++		h.probeAfter(11 * time.Minute)
++		if diff := cmp.Diff([]string{"task " + verifyKey, "task question-7"}, chaseKeys(s.orch)); diff != "" {
++			t.Errorf("chased stalls mismatch (-want +got):\n%s", diff)
++		}
++	})
++
++	t.Run("AWaitOnAStallNotYetChasedIsRefused", func(t *testing.T) {
++		t.Parallel()
++		h, f, _ := newKnockOffHarness(t)
++		haltAt(h, f, "Code-Review/k1", "orch")
++		h.probeAfter(5 * time.Minute)
++		err := RecordChaseWait(h.d.geom.StatePath, "task", "Code-Review/k1", h.clock.now().Add(time.Hour), h.clock.now())
++		if !errors.Is(err, ErrNoChasedStall) {
++			t.Errorf("RecordChaseWait() = %v; want ErrNoChasedStall", err)
++		}
++	})
++}
++
+ // postKeys returns the slug and stall key each knock-off post names, in order.
+ func postKeys(lines []string) []string {
+ 	var keys []string
+@@ -1297,6 +1474,7 @@ func TestKnockOffs_RemindersStopAtTheEndEvent(t *testing.T) {
+ 				h.probeAfter(0)
+ 				h.probeAfter(11 * time.Minute)
+ 				h.probeAfter(11 * time.Minute)
++				h.probeAfter(11 * time.Minute)
+ 				h.minutes(31)
+ 				f.alive = true
+ 				h.probeAfter(0)
+@@ -1312,6 +1490,7 @@ func TestKnockOffs_RemindersStopAtTheEndEvent(t *testing.T) {
+ 				h.probeAfter(0)
+ 				h.probeAfter(11 * time.Minute)
+ 				h.probeAfter(11 * time.Minute)
++				h.probeAfter(11 * time.Minute)
+ 				h.minutes(31)
+ 				h.listAs(runStatePaused)
+ 				h.probeAfter(0)
+diff --git a/internal/dobbyengine/nudge.go b/internal/dobbyengine/nudge.go
+index d47b07106..46eaa2d3d 100644
+--- a/internal/dobbyengine/nudge.go
++++ b/internal/dobbyengine/nudge.go
+@@ -65,11 +65,12 @@ func nudgeTakesStall(stall StallState) bool {
+ // child is the run's child, and agent the strand the run notices read with the newest activity, empty for none.
+ // It holds where the run's level reads and gives lym both the chase and the nudge.
+ // Both nudge seams must be wired, an agent read, and no declared wait may hold the idle stall off.
++// A batten run halted at its own row opens no idle stall, so its child's quiet notice is never held for a nudge.
+ // Such a stall's chase spends a piecer only once the nudge has gone unheeded.
+ // read is false when the level or the declared wait does not read, and takes is then false.
+ func (d *daemon) nudgeTakesIdle(run RunView, child ChildReading, agent string) (takes, read bool) {
+ 	seams := d.deps.KnockOff
+-	if agent == "" || seams.Level == nil || seams.Nudge == nil || seams.NudgeReply == nil {
++	if run.State != runStateRunning || agent == "" || seams.Level == nil || seams.Nudge == nil || seams.NudgeReply == nil {
+ 		return false, true
+ 	}
+ 	level, err := seams.Level(run.Slug)
+diff --git a/internal/dobbyengine/pausestall.go b/internal/dobbyengine/pausestall.go
+new file mode 100644
+index 000000000..2d8eb983e
+--- /dev/null
++++ b/internal/dobbyengine/pausestall.go
+@@ -0,0 +1,38 @@
++// pausestall.go reads the stall of a run that a pause lym set on its own judgment covers.
++// No one chose such a pause, so the stall watch chases it once it stands, where any other pause holds the run quiet.
++
++package dobbyengine
++
++import (
++	"fmt"
++	"slices"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/pauserecord"
++)
++
++// pauseReasonMax is the most characters of a pause's reason a pause stall names.
++// The reason ends in its way forward, so the cut is past the length of the reasons lym writes.
++const pauseReasonMax = 600
++
++// readPauseStall returns the stall of the run that pause covers at now, and whether one stands.
++// Only a pause that lym alone set opens one, read from pause's lym reason.
++// It opens once the pause has stood the run notices' quiet window of awake time; a zero quiet window opens none.
++// It carries over the recorded stall of its key; a new one takes the place child stands at and begins now.
++func (d *daemon) readPauseStall(now time.Time, child ChildReading, pause pauserecord.Coverage, recorded []StallState, sleeps []pauserecord.Interval) (StallState, bool) {
++	quiet := d.deps.RunNotices.Quiet
++	if pause.LymReason == "" || quiet == 0 || pauserecord.AwakeSince(pause.Entry.PausedAt, now, sleeps) < quiet {
++		return StallState{}, false
++	}
++	stall := StallState{
++		Key: fmt.Sprintf("pause-%d", pause.Entry.PausedAt.Unix()), Kind: stallKindPause, Row: child.CurrentProducer,
++		Place: stallPlace(child), Since: now,
++	}
++	if i := slices.IndexFunc(recorded, func(held StallState) bool { return held.Kind == stallKindPause && held.Key == stall.Key }); i >= 0 {
++		// Another pause over the run held it; the lym pause stands alone again.
++		stall = liftStall(recorded[i], now)
++	}
++	stall.detail = fmt.Sprintf("paused by lym since %s: %s",
++		pause.Entry.PausedAt.UTC().Format(time.RFC3339), oneLineCut(pause.LymReason, pauseReasonMax))
++	return stall, true
++}
+diff --git a/internal/dobbyengine/piecer.go b/internal/dobbyengine/piecer.go
+index c41b85478..2dc217fce 100644
+--- a/internal/dobbyengine/piecer.go
++++ b/internal/dobbyengine/piecer.go
+@@ -559,7 +559,7 @@ func (d *daemon) recordPiecerSettle(ctx context.Context, piecer PiecerState, ver
+ 
+ // handOnPiecerStop sends the stop of piecer on to the orch with reason, or drops it when its run has moved on.
+ // The line is stored in the piecer's record before it is sent, so a send that fails is tried again on the next tick.
+-// A chased stall's chase counts from the hand-on, so its knock-off post comes one chase interval after the orch got it.
++// A chased stall's chase counts from the hand-on, so its next chase comes one chase interval after the orch got it.
+ func (d *daemon) handOnPiecerStop(ctx context.Context, now time.Time, piecer PiecerState, reason string) {
+ 	if moved, read := d.stopMovedOn(piecer.Slug, piecer.Place); read && moved {
+ 		_ = d.dropPiecer(piecer)
+diff --git a/internal/dobbyengine/piecer_test.go b/internal/dobbyengine/piecer_test.go
+index bad53aa2f..877668add 100644
+--- a/internal/dobbyengine/piecer_test.go
++++ b/internal/dobbyengine/piecer_test.go
+@@ -410,14 +410,18 @@ func TestPiecer_ChaseOfAnUnsettledHalt(t *testing.T) {
+ 					t.Fatalf("orch lines = %q; want the chase line with the piecer's question", s.orch)
+ 				}
+ 
+-				// The knock-off post counts its chase interval from the hand-on.
++				// The next chase counts its interval from the hand-on, and the knock-off post follows it by one more.
+ 				h.probeAfter(5 * time.Minute)
+-				if len(s.slack) != 0 {
+-					t.Fatalf("Slack posts five minutes after the hand-on = %q; want none", s.slack)
++				if len(s.slack) != 0 || len(s.orch) != 1 {
++					t.Fatalf("Slack posts %q, orch lines %q five minutes after the hand-on; want none and the one line", s.slack, s.orch)
+ 				}
+ 				h.probeAfter(6 * time.Minute)
++				if len(s.slack) != 0 || len(s.orch) != 2 {
++					t.Fatalf("Slack posts %q, orch lines %q eleven minutes after the hand-on; want none and the chase again", s.slack, s.orch)
++				}
++				h.probeAfter(11 * time.Minute)
+ 				if len(s.slack) != 1 {
+-					t.Errorf("Slack posts eleven minutes after the hand-on = %q; want one", s.slack)
++					t.Errorf("Slack posts an interval after the second chase = %q; want one", s.slack)
+ 				}
+ 			},
+ 		},
+diff --git a/internal/dobbyengine/runnotice.go b/internal/dobbyengine/runnotice.go
+index 03dcda3b0..ab17c31c8 100644
+--- a/internal/dobbyengine/runnotice.go
++++ b/internal/dobbyengine/runnotice.go
+@@ -189,7 +189,9 @@ type activityStamp struct {
+ 	agent        string
+ }
+ 
+-// runNotices runs the run notices of every listed run in the running state with no cancel under way that is not parked.
++// runNotices runs the run notices of every listed run with no cancel under way that is not parked.
++// The run's batten state is running, paused, or a halt at one of its own rows.
++// Each of those can leave the run's child running on.
+ // A cancel under way is an unfinished cancel intent, or a cancel lock another process holds.
+ // A parked run has no driver at work by design, so it is never noticed as a dead driver here.
+ // It runs on a probe tick only, and keeps for the stall chase of the same tick each run found quiet or at work,
+@@ -212,7 +214,7 @@ func (d *daemon) runNotices(ctx context.Context, now time.Time) {
+ 	d.noticeFailures.Recover("state", "dobbyengine: the state record reads again for the run notices")
+ 	listed := map[string]bool{}
+ 	for _, run := range d.runs {
+-		if run.State != runStateRunning || run.CancelMarker || parked(run) {
++		if (run.State != runStateRunning && run.State != runStatePaused && !haltedState(run.State)) || run.CancelMarker || parked(run) {
+ 			continue
+ 		}
+ 		listed[run.Slug] = true
+@@ -242,7 +244,10 @@ func (d *daemon) runNotice(ctx context.Context, now time.Time, run RunView, memo
+ 	if !found {
+ 		return
+ 	}
+-	d.noteHalt(slug, child)
++	// A batten run halted at its own row notes its own halt, which the stall chase reads as its stop.
++	if run.State == runStateRunning {
++		d.noteHalt(slug, child)
++	}
+ 	recorded := memory
+ 	if memory.ChildState != child.State || memory.Since.IsZero() {
+ 		since := child.Modified
+diff --git a/internal/dobbyengine/runnotice_test.go b/internal/dobbyengine/runnotice_test.go
+index fb37b0c0c..785890324 100644
+--- a/internal/dobbyengine/runnotice_test.go
++++ b/internal/dobbyengine/runnotice_test.go
+@@ -172,11 +172,22 @@ func TestRunNotice_Conditions(t *testing.T) {
+ 			},
+ 		},
+ 		{
+-			name: "ARunWhoseBattenStateIsNotRunningSendsNothing",
++			name: "ARunWhoseBattenRunHaltedAtItsOwnRowReadsItsRunningChild",
+ 			act: func(h *passHarness, f *noticeFake) {
+ 				f.alive = false
+-				h.fake.runs[0].State = "blocked"
++				h.fake.runs[0].State = "failed"
++				h.advance(driverStartGrace)
++			},
++			want: []string{"running at Plan-Write; driver strand is dead"},
++		},
++		{
++			name: "ARunWhoseBattenStateIsPausedReadsItsRunningChildWhereNoPauseCoversIt",
++			act: func(h *passHarness, f *noticeFake) {
++				f.alive = false
++				h.fake.runs[0].State = runStatePaused
++				h.advance(driverStartGrace)
+ 			},
++			want: []string{"running at Plan-Write; driver strand is dead"},
+ 		},
+ 		{
+ 			name: "ARunWithACancelMarkerSendsNothing",
+diff --git a/internal/dobbyengine/runstall.go b/internal/dobbyengine/runstall.go
+index 2bb871609..2bb810782 100644
+--- a/internal/dobbyengine/runstall.go
++++ b/internal/dobbyengine/runstall.go
+@@ -135,6 +135,7 @@ func (d *daemon) declaredWait(slug string, run RunView, child ChildReading) (wai
+ // A run is at work while a verify or gate process of the run is live, or while an agent is mid-turn.
+ // The time at the row still counts while the run is at work, so the stall opens on the first tick the work has ended.
+ // A row-overrun stall of the current row that was already chased is kept while the run is at work.
++// Its kind is then returned as unread, so it is neither chased nor posted.
+ // A driver that reads dead leaves the work unjudged, which keeps the recorded row-overrun stall as a failed read does.
+ // A gate stall opens for each hold of the run past its bound.
+ // A verify stall opens for a running verify past beam.gate_hold_min.
+@@ -194,8 +195,10 @@ func (d *daemon) readRunningStalls(ctx context.Context, now time.Time, run RunVi
+ 		case d.atWorkRuns[slug]:
+ 			// Dropping a chased stall here would reopen it unchased once the work ends.
+ 			// One not yet chased is dropped, so its chase interval counts anew.
++			// A kept one is neither chased again nor posted while the run is at work.
+ 			if i := slices.IndexFunc(recorded.Stalls, func(held StallState) bool { return held.Key == key && !held.ChasedAt.IsZero() }); i >= 0 {
+ 				found = append(found, liftStall(recorded.Stalls[i], now))
++				unread = append(unread, stallKindOverrun)
+ 			}
+ 		case stood >= overrunFloor:
+ 			if bound := d.overrunBound(ctx, now, child.Recipe, child.CurrentProducer, tick.medians); stood >= bound {
+@@ -329,7 +332,7 @@ func gateStallKey(holdKey string) string {
+ }
+ 
+ // slowKind reports whether a stall of kind is slowness alone: an idle or a row-overrun stall.
+-// Such a stall is never posted as a knock-off.
++// A chased one covers only another such stall.
+ func slowKind(kind string) bool {
+ 	return kind == stallKindIdle || kind == stallKindOverrun
+ }
+diff --git a/internal/dobbyengine/runstall_test.go b/internal/dobbyengine/runstall_test.go
+index 7be318c48..0b82beda9 100644
+--- a/internal/dobbyengine/runstall_test.go
++++ b/internal/dobbyengine/runstall_test.go
+@@ -67,11 +67,35 @@ func chaseKeys(lines []string) []string {
+ 	return keys
+ }
+ 
+-// requireChases fails the test unless the orch got exactly want chase lines so far.
+-func requireChases(t *testing.T, s *knockOffFake, want int) {
++// firstChaseLines returns the lines of lines that are a stall's first chase, leaving out the chases sent again.
++func firstChaseLines(lines []string) []string {
++	var first []string
++	for _, line := range lines {
++		if !strings.Contains(line, rechaseMarker) {
++			first = append(first, line)
++		}
++	}
++	return first
++}
++
++// firstChaseKeys returns the slug and stall key each first chase line names, in order.
++func firstChaseKeys(lines []string) []string {
++	return chaseKeys(firstChaseLines(lines))
++}
++
++// requireLines fails the test unless the orch got exactly want chase lines so far, the chases sent again included.
++func requireLines(t *testing.T, s *knockOffFake, want int) {
+ 	t.Helper()
+ 	if len(s.orch) != want {
+-		t.Fatalf("orch lines = %q; want %d chases", s.orch, want)
++		t.Errorf("orch lines = %q; want %d", s.orch, want)
++	}
++}
++
++// requireChases fails the test unless the orch got exactly want first chase lines so far.
++func requireChases(t *testing.T, s *knockOffFake, want int) {
++	t.Helper()
++	if got := firstChaseLines(s.orch); len(got) != want {
++		t.Fatalf("orch lines = %q; want %d first chases", s.orch, want)
+ 	}
+ }
+ 
+@@ -84,11 +108,13 @@ func TestKnockOffs_IdleStall(t *testing.T) {
+ 		// setup runs on the fresh harness, whose child runs at Plan-Write since its clock's start with no agent run.
+ 		setup func(h *passHarness, f *noticeFake, s *knockOffFake, st *stallFake)
+ 		act   func(t *testing.T, h *passHarness, s *knockOffFake)
+-		// wantChased is whether the idle stall is chased, once.
++		// wantChased is whether the idle stall is chased, and wantLines counts every chase line, repeats included.
+ 		wantChased bool
++		wantLines  int
+ 	}{
+ 		{
+-			name: "OpensAfterTheQuietWindowAndIsChasedAnIntervalLater",
++			name:      "OpensAfterTheQuietWindowAndIsChasedAnIntervalLater",
++			wantLines: 2,
+ 			act: func(t *testing.T, h *passHarness, s *knockOffFake) {
+ 				h.probeAfter(44 * time.Minute)
+ 				h.probeAfter(time.Minute)
+@@ -100,7 +126,8 @@ func TestKnockOffs_IdleStall(t *testing.T) {
+ 			wantChased: true,
+ 		},
+ 		{
+-			name: "AMachineSleepInsideEitherSpanDoesNotCount",
++			name:      "AMachineSleepInsideEitherSpanDoesNotCount",
++			wantLines: 1,
+ 			act: func(t *testing.T, h *passHarness, s *knockOffFake) {
+ 				h.probeAfter(30 * time.Minute)
+ 				h.clock.suspend(20 * time.Minute)
+@@ -115,7 +142,8 @@ func TestKnockOffs_IdleStall(t *testing.T) {
+ 			wantChased: true,
+ 		},
+ 		{
+-			name: "UnderFullItIsChasedAndNeverPosted",
++			name:      "UnderFullItIsNotPostedBeforeItStandsAnIntervalPastItsSecondChase",
++			wantLines: 2,
+ 			setup: func(_ *passHarness, _ *noticeFake, s *knockOffFake, _ *stallFake) {
+ 				s.level = AutonomyFull
+ 			},
+@@ -183,10 +211,11 @@ func TestKnockOffs_IdleStall(t *testing.T) {
+ 			if tt.wantChased {
+ 				want = []string{fmt.Sprintf("task idle-%s-%d", f.child.CurrentProducer, t0.Unix())}
+ 			}
+-			if diff := cmp.Diff(want, chaseKeys(s.orch)); diff != "" {
++			if diff := cmp.Diff(want, firstChaseKeys(s.orch)); diff != "" {
+ 				t.Errorf("chased stalls mismatch (-want +got):\n%s", diff)
+ 			}
+-			for _, line := range s.orch {
++			requireLines(t, s, tt.wantLines)
++			for _, line := range firstChaseLines(s.orch) {
+ 				if !strings.HasSuffix(line, "way forward: "+idleWayForward) {
+ 					t.Errorf("chase = %q; want it to end with the idle stall's way forward", line)
+ 				}
+@@ -210,9 +239,33 @@ func TestKnockOffs_IdleStall(t *testing.T) {
+ 		h.probeAfter(time.Minute)
+ 		h.probeAfter(11 * time.Minute)
+ 		want := []string{fmt.Sprintf("task idle-%s-%d", f.child.CurrentProducer, t0.Unix())}
+-		if diff := cmp.Diff(want, chaseKeys(s.orch)); diff != "" {
++		if diff := cmp.Diff(want, firstChaseKeys(s.orch)); diff != "" {
+ 			t.Errorf("chased stalls mismatch (-want +got):\n%s", diff)
+ 		}
++		requireLines(t, s, 2)
++	})
++
++	t.Run("UnderFullItIsChasedAgainAndPostedOnceItStandsAnIntervalPastItsSecondChase", func(t *testing.T) {
++		t.Parallel()
++		h, _, s, _ := newStallHarness(t)
++		t0 := h.clock.now()
++		s.level = AutonomyFull
++		h.probeAfter(46 * time.Minute)
++		h.probeAfter(11 * time.Minute)
++		h.probeAfter(11 * time.Minute)
++		if len(s.slack) != 0 {
++			t.Fatalf("Slack posts at the second chase = %q; want none", s.slack)
++		}
++		h.probeAfter(11 * time.Minute)
++		first := t0.Add(57*time.Minute + 20*time.Second).UTC().Format(time.RFC3339)
++		if len(s.orch) != 3 || s.orch[1] != s.orch[0]+fmt.Sprintf(rechaseTailFormat, 2, first) || s.orch[2] != s.orch[0]+fmt.Sprintf(rechaseTailFormat, 3, first) {
++			t.Errorf("orch lines = %q; want the chase and two chases again, each naming its count and the first chase", s.orch)
++		}
++		want := fmt.Sprintf("[operator] knock-off task idle-Plan-Write-%d: running at Plan-Write with every agent idle since %s, stalled for 33 minutes; "+
++			"nothing settled it since its chase fell due at %s; way forward: reply here with how to settle it", t0.Unix(), t0.UTC().Format(time.RFC3339), first)
++		if diff := cmp.Diff([]string{want}, s.slack); diff != "" {
++			t.Errorf("Slack posts mismatch (-want +got):\n%s", diff)
++		}
+ 	})
+ }
+ 
+@@ -238,11 +291,14 @@ func TestKnockOffs_GateAndVerifyStalls(t *testing.T) {
+ 		setup func(f *noticeFake, s *knockOffFake, st *stallFake, g *gateHoldFake, start time.Time)
+ 		act   func(t *testing.T, h *passHarness, s *knockOffFake, start time.Time)
+ 		// wantChases are the slug and key of each chase; wantNotices the count of gate-hold notices.
++		// wantLines counts every chase line, repeats included.
+ 		wantChases  func(start time.Time) []string
+ 		wantNotices int
++		wantLines   int
+ 	}{
+ 		{
+-			name: "AHoldPastItsBoundUnderTrueSendsOneLineTheChase",
++			name:      "AHoldPastItsBoundUnderTrueSendsOneLineTheChase",
++			wantLines: 1,
+ 			act: func(t *testing.T, h *passHarness, s *knockOffFake, start time.Time) {
+ 				h.tickAt(start, 52*time.Minute)
+ 				requireChases(t, s, 0)
+@@ -276,7 +332,8 @@ func TestKnockOffs_GateAndVerifyStalls(t *testing.T) {
+ 			wantNotices: 1,
+ 		},
+ 		{
+-			name: "AFailedChaseSendLeavesTheNotice",
++			name:      "AFailedChaseSendLeavesTheNotice",
++			wantLines: 1,
+ 			setup: func(_ *noticeFake, s *knockOffFake, _ *stallFake, _ *gateHoldFake, _ time.Time) {
+ 				s.orchFails = []error{errors.New("creel down")}
+ 			},
+@@ -288,7 +345,8 @@ func TestKnockOffs_GateAndVerifyStalls(t *testing.T) {
+ 			wantNotices: 1,
+ 		},
+ 		{
+-			name: "FactorZeroOpensNoGateStallAndStillTheVerifyStall",
++			name:      "FactorZeroOpensNoGateStallAndStillTheVerifyStall",
++			wantLines: 2,
+ 			setup: func(_ *noticeFake, _ *knockOffFake, st *stallFake, g *gateHoldFake, start time.Time) {
+ 				g.cfg.GateHoldFactor = 0
+ 				st.verify, st.verifyRunning = VerifyReading{Started: start, PID: 300}, true
+@@ -302,7 +360,8 @@ func TestKnockOffs_GateAndVerifyStalls(t *testing.T) {
+ 			wantChases: func(start time.Time) []string { return []string{fmt.Sprintf("task verify-300-%d", start.Unix())} },
+ 		},
+ 		{
+-			name: "AMachineSleepInsideAGateHoldDoesNotCount",
++			name:      "AMachineSleepInsideAGateHoldDoesNotCount",
++			wantLines: 1,
+ 			act: func(t *testing.T, h *passHarness, s *knockOffFake, start time.Time) {
+ 				h.tickAt(start, 30*time.Minute)
+ 				h.clock.suspend(10 * time.Minute)
+@@ -313,7 +372,8 @@ func TestKnockOffs_GateAndVerifyStalls(t *testing.T) {
+ 			wantChases: func(start time.Time) []string { return []string{gateKey(start)} },
+ 		},
+ 		{
+-			name: "AMachineSleepInsideAVerifyDoesNotCount",
++			name:      "AMachineSleepInsideAVerifyDoesNotCount",
++			wantLines: 1,
+ 			setup: func(_ *noticeFake, _ *knockOffFake, st *stallFake, g *gateHoldFake, start time.Time) {
+ 				g.cfg.GateHoldFactor = 0
+ 				st.verify, st.verifyRunning = VerifyReading{Started: start, PID: 300}, true
+@@ -359,13 +419,14 @@ func TestKnockOffs_GateAndVerifyStalls(t *testing.T) {
+ 			if tt.wantChases != nil {
+ 				want = tt.wantChases(start)
+ 			}
+-			if diff := cmp.Diff(want, chaseKeys(s.orch)); diff != "" {
++			if diff := cmp.Diff(want, firstChaseKeys(s.orch)); diff != "" {
+ 				t.Errorf("chased stalls mismatch (-want +got):\n%s", diff)
+ 			}
++			requireLines(t, s, tt.wantLines)
+ 			if len(g.posted) != tt.wantNotices {
+ 				t.Errorf("gate-hold notices = %q; want %d", g.posted, tt.wantNotices)
+ 			}
+-			for _, line := range s.orch {
++			for _, line := range firstChaseLines(s.orch) {
+ 				if !strings.HasSuffix(line, "way forward: "+gateWayForward) {
+ 					t.Errorf("chase = %q; want it to end with the gate stall's way forward", line)
+ 				}
+@@ -385,6 +446,7 @@ func TestKnockOffs_GateAndVerifyStalls(t *testing.T) {
+ 		g.holdersErr = nil
+ 		h.tickAt(start, 55*time.Minute)
+ 		requireChases(t, s, 1)
++		requireLines(t, s, 1)
+ 		wantHead := "[dobby chase] " + gateKey(start) + ": a gate slot is held past its bound: slots 1;"
+ 		if !strings.HasPrefix(s.orch[0], wantHead) {
+ 			t.Errorf("chase = %q; want it to open %q", s.orch[0], wantHead)
+@@ -402,6 +464,7 @@ func TestKnockOffs_GateAndVerifyStalls(t *testing.T) {
+ 		g.worktreeErr = nil
+ 		h.tickAt(start, 55*time.Minute)
+ 		requireChases(t, s, 1)
++		requireLines(t, s, 1)
+ 	})
+ 
+ 	t.Run("TheGateChaseNamesTheHoldAsTheNoticeDoes", func(t *testing.T) {
+@@ -419,19 +482,19 @@ func TestKnockOffs_GateAndVerifyStalls(t *testing.T) {
+ 		}
+ 	})
+ 
+-	t.Run("UnderFullTheGateStallIsPostedOneIntervalAfterItsChase", func(t *testing.T) {
++	t.Run("UnderFullTheGateStallIsPostedOneIntervalAfterItsSecondChase", func(t *testing.T) {
+ 		t.Parallel()
+ 		h, _, s, _, _ := newGateStallHarness(t)
+ 		start := h.clock.now()
+ 		s.level = AutonomyFull
+ 		h.tickAt(start, 53*time.Minute)
+-		h.tickAt(start, 62*time.Minute)
++		h.tickAt(start, 64*time.Minute)
+ 		if len(s.slack) != 0 {
+-			t.Fatalf("Slack posts before the interval = %q; want none", s.slack)
++			t.Fatalf("Slack posts at the second chase = %q; want none", s.slack)
+ 		}
+-		h.tickAt(start, 64*time.Minute)
++		h.tickAt(start, 75*time.Minute)
+ 		h.tickAt(start, 2*time.Hour)
+-		wantHead := "[operator] knock-off " + gateKey(start) + ": a gate slot held at Plan-Write past its bound for 64 minutes;"
++		wantHead := "[operator] knock-off " + gateKey(start) + ": a gate slot held at Plan-Write past its bound for 75 minutes;"
+ 		if len(s.slack) != 1 || !strings.HasPrefix(s.slack[0], wantHead) {
+ 			t.Errorf("Slack posts = %q; want one opening %q", s.slack, wantHead)
+ 		}
+@@ -482,7 +545,6 @@ func TestKnockOffs_RowOverrunStall(t *testing.T) {
+ 				h.probeAfter(9 * time.Minute)
+ 				requireChases(t, s, 0)
+ 				h.probeAfter(time.Minute)
+-				h.probeAfter(time.Hour)
+ 				// The chase goes ten minutes and forty seconds past the bound, the probe ticks' ten seconds each included.
+ 				want := fmt.Sprintf("[dobby chase] task overrun-%s-4: running at %s since %s, %d minutes of awake time, past its bound of %d minutes; way forward: %s",
+ 					tt.row, tt.row, t0.UTC().Format(time.RFC3339), tt.boundMin+10, tt.boundMin, overrunWayForward)
+@@ -490,7 +552,7 @@ func TestKnockOffs_RowOverrunStall(t *testing.T) {
+ 					t.Errorf("chases mismatch (-want +got):\n%s", diff)
+ 				}
+ 				if len(s.slack) != 0 {
+-					t.Errorf("Slack posts = %q; want none, since an overrun is never posted", s.slack)
++					t.Errorf("Slack posts = %q; want none before the overrun's second chase", s.slack)
+ 				}
+ 			})
+ 		}
+@@ -520,6 +582,7 @@ func TestKnockOffs_RowOverrunStall(t *testing.T) {
+ 		requireChases(t, s, 0)
+ 		h.probeAfter(11 * time.Minute)
+ 		requireChases(t, s, 1)
++		requireLines(t, s, 1)
+ 	})
+ 
+ 	t.Run("APauseIsNotTimeAtTheRow", func(t *testing.T) {
+@@ -540,6 +603,7 @@ func TestKnockOffs_RowOverrunStall(t *testing.T) {
+ 		requireChases(t, s, 0)
+ 		h.probeAfter(11 * time.Minute)
+ 		requireChases(t, s, 1)
++		requireLines(t, s, 1)
+ 	})
+ 
+ 	t.Run("TheRowSightSurvivesARestart", func(t *testing.T) {
+@@ -553,6 +617,7 @@ func TestKnockOffs_RowOverrunStall(t *testing.T) {
+ 		requireChases(t, s, 0)
+ 		h.probeAfter(11 * time.Minute)
+ 		requireChases(t, s, 1)
++		requireLines(t, s, 1)
+ 	})
+ 
+ 	t.Run("TheRowSightSurvivesAPause", func(t *testing.T) {
+@@ -570,6 +635,7 @@ func TestKnockOffs_RowOverrunStall(t *testing.T) {
+ 		requireChases(t, s, 0)
+ 		h.probeAfter(11 * time.Minute)
+ 		requireChases(t, s, 1)
++		requireLines(t, s, 1)
+ 	})
+ 
+ 	t.Run("DeclaredWaitsAreNotChased", func(t *testing.T) {
+@@ -645,9 +711,10 @@ func TestKnockOffs_RowOverrunStall(t *testing.T) {
+ 				h.probeAfter(9 * time.Minute)
+ 				requireChases(t, s, 0)
+ 				h.probeAfter(time.Minute)
+-				if diff := cmp.Diff([]string{"task overrun-Darn-Write-4"}, chaseKeys(s.orch)); diff != "" {
++				if diff := cmp.Diff([]string{"task overrun-Darn-Write-4"}, firstChaseKeys(s.orch)); diff != "" {
+ 					t.Errorf("chased stalls mismatch (-want +got):\n%s", diff)
+ 				}
++				requireLines(t, s, 1)
+ 			})
+ 		}
+ 	})
+@@ -678,11 +745,12 @@ func TestKnockOffs_RowOverrunStall(t *testing.T) {
+ 				h.probeAfter(2 * time.Hour)
+ 				h.probeAfter(11 * time.Minute)
+ 				requireChases(t, s, 1)
++				requireLines(t, s, 1)
+ 			})
+ 		}
+ 	})
+ 
+-	t.Run("AChasedStallIsNotChasedAgain", func(t *testing.T) {
++	t.Run("AChasedStallIsNotReopenedUnchased", func(t *testing.T) {
+ 		t.Parallel()
+ 		tests := []struct {
+ 			name string
+@@ -707,22 +775,32 @@ func TestKnockOffs_RowOverrunStall(t *testing.T) {
+ 			},
+ 		}
+ 		for _, tt := range tests {
+-			t.Run(tt.name, func(t *testing.T) {
+-				t.Parallel()
+-				h, f, s := newOverrunHarness(t)
+-				h.probeAfter(time.Minute)
+-				h.probeAfter(2 * time.Hour)
+-				h.probeAfter(11 * time.Minute)
+-				requireChases(t, s, 1)
+-				tt.interrupt(f)
+-				h.probeAfter(11 * time.Minute)
+-				tt.end(f)
+-				h.probeAfter(time.Minute)
+-				h.probeAfter(11 * time.Minute)
+-				if diff := cmp.Diff([]string{"task overrun-Darn-Write-4"}, chaseKeys(s.orch)); diff != "" {
+-					t.Errorf("chased stalls mismatch (-want +got):\n%s", diff)
+-				}
+-			})
++			for _, level := range []AutonomyLevel{AutonomyHalts, AutonomyFull} {
++				t.Run(fmt.Sprintf("%s_%v", tt.name, level), func(t *testing.T) {
++					t.Parallel()
++					h, f, s := newOverrunHarness(t)
++					s.level = level
++					h.probeAfter(time.Minute)
++					h.probeAfter(2 * time.Hour)
++					h.probeAfter(11 * time.Minute)
++					requireChases(t, s, 1)
++					// Two intervals: long enough for a second chase and then a post to fall due.
++					tt.interrupt(f)
++					h.probeAfter(11 * time.Minute)
++					h.probeAfter(11 * time.Minute)
++					requireLines(t, s, 1)
++					if len(s.slack) != 0 {
++						t.Errorf("Slack posts while the row's work is hidden or under way = %q; want none", s.slack)
++					}
++					tt.end(f)
++					h.probeAfter(time.Minute)
++					h.probeAfter(11 * time.Minute)
++					if diff := cmp.Diff([]string{"task overrun-Darn-Write-4"}, firstChaseKeys(s.orch)); diff != "" {
++						t.Errorf("chased stalls mismatch (-want +got):\n%s", diff)
++					}
++					requireLines(t, s, 3)
++				})
++			}
+ 		}
+ 	})
+ 
+@@ -778,8 +856,9 @@ func TestKnockOffs_RowOverrunStall(t *testing.T) {
+ 		if st.medianCalls != 2 {
+ 			t.Errorf("timing median computations = %d; want the failed second one", st.medianCalls)
+ 		}
+-		if keys := chaseKeys(s.orch); !cmp.Equal(keys, []string{"task overrun-Darn-Write-5"}) || !strings.Contains(s.orch[0], "past its bound of 90 minutes") {
++		if keys := firstChaseKeys(s.orch); !cmp.Equal(keys, []string{"task overrun-Darn-Write-5"}) || !strings.Contains(s.orch[0], "past its bound of 90 minutes") {
+ 			t.Errorf("chases = %q; want one of overrun-Darn-Write-5 at the earlier medians' 90-minute bound", s.orch)
+ 		}
++		requireLines(t, s, 1)
+ 	})
+ }
+diff --git a/internal/dobbyengine/state.go b/internal/dobbyengine/state.go
+index 70b9fb678..6e52837d8 100644
+--- a/internal/dobbyengine/state.go
++++ b/internal/dobbyengine/state.go
+@@ -162,6 +162,9 @@ type RunState struct {
+ 	// OperatorPosts are the knock-offs about the run that other senders posted to the hub's Slack program.
+ 	// An orch's held line is one, and each stands until its end event comes.
+ 	OperatorPosts []OperatorPost `json:"operator_posts,omitempty"`
++	// ChaseWaits are the waits the orch set on chases of the run's stalls, each keeping its stall quiet until its time.
++	// Only RecordChaseWait writes them.
++	ChaseWaits []ChaseWait `json:"chase_waits,omitempty"`
+ }
+ 
+ // StartState is dobby's record of one task it tries to start.
+diff --git a/internal/dobbyengine/template.yaml b/internal/dobbyengine/template.yaml
+index e198c8f71..64ce52be5 100644
+--- a/internal/dobbyengine/template.yaml
++++ b/internal/dobbyengine/template.yaml
+@@ -16,7 +16,7 @@ account: "auto"  # per task: the Claude account the worktree's sessions run unde
+ task_account: ""  # per task: the Claude account the tasks below this place run under, apart from beam.account, which then decides only this place's own orch: "" (the tasks follow beam.account), auto or a letter of claude.account_letters; set only in the prime's or a beam's beam.yaml, and refused in a board entry's run_settings, where a plain project or a task sets its tasks' account through its account field
+ gate_hold_factor: 1.5  # dobby notices a gate slot a run holds past this many times its tier's gate.tiers.<tier>.timeout_min, in awake time, and under beam.autonomy halts or full chases the orch about it in place of the notice; 0 sends neither
+ gate_hold_min: 90  # the minutes the gate-hold bound is for a holder with no tier or a tier with no gate.tiers.<tier>.timeout_min, and under beam.autonomy halts or full the minutes of awake time a run's verify runs before dobby chases the orch about it; at least 1
+-halt_chase_min: 10  # under beam.autonomy halts or full, the minutes a halt handed to the orch, a dead driver past its respawn cap, an agent's unanswered creel question or a halt no hand-back stamped with who settles it (counted in awake time) stands before dobby chases the orch once, while an arbiter attempt left without a driver is chased after the driver start grace instead; a running run whose agents are all idle past the quiet window with no recorded wait, or whose row stands past its usual time, is chased this many minutes after that opens and never posted; under full, a stall still standing this many minutes after the chase is posted to Slack as a knock-off; at least 1
++halt_chase_min: 10  # under beam.autonomy halts or full, the minutes a halt handed to the orch, a dead driver past its respawn cap, an agent's unanswered creel question or a halt no hand-back stamped with who settles it (counted in awake time) stands before dobby chases the orch, while an arbiter attempt left without a driver is chased after the driver start grace instead; a running run whose agents are all idle past the quiet window with no recorded wait, or whose row stands past its usual time, is chased this many minutes after that opens; a stall is chased again after each further interval while it stands, unless the orch set a wait with `lym beam chase-wait`; under full, a stall of any kind still standing this many minutes after its second chase is posted to Slack as a knock-off; at least 1
+ intake_interval_min: 60  # while the prime's beam.autonomy is full, the minutes between two listings of the hub repository's open issues by the prime's dobby on the prime's owner machine; a listing holding an issue written wholly by the hub's own GitHub token starts the intake agent, and an issue any other account wrote to stays open and is reported once as waiting for the operator's vetting; only the prime's value applies; at least 5
+ orch_wake_batched: "landing,lym-settle"  # the event classes of a run under beam.autonomy full whose parent is this worktree that reach the orch in this worktree's dobby's batched report instead of waking it at once, as one comma-separated text of run-notice, landing and lym-settle; "" batches none; a hand-back, a chase, a gate-hold notice and a motif run's Sketch line always wake the orch; read from this worktree's beam.yaml alone, never a task's run_settings
+ report_batch_min: 60  # the minutes between two batched reports of this worktree's dobby; each lists every batched event of its runs not yet reported, and none goes while there is none; at least 1
+diff --git a/internal/hibernateengine/doc.go b/internal/hibernateengine/doc.go
+index 2c63c5e00..3dda3041f 100644
+--- a/internal/hibernateengine/doc.go
++++ b/internal/hibernateengine/doc.go
+@@ -85,7 +85,8 @@
+ // and the hub stays paused until `lym tender resume` or `lym hibernate cancel` lifts it.
+ // After the wake the sequence reconciles the hub with origin through the `Reconcile` seam before it lifts anything.
+ // The engine imports no fabric package: `WakeReconcile` is its own view of the report.
+-// Each stopped run, and each ended run still busy, gets a plain pair pause entry that outlives the request.
++// Each stopped run, and each ended run still busy, gets a pair pause entry that outlives the request.
++// No one chose that pause, so the entry records why lym paused the run.
+ // A run whose `WakeRun.Owner` is set is owned by another machine and gets none.
+ // The request ends done with one notice saying what became of the pause.
+ //
+diff --git a/internal/hibernateengine/wake.go b/internal/hibernateengine/wake.go
+index 838189dc9..5bb55fe31 100644
+--- a/internal/hibernateengine/wake.go
++++ b/internal/hibernateengine/wake.go
+@@ -96,6 +96,7 @@ func reconcileExempt(deps Deps, owned *tenderengine.EntryRef) (WakeReconcile, er
+ 
+ // holdRuns adds a pair pause entry for each stopped run and each busy ended run.
+ // The entries are not recorded as owned, so they outlive the request.
++// No one chose these pauses, so each records why lym paused the run.
+ // It returns the notice sentence that names each run's next step.
+ // A run owned elsewhere gets no entry and no end, since the dobby's catch-up after the wake hands it over;
+ // the sentence still names its owner and `lym adopt`.
+@@ -111,7 +112,7 @@ func holdRuns(deps Deps, runs []WakeRun) string {
+ 			steps = append(steps, runStep(run))
+ 			continue
+ 		}
+-		request := tenderengine.PauseRequest{Slug: run.Slug, Grace: pauseGrace}
++		request := tenderengine.PauseRequest{Slug: run.Slug, Grace: pauseGrace, LymReason: "the wake's origin reconcile stopped the run: " + runStep(run)}
+ 		if _, err := deps.Pause(request); err != nil {
+ 			unheld = append(unheld, fmt.Sprintf("%s could not be paused (%v); hold it with `lym tender pause %s`", run.Slug, err, run.Slug))
+ 		}
+diff --git a/internal/hibernateengine/watch_test.go b/internal/hibernateengine/watch_test.go
+index 8f929d3d3..72c9b7968 100644
+--- a/internal/hibernateengine/watch_test.go
++++ b/internal/hibernateengine/watch_test.go
+@@ -1021,6 +1021,12 @@ func TestSequence(t *testing.T) {
+ 				t.Errorf("got %+v, %v, live %+v; want done with only p2 held", got, err, live)
+ 			}
+ 			requireNotice(t, w, "its pause was lifted.", "fix p2; then `lym tender resume p2`", "p1 could not be paused (tender down); hold it with `lym tender pause p1`")
++			wantReason := "the wake's origin reconcile stopped the run: p2 stopped: fix p2; then `lym tender resume p2`"
++			if !slices.ContainsFunc(w.pauses, func(request tenderengine.PauseRequest) bool {
++				return request.Slug == "p2" && request.LymReason == wantReason
++			}) {
++				t.Errorf("pause requests = %+v; want the one of p2 carrying the lym reason %q", w.pauses, wantReason)
++			}
+ 		}},
+ 		{"a run owned elsewhere gets no pair pause entry and no end, lifts the daemon's entry and names the owner and the adopt", func(t *testing.T) {
+ 			w := newFakeWorld(t)
+diff --git a/internal/loomcli/prepush.go b/internal/loomcli/prepush.go
+index d25b3d6cc..bd91b96da 100644
+--- a/internal/loomcli/prepush.go
++++ b/internal/loomcli/prepush.go
+@@ -59,8 +59,9 @@ type prePushCheck struct {
+ 	parentNoticed func(key string) bool
+ 	// landed reports whether the run's parent already holds the run's work.
+ 	landed func() (bool, error)
+-	// pause pauses the run with a plain pair entry, and reports false when a pause already covers it.
+-	pause func() (paused bool, err error)
++	// pause pauses the run with a plain pair entry carrying reason as lym's own.
++	// It reports false when a pause already covers the run.
++	pause func(reason string) (paused bool, err error)
+ 	// notify posts one line to the nearest live orch.
+ 	notify func(line string) error
+ 	// rescue pushes the tips of the pair's branches on the named repository sides to rescue branches on origin.
+@@ -92,6 +93,11 @@ type stopVerdict struct {
+ 	originHeads string
+ }
+ 
++// pushCheckPauseReason returns the lym reason the pause entry of a run the check stops with verdict carries.
++func pushCheckPauseReason(verdict stopVerdict) string {
++	return "the pre-push check stopped the run: " + verdict.reason
++}
++
+ // withResume returns the reason, closed by the resume of the run slug when the stop takes one.
+ func (v stopVerdict) withResume(slug string) string {
+ 	if !v.resumes {
+@@ -214,11 +220,11 @@ func prePushCheckOf(location *lymcwd.Location, runID string, skipOnPause func()
+ 			}
+ 			return fabricengine.ParentHoldsTaskWork(fabricengine.NewRepoHandles(), prime, location, slug)
+ 		},
+-		pause: func() (bool, error) {
++		pause: func(reason string) (bool, error) {
+ 			if pauseCovered(location)(slug) {
+ 				return false, nil
+ 			}
+-			err := tendercli.PausePair(location, slug)
++			err := tendercli.PausePair(location, slug, reason)
+ 			return err == nil, err
+ 		},
+ 		notify: func(line string) error {
+@@ -321,7 +327,7 @@ func (c prePushCheck) guard() error {
+ 	}
+ 	reason := verdict.withResume(c.slug)
+ 	line := fmt.Sprintf("%s: paused before its push: %s", c.slug, reason)
+-	switch paused, err := c.pause(); {
++	switch paused, err := c.pause(pushCheckPauseReason(verdict)); {
+ 	case err != nil:
+ 		line += fmt.Sprintf("; the pause failed (%v), so the run's next push stops again", err)
+ 	case !paused:
+@@ -365,7 +371,7 @@ func (c prePushCheck) guardedPush(push func() error) func() error {
+ func (c prePushCheck) pushPastStop(verdict stopVerdict) error {
+ 	if len(verdict.rescue) == 0 {
+ 		line := fmt.Sprintf("%s: paused, its push goes on: %s", c.slug, verdict.withResume(c.slug))
+-		switch paused, err := c.pause(); {
++		switch paused, err := c.pause(pushCheckPauseReason(verdict)); {
+ 		case err != nil:
+ 			line += fmt.Sprintf("; the pause failed (%v)", err)
+ 		case !paused:
+diff --git a/internal/loomcli/prepush_test.go b/internal/loomcli/prepush_test.go
+index b35ba45a7..9a7410417 100644
+--- a/internal/loomcli/prepush_test.go
++++ b/internal/loomcli/prepush_test.go
+@@ -370,7 +370,7 @@ func TestPrePushCheckGuard(t *testing.T) {
+ 					calls = append(calls, "landed")
+ 					return tt.landed, tt.landedErr
+ 				},
+-				pause: func() (bool, error) {
++				pause: func(string) (bool, error) {
+ 					calls = append(calls, "pause")
+ 					return !tt.alreadyPaused && tt.pauseErr == nil, tt.pauseErr
+ 				},
+diff --git a/internal/pauserecord/doc.go b/internal/pauserecord/doc.go
+index 429351790..ba2e2f237 100644
+--- a/internal/pauserecord/doc.go
++++ b/internal/pauserecord/doc.go
+@@ -18,6 +18,10 @@
+ // An entry whose `HoldReason` is set is a hold: the orch holds that one run until a resume naming its slug.
+ // A resume with no slug leaves it standing, and its refusals and held lines name the reason and that resume.
+ //
++// An entry whose `LymReason` is set is one lym wrote on its own judgment, which no one chose.
++// Coverage carries that reason only while every live entry covering the slug is such an entry,
++// so a reader can tell a pause that stands with no one acting on it from a hold or a pause someone chose.
++//
+ // SleepWatch detects machine sleep, and AwakeSince measures time net of sleeps and pauses,
+ // so every idle clock measures awake, unpaused time.
+ //
+diff --git a/internal/pauserecord/record.go b/internal/pauserecord/record.go
+index 65ad7db97..4228c92af 100644
+--- a/internal/pauserecord/record.go
++++ b/internal/pauserecord/record.go
+@@ -68,6 +68,10 @@ type Entry struct {
+ 	// Such an entry stands through a resume with no slug, and only a resume naming the slug lifts it.
+ 	// A run whose pause was a hold is never resumed when the pause lifts.
+ 	HoldReason string `json:"hold_reason,omitempty"`
++	// LymReason is set on a slug entry lym wrote on its own judgment, which no one chose, and says why lym paused the run.
++	// A stall watch reads a run such an entry alone covers as stalled once the pause stands;
++	// a chosen pause keeps it quiet.
++	LymReason string `json:"lym_reason,omitempty"`
+ }
+ 
+ // Record is the whole file: at most one live entry per scope.
+@@ -99,6 +103,10 @@ type Coverage struct {
+ 	HoldReason string
+ 	// HoldLiftedAt is the latest resume of a retained entry covering the slug that carried a hold reason, zero when none did.
+ 	HoldLiftedAt time.Time
++	// LymReason is the covering entry's LymReason when every live entry covering the slug is one lym set on its own:
++	// it carries a lym reason and no hold reason.
++	// It is empty while any live entry covering the slug is one someone chose.
++	LymReason string
+ }
+ 
+ // Read returns the record at path, or the empty record when the file does not exist.
+@@ -237,9 +245,11 @@ func ClaimSession(path, slug string, session Session, now time.Time) (Entry, boo
+ // HoldMachine then names that entry's machine.
+ // HoldReason is set when a live entry covering slug carries a hold reason.
+ // HoldLiftedAt is set when a resumed entry covering slug carried one.
++// LymReason is set when every live entry covering slug is one lym set on its own.
+ func (r Record) CoverageOf(slug string, now time.Time) Coverage {
+ 	var coverage Coverage
+ 	coverage.Entry, coverage.Covered = r.Covering(slug)
++	lymOnly := true
+ 	for _, entry := range r.Live {
+ 		if slug != "" && entry.Scope == slug && entry.Caller == BoltHoldCaller {
+ 			coverage.Held = true
+@@ -250,8 +260,14 @@ func (r Record) CoverageOf(slug string, now time.Time) Coverage {
+ 			if entry.HoldReason != "" {
+ 				coverage.HoldReason = entry.HoldReason
+ 			}
++			if entry.LymReason == "" || entry.HoldReason != "" {
++				lymOnly = false
++			}
+ 		}
+ 	}
++	if coverage.Covered && lymOnly {
++		coverage.LymReason = coverage.Entry.LymReason
++	}
+ 	for _, entry := range r.Resumed {
+ 		if entry.covers(slug) {
+ 			coverage.Intervals = append(coverage.Intervals, Interval{Start: entry.PausedAt, End: entry.ResumedAt})
+diff --git a/internal/pauserecord/record_test.go b/internal/pauserecord/record_test.go
+index ca0fc4e1b..cecbdedd5 100644
+--- a/internal/pauserecord/record_test.go
++++ b/internal/pauserecord/record_test.go
+@@ -367,6 +367,23 @@ func TestCoverageOf(t *testing.T) {
+ 			t.Errorf("%s: HoldReason = %q, HoldLiftedAt = %v, want %q, %v", row.name, got.HoldReason, got.HoldLiftedAt, row.wantReason, row.wantLiftedAt)
+ 		}
+ 	}
++
++	lymSet := Entry{Scope: "a", PausedAt: epoch, LymReason: "origin moved the run's branch"}
++	for _, row := range []struct {
++		name       string
++		record     Record
++		wantReason string
++	}{
++		{"a live slug entry lym set on its own", Record{Live: []Entry{lymSet}}, "origin moved the run's branch"},
++		{"a lym-set entry a hold was placed over", Record{Live: []Entry{{Scope: "a", PausedAt: epoch, LymReason: "origin moved the run's branch", HoldReason: "waits on review"}}}, ""},
++		{"a lym-set entry beside a hub pause someone chose", Record{Live: []Entry{lymSet, {Scope: ScopeHub, PausedAt: epoch.Add(time.Minute)}}}, ""},
++		{"a live slug entry someone chose", Record{Live: []Entry{{Scope: "a", PausedAt: epoch}}}, ""},
++		{"a resumed lym-set entry", Record{Resumed: []Entry{{Scope: "a", PausedAt: epoch, ResumedAt: epoch.Add(time.Minute), LymReason: "origin moved the run's branch"}}}, ""},
++	} {
++		if got := row.record.CoverageOf("a", now); got.LymReason != row.wantReason {
++			t.Errorf("%s: LymReason = %q, want %q", row.name, got.LymReason, row.wantReason)
++		}
++	}
+ }
+ 
+ func TestReadCoverage(t *testing.T) {
+diff --git a/internal/stopclass/actions.go b/internal/stopclass/actions.go
+index 1361c38d1..f251793f4 100644
+--- a/internal/stopclass/actions.go
++++ b/internal/stopclass/actions.go
+@@ -106,7 +106,7 @@ const (
+ 	ActionOrchChoice Action = "orch-choice"
+ 	// ActionChase is chasing the orch over an unsettled stall.
+ 	ActionChase Action = "chase"
+-	// ActionKnockOff is posting a stall still standing after its chase to Slack as a knock-off.
++	// ActionKnockOff is posting a stall still standing after its second chase to Slack as a knock-off.
+ 	ActionKnockOff Action = "knock-off"
+ 	// ActionIntake is listing the hub's open issues and starting the intake agent on a timer.
+ 	ActionIntake Action = "intake"
+@@ -467,7 +467,7 @@ var actionTable = map[Action]actionRow{
+ 		enforcedBy: enforcedByCode,
+ 	},
+ 	ActionKnockOff: {
+-		text: "post a stall still standing after its chase to Slack as a knock-off",
++		text: "post a stall still standing after its second chase to Slack as a knock-off",
+ 		off:  VerdictNone, halts: VerdictNone, full: VerdictLym, unread: VerdictNone,
+ 		enforcedBy: enforcedByCode,
+ 	},
+diff --git a/internal/tendercli/cli_test.go b/internal/tendercli/cli_test.go
+index 59e1ce54e..5420045a2 100644
+--- a/internal/tendercli/cli_test.go
++++ b/internal/tendercli/cli_test.go
+@@ -370,14 +370,15 @@ func TestPausePair_PausesTheSlugOnceUnderTheDefaultCaller(t *testing.T) {
+ 	h := newHub(t)
+ 
+ 	for range 2 {
+-		if err := PausePair(h.Location, pairSlug); err != nil {
++		if err := PausePair(h.Location, pairSlug, "origin moved the run's branch"); err != nil {
+ 			t.Fatalf("PausePair() error = %v", err)
+ 		}
+ 	}
+ 
+ 	live, _ := liveEntries(t, h)
+-	if len(live) != 1 || live[0].Scope != pairSlug || live[0].Caller != agentname.External {
+-		t.Errorf("live entries = %+v; want one entry of the pair under the default caller", live)
++	if len(live) != 1 || live[0].Scope != pairSlug || live[0].Caller != agentname.External ||
++		live[0].LymReason != "origin moved the run's branch" {
++		t.Errorf("live entries = %+v; want one entry of the pair under the default caller, carrying the reason", live)
+ 	}
+ }
+ 
+diff --git a/internal/tendercli/deps.go b/internal/tendercli/deps.go
+index 138cd71c5..98114673a 100644
+--- a/internal/tendercli/deps.go
++++ b/internal/tendercli/deps.go
+@@ -225,14 +225,15 @@ func syncBoardIfOwed(ahead, uncommitted func() (bool, error), spawn func() error
+ const pauseGrace = 10 * time.Second
+ 
+ // PausePair pauses the pair of slug in the hub location belongs to with a plain pair entry.
+-// It is for a run lym stopped because origin moved what it works on.
++// The entry carries reason as its lym reason.
++// It is for a run lym stopped because origin moved what it works on, a pause no one chose.
+ // A slug whose entry already stands adds none, and the pair's running turns are interrupted after the grace.
+-func PausePair(location *lymcwd.Location, slug string) error {
++func PausePair(location *lymcwd.Location, slug, reason string) error {
+ 	deps, _, err := HubDeps(location, os.Getenv(agentname.StrandNameEnv))
+ 	if err != nil {
+ 		return err
+ 	}
+-	_, err = tenderengine.Pause(deps, tenderengine.PauseRequest{Slug: slug, Grace: pauseGrace})
++	_, err = tenderengine.Pause(deps, tenderengine.PauseRequest{Slug: slug, Grace: pauseGrace, LymReason: reason})
+ 	return err
+ }
+ 
+diff --git a/internal/tendercli/doc.go b/internal/tendercli/doc.go
+index e91bd0085..671a1d56e 100644
+--- a/internal/tendercli/doc.go
++++ b/internal/tendercli/doc.go
+@@ -59,6 +59,8 @@
+ //
+ // `PausePair` pauses a run with a plain pair entry, for a run lym stopped because origin moved what it works on;
+ // it ends nothing.
++// The entry carries the stop's reason as its lym reason, since no one chose the pause,
++// so the dobby's stall watch chases a run that stands under it.
+ //
+ // # Revive
+ //
+diff --git a/internal/tenderengine/pause.go b/internal/tenderengine/pause.go
+index 099fffa0b..44700152e 100644
+--- a/internal/tenderengine/pause.go
++++ b/internal/tenderengine/pause.go
+@@ -55,6 +55,10 @@ type PauseRequest struct {
+ 	// The operator's slug pause and a bolt-hold entry are such entries.
+ 	// A hold needs a slug, so one with an empty slug is refused with nothing written.
+ 	HoldReason string
++	// LymReason, when set, records the added entry as one lym set on its own judgment, with this reason why.
++	// A scope that already has a live entry keeps the reason that entry holds, or lacks;
++	// a request with no LymReason clears the entry's, since someone chose that pause.
++	LymReason string
+ }
+ 
+ // holdNeedsSlugRefusal is the refusal of a hold that names no run.
+@@ -169,6 +173,9 @@ func Pause(deps Deps, req PauseRequest) (PauseReport, error) {
+ 				if req.HoldReason != "" {
+ 					record.Live[i].HoldReason = req.HoldReason
+ 				}
++				if req.LymReason == "" {
++					record.Live[i].LymReason = ""
++				}
+ 				entry, report.AlreadyPaused = record.Live[i], true
+ 				return nil
+ 			}
+@@ -182,7 +189,7 @@ func Pause(deps Deps, req PauseRequest) (PauseReport, error) {
+ 		}
+ 		entry = pauserecord.Entry{
+ 			Scope: scope, PausedAt: now, GraceEnd: now.Add(req.Grace), Caller: caller, Sessions: []pauserecord.Session{},
+-			Machine: req.HoldMachine, HoldReason: req.HoldReason,
++			Machine: req.HoldMachine, HoldReason: req.HoldReason, LymReason: req.LymReason,
+ 		}
+ 		record.Live = append(record.Live, entry)
+ 		return nil
+diff --git a/internal/tenderengine/pause_test.go b/internal/tenderengine/pause_test.go
+index 9a8e84b8c..726c8bbc7 100644
+--- a/internal/tenderengine/pause_test.go
++++ b/internal/tenderengine/pause_test.go
+@@ -854,6 +854,23 @@ func TestPause(t *testing.T) {
+ 				t.Errorf("record = %+v, already paused %v; want the standing entry kept and none added", record, second.AlreadyPaused)
+ 			}
+ 		}},
++		{"a pause with no lym reason over a lym entry clears its reason, and one with a reason keeps the standing one", func(t *testing.T) {
++			e := newEnv(t, newPair("p1"))
++			lymReason := func(reason string) string {
++				if _, err := Pause(e.deps(), PauseRequest{Slug: "p1", LymReason: reason}); err != nil {
++					t.Fatal(err)
++				}
++				return e.record().Live[0].LymReason
++			}
++
++			lymReason("origin moved")
++			if got := lymReason("the wake stopped it"); got != "origin moved" {
++				t.Errorf("lym reason after a second lym pause = %q; want %q", got, "origin moved")
++			}
++			if got := lymReason(""); got != "" {
++				t.Errorf("lym reason after a plain pause = %q; want none", got)
++			}
++		}},
+ 		{"a hold of a slug with no entry writes one live entry carrying the reason", func(t *testing.T) {
+ 			e := newEnv(t, newPair("p1"))
+ 
