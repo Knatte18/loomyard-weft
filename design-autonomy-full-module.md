@@ -2,8 +2,6 @@
 
 `autonomy-full-module` · Task · feature, dobby, orch, arbiter, shed · starting · Worktree-Create
 
-Depends on: [`triage-full-releases`](design-triage-full-releases.md), [`stall-watch-holes`](design-stall-watch-holes.md)
-
 ## Seen
 
 `lym beam autonomy` prints one table of many rows, each with a cell per level `off`, `halts` and `full`.

@@ -331,29 +331,6 @@
       "project": "peer-machines"
     },
     {
-      "id": 2922,
-      "handle": "T4",
-      "slug": "triage-full-releases",
-      "title": "Triage at full releases its tasks and takes notes that wait",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "dobby",
-        "orch"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "At beam.autonomy full the triage agent turns waiting notes into tasks with depends_on and releases each task itself, bar feature",
-      "body": "## Seen\n\nOn 2026-12-16 the loomyard hub ran at `beam.autonomy: full`, and triage still left work standing:\n\n- The triage agent left the notes `gitshim-faster-commit` and `tenting-shim-only` as notes,\n  because each carried `depends_on` an open task; its lines listed them as \"notes waiting\", line after line.\n  The operator had to ask for them to become tasks.\n- The triage agent made draft tasks, as the `triage-agent-darn` row says (\"releasing none\"),\n  and each stood as a draft until the orch acted on the triage mail under the `release-draft` row.\n  While the orch was busy, drafts stood on the board for many minutes.\n\n## Idea\n\nAt `full`, a note triage takes ends as a released task in the same step, with no hand-off that can stand:\n\n- A note whose `depends_on` names an open entry is triaged like any other.\n  The task made from it carries that wait in its own `depends_on`, and the queue holds it until the wait lands.\n  Only a parked note, a note with `triage_skip`, and a note that waits on a note stay notes.\n- The triage agent sets each task's `depends_on`, the waits its notes name and the chains the overlap notice asks for,\n  and releases the task itself, unless the task carries the `feature` label, whose release stays the operator's.\n  The `triage-agent-darn` and `release-draft` rows of the autonomy table say so at `full`, and stay as they are at `off` and `halts`.\n- The triage mail to the orch then reports what was made and released, and asks nothing of it.\n\nThe rows, the triage role's text and the dobby's triage line change together.\n",
-      "status": "done",
-      "created": "2026-12-16T18:48:36Z",
-      "revised": "2026-12-16T18:48:36Z",
-      "released": "2026-12-16T18:48:39Z",
-      "profile": "solid"
-    },
-    {
       "id": 2923,
       "handle": "T12",
       "slug": "autonomy-full-module",
@@ -368,10 +345,7 @@
       ],
       "issues": [],
       "recipe": "motif",
-      "depends_on": [
-        "triage-full-releases",
-        "stall-watch-holes"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "Run machinery becomes core at every level; full becomes one module that does board work through lym verbs and mails the orch",
       "body": "## Seen\n\n`lym beam autonomy` prints one table of many rows, each with a cell per level `off`, `halts` and `full`.\nThe table mixes two questions:\nwho may take a step, the operator or the orch, and whether a mechanism runs at all, `none` or `lym`.\nThe rows from a note to a released task, `task-from-note`, `darn-from-triage`, `darn-from-note`,\n`triage-agent-darn` and `release-draft`, describe one path from five sides, and none says who carries it end to end.\nAbout half the rows are kept only by the orch's role text; the rest are level branches in many packages,\namong them `dobbyengine` (triage, intake, piecer), `arbiterstop`, `loomcli` (circling and the settings lookup) and `driftengine`.\nNo one place shows what `full` does.\nSome cells fit no level's idea: `budget-accept` is on at `halts` and off at `full`,\nand run repair such as the piecer, the answerer, `arbiter-ruling` and `tackler-hand-back` runs at `full` only.\n\n## Decided by the operator\n\n- The run machinery is core and stays outside any autonomy module:\n  circling, the arbiter, the piecer, the tackler and their kin run whatever the level.\n- Only `full` is a module:\n  a plain Go module that is wired in when `full` is on, while everything else runs as normal.\n  It works only through `lym` verbs, such as reading the board, intake, starting the triage agent, promote and release.\n  It mails the orch by creel when it needs orch work done.\n- The operator hardly ever runs at `off`.\n\n## Idea\n\n- Core: every mechanism of a run runs at every level, under its own settings, with no autonomy branch.\n- The orch settles a run's stops in the operator's place as one rule, in place of the run-level rows.\n- The full module owns the board path from note to released task, intake and board tidying, end to end.\n  With the module off, those steps wait for the operator.\n- The dobby's stall watch (`dobbyengine/runstall.go`) and its nudge are core and fire at every level:\n  an agent idle with no recorded wait, a gate hold or verify past budget, a row past its usual time.\n  The full module decides only what follows a stall that stands: a piecer, or a creel post to the orch.\n- Discussion reads the report `stall-watch-holes` landed, and the finding notes it filed,\n  and takes the stall-watch holes into the design.\n- Discussion settles:\n  - whether `off` stays as a level;\n  - which rows remain, and which become core settings;\n  - how the module learns when to act, such as board events or a tick;\n  - how a hub at `off` or `halts` today is carried across.\n- The change description shows the table before and after.\n",
@@ -379,28 +353,6 @@
       "created": "2026-12-16T19:04:20Z",
       "revised": "2026-12-16T19:09:27Z",
       "released": "2026-12-16T19:09:33Z"
-    },
-    {
-      "id": 2924,
-      "handle": "T10",
-      "slug": "stall-watch-holes",
-      "title": "Find the stalls the dobby stall watch missed",
-      "kind": "task",
-      "labels": [
-        "research",
-        "dobby"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "Read two weeks of run records and hub events for runs that stood stalled with no nudge, chase or piecer, and name each cause",
-      "body": "## Seen\n\nThe operator still finds runs that stand stalled with no one acting on them, at `beam.autonomy: full`.\nThe dobby's stall watch (`internal/dobbyengine/runstall.go`) should catch them:\nan agent idle with no recorded wait, a gate hold or verify past its budget, or a row past its usual time.\nA stall that stands goes to the dobby's nudge (`nudge.go`), then a chase, then a piecer at `full`, then a knock-off.\n\n## Idea\n\nFind the stalls the watch missed, and why.\n\n- Read the hub's run records and hub events of the last 14 days, read-only: no run is started, resumed or changed.\n- List each run that stood still past the watch's bound with no nudge, chase, piecer or knock-off recorded,\n  and each stall whose chase or piecer ended with the run still standing.\n- For each, read the code path that should have caught it and name the cause.\n- The report, committed, holds one line per case, grouped by cause, with the run, the row, how long it stood and the cause.\n- File one finding note per cause, not per case.\n  A cause an open entry already covers, such as `step-loop-idle-stalled-unbounded`, goes in the report only, naming that entry.\n- When the records hold no missed stall, the report says so, and no note is filed.\n",
-      "status": "done",
-      "created": "2026-12-16T19:08:11Z",
-      "revised": "2026-12-16T19:08:11Z",
-      "released": "2026-12-16T19:08:14Z",
-      "profile": "research"
     },
     {
       "id": 2925,
@@ -436,9 +388,7 @@
         "batten"
       ],
       "issues": [],
-      "depends_on": [
-        "stall-watch-holes"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "The orch resumed the child, read the chase as settled, and the batten stop stood 808 minutes",
       "body": "## Seen\n\n`tenting-na-without-landlock` stood 808 awake minutes from 2026-12-15 06:50 UTC, with its work landed at 07:08.\nIts child and its batten run had both stopped.\nThe orch resumed the child, then read the chase of the batten stop as one it had already settled.\n\n## Cause\n\n`chaseLine` in `internal/dobbyengine/knockoff.go` picks `lym batten run` and `lym batten goto` as a batten stop's way forward,\nbut uses that text only for an arbiter or an unsettled halt.\nA halt handed to the orch gets \"settle the halt\", and, after a recorded decision, `lym loom resume` in the task worktree,\nwhich resumes the child and not the batten run.\n\n## Idea\n\n- The chase of a halted batten run names the batten run as what stands, and its batten verbs.\n- The decision tail names the verb that fits the stop.\n- The knock-off post says the same.\n\nReport: `docs/research/stall-watch-holes.md`, cause 3.\n",
@@ -458,9 +408,7 @@
         "tender"
       ],
       "issues": [],
-      "depends_on": [
-        "stall-watch-holes"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "The push check paused a run, and it stood 66 and 166 minutes with no nudge, chase or notice",
       "body": "## Seen\n\nThe push check paused `autonomy-executors` on 2026-12-06 at 19:13 UTC.\nIts writer stood 66 minutes, worked on under the pause once the operator typed into its pane, and stood 166 minutes more.\nThe watch recorded nothing.\n\n## Cause\n\n`tendercli.PausePair`, which the pre-push check in `internal/loomcli/prepush.go` calls, writes a plain pause with no reason.\nAny pause that covers a run holds every stall and notice of it (`internal/dobbyengine/knockoff.go`, `runnotice.go`),\nwhether someone chose it or lym set it, and nothing speaks of a pause that stands.\nThe run notices also skip a run whose batten status is not running, so its child goes unread.\n\n## Idea\n\n- A pause lym sets itself carries its reason, and is a stall the watch chases when it stands.\n- A hold the orch or the operator chose stays quiet.\n\nReport: `docs/research/stall-watch-holes.md`, cause 2.\n",
@@ -479,9 +427,7 @@
         "dobby"
       ],
       "issues": [],
-      "depends_on": [
-        "stall-watch-holes"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "After one chase and at most one post the dobby is silent however long the run stands",
       "body": "## Seen\n\nRuns stood on after the watch had spoken once:\n`ts-loomcli-queue-flows` 57 minutes after its chase,\n`gate-target-list-read-cost` 50 and `peer-link-core` 21 minutes after their posts,\nand `tenting-na-without-landlock` 787 minutes after its knock-off.\n\n## Cause\n\nIn `internal/dobbyengine`, a stall gets one chase and at most one post, and an idle or row-overrun stall no post (`chaseStall`).\nA chased stall covers every later one at the same row visit (`coverStall`), and the nudge is one per visit.\nAn open post is repeated only while the operator's presence says Slack (`remindOfWaits`).\n\n## Idea\n\n- A stall that still stands a set time after its chase or post is told again.\n- The orch can answer a chase with \"wait until\", so a wanted wait stays quiet and then comes back.\n\nReport: `docs/research/stall-watch-holes.md`, cause 4.\n",
@@ -501,9 +447,7 @@
         "tender"
       ],
       "issues": [],
-      "depends_on": [
-        "stall-watch-holes"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "lym tender pause and revive let an agent act only on its own pair, and a piecer has none",
       "body": "## Seen\n\nThree piecers tried to hold a stalled run and were refused:\ntwo on `heddle-shared-operator-layer` (2026-12-10) and one on `area-trial-lyt` (2026-12-15).\nEach then handed its stop to the orch.\n\n## Cause\n\nThe settlement table's `piecer-hold` row gives a piecer the verb at `full`, and its prompt names `lym tender pause \u003crun\u003e --hold`.\n`refuseOutsideOwnReach` in `internal/tendercli/cli.go` lets an agent pause only its own pair, and a piecer has none.\nThe same check refuses `lym tender revive`, which the piecer's `respawn` verb names.\n\n## Idea\n\nLet a piecer pause and revive the one run it was started for, or take both commands out of its prompt and the table.\n\nReport: `docs/research/stall-watch-holes.md`, cause 5.\n",
@@ -522,9 +466,7 @@
         "dobby"
       ],
       "issues": [],
-      "depends_on": [
-        "stall-watch-holes"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "Four findings of the stall watch report ask for a decision",
       "body": "The report `docs/research/stall-watch-holes.md` names five causes for runs that stood with no one acting.\nThese findings ask for a decision:\n\n- **API error in a session's first turn (cause 1):** the dobby never reads it, since the `StopFailure` hook line is dropped.\n  Should `step-loop-idle-stalled-unbounded`, which covers the stall but asks only about the step loop, take this in?\n- **Pauses lym sets itself (cause 2, `lym-pause-holds-stall-watch`):** should the watch chase a run under such a pause, and after how long?\n- **A stall told once (cause 4, `stall-told-once-then-silent`):** how often should a standing stall be told again, and to whom?\n  Should an idle or overrun stall ever reach the operator?\n- **The piecer's hold (cause 5, `piecer-hold-always-refused`):** may a piecer hold and revive the run it was started for, or should it lose those verbs?\n\nCause 3, `batten-halt-chase-wrong-verb`, is a plain bug and needs no decision.\n",

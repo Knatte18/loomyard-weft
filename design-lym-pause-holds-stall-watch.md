@@ -2,8 +2,6 @@
 
 `lym-pause-holds-stall-watch` · Note · bug, dobby, tender
 
-Depends on: [`stall-watch-holes`](design-stall-watch-holes.md)
-
 ## Seen
 
 The push check paused `autonomy-executors` on 2026-12-06 at 19:13 UTC.

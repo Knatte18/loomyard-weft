@@ -2,8 +2,6 @@
 
 `stall-watch-holes-decisions` · Note · feature, dobby
 
-Depends on: [`stall-watch-holes`](design-stall-watch-holes.md)
-
 The report `docs/research/stall-watch-holes.md` names five causes for runs that stood with no one acting.
 These findings ask for a decision:
 
