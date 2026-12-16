@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T20:19:18Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T20:21:20Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T1 creel-machine-mail-peer-links
+
+- 12-16 20:21 board-write by ly:orch: changed T1 creel-machine-mail-peer-links: profile light → solid, recipe motif → darn
+- 12-16 20:13 board-write by ly:triage: changed T1 creel-machine-mail-peer-links: released, status draft → none, because dobby triage: release the motif task made from note creel-machine-mail-peer-links
+- 12-16 20:13 board-write by ly:triage: changed T1 creel-machine-mail-peer-links: depends_on, because dobby triage: the waits the line names for note creel-machine-mail-peer-links
+- 12-16 20:12 board-write by ly:triage: changed T1 creel-machine-mail-peer-links: handle E2 → T1, kind note → task, profile none → light, recipe none → motif, status none → draft, because dobby triage: note creel-machine-mail-peer-links needs a Discussion on the transport and the relay retirement before any code, so it is a motif task of its own
+- 12-16 19:17 board-write by ly:orch: created E2 creel-machine-mail-peer-links (note)
 
 ## sandbox-verb-host
 
@@ -44,13 +52,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 20:13 board-write by ly:triage: changed T18 operator-step-wait-unseen: depends_on, because dobby triage: the waits the line names for note operator-step-wait-unseen
 - 12-16 20:12 board-write by ly:triage: changed T18 operator-step-wait-unseen: handle B1 → T18, kind note → task, profile none → light, recipe none → darn, status none → draft, because dobby triage: note operator-step-wait-unseen is a single dobby bug note, so it is a darn task with profile light
 - 12-16 20:12 board-write by ly:orch: created B1 operator-step-wait-unseen (note)
-
-## T1 creel-machine-mail-peer-links
-
-- 12-16 20:13 board-write by ly:triage: changed T1 creel-machine-mail-peer-links: released, status draft → none, because dobby triage: release the motif task made from note creel-machine-mail-peer-links
-- 12-16 20:13 board-write by ly:triage: changed T1 creel-machine-mail-peer-links: depends_on, because dobby triage: the waits the line names for note creel-machine-mail-peer-links
-- 12-16 20:12 board-write by ly:triage: changed T1 creel-machine-mail-peer-links: handle E2 → T1, kind note → task, profile none → light, recipe none → motif, status none → draft, because dobby triage: note creel-machine-mail-peer-links needs a Discussion on the transport and the relay retirement before any code, so it is a motif task of its own
-- 12-16 19:17 board-write by ly:orch: created E2 creel-machine-mail-peer-links (note)
 
 ## U1 approve-cs-sbone-git-policies
 
