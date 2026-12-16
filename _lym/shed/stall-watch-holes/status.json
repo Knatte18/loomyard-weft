@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-12-16T19:09:25Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/stall-watch-holes/_lym/landing/summary.md",
+      "at": "2026-12-16T19:22:21Z",
+      "started_at": "2026-12-16T19:09:26Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-16T19:21:53.79910244Z",
+          "end": "2026-12-16T19:21:53.818811411Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-16T19:21:53.894706017Z",
+          "end": "2026-12-16T19:22:20.484568986Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-16T19:22:20.540559174Z",
+          "end": "2026-12-16T19:22:20.54437464Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-16T19:22:20.592476845Z",
+          "end": "2026-12-16T19:22:20.7301852Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-16T19:22:20.774217854Z",
+          "end": "2026-12-16T19:22:20.774366242Z"
+        }
+      ]
     }
   ],
   "product": {
