@@ -25,3 +25,9 @@ Rationale: The lyt logs show the 20-minute stall came from the host wait held un
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-7461ec -->
+- Ruled by arbiter on 2026-12-16, on finding F1, at round 1 at Code-Bouncer of run restart-cut-run-not-resumed: Keep TestRun_FreshStartRespawnsTheChildOfACutRun in internal/dobbyengine/loop_test.go and accept its Spawn, DriverStrand and SpawnPass stand-ins for this one test, as a departure from PATTERN-test-stand-ins; the fixer removes the other two: delete the hand-written spawn-confirmation marker with its pid value, its comment and the strconv import if unused, and replace the "{}" status file and the hand-built ReadStatus closure with a status file written by loomshed.Seed and read through state.ReadJSON[shedengine.Status]; reword the test's doc comment to say no spawn is confirmed by this process, and keep every assertion.
+<!-- /lym:ruling arbiter-r1-7461ec -->
