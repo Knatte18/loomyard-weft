@@ -8147,3 +8147,4 @@
 {"time":"2026-12-16T14:02:51.368509856Z","id":"a0627ee7fdea1bde","machine":"neve","actor":"ly:AUTONOMY","kind":"settle","what":"mailed ly:orch the report item with its info instruction","why":"the info verdict of the item's row","class":"lym-settle"}
 {"time":"2026-12-16T14:02:51.577671686Z","id":"3860c09f24db709a","machine":"neve","actor":"ly:DOBBY","kind":"report-flush","what":"reported 3 batched events to the orch: 0f5661208733cfc2, 7edbd8ca871725f2, 8ae49f4c63a92c0c","why":""}
 {"time":"2026-12-16T14:02:59.229679948Z","id":"bc38ecaca4f592e2","machine":"neve","actor":"ly:DOBBY","kind":"intake-start","what":"started the intake agent ly:intake over #475","why":""}
+{"time":"2026-12-16T14:03:18.190692372Z","id":"e7865b2f8d9afa31","machine":"neve","actor":"ly:intake","handle":"B1","slug":"weaver-spent-ladder-stop-reason","kind":"intake-import","what":"imported issue #475 as note B1 weaver-spent-ladder-stop-reason","why":""}
