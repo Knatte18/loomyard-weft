@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T10:18:56Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T10:24:57Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## area-trial-lyt-steps-4-7
 
+- 12-16 10:24 settle by ly:AUTONOMY: started an answerer for question #8580 from ly:area-trial-lyt-steps-4-7:darn, because the answerer-start row gives lym the start at the run's level
 - 12-16 10:18 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8573 to ly:area-trial-lyt-steps-4-7:darn, because the orch answered the forward of the question
 - 12-16 10:18 settle by ly:AUTONOMY: handed question #8573 on to ly:orch, because the answerer escalated: URGENT: the asker reports a live deadlock on neve that blocks every hub's account ledger since 10:11:53Z, so the orch should look at this now. I have not verified the report. The run's records do not answer it. The decision record at _lym/discussion/decision-record.md has only the Goal filled in; Scope, Decisions and Constraints are empty, and the run has no _lym/plan. The board entry (area-trial-lyt-steps-4-7) says only to run steps 4 to 7 "under the same caps and rules as the first" and states nothing about killing a process, resuming a loom step or filing a bug. Cases that hold: it needs a view across runs (pid 1531801 belongs to lyt's closed-reach, and the lock cycle involves account ledgers and other hubs' dobbies); granting the kill would widen the run's scope and record what the entry does not grant; and I am in doubt. What the asker wants decided: whether to end pid 1531801 ('lym loom step' of lyt's closed-reach) and then resume closed-reach, who does it, and filing the lock-order bug between ~/.local/state/lym/claude-accounts/ledger.json.lock and the trial hub's .lym/claude/accounts.json.lock. The asker states they have killed nothing.
 - 12-16 10:18 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
@@ -536,10 +537,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 10:39 landing by ly:DOBBY: farm-pair-per-ma-followup-3ff309: landed as f437f2513283
 - 12-15 10:39 board-write by operator: removed T1 farm-pair-per-ma-followup-3ff309
 
-## farm-pair-per-machine
-
-- 12-15 10:19 landing by ly:DOBBY: farm-pair-per-machine: landed as 267787011765
-
 ## Events with no entry
 
 - 12-16 10:07 settle by ly:triage: the triage agent settled its line: tasks made: `tenter-check-timeout` (`tenter-check-timeout`); notes skipped: none; notes waiting: none; notes gone: none, because Made note B1 tenter-check-timeout, a single-note group, a draft darn task (T4) with profile light in project closed-area; no depends_on set and nothing released.
@@ -619,5 +616,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 10:47 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 - 12-15 10:46 settle by ly:AUTONOMY: dropped ly:tent-bolt-git-via-broker:fixer's reply #8303, because its forward has no entry in the relay record
 - 12-15 10:45 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
-- 12-15 10:19 board-write by operator: changed T1 farm-pair-per-ma-followup-3ff309: depends_on; removed T12 farm-pair-per-machine
 
