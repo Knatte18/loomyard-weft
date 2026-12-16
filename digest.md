@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T12:01:00Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T12:01:04Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T13 tent-bashrc-denied
+
+- 12-16 12:01 board-write by ly:triage: changed T13 tent-bashrc-denied: handle B6 → T13, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: note B6, a group of one for its package (shuttle), made a draft darn task
+- 12-16 11:59 board-write by ly:orch: created B6 tent-bashrc-denied (note)
 
 ## T12 tented-gate-subdir-no-test
 
@@ -29,10 +34,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 12:00 board-write by ly:orch: changed T2 tented-orch-restart-refused: depends_on
 - 12-16 11:59 board-write by ly:triage: changed T2 tented-orch-restart-refused: handle B1 → T2, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage of note B1: a group of one note, a bug that darn can build, becomes a draft darn task with profile light
 - 12-16 11:59 board-write by ly:orch: created B1 tented-orch-restart-refused (note)
-
-## B6 tent-bashrc-denied
-
-- 12-16 11:59 board-write by ly:orch: created B6 tent-bashrc-denied (note)
 
 ## review-branch-own-session
 
