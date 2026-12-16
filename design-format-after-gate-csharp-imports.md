@@ -2,8 +2,6 @@
 
 `format-after-gate-csharp-imports` · Task · enhancement, gate, dotnet · starting · Worktree-Create
 
-Depends on: [`peer-placement-keep-off`](design-peer-placement-keep-off.md)
-
 Imported from [issue #474](https://github.com/Knatte18/loomyard/issues/474).
 
 ## What was seen
