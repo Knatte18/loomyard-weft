@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T09:47:24Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T09:47:38Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## peer-own-user-runner
+
+- 12-16 09:47 landing by ly:DOBBY: peer-own-user-runner: landed as f893022d35f5
+- 12-16 08:37 run-start by ly:DOBBY: started the run's first pass
 
 ## peer-ssh-entry-link
 
@@ -113,10 +118,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 17:54 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-15 17:54 settle by arbiter: driver spawn at blocked of Weave: arbiter spawned, to attempt-1
 - 12-15 15:36 run-start by ly:DOBBY: started the run's first pass
-
-## peer-own-user-runner
-
-- 12-16 08:37 run-start by ly:DOBBY: started the run's first pass
 
 ## darn-live-session-read-dead
 
