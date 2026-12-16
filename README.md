@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-16 18:32 UTC; every age below is as of then.
+Rendered 2026-12-16 18:33 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -43,7 +43,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T7 | **Farm-user server follows the operator's verified release** | [`peer-watch-relea-followup-e1f1b8`](design-peer-watch-relea-followup-e1f1b8.md) | motif · light | T10<br>T1 |  |  | 1m<br>1m | farm, deploy |
+| T7 | **Farm-user server follows the operator's verified release** | [`peer-watch-relea-followup-e1f1b8`](design-peer-watch-relea-followup-e1f1b8.md) | motif · light | T10<br>T1 |  |  | 2m<br>1m | farm, deploy |
 
 ### Research (1)
 
