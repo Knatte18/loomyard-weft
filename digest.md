@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T18:32:16Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T18:32:47Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T8 gitshim-faster-commit
+
+- 12-16 18:32 board-write by ly:orch: changed T8 gitshim-faster-commit: handle E2 → T8, kind note → task, status none → draft
+- 12-16 18:25 board-write by ly:orch: changed E2 gitshim-faster-commit: body
+- 12-16 17:58 board-write by ly:orch: created E2 gitshim-faster-commit (note)
 
 ## format-after-gate-csharp-imports
 
@@ -79,11 +85,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 14:27 board-write by ly:orch: changed F2 pattern-local-heddle: body
 - 12-16 14:25 board-write by ly:orch: changed F2 pattern-local-heddle: depends_on
 - 12-16 14:25 board-write by ly:orch: created F2 pattern-local-heddle (note)
-
-## E2 gitshim-faster-commit
-
-- 12-16 18:25 board-write by ly:orch: changed E2 gitshim-faster-commit: body
-- 12-16 17:58 board-write by ly:orch: created E2 gitshim-faster-commit (note)
 
 ## tender-sandbox-hub-reach
 
