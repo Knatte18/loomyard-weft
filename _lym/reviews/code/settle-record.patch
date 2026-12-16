@@ -1,0 +1,354 @@
+diff --git a/docs/overview.md b/docs/overview.md
+index 8ffdec1d5..3787f2d03 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -433,7 +433,7 @@ github.com/Knatte18/loomyard/
+ ├── internal/viewcli/             the `lym view` CLI command (`open`, `serve`) and the hubs it hands the hub view
+ ├── internal/reportconfig/        the hub-wide `report.yaml` config: the run count a cell of `lym report cost` needs before it shows figures, and the days the hub's event record keeps a line
+ ├── internal/hubregistry/         the machine record of hubs in the hub directory under the per-user state directory, which maps a hub's shortname to its path, creel socket and repository, over `internal/state` and the Bolt shortname record
+-├── internal/sandboxhub/          whether a run session of one hub may write another hub's hub-wide config or create tasks on its board, from the owning hub's `creel.sandbox_hubs`, bar a write of the other hub's `creel` config, over `internal/hubregistry` and the Bolt shortname record
++├── internal/sandboxhub/          whether a run session of one hub may write another hub's hub-wide config, create tasks on its board or pause, resume and revive its runs, from the owning hub's `creel.sandbox_hubs`, bar a write of the other hub's `creel` config, over `internal/hubregistry` and the Bolt shortname record
+ ├── internal/tenting/             finding the lym binary that runs tenter as its `lym tenter` verb, resolving an agent's config directory and placeholder values, checking a start, creating the Go caches the policy's env names, writing the git shim directory, and rendering the shell line or argument list that runs a program under `lym tenter run`
+ ├── internal/creelconfig/         the hub-wide `creel.yaml` config: the shortnames of the hubs whose orch this hub obeys, the daily Slack byte budget of the hub's tented senders, and the shortnames of the hubs of the machine this hub owns as sandboxes
+ ├── internal/creelcli/            the `lym creel` commands (`post`, `inject`, `interrupt`, `forward`, `read`, `inbox`, `log`, `hold`, `release`, `hubs` and the hidden `daemon`, `hook-read` and `hook-wait`), their hub wiring, the delivery adapter over reed and shuttle, the seam the daemon's broker verbs go to, the dial through which a tented verb reaches reed only through the daemon's strand broker, and the Go client with its reply probe
+@@ -1188,6 +1188,7 @@ User-facing modules each get one `lym <module>` namespace:
+   and a survivor makes it exit non-zero naming the pid and role.
+   An agent may pause, resume or revive only its own pair; the orchestrator and an external caller may do each for the hub or any pair.
+   A beam's orch may pause, resume or revive its beam and every pair under it, but not the whole hub or another pair, and it may not reap.
++  A run session of another hub whose `creel.sandbox_hubs` lists this hub may pause, resume or revive any pair or the whole hub.
+   Every lym process in a hub runs its network git and GitHub calls under a gate that waits while a pause covers it,
+   and every reader that reacts to an unexpected stop or to idle time consults the record (`internal/pauserecord`).
+   ✅ Implemented. See the `internal/tenderengine` and `internal/tendercli` package documentation.
+@@ -1240,7 +1241,8 @@ User-facing modules each get one `lym <module>` namespace:
+   The daemon also carries mail from a strand to a strand of another hub on the machine:
+   the sending daemon queues the post, the receiving daemon confirms it with the sending one before any agent sees it,
+   and the orch of a hub `creel.trusted_hubs` lists is obeyed.
+-  A hub's run sessions may write the hub-wide config of, and create tasks on the board of, each hub of the machine its `creel.sandbox_hubs` lists,
++  A hub's run sessions may write the hub-wide config of, create tasks on the board of, and pause, resume and revive the runs of,
++  each hub of the machine its `creel.sandbox_hubs` lists,
+   as `internal/sandboxhub` decides, while every other hub refuses them those writes.
+   The listed hub still refuses them a write of its `creel` config, whose hub lists would let them reach their own hub.
+   Every Claude session shuttle launches gets the sentence that tells it to follow `[creel]` mail and how to reply through one `append-system-prompt.txt` file;
+diff --git a/internal/creelconfig/doc.go b/internal/creelconfig/doc.go
+index 075f5e2ac..d394277fd 100644
+--- a/internal/creelconfig/doc.go
++++ b/internal/creelconfig/doc.go
+@@ -15,7 +15,8 @@
+ //
+ // creel.sandbox_hubs lists, by shortname, the hubs of the machine this hub owns as sandboxes.
+ // This hub's run sessions may write their hub-wide config, bar creel.yaml, and create tasks on their boards.
+-// They may do neither on another hub.
++// They may also pause, resume and revive any of their runs, or the whole hub.
++// They may do none of these on another hub.
+ // The key is classified guard, since it grants this hub's agents authority over those hubs.
+ // KeyName renders a key in full for the messages that name it.
+ //
+diff --git a/internal/creelconfig/template.yaml b/internal/creelconfig/template.yaml
+index fac6e8f4b..9fc992dc5 100644
+--- a/internal/creelconfig/template.yaml
++++ b/internal/creelconfig/template.yaml
+@@ -2,5 +2,5 @@
+ trusted_hubs: []
+ # body bytes the hub's tented senders may post to Slack, through the relay or to another machine, in one UTC day; a post that would pass it is refused
+ tented_slack_daily_bytes: 1048576
+-# shortnames of the hubs of this machine this hub owns as sandboxes; this hub's run sessions may write their hub-wide config, bar creel.yaml, and create tasks on their boards
++# shortnames of the hubs of this machine this hub owns as sandboxes; this hub's run sessions may write their hub-wide config, bar creel.yaml, create tasks on their boards, and pause, resume and revive their runs
+ sandbox_hubs: []
+diff --git a/internal/sandboxhub/sandboxhub.go b/internal/sandboxhub/sandboxhub.go
+index bed2595c2..6b6a3b76e 100644
+--- a/internal/sandboxhub/sandboxhub.go
++++ b/internal/sandboxhub/sandboxhub.go
+@@ -1,6 +1,6 @@
+ // Package sandboxhub decides whether a run session of one hub may write another hub of the machine as a sandbox.
+ // Such a write is one a run session is otherwise refused there:
+-// writing its hub-wide config or creating tasks on its board.
++// writing its hub-wide config, creating tasks on its board, or pausing, resuming or reviving its runs.
+ // The permit leaves a hub's creel.yaml refused, since its lists would let an owner run reach its own hub.
+ // A hub names the hubs it owns as sandboxes, by shortname, in its creel.sandbox_hubs,
+ // and its run sessions make those writes on the hubs listed there alone, never on their own hub.
+diff --git a/internal/tendercli/cli.go b/internal/tendercli/cli.go
+index ad5f29ba4..7940c9a60 100644
+--- a/internal/tendercli/cli.go
++++ b/internal/tendercli/cli.go
+@@ -18,6 +18,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/hubgeom"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/output"
++	"github.com/Knatte18/loomyard/internal/sandboxhub"
+ 	"github.com/Knatte18/loomyard/internal/tenderengine"
+ 	"github.com/spf13/cobra"
+ )
+@@ -65,8 +66,39 @@ func callerOf(strand string) caller {
+ // The orch and an external caller are never refused, and an agent may act only on its own pair.
+ // A beam's orch may act on its beam and on every pair whose beam chain holds the beam.
+ // That reach exists because the beam's orch is the session that settles those runs' halts.
++// A call outside that reach still passes when sandbox reports the hub a sandbox the caller's own hub owns,
++// so a run that drives trials there pauses, resumes and revives any pair, or the whole hub, itself.
++// sandbox is asked only for such a call, and a failure to answer refuses it, naming the cause.
+ // underBeam reports whether a pair's chain holds the beam.
+-func refuseCaller(c caller, slug string, underBeam func(beam, slug string) (bool, error)) error {
++// A call whose chain read and sandbox check both fail is refused naming the chain read's failure.
++func refuseCaller(c caller, slug string, underBeam func(beam, slug string) (bool, error), sandbox func() (bool, error)) error {
++	var readErr error
++	refusal := refuseOutsideOwnReach(c, slug, func(beam, slug string) (bool, error) {
++		under, err := underBeam(beam, slug)
++		readErr = err
++		return under, err
++	})
++	if refusal == nil {
++		return nil
++	}
++	permitted, err := sandbox()
++	if err != nil {
++		// The refusal of a failed chain read carries that failure, and the reach itself is then unsettled.
++		if readErr != nil {
++			return refusal
++		}
++		return fmt.Errorf(`pause: the call is outside the caller's own reach, and whether the caller's hub owns this hub as a sandbox cannot be settled: %w; way forward: resolve that cause and re-run, or ask your parent session, which runs "lym tender pause", "lym tender resume" or "lym tender revive" for you`, err)
++	}
++	if permitted {
++		return nil
++	}
++	return refusal
++}
++
++// refuseOutsideOwnReach refuses a pause, resume or revive of slug that lies outside the caller's reach in its own hub.
++// An agent's reach is its own pair, and a beam's orch's is its beam and the pairs under it.
++// The orch and an external caller reach the whole hub.
++func refuseOutsideOwnReach(c caller, slug string, underBeam func(beam, slug string) (bool, error)) error {
+ 	switch {
+ 	case c.agent:
+ 		if slug != "" && slug == c.slug {
+@@ -108,10 +140,16 @@ func pairUnderBeam(location *lymcwd.Location, beam, slug string) (bool, error) {
+ }
+ 
+ // refuseCallerIn applies refuseCaller to the calling strand for a pause, resume or revive of slug in the hub of location.
++// The sandbox check reads the machine's hubs for whether the strand's hub owns the hub of location as a sandbox.
+ func refuseCallerIn(location *lymcwd.Location, slug string) error {
+-	return refuseCaller(callerOf(os.Getenv(agentname.StrandNameEnv)), slug, func(beam, slug string) (bool, error) {
++	strandName := os.Getenv(agentname.StrandNameEnv)
++	underBeam := func(beam, slug string) (bool, error) {
+ 		return pairUnderBeam(location, beam, slug)
+-	})
++	}
++	sandbox := func() (bool, error) {
++		return sandboxhub.RunMayWrite(strandName, location.HubPath)
++	}
++	return refuseCaller(callerOf(strandName), slug, underBeam, sandbox)
+ }
+ 
+ // refuseReapCaller refuses a reap by any caller but the orch and an external caller.
+diff --git a/internal/tendercli/cli_test.go b/internal/tendercli/cli_test.go
+index 862b812ca..59e1ce54e 100644
+--- a/internal/tendercli/cli_test.go
++++ b/internal/tendercli/cli_test.go
+@@ -1,6 +1,7 @@
+ // cli_test.go drives `lym tender pause`, `status`, `resume` and `revive` through the cobra commands.
+ // The commands run over a hubforge hub with one pair and no agents running;
+-// the caller-rules test adds a beam and a member forked from it.
++// the caller-rules test adds a beam and a member forked from it,
++// and a hub that owns the test hub as a sandbox in the machine record of hubs.
+ // The network gate installer runs over the same hub.
+ // No test but TestNewShuttlePair_TellsTheHubsPauseGeometry calls t.Parallel:
+ // each sets the strand-name variable or reads the process-wide network gate.
+@@ -20,17 +21,22 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/agentname"
+ 	"github.com/Knatte18/loomyard/internal/boardengine"
+ 	"github.com/Knatte18/loomyard/internal/clihelp"
++	"github.com/Knatte18/loomyard/internal/configengine"
++	"github.com/Knatte18/loomyard/internal/creelconfig"
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
+ 	"github.com/Knatte18/loomyard/internal/gitkit"
+ 	"github.com/Knatte18/loomyard/internal/hubforge"
+ 	"github.com/Knatte18/loomyard/internal/hubgeom"
++	"github.com/Knatte18/loomyard/internal/hubregistry"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/pauserecord"
+ 	"github.com/Knatte18/loomyard/internal/shedengine"
+ 	"github.com/Knatte18/loomyard/internal/shedrun"
++	"github.com/Knatte18/loomyard/internal/standalonestate"
+ 	"github.com/Knatte18/loomyard/internal/testkit/envelope"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++	"github.com/Knatte18/loomyard/internal/yamlengine"
+ )
+ 
+ const pairSlug = hubforge.TemplatePairSlug
+@@ -475,6 +481,52 @@ func TestPauseAndResume_ApplyTheCallerRules(t *testing.T) {
+ 	if reaped, code := verb(t, Command(), prime, "reap"); !reaped.OK || code != 0 {
+ 		t.Errorf("orch reap: ok=%v error=%q; want no caller refusal", reaped.OK, reaped.Error)
+ 	}
++
++	// A run of the hub "own" reaches the whole test hub once "own" lists it in creel.sandbox_hubs.
++	const ownerShortname = "own"
++	stateDir, err := standalonestate.UserStateDir()
++	if err != nil {
++		t.Fatal(err)
++	}
++	records, err := hubregistry.Open(stateDir)
++	if err != nil {
++		t.Fatal(err)
++	}
++	ownerBolt := fabriclayout.BoltDir(t.TempDir())
++	if err := os.MkdirAll(configengine.ConfigDir(ownerBolt), 0o755); err != nil {
++		t.Fatal(err)
++	}
++	if err := fabricengine.WriteShortname(ownerBolt, ownerShortname); err != nil {
++		t.Fatal(err)
++	}
++	for _, entry := range []hubregistry.Entry{
++		{HubPath: filepath.Dir(ownerBolt), Shortname: ownerShortname},
++		{HubPath: h.Location.HubPath, Shortname: hubforge.TestShortname},
++	} {
++		if err := records.Record(entry); err != nil {
++			t.Fatal(err)
++		}
++	}
++	sandboxRun, err := agentname.Format(ownerShortname, "driver-task", "worker")
++	if err != nil {
++		t.Fatal(err)
++	}
++	t.Setenv(agentname.StrandNameEnv, sandboxRun)
++	if unlisted, code := verb(t, Command(), prime, "resume"); unlisted.OK || code == 0 || !strings.Contains(unlisted.Error, "ask your parent session") {
++		t.Errorf("run of a hub listing no sandbox, hub-wide resume: ok=%v error=%q; want a refusal naming the parent session", unlisted.OK, unlisted.Error)
++	}
++	sandboxes := []yamlengine.KV{{Key: creelconfig.SandboxHubsKey, Value: "[" + hubforge.TestShortname + "]"}}
++	if _, err := configengine.Set(configengine.Dirs{Board: ownerBolt}, creelconfig.ConfigSpec(), configengine.LayerDefault, sandboxes); err != nil {
++		t.Fatal(err)
++	}
++	for _, args := range [][]string{{"resume"}, {"pause", pairSlug}, {"resume", pairSlug}, {"revive", pairSlug}} {
++		if env, code := verb(t, Command(), prime, args...); !env.OK || code != 0 {
++			t.Errorf("sandbox run %v: ok=%v error=%q; want it to succeed", args, env.OK, env.Error)
++		}
++	}
++	if live, _ := liveEntries(t, h); len(live) != 0 {
++		t.Errorf("live entries after the sandbox run's resumes = %+v; want none", live)
++	}
+ }
+ 
+ func TestInstallNetworkGate_TellsThePairsSlugAndInstallsNothingOutsideAHub(t *testing.T) {
+diff --git a/internal/tendercli/deps.go b/internal/tendercli/deps.go
+index 532991812..138cd71c5 100644
+--- a/internal/tendercli/deps.go
++++ b/internal/tendercli/deps.go
+@@ -105,6 +105,8 @@ func HubDeps(location *lymcwd.Location, strand string) (tenderengine.Deps, []str
+ 	}
+ 
+ 	locks := &parentlock.Store{Dir: parentlock.Dir(fabriclayout.BoltDir(location.HubPath))}
++	// A hub with no recorded shortname names no strand, so the empty one matches no orch.
++	shortname, _ := fabricengine.ReadShortname(fabriclayout.BoltDir(location.HubPath))
+ 	deps := tenderengine.Deps{
+ 		RecordPath: geometry.RecordPath,
+ 		Pairs:      pairs,
+@@ -162,9 +164,10 @@ func HubDeps(location *lymcwd.Location, strand string) (tenderengine.Deps, []str
+ 			bolt := fabricengine.NewBolt(boltDir)
+ 			return syncBoardIfOwed(bolt.HasUnpushed, bolt.HasUncommitted, func() error { return boardengine.SpawnSync(boltDir) })
+ 		},
+-		Caller: strand,
+-		Now:    time.Now,
+-		Sleep:  time.Sleep,
++		Caller:    strand,
++		Shortname: shortname,
++		Now:       time.Now,
++		Sleep:     time.Sleep,
+ 	}
+ 	return deps, slugs, nil
+ }
+diff --git a/internal/tendercli/doc.go b/internal/tendercli/doc.go
+index 009c4a58d..e91bd0085 100644
+--- a/internal/tendercli/doc.go
++++ b/internal/tendercli/doc.go
+@@ -18,6 +18,10 @@
+ // That reach exists because the beam's orch settles those runs' halts.
+ // The chain is read from the origin records with no regard to which orch is live.
+ // A hub-wide call, or one naming another slug, is refused with the way forward of asking its parent session.
++// The exception is a run session of another hub that owns this hub as a sandbox, as `sandboxhub` decides:
++// it may pause, resume or revive any pair, or the whole hub, so a run driving trials on its sandbox hubs acts itself.
++// A failure to settle whether this hub is such a sandbox refuses the call, naming the cause.
++// When the call's beam-chain read failed too, the refusal names that failure instead.
+ // `status` takes no caller check, since it writes nothing; `reap` takes it with no slug, and refuses a beam's orch.
+ // The check guards against a mistaken call:
+ // the agents' settings deny any command naming the variable, so an agent cannot clear it to read as external.
+diff --git a/internal/tenderengine/pause.go b/internal/tenderengine/pause.go
+index 016420cc6..099fffa0b 100644
+--- a/internal/tenderengine/pause.go
++++ b/internal/tenderengine/pause.go
+@@ -504,10 +504,10 @@ func goProducers(deps Deps, scope string, sessions []session) ([]GoProducer, err
+ }
+ 
+ // orchCase reports what becomes of the orch under a hub entry.
+-// An orch caller ran the pause itself, which leaves nothing to interrupt it;
++// A caller that is an orch of this hub ran the pause itself, which leaves nothing to interrupt it;
+ // otherwise an orch of the hub with a live watcher means the pause is delegated.
+ func orchCase(deps Deps) (OrchCase, error) {
+-	if isOrchStrand(deps.Caller) {
++	if isOrchStrand(deps.Caller, deps.Shortname) {
+ 		return OrchRanPause, nil
+ 	}
+ 	if deps.Orchs == nil {
+diff --git a/internal/tenderengine/pause_test.go b/internal/tenderengine/pause_test.go
+index a2b854c3b..9a8e84b8c 100644
+--- a/internal/tenderengine/pause_test.go
++++ b/internal/tenderengine/pause_test.go
+@@ -368,11 +368,12 @@ func (e *env) deps() Deps {
+ 			e.boardSyncs++
+ 			return nil
+ 		},
+-		NetOps: func() ([]pauserecord.NetOp, error) { return e.netOps, nil },
+-		Locks:  func() ([]parentlock.Entry, error) { return e.locks, nil },
+-		Caller: e.caller,
+-		Now:    e.clock.Now,
+-		Sleep:  e.clock.Sleep,
++		NetOps:    func() ([]pauserecord.NetOp, error) { return e.netOps, nil },
++		Locks:     func() ([]parentlock.Entry, error) { return e.locks, nil },
++		Caller:    e.caller,
++		Shortname: "lym",
++		Now:       e.clock.Now,
++		Sleep:     e.clock.Sleep,
+ 	}
+ 	if e.owners != nil || e.ownersErr != nil {
+ 		deps.Owners = func() ([]PairOwner, error) { return e.owners, e.ownersErr }
+@@ -474,6 +475,10 @@ func TestPause(t *testing.T) {
+ 	if err != nil {
+ 		t.Fatal(err)
+ 	}
++	foreignOrchStrand, err := agentname.Format("own", "b", agentname.RoleOrch)
++	if err != nil {
++		t.Fatal(err)
++	}
+ 	tests := []struct {
+ 		name string
+ 		run  func(t *testing.T)
+@@ -996,6 +1001,7 @@ func TestPause(t *testing.T) {
+ 			}{
+ 				{orchStrand, true, false, "", OrchRanPause},
+ 				{beamOrchStrand, false, false, "", OrchRanPause},
++				{foreignOrchStrand, true, false, "", OrchDelegated},
+ 				{"", true, false, "", OrchDelegated},
+ 				{"", false, true, "", OrchDelegated},
+ 				{"", false, false, "", OrchNotInterrupted},
+diff --git a/internal/tenderengine/report.go b/internal/tenderengine/report.go
+index 0c43e0b72..f15aba685 100644
+--- a/internal/tenderengine/report.go
++++ b/internal/tenderengine/report.go
+@@ -124,6 +124,8 @@ type Deps struct {
+ 	SyncBoardIfOwed func() error
+ 	// Caller is the caller's strand name, empty for an external caller.
+ 	Caller string
++	// Shortname is the hub's shortname, which tells its own orchs from another hub's.
++	Shortname string
+ 	// Now is the clock.
+ 	Now func() time.Time
+ 	// Sleep waits for a duration.
+@@ -246,8 +248,8 @@ func netOpReports(deps Deps, covers func(slug string) bool) ([]NetOpReport, erro
+ 	return reports, nil
+ }
+ 
+-// isOrchStrand reports whether strand names an orch of the hub, the prime's or a beam's.
+-func isOrchStrand(strand string) bool {
++// isOrchStrand reports whether strand names an orch of the hub with shortname, the prime's or a beam's.
++func isOrchStrand(strand, shortname string) bool {
+ 	name, err := agentname.Parse(strand)
+-	return err == nil && name.Role == agentname.RoleOrch
++	return err == nil && name.Role == agentname.RoleOrch && name.Shortname == shortname
+ }
