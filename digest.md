@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T17:35:58Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T17:41:41Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## F3 farm-own-boundary
+
+- 12-16 17:41 board-write by ly:orch: changed F3 farm-own-boundary: body
+- 12-16 16:52 board-write by ly:orch: created F3 farm-own-boundary (note)
 
 ## F1 farm-peer-start-and-go
 
@@ -85,10 +90,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 16:14 run-start by ly:DOBBY: started the run's first pass
 - 12-16 14:04 board-write by ly:orch: changed T17 weaver-spent-ladder-stop-reason: released, status draft → none
 - 12-16 14:03 board-write by ly:triage: changed T17 weaver-spent-ladder-stop-reason: handle B1 → T17, kind note → task, profile none → light, recipe none → darn, status none → draft, because triage agent: note B1 alone in the weaverengine group; a group of one becomes a draft darn task with profile light
-
-## F3 farm-own-boundary
-
-- 12-16 16:52 board-write by ly:orch: created F3 farm-own-boundary (note)
 
 ## tented-orch-restart-refused
 
