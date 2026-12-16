@@ -1,6 +1,6 @@
 # Tenter start check is killed at 30 s on a busy machine, and the error blames the lym binary
 
-`tenter-check-timeout` · Task · bug, shuttle · starting · Open-IDE
+`tenter-check-timeout` · Task · bug, shuttle · running · Preflight
 
 Imported from [issue #473](https://github.com/Knatte18/loomyard/issues/473).
 
