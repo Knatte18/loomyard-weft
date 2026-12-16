@@ -72,11 +72,34 @@ Every lens returned a report. Duplicates are merged and named under each lens th
 - **Let the module release every releasable draft itself.** Release needs a judgement of dependencies and holds that Go cannot make; the triage agent releases its own tasks and the orch judges the rest.
 - **Move the board-tidy agent into the module.** At `halts` its report still helps the orch, and the prime's upkeep checks run in it; only its removals are the module's.
 - **Let the module choose between piecer and orch for a standing stall.** The operator made the piecer core at every level, which leaves nothing to choose.
+- **File the user note for an operator-only step at `full` only.** Run machinery takes no level branch (D2), and a level compare outside `stopclass` breaks PATTERN-autonomy-table; at `halts` the note reaches an operator who is present.
 
 ## Review rounds
 
 - Round 1: the review raised 31 findings; the fixer fixed every one but F25, a decision for the parent on promote and release.
   The parent answered F25 with the added entry `F25: D8 stands; the module promotes and releases through the triage agent`.
+- Round 3: F13 was disputed, since the arbiter's prompt hands on a deferred round whose accept is closed before its continue rule.
+  F14 carried the added entry `Operator-only steps at full reach the operator, never only the orch` into D3, with the facts below.
+
+### Facts read for the operator-only step (round 3)
+
+- Detection: a launch tenter refuses fails with an error matching `tenting.ErrRefused` (`internal/tenting/tenting.go`),
+  whose way forward names `lym tenter approve` (`internal/shuttleengine/tenter.go`, `internal/shuttleengine/doc.go`).
+  A socket probe that fails inside tenter matches `ErrRefused` too and names no approval.
+  `classOf` in `internal/sheddriver/stopidentity.go` gives `operator-step` only to an awaiting stop that awaits the operator,
+  so the driver detects no run waiting on an approval today;
+  the orch may class such a stop itself and relay its knock-off (`ClassOperatorStep` in `internal/stopclass/stopclass.go`).
+  Unverified: how the failed launch surfaces as a stop of the run, which the plan must read before it adds the `classOf` case.
+- Hold: `lym tender pause <slug> --hold <reason>` keeps the reason on the run's pause record entry, and only a resume naming the slug lifts it
+  (`lym tender pause --help`, `internal/pauserecord/record.go`); today's module holds through the same seam (`internal/autonomyengine/module.go`).
+- User note: the board's built-in `user` type label, handle letter U, marks a note naming a step only the operator can take,
+  and closing it done ends every wait on it (`internal/boardengine/userstep.go`, `internal/boardengine/dependency.go`).
+  `lym board upsert` files it.
+- Stall chain: with the run's pause record covering it, the knock-off watch reads no stall and chases none
+  (`pause.Covered` in `internal/dobbyengine/knockoff.go`); the run notices read the cover too (`internal/dobbyengine/runnotice.go`).
+  Unverified: that the run watch's stop line for a paused run reaches no piecer, which the D3 criterion's test pins.
+- Slack: a knock-off post opens with `slackengine.KnockOffPrefix`, lym's and an orch's alike (`internal/slackengine/knockoffmention.go`).
+  Unverified: that the halt's knock-off body carries the way forward's commands, and the verb an orch posts its knock-off through.
 
 ## Question ledger
 
@@ -92,3 +115,4 @@ Every lens returned a report. Duplicates are merged and named under each lens th
 - Q10 (resolved, by the entry): the entry's Idea gives the module the choice after a standing stall, but its `Decided by the operator` section makes the piecer core at every level, which D9 follows.
 - Q11 (resolved, by the parent's added entry on F25): the entry names promote and release as module verbs; D8 leaves them with the triage agent and the orch.
 - Q12 (resolved, auto-pick): what is the core relay called? "Run relay", since "relay" alone names the Slack relay (D12).
+- Q13 (resolved, auto-pick): which part carries the operator-only step? The run relay, at every level: the driver classes the halt, the run relay holds the run and files the user note, the knock-off is the Slack post (D3).

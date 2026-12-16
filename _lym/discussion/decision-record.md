@@ -17,6 +17,7 @@ In:
 - The level set, `beam.autonomy`'s values and the carry-over of hubs and records at `off` (D1, D10).
 - Taking every run mechanism out of the table and out of every level branch (D2).
 - The orch's one rule for a run's stops (D3).
+- Bringing a step only the operator can take to the operator by Slack and a board user note, with its run held (D3).
 - The table after the change, its verdicts and its overrides (D4).
 - Splitting today's `internal/autonomyengine` into the core run relay and the autonomy module (D5, D6).
 - How the module learns when to act, and the board path it carries (D7, D8).
@@ -74,6 +75,8 @@ Every mechanism below runs at every level, decided by its own facts and settings
 - The stall chain: `chase`, `nudge-await`, `piecer-start` and every piecer verb row (`piecer-resume`, `piecer-respawn`,
   `piecer-nudge`, `piecer-goto`, `piecer-hold`).
   The piecer's prompt names every verb.
+  A run its pause record covers, such as one held for an operator-only step (D3), gets no stall read, nudge, piecer start or chase,
+  as `pause.Covered` in `internal/dobbyengine/knockoff.go` decides today.
   The reach `lym tender` gives the piecer bounds its hold and revive verbs.
   `lym loom resume`, `lym loom goto` and `lym loom start` run in the run's worktree, which the prompt names,
   and are bound by that worktree and by each verb's own refusals of a run in the wrong state; no `lym tender` check sees them.
@@ -101,6 +104,7 @@ A hub at `halts` that sets none of the keys sees these changes:
 - The answerer, the nudge, the piecer, the knock-off post, the landing re-run, the arbiter's rulings,
   the escalation to the arbiter of a round past its budget with an open BLOCKING finding,
   the hard cap's extra round, the tackler's hand-back and the hold on a `settle: operator` halt now run there.
+- A run waiting on an operator-only step is held, and the step reaches the operator by Slack and a user note (D3).
 
 A hub at `full` gets the arbiter's accept of a round whose open BLOCKING findings are all deferred as new.
 D10's notice names both.
@@ -115,6 +119,41 @@ It reports in its pane each accept over an open BLOCKING finding, a red gate or 
 and each hold, with the stop and its reason.
 A round still held at the hard cap after its extra round goes to the run's parent, as a held round past its budget does.
 A halt stamped `settle: operator` is no stop the orch settles: the run relay holds the run for the operator (D5).
+
+A run waiting on an operator-only step reaches the operator by Slack and on the board, never only through the orch.
+Such a step is one the operator's terminal or hands must take, such as `lym tenter approve`;
+its halt is of class `operator-step` (`stopclass.ClassOperatorStep`), which `stopclass.Settle` stamps `settle: operator`.
+
+- A launch tenter refuses with an error matching `tenting.ErrRefused` whose way forward names `lym tenter approve`
+  halts its run as class `operator-step`, classed by the driver in `classOf` in `internal/sheddriver/stopidentity.go`.
+  Today the driver's `classOf` gives that class only to an awaiting stop that awaits the operator,
+  so a tenter refusal reaches the operator only where the orch classes the stop itself and relays its knock-off.
+  The failed launch reaches the driver as a stop of the run; where it leaves none, the launch path makes one,
+  and the plan reads which it does today.
+  An `ErrRefused` from a socket probe names no approval and keeps its class, since its way forward is no operator step.
+- On such a halt the run relay holds the run with `lym tender pause <slug> --hold <reason>`, the reason naming the step,
+  as it holds a `settle: operator` halt today.
+  The pause record keeps the reason on the run's entry, and only a resume naming the slug lifts it.
+- The run relay files one user note per halt with `lym board upsert`:
+  a note carrying the board's built-in `user` type label, which `boardengine.UserType` names,
+  whose body names the run, the step and the exact commands from the halt's way forward, its `why` naming the run and the halt.
+  The note's slug is built from the run's slug and the halt's key,
+  and the run relay reads it with `lym board get` first, so a note already standing for the same run and halt is not filed again.
+  The run relay runs both verbs as children through `selfexec.LymBinary` and `internal/runproc`, under its own program name.
+- The Slack post is the halt's knock-off, which D2 posts at every level; its body names the same commands.
+  The hold does not keep it back, since the knock-off watch posts a halt outside its pause-cover branch.
+  While no Slack reach stands, the user note is the step's one channel to the operator.
+- The pause record's cover keeps the stall chain off the held run (D2), and the dobby's other runs and the board work go on.
+- The operator takes the step, closes the user note done, lifts the hold with `lym tender resume <slug>`
+  and resumes the run with `lym loom resume` in the run's worktree; the note and the knock-off name all four commands.
+
+Bound: the run relay writes the board only through that `lym board upsert` of a `user` note.
+`lym board upsert` admits the run relay's name for a note carrying the `user` type label only, and refuses it every other write.
+It runs at every level, as run machinery does (D2).
+Rationale: the parent's added entry on operator-only steps has such a step reach the operator by Slack and a user note at `full`,
+and run machinery takes no level branch;
+at `halts` the post and the note reach an operator who is present, and the hold stands as D5 has it today.
+
 Every `accept-held` branch in Go goes, and `held` leaves the verdict set.
 With it goes the only Go refusal of an accept over an open BLOCKING finding, a red gate or an unreadable input:
 `lym loom circling accept` refuses such a round for no caller, an `accept-held@full` override or an unread level included.
@@ -181,7 +220,8 @@ a program `internal/agentname` names.
 It is today's `internal/autonomyengine` less the release offers, moved to `internal/relayengine` (new):
 forward files, the relay record, the answerer, the hold of a run on a `settle: operator` halt,
 the drop of a stale review escalation or halt line, and the held-turn batching.
-On a `settle: operator` halt the run relay holds the run and posts nothing, since the halt's knock-off stands.
+On a `settle: operator` halt the run relay holds the run and posts nothing, since the halt's knock-off stands;
+on one of class `operator-step` it also files the user note D3 gives.
 `internal/orchroute` and creel's parent resolution route a run's post to the run relay while its tick record is fresh,
 and straight to the orch when it is stale; creel's fallback sweep and its tended mark follow the run relay.
 At its first tick after the upgrade, the run relay takes over the relay record from the old module directory,
@@ -207,7 +247,8 @@ A taken-over held halt that rests on an escalated round and still owes its hold 
 since D3 removes the held-round reading it would be judged by and makes it a stop the orch settles.
 The autonomy module writes no tick record at the old path `autonomy/tick.json`, since an older binary's `orchroute` reads it as a live relay;
 with none written, an older binary sends a run's post straight to the orch, and no new run post reaches the mailbox after the takeover.
-Bound: the run relay acts only on the item kinds it takes today; a stale run relay sends every item to the orch unrelayed.
+Bound: the run relay acts only on the item kinds it takes today and the user note D3 adds;
+a stale run relay sends every item to the orch unrelayed.
 Rationale: the answerer and the hold are run machinery, so they run at every level,
 and the run relay is what lets a question reach the answerer before the orch.
 
@@ -232,6 +273,14 @@ It asks `stopclass.Decide` per item, at the level of the item's entry, and acts 
 - `orch`: on `release-draft` it offers the orch the draft (D8); on any other row it mails the orch the item to take.
 - `operator`: it mails the orch the item with the instruction to put it to the operator.
   The intake timer is the exception: on `operator` it does nothing and mails no one (D7).
+
+Every instruction to put an item to the operator names the channel by the item's level.
+At `full` it is a user note on the board, filed with `lym board upsert` under the `user` type label,
+and a post to Slack opening with the operator marker `slackengine.OperatorPostPrefix`, never the knock-off prefix a run's stop takes;
+both name the item and the exact commands the operator runs, and the orch's chat or pane report does not count as putting it to the operator.
+The Slack relay carries the orch's post only while its slack button is on, so while it is off the user note is the one channel.
+At `halts` the orch puts the item to the operator in its pane, as today.
+D7's instructions and D8's ways forward to put notes to the operator follow this rule.
 
 A verb that refuses because the same work already runs, such as a triage record whose strand is live, drops the item;
 its notes stay fresh and the dobby lines them again on a later tick (D7).
@@ -265,7 +314,8 @@ Where `note-to-task` answers `module`, the dobby leaves a note titled `Decision 
 `covered` in `internal/dobbyengine/triage.go` has no title check today, only `sweepCandidates` has.
 The dobby splits each level's notes by the verdict `note-to-task` gives each note under its own cell overrides,
 where `postTriage` groups by level alone today,
-so notes whose cell reads `operator` go on a line of their own with the instruction to put them to the operator.
+so notes whose cell reads `operator` go on a line of their own with the instruction to put them to the operator,
+through the channel D6 names for the notes' level.
 The dobby also calls the module once a probe tick, for its own timers: the intake interval and the release offers.
 For the release offers it reads `lym board release-offers` (D8) at most once a minute, and only while the module runs,
 plus one `lym board get` of each draft just before it mails that draft's offer.
@@ -318,7 +368,8 @@ so the module keeps no second copy of those rules and reads the board only for t
   carries outsider text or `triage_skip`, is a feature note the operator keeps, or is titled `Decision for <slug>:`.
   It names the notes it left out in its output, writes only the others into the triage record and starts the agent over them.
   It refuses only when no note is left, as under a worktree at `full` where every listed note's own cell fails, such as a project at `halts`;
-  that refusal's way forward is for the operator to take the notes to tasks by hand, and for an orch to put them to the operator.
+  that refusal's way forward is for the operator to take the notes to tasks by hand,
+  and for an orch to put them to the operator through the channel D6 names for the notes' level.
   A module line with no note left is dropped and not mailed to the orch, since the next board read no longer covers those notes.
   Within that bound, a caller can start the agent over notes the dobby's own line would have left out, such as notes a live run already covers;
   the agent's prompt and the board's refusals bound what it writes from them.
@@ -416,6 +467,7 @@ which leaves no stall step for the module to decide.
   - every layer that sets `motif.discussion.interactive`, `loom.raddle.auto_approve` or `drift.judge_interactive` to `true`,
     since each now applies at every level;
   - the changes a hub at `halts` gets with no key set, and the arbiter's accept of a deferred round a hub at `full` gets (D2);
+  - the hold and the user note on an operator-only step, which both levels get (D3);
   - the widening of `queue-move`, `set-other-key` and `set-capacity` (D1),
     also for a hub whose beam.yaml sets no `beam.autonomy`, where the template default moves from `off` to `halts` and no value is rewritten;
   - under the heading of steps the operator had kept that the orch now takes, each dropped `operator` or `held` cell of a run-stop row,
@@ -443,7 +495,7 @@ Rationale: PATTERN-autonomy-table has every overview rendered from the resolved 
 - **halts**: autonomy's default level: the orch settles the stops of the runs it parents, bar giving a run up or taking one over, and the board's steps wait for the operator. Never: on, true, off.
 - **full autonomy**: autonomy's level `beam.autonomy: full`, which wires the autonomy module into the dobby; "full auto" and "auto full" are fine. Never: unattended mode, overnight mode, autopilot.
 - **autonomy module**: the Go module the dobby runs at `full`, which carries the board path from note to released task, intake and board tidying through `lym` verbs and mails the orch, signed `<shortname>:AUTONOMY`. Never: autopilot, autonomy agent.
-- **run relay**: the core part of each dobby that takes a run's posts and the dobby's lines for the orch, starts an answerer for a question, holds a run on a `settle: operator` halt and mails the orch, signed `<shortname>:RELAY`. Never: relay alone, which is the Slack relay; router; autonomy module.
+- **run relay**: the core part of each dobby that takes a run's posts and the dobby's lines for the orch, starts an answerer for a question, holds a run on a `settle: operator` halt, files a user note for an operator-only step and mails the orch, signed `<shortname>:RELAY`. Never: relay alone, which is the Slack relay; router; autonomy module.
 - **settlement table**: the one table in lym that decides, per step and autonomy level, whether the operator, the orch or the autonomy module takes it. Never: rule book, policy.
 - **answerer**: the cold agent the run relay starts for a run agent's question, which answers within the run's records or hands the question on. Never: question agent.
 - **task**: an entry a run works; only the operator makes or promotes one, or, under full autonomy, the triage agent the autonomy module starts, from the notes it can build on its own. Never: card, job.
@@ -462,6 +514,12 @@ Rationale: The operator's list of verbs names what the full path does, not which
 Decision: At full, a step only the operator can take, such as lym tenter approve, reaches the operator at once by Slack and as a user note on the board, both naming the exact commands. The run that waits on it is held with that step as its reason, so the stall watch, piecer and chase leave it alone, and other work goes on. Telling the orch in chat never counts as telling the operator.
 
 Rationale: Operator, 2026-12-16: at full the operator is not assumed to be present. Case: area-trial-sandboxes-round-3 waited over two hours for two tenter approvals that surfaced only as a chat line to the orch, while the stall watch, piecer and chase each handed it back to the orch. The board note operator-step-wait-unseen holds the case.
+
+### Added after Discussion (arbiter, 2026-12-16): F13: D2's deferred-round clause states the arbiter prompt's order, not RuleBudget
+
+Decision: F13's premise is false and D2 keeps its rule: a round whose every open BLOCKING finding is deferred while the accept is closed goes to the run's parent at once, because the arbiter's budget rules in contracts/stencils/loom/loom-template-arbiter.md hand such a round on (the rule 'When every one is deferred and the accept is closed, hand on') before the rule that uses the continue, though RuleBudget in internal/arbiterstop/budget.go leaves MayContinue true there. Make two clarifying edits so the record cannot be read as a claim about RuleBudget. (1) In D2's arbiter bullet, replace the clause `a round with an unreadable input, and one whose every open BLOCKING finding is deferred while the accept is closed, go to the run's parent at once;` with `a round with an unreadable input, and one whose every open BLOCKING finding is deferred while the accept is closed, go to the run's parent at once: RuleBudget in internal/arbiterstop/budget.go closes both options only for the unreadable input and leaves the continue open over the deferred round, as its rows \`live red closes the accept at halts\` and \`deferred blocking closes the accept at full\` pin, but the arbiter's budget rules hand the deferred round on before the rule that uses the continue;`. (2) In the D2, D3 acceptance criterion, replace `that a red-gate round whose open BLOCKING findings are all deferred goes to the parent at once` with `that a red-gate round whose open BLOCKING findings are all deferred goes to the parent at once, by the arbiter's hand-on rule, while RuleBudget leaves its continue open`. Change no code rule for this.
+
+Rationale: The round-3 review read RuleBudget alone; the round-3 fixer disputed F13 with the arbiter template's ordered budget rules, and those rules do hand the deferred, accept-closed round on before the continue rule. The record was right but cited RuleBudget next to the claim, inviting the misreading; naming both the rule's source and RuleBudget's own answer settles F13 without changing behaviour.
 
 ## Constraints
 
@@ -490,6 +548,7 @@ Rationale: Operator, 2026-12-16: at full the operator is not assumed to be prese
 ## Auto-mode assumptions
 
 - D1: `off` goes as a level; an unread level answers `orch` on the three widened rows.
+- D3: the run relay carries an operator-only step at every level, and the driver classes a tenter refusal.
 - D2: the arbiter accepts a round past its budget whose open BLOCKING findings are all deferred, at every level;
   `drift.judge_ask_parent` defaults to `true`; an unanswered judge's ask halts the run at every level; the knock-off posts at every level.
 - D4: no `orch` override on a `halts` cell of the module's rows.
@@ -544,6 +603,12 @@ None is open.
   A triage line holding a decision-titled note starts the agent over its other notes,
   and a note under `note-to-task@full: operator` reaches the orch on a line of its own with the operator instruction.
   At `halts` the same lines reach the orch and no child runs.
+- D3: a row of the tier0 `internal/sheddriver` test of `classOf` checks a stop from a launch tenter refuses with `lym tenter approve`
+  as its way forward is classed `operator-step`, and one from a socket probe's `ErrRefused` is not.
+  One tier1 `internal/dobbyengine` flow test at `full` takes a halt stamped `class: operator-step; settle: operator`
+  and checks the knock-off post and the `user` note name the commands,
+  the run reads as held with the step as its hold's reason, and no nudge, piecer start or chase fires over it.
+  A second relay tick files no second note.
 - D6: a tier0 test pins the module package's import set.
 - D8: a tier1 `boardcli` test checks `lym board triage start` writes the triage record, refuses while any record stands unconcluded,
   refuses off the owner machine, refuses a run agent's session, refuses where the worktree's own level does not run the module,
@@ -553,6 +618,8 @@ None is open.
   and that the board refuses a write of a strand whose record is marked ended.
 - D11: `TestOverviewAutonomyTable_MatchesTheRenderer` and `TestAutonomyLevels_ComparedOnlyInStopclass` pass on the new table and levels.
 - Review: D3: `contracts/orchrole/orch-role.md` states the one rule for a run's stops and what the orch reports, and names no removed row.
+- Review: D6: `contracts/orchrole/orch-role.md` states that at `full` the orch puts an item to the operator by a user note and an operator-marked Slack post,
+  and that its chat does not count.
 - Review: D11: the role files and the board-policy skill name `note-to-task`, the run relay's mail and no removed row, and restate no cell.
 - Review: D12: the glossary and core glossary carry the lines D12 gives.
 - Review: D1: `pattern/PATTERN-autonomy-table.md` says an unread level answers the `halts` cell.
