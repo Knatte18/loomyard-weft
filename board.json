@@ -98,12 +98,14 @@
         "gate"
       ],
       "issues": [],
-      "depends_on": [],
+      "depends_on": [
+        "peer-service-pairing"
+      ],
       "isolated": false,
       "brief": "Prove the OS pieces the fakes stand in for, on two real machines at home",
       "body": "A driver trial of the peer-machines project on real machines, run once every other entry of the project has landed.\nThe fake-based tests prove the code paths; this trial proves the OS pieces they stand in for:\nsubordinate ids through `newuidmap` and `newgidmap`, the tmpfs and home mask of the own-user runner,\nthe sshd drop-in, the forced commands and `permitlisten` lines in `authorized_keys`, and one machine's gate tier run served by the other.\n\nThe operator runs it from home, where every machine is on one LAN.\n\n## Machines\n\n- **Neve** (Kubuntu laptop): the sending hub. Runs lym with Claude, has SSH in and out, Tailscale and the Slack bridge.\n- **Septim** (Windows 11 desktop, lym under WSL2): the serving machine; it already runs the server farm.\n  Today's lym is untested under WSL2, so the trial's first step checks that `lym version`, `lym machine start`\n  and an own-user start probe work there before any peer step.\n- **OSL46** (Ubuntu work laptop): reachable over SSH on the LAN, no Tailscale; runs lym with Claude and the Slack bridge.\n  A second sender once Neve and Septim pass; its Cortex XDR holds each new binary about 10 s and scans every file opened,\n  so record its timings apart.\n\n## Steps\n\n1. On Septim under WSL2: install the release, run the own-user start probe, and record each of its named checks.\n   The operator sets up subuid and subgid and the sshd drop-in by hand where the peer setup script asks for it.\n2. Approve the peers on both sides (`lym peer approve`), and record the offer and the peer record each side holds.\n3. From Neve, run one tier 1 `lym gate test --host farm` on a named package with Septim as its farm peer,\n   and record where it ran, its time and its result.\n   Without `--host farm` the call weighs Neve too and may run there.\n4. Revoke the peer on Septim and check that Neve's next `--host farm` gate call is refused with its way forward.\n\n## Cap\n\nOne pair of machines, one package, one gate call per step, no repeats.\nThe operator runs the steps on Septim from a host shell; the run's writer runs the Neve steps from its pane\nand commits a report of what ran and what it recorded.\n",
       "created": "2026-12-16T07:50:26Z",
-      "revised": "2026-12-16T18:28:55Z",
+      "revised": "2026-12-16T20:02:26Z",
       "project": "peer-machines",
       "parked": "runs only when the operator is home with Neve and Septim and says go (operator, 2026-12-16)",
       "triage_skip": "waits for the operator at home with Neve and Septim on one LAN (operator, 2026-12-16)"

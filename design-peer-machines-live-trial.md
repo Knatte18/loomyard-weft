@@ -2,6 +2,8 @@
 
 `peer-machines-live-trial` · Note · research, farm, gate
 
+Depends on: [`peer-service-pairing`](design-peer-service-pairing.md)
+
 A driver trial of the peer-machines project on real machines, run once every other entry of the project has landed.
 The fake-based tests prove the code paths; this trial proves the OS pieces they stand in for:
 subordinate ids through `newuidmap` and `newgidmap`, the tmpfs and home mask of the own-user runner,
