@@ -525,6 +525,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-16 12:00 settle by ly:triage: the triage agent settled its line: tasks made: `tented-orch-restart-refused` (`tented-orch-restart-refused`); notes skipped: none; notes waiting: none; notes gone: none, because B1 is a bug with no depends_on, park or skip, and the closed-area design already runs the orch unconfined, so I made it a draft darn task with profile light in its project.
 - 12-16 12:00 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 - 12-16 11:58 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-16 11:55 board-write by operator: changed T6 review-branch-ow-followup-9b92b1: depends_on; changed F1 area-trial-lyt-6ae2d1-decisions: depends_on; changed E2 sampler-land-key-constant: depends_on; removed T2 review-branch-own-session; removed T3 area-trial-lyt-steps-4-7
