@@ -1,6 +1,6 @@
 # Cut creelcli tests to few broad flows within budget
 
-`creelcli-tests-broad` · Task · enhancement, creel · draft
+`creelcli-tests-broad` · Task · enhancement, creel
 
 ## Problem
 
