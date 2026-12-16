@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-16 17:57 UTC; every age below is as of then.
+Rendered 2026-12-16 17:58 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -31,13 +31,13 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T10 | **The serving machine's peer runs in lym farm watch and the hub view, releases over every peer link, and the docs** | [`peer-watch-release-docs`](design-peer-watch-release-docs.md)<br>[Sketch](decision-peer-watch-release-docs.md) | darn · light | Darn-Write | neve |  | 1d<br>1d | farm, cwd, docs, heddle |
+| T10 | **The serving machine's peer runs in lym farm watch and the hub view, releases over every peer link, and the docs** | [`peer-watch-release-docs`](design-peer-watch-release-docs.md)<br>[Sketch](decision-peer-watch-release-docs.md) | darn · light | Darn-Write | neve | `A [1]` | 1d<br>1d | farm, cwd, docs, heddle |
 
 ### Layer A (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Give the farm its own module, and join a peer by starting it**<br>• Pull the farm and peer code into its own Go module with a light test suite, then make joining a peer one start and one approval | [`farm-own-boundary`](design-farm-own-boundary.md) | motif | T10 |  |  | 1h<br>13m | farm |
+| T1 | **Give the farm its own module, and join a peer by starting it**<br>• Pull the farm and peer code into its own Go module with a light test suite, then make joining a peer one start and one approval | [`farm-own-boundary`](design-farm-own-boundary.md) | motif | T10 |  |  | 1h<br>14m | farm |
 
 ### Research (1)
 
@@ -45,11 +45,17 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | R2 |  | `parked` **Live trial of peer machines: Neve sends a gate run to Septim under WSL2**<br>• **Parked**: runs only when the operator is home with Neve and Septim and says go (operator, 2026-12-16)<br>• Prove the OS pieces the fakes stand in for, on two real machines at home | [`peer-machines-live-trial`](design-peer-machines-live-trial.md) | T10 |  | 10h<br>2h | farm, gate |
 
-## [P7 Bring tenter into lym: the agents lym spawns run confined by tenter](project-closed-area.md) (1)
+## [P7 Bring tenter into lym: the agents lym spawns run confined by tenter](project-closed-area.md) (2)
 
 [`closed-area`](design-closed-area.md) · Age 2w · Owner `neve`
 
 tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; next the sessions config dir in Bolt, restarts on a switch change, the network policy and the lyt trial.
+
+### Draft (1)
+
+| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T3 | `draft` **Third tenter trial on the sandbox hubs lyt, cs and sbone**<br>• Recheck daily use and cost on lyt, and run steps 1 to 5 on cs and sbone, before loomyard turns tenting on | [`area-trial-sandboxes-round-3`](design-area-trial-sandboxes-round-3.md) | darn · driver |  |  |  | 0m<br>0m | shuttle |
 
 ### Enhancements (1)
 
@@ -65,8 +71,8 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **PATTERN.local.md rendered by heddle beside PATTERN.md**<br>• Read PATTERN.md and a heddle-rendered, git-excluded PATTERN.local.md at the anchor, so a repository chooses committed or local rules | [`pattern-local-heddle`](design-pattern-local-heddle.md) | darn · solid | Darn-Write | neve | `A [1]` | 3h<br>13m | pattern, heddle |
-| T15 | **Format after the gate passes, and remove unused C# imports in the same place** | [`format-after-gate-csharp-imports`](design-format-after-gate-csharp-imports.md) | darn · light | Darn-Write | neve |  | 4h<br>4h | gate, dotnet |
+| T2 | **PATTERN.local.md rendered by heddle beside PATTERN.md**<br>• Read PATTERN.md and a heddle-rendered, git-excluded PATTERN.local.md at the anchor, so a repository chooses committed or local rules | [`pattern-local-heddle`](design-pattern-local-heddle.md) | darn · solid | Darn-Write | neve | `A [1]` | 3h<br>14m | pattern, heddle |
+| T15 | **Format after the gate passes, and remove unused C# imports in the same place** | [`format-after-gate-csharp-imports`](design-format-after-gate-csharp-imports.md) | darn · light | Darn-Write | neve | `A [1]` | 4h<br>4h | gate, dotnet |
 
 ### Enhancements (1)
 
