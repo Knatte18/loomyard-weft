@@ -320,7 +320,7 @@
       "isolated": false,
       "brief": "Making a self-driven beam from an orch session takes create, adopt and beam start, and no verb says the orch stays down",
       "body": "## What was seen\n\nFrom an orch session on osl46, a project with its own beam and orch took three steps:\n\n1. `lym beam create \u003cbeam\u003e --anchor \u003cdir\u003e` made a root-driven beam, the only kind create makes.\n2. `lym adopt \u003cbeam\u003e` made it self-driven but started only the dobby,\n   since an orch session passes `--no-orch` by default (`beam_steps: {dobby: started}`).\n3. `lym beam start \u003cbeam\u003e` started the orch.\n\nNo verb said the orch was left down; the operator found it by seeing no orch for the project.\n\n## What to build\n\n`lym adopt` and `lym beam create` name the next step, `lym beam start \u003cbeam\u003e`,\nwhenever they leave the beam without its orch.\n\nA one-step self-driven choice on `lym beam create` is outside this task.\n",
-      "status": "running · Code-Burler-Fix",
+      "status": "running · Code-Bouncer",
       "created": "2026-12-16T14:26:59Z",
       "revised": "2026-12-16T14:27:37Z",
       "released": "2026-12-16T14:27:41Z",
