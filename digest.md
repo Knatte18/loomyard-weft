@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T07:11:48Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T07:11:50Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T2 creel-inject-external-no-stamp
+
+- 12-16 07:11 board-write by ly:orch: changed T2 creel-inject-external-no-stamp: depends_on
+- 12-15 14:48 board-write by ly:orch: changed T2 creel-inject-external-no-stamp: released, status draft → none
+- 12-15 14:48 board-write by ly:orch: changed T2 creel-inject-external-no-stamp: depends_on
+- 12-15 14:47 board-write by ly:triage: changed T2 creel-inject-external-no-stamp: handle B1 → T2, kind note → task, profile none → light, recipe none → darn, status none → draft, because B1 alone in its group (creel); group-of-one rule makes it a draft darn task.
 
 ## readme-drop-done-section
 
@@ -340,19 +347,12 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 07:15 board-write by ly:orch: changed T11 tent-drop-bolt-git-grants: released, status draft → none
 - 12-15 07:15 board-write by ly:orch: changed T11 tent-drop-bolt-git-grants: profile none → light, recipe none → darn
 - 12-15 07:15 board-write by ly:orch: changed T11 tent-drop-bolt-git-grants: handle E3 → T11, kind note → task, status none → draft
-- 12-15 07:11 board-write by ly:orch: created E3 tent-drop-bolt-git-grants (note)
 
 ## T5 darn-live-session-read-dead
 
 - 12-15 14:48 board-write by ly:orch: changed T5 darn-live-session-read-dead: released, status draft → none
 - 12-15 14:48 board-write by ly:orch: changed T5 darn-live-session-read-dead: depends_on
 - 12-15 14:47 board-write by ly:triage: changed T5 darn-live-session-read-dead: handle B2 → T5, kind note → task, profile none → light, recipe none → darn, status none → draft, because B2 alone in its group (tender liveness read); group-of-one rule makes it a draft darn task.
-
-## T2 creel-inject-external-no-stamp
-
-- 12-15 14:48 board-write by ly:orch: changed T2 creel-inject-external-no-stamp: released, status draft → none
-- 12-15 14:48 board-write by ly:orch: changed T2 creel-inject-external-no-stamp: depends_on
-- 12-15 14:47 board-write by ly:triage: changed T2 creel-inject-external-no-stamp: handle B1 → T2, kind note → task, profile none → light, recipe none → darn, status none → draft, because B1 alone in its group (creel); group-of-one rule makes it a draft darn task.
 
 ## farm-pair-finds-machine-dest
 
@@ -587,7 +587,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## tent-records-git-via-broker
 
 - 12-15 07:48 landing by ly:DOBBY: tent-records-git-via-broker: landed as 5169fcf63045
-- 12-15 07:11 settle by ly:AUTONOMY: relayed ly:orch's answer to question #8229 to ly:tent-records-git-via-broker:darn, because the orch answered the forward of the question
 
 ## E1 tented-codex-route
 
