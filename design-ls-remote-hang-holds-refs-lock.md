@@ -1,6 +1,6 @@
 # Keep the host wait from stalling every run under the remote-refs lock
 
-`ls-remote-hang-holds-refs-lock` · Task · bug, fabric, batten, git · starting · Open-Window
+`ls-remote-hang-holds-refs-lock` · Task · bug, fabric, batten, git · starting · Seed-IDE
 
 Depends on: [`cleanup-remote-weft-only`](design-cleanup-remote-weft-only.md)
 
