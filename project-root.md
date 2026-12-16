@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-16 18:37 UTC; every age below is as of then.
+Rendered 2026-12-16 18:38 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -9,12 +9,6 @@ Autonomy **full** · Triage cadence **immediate** · Triage types **bug,enhancem
 
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
-
-## Running (1)
-
-| # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T15 | **Format after the gate passes, and remove unused C# imports in the same place** | [`format-after-gate-csharp-imports`](design-format-after-gate-csharp-imports.md) | darn · light | landing · Finalize | neve | `A [1]` | 5h<br>5h | gate, dotnet |
 
 ## Layer A (1)
 
