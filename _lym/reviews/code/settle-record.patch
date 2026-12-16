@@ -1,0 +1,341 @@
+diff --git a/cmd/lym/filelength_test.go b/cmd/lym/filelength_test.go
+index 36dbb4145..073a53c5f 100644
+--- a/cmd/lym/filelength_test.go
++++ b/cmd/lym/filelength_test.go
+@@ -30,7 +30,7 @@ var fileLengthRatchet = map[string]int{
+ 	"internal/battenshed/innerrun.go":         1273,
+ 	"internal/beamcli/dobbydeps.go":           1303,
+ 	"internal/boardcli/cli.go":                1514,
+-	"internal/boardengine/render.go":          1066,
++	"internal/boardengine/render.go":          1053,
+ 	"internal/boardengine/store.go":           1148,
+ 	"internal/creelengine/verbs.go":           1398,
+ 	"internal/driftengine/verify.go":          1319,
+diff --git a/docs/overview.md b/docs/overview.md
+index 96e0f45b2..d75f74fff 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -553,6 +553,7 @@ User-facing modules each get one `lym <module>` namespace:
+   The entries of one dependency layer can run in parallel.
+   It then renders one section per note type label, Operator steps and then Sketches first,
+   and leaves out every section with no entry.
++  No done entry stands in the README or a project's file; `lym board list`, `get` and `find` still show it until a prune.
+   Each section is one numbered table that links each slug to its design doc.
+   A discussed entry's row also carries a `Sketch` link to the decision record `decision-<slug>.md`.
+   Every project, the root included as `P0` with its file `project-root.md`, renders through one project section.
+diff --git a/internal/boardengine/beammodes_test.go b/internal/boardengine/beammodes_test.go
+index 654945a31..dc1b8b13d 100644
+--- a/internal/boardengine/beammodes_test.go
++++ b/internal/boardengine/beammodes_test.go
+@@ -19,19 +19,17 @@ import (
+ // TestRenderToDisk_ShowsTheAccounts pins where the README and board.html show an account.
+ // A running task the modes hold an account for shows it in its entry table's Account column:
+ // the hub letter and the account number, or the number alone when no hub letter maps to it.
+-// A task, note or done plain project the modes lack shows no account, whatever its own account field names.
++// A task or note the modes lack shows no account, whatever its own account field names.
+ // An open plain project shows its own in its facts line.
+ // The root's own account and its tasks' account show in the Settings table.
+ // board-data.js carries each entry's account, and board.html shows it.
+ func TestRenderToDisk_ShowsTheAccounts(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+-	done := boardengine.StatusDone
+ 	tasks := []boardengine.Task{
+ 		{ID: 0, Handle: "T1", Slug: "acct-task", Title: "Acct task", Kind: boardengine.KindTask, Labels: []string{"enhancement"}, Account: "B"},
+ 		{ID: 1, Handle: "P1", Slug: "grouping", Title: "Grouping", Kind: boardengine.KindProject, Account: "auto"},
+ 		{ID: 2, Handle: "N1", Slug: "acct-note", Title: "Acct note", Kind: boardengine.KindNote, Labels: []string{"enhancement"}, Account: "E"},
+-		{ID: 3, Handle: "P2", Slug: "done-group", Title: "Done group", Kind: boardengine.KindProject, Status: &done, Account: "F"},
+ 		{ID: 4, Handle: "T2", Slug: "running-task", Title: "Running task", Kind: boardengine.KindTask, Labels: []string{"enhancement"}, Account: "auto"},
+ 		{ID: 5, Handle: "T3", Slug: "unlettered-task", Title: "Unlettered task", Kind: boardengine.KindTask, Labels: []string{"enhancement"}},
+ 	}
+@@ -69,7 +67,6 @@ func TestRenderToDisk_ShowsTheAccounts(t *testing.T) {
+ 		{name: "RunningTaskWithNoHubLetterShowsTheNumber", text: "| `[3]` |"},
+ 		{name: "TaskOwnAccountFieldIsNotShown", text: "| `B` |", absent: true},
+ 		{name: "NoteOwnAccountFieldIsNotShown", text: "| `E` |", absent: true},
+-		{name: "DonePlainProjectOwnAccountFieldIsNotShown", text: "| `F` |", absent: true},
+ 		{name: "RunningTaskSettingIsNotShown", text: "`auto` |", absent: true},
+ 		{name: "PlainProjectFactsLine", text: "Account `auto`"},
+ 		{name: "SettingsTableAccountColumns", text: "| Max runs | Account | Tasks' account | Hub max runs |"},
+diff --git a/internal/boardengine/doc.go b/internal/boardengine/doc.go
+index f009c2fb9..768f6c4de 100644
+--- a/internal/boardengine/doc.go
++++ b/internal/boardengine/doc.go
+@@ -194,6 +194,9 @@
+ // It renders with the handle `P0`, and RootProjectBrief gives it as one listing row with the slug RootSubject.
+ // Every write renders README.md, one board file per project, board-data.js and board.html.
+ // Every project, open or done, renders to project-<slug>.md beside it, and the root to project-root.md.
++// Neither README.md nor a project's file lists a done entry, a done project included.
++// An open project under a done one stands under the root in README.md.
++// board-data.js and board.html keep the done entries, under a Done section, until a prune removes them.
+ // The split is rendering only: every entry stays in the one store, and handles stay numbered across the hub.
+ // A render rewrites each board file in place, so an open VS Code markdown preview shows the new content.
+ // The Account column of each entry table holds the account a running task runs on, from the render's BeamModes.Accounts.
+diff --git a/internal/boardengine/layer.go b/internal/boardengine/layer.go
+index 8f798fbed..4a4d10ade 100644
+--- a/internal/boardengine/layer.go
++++ b/internal/boardengine/layer.go
+@@ -184,7 +184,7 @@ type TaskWithLayer struct {
+ 	Layer string
+ }
+ 
+-// kindRank orders the kinds in README order: tasks, then projects, then notes.
++// kindRank orders the kinds: tasks, then projects, then notes.
+ func kindRank(kind string) int {
+ 	switch kind {
+ 	case KindProject:
+@@ -195,7 +195,7 @@ func kindRank(kind string) int {
+ 	return 0
+ }
+ 
+-// RenderOrder returns tasks in README order.
++// RenderOrder returns tasks in the board's render order.
+ // Open tasks come first, then open projects, then open notes, then done entries.
+ // Open tasks order by dependency layer, then by handle;
+ // open projects and open notes order by handle, so each type's notes run by number;
+diff --git a/internal/boardengine/render.go b/internal/boardengine/render.go
+index c06557325..3aad7c6c6 100644
+--- a/internal/boardengine/render.go
++++ b/internal/boardengine/render.go
+@@ -113,6 +113,7 @@ func writeRenderManifest(boardPath string, files map[string]string) {
+ // primeOwner is the machine that owns the hub's prime, or "" when none is recorded.
+ // holds are the board's adopt holds, and a task one of them holds gets no start number in the board files.
+ // Every project, open or done, gets a file named by projectFileName, and the root project gets rootProjectFile.
++// Neither the README nor a project's file lists a done entry.
+ // Every entry flagged discussed is linked to its decision record, which Render takes to exist.
+ // BoardDataFile holds the board's view projection beside the README, and BoardPageFile the viewer page.
+ // The files carry no beam mode line, since Render reads no hub.
+@@ -172,7 +173,6 @@ const (
+ 	ownEntriesHeading = "Own entries"
+ 	runningHeading    = "Running"
+ 	readyHeading      = "Ready"
+-	doneHeading       = "Done"
+ )
+ 
+ // otherNotesHeading is the section heading for a note whose type label is no longer configured.
+@@ -216,7 +216,6 @@ const (
+ 	columnRecipe     = "Recipe"
+ 	columnTask       = "Task"
+ 	columnNote       = "Note"
+-	columnEntry      = "Entry"
+ 	columnAt         = "At"
+ 	columnOwner      = "Owner"
+ 	columnAfter      = "After"
+@@ -229,10 +228,10 @@ const (
+ // laneLabel opens the lane part of a project's facts line.
+ const laneLabel = "Lane"
+ 
+-// beamMarker ends a beam project's heading and its Done row, so a reader tells a beam from a plain project.
++// beamMarker ends a beam project's heading, so a reader tells a beam from a plain project.
+ const beamMarker = " · BEAM"
+ 
+-// beamSuffix ends a beam's heading and Done row: the beam marker and how it is driven, empty for any other entry.
++// beamSuffix ends a beam's heading: the beam marker and how it is driven, empty for any other entry.
+ func beamSuffix(t Task) string {
+ 	if t.Beam {
+ 		return beamMarker + " · " + DrivenText(t)
+@@ -645,13 +644,14 @@ func (b boardView) table(entries []TaskWithLayer, table readmeTable) []string {
+ 	return append(lines, "")
+ }
+ 
+-// entrySections renders the entries whose project is project as sections at heading level level,
++// entrySections renders the open tasks and notes whose project is project as sections at heading level level,
+ // leaving out a section with no entry.
++// A done entry is listed nowhere, so a reader sees only what is still open.
+ // Layers, After cells and owners read the whole board.
+ func (b boardView) entrySections(project Task, level int) []string {
+ 	var own []TaskWithLayer
+ 	for _, twl := range b.ordered {
+-		if twl.Project == project.Slug {
++		if twl.Project == project.Slug && !isDone(twl.Task) {
+ 			own = append(own, twl)
+ 		}
+ 	}
+@@ -666,7 +666,7 @@ func (b boardView) entrySections(project Task, level int) []string {
+ 
+ 	var tasks []TaskWithLayer
+ 	for _, twl := range own {
+-		if !isDone(twl.Task) && twl.Kind == KindTask {
++		if twl.Kind == KindTask {
+ 			tasks = append(tasks, twl)
+ 		}
+ 	}
+@@ -701,7 +701,7 @@ func (b boardView) entrySections(project Task, level int) []string {
+ 	types := b.out.Types
+ 	byType := make(map[string][]TaskWithLayer)
+ 	for _, twl := range own {
+-		if !isDone(twl.Task) && twl.Kind == KindNote {
++		if twl.Kind == KindNote {
+ 			typeLabel := noteType(twl.Task, types)
+ 			byType[typeLabel] = append(byType[typeLabel], twl)
+ 		}
+@@ -709,19 +709,6 @@ func (b boardView) entrySections(project Task, level int) []string {
+ 	for _, typeLabel := range notesTypeOrder(types) {
+ 		section(noteSectionName(typeLabel), byType[typeLabel], b.noteTable(byType[typeLabel]))
+ 	}
+-
+-	var done []TaskWithLayer
+-	for _, twl := range own {
+-		if isDone(twl.Task) {
+-			done = append(done, twl)
+-		}
+-	}
+-	section(doneHeading, done, readmeTable{columns: []string{columnEntry}, cells: func(t Task) []string {
+-		if t.Kind == KindProject {
+-			return []string{"**[" + cellText(t.Title) + "](" + projectFileName(t.Slug) + ")**" + beamSuffix(t)}
+-		}
+-		return []string{b.entryCell(t)}
+-	}})
+ 	return lines
+ }
+ 
+diff --git a/internal/boardengine/view.go b/internal/boardengine/view.go
+index 9c9bb4719..1aefe8271 100644
+--- a/internal/boardengine/view.go
++++ b/internal/boardengine/view.go
+@@ -24,8 +24,14 @@ const (
+ 	boardDataSuffix = ";\n"
+ )
+ 
++// doneHeading is the section of a viewer that holds the done entries, which no markdown board file lists.
++const doneHeading = "Done"
++
+ // BoardView is the projection of the whole board a viewer reads.
+-// Every placement in it, a section, a parent project, an owner or an unmet dependency, is the README's own.
++// An open entry's section, owner and unmet dependencies are the ones the markdown board files show.
++// An open project's parent is the one the README nests it under.
++// An open task or note in a done project stands under that project, which the README leaves out.
++// It also holds the done entries, which the README leaves out, under a Done section of their own.
+ type BoardView struct {
+ 	// Rendered is the render time in RFC 3339 UTC.
+ 	Rendered   string `json:"rendered"`
+@@ -33,7 +39,7 @@ type BoardView struct {
+ 	// Types and Areas are the configured type and area labels in board.yaml order.
+ 	Types []string `json:"types"`
+ 	Areas []string `json:"areas"`
+-	// Sections are the README section names the entries occupy, in README order.
++	// Sections are the section names the entries occupy, in README order with Done last.
+ 	Sections []string `json:"sections"`
+ 	// Projects are the root and every open project, each after the project it stands under, then every done project.
+ 	// A done project stays listed until it is pruned, so its members stand under it and not under the root.
+@@ -49,13 +55,13 @@ type ViewProject struct {
+ 	Title  string   `json:"title"`
+ 	Brief  string   `json:"brief"`
+ 	Labels []string `json:"labels"`
+-	// Parent is the handle of the project this one stands under in the README, empty for the root.
++	// Parent is the handle of the project this one stands under, empty for the root.
+ 	Parent string `json:"parent"`
+ 	// DesignFile is the name of the project's design file, empty when it has none.
+ 	DesignFile string `json:"design_file"`
+ 	// Done reports whether the project is done, so a page can keep it out of the choices of a project to write.
+ 	Done bool `json:"done"`
+-	// Owner is the effective owner the README shows, the prime owner for the root.
++	// Owner is the project's effective owner, the prime owner for the root.
+ 	Owner   string `json:"owner"`
+ 	Created string `json:"created"`
+ 	// Beam reports whether the project is a beam.
+@@ -79,7 +85,7 @@ type ViewEntry struct {
+ 	Status string `json:"status"`
+ 	// Project is the handle of the entry's project, the root's for none.
+ 	Project string `json:"project"`
+-	// Section is the README section the entry stands under.
++	// Section is the section an open entry stands under in its project's board file, and Done for a done one.
+ 	Section string `json:"section"`
+ 	// WaitsOn lists the handles of the entry's unmet dependencies, the slug for one the board holds no handle for.
+ 	WaitsOn []string `json:"waits_on"`
+@@ -87,7 +93,7 @@ type ViewEntry struct {
+ 	Queue int    `json:"queue"`
+ 	Brief string `json:"brief"`
+ 	Body  string `json:"body"`
+-	// Owner is the effective owner the README shows.
++	// Owner is the entry's effective owner.
+ 	Owner string `json:"owner"`
+ 	// Recipe is a task's recipe with the default applied, empty for a note.
+ 	Recipe string `json:"recipe"`
+@@ -188,9 +194,9 @@ func nonNil(values []string) []string {
+ 	return values
+ }
+ 
+-// viewProjects lists the root, then every open project in README order, then every done project in README order.
++// viewProjects lists the root, then every open project in README order, then every done project in render order.
+ // Each carries the handle it stands under: an open one its README section's parent,
+-// and a done one the project whose Done section lists it.
++// and a done one the project it belongs to.
+ func (b boardView) viewProjects() []ViewProject {
+ 	projects := []ViewProject{{
+ 		Handle: rootProject.Handle, Slug: RootSubject, Title: rootProject.Title, Labels: []string{}, Owner: b.primeOwner,
+@@ -332,7 +338,7 @@ func timeText(t time.Time) string {
+ 	return t.UTC().Format(time.RFC3339)
+ }
+ 
+-// sectionOf is the name of the README section twl stands under.
++// sectionOf is the name of the section twl stands under: Done for a done entry, else its board file section.
+ func (b boardView) sectionOf(twl TaskWithLayer) string {
+ 	switch {
+ 	case isDone(twl.Task):
+@@ -355,7 +361,7 @@ func noteSectionName(typeLabel string) string {
+ 	return typeHeading(typeLabel)
+ }
+ 
+-// sectionsOccupiedBy lists the section names entries stand under, in the README's order:
++// sectionsOccupiedBy lists the section names entries stand under, in the README's order with Done last:
+ // Running, Ready, the dependency layers, Independent, Draft, the note sections, Done.
+ func (b boardView) sectionsOccupiedBy(entries []ViewEntry) []string {
+ 	order := []string{runningHeading, readyHeading}
+diff --git a/internal/boardengine/view_test.go b/internal/boardengine/view_test.go
+index 212058ae8..46f74ecf0 100644
+--- a/internal/boardengine/view_test.go
++++ b/internal/boardengine/view_test.go
+@@ -1,5 +1,6 @@
+ // view_test.go unit-tests the board's view projection in view.go.
+ // It covers board-data.js as Render and RenderToDisk write it, the entry revisions and Board.View.
++// It also covers that the markdown board files of the same render list no done entry.
+ 
+ package boardengine_test
+ 
+@@ -36,7 +37,7 @@ const scriptBody = "Closes </script> and <b>bold</b> & more"
+ 
+ // viewFixture returns a board of three open projects and two done ones, one nested in the other.
+ // It holds tasks in every layer, notes of two types, an entry with a body and a discussed entry.
+-// The root holds one entry of every section the README can show, so its section list is the whole README order.
++// The root holds one entry of every section the projection can show, so its section list is the whole order.
+ func viewFixture() []boardengine.Task {
+ 	task, note, project := boardengine.KindTask, boardengine.KindNote, boardengine.KindProject
+ 	return []boardengine.Task{
+@@ -90,6 +91,7 @@ type placement struct {
+ // It covers every entry's placement and the project tree.
+ // It also covers the sections, the escaping and the revisions.
+ // It also covers the render-to-disk copy that clears a missing decision record and Board.View.
++// The same render's markdown board files list none of the done entries the projection holds.
+ func TestRenderBoardData(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+@@ -143,6 +145,29 @@ func TestRenderBoardData(t *testing.T) {
+ 		}
+ 	})
+ 
++	t.Run("MarkdownBoardFilesListNoDoneEntry", func(t *testing.T) {
++		t.Parallel()
++		// gamma is done and holds an open task, a done task, a done project and the open project delta.
++		for _, name := range []string{"README.md", "project-root.md", "project-gamma.md"} {
++			content, found := files[name]
++			if !found {
++				t.Errorf("Render wrote no %s", name)
++				continue
++			}
++			for _, done := range []string{"| T7 |", "| T11 |", "| P3 |", "| P5 |", "Finished", "Gamma landed", "Epsilon"} {
++				if strings.Contains(content, done) {
++					t.Errorf("%s = %q; want no done entry, found %q", name, content, done)
++				}
++			}
++		}
++		if readme := files["README.md"]; !strings.Contains(readme, "[P4 Delta](project-delta.md)") {
++			t.Errorf("README.md = %q; want the open project delta under the root, its own project being done", readme)
++		}
++		if gamma := files["project-gamma.md"]; !strings.Contains(gamma, "| T10 |") {
++			t.Errorf("project-gamma.md = %q; want the open task of the done project", gamma)
++		}
++	})
++
+ 	t.Run("ProjectsListTheRootThenEachOpenThenEachDoneProjectWithItsParent", func(t *testing.T) {
+ 		t.Parallel()
+ 		want := []boardengine.ViewProject{
