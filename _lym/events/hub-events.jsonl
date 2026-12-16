@@ -8433,3 +8433,4 @@
 {"time":"2026-12-16T19:27:30.009206899Z","id":"8e795ff6d64c6834","machine":"neve","actor":"ly:AUTONOMY","kind":"settle","what":"mailed ly:orch the notice item with its info instruction","why":"the info verdict of the item's row","class":"lym-settle"}
 {"time":"2026-12-16T19:27:37.735397601Z","id":"14ae705993de9c71","machine":"neve","actor":"ly:orch","handle":"T4","slug":"sandbox-verb-host","kind":"board-write","what":"changed T4 sandbox-verb-host: profile light → solid","why":""}
 {"time":"2026-12-16T19:27:40.241207139Z","id":"b24345b033621cba","machine":"neve","actor":"ly:orch","handle":"T10","slug":"sandbox-verb-broker","kind":"board-write","what":"changed T10 sandbox-verb-broker: profile light → solid","why":""}
+{"time":"2026-12-16T19:28:29.105895804Z","id":"aeea1aa8f792d8e6","machine":"neve","actor":"ly:orch","handle":"T5","slug":"step-loop-idle-stalled-unbounded","kind":"board-write","what":"changed T5 step-loop-idle-stalled-unbounded: body","why":""}
