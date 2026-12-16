@@ -1,7 +1,18 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T17:29:25Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T17:33:21Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## ls-remote-hang-holds-refs-lock
+
+- 12-16 17:33 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter rulings at the round-1 decision escalation: F1 ruled as an accepted gap (the remote-refs flock wait stays unbounded; with no host wait slept under the lock each holder is bounded by the remote calls' deadlines, stall bound and the reconcile's retry bound). F2 ruled in scope: the fixer adds the HoldRemoteRefs ordering test on the incident path, with the gitexec host-gate and probe seams reachable from internal/gitrepo tests as PATTERN-test-only-code allows for a seam that sets its own package's state.
+- 12-16 17:14 run-start by ly:DOBBY: started the run's first pass
+- 12-16 13:54 board-write by ly:orch: changed T16 ls-remote-hang-holds-refs-lock: released, status draft → none
+- 12-16 13:54 board-write by ly:orch: changed T16 ls-remote-hang-holds-refs-lock: profile light → solid
+- 12-16 13:54 board-write by ly:orch: changed T16 ls-remote-hang-holds-refs-lock: depends_on
+- 12-16 13:53 board-write by ly:triage: changed T16 ls-remote-hang-holds-refs-lock: handle B2 → T16, kind note → task, labels, profile none → light, recipe none → darn, status none → draft, because triage of B2: a group of one note becomes its own draft darn task
+- 12-16 13:01 board-write by ly:orch: changed B2 ls-remote-hang-holds-refs-lock: body, title
+- 12-16 12:53 board-write by ly:orch: created B2 ls-remote-hang-holds-refs-lock (note)
 
 ## cleanup-remote-weft-only
 
@@ -15,16 +26,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 13:05 board-write by ly:orch: changed T14 cleanup-remote-weft-only: depends_on
 - 12-16 13:04 board-write by ly:triage: changed T14 cleanup-remote-weft-only: body, handle B3 → T14, issues, kind note → task, profile none → solid, recipe none → darn, status none → draft, title; merged B4 cleanup-squash-merged-landed into cleanup-remote-weft-only, because triage agent: notes cleanup-remote-weft-only (B3) and cleanup-squash-merged-landed (B4) both fix lym fabric cleanup in internal/fabricengine; one group per package makes one bundle
 - 12-16 13:03 intake-import by ly:orch: imported issue #471 as note B3 cleanup-remote-weft-only
-
-## ls-remote-hang-holds-refs-lock
-
-- 12-16 17:14 run-start by ly:DOBBY: started the run's first pass
-- 12-16 13:54 board-write by ly:orch: changed T16 ls-remote-hang-holds-refs-lock: released, status draft → none
-- 12-16 13:54 board-write by ly:orch: changed T16 ls-remote-hang-holds-refs-lock: profile light → solid
-- 12-16 13:54 board-write by ly:orch: changed T16 ls-remote-hang-holds-refs-lock: depends_on
-- 12-16 13:53 board-write by ly:triage: changed T16 ls-remote-hang-holds-refs-lock: handle B2 → T16, kind note → task, labels, profile none → light, recipe none → darn, status none → draft, because triage of B2: a group of one note becomes its own draft darn task
-- 12-16 13:01 board-write by ly:orch: changed B2 ls-remote-hang-holds-refs-lock: body, title
-- 12-16 12:53 board-write by ly:orch: created B2 ls-remote-hang-holds-refs-lock (note)
 
 ## tent-bashrc-denied
 
