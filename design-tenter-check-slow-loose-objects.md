@@ -1,6 +1,6 @@
 # Tenter start check outlasts drift's 30s capture start window on a git store with many loose objects
 
-`tenter-check-slow-loose-objects` · Task · bug, drift, shuttle · draft
+`tenter-check-slow-loose-objects` · Task · bug, drift, shuttle
 
 Depends on: [`area-trial-sandboxes-round-3`](design-area-trial-sandboxes-round-3.md)
 
