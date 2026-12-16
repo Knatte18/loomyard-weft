@@ -1,0 +1,17 @@
+{
+  "slug": "tender-sandbox-hub-reach",
+  "handle": "T4",
+  "title": "Let a run pause and resume runs on its sandbox hubs",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "e1fe472e8ee49e33e49e527d354ae3cb96b845ea",
+  "landing_time": "2026-12-16T18:40:35Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
