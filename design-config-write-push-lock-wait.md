@@ -1,6 +1,6 @@
 # Keep a config write off the records push lock
 
-`config-write-push-lock-wait` · Task · bug, config · running · Code-Bouncer
+`config-write-push-lock-wait` · Task · bug, config · running · Code-Burler-Review
 
 A config write in lyt blocked for about ten minutes on the records push lock, which the board's pusher held while it waited out a network failure.
 
