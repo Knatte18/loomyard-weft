@@ -2,7 +2,7 @@
 
 `peer-watch-relea-followup-e1f1b8` · Task · enhancement, farm, deploy
 
-Depends on: [`farm-own-boundary`](design-farm-own-boundary.md)
+Depends on: [`peer-service-pairing`](design-peer-service-pairing.md)
 
 In farm-user mode the farm server at /var/lib/lymfarm/lym starts no followInstalled loop (internal/farmserve/serve.go serveStored runs it only when opts.OwnUser != nil). A deploy on a farm-user serving machine therefore reaches a machine that only sends runs to it only after a caller pushes a newer release or the peer setup script runs again. Closing this needs a verified-release directory that the farm user can read, which tools/deploy and the operator's state directory do not provide today, and a design for how the farm user's server follows it under PATTERN-lym-release. The peer-watch-release-docs run accepted the gap (review finding F3) because its record adds no release channel.
 
