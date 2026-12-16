@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T20:13:09Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T20:13:14Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T18 operator-step-wait-unseen
+
+- 12-16 20:13 board-write by ly:triage: changed T18 operator-step-wait-unseen: released, status draft → none, because dobby triage: release the darn task made from note operator-step-wait-unseen
+- 12-16 20:13 board-write by ly:triage: changed T18 operator-step-wait-unseen: depends_on, because dobby triage: the waits the line names for note operator-step-wait-unseen
+- 12-16 20:12 board-write by ly:triage: changed T18 operator-step-wait-unseen: handle B1 → T18, kind note → task, profile none → light, recipe none → darn, status none → draft, because dobby triage: note operator-step-wait-unseen is a single dobby bug note, so it is a darn task with profile light
+- 12-16 20:12 board-write by ly:orch: created B1 operator-step-wait-unseen (note)
 
 ## T1 creel-machine-mail-peer-links
 
@@ -16,12 +23,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 20:12 board-write by ly:orch: changed U1 approve-cs-sbone-git-policies: body
 - 12-16 20:12 board-write by ly:triage: changed U1 approve-cs-sbone-git-policies: triage_skip, because triage skip of user note approve-cs-sbone-git-policies: it needs the operator's manual input
 - 12-16 20:12 board-write by ly:orch: created U1 approve-cs-sbone-git-policies (note)
-
-## T18 operator-step-wait-unseen
-
-- 12-16 20:13 board-write by ly:triage: changed T18 operator-step-wait-unseen: depends_on, because dobby triage: the waits the line names for note operator-step-wait-unseen
-- 12-16 20:12 board-write by ly:triage: changed T18 operator-step-wait-unseen: handle B1 → T18, kind note → task, profile none → light, recipe none → darn, status none → draft, because dobby triage: note operator-step-wait-unseen is a single dobby bug note, so it is a darn task with profile light
-- 12-16 20:12 board-write by ly:orch: created B1 operator-step-wait-unseen (note)
 
 ## R2 peer-machines-live-trial
 
