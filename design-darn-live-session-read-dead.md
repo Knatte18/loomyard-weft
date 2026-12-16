@@ -1,6 +1,6 @@
 # A live darn session is read as dead (process-gone), so creel delivers it no mail
 
-`darn-live-session-read-dead` · Task · bug, tender, creel, darn, loom, reed · running · Describe
+`darn-live-session-read-dead` · Task · bug, tender, creel, darn, loom, reed · running · PR-Review
 
 Imported from [issue #465](https://github.com/Knatte18/loomyard/issues/465).
 
