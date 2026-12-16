@@ -1,6 +1,6 @@
 # Restart a tenting hub's orch
 
-`tented-orch-restart-refused` · Task · bug, orch, shuttle · draft
+`tented-orch-restart-refused` · Task · bug, orch, shuttle
 
 Depends on: [`tenter-check-timeout`](design-tenter-check-timeout.md)
 
