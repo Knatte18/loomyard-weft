@@ -1,20 +1,20 @@
 # Card 1 — farm-entry
 
 **Create:**
-- `plan:internal/peerengine#FarmEntryMode` -> `const FarmEntryMode = "entry"`
-- `plan:internal/peerengine#EntryForward` -> `const EntryForward = "forward"`
-- `plan:internal/peerengine#EntryPort` -> `const EntryPort = "port"`
-- `plan:internal/peerengine#EntryStart` -> `const EntryStart = "start"`
-- `plan:internal/peerengine#EntryPackages` -> `const EntryPackages = "packages"`
-- `plan:internal/peerengine#OriginalCommandEnv` -> `const OriginalCommandEnv = "SSH_ORIGINAL_COMMAND"`
-- `plan:internal/farmwire#ForwardReadyLine` -> `const ForwardReadyLine = "lymfarm-forward-ready"`
-- `plan:internal/farmserve#RunEntry` -> `func RunEntry(opts Options, peer, command string, in io.Reader, out io.Writer) error`
-- `plan:internal/farmserve#startEntryServer` -> `func startEntryServer(opts Options, handoff farmwire.Handoff) (string, error)`
-- `plan:internal/farmserve#missingPackages` -> `func missingPackages(dpkgStatus string, named []string) ([]string, error)`
-- `plan:cmd/lym#farmEntryCommand` -> `func farmEntryCommand(args []string)`
-- `plan:internal/testkit/farmkit#Handoff` -> `func Handoff(t testing.TB, token []byte, installDir string, slots int, candidates ...string) []byte`
+- `internal/peerengine#FarmEntryMode`
+- `internal/peerengine#EntryForward`
+- `internal/peerengine#EntryPort`
+- `internal/peerengine#EntryStart`
+- `internal/peerengine#EntryPackages`
+- `internal/peerengine#OriginalCommandEnv`
+- `internal/farmwire#ForwardReadyLine`
+- `internal/farmserve#RunEntry`
+- `internal/farmserve#startEntryServer`
+- `internal/farmserve#missingPackages`
+- `cmd/lym#farmEntryCommand`
+- `internal/testkit/farmkit#Handoff`
 - `internal/farmserve/entry_integration_linux_test.go`
-- `plan:internal/farmserve#TestFarmEntryServesItsCommandWordsAlone` -> `func TestFarmEntryServesItsCommandWordsAlone(t *testing.T)`
+- `internal/farmserve#TestFarmEntryServesItsCommandWordsAlone`
 
 **Edit:**
 - `cmd/lym#runFarm`

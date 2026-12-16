@@ -1,0 +1,17 @@
+status: OK
+head_sha: 69a91f66e3c68f7348da8ce6d741cdcd622b7105
+journal: |
+  Card 1 landed. The card gate passed in tier0, tier1 and the guard tests; its cold fixer only split comments one sentence per line.
+  RunEntry takes the serve flags through Options.Args, so the detached server gets the entry's `-test-` flags; the pairing goes to it on a pipe, the slot count as -slots.
+  farmwire.ForwardReadyLine replaced farmlisten.ForwardReadyLine. The sender's ssh command in gatecli still sends the old echo program and the old -R form; a later card changes both.
+reads:
+  - path: cmd/lym/farm.go
+    holds: "runFarm's mode switch, farmExitUnknown and farmServeOptions, which a new farm mode extends"
+  - path: internal/farmserve/peers.go
+    lines: 31-71
+    holds: "admit's refusal wording for an unapproved peer and an unaccepted origin, which the entry's refusals follow"
+  - path: internal/testkit/farmkit/probes.go
+    holds: "ProbeFlags, Peer and Origin: the policy a test server and entry read"
+  - path: internal/farmserve/runsession_integration_linux_test.go
+    lines: 586-639
+    holds: "leaseThrough, runOn, noTree helpers of the farmserve integration tests"
