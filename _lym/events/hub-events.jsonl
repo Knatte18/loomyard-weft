@@ -8525,3 +8525,4 @@
 {"time":"2026-12-16T20:23:44.856980527Z","id":"6981dd340a825222","machine":"neve","actor":"ly:orch","handle":"T4","slug":"entry-type-rule-set","kind":"board-write","what":"renamed triage-motif-only-new-design to entry-type-rule-set","why":""}
 {"time":"2026-12-16T20:23:48.267062561Z","id":"9ba6bd7dbcc38e94","machine":"neve","actor":"ly:orch","handle":"T4","slug":"entry-type-rule-set","kind":"board-write","what":"changed T4 entry-type-rule-set: released, status draft → none","why":""}
 {"time":"2026-12-16T20:23:49.158758819Z","id":"61c7487e44839a00","machine":"neve","actor":"ly:DOBBY","slug":"entry-type-rule-set","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-16T20:24:21.033561662Z","id":"f9c1408ca2e872db","machine":"neve","actor":"ly:orch","handle":"E2","slug":"skills-only-load-sources","kind":"board-write","what":"created E2 skills-only-load-sources (note)","why":""}
