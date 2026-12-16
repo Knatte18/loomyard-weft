@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T15:49:10Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T16:07:31Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## fake-farm-end-read-deadline
+
+- 12-16 16:07 run-start by ly:DOBBY: started the run's first pass
+- 12-15 17:50 board-write by ly:orch: changed T1 fake-farm-end-read-deadline: released, status draft → none
+- 12-15 17:49 board-write by ly:orch: changed T1 fake-farm-end-read-deadline: depends_on
+- 12-15 17:48 board-write by ly:triage: changed T1 fake-farm-end-read-deadline: handle B1 → T1, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage 2026-12-15: single-note group for fake-farm-end-read-deadline, made a draft darn task by the create-write rule.
 
 ## F1 area-trial-lyt-6ae2d1-decisions
 
@@ -17,8 +24,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-16 11:19 settle by ly:orch: decision add: F2: PATTERN-test-isolation stays, because The narrower reading: no PATTERN change in a task already too large, and one broad test of the server is enough.
 - 12-16 09:46 run-start by ly:DOBBY: started the run's first pass
 - 12-16 08:39 board-write by ly:orch: changed T8 peer-ssh-entry-link: depends_on
-- 12-15 15:52 board-write by ly:orch: changed T8 peer-ssh-entry-link: profile light → solid
-- 12-15 15:51 board-write by ly:orch: changed T8 peer-ssh-entry-link: profile solid → light
 
 ## peer-placement-keep-off
 
@@ -422,12 +427,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 17:50 board-write by ly:orch: changed T12 card-gate-names-deleted-package: released, status draft → none
 - 12-15 17:49 board-write by ly:triage: changed T12 card-gate-names-deleted-package: handle B3 → T12, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage 2026-12-15: single-note group for card-gate-names-deleted-package, made a draft darn task by the create-write rule.
 
-## T1 fake-farm-end-read-deadline
-
-- 12-15 17:50 board-write by ly:orch: changed T1 fake-farm-end-read-deadline: released, status draft → none
-- 12-15 17:49 board-write by ly:orch: changed T1 fake-farm-end-read-deadline: depends_on
-- 12-15 17:48 board-write by ly:triage: changed T1 fake-farm-end-read-deadline: handle B1 → T1, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage 2026-12-15: single-note group for fake-farm-end-read-deadline, made a draft darn task by the create-write rule.
-
 ## intake-vet-binds-comments
 
 - 12-15 17:46 landing by ly:DOBBY: intake-vet-binds-comments: landed as 16a933a1f863
@@ -504,10 +503,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 16:31 run-start by ly:DOBBY: started the run's first pass
 - 12-15 16:31 run-start by ly:DOBBY: started the run's first pass
 - 12-15 16:30 run-start by ly:DOBBY: started the run's first pass
-- 12-15 15:52 board-write by ly:orch: changed T11 tent-login-replaced-death-retire: depends_on
-- 12-15 15:52 board-write by ly:orch: changed T11 tent-login-replaced-death-retire: released, status draft → none
-- 12-15 15:52 board-write by ly:orch: changed T11 tent-login-replaced-death-retire: depends_on
-- 12-15 15:52 board-write by ly:triage: changed T11 tent-login-replaced-death-retire: handle E2 → T11, kind note → task, labels, profile none → light, recipe none → darn, status none → draft, because Triage of E2: group of one note, enhancement removing dead paths in shuttle, claude engine and shed adapters, so a draft darn task with profile light.
 
 ## root-beam-no-console-window
 
@@ -538,7 +533,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 16:07 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-15 16:07 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-15 16:07 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-15 16:07 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F4: keep the count of every orch on the account, since every orch on it draws on the same seven-day window and the limit never falls under claude.pacing.orch_reserve. The ruling leaves no fixer work; the round continues because the judge's verdict is CONTINUE on F1 and the fixer's round-1 fixes of F1, F2, F3 and F5 await round 2's review.
 
 ## Events with no entry
 
@@ -626,6 +620,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 16:31 board-write by operator: changed T11 tent-login-replaced-death-retire: depends_on; removed T1 tent-login-outside-session
 - 12-15 16:24 settle by ly:AUTONOMY: mailed ly:orch the intake item with its info instruction, because the info verdict of the item's row
 - 12-15 16:15 board-write by operator: changed T11 tent-login-replaced-death-retire: depends_on; removed T4 orch-reserve-by-time-left
-- 12-15 15:52 settle by ly:triage: the triage agent settled its line: tasks made: `tent-login-replaced-death-retire` (`tent-login-replaced-death-retire`); notes skipped: none; notes waiting: none; notes gone: none, because E2 was a lone enhancement note with no dependencies, so it became one draft darn task with profile light.
-- 12-15 15:52 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 
