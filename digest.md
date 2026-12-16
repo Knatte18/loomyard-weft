@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-16T08:02:23Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-16T08:03:11Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## R2 peer-machines-live-trial
+
+- 12-16 08:03 board-write by ly:orch: changed R2 peer-machines-live-trial: body
+- 12-16 07:50 board-write by ly:orch: changed R2 peer-machines-live-trial: parked
+- 12-16 07:50 board-write by ly:orch: created R2 peer-machines-live-trial (note)
 
 ## T2 tented-session-holder-unseen
 
@@ -29,11 +35,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-15 14:48 board-write by ly:orch: changed T5 darn-live-session-read-dead: released, status draft → none
 - 12-15 14:48 board-write by ly:orch: changed T5 darn-live-session-read-dead: depends_on
 - 12-15 14:47 board-write by ly:triage: changed T5 darn-live-session-read-dead: handle B2 → T5, kind note → task, profile none → light, recipe none → darn, status none → draft, because B2 alone in its group (tender liveness read); group-of-one rule makes it a draft darn task.
-
-## R2 peer-machines-live-trial
-
-- 12-16 07:50 board-write by ly:orch: changed R2 peer-machines-live-trial: parked
-- 12-16 07:50 board-write by ly:orch: created R2 peer-machines-live-trial (note)
 
 ## readme-drop-done-section
 
