@@ -15,7 +15,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T2 | **An EXTERNAL creel inject reaches an orch with no sender stamp and reads as the operator's typing** | [`creel-inject-external-no-stamp`](design-creel-inject-external-no-stamp.md) | darn · light | Darn-Write | neve | `A [1]` | 16h<br>5m | creel, orch |
-| T11 | **Drop the Done section from the rendered board README**<br>• The Bolt README and project files list no done entries; git history holds them | [`readme-drop-done-section`](design-readme-drop-done-section.md) | darn · light | Drift-Verify | neve | `A [1]` | 5m<br>5m | board |
+| T11 | **Drop the Done section from the rendered board README**<br>• The Bolt README and project files list no done entries; git history holds them | [`readme-drop-done-section`](design-readme-drop-done-section.md) | darn · light | Code-Bouncer | neve | `A [1]` | 5m<br>5m | board |
 
 ## Layer B (1)
 
