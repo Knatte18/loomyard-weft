@@ -27,17 +27,17 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 [`peer-machines`](design-peer-machines.md) · Age 1d · Owner `neve`
 
+### Ready (1)
+
+| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T1 | **Give the farm its own module, and join a peer by starting it**<br>• Pull the farm and peer code into its own Go module with a light test suite, then make joining a peer one start and one approval | [`farm-own-boundary`](design-farm-own-boundary.md)<br>[Sketch](decision-farm-own-boundary.md) | raddle |  | 1 |  | 3h<br>0m | farm |
+
 ### Layer A (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T7 | **Farm-user server follows the operator's verified release** | [`peer-watch-relea-followup-e1f1b8`](design-peer-watch-relea-followup-e1f1b8.md) | motif · light | S1 |  |  | 1h<br>1h | farm, deploy |
-
-### Sketches (1)
-
-| # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- |
-| S1 |  | **Give the farm its own module, and join a peer by starting it**<br>• Pull the farm and peer code into its own Go module with a light test suite, then make joining a peer one start and one approval | [`farm-own-boundary`](design-farm-own-boundary.md)<br>[Sketch](decision-farm-own-boundary.md) |  | 3h<br>0m | farm |
+| T7 | **Farm-user server follows the operator's verified release** | [`peer-watch-relea-followup-e1f1b8`](design-peer-watch-relea-followup-e1f1b8.md) | motif · light | T1 |  |  | 1h<br>1h | farm, deploy |
 
 ### Research (1)
 
@@ -49,7 +49,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| E2 |  | **Move creel machine mail from the Slack relay onto peer links** | [`creel-machine-mail-peer-links`](design-creel-machine-mail-peer-links.md) | S1 |  | 30m<br>30m | creel, farm |
+| E2 |  | **Move creel machine mail from the Slack relay onto peer links** | [`creel-machine-mail-peer-links`](design-creel-machine-mail-peer-links.md) | T1 |  | 30m<br>30m | creel, farm |
 
 ## [P7 Bring tenter into lym: the agents lym spawns run confined by tenter](project-closed-area.md) (5)
 
@@ -85,7 +85,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T12 | **Make full autonomy a module that works through lym verbs**<br>• Run machinery becomes core at every level; full becomes one module that does board work through lym verbs and mails the orch | [`autonomy-full-module`](design-autonomy-full-module.md) | motif | Discussion-Burler-Fix | neve | `A [1]` | 43m<br>38m | dobby, orch, arbiter, shed |
+| T12 | **Make full autonomy a module that works through lym verbs**<br>• Run machinery becomes core at every level; full becomes one module that does board work through lym verbs and mails the orch | [`autonomy-full-module`](design-autonomy-full-module.md) | motif | Discussion-Burler-Fix | neve | `B [2]` | 43m<br>38m | dobby, orch, arbiter, shed |
 | T13 | **Stall watch: chase batten halts by their verb, chase lym-set pauses, tell a standing stall again**<br>• Fix causes 2, 3 and 4 of the stall watch study in internal/dobbyengine | [`stall-watch-fixes`](design-stall-watch-fixes.md) | darn · solid | Darn-Write | neve | `B [2]` | 27m<br>19m | dobby |
 | T14 | **Let a piecer pause, hold and revive the run it was started for**<br>• The tender reach check refuses every piecer hold and revive; let a piecer reach its own run alone | [`piecer-hold-own-run`](design-piecer-hold-own-run.md) | darn · solid | Code-Burler-Fix | neve | `A [1]` | 27m<br>19m | tender, dobby |
 
